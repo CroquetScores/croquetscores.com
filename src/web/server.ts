@@ -2307,7 +2307,12 @@ export const buildApplication = async (
   // The help, read for the pages of it and for what's new, which the alerts go
   // by.
   const help =
-    options.help ?? helpLibraryIn(join(repositoryRoot, "dist", "help"));
+    options.help ??
+    helpLibraryIn(
+      // Pages of the scenarios' own, where a site that has the test control is
+      // told where they are, and otherwise the help as the build wrote it.
+      config.testHelpDirectory ?? join(repositoryRoot, "dist", "help"),
+    );
 
   // Made again only when the help the build wrote is not the one it was made
   // from. A failure to make it is told and goes no further: the help is read

@@ -1,16 +1,13 @@
 import { evaluateWith } from "../../support/evaluateWith.js";
-import { Given, Then, When } from "@cucumber/cucumber";
+import { AfterAll, Given, Then, When } from "@cucumber/cucumber";
 import { strict as assert } from "node:assert";
-
+import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import {
-  helpLibraryIn,
-  type HelpLibrary,
-} from "../../../../src/web/common/helpLibrary.js";
-import type { SpecWorld } from "../../../support/world.js";
-import { anApplicationWithHelpInTheScenariosLanguages } from "../../support/browser.js";
+import type { WebWorld } from "../../support/world.js";
 import { unmarked } from "../../support/languages.js";
+import { siteTold } from "../../support/site.js";
 
 // Found as the stylesheet finds them, by the bookmark of the heading each list
 // follows (helpPages.feature).
@@ -22,35 +19,35 @@ const cards = "#subjects + ul";
 // otherwise be looked for for ever.
 const mostStops = 100;
 
-const statuses = new WeakMap<SpecWorld, number | undefined>();
+const statuses = new WeakMap<WebWorld, number | undefined>();
 
 Given(
   "a screen {int} pixels wide",
-  async function (this: SpecWorld, width: number) {
+  async function (this: WebWorld, width: number) {
     await this.browserPage.setViewportSize({ width, height: 900 });
   },
 );
 
 When(
   "the first page of the help is opened in the browser",
-  async function (this: SpecWorld) {
+  async function (this: WebWorld) {
     await this.browserPage.goto(`${this.baseUrl!}/help`);
   },
 );
 
 When(
   "the help is opened at {string}",
-  async function (this: SpecWorld, address: string) {
+  async function (this: WebWorld, address: string) {
     const response = await this.browserPage.goto(`${this.baseUrl!}${address}`);
     statuses.set(this, response?.status());
   },
 );
 
-Then("that address is answered with a page", function (this: SpecWorld) {
+Then("that address is answered with a page", function (this: WebWorld) {
   assert.equal(statuses.get(this), 200);
 });
 
-const topOf = async (world: SpecWorld, selector: string): Promise<number> => {
+const topOf = async (world: WebWorld, selector: string): Promise<number> => {
   const box = await world.browserPage.locator(selector).first().boundingBox();
   assert.ok(box !== null, `${selector} is not on the page.`);
   return box.y;
@@ -60,7 +57,7 @@ const topOf = async (world: SpecWorld, selector: string): Promise<number> => {
 
 Then(
   "the popular questions come after the search box",
-  async function (this: SpecWorld) {
+  async function (this: WebWorld) {
     assert.ok(
       (await topOf(this, ".help-search")) < (await topOf(this, popular)),
     );
@@ -69,14 +66,14 @@ Then(
 
 Then(
   "there are {int} popular questions",
-  async function (this: SpecWorld, count: number) {
+  async function (this: WebWorld, count: number) {
     assert.equal(await this.browserPage.locator(`${popular} a`).count(), count);
   },
 );
 
 When(
   "the popular question {string} is followed",
-  async function (this: SpecWorld, question: string) {
+  async function (this: WebWorld, question: string) {
     await this.browserPage
       .locator(`${popular} a`, { hasText: question })
       .click();
@@ -86,7 +83,7 @@ When(
 
 Then(
   "the article is called {string}",
-  async function (this: SpecWorld, title: string) {
+  async function (this: WebWorld, title: string) {
     assert.equal(
       (await this.browserPage.locator("article.help h1").innerText()).trim(),
       title,
@@ -96,7 +93,7 @@ Then(
 
 Then(
   "the address ends with {string}",
-  function (this: SpecWorld, ending: string) {
+  function (this: WebWorld, ending: string) {
     assert.ok(this.browserPage.url().endsWith(ending), this.browserPage.url());
   },
 );
@@ -105,19 +102,19 @@ Then(
 
 Then(
   "there are {int} subject cards",
-  async function (this: SpecWorld, count: number) {
+  async function (this: WebWorld, count: number) {
     assert.equal(await this.browserPage.locator(`${cards} li`).count(), count);
   },
 );
 
-const cardCalled = (world: SpecWorld, subject: string) =>
+const cardCalled = (world: WebWorld, subject: string) =>
   world.browserPage.locator(`${cards} li`, {
     has: world.browserPage.getByRole("link", { name: subject, exact: true }),
   });
 
 When(
   "the card {string} is followed",
-  async function (this: SpecWorld, subject: string) {
+  async function (this: WebWorld, subject: string) {
     await this.browserPage
       .getByRole("link", { name: subject, exact: true })
       .click();
@@ -130,7 +127,7 @@ When(
 // card, and that is what is being found out.
 When(
   "the words under the title of the card {string} are pressed",
-  async function (this: SpecWorld, subject: string) {
+  async function (this: WebWorld, subject: string) {
     const words = cardCalled(this, subject).locator("p").nth(1);
     // Brought into view first: the mouse goes to a place on the screen, and the
     // cards are below the first screenful.
@@ -151,7 +148,7 @@ When(
 
 Then(
   "the card {string} has words under its title",
-  async function (this: SpecWorld, subject: string) {
+  async function (this: WebWorld, subject: string) {
     const words = await cardCalled(this, subject)
       .locator("p")
       .nth(1)
@@ -162,12 +159,12 @@ Then(
 
 // The keyboard ---------------------------------------------------------------------
 
-const onACard = (world: SpecWorld) =>
+const onACard = (world: WebWorld) =>
   world.browserPage.locator(`${cards} li:focus-within`);
 
-const stopsOnCards = new WeakMap<SpecWorld, number>();
+const stopsOnCards = new WeakMap<WebWorld, number>();
 
-When("the keyboard goes through the cards", async function (this: SpecWorld) {
+When("the keyboard goes through the cards", async function (this: WebWorld) {
   let stops = 0;
   let reached = false;
   for (let pressed = 0; pressed < mostStops; pressed++) {
@@ -182,11 +179,11 @@ When("the keyboard goes through the cards", async function (this: SpecWorld) {
   stopsOnCards.set(this, stops);
 });
 
-Then("it stops {int} times", function (this: SpecWorld, times: number) {
+Then("it stops {int} times", function (this: WebWorld, times: number) {
   assert.equal(stopsOnCards.get(this), times);
 });
 
-When("the keyboard goes to the first card", async function (this: SpecWorld) {
+When("the keyboard goes to the first card", async function (this: WebWorld) {
   for (let pressed = 0; pressed < mostStops; pressed++) {
     await this.browserPage.keyboard.press("Tab");
     if ((await onACard(this).count()) === 1) return;
@@ -198,7 +195,7 @@ When("the keyboard goes to the first card", async function (this: SpecWorld) {
 // keyboard in it, and which the page's own controls give theirs.
 Then(
   "one card is marked as the one the keyboard is on",
-  async function (this: SpecWorld) {
+  async function (this: WebWorld) {
     assert.equal(await onACard(this).count(), 1);
     // An expression and not a function of the element, which the page does not
     // hand a string it is given: that read as nothing, and so as not "none".
@@ -213,7 +210,7 @@ Then(
 // The screen -----------------------------------------------------------------------
 
 const firstTwo = async (
-  world: SpecWorld,
+  world: WebWorld,
 ): Promise<
   readonly [
     { x: number; y: number; height: number },
@@ -231,7 +228,7 @@ const firstTwo = async (
   return [await boxOf(0), await boxOf(1)];
 };
 
-Then("the first two cards are side by side", async function (this: SpecWorld) {
+Then("the first two cards are side by side", async function (this: WebWorld) {
   const [first, second] = await firstTwo(this);
   assert.ok(first !== undefined && second !== undefined);
   assert.ok(Math.abs(first.y - second.y) < 2, "They are not on one row.");
@@ -240,7 +237,7 @@ Then("the first two cards are side by side", async function (this: SpecWorld) {
 
 Then(
   "the first two cards are one above the other",
-  async function (this: SpecWorld) {
+  async function (this: WebWorld) {
     const [first, second] = await firstTwo(this);
     assert.ok(Math.abs(first.x - second.x) < 2, "They are not in one column.");
     assert.ok(
@@ -250,13 +247,6 @@ Then(
   },
 );
 
-Then("the page does not scroll sideways", async function (this: SpecWorld) {
-  const fits = await this.browserPage.evaluate(
-    "document.documentElement.scrollWidth <= document.documentElement.clientWidth",
-  );
-  assert.ok(fits, "The page is wider than the screen.");
-});
-
 // What is not shown but is there ---------------------------------------------------
 
 const title = "h1";
@@ -264,7 +254,7 @@ const title = "h1";
 // Hidden by being made one pixel, which a screen reader still reaches, and not
 // by being taken out of the page, which it would not: the next scenario finds
 // the title still there.
-Then("the title of the page is not shown", async function (this: SpecWorld) {
+Then("the title of the page is not shown", async function (this: WebWorld) {
   const box = await this.browserPage.locator(title).boundingBox();
   assert.ok(box !== null, "The page has no title for a screen reader.");
   assert.ok(box.width <= 1 && box.height <= 1, "The title is shown.");
@@ -272,7 +262,7 @@ Then("the title of the page is not shown", async function (this: SpecWorld) {
 
 Then(
   "the page is titled {string}",
-  async function (this: SpecWorld, words: string) {
+  async function (this: WebWorld, words: string) {
     assert.equal(
       (await this.browserPage.locator(title).textContent())?.trim(),
       words,
@@ -282,14 +272,14 @@ Then(
 
 Then(
   "the article does not say {string}",
-  async function (this: SpecWorld, words: string) {
+  async function (this: WebWorld, words: string) {
     // What can be seen of it: a screen reader's own words are not a reader's.
     const said = await this.browserPage.locator("article.help").innerText();
     assert.ok(!said.includes(words), said);
   },
 );
 
-Then("the search box shows no label", async function (this: SpecWorld) {
+Then("the search box shows no label", async function (this: WebWorld) {
   assert.equal(
     await this.browserPage.locator("label[for='help-search-field']").count(),
     0,
@@ -298,7 +288,7 @@ Then("the search box shows no label", async function (this: SpecWorld) {
 
 Then(
   "the search box is called {string}",
-  async function (this: SpecWorld, name: string) {
+  async function (this: WebWorld, name: string) {
     const called = await this.browserPage
       .locator("#help-search-field")
       .getAttribute("aria-label");
@@ -312,12 +302,12 @@ const panelTitle = ".help-search-title";
 
 Then(
   "the panel's title is a second level heading",
-  async function (this: SpecWorld) {
+  async function (this: WebWorld) {
     assert.equal(await this.browserPage.locator(`h2${panelTitle}`).count(), 1);
   },
 );
 
-const sizeOf = (world: SpecWorld, selector: string): Promise<unknown> =>
+const sizeOf = (world: WebWorld, selector: string): Promise<unknown> =>
   world.browserPage.evaluate(
     `getComputedStyle(document.querySelector(${JSON.stringify(selector)})).fontSize`,
   );
@@ -328,7 +318,7 @@ const sections: Readonly<Record<string, string>> = {
 
 Then(
   "the heading {string} is as large as the panel's title",
-  async function (this: SpecWorld, heading: string) {
+  async function (this: WebWorld, heading: string) {
     const selector = sections[heading];
     assert.ok(selector !== undefined, `There is no heading ${heading}.`);
     const size = await sizeOf(this, selector);
@@ -341,7 +331,7 @@ Then(
 
 Then(
   "the heading of the subjects is not shown",
-  async function (this: SpecWorld) {
+  async function (this: WebWorld) {
     const box = await this.browserPage.locator("#subjects").boundingBox();
     assert.ok(
       box !== null,
@@ -353,7 +343,7 @@ Then(
 
 Then(
   "the page has a heading for the subjects",
-  async function (this: SpecWorld) {
+  async function (this: WebWorld) {
     assert.equal(await this.browserPage.locator("h2#subjects").count(), 1);
   },
 );
@@ -361,7 +351,7 @@ Then(
 // The card ---------------------------------------------------------------------------
 
 const styleOf = async (
-  world: SpecWorld,
+  world: WebWorld,
   selector: string,
   property: string,
 ): Promise<string> => {
@@ -376,7 +366,7 @@ const aSubjectCard = `${cards} li`;
 
 Then(
   "the popular questions are the colour of a subject card",
-  async function (this: SpecWorld) {
+  async function (this: WebWorld) {
     const card = await styleOf(this, aSubjectCard, "backgroundColor");
     assert.equal(
       await styleOf(this, "#popular-questions", "backgroundColor"),
@@ -390,7 +380,7 @@ Then(
 // it, so that the theme it is read in is the one the page is in.
 Then(
   "a subject card is the colour of the alternating rows of a list",
-  async function (this: SpecWorld) {
+  async function (this: WebWorld) {
     const rows = await this.browserPage.evaluate(
       "(() => { const row = document.createElement('div'); row.style.background = 'var(--surface)'; document.body.appendChild(row); const colour = getComputedStyle(row).backgroundColor; row.remove(); return colour; })()",
     );
@@ -401,7 +391,7 @@ Then(
 
 Then(
   "the popular questions have the corners of a subject card",
-  async function (this: SpecWorld) {
+  async function (this: WebWorld) {
     const corner = await styleOf(this, aSubjectCard, "borderTopLeftRadius");
     assert.notEqual(corner, "0px");
     // Whole at the top in its heading and at the bottom in its list, which are
@@ -428,21 +418,21 @@ Then(
 // The spacing ----------------------------------------------------------------------
 
 // What the page's own letters measure, which is what a rem is.
-const remOf = async (world: SpecWorld): Promise<number> =>
+const remOf = async (world: WebWorld): Promise<number> =>
   Number(
     await world.browserPage.evaluate(
       "parseFloat(getComputedStyle(document.documentElement).fontSize)",
     ),
   );
 
-const edgesOf = async (world: SpecWorld, selector: string) => {
+const edgesOf = async (world: WebWorld, selector: string) => {
   const box = await world.browserPage.locator(selector).first().boundingBox();
   assert.ok(box !== null, `${selector} is not on the page.`);
   return { top: box.y, bottom: box.y + box.height };
 };
 
 const assertOneRemApart = async (
-  world: SpecWorld,
+  world: WebWorld,
   below: string,
   above: string,
 ): Promise<void> => {
@@ -459,14 +449,14 @@ const assertOneRemApart = async (
 
 Then(
   "the popular questions are 1rem below the search box",
-  async function (this: SpecWorld) {
+  async function (this: WebWorld) {
     await assertOneRemApart(this, "#popular-questions", ".help-search");
   },
 );
 
 Then(
   "the subject cards are 1rem below the popular questions",
-  async function (this: SpecWorld) {
+  async function (this: WebWorld) {
     await assertOneRemApart(this, cards, popular);
   },
 );
@@ -477,7 +467,7 @@ const searchCard = ".help-search";
 
 Then(
   "the search box is the colour of a subject card",
-  async function (this: SpecWorld) {
+  async function (this: WebWorld) {
     assert.equal(
       await styleOf(this, searchCard, "backgroundColor"),
       await styleOf(this, aSubjectCard, "backgroundColor"),
@@ -487,7 +477,7 @@ Then(
 
 Then(
   "the search box has the corners of a subject card",
-  async function (this: SpecWorld) {
+  async function (this: WebWorld) {
     const corner = await styleOf(this, aSubjectCard, "borderTopLeftRadius");
     assert.notEqual(corner, "0px");
     for (const property of [
@@ -507,7 +497,7 @@ const black = "rgb(0, 0, 0)";
 
 // The card is found by its link's name inside the page, since a string handed to
 // an element is not given it (the outline's step found that out).
-const wordsOfCard = async (world: SpecWorld, subject: string) => {
+const wordsOfCard = async (world: WebWorld, subject: string) => {
   const read = await evaluateWith<string | undefined>(
     world.browserPage,
     // The subject reaches the page as data and is never spliced into code.
@@ -520,34 +510,34 @@ const wordsOfCard = async (world: SpecWorld, subject: string) => {
 
 Then(
   "the words under the title of the card {string} are black",
-  async function (this: SpecWorld, subject: string) {
+  async function (this: WebWorld, subject: string) {
     assert.equal(await wordsOfCard(this, subject), black);
   },
 );
 
 Then(
   "the words under the title of the card {string} are not black",
-  async function (this: SpecWorld, subject: string) {
+  async function (this: WebWorld, subject: string) {
     assert.notEqual(await wordsOfCard(this, subject), black);
   },
 );
 
 Then(
   "the heading {string} is black",
-  async function (this: SpecWorld, heading: string) {
+  async function (this: WebWorld, heading: string) {
     const selector = sections[heading];
     assert.ok(selector !== undefined, `There is no heading ${heading}.`);
     assert.equal(await styleOf(this, selector, "color"), black);
   },
 );
 
-Then("the panel's title is black", async function (this: SpecWorld) {
+Then("the panel's title is black", async function (this: WebWorld) {
   assert.equal(await styleOf(this, panelTitle, "color"), black);
 });
 
 Then(
   "the words typed in the search box are black",
-  async function (this: SpecWorld) {
+  async function (this: WebWorld) {
     assert.equal(await styleOf(this, "#help-search-field", "color"), black);
   },
 );
@@ -556,7 +546,7 @@ Then(
 // reader has chosen a theme of their own.
 Given(
   "the reader's browser asks for dark colours",
-  async function (this: SpecWorld) {
+  async function (this: WebWorld) {
     await this.browserPage.emulateMedia({ colorScheme: "dark" });
   },
 );
@@ -565,7 +555,7 @@ Given(
 
 Then(
   "the title of the page comes before the search box in the order of the page",
-  async function (this: SpecWorld) {
+  async function (this: WebWorld) {
     const before = await this.browserPage.evaluate(
       `(() => { const title = document.querySelector("h1"); const box = document.querySelector(".help-search"); return title !== null && box !== null && Boolean(title.compareDocumentPosition(box) & Node.DOCUMENT_POSITION_FOLLOWING); })()`,
     );
@@ -575,51 +565,47 @@ Then(
 
 Then(
   "the page has {int} first level heading",
-  async function (this: SpecWorld, count: number) {
+  async function (this: WebWorld, count: number) {
     assert.equal(await this.browserPage.locator("h1").count(), count);
   },
 );
 
 Given(
   "the reader's browser asks for light colours",
-  async function (this: SpecWorld) {
+  async function (this: WebWorld) {
     await this.browserPage.emulateMedia({ colorScheme: "light" });
   },
 );
 
 // Another page --------------------------------------------------------------------
 
-const dist = join(import.meta.dirname, "..", "..", "..", "..", "dist", "help");
-
-// The site with one page of the help added to the build's own: a page that gives
-// its headings the first page's bookmarks, with a list after one, which is what
-// the cards are made of there.
-const sites = new WeakMap<SpecWorld, string>();
+// The site told to read the help from a folder of the scenario's own, with one
+// page in it: a page that gives its headings the first page's bookmarks, with a
+// list after one, which is what the cards are made of there.
+const sites = new WeakMap<WebWorld, string>();
 
 Given(
   "a page of the help that uses the bookmarks of the first page",
-  async function (this: SpecWorld) {
-    const built = helpLibraryIn(dist);
-    const help: HelpLibrary = {
-      image: built.image,
-      page: (tag, name) =>
-        name === "borrowed"
-          ? Promise.resolve({
-              title: "Borrowed",
-              html: `<h1>Borrowed</h1>\n<h2 id="subjects">Subjects</h2>\n<ul>\n<li>\n<p><a href="/help">One</a></p>\n<p>Words.</p>\n</li>\n</ul>`,
-              headings: ["Borrowed", "Subjects"],
-              text: "Words.",
-            })
-          : built.page(tag, name),
-    };
-    sites.set(
-      this,
-      await anApplicationWithHelpInTheScenariosLanguages(this, help),
+  async function (this: WebWorld) {
+    const folder = await mkdtemp(join(tmpdir(), "croquet-help-"));
+    made.push(folder);
+    await mkdir(join(folder, "en"), { recursive: true });
+    await writeFile(
+      join(folder, "en", "borrowed.json"),
+      JSON.stringify({
+        title: "Borrowed",
+        html: `<h1>Borrowed</h1>\n<h2 id="subjects">Subjects</h2>\n<ul>\n<li>\n<p><a href="/help">One</a></p>\n<p>Words.</p>\n</li>\n</ul>`,
+        headings: ["Borrowed", "Subjects"],
+        text: "Words.",
+      }),
     );
+    const { baseUrl } = await siteTold({ TEST_HELP_DIRECTORY: folder });
+    this.baseUrl = baseUrl;
+    sites.set(this, baseUrl);
   },
 );
 
-When("that page is opened in the browser", async function (this: SpecWorld) {
+When("that page is opened in the browser", async function (this: WebWorld) {
   const site = sites.get(this);
   assert.ok(site !== undefined, "No site was made.");
   await this.browserPage.goto(`${site}/help/borrowed`);
@@ -627,7 +613,7 @@ When("that page is opened in the browser", async function (this: SpecWorld) {
 
 Then(
   "its heading {string} is shown",
-  async function (this: SpecWorld, words: string) {
+  async function (this: WebWorld, words: string) {
     const box = await this.browserPage
       .locator("h2#subjects", { hasText: words })
       .boundingBox();
@@ -636,6 +622,13 @@ Then(
   },
 );
 
-Then("its list is not laid out as cards", async function (this: SpecWorld) {
+Then("its list is not laid out as cards", async function (this: WebWorld) {
   assert.notEqual(await styleOf(this, "#subjects + ul", "display"), "grid");
+});
+
+// The folders the scenarios made are taken away with the run.
+const made: string[] = [];
+
+AfterAll(async () => {
+  for (const folder of made) await rm(folder, { recursive: true, force: true });
 });

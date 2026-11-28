@@ -130,6 +130,13 @@ export interface Config {
    * be found, which the help as it is written cannot give them.
    */
   readonly testHelpSearchDirectory: string | undefined;
+  /**
+   * Where the pages of the help are read from, where the site has the test
+   * control, in place of the help the build wrote. Left out, it is what the
+   * build wrote. It is for scenarios that need a page of the help that is not
+   * written, such as one that borrows the bookmarks of the first page.
+   */
+  readonly testHelpDirectory: string | undefined;
   /** Where the world rankings keep each sport's list: their own site unless told. */
   readonly worldRankingAddresses: Readonly<Record<"ac" | "gc", string>>;
   /** How long a list is waited for, in milliseconds. */
@@ -600,6 +607,10 @@ export const loadConfig = (env: NodeJS.ProcessEnv = process.env): Config => {
       testControlToken === undefined
         ? undefined
         : env["TEST_HELP_SEARCH_DIRECTORY"]?.trim() || undefined,
+    testHelpDirectory:
+      testControlToken === undefined
+        ? undefined
+        : env["TEST_HELP_DIRECTORY"]?.trim() || undefined,
   };
 };
 

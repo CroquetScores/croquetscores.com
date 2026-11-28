@@ -259,3 +259,21 @@ Then(
     assert.equal(configOf(this).testHelpSearchDirectory, undefined);
   },
 );
+
+Given(
+  "the help is said to be read from {string}",
+  function (this: SpecWorld, folder: string) {
+    startingOf(this).settings["TEST_HELP_DIRECTORY"] = folder;
+  },
+);
+
+Then(
+  "the help is read from {string}",
+  function (this: SpecWorld, folder: string) {
+    assert.equal(configOf(this).testHelpDirectory, folder);
+  },
+);
+
+Then("the help is read where the build wrote it", function (this: SpecWorld) {
+  assert.equal(configOf(this).testHelpDirectory, undefined);
+});

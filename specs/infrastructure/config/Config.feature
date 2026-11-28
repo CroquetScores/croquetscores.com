@@ -257,3 +257,23 @@ Feature: The settings the site is started with
       And the help is said to be searched in "a-folder-of-pages"
       When the settings are loaded
       Then the help is searched where the build wrote it
+
+  Rule: The folder the help is read from can be set only for a site that has the test control
+
+    A scenario about a page of the help that is not written needs a folder of
+    its own to read it from. Told to a site with no test control it would let
+    whoever can set the site's settings choose what the help says, so it is
+    ignored there, and the help the build wrote is read.
+
+    Scenario: A site told where to read the help, with the test control, reads there
+      Given the administrator's email address is "administrator@example.com"
+      And the test control is on for a database the specs made
+      And the help is said to be read from "a-folder-of-pages"
+      When the settings are loaded
+      Then the help is read from "a-folder-of-pages"
+
+    Scenario: A site told where to read the help, with no test control, reads the help as written
+      Given the administrator's email address is "administrator@example.com"
+      And the help is said to be read from "a-folder-of-pages"
+      When the settings are loaded
+      Then the help is read where the build wrote it
