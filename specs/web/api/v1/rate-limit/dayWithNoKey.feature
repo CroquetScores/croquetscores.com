@@ -1,10 +1,11 @@
 Feature: A caller with no key has a day's allowance
 
   A caller with no key may ask the public API for 500 requests a day, counted
-  by address (`rateLimit.feature` in `specs/web` holds the rest of the limits).
+  by address (`rateLimit.feature` beside this one holds the rest of the limits).
   The minute's allowance stops such a caller long before a day's, so a site
   started as it is run cannot show the day's allowance being used up: this
-  starts the limit with a smaller day's allowance, to see it held to.
+  tells the site a smaller day's allowance, as a site that has the test control
+  may be told (`Config.feature`), to see it held to.
 
   Scenario: A caller with no key that has used its day is told to wait
     Given the API allows a caller with no key 3 requests a day

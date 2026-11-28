@@ -298,3 +298,40 @@ Feature: The settings the site is started with
       And emails are said to be written in "a-folder-of-emails"
       When the settings are loaded
       Then emails are written where the site writes them
+
+  Rule: The day's allowance of a caller with no key can be set only for a site that has the test control
+
+    The minute's allowance stops a caller long before a day's, so a site run as
+    it is run cannot show the day's being used up. A scenario that means to see
+    it held to tells the site a smaller one. Told to a site with no test control
+    it would let whoever can set the site's settings loosen a limit, so it is
+    ignored there, and the usual allowance is held to. A number that is not one
+    above none would be passed on as one, so it stops the site starting.
+
+    Scenario: A site told a day's allowance, with the test control, holds callers to it
+      Given the administrator's email address is "administrator@example.com"
+      And the test control is on for a database the specs made
+      And a caller with no key is said to be allowed "3" requests a day
+      When the settings are loaded
+      Then a caller with no key is allowed 3 requests a day
+
+    Scenario: A site told a day's allowance, with no test control, holds callers to the usual
+      Given the administrator's email address is "administrator@example.com"
+      And a caller with no key is said to be allowed "3" requests a day
+      When the settings are loaded
+      Then a caller with no key is allowed the usual requests a day
+
+    Scenario Outline: A day's allowance that is not a whole number above none does not start the site
+      Given the administrator's email address is "administrator@example.com"
+      And the test control is on for a database the specs made
+      And a caller with no key is said to be allowed "<written>" requests a day
+      When the settings are loaded
+      Then they are refused
+      And the refusal names the setting "TEST_API_REQUESTS_A_DAY_WITH_NO_KEY"
+
+      Examples:
+        | written |
+        | 0       |
+        | -3      |
+        | 2.5     |
+        | many    |

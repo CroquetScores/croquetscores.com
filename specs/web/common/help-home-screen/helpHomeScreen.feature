@@ -19,16 +19,21 @@ Feature: The help tells a reader with an iPhone how to put the site on their hom
   bookmarks, so that a link to a part of it is not a link to the top of the
   page and nobody is told why.
 
+  These scenarios ask the running site for the help as the build wrote it. A
+  language that has not written a page is shown the English one, so what each
+  language is asked for is the page in that language, and the page says which
+  language it is written in.
+
   Rule: The help for readers has a page about the home screen, in every language
 
     Scenario: Each language has the page
       Given the help of every language
-      When the page "readers/home-screen" of each is converted
+      When the page "readers/home-screen" of each is read
       Then each has a title
 
     Scenario Outline: Each language bookmarks the <bookmark> section
       Given the help of every language
-      When the page "readers/home-screen" of each is converted
+      When the page "readers/home-screen" of each is read
       Then each has the bookmark "<bookmark>"
 
       Examples:
@@ -42,7 +47,7 @@ Feature: The help tells a reader with an iPhone how to put the site on their hom
 
     Scenario: Each language's first page for readers leads to it
       Given the help of every language
-      When the page "readers/index" of each is converted
+      When the page "readers" of each is read
       Then each links to "/help/readers/home-screen"
 
     Scenario: The page is opened by its address
@@ -66,70 +71,69 @@ Feature: The help tells a reader with an iPhone how to put the site on their hom
     offer it, and Firefox is not, since that is not known.
 
     Scenario: The page says to open the site in Safari
-      When the English page "readers/home-screen" is converted
+      When the English page "readers/home-screen" is read
       Then the section "on-an-iphone" says "Safari"
 
     Scenario: The page says to press Share
-      When the English page "readers/home-screen" is converted
+      When the English page "readers/home-screen" is read
       Then the section "on-an-iphone" says "Share"
 
     Scenario: The page says to press Add to Home Screen
-      When the English page "readers/home-screen" is converted
+      When the English page "readers/home-screen" is read
       Then the section "on-an-iphone" says "Add to Home Screen"
 
     Scenario: The page says to press Add
-      When the English page "readers/home-screen" is converted
+      When the English page "readers/home-screen" is read
       Then the section "on-an-iphone" says "Add"
 
     Scenario: The steps are in the order they are done
-      When the English page "readers/home-screen" is converted
+      When the English page "readers/home-screen" is read
       Then the section "on-an-iphone" says "Share" before "Add to Home Screen"
 
     Scenario: The page says the other browsers on an iPhone can do it
-      When the English page "readers/home-screen" is converted
+      When the English page "readers/home-screen" is read
       Then the section "on-an-iphone" says "iOS 16.4"
 
     Scenario: The page does not promise it of a browser not known to offer it
-      When the English page "readers/home-screen" is converted
+      When the English page "readers/home-screen" is read
       Then the section "on-an-iphone" does not say "Firefox"
 
     Scenario: The page says where the Share button is on an iPad
-      When the English page "readers/home-screen" is converted
+      When the English page "readers/home-screen" is read
       Then the section "on-an-ipad" says "top"
 
   Rule: The page says what the reader will have
 
     Scenario: The page says the site opens without the browser's controls
-      When the English page "readers/home-screen" is converted
+      When the English page "readers/home-screen" is read
       Then the help page says "without the browser's address bar"
 
     Scenario: The page says the site still needs a connection
-      When the English page "readers/home-screen" is converted
+      When the English page "readers/home-screen" is read
       Then the help page says "needs a connection"
 
     Scenario: The page says the site gets an icon
-      When the English page "readers/home-screen" is converted
+      When the English page "readers/home-screen" is read
       Then the help page says "icon"
 
     Scenario: The page says a try website cannot be put there
-      When the English page "readers/home-screen" is converted
+      When the English page "readers/home-screen" is read
       Then the help page says "try website"
 
   Rule: The page says what to do on other phones, and when there is no option
 
     Scenario: The page says an Android phone offers the button
-      When the English page "readers/home-screen" is converted
+      When the English page "readers/home-screen" is read
       Then the section "on-other-phones" says "Install"
 
     Scenario: The page says an Android phone's menu has it too
-      When the English page "readers/home-screen" is converted
+      When the English page "readers/home-screen" is read
       Then the section "on-other-phones" says "menu"
 
     Scenario: The page says what to do if the option is not there
-      When the English page "readers/home-screen" is converted
+      When the English page "readers/home-screen" is read
       Then the section "if-there-is-no-option" says "reading in a private window"
 
-  @postgres
   Rule: A reader who asks in their own words finds the page
 
     Readers do not ask for the home screen. They ask how to install the app, or

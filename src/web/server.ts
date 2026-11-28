@@ -2291,6 +2291,10 @@ export const buildApplication = async (
   await server.register(apiV1, {
     prefix: "/api/v1",
     advantageGolfCroquet: config.advantageGolfCroquet,
+    // Told only to a site that has the test control, and otherwise the usual.
+    ...(config.testRequestsADayWithNoKey === undefined
+      ? {}
+      : { requestsADayWithNoKey: config.testRequestsADayWithNoKey }),
   });
   await server.register(apiSite, {
     prefix: "/api/site",

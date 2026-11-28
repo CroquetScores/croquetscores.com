@@ -298,3 +298,24 @@ Then(
     assert.equal(configOf(this).testEmailFolder, undefined);
   },
 );
+
+Given(
+  "a caller with no key is said to be allowed {string} requests a day",
+  function (this: SpecWorld, written: string) {
+    startingOf(this).settings["TEST_API_REQUESTS_A_DAY_WITH_NO_KEY"] = written;
+  },
+);
+
+Then(
+  "a caller with no key is allowed {int} requests a day",
+  function (this: SpecWorld, allowed: number) {
+    assert.equal(configOf(this).testRequestsADayWithNoKey, allowed);
+  },
+);
+
+Then(
+  "a caller with no key is allowed the usual requests a day",
+  function (this: SpecWorld) {
+    assert.equal(configOf(this).testRequestsADayWithNoKey, undefined);
+  },
+);

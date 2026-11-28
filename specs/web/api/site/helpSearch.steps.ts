@@ -33,7 +33,7 @@ interface Found {
 // the last asking was answered with.
 interface Scene {
   /** Where the pages the scenario wrote are, as the build writes them. */
-  readonly folder: string;
+  readonly folder: string | undefined;
   tag: string | undefined;
   signedIn: boolean;
   question: string | undefined;
@@ -72,6 +72,22 @@ Given("a site with help pages", async function (this: WebWorld) {
   });
 });
 
+// The help as the build wrote it, for a scenario that is about what the help
+// says and not about how it is searched.
+Given("a site with the English help as written", function (this: WebWorld) {
+  scenes.set(this, {
+    folder: undefined,
+    tag: undefined,
+    signedIn: false,
+    question: undefined,
+    body: undefined,
+    site: undefined,
+    status: undefined,
+    error: undefined,
+    results: undefined,
+  });
+});
+
 // A page as the build writes it: a file of its own beneath its language's
 // folder, holding what is searched of it.
 Given(
@@ -83,7 +99,9 @@ Given(
     title: string,
     text: string,
   ) {
-    const file = join(sceneOf(this).folder, tagOf(folder), `${name}.json`);
+    const root = sceneOf(this).folder;
+    assert.ok(root !== undefined, "This site reads the help as written.");
+    const file = join(root, tagOf(folder), `${name}.json`);
     await mkdir(dirname(file), { recursive: true });
     await writeFile(file, JSON.stringify({ title, headings: [], text }));
   },
@@ -94,6 +112,11 @@ Given(
 const siteOf = async (world: WebWorld): Promise<string> => {
   const scene = sceneOf(world);
   if (scene.site !== undefined) return scene.site;
+  // Told no folder, the site searches the help the build wrote, as it is run.
+  if (scene.folder === undefined) {
+    scene.site = world.baseUrl!;
+    return scene.site;
+  }
   scene.site = (
     await siteTold({ TEST_HELP_SEARCH_DIRECTORY: scene.folder })
   ).baseUrl;

@@ -6,6 +6,9 @@ Feature: The site can be read in Norwegian
   This is about Norwegian itself: that the site offers it, and that what it says
   in it is the whole of what it says in English.
 
+  Only the catalogue is here, which is read as a file. What the site does with
+  it is asked of the running site, in `specs/web/languages/norwegian`.
+
   Rule: Norwegian has words for everything English has
 
     A word missing from the Norwegian catalogue is said in English instead, so a
@@ -30,58 +33,3 @@ Feature: The site can be read in Norwegian
       And the Norwegian catalogue
       Then every entry in Norwegian fills in the same things as its English one
 
-  Rule: The site offers Norwegian
-
-    Every other scenario runs the site with English and the test locale, so
-    that it can prove every word came from a catalogue. These run it with the
-    languages it is served with, which is the only way to see that Norwegian is
-    among them.
-
-    @browser @postgres
-    Scenario: A browser asking for Norwegian gets it
-      Given a viewport 1200 pixels wide
-      And a site offering the languages it is served with
-      And a browser that asks for "nb"
-      When the home page is opened
-      Then the page is in "nb"
-
-    @browser @postgres
-    Scenario: A regional form of Norwegian gets Norwegian
-      Given a viewport 1200 pixels wide
-      And a site offering the languages it is served with
-      And a browser that asks for "nb-NO"
-      When the home page is opened
-      Then the page is in "nb"
-
-    @browser @postgres
-    Scenario: A browser asking for neither still gets English
-      Given a viewport 1200 pixels wide
-      And a site offering the languages it is served with
-      And a browser that asks for "ga"
-      When the home page is opened
-      Then the page is in "en"
-
-    @browser @postgres
-    Scenario: The site's bars are in Norwegian
-      Given a viewport 1200 pixels wide
-      And a site offering the languages it is served with
-      And a browser that asks for "nb"
-      When the home page is opened
-      Then the link "Hjelp" is visible
-
-    @browser @postgres
-    Scenario: The footer offers Norwegian by its own name
-      Given a viewport 1200 pixels wide
-      And a site offering the languages it is served with
-      And a browser that asks for "en"
-      When the home page is opened
-      Then the language "nb" is offered as "Norsk bokmål"
-
-    @browser @postgres
-    Scenario: Choosing Norwegian
-      Given a viewport 1200 pixels wide
-      And a site offering the languages it is served with
-      And a browser that asks for "en"
-      And the home page is open
-      When the language "nb" is chosen
-      Then the page is in "nb"

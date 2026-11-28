@@ -126,3 +126,43 @@ Then(
     );
   },
 );
+
+// What the page says about the way it is read, which a browser lays the whole
+// page out by.
+const direction = (world: WebWorld): Promise<string> =>
+  world.browserPage.evaluate<string>("document.documentElement.dir");
+
+Then("the page reads from right to left", async function (this: WebWorld) {
+  assert.equal(await direction(this), "rtl");
+});
+
+Then("the page reads from left to right", async function (this: WebWorld) {
+  assert.notEqual(await direction(this), "rtl");
+});
+
+// Said on each language in the list, so that its name reads the way its own
+// language does whichever way the page around it is read.
+const offeredReading = async (
+  world: WebWorld,
+  tag: string,
+): Promise<string | null> => {
+  const offered = world.browserPage.locator(
+    `form.language select option[value=${JSON.stringify(tag)}]`,
+  );
+  assert.equal(await offered.count(), 1, `${tag} is not offered.`);
+  return offered.getAttribute("dir");
+};
+
+Then(
+  "the language {string} is offered reading from right to left",
+  async function (this: WebWorld, tag: string) {
+    assert.equal(await offeredReading(this, tag), "rtl");
+  },
+);
+
+Then(
+  "the language {string} is offered reading from left to right",
+  async function (this: WebWorld, tag: string) {
+    assert.equal(await offeredReading(this, tag), "ltr");
+  },
+);

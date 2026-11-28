@@ -7,6 +7,9 @@ Feature: The site can be read in Egyptian Arabic
   says in it is the whole of what it says in English, and that a page in it is
   laid out the way Arabic is read.
 
+  Only the catalogue is here, which is read as a file. What the site does with
+  it is asked of the running site, in `specs/web/languages/egyptian`.
+
   Rule: Egyptian has words for everything English has
 
     A word missing from the Egyptian catalogue is said in English instead, so a
@@ -31,105 +34,3 @@ Feature: The site can be read in Egyptian Arabic
       And the Egyptian catalogue
       Then every entry in Egyptian fills in the same things as its English one
 
-  Rule: The site offers Egyptian
-
-    Every other scenario runs the site with English and the test locale, so
-    that it can prove every word came from a catalogue. These run it with the
-    languages it is served with, which is the only way to see that Egyptian is
-    among them.
-
-    @browser @postgres
-    Scenario: A browser asking for Egyptian gets it
-      Given a viewport 1200 pixels wide
-      And a site offering the languages it is served with
-      And a browser that asks for "ar-EG"
-      When the home page is opened
-      Then the page is in "ar-EG"
-
-    @browser @postgres
-    Scenario: A browser asking for Arabic without a country gets Egyptian
-      Given a viewport 1200 pixels wide
-      And a site offering the languages it is served with
-      And a browser that asks for "ar"
-      When the home page is opened
-      Then the page is in "ar-EG"
-
-    @browser @postgres
-    Scenario: A browser asking for Arabic as another country writes it gets Egyptian
-      Given a viewport 1200 pixels wide
-      And a site offering the languages it is served with
-      And a browser that asks for "ar-SA"
-      When the home page is opened
-      Then the page is in "ar-EG"
-
-    @browser @postgres
-    Scenario: A browser asking for neither still gets English
-      Given a viewport 1200 pixels wide
-      And a site offering the languages it is served with
-      And a browser that asks for "ga"
-      When the home page is opened
-      Then the page is in "en"
-
-    @browser @postgres
-    Scenario: The site's bars are in Egyptian
-      Given a viewport 1200 pixels wide
-      And a site offering the languages it is served with
-      And a browser that asks for "ar-EG"
-      When the home page is opened
-      Then the link "المساعدة" is visible
-
-    @browser @postgres
-    Scenario: The footer offers Egyptian by its own name
-      Given a viewport 1200 pixels wide
-      And a site offering the languages it is served with
-      And a browser that asks for "en"
-      When the home page is opened
-      Then the language "ar-EG" is offered as "العربية (مصر)"
-
-    @browser @postgres
-    Scenario: Choosing Egyptian
-      Given a viewport 1200 pixels wide
-      And a site offering the languages it is served with
-      And a browser that asks for "en"
-      And the home page is open
-      When the language "ar-EG" is chosen
-      Then the page is in "ar-EG"
-
-  Rule: Egyptian is written from right to left
-
-    Arabic reads right to left, so a page in it says so. Without that, the
-    browser lays the page out from left to right and sets the punctuation of an
-    Arabic sentence on the wrong end of it, so everything on the page comes out
-    reversed.
-
-    @browser @postgres
-    Scenario: A page in Egyptian reads from right to left
-      Given a viewport 1200 pixels wide
-      And a site offering the languages it is served with
-      And a browser that asks for "ar-EG"
-      When the home page is opened
-      Then the page reads from right to left
-
-    @browser @postgres
-    Scenario: The list of languages says which way Egyptian is read
-      Given a viewport 1200 pixels wide
-      And a site offering the languages it is served with
-      And a browser that asks for "en"
-      When the home page is opened
-      Then the language "ar-EG" is offered reading from right to left
-
-    @browser @postgres
-    Scenario: The list of languages says which way English is read
-      Given a viewport 1200 pixels wide
-      And a site offering the languages it is served with
-      And a browser that asks for "ar-EG"
-      When the home page is opened
-      Then the language "en" is offered reading from left to right
-
-    @browser @postgres
-    Scenario: A page in English reads from left to right
-      Given a viewport 1200 pixels wide
-      And a site offering the languages it is served with
-      And a browser that asks for "en"
-      When the home page is opened
-      Then the page reads from left to right
