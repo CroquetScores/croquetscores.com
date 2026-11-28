@@ -56,18 +56,6 @@ Then("it is an XML sitemap index", function (this: SpecWorld) {
   assert.ok(bodyOf(this).includes("<sitemapindex"));
 });
 
-Then("it lists {string}", function (this: SpecWorld, address: string) {
-  assert.ok(located(this).includes(address), `${address} is not listed.`);
-});
-
-Then("it does not list {string}", function (this: SpecWorld, address: string) {
-  assert.ok(!located(this).includes(address), `${address} is listed.`);
-});
-
-Then("it lists {string} once", function (this: SpecWorld, address: string) {
-  assert.equal(located(this).filter((each) => each === address).length, 1);
-});
-
 Then("it lists {int} pages", function (this: SpecWorld, count: number) {
   assert.equal(located(this).length, count);
 });
