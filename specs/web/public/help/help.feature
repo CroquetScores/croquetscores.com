@@ -8,8 +8,11 @@ Feature: The help is read in the language the site is shown in
   Where the help has not been written in that language, or not that page of
   it, the reader is shown the English page rather than none.
 
-  Scenarios here read pages and nothing more, so none need a browser or a
-  database.
+  Scenarios here read pages and nothing more, so none need a browser. They ask
+  the running site, and where a help that lacks a page or a picture is wanted
+  they tell it where to read its help from, as a site that has the test control
+  may be told (`Config.feature`), with a folder that has just the pages and
+  pictures the scenario is about.
 
   Rule: A page is shown in the language of the site
 
@@ -65,8 +68,8 @@ Feature: The help is read in the language the site is shown in
 
     Scenario: A page missing from a language
       Given the reader has chosen Welsh
-      And the help has no Welsh page "tournament-managers/standard-tournament/players"
-      When the help page "tournament-managers/standard-tournament/players" is opened
+      And the help has the page "players" only in English
+      When the help page "players" is opened
       Then the page is in English
 
   Rule: The links and pictures of a page lead somewhere
@@ -91,19 +94,20 @@ Feature: The help is read in the language the site is shown in
 
     Scenario: A page in the reader's language shows pictures in it
       Given the reader has chosen Welsh
-      When the help page "tournament-managers/standard-tournament/players" is opened
+      And the help has the page "players" in English and in Welsh, each with a picture of its own
+      When the help page "players" is opened
       Then the first picture on the page is the Welsh one
 
     Scenario: A picture not made for the language is the English one
       Given the reader has chosen Welsh
-      And the help has no Welsh picture "tournament-managers/standard-tournament/players-tab.png"
-      When the help page "tournament-managers/standard-tournament/players" is opened
+      And the help has the page "players" in English and in Welsh, with a picture made only in English
+      When the help page "players" is opened
       Then the first picture on the page is the English one
 
     Scenario: A page shown in English shows English pictures
       Given the reader has chosen Welsh
-      And the help has no Welsh page "tournament-managers/standard-tournament/players"
-      When the help page "tournament-managers/standard-tournament/players" is opened
+      And the help has the page "players" only in English
+      When the help page "players" is opened
       Then the first picture on the page is the English one
 
     Scenario: A picture is checked again rather than kept
