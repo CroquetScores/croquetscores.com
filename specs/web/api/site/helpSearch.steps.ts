@@ -73,20 +73,28 @@ Given("a site with help pages", async function (this: WebWorld) {
 });
 
 // The help as the build wrote it, for a scenario that is about what the help
-// says and not about how it is searched.
-Given("a site with the English help as written", function (this: WebWorld) {
-  scenes.set(this, {
-    folder: undefined,
-    tag: undefined,
-    signedIn: false,
-    question: undefined,
-    body: undefined,
-    site: undefined,
-    status: undefined,
-    error: undefined,
-    results: undefined,
-  });
-});
+// says and not about how it is searched. A site is started for it, told no
+// folder of pages to search, since the index of what is searched is kept in the
+// run's one database, and a scenario that searched pages of its own has left
+// them in it. Starting a site makes the index again from the help it reads, so
+// the help as written is what is found, whatever was searched before.
+Given(
+  "a site with the English help as written",
+  async function (this: WebWorld) {
+    this.baseUrl = (await siteTold({ TEST_HELP_SEARCH_DIRECTORY: "" })).baseUrl;
+    scenes.set(this, {
+      folder: undefined,
+      tag: undefined,
+      signedIn: false,
+      question: undefined,
+      body: undefined,
+      site: undefined,
+      status: undefined,
+      error: undefined,
+      results: undefined,
+    });
+  },
+);
 
 // A page as the build writes it: a file of its own beneath its language's
 // folder, holding what is searched of it.

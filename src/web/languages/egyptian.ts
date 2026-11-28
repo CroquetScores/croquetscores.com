@@ -715,7 +715,6 @@ export const egyptian: Language = {
     "WorldRankingLists.Unreachable": "ما قدرناش نوصل لموقع التصنيف العالمي.",
     "WorldRankingLists.Unreadable":
       "القايمة مش مكتوبة بالشكل اللي التصنيف العالمي بيكتب بيه قوايمه: فيه سطر مش مفهوم، أو مفيهاش حد، أو مش مكتوبة بـ UTF-8.",
-    // The documents the import from the old sites refused, and the page of one.
     "admin.countries.title": "الدول",
     "admin.countries.none": "مفيش بطولة بتتلعب في دولة القوايم مش ذاكراها",
     "admin.countries.oldSite": "الموقع القديم",

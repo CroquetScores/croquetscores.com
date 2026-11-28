@@ -1,4 +1,5 @@
-// What every request under /api/v1 is counted against (rateLimit.feature).
+// What every request under /api/v1 is counted against (rateLimit.feature, and
+// dayWithNoKey.feature for the day's allowance of a caller with no key).
 //
 // Two counts are made, each in a scope of its own, since the plugin keeps one
 // count and one allowance for each time it is registered: a day's and a

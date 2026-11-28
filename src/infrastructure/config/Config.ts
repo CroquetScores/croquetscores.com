@@ -8,7 +8,7 @@ import {
   defaultWaitMilliseconds,
   worldRankingAddresses,
 } from "../services/WorldRankingWebsite.js";
-import { existsSync } from "node:fs";
+import { existsSync, statSync } from "node:fs";
 import { isIP } from "node:net";
 
 import { EmailAddress } from "../../domain/aggregates/accounts/value-objects/EmailAddress.js";
@@ -182,6 +182,28 @@ const testVersionOf = (
     return undefined;
   }
   return Number(said);
+};
+
+// A folder the specs say, which has to be one, so that a name mistyped stops the
+// site starting and says which setting it was, rather than a site with an empty
+// help or its emails written somewhere nobody looks. A folder emails are written
+// in need not be there yet: it is made when the first is sent.
+const testFolderOf = (
+  setting: string,
+  written: string | undefined,
+  problems: string[],
+  options: { readonly mayBeMissing?: boolean } = {},
+): string | undefined => {
+  const said = written?.trim();
+  if (said === undefined || said === "") return undefined;
+  const there = existsSync(said);
+  if (there ? !statSync(said).isDirectory() : options.mayBeMissing !== true) {
+    problems.push(
+      `${setting} must be a folder${there ? "" : " that is there"}, not ${JSON.stringify(said)}.`,
+    );
+    return undefined;
+  }
+  return said;
 };
 
 // A whole number of requests above none, or nothing said. Anything else stops
@@ -604,6 +626,28 @@ export const loadConfig = (env: NodeJS.ProcessEnv = process.env): Config => {
           env["TEST_API_REQUESTS_A_DAY_WITH_NO_KEY"],
           problems,
         );
+  const testHelpSearchDirectory =
+    testControlToken === undefined
+      ? undefined
+      : testFolderOf(
+          "TEST_HELP_SEARCH_DIRECTORY",
+          env["TEST_HELP_SEARCH_DIRECTORY"],
+          problems,
+        );
+  const testHelpDirectory =
+    testControlToken === undefined
+      ? undefined
+      : testFolderOf(
+          "TEST_HELP_DIRECTORY",
+          env["TEST_HELP_DIRECTORY"],
+          problems,
+        );
+  const testEmailFolder =
+    testControlToken === undefined
+      ? undefined
+      : testFolderOf("TEST_EMAIL_FOLDER", env["TEST_EMAIL_FOLDER"], problems, {
+          mayBeMissing: true,
+        });
   const googleEndpoints =
     testControlToken === undefined
       ? googlesOwnEndpoints
@@ -641,19 +685,10 @@ export const loadConfig = (env: NodeJS.ProcessEnv = process.env): Config => {
     googleEndpoints,
     testSiteVersion:
       testControlToken === undefined ? undefined : testSiteVersion,
-    testHelpSearchDirectory:
-      testControlToken === undefined
-        ? undefined
-        : env["TEST_HELP_SEARCH_DIRECTORY"]?.trim() || undefined,
-    testHelpDirectory:
-      testControlToken === undefined
-        ? undefined
-        : env["TEST_HELP_DIRECTORY"]?.trim() || undefined,
+    testHelpSearchDirectory,
+    testHelpDirectory,
     testRequestsADayWithNoKey,
-    testEmailFolder:
-      testControlToken === undefined
-        ? undefined
-        : env["TEST_EMAIL_FOLDER"]?.trim() || undefined,
+    testEmailFolder,
   };
 };
 

@@ -770,7 +770,6 @@ export const portuguese: Language = {
       "Não foi possível acessar o site do ranking mundial.",
     "WorldRankingLists.Unreadable":
       "A lista não está no formato usado pelo ranking mundial: uma linha dela não pôde ser lida, ela não tem ninguém ou não está escrita em UTF-8.",
-    // The documents the import from the old sites refused, and the page of one.
     "admin.countries.title": "Países",
     "admin.countries.none":
       "Nenhum torneio é jogado num país que as listas não citam",

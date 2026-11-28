@@ -248,15 +248,24 @@ Feature: The settings the site is started with
     Scenario: A site told where to search the help, with the test control, searches there
       Given the administrator's email address is "administrator@example.com"
       And the test control is on for a database the specs made
-      And the help is said to be searched in "a-folder-of-pages"
+      And a folder the specs made
+      And the help is said to be searched in that folder
       When the settings are loaded
-      Then the help is searched in "a-folder-of-pages"
+      Then the help is searched in that folder
 
     Scenario: A site told where to search the help, with no test control, searches the help as written
       Given the administrator's email address is "administrator@example.com"
-      And the help is said to be searched in "a-folder-of-pages"
+      And the help is said to be searched in a folder that is not there
       When the settings are loaded
       Then the help is searched where the build wrote it
+
+    Scenario: A folder to search the help in that is not there does not start the site
+      Given the administrator's email address is "administrator@example.com"
+      And the test control is on for a database the specs made
+      And the help is said to be searched in a folder that is not there
+      When the settings are loaded
+      Then they are refused
+      And the refusal names the setting "TEST_HELP_SEARCH_DIRECTORY"
 
   Rule: The folder the help is read from can be set only for a site that has the test control
 
@@ -268,15 +277,24 @@ Feature: The settings the site is started with
     Scenario: A site told where to read the help, with the test control, reads there
       Given the administrator's email address is "administrator@example.com"
       And the test control is on for a database the specs made
-      And the help is said to be read from "a-folder-of-pages"
+      And a folder the specs made
+      And the help is said to be read from that folder
       When the settings are loaded
-      Then the help is read from "a-folder-of-pages"
+      Then the help is read from that folder
 
     Scenario: A site told where to read the help, with no test control, reads the help as written
       Given the administrator's email address is "administrator@example.com"
-      And the help is said to be read from "a-folder-of-pages"
+      And the help is said to be read from a folder that is not there
       When the settings are loaded
       Then the help is read where the build wrote it
+
+    Scenario: A folder to read the help from that is not there does not start the site
+      Given the administrator's email address is "administrator@example.com"
+      And the test control is on for a database the specs made
+      And the help is said to be read from a folder that is not there
+      When the settings are loaded
+      Then they are refused
+      And the refusal names the setting "TEST_HELP_DIRECTORY"
 
   Rule: The folder the emails are written in can be set only for a site that has the test control
 
@@ -289,13 +307,29 @@ Feature: The settings the site is started with
     Scenario: A site told where to write its emails, with the test control, writes them there
       Given the administrator's email address is "administrator@example.com"
       And the test control is on for a database the specs made
-      And emails are said to be written in "a-folder-of-emails"
+      And a folder the specs made
+      And emails are said to be written in that folder
       When the settings are loaded
-      Then emails are written in "a-folder-of-emails"
+      Then emails are written in that folder
+
+    Scenario: A folder to write emails in that is not there yet is made when the first is sent
+      Given the administrator's email address is "administrator@example.com"
+      And the test control is on for a database the specs made
+      And emails are said to be written in a folder that is not there
+      When the settings are loaded
+      Then emails are written in that folder
+
+    Scenario: A place to write emails that is a file and not a folder does not start the site
+      Given the administrator's email address is "administrator@example.com"
+      And the test control is on for a database the specs made
+      And emails are said to be written in a file
+      When the settings are loaded
+      Then they are refused
+      And the refusal names the setting "TEST_EMAIL_FOLDER"
 
     Scenario: A site told where to write its emails, with no test control, writes them where it does
       Given the administrator's email address is "administrator@example.com"
-      And emails are said to be written in "a-folder-of-emails"
+      And emails are said to be written in a file
       When the settings are loaded
       Then emails are written where the site writes them
 

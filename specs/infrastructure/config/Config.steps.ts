@@ -1,5 +1,8 @@
-import { Given, Then, When } from "@cucumber/cucumber";
+import { After, Given, Then, When } from "@cucumber/cucumber";
 import { strict as assert } from "node:assert";
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
 import {
   loadConfig,
@@ -239,19 +242,59 @@ Then(
   },
 );
 
+// Folders ----------------------------------------------------------------------
+
+// The folder a scenario says it made, and where a folder that is not there would
+// be, so that a setting can be told one or the other.
+const folders = new WeakMap<SpecWorld, { folder: string; missing: string }>();
+
+After(async function (this: SpecWorld) {
+  const found = folders.get(this);
+  if (found !== undefined) {
+    await rm(found.folder, { recursive: true, force: true });
+  }
+});
+
+Given("a folder the specs made", async function (this: SpecWorld) {
+  const folder = await mkdtemp(join(tmpdir(), "croquet-config-"));
+  folders.set(this, { folder, missing: join(folder, "not-there") });
+});
+
+const folderOf = (world: SpecWorld): { folder: string; missing: string } => {
+  const found = folders.get(world);
+  assert.ok(found !== undefined, "No folder was made.");
+  return found;
+};
+
+// A folder that is not there is one inside a folder that is, so that it is none
+// whoever runs the scenario.
+const nowhere = async (world: SpecWorld): Promise<string> => {
+  if (!folders.has(world)) {
+    const folder = await mkdtemp(join(tmpdir(), "croquet-config-"));
+    folders.set(world, { folder, missing: join(folder, "not-there") });
+  }
+  return folderOf(world).missing;
+};
+
 Given(
-  "the help is said to be searched in {string}",
-  function (this: SpecWorld, folder: string) {
-    startingOf(this).settings["TEST_HELP_SEARCH_DIRECTORY"] = folder;
+  "the help is said to be searched in that folder",
+  function (this: SpecWorld) {
+    startingOf(this).settings["TEST_HELP_SEARCH_DIRECTORY"] =
+      folderOf(this).folder;
   },
 );
 
-Then(
-  "the help is searched in {string}",
-  function (this: SpecWorld, folder: string) {
-    assert.equal(configOf(this).testHelpSearchDirectory, folder);
+Given(
+  "the help is said to be searched in a folder that is not there",
+  async function (this: SpecWorld) {
+    startingOf(this).settings["TEST_HELP_SEARCH_DIRECTORY"] =
+      await nowhere(this);
   },
 );
+
+Then("the help is searched in that folder", function (this: SpecWorld) {
+  assert.equal(configOf(this).testHelpSearchDirectory, folderOf(this).folder);
+});
 
 Then(
   "the help is searched where the build wrote it",
@@ -261,36 +304,52 @@ Then(
 );
 
 Given(
-  "the help is said to be read from {string}",
-  function (this: SpecWorld, folder: string) {
-    startingOf(this).settings["TEST_HELP_DIRECTORY"] = folder;
+  "the help is said to be read from that folder",
+  function (this: SpecWorld) {
+    startingOf(this).settings["TEST_HELP_DIRECTORY"] = folderOf(this).folder;
   },
 );
 
-Then(
-  "the help is read from {string}",
-  function (this: SpecWorld, folder: string) {
-    assert.equal(configOf(this).testHelpDirectory, folder);
+Given(
+  "the help is said to be read from a folder that is not there",
+  async function (this: SpecWorld) {
+    startingOf(this).settings["TEST_HELP_DIRECTORY"] = await nowhere(this);
   },
 );
+
+Then("the help is read from that folder", function (this: SpecWorld) {
+  assert.equal(configOf(this).testHelpDirectory, folderOf(this).folder);
+});
 
 Then("the help is read where the build wrote it", function (this: SpecWorld) {
   assert.equal(configOf(this).testHelpDirectory, undefined);
 });
 
 Given(
-  "emails are said to be written in {string}",
-  function (this: SpecWorld, folder: string) {
-    startingOf(this).settings["TEST_EMAIL_FOLDER"] = folder;
+  "emails are said to be written in that folder",
+  function (this: SpecWorld) {
+    startingOf(this).settings["TEST_EMAIL_FOLDER"] = folderOf(this).folder;
   },
 );
 
-Then(
-  "emails are written in {string}",
-  function (this: SpecWorld, folder: string) {
-    assert.equal(configOf(this).testEmailFolder, folder);
+Given(
+  "emails are said to be written in a folder that is not there",
+  async function (this: SpecWorld) {
+    startingOf(this).settings["TEST_EMAIL_FOLDER"] = await nowhere(this);
   },
 );
+
+// A file where a folder was meant: this very file, which is there and is none.
+Given("emails are said to be written in a file", function (this: SpecWorld) {
+  startingOf(this).settings["TEST_EMAIL_FOLDER"] = import.meta.filename;
+});
+
+Then("emails are written in that folder", function (this: SpecWorld) {
+  assert.equal(
+    configOf(this).testEmailFolder,
+    startingOf(this).settings["TEST_EMAIL_FOLDER"],
+  );
+});
 
 Then(
   "emails are written where the site writes them",

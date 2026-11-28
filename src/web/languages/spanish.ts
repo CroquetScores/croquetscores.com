@@ -783,7 +783,6 @@ export const spanish: Language = {
       "No se ha podido contactar con el sitio del ranking internacional.",
     "WorldRankingLists.Unreadable":
       "La lista no tiene el formato que usa el ranking internacional: no se ha podido leer una línea, no tiene a nadie, o no está escrita en UTF-8.",
-    // The documents the import from the old sites refused, and the page of one.
     "admin.countries.title": "Países",
     "admin.countries.none":
       "Ningún torneo se juega en un país que las listas no nombran",

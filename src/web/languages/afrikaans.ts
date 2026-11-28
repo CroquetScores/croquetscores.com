@@ -776,7 +776,6 @@ export const afrikaans: Language = {
       "Die wêreldranglyste se webwerf kon nie bereik word nie.",
     "WorldRankingLists.Unreadable":
       "Die lys is nie opgestel soos die wêreldranglyste hulle s'n opstel nie: 'n reël daarin kon nie gelees word nie, niemand staan daarop nie, of dit is nie in UTF-8 geskryf nie.",
-    // The documents the import from the old sites refused, and the page of one.
     "admin.countries.title": "Lande",
     "admin.countries.none":
       "Geen toernooi word gespeel in 'n land wat die lyste nie noem nie",

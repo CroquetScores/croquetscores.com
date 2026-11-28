@@ -62,6 +62,23 @@ Feature: Asking the help a question
       When the question is asked
       Then there are no results
 
+  Rule: The help as it is written is found again after pages of a scenario's own
+
+    What is searched is kept in the run's one database, so pages a scenario
+    wrote and had searched must not be what the next scenario finds.
+
+    Scenario: Pages written for one scenario are not left in what is searched
+      Given a site with help pages
+      And the english page "a" titled "Players" saying "Add a player."
+      And an english reader
+      And the reader's question "player"
+      And the question is asked
+      And a site with the English help as written
+      And an english reader
+      And the reader's question "how do I install the app"
+      When the question is asked
+      Then the first result leads to the page "readers/home-screen"
+
   Rule: A question is answered in the language the reader is reading in
 
     Scenario: A reader of Swedish is answered from the Swedish help

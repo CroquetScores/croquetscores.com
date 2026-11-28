@@ -814,7 +814,6 @@ export const english: Language = {
       "The association croquet list gives a name to a player when the site already keeps it for another, so none of it was kept. The administrator has been emailed which names.",
     "WorldRankingLists.Unreadable":
       "The list is not laid out as the world rankings lay theirs out: a line in it could not be read, it has nobody on it, or it is not written in UTF-8.",
-    // The documents the import from the old sites refused, and the page of one.
     "admin.countries.title": "Countries",
     "admin.countries.none":
       "No tournament is played in a country the lists do not name",

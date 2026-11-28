@@ -748,7 +748,6 @@ export const welsh: Language = {
       "Ni ellid cysylltu â gwefan detholion y byd.",
     "WorldRankingLists.Unreadable":
       "Nid yw'r rhestr wedi'i threfnu fel y mae detholion y byd yn trefnu eu rhai hwy: ni ellid darllen llinell ynddi, nid oes neb arni, neu nid yw wedi'i hysgrifennu mewn UTF-8.",
-    // The documents the import from the old sites refused, and the page of one.
     "admin.countries.title": "Gwledydd",
     "admin.countries.none":
       "Nid oes twrnamaint yn cael ei chwarae mewn gwlad nad yw'r rhestri'n ei henwi",
