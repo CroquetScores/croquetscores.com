@@ -37,8 +37,6 @@ export const latvian: Language = {
     "footer.reportBug": "Ziņot par kļūdu",
     "footer.installSite": "Instalēt vietni",
     "footer.addToHomeScreen": "Pievienot sākuma ekrānam",
-    "beta.banner":
-      "Šī ir beta vietne. Dati jebkurā brīdī var tikt atiestatīti.",
     "privacy.contact":
       "Jautājumi par šo lapu vai par to, kas tiek glabāts par jums: {emailAddress}",
     // Rūtiņa, kurā lasītājs atzīmē, ka piekrīt lietošanas noteikumiem tiem, kas

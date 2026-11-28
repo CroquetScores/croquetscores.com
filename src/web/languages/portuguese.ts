@@ -35,8 +35,6 @@ export const portuguese: Language = {
     "footer.reportBug": "Relatar um erro",
     "footer.installSite": "Instalar o site",
     "footer.addToHomeScreen": "Adicionar ao ecrã principal",
-    "beta.banner":
-      "Este é um site beta. Os dados podem ser apagados a qualquer momento.",
     "privacy.contact":
       "Dúvidas sobre esta página ou sobre o que é guardado a seu respeito: {emailAddress}",
     // The box a reader ticks to agree to the terms of use for those who write,

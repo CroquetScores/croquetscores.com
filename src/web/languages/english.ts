@@ -33,7 +33,6 @@ export const english: Language = {
     "footer.reportBug": "Report a bug",
     "footer.installSite": "Install the site",
     "footer.addToHomeScreen": "Add to home screen",
-    "beta.banner": "This is a beta site. Data may be reset at any time.",
     "privacy.contact":
       "Questions about this page, or about what is kept about you: {emailAddress}",
     // The box a reader ticks to agree to the terms of use for those who write,

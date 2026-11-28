@@ -36,8 +36,6 @@ export const german: Language = {
     "footer.reportBug": "Fehler melden",
     "footer.installSite": "Website installieren",
     "footer.addToHomeScreen": "Zum Home-Bildschirm hinzufügen",
-    "beta.banner":
-      "Dies ist eine Beta-Website. Die Daten können jederzeit zurückgesetzt werden.",
     "privacy.contact":
       "Fragen zu dieser Seite oder zu den über Sie gespeicherten Daten: {emailAddress}",
     // Das Kästchen, das man anhakt, um den Nutzungsbedingungen für

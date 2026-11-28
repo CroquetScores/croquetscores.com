@@ -339,7 +339,6 @@ import { sendTheEmailQueue } from "./common/emailQueueSending.js";
 import { emailWriter } from "./common/emailWriter.js";
 import { refuseCrossSite } from "./common/crossSite.js";
 import { registerSecurityHeaders } from "./common/securityHeaders.js";
-import { registerBetaBanner } from "./common/betaSite.js";
 import { registerPagePreview } from "./common/pagePreview.js";
 import { registerWebAppManifest } from "./common/webAppManifest.js";
 import { registerTestControl, SettableClock } from "./testControl.js";
@@ -2249,7 +2248,6 @@ export const buildApplication = async (
   refuseCrossSite(server);
   registerSecurityHeaders(server);
   registerSearchEngines(server, config.searchEnginesWelcome);
-  registerBetaBanner(server);
   registerPagePreview(server);
   registerWebAppManifest(server, assets);
   registerSitemap(server, config.searchEnginesWelcome);

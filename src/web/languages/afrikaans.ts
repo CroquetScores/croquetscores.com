@@ -36,8 +36,6 @@ export const afrikaans: Language = {
     "footer.reportBug": "Rapporteer 'n fout",
     "footer.installSite": "Installeer die webwerf",
     "footer.addToHomeScreen": "Voeg by tuisskerm",
-    "beta.banner":
-      "Dit is 'n beta-webwerf. Data kan enige tyd teruggestel word.",
     "privacy.contact":
       "Vrae oor hierdie bladsy, of oor wat oor jou bewaar word: {emailAddress}",
     // The box a reader ticks to agree to the terms of use for those who write,

@@ -136,14 +136,6 @@ Then("the answer is a page", function (this: WebWorld) {
   assert.match(body, /<h1>/);
 });
 
-Then("the answer carries a beta notice", function (this: WebWorld) {
-  assert.ok(answeredOf(this).body.includes("beta-banner"));
-});
-
-Then("the answer carries no beta banner", function (this: WebWorld) {
-  assert.ok(!answeredOf(this).body.includes("beta-banner"));
-});
-
 Then(
   "the answer carries the code {string}",
   function (this: WebWorld, code: string) {

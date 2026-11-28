@@ -74,9 +74,9 @@
   --sport-a6w: #a33a00;
   --sport-rc: #6b3fa0;
   --sport-gb: #0a6b6b;
-  /* The alert that there is something new to read: the beta banner's yellow, so
-     that the two notices read as one kind of thing and neither is the brand's
-     green or a fault's red. The same in light and dark, since yellow is bright
+  /* The alert that there is something new to read: the try website banner's
+     yellow, so that the two notices read as one kind of thing and neither is
+     the brand's green or a fault's red. The same in light and dark, since yellow is bright
      enough to stand out from either and takes the same near-black ink (15:1). */
   --notice: #ffeb3b;
   --notice-ink: #16181c;
@@ -677,27 +677,9 @@ a:hover {
   text-decoration: underline;
 }
 
-/* Above everything, where the site is served from an address that is not one of
-   the two websites: the site is a beta and what is entered may be thrown away.
-   Black on bright yellow in both themes, because it is a warning and has to
-   look like one rather than like part of the page; the pairing is 17:1. */
-.beta-banner {
-  background: #ffeb3b;
-  color: #000;
-  text-align: center;
-}
-
-.beta-banner p {
-  margin: 0;
-  max-width: none;
-  padding-block: var(--space-2);
-  padding-inline: var(--space-3);
-  font-weight: 700;
-}
-
-/* On a try website, the line saying it is somewhere to learn. The beta
-   banner's own colours and place, since both say that what is entered may be
-   thrown away and a reader should know the one by having met the other. */
+/* On a try website, the line saying it is somewhere to learn, in black on
+   bright yellow in both themes so that it looks like a warning and not like
+   part of the page; the pairing is 17:1. */
 .try-banner {
   background: #ffeb3b;
   color: #000;

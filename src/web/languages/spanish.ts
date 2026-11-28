@@ -39,8 +39,6 @@ export const spanish: Language = {
     "footer.reportBug": "Informar de un error",
     "footer.installSite": "Instalar el sitio",
     "footer.addToHomeScreen": "Añadir a pantalla de inicio",
-    "beta.banner":
-      "Este es un sitio beta. Los datos pueden restablecerse en cualquier momento.",
     "privacy.contact":
       "Preguntas sobre esta página o sobre lo que se guarda de ti: {emailAddress}",
     // The box a reader ticks to agree to the terms of use for those who write,

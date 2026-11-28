@@ -34,8 +34,6 @@ export const norwegian: Language = {
     "footer.reportBug": "Rapporter en feil",
     "footer.installSite": "Installer nettstedet",
     "footer.addToHomeScreen": "Legg til på hjem-skjermen",
-    "beta.banner":
-      "Dette er et betanettsted. Data kan bli nullstilt når som helst.",
     "privacy.contact":
       "Spørsmål om denne siden, eller om hva som lagres om deg: {emailAddress}",
     // Ruta leseren krysser av for å godta brukervilkårene for dem som skriver.

@@ -32,7 +32,6 @@ export const egyptian: Language = {
     "footer.reportBug": "بلّغ عن مشكلة",
     "footer.installSite": "ثبّت الموقع",
     "footer.addToHomeScreen": "إضافة إلى الشاشة الرئيسية",
-    "beta.banner": "ده موقع تجريبي. ممكن البيانات تتمسح في أي وقت.",
     "privacy.contact":
       "أي أسئلة عن الصفحة دي، أو عن اللي محفوظ عنك: {emailAddress}",
     // The box a reader ticks to agree to the terms of use for those who write.
@@ -118,7 +117,8 @@ export const egyptian: Language = {
     "newConfirmationLink.sent.title": "شوف الإيميل بتاعك",
     "newConfirmationLink.sent.explanation":
       "رابط جديد في الطريق. افتحه عشان تأكّد عنوان الإيميل بتاعك. لو ما وصلش حاجة في خلال كام دقيقة، بص في فولدر الرسائل المزعجة (سبام).",
-    "newConfirmationLink.alreadyConfirmed.title": "عنوان الإيميل ده اتأكّد فعلاً",
+    "newConfirmationLink.alreadyConfirmed.title":
+      "عنوان الإيميل ده اتأكّد فعلاً",
     "newConfirmationLink.alreadyConfirmed.explanation":
       "مفيش حاجة تانية تتأكّد. سجّل الدخول بكلمة السر اللي كتبتها وانت بتأكّده.",
     "newConfirmationLink.noLongerWorks.title": "الرابط ده مبقاش شغّال",
@@ -304,7 +304,8 @@ export const egyptian: Language = {
     "confirmEmailAddress.noLongerWorks.title": "الرابط ده مبقاش شغّال",
     "confirmEmailAddress.noLongerWorks.explanation":
       "اتأكّد إنك فتحت الرابط كله اللي في الإيميل، من غير ما يكون ناقص حاجة من آخره. لو لسه مش شغّال، سجّل من الأول وهيتبعتلك رابط جديد.",
-    "confirmEmailAddress.alreadyConfirmed.title": "عنوان الإيميل ده اتأكّد فعلاً",
+    "confirmEmailAddress.alreadyConfirmed.title":
+      "عنوان الإيميل ده اتأكّد فعلاً",
     "confirmEmailAddress.alreadyConfirmed.explanation":
       "مفيش حاجة تانية تعملها. سجّل الدخول بكلمة السر اللي كتبتها وانت بتأكّده.",
 
@@ -348,7 +349,8 @@ export const egyptian: Language = {
     "errors.maintenance": "الموقع واقف للصيانة.",
     "errors.maintenanceMinutes": "متوقّع يرجع بعد {minutes} دقيقة.",
     "errors.maintenanceMinute": "متوقّع يرجع بعد دقيقة.",
-    "errors.maintenanceLonger": "الموضوع واخد وقت أطول من المتوقّع وهيرجع قريب.",
+    "errors.maintenanceLonger":
+      "الموضوع واخد وقت أطول من المتوقّع وهيرجع قريب.",
 
     // The home page's two lists.
     "home.recentResults": "آخر النتايج",

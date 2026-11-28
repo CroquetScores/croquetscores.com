@@ -77,9 +77,8 @@ Feature: The website a site is served as
     Development counts as croquetscores.com for what is kept and read, since
     the data a developer has to work with is a copy of that site's and none is
     kept under development's own name. It is reached at its own address, so a
-    link in an email takes its reader back to it, and it says that it is a beta
-    (`betaSite.feature`). It is the only other name, so www.croquetscores.com
-    and the like are still refused.
+    link in an email takes its reader back to it. It is the only other name, so
+    www.croquetscores.com and the like are still refused.
 
     Scenario Outline: A request is for the website it names
       When a request addressed to "<host>" is placed

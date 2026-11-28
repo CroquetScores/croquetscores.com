@@ -33,8 +33,6 @@ export const swedish: Language = {
     "footer.reportBug": "Rapportera ett fel",
     "footer.installSite": "Installera webbplatsen",
     "footer.addToHomeScreen": "Lägg till på hemskärmen",
-    "beta.banner":
-      "Det här är en betawebbplats. Data kan nollställas när som helst.",
     "privacy.contact":
       "Frågor om den här sidan, eller om vad som sparas om dig: {emailAddress}",
     // Rutan som läsaren kryssar i för att godkänna användarvillkoren för dem

@@ -37,8 +37,6 @@ export const czech: Language = {
     "footer.reportBug": "Nahlásit chybu",
     "footer.installSite": "Nainstalovat web",
     "footer.addToHomeScreen": "Přidat na plochu",
-    "beta.banner":
-      "Toto je zkušební (beta) web. Data mohou být kdykoli vynulována.",
     "privacy.contact":
       "Dotazy k této stránce nebo k tomu, co se o vás uchovává: {emailAddress}",
     // Políčko, které čtenář zaškrtne, aby souhlasil s podmínkami použití pro
