@@ -2317,8 +2317,13 @@ export const buildApplication = async (
       await unitOfWork.inTransaction(() =>
         makeHelpSearchIndex(
           options.helpPagesToSearch ??
-            helpPagesToSearchIn(join(repositoryRoot, "dist", "help"), () =>
-              languages.map((language) => language.tag),
+            helpPagesToSearchIn(
+              // Pages of the scenarios' own, where a site that has the test
+              // control is told where they are, and otherwise the help as the
+              // build wrote it.
+              config.testHelpSearchDirectory ??
+                join(repositoryRoot, "dist", "help"),
+              () => languages.map((language) => language.tag),
             ),
           helpSearchIndex,
         ),

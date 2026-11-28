@@ -1,4 +1,3 @@
-@postgres
 Feature: Asking the help a question
 
   Readers and administrators who cannot find what they want in the help can
@@ -7,6 +6,10 @@ Feature: Asking the help a question
 
   It is a search and not a conversation: the same question gets the same
   answer from the same help, and nothing is sent outside the site to answer it.
+
+  It is asked of the running site, which is told where its pages to search are
+  as a site that has the test control may be (`Config.feature`), since the help
+  as it is written cannot give a scenario pages of its own to be found.
 
   It is asked of the site, by the help page, and is for the site's own pages
   and not for anybody else's software, as the rest of what is beneath
@@ -93,7 +96,6 @@ Feature: Asking the help a question
       When the question is asked
       Then the first result is "Players"
 
-    @browser
     Scenario: A reader is signed in, as an administrator is to run a tournament
       Given a site with help pages
       And the english page "a" titled "Players" saying "Add a player."
@@ -130,7 +132,7 @@ Feature: Asking the help a question
       And an english reader
       And a request that says nothing of a question
       When the request is sent
-      Then the request is refused with "HelpSearch.QuestionMissing"
+      Then the question is refused with "HelpSearch.QuestionMissing"
 
   Rule: One address cannot ask without limit
 
@@ -197,7 +199,7 @@ Feature: Asking the help a question
       Given a site with help pages
       And a swedish reader
       When the first page of the help is read
-      Then the panel is called by the Swedish words
+      Then the panel is called "Fråga Croquet Scores"
 
     Scenario: Without scripts the question is sent as a form
       Given a site with help pages

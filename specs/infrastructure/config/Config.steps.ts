@@ -238,3 +238,24 @@ Then(
     assert.equal(configOf(this).testSiteVersion, version);
   },
 );
+
+Given(
+  "the help is said to be searched in {string}",
+  function (this: SpecWorld, folder: string) {
+    startingOf(this).settings["TEST_HELP_SEARCH_DIRECTORY"] = folder;
+  },
+);
+
+Then(
+  "the help is searched in {string}",
+  function (this: SpecWorld, folder: string) {
+    assert.equal(configOf(this).testHelpSearchDirectory, folder);
+  },
+);
+
+Then(
+  "the help is searched where the build wrote it",
+  function (this: SpecWorld) {
+    assert.equal(configOf(this).testHelpSearchDirectory, undefined);
+  },
+);

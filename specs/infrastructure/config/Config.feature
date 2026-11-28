@@ -237,3 +237,23 @@ Feature: The settings the site is started with
         | 1e2     |
         | 1.0     |
         | -3      |
+
+  Rule: The folder the help is searched in can be set only for a site that has the test control
+
+    A scenario about searching the help needs pages of its own to be found, which
+    the help as it is written cannot give it. Told to a site with no test control
+    it would let whoever can set the site's settings choose what the help seems
+    to say, so it is ignored there, and the help the build wrote is searched.
+
+    Scenario: A site told where to search the help, with the test control, searches there
+      Given the administrator's email address is "administrator@example.com"
+      And the test control is on for a database the specs made
+      And the help is said to be searched in "a-folder-of-pages"
+      When the settings are loaded
+      Then the help is searched in "a-folder-of-pages"
+
+    Scenario: A site told where to search the help, with no test control, searches the help as written
+      Given the administrator's email address is "administrator@example.com"
+      And the help is said to be searched in "a-folder-of-pages"
+      When the settings are loaded
+      Then the help is searched where the build wrote it
