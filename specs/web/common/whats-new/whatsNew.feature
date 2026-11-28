@@ -1,4 +1,4 @@
-@browser @postgres
+@browser
 Feature: A reader is told when there is something new to read
 
   There are two what's new pages, written in the help like any other page of
@@ -37,6 +37,12 @@ Feature: A reader is told when there is something new to read
   everything here works with no scripting; and the admin's page has the alert
   said into it by the server, as it has its header and footer
   (`admin.feature`).
+
+  These scenarios ask the running site, told where to read its help from, as a
+  site that has the test control may be told (`Config.feature`), with a folder
+  that holds just the two pages of what's new, in English, each saying the date
+  it was released. A scenario that releases again part-way through writes the
+  page again, as a deploy does.
 
   Background:
     Given a viewport 1200 pixels wide
