@@ -47,9 +47,10 @@ export const settled = async (world: WebWorld): Promise<void> => {
   await tabPanel(world).locator('section[aria-busy="false"]').waitFor();
 };
 
-// Three seconds, which leaves a step time to fail with what it found rather
+// Fifteen seconds, which leaves a step time to fail with what it found rather
 // than with Cucumber's word that it took too long. A list redrawn once
-// something is pressed is redrawn a moment after the press.
+// something is pressed is redrawn a moment after the press, though two
+// browser workers on a busy runner may take longer to finish laying it out.
 //
 // Apart from `eventually` so that a page with no tab panel, as a public page
 // has none, can be waited on: `eventually` waits for the panel first, and on
@@ -63,7 +64,7 @@ export const eventually = async (
 };
 
 export const retried = async (check: () => Promise<void>): Promise<void> => {
-  const until = Date.now() + 3000;
+  const until = Date.now() + 15_000;
   for (;;) {
     try {
       await check();

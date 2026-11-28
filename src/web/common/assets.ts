@@ -109,7 +109,7 @@ const hashOf = (path: string): string => {
   // anything that sets one with a date, and so as finely as one that was
   // meant to be the same can be told from one that was not.
   const { size, mtimeMs } = statSync(path);
-  const modified = Math.floor(mtimeMs);
+  const modified = Math.round(mtimeMs);
   const kept = hashes.get(path);
   if (kept?.size === size && kept.modified === modified) return kept.hash;
   const hash = createHash("sha256")
