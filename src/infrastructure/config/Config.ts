@@ -137,6 +137,13 @@ export interface Config {
    * written, such as one that borrows the bookmarks of the first page.
    */
   readonly testHelpDirectory: string | undefined;
+  /**
+   * Where the emails the site sends are written, where the site has the test
+   * control and sends none by SMTP, in place of the repository's own folder
+   * for them. Left out, it is that folder. It is for scenarios that read what
+   * was sent, which is told nowhere else.
+   */
+  readonly testEmailFolder: string | undefined;
   /** Where the world rankings keep each sport's list: their own site unless told. */
   readonly worldRankingAddresses: Readonly<Record<"ac" | "gc", string>>;
   /** How long a list is waited for, in milliseconds. */
@@ -611,6 +618,10 @@ export const loadConfig = (env: NodeJS.ProcessEnv = process.env): Config => {
       testControlToken === undefined
         ? undefined
         : env["TEST_HELP_DIRECTORY"]?.trim() || undefined,
+    testEmailFolder:
+      testControlToken === undefined
+        ? undefined
+        : env["TEST_EMAIL_FOLDER"]?.trim() || undefined,
   };
 };
 

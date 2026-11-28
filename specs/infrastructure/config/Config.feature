@@ -277,3 +277,24 @@ Feature: The settings the site is started with
       And the help is said to be read from "a-folder-of-pages"
       When the settings are loaded
       Then the help is read where the build wrote it
+
+  Rule: The folder the emails are written in can be set only for a site that has the test control
+
+    A scenario about an email the site sends to its administrator directly,
+    which is in no queue and no page, needs to read what was sent. Told to a
+    site with no test control it would let whoever can set the site's settings
+    choose where its emails are written, so it is ignored there, and they are
+    written where the site writes them.
+
+    Scenario: A site told where to write its emails, with the test control, writes them there
+      Given the administrator's email address is "administrator@example.com"
+      And the test control is on for a database the specs made
+      And emails are said to be written in "a-folder-of-emails"
+      When the settings are loaded
+      Then emails are written in "a-folder-of-emails"
+
+    Scenario: A site told where to write its emails, with no test control, writes them where it does
+      Given the administrator's email address is "administrator@example.com"
+      And emails are said to be written in "a-folder-of-emails"
+      When the settings are loaded
+      Then emails are written where the site writes them

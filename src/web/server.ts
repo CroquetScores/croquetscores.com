@@ -1208,7 +1208,11 @@ export const buildApplication = async (
   const emailSender =
     options.emailSender ??
     (config.smtp === undefined
-      ? new FileEmailSender(join(repositoryRoot, "temp", "emails"))
+      ? new FileEmailSender(
+          // A folder of the scenarios' own, where a site that has the test
+          // control is told one, and otherwise the repository's.
+          config.testEmailFolder ?? join(repositoryRoot, "temp", "emails"),
+        )
       : new SmtpEmailSender(config.smtp));
   const emailQueue = new PostgresEmailQueue(
     unitOfWork,

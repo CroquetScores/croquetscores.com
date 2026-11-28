@@ -277,3 +277,24 @@ Then(
 Then("the help is read where the build wrote it", function (this: SpecWorld) {
   assert.equal(configOf(this).testHelpDirectory, undefined);
 });
+
+Given(
+  "emails are said to be written in {string}",
+  function (this: SpecWorld, folder: string) {
+    startingOf(this).settings["TEST_EMAIL_FOLDER"] = folder;
+  },
+);
+
+Then(
+  "emails are written in {string}",
+  function (this: SpecWorld, folder: string) {
+    assert.equal(configOf(this).testEmailFolder, folder);
+  },
+);
+
+Then(
+  "emails are written where the site writes them",
+  function (this: SpecWorld) {
+    assert.equal(configOf(this).testEmailFolder, undefined);
+  },
+);

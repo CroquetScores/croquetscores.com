@@ -1,51 +1,27 @@
 import { Then, When } from "@cucumber/cucumber";
 import { strict as assert } from "node:assert";
 
+import {
+  answeredOf as answered,
+  askPlainly,
+} from "../../support/plainRequests.js";
 import { loggedSince, markTheLog } from "../../support/site.js";
 import type { WebWorld } from "../../support/world.js";
 
-// What the site answered last, and where its log stood before it was asked, so
-// that what it logged is what the request made it log.
-interface Answered {
-  readonly status: number;
-  readonly headers: Headers;
-  readonly loggedFrom: number;
-}
+// Where the site's log stood before it was asked, so that what it logged is what
+// the request made it log.
+const loggedFrom = new WeakMap<WebWorld, number>();
 
-const answers = new WeakMap<WebWorld, Answered>();
-
-const answered = (world: WebWorld): Answered => {
-  const found = answers.get(world);
-  assert.ok(found !== undefined, "Nothing has been asked for.");
-  return found;
-};
-
-// Said as from the site's own page, as a program or a browser that was sent
-// here would, so that what is asked about is the answer and not the guard
-// against other sites.
 const asked = async (
   world: WebWorld,
   method: "GET" | "POST",
   path: string,
   body?: string,
 ): Promise<void> => {
-  const loggedFrom = markTheLog();
-  const response = await fetch(`${world.baseUrl!}${path}`, {
+  loggedFrom.set(world, markTheLog());
+  await askPlainly(world, path, {
     method,
-    headers: {
-      ...world.extraHeaders,
-      "x-forwarded-host": "croquetscores.com",
-      "sec-fetch-site": "same-origin",
-      ...(method === "POST" ? { "content-type": "application/json" } : {}),
-    },
     ...(body === undefined ? {} : { body }),
-    redirect: "manual",
-  });
-  await response.arrayBuffer();
-  answers.set(world, {
-    status: response.status,
-    headers: response.headers,
-    loggedFrom,
   });
 };
 
@@ -82,17 +58,6 @@ When(
   },
 );
 
-Then("the answer is kept for the one reader only", function (this: WebWorld) {
-  assert.equal(
-    answered(this).headers.get("cache-control"),
-    "private, no-cache",
-  );
-});
-
-Then("the answer is kept by nobody", function (this: WebWorld) {
-  assert.equal(answered(this).headers.get("cache-control"), "no-store");
-});
-
 // Named among what it varies by, rather than the whole header, so that adding
 // something else to vary by does not fail a scenario about cookies.
 const variesBy = (world: WebWorld, what: string): void => {
@@ -128,7 +93,7 @@ Then("the route answers that it could not be read", function (this: WebWorld) {
 
 // A warning is level 40 and above, as the site's log writes levels.
 Then("nothing is logged as a warning", function (this: WebWorld) {
-  const warnings = loggedSince(answered(this).loggedFrom).filter((line) => {
+  const warnings = loggedSince(loggedFrom.get(this) ?? 0).filter((line) => {
     const level = (JSON.parse(line) as { level?: unknown }).level;
     return typeof level === "number" && level >= 40;
   });

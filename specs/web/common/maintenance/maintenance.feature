@@ -57,27 +57,27 @@ Feature: The site says so when its database access is turned off for maintenance
 
     Scenario: A page says the site is unavailable
       Given database access is turned off for 30 minutes
-      When the home page is requested
+      When the home page is asked for
       Then the reader is told the site is unavailable
 
     Scenario: A page says it is for maintenance
       Given database access is turned off for 30 minutes
-      When the home page is requested
+      When the home page is asked for
       Then the page says the site is down for maintenance
 
     Scenario: A page says how many minutes are expected
       Given database access is turned off for 30 minutes
-      When the home page is requested
+      When the home page is asked for
       Then the page says the site is expected back in 30 minutes
 
     Scenario: A page does not say the server failed
       Given database access is turned off for 30 minutes
-      When the home page is requested
+      When the home page is asked for
       Then the page does not say the server failed
 
     Scenario: A page is still a page of the site
       Given database access is turned off for 30 minutes
-      When the home page is requested
+      When the home page is asked for
       Then the page has the site's header and footer
 
     @browser
@@ -101,49 +101,49 @@ Feature: The site says so when its database access is turned off for maintenance
     Scenario: Ten minutes later the page says twenty
       Given database access is turned off for 30 minutes
       And the server's clock reads "2026-10-13T10:10:30Z"
-      When the home page is requested
+      When the home page is asked for
       Then the page says the site is expected back in 20 minutes
 
     Scenario: A part of a minute counts as the minute
       Given database access is turned off for 30 minutes
       And the server's clock reads "2026-10-13T10:29:30Z"
-      When the home page is requested
+      When the home page is asked for
       Then the page says the site is expected back in 1 minute
 
     Scenario: After the estimate the page says it is taking longer
       Given database access is turned off for 30 minutes
       And the server's clock reads "2026-10-13T10:31:00Z"
-      When the home page is requested
+      When the home page is asked for
       Then the page says it is taking longer than expected
 
     Scenario: After the estimate the page gives no minutes
       Given database access is turned off for 30 minutes
       And the server's clock reads "2026-10-13T10:31:00Z"
-      When the home page is requested
+      When the home page is asked for
       Then the page does not say how many minutes are expected
 
   Rule: A program is told by a code, and how long to wait
 
     Scenario: An API request says it is for maintenance
       Given database access is turned off for 30 minutes
-      When the tournaments are requested through the API
+      When the tournaments are asked for through the API
       Then the route answers that the site is unavailable
       And the answer says "Database.Maintenance"
 
     Scenario: The answer says how long to wait in seconds
       Given database access is turned off for 30 minutes
-      When the tournaments are requested through the API
+      When the tournaments are asked for through the API
       Then the answer says to wait 1800 seconds before asking again
 
     Scenario: The answer says the minutes expected
       Given database access is turned off for 30 minutes
-      When the tournaments are requested through the API
+      When the tournaments are asked for through the API
       Then the answer says 30 minutes are expected
 
     Scenario: After the estimate the answer says to try again in five minutes
       Given database access is turned off for 30 minutes
       And the server's clock reads "2026-10-13T10:31:00Z"
-      When the tournaments are requested through the API
+      When the tournaments are asked for through the API
       Then the answer says to wait 300 seconds before asking again
 
   Rule: The database is not used while access is off
@@ -152,7 +152,7 @@ Feature: The site says so when its database access is turned off for maintenance
       Given "someone@example.com" has an account, confirmed
       And the reader holds a session as "someone@example.com"
       And database access is turned off for 30 minutes
-      When the home page is requested
+      When the home page is asked for
       Then the answer does not take the session cookie away
       And the account menu does not offer the account's own pages
 
@@ -179,20 +179,20 @@ Feature: The site says so when its database access is turned off for maintenance
     Scenario: A page is answered once access is turned on
       Given database access is turned off for 30 minutes
       And database access is turned on
-      When the home page is requested
+      When the home page is asked for
       Then the home page is answered
 
     Scenario: A page does not say it is for maintenance once access is turned on
       Given database access is turned off for 30 minutes
       And database access is turned on
-      When the home page is requested
+      When the home page is asked for
       Then the page does not say the site is down for maintenance
 
     Scenario: The site is not restarted
       Given database access is turned off for 30 minutes
-      And the home page is requested
+      And the home page is asked for
       And database access is turned on
-      When the home page is requested
+      When the home page is asked for
       Then the home page is answered
 
   Rule: Moving the expected return changes what is said, counting from then
@@ -204,7 +204,7 @@ Feature: The site says so when its database access is turned off for maintenance
     Scenario: The page says the minutes from now
       Given database access is turned off for 30 minutes
       And the expected return is moved to 45 minutes from now
-      When the home page is requested
+      When the home page is asked for
       Then the page says the site is expected back in 45 minutes
 
     Scenario: The count goes on from when it was moved
@@ -212,27 +212,27 @@ Feature: The site says so when its database access is turned off for maintenance
       And the server's clock reads "2026-10-13T10:20:00Z"
       And the expected return is moved to 45 minutes from now
       And the server's clock reads "2026-10-13T10:30:30Z"
-      When the home page is requested
+      When the home page is asked for
       Then the page says the site is expected back in 35 minutes
 
     Scenario: Moving it after the first estimate has passed brings the count back
       Given database access is turned off for 30 minutes
       And the server's clock reads "2026-10-13T10:31:00Z"
       And the expected return is moved to 60 minutes from now
-      When the home page is requested
+      When the home page is asked for
       Then the page says the site is expected back in 60 minutes
 
     Scenario: Moving it again says the last
       Given database access is turned off for 30 minutes
       And the expected return is moved to 45 minutes from now
       And the expected return is moved to 10 minutes from now
-      When the home page is requested
+      When the home page is asked for
       Then the page says the site is expected back in 10 minutes
 
     Scenario: An API request is told how long to wait by the new minutes
       Given database access is turned off for 30 minutes
       And the expected return is moved to 45 minutes from now
-      When the tournaments are requested through the API
+      When the tournaments are asked for through the API
       Then the answer says to wait 2700 seconds before asking again
 
   Rule: Turning access off again says the new estimate
@@ -240,51 +240,51 @@ Feature: The site says so when its database access is turned off for maintenance
     Scenario: A second estimate replaces the first
       Given database access is turned off for 30 minutes
       And database access is turned off for 90 minutes
-      When the home page is requested
+      When the home page is asked for
       Then the page says the site is expected back in 90 minutes
 
   Rule: Words for readers take the place of the usual sentence
 
     Scenario: A page tells the reader the words
       Given database access is turned off for 30 minutes with the words "Back after the move"
-      When the home page is requested
+      When the home page is asked for
       Then the page tells the reader "Back after the move"
 
     Scenario: A page does not also say the usual sentence
       Given database access is turned off for 30 minutes with the words "Back after the move"
-      When the home page is requested
+      When the home page is asked for
       Then the page does not say the site is down for maintenance
 
     Scenario: A page still says how many minutes are expected
       Given database access is turned off for 30 minutes with the words "Back after the move"
-      When the home page is requested
+      When the home page is asked for
       Then the page says the site is expected back in 30 minutes
 
     Scenario: A page puts the words on as text
       Given database access is turned off for 30 minutes with the words "<b>Back</b>"
-      When the home page is requested
+      When the home page is asked for
       Then the page does not hold the markup "<b>Back</b>"
 
     Scenario: A page without words says the usual sentence
       Given database access is turned off for 30 minutes
-      When the home page is requested
+      When the home page is asked for
       Then the page says the site is down for maintenance
 
     Scenario: An API request is told the words
       Given database access is turned off for 30 minutes with the words "Back after the move"
-      When the tournaments are requested through the API
+      When the tournaments are asked for through the API
       Then the answer says the words are "Back after the move"
 
     Scenario: Moving the return keeps the words
       Given database access is turned off for 30 minutes with the words "Back after the move"
       And the expected return is moved to 45 minutes from now
-      When the home page is requested
+      When the home page is asked for
       Then the page tells the reader "Back after the move"
 
     Scenario: Moving the return with words changes them
       Given database access is turned off for 30 minutes with the words "Back after the move"
       And the expected return is moved to 45 minutes from now with the words "Back tomorrow"
-      When the home page is requested
+      When the home page is asked for
       Then the page tells the reader "Back tomorrow"
 
   Rule: An administrator is let through to turn access on again
@@ -320,6 +320,6 @@ Feature: The site says so when its database access is turned off for maintenance
     Scenario: An administrator is not let through to any other route
       Given the reader holds a session as "admin@example.com"
       And database access is turned off for 30 minutes
-      When the tournaments are requested through the API
+      When the tournaments are asked for through the API
       Then the route answers that the site is unavailable
 

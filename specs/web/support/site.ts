@@ -9,6 +9,7 @@
 // control that does it exists only for a site over a database named as these
 // are, and answers only to the token this makes up for the run
 // (src/web/testControl.ts).
+import { strict as assert } from "node:assert";
 import { spawn, spawnSync, type ChildProcess } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { existsSync, mkdtempSync, rmSync } from "node:fs";
@@ -46,6 +47,38 @@ const keepLogged = (text: Buffer): void => {
   const lines = (unfinished + text.toString("utf8")).split("\n");
   unfinished = lines.pop() ?? "";
   logged.push(...lines.filter((line) => line.trim() !== ""));
+};
+
+/**
+ * Has the run's database refuse connections and ends the ones the site holds,
+ * as a database is lost: it stops accepting them and the ones it has are
+ * ended. Done to the real database, so that the site is held to what Postgres
+ * says when it is down. Each worker has a database of its own, so it is nobody
+ * else's loss.
+ */
+export const takeTheDatabaseAway = async (): Promise<void> => {
+  await site();
+  assert.ok(maintenance !== undefined && databaseName !== undefined);
+  await maintenance.query(
+    `alter database "${databaseName}" with allow_connections false`,
+  );
+  await maintenance.query(
+    `select pg_terminate_backend(pid) from pg_stat_activity
+      where datname = $1 and pid <> pg_backend_pid()`,
+    [databaseName],
+  );
+  // The site learns that its connections are gone a moment later. Waiting means
+  // the next request meets a pool with nothing in it, as it does after an
+  // outage has gone on a while, and not one handed a connection already dead.
+  await new Promise((resolve) => setTimeout(resolve, 300));
+};
+
+/** Has the run's database take connections again. */
+export const giveTheDatabaseBack = async (): Promise<void> => {
+  if (maintenance === undefined || databaseName === undefined) return;
+  await maintenance.query(
+    `alter database "${databaseName}" with allow_connections true`,
+  );
 };
 
 /** Where in the log the next scenario begins. */
