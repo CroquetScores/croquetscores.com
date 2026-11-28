@@ -18,7 +18,6 @@ interface Props {
   readonly reading?:
     | "accounts"
     | "world-rankings"
-    | "import-errors"
     | "logs"
     | "database-status"
     | "countries"
@@ -55,14 +54,6 @@ export const AdministratorSections = ({
             aria-current={reading === "world-rankings" ? "page" : undefined}
           >
             {say("admin.administrator.sections.worldRankings")}
-          </a>
-        </li>
-        <li>
-          <a
-            href="/admin/administrator/import-errors"
-            aria-current={reading === "import-errors" ? "page" : undefined}
-          >
-            {say("admin.administrator.sections.importErrors")}
           </a>
         </li>
         <li>

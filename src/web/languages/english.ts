@@ -710,7 +710,6 @@ export const english: Language = {
     "admin.administrator.sections.tournaments": "Tournaments",
     "admin.administrator.sections.accounts": "Accounts",
     "admin.administrator.sections.worldRankings": "World Rankings",
-    "admin.administrator.sections.importErrors": "Import Errors",
     "admin.administrator.sections.logs": "Logs",
     "admin.administrator.sections.databaseStatus": "Database Access",
     "admin.administrator.sections.countries": "Countries",
@@ -816,9 +815,6 @@ export const english: Language = {
     "WorldRankingLists.Unreadable":
       "The list is not laid out as the world rankings lay theirs out: a line in it could not be read, it has nobody on it, or it is not written in UTF-8.",
     // The documents the import from the old sites refused, and the page of one.
-    "admin.importErrors.title": "Import Errors",
-    "admin.importErrors.none": "No import errors",
-    "admin.importErrors.otherwise": "Something went wrong on the site.",
     "admin.countries.title": "Countries",
     "admin.countries.none":
       "No tournament is played in a country the lists do not name",
@@ -891,14 +887,6 @@ export const english: Language = {
     "admin.hover.logs.show": "Show the entries that match",
     "admin.hover.logs.prune": "Remove the log from before the last hour",
     "admin.hover.logs.pruneAgree": "Remove the log from before the last hour",
-    "admin.importError.title": "Import Error",
-    "admin.importError.documentId": "Document id",
-    "admin.importError.tournament": "Tournament",
-    "admin.importError.competition": "Competition",
-    "admin.importError.newSite": "New site",
-    "admin.importError.oldSite": "Old site",
-    "ImportErrorKept.NotFound":
-      "The import kept no error against that document.",
     "admin.competitionView.otherwise":
       "This competition cannot be run from here.",
     // The Competitions tab: each competition's kind, what can be done with it,

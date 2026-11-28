@@ -689,7 +689,6 @@ export const latvian: Language = {
     "admin.administrator.sections.tournaments": "Turnīri",
     "admin.administrator.sections.accounts": "Konti",
     "admin.administrator.sections.worldRankings": "Pasaules rangi",
-    "admin.administrator.sections.importErrors": "Importa kļūdas",
     "admin.administrator.sections.logs": "Žurnāli",
     "admin.administrator.sections.databaseStatus": "Piekļuve datubāzei",
     "admin.administrator.sections.countries": "Valstis",
@@ -770,9 +769,6 @@ export const latvian: Language = {
     "WorldRankingLists.Unreadable":
       "Saraksts nav veidots tā, kā pasaules rangi veido savu: rindu tajā nevarēja nolasīt, tajā nav neviena vai tas nav rakstīts UTF-8.",
     // Dokumenti, ko imports no vecajām vietnēm noraidīja, un viena lapa.
-    "admin.importErrors.title": "Importa kļūdas",
-    "admin.importErrors.none": "Nav importa kļūdu",
-    "admin.importErrors.otherwise": "Vietnē kaut kas nogāja greizi.",
     "admin.countries.title": "Valstis",
     "admin.countries.none":
       "Neviens turnīrs netiek spēlēts valstī, ko saraksti nenosauc",
@@ -792,14 +788,6 @@ export const latvian: Language = {
     "admin.hover.logs.prune": "Noņemt žurnālu no laika pirms pēdējās stundas",
     "admin.hover.logs.pruneAgree":
       "Noņemt žurnālu no laika pirms pēdējās stundas",
-    "admin.importError.title": "Importa kļūda",
-    "admin.importError.documentId": "Dokumenta id",
-    "admin.importError.tournament": "Turnīrs",
-    "admin.importError.competition": "Sacensības",
-    "admin.importError.newSite": "Jaunā vietne",
-    "admin.importError.oldSite": "Vecā vietne",
-    "ImportErrorKept.NotFound":
-      "Imports nav paturējis kļūdu pret šo dokumentu.",
     "admin.competitionView.otherwise":
       "Šīs sacensības nevar vadīt no šejienes.",
     // Cilne Sacensības: katras sacensības veids, ko ar tām var darīt, un

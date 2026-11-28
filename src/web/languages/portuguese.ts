@@ -690,7 +690,6 @@ export const portuguese: Language = {
     "admin.administrator.sections.tournaments": "Torneios",
     "admin.administrator.sections.accounts": "Contas",
     "admin.administrator.sections.worldRankings": "Ranking mundial",
-    "admin.administrator.sections.importErrors": "Erros de importação",
     "admin.administrator.sections.logs": "Registros",
     "admin.administrator.sections.databaseStatus": "Acesso ao banco de dados",
     "admin.administrator.sections.countries": "Países",
@@ -772,9 +771,6 @@ export const portuguese: Language = {
     "WorldRankingLists.Unreadable":
       "A lista não está no formato usado pelo ranking mundial: uma linha dela não pôde ser lida, ela não tem ninguém ou não está escrita em UTF-8.",
     // The documents the import from the old sites refused, and the page of one.
-    "admin.importErrors.title": "Erros de importação",
-    "admin.importErrors.none": "Nenhum erro de importação",
-    "admin.importErrors.otherwise": "Algo deu errado no site.",
     "admin.countries.title": "Países",
     "admin.countries.none":
       "Nenhum torneio é jogado num país que as listas não citam",
@@ -793,14 +789,6 @@ export const portuguese: Language = {
     "admin.hover.logs.show": "Mostrar as entradas correspondentes",
     "admin.hover.logs.prune": "Remover o registro anterior à última hora",
     "admin.hover.logs.pruneAgree": "Remover o registro anterior à última hora",
-    "admin.importError.title": "Erro de importação",
-    "admin.importError.documentId": "ID do documento",
-    "admin.importError.tournament": "Torneio",
-    "admin.importError.competition": "Competição",
-    "admin.importError.newSite": "Site novo",
-    "admin.importError.oldSite": "Site antigo",
-    "ImportErrorKept.NotFound":
-      "A importação não guardou nenhum erro para esse documento.",
     "admin.competitionView.otherwise":
       "Esta competição não pode ser gerenciada daqui.",
     // The Competitions tab: each competition's kind, what can be done with it,

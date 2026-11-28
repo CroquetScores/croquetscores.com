@@ -722,7 +722,6 @@ export const german: Language = {
     "admin.administrator.sections.tournaments": "Turniere",
     "admin.administrator.sections.accounts": "Konten",
     "admin.administrator.sections.worldRankings": "Weltranglisten",
-    "admin.administrator.sections.importErrors": "Importfehler",
     "admin.administrator.sections.logs": "Protokolle",
     "admin.administrator.sections.databaseStatus": "Datenbankzugriff",
     "admin.administrator.sections.countries": "Länder",
@@ -813,9 +812,6 @@ export const german: Language = {
       "Die Liste ist nicht so aufgebaut, wie die Weltranglisten ihre aufbauen: eine Zeile darin war nicht lesbar, sie enthält niemanden oder sie ist nicht in UTF-8 geschrieben.",
     // Die Dokumente, die der Import von den alten Websites abgelehnt hat, und
     // die Seite eines davon.
-    "admin.importErrors.title": "Importfehler",
-    "admin.importErrors.none": "Keine Importfehler",
-    "admin.importErrors.otherwise": "Auf der Website ist etwas schiefgegangen.",
     "admin.countries.title": "Länder",
     "admin.countries.none":
       "Kein Turnier wird in einem Land gespielt, das die Listen nicht nennen",
@@ -835,14 +831,6 @@ export const german: Language = {
     "admin.hover.logs.prune": "Das Protokoll vor der letzten Stunde entfernen",
     "admin.hover.logs.pruneAgree":
       "Das Protokoll vor der letzten Stunde entfernen",
-    "admin.importError.title": "Importfehler",
-    "admin.importError.documentId": "Dokument-ID",
-    "admin.importError.tournament": "Turnier",
-    "admin.importError.competition": "Wettbewerb",
-    "admin.importError.newSite": "Neue Website",
-    "admin.importError.oldSite": "Alte Website",
-    "ImportErrorKept.NotFound":
-      "Der Import hat zu diesem Dokument keinen Fehler festgehalten.",
     "admin.competitionView.otherwise":
       "Dieser Wettbewerb kann von hier aus nicht geleitet werden.",
     // Der Reiter Wettbewerbe: die Art jedes Wettbewerbs, was man mit ihm tun

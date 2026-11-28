@@ -690,7 +690,6 @@ export const swedish: Language = {
     "admin.administrator.sections.tournaments": "Turneringar",
     "admin.administrator.sections.accounts": "Konton",
     "admin.administrator.sections.worldRankings": "Världsrankingen",
-    "admin.administrator.sections.importErrors": "Importfel",
     "admin.administrator.sections.logs": "Loggar",
     "admin.administrator.sections.databaseStatus": "Databasåtkomst",
     "admin.administrator.sections.countries": "Länder",
@@ -773,9 +772,6 @@ export const swedish: Language = {
       "Listan är inte uppställd som världsrankingen ställer upp sin: en rad i den gick inte att läsa, ingen finns med på den, eller så är den inte skriven i UTF-8.",
     // Dokumenten som importen från de gamla webbplatserna avvisade, och sidan
     // för ett av dem.
-    "admin.importErrors.title": "Importfel",
-    "admin.importErrors.none": "Inga importfel",
-    "admin.importErrors.otherwise": "Något gick fel på webbplatsen.",
     "admin.countries.title": "Länder",
     "admin.countries.none":
       "Ingen turnering spelas i ett land som listorna inte nämner",
@@ -795,14 +791,6 @@ export const swedish: Language = {
     "admin.hover.logs.prune": "Ta bort loggen från före den senaste timmen",
     "admin.hover.logs.pruneAgree":
       "Ta bort loggen från före den senaste timmen",
-    "admin.importError.title": "Importfel",
-    "admin.importError.documentId": "Dokument-id",
-    "admin.importError.tournament": "Turnering",
-    "admin.importError.competition": "Tävling",
-    "admin.importError.newSite": "Ny webbplats",
-    "admin.importError.oldSite": "Gammal webbplats",
-    "ImportErrorKept.NotFound":
-      "Importen sparade inget fel för det dokumentet.",
     "admin.competitionView.otherwise":
       "Den här tävlingen kan inte drivas härifrån.",
     // Fliken Tävlingar: varje tävlings slag, vad som kan göras med den, och

@@ -732,7 +732,6 @@ export const greek: Language = {
     "admin.administrator.sections.tournaments": "Τουρνουά",
     "admin.administrator.sections.accounts": "Λογαριασμοί",
     "admin.administrator.sections.worldRankings": "Παγκόσμιες κατατάξεις",
-    "admin.administrator.sections.importErrors": "Σφάλματα εισαγωγής",
     "admin.administrator.sections.logs": "Αρχεία καταγραφής",
     "admin.administrator.sections.databaseStatus":
       "Πρόσβαση στη βάση δεδομένων",
@@ -823,9 +822,6 @@ export const greek: Language = {
       "Η λίστα δεν έχει τη διάταξη που δίνουν οι παγκόσμιες κατατάξεις στη δική τους: μια γραμμή της δεν μπόρεσε να διαβαστεί, δεν έχει κανέναν, ή δεν είναι γραμμένη σε UTF-8.",
     // Τα έγγραφα που απέρριψε η εισαγωγή από τις παλιές ιστοσελίδες και η
     // σελίδα ενός από αυτά.
-    "admin.importErrors.title": "Σφάλματα εισαγωγής",
-    "admin.importErrors.none": "Κανένα σφάλμα εισαγωγής",
-    "admin.importErrors.otherwise": "Κάτι πήγε στραβά στην ιστοσελίδα.",
     "admin.countries.title": "Χώρες",
     "admin.countries.none":
       "Κανένα τουρνουά δεν παίζεται σε χώρα που δεν ονομάζουν οι λίστες",
@@ -846,14 +842,6 @@ export const greek: Language = {
       "Αφαίρεση του αρχείου καταγραφής πριν από την τελευταία ώρα",
     "admin.hover.logs.pruneAgree":
       "Αφαίρεση του αρχείου καταγραφής πριν από την τελευταία ώρα",
-    "admin.importError.title": "Σφάλμα εισαγωγής",
-    "admin.importError.documentId": "Αναγνωριστικό εγγράφου",
-    "admin.importError.tournament": "Τουρνουά",
-    "admin.importError.competition": "Αγώνισμα",
-    "admin.importError.newSite": "Νέα ιστοσελίδα",
-    "admin.importError.oldSite": "Παλιά ιστοσελίδα",
-    "ImportErrorKept.NotFound":
-      "Η εισαγωγή δεν κράτησε σφάλμα για αυτό το έγγραφο.",
     "admin.competitionView.otherwise":
       "Αυτό το αγώνισμα δεν μπορεί να διαχειριστεί από εδώ.",
     // Η καρτέλα Αγωνίσματα: το είδος κάθε αγωνίσματος, τι μπορεί να γίνει με

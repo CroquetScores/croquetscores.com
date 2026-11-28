@@ -4,11 +4,9 @@ import { Accounts } from "./administrator/accounts/accounts.js";
 import { ApiKeys } from "./administrator/api-keys/apiKeys.js";
 import { DatabaseStatus } from "./administrator/database-status/databaseStatus.js";
 import { AdministratorSections } from "./administrator/AdministratorSections.js";
-import { ImportError } from "./administrator/import-errors/importError.js";
 import { Logs } from "./administrator/logs/logs.js";
 import { Countries } from "./administrator/countries/countries.js";
 import { NotableTournament } from "./administrator/notable-tournament/notableTournament.js";
-import { ImportErrors } from "./administrator/import-errors/importErrors.js";
 import { ImportWorldRankingPlayers } from "./administrator/import-world-ranking-players/importWorldRankingPlayers.js";
 import { NewTournament } from "./tournaments/new/new.js";
 import { Events } from "./{year}/{sport}/{slug}/events/events.js";
@@ -33,18 +31,6 @@ const yearIn = (path: string): number | "this year" | undefined => {
   if (/^\/admin\/?$/.test(path)) return "this year";
   const year = /^\/admin\/([1-9]\d{3})\/?$/.exec(path)?.[1];
   return year === undefined ? undefined : Number(year);
-};
-
-// The page's own addresses always write the id with encodeURIComponent, so
-// an escape that will not decode was typed or damaged on the way. Left to
-// throw, it would unmount the whole admin; kept as written, it names no
-// document anything was kept against, and the page says so.
-const documentOf = (segment: string): string => {
-  try {
-    return decodeURIComponent(segment);
-  } catch {
-    return segment;
-  }
 };
 
 export const App = (): React.JSX.Element => {
@@ -92,12 +78,9 @@ export const App = (): React.JSX.Element => {
   // before that is headings, which are no secret, being in the admin's
   // script for every reader. A page beneath the accounts that is not there
   // yet still marks Accounts, since it is one of theirs. The page where the
-  // world ranking players are imported is the one address it is found at. The
-  // documents the import refused are listed at theirs, and each is a page
-  // beneath it, named by its id as one segment, which is why the address keeps
-  // its %2F rather than reading it as a slash.
+  // world ranking players are imported is the one address it is found at.
   const administrator =
-    /^\/admin\/administrator(\/accounts|\/import-world-ranking-players|\/import-errors|\/logs|\/database-status|\/countries|\/api-keys|\/notable-tournament)?(\/.*)?$/.exec(
+    /^\/admin\/administrator(\/accounts|\/import-world-ranking-players|\/logs|\/database-status|\/countries|\/api-keys|\/notable-tournament)?(\/.*)?$/.exec(
       path,
     );
   if (administrator !== null) {
@@ -109,9 +92,6 @@ export const App = (): React.JSX.Element => {
     const theDatabaseStatusPage =
       administrator[1] === "/database-status" &&
       (administrator[2] ?? "/") === "/";
-    const onImportErrors = administrator[1] === "/import-errors";
-    const theImportErrorsPage =
-      onImportErrors && (administrator[2] ?? "/") === "/";
     const theLogsPage =
       administrator[1] === "/logs" && (administrator[2] ?? "/") === "/";
     const theCountriesPage =
@@ -123,9 +103,6 @@ export const App = (): React.JSX.Element => {
     const theNotableTournamentPage =
       administrator[1] === "/notable-tournament" &&
       (administrator[2] ?? "/") === "/";
-    const importErrorOf = onImportErrors
-      ? /^\/([^/]+)\/?$/.exec(administrator[2] ?? "")?.[1]
-      : undefined;
     return (
       <>
         <AdministratorSections
@@ -134,17 +111,15 @@ export const App = (): React.JSX.Element => {
               ? "accounts"
               : theImportPage
                 ? "world-rankings"
-                : onImportErrors
-                  ? "import-errors"
-                  : administrator[1] === "/logs"
-                    ? "logs"
-                    : theDatabaseStatusPage
-                      ? "database-status"
-                      : administrator[1] === "/countries"
-                        ? "countries"
-                        : theApiKeysPage
-                          ? "api-keys"
-                          : undefined
+                : administrator[1] === "/logs"
+                  ? "logs"
+                  : theDatabaseStatusPage
+                    ? "database-status"
+                    : administrator[1] === "/countries"
+                      ? "countries"
+                      : theApiKeysPage
+                        ? "api-keys"
+                        : undefined
           }
         />
         <main id="content">
@@ -154,8 +129,6 @@ export const App = (): React.JSX.Element => {
                 <Accounts />
               ) : theImportPage ? (
                 <ImportWorldRankingPlayers />
-              ) : theImportErrorsPage ? (
-                <ImportErrors />
               ) : theLogsPage ? (
                 <Logs />
               ) : theDatabaseStatusPage ? (
@@ -166,11 +139,6 @@ export const App = (): React.JSX.Element => {
                 <ApiKeys />
               ) : theNotableTournamentPage ? (
                 <NotableTournament key={window.location.search} />
-              ) : importErrorOf !== undefined ? (
-                <ImportError
-                  key={importErrorOf}
-                  document={documentOf(importErrorOf)}
-                />
               ) : (
                 <h1>{say("admin.administrator.title")}</h1>
               )}

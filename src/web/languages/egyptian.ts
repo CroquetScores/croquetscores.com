@@ -645,7 +645,6 @@ export const egyptian: Language = {
     "admin.administrator.sections.tournaments": "البطولات",
     "admin.administrator.sections.accounts": "الحسابات",
     "admin.administrator.sections.worldRankings": "التصنيف العالمي",
-    "admin.administrator.sections.importErrors": "أخطاء الاستيراد",
     "admin.administrator.sections.logs": "السجلات",
     "admin.administrator.sections.databaseStatus": "الوصول لقاعدة البيانات",
     "admin.administrator.sections.countries": "الدول",
@@ -717,9 +716,6 @@ export const egyptian: Language = {
     "WorldRankingLists.Unreadable":
       "القايمة مش مكتوبة بالشكل اللي التصنيف العالمي بيكتب بيه قوايمه: فيه سطر مش مفهوم، أو مفيهاش حد، أو مش مكتوبة بـ UTF-8.",
     // The documents the import from the old sites refused, and the page of one.
-    "admin.importErrors.title": "أخطاء الاستيراد",
-    "admin.importErrors.none": "مفيش أخطاء استيراد",
-    "admin.importErrors.otherwise": "حصلت مشكلة في الموقع.",
     "admin.countries.title": "الدول",
     "admin.countries.none": "مفيش بطولة بتتلعب في دولة القوايم مش ذاكراها",
     "admin.countries.oldSite": "الموقع القديم",
@@ -736,13 +732,6 @@ export const egyptian: Language = {
     "admin.hover.logs.show": "اعرض الأسطر المطابقة",
     "admin.hover.logs.prune": "امسح السجل اللي قبل آخر ساعة",
     "admin.hover.logs.pruneAgree": "امسح السجل اللي قبل آخر ساعة",
-    "admin.importError.title": "خطأ استيراد",
-    "admin.importError.documentId": "رقم المستند",
-    "admin.importError.tournament": "البطولة",
-    "admin.importError.competition": "المنافسة",
-    "admin.importError.newSite": "الموقع الجديد",
-    "admin.importError.oldSite": "الموقع القديم",
-    "ImportErrorKept.NotFound": "الاستيراد ما حفظش أي خطأ للمستند ده.",
     "admin.competitionView.otherwise": "مينفعش ندير المنافسة دي من هنا.",
     // The Competitions tab.
     "admin.competitions.block": "مجموعة",

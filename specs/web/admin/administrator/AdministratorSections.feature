@@ -7,16 +7,14 @@ Feature: The section bar of the administrator's pages
   tournament as its managers do; to the accounts, as Accounts, which is the
   first of the administrator's own pages; and to the page where the players
   the world rankings know are imported, as World Rankings
-  (`importWorldRankingPlayers.feature`); and to the documents the import from
-  the old sites refused, as Import Errors (`importErrors.feature`), which
-  comes fourth, after World Rankings; to the server's log, as Logs
-  (`logs.feature`), which comes fifth, after Import Errors; and to the page
+  (`importWorldRankingPlayers.feature`); to the server's log, as Logs
+  (`logs.feature`), which comes fourth, after World Rankings; and to the page
   where whether the site may use its database is seen and set, as Database
-  Access (`databaseStatus.feature`), which comes sixth; and to the tournaments
+  Access (`databaseStatus.feature`), which comes fifth; and to the tournaments
   played in countries the world rankings do not list, as Countries
-  (`countries.feature`), which comes seventh; and to the page where the limits
+  (`countries.feature`), which comes sixth; and to the page where the limits
   of the keys apps act with are changed, as API Keys (`apiKeys.feature`), which
-  comes eighth.
+  comes seventh.
 
   Tournaments comes first, since it is the admin an administrator came from,
   then Accounts, and World Rankings after it. It leads to /admin/, the admin's own address for the
@@ -74,30 +72,13 @@ Feature: The section bar of the administrator's pages
       When the page at "/admin/administrator" is opened
       Then the third section is "World Rankings"
 
-    Scenario: The section bar offers the import errors
-      When the page at "/admin/administrator" is opened
-      Then the section "Import Errors" is offered
-
-    Scenario: Import Errors comes fourth
-      When the page at "/admin/administrator" is opened
-      Then the fourth section is "Import Errors"
-
-    Scenario: Import Errors leads to the page of the documents the import refused
-      When the page at "/admin/administrator" is opened
-      Then the section "Import Errors" leads to "/admin/administrator/import-errors"
-
-    Scenario: Pressing Import Errors opens the page of the documents the import refused
-      Given the page at "/admin/administrator" is open
-      When the section "Import Errors" is pressed
-      Then the address is "/admin/administrator/import-errors"
-
     Scenario: The section bar offers the logs
       When the page at "/admin/administrator" is opened
       Then the section "Logs" is offered
 
-    Scenario: Logs comes fifth
+    Scenario: Logs comes fourth
       When the page at "/admin/administrator" is opened
-      Then the fifth section is "Logs"
+      Then the fourth section is "Logs"
 
     Scenario: Logs leads to the page of the server's log
       When the page at "/admin/administrator" is opened
@@ -112,9 +93,9 @@ Feature: The section bar of the administrator's pages
       When the page at "/admin/administrator" is opened
       Then the section "Database Access" is offered
 
-    Scenario: Database Access comes sixth
+    Scenario: Database Access comes fifth
       When the page at "/admin/administrator" is opened
-      Then the sixth section is "Database Access"
+      Then the fifth section is "Database Access"
 
     Scenario: Database Access leads to the page where access is seen and set
       When the page at "/admin/administrator" is opened
@@ -128,9 +109,9 @@ Feature: The section bar of the administrator's pages
       When the page at "/admin/administrator" is opened
       Then the section "Countries" is offered
 
-    Scenario: Countries comes seventh
+    Scenario: Countries comes sixth
       When the page at "/admin/administrator" is opened
-      Then the seventh section is "Countries"
+      Then the sixth section is "Countries"
 
     Scenario: Countries leads to the page of the tournaments in countries the lists do not name
       When the page at "/admin/administrator" is opened
@@ -144,9 +125,9 @@ Feature: The section bar of the administrator's pages
       When the page at "/admin/administrator" is opened
       Then the section "API Keys" is offered
 
-    Scenario: API Keys comes eighth
+    Scenario: API Keys comes seventh
       When the page at "/admin/administrator" is opened
-      Then the eighth section is "API Keys"
+      Then the seventh section is "API Keys"
 
     Scenario: API Keys leads to the page where the limits of keys are changed
       When the page at "/admin/administrator" is opened
@@ -230,18 +211,6 @@ Feature: The section bar of the administrator's pages
       When the page at "/admin/administrator/import-world-ranking-players" is opened
       Then the section "Accounts" is not marked as current
 
-    Scenario: The page of the documents the import refused has a section bar
-      When the page at "/admin/administrator/import-errors" is opened
-      Then the page has a section bar
-
-    Scenario: Import Errors is marked on the page of the documents the import refused
-      When the page at "/admin/administrator/import-errors" is opened
-      Then the section "Import Errors" is marked as current
-
-    Scenario: Import Errors is marked on the page of one document
-      When the page at "/admin/administrator/import-errors/users%2F1-A" is opened
-      Then the section "Import Errors" is marked as current
-
     Scenario: The page of the server's log has a section bar
       When the page at "/admin/administrator/logs" is opened
       Then the page has a section bar
@@ -250,10 +219,3 @@ Feature: The section bar of the administrator's pages
       When the page at "/admin/administrator/logs" is opened
       Then the section "Logs" is marked as current
 
-    Scenario: Import Errors is not marked on the page of the server's log
-      When the page at "/admin/administrator/logs" is opened
-      Then the section "Import Errors" is not marked as current
-
-    Scenario: Accounts is not marked on the page of the documents the import refused
-      When the page at "/admin/administrator/import-errors" is opened
-      Then the section "Accounts" is not marked as current

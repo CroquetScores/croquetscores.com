@@ -55,8 +55,6 @@ import { WorldRankingPlayerGamesForAppsHandler } from "../application/operations
 import { WorldRankingPlayerGames } from "../infrastructure/read-models/WorldRankingPlayerGames.js";
 import { WorldRankingPlayersForAppsHandler } from "../application/operations/world-rankings/WorldRankingPlayersForAppsHandler.js";
 import { WorldRankingPlayersMatchingHandler } from "../application/operations/world-rankings/WorldRankingPlayersMatchingHandler.js";
-import { ImportErrorKeptHandler } from "../application/operations/import-errors/ImportErrorKeptHandler.js";
-import { ImportErrorsKeptHandler } from "../application/operations/import-errors/ImportErrorsKeptHandler.js";
 import type { Website } from "../domain/common/Website.js";
 import { TournamentNamesOfWebsiteHandler } from "../application/operations/tournaments/TournamentNamesOfWebsiteHandler.js";
 import { TournamentFingerprintsHandler } from "../application/operations/tournaments/TournamentFingerprintsHandler.js";
@@ -292,7 +290,6 @@ import {
   PostgresServerLog,
 } from "../infrastructure/database/PostgresServerLog.js";
 import { ServerLogStream } from "../infrastructure/logging/ServerLogStream.js";
-import { PostgresKeptImportErrors } from "../infrastructure/database/PostgresKeptImportErrors.js";
 import { PostgresWorldRankingPlayers } from "../infrastructure/database/PostgresWorldRankingPlayers.js";
 import { WorldRankingWebsite } from "../infrastructure/services/WorldRankingWebsite.js";
 import { RecaptchaReaderCheck } from "../infrastructure/identity/RecaptchaReaderCheck.js";
@@ -1408,8 +1405,6 @@ export const buildApplication = async (
   );
   const helpSearchIndex = new PostgresHelpSearchIndex(unitOfWork);
   mediator.handleQuery(new SearchHelpHandler(helpSearchIndex));
-  const keptImportErrors = new PostgresKeptImportErrors(unitOfWork);
-  mediator.handleQuery(new ImportErrorsKeptHandler(accounts, keptImportErrors));
   // The lists are read where the repository keeps them, as the help is read
   // from where the build puts it, since a deploy builds in the repository.
   mediator.handleQuery(
@@ -1430,7 +1425,6 @@ export const buildApplication = async (
             )),
     ),
   );
-  mediator.handleQuery(new ImportErrorKeptHandler(accounts, keptImportErrors));
   const serverLog = new PostgresServerLog(unitOfWork);
   mediator.handleQuery(new LogEntriesHandler(accounts, serverLog));
   mediator.handleCommand(new PruneLogHandler(accounts, serverLog));
