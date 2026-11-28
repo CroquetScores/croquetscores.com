@@ -21,6 +21,10 @@ const mostStops = 100;
 
 const statuses = new WeakMap<WebWorld, number | undefined>();
 
+// The folders the scenarios made for a site to read its help from, taken away
+// with the run.
+const made: string[] = [];
+
 Given(
   "a screen {int} pixels wide",
   async function (this: WebWorld, width: number) {
@@ -582,8 +586,6 @@ Given(
 // The site told to read the help from a folder of the scenario's own, with one
 // page in it: a page that gives its headings the first page's bookmarks, with a
 // list after one, which is what the cards are made of there.
-const sites = new WeakMap<WebWorld, string>();
-
 Given(
   "a page of the help that uses the bookmarks of the first page",
   async function (this: WebWorld) {
@@ -599,16 +601,12 @@ Given(
         text: "Words.",
       }),
     );
-    const { baseUrl } = await siteTold({ TEST_HELP_DIRECTORY: folder });
-    this.baseUrl = baseUrl;
-    sites.set(this, baseUrl);
+    this.baseUrl = (await siteTold({ TEST_HELP_DIRECTORY: folder })).baseUrl;
   },
 );
 
 When("that page is opened in the browser", async function (this: WebWorld) {
-  const site = sites.get(this);
-  assert.ok(site !== undefined, "No site was made.");
-  await this.browserPage.goto(`${site}/help/borrowed`);
+  await this.browserPage.goto(`${this.baseUrl!}/help/borrowed`);
 });
 
 Then(
@@ -625,9 +623,6 @@ Then(
 Then("its list is not laid out as cards", async function (this: WebWorld) {
   assert.notEqual(await styleOf(this, "#subjects + ul", "display"), "grid");
 });
-
-// The folders the scenarios made are taken away with the run.
-const made: string[] = [];
 
 AfterAll(async () => {
   for (const folder of made) await rm(folder, { recursive: true, force: true });
