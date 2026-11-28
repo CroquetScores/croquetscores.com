@@ -222,6 +222,10 @@ const words: Readonly<Record<string, string>> = {
     "Check that you followed the whole link from the email, without anything missing from the end of it. If it still does not work, register again and a new link will be sent.",
   "confirmEmailAddress.title": "Confirm your email address",
   "errors.maintenance": "The site is down for maintenance.",
+  "errors.notFound": "Not found",
+  "errors.sorry": "Sorry",
+  "javaScriptRequired.title": "Scripting needed",
+  "welcome.title": "Check your email",
   "forgetAccount.confirm.explanation":
     "Once forgotten, your name and email address can never be read again, by anybody, and your account cannot be signed in to. It cannot be undone.",
   "forgetAccount.forgotten.explanation":
