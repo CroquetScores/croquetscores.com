@@ -160,50 +160,6 @@ const messagesBeneath = (
       return (spans.length > 0 ? spans : [message]).map((line) => line.textContent.trim());
     })()`);
 
-Then("no field in the dialog has a message", async function (this: SpecWorld) {
-  const hasAny = await this.browserPage.evaluate<boolean>(`(() => {
-      const textOf = (input) =>
-        (input.getAttribute("aria-describedby") || "")
-          .split(/\\s+/)
-          .filter(Boolean)
-          .map((id) => document.getElementById(id)?.textContent?.trim() || "")
-          .join("")
-          .trim();
-      return [...document.querySelectorAll("section.dialog input:not([type=hidden])")].some(
-        (input) => textOf(input) !== "",
-      );
-    })()`);
-  assert.equal(hasAny, false, "At least one field in the dialog has a message.");
-});
-
-const markedAsWrong = (world: SpecWorld, field: string): Promise<boolean | null> =>
-  world.browserPage.evaluate<boolean | null>(`(() => {
-      const unmark = (text) => text.split(${JSON.stringify(opens)}).join("").split(${JSON.stringify(closes)}).join("");
-      const wanted = ${JSON.stringify(field.toLowerCase())};
-      const input = [...document.querySelectorAll("section.dialog input")].find(
-        (candidate) => unmark(candidate.labels?.[0]?.textContent ?? "").trim().toLowerCase() === wanted,
-      );
-      return input ? input.getAttribute("aria-invalid") === "true" : null;
-    })()`);
-
-Then(
-  "the end field is not marked as wrong",
-  async function (this: SpecWorld) {
-    const marked = await markedAsWrong(this, "end");
-    assert.notEqual(marked, null, "The dialog has no end field.");
-    assert.equal(marked, false, "The end field is marked as wrong.");
-  },
-);
-
-Then(
-  "the passphrase field is marked as wrong",
-  async function (this: SpecWorld) {
-    const marked = await markedAsWrong(this, "passphrase");
-    assert.notEqual(marked, null, "The dialog has no passphrase field.");
-    assert.equal(marked, true, "The passphrase field is not marked as wrong.");
-  },
-);
-
 Then(
   /^the (.+) field says the message for "([^"]*)"$/,
   async function (this: SpecWorld, field: string, code: string) {
