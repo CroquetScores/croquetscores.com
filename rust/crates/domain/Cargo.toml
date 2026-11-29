@@ -15,10 +15,20 @@ name = "events"
 path = "../../../specs/rust/domain/events/events.steps.rs"
 harness = false
 
+[[test]]
+name = "id"
+path = "../../../specs/rust/domain/common/id/id.steps.rs"
+harness = false
+
 [lints]
 workspace = true
 
 [dependencies]
+# Random uuids for the ids of new things. Nothing in the domain reads a clock, and
+# a uuid of this kind does not. It is a crate for what the language leaves out and
+# not a layer of the site, as the platform's own generator is for the old site's
+# domain, which makes its ids the same way.
+uuid = { version = "1", features = ["v4"] }
 
 [dev-dependencies]
 cucumber = "0.23.0"
