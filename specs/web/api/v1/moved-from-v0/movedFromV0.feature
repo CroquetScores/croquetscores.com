@@ -64,11 +64,13 @@ Feature: An app still asking /api/v0 is sent to /api/v1
 
     Scenario: A replacement of the address itself is sent with its method kept
       When "/api/v0" is sent as "PUT" without following where it is sent
-      Then it is sent to "/api/v1"
+      Then the answer is a redirect that keeps the method
+      And it is sent to "/api/v1"
 
     Scenario: A change of the address itself is sent with its method kept
       When "/api/v0" is sent as "POST" without following where it is sent
-      Then it is sent to "/api/v1"
+      Then the answer is a redirect that keeps the method
+      And it is sent to "/api/v1"
 
   Rule: Only whole segments of the old address are sent
 

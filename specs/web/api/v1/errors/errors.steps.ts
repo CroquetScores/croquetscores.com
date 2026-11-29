@@ -31,18 +31,29 @@ When(
           response.on("data", (part: Buffer) => parts.push(part));
           response.on("end", () => {
             const text = Buffer.concat(parts).toString("utf8");
-            resolve({
-              status: response.statusCode ?? 0,
-              headers: new Headers(
-                Object.entries(response.headers).flatMap(([name, value]) =>
-                  value === undefined ? [] : [[name, String(value)] as const],
+            // What is not JSON is said as it was, so that a scenario that
+            // meets it fails there and does not wait for an answer that has
+            // already come.
+            try {
+              resolve({
+                status: response.statusCode ?? 0,
+                headers: new Headers(
+                  Object.entries(response.headers).flatMap(([name, value]) =>
+                    value === undefined ? [] : [[name, String(value)] as const],
+                  ),
                 ),
-              ),
-              body:
-                text === ""
-                  ? {}
-                  : (JSON.parse(text) as Record<string, unknown>),
-            });
+                body:
+                  text === ""
+                    ? {}
+                    : (JSON.parse(text) as Record<string, unknown>),
+              });
+            } catch {
+              reject(
+                new Error(
+                  `${method} was answered ${String(response.statusCode)} with what is not JSON: ${text}`,
+                ),
+              );
+            }
           });
         },
       );

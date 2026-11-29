@@ -108,8 +108,9 @@ await application.pool.end();
 // ---- Which route a request is for
 
 // The built files of the admin are a route each, named by a hash that changes
-// with every build, so they are one route here.
-const builtFile = /^\/admin\/assets\/index-[^/]+$/;
+// with every build, and whatever Vite emits there (a script, a stylesheet, a
+// chunk loaded later, a font) is named so, so they are one route here.
+const builtFile = /^\/admin\/assets\/[^/]+$/;
 const nameOf = (method, url) =>
   `${method === "HEAD" ? "GET" : method} ${builtFile.test(url) ? "/admin/assets/<built file>" : url}`;
 
