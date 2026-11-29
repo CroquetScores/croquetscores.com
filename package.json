@@ -43,6 +43,7 @@
     "test:features": "node scripts/run-cucumber.mjs default",
     "test:nobrowser": "node scripts/run-cucumber.mjs nobrowser",
     "test:nodb": "node scripts/run-cucumber.mjs nodb",
+    "test:routes": "tsx scripts/check-route-hits.mjs",
     "typecheck": "tsc --noEmit && tsc --noEmit -p src/web/admin"
   },
   "repository": {

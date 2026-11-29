@@ -83,5 +83,45 @@ jobs:
       # that what follows the -- reaches Cucumber.
       - run: npm run test:features -- --parallel 2 --shard ${{ matrix.shard }}/8
 
+      # What this shard's sites were asked, for the job below, which says which
+      # of the site's routes no scenario of any shard reached. Kept even where a
+      # shard failed, since the job that reads it does not run then.
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: route-hits-${{ matrix.shard }}
+          path: reports/route-hits
+          if-no-files-found: ignore
+          retention-days: 1
+
       - if: always()
         run: npm run db:down
+
+  # A route added without a scenario fails here, on the pull request that adds
+  # it. Only after every shard has passed, since a shard that did not finish
+  # asked less than it would have and would name routes that are covered. It
+  # needs no database: the site is built to be asked what its routes are, and
+  # nothing is asked of it.
+  routes:
+    needs: tests
+    runs-on: ubuntu-24.04
+
+    permissions:
+      contents: read
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22.13.0
+          cache: npm
+
+      - run: npm ci
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: route-hits-*
+          path: route-hits
+
+      - run: npm run test:routes -- route-hits
