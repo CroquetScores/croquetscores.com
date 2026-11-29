@@ -55,6 +55,20 @@ Feature: Every error the API answers has the same shape
       When the API is asked for an address there is nothing at
       Then the API says a sentence
 
+    Scenario Outline: An address there is nothing at is answered not found whatever is asked of it
+      When the API is asked by "<method>" for an address there is nothing at
+      Then the API answers 404
+      And the API's code is "Route.NotFound"
+
+      Examples:
+        | method  |
+        | POST    |
+        | PUT     |
+        | PATCH   |
+        | DELETE  |
+        | OPTIONS |
+        | TRACE   |
+
     Scenario: An id with a slash in it is answered not found
       The ids in an address are each one segment, so an encoded slash makes
       the address one that nothing is at, and not an id of some other kind.
