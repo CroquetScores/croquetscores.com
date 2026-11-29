@@ -1,0 +1,46 @@
+name: Rust
+
+# Apart from CI, so that a change to the Rust workspace is checked without the
+# eight shards of scenarios for the TypeScript site, and a change to the site
+# alone does not wait on a Rust build. The paths are what the Rust workspace is
+# made of, the scenarios it is held to, and the migrations, which are the shape
+# of the tables it will read.
+on:
+  pull_request:
+    paths:
+      - "rust/**"
+      - "specs/rust/**"
+      - "src/infrastructure/database/migrations/**"
+      - ".github/workflows/rust.yml"
+
+jobs:
+  rust:
+    # Pinned for the same reason CI's runner is.
+    runs-on: ubuntu-24.04
+
+    permissions:
+      contents: read
+
+    defaults:
+      run:
+        working-directory: rust
+
+    steps:
+      - uses: actions/checkout@v7
+
+      # The toolchain is the one rust/rust-toolchain.toml names, so that the
+      # version a pull request is checked with is the one written down in the
+      # repository and not whatever the runner has. rustup is on the runner.
+      - run: rustup show active-toolchain
+
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            rust/target
+          key: rust-${{ runner.os }}-${{ hashFiles('rust/rust-toolchain.toml', 'rust/Cargo.lock') }}
+
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets --locked -- -D warnings
+      - run: cargo test --locked
