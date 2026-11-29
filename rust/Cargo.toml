@@ -8,6 +8,8 @@ members = ["crates/domain"]
 
 [workspace.package]
 edition = "2024"
+# The licence of the whole repository, as package.json says it.
+license = "AGPL-3.0-only"
 publish = false
 
 [workspace.lints.rust]

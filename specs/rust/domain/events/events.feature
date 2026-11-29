@@ -8,25 +8,29 @@ Feature: Reading every event the site has kept, and keeping it as it was
   with the same values, in whatever order, with a key that was left out still
   left out and a key that was null still null.
 
-  This is the specification of the Rust domain crate alone. The old site is not
-  held to it: it ignores a key it does not know, and this refuses one.
+  This is the specification of the Rust domain crate alone, and it is being
+  written one rule at a time. So far it holds the names events are kept under.
+  Reading and writing an event's fields come next, and with them the refusal of
+  a key nobody told the port about, since that means the port is missing
+  something. The old site ignores such a key, and is not held to this.
+  Production reading may need to be lenient about it, and to say so in a log,
+  before the cutover: a rollback to the old site may append a field the Rust
+  site does not know. That is not decided here.
 
   A name is kept for good, so each kind is known by the name it was kept under,
   written exactly, and a name nothing was kept under is refused and never
   passed through as though it were something.
 
-  Refusing a key that is not known is deliberate, since a key nobody told the
-  port about means the port is missing something. Production reading may need
-  to be lenient about it, and to say so in a log, before the cutover: a
-  rollback to the old site may append a field the Rust site does not know. That
-  is not decided here.
+  The names below were taken from the old site's registry when this was written,
+  and nothing yet compares them with it again. A kind added there is not seen
+  here until somebody does, so the Rust list can lag behind the old one.
 
   Rule: Each kind of event is known by the name it was kept under
 
-    78 kinds are known, which are every kind the old site's registry names. A
-    name is known whole and exactly: there is no kind that is the same name in
-    another case, or with a version the old site never wrote. A name belongs to
-    one kind and a kind has one name.
+    78 kinds are known, which are every kind the old site's registry named
+    when this was written. A name is known whole and exactly: there is no kind
+    that is the same name in another case, or with a version the old site never
+    wrote. A name belongs to one kind and a kind has one name.
 
     Scenario Outline: A name is given back as it was kept
       Given the name "<name>"
@@ -51,27 +55,6 @@ Feature: Reading every event the site has kept, and keeping it as it was
         | account-api-key-revoked                  |
         | account-api-key-limits-changed           |
         | account-role-removed                     |
-        | commentary-started                       |
-        | commentary-title-changed                 |
-        | commentary-comment-added                 |
-        | commentary-comment-edited                |
-        | commentary-comment-deleted               |
-        | competition-player-entered               |
-        | competition-player-moved                 |
-        | competition-players-spaced-out           |
-        | competition-player-withdrawn             |
-        | competition-player-withdrawal-reversed   |
-        | competition-player-carry-forward-changed |
-        | competition-player-removed               |
-        | competition-bye-moved                    |
-        | competition-bye-removed                  |
-        | competition-game-added                   |
-        | competition-game-archived                |
-        | competition-game-moved                   |
-        | competition-game-restored                |
-        | competition-game-withdrawn               |
-        | competition-game-withdrawal-reversed     |
-        | competition-game-corrected               |
         | tournament-created                       |
         | tournament-updated                       |
         | tournament-archived                      |
@@ -110,6 +93,27 @@ Feature: Reading every event the site has kept, and keeping it as it was
         | tournament-team-players-spaced-out       |
         | tournament-test-added                    |
         | tournament-test-updated                  |
+        | competition-player-entered               |
+        | competition-player-moved                 |
+        | competition-players-spaced-out           |
+        | competition-player-withdrawn             |
+        | competition-player-withdrawal-reversed   |
+        | competition-player-carry-forward-changed |
+        | competition-player-removed               |
+        | competition-bye-moved                    |
+        | competition-bye-removed                  |
+        | competition-game-added                   |
+        | competition-game-archived                |
+        | competition-game-moved                   |
+        | competition-game-restored                |
+        | competition-game-withdrawn               |
+        | competition-game-withdrawal-reversed     |
+        | competition-game-corrected               |
+        | commentary-started                       |
+        | commentary-title-changed                 |
+        | commentary-comment-added                 |
+        | commentary-comment-edited                |
+        | commentary-comment-deleted               |
         | manager-note-added                       |
         | manager-note-edited                      |
         | manager-note-deleted                     |

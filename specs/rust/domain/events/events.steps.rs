@@ -62,13 +62,10 @@ fn the_kind_found_is_kept_under(world: &mut Events, name: String) {
     assert_eq!(world.found().name(), name);
 }
 
-#[then(expr = "there are {int} of them")]
+// One step for both ways of saying it: what was counted differs, and the
+// scenario says which, in the step that counted.
+#[then(regex = r"^there are (\d+) (?:of them|different names)$")]
 fn there_are(world: &mut Events, count: usize) {
-    assert_eq!(world.counted.expect("nothing was counted"), count);
-}
-
-#[then(expr = "there are {int} different names")]
-fn there_are_different_names(world: &mut Events, count: usize) {
     assert_eq!(world.counted.expect("nothing was counted"), count);
 }
 

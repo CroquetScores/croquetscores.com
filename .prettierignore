@@ -4,4 +4,6 @@ node_modules/
 package-lock.json
 
 # The Rust workspace is formatted by rustfmt, and what cargo builds is not ours.
-rust/
+# Written from the root, since without the slash it would also ignore specs/rust,
+# whose JSON and Markdown prettier is meant to check.
+/rust/
