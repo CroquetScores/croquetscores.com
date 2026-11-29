@@ -3,14 +3,22 @@ name: Rust
 # Apart from CI, so that a change to the Rust workspace is checked without the
 # eight shards of scenarios for the TypeScript site, and a change to the site
 # alone does not wait on a Rust build. The paths are what the Rust workspace is
-# made of, the scenarios it is held to, and the migrations, which are the shape
-# of the tables it will read.
+# made of and the scenarios it is held to.
+#
+# The migrations are not among them yet. Nothing here reads the tables, so a
+# run started by a migration would check nothing about it. They belong here
+# again with the first job that does, which is the one that reads events.
+#
+# This is not one of the checks a pull request must pass, and is not to be made
+# one while a path filter starts it: a required check that is skipped is waited
+# on for ever, and so would every pull request that does not touch the Rust
+# workspace. To require it, add a job that always runs and says whether this
+# one did and passed, which is what a path filter cannot do.
 on:
   pull_request:
     paths:
       - "rust/**"
       - "specs/rust/**"
-      - "src/infrastructure/database/migrations/**"
       - ".github/workflows/rust.yml"
 
 jobs:
@@ -18,29 +26,67 @@ jobs:
     # Pinned for the same reason CI's runner is.
     runs-on: ubuntu-24.04
 
+    # A run that hangs would hold a runner for GitHub's default six hours, as
+    # browser.yml says of its own. Twenty minutes leaves room for a build of the
+    # dependencies from nothing, which is what most runs are (see the cache
+    # below), and is a great deal more than the scenarios take.
+    timeout-minutes: 20
+
     permissions:
       contents: read
 
-    defaults:
-      run:
-        working-directory: rust
+    env:
+      # Incremental builds are for rebuilding a little at a time on one
+      # computer. A run starts from the cache or from nothing, where they only
+      # fatten what is stored.
+      CARGO_INCREMENTAL: "0"
 
     steps:
       - uses: actions/checkout@v7
 
+      # Until rust/ is on main there is nothing to check, and a run that finds
+      # none says so and passes, rather than fail on a folder that is not there:
+      # this workflow's own pull request is such a run. Take this step and the
+      # conditions on those below away once the workspace has landed, so that a
+      # workspace that is missing later is a failure and not a pass.
+      - id: workspace
+        run: |
+          if [ -f rust/Cargo.toml ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "There is no Rust workspace yet, so there is nothing to check."
+          fi
+
       # The toolchain is the one rust/rust-toolchain.toml names, so that the
       # version a pull request is checked with is the one written down in the
       # repository and not whatever the runner has. rustup is on the runner.
-      - run: rustup show active-toolchain
+      - if: steps.workspace.outputs.present == 'true'
+        working-directory: rust
+        run: rustup show active-toolchain
 
-      - uses: actions/cache@v4
+      # Saved by the first run that has this lockfile and toolchain, and read by
+      # the runs that follow it on the same pull request. Another pull request
+      # cannot read it, and nothing is run on main to save one for them all (CI
+      # does not run there either), so a new pull request builds its
+      # dependencies once. The prefix below finds the last of the pull
+      # request's own when the lockfile changes.
+      - if: steps.workspace.outputs.present == 'true'
+        uses: actions/cache@v4
         with:
           path: |
             ~/.cargo/registry
             ~/.cargo/git
             rust/target
           key: rust-${{ runner.os }}-${{ hashFiles('rust/rust-toolchain.toml', 'rust/Cargo.lock') }}
+          restore-keys: |
+            rust-${{ runner.os }}-
 
-      - run: cargo fmt --check
-      - run: cargo clippy --all-targets --locked -- -D warnings
-      - run: cargo test --locked
+      - if: steps.workspace.outputs.present == 'true'
+        working-directory: rust
+        run: cargo fmt --check
+      - if: steps.workspace.outputs.present == 'true'
+        working-directory: rust
+        run: cargo clippy --all-targets --locked -- -D warnings
+      - if: steps.workspace.outputs.present == 'true'
+        working-directory: rust
+        run: cargo test --locked
