@@ -376,14 +376,29 @@ Then(
   "the tab row's help icon is level with the tabs",
   async function (this: WebWorld) {
     await rowHelp(this).waitFor();
-    // Measured again until it holds: on a busy machine the row is measured
-    // before the page has finished laying it out, and fails for a moment that
-    // passes.
+    // One snapshot keeps a busy page from moving between the two measurements.
     await retried(async () => {
-      const icon = await rowHelp(this).boundingBox();
-      const bar = await this.browserPage.locator(tabBar).boundingBox();
-      assert.ok(icon !== null && bar !== null, "One of them is not drawn.");
-      assert.ok(icon.y >= bar.y && icon.y + icon.height <= bar.y + bar.height);
+      const boxes = await this.browserPage.evaluate<{
+        icon: { top: number; bottom: number };
+        bar: { top: number; bottom: number };
+      } | null>(
+        `(() => {
+          const icon = document.querySelector(".tab-row a.dialog-help");
+          const bar = document.querySelector(${JSON.stringify(tabBar)});
+          if (icon === null || bar === null) return null;
+          const iconBox = icon.getBoundingClientRect();
+          const barBox = bar.getBoundingClientRect();
+          return {
+            icon: { top: iconBox.top, bottom: iconBox.bottom },
+            bar: { top: barBox.top, bottom: barBox.bottom },
+          };
+        })()`,
+      );
+      assert.ok(boxes !== null, "One of them is not drawn.");
+      assert.ok(
+        boxes.icon.top >= boxes.bar.top &&
+          boxes.icon.bottom <= boxes.bar.bottom,
+      );
     });
   },
 );

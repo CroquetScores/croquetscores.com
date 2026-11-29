@@ -1,0 +1,16 @@
+{
+  "createdBy": "account/00000000-0000-4000-8000-000000000001",
+  "occurredAt": "2026-01-01T00:00:00.000Z",
+  "name": "Example name",
+  "starts": "2026-05-01T00:00:00.000Z",
+  "finishes": "2026-05-03T00:00:00.000Z",
+  "format": "Example format",
+  "sport": "Example sport",
+  "country": "AU",
+  "region": "Example region",
+  "subtitle": "Example subtitle",
+  "levelTestsDrawn": true,
+  "national": true,
+  "international": true,
+  "address": "Example address"
+}

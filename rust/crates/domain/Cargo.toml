@@ -16,6 +16,11 @@ path = "../../../specs/rust/domain/events/events.steps.rs"
 harness = false
 
 [[test]]
+name = "id"
+path = "../../../specs/rust/domain/common/id/id.steps.rs"
+harness = false
+
+[[test]]
 name = "slug"
 path = "../../../specs/rust/domain/common/slug/slug.steps.rs"
 harness = false
@@ -24,6 +29,20 @@ harness = false
 workspace = true
 
 [dependencies]
+serde = { version = "1", features = ["derive"] }
+# arbitrary_precision keeps a number as the digits it was kept with, so that 1
+# and 1.0 stay what they were. Cargo gives a feature to every crate in the
+# workspace that uses serde_json, which is meant: whatever reads an event reads
+# its numbers the same way, and the other crates will use Number as this one does.
+# It has a cost to know of: serde cannot read a number through #[serde(flatten)],
+# an untagged enum or an internally tagged one with this on, so a crate that needs
+# one of those for what holds a number reads it as a Number first.
+serde_json = { version = "1", features = ["arbitrary_precision"] }
+# Random uuids for the ids of new things. Nothing in the domain reads a clock, and
+# a uuid of this kind does not. It is a crate for what the language leaves out and
+# not a layer of the site, as the platform's own generator is for the old site's
+# domain, which makes its ids the same way.
+uuid = { version = "1", features = ["v4"] }
 # What a name is taken apart and put back together by. Which of its characters are
 # letters, marks and numbers is not asked of a crate: see slug/word.rs.
 unicode-normalization = "0.1"

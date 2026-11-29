@@ -1,0 +1,19 @@
+{
+  "createdBy": "account/00000000-0000-4000-8000-000000000001",
+  "occurredAt": "2026-01-01T00:00:00.000Z",
+  "competitionId": "competition/00000000-0000-4000-8000-000000000002",
+  "firstTeamId": "team/00000000-0000-4000-8000-000000000003",
+  "secondTeamId": "team/00000000-0000-4000-8000-000000000004",
+  "slug": "example-slug",
+  "starts": "2026-05-01T00:00:00.000Z",
+  "finishes": "2026-05-03T00:00:00.000Z",
+  "group": "Example group",
+  "order": 1,
+  "expectedMatches": 1,
+  "bestOf": 1,
+  "handicap": true,
+  "drawsAllowed": true,
+  "worldRankings": true,
+  "maximumHoops": 18,
+  "advantage": true
+}
