@@ -13,3 +13,4 @@ pub mod slug;
 pub mod tournaments;
 pub mod trim;
 pub mod validation;
+pub mod website;
