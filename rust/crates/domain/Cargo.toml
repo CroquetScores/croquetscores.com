@@ -50,6 +50,21 @@ name = "characters_in"
 path = "../../../specs/rust/domain/common/characters-in/characters_in.steps.rs"
 harness = false
 
+[[test]]
+name = "trim"
+path = "../../../specs/rust/domain/common/trim/trim.steps.rs"
+harness = false
+
+[[test]]
+name = "manager_note_title"
+path = "../../../specs/rust/domain/tournaments/manager_note_title.steps.rs"
+harness = false
+
+[[test]]
+name = "manager_note_description"
+path = "../../../specs/rust/domain/tournaments/manager_note_description.steps.rs"
+harness = false
+
 [lints]
 workspace = true
 
