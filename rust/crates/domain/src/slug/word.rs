@@ -12,6 +12,8 @@
 //! matches `/^[\p{L}\p{M}\p{N}]$/u` and joining the runs. To make it again, do that
 //! with the runtime then in use, and keep every range this has.
 
+use super::ranges;
+
 /// The first and last code point of each run, in order, 825 of them.
 const RANGES: &[(u32, u32)] = &[
     (0x30, 0x39),
@@ -841,38 +843,13 @@ const RANGES: &[(u32, u32)] = &[
     (0xE0100, 0xE01EF),
 ];
 
-// A table that is out of order makes the search below answer wrongly without
-// saying so, so it is not allowed to be built out of order.
-const fn is_in_order() -> bool {
-    let mut at = 0;
-    while at < RANGES.len() {
-        let (first, last) = RANGES[at];
-        if first > last || (at > 0 && RANGES[at - 1].1 >= first) {
-            return false;
-        }
-        at += 1;
-    }
-    true
-}
-
 const _: () = assert!(
-    is_in_order(),
+    ranges::in_order(RANGES),
     "the ranges are not in order, or overlap, or end before they begin"
 );
 
 /// Whether `character` is part of a letter or a digit.
 #[must_use]
 pub(super) fn is_part_of_a_word(character: char) -> bool {
-    let code = u32::from(character);
-    RANGES
-        .binary_search_by(|&(first, last)| {
-            if code < first {
-                std::cmp::Ordering::Greater
-            } else if code > last {
-                std::cmp::Ordering::Less
-            } else {
-                std::cmp::Ordering::Equal
-            }
-        })
-        .is_ok()
+    ranges::contains(RANGES, character)
 }
