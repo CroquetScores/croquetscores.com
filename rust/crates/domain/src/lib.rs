@@ -7,3 +7,4 @@ pub mod account_id;
 pub mod events;
 pub mod id;
 pub mod slug;
+pub mod validation;

@@ -30,6 +30,11 @@ name = "slug"
 path = "../../../specs/rust/domain/common/slug/slug.steps.rs"
 harness = false
 
+[[test]]
+name = "validation"
+path = "../../../specs/rust/domain/common/validation/validation.steps.rs"
+harness = false
+
 [lints]
 workspace = true
 
