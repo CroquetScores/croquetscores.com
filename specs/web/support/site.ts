@@ -383,6 +383,18 @@ export const site = (): Promise<RunningSite> => {
 /** Tells the site to forget what the last scenario left, and its clock too. */
 export const forget = async (): Promise<void> => {
   const { baseUrl, token } = await site();
+  // Access off is outside the database, so resetting its tables does not turn
+  // it on. A scenario that follows one using maintenance must begin normally.
+  const on = await fetch(`${baseUrl}/__test/database-access`, {
+    method: "POST",
+    headers: { "x-test-control": token, "content-type": "application/json" },
+    body: JSON.stringify({ off: false }),
+  });
+  if (on.status !== 200) {
+    throw new Error(
+      `The site would not turn access on: ${String(on.status)} ${await on.text()}`,
+    );
+  }
   // Asked again a few times: a request the last scenario's browser left in flight
   // can hold a table the reset needs, and is over in a moment.
   for (let attempt = 1; ; attempt++) {
