@@ -60,20 +60,34 @@ const cucumber = join(
 );
 
 const changed = kind.startsWith("changed");
-const allFeatures = rest.filter((argument) => argument.endsWith(".feature"));
 // Rust features are carried out by cargo (npm run test:rust), and Cucumber for
-// JavaScript has no steps for them, so they are said and left out.
-const isRust = (feature) =>
-  relative(root, resolve(root, feature))
+// JavaScript has no steps for them, so they are said and left out, whichever
+// kind of run it is. A path may end in :line to name one scenario, which is not
+// a path that ends in .feature and is told apart here for that reason.
+const namesAFeature = (argument) => /\.feature(:\d+)?$/.test(argument);
+const namesARustFeature = (argument) =>
+  namesAFeature(argument) &&
+  relative(root, resolve(root, argument.replace(/:\d+$/, "")))
     .replaceAll("\\", "/")
     .startsWith("specs/rust/");
-const features = allFeatures.filter((feature) => !isRust(feature));
-if (changed && features.length < allFeatures.length) {
+const skippedRust = rest.filter(namesARustFeature);
+const given = rest.filter((argument) => !namesARustFeature(argument));
+if (skippedRust.length > 0) {
   console.log(
-    `Skipped ${allFeatures.length - features.length} Rust feature file(s), which are run by: npm run test:rust`,
+    `Skipped ${skippedRust.length} Rust feature file(s), which are run by: npm run test:rust`,
   );
+  // Asked for nothing but those, a run that left them out has run nothing, and
+  // a run of nothing must not read as passing, which is the one thing this
+  // exists to stop. Cucumber would otherwise be told to run every feature.
+  if (!given.some(namesAFeature)) {
+    console.error(
+      "Every feature file given is a Rust one, so nothing was run here.",
+    );
+    process.exit(1);
+  }
 }
-const options = rest.filter((argument) => !argument.endsWith(".feature"));
+const features = given.filter((argument) => argument.endsWith(".feature"));
+const options = given.filter((argument) => !argument.endsWith(".feature"));
 // Said from the root of the repository whatever way it was given, since a path
 // written "./specs/web/..." or in full is the same feature and must be run by
 // the same family: the other would not load its steps, and would report that
@@ -108,10 +122,10 @@ const runs = changed
       },
     ]
   : [
-      { profile: kind, arguments: rest, wanted: true },
+      { profile: kind, arguments: given, wanted: true },
       {
         profile: `web${kind[0].toUpperCase()}${kind.slice(1)}`,
-        arguments: rest,
+        arguments: given,
         wanted: true,
       },
     ];

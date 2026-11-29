@@ -5,7 +5,7 @@
 // this narrows what is run while work is in hand, not what has to pass.
 import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
@@ -153,7 +153,14 @@ const changed = new Set([
 // which has no steps for them and would fail on every scenario. They are left
 // out of what is sent on, and said so, with the one command that does run them:
 // this script does not start cargo, so each kind of run stays one tool's.
-const isRust = (feature) => /^(\.\/)?specs\/rust\//.test(feature);
+//
+// Said as run-cucumber.mjs says it, from the root of the repository whatever way
+// it was written, so that "./specs/rust/..." and a path with backslashes are the
+// same feature here as they are there, and a line number on the end is let go.
+const isRust = (feature) =>
+  relative(root, resolve(root, feature.replace(/:\d+$/, "")))
+    .replaceAll("\\", "/")
+    .startsWith("specs/rust/");
 const rustFeatures = [...changed].filter(isRust);
 for (const feature of rustFeatures) changed.delete(feature);
 if (rustFeatures.length > 0) {
@@ -164,6 +171,13 @@ if (rustFeatures.length > 0) {
   console.log("Run them with: npm run test:rust");
   console.log("");
 }
+
+// What is said where no feature is left to run, which is not that none changed
+// when a Rust one did and was left out above.
+const noFeatureChanged =
+  rustFeatures.length > 0
+    ? "No feature file that Cucumber for JavaScript runs has changed"
+    : "No feature file has changed";
 
 const listed = (files) => {
   for (const file of [...files].sort()) console.error(`  ${file}`);
@@ -202,7 +216,7 @@ if (changed.size === 0) {
 
   if (reaching.length > 0) {
     console.error(
-      `No feature file has changed against ${base}, and what did change is loaded by every spec:`,
+      `${noFeatureChanged} against ${base}, and what did change is loaded by every spec:`,
     );
     listed(reaching);
     console.error(
@@ -213,7 +227,7 @@ if (changed.size === 0) {
 
   if (code.size > 0) {
     console.error(
-      `No feature file has changed against ${base}, but ${code.size} file${code.size === 1 ? " has" : "s have"}:`,
+      `${noFeatureChanged} against ${base}, but ${code.size} file${code.size === 1 ? " has" : "s have"}:`,
     );
     listed(code);
     console.error(
