@@ -11,7 +11,7 @@
 // each to the family it belongs to, running a family only if it was given one.
 // Whatever else follows is handed to Cucumber for each run.
 import { spawnSync } from "node:child_process";
-import { appendFileSync, mkdirSync } from "node:fs";
+import { appendFileSync, mkdirSync, rmSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -43,6 +43,12 @@ try {
   console.error(refusal.message);
   process.exit(1);
 }
+
+// What the last run's sites were asked, which npm run test:routes reads, is
+// emptied before this one begins, so that a route whose only scenario has gone
+// is not still counted as asked. The workers write it as they end, and a run of
+// some of the features leaves what that run reached and no more.
+rmSync(join(root, "reports", "route-hits"), { recursive: true, force: true });
 
 // Node is spawned against tsx's own entry point, for the reason in
 // scripts/test-changed.mjs.

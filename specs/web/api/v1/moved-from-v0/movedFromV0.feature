@@ -42,6 +42,46 @@ Feature: An app still asking /api/v0 is sent to /api/v1
       When "/api/v0//example.com" is asked without following where it is sent
       Then it is sent to "/api/v1//example.com"
 
+    Scenario: The address itself is sent to where it now is
+      When "/api/v0" is asked without following where it is sent
+      Then the answer is a redirect that keeps the method
+      And it is sent to "/api/v1"
+
+    Scenario: A replacement is sent with its method kept
+      When "/api/v0/tournaments/spring" is sent as "PUT" without following where it is sent
+      Then the answer is a redirect that keeps the method
+      And it is sent to "/api/v1/tournaments/spring"
+
+    Scenario: A part change is sent with its method kept
+      When "/api/v0/tournaments/spring" is sent as "PATCH" without following where it is sent
+      Then the answer is a redirect that keeps the method
+      And it is sent to "/api/v1/tournaments/spring"
+
+    Scenario: A removal is sent with its method kept
+      When "/api/v0/tournaments/spring" is sent as "DELETE" without following where it is sent
+      Then the answer is a redirect that keeps the method
+      And it is sent to "/api/v1/tournaments/spring"
+
+    Scenario: A replacement of the address itself is sent with its method kept
+      When "/api/v0" is sent as "PUT" without following where it is sent
+      Then the answer is a redirect that keeps the method
+      And it is sent to "/api/v1"
+
+    Scenario: A change of the address itself is sent with its method kept
+      When "/api/v0" is sent as "POST" without following where it is sent
+      Then the answer is a redirect that keeps the method
+      And it is sent to "/api/v1"
+
+    Scenario: A part change of the address itself is sent with its method kept
+      When "/api/v0" is sent as "PATCH" without following where it is sent
+      Then the answer is a redirect that keeps the method
+      And it is sent to "/api/v1"
+
+    Scenario: A removal of the address itself is sent with its method kept
+      When "/api/v0" is sent as "DELETE" without following where it is sent
+      Then the answer is a redirect that keeps the method
+      And it is sent to "/api/v1"
+
   Rule: Only whole segments of the old address are sent
 
     Scenario: An address that merely begins like it is not the API
