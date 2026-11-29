@@ -1,0 +1,1603 @@
+[
+ {
+  "class": "AccountRegistered",
+  "name": "account-registered",
+  "file": "src/domain/aggregates/accounts/events/accountEvents.ts",
+  "fields": [
+   [
+    "emailAddress",
+    "text"
+   ],
+   [
+    "emailAddressHash",
+    "text"
+   ]
+  ]
+ },
+ {
+  "class": "AccountBroughtOver",
+  "name": "account-brought-over",
+  "file": "src/domain/aggregates/accounts/events/accountEvents.ts",
+  "fields": [
+   [
+    "name",
+    "text"
+   ],
+   [
+    "emailAddress",
+    "text"
+   ],
+   [
+    "emailAddressHash",
+    "text"
+   ],
+   [
+    "passwordHash",
+    "text"
+   ]
+  ]
+ },
+ {
+  "class": "EmailAddressConfirmed",
+  "name": "account-email-address-confirmed",
+  "file": "src/domain/aggregates/accounts/events/accountEvents.ts",
+  "fields": [
+   [
+    "name",
+    "text"
+   ],
+   [
+    "passwordHash",
+    "optional text"
+   ]
+  ]
+ },
+ {
+  "class": "EmailAddressChangeAsked",
+  "name": "account-email-address-change-asked",
+  "file": "src/domain/aggregates/accounts/events/accountEvents.ts",
+  "fields": [
+   [
+    "emailAddress",
+    "text"
+   ],
+   [
+    "reference",
+    "text"
+   ]
+  ]
+ },
+ {
+  "class": "EmailAddressChanged",
+  "name": "account-email-address-changed",
+  "file": "src/domain/aggregates/accounts/events/accountEvents.ts",
+  "fields": [
+   [
+    "emailAddress",
+    "text"
+   ],
+   [
+    "emailAddressHash",
+    "text"
+   ]
+  ]
+ },
+ {
+  "class": "NameChanged",
+  "name": "account-name-changed",
+  "file": "src/domain/aggregates/accounts/events/accountEvents.ts",
+  "fields": [
+   [
+    "name",
+    "text"
+   ]
+  ]
+ },
+ {
+  "class": "SignedIn",
+  "name": "account-signed-in",
+  "file": "src/domain/aggregates/accounts/events/accountEvents.ts",
+  "fields": []
+ },
+ {
+  "class": "PasswordHashedAgain",
+  "name": "account-password-hashed-again",
+  "file": "src/domain/aggregates/accounts/events/accountEvents.ts",
+  "fields": [
+   [
+    "passwordHash",
+    "text"
+   ]
+  ]
+ },
+ {
+  "class": "PasswordSet",
+  "name": "account-password-set",
+  "file": "src/domain/aggregates/accounts/events/accountEvents.ts",
+  "fields": [
+   [
+    "passwordHash",
+    "text"
+   ]
+  ]
+ },
+ {
+  "class": "GoogleAccountLinked",
+  "name": "account-google-account-linked",
+  "file": "src/domain/aggregates/accounts/events/accountEvents.ts",
+  "fields": [
+   [
+    "subject",
+    "text"
+   ]
+  ]
+ },
+ {
+  "class": "AccountForgotten",
+  "name": "account-forgotten",
+  "file": "src/domain/aggregates/accounts/events/accountEvents.ts",
+  "fields": []
+ },
+ {
+  "class": "RoleAdded",
+  "name": "account-role-added",
+  "file": "src/domain/aggregates/accounts/events/accountEvents.ts",
+  "fields": [
+   [
+    "role",
+    "text"
+   ]
+  ]
+ },
+ {
+  "class": "ApiKeyCreated",
+  "name": "account-api-key-created",
+  "file": "src/domain/aggregates/accounts/events/accountEvents.ts",
+  "fields": [
+   [
+    "keyId",
+    "text"
+   ],
+   [
+    "keyHash",
+    "text"
+   ],
+   [
+    "label",
+    "text"
+   ],
+   [
+    "scope",
+    "text"
+   ],
+   [
+    "tournament",
+    "optional text"
+   ],
+   [
+    "perMinute",
+    "number"
+   ],
+   [
+    "perDay",
+    "number"
+   ]
+  ]
+ },
+ {
+  "class": "ApiKeyRevoked",
+  "name": "account-api-key-revoked",
+  "file": "src/domain/aggregates/accounts/events/accountEvents.ts",
+  "fields": [
+   [
+    "keyId",
+    "text"
+   ]
+  ]
+ },
+ {
+  "class": "ApiKeyLimitsChanged",
+  "name": "account-api-key-limits-changed",
+  "file": "src/domain/aggregates/accounts/events/accountEvents.ts",
+  "fields": [
+   [
+    "keyId",
+    "text"
+   ],
+   [
+    "perMinute",
+    "number"
+   ],
+   [
+    "perDay",
+    "number"
+   ]
+  ]
+ },
+ {
+  "class": "RoleRemoved",
+  "name": "account-role-removed",
+  "file": "src/domain/aggregates/accounts/events/accountEvents.ts",
+  "fields": [
+   [
+    "role",
+    "text"
+   ]
+  ]
+ },
+ {
+  "class": "TournamentCreated",
+  "name": "tournament-created",
+  "file": "src/domain/aggregates/tournaments/events/tournamentEvents.ts",
+  "fields": [
+   [
+    "website",
+    "text"
+   ],
+   [
+    "name",
+    "text"
+   ],
+   [
+    "starts",
+    "text"
+   ],
+   [
+    "finishes",
+    "text"
+   ],
+   [
+    "format",
+    "text"
+   ],
+   [
+    "sport",
+    "text"
+   ],
+   [
+    "country",
+    "text"
+   ],
+   [
+    "region",
+    "optional text"
+   ],
+   [
+    "subtitle",
+    "optional text"
+   ],
+   [
+    "levelTestsDrawn",
+    "optional yes/no (absent = no)"
+   ],
+   [
+    "national",
+    "yes/no"
+   ],
+   [
+    "international",
+    "yes/no"
+   ],
+   [
+    "address",
+    "text"
+   ]
+  ]
+ },
+ {
+  "class": "TournamentUpdated",
+  "name": "tournament-updated",
+  "file": "src/domain/aggregates/tournaments/events/tournamentEvents.ts",
+  "fields": [
+   [
+    "name",
+    "text"
+   ],
+   [
+    "starts",
+    "text"
+   ],
+   [
+    "finishes",
+    "text"
+   ],
+   [
+    "format",
+    "text"
+   ],
+   [
+    "sport",
+    "text"
+   ],
+   [
+    "country",
+    "text"
+   ],
+   [
+    "region",
+    "optional text"
+   ],
+   [
+    "subtitle",
+    "optional text"
+   ],
+   [
+    "levelTestsDrawn",
+    "optional yes/no (absent = no)"
+   ],
+   [
+    "national",
+    "yes/no"
+   ],
+   [
+    "international",
+    "yes/no"
+   ],
+   [
+    "address",
+    "text"
+   ]
+  ]
+ },
+ {
+  "class": "TournamentArchived",
+  "name": "tournament-archived",
+  "file": "src/domain/aggregates/tournaments/events/tournamentEvents.ts",
+  "fields": []
+ },
+ {
+  "class": "TournamentRestored",
+  "name": "tournament-restored",
+  "file": "src/domain/aggregates/tournaments/events/tournamentEvents.ts",
+  "fields": []
+ },
+ {
+  "class": "TournamentPlayerAdded",
+  "name": "tournament-player-added",
+  "file": "src/domain/aggregates/tournaments/events/tournamentEvents.ts",
+  "fields": [
+   [
+    "playerId",
+    "text"
+   ],
+   [
+    "name",
+    "text"
+   ],
+   [
+    "slug",
+    "text"
+   ],
+   [
+    "representing",
+    "optional text"
+   ],
+   [
+    "handicap",
+    "optional text"
+   ],
+   [
+    "flag",
+    "optional text"
+   ],
+   [
+    "worldRankingName",
+    "optional text"
+   ],
+   [
+    "order",
+    "number"
+   ]
+  ]
+ },
+ {
+  "class": "TournamentPlayerUpdated",
+  "name": "tournament-player-updated",
+  "file": "src/domain/aggregates/tournaments/events/tournamentEvents.ts",
+  "fields": [
+   [
+    "playerId",
+    "text"
+   ],
+   [
+    "name",
+    "text"
+   ],
+   [
+    "representing",
+    "optional text"
+   ],
+   [
+    "handicap",
+    "optional text"
+   ],
+   [
+    "flag",
+    "optional text"
+   ],
+   [
+    "worldRankingName",
+    "optional text"
+   ]
+  ]
+ },
+ {
+  "class": "TournamentPlayerArchived",
+  "name": "tournament-player-archived",
+  "file": "src/domain/aggregates/tournaments/events/tournamentEvents.ts",
+  "fields": [
+   [
+    "playerId",
+    "text"
+   ],
+   [
+    "order",
+    "number"
+   ]
+  ]
+ },
+ {
+  "class": "TournamentPlayerMoved",
+  "name": "tournament-player-moved",
+  "file": "src/domain/aggregates/tournaments/events/tournamentEvents.ts",
+  "fields": [
+   [
+    "playerId",
+    "text"
+   ],
+   [
+    "order",
+    "number"
+   ]
+  ]
+ },
+ {
+  "class": "TournamentPlayersSpacedOut",
+  "name": "tournament-players-spaced-out",
+  "file": "src/domain/aggregates/tournaments/events/tournamentEvents.ts",
+  "fields": [
+   [
+    "playerIds",
+    "texts"
+   ]
+  ]
+ },
+ {
+  "class": "TournamentPlayerRestored",
+  "name": "tournament-player-restored",
+  "file": "src/domain/aggregates/tournaments/events/tournamentEvents.ts",
+  "fields": [
+   [
+    "playerId",
+    "text"
+   ]
+  ]
+ },
+ {
+  "class": "BlockAdded",
+  "name": "tournament-block-added",
+  "file": "src/domain/aggregates/tournaments/events/tournamentEvents.ts",
+  "fields": [
+   [
+    "competitionId",
+    "text"
+   ],
+   [
+    "name",
+    "text"
+   ],
+   [
+    "slug",
+    "text"
+   ],
+   [
+    "order",
+    "number"
+   ],
+   [
+    "bestOf",
+    "number"
+   ],
+   [
+    "rounds",
+    "number"
+   ],
+   [
+    "handicap",
+    "yes/no"
+   ],
+   [
+    "drawsAllowed",
+    "yes/no"
+   ],
+   [
+    "worldRankings",
+    "yes/no"
+   ],
+   [
+    "tieBreak",
+    "text"
+   ],
+   [
+    "maximumHoops",
+    "number|null|absent"
+   ],
+   [
+    "advantage",
+    "optional yes/no"
+   ]
+  ]
+ },
+ {
+  "class": "BlockUpdated",
+  "name": "tournament-block-updated",
+  "file": "src/domain/aggregates/tournaments/events/tournamentEvents.ts",
+  "fields": [
+   [
+    "competitionId",
+    "text"
+   ],
+   [
+    "name",
+    "text"
+   ],
+   [
+    "bestOf",
+    "number"
+   ],
+   [
+    "rounds",
+    "number"
+   ],
+   [
+    "handicap",
+    "yes/no"
+   ],
+   [
+    "drawsAllowed",
+    "yes/no"
+   ],
+   [
+    "worldRankings",
+    "yes/no"
+   ],
+   [
+    "tieBreak",
+    "text"
+   ],
+   [
+    "maximumHoops",
+    "number|null|absent"
+   ],
+   [
+    "advantage",
+    "optional yes/no"
+   ]
+  ]
+ },
+ {
+  "class": "KnockoutAdded",
+  "name": "tournament-knockout-added",
+  "file": "src/domain/aggregates/tournaments/events/tournamentEvents.ts",
+  "fields": [
+   [
+    "competitionId",
+    "text"
+   ],
+   [
+    "name",
+    "text"
+   ],
+   [
+    "slug",
+    "text"
+   ],
+   [
+    "losersOfCompetitionId",
+    "optional text"
+   ],
+   [
+    "order",
+    "number"
+   ],
+   [
+    "places",
+    "number"
+   ],
+   [
+    "losersOfRound",
+    "optional number"
+   ],
+   [
+    "handicap",
+    "yes/no"
+   ],
+   [
+    "drawsAllowed",
+    "yes/no"
+   ],
+   [
+    "worldRankings",
+    "yes/no"
+   ],
+   [
+    "rounds",
+    "numbers"
+   ],
+   [
+    "maximumHoops",
+    "number|null|absent"
+   ],
+   [
+    "advantage",
+    "optional yes/no"
+   ]
+  ]
+ },
+ {
+  "class": "KnockoutUpdated",
+  "name": "tournament-knockout-updated",
+  "file": "src/domain/aggregates/tournaments/events/tournamentEvents.ts",
+  "fields": [
+   [
+    "competitionId",
+    "text"
+   ],
+   [
+    "name",
+    "text"
+   ],
+   [
+    "places",
+    "number"
+   ],
+   [
+    "handicap",
+    "yes/no"
+   ],
+   [
+    "drawsAllowed",
+    "yes/no"
+   ],
+   [
+    "worldRankings",
+    "yes/no"
+   ],
+   [
+    "rounds",
+    "numbers"
+   ],
+   [
+    "maximumHoops",
+    "number|null|absent"
+   ],
+   [
+    "advantage",
+    "optional yes/no"
+   ]
+  ]
+ },
+ {
+  "class": "SwissAdded",
+  "name": "tournament-swiss-added",
+  "file": "src/domain/aggregates/tournaments/events/tournamentEvents.ts",
+  "fields": [
+   [
+    "competitionId",
+    "text"
+   ],
+   [
+    "name",
+    "text"
+   ],
+   [
+    "slug",
+    "text"
+   ],
+   [
+    "order",
+    "number"
+   ],
+   [
+    "bestOf",
+    "number"
+   ],
+   [
+    "handicap",
+    "yes/no"
+   ],
+   [
+    "drawsAllowed",
+    "yes/no"
+   ],
+   [
+    "worldRankings",
+    "yes/no"
+   ],
+   [
+    "maximumHoops",
+    "number|null|absent"
+   ],
+   [
+    "advantage",
+    "optional yes/no"
+   ]
+  ]
+ },
+ {
+  "class": "SwissUpdated",
+  "name": "tournament-swiss-updated",
+  "file": "src/domain/aggregates/tournaments/events/tournamentEvents.ts",
+  "fields": [
+   [
+    "competitionId",
+    "text"
+   ],
+   [
+    "name",
+    "text"
+   ],
+   [
+    "bestOf",
+    "number"
+   ],
+   [
+    "handicap",
+    "yes/no"
+   ],
+   [
+    "drawsAllowed",
+    "yes/no"
+   ],
+   [
+    "worldRankings",
+    "yes/no"
+   ],
+   [
+    "maximumHoops",
+    "number|null|absent"
+   ],
+   [
+    "advantage",
+    "optional yes/no"
+   ]
+  ]
+ },
+ {
+  "class": "ManagerAdded",
+  "name": "tournament-manager-added",
+  "file": "src/domain/aggregates/tournaments/events/tournamentEvents.ts",
+  "fields": [
+   [
+    "account",
+    "text"
+   ]
+  ]
+ },
+ {
+  "class": "ManagerRemoved",
+  "name": "tournament-manager-removed",
+  "file": "src/domain/aggregates/tournaments/events/tournamentEvents.ts",
+  "fields": [
+   [
+    "account",
+    "text"
+   ]
+  ]
+ },
+ {
+  "class": "ScorerAdded",
+  "name": "tournament-scorer-added",
+  "file": "src/domain/aggregates/tournaments/events/tournamentEvents.ts",
+  "fields": [
+   [
+    "account",
+    "text"
+   ]
+  ]
+ },
+ {
+  "class": "ScorerRemoved",
+  "name": "tournament-scorer-removed",
+  "file": "src/domain/aggregates/tournaments/events/tournamentEvents.ts",
+  "fields": [
+   [
+    "account",
+    "text"
+   ]
+  ]
+ },
+ {
+  "class": "CompetitionArchived",
+  "name": "tournament-competition-archived",
+  "file": "src/domain/aggregates/tournaments/events/tournamentEvents.ts",
+  "fields": [
+   [
+    "competitionId",
+    "text"
+   ],
+   [
+    "name",
+    "optional text"
+   ],
+   [
+    "order",
+    "number"
+   ]
+  ]
+ },
+ {
+  "class": "CompetitionRestored",
+  "name": "tournament-competition-restored",
+  "file": "src/domain/aggregates/tournaments/events/tournamentEvents.ts",
+  "fields": [
+   [
+    "competitionId",
+    "text"
+   ]
+  ]
+ },
+ {
+  "class": "CompetitionMoved",
+  "name": "tournament-competition-moved",
+  "file": "src/domain/aggregates/tournaments/events/tournamentEvents.ts",
+  "fields": [
+   [
+    "competitionId",
+    "text"
+   ],
+   [
+    "order",
+    "number"
+   ]
+  ]
+ },
+ {
+  "class": "CompetitionsSpacedOut",
+  "name": "tournament-competitions-spaced-out",
+  "file": "src/domain/aggregates/tournaments/events/tournamentEvents.ts",
+  "fields": [
+   [
+    "competitionIds",
+    "texts"
+   ]
+  ]
+ },
+ {
+  "class": "TeamAdded",
+  "name": "tournament-team-added",
+  "file": "src/domain/aggregates/tournaments/events/tournamentEvents.ts",
+  "fields": [
+   [
+    "teamId",
+    "text"
+   ],
+   [
+    "name",
+    "text"
+   ],
+   [
+    "shortName",
+    "text"
+   ],
+   [
+    "slug",
+    "text"
+   ],
+   [
+    "flag",
+    "optional text"
+   ],
+   [
+    "order",
+    "number"
+   ]
+  ]
+ },
+ {
+  "class": "TeamUpdated",
+  "name": "tournament-team-updated",
+  "file": "src/domain/aggregates/tournaments/events/tournamentEvents.ts",
+  "fields": [
+   [
+    "teamId",
+    "text"
+   ],
+   [
+    "name",
+    "text"
+   ],
+   [
+    "shortName",
+    "text"
+   ],
+   [
+    "flag",
+    "optional text"
+   ]
+  ]
+ },
+ {
+  "class": "TeamArchived",
+  "name": "tournament-team-archived",
+  "file": "src/domain/aggregates/tournaments/events/tournamentEvents.ts",
+  "fields": [
+   [
+    "teamId",
+    "text"
+   ],
+   [
+    "order",
+    "number"
+   ]
+  ]
+ },
+ {
+  "class": "TeamRestored",
+  "name": "tournament-team-restored",
+  "file": "src/domain/aggregates/tournaments/events/tournamentEvents.ts",
+  "fields": [
+   [
+    "teamId",
+    "text"
+   ]
+  ]
+ },
+ {
+  "class": "TeamMoved",
+  "name": "tournament-team-moved",
+  "file": "src/domain/aggregates/tournaments/events/tournamentEvents.ts",
+  "fields": [
+   [
+    "teamId",
+    "text"
+   ],
+   [
+    "order",
+    "number"
+   ]
+  ]
+ },
+ {
+  "class": "TeamsSpacedOut",
+  "name": "tournament-teams-spaced-out",
+  "file": "src/domain/aggregates/tournaments/events/tournamentEvents.ts",
+  "fields": [
+   [
+    "teamIds",
+    "texts"
+   ]
+  ]
+ },
+ {
+  "class": "TeamPlayerAdded",
+  "name": "tournament-team-player-added",
+  "file": "src/domain/aggregates/tournaments/events/tournamentEvents.ts",
+  "fields": [
+   [
+    "teamId",
+    "text"
+   ],
+   [
+    "playerId",
+    "text"
+   ],
+   [
+    "name",
+    "text"
+   ],
+   [
+    "slug",
+    "text"
+   ],
+   [
+    "worldRankingName",
+    "optional text"
+   ],
+   [
+    "order",
+    "number"
+   ]
+  ]
+ },
+ {
+  "class": "TeamPlayerUpdated",
+  "name": "tournament-team-player-updated",
+  "file": "src/domain/aggregates/tournaments/events/tournamentEvents.ts",
+  "fields": [
+   [
+    "teamId",
+    "text"
+   ],
+   [
+    "playerId",
+    "text"
+   ],
+   [
+    "name",
+    "text"
+   ],
+   [
+    "worldRankingName",
+    "optional text"
+   ]
+  ]
+ },
+ {
+  "class": "TeamPlayerArchived",
+  "name": "tournament-team-player-archived",
+  "file": "src/domain/aggregates/tournaments/events/tournamentEvents.ts",
+  "fields": [
+   [
+    "teamId",
+    "text"
+   ],
+   [
+    "playerId",
+    "text"
+   ],
+   [
+    "order",
+    "number"
+   ]
+  ]
+ },
+ {
+  "class": "TeamPlayerRestored",
+  "name": "tournament-team-player-restored",
+  "file": "src/domain/aggregates/tournaments/events/tournamentEvents.ts",
+  "fields": [
+   [
+    "teamId",
+    "text"
+   ],
+   [
+    "playerId",
+    "text"
+   ]
+  ]
+ },
+ {
+  "class": "TeamPlayerMoved",
+  "name": "tournament-team-player-moved",
+  "file": "src/domain/aggregates/tournaments/events/tournamentEvents.ts",
+  "fields": [
+   [
+    "teamId",
+    "text"
+   ],
+   [
+    "playerId",
+    "text"
+   ],
+   [
+    "order",
+    "number"
+   ]
+  ]
+ },
+ {
+  "class": "TeamPlayersSpacedOut",
+  "name": "tournament-team-players-spaced-out",
+  "file": "src/domain/aggregates/tournaments/events/tournamentEvents.ts",
+  "fields": [
+   [
+    "teamId",
+    "text"
+   ],
+   [
+    "playerIds",
+    "texts"
+   ]
+  ]
+ },
+ {
+  "class": "TestAdded",
+  "name": "tournament-test-added",
+  "file": "src/domain/aggregates/tournaments/events/tournamentEvents.ts",
+  "fields": [
+   [
+    "competitionId",
+    "text"
+   ],
+   [
+    "firstTeamId",
+    "text"
+   ],
+   [
+    "secondTeamId",
+    "text"
+   ],
+   [
+    "slug",
+    "text"
+   ],
+   [
+    "starts",
+    "text"
+   ],
+   [
+    "finishes",
+    "text"
+   ],
+   [
+    "group",
+    "optional text"
+   ],
+   [
+    "order",
+    "number"
+   ],
+   [
+    "expectedMatches",
+    "number"
+   ],
+   [
+    "bestOf",
+    "number"
+   ],
+   [
+    "handicap",
+    "yes/no"
+   ],
+   [
+    "drawsAllowed",
+    "yes/no"
+   ],
+   [
+    "worldRankings",
+    "yes/no"
+   ],
+   [
+    "maximumHoops",
+    "number|null|absent"
+   ],
+   [
+    "advantage",
+    "optional yes/no"
+   ]
+  ]
+ },
+ {
+  "class": "TestUpdated",
+  "name": "tournament-test-updated",
+  "file": "src/domain/aggregates/tournaments/events/tournamentEvents.ts",
+  "fields": [
+   [
+    "competitionId",
+    "text"
+   ],
+   [
+    "firstTeamId",
+    "text"
+   ],
+   [
+    "secondTeamId",
+    "text"
+   ],
+   [
+    "starts",
+    "text"
+   ],
+   [
+    "finishes",
+    "text"
+   ],
+   [
+    "group",
+    "optional text"
+   ],
+   [
+    "expectedMatches",
+    "number"
+   ],
+   [
+    "bestOf",
+    "number"
+   ],
+   [
+    "handicap",
+    "yes/no"
+   ],
+   [
+    "drawsAllowed",
+    "yes/no"
+   ],
+   [
+    "worldRankings",
+    "yes/no"
+   ],
+   [
+    "maximumHoops",
+    "number|null|absent"
+   ],
+   [
+    "advantage",
+    "optional yes/no"
+   ]
+  ]
+ },
+ {
+  "class": "CompetitionPlayerEntered",
+  "name": "competition-player-entered",
+  "file": "src/domain/aggregates/tournaments/competitions/events/competitionEvents.ts",
+  "fields": [
+   [
+    "playerId",
+    "text"
+   ],
+   [
+    "tournamentPlayerId",
+    "text"
+   ],
+   [
+    "order",
+    "number"
+   ]
+  ]
+ },
+ {
+  "class": "CompetitionPlayerMoved",
+  "name": "competition-player-moved",
+  "file": "src/domain/aggregates/tournaments/competitions/events/competitionEvents.ts",
+  "fields": [
+   [
+    "playerId",
+    "text"
+   ],
+   [
+    "order",
+    "number"
+   ]
+  ]
+ },
+ {
+  "class": "CompetitionPlayersSpacedOut",
+  "name": "competition-players-spaced-out",
+  "file": "src/domain/aggregates/tournaments/competitions/events/competitionEvents.ts",
+  "fields": [
+   [
+    "playerIds",
+    "texts"
+   ]
+  ]
+ },
+ {
+  "class": "CompetitionPlayerWithdrawn",
+  "name": "competition-player-withdrawn",
+  "file": "src/domain/aggregates/tournaments/competitions/events/competitionEvents.ts",
+  "fields": [
+   [
+    "playerId",
+    "text"
+   ],
+   [
+    "order",
+    "number"
+   ]
+  ]
+ },
+ {
+  "class": "CompetitionPlayerWithdrawalReversed",
+  "name": "competition-player-withdrawal-reversed",
+  "file": "src/domain/aggregates/tournaments/competitions/events/competitionEvents.ts",
+  "fields": [
+   [
+    "playerId",
+    "text"
+   ]
+  ]
+ },
+ {
+  "class": "CompetitionPlayerCarryForwardChanged",
+  "name": "competition-player-carry-forward-changed",
+  "file": "src/domain/aggregates/tournaments/competitions/events/competitionEvents.ts",
+  "fields": [
+   [
+    "playerId",
+    "text"
+   ],
+   [
+    "matchWins",
+    "optional number"
+   ],
+   [
+    "matchLosses",
+    "optional number"
+   ],
+   [
+    "gameWins",
+    "optional number"
+   ],
+   [
+    "gameLosses",
+    "optional number"
+   ],
+   [
+    "hoopsFor",
+    "optional number"
+   ],
+   [
+    "hoopsAgainst",
+    "optional number"
+   ]
+  ]
+ },
+ {
+  "class": "CompetitionPlayerRemoved",
+  "name": "competition-player-removed",
+  "file": "src/domain/aggregates/tournaments/competitions/events/competitionEvents.ts",
+  "fields": [
+   [
+    "playerId",
+    "text"
+   ]
+  ]
+ },
+ {
+  "class": "CompetitionByeMoved",
+  "name": "competition-bye-moved",
+  "file": "src/domain/aggregates/tournaments/competitions/events/competitionEvents.ts",
+  "fields": [
+   [
+    "fromOrder",
+    "number"
+   ],
+   [
+    "order",
+    "number"
+   ]
+  ]
+ },
+ {
+  "class": "CompetitionByeRemoved",
+  "name": "competition-bye-removed",
+  "file": "src/domain/aggregates/tournaments/competitions/events/competitionEvents.ts",
+  "fields": [
+   [
+    "order",
+    "number"
+   ]
+  ]
+ },
+ {
+  "class": "CompetitionGameAdded",
+  "name": "competition-game-added",
+  "file": "src/domain/aggregates/tournaments/competitions/events/competitionEvents.ts",
+  "fields": [
+   [
+    "gameId",
+    "text"
+   ],
+   [
+    "winnerId",
+    "text"
+   ],
+   [
+    "winnerScore",
+    "text"
+   ],
+   [
+    "loserId",
+    "text"
+   ],
+   [
+    "loserScore",
+    "text"
+   ],
+   [
+    "winnerMarked",
+    "yes/no"
+   ]
+  ]
+ },
+ {
+  "class": "CompetitionGameArchived",
+  "name": "competition-game-archived",
+  "file": "src/domain/aggregates/tournaments/competitions/events/competitionEvents.ts",
+  "fields": [
+   [
+    "gameId",
+    "text"
+   ]
+  ]
+ },
+ {
+  "class": "CompetitionGameMoved",
+  "name": "competition-game-moved",
+  "file": "src/domain/aggregates/tournaments/competitions/events/competitionEvents.ts",
+  "fields": [
+   [
+    "direction",
+    "text"
+   ],
+   [
+    "gameId",
+    "text"
+   ]
+  ]
+ },
+ {
+  "class": "CompetitionGameRestored",
+  "name": "competition-game-restored",
+  "file": "src/domain/aggregates/tournaments/competitions/events/competitionEvents.ts",
+  "fields": [
+   [
+    "gameId",
+    "text"
+   ]
+  ]
+ },
+ {
+  "class": "CompetitionGameWithdrawn",
+  "name": "competition-game-withdrawn",
+  "file": "src/domain/aggregates/tournaments/competitions/events/competitionEvents.ts",
+  "fields": [
+   [
+    "gameId",
+    "text"
+   ]
+  ]
+ },
+ {
+  "class": "CompetitionGameWithdrawalReversed",
+  "name": "competition-game-withdrawal-reversed",
+  "file": "src/domain/aggregates/tournaments/competitions/events/competitionEvents.ts",
+  "fields": [
+   [
+    "gameId",
+    "text"
+   ]
+  ]
+ },
+ {
+  "class": "CompetitionGameCorrected",
+  "name": "competition-game-corrected",
+  "file": "src/domain/aggregates/tournaments/competitions/events/competitionEvents.ts",
+  "fields": [
+   [
+    "gameId",
+    "text"
+   ],
+   [
+    "winnerScore",
+    "text"
+   ],
+   [
+    "loserScore",
+    "text"
+   ],
+   [
+    "winnerId",
+    "optional text"
+   ],
+   [
+    "loserId",
+    "optional text"
+   ],
+   [
+    "winnerMarked",
+    "yes/no"
+   ]
+  ]
+ },
+ {
+  "class": "CommentaryStarted",
+  "name": "commentary-started",
+  "file": "src/domain/aggregates/tournaments/commentaries/events/commentaryEvents.ts",
+  "fields": [
+   [
+    "tournamentId",
+    "text"
+   ],
+   [
+    "title",
+    "text"
+   ],
+   [
+    "slug",
+    "text"
+   ],
+   [
+    "writer",
+    "text"
+   ]
+  ]
+ },
+ {
+  "class": "CommentaryTitleChanged",
+  "name": "commentary-title-changed",
+  "file": "src/domain/aggregates/tournaments/commentaries/events/commentaryEvents.ts",
+  "fields": [
+   [
+    "title",
+    "text"
+   ]
+  ]
+ },
+ {
+  "class": "CommentaryCommentAdded",
+  "name": "commentary-comment-added",
+  "file": "src/domain/aggregates/tournaments/commentaries/events/commentaryEvents.ts",
+  "fields": [
+   [
+    "commentId",
+    "text"
+   ],
+   [
+    "text",
+    "text"
+   ]
+  ]
+ },
+ {
+  "class": "CommentaryCommentEdited",
+  "name": "commentary-comment-edited",
+  "file": "src/domain/aggregates/tournaments/commentaries/events/commentaryEvents.ts",
+  "fields": [
+   [
+    "commentId",
+    "text"
+   ],
+   [
+    "text",
+    "text"
+   ]
+  ]
+ },
+ {
+  "class": "CommentaryCommentDeleted",
+  "name": "commentary-comment-deleted",
+  "file": "src/domain/aggregates/tournaments/commentaries/events/commentaryEvents.ts",
+  "fields": [
+   [
+    "commentId",
+    "text"
+   ]
+  ]
+ },
+ {
+  "class": "ManagerNoteAdded",
+  "name": "manager-note-added",
+  "file": "src/domain/aggregates/tournaments/manager-notes/events/managerNoteEvents.ts",
+  "fields": [
+   [
+    "tournamentId",
+    "text"
+   ],
+   [
+    "title",
+    "text"
+   ],
+   [
+    "description",
+    "text"
+   ],
+   [
+    "slug",
+    "text"
+   ]
+  ]
+ },
+ {
+  "class": "ManagerNoteEdited",
+  "name": "manager-note-edited",
+  "file": "src/domain/aggregates/tournaments/manager-notes/events/managerNoteEvents.ts",
+  "fields": [
+   [
+    "title",
+    "text"
+   ],
+   [
+    "description",
+    "text"
+   ]
+  ]
+ },
+ {
+  "class": "ManagerNoteDeleted",
+  "name": "manager-note-deleted",
+  "file": "src/domain/aggregates/tournaments/manager-notes/events/managerNoteEvents.ts",
+  "fields": []
+ }
+]
