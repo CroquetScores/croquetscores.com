@@ -2,3 +2,6 @@ dist/
 reports/
 node_modules/
 package-lock.json
+
+# The Rust workspace is formatted by rustfmt, and what cargo builds is not ours.
+rust/

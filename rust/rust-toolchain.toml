@@ -1,0 +1,6 @@
+# Pinned, so that the version a branch is checked with is written down here and
+# not whatever a computer or a runner happens to have.
+[toolchain]
+channel = "1.100.1"
+profile = "minimal"
+components = ["rustfmt", "clippy"]

@@ -1,0 +1,24 @@
+[package]
+name = "croquetscores-domain"
+version = "0.0.0"
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+# Nothing here is tested by a doctest or a unit test: what is worth testing is
+# stated as behaviour, in specs/rust, and carried out by the target below.
+doctest = false
+
+[[test]]
+name = "events"
+path = "../../../specs/rust/domain/events/events.steps.rs"
+harness = false
+
+[lints]
+workspace = true
+
+[dependencies]
+
+[dev-dependencies]
+cucumber = "0.23.0"
+futures = "0.3.34"
