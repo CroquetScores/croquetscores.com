@@ -19,6 +19,15 @@ harness = false
 workspace = true
 
 [dependencies]
+serde = { version = "1", features = ["derive"] }
+# arbitrary_precision keeps a number as the digits it was kept with, so that 1
+# and 1.0 stay what they were. Cargo gives a feature to every crate in the
+# workspace that uses serde_json, which is meant: whatever reads an event reads
+# its numbers the same way, and the other crates will use Number as this one does.
+# It has a cost to know of: serde cannot read a number through #[serde(flatten)],
+# an untagged enum or an internally tagged one with this on, so a crate that needs
+# one of those for what holds a number reads it as a Number first.
+serde_json = { version = "1", features = ["arbitrary_precision"] }
 
 [dev-dependencies]
 cucumber = "0.23.0"
