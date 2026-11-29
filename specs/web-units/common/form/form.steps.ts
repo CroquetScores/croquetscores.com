@@ -297,3 +297,23 @@ Then(
     );
   },
 );
+
+Then(
+  /^the reader is taken to the (.+) field$/,
+  async function (this: SpecWorld, field: string) {
+    await autofocusSettled(this);
+    const focused = await this.browserPage.evaluate<string | null>(
+      `(() => {
+        const active = document.activeElement;
+        if (!(active instanceof HTMLInputElement)) return null;
+        const unmark = (text) => text.split(${JSON.stringify(opens)}).join("").split(${JSON.stringify(closes)}).join("");
+        return unmark(active.labels?.[0]?.textContent ?? "").trim().toLowerCase();
+      })()`,
+    );
+    assert.equal(
+      focused,
+      field.toLowerCase(),
+      `The reader was taken to ${focused || "nothing"}.`,
+    );
+  },
+);

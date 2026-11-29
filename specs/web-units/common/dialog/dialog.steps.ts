@@ -181,6 +181,29 @@ Then(
   },
 );
 
+Then(
+  "no field in the dialog is marked as wrong",
+  async function (this: SpecWorld) {
+    for (const field of await fieldsOf(this)) {
+      assert.equal(
+        field.invalid,
+        false,
+        `The ${field.name} field says what is in it is wrong before anything has been typed.`,
+      );
+    }
+  },
+);
+
+Then("no field in the dialog has a message", async function (this: SpecWorld) {
+  for (const field of await fieldsOf(this)) {
+    assert.equal(
+      field.message,
+      null,
+      `The ${field.name} field has a message: "${field.message?.text}".`,
+    );
+  }
+});
+
 // Red is the red channel well ahead of both others, whichever theme's red it is.
 Then("every message in the dialog is red", async function (this: SpecWorld) {
   for (const field of await messagesOf(this)) {
@@ -283,6 +306,41 @@ const inputOf = async (world: SpecWorld, field: string) =>
     .getByLabel((await labelOf(world, field)).text, { exact: true });
 
 // What a reader types, and what a field then holds and says ---------------
+
+Then(
+  /^the (.+) field is (not )?marked as wrong$/,
+  async function (this: SpecWorld, field: string, not: string | undefined) {
+    const invalid = await (
+      await inputOf(this, field)
+    ).getAttribute("aria-invalid");
+    assert.equal(invalid === "true", !not);
+  },
+);
+
+Then(
+  /^the (.+) field has no message$/,
+  async function (this: SpecWorld, field: string) {
+    assert.equal(
+      await (await inputOf(this, field)).getAttribute("aria-describedby"),
+      null,
+      `The ${field} field has a message.`,
+    );
+  },
+);
+
+Then(
+  /^the (.+) field holds "([^"]*)"$/,
+  async function (this: SpecWorld, field: string, value: string) {
+    assert.equal(await (await inputOf(this, field)).inputValue(), value);
+  },
+);
+
+Then(
+  /^the (.+) field is empty$/,
+  async function (this: SpecWorld, field: string) {
+    assert.equal(await (await inputOf(this, field)).inputValue(), "");
+  },
+);
 
 When(
   /^"([^"]*)" is typed into the (.+) field$/,
