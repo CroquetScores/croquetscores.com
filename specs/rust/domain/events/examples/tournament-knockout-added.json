@@ -1,0 +1,17 @@
+{
+  "createdBy": "account/00000000-0000-4000-8000-000000000001",
+  "occurredAt": "2026-01-01T00:00:00.000Z",
+  "competitionId": "competition/00000000-0000-4000-8000-000000000002",
+  "name": "Example name",
+  "slug": "example-slug",
+  "losersOfCompetitionId": "competition/00000000-0000-4000-8000-000000000003",
+  "order": 1,
+  "places": 1,
+  "losersOfRound": 1,
+  "handicap": true,
+  "drawsAllowed": true,
+  "worldRankings": true,
+  "rounds": [1, 2],
+  "maximumHoops": 18,
+  "advantage": true
+}

@@ -9,10 +9,13 @@ Feature: Reading every event the site has kept, and keeping it as it was
   left out and a key that was null still null.
 
   This is the specification of the Rust domain crate alone, and it is being
-  written one rule at a time. So far it holds the names events are kept under.
-  Reading and writing an event's fields come next, and with them the refusal of
-  a key nobody told the port about, since that means the port is missing
-  something. The old site ignores such a key, and is not held to this.
+  written one rule at a time. So far it holds the names events are kept under,
+  that an event is written back as it was kept, what an event may leave out and
+  what it may not, that a key nobody told the port about is refused, who caused
+  an event and when it happened, and the few words the old site checks. What
+  else a field holds is not looked into, as the old site does not.
+
+  The old site ignores a key it does not know, and is not held to the refusal.
   Production reading may need to be lenient about it, and to say so in a log,
   before the cutover: a rollback to the old site may append a field the Rust
   site does not know. That is not decided here.
@@ -143,3 +146,439 @@ Feature: Reading every event the site has kept, and keeping it as it was
         | tournament-created-    |
         | account-register       |
         |                        |
+
+  Rule: An event is written back as it was kept
+
+    Every kind has an example under examples/, a file named for the kind that
+    says what an event of it looks like with every field it can have. They are
+    made up and hold nothing real. An event read from one and written again is
+    the same as it was kept: the same keys with the same values, in whatever
+    order.
+
+    Scenario Outline: An event of each kind
+      Given the kept event "<name>" as in its example
+      When the event is read
+      And the event is written
+      Then what was written is what was kept
+
+      Examples:
+        | name                                     |
+        | account-registered                       |
+        | account-brought-over                     |
+        | account-email-address-confirmed          |
+        | account-email-address-change-asked       |
+        | account-email-address-changed            |
+        | account-name-changed                     |
+        | account-signed-in                        |
+        | account-password-hashed-again            |
+        | account-password-set                     |
+        | account-google-account-linked            |
+        | account-forgotten                        |
+        | account-role-added                       |
+        | account-api-key-created                  |
+        | account-api-key-revoked                  |
+        | account-api-key-limits-changed           |
+        | account-role-removed                     |
+        | tournament-created                       |
+        | tournament-updated                       |
+        | tournament-archived                      |
+        | tournament-restored                      |
+        | tournament-player-added                  |
+        | tournament-player-updated                |
+        | tournament-player-archived               |
+        | tournament-player-moved                  |
+        | tournament-players-spaced-out            |
+        | tournament-player-restored               |
+        | tournament-block-added                   |
+        | tournament-block-updated                 |
+        | tournament-knockout-added                |
+        | tournament-knockout-updated              |
+        | tournament-swiss-added                   |
+        | tournament-swiss-updated                 |
+        | tournament-manager-added                 |
+        | tournament-manager-removed               |
+        | tournament-scorer-added                  |
+        | tournament-scorer-removed                |
+        | tournament-competition-archived          |
+        | tournament-competition-restored          |
+        | tournament-competition-moved             |
+        | tournament-competitions-spaced-out       |
+        | tournament-team-added                    |
+        | tournament-team-updated                  |
+        | tournament-team-archived                 |
+        | tournament-team-restored                 |
+        | tournament-team-moved                    |
+        | tournament-teams-spaced-out              |
+        | tournament-team-player-added             |
+        | tournament-team-player-updated           |
+        | tournament-team-player-archived          |
+        | tournament-team-player-restored          |
+        | tournament-team-player-moved             |
+        | tournament-team-players-spaced-out       |
+        | tournament-test-added                    |
+        | tournament-test-updated                  |
+        | competition-player-entered               |
+        | competition-player-moved                 |
+        | competition-players-spaced-out           |
+        | competition-player-withdrawn             |
+        | competition-player-withdrawal-reversed   |
+        | competition-player-carry-forward-changed |
+        | competition-player-removed               |
+        | competition-bye-moved                    |
+        | competition-bye-removed                  |
+        | competition-game-added                   |
+        | competition-game-archived                |
+        | competition-game-moved                   |
+        | competition-game-restored                |
+        | competition-game-withdrawn               |
+        | competition-game-withdrawal-reversed     |
+        | competition-game-corrected               |
+        | commentary-started                       |
+        | commentary-title-changed                 |
+        | commentary-comment-added                 |
+        | commentary-comment-edited                |
+        | commentary-comment-deleted               |
+        | manager-note-added                       |
+        | manager-note-edited                      |
+        | manager-note-deleted                     |
+
+    Scenario: Every kind has an example
+      When the examples are listed
+      Then there is an example for each of the 78 kinds
+
+    Scenario: Nothing else has one
+      When the examples are listed
+      Then there is no example for any name that is not a kind
+
+  Rule: A field an event can do without is left out when it was, and null when it was
+
+    A field an event does not say is left out of what is kept, and not kept as
+    null. Only one is ever kept as null, the most hoops a game is played to,
+    where it says there is no most. The three are different things in what was
+    kept, and stay different: a field that was left out is left out again, and
+    one that was null is null again.
+
+    Scenario Outline: A field that was left out stays left out
+      Given the kept event "<name>" as in its example
+      And it has no "<field>"
+      When the event is read
+      And the event is written
+      Then what was written is what was kept
+
+      Examples:
+        | name                                     | field                 |
+        | account-email-address-confirmed          | passwordHash          |
+        | account-api-key-created                  | tournament            |
+        | tournament-created                       | region                |
+        | tournament-created                       | subtitle              |
+        | tournament-created                       | levelTestsDrawn       |
+        | tournament-updated                       | region                |
+        | tournament-updated                       | subtitle              |
+        | tournament-updated                       | levelTestsDrawn       |
+        | tournament-player-added                  | representing          |
+        | tournament-player-added                  | handicap              |
+        | tournament-player-added                  | flag                  |
+        | tournament-player-added                  | worldRankingName      |
+        | tournament-player-updated                | representing          |
+        | tournament-player-updated                | handicap              |
+        | tournament-player-updated                | flag                  |
+        | tournament-player-updated                | worldRankingName      |
+        | tournament-block-added                   | maximumHoops          |
+        | tournament-block-added                   | advantage             |
+        | tournament-block-updated                 | maximumHoops          |
+        | tournament-block-updated                 | advantage             |
+        | tournament-knockout-added                | losersOfCompetitionId |
+        | tournament-knockout-added                | losersOfRound         |
+        | tournament-knockout-added                | maximumHoops          |
+        | tournament-knockout-added                | advantage             |
+        | tournament-knockout-updated              | maximumHoops          |
+        | tournament-knockout-updated              | advantage             |
+        | tournament-swiss-added                   | maximumHoops          |
+        | tournament-swiss-added                   | advantage             |
+        | tournament-swiss-updated                 | maximumHoops          |
+        | tournament-swiss-updated                 | advantage             |
+        | tournament-competition-archived          | name                  |
+        | tournament-team-added                    | flag                  |
+        | tournament-team-updated                  | flag                  |
+        | tournament-team-player-added             | worldRankingName      |
+        | tournament-team-player-updated           | worldRankingName      |
+        | tournament-test-added                    | group                 |
+        | tournament-test-added                    | maximumHoops          |
+        | tournament-test-added                    | advantage             |
+        | tournament-test-updated                  | group                 |
+        | tournament-test-updated                  | maximumHoops          |
+        | tournament-test-updated                  | advantage             |
+        | competition-player-carry-forward-changed | matchWins             |
+        | competition-player-carry-forward-changed | matchLosses           |
+        | competition-player-carry-forward-changed | gameWins              |
+        | competition-player-carry-forward-changed | gameLosses            |
+        | competition-player-carry-forward-changed | hoopsFor              |
+        | competition-player-carry-forward-changed | hoopsAgainst          |
+        | competition-game-corrected               | winnerId              |
+        | competition-game-corrected               | loserId               |
+
+    Scenario Outline: A most hoops that was null stays null
+      Given the kept event "<name>" as in its example
+      And its "maximumHoops" is null
+      When the event is read
+      And the event is written
+      Then what was written is what was kept
+
+      Examples:
+        | name                        |
+        | tournament-block-added      |
+        | tournament-block-updated    |
+        | tournament-knockout-added   |
+        | tournament-knockout-updated |
+        | tournament-swiss-added      |
+        | tournament-swiss-updated    |
+        | tournament-test-added       |
+        | tournament-test-updated     |
+
+    Scenario Outline: A null where the field can only be left out is refused
+      Given the kept event "<name>" as in its example
+      And its "<field>" is null
+      When the event is read
+      Then it is refused with "EventRegistry.Unreadable"
+
+      Examples:
+        | name                                     | field                 |
+        | account-email-address-confirmed          | passwordHash          |
+        | account-api-key-created                  | tournament            |
+        | tournament-created                       | region                |
+        | tournament-created                       | subtitle              |
+        | tournament-created                       | levelTestsDrawn       |
+        | tournament-updated                       | region                |
+        | tournament-updated                       | subtitle              |
+        | tournament-updated                       | levelTestsDrawn       |
+        | tournament-player-added                  | representing          |
+        | tournament-player-added                  | handicap              |
+        | tournament-player-added                  | flag                  |
+        | tournament-player-added                  | worldRankingName      |
+        | tournament-player-updated                | representing          |
+        | tournament-player-updated                | handicap              |
+        | tournament-player-updated                | flag                  |
+        | tournament-player-updated                | worldRankingName      |
+        | tournament-block-added                   | advantage             |
+        | tournament-block-updated                 | advantage             |
+        | tournament-knockout-added                | losersOfCompetitionId |
+        | tournament-knockout-added                | losersOfRound         |
+        | tournament-knockout-added                | advantage             |
+        | tournament-knockout-updated              | advantage             |
+        | tournament-swiss-added                   | advantage             |
+        | tournament-swiss-updated                 | advantage             |
+        | tournament-competition-archived          | name                  |
+        | tournament-team-added                    | flag                  |
+        | tournament-team-updated                  | flag                  |
+        | tournament-team-player-added             | worldRankingName      |
+        | tournament-team-player-updated           | worldRankingName      |
+        | tournament-test-added                    | group                 |
+        | tournament-test-added                    | advantage             |
+        | tournament-test-updated                  | group                 |
+        | tournament-test-updated                  | advantage             |
+        | competition-player-carry-forward-changed | matchWins             |
+        | competition-player-carry-forward-changed | matchLosses           |
+        | competition-player-carry-forward-changed | gameWins              |
+        | competition-player-carry-forward-changed | gameLosses            |
+        | competition-player-carry-forward-changed | hoopsFor              |
+        | competition-player-carry-forward-changed | hoopsAgainst          |
+        | competition-game-corrected               | winnerId              |
+        | competition-game-corrected               | loserId               |
+
+  Rule: A field an event cannot do without is refused when it is missing or is not what it should be
+
+    What was kept comes back from a table something else could have written to,
+    so a field the event cannot do without that is not there is refused rather
+    than guessed at, and one that is there and is not what the event says it is
+    is refused the same: a name kept as a number is no more a name than a
+    missing one. Who caused the event and when it happened are such fields.
+    Something that is not an object at all is not an event either, and neither is
+    a list of as many things as an event has fields.
+
+    Scenario Outline: A field that is missing is refused
+      Given the kept event "<name>" as in its example
+      And it has no "<field>"
+      When the event is read
+      Then it is refused with "EventRegistry.Unreadable"
+
+      Examples:
+        | name                          | field        |
+        | account-registered            | emailAddress |
+        | account-api-key-created       | perMinute    |
+        | tournament-created            | national     |
+        | tournament-players-spaced-out | playerIds    |
+        | tournament-knockout-added     | rounds       |
+        | account-signed-in             | createdBy    |
+        | account-signed-in             | occurredAt   |
+
+    Scenario Outline: A field that is not what it should be is refused
+      Given the kept event "<name>" as in its example
+      And its "<field>" is given as <what>
+      When the event is read
+      Then it is refused with "EventRegistry.Unreadable"
+
+      Examples:
+        | name                          | field         | what |
+        | account-registered            | emailAddress  | a number |
+        | account-registered            | emailAddress  | a yes or no |
+        | account-registered            | emailAddress  | a list of texts |
+        | account-api-key-created       | perMinute     | a text |
+        | tournament-created            | national      | a text |
+        | tournament-created            | national      | a number |
+        | tournament-players-spaced-out | playerIds     | a text |
+        | tournament-players-spaced-out | playerIds     | a list of numbers |
+        | tournament-knockout-added     | rounds        | a list of texts |
+        | tournament-created            | subtitle      | a number |
+        | tournament-block-added        | advantage     | a text |
+        | tournament-knockout-added     | losersOfRound | a text |
+        | tournament-block-added        | maximumHoops  | a text |
+        | account-signed-in             | createdBy     | a number |
+        | account-signed-in             | occurredAt    | a number |
+
+    Scenario Outline: A field that cannot be null is refused when it is
+      Given the kept event "<name>" as in its example
+      And its "<field>" is null
+      When the event is read
+      Then it is refused with "EventRegistry.Unreadable"
+
+      Examples:
+        | name                    | field |
+        | account-registered      | emailAddress |
+        | account-api-key-created | perMinute |
+        | tournament-created      | national |
+
+    Scenario Outline: What is not an object is refused
+      Given the kept event "<name>" is given as <what>
+      When the event is read
+      Then it is refused with "EventRegistry.Unreadable"
+
+      Examples:
+        | name               | what |
+        | tournament-created | nothing |
+        | tournament-created | a number |
+        | tournament-created | a text |
+        | tournament-created | an empty list |
+
+    Scenario: A list of what an event says, in order, is not an event
+      Given the kept event "account-signed-in" is a list of what its example says
+      When the event is read
+      Then it is refused with "EventRegistry.Unreadable"
+
+  Rule: A key the port does not know is refused
+
+    The old site ignores a key it has no field for, and an event written back
+    without it would no longer say what it was kept saying. So it is refused,
+    rather than read and quietly dropped, since a key nobody told the port about
+    means the port is missing something.
+
+    Scenario Outline: A key no field is named for
+      Given the kept event "<name>" as in its example
+      And it has an extra key "<key>"
+      When the event is read
+      Then it is refused with "EventRegistry.UnknownKey"
+
+      Examples:
+        | name                   | key      |
+        | account-name-changed   | nickname |
+        | account-signed-in      | name     |
+        | tournament-created     | Name     |
+        | competition-game-added | foo      |
+        | manager-note-deleted   | text     |
+
+  Rule: When an event happened is a moment, in UTC, to the millisecond
+
+    Every moment kept is written as `2026-09-17T09:00:00.000Z`. The old site
+    would read others that a date can be made of, and the port does not:
+    nothing was ever kept in another form, so another form is not an event of
+    the site's.
+
+    Scenario: A leap day is a moment
+      Given the kept event "account-signed-in" as in its example
+      And its "occurredAt" is the text "2024-02-29T12:30:45.678Z"
+      When the event is read
+      And the event is written
+      Then what was written is what was kept
+
+    Scenario Outline: A moment not written that way is refused
+      Given the kept event "account-signed-in" as in its example
+      And its "occurredAt" is the text "<moment>"
+      When the event is read
+      Then it is refused with "EventRegistry.Unreadable"
+
+      Examples:
+        | moment                        | because |
+        | 2026-01-01T00:00:00Z          | there is no fraction |
+        | 2026-01-01T00:00:00.000000Z   | the fraction is six digits |
+        | 2026-01-01T00:00:00.000+10:00 | it is not in UTC |
+        | 2026-01-01T00:00:00.000z      | the Z is lower case |
+        | 2026-01-01 00:00:00.000Z      | there is a space for the T |
+        | 2026-02-30T00:00:00.000Z      | there is no such day |
+        | 2026-02-29T00:00:00.000Z      | it is not a leap year |
+        | 2026-13-01T00:00:00.000Z      | there is no such month |
+        | 2026-01-01T24:00:00.000Z      | there is no such hour |
+        | yesterday-ish                 | it is not a moment |
+        |                               | it is nothing |
+
+  Rule: Who caused an event is an account
+
+    An account is written as the word account, a slash, and a uuid in its plain
+    form, which is lower case. Another kind of thing, or a uuid in capitals, is
+    not an account and is not quietly made into one.
+
+    Scenario Outline: Who caused it is not an account
+      Given the kept event "account-signed-in" as in its example
+      And its "createdBy" is the text "<who>"
+      When the event is read
+      Then it is refused with "EventRegistry.Unreadable"
+
+      Examples:
+        | who                                             | because |
+        | tournament/00000000-0000-4000-8000-000000000001 | it is another kind of thing |
+        | 00000000-0000-4000-8000-000000000001            | it has no kind |
+        | account/00000000-0000-4000-8000-00000000000A    | the uuid is in capitals |
+        | account/00000000-0000-4000-8000-00000000000g    | the uuid is not hex |
+        | account/00000000-0000-4000-8000-0000000001      | the uuid is short |
+        | account/not-a-uuid                              | it is no uuid |
+        | account/                                        | there is nothing after the slash |
+        | account                                         | there is no slash |
+        |                                                 | it is nothing |
+
+  Rule: A word the old site checks is one of the words it knows
+
+    Three fields are checked for what they say, where every other is only
+    checked for being text: a role, a tie break and the direction a game is
+    moved in. What any other text says is not looked into.
+
+    Scenario Outline: A word the old site knows
+      Given the kept event "<name>" as in its example
+      And its "<field>" is the text "<word>"
+      When the event is read
+      And the event is written
+      Then what was written is what was kept
+
+      Examples:
+        | name                     | field     | word |
+        | account-role-added       | role      | administrator |
+        | account-role-added       | role      | ac-world-ranking-officer |
+        | account-role-removed     | role      | gc-world-ranking-officer |
+        | tournament-block-added   | tieBreak  | net-games-net-hoops-who-beat-who |
+        | tournament-block-updated | tieBreak  | who-beat-who |
+        | tournament-block-added   | tieBreak  | other |
+        | competition-game-moved   | direction | up |
+        | competition-game-moved   | direction | down |
+
+    Scenario Outline: A word the old site does not know is refused
+      Given the kept event "<name>" as in its example
+      And its "<field>" is the text "<word>"
+      When the event is read
+      Then it is refused with "EventRegistry.Unreadable"
+
+      Examples:
+        | name                     | field     | word |
+        | account-role-added       | role      | Administrator |
+        | account-role-added       | role      | owner |
+        | account-role-removed     | role      | |
+        | tournament-block-added   | tieBreak  | bogus |
+        | tournament-block-updated | tieBreak  | Other |
+        | competition-game-moved   | direction | sideways |
+        | competition-game-moved   | direction | UP |

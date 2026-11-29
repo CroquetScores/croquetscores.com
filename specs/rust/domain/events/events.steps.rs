@@ -3,8 +3,16 @@
 // there are no tests besides (AI.md section 1).
 use std::collections::HashSet;
 
-use croquetscores_domain::events::{Kind, ReadError};
+use croquetscores_domain::events::{Event, Kind, ReadError};
 use cucumber::{World, given, then, when};
+use serde_json::Value;
+
+// Where the examples are, a file to each kind, named for it. They are made up,
+// and say what an event of the kind looks like with every field it can have.
+const EXAMPLES: &str = concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/../../../specs/rust/domain/events/examples"
+);
 
 #[derive(Debug, Default, World)]
 struct Events {
@@ -14,6 +22,13 @@ struct Events {
     // Every kind with what was found when its own name was looked up, so that
     // a kind the lookup does not know, or finds as another, is named.
     each_looked_up: Vec<(Kind, Result<Kind, ReadError>)>,
+    // An event as it was kept, under its name, what was made of it, and what
+    // was written from that.
+    kept: Option<(String, Value)>,
+    read: Option<Result<Event, ReadError>>,
+    written: Option<(String, Value)>,
+    // The names of the files in the examples folder, without .json.
+    examples: Option<Vec<String>>,
 }
 
 impl Events {
@@ -82,10 +97,179 @@ fn each_is_found_as_itself(world: &mut Events) {
 
 #[then(expr = "it is refused with {string}")]
 fn it_is_refused_with(world: &mut Events, code: String) {
-    match world.looked_up.as_ref().expect("no name was looked up") {
-        Ok(kind) => panic!("the name was known, as {kind:?}"),
-        Err(refusal) => assert_eq!(refusal.code(), code),
+    let refusal = match (world.looked_up.as_ref(), world.read.as_ref()) {
+        (Some(Err(refusal)), None) | (None, Some(Err(refusal))) => refusal,
+        (Some(Ok(kind)), None) => panic!("the name was known, as {kind:?}"),
+        (None, Some(Ok(event))) => panic!("the event was read, as {:?}", event.kind()),
+        (None, None) => panic!("no name was looked up and no event was read"),
+        (Some(_), Some(_)) => panic!("both a name and an event were asked for"),
+    };
+    assert_eq!(refusal.code(), code);
+}
+
+fn example(name: &str) -> Value {
+    let path = format!("{EXAMPLES}/{name}.json");
+    let text = std::fs::read_to_string(&path)
+        .unwrap_or_else(|failure| panic!("there is no example at {path}: {failure}"));
+    serde_json::from_str(&text).unwrap_or_else(|failure| panic!("{path} is not JSON: {failure}"))
+}
+
+// What a scenario says a value is, in the words it says it in, and the value
+// that is. The wire form of each is here and not in the feature.
+fn given_as(what: &str) -> Value {
+    match what {
+        "nothing" => Value::Null,
+        "a number" => Value::from(7),
+        "a text" => Value::from("x"),
+        "a yes or no" => Value::Bool(true),
+        "a list of texts" => serde_json::json!(["a"]),
+        "a list of numbers" => serde_json::json!([1]),
+        "an empty list" => serde_json::json!([]),
+        other => panic!("{other} is not a kind of value a scenario can give"),
     }
+}
+
+fn kept_object(world: &mut Events) -> &mut serde_json::Map<String, Value> {
+    let (_, data) = world.kept.as_mut().expect("no event was kept");
+    let Value::Object(keys) = data else {
+        panic!("the example is not an object");
+    };
+    keys
+}
+
+#[given(expr = "the kept event {string} as in its example")]
+fn the_kept_event_as_in_its_example(world: &mut Events, name: String) {
+    let data = example(&name);
+    world.kept = Some((name, data));
+}
+
+#[given(expr = "the kept event {string} is given as {}")]
+fn the_kept_event_is_given_as(world: &mut Events, name: String, what: String) {
+    world.kept = Some((name, given_as(&what)));
+}
+
+// What an event says, as a list in the order its fields are declared, which is
+// also an event to a derived reader that reads a list field by field. For a kind
+// whose fields are declared in the order their names sort in, which the maps
+// here keep them in: the one this is asked of says who caused it, then when.
+#[given(expr = "the kept event {string} is a list of what its example says")]
+fn the_kept_event_is_a_list(world: &mut Events, name: String) {
+    let Value::Object(keys) = example(&name) else {
+        panic!("the example is not an object");
+    };
+    world.kept = Some((
+        name,
+        Value::Array(keys.into_iter().map(|(_, said)| said).collect()),
+    ));
+}
+
+// A key that is not there to be left out, or changed, would make the scenario
+// say nothing, so it is a mistake in the scenario and is said to be.
+#[given(expr = "it has no {string}")]
+fn it_has_no(world: &mut Events, key: String) {
+    assert!(
+        kept_object(world).remove(&key).is_some(),
+        "the example has no {key} to leave out"
+    );
+}
+
+#[given(expr = "its {string} is null")]
+fn its_is_null(world: &mut Events, key: String) {
+    let slot = kept_object(world)
+        .get_mut(&key)
+        .unwrap_or_else(|| panic!("the example has no {key} to make null"));
+    *slot = Value::Null;
+}
+
+#[given(expr = "its {string} is given as {}")]
+fn its_is_given_as(world: &mut Events, key: String, what: String) {
+    let slot = kept_object(world)
+        .get_mut(&key)
+        .unwrap_or_else(|| panic!("the example has no {key} to change"));
+    *slot = given_as(&what);
+}
+
+#[given(expr = "its {string} is the text {string}")]
+fn its_is_the_text(world: &mut Events, key: String, text: String) {
+    let slot = kept_object(world)
+        .get_mut(&key)
+        .unwrap_or_else(|| panic!("the example has no {key} to change"));
+    *slot = Value::from(text);
+}
+
+#[given(expr = "it has an extra key {string}")]
+fn it_has_an_extra_key(world: &mut Events, key: String) {
+    let before = kept_object(world).insert(key.clone(), Value::from(1));
+    assert!(before.is_none(), "the example has {key} already");
+}
+
+#[when("the event is read")]
+fn the_event_is_read(world: &mut Events) {
+    let (name, data) = world.kept.as_ref().expect("no event was kept");
+    world.read = Some(Event::from_stored(name, data));
+}
+
+#[when("the event is written")]
+fn the_event_is_written(world: &mut Events) {
+    match world.read.as_ref().expect("no event was read") {
+        Ok(event) => world.written = Some((event.name().to_owned(), event.data())),
+        Err(refusal) => panic!("the event was refused with {}", refusal.code()),
+    }
+}
+
+#[then("what was written is what was kept")]
+fn what_was_written_is_what_was_kept(world: &mut Events) {
+    let (kept_name, kept) = world.kept.as_ref().expect("no event was kept");
+    let (name, written) = world.written.as_ref().expect("no event was written");
+    assert_eq!(name, kept_name, "it was written under another name");
+    assert_eq!(written, kept);
+}
+
+#[when("the examples are listed")]
+fn the_examples_are_listed(world: &mut Events) {
+    let mut listed: Vec<String> = std::fs::read_dir(EXAMPLES)
+        .unwrap_or_else(|failure| panic!("there is no folder of examples at {EXAMPLES}: {failure}"))
+        .map(|entry| {
+            let file = entry.expect("a file in the examples").file_name();
+            let file = file.to_string_lossy().into_owned();
+            // Anything that is not a .json file keeps its whole name, which is
+            // no kind's, so that it is found among what has no business there.
+            file.strip_suffix(".json")
+                .map_or(file.clone(), str::to_owned)
+        })
+        .collect();
+    listed.sort();
+    world.examples = Some(listed);
+}
+
+fn listed(world: &Events) -> &[String] {
+    world
+        .examples
+        .as_deref()
+        .expect("the examples were not listed")
+}
+
+#[then(expr = "there is an example for each of the {int} kinds")]
+fn there_is_an_example_for_each_kind(world: &mut Events, count: usize) {
+    assert_eq!(Kind::ALL.len(), count, "that is not the number of kinds");
+    let without: Vec<&str> = Kind::ALL
+        .iter()
+        .map(|kind| kind.name())
+        .filter(|name| !listed(world).iter().any(|listed| listed == name))
+        .collect();
+    assert!(without.is_empty(), "there is no example for {without:?}");
+}
+
+#[then("there is no example for any name that is not a kind")]
+fn there_is_no_example_for_any_name_that_is_not_a_kind(world: &mut Events) {
+    let strays: Vec<&String> = listed(world)
+        .iter()
+        .filter(|name| Kind::from_name(name).is_err())
+        .collect();
+    assert!(
+        strays.is_empty(),
+        "these are the examples of no kind: {strays:?}"
+    );
 }
 
 fn main() {
