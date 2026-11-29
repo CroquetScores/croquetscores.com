@@ -35,6 +35,12 @@ jobs:
     permissions:
       contents: read
 
+    defaults:
+      run:
+        # A missing workspace is a failure here, since there is no folder to
+        # run in, and not a pass.
+        working-directory: rust
+
     env:
       # Incremental builds are for rebuilding a little at a time on one
       # computer. A run starts from the cache or from nothing, where they only
@@ -44,25 +50,10 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      # Until rust/ is on main there is nothing to check, and a run that finds
-      # none says so and passes, rather than fail on a folder that is not there:
-      # this workflow's own pull request is such a run. Take this step and the
-      # conditions on those below away once the workspace has landed, so that a
-      # workspace that is missing later is a failure and not a pass.
-      - id: workspace
-        run: |
-          if [ -f rust/Cargo.toml ]; then
-            echo "present=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "There is no Rust workspace yet, so there is nothing to check."
-          fi
-
       # The toolchain is the one rust/rust-toolchain.toml names, so that the
       # version a pull request is checked with is the one written down in the
       # repository and not whatever the runner has. rustup is on the runner.
-      - if: steps.workspace.outputs.present == 'true'
-        working-directory: rust
-        run: rustup show active-toolchain
+      - run: rustup show active-toolchain
 
       # Saved by the first run that has this lockfile and toolchain, and read by
       # the runs that follow it on the same pull request. Another pull request
@@ -70,8 +61,7 @@ jobs:
       # does not run there either), so a new pull request builds its
       # dependencies once. The prefix below finds the last of the pull
       # request's own when the lockfile changes.
-      - if: steps.workspace.outputs.present == 'true'
-        uses: actions/cache@v4
+      - uses: actions/cache@v4
         with:
           path: |
             ~/.cargo/registry
@@ -81,12 +71,6 @@ jobs:
           restore-keys: |
             rust-${{ runner.os }}-
 
-      - if: steps.workspace.outputs.present == 'true'
-        working-directory: rust
-        run: cargo fmt --check
-      - if: steps.workspace.outputs.present == 'true'
-        working-directory: rust
-        run: cargo clippy --all-targets --locked -- -D warnings
-      - if: steps.workspace.outputs.present == 'true'
-        working-directory: rust
-        run: cargo test --locked
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets --locked -- -D warnings
+      - run: cargo test --locked
