@@ -20,6 +20,11 @@ name = "id"
 path = "../../../specs/rust/domain/common/id/id.steps.rs"
 harness = false
 
+[[test]]
+name = "slug"
+path = "../../../specs/rust/domain/common/slug/slug.steps.rs"
+harness = false
+
 [lints]
 workspace = true
 
@@ -38,6 +43,9 @@ serde_json = { version = "1", features = ["arbitrary_precision"] }
 # not a layer of the site, as the platform's own generator is for the old site's
 # domain, which makes its ids the same way.
 uuid = { version = "1", features = ["v4"] }
+# What a name is taken apart and put back together by. Which of its characters are
+# letters, marks and numbers is not asked of a crate: see slug/word.rs.
+unicode-normalization = "0.1"
 
 [dev-dependencies]
 cucumber = "0.23.0"

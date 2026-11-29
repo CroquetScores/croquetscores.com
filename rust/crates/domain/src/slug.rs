@@ -1,0 +1,114 @@
+//! The part of an address that names one thing, made from its name.
+//!
+//! A slug is kept once it is made rather than made again from the name each
+//! time it is wanted, so that a thing whose name is corrected is still found
+//! where it was. Whether a slug is taken already is for whatever it names to
+//! ask, since a slug does not know what else there is.
+//!
+//! What it makes has to be what the old site makes, since the old site reads it
+//! back after a rollback and refuses what making one would not have given.
+
+use std::fmt;
+
+use unicode_normalization::UnicodeNormalization;
+
+mod word;
+
+use word::is_part_of_a_word;
+
+/// Why a writing is not a slug. Named by a code, as the old site names the rule
+/// a writing breaks.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SlugError {
+    /// There is nothing in it: a name with no letter or digit makes no slug.
+    Empty,
+    /// It is not what making a slug would have given.
+    Malformed,
+}
+
+impl SlugError {
+    /// The code of the rule broken, which is the old site's.
+    #[must_use]
+    pub fn code(self) -> &'static str {
+        match self {
+            Self::Empty => "Slug.Empty",
+            Self::Malformed => "Slug.Malformed",
+        }
+    }
+}
+
+// What lower case and taking apart give is the standard library's and the
+// normalization crate's own Unicode, which is the toolchain's and not the old
+// site's, and a newer toolchain can give another slug for a name with a letter
+// that was cased or composed differently before. The scenarios keep one such
+// letter (U+16EA0) so that a change in it is seen.
+//
+// Taken apart first, so that an accent is a mark of its own that can be taken
+// off and a ligature or a full-width letter is the plain letters it stands for,
+// and put back together last, so that a letter the taking apart split in two,
+// as it does a Korean syllable, is one letter again.
+//
+// Only the accents written over and under letters in the Latin, Greek and
+// Cyrillic scripts are taken off (U+0300 to U+036F): a mark in another script,
+// such as a vowel sign in Devanagari, is part of the letter rather than
+// decoration on it, and taking it off would spell a different word.
+fn slug_of(name: &str) -> String {
+    let without_accents: String = name
+        .nfkd()
+        .filter(|character| !('\u{300}'..='\u{36f}').contains(character))
+        .collect();
+    without_accents
+        .to_lowercase()
+        .split(|character| !is_part_of_a_word(character))
+        .filter(|part| !part.is_empty())
+        .collect::<Vec<_>>()
+        .join("-")
+        .nfc()
+        .collect()
+}
+
+/// A slug.
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub struct Slug(String);
+
+impl Slug {
+    /// The slug made from `name`.
+    ///
+    /// # Errors
+    ///
+    /// `Slug.Empty` when the name has no letter or digit in it.
+    pub fn from_name(name: &str) -> Result<Self, SlugError> {
+        Self::read(&slug_of(name))
+    }
+
+    /// The slug written as `written`, which is a slug when making a slug from it
+    /// gives it back: so what is read is only ever what making one would have
+    /// given, and there is one statement of what a slug looks like rather than
+    /// a second that could come to disagree.
+    ///
+    /// # Errors
+    ///
+    /// `Slug.Empty` where it is empty, and `Slug.Malformed` where making a slug
+    /// from it would give something else.
+    pub fn read(written: &str) -> Result<Self, SlugError> {
+        if written.is_empty() {
+            Err(SlugError::Empty)
+        } else if slug_of(written) == written {
+            Ok(Self(written.to_owned()))
+        } else {
+            Err(SlugError::Malformed)
+        }
+    }
+
+    /// The slug as it is written.
+    #[must_use]
+    pub fn as_str(&self) -> &str {
+        &self.0
+    }
+}
+
+impl fmt::Display for Slug {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str(&self.0)
+    }
+}
