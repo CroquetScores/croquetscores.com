@@ -50,6 +50,11 @@ name = "characters_in"
 path = "../../../specs/rust/domain/common/characters-in/characters_in.steps.rs"
 harness = false
 
+[[test]]
+name = "website"
+path = "../../../specs/rust/domain/common/website/website.steps.rs"
+harness = false
+
 [lints]
 workspace = true
 
