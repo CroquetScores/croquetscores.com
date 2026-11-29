@@ -16,6 +16,11 @@ path = "../../../specs/rust/domain/accounts/account_id.steps.rs"
 harness = false
 
 [[test]]
+name = "characters_in"
+path = "../../../specs/rust/domain/common/characters-in/characters_in.steps.rs"
+harness = false
+
+[[test]]
 name = "events"
 path = "../../../specs/rust/domain/events/events.steps.rs"
 harness = false
@@ -26,8 +31,13 @@ path = "../../../specs/rust/domain/common/id/id.steps.rs"
 harness = false
 
 [[test]]
-name = "slug"
-path = "../../../specs/rust/domain/common/slug/slug.steps.rs"
+name = "manager_note_description"
+path = "../../../specs/rust/domain/tournaments/manager_note_description.steps.rs"
+harness = false
+
+[[test]]
+name = "manager_note_title"
+path = "../../../specs/rust/domain/tournaments/manager_note_title.steps.rs"
 harness = false
 
 [[test]]
@@ -38,6 +48,16 @@ harness = false
 [[test]]
 name = "read_only_date"
 path = "../../../specs/rust/domain/common/read-only-date/read_only_date.steps.rs"
+harness = false
+
+[[test]]
+name = "slug"
+path = "../../../specs/rust/domain/common/slug/slug.steps.rs"
+harness = false
+
+[[test]]
+name = "trim"
+path = "../../../specs/rust/domain/common/trim/trim.steps.rs"
 harness = false
 
 [[test]]

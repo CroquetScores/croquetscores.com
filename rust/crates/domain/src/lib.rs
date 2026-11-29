@@ -10,5 +10,7 @@ pub mod id;
 pub mod orders;
 pub mod read_only_date;
 pub mod slug;
+pub mod tournaments;
+pub mod trim;
 pub mod validation;
 pub mod website;
