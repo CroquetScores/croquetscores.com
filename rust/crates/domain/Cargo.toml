@@ -40,6 +40,11 @@ name = "validation"
 path = "../../../specs/rust/domain/common/validation/validation.steps.rs"
 harness = false
 
+[[test]]
+name = "website"
+path = "../../../specs/rust/domain/common/website/website.steps.rs"
+harness = false
+
 [lints]
 workspace = true
 
