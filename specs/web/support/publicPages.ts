@@ -322,6 +322,20 @@ When(
 );
 
 When(
+  "the first part of the sitemap is asked for at {string}",
+  async function (this: WebWorld, address: string) {
+    await askFor(this, "/sitemap-1.xml", address);
+  },
+);
+
+When(
+  "the part {string} of the sitemap is asked for at {string}",
+  async function (this: WebWorld, part: string, address: string) {
+    await askFor(this, `/sitemap-${part}.xml`, address);
+  },
+);
+
+When(
   "the sitemap is asked for at {string}",
   async function (this: WebWorld, address: string) {
     await askFor(this, "/sitemap.xml", address);

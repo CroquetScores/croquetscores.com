@@ -169,3 +169,30 @@ Feature: A sitemap lists every page a search engine should find
       Given the site is told nothing about search engines
       When the robots file is asked for at "croquetscores.com"
       Then it names no sitemap
+
+  Rule: A sitemap that fits in one file has no parts of it
+
+    Once a website has more pages than a search engine reads from one file, its
+    sitemap is split and named in parts. Until then a part is a page that is
+    not there, whatever number it has, and a number that is no part's is not
+    one either.
+
+    Scenario: A first part of a sitemap that is one file is not there
+      Given the site is told search engines are welcome
+      When the first part of the sitemap is asked for at "croquetscores.com"
+      Then there is no such page
+
+    Scenario: A part numbered nought is not there
+      Given the site is told search engines are welcome
+      When the part "0" of the sitemap is asked for at "croquetscores.com"
+      Then there is no such page
+
+    Scenario: A part that is not a number is not there
+      Given the site is told search engines are welcome
+      When the part "one" of the sitemap is asked for at "croquetscores.com"
+      Then there is no such page
+
+    Scenario: A part of a sitemap is not there where there is no sitemap
+      Given the site is told search engines are not welcome
+      When the first part of the sitemap is asked for at "croquetscores.com"
+      Then there is no such page
