@@ -1,0 +1,110 @@
+//! Putting things in order, and moving them.
+//!
+//! Whatever is listed by order is listed lowest first, with orders left far
+//! apart when they are given so that one can later be put between two others, or
+//! moved past one, by giving it one order and leaving every other as it is.
+//! Every kind of thing listed this way keeps the same rules about the number and
+//! does the same sum to find where something goes, so they are written here once.
+//!
+//! An order is a whole number in what the old site's platform holds exactly
+//! (an `f64`, so at most 2^53 - 1), and kept here as one once `check_order` has
+//! said so. What `order_after` and `order_past` give is not checked, as the old
+//! site's do not give it: it is for whoever keeps the order to check it, and a
+//! list that has reached the end of the numbers gives one that is refused.
+
+/// How far apart things are put in a list ordered by number, so that one can
+/// later be put between two others without either of them moving.
+pub const ORDER_STEP: i64 = 10_000;
+
+/// The most the old site's platform holds exactly: 2^53 - 1. One beyond that is
+/// not reliably the number it was given, so two orders could be told apart by
+/// nothing.
+const MOST_HELD_EXACTLY: f64 = 9_007_199_254_740_991.0;
+
+/// Why a number is not an order. Named as the old site names the rule: the
+/// owner puts its own name before it, as in `Team.OrderNotWhole`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum OrderError {
+    /// It is not a whole number the platform holds exactly.
+    NotWhole,
+    /// It is less than 1.
+    TooSmall,
+}
+
+impl OrderError {
+    /// The code of the rule broken, without the name of whatever is listed.
+    #[must_use]
+    pub fn code(self) -> &'static str {
+        match self {
+            Self::NotWhole => "OrderNotWhole",
+            Self::TooSmall => "OrderTooSmall",
+        }
+    }
+}
+
+/// The order `order` is, once it is known to be one.
+///
+/// Both rules are asked, in this order, and the first broken is the one named:
+/// a number that is not whole is refused as that, whatever else is wrong with it.
+///
+/// # Errors
+///
+/// `OrderNotWhole` where it is not a whole number held exactly, and
+/// `OrderTooSmall` where it is less than 1.
+#[allow(clippy::cast_possible_truncation)] // it is whole and no more than 2^53 - 1
+pub fn check_order(order: f64) -> Result<i64, OrderError> {
+    if !order.is_finite() || order.fract() != 0.0 || order.abs() > MOST_HELD_EXACTLY {
+        Err(OrderError::NotWhole)
+    } else if order < 1.0 {
+        Err(OrderError::TooSmall)
+    } else {
+        Ok(order as i64)
+    }
+}
+
+/// `ORDER_STEP` more than the highest order among `ordered`, for something put
+/// last: one added, or one archived. Every one counts, whether archived or not,
+/// so that no order is ever given twice.
+///
+/// The orders are those that passed `check_order`. After the highest there is,
+/// 2^53 - 1, this gives one that `check_order` refuses as not whole; the old
+/// site's gives the same, a little different in its last digit where it is
+/// rounded, since it is a floating-point number there and a whole one here.
+#[must_use]
+pub fn order_after(ordered: impl IntoIterator<Item = i64>) -> i64 {
+    ordered.into_iter().fold(0, i64::max) + ORDER_STEP
+}
+
+/// Which way something is moved.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Direction {
+    /// Towards the front.
+    Up,
+    /// Towards the back.
+    Down,
+}
+
+/// The order something moved past the one at `at` in `ordered`, lowest first, is
+/// given: just before it when moving up, just after it when moving down, halfway
+/// into the room between it and whatever lies next to it, archived or not. Put
+/// first, half the order of the one it comes before; put last, `ORDER_STEP`
+/// more than the highest. Nothing, where there is no whole number left in the
+/// room.
+///
+/// `at` is a place in `ordered`, which is what whoever moves something always
+/// has. A place that is not there is answered as the old site answers it, and
+/// not refused: moving it up past the end gives the order of something put
+/// last, which can be one already given, and moving it down gives nothing.
+#[must_use]
+pub fn order_past(ordered: &[i64], at: usize, direction: Direction) -> Option<i64> {
+    let order_at = |index: Option<usize>| index.and_then(|index| ordered.get(index)).copied();
+    let (lower, upper) = match direction {
+        Direction::Up => (order_at(at.checked_sub(1)).unwrap_or(0), order_at(Some(at))),
+        Direction::Down => (order_at(Some(at))?, order_at(at.checked_add(1))),
+    };
+    let Some(upper) = upper else {
+        return Some(lower + ORDER_STEP);
+    };
+    let halfway = (lower + upper).div_euclid(2);
+    (halfway > lower && halfway < upper).then_some(halfway)
+}
