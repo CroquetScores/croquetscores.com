@@ -57,16 +57,6 @@ Feature: Refusing a request addressed to a website nobody set up
       When the sign in page is asked for as "example.com"
       Then the answer is a page
 
-    Scenario Outline: The refusal carries no beta banner
-      Given a site
-      When the sign in page is asked for as "<host>"
-      Then the answer carries no beta banner
-
-      Examples:
-        | host                   |
-        | example.com            |
-        | beta.croquetscores.com |
-
     Scenario: The refusal is JSON where the API was asked
       Given a site
       When the API is asked for as "example.com"
@@ -111,18 +101,6 @@ Feature: Refusing a request addressed to a website nobody set up
       Given a site
       When the home page is asked for as "gateballscores.com"
       Then the header names the site "Gateball Scores"
-
-  Rule: Only development carries the beta notice
-
-    Scenario: Development carries the beta notice
-      Given a site
-      When the home page is asked for as "localhost:3000"
-      Then the answer carries a beta notice
-
-    Scenario: Croquet Scores does not
-      Given a site
-      When the home page is asked for as "croquetscores.com"
-      Then the answer carries no beta banner
 
   Rule: A forwarded host is believed from the proxy the site was told to trust, and nowhere else
 

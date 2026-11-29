@@ -69,12 +69,9 @@ import type {
 } from "../../../src/application/operations/accounts/AccountsWithRole.js";
 import { AccountsWithRoleHandler } from "../../../src/application/operations/accounts/AccountsWithRoleHandler.js";
 import type { ImportWorldRankingPlayers } from "../../../src/application/operations/world-rankings/ImportWorldRankingPlayers.js";
-import { ImportErrorKeptHandler } from "../../../src/application/operations/import-errors/ImportErrorKeptHandler.js";
-import { ImportErrorsKeptHandler } from "../../../src/application/operations/import-errors/ImportErrorsKeptHandler.js";
 import { LogEntriesHandler } from "../../../src/application/operations/logs/LogEntriesHandler.js";
 import { PruneLogHandler } from "../../../src/application/operations/logs/PruneLogHandler.js";
 import { PostgresServerLog } from "../../../src/infrastructure/database/PostgresServerLog.js";
-import { PostgresKeptImportErrors } from "../../../src/infrastructure/database/PostgresKeptImportErrors.js";
 import type { RefreshWorldRankingPlayerNames } from "../../../src/application/operations/world-rankings/RefreshWorldRankingPlayerNames.js";
 import { RefreshWorldRankingPlayerNamesHandler } from "../../../src/application/operations/world-rankings/RefreshWorldRankingPlayerNamesHandler.js";
 import { ImportWorldRankingPlayersHandler } from "../../../src/application/operations/world-rankings/ImportWorldRankingPlayersHandler.js";
@@ -394,13 +391,6 @@ export const standUpRegistering = (world: SpecWorld): Registering => {
     new AccountsWithRoleHandler(repository, accounts.byRole),
   );
 
-  const keptImportErrors = new PostgresKeptImportErrors(unitOfWork);
-  mediator.handleQuery(
-    new ImportErrorsKeptHandler(repository, keptImportErrors),
-  );
-  mediator.handleQuery(
-    new ImportErrorKeptHandler(repository, keptImportErrors),
-  );
   const serverLog = new PostgresServerLog(unitOfWork);
   mediator.handleQuery(new LogEntriesHandler(repository, serverLog));
   mediator.handleCommand(new PruneLogHandler(repository, serverLog));
@@ -1036,12 +1026,6 @@ Given(
 // The same mediator over the same accounts, said in its own words because a
 // scenario about giving, taking or listing roles is not about registering.
 Given("the application's accounts", function (this: SpecWorld) {
-  standUpFor(this);
-});
-
-// The same mediator over the same accounts, said in its own words because a
-// scenario about the errors the import kept is not about registering.
-Given("the application's import errors", function (this: SpecWorld) {
   standUpFor(this);
 });
 

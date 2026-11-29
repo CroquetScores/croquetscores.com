@@ -8,7 +8,7 @@ import {
   defaultWaitMilliseconds,
   worldRankingAddresses,
 } from "../services/WorldRankingWebsite.js";
-import { existsSync } from "node:fs";
+import { existsSync, statSync } from "node:fs";
 import { isIP } from "node:net";
 
 import { EmailAddress } from "../../domain/aggregates/accounts/value-objects/EmailAddress.js";
@@ -123,6 +123,34 @@ export interface Config {
    * number, or null for none. Left out, it is what the build wrote down.
    */
   readonly testSiteVersion: number | null | undefined;
+  /**
+   * Where the pages of the help that are searched are read from, where the site
+   * has the test control, in place of the help the build wrote. Left out, it is
+   * what the build wrote. It is for scenarios that need pages of their own to
+   * be found, which the help as it is written cannot give them.
+   */
+  readonly testHelpSearchDirectory: string | undefined;
+  /**
+   * Where the pages of the help are read from, where the site has the test
+   * control, in place of the help the build wrote. Left out, it is what the
+   * build wrote. It is for scenarios that need a page of the help that is not
+   * written, such as one that borrows the bookmarks of the first page.
+   */
+  readonly testHelpDirectory: string | undefined;
+  /**
+   * Where the emails the site sends are written, where the site has the test
+   * control and sends none by SMTP, in place of the repository's own folder
+   * for them. Left out, it is that folder. It is for scenarios that read what
+   * was sent, which is told nowhere else.
+   */
+  readonly testEmailFolder: string | undefined;
+  /**
+   * What a caller with no key may ask of the apps' API in a day, where the site
+   * has the test control. Left out, it is the usual allowance. The minute's
+   * allowance stops a caller long before a day's, so the day's can only be seen
+   * held to by a site told a smaller one.
+   */
+  readonly testRequestsADayWithNoKey: number | undefined;
   /** Where the world rankings keep each sport's list: their own site unless told. */
   readonly worldRankingAddresses: Readonly<Record<"ac" | "gc", string>>;
   /** How long a list is waited for, in milliseconds. */
@@ -150,6 +178,45 @@ const testVersionOf = (
   if (!/^\d+$/u.test(said)) {
     problems.push(
       `TEST_SITE_VERSION must be a whole number or "none", not ${JSON.stringify(said)}.`,
+    );
+    return undefined;
+  }
+  return Number(said);
+};
+
+// A folder the specs say, which has to be one, so that a name mistyped stops the
+// site starting and says which setting it was, rather than a site with an empty
+// help or its emails written somewhere nobody looks. A folder emails are written
+// in need not be there yet: it is made when the first is sent.
+const testFolderOf = (
+  setting: string,
+  written: string | undefined,
+  problems: string[],
+  options: { readonly mayBeMissing?: boolean } = {},
+): string | undefined => {
+  const said = written?.trim();
+  if (said === undefined || said === "") return undefined;
+  const there = existsSync(said);
+  if (there ? !statSync(said).isDirectory() : options.mayBeMissing !== true) {
+    problems.push(
+      `${setting} must be a folder${there ? "" : " that is there"}, not ${JSON.stringify(said)}.`,
+    );
+    return undefined;
+  }
+  return said;
+};
+
+// A whole number of requests above none, or nothing said. Anything else stops
+// the site starting, as every other setting not understood does.
+const testRequestsADayOf = (
+  written: string | undefined,
+  problems: string[],
+): number | undefined => {
+  const said = written?.trim();
+  if (said === undefined || said === "") return undefined;
+  if (!/^\d+$/u.test(said) || Number(said) < 1) {
+    problems.push(
+      `TEST_API_REQUESTS_A_DAY_WITH_NO_KEY must be a whole number above none, not ${JSON.stringify(said)}.`,
     );
     return undefined;
   }
@@ -552,6 +619,35 @@ export const loadConfig = (env: NodeJS.ProcessEnv = process.env): Config => {
     testControlToken === undefined
       ? undefined
       : testVersionOf(env["TEST_SITE_VERSION"], problems);
+  const testRequestsADayWithNoKey =
+    testControlToken === undefined
+      ? undefined
+      : testRequestsADayOf(
+          env["TEST_API_REQUESTS_A_DAY_WITH_NO_KEY"],
+          problems,
+        );
+  const testHelpSearchDirectory =
+    testControlToken === undefined
+      ? undefined
+      : testFolderOf(
+          "TEST_HELP_SEARCH_DIRECTORY",
+          env["TEST_HELP_SEARCH_DIRECTORY"],
+          problems,
+        );
+  const testHelpDirectory =
+    testControlToken === undefined
+      ? undefined
+      : testFolderOf(
+          "TEST_HELP_DIRECTORY",
+          env["TEST_HELP_DIRECTORY"],
+          problems,
+        );
+  const testEmailFolder =
+    testControlToken === undefined
+      ? undefined
+      : testFolderOf("TEST_EMAIL_FOLDER", env["TEST_EMAIL_FOLDER"], problems, {
+          mayBeMissing: true,
+        });
   const googleEndpoints =
     testControlToken === undefined
       ? googlesOwnEndpoints
@@ -589,6 +685,10 @@ export const loadConfig = (env: NodeJS.ProcessEnv = process.env): Config => {
     googleEndpoints,
     testSiteVersion:
       testControlToken === undefined ? undefined : testSiteVersion,
+    testHelpSearchDirectory,
+    testHelpDirectory,
+    testRequestsADayWithNoKey,
+    testEmailFolder,
   };
 };
 

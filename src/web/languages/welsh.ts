@@ -32,7 +32,6 @@ export const welsh: Language = {
     "footer.reportBug": "Adrodd am nam",
     "footer.installSite": "Gosod y wefan",
     "footer.addToHomeScreen": "Ychwanegu at y sgrin gartref",
-    "beta.banner": "Gwefan beta yw hon. Gellir ailosod y data ar unrhyw adeg.",
     "privacy.contact":
       "Cwestiynau am y dudalen hon, neu am yr hyn a gedwir amdanoch: {emailAddress}",
     // The box a reader ticks to agree to the terms of use for those who write.
@@ -671,7 +670,6 @@ export const welsh: Language = {
     "admin.administrator.sections.tournaments": "Twrnameintiau",
     "admin.administrator.sections.accounts": "Cyfrifon",
     "admin.administrator.sections.worldRankings": "Detholion y byd",
-    "admin.administrator.sections.importErrors": "Gwallau mewnforio",
     "admin.administrator.sections.logs": "Logiau",
     "admin.administrator.sections.databaseStatus": "Mynediad i'r gronfa ddata",
     "admin.administrator.sections.countries": "Gwledydd",
@@ -750,10 +748,6 @@ export const welsh: Language = {
       "Ni ellid cysylltu â gwefan detholion y byd.",
     "WorldRankingLists.Unreadable":
       "Nid yw'r rhestr wedi'i threfnu fel y mae detholion y byd yn trefnu eu rhai hwy: ni ellid darllen llinell ynddi, nid oes neb arni, neu nid yw wedi'i hysgrifennu mewn UTF-8.",
-    // The documents the import from the old sites refused, and the page of one.
-    "admin.importErrors.title": "Gwallau mewnforio",
-    "admin.importErrors.none": "Dim gwallau mewnforio",
-    "admin.importErrors.otherwise": "Aeth rhywbeth o'i le ar y wefan.",
     "admin.countries.title": "Gwledydd",
     "admin.countries.none":
       "Nid oes twrnamaint yn cael ei chwarae mewn gwlad nad yw'r rhestri'n ei henwi",
@@ -772,14 +766,6 @@ export const welsh: Language = {
     "admin.hover.logs.show": "Dangos y cofnodion sy'n cyfateb",
     "admin.hover.logs.prune": "Dileu'r log o cyn yr awr ddiwethaf",
     "admin.hover.logs.pruneAgree": "Dileu'r log o cyn yr awr ddiwethaf",
-    "admin.importError.title": "Gwall mewnforio",
-    "admin.importError.documentId": "Id y ddogfen",
-    "admin.importError.tournament": "Twrnamaint",
-    "admin.importError.competition": "Cystadleuaeth",
-    "admin.importError.newSite": "Y wefan newydd",
-    "admin.importError.oldSite": "Yr hen wefan",
-    "ImportErrorKept.NotFound":
-      "Ni chadwodd y mewnforio unrhyw wall yn erbyn y ddogfen honno.",
     "admin.competitionView.otherwise":
       "Ni ellir rhedeg y gystadleuaeth hon o'r fan hon.",
     // The Competitions tab.

@@ -6,6 +6,9 @@ Feature: The site can be read in German
   This is about German itself: that the site offers it, and that what it says
   in it is the whole of what it says in English.
 
+  Only the catalogue is here, which is read as a file. What the site does with
+  it is asked of the running site, in `specs/web/languages/german`.
+
   Rule: German has words for everything English has
 
     A word missing from the German catalogue is said in English instead, so a
@@ -30,58 +33,3 @@ Feature: The site can be read in German
       And the German catalogue
       Then every entry in German fills in the same things as its English one
 
-  Rule: The site offers German
-
-    Every other scenario runs the site with English and the test locale, so
-    that it can prove every word came from a catalogue. These run it with the
-    languages it is served with, which is the only way to see that German is
-    among them.
-
-    @browser @postgres
-    Scenario: A browser asking for German gets it
-      Given a viewport 1200 pixels wide
-      And a site offering the languages it is served with
-      And a browser that asks for "de"
-      When the home page is opened
-      Then the page is in "de"
-
-    @browser @postgres
-    Scenario: A regional form of German, as spoken in Austria, gets German
-      Given a viewport 1200 pixels wide
-      And a site offering the languages it is served with
-      And a browser that asks for "de-AT"
-      When the home page is opened
-      Then the page is in "de"
-
-    @browser @postgres
-    Scenario: A browser asking for a language the site lacks still gets English
-      Given a viewport 1200 pixels wide
-      And a site offering the languages it is served with
-      And a browser that asks for "ga"
-      When the home page is opened
-      Then the page is in "en"
-
-    @browser @postgres
-    Scenario: The site's bars are in German
-      Given a viewport 1200 pixels wide
-      And a site offering the languages it is served with
-      And a browser that asks for "de"
-      When the home page is opened
-      Then the link "Hilfe" is visible
-
-    @browser @postgres
-    Scenario: The footer offers German by its own name
-      Given a viewport 1200 pixels wide
-      And a site offering the languages it is served with
-      And a browser that asks for "en"
-      When the home page is opened
-      Then the language "de" is offered as "Deutsch"
-
-    @browser @postgres
-    Scenario: Choosing German
-      Given a viewport 1200 pixels wide
-      And a site offering the languages it is served with
-      And a browser that asks for "en"
-      And the home page is open
-      When the language "de" is chosen
-      Then the page is in "de"

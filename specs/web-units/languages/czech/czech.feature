@@ -6,6 +6,9 @@ Feature: The site can be read in Czech
   This is about Czech itself: that the site offers it, and that what it says
   in it is the whole of what it says in English.
 
+  Only the catalogue is here, which is read as a file. What the site does with
+  it is asked of the running site, in `specs/web/languages/czech`.
+
   Rule: Czech has words for everything English has
 
     A word missing from the Czech catalogue is said in English instead, so a
@@ -30,58 +33,3 @@ Feature: The site can be read in Czech
       And the Czech catalogue
       Then every entry in Czech fills in the same things as its English one
 
-  Rule: The site offers Czech
-
-    Every other scenario runs the site with English and the test locale, so
-    that it can prove every word came from a catalogue. These run it with the
-    languages it is served with, which is the only way to see that Czech is
-    among them.
-
-    @browser @postgres
-    Scenario: A browser asking for Czech gets it
-      Given a viewport 1200 pixels wide
-      And a site offering the languages it is served with
-      And a browser that asks for "cs"
-      When the home page is opened
-      Then the page is in "cs"
-
-    @browser @postgres
-    Scenario: A regional form of Czech gets Czech
-      Given a viewport 1200 pixels wide
-      And a site offering the languages it is served with
-      And a browser that asks for "cs-CZ"
-      When the home page is opened
-      Then the page is in "cs"
-
-    @browser @postgres
-    Scenario: A browser asking for neither still gets English
-      Given a viewport 1200 pixels wide
-      And a site offering the languages it is served with
-      And a browser that asks for "ga"
-      When the home page is opened
-      Then the page is in "en"
-
-    @browser @postgres
-    Scenario: The site's bars are in Czech
-      Given a viewport 1200 pixels wide
-      And a site offering the languages it is served with
-      And a browser that asks for "cs"
-      When the home page is opened
-      Then the link "Nápověda" is visible
-
-    @browser @postgres
-    Scenario: The footer offers Czech by its own name
-      Given a viewport 1200 pixels wide
-      And a site offering the languages it is served with
-      And a browser that asks for "en"
-      When the home page is opened
-      Then the language "cs" is offered as "Čeština"
-
-    @browser @postgres
-    Scenario: Choosing Czech
-      Given a viewport 1200 pixels wide
-      And a site offering the languages it is served with
-      And a browser that asks for "en"
-      And the home page is open
-      When the language "cs" is chosen
-      Then the page is in "cs"

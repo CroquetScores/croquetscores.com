@@ -34,8 +34,6 @@ export const norwegian: Language = {
     "footer.reportBug": "Rapporter en feil",
     "footer.installSite": "Installer nettstedet",
     "footer.addToHomeScreen": "Legg til på hjem-skjermen",
-    "beta.banner":
-      "Dette er et betanettsted. Data kan bli nullstilt når som helst.",
     "privacy.contact":
       "Spørsmål om denne siden, eller om hva som lagres om deg: {emailAddress}",
     // Ruta leseren krysser av for å godta brukervilkårene for dem som skriver.
@@ -691,7 +689,6 @@ export const norwegian: Language = {
     "admin.administrator.sections.tournaments": "Turneringer",
     "admin.administrator.sections.accounts": "Kontoer",
     "admin.administrator.sections.worldRankings": "Verdensrangeringer",
-    "admin.administrator.sections.importErrors": "Importfeil",
     "admin.administrator.sections.logs": "Logger",
     "admin.administrator.sections.databaseStatus": "Databasetilgang",
     "admin.administrator.sections.countries": "Land",
@@ -771,9 +768,6 @@ export const norwegian: Language = {
     "WorldRankingLists.Unreadable":
       "Listen er ikke lagt opp slik verdensrangeringene legger opp sine: en linje i den kunne ikke leses, den har ingen på seg, eller den er ikke skrevet i UTF-8.",
     // Dokumentene importen fra de gamle nettstedene avviste, og siden til ett.
-    "admin.importErrors.title": "Importfeil",
-    "admin.importErrors.none": "Ingen importfeil",
-    "admin.importErrors.otherwise": "Noe gikk galt på nettstedet.",
     "admin.countries.title": "Land",
     "admin.countries.none":
       "Ingen turnering spilles i et land listene ikke navngir",
@@ -792,14 +786,6 @@ export const norwegian: Language = {
     "admin.hover.logs.show": "Vis oppføringene som passer",
     "admin.hover.logs.prune": "Fjern loggen fra før den siste timen",
     "admin.hover.logs.pruneAgree": "Fjern loggen fra før den siste timen",
-    "admin.importError.title": "Importfeil",
-    "admin.importError.documentId": "Dokument-ID",
-    "admin.importError.tournament": "Turnering",
-    "admin.importError.competition": "Konkurranse",
-    "admin.importError.newSite": "Nytt nettsted",
-    "admin.importError.oldSite": "Gammelt nettsted",
-    "ImportErrorKept.NotFound":
-      "Importen beholdt ingen feil for det dokumentet.",
     "admin.competitionView.otherwise":
       "Denne konkurransen kan ikke drives herfra.",
     // Konkurranser-fanen: hver konkurranses slag, hva som kan gjøres med den,

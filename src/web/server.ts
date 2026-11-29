@@ -55,8 +55,6 @@ import { WorldRankingPlayerGamesForAppsHandler } from "../application/operations
 import { WorldRankingPlayerGames } from "../infrastructure/read-models/WorldRankingPlayerGames.js";
 import { WorldRankingPlayersForAppsHandler } from "../application/operations/world-rankings/WorldRankingPlayersForAppsHandler.js";
 import { WorldRankingPlayersMatchingHandler } from "../application/operations/world-rankings/WorldRankingPlayersMatchingHandler.js";
-import { ImportErrorKeptHandler } from "../application/operations/import-errors/ImportErrorKeptHandler.js";
-import { ImportErrorsKeptHandler } from "../application/operations/import-errors/ImportErrorsKeptHandler.js";
 import type { Website } from "../domain/common/Website.js";
 import { TournamentNamesOfWebsiteHandler } from "../application/operations/tournaments/TournamentNamesOfWebsiteHandler.js";
 import { TournamentFingerprintsHandler } from "../application/operations/tournaments/TournamentFingerprintsHandler.js";
@@ -292,7 +290,6 @@ import {
   PostgresServerLog,
 } from "../infrastructure/database/PostgresServerLog.js";
 import { ServerLogStream } from "../infrastructure/logging/ServerLogStream.js";
-import { PostgresKeptImportErrors } from "../infrastructure/database/PostgresKeptImportErrors.js";
 import { PostgresWorldRankingPlayers } from "../infrastructure/database/PostgresWorldRankingPlayers.js";
 import { WorldRankingWebsite } from "../infrastructure/services/WorldRankingWebsite.js";
 import { RecaptchaReaderCheck } from "../infrastructure/identity/RecaptchaReaderCheck.js";
@@ -339,7 +336,6 @@ import { sendTheEmailQueue } from "./common/emailQueueSending.js";
 import { emailWriter } from "./common/emailWriter.js";
 import { refuseCrossSite } from "./common/crossSite.js";
 import { registerSecurityHeaders } from "./common/securityHeaders.js";
-import { registerBetaBanner } from "./common/betaSite.js";
 import { registerPagePreview } from "./common/pagePreview.js";
 import { registerWebAppManifest } from "./common/webAppManifest.js";
 import { registerTestControl, SettableClock } from "./testControl.js";
@@ -1212,7 +1208,11 @@ export const buildApplication = async (
   const emailSender =
     options.emailSender ??
     (config.smtp === undefined
-      ? new FileEmailSender(join(repositoryRoot, "temp", "emails"))
+      ? new FileEmailSender(
+          // A folder of the scenarios' own, where a site that has the test
+          // control is told one, and otherwise the repository's.
+          config.testEmailFolder ?? join(repositoryRoot, "temp", "emails"),
+        )
       : new SmtpEmailSender(config.smtp));
   const emailQueue = new PostgresEmailQueue(
     unitOfWork,
@@ -1409,8 +1409,6 @@ export const buildApplication = async (
   );
   const helpSearchIndex = new PostgresHelpSearchIndex(unitOfWork);
   mediator.handleQuery(new SearchHelpHandler(helpSearchIndex));
-  const keptImportErrors = new PostgresKeptImportErrors(unitOfWork);
-  mediator.handleQuery(new ImportErrorsKeptHandler(accounts, keptImportErrors));
   // The lists are read where the repository keeps them, as the help is read
   // from where the build puts it, since a deploy builds in the repository.
   mediator.handleQuery(
@@ -1431,7 +1429,6 @@ export const buildApplication = async (
             )),
     ),
   );
-  mediator.handleQuery(new ImportErrorKeptHandler(accounts, keptImportErrors));
   const serverLog = new PostgresServerLog(unitOfWork);
   mediator.handleQuery(new LogEntriesHandler(accounts, serverLog));
   mediator.handleCommand(new PruneLogHandler(accounts, serverLog));
@@ -2249,7 +2246,6 @@ export const buildApplication = async (
   refuseCrossSite(server);
   registerSecurityHeaders(server);
   registerSearchEngines(server, config.searchEnginesWelcome);
-  registerBetaBanner(server);
   registerPagePreview(server);
   registerWebAppManifest(server, assets);
   registerSitemap(server, config.searchEnginesWelcome);
@@ -2295,6 +2291,10 @@ export const buildApplication = async (
   await server.register(apiV1, {
     prefix: "/api/v1",
     advantageGolfCroquet: config.advantageGolfCroquet,
+    // Told only to a site that has the test control, and otherwise the usual.
+    ...(config.testRequestsADayWithNoKey === undefined
+      ? {}
+      : { requestsADayWithNoKey: config.testRequestsADayWithNoKey }),
   });
   await server.register(apiSite, {
     prefix: "/api/site",
@@ -2315,7 +2315,12 @@ export const buildApplication = async (
   // The help, read for the pages of it and for what's new, which the alerts go
   // by.
   const help =
-    options.help ?? helpLibraryIn(join(repositoryRoot, "dist", "help"));
+    options.help ??
+    helpLibraryIn(
+      // Pages of the scenarios' own, where a site that has the test control is
+      // told where they are, and otherwise the help as the build wrote it.
+      config.testHelpDirectory ?? join(repositoryRoot, "dist", "help"),
+    );
 
   // Made again only when the help the build wrote is not the one it was made
   // from. A failure to make it is told and goes no further: the help is read
@@ -2325,8 +2330,13 @@ export const buildApplication = async (
       await unitOfWork.inTransaction(() =>
         makeHelpSearchIndex(
           options.helpPagesToSearch ??
-            helpPagesToSearchIn(join(repositoryRoot, "dist", "help"), () =>
-              languages.map((language) => language.tag),
+            helpPagesToSearchIn(
+              // Pages of the scenarios' own, where a site that has the test
+              // control is told where they are, and otherwise the help as the
+              // build wrote it.
+              config.testHelpSearchDirectory ??
+                join(repositoryRoot, "dist", "help"),
+              () => languages.map((language) => language.tag),
             ),
           helpSearchIndex,
         ),

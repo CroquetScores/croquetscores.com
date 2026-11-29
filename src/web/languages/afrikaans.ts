@@ -36,8 +36,6 @@ export const afrikaans: Language = {
     "footer.reportBug": "Rapporteer 'n fout",
     "footer.installSite": "Installeer die webwerf",
     "footer.addToHomeScreen": "Voeg by tuisskerm",
-    "beta.banner":
-      "Dit is 'n beta-webwerf. Data kan enige tyd teruggestel word.",
     "privacy.contact":
       "Vrae oor hierdie bladsy, of oor wat oor jou bewaar word: {emailAddress}",
     // The box a reader ticks to agree to the terms of use for those who write,
@@ -699,7 +697,6 @@ export const afrikaans: Language = {
     "admin.administrator.sections.tournaments": "Toernooie",
     "admin.administrator.sections.accounts": "Rekeninge",
     "admin.administrator.sections.worldRankings": "Wêreldranglyste",
-    "admin.administrator.sections.importErrors": "Invoerfoute",
     "admin.administrator.sections.logs": "Logboeke",
     "admin.administrator.sections.databaseStatus": "Databasistoegang",
     "admin.administrator.sections.countries": "Lande",
@@ -779,10 +776,6 @@ export const afrikaans: Language = {
       "Die wêreldranglyste se webwerf kon nie bereik word nie.",
     "WorldRankingLists.Unreadable":
       "Die lys is nie opgestel soos die wêreldranglyste hulle s'n opstel nie: 'n reël daarin kon nie gelees word nie, niemand staan daarop nie, of dit is nie in UTF-8 geskryf nie.",
-    // The documents the import from the old sites refused, and the page of one.
-    "admin.importErrors.title": "Invoerfoute",
-    "admin.importErrors.none": "Geen invoerfoute nie",
-    "admin.importErrors.otherwise": "Iets het op die webwerf skeefgeloop.",
     "admin.countries.title": "Lande",
     "admin.countries.none":
       "Geen toernooi word gespeel in 'n land wat die lyste nie noem nie",
@@ -802,14 +795,6 @@ export const afrikaans: Language = {
     "admin.hover.logs.prune": "Verwyder die logboek van voor die laaste uur",
     "admin.hover.logs.pruneAgree":
       "Verwyder die logboek van voor die laaste uur",
-    "admin.importError.title": "Invoerfout",
-    "admin.importError.documentId": "Dokument-id",
-    "admin.importError.tournament": "Toernooi",
-    "admin.importError.competition": "Kompetisie",
-    "admin.importError.newSite": "Nuwe webwerf",
-    "admin.importError.oldSite": "Ou webwerf",
-    "ImportErrorKept.NotFound":
-      "Die invoer het geen fout teen daardie dokument bewaar nie.",
     "admin.competitionView.otherwise":
       "Hierdie kompetisie kan nie van hier af bestuur word nie.",
     // The Competitions tab: each competition's kind, what can be done with it,

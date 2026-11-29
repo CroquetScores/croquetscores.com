@@ -297,6 +297,30 @@ Given(
   },
 );
 
+// Told nothing, as a deployment that never set it is: the run's own site.
+Given(
+  "the site is told nothing about search engines",
+  async function (this: WebWorld) {
+    this.baseUrl = (await siteTold({ SEARCH_ENGINES_WELCOME: "" })).baseUrl;
+  },
+);
+
+Given(
+  "the site is told search engines are not welcome",
+  async function (this: WebWorld) {
+    this.baseUrl = (
+      await siteTold({ SEARCH_ENGINES_WELCOME: "false" })
+    ).baseUrl;
+  },
+);
+
+When(
+  "the robots file is asked for at {string}",
+  async function (this: WebWorld, address: string) {
+    await askFor(this, "/robots.txt", address);
+  },
+);
+
 When(
   "the sitemap is asked for at {string}",
   async function (this: WebWorld, address: string) {

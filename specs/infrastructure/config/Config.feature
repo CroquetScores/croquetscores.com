@@ -237,3 +237,135 @@ Feature: The settings the site is started with
         | 1e2     |
         | 1.0     |
         | -3      |
+
+  Rule: The folder the help is searched in can be set only for a site that has the test control
+
+    A scenario about searching the help needs pages of its own to be found, which
+    the help as it is written cannot give it. Told to a site with no test control
+    it would let whoever can set the site's settings choose what the help seems
+    to say, so it is ignored there, and the help the build wrote is searched.
+
+    Scenario: A site told where to search the help, with the test control, searches there
+      Given the administrator's email address is "administrator@example.com"
+      And the test control is on for a database the specs made
+      And a folder the specs made
+      And the help is said to be searched in that folder
+      When the settings are loaded
+      Then the help is searched in that folder
+
+    Scenario: A site told where to search the help, with no test control, searches the help as written
+      Given the administrator's email address is "administrator@example.com"
+      And the help is said to be searched in a folder that is not there
+      When the settings are loaded
+      Then the help is searched where the build wrote it
+
+    Scenario: A folder to search the help in that is not there does not start the site
+      Given the administrator's email address is "administrator@example.com"
+      And the test control is on for a database the specs made
+      And the help is said to be searched in a folder that is not there
+      When the settings are loaded
+      Then they are refused
+      And the refusal names the setting "TEST_HELP_SEARCH_DIRECTORY"
+
+  Rule: The folder the help is read from can be set only for a site that has the test control
+
+    A scenario about a page of the help that is not written needs a folder of
+    its own to read it from. Told to a site with no test control it would let
+    whoever can set the site's settings choose what the help says, so it is
+    ignored there, and the help the build wrote is read.
+
+    Scenario: A site told where to read the help, with the test control, reads there
+      Given the administrator's email address is "administrator@example.com"
+      And the test control is on for a database the specs made
+      And a folder the specs made
+      And the help is said to be read from that folder
+      When the settings are loaded
+      Then the help is read from that folder
+
+    Scenario: A site told where to read the help, with no test control, reads the help as written
+      Given the administrator's email address is "administrator@example.com"
+      And the help is said to be read from a folder that is not there
+      When the settings are loaded
+      Then the help is read where the build wrote it
+
+    Scenario: A folder to read the help from that is not there does not start the site
+      Given the administrator's email address is "administrator@example.com"
+      And the test control is on for a database the specs made
+      And the help is said to be read from a folder that is not there
+      When the settings are loaded
+      Then they are refused
+      And the refusal names the setting "TEST_HELP_DIRECTORY"
+
+  Rule: The folder the emails are written in can be set only for a site that has the test control
+
+    A scenario about an email the site sends to its administrator directly,
+    which is in no queue and no page, needs to read what was sent. Told to a
+    site with no test control it would let whoever can set the site's settings
+    choose where its emails are written, so it is ignored there, and they are
+    written where the site writes them.
+
+    Scenario: A site told where to write its emails, with the test control, writes them there
+      Given the administrator's email address is "administrator@example.com"
+      And the test control is on for a database the specs made
+      And a folder the specs made
+      And emails are said to be written in that folder
+      When the settings are loaded
+      Then emails are written in that folder
+
+    Scenario: A folder to write emails in that is not there yet is made when the first is sent
+      Given the administrator's email address is "administrator@example.com"
+      And the test control is on for a database the specs made
+      And emails are said to be written in a folder that is not there
+      When the settings are loaded
+      Then emails are written in that folder
+
+    Scenario: A place to write emails that is a file and not a folder does not start the site
+      Given the administrator's email address is "administrator@example.com"
+      And the test control is on for a database the specs made
+      And emails are said to be written in a file
+      When the settings are loaded
+      Then they are refused
+      And the refusal names the setting "TEST_EMAIL_FOLDER"
+
+    Scenario: A site told where to write its emails, with no test control, writes them where it does
+      Given the administrator's email address is "administrator@example.com"
+      And emails are said to be written in a file
+      When the settings are loaded
+      Then emails are written where the site writes them
+
+  Rule: The day's allowance of a caller with no key can be set only for a site that has the test control
+
+    The minute's allowance stops a caller long before a day's, so a site run as
+    it is run cannot show the day's being used up. A scenario that means to see
+    it held to tells the site a smaller one. Told to a site with no test control
+    it would let whoever can set the site's settings loosen a limit, so it is
+    ignored there, and the usual allowance is held to. A number that is not one
+    above none would be passed on as one, so it stops the site starting.
+
+    Scenario: A site told a day's allowance, with the test control, holds callers to it
+      Given the administrator's email address is "administrator@example.com"
+      And the test control is on for a database the specs made
+      And a caller with no key is said to be allowed "3" requests a day
+      When the settings are loaded
+      Then a caller with no key is allowed 3 requests a day
+
+    Scenario: A site told a day's allowance, with no test control, holds callers to the usual
+      Given the administrator's email address is "administrator@example.com"
+      And a caller with no key is said to be allowed "3" requests a day
+      When the settings are loaded
+      Then a caller with no key is allowed the usual requests a day
+
+    Scenario Outline: A day's allowance that is not a whole number above none does not start the site
+      Given the administrator's email address is "administrator@example.com"
+      And the test control is on for a database the specs made
+      And a caller with no key is said to be allowed "<written>" requests a day
+      When the settings are loaded
+      Then they are refused
+      And the refusal names the setting "TEST_API_REQUESTS_A_DAY_WITH_NO_KEY"
+
+      Examples:
+        | written |
+        | 0       |
+        | -3      |
+        | 2.5     |
+        | many    |

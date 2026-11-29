@@ -37,8 +37,6 @@ export const czech: Language = {
     "footer.reportBug": "Nahlásit chybu",
     "footer.installSite": "Nainstalovat web",
     "footer.addToHomeScreen": "Přidat na plochu",
-    "beta.banner":
-      "Toto je zkušební (beta) web. Data mohou být kdykoli vynulována.",
     "privacy.contact":
       "Dotazy k této stránce nebo k tomu, co se o vás uchovává: {emailAddress}",
     // Políčko, které čtenář zaškrtne, aby souhlasil s podmínkami použití pro
@@ -686,7 +684,6 @@ export const czech: Language = {
     "admin.administrator.sections.tournaments": "Turnaje",
     "admin.administrator.sections.accounts": "Účty",
     "admin.administrator.sections.worldRankings": "Světové žebříčky",
-    "admin.administrator.sections.importErrors": "Chyby importu",
     "admin.administrator.sections.logs": "Protokoly",
     "admin.administrator.sections.databaseStatus": "Přístup k databázi",
     "admin.administrator.sections.countries": "Země",
@@ -766,9 +763,6 @@ export const czech: Language = {
     "WorldRankingLists.Unreadable":
       "Seznam nemá takové uspořádání, jaké mají světové žebříčky: nějaký jeho řádek nešlo přečíst, nikdo na něm není, nebo není zapsán v UTF-8.",
     // Dokumenty, které import ze starých webů odmítl, a stránka jednoho z nich.
-    "admin.importErrors.title": "Chyby importu",
-    "admin.importErrors.none": "Žádné chyby importu",
-    "admin.importErrors.otherwise": "Na webu se něco pokazilo.",
     "admin.countries.title": "Země",
     "admin.countries.none":
       "Žádný turnaj se nehraje v zemi, kterou seznamy nepojmenovávají",
@@ -788,14 +782,6 @@ export const czech: Language = {
     "admin.hover.logs.prune": "Odstranit protokol starší než poslední hodina",
     "admin.hover.logs.pruneAgree":
       "Odstranit protokol starší než poslední hodina",
-    "admin.importError.title": "Chyba importu",
-    "admin.importError.documentId": "ID dokumentu",
-    "admin.importError.tournament": "Turnaj",
-    "admin.importError.competition": "Soutěž",
-    "admin.importError.newSite": "Nový web",
-    "admin.importError.oldSite": "Starý web",
-    "ImportErrorKept.NotFound":
-      "Import k tomuto dokumentu žádnou chybu neuložil.",
     "admin.competitionView.otherwise": "Tuto soutěž odsud nelze spravovat.",
     // Karta Soutěže: druh každé soutěže, co se s ní dá dělat, a nadpis, pod
     // kterým jsou archivované.

@@ -264,10 +264,9 @@ ${accountGroup(bar)}
 ${menuScript}        </details>`;
 };
 
-// Above the site bar, where the beta notice is (betaSite.ts), and in
-// its colours, so that the two warnings that what is entered may be thrown
-// away look alike. Outside the pinned bar, so that it scrolls away once read
-// instead of taking a line of every screen for as long as the reader stays.
+// Above the site bar, in black on bright yellow so that it reads as a warning.
+// Outside the pinned bar, so that it scrolls away once read instead of taking
+// a line of every screen for as long as the reader stays.
 // Said by the admin's page too (adminPage.ts).
 export const tryWebsiteBanner = (
   speaking: Speaking,

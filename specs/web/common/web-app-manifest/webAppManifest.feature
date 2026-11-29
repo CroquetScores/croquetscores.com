@@ -21,7 +21,7 @@ Feature: A reader can put the site on their phone's home screen
   does not change with the reader's language and needs no cookie to be read.
 
   A try website does not offer any of it. It is a safe place to learn the site
-  and what is entered there may be removed at any time (`betaSite.feature`), so
+  and what is entered there may be removed at any time, so
   a reader who put it on their home screen would be left with an icon that
   looks like the real website and holds nothing that lasts. It has no manifest,
   no link to one, no picture for a home screen, and no button.

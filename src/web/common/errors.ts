@@ -16,7 +16,6 @@ import { RoleOperationRefused } from "../../application/operations/accounts/role
 import { EmergencyAccessRefused } from "../../application/operations/emergency/AskForEmergencyAccessHandler.js";
 import { TournamentOperationRefused } from "../../application/operations/tournaments/tournamentOperations.js";
 import { LogEntriesRefused } from "../../application/operations/logs/LogEntriesHandler.js";
-import { ImportErrorKeptRefused } from "../../application/operations/import-errors/ImportErrorKeptHandler.js";
 import { WorldRankingPlayersRefused } from "../../application/operations/world-rankings/WorldRankingPlayersMatchingHandler.js";
 import { ManagerNoteRefused } from "../../domain/aggregates/tournaments/manager-notes/ManagerNote.js";
 import { CompetitionRefused } from "../../domain/aggregates/tournaments/competitions/Competition.js";
@@ -260,7 +259,6 @@ export const registerErrorMapping = (
         error instanceof EmergencyAccessRefused ||
         error instanceof DatabaseAccessRefused ||
         error instanceof WorldRankingPlayersRefused ||
-        error instanceof ImportErrorKeptRefused ||
         error instanceof LogEntriesRefused ||
         error instanceof CompetitionRefused ||
         error instanceof ManagerNoteRefused ||

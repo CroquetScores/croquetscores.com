@@ -68,8 +68,6 @@ import { ImportWorldRankingPlayers } from "../../../application/operations/world
 import { EventsOfTournament } from "../../../application/operations/tournaments/EventsOfTournament.js";
 import { LogEntries } from "../../../application/operations/logs/LogEntries.js";
 import { PruneLog } from "../../../application/operations/logs/PruneLog.js";
-import { ImportErrorKept } from "../../../application/operations/import-errors/ImportErrorKept.js";
-import { ImportErrorsKept } from "../../../application/operations/import-errors/ImportErrorsKept.js";
 import { TournamentsInUnlistedCountries } from "../../../application/operations/world-rankings/TournamentsInUnlistedCountries.js";
 import { RepresentingMatching } from "../../../application/operations/tournaments/RepresentingMatching.js";
 import { WorldRankingPlayersMatching } from "../../../application/operations/world-rankings/WorldRankingPlayersMatching.js";
@@ -860,35 +858,9 @@ export const apiSite: FastifyPluginCallback<ApiSiteOptions> = (
     },
   );
 
-  // The documents the import refused, each as its id and the first line of
-  // what the import said. Refused to anybody who is not an administrator, as
-  // the routes for roles are, for the same reason.
-  server.get("/import-errors", async (request, reply) => {
-    const reader = signedInOrRefused(request, reply);
-    if (reader === undefined) return reply;
-    const errors = await request.server.mediator.query(
-      new ImportErrorsKept(reader.value),
-    );
-    return reply.header("cache-control", "no-store").send({ errors });
-  });
-
-  // What the import said of one document, by its id as the import kept it. A
-  // slash in the id arrives written as %2F and is read back as the slash.
-  server.get<{ Params: { document: string } }>(
-    "/import-errors/:document",
-    async (request, reply) => {
-      const reader = signedInOrRefused(request, reply);
-      if (reader === undefined) return reply;
-      const kept = await request.server.mediator.query(
-        new ImportErrorKept(reader.value, request.params.document),
-      );
-      return reply.header("cache-control", "no-store").send(kept);
-    },
-  );
-
   // The tournaments played in a country the world rankings' list of their
-  // sport does not name. Refused to anybody who is not an administrator, for
-  // the same reason as the import errors are.
+  // sport does not name. Refused to anybody who is not an administrator, as
+  // the routes for roles are, for the same reason.
   server.get("/countries", async (request, reply) => {
     const reader = signedInOrRefused(request, reply);
     if (reader === undefined) return reply;
@@ -900,7 +872,7 @@ export const apiSite: FastifyPluginCallback<ApiSiteOptions> = (
 
   // The server's log, newest first, narrowed to a severity and more severe and
   // to the lines that mention some text. Refused to anybody who is not an
-  // administrator, for the same reason as the import errors are.
+  // administrator, as the routes for roles are, for the same reason.
   server.get<{ Querystring: { severity?: unknown; text?: unknown } }>(
     "/logs",
     async (request, reply) => {
