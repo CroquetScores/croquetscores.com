@@ -7,5 +7,6 @@ pub mod account_id;
 pub mod events;
 pub mod id;
 pub mod orders;
+pub mod read_only_date;
 pub mod slug;
 pub mod validation;
