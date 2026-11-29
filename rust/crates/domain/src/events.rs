@@ -16,6 +16,8 @@ use serde::de::Error as _;
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 use serde_json::Value;
 
+use crate::account_id::AccountId;
+
 /// A number as it was kept, with the digits it was kept with: `1` and `1.0` are
 /// different numbers here as they are in the table.
 pub use serde_json::Number;
@@ -144,28 +146,15 @@ fn direction<'de, D: Deserializer<'de>>(deserializer: D) -> Result<String, D::Er
     one_of(deserializer, "a direction", DIRECTIONS)
 }
 
-// An id is the kind of thing, a slash, and a uuid in its plain form: lowercase
-// hex and hyphens and nothing else, which the old site refuses to read in any
-// other form rather than quietly lowercasing it.
-fn is_plain_uuid(written: &str) -> bool {
-    written.len() == 36
-        && written.bytes().enumerate().all(|(at, byte)| {
-            if matches!(at, 8 | 13 | 18 | 23) {
-                byte == b'-'
-            } else {
-                matches!(byte, b'0'..=b'9' | b'a'..=b'f')
-            }
-        })
-}
-
 /// Reads who caused an event, which is an account, as the old site refuses any
 /// other.
 fn account<'de, D: Deserializer<'de>>(deserializer: D) -> Result<String, D::Error> {
     let written = String::deserialize(deserializer)?;
-    if written.strip_prefix("account/").is_some_and(is_plain_uuid) {
-        Ok(written)
-    } else {
-        Err(D::Error::custom(format!("{written:?} is not an account")))
+    // The id is read to be checked and the writing is kept as it was: an event
+    // is written back as the text it was kept as.
+    match AccountId::read(&written) {
+        Ok(_) => Ok(written),
+        Err(_) => Err(D::Error::custom(format!("{written:?} is not an account"))),
     }
 }
 
