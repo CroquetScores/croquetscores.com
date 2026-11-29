@@ -16,9 +16,13 @@ Feature: Reading every event the site has kept, and keeping it as it was
   else a field holds is not looked into, as the old site does not.
 
   The old site ignores a key it does not know, and is not held to the refusal.
-  Production reading may need to be lenient about it, and to say so in a log,
-  before the cutover: a rollback to the old site may append a field the Rust
-  site does not know. That is not decided here.
+  Reading is done two ways for that. The first refuses such a key, which is for
+  the tests and for checking the port against what is kept, since a key nobody
+  told the port about means it is missing something. The second is for
+  production: it reads what the port has a field for and says which keys it had
+  none for, so that they can be logged, because a rollback to the old site may
+  append a field the port does not know, and refusing that event would make
+  everything built from it unreadable.
 
   A name is kept for good, so each kind is known by the name it was kept under,
   written exactly, and a name nothing was kept under is refused and never
@@ -484,6 +488,92 @@ Feature: Reading every event the site has kept, and keeping it as it was
         | tournament-created     | Name     |
         | competition-game-added | foo      |
         | manager-note-deleted   | text     |
+
+  Rule: An event with a key the port does not know can be read all the same, and says which
+
+    A rollback to the old site may append a field the port does not know. So
+    there is a second way to read an event, for production, which reads what
+    the port has a field for and gives back the keys it had none for, to be
+    said in a log. It is the same as the first in everything else: what is
+    wrong with an event is refused as before. Reading is not writing: an event
+    that was kept is not written again from what is read, so a key left out of
+    what is written back from one read this way loses nothing that was kept. The
+    one thing that changes a kept event is forgetting an account, which has to
+    edit what was kept in place and not write the event from what is read here.
+
+    Scenario Outline: An event with a key no field is named for is read, and the key is named
+      Given the kept event "<name>" as in its example
+      And it has an extra key "<key>"
+      When the event is read leniently
+      Then it is not refused
+      And the keys it had no field for are "<key>"
+
+      Examples:
+        | name                   | key      |
+        | account-name-changed   | nickname |
+        | account-signed-in      | name     |
+        | tournament-created     | Name     |
+        | competition-game-added | foo      |
+        | manager-note-deleted   | text     |
+
+    Scenario: Every key without a field is named, in order
+      Given the kept event "tournament-created" as in its example
+      And it has an extra key "zebra"
+      And it has an extra key "apple"
+      When the event is read leniently
+      Then the keys it had no field for are "apple, zebra"
+
+    Scenario Outline: An event with a field for every key has none named
+      Given the kept event "<name>" as in its example
+      When the event is read leniently
+      Then it is not refused
+      And it had a field for every key
+
+      Examples:
+        | name                   |
+        | account-signed-in      |
+        | tournament-created     |
+        | competition-game-added |
+
+    Scenario: A key without a field is not written back
+      Given the kept event "account-name-changed" as in its example
+      And it has an extra key "nickname"
+      When the event is read leniently
+      And the event is written
+      Then there is no "nickname" in what was written
+
+    Scenario Outline: What is wrong with an event is refused all the same
+      Given the kept event "<name>" as in its example
+      And its "<field>" is given as <what>
+      When the event is read leniently
+      Then it is refused with "EventRegistry.Unreadable"
+
+      Examples:
+        | name               | field        | what     |
+        | account-registered | emailAddress | a number |
+        | tournament-created | national     | a text   |
+        | account-signed-in  | createdBy    | a number |
+
+    Scenario: A missing field is refused all the same
+      Given the kept event "account-registered" as in its example
+      And it has no "emailAddress"
+      When the event is read leniently
+      Then it is refused with "EventRegistry.Unreadable"
+
+    Scenario Outline: What is not an object is refused all the same
+      Given the kept event "<name>" is given as <what>
+      When the event is read leniently
+      Then it is refused with "EventRegistry.Unreadable"
+
+      Examples:
+        | name               | what    |
+        | tournament-created | nothing |
+        | tournament-created | a text  |
+
+    Scenario: A list of what an event says, in order, is refused all the same
+      Given the kept event "account-signed-in" is a list of what its example says
+      When the event is read leniently
+      Then it is refused with "EventRegistry.Unreadable"
 
   Rule: When an event happened is a moment, in UTC, to the millisecond
 

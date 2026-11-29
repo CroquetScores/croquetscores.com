@@ -42,8 +42,8 @@ pub enum ReadError {
     /// one, and this refuses it, since a key nobody told the port about means
     /// the port is missing something, and writing the event back would lose it.
     ///
-    /// Whether it stays a refusal in production is not decided: it has not been
-    /// checked against the events that are kept, and a rollback to the old site
+    /// Production does not refuse one: it reads with `Event::from_stored_leniently`,
+    /// which gives the keys back to be logged, because a rollback to the old site
     /// may append a key this does not know (`events.feature`).
     UnknownKey {
         /// The kind it was kept as.
@@ -383,7 +383,11 @@ macro_rules! kinds {
                 self.kind().name()
             }
 
-            /// The event that was kept under `name` as `data`.
+            /// The event that was kept under `name` as `data`, refused where it
+            /// says a key the kind has no field for: the way to read for the
+            /// tests, and to check the port against what is kept, since such a
+            /// key means the port is missing something. Production reads with
+            /// [`Event::from_stored_leniently`].
             ///
             /// # Errors
             ///
@@ -392,6 +396,39 @@ macro_rules! kinds {
             /// kind of event, and `EventRegistry.UnknownKey` where it says a key
             /// the kind has no field for.
             pub fn from_stored(name: &str, data: &Value) -> Result<Event, ReadError> {
+                let (event, unknown) = Self::from_stored_leniently(name, data)?;
+                match unknown.into_iter().next() {
+                    Some(key) => Err(ReadError::UnknownKey {
+                        kind: event.kind(),
+                        key,
+                    }),
+                    None => Ok(event),
+                }
+            }
+
+            /// The event that was kept under `name` as `data`, with the keys it
+            /// says that the kind has no field for, in alphabetical order, to be
+            /// said in a log. A rollback to the old site may append a field the
+            /// port does not know, and refusing that event would make everything
+            /// built from it unreadable.
+            ///
+            /// Reading is not writing: a key left out of what [`Event::data`]
+            /// gives back loses nothing that was kept, since an event that was
+            /// kept is not written again from this. The one place that changes
+            /// a kept event is forgetting an account, which rewrites the personal
+            /// fields of its events in place; that has to edit the JSON that was
+            /// kept and must not go through this type, which would leave out
+            /// every key it has no field for.
+            ///
+            /// # Errors
+            ///
+            /// `EventRegistry.UnknownName` where nothing was kept under the
+            /// name, and `EventRegistry.Unreadable` where what was kept is not
+            /// that kind of event.
+            pub fn from_stored_leniently(
+                name: &str,
+                data: &Value,
+            ) -> Result<(Event, Vec<String>), ReadError> {
                 let kind = Kind::from_name(name)?;
                 // Asked first: a struct is also read from a list, field by
                 // field in the order they are declared, which is not an event.
@@ -409,8 +446,8 @@ macro_rules! kinds {
                             reason: failure.to_string(),
                         })?,)+
                 };
-                event.refuse_unknown_keys(data)?;
-                Ok(event)
+                let unknown = event.unknown_keys(data);
+                Ok((event, unknown))
             }
 
             // A key that was kept and is not written back is a key the kind has
@@ -418,18 +455,21 @@ macro_rules! kinds {
             // is left out was not kept. Found by what comes back, and not by
             // serde's own refusal of an unknown field, so that it has a code of
             // its own and does not depend on the wording of serde's message.
-            fn refuse_unknown_keys(&self, data: &Value) -> Result<(), ReadError> {
+            fn unknown_keys(&self, data: &Value) -> Vec<String> {
                 let (Some(kept), Value::Object(written)) = (data.as_object(), self.data())
                 else {
-                    return Ok(());
+                    return Vec::new();
                 };
-                match kept.keys().find(|key| !written.contains_key(key.as_str())) {
-                    Some(key) => Err(ReadError::UnknownKey {
-                        kind: self.kind(),
-                        key: key.clone(),
-                    }),
-                    None => Ok(()),
-                }
+                // Put in order here and not left to the map, whose order is the
+                // order the JSON was written in when any crate in the workspace
+                // asks serde_json to keep it so.
+                let mut unknown: Vec<String> = kept
+                    .keys()
+                    .filter(|key| !written.contains_key(key.as_str()))
+                    .cloned()
+                    .collect();
+                unknown.sort_unstable();
+                unknown
             }
 
             /// What this says, as it is kept in the `data` column.

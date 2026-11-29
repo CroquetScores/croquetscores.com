@@ -26,6 +26,9 @@ struct Events {
     // was written from that.
     kept: Option<(String, Value)>,
     read: Option<Result<Event, ReadError>>,
+    // The keys the event said that its kind has no field for, where it was read
+    // in the way that says them.
+    unknown_keys: Option<Vec<String>>,
     written: Option<(String, Value)>,
     // The names of the files in the examples folder, without .json.
     examples: Option<Vec<String>>,
@@ -207,6 +210,50 @@ fn it_has_an_extra_key(world: &mut Events, key: String) {
 fn the_event_is_read(world: &mut Events) {
     let (name, data) = world.kept.as_ref().expect("no event was kept");
     world.read = Some(Event::from_stored(name, data));
+}
+
+#[when("the event is read leniently")]
+fn the_event_is_read_leniently(world: &mut Events) {
+    let (name, data) = world.kept.as_ref().expect("no event was kept");
+    match Event::from_stored_leniently(name, data) {
+        Ok((event, unknown)) => {
+            world.read = Some(Ok(event));
+            world.unknown_keys = Some(unknown);
+        }
+        Err(refusal) => world.read = Some(Err(refusal)),
+    }
+}
+
+#[then("it is not refused")]
+fn it_is_not_refused(world: &mut Events) {
+    match world.read.as_ref().expect("no event was read") {
+        Ok(_) => {}
+        Err(refusal) => panic!("the event was refused with {}", refusal.code()),
+    }
+}
+
+#[then(expr = "the keys it had no field for are {string}")]
+fn the_keys_it_had_no_field_for_are(world: &mut Events, keys: String) {
+    let unknown = world
+        .unknown_keys
+        .as_ref()
+        .expect("the event was not read leniently");
+    assert_eq!(unknown.join(", "), keys);
+}
+
+#[then("it had a field for every key")]
+fn it_had_a_field_for_every_key(world: &mut Events) {
+    let unknown = world
+        .unknown_keys
+        .as_ref()
+        .expect("the event was not read leniently");
+    assert!(unknown.is_empty(), "it had no field for {unknown:?}");
+}
+
+#[then(expr = "there is no {string} in what was written")]
+fn there_is_no_key_in_what_was_written(world: &mut Events, key: String) {
+    let (_, written) = world.written.as_ref().expect("no event was written");
+    assert!(written.get(&key).is_none(), "{key} was written");
 }
 
 #[when("the event is written")]
