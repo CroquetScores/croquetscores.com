@@ -1,0 +1,16 @@
+# The Rust port of the site, one crate to a layer as the TypeScript one is: the
+# domain depends on nothing of the site, and each layer after it on those before
+# it, which Cargo holds by refusing to build otherwise. Only `domain` exists so
+# far; the others are added when something first needs them.
+[workspace]
+resolver = "3"
+members = ["crates/domain"]
+
+[workspace.package]
+edition = "2024"
+# The licence of the whole repository, as package.json says it.
+license = "AGPL-3.0-only"
+publish = false
+
+[workspace.lints.rust]
+unsafe_code = "forbid"

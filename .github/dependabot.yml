@@ -9,3 +9,10 @@ updates:
     directory: "/" # Location of package manifests
     schedule:
       interval: "weekly"
+  # What the Rust workspace depends on, kept in rust/Cargo.lock.
+  - package-ecosystem: "cargo"
+    directory: "/rust"
+    schedule:
+      interval: "weekly"
+    # Few at a time, since a Rust build is slower to check than a script change.
+    open-pull-requests-limit: 5
