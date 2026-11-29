@@ -39,6 +39,26 @@ When(
 );
 
 When(
+  "{string} is sent as {string} without following where it is sent",
+  async function (this: WebWorld, path: string, method: string) {
+    answers.set(
+      this,
+      await fetch(`${this.baseUrl!}${path}`, {
+        method,
+        // A removal carries nothing, and a body is not claimed for it.
+        ...(method === "DELETE"
+          ? {}
+          : {
+              headers: { "content-type": "application/json" },
+              body: "{}",
+            }),
+        redirect: "manual",
+      }),
+    );
+  },
+);
+
+When(
   "{string} is asked by a browser's preflight",
   async function (this: WebWorld, path: string) {
     answers.set(
