@@ -5,7 +5,7 @@
 // this narrows what is run while work is in hand, not what has to pass.
 import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
@@ -149,6 +149,36 @@ const changed = new Set([
   ...named,
 ]);
 
+// Rust features are carried out by cargo and not by Cucumber for JavaScript,
+// which has no steps for them and would fail on every scenario. They are left
+// out of what is sent on, and said so, with the one command that does run them:
+// this script does not start cargo, so each kind of run stays one tool's.
+//
+// Said as run-cucumber.mjs says it, from the root of the repository whatever way
+// it was written, so that "./specs/rust/..." and a path with backslashes are the
+// same feature here as they are there, and a line number on the end is let go.
+const isRust = (feature) =>
+  relative(root, resolve(root, feature.replace(/:\d+$/, "")))
+    .replaceAll("\\", "/")
+    .startsWith("specs/rust/");
+const rustFeatures = [...changed].filter(isRust);
+for (const feature of rustFeatures) changed.delete(feature);
+if (rustFeatures.length > 0) {
+  console.log(
+    `Skipped ${rustFeatures.length} Rust feature file${rustFeatures.length === 1 ? "" : "s"}, which Cucumber for JavaScript does not run:`,
+  );
+  for (const feature of rustFeatures.sort()) console.log(`  ${feature}`);
+  console.log("Run them with: npm run test:rust");
+  console.log("");
+}
+
+// What is said where no feature is left to run, which is not that none changed
+// when a Rust one did and was left out above.
+const noFeatureChanged =
+  rustFeatures.length > 0
+    ? "No feature file that Cucumber for JavaScript runs has changed"
+    : "No feature file has changed";
+
 const listed = (files) => {
   for (const file of [...files].sort()) console.error(`  ${file}`);
   console.error("");
@@ -175,9 +205,18 @@ const reaching = [...code].filter((file) =>
 );
 
 if (changed.size === 0) {
+  // Only Rust features changed, and all of them were skipped above. Nothing was
+  // run, and a run of nothing must not read as passing, so it is not a pass.
+  if (rustFeatures.length > 0 && reaching.length === 0 && code.size === 0) {
+    console.error(
+      "Every feature file that changed is a Rust one, so nothing was run here.",
+    );
+    process.exit(1);
+  }
+
   if (reaching.length > 0) {
     console.error(
-      `No feature file has changed against ${base}, and what did change is loaded by every spec:`,
+      `${noFeatureChanged} against ${base}, and what did change is loaded by every spec:`,
     );
     listed(reaching);
     console.error(
@@ -188,7 +227,7 @@ if (changed.size === 0) {
 
   if (code.size > 0) {
     console.error(
-      `No feature file has changed against ${base}, but ${code.size} file${code.size === 1 ? " has" : "s have"}:`,
+      `${noFeatureChanged} against ${base}, but ${code.size} file${code.size === 1 ? " has" : "s have"}:`,
     );
     listed(code);
     console.error(
