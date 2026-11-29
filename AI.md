@@ -14,6 +14,16 @@ A feature and its step definitions share a folder, and both are named after the 
 
 Land a large feature one `Rule:` at a time, so that review stays something a person can actually do.
 
+**When a feature is accepted, the rest of the work goes in this order, and each step is finished before the next begins:**
+
+1. Write the step definitions for the feature (§2), then the code that carries it out.
+2. Run a code review of the work (§7), and deal with every finding, nits included. A finding is checked against the code first: one that stands is fixed, and one that is wrong is answered with the reason and left as it is, not quietly dropped.
+3. Run the feature's scenarios by naming its feature file (§6): `npm run test:changed`, or `npm run test:rust` for a feature under `specs/rust/`. Fix every failure and run them again, until they all pass. A scenario that cannot fail is not one: break the code it describes and watch it go red (§6).
+4. Say so plainly: that the review was run and its findings fixed, and that the feature was run and passes, with the commands and what they said, and what was not run.
+5. Ask whether to commit, push and open a pull request (§8), and wait. The work is left in the working tree until the answer is yes.
+
+An accepted feature is the person's word that the work is to be finished this way, so none of these steps is asked about on the way, except the last.
+
 ---
 
 ## 2. One item to a step
@@ -113,9 +123,9 @@ Report what happened, including what did not work, and say which command was run
 
 ## 7. When a review is asked for
 
-A review is run when somebody asks for one, and not otherwise: it is not a step that happens on its own on the way to a pull request.
+A review is run when somebody asks for one, and not otherwise, except as a step of the work on an accepted feature (§1). It is not a step that happens on its own on the way to a pull request, and a change with no feature of its own, such as a fix, waits to be asked.
 
-Before a pull request is created, ask whether a review should be run first, and wait for the answer. A review of the branch is cheaper to act on before the pull request exists than after, when others may already be reading it. If the answer is yes, run it and leave the pull request until its findings have been dealt with; if the answer is no, create the pull request. Being asked for a pull request is still the request to create it, and the question is only whether to review first.
+Before a pull request is created, ask whether a review should be run first, and wait for the answer. A review of the branch is cheaper to act on before the pull request exists than after, when others may already be reading it. If the answer is yes, run it and leave the pull request until its findings have been dealt with; if the answer is no, create the pull request. Being asked for a pull request is still the request to create it, and the question is only whether to review first. Where the review was already run as a step of §1 and its findings dealt with, there is nothing to ask: say so, and ask only about the commit, the push and the pull request.
 
 When a pull request has been opened, say so, and give the line that runs a review of it with the number filled in, for whoever skipped the review before or wants another:
 
