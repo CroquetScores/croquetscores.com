@@ -16,6 +16,11 @@ path = "../../../specs/rust/domain/accounts/account_id.steps.rs"
 harness = false
 
 [[test]]
+name = "characters_in"
+path = "../../../specs/rust/domain/common/characters-in/characters_in.steps.rs"
+harness = false
+
+[[test]]
 name = "events"
 path = "../../../specs/rust/domain/events/events.steps.rs"
 harness = false
@@ -26,8 +31,13 @@ path = "../../../specs/rust/domain/common/id/id.steps.rs"
 harness = false
 
 [[test]]
-name = "slug"
-path = "../../../specs/rust/domain/common/slug/slug.steps.rs"
+name = "manager_note_description"
+path = "../../../specs/rust/domain/tournaments/manager_note_description.steps.rs"
+harness = false
+
+[[test]]
+name = "manager_note_title"
+path = "../../../specs/rust/domain/tournaments/manager_note_title.steps.rs"
 harness = false
 
 [[test]]
@@ -41,8 +51,23 @@ path = "../../../specs/rust/domain/common/read-only-date/read_only_date.steps.rs
 harness = false
 
 [[test]]
+name = "slug"
+path = "../../../specs/rust/domain/common/slug/slug.steps.rs"
+harness = false
+
+[[test]]
+name = "trim"
+path = "../../../specs/rust/domain/common/trim/trim.steps.rs"
+harness = false
+
+[[test]]
 name = "validation"
 path = "../../../specs/rust/domain/common/validation/validation.steps.rs"
+harness = false
+
+[[test]]
+name = "characters_in"
+path = "../../../specs/rust/domain/common/characters-in/characters_in.steps.rs"
 harness = false
 
 [[test]]
@@ -71,6 +96,9 @@ uuid = { version = "1", features = ["v4"] }
 # What a name is taken apart and put back together by. Which of its characters are
 # letters, marks and numbers is not asked of a crate: see slug/word.rs.
 unicode-normalization = "0.1"
+# Where a character ends. The crate's version of Unicode has to be the old site's
+# runtime's, which is 17.0, and a scenario fails when it is not: see characters_in.rs.
+unicode-segmentation = "1"
 
 [dev-dependencies]
 cucumber = "0.23.0"

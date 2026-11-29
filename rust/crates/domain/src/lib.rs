@@ -4,10 +4,13 @@
 //! carried out by anything and held to the same scenarios by all of it.
 
 pub mod account_id;
+pub mod characters_in;
 pub mod events;
 pub mod id;
 pub mod orders;
 pub mod read_only_date;
 pub mod slug;
+pub mod tournaments;
+pub mod trim;
 pub mod validation;
 pub mod website;
