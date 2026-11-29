@@ -149,6 +149,22 @@ const changed = new Set([
   ...named,
 ]);
 
+// Rust features are carried out by cargo and not by Cucumber for JavaScript,
+// which has no steps for them and would fail on every scenario. They are left
+// out of what is sent on, and said so, with the one command that does run them:
+// this script does not start cargo, so each kind of run stays one tool's.
+const isRust = (feature) => /^(\.\/)?specs\/rust\//.test(feature);
+const rustFeatures = [...changed].filter(isRust);
+for (const feature of rustFeatures) changed.delete(feature);
+if (rustFeatures.length > 0) {
+  console.log(
+    `Skipped ${rustFeatures.length} Rust feature file${rustFeatures.length === 1 ? "" : "s"}, which Cucumber for JavaScript does not run:`,
+  );
+  for (const feature of rustFeatures.sort()) console.log(`  ${feature}`);
+  console.log("Run them with: npm run test:rust");
+  console.log("");
+}
+
 const listed = (files) => {
   for (const file of [...files].sort()) console.error(`  ${file}`);
   console.error("");
@@ -175,6 +191,15 @@ const reaching = [...code].filter((file) =>
 );
 
 if (changed.size === 0) {
+  // Only Rust features changed, and all of them were skipped above. Nothing was
+  // run, and a run of nothing must not read as passing, so it is not a pass.
+  if (rustFeatures.length > 0 && reaching.length === 0 && code.size === 0) {
+    console.error(
+      "Every feature file that changed is a Rust one, so nothing was run here.",
+    );
+    process.exit(1);
+  }
+
   if (reaching.length > 0) {
     console.error(
       `No feature file has changed against ${base}, and what did change is loaded by every spec:`,

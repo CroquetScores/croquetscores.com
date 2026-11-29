@@ -60,7 +60,19 @@ const cucumber = join(
 );
 
 const changed = kind.startsWith("changed");
-const features = rest.filter((argument) => argument.endsWith(".feature"));
+const allFeatures = rest.filter((argument) => argument.endsWith(".feature"));
+// Rust features are carried out by cargo (npm run test:rust), and Cucumber for
+// JavaScript has no steps for them, so they are said and left out.
+const isRust = (feature) =>
+  relative(root, resolve(root, feature))
+    .replaceAll("\\", "/")
+    .startsWith("specs/rust/");
+const features = allFeatures.filter((feature) => !isRust(feature));
+if (changed && features.length < allFeatures.length) {
+  console.log(
+    `Skipped ${allFeatures.length - features.length} Rust feature file(s), which are run by: npm run test:rust`,
+  );
+}
 const options = rest.filter((argument) => !argument.endsWith(".feature"));
 // Said from the root of the repository whatever way it was given, since a path
 // written "./specs/web/..." or in full is the same feature and must be run by

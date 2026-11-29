@@ -44,6 +44,7 @@
     "test:nobrowser": "node scripts/run-cucumber.mjs nobrowser",
     "test:nodb": "node scripts/run-cucumber.mjs nodb",
     "test:routes": "tsx scripts/check-route-hits.mjs",
+    "test:rust": "cargo test --manifest-path rust/Cargo.toml",
     "typecheck": "tsc --noEmit && tsc --noEmit -p src/web/admin"
   },
   "repository": {
