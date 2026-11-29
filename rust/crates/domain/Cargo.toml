@@ -11,6 +11,11 @@ publish.workspace = true
 doctest = false
 
 [[test]]
+name = "account_id"
+path = "../../../specs/rust/domain/accounts/account_id.steps.rs"
+harness = false
+
+[[test]]
 name = "events"
 path = "../../../specs/rust/domain/events/events.steps.rs"
 harness = false
