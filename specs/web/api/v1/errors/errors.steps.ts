@@ -25,7 +25,13 @@ When(
     const answer = await new Promise<Answer>((resolve, reject) => {
       const request = httpRequest(
         `${this.baseUrl!}/api/v1/nothing-here`,
-        { method, headers: bearer(keyMade(this)) },
+        {
+          method,
+          headers: {
+            ...bearer(keyMade(this)),
+            ...(method === "QUERY" ? { "content-type": "text/plain" } : {}),
+          },
+        },
         (response) => {
           const parts: Buffer[] = [];
           response.on("data", (part: Buffer) => parts.push(part));

@@ -68,6 +68,7 @@ Feature: Every error the API answers has the same shape
         | DELETE  |
         | OPTIONS |
         | TRACE   |
+        | QUERY   |
 
     Scenario: An id with a slash in it is answered not found
       The ids in an address are each one segment, so an encoded slash makes
