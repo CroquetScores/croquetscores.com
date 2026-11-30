@@ -3,7 +3,6 @@
 //! No input or output and no waiting on either, so that what is here can be
 //! carried out by anything and held to the same scenarios by all of it.
 
-pub mod account_id;
 pub mod accounts;
 pub mod aggregate_root;
 pub mod characters_in;
