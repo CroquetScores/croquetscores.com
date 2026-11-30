@@ -7,7 +7,28 @@ on:
   pull_request:
 
 jobs:
+  # Which of the two sites a pull request is checked against, which .github/ci-target says.
+  # Every job below runs only when it says typescript, and a job that is skipped is a check
+  # that passed, so nothing here holds a pull request up while the target is rust.
+  target:
+    runs-on: ubuntu-24.04
+
+    permissions:
+      contents: read
+
+    outputs:
+      target: ${{ steps.target.outputs.target }}
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - id: target
+        run: .github/scripts/ci-target.sh
+
   build:
+    needs: target
+    if: needs.target.outputs.target == 'typescript'
+
     # Pinned rather than ubuntu-latest, which moves to Ubuntu 26 from 19 October
     # 2026: the runner a run happens on is then a decision made here, and changed
     # deliberately, rather than one that changes under the build on a date.
