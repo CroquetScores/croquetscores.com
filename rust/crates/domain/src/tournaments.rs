@@ -1,6 +1,7 @@
 //! A tournament, and the things that are written for it.
 
 pub mod comment_id;
+pub mod commentary;
 pub mod commentary_id;
 pub mod competition_id;
 pub mod competition_reference;

@@ -394,6 +394,9 @@ impl Account {
     /// The hash of the password the account is signed in with, or nothing until it has one.
     /// Nothing rather than an empty string, so that whatever checks a password has to decide what
     /// an account without one means.
+    ///
+    /// A forgotten account keeps the hash it had, as on the old site, so whatever checks a
+    /// password must ask whether the account is forgotten first (`sign_in` does).
     #[must_use]
     pub fn password_hash(&self) -> Option<&str> {
         self.state().password_hash.as_deref()
@@ -633,6 +636,9 @@ impl Account {
     /// That the same password is now hashed a better way, as `password_hash`. Refused once the
     /// account is forgotten, since a new hash would be something new kept of the person after
     /// forgetting was to keep nothing more.
+    ///
+    /// Whether the account has a password to hash again is not asked, as on the old site: it is
+    /// the caller, which has just checked the password, that knows.
     ///
     /// # Errors
     ///
