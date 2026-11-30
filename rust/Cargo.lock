@@ -177,6 +177,7 @@ dependencies = [
  "futures",
  "icu_collator",
  "icu_locale",
+ "regex",
  "serde",
  "serde_json",
  "unicode-normalization",
