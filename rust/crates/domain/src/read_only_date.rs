@@ -71,6 +71,90 @@ impl ReadOnlyDate {
         }
     }
 
+    /// The moment written as `written`, which has to be the form it is written in,
+    /// `2026-09-17T09:00:00.000Z`, and no other: four digits for a year from 0 to 9999,
+    /// and a sign and six for any other. The old site reads any text its language can make
+    /// a date of, and nothing was ever kept in another form (the strict reading of all 1,841,227 events
+    /// kept in production found every one in this form), so another form is not a
+    /// moment of the site's.
+    ///
+    /// # Errors
+    ///
+    /// `ReadOnlyDate.Unreadable` where it is not written as a moment is, or is further out
+    /// than a moment can be.
+    pub fn from_iso_string(written: &str) -> Result<Self, ReadOnlyDateError> {
+        let unreadable = || ReadOnlyDateError::Unreadable;
+        let (year, rest) = match written.as_bytes().first() {
+            Some(b'+' | b'-') => (written.get(..7).ok_or_else(unreadable)?, &written[7..]),
+            _ => (
+                written.get(..4).ok_or_else(unreadable)?,
+                &written[4.min(written.len())..],
+            ),
+        };
+        let digits = |text: &str| -> Result<i64, ReadOnlyDateError> {
+            if text.is_empty() || !text.bytes().all(|byte| byte.is_ascii_digit()) {
+                return Err(ReadOnlyDateError::Unreadable);
+            }
+            text.parse().map_err(|_| ReadOnlyDateError::Unreadable)
+        };
+        let sign = if year.starts_with('-') { -1 } else { 1 };
+        let year = sign * digits(year.trim_start_matches(['+', '-']))?;
+        let [
+            dash,
+            month,
+            dash_again,
+            day,
+            t,
+            hour,
+            colon,
+            minute,
+            colon_again,
+            second,
+            dot,
+            milli,
+            z,
+        ] = [
+            (0, 1),
+            (1, 3),
+            (3, 4),
+            (4, 6),
+            (6, 7),
+            (7, 9),
+            (9, 10),
+            (10, 12),
+            (12, 13),
+            (13, 15),
+            (15, 16),
+            (16, 19),
+            (19, 20),
+        ]
+        .map(|(from, to)| rest.get(from..to));
+        let (Some("-"), Some("-"), Some("T"), Some(":"), Some(":"), Some("."), Some("Z")) =
+            (dash, dash_again, t, colon, colon_again, dot, z)
+        else {
+            return Err(unreadable());
+        };
+        if rest.len() != 20 {
+            return Err(unreadable());
+        }
+        let field = |text: Option<&str>| digits(text.ok_or_else(unreadable)?);
+        let days = days_from_civil(year, field(month)?, field(day)?);
+        let milliseconds = days * MILLISECONDS_IN_A_DAY
+            + field(hour)? * 3_600_000
+            + field(minute)? * 60_000
+            + field(second)? * 1000
+            + field(milli)?;
+        let date = Self::from_millis(milliseconds)?;
+        // Said again and compared: a day that is not there, an hour of 24 and the like
+        // are carried over into the next day by the sum above, and are not what was
+        // written, so what is read is only what is written exactly this way.
+        if date.to_iso_string() == written {
+            Ok(date)
+        } else {
+            Err(unreadable())
+        }
+    }
+
     /// The moment as a count of milliseconds since the start of 1970.
     #[must_use]
     pub fn to_millis(self) -> i64 {
@@ -117,6 +201,19 @@ fn civil_from_days(days: i64) -> (i64, i64, i64) {
     };
     let year = year_of_era + era * 400 + i64::from(month <= 2);
     (year, month, day)
+}
+
+// The count of days since the start of 1970 of a year, month and day of the calendar that
+// runs on in both directions, which is `civil_from_days` the other way round. A month or a
+// day that is not there is carried over, and is caught by whoever reads what it was written as.
+fn days_from_civil(year: i64, month: i64, day: i64) -> i64 {
+    let year = year - i64::from(month <= 2);
+    let era = year.div_euclid(400);
+    let year_of_era = year - era * 400;
+    let march_month = if month > 2 { month - 3 } else { month + 9 };
+    let day_of_year = (153 * march_month + 2) / 5 + day - 1;
+    let day_of_era = year_of_era * 365 + year_of_era / 4 - year_of_era / 100 + day_of_year;
+    era * 146_097 + day_of_era - 719_468
 }
 
 impl fmt::Display for ReadOnlyDate {

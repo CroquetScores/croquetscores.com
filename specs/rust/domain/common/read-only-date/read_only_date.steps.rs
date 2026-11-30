@@ -58,6 +58,16 @@ fn another_read_only_date_made_from_it(world: &mut Moments) {
     world.another = Some(ReadOnlyDate::from_millis(count));
 }
 
+#[when(expr = "a read-only date is read from {string}")]
+fn a_read_only_date_is_read_from(world: &mut Moments, written: String) {
+    world.made = Some(ReadOnlyDate::from_iso_string(&written));
+}
+
+#[then(expr = "the read-only date is the moment {int} milliseconds after the start of 1970")]
+fn the_read_only_date_is_the_moment(world: &mut Moments, count: i64) {
+    assert_eq!(world.date().to_millis(), count);
+}
+
 #[when("the read-only date is written down as data")]
 fn the_read_only_date_is_written_down_as_data(world: &mut Moments) {
     let written = serde_json::to_value(world.date()).expect("a moment can be written as data");

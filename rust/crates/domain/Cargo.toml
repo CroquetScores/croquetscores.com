@@ -41,6 +41,11 @@ path = "../../../specs/rust/domain/common/id/id.steps.rs"
 harness = false
 
 [[test]]
+name = "manager_note"
+path = "../../../specs/rust/domain/tournaments/manager-note/manager_note.steps.rs"
+harness = false
+
+[[test]]
 name = "manager_note_description"
 path = "../../../specs/rust/domain/tournaments/manager_note_description.steps.rs"
 harness = false
