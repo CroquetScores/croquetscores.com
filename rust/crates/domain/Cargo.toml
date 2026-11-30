@@ -271,6 +271,11 @@ path = "../../../specs/rust/domain/tournaments/tournament_player_id.steps.rs"
 harness = false
 
 [[test]]
+name = "tournament_subtitle"
+path = "../../../specs/rust/domain/tournaments/value_objects/tournament_subtitle.steps.rs"
+harness = false
+
+[[test]]
 name = "trim"
 path = "../../../specs/rust/domain/common/trim/trim.steps.rs"
 harness = false
@@ -283,6 +288,11 @@ harness = false
 [[test]]
 name = "website"
 path = "../../../specs/rust/domain/common/website/website.steps.rs"
+harness = false
+
+[[test]]
+name = "without_html"
+path = "../../../specs/rust/domain/common/without-html/without_html.steps.rs"
 harness = false
 
 [[test]]
@@ -319,6 +329,11 @@ unicode-segmentation = "1"
 # or a page gives, and not only the names the site holds.
 icu_collator = "2.4.0"
 icu_locale = "2.4.0"
+# What a subtitle is cleaned of is found by patterns the old site's language has written, which
+# are set down here as they are there: see tournament_subtitle.rs. Written with the letters of
+# each in both cases rather than asked to ignore case, since what the crate ignores is Unicode's
+# idea of case and the old site's is ASCII's.
+regex = "1"
 
 [dev-dependencies]
 cucumber = "0.23.0"

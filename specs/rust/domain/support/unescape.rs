@@ -1,5 +1,6 @@
 // What a scenario writes for a character that cannot be seen or told from another
-// that looks the same: \u and four hexadecimal digits, and \n for a line break.
+// that looks the same: \u and four hexadecimal digits, \n for a line break, and \\ for a
+// backslash.
 // Included by the steps that take text, so that it is said the one way.
 pub fn unescape(written: &str) -> String {
     let mut text = String::new();
@@ -11,6 +12,7 @@ pub fn unescape(written: &str) -> String {
         }
         match characters.next() {
             Some('n') => text.push('\n'),
+            Some('\\') => text.push('\\'),
             Some('u') => {
                 let digits: String = characters.by_ref().take(4).collect();
                 // Exactly four, and hexadecimal: a shorter one, or one with a sign
