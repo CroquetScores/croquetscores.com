@@ -9,6 +9,7 @@ pub mod events;
 pub mod tournaments;
 
 // Re-export from common for backwards compatibility during migration
+pub use common::aggregate_root;
 pub use common::id;
 pub(crate) use common::numbers;
 pub use common::orders;
