@@ -12,6 +12,7 @@ struct Moments {
     made: Option<Result<ReadOnlyDate, ReadOnlyDateError>>,
     another: Option<Result<ReadOnlyDate, ReadOnlyDateError>>,
     data: Option<serde_json::Value>,
+    year: Option<i64>,
 }
 
 impl Moments {
@@ -77,6 +78,17 @@ fn the_read_only_date_is_written_down_as_data(world: &mut Moments) {
 #[then(expr = "the read-only date says {string}")]
 fn the_read_only_date_says(world: &mut Moments, written: String) {
     assert_eq!(world.date().to_iso_string(), written);
+}
+
+#[when("the year of the read-only date is found")]
+fn the_year_of_the_read_only_date_is_found(world: &mut Moments) {
+    let year = world.date().utc_year();
+    world.year = Some(year);
+}
+
+#[then(expr = "the year is {int}")]
+fn the_year_is(world: &mut Moments, year: i64) {
+    assert_eq!(world.year, Some(year));
 }
 
 #[then(expr = "it is refused for breaking {string}")]

@@ -162,3 +162,23 @@ Feature: A moment that cannot be moved once it is known
         | +0é0000-01-01T00:00:00.000Z   | a letter that is more than one byte is in a signed year       |
         | yesterday                     | it is not a moment                                            |
         |                               | it is nothing                                                 |
+
+  Rule: The year of a moment is the year it falls in, in UTC
+
+    The year in the address of a tournament is the year it starts in as it is written in
+    UTC, so that the same tournament is found at the same address wherever it was made from.
+
+    Scenario Outline: A moment falls in a year
+      Given the moment <count> milliseconds after the start of 1970
+      And a read-only date made from it
+      When the year of the read-only date is found
+      Then the year is <year>
+
+      Examples:
+        | count           | year |
+        | 1790416800000   | 2026 |
+        | 1798761599999   | 2026 |
+        | 1798761600000   | 2027 |
+        | 0               | 1970 |
+        | -1              | 1969 |
+        | -62167219200001 | -1   |

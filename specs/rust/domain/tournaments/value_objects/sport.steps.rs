@@ -68,6 +68,11 @@ fn the_sport_counts_towards_the_world_rankings(world: &mut Worlds, counts: Strin
     );
 }
 
+#[then(expr = "the sport is usually played to {int} hoops")]
+fn the_sport_is_usually_played_to_hoops(world: &mut Worlds, hoops: u32) {
+    assert_eq!(world.made().usual_maximum_hoops(), hoops);
+}
+
 #[then("it is not refused")]
 fn it_is_not_refused(world: &mut Worlds) {
     let _ = world.made();
