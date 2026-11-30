@@ -7,7 +7,7 @@
 
 use std::fmt;
 
-use crate::characters_in::characters_in;
+use crate::common::characters_in::characters_in;
 use crate::trim::trim;
 use crate::validation::{Code, Field, FieldRule, ValidationError, Validator};
 
