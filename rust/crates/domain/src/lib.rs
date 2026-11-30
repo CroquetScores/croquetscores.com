@@ -6,7 +6,6 @@
 pub mod accounts;
 pub mod common;
 pub mod events;
-pub mod read_only_date;
 pub mod tournaments;
 pub mod trim;
 pub mod validation;
@@ -16,4 +15,5 @@ pub mod without_html;
 // Re-export from common for backwards compatibility during migration
 pub use common::id;
 pub use common::orders;
+pub use common::read_only_date;
 pub(crate) use common::numbers;
