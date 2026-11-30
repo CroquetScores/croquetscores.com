@@ -13,8 +13,8 @@ use std::hash::{Hash, Hasher};
 
 use unicode_normalization::UnicodeNormalization;
 
+use crate::common::unicode::case::lowercase;
 use crate::trim::{is_whitespace, trim};
-use crate::unicode::case::lowercase;
 use crate::validation::{Code, Field, FieldRule, ValidationError, Validator};
 
 // The most any mail system will carry, in bytes of UTF-8, which is how mail systems

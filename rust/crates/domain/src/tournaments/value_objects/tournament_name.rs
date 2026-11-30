@@ -10,8 +10,8 @@ use std::fmt;
 
 use crate::characters_in::characters_in;
 use crate::common::slug::can_make_a_slug;
+use crate::common::unicode::case::as_the_old_site_cases;
 use crate::trim::trim;
-use crate::unicode::case::as_the_old_site_cases;
 use crate::validation::{Code, Field, FieldRule, ValidationError, Validator};
 
 const FEWEST_CHARACTERS: usize = 3;
@@ -22,7 +22,7 @@ const MOST_CHARACTERS: usize = 254;
 // so say nothing about how the name was typed: a name is all in one case only when it
 // has a letter that has one, which is where its other case differs from it.
 //
-// Asked of the text as the old site cases it (unicode/case.rs), whose Unicode is older
+// Asked of the text as the old site cases it (common/unicode/case.rs), whose Unicode is older
 // than the standard library's.
 fn is_all_lower_case(text: &str) -> bool {
     let text = as_the_old_site_cases(text);

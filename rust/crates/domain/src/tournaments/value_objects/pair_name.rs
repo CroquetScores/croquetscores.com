@@ -2,8 +2,8 @@
 
 use unicode_normalization::UnicodeNormalization;
 
+use crate::common::unicode::case::lowercase;
 use crate::trim::{is_whitespace, trim};
-use crate::unicode::case::lowercase;
 
 // The small words that belong to a last name when they come before it, as in "van der
 // Berg" and "de la Cruz", so that what is left is the first names.

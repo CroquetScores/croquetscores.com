@@ -8,9 +8,9 @@ use super::country::{Country, CountryError};
 use super::country_names::COUNTRY_NAMES;
 use super::country_regions::COUNTRY_REGIONS;
 use super::flags::Flags;
+use crate::common::unicode::case::lowercase;
+use crate::common::unicode::collation::by_name;
 use crate::trim::trim;
-use crate::unicode::case::lowercase;
-use crate::unicode::collation::by_name;
 use crate::validation::{Code, ValidationError};
 
 /// Every rule a set of countries can break, besides those of each country.

@@ -6,8 +6,8 @@ use std::sync::LazyLock;
 
 use super::flag::{Flag, FlagCode};
 use super::flag_images::FLAG_IMAGES;
+use crate::common::unicode::case::lowercase;
 use crate::trim::trim;
-use crate::unicode::case::lowercase;
 use crate::validation::{Code, ValidationError};
 
 const IMAGE: &str = ".png";

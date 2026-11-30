@@ -325,7 +325,7 @@ unicode-normalization = "0.1"
 # runtime's, which is 17.0, and a scenario fails when it is not: see characters_in.rs.
 unicode-segmentation = "1"
 # The order names are listed in, which is the old site's runtime's English collation: see
-# unicode/collation.rs. A crate and not a table, since what is ordered is whatever a scenario
+# common/unicode/collation.rs. A crate and not a table, since what is ordered is whatever a scenario
 # or a page gives, and not only the names the site holds.
 icu_collator = "2.4.0"
 icu_locale = "2.4.0"
