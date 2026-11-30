@@ -2,8 +2,8 @@
 
 use unicode_normalization::UnicodeNormalization;
 
+use crate::common::unicode::case::lowercase;
 use crate::trim::trim;
-use crate::unicode::case::lowercase;
 
 fn said(written: Option<&str>) -> Option<&str> {
     written.map(trim).filter(|written| !written.is_empty())

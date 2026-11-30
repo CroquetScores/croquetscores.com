@@ -7,8 +7,8 @@
 
 use std::fmt;
 
+use crate::common::unicode::case::lowercase;
 use crate::trim::trim;
-use crate::unicode::case::lowercase;
 use crate::validation::{Code, ValidationError};
 use crate::website::{Site, Website};
 

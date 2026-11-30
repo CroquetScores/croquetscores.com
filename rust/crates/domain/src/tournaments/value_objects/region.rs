@@ -8,9 +8,9 @@ use std::fmt;
 
 use unicode_normalization::UnicodeNormalization;
 
+use crate::common::unicode::case::lowercase;
+use crate::common::unicode::letter_or_decimal_digit::is_letter_or_decimal_digit;
 use crate::trim::trim;
-use crate::unicode::case::lowercase;
-use crate::unicode::letter_or_decimal_digit::is_letter_or_decimal_digit;
 use crate::validation::{Code, Field, FieldRule, ValidationError, Validator};
 
 /// What a region's rules read.
