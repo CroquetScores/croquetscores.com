@@ -1,7 +1,7 @@
 // The steps of manager_note_id.feature, carried out against
 // rust/crates/domain/src/tournaments/manager_note_id.rs. Not a harness of cargo's: cucumber reads
 // the feature and calls these, and there are no tests besides (AI.md section 1).
-use croquetscores_domain::id::IdError;
+use croquetscores_domain::common::id::IdError;
 use croquetscores_domain::tournaments::manager_note_id::ManagerNoteId;
 use cucumber::{World, given, then, when};
 

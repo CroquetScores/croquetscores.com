@@ -3,14 +3,14 @@
 // cucumber reads the features and calls these, and there are no tests besides (AI.md
 // section 1).
 use croquetscores_domain::accounts::account_id::AccountId;
+use croquetscores_domain::common::read_only_date::ReadOnlyDate;
+use croquetscores_domain::common::validation::Code;
 use croquetscores_domain::events::{Event, ManagerNoteDeleted};
-use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::tournaments::manager_note::ManagerNote;
 use croquetscores_domain::tournaments::manager_note_id::ManagerNoteId;
 use croquetscores_domain::tournaments::tournament_id::TournamentId;
 use croquetscores_domain::tournaments::value_objects::manager_note_description::ManagerNoteDescription;
 use croquetscores_domain::tournaments::value_objects::manager_note_title::ManagerNoteTitle;
-use croquetscores_domain::validation::Code;
 use cucumber::{World, given, then, when};
 
 #[derive(Debug, Default, World)]

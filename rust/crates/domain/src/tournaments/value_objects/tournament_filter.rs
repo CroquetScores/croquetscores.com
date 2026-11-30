@@ -9,9 +9,9 @@ use super::country::Country;
 use super::region::Region;
 use super::sport::{Sport, SportCode};
 use super::sports::sports_offered;
-use crate::read_only_date::ReadOnlyDate;
-use crate::validation::{Code, ValidationError};
-use crate::website::Website;
+use crate::common::read_only_date::ReadOnlyDate;
+use crate::common::validation::{Code, ValidationError};
+use crate::common::website::Website;
 
 /// Every rule a filter can break, besides those of its sport.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

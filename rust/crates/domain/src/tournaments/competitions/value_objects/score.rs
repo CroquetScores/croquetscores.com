@@ -7,10 +7,10 @@
 
 use std::fmt;
 
+use crate::common::trim::trim;
 use crate::common::unicode::case::lowercase;
-use crate::trim::trim;
-use crate::validation::{Code, ValidationError};
-use crate::website::{Site, Website};
+use crate::common::validation::{Code, ValidationError};
+use crate::common::website::{Site, Website};
 
 /// Every rule a score can break.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

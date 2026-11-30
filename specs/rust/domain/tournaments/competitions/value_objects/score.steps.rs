@@ -1,9 +1,9 @@
 // The steps of score.feature, carried out against
 // rust/crates/domain/src/tournaments/competitions/value_objects/score.rs. Not a harness of cargo's: cucumber reads the feature
 // and calls these, and there are no tests besides (AI.md section 1).
+use croquetscores_domain::common::validation::{Code, ValidationError};
+use croquetscores_domain::common::website::Website;
 use croquetscores_domain::tournaments::competitions::value_objects::score::{Score, ScoreCode};
-use croquetscores_domain::validation::{Code, ValidationError};
-use croquetscores_domain::website::Website;
 use cucumber::{World, given, then, when};
 
 #[path = "../../../support/unescape.rs"]

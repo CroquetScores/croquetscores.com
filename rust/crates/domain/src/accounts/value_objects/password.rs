@@ -15,8 +15,8 @@ use std::fmt;
 use serde::{Serialize, Serializer};
 
 use crate::common::characters_in::characters_in;
-use crate::trim::trim;
-use crate::validation::{Code, Field, FieldRule, ValidationError, Validator};
+use crate::common::trim::trim;
+use crate::common::validation::{Code, Field, FieldRule, ValidationError, Validator};
 
 // NIST asks for at least 8, and 15 where a password is all there is. The site asks for
 // more than NIST's least.

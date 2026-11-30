@@ -4,7 +4,7 @@
 //! good, since a stream written years ago has to be read back as it was written. It is read from
 //! what was kept exactly as it is written, in the same case and the same words.
 
-use crate::validation::{Code, ValidationError};
+use crate::common::validation::{Code, ValidationError};
 
 /// Every rule a key's scope can break.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

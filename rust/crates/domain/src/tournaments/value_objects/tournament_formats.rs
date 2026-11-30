@@ -3,7 +3,7 @@
 //! an event between teams, then the particular team events.
 
 use super::tournament_format::TournamentFormat;
-use crate::website::Site;
+use crate::common::website::Site;
 
 /// The formats Croquet Scores offers: every one there is.
 pub const CROQUET_SCORES_FORMATS: [TournamentFormat; 5] = TournamentFormat::ALL;

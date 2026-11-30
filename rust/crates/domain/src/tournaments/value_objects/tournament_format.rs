@@ -4,7 +4,7 @@
 //! There is no making a format of any other name, so the five are the only ones there
 //! are, and a name that is none of them is refused rather than taken as the nearest.
 
-use crate::validation::{Code, Field, FieldRule, ValidationError, Validator};
+use crate::common::validation::{Code, Field, FieldRule, ValidationError, Validator};
 
 /// The one thing a format is made of, which its rules read.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

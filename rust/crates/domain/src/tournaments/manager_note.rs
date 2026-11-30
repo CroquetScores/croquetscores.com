@@ -13,9 +13,9 @@ use std::fmt;
 
 use crate::accounts::account_id::AccountId;
 use crate::common::aggregate_root::{AggregateRoot, State};
+use crate::common::read_only_date::ReadOnlyDate;
 use crate::common::slug::Slug;
 use crate::events::{Event, ManagerNoteAdded, ManagerNoteDeleted, ManagerNoteEdited};
-use crate::read_only_date::ReadOnlyDate;
 use crate::tournaments::free_slugs::first_free;
 use crate::tournaments::manager_note_id::{ManagerNoteId, ManagerNoteKind};
 use crate::tournaments::tournament_id::TournamentId;

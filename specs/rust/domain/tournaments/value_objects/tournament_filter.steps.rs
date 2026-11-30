@@ -1,12 +1,12 @@
 // The steps of tournament_filter.feature, carried out against
 // rust/crates/domain/src/tournaments/value_objects/tournament_filter.rs. Not a harness of cargo's: cucumber reads the feature
 // and calls these, and there are no tests besides (AI.md section 1).
+use croquetscores_domain::common::website::Website;
 use croquetscores_domain::tournaments::value_objects::countries::Countries;
 use croquetscores_domain::tournaments::value_objects::country::Country;
 use croquetscores_domain::tournaments::value_objects::tournament_filter::{
     Chosen, TournamentFilter, TournamentFilterError,
 };
-use croquetscores_domain::website::Website;
 use cucumber::{World, given, then, when};
 
 #[derive(Debug, Default, World)]

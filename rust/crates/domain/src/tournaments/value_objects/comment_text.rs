@@ -17,8 +17,8 @@
 use std::fmt;
 
 use crate::common::characters_in::characters_in;
-use crate::trim::trim;
-use crate::validation::{Code, Field, FieldRule, ValidationError, Validator};
+use crate::common::trim::trim;
+use crate::common::validation::{Code, Field, FieldRule, ValidationError, Validator};
 
 const MOST_CHARACTERS: usize = 100_000;
 

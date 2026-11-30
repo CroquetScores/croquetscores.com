@@ -1,8 +1,8 @@
 // The steps of best_of.feature, carried out against
 // rust/crates/domain/src/tournaments/value_objects/best_of.rs. Not a harness of cargo's: cucumber reads the feature
 // and calls these, and there are no tests besides (AI.md section 1).
+use croquetscores_domain::common::validation::{Code, ValidationError};
 use croquetscores_domain::tournaments::value_objects::best_of::{BestOf, BestOfCode};
-use croquetscores_domain::validation::{Code, ValidationError};
 use cucumber::{World, given, then, when};
 
 type Made = Result<BestOf, ValidationError<BestOfCode>>;

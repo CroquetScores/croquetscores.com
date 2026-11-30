@@ -1,7 +1,7 @@
 // The steps of orders.feature, carried out against rust/crates/domain/src/orders.rs.
 // Not a harness of cargo's: cucumber reads the feature and calls these, and
 // there are no tests besides (AI.md section 1).
-use croquetscores_domain::orders::{
+use croquetscores_domain::common::orders::{
     Direction, ORDER_STEP, OrderError, check_order, order_after, order_past,
 };
 use cucumber::{World, given, then, when};

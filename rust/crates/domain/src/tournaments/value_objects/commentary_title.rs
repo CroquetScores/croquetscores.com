@@ -18,8 +18,8 @@ use std::fmt;
 
 use crate::common::characters_in::characters_in;
 use crate::common::slug::can_make_a_slug;
-use crate::trim::trim;
-use crate::validation::{Code, Field, FieldRule, ValidationError, Validator};
+use crate::common::trim::trim;
+use crate::common::validation::{Code, Field, FieldRule, ValidationError, Validator};
 
 // As the old site held it, so that a title fits a line of the list on a phone.
 const MOST_CHARACTERS: usize = 100;

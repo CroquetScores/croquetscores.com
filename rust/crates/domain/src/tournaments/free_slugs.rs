@@ -10,8 +10,8 @@
 //! to it never leads to another thing. That is for whatever adds the thing, which is
 //! told which slugs the tournament's other things have: this is only the search.
 
+use crate::common::id::{Id, IdKind};
 use crate::common::slug::Slug;
-use crate::id::{Id, IdKind};
 
 // A slug somebody else has is followed by a number from 1 to this, each written in two
 // digits.

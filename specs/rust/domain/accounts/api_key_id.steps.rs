@@ -2,7 +2,7 @@
 // rust/crates/domain/src/accounts/api_key_id.rs. Not a harness of cargo's: cucumber reads
 // the feature and calls these, and there are no tests besides (AI.md section 1).
 use croquetscores_domain::accounts::api_key_id::ApiKeyId;
-use croquetscores_domain::id::IdError;
+use croquetscores_domain::common::id::IdError;
 use cucumber::{World, given, then, when};
 
 #[derive(Debug, Default, World)]

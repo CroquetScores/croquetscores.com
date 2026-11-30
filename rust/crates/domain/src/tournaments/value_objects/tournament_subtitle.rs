@@ -7,9 +7,9 @@
 //! What is taken out is said in `without_html.rs`, which a subtitle is not the only thing to want.
 
 use crate::common::characters_in::characters_in;
-use crate::trim::trim;
-use crate::validation::{Code, Field, FieldRule, ValidationError, Validator};
-use crate::without_html::without_html_or_scripts;
+use crate::common::trim::trim;
+use crate::common::validation::{Code, Field, FieldRule, ValidationError, Validator};
+use crate::common::without_html::without_html_or_scripts;
 use std::fmt;
 
 const MOST_CHARACTERS: usize = 2000;

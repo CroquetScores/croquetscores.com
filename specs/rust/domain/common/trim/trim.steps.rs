@@ -1,7 +1,7 @@
 // The steps of trim.feature, carried out against rust/crates/domain/src/trim.rs.
 // Not a harness of cargo's: cucumber reads the feature and calls these, and there
 // are no tests besides (AI.md section 1).
-use croquetscores_domain::trim::trim;
+use croquetscores_domain::common::trim::trim;
 use cucumber::{World, then, when};
 
 #[path = "../../support/unescape.rs"]
