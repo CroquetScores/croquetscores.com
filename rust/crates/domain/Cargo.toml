@@ -71,6 +71,11 @@ path = "../../../specs/rust/domain/tournaments/value_objects/comment_text.steps.
 harness = false
 
 [[test]]
+name = "commentary"
+path = "../../../specs/rust/domain/tournaments/commentaries/commentary/commentary.steps.rs"
+harness = false
+
+[[test]]
 name = "commentary_id"
 path = "../../../specs/rust/domain/tournaments/commentary_id.steps.rs"
 harness = false
@@ -88,6 +93,11 @@ harness = false
 [[test]]
 name = "competition_name"
 path = "../../../specs/rust/domain/tournaments/value_objects/competition_name.steps.rs"
+harness = false
+
+[[test]]
+name = "competition_reference"
+path = "../../../specs/rust/domain/tournaments/competition_reference.steps.rs"
 harness = false
 
 [[test]]
@@ -236,6 +246,11 @@ path = "../../../specs/rust/domain/tournaments/value_objects/sports.steps.rs"
 harness = false
 
 [[test]]
+name = "team"
+path = "../../../specs/rust/domain/tournaments/team.steps.rs"
+harness = false
+
+[[test]]
 name = "team_id"
 path = "../../../specs/rust/domain/tournaments/team_id.steps.rs"
 harness = false
@@ -243,6 +258,11 @@ harness = false
 [[test]]
 name = "team_name"
 path = "../../../specs/rust/domain/tournaments/value_objects/team_name.steps.rs"
+harness = false
+
+[[test]]
+name = "team_player"
+path = "../../../specs/rust/domain/tournaments/team_player.steps.rs"
 harness = false
 
 [[test]]
@@ -293,6 +313,11 @@ harness = false
 [[test]]
 name = "tournament_name"
 path = "../../../specs/rust/domain/tournaments/value_objects/tournament_name.steps.rs"
+harness = false
+
+[[test]]
+name = "tournament_player"
+path = "../../../specs/rust/domain/tournaments/tournament_player.steps.rs"
 harness = false
 
 [[test]]

@@ -1,0 +1,457 @@
+// The steps of tournament_player.feature, carried out against
+// rust/crates/domain/src/tournaments/tournament_player.rs. Not a harness of cargo's: cucumber
+// reads the feature and calls these, and there are no tests besides (AI.md section 1).
+use croquetscores_domain::common::slug::Slug;
+use croquetscores_domain::tournaments::tournament_player::{
+    TournamentPlayer, TournamentPlayerDetails, TournamentPlayerError,
+};
+use croquetscores_domain::tournaments::tournament_player_id::TournamentPlayerId;
+use cucumber::{World, given, then, when};
+
+#[path = "../support/unescape.rs"]
+mod unescape;
+use unescape::unescape;
+
+const A_NAME: &str = "Sam Someone";
+const AN_ORDER: f64 = 10_000.0;
+
+#[derive(Debug, Default, World)]
+struct Players {
+    player: Option<TournamentPlayer>,
+    before: Option<TournamentPlayer>,
+    other: Option<TournamentPlayer>,
+    same: Option<bool>,
+    // Whether the tournament says the player has games.
+    has_games: bool,
+    // What the scenario says the next player is to be, where it says so one thing at a time.
+    to_be: Said,
+    to_be_in_the_order: Option<f64>,
+    refusal: Option<TournamentPlayerError>,
+}
+
+// What a player is made of, where the scenario says something of it.
+#[derive(Debug, Default, Clone)]
+struct Said {
+    name: Option<String>,
+    representing: Option<String>,
+    handicap: Option<String>,
+    flag: Option<String>,
+    world_ranking_name: Option<String>,
+}
+
+impl Said {
+    fn details(&self) -> TournamentPlayerDetails<'_> {
+        TournamentPlayerDetails {
+            name: self.name.as_deref().unwrap_or(A_NAME),
+            representing: self.representing.as_deref(),
+            handicap: self.handicap.as_deref(),
+            flag: self.flag.as_deref(),
+            world_ranking_name: self.world_ranking_name.as_deref(),
+        }
+    }
+}
+
+fn make(
+    id: TournamentPlayerId,
+    said: &Said,
+    order: f64,
+) -> Result<TournamentPlayer, TournamentPlayerError> {
+    TournamentPlayer::from(
+        id,
+        &said.details(),
+        Slug::read("a-player").expect("a slug"),
+        order,
+    )
+}
+
+fn named(name: &str) -> Said {
+    Said {
+        name: Some(unescape(name)),
+        ..Said::default()
+    }
+}
+
+impl Players {
+    fn player(&self) -> &TournamentPlayer {
+        self.player
+            .as_ref()
+            .unwrap_or_else(|| panic!("no player was made: {:?}", self.refusal))
+    }
+
+    fn try_to_make(&mut self, made: Result<TournamentPlayer, TournamentPlayerError>) {
+        match made {
+            Ok(player) => self.player = Some(player),
+            Err(refusal) => self.refusal = Some(refusal),
+        }
+    }
+
+    // Changing a player may be refused, and the scenario says whether it expects that, so a
+    // refusal is kept rather than raised.
+    fn try_to_change(
+        &mut self,
+        changing: impl FnOnce(&TournamentPlayer) -> Result<TournamentPlayer, TournamentPlayerError>,
+    ) {
+        let player = self.player().clone();
+        let changed = changing(&player);
+        self.before = Some(player);
+        self.try_to_make(changed);
+    }
+}
+
+// What the player is, said again with what the scenario changes.
+fn said_of(player: &TournamentPlayer) -> Said {
+    Said {
+        name: Some(player.name().to_string()),
+        representing: player.representing().map(str::to_owned),
+        handicap: player.handicap().map(str::to_owned),
+        flag: player.flag().map(|flag| flag.name().to_owned()),
+        world_ranking_name: player.world_ranking_name().map(ToString::to_string),
+    }
+}
+
+#[given(expr = "a player named {string}")]
+fn a_player_named(world: &mut Players, name: String) {
+    world.player =
+        Some(make(TournamentPlayerId::mint(), &named(&name), AN_ORDER).expect("a player"));
+}
+
+#[given(expr = "a player named {string} in the order {int}")]
+fn a_player_named_in_the_order(world: &mut Players, name: String, order: f64) {
+    world.player = Some(make(TournamentPlayerId::mint(), &named(&name), order).expect("a player"));
+}
+
+#[given(expr = "a player named {string} with the world ranking name {string}")]
+fn a_player_named_with_the_world_ranking_name(world: &mut Players, name: String, ranking: String) {
+    let said = Said {
+        world_ranking_name: Some(ranking),
+        ..named(&name)
+    };
+    world.player = Some(make(TournamentPlayerId::mint(), &said, AN_ORDER).expect("a player"));
+}
+
+#[given(expr = "a player named {string} representing {string}")]
+fn a_player_named_representing(world: &mut Players, name: String, representing: String) {
+    let said = Said {
+        representing: Some(representing),
+        ..named(&name)
+    };
+    world.player = Some(make(TournamentPlayerId::mint(), &said, AN_ORDER).expect("a player"));
+}
+
+#[given(expr = "a player named {string} with the handicap {string}")]
+fn a_player_named_with_the_handicap(world: &mut Players, name: String, handicap: String) {
+    let said = Said {
+        handicap: Some(handicap),
+        ..named(&name)
+    };
+    world.player = Some(make(TournamentPlayerId::mint(), &said, AN_ORDER).expect("a player"));
+}
+
+#[given(expr = "a player named {string} flying the flag {string}")]
+fn a_player_named_flying_the_flag(world: &mut Players, name: String, flag: String) {
+    let said = Said {
+        flag: Some(flag),
+        ..named(&name)
+    };
+    world.player = Some(make(TournamentPlayerId::mint(), &said, AN_ORDER).expect("a player"));
+}
+
+#[given(expr = "a player named {string} who is archived")]
+fn a_player_named_who_is_archived(world: &mut Players, name: String) {
+    let player = make(TournamentPlayerId::mint(), &named(&name), AN_ORDER).expect("a player");
+    world.player = Some(player.archive(false).expect("an archived player"));
+}
+
+#[given("the tournament says the player has games")]
+fn the_tournament_says_the_player_has_games(world: &mut Players) {
+    world.has_games = true;
+}
+
+#[given("the tournament says the player has no games")]
+fn the_tournament_says_the_player_has_no_games(world: &mut Players) {
+    world.has_games = false;
+}
+
+#[given(expr = "another player with the same id named {string}")]
+fn another_player_with_the_same_id(world: &mut Players, name: String) {
+    let id = world.player().id().clone();
+    world.other = Some(make(id, &named(&name), AN_ORDER).expect("a player"));
+}
+
+#[given(expr = "another player named {string}")]
+fn another_player_named(world: &mut Players, name: String) {
+    world.other =
+        Some(make(TournamentPlayerId::mint(), &named(&name), AN_ORDER).expect("a player"));
+}
+
+#[given(expr = "the player is to be named {string}")]
+fn the_player_is_to_be_named(world: &mut Players, name: String) {
+    world.to_be.name = Some(unescape(&name));
+}
+
+#[given(expr = "the player is to have the handicap {string}")]
+fn the_player_is_to_have_the_handicap(world: &mut Players, handicap: String) {
+    world.to_be.handicap = Some(handicap);
+}
+
+#[given(expr = "the player is to fly the flag {string}")]
+fn the_player_is_to_fly_the_flag(world: &mut Players, flag: String) {
+    world.to_be.flag = Some(flag);
+}
+
+#[given(expr = "the player is to have the world ranking name {string}")]
+fn the_player_is_to_have_the_world_ranking_name(world: &mut Players, ranking: String) {
+    world.to_be.world_ranking_name = Some(ranking);
+}
+
+#[given(expr = "the player is to be in the order {float}")]
+fn the_player_is_to_be_in_the_order(world: &mut Players, order: f64) {
+    world.to_be_in_the_order = Some(order);
+}
+
+#[when("the player is made")]
+fn the_player_is_made(world: &mut Players) {
+    let said = world.to_be.clone();
+    let order = world.to_be_in_the_order.unwrap_or(AN_ORDER);
+    made_with(world, &said, order);
+}
+
+#[when(expr = "a player named {string} is made")]
+fn a_player_named_is_made(world: &mut Players, name: String) {
+    let made = make(TournamentPlayerId::mint(), &named(&name), AN_ORDER);
+    world.try_to_make(made);
+}
+
+fn made_with(world: &mut Players, said: &Said, order: f64) {
+    let made = make(TournamentPlayerId::mint(), said, order);
+    world.try_to_make(made);
+}
+
+#[when(expr = "a player representing {string} is made")]
+fn a_player_representing_is_made(world: &mut Players, representing: String) {
+    let said = Said {
+        representing: Some(representing),
+        ..Said::default()
+    };
+    made_with(world, &said, AN_ORDER);
+}
+
+#[when("a player representing nothing is made")]
+fn a_player_representing_nothing_is_made(world: &mut Players) {
+    made_with(world, &Said::default(), AN_ORDER);
+}
+
+#[when(expr = "a player with the handicap {string} is made")]
+fn a_player_with_the_handicap_is_made(world: &mut Players, handicap: String) {
+    let said = Said {
+        handicap: Some(handicap),
+        ..Said::default()
+    };
+    made_with(world, &said, AN_ORDER);
+}
+
+#[when(expr = "a player with the world ranking name {string} is made")]
+fn a_player_with_the_world_ranking_name_is_made(world: &mut Players, ranking: String) {
+    let said = Said {
+        world_ranking_name: Some(ranking),
+        ..Said::default()
+    };
+    made_with(world, &said, AN_ORDER);
+}
+
+#[when(expr = "a player with a world ranking name of {int} characters is made")]
+fn a_player_with_a_world_ranking_name_of_characters_is_made(world: &mut Players, length: usize) {
+    let said = Said {
+        world_ranking_name: Some("a".repeat(length)),
+        ..Said::default()
+    };
+    made_with(world, &said, AN_ORDER);
+}
+
+#[when(expr = "a player flying the flag {string} is made")]
+fn a_player_flying_the_flag_is_made(world: &mut Players, flag: String) {
+    let said = Said {
+        flag: Some(flag),
+        ..Said::default()
+    };
+    made_with(world, &said, AN_ORDER);
+}
+
+#[when("a player flying no flag is made")]
+fn a_player_flying_no_flag_is_made(world: &mut Players) {
+    made_with(world, &Said::default(), AN_ORDER);
+}
+
+#[when(expr = "a player in the order {float} is made")]
+fn a_player_in_the_order_is_made(world: &mut Players, order: f64) {
+    made_with(world, &Said::default(), order);
+}
+
+fn update(world: &mut Players, change: impl FnOnce(&mut Said)) {
+    world.try_to_change(|player| {
+        let mut said = said_of(player);
+        change(&mut said);
+        player.update(&said.details())
+    });
+}
+
+#[when(expr = "the player is updated to be called {string}")]
+fn the_player_is_updated_to_be_called(world: &mut Players, name: String) {
+    update(world, |said| said.name = Some(unescape(&name)));
+}
+
+#[when(expr = "the player is updated to have the world ranking name {string}")]
+fn the_player_is_updated_to_have_the_world_ranking_name(world: &mut Players, ranking: String) {
+    update(world, |said| said.world_ranking_name = Some(ranking));
+}
+
+#[when(expr = "the player is updated to represent {string}")]
+fn the_player_is_updated_to_represent(world: &mut Players, representing: String) {
+    update(world, |said| said.representing = Some(representing));
+}
+
+#[when(expr = "the player is updated to have the handicap {string}")]
+fn the_player_is_updated_to_have_the_handicap(world: &mut Players, handicap: String) {
+    update(world, |said| said.handicap = Some(handicap));
+}
+
+#[when(expr = "the player is updated to fly the flag {string}")]
+fn the_player_is_updated_to_fly_the_flag(world: &mut Players, flag: String) {
+    update(world, |said| said.flag = Some(flag));
+}
+
+#[when("the tournament archives the player")]
+fn the_tournament_archives_the_player(world: &mut Players) {
+    let has_games = world.has_games;
+    world.try_to_change(|player| player.archive(has_games));
+}
+
+#[when("the tournament restores the player")]
+fn the_tournament_restores_the_player(world: &mut Players) {
+    world.try_to_change(|player| Ok(player.restore()));
+}
+
+#[when(expr = "the player is given the order {int}")]
+fn the_player_is_given_the_order(world: &mut Players, order: f64) {
+    world.try_to_change(|player| player.with_order(order));
+}
+
+#[when("the tournament asks whether the player can be moved")]
+fn the_tournament_asks_whether_the_player_can_be_moved(world: &mut Players) {
+    world.try_to_change(|player| player.ensure_movable().map(|()| player.clone()));
+}
+
+#[when("the players are compared")]
+fn the_players_are_compared(world: &mut Players) {
+    let other = world.other.as_ref().expect("no other player was made");
+    world.same = Some(world.player() == other);
+}
+
+#[then(expr = "the player's slug is {string}")]
+fn the_players_slug_is(world: &mut Players, slug: String) {
+    assert_eq!(world.player().slug().as_str(), slug);
+}
+
+#[then(expr = "the player's name is {string}")]
+fn the_players_name_is(world: &mut Players, name: String) {
+    assert_eq!(world.player().name().as_str(), unescape(&name));
+}
+
+#[then(expr = "the player represents {string}")]
+fn the_player_represents(world: &mut Players, representing: String) {
+    assert_eq!(world.player().representing(), Some(representing.as_str()));
+}
+
+#[then("the player represents nothing")]
+fn the_player_represents_nothing(world: &mut Players) {
+    assert!(world.player().representing().is_none());
+}
+
+#[then(expr = "the player's handicap is {string}")]
+fn the_players_handicap_is(world: &mut Players, handicap: String) {
+    assert_eq!(world.player().handicap(), Some(handicap.as_str()));
+}
+
+#[then("the player has no handicap")]
+fn the_player_has_no_handicap(world: &mut Players) {
+    assert!(world.player().handicap().is_none());
+}
+
+#[then(expr = "the player's world ranking name is {string}")]
+fn the_players_world_ranking_name_is(world: &mut Players, ranking: String) {
+    let found = world
+        .player()
+        .world_ranking_name()
+        .map(|name| name.as_str());
+    assert_eq!(found, Some(ranking.as_str()));
+}
+
+#[then("the player has no world ranking name")]
+fn the_player_has_no_world_ranking_name(world: &mut Players) {
+    assert!(world.player().world_ranking_name().is_none());
+}
+
+#[then(expr = "the player flies the flag {string}")]
+fn the_player_flies_the_flag(world: &mut Players, flag: String) {
+    assert_eq!(
+        world.player().flag().map(|flag| flag.name()),
+        Some(flag.as_str())
+    );
+}
+
+#[then("the player flies no flag")]
+fn the_player_flies_no_flag(world: &mut Players) {
+    assert!(world.player().flag().is_none());
+}
+
+#[then(expr = "the player's order is {int}")]
+fn the_players_order_is(world: &mut Players, order: i64) {
+    assert_eq!(world.player().order(), order);
+}
+
+#[then("the tournament player is archived")]
+fn the_tournament_player_is_archived(world: &mut Players) {
+    assert!(world.player().archived());
+}
+
+#[then("the tournament player is not archived")]
+fn the_tournament_player_is_not_archived(world: &mut Players) {
+    assert!(!world.player().archived());
+}
+
+#[then("the player is the same player they were")]
+fn the_player_is_the_same_player_they_were(world: &mut Players) {
+    let before = world.before.as_ref().expect("the player was not changed");
+    assert_eq!(world.player(), before);
+}
+
+#[then("they are the same player")]
+fn they_are_the_same_player(world: &mut Players) {
+    assert_eq!(world.same, Some(true));
+}
+
+#[then("they are different players")]
+fn they_are_different_players(world: &mut Players) {
+    assert_eq!(world.same, Some(false));
+}
+
+#[then("it is not refused")]
+fn it_is_not_refused(world: &mut Players) {
+    assert_eq!(world.refusal, None);
+}
+
+#[then(expr = "it is refused for breaking {string}")]
+fn it_is_refused_for_breaking(world: &mut Players, code: String) {
+    let refusal = world.refusal.as_ref().expect("it was not refused");
+    assert_eq!(refusal.code(), code);
+}
+
+fn main() {
+    // Run to the end and say what happened, and fail when a step has no
+    // definition, since a scenario that quietly did nothing would read as one
+    // that passed.
+    futures::executor::block_on(Players::cucumber().fail_on_skipped().run_and_exit(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../../specs/rust/domain/tournaments/tournament_player.feature"
+    )));
+}
