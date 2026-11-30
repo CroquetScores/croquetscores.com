@@ -48,6 +48,6 @@ fn main() {
     // that passed.
     futures::executor::block_on(Accounts::cucumber().fail_on_skipped().run_and_exit(concat!(
         env!("CARGO_MANIFEST_DIR"),
-        "/../../../specs/rust/domain/accounts"
+        "/../../../specs/rust/domain/accounts/account_id.feature"
     )));
 }

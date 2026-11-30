@@ -11,7 +11,7 @@ use std::fmt;
 use unicode_segmentation::UnicodeSegmentation;
 
 use crate::characters_in::characters_in;
-use crate::slug::Slug;
+use crate::slug::can_make_a_slug;
 use crate::trim::is_whitespace;
 use crate::trim::trim;
 use crate::validation::{Code, Field, FieldRule, ValidationError, Validator};
@@ -72,7 +72,7 @@ static NAMES: Validator<String, CompetitionNameField, CompetitionNameCode> = Val
         NameRule {
             field: CompetitionNameField::Name,
             code: CompetitionNameCode::NoLetterOrDigit,
-            is_broken_by: |given| !given.is_empty() && Slug::from_name(given).is_err(),
+            is_broken_by: |given| !given.is_empty() && !can_make_a_slug(given),
         },
     ],
     &[],
