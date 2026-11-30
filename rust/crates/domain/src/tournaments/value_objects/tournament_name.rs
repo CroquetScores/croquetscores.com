@@ -9,7 +9,7 @@
 use std::fmt;
 
 use crate::characters_in::characters_in;
-use crate::slug::can_make_a_slug;
+use crate::common::slug::can_make_a_slug;
 use crate::trim::trim;
 use crate::unicode::case::as_the_old_site_cases;
 use crate::validation::{Code, Field, FieldRule, ValidationError, Validator};
