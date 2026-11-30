@@ -12,8 +12,11 @@ use std::fmt;
 
 use unicode_normalization::UnicodeNormalization;
 
+mod ranges;
+mod unassigned;
 mod word;
 
+use unassigned::is_unassigned;
 use word::is_part_of_a_word;
 
 /// Why a writing is not a slug. Named by a code, as the old site names the rule
@@ -52,8 +55,21 @@ impl SlugError {
 // Cyrillic scripts are taken off (U+0300 to U+036F): a mark in another script,
 // such as a vowel sign in Devanagari, is part of the letter rather than
 // decoration on it, and taking it off would spell a different word.
+//
+// A character Unicode 17.0 does not know is a break before any of that, as it is to
+// the old site: its runtime knows no more, so such a character is no letter, mark or
+// number there, and left to the port's newer tables it would be taken apart into
+// letters that the old site never sees (unassigned.rs).
 fn slug_of(name: &str) -> String {
     let without_accents: String = name
+        .chars()
+        .map(|character| {
+            if is_unassigned(character) {
+                ' '
+            } else {
+                character
+            }
+        })
         .nfkd()
         .filter(|character| !('\u{300}'..='\u{36f}').contains(character))
         .collect();

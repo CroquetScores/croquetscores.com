@@ -35,6 +35,20 @@ fn it_is_refused_for_breaking(world: &mut Slugs, code: String) {
     }
 }
 
+// Named as U+ and the code point in hexadecimal, since the character cannot be seen or
+// told from another that looks the same.
+#[when(expr = "a slug is made from the name with the character {word} between two letters")]
+fn a_slug_is_made_with_the_character_between_two_letters(world: &mut Slugs, code_point: String) {
+    let digits = code_point
+        .strip_prefix("U+")
+        .unwrap_or_else(|| panic!("{code_point} is not written U+ and hexadecimal digits"));
+    let character = u32::from_str_radix(digits, 16)
+        .ok()
+        .and_then(char::from_u32)
+        .unwrap_or_else(|| panic!("{code_point} is not a character"));
+    world.made = Some(Slug::from_name(&format!("a{character}b")));
+}
+
 fn main() {
     // Run to the end and say what happened, and fail when a step has no
     // definition, since a scenario that quietly did nothing would read as one

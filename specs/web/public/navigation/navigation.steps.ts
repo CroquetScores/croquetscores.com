@@ -24,22 +24,25 @@ When(
 // Whether the menu is open is what the script decides, so it is read from the
 // element rather than from what can be seen, which a stylesheet decides too.
 const menuIsOpen = async (world: WebWorld): Promise<boolean> =>
-  world.browserPage.evaluate<boolean>(
-    `document.querySelector("header details.menu").open`,
-  );
+  (await world.browserPage.getAttribute("header details.menu", "open")) !==
+  null;
+
+// waitForFunction's string predicates are blocked by the page's CSP. Reading
+// the attribute through Playwright keeps the wait outside the page's scripts.
+const waitForMenu = async (world: WebWorld, open: boolean): Promise<void> => {
+  for (let attempt = 0; attempt < 300; attempt++) {
+    if ((await menuIsOpen(world)) === open) return;
+    await world.browserPage.waitForTimeout(100);
+  }
+  assert.fail(`The menu did not ${open ? "open" : "shut"}.`);
+};
 
 Then("the menu is open", async function (this: WebWorld) {
-  await this.browserPage.waitForFunction(
-    `document.querySelector("header details.menu").open === true`,
-  );
-  assert.equal(await menuIsOpen(this), true);
+  await waitForMenu(this, true);
 });
 
 Then("the menu is shut", async function (this: WebWorld) {
-  await this.browserPage.waitForFunction(
-    `document.querySelector("header details.menu").open === false`,
-  );
-  assert.equal(await menuIsOpen(this), false);
+  await waitForMenu(this, false);
 });
 
 When("the page outside the menu is pressed", async function (this: WebWorld) {
