@@ -1,9 +1,9 @@
 // The steps of sports.feature, carried out against
 // rust/crates/domain/src/tournaments/value_objects/sports.rs. Not a harness of cargo's: cucumber reads the feature
 // and calls these, and there are no tests besides (AI.md section 1).
+use croquetscores_domain::common::website::Site;
 use croquetscores_domain::tournaments::value_objects::sport::Sport;
 use croquetscores_domain::tournaments::value_objects::sports::sports_offered;
-use croquetscores_domain::website::Site;
 use cucumber::{World, given, then, when};
 
 #[derive(Debug, Default, World)]

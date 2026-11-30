@@ -12,9 +12,9 @@ use unicode_segmentation::UnicodeSegmentation;
 
 use crate::common::characters_in::characters_in;
 use crate::common::slug::can_make_a_slug;
-use crate::trim::is_whitespace;
-use crate::trim::trim;
-use crate::validation::{Code, Field, FieldRule, ValidationError, Validator};
+use crate::common::trim::is_whitespace;
+use crate::common::trim::trim;
+use crate::common::validation::{Code, Field, FieldRule, ValidationError, Validator};
 
 const MOST_CHARACTERS: usize = 254;
 

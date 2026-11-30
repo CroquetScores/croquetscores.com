@@ -12,9 +12,9 @@ use std::fmt;
 
 use super::flag::Flag;
 use super::region::{Region, RegionCode, as_region_code};
+use crate::common::trim::trim;
 use crate::common::unicode::collation::by_name;
-use crate::trim::trim;
-use crate::validation::{Code, Field, FieldRule, ValidationError, Validator};
+use crate::common::validation::{Code, Field, FieldRule, ValidationError, Validator};
 
 /// The one thing a country is made of besides its flag and its regions.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

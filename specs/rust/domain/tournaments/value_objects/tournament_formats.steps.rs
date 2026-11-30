@@ -1,9 +1,9 @@
 // The steps of tournament_formats.feature, carried out against
 // rust/crates/domain/src/tournaments/value_objects/tournament_formats.rs. Not a harness of cargo's: cucumber reads the feature
 // and calls these, and there are no tests besides (AI.md section 1).
+use croquetscores_domain::common::website::Site;
 use croquetscores_domain::tournaments::value_objects::tournament_format::TournamentFormat;
 use croquetscores_domain::tournaments::value_objects::tournament_formats::formats_offered;
-use croquetscores_domain::website::Site;
 use cucumber::{World, given, then, when};
 
 #[derive(Debug, Default, World)]

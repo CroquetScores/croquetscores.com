@@ -5,7 +5,7 @@
 use croquetscores_domain::accounts::value_objects::email_address::{
     EmailAddress, EmailAddressCode,
 };
-use croquetscores_domain::validation::{Code, ValidationError};
+use croquetscores_domain::common::validation::{Code, ValidationError};
 use cucumber::{World, given, then, when};
 use std::collections::hash_map::DefaultHasher;
 use std::hash::{Hash, Hasher};

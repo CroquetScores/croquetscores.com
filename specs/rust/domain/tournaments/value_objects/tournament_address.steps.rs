@@ -1,8 +1,8 @@
 // The steps of tournament_address.feature, carried out against
 // rust/crates/domain/src/tournaments/value_objects/tournament_address.rs. Not a harness of cargo's: cucumber reads the feature
 // and calls these, and there are no tests besides (AI.md section 1).
+use croquetscores_domain::common::read_only_date::ReadOnlyDate;
 use croquetscores_domain::common::slug::Slug;
-use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::tournaments::value_objects::sport::Sport;
 use croquetscores_domain::tournaments::value_objects::tournament_address::{
     TournamentAddress, TournamentAddressError,

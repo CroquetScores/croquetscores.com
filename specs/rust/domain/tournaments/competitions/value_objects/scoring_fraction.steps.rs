@@ -1,10 +1,10 @@
 // The steps of scoring_fraction.feature, carried out against
 // rust/crates/domain/src/tournaments/competitions/value_objects/scoring_fraction.rs. Not a harness of cargo's: cucumber reads the feature
 // and calls these, and there are no tests besides (AI.md section 1).
+use croquetscores_domain::common::validation::{Code, ValidationError};
 use croquetscores_domain::tournaments::competitions::value_objects::scoring_fraction::{
     ScoringFraction, ScoringFractionCode,
 };
-use croquetscores_domain::validation::{Code, ValidationError};
 use cucumber::{World, then, when};
 
 type Made = Result<ScoringFraction, ValidationError<ScoringFractionCode>>;

@@ -3,8 +3,8 @@
 // the feature and calls these, and there are no tests besides (AI.md section 1).
 use croquetscores_domain::accounts::account_id::AccountId;
 use croquetscores_domain::common::aggregate_root::{AggregateRoot, State};
-use croquetscores_domain::id::{Id, IdKind};
-use croquetscores_domain::read_only_date::ReadOnlyDate;
+use croquetscores_domain::common::id::{Id, IdKind};
+use croquetscores_domain::common::read_only_date::ReadOnlyDate;
 use cucumber::{World, given, then, when};
 
 // A thing that exists only to exercise what every thing that lasts shares. It can be

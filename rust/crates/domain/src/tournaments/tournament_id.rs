@@ -1,6 +1,6 @@
 //! What a tournament is known by.
 
-use crate::id::{Id, IdKind};
+use crate::common::id::{Id, IdKind};
 
 /// The kind of thing a tournament's id names: written `tournament/`, then a uuid. The
 /// kind is the whole of the word before the slash, so a tournament player's id, which

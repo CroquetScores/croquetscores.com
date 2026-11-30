@@ -9,8 +9,8 @@
 
 use std::fmt;
 
-use crate::numbers::is_safe_integer;
-use crate::validation::{Code, Field, FieldRule, ValidationError, Validator};
+use crate::common::numbers::is_safe_integer;
+use crate::common::validation::{Code, Field, FieldRule, ValidationError, Validator};
 
 /// What a scoring fraction's rules read.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

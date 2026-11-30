@@ -1,7 +1,7 @@
 // The steps of without_html.feature, carried out against rust/crates/domain/src/without_html.rs.
 // Not a harness of cargo's: cucumber reads the feature and calls these, and there are no tests
 // besides (AI.md section 1).
-use croquetscores_domain::without_html::without_html_or_scripts;
+use croquetscores_domain::common::without_html::without_html_or_scripts;
 use cucumber::{World, then, when};
 
 #[path = "../../support/unescape.rs"]
