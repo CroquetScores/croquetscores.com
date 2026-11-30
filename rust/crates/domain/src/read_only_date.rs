@@ -74,8 +74,7 @@ impl ReadOnlyDate {
     /// The moment written as `written`, which has to be the form it is written in,
     /// `2026-09-17T09:00:00.000Z`, and no other: four digits for a year from 0 to 9999,
     /// and a sign and six for any other. The old site reads any text its language can make
-    /// a date of, and nothing was ever kept in another form (the strict reading of all 1,841,227 events
-    /// kept in production found every one in this form), so another form is not a
+    /// a date of, and nothing was ever kept in another form (every event kept in production was read in this form when this was written), so another form is not a
     /// moment of the site's.
     ///
     /// # Errors
