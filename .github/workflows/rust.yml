@@ -2,27 +2,48 @@ name: Rust
 
 # Apart from CI, so that a change to the Rust workspace is checked without the
 # eight shards of scenarios for the TypeScript site, and a change to the site
-# alone does not wait on a Rust build. The paths are what the Rust workspace is
-# made of and the scenarios it is held to.
+# alone does not wait on a Rust build.
+#
+# Which of them a pull request waits on is .github/ci-target's to say. While it says rust, this
+# runs on every pull request and CI's jobs are skipped. While it says typescript, this runs only
+# on a pull request that changes what the Rust workspace is made of and the scenarios it is held
+# to (rust/, specs/rust/ and this workflow), as it did before there was a switch. That cannot
+# be a filter on the trigger below, since which it is depends on the file, so the first job
+# reads the file and says, and the second runs or is skipped.
 #
 # The migrations are not among them yet. Nothing here reads the tables, so a
 # run started by a migration would check nothing about it. They belong here
 # again with the first job that does, which is the one that reads events.
 #
-# This is not one of the checks a pull request must pass, and is not to be made
-# one while a path filter starts it: a required check that is skipped is waited
-# on for ever, and so would every pull request that does not touch the Rust
-# workspace. To require it, add a job that always runs and says whether this
-# one did and passed, which is what a path filter cannot do.
+# This is not one of the checks a pull request must pass. It could be made one now: what skips
+# it is a condition on its job and not a filter on the trigger, and a job that is skipped by a
+# condition reports as passed, where a workflow that is not started at all is waited on for ever.
 on:
   pull_request:
-    paths:
-      - "rust/**"
-      - "specs/rust/**"
-      - ".github/workflows/rust.yml"
 
 jobs:
+  target:
+    runs-on: ubuntu-24.04
+
+    permissions:
+      contents: read
+
+    outputs:
+      target: ${{ steps.target.outputs.target }}
+      rust_changed: ${{ steps.target.outputs.rust_changed }}
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - id: target
+        env:
+          BASE: ${{ github.base_ref }}
+        run: .github/scripts/ci-target.sh
+
   rust:
+    needs: target
+    if: needs.target.outputs.rust_changed == 'true'
+
     # Pinned for the same reason CI's runner is.
     runs-on: ubuntu-24.04
 

@@ -1,0 +1,11 @@
+# Which of the two sites a pull request is checked against: rust or typescript.
+#
+# rust        the Rust port's checks run on every pull request, and the TypeScript
+#             site's (lint, typecheck, build, the scenarios in shards, the routes)
+#             are skipped.
+# typescript  the TypeScript site's checks run on every pull request, and the Rust
+#             port's only on one that changes rust/, specs/rust/ or rust.yml.
+#
+# Change the one word below, in the pull request that should be checked the other way.
+# Read by .github/scripts/ci-target.sh, from ci.yml and rust.yml.
+rust
