@@ -124,7 +124,7 @@ Feature: Adding a manager's note
     Scenario: A stream that begins with something other than adding is refused
       Given a stream that begins with the manager note being deleted
       When the manager note is rebuilt from its stream
-      Then it is refused with "ManagerNote.NotAdded"
+      Then it is refused for breaking "ManagerNote.NotAdded"
 
   Rule: A stream with something in it that cannot be read is refused
 
@@ -136,25 +136,25 @@ Feature: Adding a manager's note
       Given a stream where the manager note "Lunch" was added
       And the last thing kept has the moment "yesterday"
       When the manager note is rebuilt from its stream
-      Then it is refused with "ManagerNote.Unreadable"
+      Then it is refused for breaking "ManagerNote.Unreadable"
 
     Scenario: A slug that cannot be read is refused
       Given a stream where the manager note "Lunch" was added
       And the last thing kept has the slug "Not A Slug"
       When the manager note is rebuilt from its stream
-      Then it is refused with "ManagerNote.Unreadable"
+      Then it is refused for breaking "ManagerNote.Unreadable"
 
     Scenario: A title that cannot be read is refused
       Given a stream where the manager note "Lunch" was added
       And the last thing kept has the title ""
       When the manager note is rebuilt from its stream
-      Then it is refused with "ManagerNote.Unreadable"
+      Then it is refused for breaking "ManagerNote.Unreadable"
 
     Scenario: A tournament that cannot be read is refused
       Given a stream where the manager note "Lunch" was added
       And the last thing kept has the tournament "nonsense"
       When the manager note is rebuilt from its stream
-      Then it is refused with "ManagerNote.Unreadable"
+      Then it is refused for breaking "ManagerNote.Unreadable"
 
   Rule: A note's title and description are asked what any are asked
 

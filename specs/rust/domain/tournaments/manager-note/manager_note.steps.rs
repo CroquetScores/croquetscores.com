@@ -375,11 +375,6 @@ fn it_is_refused_for_breaking(world: &mut Notes, code: String) {
     assert_eq!(world.refusal.as_deref(), Some(code.as_str()));
 }
 
-#[then(expr = "it is refused with {string}")]
-fn it_is_refused_with(world: &mut Notes, code: String) {
-    assert_eq!(world.refusal.as_deref(), Some(code.as_str()));
-}
-
 fn main() {
     // Run to the end and say what happened, and fail when a step has no
     // definition, since a scenario that quietly did nothing would read as one

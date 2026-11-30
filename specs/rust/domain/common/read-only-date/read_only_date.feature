@@ -34,20 +34,20 @@ Feature: A moment that cannot be moved once it is known
       Then the read-only date says "<written>"
 
       Examples:
-        | count             | written                     | because |
-        | 1789635600000     | 2026-09-17T09:00:00.000Z    | the moment of the examples |
-        | 0                 | 1970-01-01T00:00:00.000Z    | the start of 1970 |
-        | 1                 | 1970-01-01T00:00:00.001Z    | a millisecond after it |
-        | 999               | 1970-01-01T00:00:00.999Z    | the last millisecond of a second |
-        | 1000              | 1970-01-01T00:00:01.000Z    | the next second |
-        | -1                | 1969-12-31T23:59:59.999Z    | a millisecond before it |
-        | 951782400000      | 2000-02-29T00:00:00.000Z    | a leap day |
-        | 253402300799999   | 9999-12-31T23:59:59.999Z    | the last moment of the year 9999 |
+        | count             | written                     | because                                    |
+        | 1789635600000     | 2026-09-17T09:00:00.000Z    | the moment of the examples                 |
+        | 0                 | 1970-01-01T00:00:00.000Z    | the start of 1970                          |
+        | 1                 | 1970-01-01T00:00:00.001Z    | a millisecond after it                     |
+        | 999               | 1970-01-01T00:00:00.999Z    | the last millisecond of a second           |
+        | 1000              | 1970-01-01T00:00:01.000Z    | the next second                            |
+        | -1                | 1969-12-31T23:59:59.999Z    | a millisecond before it                    |
+        | 951782400000      | 2000-02-29T00:00:00.000Z    | a leap day                                 |
+        | 253402300799999   | 9999-12-31T23:59:59.999Z    | the last moment of the year 9999           |
         | 253402300800000   | +010000-01-01T00:00:00.000Z | a year of more than four digits has a sign |
-        | -62167219200000   | 0000-01-01T00:00:00.000Z    | the year 0 |
+        | -62167219200000   | 0000-01-01T00:00:00.000Z    | the year 0                                 |
         | -62167219200001   | -000001-12-31T23:59:59.999Z | a year before it has a sign and six digits |
-        | 8640000000000000  | +275760-09-13T00:00:00.000Z | the last moment that can be had |
-        | -8640000000000000 | -271821-04-20T00:00:00.000Z | the first moment that can be had |
+        | 8640000000000000  | +275760-09-13T00:00:00.000Z | the last moment that can be had            |
+        | -8640000000000000 | -271821-04-20T00:00:00.000Z | the first moment that can be had           |
 
     Scenario Outline: A moment that cannot be read is refused
       Given the moment <count> milliseconds after the start of 1970
@@ -55,10 +55,10 @@ Feature: A moment that cannot be moved once it is known
       Then it is refused for breaking "ReadOnlyDate.Unreadable"
 
       Examples:
-        | count               | because |
+        | count               | because                                  |
         | 8640000000000001    | one past the last moment that can be had |
-        | -8640000000000001   | one before the first |
-        | 9223372036854775807 | the greatest count there is |
+        | -8640000000000001   | one before the first                     |
+        | 9223372036854775807 | the greatest count there is              |
 
   Rule: A moment written out as data is still the moment
 
@@ -114,8 +114,8 @@ Feature: A moment that cannot be moved once it is known
 
     What a read-only date writes is what it reads: the form it writes, and no other.
     The old site reads any text its language can make a date of, and nothing was ever
-    kept in another form (all 1,841,227 events kept in production were read, by the
-    strict reader, in the form written here), so another form is not a moment of the site's. A moment that
+    kept in another form (every event kept in production was read, by the strict
+    reader, in the form written here), so another form is not a moment of the site's. A moment that
     is read back is the one that was written, whichever way it is written to the
     millisecond.
 
@@ -124,16 +124,16 @@ Feature: A moment that cannot be moved once it is known
       Then the read-only date is the moment <count> milliseconds after the start of 1970
 
       Examples:
-        | written                     | count |
-        | 2026-09-17T09:00:00.000Z    | 1789635600000 |
-        | 1970-01-01T00:00:00.000Z    | 0 |
-        | 1969-12-31T23:59:59.999Z    | -1 |
-        | 2024-02-29T12:30:45.678Z    | 1709209845678 |
-        | 9999-12-31T23:59:59.999Z    | 253402300799999 |
-        | 0000-01-01T00:00:00.000Z    | -62167219200000 |
-        | +010000-01-01T00:00:00.000Z | 253402300800000 |
-        | -000001-12-31T23:59:59.999Z | -62167219200001 |
-        | +275760-09-13T00:00:00.000Z | 8640000000000000 |
+        | written                     | count             |
+        | 2026-09-17T09:00:00.000Z    | 1789635600000     |
+        | 1970-01-01T00:00:00.000Z    | 0                 |
+        | 1969-12-31T23:59:59.999Z    | -1                |
+        | 2024-02-29T12:30:45.678Z    | 1709209845678     |
+        | 9999-12-31T23:59:59.999Z    | 253402300799999   |
+        | 0000-01-01T00:00:00.000Z    | -62167219200000   |
+        | +010000-01-01T00:00:00.000Z | 253402300800000   |
+        | -000001-12-31T23:59:59.999Z | -62167219200001   |
+        | +275760-09-13T00:00:00.000Z | 8640000000000000  |
         | -271821-04-20T00:00:00.000Z | -8640000000000000 |
 
     Scenario Outline: A writing that is not how a moment is written is refused
@@ -141,24 +141,24 @@ Feature: A moment that cannot be moved once it is known
       Then it is refused for breaking "ReadOnlyDate.Unreadable"
 
       Examples:
-        | written                       | because |
-        | 2026-09-17T09:00:00Z          | there is no fraction |
-        | 2026-09-17T09:00:00.000+10:00 | it is not in UTC |
-        | 2026-09-17T09:00:00.000z      | the z is lower case |
-        | 2026-09-17 09:00:00.000Z      | there is a space for the T |
-        | 2026-02-30T00:00:00.000Z      | there is no such day |
-        | +10000-01-01T00:00:00.000Z    | a year of more than four digits has six |
-        | -000000-01-01T00:00:00.000Z   | a year before 0 is not minus nothing |
-        | 2026-13-01T00:00:00.000Z      | there is no thirteenth month |
-        | 2026-00-10T00:00:00.000Z      | there is no month 0 |
-        | 2026-09-00T00:00:00.000Z      | there is no day 0 |
-        | 2026-09-17T24:00:00.000Z      | there is no hour 24 |
-        | 2026-09-17T09:60:00.000Z      | there is no minute 60 |
-        | 2026-09-17T09:00:60.000Z      | there is no second 60 |
-        | +275760-09-13T00:00:00.001Z   | it is a millisecond past the last moment |
-        | -271821-04-19T23:59:59.999Z   | it is a millisecond before the first moment |
+        | written                       | because                                                       |
+        | 2026-09-17T09:00:00Z          | there is no fraction                                          |
+        | 2026-09-17T09:00:00.000+10:00 | it is not in UTC                                              |
+        | 2026-09-17T09:00:00.000z      | the z is lower case                                           |
+        | 2026-09-17 09:00:00.000Z      | there is a space for the T                                    |
+        | 2026-02-30T00:00:00.000Z      | there is no such day                                          |
+        | +10000-01-01T00:00:00.000Z    | a year of more than four digits has six                       |
+        | -000000-01-01T00:00:00.000Z   | a year before 0 is not minus nothing                          |
+        | 2026-13-01T00:00:00.000Z      | there is no thirteenth month                                  |
+        | 2026-00-10T00:00:00.000Z      | there is no month 0                                           |
+        | 2026-09-00T00:00:00.000Z      | there is no day 0                                             |
+        | 2026-09-17T24:00:00.000Z      | there is no hour 24                                           |
+        | 2026-09-17T09:60:00.000Z      | there is no minute 60                                         |
+        | 2026-09-17T09:00:60.000Z      | there is no second 60                                         |
+        | +275760-09-13T00:00:00.001Z   | it is a millisecond past the last moment                      |
+        | -271821-04-19T23:59:59.999Z   | it is a millisecond before the first moment                   |
         | 2026-09-17T09:00:00.00éZ      | a letter that is more than one byte stands where a digit does |
-        | é026-09-17T09:00:00.000Z      | a letter that is more than one byte begins the year |
-        | +0é0000-01-01T00:00:00.000Z   | a letter that is more than one byte is in a signed year |
-        | yesterday                     | it is not a moment |
-        |                               | it is nothing |
+        | é026-09-17T09:00:00.000Z      | a letter that is more than one byte begins the year           |
+        | +0é0000-01-01T00:00:00.000Z   | a letter that is more than one byte is in a signed year       |
+        | yesterday                     | it is not a moment                                            |
+        |                               | it is nothing                                                 |

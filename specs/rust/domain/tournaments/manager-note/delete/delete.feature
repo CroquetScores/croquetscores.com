@@ -44,7 +44,7 @@ Feature: Deleting a manager's note
       Given the manager note was deleted
       And the manager note is rebuilt from its stream
       When the manager note is deleted
-      Then it is refused with "ManagerNote.Deleted"
+      Then it is refused for breaking "ManagerNote.Deleted"
 
   Rule: A stream with something in it that cannot be read is refused
 
@@ -52,4 +52,4 @@ Feature: Deleting a manager's note
       Given the manager note was deleted
       And the last thing kept has the moment "yesterday"
       When the manager note is rebuilt from its stream
-      Then it is refused with "ManagerNote.Unreadable"
+      Then it is refused for breaking "ManagerNote.Unreadable"

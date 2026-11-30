@@ -26,6 +26,26 @@ path = "../../../specs/rust/domain/common/characters-in/characters_in.steps.rs"
 harness = false
 
 [[test]]
+name = "comment_id"
+path = "../../../specs/rust/domain/tournaments/comment_id.steps.rs"
+harness = false
+
+[[test]]
+name = "comment_text"
+path = "../../../specs/rust/domain/tournaments/comment_text.steps.rs"
+harness = false
+
+[[test]]
+name = "commentary_id"
+path = "../../../specs/rust/domain/tournaments/commentary_id.steps.rs"
+harness = false
+
+[[test]]
+name = "commentary_title"
+path = "../../../specs/rust/domain/tournaments/commentary_title.steps.rs"
+harness = false
+
+[[test]]
 name = "events"
 path = "../../../specs/rust/domain/events/events.steps.rs"
 harness = false

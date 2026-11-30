@@ -102,7 +102,7 @@ Feature: Editing a manager's note
       And the manager note is rebuilt from its stream
       And the manager note is to say "At one"
       When the manager note is edited to "Lunch"
-      Then it is refused with "ManagerNote.Deleted"
+      Then it is refused for breaking "ManagerNote.Deleted"
 
   Rule: An edit that changes nothing records nothing
 
@@ -119,11 +119,11 @@ Feature: Editing a manager's note
       And the manager note was edited to "Lunch"
       And the last thing kept has the moment "yesterday"
       When the manager note is rebuilt from its stream
-      Then it is refused with "ManagerNote.Unreadable"
+      Then it is refused for breaking "ManagerNote.Unreadable"
 
     Scenario: An edit with a title that cannot be read is refused
       Given the manager note is to say "At one"
       And the manager note was edited to "Lunch"
       And the last thing kept has the title ""
       When the manager note is rebuilt from its stream
-      Then it is refused with "ManagerNote.Unreadable"
+      Then it is refused for breaking "ManagerNote.Unreadable"
