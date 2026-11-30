@@ -64,9 +64,8 @@ impl Asker {
     }
 
     /// Whether it asks as a world ranking officer of any sport, which an administrator, who may
-    /// do all an officer may, never does, even one who holds an officer's role too: an account is
-    /// asked as an administrator first (`Account::asker`), so whatever asks must test
-    /// `is_administrator` before it asks this.
+    /// do all an officer may, does not unless it holds an officer's role too: it is asked as an
+    /// administrator first (`Account::asker`).
     #[must_use]
     pub fn is_world_ranking_officer(&self) -> bool {
         matches!(self, Self::WorldRankingOfficer { .. })

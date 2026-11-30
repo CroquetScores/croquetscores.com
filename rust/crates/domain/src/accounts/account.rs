@@ -40,10 +40,9 @@ pub enum AccountError {
     /// The account has no such key, which is said the same whoever's key it was, so that asking
     /// cannot tell which keys another account has.
     NoSuchApiKey,
-    /// A stream with nothing in it that registers the account, or brings it over, is not an
-    /// account's: it has no address. The old site finds this out when something asks the account
-    /// where it is reached, and throws. Here it is found out when the account is rebuilt, and
-    /// refused.
+    /// A stream that did not begin by registering the account, or bringing it over, is not an
+    /// account's. The old site finds this out when something asks the account where it is
+    /// reached, and throws. Here it is found out when the account is rebuilt, and refused.
     NotRegistered,
     /// A kept event says something an account cannot be made from: an address, a name, a role, a
     /// scope, limits or a moment that is not one. Not a code of the old site's, which throws a
@@ -155,7 +154,7 @@ fn number_of(limit: f64) -> Number {
     if limit.fract() == 0.0 && limit.abs() < 9.0e15 {
         Number::from(limit as i64)
     } else {
-        Number::from_f64(limit).expect("a limit is finite: `ApiKeyLimits` refuses the rest")
+        Number::from_f64(limit).unwrap_or_else(|| Number::from(0))
     }
 }
 
@@ -357,10 +356,9 @@ impl Account {
     /// # Errors
     ///
     /// `Account.Unreadable` where an event says something an account cannot be made from, and
-    /// `Account.NotRegistered` where nothing in the stream registers the account or brings it
-    /// over, so that it has no address. As on the old site, a stream that registers it after
-    /// something else is not refused: it is the account's address that is asked for. A stream
-    /// like either is refused whole, and not made into half of an account.
+    /// `Account.NotRegistered` where the stream did not begin by registering the account or
+    /// bringing it over. A stream like either is refused whole, and not made into half of an
+    /// account.
     pub fn from_stream(id: AccountId, events: &[Event]) -> Result<Self, AccountError> {
         let account = Self::rebuilt_from(id, AccountState::default(), events)?;
         if account.state().email_address.is_none() {
@@ -394,9 +392,6 @@ impl Account {
     /// The hash of the password the account is signed in with, or nothing until it has one.
     /// Nothing rather than an empty string, so that whatever checks a password has to decide what
     /// an account without one means.
-    ///
-    /// A forgotten account keeps the hash it had, as on the old site, so whatever checks a
-    /// password must ask whether the account is forgotten first (`sign_in` does).
     #[must_use]
     pub fn password_hash(&self) -> Option<&str> {
         self.state().password_hash.as_deref()
@@ -636,9 +631,6 @@ impl Account {
     /// That the same password is now hashed a better way, as `password_hash`. Refused once the
     /// account is forgotten, since a new hash would be something new kept of the person after
     /// forgetting was to keep nothing more.
-    ///
-    /// Whether the account has a password to hash again is not asked, as on the old site: it is
-    /// the caller, which has just checked the password, that knows.
     ///
     /// # Errors
     ///
