@@ -3,5 +3,6 @@
 pub mod aggregate_root;
 pub mod characters_in;
 pub mod id;
+pub(crate) mod numbers;
 pub mod slug;
 pub(crate) mod unicode;
