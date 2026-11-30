@@ -160,6 +160,13 @@ impl ReadOnlyDate {
         self.milliseconds
     }
 
+    /// The year the moment falls in, as it is written in UTC, which is negative before the
+    /// year 1 in the old site's way of counting years, where 0 is the year before 1.
+    #[must_use]
+    pub fn utc_year(self) -> i64 {
+        civil_from_days(self.milliseconds.div_euclid(MILLISECONDS_IN_A_DAY)).0
+    }
+
     /// The moment written in UTC, as `2026-09-17T09:00:00.000Z`.
     #[must_use]
     pub fn to_iso_string(self) -> String {

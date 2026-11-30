@@ -123,3 +123,21 @@ Feature: The sport a tournament is played in
         | a6w  | counts         |
         | rc   | does not count |
         | gb   | does not count |
+
+  Rule: A game is played to the most hoops its sport usually has
+
+    A game is played to 13 hoops in golf croquet, where it is the first to win 7 of 13, and
+    to 26 in the rest, which are not played to a shorter number as a rule, unless a
+    competition says otherwise.
+
+    Scenario Outline: A sport's usual most hoops
+      When the sport "<code>" is made
+      Then the sport is usually played to <hoops> hoops
+
+      Examples:
+        | code | hoops |
+        | ac   | 26    |
+        | gc   | 13    |
+        | a6w  | 26    |
+        | rc   | 26    |
+        | gb   | 26    |

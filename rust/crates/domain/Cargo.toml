@@ -66,6 +66,16 @@ path = "../../../specs/rust/domain/tournaments/value_objects/competition_name.st
 harness = false
 
 [[test]]
+name = "countries"
+path = "../../../specs/rust/domain/tournaments/value_objects/countries.steps.rs"
+harness = false
+
+[[test]]
+name = "country"
+path = "../../../specs/rust/domain/tournaments/value_objects/country.steps.rs"
+harness = false
+
+[[test]]
 name = "email_address"
 path = "../../../specs/rust/domain/accounts/value_objects/email_address.steps.rs"
 harness = false
@@ -78,6 +88,16 @@ harness = false
 [[test]]
 name = "expected_matches"
 path = "../../../specs/rust/domain/tournaments/value_objects/expected_matches.steps.rs"
+harness = false
+
+[[test]]
+name = "flag"
+path = "../../../specs/rust/domain/tournaments/value_objects/flag.steps.rs"
+harness = false
+
+[[test]]
+name = "flags"
+path = "../../../specs/rust/domain/tournaments/value_objects/flags.steps.rs"
 harness = false
 
 [[test]]
@@ -146,6 +166,11 @@ path = "../../../specs/rust/domain/common/read-only-date/read_only_date.steps.rs
 harness = false
 
 [[test]]
+name = "region"
+path = "../../../specs/rust/domain/tournaments/value_objects/region.steps.rs"
+harness = false
+
+[[test]]
 name = "role"
 path = "../../../specs/rust/domain/accounts/value_objects/role.steps.rs"
 harness = false
@@ -208,6 +233,16 @@ harness = false
 [[test]]
 name = "tie_break"
 path = "../../../specs/rust/domain/tournaments/value_objects/tie_break.steps.rs"
+harness = false
+
+[[test]]
+name = "tournament_address"
+path = "../../../specs/rust/domain/tournaments/value_objects/tournament_address.steps.rs"
+harness = false
+
+[[test]]
+name = "tournament_filter"
+path = "../../../specs/rust/domain/tournaments/value_objects/tournament_filter.steps.rs"
 harness = false
 
 [[test]]
@@ -279,6 +314,11 @@ unicode-normalization = "0.1"
 # Where a character ends. The crate's version of Unicode has to be the old site's
 # runtime's, which is 17.0, and a scenario fails when it is not: see characters_in.rs.
 unicode-segmentation = "1"
+# The order names are listed in, which is the old site's runtime's English collation: see
+# unicode/collation.rs. A crate and not a table, since what is ordered is whatever a scenario
+# or a page gives, and not only the names the site holds.
+icu_collator = "2.4.0"
+icu_locale = "2.4.0"
 
 [dev-dependencies]
 cucumber = "0.23.0"

@@ -50,10 +50,6 @@ static CODES: Validator<String, SportField, SportCode> = Validator::new(
 );
 
 /// The sport a tournament is played in.
-///
-/// What the old site also says of one, the most hoops a game of it is played to unless a
-/// competition says otherwise (13 in golf croquet and 26 in the rest), is not here: no
-/// scenario of the sport's holds it, and it comes with the competition that asks it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct Sport {
     code: &'static str,
@@ -143,6 +139,14 @@ impl Sport {
     #[must_use]
     pub fn counts_towards_world_rankings(self) -> bool {
         self.counts_towards_world_rankings
+    }
+
+    /// The most hoops a game of it is played to unless a competition says otherwise: 13 in
+    /// golf croquet, where a game is the first to win 7 of 13, and 26 in the rest, which
+    /// are not played to a shorter number as a rule.
+    #[must_use]
+    pub fn usual_maximum_hoops(self) -> u32 {
+        if self.code == "gc" { 13 } else { 26 }
     }
 
     /// How it is known: the short form players use.
