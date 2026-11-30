@@ -16,6 +16,11 @@ path = "../../../specs/rust/domain/accounts/account_id.steps.rs"
 harness = false
 
 [[test]]
+name = "aggregate_root"
+path = "../../../specs/rust/domain/common/aggregate-root/aggregate_root.steps.rs"
+harness = false
+
+[[test]]
 name = "characters_in"
 path = "../../../specs/rust/domain/common/characters-in/characters_in.steps.rs"
 harness = false
