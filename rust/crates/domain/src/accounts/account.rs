@@ -236,6 +236,9 @@ impl State for AccountState {
                 let role = role(&removed.role)?;
                 self.roles.retain(|held| *held != role);
             }
+            // A key id is made new each time, so one made twice is not a case the account decides:
+            // as on the old site the later says what the key is, and it is as unrevoked as a key
+            // is when it is made.
             Event::ApiKeyCreated(created) => {
                 let scope = ApiKeyScope::from(&created.scope)
                     .map_err(|why| unreadable("the scope", why))?;
@@ -275,6 +278,9 @@ impl State for AccountState {
                     key.limits = limits;
                 }
             }
+            // What follows being forgotten in a stream is not asked about here, as on the old
+            // site: nothing is appended to a forgotten account's stream, which the version it is
+            // appended at sees to, so a stream is not read that does.
             Event::AccountForgotten(_) => {
                 self.forgotten = true;
                 // A key is a way in, and none of a forgotten account's may be left one.
@@ -369,7 +375,9 @@ impl Account {
     ///
     /// # Panics
     ///
-    /// Never: an account is registered or brought over, or rebuilt from a stream that was.
+    /// Only where the account was made by none of `register`, `bring_over` and `from_stream`,
+    /// which is not a way to make one: it is registered or brought over, or rebuilt from a stream
+    /// that began so.
     #[must_use]
     pub fn email_address(&self) -> &EmailAddress {
         self.state().email_address.as_ref().expect(Self::REGISTERED)
@@ -553,9 +561,10 @@ impl Account {
         Ok(())
     }
 
-    /// That the account is now at `address`, whose keyed hash is `email_address_hash`. The
-    /// address it has already, however it is written, records nothing. Every move asked for
-    /// before it is spent by it.
+    /// That the account is now at `address`, whose keyed hash is `email_address_hash`. Every move
+    /// asked for before it is spent by it. The address it has already, however it is written,
+    /// records nothing, and spends nothing either, as on the old site: a link asked for before
+    /// is as good after.
     ///
     /// # Errors
     ///

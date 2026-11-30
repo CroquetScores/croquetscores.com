@@ -1013,19 +1013,18 @@ fn no_move_is_asked_for_as(world: &mut Accounts, reference: String) {
     assert!(world.account().move_asked_for(&reference).is_none());
 }
 
-// Whether an account is linked is asked as anything else would ask it: by linking. The Google
-// account it is linked to already records nothing, and so changes nothing a later step looks at;
-// any other is refused, and one linked to none records it, and either way the scenario has already
-// failed. When it is asked is of no matter, since nothing is recorded that is kept.
+// Whether an account is linked is asked as anything else would ask it: by linking. Asked of a copy,
+// rebuilt from everything the account has, so that asking changes nothing a later step looks at:
+// the Google account it is linked to already records nothing, any other is refused, and one linked
+// to none records it.
 #[then(expr = "the account is linked to the Google account {string}")]
 fn the_account_is_linked_to_the_google_account(world: &mut Accounts, subject: String) {
-    let mut account = world.account.take().expect("there is no account");
-    let before = account.recorded().len();
-    let at = moment(0);
-    let linked = account.link_google_account(&subject, at);
+    let mut events = world.stream.clone();
+    events.extend_from_slice(world.account().recorded());
+    let mut copy = Account::from_stream(world.id(), &events).expect("an account");
+    let linked = copy.link_google_account(&subject, moment(0));
     assert!(linked.is_ok(), "it is linked to another: {linked:?}");
-    assert_eq!(account.recorded().len(), before, "it was linked to none");
-    world.account = Some(account);
+    assert!(copy.recorded().is_empty(), "it was linked to none");
 }
 
 // Linking one records it only where none is linked. Asked of a copy, rebuilt from everything it

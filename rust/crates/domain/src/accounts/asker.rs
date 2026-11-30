@@ -52,7 +52,9 @@ impl Asker {
     }
 
     /// Whether it asks as a world ranking officer, and looks after the rankings of the sport
-    /// whose code this is.
+    /// whose code this is. An administrator may do all a world ranking officer may, but it is
+    /// not one, as it is not in the old site: whatever lets an officer through lets an
+    /// administrator through by asking [`Asker::is_administrator`] as well.
     #[must_use]
     pub fn looks_after(&self, sport: &str) -> bool {
         match self {
@@ -61,7 +63,9 @@ impl Asker {
         }
     }
 
-    /// Whether it asks as a world ranking officer of any sport.
+    /// Whether it asks as a world ranking officer of any sport, which an administrator, who may
+    /// do all an officer may, does not unless it holds an officer's role too: it is asked as an
+    /// administrator first (`Account::asker`).
     #[must_use]
     pub fn is_world_ranking_officer(&self) -> bool {
         matches!(self, Self::WorldRankingOfficer { .. })
