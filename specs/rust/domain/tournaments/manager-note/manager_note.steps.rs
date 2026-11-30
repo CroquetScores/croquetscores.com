@@ -2,7 +2,7 @@
 // against rust/crates/domain/src/tournaments/manager_note.rs. Not a harness of cargo's:
 // cucumber reads the features and calls these, and there are no tests besides (AI.md
 // section 1).
-use croquetscores_domain::account_id::AccountId;
+use croquetscores_domain::accounts::account_id::AccountId;
 use croquetscores_domain::events::{Event, ManagerNoteDeleted};
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::tournaments::manager_note::ManagerNote;

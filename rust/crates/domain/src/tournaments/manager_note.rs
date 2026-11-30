@@ -11,7 +11,7 @@
 
 use std::fmt;
 
-use crate::account_id::AccountId;
+use crate::accounts::account_id::AccountId;
 use crate::aggregate_root::{AggregateRoot, State};
 use crate::events::{Event, ManagerNoteAdded, ManagerNoteDeleted, ManagerNoteEdited};
 use crate::read_only_date::ReadOnlyDate;

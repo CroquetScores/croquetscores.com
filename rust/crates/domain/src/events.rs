@@ -16,7 +16,7 @@ use serde::de::Error as _;
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 use serde_json::Value;
 
-use crate::account_id::AccountId;
+use crate::accounts::account_id::AccountId;
 
 /// A number as it was kept, with the digits it was kept with: `1` and `1.0` are
 /// different numbers here as they are in the table.

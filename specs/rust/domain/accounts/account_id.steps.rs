@@ -1,7 +1,7 @@
-// The steps of account_id.feature, carried out against rust/crates/domain/src/account_id.rs.
+// The steps of account_id.feature, carried out against rust/crates/domain/src/accounts/account_id.rs.
 // Not a harness of cargo's: cucumber reads the feature and calls these, and
 // there are no tests besides (AI.md section 1).
-use croquetscores_domain::account_id::AccountId;
+use croquetscores_domain::accounts::account_id::AccountId;
 use croquetscores_domain::id::IdError;
 use cucumber::{World, then, when};
 
