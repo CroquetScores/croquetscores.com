@@ -12,7 +12,6 @@ use std::fmt;
 
 use unicode_normalization::UnicodeNormalization;
 
-mod ranges;
 mod unassigned;
 mod word;
 

@@ -13,7 +13,7 @@
 //! joining the runs. To make it again, do that with the runtime then in use, and keep
 //! every range this has. It and the table of word characters are made together.
 
-use super::ranges;
+use crate::unicode::ranges;
 
 /// The first and last code point of each run, in order, 735 of them.
 const RANGES: &[(u32, u32)] = &[

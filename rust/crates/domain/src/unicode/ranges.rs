@@ -3,7 +3,7 @@
 /// Whether `ranges` are each from the first code point to the last, and in order
 /// without touching. A table that is not makes the search below answer wrongly
 /// without saying so, so a table is not allowed to be built out of order.
-pub(super) const fn in_order(ranges: &[(u32, u32)]) -> bool {
+pub(crate) const fn in_order(ranges: &[(u32, u32)]) -> bool {
     let mut at = 0;
     while at < ranges.len() {
         let (first, last) = ranges[at];
@@ -16,7 +16,7 @@ pub(super) const fn in_order(ranges: &[(u32, u32)]) -> bool {
 }
 
 /// Whether `character` is in one of `ranges`, which are in order.
-pub(super) fn contains(ranges: &[(u32, u32)], character: char) -> bool {
+pub(crate) fn contains(ranges: &[(u32, u32)], character: char) -> bool {
     let code = u32::from(character);
     ranges
         .binary_search_by(|&(first, last)| {

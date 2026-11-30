@@ -17,10 +17,10 @@ use crate::events::{Event, ManagerNoteAdded, ManagerNoteDeleted, ManagerNoteEdit
 use crate::read_only_date::ReadOnlyDate;
 use crate::slug::Slug;
 use crate::tournaments::free_slugs::first_free;
-use crate::tournaments::manager_note_description::ManagerNoteDescription;
 use crate::tournaments::manager_note_id::{ManagerNoteId, ManagerNoteKind};
-use crate::tournaments::manager_note_title::ManagerNoteTitle;
 use crate::tournaments::tournament_id::TournamentId;
+use crate::tournaments::value_objects::manager_note_description::ManagerNoteDescription;
+use crate::tournaments::value_objects::manager_note_title::ManagerNoteTitle;
 
 /// Every reason a note refuses what it is asked, or is not rebuilt.
 #[derive(Debug, Clone, PartialEq, Eq)]

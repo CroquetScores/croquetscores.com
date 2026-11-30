@@ -1,14 +1,14 @@
 // The steps of manager_note_title.feature, carried out against
-// rust/crates/domain/src/tournaments/manager_note_title.rs. Not a harness of
+// rust/crates/domain/src/tournaments/value_objects/manager_note_title.rs. Not a harness of
 // cargo's: cucumber reads the feature and calls these, and there are no tests
 // besides (AI.md section 1).
-use croquetscores_domain::tournaments::manager_note_title::{
+use croquetscores_domain::tournaments::value_objects::manager_note_title::{
     ManagerNoteTitle, ManagerNoteTitleCode,
 };
 use croquetscores_domain::validation::{Code, ValidationError};
 use cucumber::{World, then, when};
 
-#[path = "../support/unescape.rs"]
+#[path = "../../support/unescape.rs"]
 mod unescape;
 use unescape::unescape;
 
@@ -81,6 +81,6 @@ fn main() {
     // that passed.
     futures::executor::block_on(Titles::cucumber().fail_on_skipped().run_and_exit(concat!(
         env!("CARGO_MANIFEST_DIR"),
-        "/../../../specs/rust/domain/tournaments/manager_note_title.feature"
+        "/../../../specs/rust/domain/tournaments/value_objects/manager_note_title.feature"
     )));
 }

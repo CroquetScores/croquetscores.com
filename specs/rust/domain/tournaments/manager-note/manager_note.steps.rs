@@ -6,10 +6,10 @@ use croquetscores_domain::account_id::AccountId;
 use croquetscores_domain::events::{Event, ManagerNoteDeleted};
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::tournaments::manager_note::ManagerNote;
-use croquetscores_domain::tournaments::manager_note_description::ManagerNoteDescription;
 use croquetscores_domain::tournaments::manager_note_id::ManagerNoteId;
-use croquetscores_domain::tournaments::manager_note_title::ManagerNoteTitle;
 use croquetscores_domain::tournaments::tournament_id::TournamentId;
+use croquetscores_domain::tournaments::value_objects::manager_note_description::ManagerNoteDescription;
+use croquetscores_domain::tournaments::value_objects::manager_note_title::ManagerNoteTitle;
 use croquetscores_domain::validation::Code;
 use cucumber::{World, given, then, when};
 
