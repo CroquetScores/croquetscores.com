@@ -11,3 +11,4 @@ pub mod trim;
 pub(crate) mod unicode;
 pub mod validation;
 pub mod website;
+pub mod without_html;
