@@ -12,7 +12,7 @@
 use std::fmt;
 
 use crate::accounts::account_id::AccountId;
-use crate::aggregate_root::{AggregateRoot, State};
+use crate::common::aggregate_root::{AggregateRoot, State};
 use crate::common::slug::Slug;
 use crate::events::{Event, ManagerNoteAdded, ManagerNoteDeleted, ManagerNoteEdited};
 use crate::read_only_date::ReadOnlyDate;
