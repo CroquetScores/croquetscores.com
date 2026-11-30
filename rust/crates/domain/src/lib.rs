@@ -8,7 +8,6 @@ pub mod common;
 pub mod events;
 pub mod tournaments;
 pub mod trim;
-pub mod validation;
 pub mod website;
 pub mod without_html;
 
@@ -16,4 +15,5 @@ pub mod without_html;
 pub use common::id;
 pub use common::orders;
 pub use common::read_only_date;
+pub use common::validation;
 pub(crate) use common::numbers;
