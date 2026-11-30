@@ -21,6 +21,26 @@ path = "../../../specs/rust/domain/common/aggregate-root/aggregate_root.steps.rs
 harness = false
 
 [[test]]
+name = "api_key_id"
+path = "../../../specs/rust/domain/accounts/api_key_id.steps.rs"
+harness = false
+
+[[test]]
+name = "api_key_label"
+path = "../../../specs/rust/domain/accounts/value_objects/api_key_label.steps.rs"
+harness = false
+
+[[test]]
+name = "api_key_limits"
+path = "../../../specs/rust/domain/accounts/value_objects/api_key_limits.steps.rs"
+harness = false
+
+[[test]]
+name = "api_key_scope"
+path = "../../../specs/rust/domain/accounts/value_objects/api_key_scope.steps.rs"
+harness = false
+
+[[test]]
 name = "best_of"
 path = "../../../specs/rust/domain/tournaments/value_objects/best_of.steps.rs"
 harness = false
@@ -98,6 +118,11 @@ harness = false
 [[test]]
 name = "flags"
 path = "../../../specs/rust/domain/tournaments/value_objects/flags.steps.rs"
+harness = false
+
+[[test]]
+name = "forgotten_account"
+path = "../../../specs/rust/domain/accounts/forgotten_account.steps.rs"
 harness = false
 
 [[test]]
