@@ -26,6 +26,11 @@ path = "../../../specs/rust/domain/events/events.steps.rs"
 harness = false
 
 [[test]]
+name = "free_slugs"
+path = "../../../specs/rust/domain/tournaments/free_slugs.steps.rs"
+harness = false
+
+[[test]]
 name = "id"
 path = "../../../specs/rust/domain/common/id/id.steps.rs"
 harness = false
@@ -33,6 +38,11 @@ harness = false
 [[test]]
 name = "manager_note_description"
 path = "../../../specs/rust/domain/tournaments/manager_note_description.steps.rs"
+harness = false
+
+[[test]]
+name = "manager_note_id"
+path = "../../../specs/rust/domain/tournaments/manager_note_id.steps.rs"
 harness = false
 
 [[test]]
@@ -53,6 +63,11 @@ harness = false
 [[test]]
 name = "slug"
 path = "../../../specs/rust/domain/common/slug/slug.steps.rs"
+harness = false
+
+[[test]]
+name = "tournament_id"
+path = "../../../specs/rust/domain/tournaments/tournament_id.steps.rs"
 harness = false
 
 [[test]]
