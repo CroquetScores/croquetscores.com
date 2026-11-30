@@ -4,7 +4,6 @@
 //! carried out by anything and held to the same scenarios by all of it.
 
 pub mod accounts;
-pub mod characters_in;
 pub mod common;
 pub mod events;
 pub mod id;

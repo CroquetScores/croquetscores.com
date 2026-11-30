@@ -1,8 +1,8 @@
 // The steps of characters_in.feature, carried out against
-// rust/crates/domain/src/characters_in.rs. Not a harness of cargo's: cucumber
+// rust/crates/domain/src/common/characters_in.rs. Not a harness of cargo's: cucumber
 // reads the feature and calls these, and there are no tests besides (AI.md
 // section 1).
-use croquetscores_domain::characters_in::{UNICODE_VERSION, characters_in};
+use croquetscores_domain::common::characters_in::{UNICODE_VERSION, characters_in};
 use cucumber::{World, then, when};
 use unicode_normalization::UnicodeNormalization;
 

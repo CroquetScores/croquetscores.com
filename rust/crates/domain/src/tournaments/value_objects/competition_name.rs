@@ -10,7 +10,7 @@ use std::fmt;
 
 use unicode_segmentation::UnicodeSegmentation;
 
-use crate::characters_in::characters_in;
+use crate::common::characters_in::characters_in;
 use crate::common::slug::can_make_a_slug;
 use crate::trim::is_whitespace;
 use crate::trim::trim;
