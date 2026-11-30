@@ -3,6 +3,7 @@
 pub mod comment_id;
 pub mod commentary_id;
 pub mod competition_id;
+pub mod competitions;
 pub mod free_slugs;
 pub mod manager_note;
 pub mod manager_note_id;

@@ -82,6 +82,13 @@ pub struct ValidationError<C> {
 }
 
 impl<C: Code> ValidationError<C> {
+    /// A refusal for the rule `code`, made where the rule is not a test of the value
+    /// but of a lookup: a code that is none of the ones there are.
+    #[must_use]
+    pub(crate) fn of(code: C) -> Self {
+        Self { code }
+    }
+
     /// The code of the first rule the candidate broke.
     #[must_use]
     pub fn code(&self) -> C {
