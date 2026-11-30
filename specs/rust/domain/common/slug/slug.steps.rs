@@ -1,7 +1,7 @@
-// The steps of slug.feature, carried out against rust/crates/domain/src/slug.rs.
+// The steps of slug.feature, carried out against rust/crates/domain/src/common/slug.rs.
 // Not a harness of cargo's: cucumber reads the feature and calls these, and
 // there are no tests besides (AI.md section 1).
-use croquetscores_domain::slug::{Slug, SlugError};
+use croquetscores_domain::common::slug::{Slug, SlugError};
 use cucumber::{World, then, when};
 
 #[derive(Debug, Default, World)]

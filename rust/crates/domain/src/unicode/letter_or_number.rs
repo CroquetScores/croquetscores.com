@@ -3,7 +3,7 @@
 //! of a team's short name, and what a mark is not.
 //!
 //! Taken from the old site's own runtime, as the table of word characters is
-//! (`slug/word.rs`), since a short name the old site refused must be refused here, and
+//! (`common/slug/word.rs`), since a short name the old site refused must be refused here, and
 //! one it accepted accepted, and a crate's table is of a Unicode of its own.
 //!
 //! Made with Node 22.23.3, whose Unicode is 17.0, which is what production runs, by
@@ -13,7 +13,7 @@
 //!
 //! A character Unicode 17.0 does not know is neither a letter nor a number, and is
 //! refused as the old site refuses it, only because it is not in this table. The
-//! slug's own table of such characters (`slug/unassigned.rs`) is not asked here.
+//! slug's own table of such characters (`common/slug/unassigned.rs`) is not asked here.
 
 use super::ranges;
 

@@ -7,9 +7,9 @@
 use std::fmt;
 
 use super::sport::{Sport, SportCode};
+use crate::common::slug::{Slug, SlugError};
 use crate::numbers::is_safe_integer;
 use crate::read_only_date::ReadOnlyDate;
-use crate::slug::{Slug, SlugError};
 use crate::validation::{Code, Field, FieldRule, ValidationError, Validator};
 
 const EARLIEST_YEAR: f64 = 1000.0;

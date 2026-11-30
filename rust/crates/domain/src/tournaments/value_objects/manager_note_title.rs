@@ -17,7 +17,7 @@
 use std::fmt;
 
 use crate::characters_in::characters_in;
-use crate::slug::can_make_a_slug;
+use crate::common::slug::can_make_a_slug;
 use crate::trim::trim;
 use crate::validation::{Code, Field, FieldRule, ValidationError, Validator};
 

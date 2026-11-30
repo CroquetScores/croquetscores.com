@@ -4,7 +4,7 @@
 //! long as a competition's name may be. A field left blank says the test is in none.
 
 use crate::characters_in::characters_in;
-use crate::slug::Slug;
+use crate::common::slug::Slug;
 use crate::trim::trim;
 use crate::validation::{Code, Field, FieldRule, ValidationError, Validator};
 
