@@ -62,3 +62,58 @@ pub(crate) fn as_the_old_site_cases(text: &str) -> Cow<'_, str> {
             .collect(),
     )
 }
+
+// The few of those that the old site knows as cased letters, which a capital sigma beside
+// them has to see: whether it is the last letter of a word is asked of its neighbours.
+const CASED_IN_17: [char; 4] = ['\u{277}', '\u{27C}', '\u{AB4B}', '\u{AB4C}'];
+
+// A letter that is cased and lowers to itself, set beside a stretch of text in the
+// place of a character put aside, so that a capital sigma at the edge of the stretch
+// is asked about what the old site would have asked about, and taken off again.
+const STAND_IN: char = '\u{250}';
+
+/// `text` in lower case as the old site's `toLowerCase` makes it: what the standard
+/// library makes, except that a character it knows a lower case of and the old site does
+/// not is left as it is.
+pub(crate) fn lowercase(text: &str) -> String {
+    if !text
+        .chars()
+        .any(|character| ranges::contains(RANGES, character))
+    {
+        return text.to_lowercase();
+    }
+    let characters: Vec<char> = text.chars().collect();
+    let mut lowered = String::with_capacity(text.len());
+    let mut at = 0;
+    while at < characters.len() {
+        if ranges::contains(RANGES, characters[at]) {
+            lowered.push(characters[at]);
+            at += 1;
+            continue;
+        }
+        let start = at;
+        while at < characters.len() && !ranges::contains(RANGES, characters[at]) {
+            at += 1;
+        }
+        let after_cased = start > 0 && CASED_IN_17.contains(&characters[start - 1]);
+        let before_cased = at < characters.len() && CASED_IN_17.contains(&characters[at]);
+        let mut stretch = String::new();
+        if after_cased {
+            stretch.push(STAND_IN);
+        }
+        stretch.extend(&characters[start..at]);
+        if before_cased {
+            stretch.push(STAND_IN);
+        }
+        let mut stretch = stretch.to_lowercase();
+        if before_cased {
+            stretch.pop();
+        }
+        lowered.push_str(if after_cased {
+            &stretch[STAND_IN.len_utf8()..]
+        } else {
+            &stretch
+        });
+    }
+    lowered
+}

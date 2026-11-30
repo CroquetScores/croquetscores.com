@@ -17,7 +17,7 @@
 use std::fmt;
 
 use crate::characters_in::characters_in;
-use crate::slug::Slug;
+use crate::slug::can_make_a_slug;
 use crate::trim::trim;
 use crate::validation::{Code, Field, FieldRule, ValidationError, Validator};
 
@@ -78,7 +78,7 @@ static TITLES: Validator<String, ManagerNoteTitleField, ManagerNoteTitleCode> = 
         TitleRule {
             field: ManagerNoteTitleField::Title,
             code: ManagerNoteTitleCode::NoLetterOrDigit,
-            is_broken_by: |given| !given.is_empty() && Slug::from_name(given).is_err(),
+            is_broken_by: |given| !given.is_empty() && !can_make_a_slug(given),
         },
     ],
     &[],

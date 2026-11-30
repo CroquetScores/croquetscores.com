@@ -82,6 +82,28 @@ fn slug_of(name: &str) -> String {
         .collect()
 }
 
+/// Whether a slug can be made of `name`, as [`Slug::from_name`] would make it. Asked of
+/// the slug itself rather than of the name, since a slug takes accents off, and a name
+/// of nothing but one has a letter in it as typed and none once the slug is made.
+///
+/// Only `Slug.Empty` says no slug can be made. A slug that making one gave and reading
+/// it back refuses is a fault in the site, as it is to the old site, which rethrows it
+/// rather than tell the reader their name has no letter or digit.
+///
+/// # Panics
+///
+/// Where a slug made of `name` is not one that reading it back accepts.
+#[must_use]
+pub(crate) fn can_make_a_slug(name: &str) -> bool {
+    match Slug::from_name(name) {
+        Ok(_) => true,
+        Err(SlugError::Empty) => false,
+        Err(SlugError::Malformed) => {
+            panic!("the slug made of {name:?} is not one that reading it back accepts")
+        }
+    }
+}
+
 /// A slug.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct Slug(String);
