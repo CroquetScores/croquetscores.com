@@ -6,7 +6,6 @@
 pub mod accounts;
 pub mod common;
 pub mod events;
-pub mod id;
 pub(crate) mod numbers;
 pub mod orders;
 pub mod read_only_date;
@@ -15,3 +14,6 @@ pub mod trim;
 pub mod validation;
 pub mod website;
 pub mod without_html;
+
+// Re-export id from common for backwards compatibility during migration
+pub use common::id;
