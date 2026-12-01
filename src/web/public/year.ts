@@ -21,6 +21,7 @@ import { themeOf } from "../common/theme.js";
 import {
   askedOf,
   filter,
+  shownOnYearPage,
   keepingFilter,
   settledWhenPressed,
   sendPage,
@@ -80,9 +81,9 @@ export const registerYearPage = (
         ...yearsOf(years, speaking, year, (each) =>
           keepingFilter(asked.inAddress, `/${String(each)}`),
         ),
-        // Nothing is listed to be few, and the note on why there are few would
-        // only mislead, so the filter is told there are enough.
-        body: `${filter(request, asked, speaking, Number.POSITIVE_INFINITY)}
+        // Nothing is counted here, so the filter is told there are none or
+        // enough, as the year says.
+        body: `${filter(request, asked, speaking, shownOnYearPage(year))}
           <h1>${escape(heading)}</h1>
 ${monthsOf(speaking, year, path, latestFirst(request, asked))}`,
       }),

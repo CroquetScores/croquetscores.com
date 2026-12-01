@@ -597,7 +597,7 @@ export const greek: Language = {
     "tournamentList.filter.region": "Περιοχή",
     "tournamentList.filter.anyRegion": "Οποιαδήποτε περιοχή",
     "tournamentList.filter.noRegionsBefore":
-      "Τα τουρνουά πριν από τον Νοέμβριο του 2026 δεν έχουν περιοχές.",
+      "Τα τουρνουά που προστέθηκαν στο Croquet Scores πριν από τον Νοέμβριο του 2026 ίσως δεν έχουν περιοχές.",
     "tournamentList.filter.sport": "Άθλημα",
     "tournamentList.filter.anySport": "Οποιοδήποτε άθλημα",
     "tournamentList.filter.submit": "Φιλτράρισμα",

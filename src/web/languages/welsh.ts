@@ -545,7 +545,7 @@ export const welsh: Language = {
     "tournamentList.filter.region": "Rhanbarth",
     "tournamentList.filter.anyRegion": "Unrhyw ranbarth",
     "tournamentList.filter.noRegionsBefore":
-      "Nid oes rhanbarthau i dwrnameintiau cyn Tachwedd 2026.",
+      "Efallai nad oes rhanbarthau i dwrnameintiau a ychwanegwyd at Croquet Scores cyn Tachwedd 2026.",
     "tournamentList.filter.sport": "Camp",
     "tournamentList.filter.anySport": "Unrhyw gamp",
     "tournamentList.filter.submit": "Hidlo",

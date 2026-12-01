@@ -696,6 +696,22 @@ const regionsFollowCountry = (label: string, anyRegion: string): string => `
 // likely to be missing tournaments than to have found the few there are.
 const FEW_TO_SHOW = 20;
 
+// Tournaments were given regions from this year, in November, and the
+// notice's words say so in every language (tournamentList.filter.noRegionsBefore
+// in src/web/languages), so moving the date means changing them as well.
+const REGIONS_BEGAN_IN_YEAR = 2026;
+
+// The years whose pages say so when a region is chosen: the year regions began
+// and the one after, as the page's owner asked, where a reader is likeliest to
+// be looking for a tournament that was added before them. Their lists are not
+// counted, since they are made of months and not rows, so the notice is shown
+// on them whenever a region is chosen, and never on another year's, where it
+// would only mislead.
+export const shownOnYearPage = (year: number): number =>
+  year === REGIONS_BEGAN_IN_YEAR || year === REGIONS_BEGAN_IN_YEAR + 1
+    ? 0
+    : Number.POSITIVE_INFINITY;
+
 /**
  * The form that narrows every list on the page, sent back to the page. With
  * a region chosen and fewer than twenty tournaments shown across the page's

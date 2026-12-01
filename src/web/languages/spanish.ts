@@ -570,7 +570,7 @@ export const spanish: Language = {
     "tournamentList.filter.region": "Región",
     "tournamentList.filter.anyRegion": "Cualquier región",
     "tournamentList.filter.noRegionsBefore":
-      "Los torneos anteriores a noviembre de 2026 no tienen región.",
+      "Es posible que los torneos añadidos a Croquet Scores antes de noviembre de 2026 no tengan región.",
     "tournamentList.filter.sport": "Deporte",
     "tournamentList.filter.anySport": "Cualquier deporte",
     "tournamentList.filter.submit": "Filtrar",
