@@ -11,9 +11,9 @@ use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::refused::Refused;
 
 /// Something the application is asked to change.
-pub trait Command: 'static {
+pub trait Command: Send + Sync + 'static {
     /// What handling the command answers.
-    type Answer: 'static;
+    type Answer: Send + 'static;
 
     /// What the command says about itself.
     fn stamp(&self) -> &Stamp;

@@ -6,13 +6,15 @@
 //! One behaviour stands in both lines, the commands' and the queries', and holds the rules for
 //! requests of either kind.
 
-use std::any::{Any, TypeId, type_name};
+use std::any::{TypeId, type_name};
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 
 use croquetscores_domain::refused::Refused;
 
-use crate::behaviour::{Behaviour, Outcome};
+use async_trait::async_trait;
+
+use crate::behaviour::{Behaviour, Next, Outcome, Request};
 use crate::broken_rule::BrokenRule;
 use crate::command_validator::CommandValidator;
 use crate::failure::Failure;
@@ -53,7 +55,7 @@ pub fn broken_by(failure: &Failure) -> Option<&[BrokenRule]> {
 }
 
 /// A validator, erased: asked about a request as its type, it answers with the rules it breaks.
-type Check = Box<dyn Fn(&dyn Any) -> Vec<BrokenRule> + Send + Sync>;
+type Check = Box<dyn Fn(&Request) -> Vec<BrokenRule> + Send + Sync>;
 
 /// The validators of the requests, each under the request it is for.
 ///
@@ -107,7 +109,7 @@ impl ValidationBehaviour {
 
     fn insert<R: 'static>(
         &self,
-        check: impl Fn(&dyn Any) -> Vec<BrokenRule> + Send + Sync + 'static,
+        check: impl Fn(&Request) -> Vec<BrokenRule> + Send + Sync + 'static,
     ) -> Result<(), Refused> {
         let request = TypeId::of::<R>();
         let mut validators = self.validators.lock().expect("the validators");
@@ -125,11 +127,13 @@ impl ValidationBehaviour {
     }
 }
 
+#[async_trait]
 impl Behaviour for ValidationBehaviour {
-    fn invoke(&self, request: &dyn Any, next: &mut dyn FnMut() -> Outcome) -> Outcome {
+    async fn invoke<'a>(&self, request: &'a Request, next: Next<'a>) -> Outcome {
         // A request nobody gave a validator is passed on as it is. Nothing invalid gets further by
         // that: whatever its handler makes from what it carries is required to be valid where it
         // is made, and fails there, as a mistake in the code that let it through.
+        // Asked, and the lock let go of, before anything is waited on.
         let broken = self
             .validators
             .lock()
@@ -138,7 +142,7 @@ impl Behaviour for ValidationBehaviour {
             .map(|check| check(request))
             .unwrap_or_default();
         if broken.is_empty() {
-            next()
+            next().await
         } else {
             let message = format!("A request breaks {} of its rules.", broken.len());
             Err(Box::new(Refused::because(

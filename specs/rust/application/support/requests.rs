@@ -3,10 +3,10 @@
 // came of handing them in. One definition of each step, since the features are all written in
 // the same words about the same example requests, and a step defined twice in one run is
 // ambiguous. Included by the steps of each of those features.
-use std::any::Any;
 use std::sync::Arc;
 
-use croquetscores_application::behaviour::{Behaviour, Outcome};
+use async_trait::async_trait;
+use croquetscores_application::behaviour::{Behaviour, Next, Outcome, Request};
 use croquetscores_application::broken_rule::BrokenRule;
 use croquetscores_application::mediator::Mediator;
 use croquetscores_application::validation_behaviour::{ValidationBehaviour, broken_by};
@@ -35,10 +35,11 @@ impl Recording {
     }
 }
 
+#[async_trait]
 impl Behaviour for Recording {
-    fn invoke(&self, _request: &dyn Any, next: &mut dyn FnMut() -> Outcome) -> Outcome {
+    async fn invoke<'a>(&self, _request: &'a Request, next: Next<'a>) -> Outcome {
         self.say("going in");
-        let outcome = next();
+        let outcome = next().await;
         self.say(if outcome.is_ok() {
             "coming out"
         } else {
@@ -51,8 +52,9 @@ impl Behaviour for Recording {
 // A behaviour that answers without going any further.
 struct Answering(String);
 
+#[async_trait]
 impl Behaviour for Answering {
-    fn invoke(&self, _request: &dyn Any, _next: &mut dyn FnMut() -> Outcome) -> Outcome {
+    async fn invoke<'a>(&self, _request: &'a Request, _next: Next<'a>) -> Outcome {
         Ok(Box::new(self.0.clone()))
     }
 }
@@ -355,44 +357,48 @@ fn it_ends_at(world: &mut Requests, end: i64) {
 // Handing requests in ----------------------------------------------------
 
 #[when(expr = "the example command is sent")]
-fn example_command_sent(world: &mut Requests) {
+async fn example_command_sent(world: &mut Requests) {
     let outcome = world
         .mediator
-        .send(ExampleCommand::asked_for(ExampleRange::default()));
+        .send(ExampleCommand::asked_for(ExampleRange::default()))
+        .await;
     world.settled(outcome);
 }
 
 #[when(expr = "the other command is sent")]
-fn other_command_sent(world: &mut Requests) {
-    let outcome = world.mediator.send(OtherCommand::asked_for());
+async fn other_command_sent(world: &mut Requests) {
+    let outcome = world.mediator.send(OtherCommand::asked_for()).await;
     world.settled(outcome);
 }
 
 #[when(expr = "the example query is asked")]
-fn example_query_asked(world: &mut Requests) {
-    let outcome = world.mediator.query(ExampleQuery {
-        range: ExampleRange::default(),
-    });
+async fn example_query_asked(world: &mut Requests) {
+    let outcome = world
+        .mediator
+        .query(ExampleQuery {
+            range: ExampleRange::default(),
+        })
+        .await;
     world.settled(outcome);
 }
 
 #[when(expr = "the other query is asked")]
-fn other_query_asked(world: &mut Requests) {
-    let outcome = world.mediator.query(OtherQuery);
+async fn other_query_asked(world: &mut Requests) {
+    let outcome = world.mediator.query(OtherQuery).await;
     world.settled(outcome);
 }
 
 #[when(expr = "the example command is sent for the example range")]
-fn example_command_sent_for_range(world: &mut Requests) {
+async fn example_command_sent_for_range(world: &mut Requests) {
     let range = *world.range();
-    let outcome = world.mediator.send(ExampleCommand::asked_for(range));
+    let outcome = world.mediator.send(ExampleCommand::asked_for(range)).await;
     world.settled(outcome);
 }
 
 #[when(expr = "the example query is asked for the example range")]
-fn example_query_asked_for_range(world: &mut Requests) {
+async fn example_query_asked_for_range(world: &mut Requests) {
     let range = *world.range();
-    let outcome = world.mediator.query(ExampleQuery { range });
+    let outcome = world.mediator.query(ExampleQuery { range }).await;
     world.settled(outcome);
 }
 

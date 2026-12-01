@@ -8,13 +8,16 @@
 //! of behaviours hold every kind of request. The type a handler was registered for is the key it is
 //! found under, so the request given back to it is always the one it names; that is why the
 //! downcasts below cannot fail, and why they are `expect`s rather than failures.
+//!
+//! Handing a request in waits for its answer, since a handler waits on whatever it asks.
 
 use std::any::{Any, TypeId, type_name};
 use std::collections::HashMap;
+use std::sync::Arc;
 
 use croquetscores_domain::refused::Refused;
 
-use crate::behaviour::{Behaviour, Outcome};
+use crate::behaviour::{Answering, Behaviour, Outcome, Request};
 use crate::command::Command;
 use crate::command_handler::CommandHandler;
 use crate::failure::Failure;
@@ -22,7 +25,7 @@ use crate::query::Query;
 use crate::query_handler::QueryHandler;
 
 /// A handler, erased: given the request as its type, and answering with the answer, boxed.
-type ErasedHandler = Box<dyn Fn(&dyn Any) -> Outcome + Send + Sync>;
+type ErasedHandler = Box<dyn for<'a> Fn(&'a Request) -> Answering<'a> + Send + Sync>;
 
 /// The mediator: the handlers of every kind of request, and the behaviours each side runs.
 #[derive(Default)]
@@ -47,18 +50,24 @@ impl Mediator {
     /// `Mediator.AlreadyHandled` when that command already has a handler: a request has exactly
     /// one, and two would leave which answers to the order they were registered in.
     pub fn handle_command<H: CommandHandler>(&mut self, handler: H) -> Result<(), Refused> {
+        // Shared with each answering, which outlives the call that starts it.
+        let handler = Arc::new(handler);
         register(
             &mut self.command_handlers,
             TypeId::of::<H::Command>(),
             type_name::<H::Command>(),
-            move |request| {
-                let command = request
-                    .downcast_ref::<H::Command>()
-                    .expect("a command handler is given the command it names");
-                handler
-                    .handle(command)
-                    .map(|answer| Box::new(answer) as Box<dyn Any>)
-            },
+            Box::new(move |request| {
+                let handler = Arc::clone(&handler);
+                Box::pin(async move {
+                    let command = request
+                        .downcast_ref::<H::Command>()
+                        .expect("a command handler is given the command it names");
+                    handler
+                        .handle(command)
+                        .await
+                        .map(|answer| Box::new(answer) as Box<dyn Any + Send>)
+                })
+            }),
         )
     }
 
@@ -68,18 +77,23 @@ impl Mediator {
     ///
     /// `Mediator.AlreadyHandled` when that query already has a handler.
     pub fn handle_query<H: QueryHandler>(&mut self, handler: H) -> Result<(), Refused> {
+        let handler = Arc::new(handler);
         register(
             &mut self.query_handlers,
             TypeId::of::<H::Query>(),
             type_name::<H::Query>(),
-            move |request| {
-                let query = request
-                    .downcast_ref::<H::Query>()
-                    .expect("a query handler is given the query it names");
-                handler
-                    .handle(query)
-                    .map(|answer| Box::new(answer) as Box<dyn Any>)
-            },
+            Box::new(move |request| {
+                let handler = Arc::clone(&handler);
+                Box::pin(async move {
+                    let query = request
+                        .downcast_ref::<H::Query>()
+                        .expect("a query handler is given the query it names");
+                    handler
+                        .handle(query)
+                        .await
+                        .map(|answer| Box::new(answer) as Box<dyn Any + Send>)
+                })
+            }),
         )
     }
 
@@ -100,12 +114,12 @@ impl Mediator {
     ///
     /// `Mediator.Unhandled` when nothing handles the command, or whatever a behaviour or the
     /// handler fails with, unchanged.
-    pub fn send<C: Command>(&self, command: C) -> Result<C::Answer, Failure> {
+    pub async fn send<C: Command>(&self, command: C) -> Result<C::Answer, Failure> {
         let handler = self
             .command_handlers
             .get(&TypeId::of::<C>())
             .ok_or_else(unhandled::<C>)?;
-        answer(run(&self.command_behaviours, &command, handler.as_ref()))
+        answer(run(&self.command_behaviours, &command, handler).await)
     }
 
     /// Asks `query` of its handler, by way of the queries' behaviours.
@@ -114,12 +128,12 @@ impl Mediator {
     ///
     /// `Mediator.Unhandled` when nothing answers the query, or whatever a behaviour or the handler
     /// fails with, unchanged.
-    pub fn query<Q: Query>(&self, query: Q) -> Result<Q::Answer, Failure> {
+    pub async fn query<Q: Query>(&self, query: Q) -> Result<Q::Answer, Failure> {
         let handler = self
             .query_handlers
             .get(&TypeId::of::<Q>())
             .ok_or_else(unhandled::<Q>)?;
-        answer(run(&self.query_behaviours, &query, handler.as_ref()))
+        answer(run(&self.query_behaviours, &query, handler).await)
     }
 }
 
@@ -127,7 +141,7 @@ fn register(
     handlers: &mut HashMap<TypeId, ErasedHandler>,
     request: TypeId,
     name: &str,
-    handler: impl Fn(&dyn Any) -> Outcome + Send + Sync + 'static,
+    handler: ErasedHandler,
 ) -> Result<(), Refused> {
     if handlers.contains_key(&request) {
         return Err(Refused::new(
@@ -135,20 +149,20 @@ fn register(
             format!("{name} already has a handler, and a request has exactly one."),
         ));
     }
-    handlers.insert(request, Box::new(handler));
+    handlers.insert(request, handler);
     Ok(())
 }
 
 // Each behaviour is given the rest of the way as `next`, so the first one added wraps everything
 // after it: first to see the request going in, last to see the answer or the failure coming out.
-fn run(
-    behaviours: &[Box<dyn Behaviour>],
-    request: &dyn Any,
-    handle: &dyn Fn(&dyn Any) -> Outcome,
-) -> Outcome {
+fn run<'a>(
+    behaviours: &'a [Box<dyn Behaviour>],
+    request: &'a Request,
+    handle: &'a ErasedHandler,
+) -> Answering<'a> {
     match behaviours.split_first() {
         None => handle(request),
-        Some((first, rest)) => first.invoke(request, &mut || run(rest, request, handle)),
+        Some((first, rest)) => first.invoke(request, Box::new(move || run(rest, request, handle))),
     }
 }
 

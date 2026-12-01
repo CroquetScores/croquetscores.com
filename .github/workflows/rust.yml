@@ -94,4 +94,20 @@ jobs:
 
       - run: cargo fmt --check
       - run: cargo clippy --all-targets --locked -- -D warnings
+
+      # Postgres, from the same compose.yaml a developer uses, for the
+      # infrastructure's scenarios, each of which makes a database of its own on
+      # it. Started after the checks that need none, so that a formatting fault
+      # is told without waiting for it.
+      - run: docker compose up -d --wait
+        working-directory: .
+
+      # The container's address as compose.yaml sets it up, which is what the
+      # scenarios read in place of the .env a developer has and CI does not.
       - run: cargo test --locked
+        env:
+          DATABASE_URL: postgres://postgres:postgres@localhost:5432/croquet_scores_development
+
+      - if: always()
+        run: docker compose down -v
+        working-directory: .
