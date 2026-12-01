@@ -1,0 +1,23 @@
+//! The one thing that deals with a kind of command.
+//!
+//! A handler names the command it handles by its associated type, so it is registered by what it
+//! says and cannot be registered under a command it was not written for.
+
+use crate::command::Command;
+use crate::failure::Failure;
+
+/// The handler of one kind of command.
+pub trait CommandHandler: Send + Sync + 'static {
+    /// The kind of command this handles.
+    type Command: Command;
+
+    /// Deals with `command`, answering with what the command answers, or failing.
+    ///
+    /// # Errors
+    ///
+    /// The handler's own failure, which the sender is handed unchanged.
+    fn handle(
+        &self,
+        command: &Self::Command,
+    ) -> Result<<Self::Command as Command>::Answer, Failure>;
+}

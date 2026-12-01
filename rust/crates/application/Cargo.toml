@@ -1,0 +1,56 @@
+[package]
+name = "croquetscores-application"
+version = "0.0.0"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+# Nothing here is tested by a doctest or a unit test: what is worth testing is stated as
+# behaviour, in specs/rust, and carried out by the targets below.
+doctest = false
+
+[[test]]
+name = "command"
+path = "../../../specs/rust/application/command.steps.rs"
+harness = false
+
+[[test]]
+name = "command_handler"
+path = "../../../specs/rust/application/command_handler.steps.rs"
+harness = false
+
+[[test]]
+name = "command_validator"
+path = "../../../specs/rust/application/command_validator.steps.rs"
+harness = false
+
+[[test]]
+name = "mediator"
+path = "../../../specs/rust/application/mediator.steps.rs"
+harness = false
+
+[[test]]
+name = "query_handler"
+path = "../../../specs/rust/application/query_handler.steps.rs"
+harness = false
+
+[[test]]
+name = "query_validator"
+path = "../../../specs/rust/application/query_validator.steps.rs"
+harness = false
+
+[[test]]
+name = "validation_behaviour"
+path = "../../../specs/rust/application/validation_behaviour.steps.rs"
+harness = false
+
+[lints]
+workspace = true
+
+[dependencies]
+croquetscores-domain = { path = "../domain" }
+
+[dev-dependencies]
+cucumber = "0.23.0"
+futures = "0.3.34"

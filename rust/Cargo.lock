@@ -170,6 +170,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "croquetscores-application"
+version = "0.0.0"
+dependencies = [
+ "croquetscores-domain",
+ "cucumber",
+ "futures",
+]
+
+[[package]]
 name = "croquetscores-domain"
 version = "0.0.0"
 dependencies = [
