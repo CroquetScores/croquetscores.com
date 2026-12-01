@@ -190,6 +190,12 @@ Feature: Adding a player to a tournament
       When the tournament is rebuilt from the stream
       Then the tournament's player "Sam Someoné" has the slug "sam-someone"
 
+    Scenario: A name with letters that leave no slug is refused as a slug is
+      Given a stream where a tournament was created as "Spring Open"
+      And the tournament is rebuilt from the stream
+      When the player "ͺͺͺ" is added
+      Then it is refused for breaking "Slug.Empty"
+
   Rule: Each player added is given 10,000 more than the highest order there is
 
     Scenario: The first player added is given 10,000

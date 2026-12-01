@@ -20,16 +20,26 @@ use crate::accounts::asker::Asker;
 use crate::common::aggregate_root::{AggregateRoot, State};
 use crate::common::orders::{Direction, ORDER_STEP, order_after, order_past};
 use crate::common::read_only_date::ReadOnlyDate;
-use crate::common::slug::Slug;
+use crate::common::slug::{Slug, SlugError};
 use crate::common::trim::trim;
 use crate::common::unicode::case::lowercase;
 use crate::common::validation::{Code, ValidationError};
 use crate::common::website::Website;
 use crate::events::{
-    Event, ManagerAdded, ManagerRemoved, Number, ScorerAdded, ScorerRemoved, TournamentArchived,
+    BlockAdded, BlockUpdated, CompetitionArchived, CompetitionMoved, CompetitionRestored,
+    CompetitionsSpacedOut, Event, KnockoutAdded, KnockoutUpdated, ManagerAdded, ManagerRemoved,
+    Maybe, Number, ScorerAdded, ScorerRemoved, SwissAdded, SwissUpdated, TournamentArchived,
     TournamentCreated, TournamentPlayerAdded, TournamentPlayerArchived, TournamentPlayerMoved,
     TournamentPlayerRestored, TournamentPlayerUpdated, TournamentPlayersSpacedOut,
     TournamentRestored, TournamentUpdated,
+};
+use crate::tournaments::competition_id::CompetitionId;
+use crate::tournaments::competition_in_tournament::{
+    CompetitionInTournament, CompetitionRules, CompetitionRulesSaid, CompetitionShape,
+    KnockoutRoundsPlayed, LosersOf,
+};
+use crate::tournaments::competition_reference::{
+    CompetitionReference, CompetitionReferenceDetails,
 };
 use crate::tournaments::free_slugs::{first_free, slugs_for};
 use crate::tournaments::tournament_id::{TournamentId, TournamentKind};
@@ -37,11 +47,16 @@ use crate::tournaments::tournament_player::{
     TournamentPlayer, TournamentPlayerDetails, TournamentPlayerError,
 };
 use crate::tournaments::tournament_player_id::TournamentPlayerId;
+use crate::tournaments::value_objects::best_of::BestOf;
+use crate::tournaments::value_objects::competition_name::CompetitionName;
 use crate::tournaments::value_objects::countries::Countries;
 use crate::tournaments::value_objects::country::Country;
+use crate::tournaments::value_objects::knockout_draw::KnockoutDraw;
 use crate::tournaments::value_objects::region::Region;
+use crate::tournaments::value_objects::rounds::Rounds;
 use crate::tournaments::value_objects::sport::Sport;
 use crate::tournaments::value_objects::sports::sports_offered;
+use crate::tournaments::value_objects::tie_break::TieBreak;
 use crate::tournaments::value_objects::tournament_address::{
     TournamentAddress, TournamentAddressCode,
 };
@@ -94,6 +109,54 @@ pub enum TournamentError {
     NoWorldRankings,
     /// A player's own rules refuse what is asked.
     Player(TournamentPlayerError),
+    /// The name makes no slug, although the player's own rules let it through: a letter the
+    /// slug leaves out entirely. The old site refuses it as a slug is refused, so does this.
+    Slug(SlugError),
+    /// Another competition has the id.
+    CompetitionAlreadyAdded,
+    /// Another competition has the name, archived or not, however it is capitalised.
+    CompetitionNameTaken,
+    /// The most hoops is not a whole number of at least 1.
+    MaximumHoopsInvalid,
+    /// A competition played under handicap does not count towards the world rankings.
+    HandicapInWorldRankings,
+    /// A competition allowing drawn games does not count towards the world rankings.
+    DrawsInWorldRankings,
+    /// Only a golf croquet competition can be played as Advantage.
+    AdvantageNotGolfCroquet,
+    /// A competition played as Advantage is not played with handicaps as well.
+    AdvantageWithHandicap,
+    /// An Advantage competition does not count towards the world rankings.
+    AdvantageInWorldRankings,
+    /// The competition has games, so it cannot be switched to or from Advantage.
+    AdvantageHasGames,
+    /// The tournament has no such competition.
+    NoSuchCompetition,
+    /// The competition is archived, and can only be restored.
+    CompetitionArchived,
+    /// The competition is not a block.
+    NotABlock,
+    /// The competition is not a knockout.
+    NotAKnockout,
+    /// The competition is not a Swiss.
+    NotASwiss,
+    /// The change to the draw moves a player who has games.
+    KnockoutPlayerHasGames,
+    /// A round with a decided match cannot be made a shorter best-of.
+    KnockoutRoundHasDecidedMatch,
+    /// A round cannot be changed once a game has been played in a later one.
+    KnockoutLaterRoundHasGames,
+    /// The knockout has no such round that sends losers on.
+    NoSuchRound,
+    /// A losers knockout has as many places as the round it takes losers from has matches.
+    LosersKnockoutPlacesFixed,
+    /// Another knockout takes the losers of this one, which a draw of another size would give
+    /// other places.
+    KnockoutHasLosersKnockouts,
+    /// Another knockout in use takes the losers of this one.
+    KnockoutHasLosersKnockoutsInUse,
+    /// The knockout this one takes losers from is archived.
+    LosersKnockoutSourceArchived,
     /// Where it would be found is not an address: the year it starts is not one a
     /// tournament can start in.
     Address(ValidationError<TournamentAddressCode>),
@@ -135,6 +198,29 @@ impl TournamentError {
             Self::NotAManagerOrRankingOfficer => "Tournament.NotAManagerOrRankingOfficer",
             Self::NoWorldRankings => "Tournament.NoWorldRankings",
             Self::Player(refusal) => refusal.code(),
+            Self::Slug(refusal) => refusal.code(),
+            Self::CompetitionAlreadyAdded => "Tournament.CompetitionAlreadyAdded",
+            Self::CompetitionNameTaken => "Tournament.CompetitionNameTaken",
+            Self::MaximumHoopsInvalid => "Tournament.MaximumHoopsInvalid",
+            Self::HandicapInWorldRankings => "Tournament.HandicapInWorldRankings",
+            Self::DrawsInWorldRankings => "Tournament.DrawsInWorldRankings",
+            Self::AdvantageNotGolfCroquet => "Tournament.AdvantageNotGolfCroquet",
+            Self::AdvantageWithHandicap => "Tournament.AdvantageWithHandicap",
+            Self::AdvantageInWorldRankings => "Tournament.AdvantageInWorldRankings",
+            Self::AdvantageHasGames => "Tournament.AdvantageHasGames",
+            Self::NoSuchCompetition => "Tournament.NoSuchCompetition",
+            Self::CompetitionArchived => "Tournament.CompetitionArchived",
+            Self::NotABlock => "Tournament.NotABlock",
+            Self::NotAKnockout => "Tournament.NotAKnockout",
+            Self::NotASwiss => "Tournament.NotASwiss",
+            Self::KnockoutPlayerHasGames => "Tournament.KnockoutPlayerHasGames",
+            Self::KnockoutRoundHasDecidedMatch => "Tournament.KnockoutRoundHasDecidedMatch",
+            Self::KnockoutLaterRoundHasGames => "Tournament.KnockoutLaterRoundHasGames",
+            Self::NoSuchRound => "Tournament.NoSuchRound",
+            Self::LosersKnockoutPlacesFixed => "Tournament.LosersKnockoutPlacesFixed",
+            Self::KnockoutHasLosersKnockouts => "Tournament.KnockoutHasLosersKnockouts",
+            Self::KnockoutHasLosersKnockoutsInUse => "Tournament.KnockoutHasLosersKnockoutsInUse",
+            Self::LosersKnockoutSourceArchived => "Tournament.LosersKnockoutSourceArchived",
             Self::Address(refusal) => refusal.code().as_str(),
             Self::NotCreated => "Tournament.NotCreated",
             Self::Unreadable { .. } => "Tournament.Unreadable",
@@ -247,6 +333,9 @@ pub struct TournamentState {
     // By the order the players were first added in, which is how players of the same order
     // are told apart. How they are listed is `Tournament::players`.
     players: Vec<TournamentPlayer>,
+    // By the order the competitions were first added in, as the players are. How they are
+    // listed is `Tournament::competitions`.
+    competitions: Vec<CompetitionInTournament>,
     // Every address it has been found at, the first first, each once.
     addresses: Vec<TournamentAddress>,
     archived: bool,
@@ -321,6 +410,114 @@ impl TournamentState {
     fn player_becomes(&mut self, player: TournamentPlayer) {
         if let Some(had) = self.players.iter_mut().find(|had| had.id() == player.id()) {
             *had = player;
+        }
+    }
+
+    // The competition an event names by the words it has it in, which is how the old site finds
+    // it.
+    fn competition_written(&self, written: &str) -> Option<&CompetitionInTournament> {
+        self.competitions
+            .iter()
+            .find(|competition| competition.reference.id().value() == written)
+    }
+
+    // The reference an event of adding a competition makes.
+    fn reference_of(
+        &self,
+        id: &str,
+        name: &str,
+        slug: &str,
+        order: &Number,
+    ) -> Result<CompetitionReference, TournamentError> {
+        let id = competition_id(id)?;
+        CompetitionReference::from(
+            id,
+            &CompetitionReferenceDetails {
+                name,
+                slug,
+                order: written_number(order),
+                archived: None,
+            },
+        )
+        .map_err(|why| unreadable("the competition", why.code()))
+    }
+
+    // How a competition is played and counted as an event says it. An event kept before a
+    // maximum was said has none written, and is then the usual for its sport, which is what
+    // every competition had been played to; one kept before Advantage could be said is of a
+    // competition that was not.
+    fn rules_of(
+        &self,
+        (handicap, draws_allowed, world_rankings): (bool, bool, bool),
+        maximum_hoops: &Maybe<Number>,
+        advantage: Option<bool>,
+    ) -> Result<CompetitionRules, TournamentError> {
+        let sport = self
+            .settled
+            .as_ref()
+            .ok_or(TournamentError::NotCreated)?
+            .sport;
+        Ok(CompetitionRules {
+            handicap,
+            draws_allowed,
+            world_rankings,
+            maximum_hoops: match maximum_hoops {
+                Maybe::Absent => Some(f64::from(sport.usual_maximum_hoops())),
+                Maybe::Null => None,
+                Maybe::Value(number) => Some(written_number(number)),
+            },
+            advantage: advantage.unwrap_or(false),
+        })
+    }
+
+    fn competition_added(&mut self, competition: CompetitionInTournament) {
+        // Adding under an id the tournament has replaces that competition where it stands, as
+        // the old site's map does, rather than adding another.
+        match self
+            .competitions
+            .iter_mut()
+            .find(|had| had.reference.id() == competition.reference.id())
+        {
+            Some(had) => *had = competition,
+            None => self.competitions.push(competition),
+        }
+    }
+
+    // An update of a competition the tournament has: its name is read again as a reference's
+    // is, and its shape and rules are what the update says. One it does not have is passed
+    // over.
+    fn competition_updated(
+        &mut self,
+        written: &str,
+        name: &str,
+        shape: CompetitionShape,
+        rules: CompetitionRules,
+    ) -> Result<(), TournamentError> {
+        if let Some(found) = self.competition_written(written) {
+            let reference = reference_with(&found.reference, Some(name), None, None)?;
+            let id = reference.id().clone();
+            if let Some(had) = self
+                .competitions
+                .iter_mut()
+                .find(|had| *had.reference.id() == id)
+            {
+                *had = CompetitionInTournament {
+                    reference,
+                    shape,
+                    rules,
+                };
+            }
+        }
+        Ok(())
+    }
+
+    fn competition_has(&mut self, reference: CompetitionReference) {
+        if let Some(had) = self
+            .competitions
+            .iter_mut()
+            .find(|had| had.reference.id() == reference.id())
+        {
+            had.reference = reference;
         }
     }
 
@@ -477,12 +674,276 @@ impl State for TournamentState {
                     }
                 }
             }
-            // What a tournament holds besides, and what is done to it, comes with the
-            // competitions and the teams; the old site passes over any other kind of event
-            // without a word.
+            Event::BlockAdded(added) => {
+                let reference = self.reference_of(
+                    &added.competition_id,
+                    &added.name,
+                    &added.slug,
+                    &added.order,
+                )?;
+                let shape = CompetitionShape::Block {
+                    best_of: best_of_of(&added.best_of)?,
+                    rounds: Rounds::from(written_number(&added.rounds))
+                        .map_err(|why| unreadable("the rounds", why))?,
+                    tie_break: TieBreak::from(&added.tie_break)
+                        .map_err(|why| unreadable("the tie break", why))?,
+                };
+                let rules = self.rules_of(
+                    (added.handicap, added.draws_allowed, added.world_rankings),
+                    &added.maximum_hoops,
+                    added.advantage,
+                )?;
+                moment(&added.occurred_at)?;
+                self.competition_added(CompetitionInTournament {
+                    reference,
+                    shape,
+                    rules,
+                });
+            }
+            Event::KnockoutAdded(added) => {
+                let reference = self.reference_of(
+                    &added.competition_id,
+                    &added.name,
+                    &added.slug,
+                    &added.order,
+                )?;
+                let shape = CompetitionShape::Knockout {
+                    draw: draw_of(&added.places, &added.rounds)?,
+                    losers_of: match (&added.losers_of_competition_id, &added.losers_of_round) {
+                        (Some(source), Some(round)) => Some(LosersOf {
+                            competition_id: competition_id(source)?,
+                            round: written_number(round),
+                        }),
+                        _ => None,
+                    },
+                };
+                let rules = self.rules_of(
+                    (added.handicap, added.draws_allowed, added.world_rankings),
+                    &added.maximum_hoops,
+                    added.advantage,
+                )?;
+                moment(&added.occurred_at)?;
+                self.competition_added(CompetitionInTournament {
+                    reference,
+                    shape,
+                    rules,
+                });
+            }
+            Event::SwissAdded(added) => {
+                let reference = self.reference_of(
+                    &added.competition_id,
+                    &added.name,
+                    &added.slug,
+                    &added.order,
+                )?;
+                let shape = CompetitionShape::Swiss {
+                    best_of: best_of_of(&added.best_of)?,
+                };
+                let rules = self.rules_of(
+                    (added.handicap, added.draws_allowed, added.world_rankings),
+                    &added.maximum_hoops,
+                    added.advantage,
+                )?;
+                moment(&added.occurred_at)?;
+                self.competition_added(CompetitionInTournament {
+                    reference,
+                    shape,
+                    rules,
+                });
+            }
+            // What an update says of a competition's shape and rules is read whether or not the
+            // tournament has the competition, as the old site does; only its name is passed over
+            // with the rest of an update of one it does not have.
+            Event::BlockUpdated(updated) => {
+                let shape = CompetitionShape::Block {
+                    best_of: best_of_of(&updated.best_of)?,
+                    rounds: Rounds::from(written_number(&updated.rounds))
+                        .map_err(|why| unreadable("the rounds", why))?,
+                    tie_break: TieBreak::from(&updated.tie_break)
+                        .map_err(|why| unreadable("the tie break", why))?,
+                };
+                let rules = self.rules_of(
+                    (
+                        updated.handicap,
+                        updated.draws_allowed,
+                        updated.world_rankings,
+                    ),
+                    &updated.maximum_hoops,
+                    updated.advantage,
+                )?;
+                moment(&updated.occurred_at)?;
+                self.competition_updated(&updated.competition_id, &updated.name, shape, rules)?;
+            }
+            Event::KnockoutUpdated(updated) => {
+                let draw = draw_of(&updated.places, &updated.rounds)?;
+                let rules = self.rules_of(
+                    (
+                        updated.handicap,
+                        updated.draws_allowed,
+                        updated.world_rankings,
+                    ),
+                    &updated.maximum_hoops,
+                    updated.advantage,
+                )?;
+                moment(&updated.occurred_at)?;
+                // Updating keeps whose losers it takes.
+                let losers_of = match self.competition_written(&updated.competition_id) {
+                    Some(CompetitionInTournament {
+                        shape: CompetitionShape::Knockout { losers_of, .. },
+                        ..
+                    }) => losers_of.clone(),
+                    _ => None,
+                };
+                self.competition_updated(
+                    &updated.competition_id,
+                    &updated.name,
+                    CompetitionShape::Knockout { draw, losers_of },
+                    rules,
+                )?;
+            }
+            Event::SwissUpdated(updated) => {
+                let shape = CompetitionShape::Swiss {
+                    best_of: best_of_of(&updated.best_of)?,
+                };
+                let rules = self.rules_of(
+                    (
+                        updated.handicap,
+                        updated.draws_allowed,
+                        updated.world_rankings,
+                    ),
+                    &updated.maximum_hoops,
+                    updated.advantage,
+                )?;
+                moment(&updated.occurred_at)?;
+                self.competition_updated(&updated.competition_id, &updated.name, shape, rules)?;
+            }
+            Event::CompetitionArchived(archived) => {
+                moment(&archived.occurred_at)?;
+                if let Some(found) = self.competition_written(&archived.competition_id) {
+                    // Each change is made as the old site makes it, one at a time, and each
+                    // asks the reference to be what a reference is.
+                    let reference = reference_with(&found.reference, None, Some(true), None)?;
+                    let reference =
+                        reference_with(&reference, archived.name.as_deref(), None, None)?;
+                    let reference = reference_with(
+                        &reference,
+                        None,
+                        None,
+                        Some(written_number(&archived.order)),
+                    )?;
+                    self.competition_has(reference);
+                }
+            }
+            Event::CompetitionRestored(restored) => {
+                moment(&restored.occurred_at)?;
+                if let Some(found) = self.competition_written(&restored.competition_id) {
+                    let reference = reference_with(&found.reference, None, Some(false), None)?;
+                    self.competition_has(reference);
+                }
+            }
+            Event::CompetitionMoved(moved) => {
+                moment(&moved.occurred_at)?;
+                if let Some(found) = self.competition_written(&moved.competition_id) {
+                    let reference = reference_with(
+                        &found.reference,
+                        None,
+                        None,
+                        Some(written_number(&moved.order)),
+                    )?;
+                    self.competition_has(reference);
+                }
+            }
+            Event::CompetitionsSpacedOut(spaced) => {
+                moment(&spaced.occurred_at)?;
+                for (index, written) in spaced.competition_ids.iter().enumerate() {
+                    if let Some(found) = self.competition_written(written) {
+                        #[allow(clippy::cast_precision_loss)]
+                        let order = ((index as i64 + 1) * ORDER_STEP) as f64;
+                        let reference = reference_with(&found.reference, None, None, Some(order))?;
+                        self.competition_has(reference);
+                    }
+                }
+            }
+            // What a tournament holds besides, and what is done to it, comes with the teams;
+            // the old site passes over any other kind of event without a word.
             _ => {}
         }
         Ok(())
+    }
+}
+
+fn competition_id(written: &str) -> Result<CompetitionId, TournamentError> {
+    CompetitionId::read(written).map_err(|why| unreadable("the competition", why.code()))
+}
+
+fn best_of_of(written: &Number) -> Result<BestOf, TournamentError> {
+    BestOf::from(written_number(written)).map_err(|why| unreadable("the best of", why))
+}
+
+fn draw_of(places: &Number, rounds: &[Number]) -> Result<KnockoutDraw, TournamentError> {
+    let rounds: Vec<f64> = rounds.iter().map(written_number).collect();
+    KnockoutDraw::from(written_number(places), &rounds)
+        .map_err(|why| unreadable("the draw", why.code()))
+}
+
+// A reference as it was, with what it says changed: made again, as the old site makes it, so
+// that it is asked what a reference is asked.
+fn reference_with(
+    reference: &CompetitionReference,
+    name: Option<&str>,
+    archived: Option<bool>,
+    order: Option<f64>,
+) -> Result<CompetitionReference, TournamentError> {
+    #[allow(clippy::cast_precision_loss)]
+    let was = reference.order() as f64;
+    CompetitionReference::from(
+        reference.id().clone(),
+        &CompetitionReferenceDetails {
+            name: name.unwrap_or_else(|| reference.name().as_str()),
+            slug: reference.slug().as_str(),
+            order: order.unwrap_or(was),
+            archived: Some(archived.unwrap_or_else(|| reference.archived())),
+        },
+    )
+    .map_err(|why| unreadable("the competition", why.code()))
+}
+
+// What kind of competition is asked for, for what is updated.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Kind {
+    Block,
+    Knockout,
+    Swiss,
+}
+
+impl Kind {
+    fn of(shape: &CompetitionShape) -> Self {
+        match shape {
+            CompetitionShape::Block { .. } => Self::Block,
+            CompetitionShape::Knockout { .. } => Self::Knockout,
+            CompetitionShape::Swiss { .. } => Self::Swiss,
+        }
+    }
+
+    fn not_a(self) -> TournamentError {
+        match self {
+            Self::Block => TournamentError::NotABlock,
+            Self::Knockout => TournamentError::NotAKnockout,
+            Self::Swiss => TournamentError::NotASwiss,
+        }
+    }
+}
+
+// A number of hoops as an event writes it: a whole number as one, as the old site's language
+// writes it, and nothing as nothing.
+fn maximum_hoops_written(most: Option<f64>) -> Maybe<Number> {
+    #[allow(clippy::cast_possible_truncation)]
+    match most {
+        None => Maybe::Null,
+        Some(most) if most.fract() == 0.0 && most.abs() < 9.0e15 => {
+            Maybe::Value(Number::from(most as i64))
+        }
+        Some(most) => Number::from_f64(most).map_or(Maybe::Null, Maybe::Value),
     }
 }
 
@@ -1181,11 +1642,11 @@ impl Tournament {
         order_after(self.state().players.iter().map(TournamentPlayer::order))
     }
 
-    // Whether it holds anything whose having depends on its format, archived or not. Only
-    // its players are counted so far: its competitions and its teams are added to this as they
-    // are held.
+    // Whether it holds anything whose having depends on its format, archived or not. Its
+    // players and its competitions are counted so far: its teams are added to this as they are
+    // held.
     fn holds_anything(&self) -> bool {
-        !self.state().players.is_empty()
+        !self.state().players.is_empty() || !self.state().competitions.is_empty()
     }
 
     fn player_found(&self, id: &TournamentPlayerId) -> Result<&TournamentPlayer, TournamentError> {
@@ -1249,7 +1710,7 @@ impl Tournament {
         // Asked what a player is first, so that a name that is no name is refused as one
         // rather than as a slug that cannot be made of it.
         TournamentPlayer::ensure_valid(&details).map_err(TournamentError::Player)?;
-        let slug = Slug::from_name(details.name).expect("a name that passes makes a slug");
+        let slug = Slug::from_name(details.name).map_err(TournamentError::Slug)?;
         let taken: Vec<String> = self
             .state()
             .players
@@ -1293,7 +1754,8 @@ impl Tournament {
     }
 
     /// That the player `id` is now as `details` say. An update that changes nothing records
-    /// nothing.
+    /// nothing. A player updated to no world ranking name is known by their name as it is then,
+    /// not by the name they had (updatePlayer.feature).
     ///
     /// # Errors
     ///
@@ -1511,6 +1973,795 @@ impl Tournament {
             return Ok(());
         }
         self.record(Self::player_updated(&player, by, at));
+        Ok(())
+    }
+
+    /// Its competitions, lowest order first, the archived after all the others whatever their
+    /// order.
+    #[must_use]
+    pub fn competitions(&self) -> Vec<&CompetitionInTournament> {
+        let in_order = self.competitions_by_order();
+        in_order
+            .iter()
+            .copied()
+            .filter(|competition| !competition.reference.archived())
+            .chain(
+                in_order
+                    .iter()
+                    .copied()
+                    .filter(|competition| competition.reference.archived()),
+            )
+            .collect()
+    }
+
+    // Every competition lowest order first, archived or not, as the players are
+    // (`players_by_order`).
+    fn competitions_by_order(&self) -> Vec<&CompetitionInTournament> {
+        let mut competitions: Vec<&CompetitionInTournament> =
+            self.state().competitions.iter().collect();
+        competitions.sort_by_key(|competition| competition.reference.order());
+        competitions
+    }
+
+    // A step more than the highest order there is, for a competition put last: one added, or one
+    // archived. Archived competitions still count, so that no order is ever given twice.
+    fn next_competition_order(&self) -> i64 {
+        order_after(
+            self.state()
+                .competitions
+                .iter()
+                .map(|competition| competition.reference.order()),
+        )
+    }
+
+    fn competition_found(
+        &self,
+        id: &CompetitionId,
+    ) -> Result<&CompetitionInTournament, TournamentError> {
+        self.state()
+            .competitions
+            .iter()
+            .find(|competition| competition.reference.id() == id)
+            .ok_or(TournamentError::NoSuchCompetition)
+    }
+
+    fn refuse_a_competition_name_taken(
+        &self,
+        id: &CompetitionId,
+        name: &CompetitionName,
+    ) -> Result<(), TournamentError> {
+        if self.state().competitions.iter().any(|other| {
+            other.reference.id() != id && same_name(other.reference.name().as_str(), name.as_str())
+        }) {
+            return Err(TournamentError::CompetitionNameTaken);
+        }
+        Ok(())
+    }
+
+    // The slug and the order a new competition called `name` is given, once it is known that it
+    // may be added: the tournament is not archived, and no other competition has its id or its
+    // name.
+    fn place_for(
+        &self,
+        id: &CompetitionId,
+        name: &CompetitionName,
+    ) -> Result<(Slug, i64), TournamentError> {
+        self.refuse_once_archived()?;
+        self.refuse_once_played_by_teams()?;
+        if self
+            .state()
+            .competitions
+            .iter()
+            .any(|competition| competition.reference.id() == id)
+        {
+            return Err(TournamentError::CompetitionAlreadyAdded);
+        }
+        self.refuse_a_competition_name_taken(id, name)?;
+        // The first slug the name makes that no other competition has, archived or not.
+        let slug = Slug::from_name(name.as_str()).map_err(TournamentError::Slug)?;
+        let taken: Vec<String> = self
+            .state()
+            .competitions
+            .iter()
+            .map(|competition| competition.reference.slug().to_string())
+            .collect();
+        Ok((first_free(&slug, id, &taken), self.next_competition_order()))
+    }
+
+    // What a competition's rules are when it is added and `said` is what was said of them. Only a
+    // competition in a sport with world rankings, not played under handicap and not allowing
+    // drawn games, counts towards them, and does unless it is said not to. Saying one counts
+    // when it cannot is refused rather than quietly undone, since whoever said so meant
+    // something the competition cannot be.
+    fn rules_for(
+        &self,
+        said: Option<&CompetitionRulesSaid>,
+    ) -> Result<CompetitionRules, TournamentError> {
+        let sport = self.sport();
+        let handicap = said.and_then(|said| said.handicap).unwrap_or(false);
+        let draws_allowed = said.and_then(|said| said.draws_allowed).unwrap_or(false);
+        let has_rankings = sport.counts_towards_world_rankings();
+        let counting = said.and_then(|said| said.world_rankings);
+        if counting == Some(true) && !has_rankings {
+            return Err(TournamentError::NoWorldRankings);
+        }
+        if counting == Some(true) && handicap {
+            return Err(TournamentError::HandicapInWorldRankings);
+        }
+        // Nor does a drawn one say who is better.
+        if counting == Some(true) && draws_allowed {
+            return Err(TournamentError::DrawsInWorldRankings);
+        }
+        let advantage = said.and_then(|said| said.advantage).unwrap_or(false);
+        if advantage && sport != Sport::GOLF_CROQUET {
+            return Err(TournamentError::AdvantageNotGolfCroquet);
+        }
+        // Each player's handicap is what their target is looked up from, so the handicaps are
+        // already counted in the targets, and playing with them as well would count them twice.
+        if advantage && handicap {
+            return Err(TournamentError::AdvantageWithHandicap);
+        }
+        // Its players have different targets, so a result says nothing of who is better.
+        if counting == Some(true) && advantage {
+            return Err(TournamentError::AdvantageInWorldRankings);
+        }
+        let maximum_hoops = match said.map(|said| &said.maximum_hoops) {
+            None | Some(Maybe::Absent) => Some(f64::from(sport.usual_maximum_hoops())),
+            Some(Maybe::Null) => None,
+            Some(Maybe::Value(most)) => {
+                if !most.is_finite() || most.fract() != 0.0 || *most < 1.0 {
+                    return Err(TournamentError::MaximumHoopsInvalid);
+                }
+                Some(*most)
+            }
+        };
+        Ok(CompetitionRules {
+            handicap,
+            draws_allowed,
+            world_rankings: counting
+                .unwrap_or(has_rankings && !handicap && !draws_allowed && !advantage),
+            maximum_hoops,
+            advantage,
+        })
+    }
+
+    // What the rules of `found` are once it is updated and `said` is what the update says of
+    // them. Where the update says no rules at all, they are as they were. Where it says any, every
+    // rule is settled as adding a competition settles it, so one the update leaves unsaid takes
+    // its default, not the value it had: as the old site settles them.
+    //
+    // Whether it is Advantage is not changed once the competition has a game kept, archived or
+    // withdrawn included: a game of one is kept as a scoring fraction and a game of the other as
+    // typed points, and neither can be read as the other. A change to nothing else is not
+    // refused for it.
+    fn rules_to_update(
+        &self,
+        found: &CompetitionInTournament,
+        said: Option<&CompetitionRulesSaid>,
+        has_games: bool,
+    ) -> Result<CompetitionRules, TournamentError> {
+        let settled = match said {
+            None => found.rules.clone(),
+            Some(said) => self.rules_for(Some(said))?,
+        };
+        if has_games && settled.advantage != found.rules.advantage {
+            return Err(TournamentError::AdvantageHasGames);
+        }
+        Ok(settled)
+    }
+
+    // The competition `id`, once it is known that it may be updated as the kind `kind` says and
+    // called `name`.
+    fn competition_to_update(
+        &self,
+        id: &CompetitionId,
+        kind: Kind,
+        name: &CompetitionName,
+    ) -> Result<&CompetitionInTournament, TournamentError> {
+        self.refuse_once_archived()?;
+        let found = self.competition_found(id)?;
+        if Kind::of(&found.shape) != kind {
+            return Err(kind.not_a());
+        }
+        if found.reference.archived() {
+            return Err(TournamentError::CompetitionArchived);
+        }
+        self.refuse_a_competition_name_taken(id, name)?;
+        Ok(found)
+    }
+
+    /// That a block called `name`, the best of `best_of`, was added, played in `rounds`. Its
+    /// players level on matches won are told apart by `tie_break`, and by what a block goes by
+    /// unless it is told otherwise where none is said.
+    ///
+    /// # Errors
+    ///
+    /// `Tournament.NotAManager` unless `by` may manage it, `Tournament.Archived` once it is
+    /// archived, `Tournament.PlayedByTeams` where it is played by teams,
+    /// `Tournament.CompetitionAlreadyAdded` where another has the id,
+    /// `Tournament.CompetitionNameTaken` where another has the name, and whatever its rules
+    /// refuse.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a name that passes makes a slug, and what is recorded is what a
+    /// tournament can apply.
+    #[allow(clippy::too_many_arguments)]
+    pub fn add_block(
+        &mut self,
+        id: &CompetitionId,
+        name: &CompetitionName,
+        best_of: BestOf,
+        rounds: Rounds,
+        rules: Option<&CompetitionRulesSaid>,
+        tie_break: Option<TieBreak>,
+        by: &Asker,
+        at: ReadOnlyDate,
+    ) -> Result<(), TournamentError> {
+        self.refuse_unless_manager(by)?;
+        let (slug, order) = self.place_for(id, name)?;
+        let settled = self.rules_for(rules)?;
+        self.record(Event::BlockAdded(BlockAdded {
+            created_by: by.account().to_string(),
+            occurred_at: at.to_iso_string(),
+            competition_id: id.to_string(),
+            name: name.to_string(),
+            slug: slug.to_string(),
+            order: Number::from(order),
+            best_of: Number::from(best_of.count()),
+            rounds: Number::from(rounds.count()),
+            handicap: settled.handicap,
+            draws_allowed: settled.draws_allowed,
+            world_rankings: settled.world_rankings,
+            tie_break: tie_break.unwrap_or(TieBreak::UNLESS_TOLD).code().to_owned(),
+            maximum_hoops: maximum_hoops_written(settled.maximum_hoops),
+            advantage: Some(settled.advantage),
+        }));
+        Ok(())
+    }
+
+    /// That a knockout called `name`, with a draw of `draw`'s shape, was added.
+    ///
+    /// # Errors
+    ///
+    /// As `add_block`.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: see `add_block`.
+    pub fn add_knockout(
+        &mut self,
+        id: &CompetitionId,
+        name: &CompetitionName,
+        draw: &KnockoutDraw,
+        rules: Option<&CompetitionRulesSaid>,
+        by: &Asker,
+        at: ReadOnlyDate,
+    ) -> Result<(), TournamentError> {
+        self.refuse_unless_manager(by)?;
+        let (slug, order) = self.place_for(id, name)?;
+        let settled = self.rules_for(rules)?;
+        self.record(Event::KnockoutAdded(KnockoutAdded {
+            created_by: by.account().to_string(),
+            occurred_at: at.to_iso_string(),
+            competition_id: id.to_string(),
+            name: name.to_string(),
+            slug: slug.to_string(),
+            losers_of_competition_id: None,
+            order: Number::from(order),
+            places: Number::from(draw.places()),
+            losers_of_round: None,
+            handicap: settled.handicap,
+            draws_allowed: settled.draws_allowed,
+            world_rankings: settled.world_rankings,
+            rounds: draw
+                .rounds()
+                .iter()
+                .map(|round| Number::from(round.count()))
+                .collect(),
+            maximum_hoops: maximum_hoops_written(settled.maximum_hoops),
+            advantage: Some(settled.advantage),
+        }));
+        Ok(())
+    }
+
+    /// That a knockout called `name` was added to take the losers of the round `round` of the
+    /// knockout `from`, the first round being 0 and the final not one that has losers to send
+    /// on. It has a place for each match of that round, every round of it the best of 1. It is
+    /// played and counted as the knockout it takes losers from when no rules are said. Where
+    /// rules are said, they are said whole, as an added competition's are, and one left unsaid
+    /// takes its default rather than its source's value: the old site settles them so, and a
+    /// handicap knockout's losers play with handicaps only where the rules say so.
+    ///
+    /// # Errors
+    ///
+    /// As `add_block`, and `Tournament.NoSuchCompetition`, `Tournament.NotAKnockout`,
+    /// `Tournament.CompetitionArchived` and `Tournament.NoSuchRound` for what it takes losers
+    /// from.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: see `add_block`.
+    #[allow(clippy::too_many_arguments)]
+    pub fn add_losers_knockout(
+        &mut self,
+        id: &CompetitionId,
+        name: &CompetitionName,
+        from: &CompetitionId,
+        round: f64,
+        rules: Option<&CompetitionRulesSaid>,
+        by: &Asker,
+        at: ReadOnlyDate,
+    ) -> Result<(), TournamentError> {
+        self.refuse_unless_manager(by)?;
+        let source = self.competition_found(from)?;
+        let CompetitionShape::Knockout { draw, .. } = &source.shape else {
+            return Err(TournamentError::NotAKnockout);
+        };
+        if source.reference.archived() {
+            return Err(TournamentError::CompetitionArchived);
+        }
+        // The round is a whole number of the knockout's rounds before its last, as the old site
+        // asks it, so a fraction is no round at all rather than being cut to one.
+        let last = draw.rounds().len().saturating_sub(1);
+        #[allow(clippy::cast_precision_loss)]
+        if round.fract() != 0.0 || round < 0.0 || round >= last as f64 {
+            return Err(TournamentError::NoSuchRound);
+        }
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let index = round as u32;
+        let places = draw.places() >> (index + 1);
+        let (source_rules, rounds_of_losers) = (source.rules.clone(), places.trailing_zeros());
+        let (slug, order) = self.place_for(id, name)?;
+        let said = rules
+            .cloned()
+            .unwrap_or_else(|| CompetitionRulesSaid::of(&source_rules));
+        let settled = self.rules_for(Some(&said))?;
+        self.record(Event::KnockoutAdded(KnockoutAdded {
+            created_by: by.account().to_string(),
+            occurred_at: at.to_iso_string(),
+            competition_id: id.to_string(),
+            name: name.to_string(),
+            slug: slug.to_string(),
+            losers_of_competition_id: Some(from.to_string()),
+            order: Number::from(order),
+            places: Number::from(places),
+            losers_of_round: Some(Number::from(index)),
+            handicap: settled.handicap,
+            draws_allowed: settled.draws_allowed,
+            world_rankings: settled.world_rankings,
+            rounds: (0..rounds_of_losers).map(|_| Number::from(1)).collect(),
+            maximum_hoops: maximum_hoops_written(settled.maximum_hoops),
+            advantage: Some(settled.advantage),
+        }));
+        Ok(())
+    }
+
+    /// That a Swiss called `name`, the best of `best_of`, was added.
+    ///
+    /// # Errors
+    ///
+    /// As `add_block`.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: see `add_block`.
+    pub fn add_swiss(
+        &mut self,
+        id: &CompetitionId,
+        name: &CompetitionName,
+        best_of: BestOf,
+        rules: Option<&CompetitionRulesSaid>,
+        by: &Asker,
+        at: ReadOnlyDate,
+    ) -> Result<(), TournamentError> {
+        self.refuse_unless_manager(by)?;
+        let (slug, order) = self.place_for(id, name)?;
+        let settled = self.rules_for(rules)?;
+        self.record(Event::SwissAdded(SwissAdded {
+            created_by: by.account().to_string(),
+            occurred_at: at.to_iso_string(),
+            competition_id: id.to_string(),
+            name: name.to_string(),
+            slug: slug.to_string(),
+            order: Number::from(order),
+            best_of: Number::from(best_of.count()),
+            handicap: settled.handicap,
+            draws_allowed: settled.draws_allowed,
+            world_rankings: settled.world_rankings,
+            maximum_hoops: maximum_hoops_written(settled.maximum_hoops),
+            advantage: Some(settled.advantage),
+        }));
+        Ok(())
+    }
+
+    /// That the block `id` is now called `name`, is the best of `best_of` and is played in
+    /// `rounds`. Its slug and its order are kept, and so is its tie break where `tie_break`
+    /// says none. An update that changes nothing records nothing.
+    ///
+    /// # Errors
+    ///
+    /// `Tournament.NotAManager` unless `by` may manage it, `Tournament.Archived` once it is
+    /// archived, `Tournament.NoSuchCompetition`, `Tournament.NotABlock`,
+    /// `Tournament.CompetitionArchived`, `Tournament.CompetitionNameTaken`, and whatever its
+    /// rules refuse.
+    #[allow(clippy::too_many_arguments)]
+    pub fn update_block(
+        &mut self,
+        id: &CompetitionId,
+        name: &CompetitionName,
+        best_of: BestOf,
+        rounds: Rounds,
+        has_games: bool,
+        rules: Option<&CompetitionRulesSaid>,
+        tie_break: Option<TieBreak>,
+        by: &Asker,
+        at: ReadOnlyDate,
+    ) -> Result<(), TournamentError> {
+        self.refuse_unless_manager(by)?;
+        let found = self.competition_to_update(id, Kind::Block, name)?;
+        let CompetitionShape::Block {
+            best_of: was_best_of,
+            rounds: was_rounds,
+            tie_break: was_tie_break,
+        } = found.shape
+        else {
+            return Ok(());
+        };
+        let settled = self.rules_to_update(found, rules, has_games)?;
+        let settled_tie_break = tie_break.unwrap_or(was_tie_break);
+        if found.reference.name() == name
+            && was_best_of == best_of
+            && was_rounds == rounds
+            && was_tie_break == settled_tie_break
+            && found.rules == settled
+        {
+            return Ok(());
+        }
+        self.record(Event::BlockUpdated(BlockUpdated {
+            created_by: by.account().to_string(),
+            occurred_at: at.to_iso_string(),
+            competition_id: id.to_string(),
+            name: name.to_string(),
+            best_of: Number::from(best_of.count()),
+            rounds: Number::from(rounds.count()),
+            handicap: settled.handicap,
+            draws_allowed: settled.draws_allowed,
+            world_rankings: settled.world_rankings,
+            tie_break: settled_tie_break.code().to_owned(),
+            maximum_hoops: maximum_hoops_written(settled.maximum_hoops),
+            advantage: Some(settled.advantage),
+        }));
+        Ok(())
+    }
+
+    /// That the knockout `id` is now called `name` and has a draw of `draw`'s shape. A draw can
+    /// be changed after games are played in it, but not so as to move a player who has games,
+    /// nor so as to make a round with a decided match a shorter best-of, nor so as to change a
+    /// round when a game has been played in a later one: the players of a later round are
+    /// whoever won the matches before it. Where each player is in the draw, and which rounds
+    /// have been played, are not the tournament's to know, so whatever asks says.
+    ///
+    /// # Errors
+    ///
+    /// As `update_block` for who asks and what it is, and what the draw may not be changed to.
+    #[allow(clippy::too_many_arguments)]
+    pub fn update_knockout(
+        &mut self,
+        id: &CompetitionId,
+        name: &CompetitionName,
+        draw: &KnockoutDraw,
+        moves_a_player_with_games: bool,
+        played: &KnockoutRoundsPlayed,
+        has_games: bool,
+        rules: Option<&CompetitionRulesSaid>,
+        by: &Asker,
+        at: ReadOnlyDate,
+    ) -> Result<(), TournamentError> {
+        self.refuse_unless_manager(by)?;
+        let found = self.competition_to_update(id, Kind::Knockout, name)?;
+        let CompetitionShape::Knockout {
+            draw: was_draw,
+            losers_of,
+        } = &found.shape
+        else {
+            return Ok(());
+        };
+        let draw_changed = was_draw != draw;
+        // The knockouts that take its losers have a place for each match of the round they take
+        // them from, which a draw of another size would change.
+        if draw.places() != was_draw.places()
+            && self.state().competitions.iter().any(|other| {
+                matches!(&other.shape, CompetitionShape::Knockout { losers_of: Some(taking), .. }
+                    if taking.competition_id == *id)
+            })
+        {
+            return Err(TournamentError::KnockoutHasLosersKnockouts);
+        }
+        // Its places are however many lose the round it takes the losers of.
+        if losers_of.is_some() && draw.places() != was_draw.places() {
+            return Err(TournamentError::LosersKnockoutPlacesFixed);
+        }
+        if draw_changed && moves_a_player_with_games {
+            return Err(TournamentError::KnockoutPlayerHasGames);
+        }
+        // Decided first: a round that was shortened under a decided match is the more specific
+        // thing to tell whoever asked.
+        for (round, was) in was_draw.rounds().iter().enumerate() {
+            let Some(now) = draw.rounds().get(round) else {
+                continue;
+            };
+            if now != was
+                && now.count() < was.count()
+                && played.rounds_with_decided_match.contains(&(round as u64))
+            {
+                return Err(TournamentError::KnockoutRoundHasDecidedMatch);
+            }
+        }
+        for (round, was) in was_draw.rounds().iter().enumerate() {
+            let Some(now) = draw.rounds().get(round) else {
+                continue;
+            };
+            if now != was
+                && played
+                    .rounds_with_games
+                    .iter()
+                    .any(|later| *later > round as u64)
+            {
+                return Err(TournamentError::KnockoutLaterRoundHasGames);
+            }
+        }
+        let settled = self.rules_to_update(found, rules, has_games)?;
+        if found.reference.name() == name && !draw_changed && found.rules == settled {
+            return Ok(());
+        }
+        self.record(Event::KnockoutUpdated(KnockoutUpdated {
+            created_by: by.account().to_string(),
+            occurred_at: at.to_iso_string(),
+            competition_id: id.to_string(),
+            name: name.to_string(),
+            places: Number::from(draw.places()),
+            handicap: settled.handicap,
+            draws_allowed: settled.draws_allowed,
+            world_rankings: settled.world_rankings,
+            rounds: draw
+                .rounds()
+                .iter()
+                .map(|round| Number::from(round.count()))
+                .collect(),
+            maximum_hoops: maximum_hoops_written(settled.maximum_hoops),
+            advantage: Some(settled.advantage),
+        }));
+        Ok(())
+    }
+
+    /// That the Swiss `id` is now called `name` and is the best of `best_of`. Its slug and its
+    /// order are kept. An update that changes nothing records nothing.
+    ///
+    /// # Errors
+    ///
+    /// As `update_block`, with `Tournament.NotASwiss`.
+    #[allow(clippy::too_many_arguments)]
+    pub fn update_swiss(
+        &mut self,
+        id: &CompetitionId,
+        name: &CompetitionName,
+        best_of: BestOf,
+        has_games: bool,
+        rules: Option<&CompetitionRulesSaid>,
+        by: &Asker,
+        at: ReadOnlyDate,
+    ) -> Result<(), TournamentError> {
+        self.refuse_unless_manager(by)?;
+        let found = self.competition_to_update(id, Kind::Swiss, name)?;
+        let CompetitionShape::Swiss { best_of: was } = found.shape else {
+            return Ok(());
+        };
+        let settled = self.rules_to_update(found, rules, has_games)?;
+        if found.reference.name() == name && was == best_of && found.rules == settled {
+            return Ok(());
+        }
+        self.record(Event::SwissUpdated(SwissUpdated {
+            created_by: by.account().to_string(),
+            occurred_at: at.to_iso_string(),
+            competition_id: id.to_string(),
+            name: name.to_string(),
+            best_of: Number::from(best_of.count()),
+            handicap: settled.handicap,
+            draws_allowed: settled.draws_allowed,
+            world_rankings: settled.world_rankings,
+            maximum_hoops: maximum_hoops_written(settled.maximum_hoops),
+            advantage: Some(settled.advantage),
+        }));
+        Ok(())
+    }
+
+    // What an archived competition called `name` is renamed to: the name with the first number
+    // from 1 after it that no competition has, archived or not, so that a number is never given
+    // twice. The first unused number and not one more than the highest, so that a number left
+    // free by a competition that was renamed is used again.
+    fn name_freed_for(&self, name: &CompetitionName) -> String {
+        let taken: Vec<String> = self
+            .state()
+            .competitions
+            .iter()
+            .map(|competition| competition.reference.name().to_string())
+            .collect();
+        (1..)
+            .map(|number| {
+                name.numbered(number)
+                    .expect("a number that is not too large fits a name")
+                    .to_string()
+            })
+            .find(|candidate| !taken.iter().any(|other| same_name(other, candidate)))
+            .expect("some number is free")
+    }
+
+    /// That the competition `id` is set aside. A block, a knockout or a Swiss is, whether or not
+    /// it has games: they are kept with it, and come back when it is restored. It is out of the
+    /// way, so it is put last, given a step more than the highest order there is, and keeps that
+    /// order if it is restored. It is renamed with a number after its name, so that the name is
+    /// free for the competition that was meant. Archiving one that is archived records nothing.
+    ///
+    /// # Errors
+    ///
+    /// `Tournament.NotAManager` unless `by` may manage it, `Tournament.Archived` once it is
+    /// archived, `Tournament.NoSuchCompetition`, and
+    /// `Tournament.KnockoutHasLosersKnockoutsInUse` where a knockout in use takes its losers.
+    pub fn archive_competition(
+        &mut self,
+        id: &CompetitionId,
+        by: &Asker,
+        at: ReadOnlyDate,
+    ) -> Result<(), TournamentError> {
+        self.refuse_unless_manager(by)?;
+        self.refuse_once_archived()?;
+        let found = self.competition_found(id)?;
+        if found.reference.archived() {
+            return Ok(());
+        }
+        // A knockout in use takes its losers from this one, and would be left waiting on them
+        // for good.
+        if self.state().competitions.iter().any(|other| {
+            !other.reference.archived()
+                && matches!(&other.shape, CompetitionShape::Knockout { losers_of: Some(taking), .. }
+                    if taking.competition_id == *id)
+        }) {
+            return Err(TournamentError::KnockoutHasLosersKnockoutsInUse);
+        }
+        let renamed = self.name_freed_for(found.reference.name());
+        self.record(Event::CompetitionArchived(CompetitionArchived {
+            created_by: by.account().to_string(),
+            occurred_at: at.to_iso_string(),
+            competition_id: id.to_string(),
+            name: Some(renamed),
+            order: Number::from(self.next_competition_order()),
+        }));
+        Ok(())
+    }
+
+    /// That the competition `id` is moved a place among those not archived: up to just before
+    /// the one above it, or down to just after the one below. It is given the order halfway
+    /// between the two it now comes between, rounded down, and nothing else moves. Put first, it
+    /// is given half the order of the one it comes before, and put last, a step more than the
+    /// highest order there is.
+    ///
+    /// An archived competition keeps its order and still counts, so the room between two
+    /// competitions ends at one lying between them. Where there is no whole number left in the
+    /// room, every competition is spaced out again first, a step apart in the order they are in.
+    /// Moving the first up or the last down records nothing, since there is nowhere for it to
+    /// go.
+    ///
+    /// # Errors
+    ///
+    /// As `archive_competition`, and `Tournament.CompetitionArchived` for an archived
+    /// competition.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: once the competitions are spaced out there is room to move into.
+    pub fn move_competition(
+        &mut self,
+        id: &CompetitionId,
+        direction: Direction,
+        by: &Asker,
+        at: ReadOnlyDate,
+    ) -> Result<(), TournamentError> {
+        self.refuse_unless_manager(by)?;
+        self.refuse_once_archived()?;
+        if self.competition_found(id)?.reference.archived() {
+            return Err(TournamentError::CompetitionArchived);
+        }
+        let in_use: Vec<&CompetitionInTournament> = self
+            .competitions_by_order()
+            .into_iter()
+            .filter(|competition| !competition.reference.archived())
+            .collect();
+        let place = in_use
+            .iter()
+            .position(|competition| competition.reference.id() == id)
+            .expect("a competition there is, not archived, is in use");
+        let passed = match direction {
+            Direction::Up => place.checked_sub(1),
+            Direction::Down => place.checked_add(1),
+        }
+        .and_then(|index| in_use.get(index))
+        .map(|competition| competition.reference.id().clone());
+        let Some(passed) = passed else {
+            return Ok(());
+        };
+        let order_past_passed = |tournament: &Self| {
+            let all = tournament.competitions_by_order();
+            let orders: Vec<i64> = all
+                .iter()
+                .map(|competition| competition.reference.order())
+                .collect();
+            let at = all
+                .iter()
+                .position(|competition| *competition.reference.id() == passed)
+                .expect("the competition passed is one of the competitions");
+            order_past(&orders, at, direction)
+        };
+        let mut order = order_past_passed(self);
+        if order.is_none() {
+            let competition_ids = self
+                .competitions_by_order()
+                .iter()
+                .map(|competition| competition.reference.id().to_string())
+                .collect();
+            self.record(Event::CompetitionsSpacedOut(CompetitionsSpacedOut {
+                created_by: by.account().to_string(),
+                occurred_at: at.to_iso_string(),
+                competition_ids,
+            }));
+            order = order_past_passed(self);
+        }
+        let order = order.expect("spaced out, there is room to move into");
+        self.record(Event::CompetitionMoved(CompetitionMoved {
+            created_by: by.account().to_string(),
+            occurred_at: at.to_iso_string(),
+            competition_id: id.to_string(),
+            order: Number::from(order),
+        }));
+        Ok(())
+    }
+
+    /// That the archived competition `id` is restored. One that is not records nothing.
+    ///
+    /// # Errors
+    ///
+    /// As `archive_competition`, and `Tournament.LosersKnockoutSourceArchived` for a knockout
+    /// whose losers come from one that is archived.
+    pub fn restore_competition(
+        &mut self,
+        id: &CompetitionId,
+        by: &Asker,
+        at: ReadOnlyDate,
+    ) -> Result<(), TournamentError> {
+        self.refuse_unless_manager(by)?;
+        self.refuse_once_archived()?;
+        let found = self.competition_found(id)?;
+        if !found.reference.archived() {
+            return Ok(());
+        }
+        // A losers knockout waits on the knockout it takes losers from, which an archived one no
+        // longer plays.
+        if let CompetitionShape::Knockout {
+            losers_of: Some(taking),
+            ..
+        } = &found.shape
+            && self
+                .competition_found(&taking.competition_id)?
+                .reference
+                .archived()
+        {
+            return Err(TournamentError::LosersKnockoutSourceArchived);
+        }
+        self.record(Event::CompetitionRestored(CompetitionRestored {
+            created_by: by.account().to_string(),
+            occurred_at: at.to_iso_string(),
+            competition_id: id.to_string(),
+        }));
         Ok(())
     }
 
