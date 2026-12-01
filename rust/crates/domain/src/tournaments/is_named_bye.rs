@@ -1,6 +1,6 @@
 //! Whether a name names a bye rather than a person.
 
-use crate::common::trim::trim;
+use crate::text::trim;
 
 // What follows "bye" in a number the old sites' managers numbered theirs by: a space or a hyphen
 // and digits, or a space and digits in brackets.

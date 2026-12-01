@@ -32,4 +32,5 @@ pub mod tournament_format;
 pub mod tournament_formats;
 pub mod tournament_name;
 pub mod tournament_subtitle;
+pub mod website;
 pub mod world_ranking_name;

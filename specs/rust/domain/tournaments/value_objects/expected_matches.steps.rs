@@ -1,10 +1,10 @@
 // The steps of expected_matches.feature, carried out against
 // rust/crates/domain/src/tournaments/value_objects/expected_matches.rs. Not a harness of cargo's: cucumber reads the feature
 // and calls these, and there are no tests besides (AI.md section 1).
-use croquetscores_domain::common::validation::{Code, ValidationError};
 use croquetscores_domain::tournaments::value_objects::expected_matches::{
     ExpectedMatches, ExpectedMatchesCode,
 };
+use croquetscores_domain::validation::{Code, ValidationError};
 use cucumber::{World, given, then, when};
 
 type Made = Result<ExpectedMatches, ValidationError<ExpectedMatchesCode>>;

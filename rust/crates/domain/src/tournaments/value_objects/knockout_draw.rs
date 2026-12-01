@@ -3,8 +3,9 @@
 //! go, are the draw's own and not its shape's.
 
 use super::best_of::{BestOf, BestOfCode};
-use crate::common::numbers::is_safe_integer;
-use crate::common::validation::{Code, Field, FieldRule, SpanningRule, ValidationError, Validator};
+use crate::validation::{
+    Code, Field, FieldRule, SpanningRule, ValidationError, Validator, is_safe_integer,
+};
 
 const FEWEST_PLACES: f64 = 2.0;
 

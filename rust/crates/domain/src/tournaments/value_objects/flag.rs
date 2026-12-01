@@ -7,9 +7,9 @@
 
 use std::fmt;
 
-use crate::common::trim::trim;
-use crate::common::unicode::case::lowercase;
-use crate::common::validation::{Code, Field, FieldRule, ValidationError, Validator};
+use crate::text::trim;
+use crate::text::unicode::case::lowercase;
+use crate::validation::{Code, Field, FieldRule, ValidationError, Validator};
 
 /// What a flag's rules read.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

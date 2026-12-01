@@ -9,7 +9,7 @@
 //! There is no making a tie break of any other code, so a code that is none of the three
 //! is refused rather than taken as the nearest.
 
-use crate::common::validation::{Code, Field, FieldRule, ValidationError, Validator};
+use crate::validation::{Code, Field, FieldRule, ValidationError, Validator};
 
 /// The one thing a tie break is made of, which its rules read.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

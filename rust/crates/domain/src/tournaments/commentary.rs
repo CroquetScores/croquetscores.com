@@ -9,21 +9,25 @@
 //! title or add, edit or delete a comment in it. Whether its tournament is archived it
 //! does not know, and whatever asks has asked the tournament first.
 
+mod comment_id;
+mod id;
+
+pub use comment_id::{CommentId, CommentKind};
+pub use id::{CommentaryId, CommentaryKind};
+
 use std::fmt;
 
-use crate::accounts::account_id::AccountId;
-use crate::common::aggregate_root::{AggregateRoot, State};
-use crate::common::read_only_date::ReadOnlyDate;
-use crate::common::slug::Slug;
-use crate::common::unicode::case::lowercase;
+use crate::accounts::account::AccountId;
+use crate::aggregate_root::{AggregateRoot, State};
 use crate::events::{
     CommentaryCommentAdded, CommentaryCommentDeleted, CommentaryCommentEdited, CommentaryStarted,
     CommentaryTitleChanged, Event,
 };
-use crate::tournaments::comment_id::CommentId;
-use crate::tournaments::commentary_id::{CommentaryId, CommentaryKind};
+use crate::read_only_date::ReadOnlyDate;
+use crate::text::Slug;
+use crate::text::unicode::case::lowercase;
 use crate::tournaments::free_slugs::first_free;
-use crate::tournaments::tournament_id::TournamentId;
+use crate::tournaments::tournament::TournamentId;
 use crate::tournaments::value_objects::comment_text::CommentText;
 use crate::tournaments::value_objects::commentary_title::CommentaryTitle;
 

@@ -8,11 +8,9 @@
 
 use std::fmt;
 
-use crate::common::characters_in::characters_in;
-use crate::common::slug::can_make_a_slug;
-use crate::common::trim::trim;
-use crate::common::unicode::case::as_the_old_site_cases;
-use crate::common::validation::{Code, Field, FieldRule, ValidationError, Validator};
+use crate::text::unicode::case::as_the_old_site_cases;
+use crate::text::{can_make_a_slug, characters_in, trim};
+use crate::validation::{Code, Field, FieldRule, ValidationError, Validator};
 
 const FEWEST_CHARACTERS: usize = 3;
 const MOST_CHARACTERS: usize = 254;

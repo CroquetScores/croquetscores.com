@@ -4,12 +4,12 @@
 // and what it is, is said in more than one of them, and a step is defined once. Not a harness of
 // cargo's: cucumber reads the features and calls these, and there are no tests besides (AI.md
 // section 1).
+#[path = "../../support/aggregate_features.rs"]
+mod aggregate_features;
 use std::collections::hash_map::DefaultHasher;
 use std::hash::{Hash, Hasher};
 
-use croquetscores_domain::accounts::account::{Account, AccountError};
-use croquetscores_domain::accounts::account_id::AccountId;
-use croquetscores_domain::accounts::api_key_id::ApiKeyId;
+use croquetscores_domain::accounts::account::{Account, AccountError, AccountId, ApiKeyId};
 use croquetscores_domain::accounts::asker::Asker;
 use croquetscores_domain::accounts::value_objects::api_key_label::ApiKeyLabel;
 use croquetscores_domain::accounts::value_objects::api_key_limits::ApiKeyLimits;
@@ -17,13 +17,13 @@ use croquetscores_domain::accounts::value_objects::api_key_scope::ApiKeyScope;
 use croquetscores_domain::accounts::value_objects::email_address::EmailAddress;
 use croquetscores_domain::accounts::value_objects::person_name::PersonName;
 use croquetscores_domain::accounts::value_objects::role::Role;
-use croquetscores_domain::common::read_only_date::ReadOnlyDate;
 use croquetscores_domain::events::{
     AccountBroughtOver, AccountForgotten, AccountRegistered, ApiKeyCreated, ApiKeyLimitsChanged,
     ApiKeyRevoked, EmailAddressChangeAsked, EmailAddressChanged, EmailAddressConfirmed, Event,
     GoogleAccountLinked, NameChanged, Number, PasswordHashedAgain, PasswordSet, RoleAdded,
     RoleRemoved,
 };
+use croquetscores_domain::read_only_date::ReadOnlyDate;
 use cucumber::{World, given, then, when};
 
 // What a scenario that does not say is confirmed as, confirmed with and brought over with: what
@@ -1136,11 +1136,20 @@ fn it_is_refused_for_breaking(world: &mut Accounts, code: String) {
 }
 
 fn main() {
-    // Run to the end and say what happened, and fail when a step has no
-    // definition, since a scenario that quietly did nothing would read as one
-    // that passed.
-    futures::executor::block_on(Accounts::cucumber().fail_on_skipped().run_and_exit(concat!(
+    // Run to the end and say what happened, and fail when a step has no definition, since a
+    // scenario that quietly did nothing would read as one that passed. The features run are the
+    // aggregate's, as `aggregate_features` chooses them.
+    let features = concat!(
         env!("CARGO_MANIFEST_DIR"),
         "/../../../specs/rust/domain/accounts/account"
-    )));
+    );
+    futures::executor::block_on(Accounts::cucumber().fail_on_skipped().filter_run_and_exit(
+        features,
+        |feature, _, _| {
+            feature
+                .path
+                .as_deref()
+                .is_some_and(|path| aggregate_features::is_the_aggregates(path, file!()))
+        },
+    ));
 }

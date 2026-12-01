@@ -1,7 +1,7 @@
 // The steps of forgotten_account.feature, carried out against
 // rust/crates/domain/src/accounts/forgotten_account.rs. Not a harness of cargo's: cucumber reads
 // the feature and calls these, and there are no tests besides (AI.md section 1).
-use croquetscores_domain::accounts::account_id::AccountId;
+use croquetscores_domain::accounts::account::AccountId;
 use croquetscores_domain::accounts::forgotten_account::{
     forgotten_api_key_label_of, forgotten_email_address_of, forgotten_google_subject_of,
     forgotten_name_of,

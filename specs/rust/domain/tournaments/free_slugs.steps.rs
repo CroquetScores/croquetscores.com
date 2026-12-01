@@ -2,9 +2,9 @@
 // rust/crates/domain/src/tournaments/free_slugs.rs. Not a harness of cargo's:
 // cucumber reads the feature and calls these, and there are no tests besides (AI.md
 // section 1).
-use croquetscores_domain::common::slug::Slug;
+use croquetscores_domain::text::Slug;
 use croquetscores_domain::tournaments::free_slugs::{first_free, slugs_for};
-use croquetscores_domain::tournaments::manager_note_id::ManagerNoteId;
+use croquetscores_domain::tournaments::manager_note::ManagerNoteId;
 use cucumber::{World, given, then, when};
 
 #[derive(Debug, Default, World)]

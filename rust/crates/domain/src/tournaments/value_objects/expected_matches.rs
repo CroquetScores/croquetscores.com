@@ -2,8 +2,7 @@
 //! how far through it is. It is a limit on the matches the test starts: a game that would
 //! start another is refused, while those started are played out to their best-of.
 
-use crate::common::numbers::is_safe_integer;
-use crate::common::validation::{Code, Field, FieldRule, ValidationError, Validator};
+use crate::validation::{Code, Field, FieldRule, ValidationError, Validator, is_safe_integer};
 
 /// The one thing a number of matches is made of, which its rules read.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

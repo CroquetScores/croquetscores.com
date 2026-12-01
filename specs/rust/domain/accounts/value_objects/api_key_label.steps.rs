@@ -3,7 +3,7 @@
 // cargo's: cucumber reads the feature and calls these, and there are no tests besides
 // (AI.md section 1).
 use croquetscores_domain::accounts::value_objects::api_key_label::{ApiKeyLabel, ApiKeyLabelCode};
-use croquetscores_domain::common::validation::{Code, ValidationError};
+use croquetscores_domain::validation::{Code, ValidationError};
 use cucumber::{World, then, when};
 
 #[path = "../../support/unescape.rs"]

@@ -10,17 +10,20 @@
 //! each change gives the team as it is afterwards, and asking for what it already is gives it
 //! back as it is. Two teams are the same team when their ids are.
 
+mod id;
+
+pub use id::{TeamId, TeamKind};
+
 use std::fmt;
 
-use super::team_id::TeamId;
 use super::team_player::TeamPlayer;
 use super::value_objects::flag::Flag;
 use super::value_objects::flags::Flags;
 use super::value_objects::team_name::{TeamName, TeamNameCode};
 use super::value_objects::team_short_name::{TeamShortName, TeamShortNameCode};
-use crate::common::orders::{OrderError, check_order};
-use crate::common::slug::Slug;
-use crate::common::validation::{Code, ValidationError};
+use crate::text::Slug;
+use crate::tournaments::orders::{OrderError, check_order};
+use crate::validation::{Code, ValidationError};
 
 /// Every rule a team can break, besides those of its name and short name.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

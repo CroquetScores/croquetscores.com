@@ -4,7 +4,7 @@
 use croquetscores_domain::accounts::value_objects::api_key_limits::{
     ApiKeyLimits, ApiKeyLimitsCode,
 };
-use croquetscores_domain::common::validation::{Code, ValidationError};
+use croquetscores_domain::validation::{Code, ValidationError};
 use cucumber::{World, given, then, when};
 
 type Made = Result<ApiKeyLimits, ValidationError<ApiKeyLimitsCode>>;

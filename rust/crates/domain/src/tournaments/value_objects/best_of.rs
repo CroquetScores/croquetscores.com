@@ -2,8 +2,7 @@
 //! shared one each is a result like any other. Whether it has to be odd is for whatever
 //! needs a winner of every match to ask.
 
-use crate::common::numbers::is_safe_integer;
-use crate::common::validation::{Code, Field, FieldRule, ValidationError, Validator};
+use crate::validation::{Code, Field, FieldRule, ValidationError, Validator, is_safe_integer};
 
 /// The one thing a best-of is made of, which its rules read.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

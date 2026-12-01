@@ -5,7 +5,7 @@
 //! forms players already use, and those follow no rule: American 6 Wicket is "a6w", and
 //! Ricochet is "rc".
 
-use crate::common::validation::{Code, Field, FieldRule, ValidationError, Validator};
+use crate::validation::{Code, Field, FieldRule, ValidationError, Validator};
 
 /// The one thing a sport is made of, which its rules read.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

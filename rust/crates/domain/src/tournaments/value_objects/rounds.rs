@@ -1,8 +1,7 @@
 //! How many rounds a block is played in: how many matches of its best-of each pair of
 //! its players play. Every block says; a block played once is a block played in 1.
 
-use crate::common::numbers::is_safe_integer;
-use crate::common::validation::{Code, Field, FieldRule, ValidationError, Validator};
+use crate::validation::{Code, Field, FieldRule, ValidationError, Validator, is_safe_integer};
 
 /// The one thing a number of rounds is made of, which its rules read.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
