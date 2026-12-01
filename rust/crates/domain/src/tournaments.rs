@@ -13,6 +13,7 @@ pub mod competition_reference;
 pub mod competitions;
 pub mod free_slugs;
 pub mod is_named_bye;
+pub mod knockout_play;
 pub mod manager_note;
 pub mod manager_note_id;
 pub mod team;
