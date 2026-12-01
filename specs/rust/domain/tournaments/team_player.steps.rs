@@ -2,9 +2,8 @@
 // rust/crates/domain/src/tournaments/team_player.rs. Not a harness of cargo's: cucumber reads the
 // feature and calls these, and there are no tests besides (AI.md section 1).
 use croquetscores_domain::common::slug::Slug;
-use croquetscores_domain::tournaments::team_player::TeamPlayerId;
 use croquetscores_domain::tournaments::team_player::{
-    TeamPlayer, TeamPlayerDetails, TeamPlayerError,
+    TeamPlayer, TeamPlayerDetails, TeamPlayerError, TeamPlayerId,
 };
 use cucumber::{World, given, then, when};
 

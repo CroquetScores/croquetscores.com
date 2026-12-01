@@ -2,10 +2,8 @@
 // harness of cargo's: cucumber reads the feature and calls these, and there are no tests besides
 // (AI.md section 1).
 use croquetscores_domain::common::slug::Slug;
-use croquetscores_domain::tournaments::team::TeamId;
-use croquetscores_domain::tournaments::team::{Team, TeamDetails, TeamError};
-use croquetscores_domain::tournaments::team_player::TeamPlayerId;
-use croquetscores_domain::tournaments::team_player::{TeamPlayer, TeamPlayerDetails};
+use croquetscores_domain::tournaments::team::{Team, TeamDetails, TeamError, TeamId};
+use croquetscores_domain::tournaments::team_player::{TeamPlayer, TeamPlayerDetails, TeamPlayerId};
 use cucumber::{World, given, then, when};
 use unicode_normalization::UnicodeNormalization;
 

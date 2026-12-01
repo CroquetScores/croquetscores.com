@@ -1,6 +1,8 @@
 // The steps of the tournament's features, carried out against
 // rust/crates/domain/src/tournaments/tournament.rs. Not a harness of cargo's: cucumber reads
 // the features and calls these, and there are no tests besides (AI.md section 1).
+#[path = "../../support/aggregate_features.rs"]
+mod aggregate_features;
 use std::collections::{HashMap, HashSet};
 
 use croquetscores_domain::accounts::account::AccountId;
@@ -18,19 +20,14 @@ use croquetscores_domain::events::{
     TournamentPlayersSpacedOut,
 };
 use croquetscores_domain::tournaments::competition::CompetitionId;
-use croquetscores_domain::tournaments::team::TeamId;
-use croquetscores_domain::tournaments::team::{Team, TeamDetails};
-use croquetscores_domain::tournaments::team_player::TeamPlayerId;
-use croquetscores_domain::tournaments::team_player::{TeamPlayer, TeamPlayerDetails};
-use croquetscores_domain::tournaments::tournament::TournamentId;
+use croquetscores_domain::tournaments::team::{Team, TeamDetails, TeamId};
+use croquetscores_domain::tournaments::team_player::{TeamPlayer, TeamPlayerDetails, TeamPlayerId};
 use croquetscores_domain::tournaments::tournament::{
     CompetitionInTournament, CompetitionRulesSaid, CompetitionShape, KnockoutRoundsPlayed,
-    TestDetails, TestPlayed,
+    TestDetails, TestPlayed, Tournament, TournamentDetails, TournamentId,
 };
-use croquetscores_domain::tournaments::tournament::{Tournament, TournamentDetails};
-use croquetscores_domain::tournaments::tournament_player::TournamentPlayerId;
 use croquetscores_domain::tournaments::tournament_player::{
-    TournamentPlayer, TournamentPlayerDetails,
+    TournamentPlayer, TournamentPlayerDetails, TournamentPlayerId,
 };
 use croquetscores_domain::tournaments::value_objects::best_of::BestOf;
 use croquetscores_domain::tournaments::value_objects::competition_name::CompetitionName;
@@ -5055,10 +5052,8 @@ fn the_second_test_has_the_slug(world: &mut Tournaments, name: String, slug: Str
 
 fn main() {
     // Run to the end and say what happened, and fail when a step has no definition, since a
-    // scenario that quietly did nothing would read as one that passed. A feature with steps of
-    // its own beside it, as the aggregate's id and value objects have, is run by that target, and
-    // every other feature in this folder and beneath it is the aggregate's. These steps are not
-    // another target's, so a feature named after them is run here and not left to nobody.
+    // scenario that quietly did nothing would read as one that passed. The features run are the
+    // aggregate's, as `aggregate_features` chooses them.
     let features = concat!(
         env!("CARGO_MANIFEST_DIR"),
         "/../../../specs/rust/domain/tournaments/tournament"
@@ -5067,15 +5062,10 @@ fn main() {
         Tournaments::cucumber()
             .fail_on_skipped()
             .filter_run_and_exit(features, |feature, _, _| {
-                feature.path.as_ref().is_some_and(|path| {
-                    let stem = path
-                        .file_stem()
-                        .and_then(|stem| stem.to_str())
-                        .unwrap_or_default();
-                    let steps = path.with_file_name(format!("{stem}.steps.rs"));
-                    !steps.exists()
-                        || steps.file_name() == std::path::Path::new(file!()).file_name()
-                })
+                feature
+                    .path
+                    .as_deref()
+                    .is_some_and(|path| aggregate_features::is_the_aggregates(path, file!()))
             }),
     );
 }

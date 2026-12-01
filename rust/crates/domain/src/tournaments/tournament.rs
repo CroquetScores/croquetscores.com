@@ -51,13 +51,12 @@ use crate::events::{
 };
 use crate::tournaments::competition::CompetitionId;
 use crate::tournaments::free_slugs::{first_free, slugs_for};
-use crate::tournaments::team::TeamId;
-use crate::tournaments::team::{Team, TeamDetails, TeamError};
-use crate::tournaments::team_player::TeamPlayerId;
-use crate::tournaments::team_player::{TeamPlayer, TeamPlayerDetails, TeamPlayerError};
-use crate::tournaments::tournament_player::TournamentPlayerId;
+use crate::tournaments::team::{Team, TeamDetails, TeamError, TeamId};
+use crate::tournaments::team_player::{
+    TeamPlayer, TeamPlayerDetails, TeamPlayerError, TeamPlayerId,
+};
 use crate::tournaments::tournament_player::{
-    TournamentPlayer, TournamentPlayerDetails, TournamentPlayerError,
+    TournamentPlayer, TournamentPlayerDetails, TournamentPlayerError, TournamentPlayerId,
 };
 use crate::tournaments::value_objects::best_of::BestOf;
 use crate::tournaments::value_objects::competition_name::CompetitionName;

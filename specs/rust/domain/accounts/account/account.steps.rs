@@ -4,12 +4,12 @@
 // and what it is, is said in more than one of them, and a step is defined once. Not a harness of
 // cargo's: cucumber reads the features and calls these, and there are no tests besides (AI.md
 // section 1).
+#[path = "../../support/aggregate_features.rs"]
+mod aggregate_features;
 use std::collections::hash_map::DefaultHasher;
 use std::hash::{Hash, Hasher};
 
-use croquetscores_domain::accounts::account::AccountId;
-use croquetscores_domain::accounts::account::ApiKeyId;
-use croquetscores_domain::accounts::account::{Account, AccountError};
+use croquetscores_domain::accounts::account::{Account, AccountError, AccountId, ApiKeyId};
 use croquetscores_domain::accounts::asker::Asker;
 use croquetscores_domain::accounts::value_objects::api_key_label::ApiKeyLabel;
 use croquetscores_domain::accounts::value_objects::api_key_limits::ApiKeyLimits;
@@ -1137,10 +1137,8 @@ fn it_is_refused_for_breaking(world: &mut Accounts, code: String) {
 
 fn main() {
     // Run to the end and say what happened, and fail when a step has no definition, since a
-    // scenario that quietly did nothing would read as one that passed. A feature with steps of
-    // its own beside it, as the aggregate's id and value objects have, is run by that target, and
-    // every other feature in this folder and beneath it is the aggregate's. These steps are not
-    // another target's, so a feature named after them is run here and not left to nobody.
+    // scenario that quietly did nothing would read as one that passed. The features run are the
+    // aggregate's, as `aggregate_features` chooses them.
     let features = concat!(
         env!("CARGO_MANIFEST_DIR"),
         "/../../../specs/rust/domain/accounts/account"
@@ -1148,14 +1146,10 @@ fn main() {
     futures::executor::block_on(Accounts::cucumber().fail_on_skipped().filter_run_and_exit(
         features,
         |feature, _, _| {
-            feature.path.as_ref().is_some_and(|path| {
-                let stem = path
-                    .file_stem()
-                    .and_then(|stem| stem.to_str())
-                    .unwrap_or_default();
-                let steps = path.with_file_name(format!("{stem}.steps.rs"));
-                !steps.exists() || steps.file_name() == std::path::Path::new(file!()).file_name()
-            })
+            feature
+                .path
+                .as_deref()
+                .is_some_and(|path| aggregate_features::is_the_aggregates(path, file!()))
         },
     ));
 }
