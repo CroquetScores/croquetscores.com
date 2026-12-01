@@ -310,6 +310,14 @@ Feature: Changing what a tournament is
       When the tournament is updated
       Then it is refused for breaking "Tournament.PlayedByTeamsFixed"
 
+    Scenario: A Standard tournament with a competition cannot be played by teams
+      Given a stream where a tournament was created in the format "Standard"
+      And the block "Block A" was added to it
+      And the tournament is rebuilt from the stream
+      And the update plays it in the format "Teams"
+      When the tournament is updated
+      Then it is refused for breaking "Tournament.PlayedByTeamsFixed"
+
     Scenario: A tournament played by teams with no teams can be made Standard
       Given a stream where a tournament was created in the format "Teams"
       And the tournament is rebuilt from the stream

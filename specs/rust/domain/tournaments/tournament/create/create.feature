@@ -136,6 +136,10 @@ Feature: Creating a tournament
       When a tournament is created
       Then the tournament has no players
 
+    Scenario: A new tournament has no competitions
+      When a tournament is created
+      Then the tournament has no competitions
+
   Rule: A tournament is played in a sport and a format its website's site offers
 
     Scenario: A croquet sport is accepted on Croquet Scores

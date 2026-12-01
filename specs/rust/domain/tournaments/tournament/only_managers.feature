@@ -36,6 +36,9 @@ Feature: Only a tournament's managers change it
     And the moment 1790416800000 milliseconds after the start of 1970
     And a stream where a tournament was created as "Spring Open"
     And the player "Sam Someone" was added to it
+    And the block "Block A" was added to it
+    And the knockout "Main Event" was added to it
+    And the Swiss "Swiss" was added to it
     And the account "account/9b2f6a4e-1d3c-4e5f-8a7b-6c5d4e3f2a1b" was made a manager of it
     And the account "account/5f0c7a2e-3b1d-4c8e-9f6a-2d4b8e1c7a3f" was made a scorer of it
 
@@ -58,6 +61,16 @@ Feature: Only a tournament's managers change it
         | the player "Sam Someone" is restored                                                 |
         | the player "Sam Someone" is moved up                                                 |
         | the player "Sam Someone" is moved down                                               |
+        | the block "Block B" is added                                                         |
+        | the block "Block A" is updated                                                       |
+        | the knockout "Plate" is added                                                        |
+        | the knockout "Main Event" is updated                                                 |
+        | the Swiss "Swiss B" is added                                                         |
+        | the Swiss "Swiss" is updated                                                         |
+        | the competition "Block A" is archived                                                |
+        | the competition "Block A" is restored                                                |
+        | the competition "Main Event" is moved up                                             |
+        | the competition "Block A" is moved down                                              |
         | the account "account/0d1e2f3a-4b5c-4d6e-8f7a-9b0c1d2e3f4a" is made a manager         |
         | the account "account/9b2f6a4e-1d3c-4e5f-8a7b-6c5d4e3f2a1b" is taken off the managers |
         | the account "account/0d1e2f3a-4b5c-4d6e-8f7a-9b0c1d2e3f4a" is made a scorer          |
@@ -89,6 +102,16 @@ Feature: Only a tournament's managers change it
         | the player "Sam Someone" is restored                                                 |
         | the player "Sam Someone" is moved up                                                 |
         | the player "Sam Someone" is moved down                                               |
+        | the block "Block B" is added                                                         |
+        | the block "Block A" is updated                                                       |
+        | the knockout "Plate" is added                                                        |
+        | the knockout "Main Event" is updated                                                 |
+        | the Swiss "Swiss B" is added                                                         |
+        | the Swiss "Swiss" is updated                                                         |
+        | the competition "Block A" is archived                                                |
+        | the competition "Block A" is restored                                                |
+        | the competition "Main Event" is moved up                                             |
+        | the competition "Block A" is moved down                                              |
         | the account "account/0d1e2f3a-4b5c-4d6e-8f7a-9b0c1d2e3f4a" is made a manager         |
         | the account "account/9b2f6a4e-1d3c-4e5f-8a7b-6c5d4e3f2a1b" is taken off the managers |
         | the account "account/0d1e2f3a-4b5c-4d6e-8f7a-9b0c1d2e3f4a" is made a scorer          |
@@ -142,6 +165,12 @@ Feature: Only a tournament's managers change it
         | the player "Sam Someone" is restored                                                 |
         | the player "Sam Someone" is moved up                                                 |
         | the player "Sam Someone" is moved down                                               |
+        | the block "Block B" is added                                                         |
+        | the block "Block A" is updated                                                       |
+        | the knockout "Plate" is added                                                        |
+        | the Swiss "Swiss B" is added                                                         |
+        | the competition "Block A" is archived                                                |
+        | the competition "Main Event" is moved up                                             |
         | the account "account/0d1e2f3a-4b5c-4d6e-8f7a-9b0c1d2e3f4a" is made a manager         |
         | the account "account/9b2f6a4e-1d3c-4e5f-8a7b-6c5d4e3f2a1b" is taken off the managers |
         | the account "account/0d1e2f3a-4b5c-4d6e-8f7a-9b0c1d2e3f4a" is made a scorer          |
