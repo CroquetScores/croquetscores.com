@@ -260,7 +260,14 @@ Given("emails can be sent again", async function (this: WebWorld) {
   await mkdir(folder);
 });
 
+// A site that is stopped while it is still writing the email it was told to
+// send never finishes it, so the scenario would count one email fewer than the
+// site meant to send. The restart waits for what has been sent so far to be on
+// disk first. It is used after an email has been sent, so there is always one
+// to wait for.
 Given("the site is restarted", async function (this: WebWorld) {
+  await untilSentTo(this, "administrator@example.com", 1);
+  await settled();
   this.baseUrl = (await siteTold({})).baseUrl;
 });
 
