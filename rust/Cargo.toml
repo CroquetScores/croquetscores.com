@@ -1,10 +1,10 @@
 # The Rust port of the site, one crate to a layer as the TypeScript one is: the
 # domain depends on nothing of the site, and each layer after it on those before
-# it, which Cargo holds by refusing to build otherwise. `domain` and `application` exist so far;
-# the layers after them are added when something first needs them.
+# it, which Cargo holds by refusing to build otherwise. `domain`, `application` and
+# `infrastructure` exist so far; the layers after them are added when something first needs them.
 [workspace]
 resolver = "3"
-members = ["crates/domain", "crates/application"]
+members = ["crates/domain", "crates/application", "crates/infrastructure"]
 
 [workspace.package]
 edition = "2024"

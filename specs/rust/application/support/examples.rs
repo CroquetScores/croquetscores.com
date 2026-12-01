@@ -7,6 +7,7 @@ use std::fmt;
 use std::marker::PhantomData;
 use std::sync::{Arc, Mutex};
 
+use async_trait::async_trait;
 use croquetscores_application::broken_rule::{BrokenRule, from_broken};
 use croquetscores_application::command::{Command, Stamp};
 use croquetscores_application::command_handler::CommandHandler;
@@ -266,18 +267,20 @@ impl<R> ExampleHandler<R> {
     }
 }
 
+#[async_trait]
 impl<C: Command<Answer = String>> CommandHandler for ExampleHandler<C> {
     type Command = C;
 
-    fn handle(&self, _command: &C) -> Result<String, Failure> {
+    async fn handle(&self, _command: &C) -> Result<String, Failure> {
         self.called()
     }
 }
 
+#[async_trait]
 impl<Q: Query<Answer = String>> QueryHandler for ExampleHandler<Q> {
     type Query = Q;
 
-    fn handle(&self, _query: &Q) -> Result<String, Failure> {
+    async fn handle(&self, _query: &Q) -> Result<String, Failure> {
         self.called()
     }
 }

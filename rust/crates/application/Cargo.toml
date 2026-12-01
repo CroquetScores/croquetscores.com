@@ -49,6 +49,9 @@ harness = false
 workspace = true
 
 [dependencies]
+# What lets a trait say its methods wait, and still be held as a trait object: a store is waited
+# on, and the projections in front of it are held as a list of them.
+async-trait = "0.1"
 croquetscores-domain = { path = "../domain" }
 
 [dev-dependencies]

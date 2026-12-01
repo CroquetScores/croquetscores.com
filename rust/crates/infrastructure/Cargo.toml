@@ -1,0 +1,52 @@
+[package]
+name = "croquetscores-infrastructure"
+version = "0.0.0"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+# Nothing here is tested by a doctest or a unit test: what is worth testing is stated as
+# behaviour, in specs/rust, and carried out by the targets below. These carry out features of
+# the application that are written for any store and run against Postgres, since the infrastructure
+# is what holds Postgres and the application may not.
+doctest = false
+
+[[test]]
+name = "aggregate_repository"
+path = "../../../specs/rust/application/aggregate_repository.steps.rs"
+harness = false
+
+[[test]]
+name = "event_store"
+path = "../../../specs/rust/application/event_store.steps.rs"
+harness = false
+
+[[test]]
+name = "postgres_event_store"
+path = "../../../specs/rust/infrastructure/postgres_event_store.steps.rs"
+harness = false
+
+[[test]]
+name = "projecting_event_store"
+path = "../../../specs/rust/application/projecting_event_store.steps.rs"
+harness = false
+
+[lints]
+workspace = true
+
+[dependencies]
+async-trait = "0.1"
+croquetscores-application = { path = "../application" }
+croquetscores-domain = { path = "../domain" }
+serde_json = { version = "1", features = ["arbitrary_precision"] }
+# Asynchronous, as what waits on the database has to be, and on tokio, which is what a web server
+# will be run by. No TLS yet: the database is reached on the machine it runs on until something
+# says otherwise.
+sqlx = { version = "0.9", default-features = false, features = ["runtime-tokio", "postgres", "json"] }
+# The lock that holds the one connection of the request being served, which is held across waits.
+tokio = { version = "1", features = ["sync"] }
+
+[dev-dependencies]
+cucumber = "0.23.0"
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
