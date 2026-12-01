@@ -9,6 +9,7 @@ use crate::common::read_only_date::ReadOnlyDate;
 use crate::common::validation::Code;
 use crate::events::{
     CompetitionByeMoved, CompetitionByeRemoved, CompetitionGameAdded, CompetitionGameArchived,
+    CompetitionGameCorrected, CompetitionGameMoved, CompetitionGameRestored,
     CompetitionGameWithdrawn, CompetitionPlayerCarryForwardChanged, CompetitionPlayerEntered,
     CompetitionPlayerMoved, CompetitionPlayerRemoved, CompetitionPlayerWithdrawalReversed,
     CompetitionPlayerWithdrawn, CompetitionPlayersSpacedOut, Event, Number,
@@ -24,6 +25,7 @@ use crate::tournaments::competitions::value_objects::score::Score;
 use crate::tournaments::knockout_play::{
     Match, Side, is_player, knockout_play, losers_of_round, order_of_place,
 };
+use crate::tournaments::team_id::TeamId;
 use crate::tournaments::tournament_player_id::{self, TournamentPlayerId};
 use crate::tournaments::value_objects::knockout_draw::KnockoutDraw;
 
@@ -50,18 +52,45 @@ pub enum CompetitionType {
         /// Whether its players are the losers of another knockout's rounds.
         losers: bool,
     },
-    /// A test, between two teams, whose games are between their players.
-    Test,
+    /// A test, between two teams, whose games are between a player of each. Its players are its
+    /// teams' and are not entered in it, so they are told of here, with the team each plays for.
+    Test {
+        /// The team that is first in the test.
+        first_team: TeamId,
+        /// The team that is second in the test.
+        second_team: TeamId,
+        /// How many games a match of the test is the best of.
+        best_of: u64,
+        /// How many matches the test is expected to have, which it may not start more of.
+        expected_matches: u64,
+        /// Its teams' players.
+        players: Vec<TestPlayer>,
+    },
+}
+
+/// A player of one of a test's teams, as the tournament tells the test they are. A game in the test is
+/// between two of them, known in it by the id given here.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TestPlayer {
+    /// The id the player is known by in the test's games.
+    pub id: CompetitionPlayerId,
+    /// The team the player plays for.
+    pub team: TeamId,
+    /// Whether the player is archived, and so out of the way.
+    pub archived: bool,
 }
 
 impl CompetitionType {
-    /// Whether it is a block or a Swiss, the two kinds with standings.
+    #[must_use]
+    pub fn is_test(&self) -> bool {
+        matches!(self, Self::Test { .. })
+    }
+
     #[must_use]
     pub fn is_block_or_swiss(&self) -> bool {
         matches!(self, Self::Block { .. } | Self::Swiss)
     }
 
-    /// Whether it is a knockout.
     #[must_use]
     pub fn is_knockout(&self) -> bool {
         matches!(self, Self::Knockout { .. })
@@ -101,6 +130,17 @@ pub enum CompetitionError {
     /// The winner made fewer points than the loser, or as many without a mark where drawn games are
     /// not allowed.
     WinnerNotAhead,
+    /// The two players of a test's game play for the same team, and a game is between two teams.
+    SameTeam,
+    /// The test has started as many matches as it is expected to have, and the two players have not met.
+    ExpectedMatchesReached,
+    /// A test's player who is archived is out of the way, and plays no game.
+    TeamPlayerArchived,
+    /// A correction would make a won game drawn, or a drawn game won.
+    ResultChanged,
+    /// Only a test's games are moved, since a block's, a knockout's and a Swiss's are played in an order
+    /// that decides them.
+    NotATest,
     /// The winner and the loser are the same player, who cannot play themselves.
     SamePlayer,
     /// A bye is entered somewhere other than a knockout.
@@ -147,6 +187,11 @@ impl CompetitionError {
             Self::GameArchived => "Game.Archived",
             Self::MatchDecided => "Competition.MatchDecided",
             Self::WinnerNotAhead => "Game.WinnerNotAhead",
+            Self::SameTeam => "Competition.SameTeam",
+            Self::ExpectedMatchesReached => "Competition.ExpectedMatchesReached",
+            Self::TeamPlayerArchived => "TeamPlayer.Archived",
+            Self::ResultChanged => "Game.ResultChanged",
+            Self::NotATest => "Competition.NotATest",
             Self::SamePlayer => "Game.SamePlayer",
             Self::ByeOutsideKnockout => "Competition.ByeOutsideKnockout",
             Self::DrawFixed => "Competition.DrawFixed",
@@ -247,6 +292,26 @@ fn is_decided(played: &[&Game], best_of: u64) -> bool {
     left == 0 || ahead > behind + left || behind > ahead + left
 }
 
+// Whether a game's players and scores can be a game at all: its players are not the same, and its
+// winner has made more points than its loser, or as many with a mark where drawn games are allowed.
+fn ensure_scores_fit(
+    winner: &CompetitionPlayerId,
+    loser: &CompetitionPlayerId,
+    scores: (&Score, &Score),
+    draws: bool,
+) -> Result<(), CompetitionError> {
+    if winner == loser {
+        return Err(CompetitionError::SamePlayer);
+    }
+    let (winner_score, loser_score) = scores;
+    let fewer = loser_score.is_more_than(winner_score);
+    let level = !winner_score.is_more_than(loser_score);
+    if fewer || (level && !winner_score.marked() && !draws) {
+        return Err(CompetitionError::WinnerNotAhead);
+    }
+    Ok(())
+}
+
 // A bye as the competition holds it: nobody, filling the place at `order`.
 fn bye_at(order: i64) -> CompetitionPlayer {
     CompetitionPlayer::kept(
@@ -304,11 +369,26 @@ impl CompetitionState {
 
     // The matches of a knockout with `draw` as these players and games play it out.
     fn play(&self, draw: &KnockoutDraw, losers: bool) -> Vec<Match> {
+        self.play_excluding(draw, losers, None)
+    }
+
+    // The matches as they would be were the game `without` not counting.
+    fn play_excluding(
+        &self,
+        draw: &KnockoutDraw,
+        losers: bool,
+        without: Option<&GameId>,
+    ) -> Vec<Match> {
+        let counting: Vec<Game> = self
+            .counting()
+            .into_iter()
+            .filter(|game| Some(game.id()) != without)
+            .collect();
         knockout_play(
             draw,
             &self.all_players(),
             &self.withdrawals,
-            &self.counting(),
+            &counting,
             losers,
         )
     }
@@ -335,6 +415,27 @@ impl CompetitionState {
         if let Some(game) = self.game_mut(id) {
             *game = game.archive();
         }
+    }
+
+    // The index, among the games, of the game next to `id` among those in use: above it when `up`,
+    // below it otherwise. Archived and withdrawn games are passed over.
+    fn neighbour_in_use(&self, id: &GameId, up: bool) -> Option<usize> {
+        let in_use: Vec<usize> = self
+            .games
+            .iter()
+            .enumerate()
+            .filter(|(_, game)| !game.archived() && !game.withdrawn())
+            .map(|(index, _)| index)
+            .collect();
+        let place = in_use
+            .iter()
+            .position(|index| self.games[*index].id() == id)?;
+        let other = if up {
+            place.checked_sub(1)
+        } else {
+            place.checked_add(1)
+        }?;
+        in_use.get(other).copied()
     }
 
     // The state as it would be with `id` not withdrawn, for looking ahead before a change is kept.
@@ -470,6 +571,46 @@ impl State for CompetitionState {
                 let id = written_game(&withdrawn.game_id)?;
                 if let Some(game) = self.game_mut(&id) {
                     let changed = game.withdraw();
+                    *game = changed;
+                }
+            }
+            Event::CompetitionGameMoved(moved) => {
+                let id = written_game(&moved.game_id)?;
+                let index = self.games.iter().position(|game| game.id() == &id);
+                let other = self.neighbour_in_use(&id, moved.direction == "up");
+                if let (Some(index), Some(other)) = (index, other) {
+                    self.games.swap(index, other);
+                }
+            }
+            Event::CompetitionGameRestored(restored) => {
+                let id = written_game(&restored.game_id)?;
+                if let Some(game) = self.game_mut(&id) {
+                    let changed = game.restore();
+                    *game = changed;
+                }
+            }
+            Event::CompetitionGameCorrected(corrected) => {
+                let id = written_game(&corrected.game_id)?;
+                let winner_score = Score::kept(&corrected.winner_score, corrected.winner_marked)
+                    .map_err(|why| CompetitionError::Score(why.code().as_str()))?;
+                let loser_score = Score::kept(&corrected.loser_score, false)
+                    .map_err(|why| CompetitionError::Score(why.code().as_str()))?;
+                let winner = corrected
+                    .winner_id
+                    .as_deref()
+                    .map(written_player)
+                    .transpose()?;
+                let loser = corrected
+                    .loser_id
+                    .as_deref()
+                    .map(written_player)
+                    .transpose()?;
+                if let Some(game) = self.game_mut(&id) {
+                    let changed = game.corrected(
+                        winner.unwrap_or_else(|| game.winner().clone()),
+                        loser.unwrap_or_else(|| game.loser().clone()),
+                        (winner_score, loser_score),
+                    );
                     *game = changed;
                 }
             }
@@ -1054,9 +1195,14 @@ impl Competition {
     /// That the player of the archived tournament player `tournament_player` is taken out of the
     /// competition, withdrawn or not. A tournament player not in it records nothing.
     ///
+    /// Unlike removing a player by hand, this is not refused in a losers knockout, since the old site
+    /// does not refuse it: the archiving is the tournament's to have done, and whoever holds the place
+    /// goes with it.
+    ///
     /// # Errors
     ///
-    /// `CompetitionPlayer.HasGames` for one with games in use, and the knockout refusals.
+    /// `CompetitionPlayer.HasGames` for one with games in use, and `Competition.DrawFixed` in a knockout
+    /// with a game in use.
     pub fn remove_archived_player(
         &mut self,
         tournament_player: &TournamentPlayerId,
@@ -1243,21 +1389,15 @@ impl Competition {
         by: &AccountId,
         at: ReadOnlyDate,
     ) -> Result<(), CompetitionError> {
-        if told != &CompetitionType::Test {
-            self.player_found(winner)?.ensure_movable()?;
-            self.player_found(loser)?.ensure_movable()?;
-        }
-        if winner == loser {
-            return Err(CompetitionError::SamePlayer);
-        }
+        self.ensure_both_playing(winner, loser, told)?;
         let (winner_score, loser_score) = &scores;
-        let draws = draws_allowed && !told.is_knockout();
-        let fewer = loser_score.is_more_than(winner_score);
-        let level = !winner_score.is_more_than(loser_score);
-        if fewer || (level && !winner_score.marked() && !draws) {
-            return Err(CompetitionError::WinnerNotAhead);
-        }
-        self.ensure_item_counts(winner, loser, told)?;
+        ensure_scores_fit(
+            winner,
+            loser,
+            (winner_score, loser_score),
+            draws_allowed && !told.is_knockout(),
+        )?;
+        self.ensure_item_counts(winner, loser, told, None)?;
         self.record(Event::CompetitionGameAdded(CompetitionGameAdded {
             created_by: by.to_string(),
             occurred_at: at.to_iso_string(),
@@ -1272,12 +1412,14 @@ impl Competition {
 
     // Whether a game between the two players can be part of its competition as it stands: in a block,
     // whether their match is undecided; in a knockout, whether they are drawn to meet in one that is
-    // not yet decided, once the draw is filled.
+    // not yet decided, once the draw is filled. `without` is a game that does not count for this, the
+    // game itself when it is being corrected.
     fn ensure_item_counts(
         &self,
         winner: &CompetitionPlayerId,
         loser: &CompetitionPlayerId,
         told: &CompetitionType,
+        without: Option<&GameId>,
     ) -> Result<(), CompetitionError> {
         match told {
             CompetitionType::Block { best_of, rounds } => {
@@ -1286,7 +1428,11 @@ impl Competition {
                 if *best_of == 1 {
                     return Ok(());
                 }
-                let counting = self.counting_games();
+                let counting: Vec<Game> = self
+                    .counting_games()
+                    .into_iter()
+                    .filter(|game| Some(game.id()) != without)
+                    .collect();
                 let between: Vec<&Game> = counting
                     .iter()
                     .filter(|game| {
@@ -1307,7 +1453,7 @@ impl Competition {
                 if !losers && self.all_players().len() as u64 != draw.places() {
                     return Err(CompetitionError::DrawNotFilled);
                 }
-                let play = self.root.state().play(draw, *losers);
+                let play = self.root.state().play_excluding(draw, *losers, without);
                 let theirs = play.iter().find(|found| {
                     found.sides.iter().any(|side| is_player(side, winner))
                         && found.sides.iter().any(|side| is_player(side, loser))
@@ -1320,7 +1466,53 @@ impl Competition {
                     Some(_) => Ok(()),
                 }
             }
-            CompetitionType::Swiss | CompetitionType::Test => Ok(()),
+            CompetitionType::Test {
+                best_of,
+                expected_matches,
+                ..
+            } => {
+                let counting: Vec<Game> = self
+                    .counting_games()
+                    .into_iter()
+                    .filter(|game| Some(game.id()) != without)
+                    .collect();
+                let between: Vec<&Game> = counting
+                    .iter()
+                    .filter(|game| {
+                        (game.winner() == winner && game.loser() == loser)
+                            || (game.winner() == loser && game.loser() == winner)
+                    })
+                    .collect();
+                // A test is one match between each pair of its players, decided as a block's is.
+                let decided = matches_between(&between, *best_of)
+                    .iter()
+                    .filter(|(_, decided)| *decided)
+                    .count();
+                if decided >= 1 {
+                    return Err(CompetitionError::MatchDecided);
+                }
+                // A match is started once its two players have a game that counts; the two who have not
+                // met may start one only while the test expects more.
+                if between.is_empty() {
+                    let started: std::collections::HashSet<(String, String)> = counting
+                        .iter()
+                        .map(|game| {
+                            let (one, other) =
+                                (game.winner().to_string(), game.loser().to_string());
+                            if one <= other {
+                                (one, other)
+                            } else {
+                                (other, one)
+                            }
+                        })
+                        .collect();
+                    if started.len() as u64 >= *expected_matches {
+                        return Err(CompetitionError::ExpectedMatchesReached);
+                    }
+                }
+                Ok(())
+            }
+            CompetitionType::Swiss => Ok(()),
         }
     }
 
@@ -1380,6 +1572,182 @@ impl Competition {
         state
             .with_game_archived(id)
             .leaves_games_behind(draw, losers)
+    }
+
+    // The players of a game are the competition's and playing, unless it is a test's, whose players
+    // are not held here.
+    fn ensure_both_playing(
+        &self,
+        winner: &CompetitionPlayerId,
+        loser: &CompetitionPlayerId,
+        told: &CompetitionType,
+    ) -> Result<(), CompetitionError> {
+        let CompetitionType::Test {
+            first_team,
+            second_team,
+            players,
+            ..
+        } = told
+        else {
+            self.player_found(winner)?.ensure_movable()?;
+            self.player_found(loser)?.ensure_movable()?;
+            return Ok(());
+        };
+        // A test's players are its teams', as the tournament tells them: each must play for one of the
+        // two teams, and not be archived, and the two must play for different teams.
+        let team_of = |id: &CompetitionPlayerId| -> Result<TeamId, CompetitionError> {
+            let found = players
+                .iter()
+                .find(|player| &player.id == id)
+                .filter(|player| &player.team == first_team || &player.team == second_team)
+                .ok_or(CompetitionError::NoSuchPlayer)?;
+            if found.archived {
+                return Err(CompetitionError::TeamPlayerArchived);
+            }
+            Ok(found.team.clone())
+        };
+        if team_of(winner)? == team_of(loser)? {
+            return Err(CompetitionError::SameTeam);
+        }
+        Ok(())
+    }
+
+    /// That the test's game `id` is moved a place up or down, swapping with the game in use next to it.
+    /// An archived game is refused as the game refuses it, and moving a game with nowhere to go records
+    /// nothing.
+    ///
+    /// # Errors
+    ///
+    /// `Competition.NotATest` for anything but a test's game, `Competition.NoSuchGame`, and `Game.Archived`.
+    pub fn move_game(
+        &mut self,
+        id: &GameId,
+        direction: Direction,
+        told: &CompetitionType,
+        by: &AccountId,
+        at: ReadOnlyDate,
+    ) -> Result<(), CompetitionError> {
+        if !told.is_test() {
+            return Err(CompetitionError::NotATest);
+        }
+        let game = self.game_found(id)?;
+        if game.archived() {
+            return Err(CompetitionError::GameArchived);
+        }
+        let up = matches!(direction, Direction::Up);
+        if self.root.state().neighbour_in_use(id, up).is_none() {
+            return Ok(());
+        }
+        self.record(Event::CompetitionGameMoved(CompetitionGameMoved {
+            created_by: by.to_string(),
+            occurred_at: at.to_iso_string(),
+            direction: if up { "up" } else { "down" }.to_owned(),
+            game_id: id.to_string(),
+        }))
+    }
+
+    /// That the archived game `id` counts again, where it could be added now. A game of a player who has
+    /// withdrawn comes back withdrawn, asking nothing of its players or its match. Restoring one that is
+    /// not archived records nothing.
+    ///
+    /// # Errors
+    ///
+    /// `Competition.NoSuchGame`, and the refusals adding the game would make.
+    pub fn restore_game(
+        &mut self,
+        id: &GameId,
+        told: &CompetitionType,
+        by: &AccountId,
+        at: ReadOnlyDate,
+    ) -> Result<(), CompetitionError> {
+        let game = self.game_found(id)?;
+        if !game.archived() {
+            return Ok(());
+        }
+        if !game.withdrawn() {
+            let (winner, loser) = (game.winner().clone(), game.loser().clone());
+            self.ensure_both_playing(&winner, &loser, told)?;
+            self.ensure_item_counts(&winner, &loser, told, None)?;
+        }
+        self.record(Event::CompetitionGameRestored(CompetitionGameRestored {
+            created_by: by.to_string(),
+            occurred_at: at.to_iso_string(),
+            game_id: id.to_string(),
+        }))
+    }
+
+    /// That the game `id` is corrected to the scores given, and to the players given where there are
+    /// some. An archived game is refused; a correction keeps the game's result, and asks of its players
+    /// and match what adding the game would ask, the game itself not counting. Correcting a game not
+    /// archived to what it is records nothing.
+    ///
+    /// # Errors
+    ///
+    /// `Game.Archived`, `Game.SamePlayer`, `Game.WinnerNotAhead`, `Game.ResultChanged`,
+    /// `Competition.NoSuchGame`, `Competition.WinnerHasPlayedOn`, `Competition.NoSuchPlayer`,
+    /// `CompetitionPlayer.Withdrawn`, `Competition.NotDrawnToMeet`, `Competition.MatchDecided` and
+    /// `Competition.DrawNotFilled`.
+    #[allow(clippy::too_many_arguments)]
+    pub fn correct_game(
+        &mut self,
+        id: &GameId,
+        scores: (Score, Score),
+        players: Option<(&CompetitionPlayerId, &CompetitionPlayerId)>,
+        told: &CompetitionType,
+        draws_allowed: bool,
+        by: &AccountId,
+        at: ReadOnlyDate,
+    ) -> Result<(), CompetitionError> {
+        let game = self.game_found(id)?.clone();
+        if game.archived() {
+            return Err(CompetitionError::GameArchived);
+        }
+        let (winner, loser) = match players {
+            Some((winner, loser)) => (winner.clone(), loser.clone()),
+            None => (game.winner().clone(), game.loser().clone()),
+        };
+        let changed = &winner != game.winner() || &loser != game.loser();
+        ensure_scores_fit(
+            &winner,
+            &loser,
+            (&scores.0, &scores.1),
+            draws_allowed && !told.is_knockout(),
+        )?;
+        let corrected = game.corrected(winner.clone(), loser.clone(), scores.clone());
+        if corrected.drawn() != game.drawn() {
+            return Err(CompetitionError::ResultChanged);
+        }
+        if changed {
+            if told
+                .draw()
+                .is_some_and(|draw| self.held_by_playing_on(id, draw, told.is_losers()))
+            {
+                return Err(CompetitionError::WinnerHasPlayedOn);
+            }
+            self.ensure_both_playing(&winner, &loser, told)?;
+            if !corrected.withdrawn() {
+                self.ensure_item_counts(&winner, &loser, told, Some(id))?;
+            }
+        }
+        let same = |one: &Score, other: &Score| {
+            one.to_string() == other.to_string() && one.marked() == other.marked()
+        };
+        if !changed
+            && same(corrected.winner_score(), game.winner_score())
+            && same(corrected.loser_score(), game.loser_score())
+        {
+            return Ok(());
+        }
+        self.record(Event::CompetitionGameCorrected(CompetitionGameCorrected {
+            created_by: by.to_string(),
+            occurred_at: at.to_iso_string(),
+            game_id: id.to_string(),
+            winner_score: corrected.winner_score().to_string(),
+            winner_marked: corrected.winner_score().marked(),
+            loser_score: corrected.loser_score().to_string(),
+            winner_id: changed.then(|| winner.to_string()),
+            loser_id: changed.then(|| loser.to_string()),
+        }))
     }
 
     /// That the game `id` is withdrawn, so that it counts for nothing, as a block's or a Swiss's.

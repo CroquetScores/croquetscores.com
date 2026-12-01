@@ -107,6 +107,33 @@ impl Game {
         }
     }
 
+    /// The game, no longer archived.
+    #[must_use]
+    pub fn restore(&self) -> Self {
+        Self {
+            archived: false,
+            ..self.clone()
+        }
+    }
+
+    /// The game with the players and scores it is corrected to, keeping whether it is archived or
+    /// withdrawn.
+    #[must_use]
+    pub fn corrected(
+        &self,
+        winner: CompetitionPlayerId,
+        loser: CompetitionPlayerId,
+        scores: (Score, Score),
+    ) -> Self {
+        Self {
+            winner,
+            loser,
+            winner_score: scores.0,
+            loser_score: scores.1,
+            ..self.clone()
+        }
+    }
+
     /// The game, withdrawn.
     #[must_use]
     pub fn withdraw(&self) -> Self {
