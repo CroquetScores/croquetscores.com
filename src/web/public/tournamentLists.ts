@@ -620,6 +620,77 @@ const dayField = (
               <input id="filter-${name}" name="${name}" type="date" value="${escape(day ?? "")}" />
             </span>`;
 
+// A string written into a script. JSON.stringify leaves "</script>" and "<!--"
+// as they are, and either would end the script early, so every "<" is written
+// as its escape, which a script reads as the same character.
+const inScript = (words: string): string =>
+  JSON.stringify(words).replaceAll("<", "\\u003c");
+
+// Makes the region list follow the country as it is chosen, so that a reader
+// is not made to send the form to see the regions of the country. The form
+// still works without it, sending the country and offering the regions on the
+// page that comes back, so this is only a shortcut and nothing depends on it.
+// The regions are fetched from the countries the public API lists, once and on
+// the first choice, rather than written into every page, since they run to
+// hundreds. Built with the DOM and never as markup, since a region is a name
+// somebody typed.
+const regionsFollowCountry = (label: string, anyRegion: string): string => `
+          <script>
+            (function () {
+              var country = document.getElementById("filter-country");
+              if (!country || !window.fetch) return;
+              var known = null;
+              var show = function (regions) {
+                var old = document.getElementById("filter-region");
+                if (old) old.parentNode.remove();
+                if (!regions) return;
+                var span = document.createElement("span");
+                span.className = "tournament-filter-field";
+                var words = document.createElement("label");
+                words.htmlFor = "filter-region";
+                words.textContent = ${inScript(label)};
+                var select = document.createElement("select");
+                select.id = "filter-region";
+                select.name = "region";
+                var any = document.createElement("option");
+                any.value = "";
+                any.textContent = ${inScript(anyRegion)};
+                select.appendChild(any);
+                regions.forEach(function (region) {
+                  var option = document.createElement("option");
+                  option.value = region.code;
+                  option.textContent = region.name;
+                  select.appendChild(option);
+                });
+                span.appendChild(words);
+                span.appendChild(select);
+                country.parentNode.parentNode.insertBefore(span, country.parentNode.nextSibling);
+              };
+              country.addEventListener("change", function () {
+                var code = country.value;
+                // The old regions are the old country's, so they go at once.
+                show(null);
+                // The notice is about the region chosen, which has just gone.
+                var notice = document.querySelector(".tournament-filter-notice");
+                if (notice) notice.remove();
+                if (!code) return;
+                var load = known
+                  ? Promise.resolve(known)
+                  : fetch("/api/v1/countries")
+                      .then(function (response) { return response.json(); })
+                      .then(function (said) { known = said.countries; return known; });
+                load.then(function (countries) {
+                  // Another country may have been chosen while this loaded.
+                  if (country.value !== code) return;
+                  var chosen = countries.filter(function (each) { return each.code === code; })[0];
+                  if (chosen && (chosen.regions.length > 1 || (chosen.regions[0] && chosen.regions[0].code !== code))) {
+                    show(chosen.regions);
+                  }
+                }).catch(function () {});
+              });
+            })();
+          </script>`;
+
 // Tournaments were given regions from November 2026, so a region chosen
 // leaves out every earlier one. Below this many shown, the reader is more
 // likely to be missing tournaments than to have found the few there are.
@@ -710,7 +781,10 @@ ${[
             ${dayField("from", say("tournamentList.filter.from"), asked.carried.from).trimStart()}
             ${dayField("to", say("tournamentList.filter.to"), asked.carried.to).trimStart()}
             <button type="submit">${escape(say("tournamentList.filter.submit"))}</button>
-          </form>${
+          </form>${regionsFollowCountry(
+            say("tournamentList.filter.region"),
+            say("tournamentList.filter.anyRegion"),
+          )}${
             asked.chose.region !== undefined && shown < FEW_TO_SHOW
               ? `
           <p class="notice tournament-filter-notice">${escape(say("tournamentList.filter.noRegionsBefore"))}</p>`

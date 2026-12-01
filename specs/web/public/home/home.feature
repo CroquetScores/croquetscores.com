@@ -70,7 +70,8 @@ Feature: The home page lists recent results and upcoming tournaments
   being opened again, and the browser's back button undoes it. A region left
   chosen when another country is chosen is dropped rather than refused, since
   the regions offered are still the old country's until the form has been
-  sent. Anything else that cannot be a filter is the reader's mistake, and is
+  sent. With scripting, the regions follow the country as it is chosen,
+  without the form being sent. Anything else that cannot be a filter is the reader's mistake, and is
   refused as one (`errors.feature`).
 
   What a reader narrowed the lists by is remembered on their device, so that
@@ -1175,6 +1176,20 @@ Feature: The home page lists recent results and upcoming tournaments
       And "Malta" is chosen as the country
       When "Filter" is pressed
       Then no region is offered
+
+    Scenario: The regions of a country chosen are offered before the form is sent
+      Given scripting is switched on
+      And the home page is open
+      When "New Zealand" is chosen as the country
+      Then "Canterbury" is soon offered as a region
+
+    Scenario: The regions of the country left are taken away when another is chosen
+      Given scripting is switched on
+      And the home page is open
+      And "New Zealand" is chosen as the country
+      And "Canterbury" is soon offered as a region
+      When "Malta" is chosen as the country
+      Then no region is soon offered
 
     Scenario: A region left chosen when another country is chosen is dropped
       Given "organiser@example.com" has created the tournament "Summer Open"
