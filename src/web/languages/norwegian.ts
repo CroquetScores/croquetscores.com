@@ -561,7 +561,7 @@ export const norwegian: Language = {
     "tournamentList.filter.region": "Region",
     "tournamentList.filter.anyRegion": "Alle regioner",
     "tournamentList.filter.noRegionsBefore":
-      "Turneringer før november 2026 har ikke regioner.",
+      "Turneringer som ble lagt til i Croquet Scores før november 2026, har kanskje ikke regioner.",
     "tournamentList.filter.sport": "Idrett",
     "tournamentList.filter.anySport": "Alle idretter",
     "tournamentList.filter.submit": "Filtrer",

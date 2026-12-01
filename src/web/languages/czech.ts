@@ -557,7 +557,7 @@ export const czech: Language = {
     "tournamentList.filter.region": "Region",
     "tournamentList.filter.anyRegion": "Kterýkoli region",
     "tournamentList.filter.noRegionsBefore":
-      "Turnaje před listopadem 2026 nemají regiony.",
+      "Turnaje přidané do Croquet Scores před listopadem 2026 možná nemají regiony.",
     "tournamentList.filter.sport": "Sport",
     "tournamentList.filter.anySport": "Kterýkoli sport",
     "tournamentList.filter.submit": "Filtrovat",

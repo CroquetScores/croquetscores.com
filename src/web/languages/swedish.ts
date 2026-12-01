@@ -562,7 +562,7 @@ export const swedish: Language = {
     "tournamentList.filter.region": "Region",
     "tournamentList.filter.anyRegion": "Alla regioner",
     "tournamentList.filter.noRegionsBefore":
-      "Turneringar före november 2026 har ingen region.",
+      "Turneringar som lades till i Croquet Scores före november 2026 saknar kanske region.",
     "tournamentList.filter.sport": "Sport",
     "tournamentList.filter.anySport": "Alla sporter",
     "tournamentList.filter.submit": "Filtrera",

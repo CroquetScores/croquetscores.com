@@ -563,7 +563,7 @@ export const latvian: Language = {
     "tournamentList.filter.region": "Reģions",
     "tournamentList.filter.anyRegion": "Jebkurš reģions",
     "tournamentList.filter.noRegionsBefore":
-      "Turnīriem pirms 2026. gada novembra nav reģionu.",
+      "Turnīriem, kas pirms 2026. gada novembra pievienoti Croquet Scores, reģionu var nebūt.",
     "tournamentList.filter.sport": "Sporta veids",
     "tournamentList.filter.anySport": "Jebkurš sporta veids",
     "tournamentList.filter.submit": "Filtrēt",

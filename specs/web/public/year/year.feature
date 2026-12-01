@@ -490,6 +490,41 @@ Feature: A year's page lists its months, and a month the tournaments starting in
       And the month "December" is pressed
       Then "Gateball" is not offered as a sport
 
+  Rule: A region chosen in 2026 or 2027 says why there may be few
+
+    Tournaments added to Croquet Scores before November 2026 may have no
+    region, so a region can leave out tournaments the reader expects. The home
+    page says so once a region is chosen and few tournaments are shown; a year's
+    page lists months and not rows, so there is nothing to count, and the pages
+    of the two years it can matter in say so whenever a region is chosen.
+
+    Scenario Outline: A region chosen shows the notice in the years it matters in
+      Given the page for <year> is open
+      And "New Zealand" is chosen as the country
+      And "Filter" is pressed
+      And "Canterbury" is chosen as the region
+      When "Filter" is pressed
+      Then the notice about tournaments before November 2026 is shown
+
+      Examples:
+        | year |
+        | 2026 |
+        | 2027 |
+
+    Scenario: A region chosen shows no notice in another year
+      Given the page for 2025 is open
+      And "New Zealand" is chosen as the country
+      And "Filter" is pressed
+      And "Canterbury" is chosen as the region
+      When "Filter" is pressed
+      Then the notice about tournaments before November 2026 is not shown
+
+    Scenario: A country chosen without a region shows no notice
+      Given the page for 2026 is open
+      And "New Zealand" is chosen as the country
+      When "Filter" is pressed
+      Then the notice about tournaments before November 2026 is not shown
+
   Rule: The filter chosen is the one the home page remembers
 
     The home page says which filter is remembered and why

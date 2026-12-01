@@ -567,7 +567,7 @@ export const afrikaans: Language = {
     "tournamentList.filter.region": "Streek",
     "tournamentList.filter.anyRegion": "Enige streek",
     "tournamentList.filter.noRegionsBefore":
-      "Toernooie voor November 2026 het nie streke nie.",
+      "Toernooie wat voor November 2026 by Croquet Scores gevoeg is, het dalk nie streke nie.",
     "tournamentList.filter.sport": "Sport",
     "tournamentList.filter.anySport": "Enige sport",
     "tournamentList.filter.submit": "Filtreer",
