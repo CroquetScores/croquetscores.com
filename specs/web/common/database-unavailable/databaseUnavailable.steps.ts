@@ -314,6 +314,23 @@ const sentTo = async (
   return sent;
 };
 
+// A count of what was sent cannot be read after a fixed wait: the site sends in
+// the background, and on a busy machine the second email can be later than that
+// wait. So where emails are expected, wait for them to arrive, up to a limit,
+// and only then read the count that is asserted. The fixed wait that follows
+// is still what catches an email that should not have been sent, since there
+// is nothing to wait for in that case.
+const untilSentTo = async (
+  world: WebWorld,
+  address: string,
+  count: number,
+): Promise<void> => {
+  const until = Date.now() + 10_000;
+  while ((await sentTo(world, address)).length < count && Date.now() < until) {
+    await new Promise((resolve) => setTimeout(resolve, 100));
+  }
+};
+
 Then(
   "an email is sent to {string}",
   async function (this: WebWorld, address: string) {
@@ -327,6 +344,7 @@ Then(
 Then(
   "{int} email is sent to {string}",
   async function (this: WebWorld, count: number, address: string) {
+    await untilSentTo(this, address, count);
     assert.equal((await sentTo(this, address)).length, count);
   },
 );
@@ -334,6 +352,7 @@ Then(
 Then(
   "{int} emails are sent to {string}",
   async function (this: WebWorld, count: number, address: string) {
+    await untilSentTo(this, address, count);
     assert.equal((await sentTo(this, address)).length, count);
   },
 );
