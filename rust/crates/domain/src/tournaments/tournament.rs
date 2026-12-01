@@ -3349,7 +3349,9 @@ impl Tournament {
         Ok(())
     }
 
-    /// That the archived competition `id` is restored. One that is not records nothing.
+    /// That the archived competition `id` is restored, with the name it was renamed to when it was
+    /// archived, as the old site keeps it: a test renamed by its team while archived keeps its old
+    /// name. One that is not records nothing.
     ///
     /// # Errors
     ///

@@ -121,7 +121,7 @@ Feature: Only a tournament's managers change it
   Rule: Nobody but a manager can do anything to a tournament's teams or its tests
 
     A tournament played by teams has teams and tests where a Standard one has
-    players and blocks (`add_team.feature`, `addTest.feature`), so the
+    players and blocks (`add_team.feature`, `add_test.feature`), so the
     tournament in the Background cannot show them. The rule is the same one, and a
     scorer is refused as somebody the tournament does not know is.
 
