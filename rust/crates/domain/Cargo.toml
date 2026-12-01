@@ -211,6 +211,11 @@ path = "../../../specs/rust/domain/read_only_date.steps.rs"
 harness = false
 
 [[test]]
+name = "refused"
+path = "../../../specs/rust/domain/refused.steps.rs"
+harness = false
+
+[[test]]
 name = "region"
 path = "../../../specs/rust/domain/tournaments/value_objects/region.steps.rs"
 harness = false

@@ -1,0 +1,98 @@
+// The steps of refused.feature, carried out against rust/crates/domain/src/refused.rs. Not a
+// harness of cargo's: cucumber reads the feature and calls these, and there are no tests besides
+// (AI.md section 1). The TypeScript feature's two scenarios about naming a refusal after its kind
+// are not here: a refusal is one type in Rust, so there is no kind to name it after.
+use std::fmt;
+
+use croquetscores_domain::refused::Refused;
+use cucumber::{World, given, then, when};
+
+// The failure a refusal is caused by, as the store's would be.
+#[derive(Debug)]
+struct StoreFailed;
+
+impl fmt::Display for StoreFailed {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str("the store failed")
+    }
+}
+
+impl std::error::Error for StoreFailed {}
+
+#[derive(Debug, Default, World)]
+struct Refusals {
+    message: Option<String>,
+    store_failed: bool,
+    refusal: Option<Refused>,
+}
+
+impl Refusals {
+    fn refusal(&self) -> &Refused {
+        self.refusal.as_ref().expect("nothing was refused")
+    }
+}
+
+#[given(expr = "the message {string}")]
+fn the_message(world: &mut Refusals, message: String) {
+    world.message = Some(message);
+}
+
+#[given(expr = "the store failed")]
+fn the_store_failed(world: &mut Refusals) {
+    world.store_failed = true;
+}
+
+#[when(expr = "the example is refused with {string}")]
+fn refused(world: &mut Refusals, code: String) {
+    let message = world.message.clone().expect("no message was given");
+    world.refusal = Some(Refused::new(example_code(&code), message));
+}
+
+#[when(expr = "the example is refused with {string} because of it")]
+fn refused_because_of_it(world: &mut Refusals, code: String) {
+    assert!(world.store_failed, "nothing failed");
+    let message = world.message.clone().expect("no message was given");
+    world.refusal = Some(Refused::because(example_code(&code), message, StoreFailed));
+}
+
+#[then(expr = "the refusal's code is {string}")]
+fn the_code_is(world: &mut Refusals, code: String) {
+    assert_eq!(world.refusal().code(), code);
+}
+
+#[then(expr = "the refusal's message is {string}")]
+fn the_message_is(world: &mut Refusals, message: String) {
+    assert_eq!(world.refusal().message(), message);
+}
+
+#[then(expr = "the refusal's cause is the store's failure")]
+fn the_cause_is_the_store_failure(world: &mut Refusals) {
+    let cause = std::error::Error::source(world.refusal()).expect("the refusal has no cause");
+    assert!(
+        cause.downcast_ref::<StoreFailed>().is_some(),
+        "the cause is {cause}"
+    );
+}
+
+#[then(expr = "the refusal has no cause")]
+fn the_refusal_has_no_cause(world: &mut Refusals) {
+    assert!(std::error::Error::source(world.refusal()).is_none());
+}
+
+// A refusal's code is a `&'static str`, so a step names the codes it may be given rather than
+// taking them from the feature's text. The feature gives only the example's.
+fn example_code(code: &str) -> &'static str {
+    match code {
+        "Example.Refused" => "Example.Refused",
+        other => panic!("the example refusal is not given the code {other}"),
+    }
+}
+
+fn main() {
+    // Run to the end and say what happened, and fail when a step has no definition, since a
+    // scenario that quietly did nothing would read as one that passed.
+    futures::executor::block_on(Refusals::cucumber().fail_on_skipped().run_and_exit(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../../specs/rust/domain/refused.feature"
+    )));
+}

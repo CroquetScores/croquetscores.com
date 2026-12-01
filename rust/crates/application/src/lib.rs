@@ -1,0 +1,15 @@
+//! The application of the site: what it is asked to do, and what hands each ask to the one thing
+//! that deals with it. Nothing here reads a clock, a database or a request from the web, so what is
+//! here is carried out the same whatever is in front of it.
+
+pub mod behaviour;
+pub mod broken_rule;
+pub mod command;
+pub mod command_handler;
+pub mod command_validator;
+pub mod failure;
+pub mod mediator;
+pub mod query;
+pub mod query_handler;
+pub mod query_validator;
+pub mod validation_behaviour;

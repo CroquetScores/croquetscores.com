@@ -1,0 +1,529 @@
+// The world and the steps that the features of what a request passes through share: the mediator,
+// the behaviours and validators it is put together with, the example requests handed in, and what
+// came of handing them in. One definition of each step, since the features are all written in
+// the same words about the same example requests, and a step defined twice in one run is
+// ambiguous. Included by the steps of each of those features.
+use std::any::Any;
+use std::sync::Arc;
+
+use croquetscores_application::behaviour::{Behaviour, Outcome};
+use croquetscores_application::broken_rule::BrokenRule;
+use croquetscores_application::mediator::Mediator;
+use croquetscores_application::validation_behaviour::{ValidationBehaviour, broken_by};
+use cucumber::{World, given, then, when};
+
+use crate::examples::{
+    ExampleCommand, ExampleCommandValidator, ExampleHandler, ExampleQuery, ExampleQueryValidator,
+    ExampleRange, OtherCommand, OtherQuery, PlantedFailure, SharedTrace, code_of,
+};
+use croquetscores_application::failure::Failure;
+use croquetscores_domain::refused::Refused;
+
+// A behaviour that records passing a request in, the answer back out, and a failure back out.
+struct Recording {
+    name: String,
+    trace: SharedTrace,
+}
+
+impl Recording {
+    fn say(&self, what: &str) {
+        self.trace
+            .lock()
+            .expect("the trace")
+            .happened
+            .push(format!("{}, {what}", self.name));
+    }
+}
+
+impl Behaviour for Recording {
+    fn invoke(&self, _request: &dyn Any, next: &mut dyn FnMut() -> Outcome) -> Outcome {
+        self.say("going in");
+        let outcome = next();
+        self.say(if outcome.is_ok() {
+            "coming out"
+        } else {
+            "saw the failure"
+        });
+        outcome
+    }
+}
+
+// A behaviour that answers without going any further.
+struct Answering(String);
+
+impl Behaviour for Answering {
+    fn invoke(&self, _request: &dyn Any, _next: &mut dyn FnMut() -> Outcome) -> Outcome {
+        Ok(Box::new(self.0.clone()))
+    }
+}
+
+// A handler, or a validator, a scenario has made and not yet registered.
+#[derive(Debug)]
+enum Pending {
+    CommandHandler(ExampleHandler<ExampleCommand>),
+    QueryHandler(ExampleHandler<ExampleQuery>),
+    CommandValidator,
+    QueryValidator,
+}
+
+#[derive(Debug, Default, World)]
+pub struct Requests {
+    mediator: Mediator,
+    trace: SharedTrace,
+    validation: Option<ValidationBehaviour>,
+    pending: Option<Pending>,
+    range: Option<ExampleRange>,
+    answer: Option<String>,
+    failure: Option<Failure>,
+    broken: Vec<BrokenRule>,
+    rules_checked: usize,
+    fields_named: usize,
+    happened_checked: usize,
+}
+
+impl Requests {
+    fn example_command_handler(&self, answer: &str) -> ExampleHandler<ExampleCommand> {
+        ExampleHandler::new("example command", answer, &self.trace)
+    }
+
+    fn example_query_handler(&self, answer: &str) -> ExampleHandler<ExampleQuery> {
+        ExampleHandler::new("example query", answer, &self.trace)
+    }
+
+    fn range(&mut self) -> &mut ExampleRange {
+        self.range
+            .as_mut()
+            .expect("No example range has been given.")
+    }
+
+    fn refused(&mut self, result: Result<(), Refused>) {
+        if let Err(refusal) = result {
+            self.failure = Some(Box::new(refusal));
+        }
+    }
+
+    // What came of handing a request in: the answer, or the failure. A refusal for breaking rules
+    // says which, and the steps that read those rules are the validator's own, so that "the first
+    // rule broken is" means the same wherever a request was refused.
+    fn settled(&mut self, outcome: Result<String, Failure>) {
+        match outcome {
+            Ok(answer) => self.answer = Some(answer),
+            Err(failure) => {
+                if let Some(broken) = broken_by(&failure) {
+                    self.broken = broken.to_vec();
+                    self.rules_checked = 0;
+                }
+                self.failure = Some(failure);
+            }
+        }
+    }
+
+    fn happened(&self) -> Vec<String> {
+        self.trace.lock().expect("the trace").happened.clone()
+    }
+
+    fn handled(&self) -> Vec<String> {
+        self.trace.lock().expect("the trace").handled.clone()
+    }
+
+    fn current_rule(&self) -> &BrokenRule {
+        assert!(self.rules_checked > 0, "No rule has been named yet.");
+        &self.broken[self.rules_checked - 1]
+    }
+
+    fn rule_broken(&mut self, position: usize, code: &str) {
+        let rule = self
+            .broken
+            .get(position)
+            .unwrap_or_else(|| panic!("Only {} rules were broken.", self.broken.len()));
+        assert_eq!(rule.code, code);
+        self.rules_checked = position + 1;
+        self.fields_named = 0;
+    }
+}
+
+// Registering ------------------------------------------------------------
+
+#[given(expr = "a handler registered for the example command")]
+fn handler_for_example_command(world: &mut Requests) {
+    let handler = world.example_command_handler("handled");
+    world.mediator.handle_command(handler).expect("registered");
+}
+
+#[given(expr = "a handler registered for the example command that answers {string}")]
+fn handler_for_example_command_answering(world: &mut Requests, answer: String) {
+    let handler = world.example_command_handler(&answer);
+    world.mediator.handle_command(handler).expect("registered");
+}
+
+#[given(expr = "a handler registered for the example command that fails")]
+fn handler_for_example_command_failing(world: &mut Requests) {
+    let handler = world.example_command_handler("never answered").failing();
+    world.mediator.handle_command(handler).expect("registered");
+}
+
+#[given(expr = "a handler registered for the other command")]
+fn handler_for_other_command(world: &mut Requests) {
+    let handler = ExampleHandler::<OtherCommand>::new("other command", "handled", &world.trace);
+    world.mediator.handle_command(handler).expect("registered");
+}
+
+#[given(expr = "a handler registered for the other query")]
+fn handler_for_other_query(world: &mut Requests) {
+    let handler = ExampleHandler::<OtherQuery>::new("other query", "found", &world.trace);
+    world.mediator.handle_query(handler).expect("registered");
+}
+
+#[given(expr = "a handler registered for the example query")]
+fn handler_for_example_query(world: &mut Requests) {
+    let handler = world.example_query_handler("found");
+    world.mediator.handle_query(handler).expect("registered");
+}
+
+#[given(expr = "a handler registered for the example query that answers {string}")]
+fn handler_for_example_query_answering(world: &mut Requests, answer: String) {
+    let handler = world.example_query_handler(&answer);
+    world.mediator.handle_query(handler).expect("registered");
+}
+
+#[given(expr = "no handler registered for the example command")]
+#[given(expr = "no handler registered for the example query")]
+fn no_handler(_world: &mut Requests) {}
+
+#[when(expr = "another handler is registered for the example command")]
+fn another_handler_for_example_command(world: &mut Requests) {
+    let handler = ExampleHandler::<ExampleCommand>::new("second handler", "handled", &world.trace);
+    let result = world.mediator.handle_command(handler);
+    world.refused(result);
+}
+
+#[when(expr = "another handler is registered for the example query")]
+fn another_handler_for_example_query(world: &mut Requests) {
+    let handler = ExampleHandler::<ExampleQuery>::new("second handler", "found", &world.trace);
+    let result = world.mediator.handle_query(handler);
+    world.refused(result);
+}
+
+#[given(expr = "a handler that handles the example command")]
+fn pending_command_handler(world: &mut Requests) {
+    world.pending = Some(Pending::CommandHandler(
+        world.example_command_handler("handled"),
+    ));
+}
+
+#[given(expr = "a handler that handles the example command and answers {string}")]
+fn pending_command_handler_answering(world: &mut Requests, answer: String) {
+    world.pending = Some(Pending::CommandHandler(
+        world.example_command_handler(&answer),
+    ));
+}
+
+#[given(expr = "a handler that handles the example query")]
+fn pending_query_handler(world: &mut Requests) {
+    world.pending = Some(Pending::QueryHandler(world.example_query_handler("found")));
+}
+
+#[given(expr = "a handler that handles the example query and answers {string}")]
+fn pending_query_handler_answering(world: &mut Requests, answer: String) {
+    world.pending = Some(Pending::QueryHandler(world.example_query_handler(&answer)));
+}
+
+#[given(expr = "the handler is registered")]
+#[when(expr = "the handler is registered")]
+fn the_handler_is_registered(world: &mut Requests) {
+    match world.pending.take() {
+        Some(Pending::CommandHandler(handler)) => {
+            world.mediator.handle_command(handler).expect("registered");
+        }
+        Some(Pending::QueryHandler(handler)) => {
+            world.mediator.handle_query(handler).expect("registered");
+        }
+        _ => panic!("There is no handler to register."),
+    }
+}
+
+#[given(expr = "a command behaviour called {string}")]
+fn command_behaviour(world: &mut Requests, name: String) {
+    let behaviour = Recording {
+        name,
+        trace: Arc::clone(&world.trace),
+    };
+    world.mediator.add_command_behaviour(behaviour);
+}
+
+#[given(expr = "a query behaviour called {string}")]
+fn query_behaviour(world: &mut Requests, name: String) {
+    let behaviour = Recording {
+        name,
+        trace: Arc::clone(&world.trace),
+    };
+    world.mediator.add_query_behaviour(behaviour);
+}
+
+#[given(expr = "a command behaviour that answers {string} without going further")]
+fn answering_command_behaviour(world: &mut Requests, answer: String) {
+    world.mediator.add_command_behaviour(Answering(answer));
+}
+
+// Validating ------------------------------------------------------------
+
+// The one behaviour stands in both lines, as it does in the application.
+#[given(expr = "a mediator whose requests are validated")]
+fn validated_mediator(world: &mut Requests) {
+    let validation = ValidationBehaviour::default();
+    world.mediator.add_command_behaviour(validation.clone());
+    world.mediator.add_query_behaviour(validation.clone());
+    world.validation = Some(validation);
+}
+
+impl Requests {
+    fn validation(&self) -> &ValidationBehaviour {
+        self.validation
+            .as_ref()
+            .expect("This scenario's requests are not validated.")
+    }
+}
+
+#[given(expr = "a validator registered for the example command")]
+fn validator_for_example_command(world: &mut Requests) {
+    world
+        .validation()
+        .register_command(ExampleCommandValidator)
+        .expect("registered");
+}
+
+#[given(expr = "a validator registered for the example query")]
+fn validator_for_example_query(world: &mut Requests) {
+    world
+        .validation()
+        .register_query(ExampleQueryValidator)
+        .expect("registered");
+}
+
+#[when(expr = "another validator is registered for the example command")]
+fn another_validator_for_example_command(world: &mut Requests) {
+    let result = world.validation().register_command(ExampleCommandValidator);
+    world.refused(result);
+}
+
+#[when(expr = "another validator is registered for the example query")]
+fn another_validator_for_example_query(world: &mut Requests) {
+    let result = world.validation().register_query(ExampleQueryValidator);
+    world.refused(result);
+}
+
+#[given(expr = "a validator that validates the example command")]
+fn pending_command_validator(world: &mut Requests) {
+    world.pending = Some(Pending::CommandValidator);
+}
+
+#[given(expr = "a validator that validates the example query")]
+fn pending_query_validator(world: &mut Requests) {
+    world.pending = Some(Pending::QueryValidator);
+}
+
+#[given(expr = "the validator is registered")]
+fn the_validator_is_registered(world: &mut Requests) {
+    let pending = world.pending.take();
+    let validation = world.validation();
+    match pending {
+        Some(Pending::CommandValidator) => validation
+            .register_command(ExampleCommandValidator)
+            .expect("registered"),
+        Some(Pending::QueryValidator) => validation
+            .register_query(ExampleQueryValidator)
+            .expect("registered"),
+        _ => panic!("There is no validator to register."),
+    }
+}
+
+#[given(expr = "an example range")]
+fn an_example_range(world: &mut Requests) {
+    world.range = Some(ExampleRange::default());
+}
+
+#[given(expr = "it starts at {int}")]
+fn it_starts_at(world: &mut Requests, start: i64) {
+    world.range().start = Some(start);
+}
+
+#[given(expr = "it ends at {int}")]
+fn it_ends_at(world: &mut Requests, end: i64) {
+    world.range().end = Some(end);
+}
+
+// Handing requests in ----------------------------------------------------
+
+#[when(expr = "the example command is sent")]
+fn example_command_sent(world: &mut Requests) {
+    let outcome = world
+        .mediator
+        .send(ExampleCommand::asked_for(ExampleRange::default()));
+    world.settled(outcome);
+}
+
+#[when(expr = "the other command is sent")]
+fn other_command_sent(world: &mut Requests) {
+    let outcome = world.mediator.send(OtherCommand::asked_for());
+    world.settled(outcome);
+}
+
+#[when(expr = "the example query is asked")]
+fn example_query_asked(world: &mut Requests) {
+    let outcome = world.mediator.query(ExampleQuery {
+        range: ExampleRange::default(),
+    });
+    world.settled(outcome);
+}
+
+#[when(expr = "the other query is asked")]
+fn other_query_asked(world: &mut Requests) {
+    let outcome = world.mediator.query(OtherQuery);
+    world.settled(outcome);
+}
+
+#[when(expr = "the example command is sent for the example range")]
+fn example_command_sent_for_range(world: &mut Requests) {
+    let range = *world.range();
+    let outcome = world.mediator.send(ExampleCommand::asked_for(range));
+    world.settled(outcome);
+}
+
+#[when(expr = "the example query is asked for the example range")]
+fn example_query_asked_for_range(world: &mut Requests) {
+    let range = *world.range();
+    let outcome = world.mediator.query(ExampleQuery { range });
+    world.settled(outcome);
+}
+
+// What came of it --------------------------------------------------------
+
+#[then(expr = "the example command's handler has handled it")]
+fn example_command_handled(world: &mut Requests) {
+    assert_eq!(world.handled(), ["example command"]);
+}
+
+#[then(expr = "the answer is {string}")]
+fn the_answer_is(world: &mut Requests, answer: String) {
+    assert!(
+        world.failure.is_none(),
+        "Expected an answer, and it failed: {:?}",
+        world.failure
+    );
+    assert_eq!(world.answer.as_deref(), Some(answer.as_str()));
+}
+
+#[then(expr = "the other command's handler has not been called")]
+fn other_command_not_called(world: &mut Requests) {
+    assert!(!world.handled().contains(&"other command".to_owned()));
+}
+
+#[then(expr = "the example command's handler has not been called")]
+fn example_command_not_called(world: &mut Requests) {
+    assert!(!world.handled().contains(&"example command".to_owned()));
+}
+
+#[then(expr = "the example query's handler has not been called")]
+fn example_query_not_called(world: &mut Requests) {
+    assert!(!world.handled().contains(&"example query".to_owned()));
+}
+
+// Any refusal that says why by a code, rather than only the mediator's: the same words are used
+// of whatever else refuses, and a code is the contract wherever it comes from.
+#[then(expr = "registering it is refused with {string}")]
+#[then(expr = "it is refused with {string}")]
+fn it_is_refused_with(world: &mut Requests, code: String) {
+    let failure = world
+        .failure
+        .as_ref()
+        .expect("Expected a refusal, and got an answer.");
+    assert_eq!(
+        code_of(failure),
+        Some(code.as_str()),
+        "It failed with {failure:?}"
+    );
+}
+
+#[then(expr = "sending it fails with the handler's own failure")]
+fn fails_with_the_handlers_failure(world: &mut Requests) {
+    let planted = world
+        .trace
+        .lock()
+        .expect("the trace")
+        .planted
+        .clone()
+        .expect("The handler was not made to fail.");
+    let failure = world.failure.as_ref().expect("It did not fail.");
+    let own = failure
+        .downcast_ref::<PlantedFailure>()
+        .expect("The failure was not the handler's own.");
+    assert_eq!(own.0, planted);
+}
+
+#[then(expr = "the first thing to happen is {string}")]
+fn first_thing(world: &mut Requests, what: String) {
+    assert_eq!(world.happened().first(), Some(&what));
+    world.happened_checked = 1;
+}
+
+#[then(expr = "the next thing to happen is {string}")]
+fn next_thing(world: &mut Requests, what: String) {
+    assert_eq!(world.happened().get(world.happened_checked), Some(&what));
+    world.happened_checked += 1;
+}
+
+#[then(expr = "nothing else happens")]
+fn nothing_else(world: &mut Requests) {
+    assert_eq!(
+        world.happened()[world.happened_checked..],
+        [] as [String; 0]
+    );
+}
+
+#[then(expr = "{string} saw the failure on its way out")]
+fn saw_the_failure(world: &mut Requests, name: String) {
+    assert!(
+        world
+            .happened()
+            .contains(&format!("{name}, saw the failure")),
+        "{name} did not see the failure."
+    );
+}
+
+#[then(expr = "nothing called {string} happens")]
+fn nothing_called(world: &mut Requests, name: String) {
+    let prefix = format!("{name},");
+    let called: Vec<String> = world
+        .happened()
+        .into_iter()
+        .filter(|what| what.starts_with(&prefix))
+        .collect();
+    assert!(called.is_empty(), "{called:?} happened.");
+}
+
+#[then(expr = "the first rule broken is {string}")]
+fn first_rule_broken(world: &mut Requests, code: String) {
+    world.rule_broken(0, &code);
+}
+
+#[then(expr = "the next rule broken is {string}")]
+fn next_rule_broken(world: &mut Requests, code: String) {
+    let position = world.rules_checked;
+    world.rule_broken(position, &code);
+}
+
+#[then(expr = "no other rule is broken")]
+fn no_other_rule_broken(world: &mut Requests) {
+    assert_eq!(world.broken.len(), world.rules_checked);
+}
+
+#[then(expr = "it reads the field {string}")]
+fn it_reads_the_field(world: &mut Requests, field: String) {
+    assert!(world.current_rule().fields.contains(&field.as_str()));
+    world.fields_named += 1;
+}
+
+#[then(expr = "it reads no other field")]
+fn it_reads_no_other_field(world: &mut Requests) {
+    assert_eq!(world.current_rule().fields.len(), world.fields_named);
+}
