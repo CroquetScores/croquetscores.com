@@ -158,3 +158,44 @@ Feature: Archiving a tournament's team
         | thing  | kept      |
         | order  | 0         |
         | moment | yesterday |
+
+  Rule: A team in a test in use cannot be archived
+
+    Scenario: Archiving a team in a test is refused
+      Given a stream where a tournament was created in the format "Teams"
+      And the team "Australia" was added to it
+      And the team "England" was added to it
+      And the test between "Australia" and "England" was added to it
+      And the tournament is rebuilt from the stream
+      When the team "Australia" is archived
+      Then it is refused for breaking "Team.InATest"
+
+    Scenario: Archiving the second team of a test is refused
+      Given a stream where a tournament was created in the format "Teams"
+      And the team "Australia" was added to it
+      And the team "England" was added to it
+      And the test between "Australia" and "England" was added to it
+      And the tournament is rebuilt from the stream
+      When the team "England" is archived
+      Then it is refused for breaking "Team.InATest"
+
+    Scenario: A team whose only test is archived can be archived
+      Given a stream where a tournament was created in the format "Teams"
+      And the team "Australia" was added to it
+      And the team "England" was added to it
+      And the test between "Australia" and "England" was added to it
+      And the competition "AUS v ENG" was archived
+      And the tournament is rebuilt from the stream
+      When the team "Australia" is archived
+      Then the tournament's team "Australia" is archived
+
+    Scenario: A team not in the test can be archived
+      Given a stream where a tournament was created in the format "Teams"
+      And the team "Australia" was added to it
+      And the team "England" was added to it
+      And the team "Scotland" was added to it
+      And the test between "Australia" and "England" was added to it
+      And the tournament is rebuilt from the stream
+      When the team "Scotland" is archived
+      Then the tournament's team "Scotland" is archived
+

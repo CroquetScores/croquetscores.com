@@ -13,13 +13,14 @@ use croquetscores_domain::common::website::Website;
 use croquetscores_domain::events::{
     BlockAdded, CompetitionArchived, CompetitionMoved, CompetitionsSpacedOut, Event, KnockoutAdded,
     Maybe, Number, SwissAdded, TeamAdded, TeamMoved, TeamPlayerAdded, TeamPlayerMoved,
-    TeamPlayerUpdated, TeamPlayersSpacedOut, TeamUpdated, TeamsSpacedOut, TournamentArchived,
-    TournamentPlayerAdded, TournamentPlayerMoved, TournamentPlayerUpdated,
+    TeamPlayerUpdated, TeamPlayersSpacedOut, TeamUpdated, TeamsSpacedOut, TestAdded,
+    TournamentArchived, TournamentPlayerAdded, TournamentPlayerMoved, TournamentPlayerUpdated,
     TournamentPlayersSpacedOut,
 };
 use croquetscores_domain::tournaments::competition_id::CompetitionId;
 use croquetscores_domain::tournaments::competition_in_tournament::{
     CompetitionInTournament, CompetitionRulesSaid, CompetitionShape, KnockoutRoundsPlayed,
+    TestDetails, TestPlayed,
 };
 use croquetscores_domain::tournaments::team::{Team, TeamDetails};
 use croquetscores_domain::tournaments::team_id::TeamId;
@@ -34,9 +35,11 @@ use croquetscores_domain::tournaments::tournament_player_id::TournamentPlayerId;
 use croquetscores_domain::tournaments::value_objects::best_of::BestOf;
 use croquetscores_domain::tournaments::value_objects::competition_name::CompetitionName;
 use croquetscores_domain::tournaments::value_objects::countries::Countries;
+use croquetscores_domain::tournaments::value_objects::expected_matches::ExpectedMatches;
 use croquetscores_domain::tournaments::value_objects::knockout_draw::KnockoutDraw;
 use croquetscores_domain::tournaments::value_objects::rounds::Rounds;
 use croquetscores_domain::tournaments::value_objects::sport::Sport;
+use croquetscores_domain::tournaments::value_objects::test_group::TestGroup;
 use croquetscores_domain::tournaments::value_objects::tie_break::TieBreak;
 use croquetscores_domain::tournaments::value_objects::tournament_address::TournamentAddress;
 use croquetscores_domain::tournaments::value_objects::tournament_format::TournamentFormat;
@@ -185,6 +188,11 @@ struct Tournaments {
     // have played games (`team/player`).
     team: TeamSaid,
     team_update: TeamSaid,
+    // What the next test added is to be, and what the next update of one says, and what has been
+    // played in each test, by the name the scenario gives it.
+    test: TestSaid,
+    test_update: TestSaid,
+    tests_played: HashMap<String, TestPlayed>,
     team_player: TeamPlayerSaid,
     team_players_with_games: HashSet<String>,
     // What the next player added is to be, and what the next update of one says.
@@ -608,6 +616,21 @@ fn a_stream_where_a_tournament_was_created_finishing(world: &mut Tournaments, co
 fn a_stream_where_a_tournament_was_created_in_the_format(world: &mut Tournaments, format: String) {
     world.created_as(Said {
         format: Some(format),
+        ..Said::default()
+    });
+}
+
+#[given(
+    regex = r#"^a stream where a tournament was created in the format "([^"]*)" and the sport "([^"]*)"$"#
+)]
+fn a_stream_where_a_tournament_was_created_in_the_format_and_the_sport(
+    world: &mut Tournaments,
+    format: String,
+    sport: String,
+) {
+    world.created_as(Said {
+        format: Some(format),
+        sport: Some(sport),
         ..Said::default()
     });
 }
@@ -2278,9 +2301,10 @@ fn the_losers_knockout_was_added(
 #[given(expr = "the competition {string} was archived")]
 fn the_competition_was_archived(world: &mut Tournaments, name: String) {
     let id = world.competition_named(&name).reference.id().clone();
+    let played = played_of(world, &name);
     world.happened(|tournament, by, at| {
         tournament
-            .archive_competition(&id, by, at)
+            .archive_competition(&id, &played, by, at)
             .map_err(|refusal| code(&refusal))
     });
 }
@@ -2878,9 +2902,10 @@ fn the_swiss_is_updated(world: &mut Tournaments, name: String) {
 #[when(expr = "the competition {string} is archived")]
 fn the_competition_is_archived(world: &mut Tournaments, name: String) {
     let (_, id) = found_or_new(world, &name);
+    let played = played_of(world, &name);
     world.ask(|tournament, by, at| {
         tournament
-            .archive_competition(&id, by, at)
+            .archive_competition(&id, &played, by, at)
             .map_err(|refusal| code(&refusal))
     });
 }
@@ -2890,7 +2915,7 @@ fn the_competition_is_archived_by_its_id(world: &mut Tournaments, id: String) {
     let id = competition_id(&id);
     world.ask(|tournament, by, at| {
         tournament
-            .archive_competition(&id, by, at)
+            .archive_competition(&id, &TestPlayed::default(), by, at)
             .map_err(|refusal| code(&refusal))
     });
 }
@@ -2962,6 +2987,8 @@ first_recorded! {
     "the first thing it recorded is a competition being restored" => the_first_thing_it_recorded_is_competition_restored, CompetitionRestored;
     "the first thing it recorded is a competition being moved" => the_first_thing_it_recorded_is_competition_moved, CompetitionMoved;
     "the first thing it recorded is the competitions being spaced out" => the_first_thing_it_recorded_is_competitions_spaced_out, CompetitionsSpacedOut;
+    "the first thing it recorded is a test being added" => the_first_thing_it_recorded_is_test_added, TestAdded;
+    "the first thing it recorded is a test being updated" => the_first_thing_it_recorded_is_test_updated, TestUpdated;
 }
 
 #[then("the second thing it recorded is a competition being moved")]
@@ -3061,7 +3088,7 @@ fn the_tournaments_competition_is_archived(world: &mut Tournaments, name: String
     );
 }
 
-#[then(regex = r#"^the tournament's competition "([^"]*)" is an? (block|knockout|Swiss)$"#)]
+#[then(regex = r#"^the tournament's competition "([^"]*)" is an? (block|knockout|Swiss|test)$"#)]
 fn the_tournaments_competition_is_a(world: &mut Tournaments, name: String, kind: String) {
     let found = competition_named(world.tournament(), &name);
     let is = matches!(
@@ -3069,6 +3096,7 @@ fn the_tournaments_competition_is_a(world: &mut Tournaments, name: String, kind:
         (CompetitionShape::Block { .. }, "block")
             | (CompetitionShape::Knockout { .. }, "knockout")
             | (CompetitionShape::Swiss { .. }, "Swiss")
+            | (CompetitionShape::Test { .. }, "test")
     );
     assert!(is, "{name} is {:?}", found.shape);
 }
@@ -4431,6 +4459,588 @@ fn the_last_thing_kept_is_of_a_team_player_the_team_does_not_have(world: &mut To
         other => panic!("not what is kept of a team player: {other:?}"),
     }
     world.kept = Some(stream);
+}
+
+// Tests ------------------------------------------------------------------------------------------
+
+// What a scenario says a test is to be added as, or updated to, each as the feature writes it. A
+// team is given as the feature gives it, by its name or by its id. What is left unsaid is the
+// default a test added is given, or what the test already is when it is updated.
+#[derive(Debug, Default, Clone)]
+struct TestSaid {
+    first: Option<String>,
+    second: Option<String>,
+    starts: Option<String>,
+    finishes: Option<String>,
+    expected_matches: Option<f64>,
+    best_of: Option<f64>,
+    // Nothing where the scenario says nothing of the group, and `Some(None)` where it says the
+    // test is in no group.
+    group: Option<Option<String>>,
+}
+
+// The day a test starts and finishes on where a scenario does not say, which is the first day
+// of the tournament the scenarios are about.
+const FIRST_DAY: &str = "2026-10-03";
+
+fn day_moment(written: &str) -> ReadOnlyDate {
+    ReadOnlyDate::from_iso_string(&format!("{written}T00:00:00.000Z")).expect("a day")
+}
+
+fn day_written_of(moment: ReadOnlyDate) -> String {
+    moment.to_iso_string()[..10].to_owned()
+}
+
+// Owned, so that the details built from it can borrow its teams and its group.
+struct TestBase {
+    first: TeamId,
+    second: TeamId,
+    starts: String,
+    finishes: String,
+    expected: f64,
+    best_of: f64,
+    group: Option<String>,
+}
+
+// What a test added is, where the scenario does not say: the defaults, with the teams it names.
+// A team the tournament does not have is given a new id, so that it is refused as one it does not
+// have, not failed to be asked at all.
+fn base_of_new(tournament: &Tournament, said: &TestSaid) -> TestBase {
+    TestBase {
+        first: said
+            .first
+            .as_deref()
+            .map_or_else(TeamId::mint, |written| team_ref_of(tournament, written)),
+        second: said
+            .second
+            .as_deref()
+            .map_or_else(TeamId::mint, |written| team_ref_of(tournament, written)),
+        starts: said.starts.clone().unwrap_or_else(|| FIRST_DAY.to_owned()),
+        finishes: said
+            .finishes
+            .clone()
+            .unwrap_or_else(|| FIRST_DAY.to_owned()),
+        expected: said.expected_matches.unwrap_or(1.0),
+        best_of: said.best_of.unwrap_or(1.0),
+        group: said.group.clone().flatten(),
+    }
+}
+
+// What a test updated is, where the update says nothing of a part: what the test already is.
+// A competition that is not a test is updated as a test added would be, so that the tournament
+// refuses it for being no test.
+fn test_as_updated(
+    tournament: &Tournament,
+    found: &CompetitionInTournament,
+    said: &TestSaid,
+) -> TestBase {
+    let CompetitionShape::Test {
+        first_team,
+        second_team,
+        starts,
+        finishes,
+        expected_matches,
+        best_of,
+        group,
+    } = &found.shape
+    else {
+        return base_of_new(tournament, said);
+    };
+    TestBase {
+        first: said.first.as_deref().map_or_else(
+            || first_team.clone(),
+            |written| team_ref_of(tournament, written),
+        ),
+        second: said.second.as_deref().map_or_else(
+            || second_team.clone(),
+            |written| team_ref_of(tournament, written),
+        ),
+        starts: said
+            .starts
+            .clone()
+            .unwrap_or_else(|| day_written_of(*starts)),
+        finishes: said
+            .finishes
+            .clone()
+            .unwrap_or_else(|| day_written_of(*finishes)),
+        expected: said
+            .expected_matches
+            .unwrap_or_else(|| expected_matches.count() as f64),
+        best_of: said.best_of.unwrap_or_else(|| best_of.count() as f64),
+        group: match &said.group {
+            Some(group) => group.clone(),
+            None => group.as_ref().map(|group| group.as_str().to_owned()),
+        },
+    }
+}
+
+// The details of a test as `base` says it is, which the tournament asks of, as it is asked
+// when it is added or updated. A group too long, an expected number of matches or a best-of
+// that is not a whole number from 1 up is refused here, as it would be on its own.
+fn test_details_of<'a>(
+    base: &'a TestBase,
+    rules: Option<&'a CompetitionRulesSaid>,
+) -> Result<TestDetails<'a>, String> {
+    Ok(TestDetails {
+        first_team: &base.first,
+        second_team: &base.second,
+        starts: day_moment(&base.starts),
+        finishes: day_moment(&base.finishes),
+        expected_matches: ExpectedMatches::from(base.expected).map_err(code_of)?,
+        best_of: best_of_of(base.best_of)?,
+        group: match &base.group {
+            Some(name) => TestGroup::from(name).map_err(code_of)?,
+            None => None,
+        },
+        rules,
+    })
+}
+
+fn add_test_now(
+    tournament: &mut Tournament,
+    id: &CompetitionId,
+    said: &TestSaid,
+    rules: Option<&CompetitionRulesSaid>,
+    by: &Asker,
+    at: ReadOnlyDate,
+) -> Result<(), String> {
+    let base = base_of_new(tournament, said);
+    let details = test_details_of(&base, rules)?;
+    tournament
+        .add_test(id, &details, by, at)
+        .map_err(|refusal| code(&refusal))
+}
+
+#[allow(clippy::too_many_arguments)]
+fn update_test_now(
+    tournament: &mut Tournament,
+    id: &CompetitionId,
+    found: Option<&CompetitionInTournament>,
+    said: &TestSaid,
+    played: &TestPlayed,
+    rules: Option<&CompetitionRulesSaid>,
+    by: &Asker,
+    at: ReadOnlyDate,
+) -> Result<(), String> {
+    let base = match found {
+        Some(found) => test_as_updated(tournament, found, said),
+        None => base_of_new(tournament, said),
+    };
+    let details = test_details_of(&base, rules)?;
+    tournament
+        .update_test(id, &details, played, by, at)
+        .map_err(|refusal| code(&refusal))
+}
+
+// What has been played in the test named `name`, as the scenario says it: its matches started
+// and the most games any two players have played, and whether it has a game in use at all.
+fn played_of(world: &Tournaments, name: &str) -> TestPlayed {
+    let mut played = world.tests_played.get(name).copied().unwrap_or_default();
+    played.has_games |= world.competitions_with_games_kept.contains(name);
+    played
+}
+
+fn team_name_for(tournament: &Tournament, id: &TeamId) -> String {
+    tournament
+        .teams()
+        .into_iter()
+        .find(|team| team.id() == id)
+        .map(|team| team.name().to_string())
+        .expect("the test is between a team the tournament has")
+}
+
+// The first and second team of the test `competition`, or a panic where it is not a test.
+fn test_teams_of(competition: &CompetitionInTournament) -> (&TeamId, &TeamId) {
+    match &competition.shape {
+        CompetitionShape::Test {
+            first_team,
+            second_team,
+            ..
+        } => (first_team, second_team),
+        other => panic!("not a test: {other:?}"),
+    }
+}
+
+fn test_details_kept(
+    competition: &CompetitionInTournament,
+) -> (ReadOnlyDate, ReadOnlyDate, u64, u64, Option<String>) {
+    match &competition.shape {
+        CompetitionShape::Test {
+            starts,
+            finishes,
+            expected_matches,
+            best_of,
+            group,
+            ..
+        } => (
+            *starts,
+            *finishes,
+            expected_matches.count(),
+            best_of.count(),
+            group.as_ref().map(|group| group.as_str().to_owned()),
+        ),
+        other => panic!("not a test: {other:?}"),
+    }
+}
+
+// Taken, so that a test added next is not asked with what this one was given.
+fn take_test_said(
+    world: &mut Tournaments,
+    first: String,
+    second: String,
+) -> (TestSaid, CompetitionId, Option<CompetitionRulesSaid>) {
+    let mut said = std::mem::take(&mut world.test);
+    said.first = Some(first);
+    said.second = Some(second);
+    let competition = std::mem::take(&mut world.competition);
+    let id = competition
+        .id
+        .as_deref()
+        .map_or_else(CompetitionId::mint, competition_id);
+    (said, id, competition.rules)
+}
+
+// Recorded after what the stream already holds, as the scenario's steps happen in order.
+fn the_test_was_added(world: &mut Tournaments, first: String, second: String) {
+    let (said, id, rules) = take_test_said(world, first, second);
+    world.happened(|tournament, by, at| {
+        add_test_now(tournament, &id, &said, rules.as_ref(), by, at)
+    });
+}
+
+// Shared by the given and the asked forms of a test's update, which differ only in how the
+// update is recorded.
+fn update_named_test(world: &mut Tournaments, name: &str, when_given: bool) {
+    let found = world.competition_named(name);
+    let id = found.reference.id().clone();
+    let said = std::mem::take(&mut world.test_update);
+    let played = played_of(world, name);
+    let rules = world.competition_update.rules.clone();
+    let update = |tournament: &mut Tournament, by: &Asker, at: ReadOnlyDate| {
+        update_test_now(
+            tournament,
+            &id,
+            Some(&found),
+            &said,
+            &played,
+            rules.as_ref(),
+            by,
+            at,
+        )
+    };
+    if when_given {
+        world.happened(update);
+    } else {
+        world.ask(update);
+    }
+}
+
+fn competition_by_id(world: &Tournaments, id: &CompetitionId) -> Option<CompetitionInTournament> {
+    world
+        .tournament()
+        .competitions()
+        .into_iter()
+        .find(|competition| competition.reference.id() == id)
+        .cloned()
+}
+
+#[given(regex = r#"^the test between "([^"]*)" and "([^"]*)" was added to it$"#)]
+fn the_test_between_was_added_to_it(world: &mut Tournaments, first: String, second: String) {
+    the_test_was_added(world, first, second);
+}
+
+#[given(regex = r#"^the test between "([^"]*)" and "([^"]*)" was added to it as "([^"]*)"$"#)]
+fn the_test_between_was_added_to_it_as(
+    world: &mut Tournaments,
+    first: String,
+    second: String,
+    id: String,
+) {
+    world.competition.id = Some(id);
+    the_test_was_added(world, first, second);
+}
+
+#[given(
+    regex = r#"^the test between "([^"]*)" and "([^"]*)" was added to it by an event that says nothing of Advantage$"#
+)]
+fn the_test_was_added_by_an_event_that_says_nothing_of_advantage(
+    world: &mut Tournaments,
+    first: String,
+    second: String,
+) {
+    let tournament = world.rebuilt().expect("a stream that makes a tournament");
+    let (first, second) = (
+        team_ref_of(&tournament, &first),
+        team_ref_of(&tournament, &second),
+    );
+    let (by, at) = kept_competition_event(world);
+    world.push_kept(Event::TestAdded(TestAdded {
+        created_by: by,
+        occurred_at: at,
+        competition_id: CompetitionId::mint().to_string(),
+        first_team_id: first.to_string(),
+        second_team_id: second.to_string(),
+        slug: "aus-v-eng".to_owned(),
+        starts: FIRST_DAY.to_owned(),
+        finishes: FIRST_DAY.to_owned(),
+        group: None,
+        order: Number::from(10_000),
+        expected_matches: Number::from(1),
+        best_of: Number::from(1),
+        handicap: false,
+        draws_allowed: false,
+        world_rankings: false,
+        maximum_hoops: Maybe::Value(Number::from(13)),
+        advantage: None,
+    }));
+}
+
+#[given(regex = r#"^the test "([^"]*)" was updated to be in the group "([^"]*)"$"#)]
+fn the_test_was_updated_to_be_in_the_group(world: &mut Tournaments, name: String, group: String) {
+    world.test_update.group = Some(Some(group));
+    update_named_test(world, &name, true);
+}
+
+#[given(regex = r#"^the test "([^"]*)" was updated to be expected to have (\d+) match(?:es)?$"#)]
+fn the_test_was_updated_to_be_expected_to_have(world: &mut Tournaments, name: String, count: f64) {
+    world.test_update.expected_matches = Some(count);
+    update_named_test(world, &name, true);
+}
+
+#[given(regex = r#"^the test "([^"]*)" was updated to have each match the best of (\d+)$"#)]
+fn the_test_was_updated_to_have_each_match_the_best_of(
+    world: &mut Tournaments,
+    name: String,
+    games: f64,
+) {
+    world.test_update.best_of = Some(games);
+    update_named_test(world, &name, true);
+}
+
+#[given(regex = r#"^the test "([^"]*)" was updated to be between "([^"]*)" and "([^"]*)"$"#)]
+fn the_test_was_updated_to_be_between(
+    world: &mut Tournaments,
+    name: String,
+    first: String,
+    second: String,
+) {
+    world.test_update.first = Some(first);
+    world.test_update.second = Some(second);
+    update_named_test(world, &name, true);
+}
+
+#[given(regex = r#"^the test is to start on "([^"]*)"$"#)]
+fn the_test_is_to_start_on(world: &mut Tournaments, day: String) {
+    world.test.starts = Some(day);
+}
+
+#[given(regex = r#"^the test is to finish on "([^"]*)"$"#)]
+fn the_test_is_to_finish_on(world: &mut Tournaments, day: String) {
+    world.test.finishes = Some(day);
+}
+
+#[given(regex = r#"^the test is to be expected to have (\d+) match(?:es)?$"#)]
+fn the_test_is_to_be_expected_to_have(world: &mut Tournaments, count: f64) {
+    world.test.expected_matches = Some(count);
+}
+
+#[given(regex = r#"^each match of the test is to be the best of (\d+)$"#)]
+fn each_match_of_the_test_is_to_be_the_best_of(world: &mut Tournaments, games: f64) {
+    world.test.best_of = Some(games);
+}
+
+#[given(regex = r#"^the test is to be in the group "([^"]*)"$"#)]
+fn the_test_is_to_be_in_the_group(world: &mut Tournaments, group: String) {
+    world.test.group = Some(Some(group));
+}
+
+#[given("the test is to be in a group of 255 characters")]
+fn the_test_is_to_be_in_a_group_of_255_characters(world: &mut Tournaments) {
+    world.test.group = Some(Some("A".repeat(255)));
+}
+
+#[given(regex = r#"^the test "([^"]*)" has no games$"#)]
+fn the_test_has_no_games(world: &mut Tournaments, name: String) {
+    world.tests_played.insert(name, TestPlayed::default());
+}
+
+#[given(regex = r#"^the test "([^"]*)" has (\d+) match(?:es)? started$"#)]
+fn the_test_has_matches_started(world: &mut Tournaments, name: String, started: u64) {
+    let played = world.tests_played.entry(name).or_default();
+    played.matches_started = started;
+    played.has_games = started > 0;
+}
+
+#[given(regex = r#"^the most games two players have played in the test "([^"]*)" is (\d+)$"#)]
+fn the_most_games_two_players_have_played_in_the_test(
+    world: &mut Tournaments,
+    name: String,
+    games: u64,
+) {
+    world
+        .tests_played
+        .entry(name)
+        .or_default()
+        .most_games_between_two = games;
+}
+
+#[given(regex = r#"^the update has the test's (first|second) team be "([^"]*)"(?: by its id)?$"#)]
+fn the_update_has_the_tests_team_be(world: &mut Tournaments, which: String, team: String) {
+    if which == "first" {
+        world.test_update.first = Some(team);
+    } else {
+        world.test_update.second = Some(team);
+    }
+}
+
+#[given(regex = r#"^the update has the test (start|finish) on "([^"]*)"$"#)]
+fn the_update_has_the_test_start_or_finish_on(world: &mut Tournaments, which: String, day: String) {
+    if which == "start" {
+        world.test_update.starts = Some(day);
+    } else {
+        world.test_update.finishes = Some(day);
+    }
+}
+
+#[given(regex = r#"^the update has the test expected to have (\d+) match(?:es)?$"#)]
+fn the_update_has_the_test_expected_to_have(world: &mut Tournaments, count: f64) {
+    world.test_update.expected_matches = Some(count);
+}
+
+#[given(regex = r#"^the update has each match of the test be the best of (\d+)$"#)]
+fn the_update_has_each_match_of_the_test_be_the_best_of(world: &mut Tournaments, games: f64) {
+    world.test_update.best_of = Some(games);
+}
+
+#[given(regex = r#"^the update has the test in the group "([^"]*)"$"#)]
+fn the_update_has_the_test_in_the_group(world: &mut Tournaments, group: String) {
+    world.test_update.group = Some(Some(group));
+}
+
+#[given("the update has the test in no group")]
+fn the_update_has_the_test_in_no_group(world: &mut Tournaments) {
+    world.test_update.group = Some(None);
+}
+
+#[given(regex = r#"^it was updated with the days "([^"]*)" to "([^"]*)"$"#)]
+fn it_was_updated_with_the_days(world: &mut Tournaments, starts: String, finishes: String) {
+    updated_with(
+        world,
+        Said {
+            starts: Some(day_moment(&starts[..10]).to_millis()),
+            finishes: Some(day_moment(&finishes[..10]).to_millis()),
+            ..Said::default()
+        },
+    );
+}
+
+#[when(
+    regex = r#"^the test between "([^"]*)" and "([^"]*)" is added(?: by the (?:first|second) team's id)?$"#
+)]
+fn the_test_between_is_added(world: &mut Tournaments, first: String, second: String) {
+    let (said, id, rules) = take_test_said(world, first, second);
+    world.ask(|tournament, by, at| add_test_now(tournament, &id, &said, rules.as_ref(), by, at));
+}
+
+#[when("a test between two teams is added")]
+fn a_test_between_two_teams_is_added(world: &mut Tournaments) {
+    let (said, id, rules) = take_test_said(world, "Australia".to_owned(), "England".to_owned());
+    world.ask(|tournament, by, at| add_test_now(tournament, &id, &said, rules.as_ref(), by, at));
+}
+
+#[when(regex = r#"^the test "([^"]*)" is updated$"#)]
+fn the_test_is_updated(world: &mut Tournaments, name: String) {
+    update_named_test(world, &name, false);
+}
+
+#[when(regex = r#"^the test "([^"]*)" is updated by its id$"#)]
+fn the_test_is_updated_by_its_id(world: &mut Tournaments, written: String) {
+    let id = competition_id(&written);
+    let found = competition_by_id(world, &id);
+    let said = std::mem::take(&mut world.test_update);
+    let name = found
+        .as_ref()
+        .map(|found| found.reference.name().to_string())
+        .unwrap_or_default();
+    let played = played_of(world, &name);
+    let rules = world.competition_update.rules.clone();
+    world.ask(|tournament, by, at| {
+        update_test_now(
+            tournament,
+            &id,
+            found.as_ref(),
+            &said,
+            &played,
+            rules.as_ref(),
+            by,
+            at,
+        )
+    });
+}
+
+#[then(regex = r#"^the first team of the test "([^"]*)" is "([^"]*)"$"#)]
+fn the_first_team_of_the_test_is(world: &mut Tournaments, name: String, team: String) {
+    let found = competition_named(world.tournament(), &name);
+    let (first, _) = test_teams_of(&found);
+    assert_eq!(team_name_for(world.tournament(), first), team);
+}
+
+#[then(regex = r#"^the second team of the test "([^"]*)" is "([^"]*)"$"#)]
+fn the_second_team_of_the_test_is(world: &mut Tournaments, name: String, team: String) {
+    let found = competition_named(world.tournament(), &name);
+    let (_, second) = test_teams_of(&found);
+    assert_eq!(team_name_for(world.tournament(), second), team);
+}
+
+#[then(regex = r#"^the test "([^"]*)" starts on "([^"]*)"$"#)]
+fn the_test_starts_on(world: &mut Tournaments, name: String, day: String) {
+    let (starts, _, _, _, _) = test_details_kept(&competition_named(world.tournament(), &name));
+    assert_eq!(day_written_of(starts), day);
+}
+
+#[then(regex = r#"^the test "([^"]*)" finishes on "([^"]*)"$"#)]
+fn the_test_finishes_on(world: &mut Tournaments, name: String, day: String) {
+    let (_, finishes, _, _, _) = test_details_kept(&competition_named(world.tournament(), &name));
+    assert_eq!(day_written_of(finishes), day);
+}
+
+#[then(regex = r#"^the test "([^"]*)" is expected to have (\d+) match(?:es)?$"#)]
+fn the_test_is_expected_to_have(world: &mut Tournaments, name: String, count: u64) {
+    let (_, _, expected, _, _) = test_details_kept(&competition_named(world.tournament(), &name));
+    assert_eq!(expected, count);
+}
+
+#[then(regex = r#"^each match of the test "([^"]*)" is the best of (\d+)$"#)]
+fn each_match_of_the_test_is_the_best_of(world: &mut Tournaments, name: String, games: u64) {
+    let (_, _, _, best_of, _) = test_details_kept(&competition_named(world.tournament(), &name));
+    assert_eq!(best_of, games);
+}
+
+#[then(regex = r#"^the test "([^"]*)" is in the group "([^"]*)"$"#)]
+fn the_test_is_in_the_group(world: &mut Tournaments, name: String, group: String) {
+    let (_, _, _, _, kept) = test_details_kept(&competition_named(world.tournament(), &name));
+    assert_eq!(kept, Some(group));
+}
+
+#[then(regex = r#"^the test "([^"]*)" is in no group$"#)]
+fn the_test_is_in_no_group(world: &mut Tournaments, name: String) {
+    let (_, _, _, _, kept) = test_details_kept(&competition_named(world.tournament(), &name));
+    assert_eq!(kept, None);
+}
+
+#[then(regex = r#"^the second test "([^"]*)" has the slug "([^"]*)"$"#)]
+fn the_second_test_has_the_slug(world: &mut Tournaments, name: String, slug: String) {
+    let second = world
+        .tournament()
+        .competitions()
+        .into_iter()
+        .filter(|competition| competition.reference.name().as_str() == name)
+        .nth(1)
+        .unwrap_or_else(|| panic!("the tournament has no second competition {name}"))
+        .reference
+        .slug()
+        .to_string();
+    assert_eq!(second, slug);
 }
 
 fn main() {

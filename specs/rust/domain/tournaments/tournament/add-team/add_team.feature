@@ -338,3 +338,16 @@ Feature: Adding a team to a tournament
       Then the tournament's first team is "England"
       And the tournament's second team is "Scotland"
       And the tournament has no team "Australia"
+
+  Rule: A team's slug is not a competition's to take
+
+    Scenario: A team's slug is not a competition's to take
+      Given a stream where a tournament was created in the format "Teams"
+      And the team "Australia" was added to it
+      And the team "England" was added to it
+      And the test between "Australia" and "England" was added to it
+      And the tournament is rebuilt from the stream
+      And the team is to be known for short as "AUS v ENG"
+      When the team "Australia and England" is added
+      Then the tournament's team "Australia and England" has the slug "aus-v-eng"
+
