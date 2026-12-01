@@ -286,6 +286,11 @@ path = "../../../specs/rust/domain/tournaments/value_objects/tie_break.steps.rs"
 harness = false
 
 [[test]]
+name = "tournament"
+path = "../../../specs/rust/domain/tournaments/tournament/tournament.steps.rs"
+harness = false
+
+[[test]]
 name = "tournament_address"
 path = "../../../specs/rust/domain/tournaments/value_objects/tournament_address.steps.rs"
 harness = false
