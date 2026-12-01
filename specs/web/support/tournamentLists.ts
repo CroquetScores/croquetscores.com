@@ -626,6 +626,21 @@ Then(
   },
 );
 
+// The one place a page is drawn again by a script: the regions follow the
+// country as it is chosen, from a list fetched once, so these two wait for it.
+Then(
+  /^"(.*)" is soon offered as a region$/,
+  async function (this: WebWorld, choice: string) {
+    await filterField(this, "region")
+      .getByRole("option", { name: choice, exact: true })
+      .waitFor({ state: "attached" });
+  },
+);
+
+Then("no region is soon offered", async function (this: WebWorld) {
+  await filterField(this, "region").waitFor({ state: "detached" });
+});
+
 Then(
   /^the (first|second|third|fourth|fifth|sixth|seventh) country offered is "(.*)"$/,
   async function (this: WebWorld, which: string, country: string) {
