@@ -221,6 +221,7 @@ pub fn losers_of_round(play: &[Match], round: usize) -> Vec<Side> {
         .collect()
 }
 
+/// Whether `side` is the player `id`.
 #[must_use]
 pub fn is_player(side: &Side, id: &CompetitionPlayerId) -> bool {
     side.is_player(id)

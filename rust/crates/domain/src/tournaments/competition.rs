@@ -55,9 +55,7 @@ pub enum CompetitionType {
     /// A test, between two teams, whose games are between a player of each. Its players are its
     /// teams' and are not entered in it, so they are told of here, with the team each plays for.
     Test {
-        /// The team that is first in the test.
         first_team: TeamId,
-        /// The team that is second in the test.
         second_team: TeamId,
         /// How many games a match of the test is the best of.
         best_of: u64,
@@ -81,16 +79,19 @@ pub struct TestPlayer {
 }
 
 impl CompetitionType {
+    /// Whether it is a test, whose players the competition is told of, not keeps.
     #[must_use]
     pub fn is_test(&self) -> bool {
         matches!(self, Self::Test { .. })
     }
 
+    /// The two kinds whose standings a withdrawn player's games are taken out of.
     #[must_use]
     pub fn is_block_or_swiss(&self) -> bool {
         matches!(self, Self::Block { .. } | Self::Swiss)
     }
 
+    /// The kind whose withdrawn players' games still count, since its matches are played out from them.
     #[must_use]
     pub fn is_knockout(&self) -> bool {
         matches!(self, Self::Knockout { .. })
@@ -130,6 +131,8 @@ pub enum CompetitionError {
     /// The winner made fewer points than the loser, or as many without a mark where drawn games are
     /// not allowed.
     WinnerNotAhead,
+    /// The loser's score is marked as the winner's, which a game does not say.
+    LoserMarked,
     /// The two players of a test's game play for the same team, and a game is between two teams.
     SameTeam,
     /// The test has started as many matches as it is expected to have, and the two players have not met.
@@ -187,6 +190,7 @@ impl CompetitionError {
             Self::GameArchived => "Game.Archived",
             Self::MatchDecided => "Competition.MatchDecided",
             Self::WinnerNotAhead => "Game.WinnerNotAhead",
+            Self::LoserMarked => "Game.LoserMarked",
             Self::SameTeam => "Competition.SameTeam",
             Self::ExpectedMatchesReached => "Competition.ExpectedMatchesReached",
             Self::TeamPlayerArchived => "TeamPlayer.Archived",
@@ -304,6 +308,10 @@ fn ensure_scores_fit(
         return Err(CompetitionError::SamePlayer);
     }
     let (winner_score, loser_score) = scores;
+    // A mark on the loser's score would say it is the winner's, so it is refused before the points are asked.
+    if loser_score.marked() {
+        return Err(CompetitionError::LoserMarked);
+    }
     let fewer = loser_score.is_more_than(winner_score);
     let level = !winner_score.is_more_than(loser_score);
     if fewer || (level && !winner_score.marked() && !draws) {
@@ -1614,7 +1622,8 @@ impl Competition {
 
     /// That the test's game `id` is moved a place up or down, swapping with the game in use next to it.
     /// An archived game is refused as the game refuses it, and moving a game with nowhere to go records
-    /// nothing.
+    /// nothing. A withdrawn game is not in use, so it is passed over silently, as the old site passes it
+    /// over: it records nothing and is not refused.
     ///
     /// # Errors
     ///
