@@ -2,12 +2,16 @@
 //! it is played and counted. The competition itself, with its players and its games, is kept in
 //! a stream of its own.
 
+use crate::common::read_only_date::ReadOnlyDate;
 use crate::events::Maybe;
 use crate::tournaments::competition_id::CompetitionId;
 use crate::tournaments::competition_reference::CompetitionReference;
+use crate::tournaments::team_id::TeamId;
 use crate::tournaments::value_objects::best_of::BestOf;
+use crate::tournaments::value_objects::expected_matches::ExpectedMatches;
 use crate::tournaments::value_objects::knockout_draw::KnockoutDraw;
 use crate::tournaments::value_objects::rounds::Rounds;
+use crate::tournaments::value_objects::test_group::TestGroup;
 use crate::tournaments::value_objects::tie_break::TieBreak;
 
 /// How a competition is played and counted, which each of a tournament's competitions says for
@@ -93,6 +97,59 @@ pub enum CompetitionShape {
         /// What each match is the best of.
         best_of: BestOf,
     },
+    /// A meeting of two of a tournament's teams, played over the days from `starts` to
+    /// `finishes`, made of games between a player of each. Its name is its teams' short names,
+    /// so it is not kept here.
+    Test {
+        /// The team it is first between, whose short name comes first in its name.
+        first_team: TeamId,
+        /// The team it is second between.
+        second_team: TeamId,
+        /// The first day it is played on, as the moment of its midnight in UTC.
+        starts: ReadOnlyDate,
+        /// The last day it is played on, as the moment of its midnight in UTC.
+        finishes: ReadOnlyDate,
+        /// How many matches it is expected to have.
+        expected_matches: ExpectedMatches,
+        /// What each match is the best of.
+        best_of: BestOf,
+        /// The group it is played in, if it is in one.
+        group: Option<TestGroup>,
+    },
+}
+
+/// What is said of a test when it is added or updated, each as the tournament is asked for it.
+#[derive(Debug, Clone)]
+pub struct TestDetails<'a> {
+    /// The team it is first between.
+    pub first_team: &'a TeamId,
+    /// The team it is second between.
+    pub second_team: &'a TeamId,
+    /// The day it starts on: only the day is kept.
+    pub starts: ReadOnlyDate,
+    /// The day it finishes on: only the day is kept.
+    pub finishes: ReadOnlyDate,
+    /// How many matches it is expected to have.
+    pub expected_matches: ExpectedMatches,
+    /// What each match is the best of.
+    pub best_of: BestOf,
+    /// The group it is played in, if it is in one.
+    pub group: Option<TestGroup>,
+    /// How it is played and counted, as said. Unsaid, each rule takes its default.
+    pub rules: Option<&'a CompetitionRulesSaid>,
+}
+
+/// What has been played in a test, which is the test's to keep and so is asked of whatever is
+/// asking. A match is started once its two players have a game in use, and an archived game
+/// starts none.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct TestPlayed {
+    /// How many of its matches have started.
+    pub matches_started: u64,
+    /// The most games in use any two of its players have played.
+    pub most_games_between_two: u64,
+    /// Whether it has any game in use.
+    pub has_games: bool,
 }
 
 /// One of a tournament's competitions: its reference, its shape, and its rules.

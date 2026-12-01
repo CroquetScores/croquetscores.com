@@ -419,3 +419,65 @@ Feature: Changing what a tournament is
       And the update calls it "Spring Open Championship"
       When the tournament is updated
       Then it is refused for breaking "Tournament.Archived"
+
+  Rule: A tournament with a test in a group keeps the format it has
+
+    A test in an Eire Cup or an Interstate Shield is in no group
+    (`addTest.feature`), so a tournament whose tests are in groups cannot be
+    played in either. Once a tournament holds a team its format played by
+    teams is fixed, so that it is never left holding what its format cannot
+    have; this is the same refusal as for any other change between them.
+
+    Scenario Outline: A tournament with a test in a group cannot be played in <format>
+      Given a stream where a tournament was created in the format "Teams"
+      And the team "Australia" was added to it
+      And the team "England" was added to it
+      And the test between "Australia" and "England" was added to it
+      And the test "AUS v ENG" was updated to be in the group "Group A"
+      And the tournament is rebuilt from the stream
+      And the update plays it in the format "<format>"
+      When the tournament is updated
+      Then it is refused for breaking "Tournament.PlayedByTeamsFixed"
+
+      Examples:
+        | format            |
+        | Eire Cup          |
+        | Interstate Shield |
+
+    Scenario: A tournament with an archived test in a group cannot be played in an Eire Cup
+      Given a stream where a tournament was created in the format "Teams"
+      And the team "Australia" was added to it
+      And the team "England" was added to it
+      And the test between "Australia" and "England" was added to it
+      And the test "AUS v ENG" was updated to be in the group "Group A"
+      And the competition "AUS v ENG" was archived
+      And the tournament is rebuilt from the stream
+      And the update plays it in the format "Eire Cup"
+      When the tournament is updated
+      Then it is refused for breaking "Tournament.PlayedByTeamsFixed"
+
+    Scenario: A tournament with a test in a group cannot be played in another format that has groups
+      Given a stream where a tournament was created in the format "Teams"
+      And the team "Australia" was added to it
+      And the team "England" was added to it
+      And the test between "Australia" and "England" was added to it
+      And the test "AUS v ENG" was updated to be in the group "Group A"
+      And the tournament is rebuilt from the stream
+      And the update plays it in the format "GC World Team Championship"
+      When the tournament is updated
+      Then it is refused for breaking "Tournament.PlayedByTeamsFixed"
+
+
+  Rule: A tournament's days changed leave its tests as they were
+
+    Scenario: A tournament made to start after its test starts keeps the test
+      Given a stream where a tournament was created in the format "Teams"
+      And the team "Australia" was added to it
+      And the team "England" was added to it
+      And the test between "Australia" and "England" was added to it
+      And the tournament is rebuilt from the stream
+      And the update starts it at 1791072000000 milliseconds after the start of 1970
+      And the update finishes it at 1791158400000 milliseconds after the start of 1970
+      When the tournament is updated
+      Then the test "AUS v ENG" starts on "2026-10-03"
+

@@ -329,3 +329,36 @@ Feature: Archiving a tournament's competition
         | order  | 0         |
         | name   |           |
         | moment | yesterday |
+
+  Rule: A test is archived only when none of its matches has started
+
+    Scenario: Archiving a test with a match started is refused
+      Given a stream where a tournament was created in the format "Teams"
+      And the team "Australia" was added to it
+      And the team "England" was added to it
+      And the test between "Australia" and "England" was added to it
+      And the tournament is rebuilt from the stream
+      And the test "AUS v ENG" has 1 match started
+      When the competition "AUS v ENG" is archived
+      Then it is refused for breaking "Tournament.TestHasGamesInUse"
+
+    Scenario: A test refused for its games is not archived
+      Given a stream where a tournament was created in the format "Teams"
+      And the team "Australia" was added to it
+      And the team "England" was added to it
+      And the test between "Australia" and "England" was added to it
+      And the tournament is rebuilt from the stream
+      And the test "AUS v ENG" has 1 match started
+      When the competition "AUS v ENG" is archived
+      Then the tournament's competition "AUS v ENG" is not archived
+
+    Scenario: Archiving a test with no games archives it
+      Given a stream where a tournament was created in the format "Teams"
+      And the team "Australia" was added to it
+      And the team "England" was added to it
+      And the test between "Australia" and "England" was added to it
+      And the tournament is rebuilt from the stream
+      And the test "AUS v ENG" has no games
+      When the competition "AUS v ENG" is archived
+      Then the tournament's competition "AUS v ENG (1)" is archived
+

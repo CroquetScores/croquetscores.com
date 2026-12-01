@@ -30,15 +30,15 @@ use crate::events::{
     CompetitionsSpacedOut, Event, KnockoutAdded, KnockoutUpdated, ManagerAdded, ManagerRemoved,
     Maybe, Number, ScorerAdded, ScorerRemoved, SwissAdded, SwissUpdated, TeamAdded, TeamArchived,
     TeamMoved, TeamPlayerAdded, TeamPlayerArchived, TeamPlayerMoved, TeamPlayerRestored,
-    TeamPlayerUpdated, TeamPlayersSpacedOut, TeamRestored, TeamUpdated, TeamsSpacedOut,
-    TournamentArchived, TournamentCreated, TournamentPlayerAdded, TournamentPlayerArchived,
-    TournamentPlayerMoved, TournamentPlayerRestored, TournamentPlayerUpdated,
-    TournamentPlayersSpacedOut, TournamentRestored, TournamentUpdated,
+    TeamPlayerUpdated, TeamPlayersSpacedOut, TeamRestored, TeamUpdated, TeamsSpacedOut, TestAdded,
+    TestUpdated, TournamentArchived, TournamentCreated, TournamentPlayerAdded,
+    TournamentPlayerArchived, TournamentPlayerMoved, TournamentPlayerRestored,
+    TournamentPlayerUpdated, TournamentPlayersSpacedOut, TournamentRestored, TournamentUpdated,
 };
 use crate::tournaments::competition_id::CompetitionId;
 use crate::tournaments::competition_in_tournament::{
     CompetitionInTournament, CompetitionRules, CompetitionRulesSaid, CompetitionShape,
-    KnockoutRoundsPlayed, LosersOf,
+    KnockoutRoundsPlayed, LosersOf, TestDetails, TestPlayed,
 };
 use crate::tournaments::competition_reference::{
     CompetitionReference, CompetitionReferenceDetails,
@@ -57,11 +57,13 @@ use crate::tournaments::value_objects::best_of::BestOf;
 use crate::tournaments::value_objects::competition_name::CompetitionName;
 use crate::tournaments::value_objects::countries::Countries;
 use crate::tournaments::value_objects::country::Country;
+use crate::tournaments::value_objects::expected_matches::ExpectedMatches;
 use crate::tournaments::value_objects::knockout_draw::KnockoutDraw;
 use crate::tournaments::value_objects::region::Region;
 use crate::tournaments::value_objects::rounds::Rounds;
 use crate::tournaments::value_objects::sport::Sport;
 use crate::tournaments::value_objects::sports::sports_offered;
+use crate::tournaments::value_objects::test_group::TestGroup;
 use crate::tournaments::value_objects::tie_break::TieBreak;
 use crate::tournaments::value_objects::tournament_address::{
     TournamentAddress, TournamentAddressCode,
@@ -183,6 +185,26 @@ pub enum TournamentError {
     KnockoutHasLosersKnockoutsInUse,
     /// The knockout this one takes losers from is archived.
     LosersKnockoutSourceArchived,
+    /// A test between a team and itself: a team does not play itself.
+    TestAgainstItself,
+    /// A test finishes on a day before the one it starts on.
+    TestFinishesBeforeStarts,
+    /// A test starts on a day before the tournament's first.
+    TestStartsBeforeTournament,
+    /// A test finishes on a day after the tournament's last.
+    TestFinishesAfterTournament,
+    /// A test with games between its teams' players is given other teams.
+    TestHasGames,
+    /// A test with a match started is archived.
+    TestHasGamesInUse,
+    /// More matches have started than the test is expected to have.
+    ExpectedMatchesBelowStarted,
+    /// Two players have played more games than a match is the best of.
+    BestOfBelowGamesPlayed,
+    /// The tournament's format has no groups, so a test cannot be in one.
+    FormatHasNoGroups,
+    /// The competition is not a test.
+    NotATest,
     /// Where it would be found is not an address: the year it starts is not one a
     /// tournament can start in.
     Address(ValidationError<TournamentAddressCode>),
@@ -257,6 +279,16 @@ impl TournamentError {
             Self::KnockoutHasLosersKnockouts => "Tournament.KnockoutHasLosersKnockouts",
             Self::KnockoutHasLosersKnockoutsInUse => "Tournament.KnockoutHasLosersKnockoutsInUse",
             Self::LosersKnockoutSourceArchived => "Tournament.LosersKnockoutSourceArchived",
+            Self::TestAgainstItself => "Tournament.TestAgainstItself",
+            Self::TestFinishesBeforeStarts => "Tournament.TestFinishesBeforeStarts",
+            Self::TestStartsBeforeTournament => "Tournament.TestStartsBeforeTournament",
+            Self::TestFinishesAfterTournament => "Tournament.TestFinishesAfterTournament",
+            Self::TestHasGames => "Tournament.TestHasGames",
+            Self::TestHasGamesInUse => "Tournament.TestHasGamesInUse",
+            Self::ExpectedMatchesBelowStarted => "Tournament.ExpectedMatchesBelowStarted",
+            Self::BestOfBelowGamesPlayed => "Tournament.BestOfBelowGamesPlayed",
+            Self::FormatHasNoGroups => "Tournament.FormatHasNoGroups",
+            Self::NotATest => "Tournament.NotATest",
             Self::Address(refusal) => refusal.code().as_str(),
             Self::NotCreated => "Tournament.NotCreated",
             Self::Unreadable { .. } => "Tournament.Unreadable",
@@ -590,6 +622,51 @@ impl TournamentState {
         Ok(())
     }
 
+    // Made from the teams rather than kept, so that a team's rename reaches its tests, as the old
+    // site names them.
+    fn test_name(&self, first: &str, second: &str) -> Result<CompetitionName, TournamentError> {
+        let (Some(first), Some(second)) = (self.team_written(first), self.team_written(second))
+        else {
+            return Err(TournamentError::NoSuchTeam);
+        };
+        CompetitionName::from(&format!("{} v {}", first.short_name(), second.short_name()))
+            .map_err(|why| unreadable("the test's name", why.code().as_str()))
+    }
+
+    // A team given another short name gives every test it is in another name with it, and keeps
+    // each test's slug, as a competition renamed does. An archived test is left as it is: the
+    // number archiving gave it is what keeps its old name free, and renaming it would take that
+    // back.
+    fn rename_tests_of(&mut self, written: &str) -> Result<(), TournamentError> {
+        let mut renamed = Vec::new();
+        for competition in &self.competitions {
+            if let CompetitionShape::Test {
+                first_team,
+                second_team,
+                ..
+            } = &competition.shape
+                && !competition.reference.archived()
+                && (first_team.value() == written || second_team.value() == written)
+            {
+                let name = self
+                    .test_name(first_team.value(), second_team.value())
+                    .map_err(|why| unreadable("the test", why.code()))?;
+                renamed.push((competition.reference.id().clone(), name));
+            }
+        }
+        for (id, name) in renamed {
+            if let Some(had) = self
+                .competitions
+                .iter_mut()
+                .find(|had| *had.reference.id() == id)
+            {
+                let reference = reference_with(&had.reference, Some(name.as_str()), None, None)?;
+                had.reference = reference;
+            }
+        }
+        Ok(())
+    }
+
     fn become_settled(&mut self, settled: Settled) {
         if !self.addresses.contains(&settled.address) {
             self.addresses.push(settled.address.clone());
@@ -886,6 +963,63 @@ impl State for TournamentState {
                 moment(&updated.occurred_at)?;
                 self.competition_updated(&updated.competition_id, &updated.name, shape, rules)?;
             }
+            Event::TestAdded(added) => {
+                let name = self
+                    .test_name(&added.first_team_id, &added.second_team_id)
+                    .map_err(|why| unreadable("the test", why.code()))?;
+                let shape = test_shape_of(
+                    &added.first_team_id,
+                    &added.second_team_id,
+                    &added.starts,
+                    &added.finishes,
+                    &added.expected_matches,
+                    &added.best_of,
+                    added.group.as_deref(),
+                )?;
+                let reference = self.reference_of(
+                    &added.competition_id,
+                    name.as_str(),
+                    &added.slug,
+                    &added.order,
+                )?;
+                let rules = self.rules_of(
+                    (added.handicap, added.draws_allowed, added.world_rankings),
+                    &added.maximum_hoops,
+                    added.advantage,
+                )?;
+                moment(&added.occurred_at)?;
+                self.competition_added(CompetitionInTournament {
+                    reference,
+                    shape,
+                    rules,
+                });
+            }
+            Event::TestUpdated(updated) => {
+                let name = self
+                    .test_name(&updated.first_team_id, &updated.second_team_id)
+                    .map_err(|why| unreadable("the test", why.code()))?;
+                let shape = test_shape_of(
+                    &updated.first_team_id,
+                    &updated.second_team_id,
+                    &updated.starts,
+                    &updated.finishes,
+                    &updated.expected_matches,
+                    &updated.best_of,
+                    updated.group.as_deref(),
+                )?;
+                let rules = self.rules_of(
+                    (
+                        updated.handicap,
+                        updated.draws_allowed,
+                        updated.world_rankings,
+                    ),
+                    &updated.maximum_hoops,
+                    updated.advantage,
+                )?;
+                moment(&updated.occurred_at)?;
+                // The slug and the order stay the test's, so that its address still finds it.
+                self.competition_updated(&updated.competition_id, name.as_str(), shape, rules)?;
+            }
             Event::CompetitionArchived(archived) => {
                 moment(&archived.occurred_at)?;
                 if let Some(found) = self.competition_written(&archived.competition_id) {
@@ -969,6 +1103,7 @@ impl State for TournamentState {
                         .map_err(|why| unreadable("the team", why.code()))?;
                     self.team_becomes(team);
                 }
+                self.rename_tests_of(&updated.team_id)?;
             }
             Event::TeamArchived(archived) => {
                 moment(&archived.occurred_at)?;
@@ -1127,6 +1262,7 @@ enum Kind {
     Block,
     Knockout,
     Swiss,
+    Test,
 }
 
 impl Kind {
@@ -1135,6 +1271,7 @@ impl Kind {
             CompetitionShape::Block { .. } => Self::Block,
             CompetitionShape::Knockout { .. } => Self::Knockout,
             CompetitionShape::Swiss { .. } => Self::Swiss,
+            CompetitionShape::Test { .. } => Self::Test,
         }
     }
 
@@ -1143,8 +1280,48 @@ impl Kind {
             Self::Block => TournamentError::NotABlock,
             Self::Knockout => TournamentError::NotAKnockout,
             Self::Swiss => TournamentError::NotASwiss,
+            Self::Test => TournamentError::NotATest,
         }
     }
+}
+
+fn test_shape_of(
+    first_team: &str,
+    second_team: &str,
+    starts: &str,
+    finishes: &str,
+    expected_matches: &Number,
+    best_of: &Number,
+    group: Option<&str>,
+) -> Result<CompetitionShape, TournamentError> {
+    Ok(CompetitionShape::Test {
+        first_team: TeamId::read(first_team).map_err(|why| unreadable("the team", why.code()))?,
+        second_team: TeamId::read(second_team).map_err(|why| unreadable("the team", why.code()))?,
+        starts: day_written(starts)?,
+        finishes: day_written(finishes)?,
+        expected_matches: ExpectedMatches::from(written_number(expected_matches))
+            .map_err(|why| unreadable("the expected matches", why))?,
+        best_of: best_of_of(best_of)?,
+        group: match group {
+            Some(written) => {
+                TestGroup::from(written).map_err(|why| unreadable("the test's group", why))?
+            }
+            None => None,
+        },
+    })
+}
+
+// Whole days are held as midnight in UTC, the only form a moment is read in, so that two days
+// compare as the days they are.
+fn day_written(written: &str) -> Result<ReadOnlyDate, TournamentError> {
+    ReadOnlyDate::from_iso_string(&format!("{written}T00:00:00.000Z"))
+        .map_err(|why| unreadable("the day", why.code()))
+}
+
+// The day as the string an event keeps it as. A moment is always written in UTC, so the day is
+// the UTC one, and the strings compare in day order.
+fn day_of(moment: ReadOnlyDate) -> String {
+    moment.to_iso_string()[..10].to_owned()
 }
 
 // A number of hoops as an event writes it: a whole number as one, as the old site's language
@@ -2399,6 +2576,214 @@ impl Tournament {
         Ok(found)
     }
 
+    // The slug and the order a test called `name` is given, as a competition is, but without
+    // refusing a name another has: two tests between the same teams have the same name.
+    fn test_place(
+        &self,
+        id: &CompetitionId,
+        name: &CompetitionName,
+    ) -> Result<(Slug, i64), TournamentError> {
+        let slug = Slug::from_name(name.as_str()).map_err(TournamentError::Slug)?;
+        let taken: Vec<String> = self
+            .state()
+            .competitions
+            .iter()
+            .map(|competition| competition.reference.slug().to_string())
+            .collect();
+        Ok((first_free(&slug, id, &taken), self.next_competition_order()))
+    }
+
+    // Whether a test is asked for of the tournament as it is: between two different teams of its
+    // own, both in use, on days within the tournament's that start no later than they finish, and
+    // in no group where the format has none. A day the test already had (`had`) is not asked
+    // whether it is within the tournament's, since a test is not refused for what the tournament
+    // became after it was added.
+    fn refuse_unless_a_test_can_be(
+        &self,
+        details: &TestDetails<'_>,
+        had: Option<(&str, &str)>,
+    ) -> Result<(), TournamentError> {
+        if details.first_team == details.second_team {
+            return Err(TournamentError::TestAgainstItself);
+        }
+        // Both teams are found before either is asked whether it is in use, as the old site does,
+        // so a test with a team the tournament does not have is refused as that, first.
+        let first = self.team_found(details.first_team)?;
+        let second = self.team_found(details.second_team)?;
+        first.ensure_in_use().map_err(TournamentError::Team)?;
+        second.ensure_in_use().map_err(TournamentError::Team)?;
+        let starts = day_of(details.starts);
+        let finishes = day_of(details.finishes);
+        if finishes < starts {
+            return Err(TournamentError::TestFinishesBeforeStarts);
+        }
+        let (had_starts, had_finishes) = had.unzip();
+        if had_starts != Some(starts.as_str()) && starts < day_of(self.starts()) {
+            return Err(TournamentError::TestStartsBeforeTournament);
+        }
+        if had_finishes != Some(finishes.as_str()) && finishes > day_of(self.finishes()) {
+            return Err(TournamentError::TestFinishesAfterTournament);
+        }
+        if details.group.is_some() && !self.format().has_groups() {
+            return Err(TournamentError::FormatHasNoGroups);
+        }
+        Ok(())
+    }
+
+    /// That a test was added, as `details` say: called by its teams' short names, the first
+    /// team's first, found at a slug of that name no other competition has, and given 10,000 more
+    /// than the highest order there is.
+    ///
+    /// # Errors
+    ///
+    /// `Tournament.NotAManager` unless `by` may manage it, `Tournament.Archived` once it is
+    /// archived, `Tournament.NotPlayedByTeams` where it is not played by teams,
+    /// `Tournament.CompetitionAlreadyAdded` where another has the id, and whatever a test is
+    /// refused for (`refuse_unless_a_test_can_be`) or its rules refuse.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a name that passes makes a slug, and what is recorded is what a
+    /// tournament can apply.
+    pub fn add_test(
+        &mut self,
+        id: &CompetitionId,
+        details: &TestDetails<'_>,
+        by: &Asker,
+        at: ReadOnlyDate,
+    ) -> Result<(), TournamentError> {
+        self.refuse_unless_manager(by)?;
+        self.refuse_once_archived()?;
+        self.refuse_unless_played_by_teams()?;
+        if self
+            .state()
+            .competitions
+            .iter()
+            .any(|competition| competition.reference.id() == id)
+        {
+            return Err(TournamentError::CompetitionAlreadyAdded);
+        }
+        self.refuse_unless_a_test_can_be(details, None)?;
+        let settled = self.rules_for(details.rules)?;
+        let name = self
+            .state()
+            .test_name(details.first_team.value(), details.second_team.value())?;
+        let (slug, order) = self.test_place(id, &name)?;
+        self.record(Event::TestAdded(TestAdded {
+            created_by: by.account().to_string(),
+            occurred_at: at.to_iso_string(),
+            competition_id: id.to_string(),
+            first_team_id: details.first_team.to_string(),
+            second_team_id: details.second_team.to_string(),
+            slug: slug.to_string(),
+            starts: day_of(details.starts),
+            finishes: day_of(details.finishes),
+            group: details
+                .group
+                .as_ref()
+                .map(|group| group.as_str().to_owned()),
+            order: Number::from(order),
+            expected_matches: Number::from(details.expected_matches.count()),
+            best_of: Number::from(details.best_of.count()),
+            handicap: settled.handicap,
+            draws_allowed: settled.draws_allowed,
+            world_rankings: settled.world_rankings,
+            maximum_hoops: maximum_hoops_written(settled.maximum_hoops),
+            advantage: Some(settled.advantage),
+        }));
+        Ok(())
+    }
+
+    /// That the test `id` is now as `details` say, asked what a test added is asked, keeping its
+    /// slug and its order. What has been played in it is the test's own, so `played` says it: once
+    /// it has games in use its teams are fixed, its expected matches are no fewer than the matches
+    /// started, and its best-of no fewer than the most games any two players have played. An update
+    /// that changes nothing records nothing.
+    ///
+    /// # Errors
+    ///
+    /// `Tournament.NotAManager` unless `by` may manage it, `Tournament.Archived` once archived,
+    /// `Tournament.NoSuchCompetition`, `Tournament.NotATest` for a competition that is not one,
+    /// `Tournament.CompetitionArchived` for an archived test, `Tournament.TestHasGames`,
+    /// `Tournament.ExpectedMatchesBelowStarted` and `Tournament.BestOfBelowGamesPlayed`, and
+    /// whatever a test added is refused for.
+    pub fn update_test(
+        &mut self,
+        id: &CompetitionId,
+        details: &TestDetails<'_>,
+        played: &TestPlayed,
+        by: &Asker,
+        at: ReadOnlyDate,
+    ) -> Result<(), TournamentError> {
+        self.refuse_unless_manager(by)?;
+        self.refuse_once_archived()?;
+        let found = self.competition_found(id)?;
+        let CompetitionShape::Test {
+            first_team: was_first,
+            second_team: was_second,
+            starts: was_starts,
+            finishes: was_finishes,
+            expected_matches: was_expected,
+            best_of: was_best_of,
+            group: was_group,
+        } = &found.shape
+        else {
+            return Err(TournamentError::NotATest);
+        };
+        if found.reference.archived() {
+            return Err(TournamentError::CompetitionArchived);
+        }
+        // A day it already starts or finishes on is not asked again whether it is within the
+        // tournament's: a test is not refused for what the tournament became after it was added.
+        // Unlike add_test there is no played-by-teams check: a tournament holding a test is never
+        // changed away from a team format, since update refuses that while anything is held.
+        let had_starts = day_of(*was_starts);
+        let had_finishes = day_of(*was_finishes);
+        self.refuse_unless_a_test_can_be(details, Some((&had_starts, &had_finishes)))?;
+        let same_teams = details.first_team == was_first && details.second_team == was_second;
+        if !same_teams && played.matches_started > 0 {
+            return Err(TournamentError::TestHasGames);
+        }
+        if details.expected_matches.count() < played.matches_started {
+            return Err(TournamentError::ExpectedMatchesBelowStarted);
+        }
+        if details.best_of.count() < played.most_games_between_two {
+            return Err(TournamentError::BestOfBelowGamesPlayed);
+        }
+        let settled = self.rules_to_update(found, details.rules, played.has_games)?;
+        if same_teams
+            && found.rules == settled
+            && day_of(details.starts) == had_starts
+            && day_of(details.finishes) == had_finishes
+            && details.expected_matches == *was_expected
+            && details.best_of == *was_best_of
+            && details.group == *was_group
+        {
+            return Ok(());
+        }
+        self.record(Event::TestUpdated(TestUpdated {
+            created_by: by.account().to_string(),
+            occurred_at: at.to_iso_string(),
+            competition_id: id.to_string(),
+            first_team_id: details.first_team.to_string(),
+            second_team_id: details.second_team.to_string(),
+            starts: day_of(details.starts),
+            finishes: day_of(details.finishes),
+            expected_matches: Number::from(details.expected_matches.count()),
+            best_of: Number::from(details.best_of.count()),
+            group: details
+                .group
+                .as_ref()
+                .map(|group| group.as_str().to_owned()),
+            handicap: settled.handicap,
+            draws_allowed: settled.draws_allowed,
+            world_rankings: settled.world_rankings,
+            maximum_hoops: maximum_hoops_written(settled.maximum_hoops),
+            advantage: Some(settled.advantage),
+        }));
+        Ok(())
+    }
+
     /// That a block called `name`, the best of `best_of`, was added, played in `rounds`. Its
     /// players level on matches won are told apart by `tie_break`, and by what a block goes by
     /// unless it is told otherwise where none is said.
@@ -2831,15 +3216,19 @@ impl Tournament {
     /// way, so it is put last, given a step more than the highest order there is, and keeps that
     /// order if it is restored. It is renamed with a number after its name, so that the name is
     /// free for the competition that was meant. Archiving one that is archived records nothing.
+    /// A test is the exception to whether it has games: one with a match started is kept in use,
+    /// since its games are between its teams' players, so `played` says how far it has got.
     ///
     /// # Errors
     ///
     /// `Tournament.NotAManager` unless `by` may manage it, `Tournament.Archived` once it is
-    /// archived, `Tournament.NoSuchCompetition`, and
-    /// `Tournament.KnockoutHasLosersKnockoutsInUse` where a knockout in use takes its losers.
+    /// archived, `Tournament.NoSuchCompetition`,
+    /// `Tournament.KnockoutHasLosersKnockoutsInUse` where a knockout in use takes its losers, and
+    /// `Tournament.TestHasGamesInUse` for a test with a match started.
     pub fn archive_competition(
         &mut self,
         id: &CompetitionId,
+        played: &TestPlayed,
         by: &Asker,
         at: ReadOnlyDate,
     ) -> Result<(), TournamentError> {
@@ -2857,6 +3246,11 @@ impl Tournament {
                     if taking.competition_id == *id)
         }) {
             return Err(TournamentError::KnockoutHasLosersKnockoutsInUse);
+        }
+        // A test with a match started is between players who have played in it, and so is not set
+        // aside.
+        if matches!(found.shape, CompetitionShape::Test { .. }) && played.matches_started > 0 {
+            return Err(TournamentError::TestHasGamesInUse);
         }
         let renamed = self.name_freed_for(found.reference.name());
         self.record(Event::CompetitionArchived(CompetitionArchived {
@@ -2972,6 +3366,21 @@ impl Tournament {
         let found = self.competition_found(id)?;
         if !found.reference.archived() {
             return Ok(());
+        }
+        // A test is between two teams, and one archived since the test was would leave it against a
+        // team that is out of the way.
+        if let CompetitionShape::Test {
+            first_team,
+            second_team,
+            ..
+        } = &found.shape
+        {
+            self.team_found(first_team)?
+                .ensure_in_use()
+                .map_err(TournamentError::Team)?;
+            self.team_found(second_team)?
+                .ensure_in_use()
+                .map_err(TournamentError::Team)?;
         }
         // A losers knockout waits on the knockout it takes losers from, which an archived one no
         // longer plays.
@@ -3191,13 +3600,14 @@ impl Tournament {
         Ok(())
     }
 
-    /// That the team `id` is set aside, with its players. Whether it plays in a test is the tests',
-    /// which are not yet held, so nothing is refused for one here. It is put last, as an archived
-    /// player is. Archiving one that is archived records nothing.
+    /// That the team `id` is set aside, with its players. A team in a test that is not archived is
+    /// refused, since the test would then be against a team no longer there. It is put last, as an
+    /// archived player is. Archiving one that is archived records nothing.
     ///
     /// # Errors
     ///
-    /// As `update_team`, for who asks and whether it is archived, and `Tournament.NoSuchTeam`.
+    /// As `update_team`, for who asks and whether it is archived, `Team.InATest` for a team in a
+    /// test, and `Tournament.NoSuchTeam`.
     pub fn archive_team(
         &mut self,
         id: &TeamId,
@@ -3210,7 +3620,15 @@ impl Tournament {
         if found.archived() {
             return Ok(());
         }
-        found.archive(false).map_err(TournamentError::Team)?;
+        let in_a_test = self.state().competitions.iter().any(|competition| {
+            !competition.reference.archived()
+                && matches!(
+                    &competition.shape,
+                    CompetitionShape::Test { first_team, second_team, .. }
+                        if first_team == id || second_team == id
+                )
+        });
+        found.archive(in_a_test).map_err(TournamentError::Team)?;
         self.record(Event::TeamArchived(TeamArchived {
             created_by: by.account().to_string(),
             occurred_at: at.to_iso_string(),

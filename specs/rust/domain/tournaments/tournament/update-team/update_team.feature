@@ -254,3 +254,56 @@ Feature: Changing what a tournament's team is
         | name       |            |
         | short name |            |
         | moment     | yesterday  |
+
+  Rule: A test is called by its teams' short names as they are now
+
+    Scenario: A test is called by a team's new short name
+      Given a stream where a tournament was created in the format "Teams"
+      And the team "Australia" was added to it
+      And the team "England" was added to it
+      And the test between "Australia" and "England" was added to it
+      And the tournament is rebuilt from the stream
+      And the update has the team known for short as "Oz"
+      When the team "Australia" is updated
+      Then the tournament has the competition "Oz v ENG"
+
+    Scenario: An archived test keeps the name archiving gave it
+      Given a stream where a tournament was created in the format "Teams"
+      And the team "Australia" was added to it
+      And the team "England" was added to it
+      And the test between "Australia" and "England" was added to it
+      And the competition "AUS v ENG" was archived
+      And the tournament is rebuilt from the stream
+      And the update has the team known for short as "Oz"
+      When the team "Australia" is updated
+      Then the tournament has the competition "AUS v ENG (1)"
+
+    Scenario: A test keeps its slug when a team's short name changes
+      Given a stream where a tournament was created in the format "Teams"
+      And the team "Australia" was added to it
+      And the team "England" was added to it
+      And the test between "Australia" and "England" was added to it
+      And the tournament is rebuilt from the stream
+      And the update has the team known for short as "Oz"
+      When the team "Australia" is updated
+      Then the tournament's competition "Oz v ENG" has the slug "aus-v-eng"
+
+    Scenario: Renaming a team's short name records only the team being updated
+      Given a stream where a tournament was created in the format "Teams"
+      And the team "Australia" was added to it
+      And the team "England" was added to it
+      And the test between "Australia" and "England" was added to it
+      And the tournament is rebuilt from the stream
+      And the update has the team known for short as "Oz"
+      When the team "Australia" is updated
+      Then it has recorded 1 event
+
+    Scenario: Renaming a team's short name renames a test it is the second team of
+      Given a stream where a tournament was created in the format "Teams"
+      And the team "Australia" was added to it
+      And the team "England" was added to it
+      And the test between "Australia" and "England" was added to it
+      And the tournament is rebuilt from the stream
+      And the update has the team known for short as "Ing"
+      When the team "England" is updated
+      Then the tournament has the competition "AUS v Ing"

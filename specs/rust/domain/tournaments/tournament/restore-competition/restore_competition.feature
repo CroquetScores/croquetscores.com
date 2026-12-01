@@ -172,3 +172,38 @@ Feature: Restoring a tournament's archived competition
       And the last thing kept has the competition's moment "yesterday"
       When the tournament is rebuilt from the stream
       Then it is refused for breaking "Tournament.Unreadable"
+
+  Rule: A test is restored only with its teams in use
+
+    Scenario: Restoring a test whose team is archived is refused
+      Given a stream where a tournament was created in the format "Teams"
+      And the team "Australia" was added to it
+      And the team "England" was added to it
+      And the test between "Australia" and "England" was added to it
+      And the competition "AUS v ENG" was archived
+      And the team "Australia" was archived
+      And the tournament is rebuilt from the stream
+      When the competition "AUS v ENG (1)" is restored
+      Then it is refused for breaking "Team.Archived"
+
+    Scenario: Restoring a test whose second team is archived is refused
+      Given a stream where a tournament was created in the format "Teams"
+      And the team "Australia" was added to it
+      And the team "England" was added to it
+      And the test between "Australia" and "England" was added to it
+      And the competition "AUS v ENG" was archived
+      And the team "England" was archived
+      And the tournament is rebuilt from the stream
+      When the competition "AUS v ENG (1)" is restored
+      Then it is refused for breaking "Team.Archived"
+
+    Scenario: Restoring a test whose teams are in use restores it
+      Given a stream where a tournament was created in the format "Teams"
+      And the team "Australia" was added to it
+      And the team "England" was added to it
+      And the test between "Australia" and "England" was added to it
+      And the competition "AUS v ENG" was archived
+      And the tournament is rebuilt from the stream
+      When the competition "AUS v ENG (1)" is restored
+      Then the tournament's competition "AUS v ENG (1)" is not archived
+

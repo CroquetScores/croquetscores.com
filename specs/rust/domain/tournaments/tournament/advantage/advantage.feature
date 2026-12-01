@@ -322,3 +322,34 @@ Feature: Whether a competition is played as Advantage Golf Croquet
         | block    |
         | knockout |
         | Swiss    |
+
+  Rule: A test is Advantage only as it is said
+
+    Scenario: A test with a game is not switched either
+      Given a stream where a tournament was created in the format "Teams" and the sport "gc"
+      And the team "Australia" was added to it
+      And the team "England" was added to it
+      And the test between "Australia" and "England" was added to it
+      And the tournament is rebuilt from the stream
+      And the competition "AUS v ENG" has a game kept
+      And the update says the competition is Advantage
+      When the test "AUS v ENG" is updated
+      Then it is refused for breaking "Tournament.AdvantageHasGames"
+
+    Scenario: A test said to be Advantage is
+      Given a stream where a tournament was created in the format "Teams" and the sport "gc"
+      And the team "Australia" was added to it
+      And the team "England" was added to it
+      And the tournament is rebuilt from the stream
+      And the competition is said to be Advantage
+      When the test between "Australia" and "England" is added
+      Then the tournament's competition "AUS v ENG" is Advantage
+
+    Scenario: A test added by an event kept before Advantage could be said is not Advantage
+      Given a stream where a tournament was created in the format "Teams" and the sport "gc"
+      And the team "Australia" was added to it
+      And the team "England" was added to it
+      And the test between "Australia" and "England" was added to it by an event that says nothing of Advantage
+      When the tournament is rebuilt from the stream
+      Then the tournament's competition "AUS v ENG" is not Advantage
+
