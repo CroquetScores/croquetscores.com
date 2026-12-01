@@ -2,10 +2,10 @@
 // rust/crates/domain/src/tournaments/tournament_player.rs. Not a harness of cargo's: cucumber
 // reads the feature and calls these, and there are no tests besides (AI.md section 1).
 use croquetscores_domain::common::slug::Slug;
+use croquetscores_domain::tournaments::tournament_player::TournamentPlayerId;
 use croquetscores_domain::tournaments::tournament_player::{
     TournamentPlayer, TournamentPlayerDetails, TournamentPlayerError,
 };
-use croquetscores_domain::tournaments::tournament_player_id::TournamentPlayerId;
 use cucumber::{World, given, then, when};
 
 #[path = "../support/unescape.rs"]

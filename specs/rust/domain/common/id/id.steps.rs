@@ -1,4 +1,4 @@
-// The steps of id.feature, carried out against rust/crates/domain/src/id.rs.
+// The steps of id.feature, carried out against rust/crates/domain/src/common/id.rs.
 // Not a harness of cargo's: cucumber reads the feature and calls these, and
 // there are no tests besides (AI.md section 1).
 use croquetscores_domain::common::id::{Id, IdError, IdKind, uuid_of};

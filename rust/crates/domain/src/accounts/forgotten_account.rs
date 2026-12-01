@@ -3,7 +3,7 @@
 //! when it is forgotten and for the importer that brings a forgotten account over, so that the
 //! two cannot drift apart.
 
-use super::account_id::AccountId;
+use super::account::AccountId;
 
 /// The name a forgotten account is called.
 #[must_use]

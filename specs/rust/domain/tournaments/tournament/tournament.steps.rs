@@ -3,7 +3,7 @@
 // the features and calls these, and there are no tests besides (AI.md section 1).
 use std::collections::{HashMap, HashSet};
 
-use croquetscores_domain::accounts::account_id::AccountId;
+use croquetscores_domain::accounts::account::AccountId;
 use croquetscores_domain::accounts::asker::Asker;
 use croquetscores_domain::common::orders::Direction;
 use croquetscores_domain::common::read_only_date::ReadOnlyDate;
@@ -17,21 +17,21 @@ use croquetscores_domain::events::{
     TournamentArchived, TournamentPlayerAdded, TournamentPlayerMoved, TournamentPlayerUpdated,
     TournamentPlayersSpacedOut,
 };
-use croquetscores_domain::tournaments::competition_id::CompetitionId;
-use croquetscores_domain::tournaments::competition_in_tournament::{
+use croquetscores_domain::tournaments::competition::CompetitionId;
+use croquetscores_domain::tournaments::team::TeamId;
+use croquetscores_domain::tournaments::team::{Team, TeamDetails};
+use croquetscores_domain::tournaments::team_player::TeamPlayerId;
+use croquetscores_domain::tournaments::team_player::{TeamPlayer, TeamPlayerDetails};
+use croquetscores_domain::tournaments::tournament::TournamentId;
+use croquetscores_domain::tournaments::tournament::{
     CompetitionInTournament, CompetitionRulesSaid, CompetitionShape, KnockoutRoundsPlayed,
     TestDetails, TestPlayed,
 };
-use croquetscores_domain::tournaments::team::{Team, TeamDetails};
-use croquetscores_domain::tournaments::team_id::TeamId;
-use croquetscores_domain::tournaments::team_player::{TeamPlayer, TeamPlayerDetails};
-use croquetscores_domain::tournaments::team_player_id::TeamPlayerId;
 use croquetscores_domain::tournaments::tournament::{Tournament, TournamentDetails};
-use croquetscores_domain::tournaments::tournament_id::TournamentId;
+use croquetscores_domain::tournaments::tournament_player::TournamentPlayerId;
 use croquetscores_domain::tournaments::tournament_player::{
     TournamentPlayer, TournamentPlayerDetails,
 };
-use croquetscores_domain::tournaments::tournament_player_id::TournamentPlayerId;
 use croquetscores_domain::tournaments::value_objects::best_of::BestOf;
 use croquetscores_domain::tournaments::value_objects::competition_name::CompetitionName;
 use croquetscores_domain::tournaments::value_objects::countries::Countries;
@@ -5055,13 +5055,27 @@ fn the_second_test_has_the_slug(world: &mut Tournaments, name: String, slug: Str
 
 fn main() {
     // Run to the end and say what happened, and fail when a step has no definition, since a
-    // scenario that quietly did nothing would read as one that passed.
+    // scenario that quietly did nothing would read as one that passed. A feature with steps of
+    // its own beside it, as the aggregate's id and value objects have, is run by that target, and
+    // every other feature in this folder and beneath it is the aggregate's. These steps are not
+    // another target's, so a feature named after them is run here and not left to nobody.
+    let features = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../../specs/rust/domain/tournaments/tournament"
+    );
     futures::executor::block_on(
         Tournaments::cucumber()
             .fail_on_skipped()
-            .run_and_exit(concat!(
-                env!("CARGO_MANIFEST_DIR"),
-                "/../../../specs/rust/domain/tournaments/tournament"
-            )),
+            .filter_run_and_exit(features, |feature, _, _| {
+                feature.path.as_ref().is_some_and(|path| {
+                    let stem = path
+                        .file_stem()
+                        .and_then(|stem| stem.to_str())
+                        .unwrap_or_default();
+                    let steps = path.with_file_name(format!("{stem}.steps.rs"));
+                    !steps.exists()
+                        || steps.file_name() == std::path::Path::new(file!()).file_name()
+                })
+            }),
     );
 }

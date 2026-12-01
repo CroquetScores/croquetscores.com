@@ -2,7 +2,20 @@
 //! own, under the id the tournament gave it, so that a competition's games are not read with every
 //! page of the tournament.
 
-use crate::accounts::account_id::AccountId;
+mod game;
+mod id;
+mod knockout_play;
+mod player;
+mod player_id;
+pub mod value_objects;
+
+pub use game::{Game, GameId, GameKind};
+pub use id::{CompetitionId, CompetitionKind};
+pub use knockout_play::{Match, Side, is_player, knockout_play, losers_of_round, order_of_place};
+pub use player::{CompetitionPlayer, CompetitionPlayerError};
+pub use player_id::{CompetitionPlayerId, CompetitionPlayerKind};
+
+use crate::accounts::account::AccountId;
 use crate::common::aggregate_root::{AggregateRoot, State};
 use crate::common::orders::{Direction, ORDER_STEP, check_order, order_after, order_past};
 use crate::common::read_only_date::ReadOnlyDate;
@@ -14,20 +27,11 @@ use crate::events::{
     CompetitionPlayerMoved, CompetitionPlayerRemoved, CompetitionPlayerWithdrawalReversed,
     CompetitionPlayerWithdrawn, CompetitionPlayersSpacedOut, Event, Number,
 };
-use crate::tournaments::competition_game::{Game, GameId};
-use crate::tournaments::competition_id::{CompetitionId, CompetitionKind};
-use crate::tournaments::competition_player::{CompetitionPlayer, CompetitionPlayerError};
-use crate::tournaments::competition_player_id::{self, CompetitionPlayerId};
-use crate::tournaments::competitions::value_objects::carry_forward::{
-    CarryForward, CarryForwardCount, CarryForwardCounts,
-};
-use crate::tournaments::competitions::value_objects::score::Score;
-use crate::tournaments::knockout_play::{
-    Match, Side, is_player, knockout_play, losers_of_round, order_of_place,
-};
-use crate::tournaments::team_id::TeamId;
-use crate::tournaments::tournament_player_id::{self, TournamentPlayerId};
+use crate::tournaments::team::TeamId;
+use crate::tournaments::tournament_player::TournamentPlayerId;
 use crate::tournaments::value_objects::knockout_draw::KnockoutDraw;
+use value_objects::carry_forward::{CarryForward, CarryForwardCount, CarryForwardCounts};
+use value_objects::score::Score;
 
 /// What kind of competition it is, as the tournament tells it: whatever asks says it, since the
 /// tournament keeps it.
@@ -323,8 +327,8 @@ fn ensure_scores_fit(
 // A bye as the competition holds it: nobody, filling the place at `order`.
 fn bye_at(order: i64) -> CompetitionPlayer {
     CompetitionPlayer::kept(
-        competition_player_id::bye(),
-        tournament_player_id::bye(),
+        CompetitionPlayerId::bye(),
+        TournamentPlayerId::bye(),
         order,
         false,
         CarryForward::none(),
@@ -471,7 +475,7 @@ impl State for CompetitionState {
             Event::CompetitionPlayerEntered(entered) => {
                 let id = written_player(&entered.player_id)?;
                 let order = written_order(&entered.order)?;
-                if id == competition_player_id::bye() {
+                if id == CompetitionPlayerId::bye() {
                     self.byes.push(order);
                 } else {
                     self.players.push(CompetitionPlayer::kept(
@@ -509,7 +513,7 @@ impl State for CompetitionState {
                     let id = written_player(written)?;
                     #[allow(clippy::cast_possible_wrap)]
                     let order = (index as i64 + 1) * ORDER_STEP;
-                    if id == competition_player_id::bye() {
+                    if id == CompetitionPlayerId::bye() {
                         byes.push(order);
                     } else if let Some(had) = self.player_mut(&id) {
                         let changed = had.with_order(order);
@@ -936,8 +940,8 @@ impl Competition {
         self.record(Event::CompetitionPlayerEntered(CompetitionPlayerEntered {
             created_by: by.to_string(),
             occurred_at: at.to_iso_string(),
-            player_id: competition_player_id::bye().to_string(),
-            tournament_player_id: tournament_player_id::bye().to_string(),
+            player_id: CompetitionPlayerId::bye().to_string(),
+            tournament_player_id: TournamentPlayerId::bye().to_string(),
             order: Number::from(order),
         }))
     }
@@ -1334,8 +1338,8 @@ impl Competition {
             None => self.record(Event::CompetitionPlayerEntered(CompetitionPlayerEntered {
                 created_by: by.to_string(),
                 occurred_at: at.to_iso_string(),
-                player_id: competition_player_id::bye().to_string(),
-                tournament_player_id: tournament_player_id::bye().to_string(),
+                player_id: CompetitionPlayerId::bye().to_string(),
+                tournament_player_id: TournamentPlayerId::bye().to_string(),
                 order: Number::from(order),
             })),
             Some(loser) => self.record(Event::CompetitionPlayerEntered(CompetitionPlayerEntered {

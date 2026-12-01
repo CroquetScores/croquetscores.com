@@ -10,9 +10,12 @@
 //! each change gives the team as it is afterwards, and asking for what it already is gives it
 //! back as it is. Two teams are the same team when their ids are.
 
+mod id;
+
+pub use id::{TeamId, TeamKind};
+
 use std::fmt;
 
-use super::team_id::TeamId;
 use super::team_player::TeamPlayer;
 use super::value_objects::flag::Flag;
 use super::value_objects::flags::Flags;

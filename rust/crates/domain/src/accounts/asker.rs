@@ -14,7 +14,7 @@
 //! Made by the account that holds the roles (`Account::asker`). Anything else that makes one is
 //! saying that the account holds them.
 
-use super::account_id::AccountId;
+use super::account::AccountId;
 
 /// Who asks, as the account asking says what it holds.
 #[derive(Debug, Clone, PartialEq, Eq)]

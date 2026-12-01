@@ -1,0 +1,45 @@
+// The steps of rounds.feature, carried out against
+// rust/crates/domain/src/tournaments/value_objects/rounds.rs. Not a harness of cargo's: cucumber reads the feature
+// and calls these, and there are no tests besides (AI.md section 1).
+use croquetscores_domain::common::validation::{Code, ValidationError};
+use croquetscores_domain::tournaments::value_objects::rounds::{Rounds, RoundsCode};
+use cucumber::{World, given, then, when};
+
+type Made = Result<Rounds, ValidationError<RoundsCode>>;
+
+#[derive(Debug, Default, World)]
+struct Worlds {
+    made: Option<Made>,
+}
+
+#[given(expr = "a number of rounds of {float} is made")]
+#[when(expr = "a number of rounds of {float} is made")]
+fn it_is_made(world: &mut Worlds, number: f64) {
+    world.made = Some(Rounds::from(number));
+}
+
+#[then(expr = "the number of rounds is {float}")]
+fn it_is(world: &mut Worlds, number: f64) {
+    match world.made.as_ref().expect("nothing was made") {
+        Ok(made) => assert_eq!(made.count() as f64, number),
+        Err(refusal) => panic!("it was refused for breaking {}", refusal.code().as_str()),
+    }
+}
+
+#[then(expr = "it is refused for breaking {string}")]
+fn it_is_refused_for_breaking(world: &mut Worlds, code: String) {
+    match world.made.as_ref().expect("nothing was made") {
+        Ok(made) => panic!("it was made, as {made:?}"),
+        Err(refusal) => assert_eq!(refusal.code().as_str(), code),
+    }
+}
+
+fn main() {
+    // Run to the end and say what happened, and fail when a step has no
+    // definition, since a scenario that quietly did nothing would read as one
+    // that passed.
+    futures::executor::block_on(Worlds::cucumber().fail_on_skipped().run_and_exit(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../../specs/rust/domain/tournaments/value-objects/rounds.feature"
+    )));
+}

@@ -11,10 +11,13 @@
 //!
 //! Two players are the same player when their ids are, whatever they are called.
 
+mod id;
+
+pub use id::{TeamPlayerId, TeamPlayerKind};
+
 use std::fmt;
 
 use super::is_named_bye::is_named_bye;
-use super::team_player_id::TeamPlayerId;
 use super::value_objects::world_ranking_name::{WorldRankingName, WorldRankingNameCode};
 use crate::accounts::value_objects::person_name::{PersonName, PersonNameCode};
 use crate::common::orders::{OrderError, check_order};

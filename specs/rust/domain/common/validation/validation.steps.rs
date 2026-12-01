@@ -1,5 +1,5 @@
 // The steps of validation.feature, carried out against
-// rust/crates/domain/src/validation.rs. Not a harness of cargo's: cucumber reads
+// rust/crates/domain/src/common/validation.rs. Not a harness of cargo's: cucumber reads
 // the feature and calls these, and there are no tests besides (AI.md section 1).
 use croquetscores_domain::common::validation::{
     Broken, Code, Field, FieldRule, SpanningRule, ValidationError, Validator,

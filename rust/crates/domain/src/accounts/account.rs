@@ -8,10 +8,14 @@
 //! roles are the exception, given and taken away by somebody else, and so caused by whoever that
 //! was.
 
+mod api_key_id;
+mod id;
+
+pub use api_key_id::{ApiKeyId, ApiKeyKind};
+pub use id::{AccountId, AccountKind};
+
 use std::fmt;
 
-use super::account_id::{AccountId, AccountKind};
-use super::api_key_id::ApiKeyId;
 use super::asker::Asker;
 use super::value_objects::api_key_label::ApiKeyLabel;
 use super::value_objects::api_key_limits::ApiKeyLimits;

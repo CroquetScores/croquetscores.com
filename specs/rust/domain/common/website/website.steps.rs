@@ -1,5 +1,5 @@
 // The steps of website.feature, carried out against
-// rust/crates/domain/src/website.rs. Not a harness of cargo's: cucumber reads
+// rust/crates/domain/src/common/website.rs. Not a harness of cargo's: cucumber reads
 // the feature and calls these, and there are no tests besides (AI.md section 1).
 use croquetscores_domain::common::website::{Site, Website, WebsiteError};
 use cucumber::{World, given, then, when};

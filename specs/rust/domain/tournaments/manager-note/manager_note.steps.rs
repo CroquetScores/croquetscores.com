@@ -2,13 +2,13 @@
 // against rust/crates/domain/src/tournaments/manager_note.rs. Not a harness of cargo's:
 // cucumber reads the features and calls these, and there are no tests besides (AI.md
 // section 1).
-use croquetscores_domain::accounts::account_id::AccountId;
+use croquetscores_domain::accounts::account::AccountId;
 use croquetscores_domain::common::read_only_date::ReadOnlyDate;
 use croquetscores_domain::common::validation::Code;
 use croquetscores_domain::events::{Event, ManagerNoteDeleted};
 use croquetscores_domain::tournaments::manager_note::ManagerNote;
-use croquetscores_domain::tournaments::manager_note_id::ManagerNoteId;
-use croquetscores_domain::tournaments::tournament_id::TournamentId;
+use croquetscores_domain::tournaments::manager_note::ManagerNoteId;
+use croquetscores_domain::tournaments::tournament::TournamentId;
 use croquetscores_domain::tournaments::value_objects::manager_note_description::ManagerNoteDescription;
 use croquetscores_domain::tournaments::value_objects::manager_note_title::ManagerNoteTitle;
 use cucumber::{World, given, then, when};
@@ -376,11 +376,26 @@ fn it_is_refused_for_breaking(world: &mut Notes, code: String) {
 }
 
 fn main() {
-    // Run to the end and say what happened, and fail when a step has no
-    // definition, since a scenario that quietly did nothing would read as one
-    // that passed.
-    futures::executor::block_on(Notes::cucumber().fail_on_skipped().run_and_exit(concat!(
+    // Run to the end and say what happened, and fail when a step has no definition, since a
+    // scenario that quietly did nothing would read as one that passed. A feature with steps of
+    // its own beside it, as the aggregate's id and value objects have, is run by that target, and
+    // every other feature in this folder and beneath it is the aggregate's. These steps are not
+    // another target's, so a feature named after them is run here and not left to nobody.
+    let features = concat!(
         env!("CARGO_MANIFEST_DIR"),
         "/../../../specs/rust/domain/tournaments/manager-note"
-    )));
+    );
+    futures::executor::block_on(Notes::cucumber().fail_on_skipped().filter_run_and_exit(
+        features,
+        |feature, _, _| {
+            feature.path.as_ref().is_some_and(|path| {
+                let stem = path
+                    .file_stem()
+                    .and_then(|stem| stem.to_str())
+                    .unwrap_or_default();
+                let steps = path.with_file_name(format!("{stem}.steps.rs"));
+                !steps.exists() || steps.file_name() == std::path::Path::new(file!()).file_name()
+            })
+        },
+    ));
 }

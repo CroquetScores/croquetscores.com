@@ -1,5 +1,5 @@
 // The steps of read_only_date.feature, carried out against
-// rust/crates/domain/src/read_only_date.rs. Not a harness of cargo's: cucumber
+// rust/crates/domain/src/common/read_only_date.rs. Not a harness of cargo's: cucumber
 // reads the feature and calls these, and there are no tests besides (AI.md
 // section 1).
 use croquetscores_domain::common::read_only_date::{ReadOnlyDate, ReadOnlyDateError};

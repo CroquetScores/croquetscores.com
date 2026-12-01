@@ -15,10 +15,13 @@
 //! Two players are the same player when their ids are, whatever else differs, since a player
 //! whose name is corrected is still the player who played.
 
+mod id;
+
+pub use id::{TournamentPlayerId, TournamentPlayerKind};
+
 use std::fmt;
 
 use super::is_named_bye::is_named_bye;
-use super::tournament_player_id::TournamentPlayerId;
 use super::value_objects::flag::Flag;
 use super::value_objects::flags::Flags;
 use super::value_objects::world_ranking_name::{WorldRankingName, WorldRankingNameCode};

@@ -1,7 +1,7 @@
 // The steps of aggregate_root.feature, carried out against
 // rust/crates/domain/src/common/aggregate_root.rs. Not a harness of cargo's: cucumber reads
 // the feature and calls these, and there are no tests besides (AI.md section 1).
-use croquetscores_domain::accounts::account_id::AccountId;
+use croquetscores_domain::accounts::account::AccountId;
 use croquetscores_domain::common::aggregate_root::{AggregateRoot, State};
 use croquetscores_domain::common::id::{Id, IdKind};
 use croquetscores_domain::common::read_only_date::ReadOnlyDate;

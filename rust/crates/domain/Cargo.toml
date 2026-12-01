@@ -17,7 +17,7 @@ harness = false
 
 [[test]]
 name = "account_id"
-path = "../../../specs/rust/domain/accounts/account_id.steps.rs"
+path = "../../../specs/rust/domain/accounts/account/id.steps.rs"
 harness = false
 
 [[test]]
@@ -27,32 +27,32 @@ harness = false
 
 [[test]]
 name = "api_key_id"
-path = "../../../specs/rust/domain/accounts/api_key_id.steps.rs"
+path = "../../../specs/rust/domain/accounts/account/api_key_id.steps.rs"
 harness = false
 
 [[test]]
 name = "api_key_label"
-path = "../../../specs/rust/domain/accounts/value_objects/api_key_label.steps.rs"
+path = "../../../specs/rust/domain/accounts/value-objects/api_key_label.steps.rs"
 harness = false
 
 [[test]]
 name = "api_key_limits"
-path = "../../../specs/rust/domain/accounts/value_objects/api_key_limits.steps.rs"
+path = "../../../specs/rust/domain/accounts/value-objects/api_key_limits.steps.rs"
 harness = false
 
 [[test]]
 name = "api_key_scope"
-path = "../../../specs/rust/domain/accounts/value_objects/api_key_scope.steps.rs"
+path = "../../../specs/rust/domain/accounts/value-objects/api_key_scope.steps.rs"
 harness = false
 
 [[test]]
 name = "best_of"
-path = "../../../specs/rust/domain/tournaments/value_objects/best_of.steps.rs"
+path = "../../../specs/rust/domain/tournaments/value-objects/best_of.steps.rs"
 harness = false
 
 [[test]]
 name = "carry_forward"
-path = "../../../specs/rust/domain/tournaments/competitions/value_objects/carry_forward.steps.rs"
+path = "../../../specs/rust/domain/tournaments/competition/value-objects/carry_forward.steps.rs"
 harness = false
 
 [[test]]
@@ -62,62 +62,62 @@ harness = false
 
 [[test]]
 name = "comment_id"
-path = "../../../specs/rust/domain/tournaments/comment_id.steps.rs"
+path = "../../../specs/rust/domain/tournaments/commentary/comment_id.steps.rs"
 harness = false
 
 [[test]]
 name = "comment_text"
-path = "../../../specs/rust/domain/tournaments/value_objects/comment_text.steps.rs"
+path = "../../../specs/rust/domain/tournaments/value-objects/comment_text.steps.rs"
 harness = false
 
 [[test]]
 name = "commentary"
-path = "../../../specs/rust/domain/tournaments/commentaries/commentary/commentary.steps.rs"
+path = "../../../specs/rust/domain/tournaments/commentary/commentary.steps.rs"
 harness = false
 
 [[test]]
 name = "commentary_id"
-path = "../../../specs/rust/domain/tournaments/commentary_id.steps.rs"
+path = "../../../specs/rust/domain/tournaments/commentary/id.steps.rs"
 harness = false
 
 [[test]]
 name = "commentary_title"
-path = "../../../specs/rust/domain/tournaments/value_objects/commentary_title.steps.rs"
+path = "../../../specs/rust/domain/tournaments/value-objects/commentary_title.steps.rs"
 harness = false
 
 [[test]]
 name = "competition"
-path = "../../../specs/rust/domain/tournaments/competitions/competition.steps.rs"
+path = "../../../specs/rust/domain/tournaments/competition/competition.steps.rs"
 harness = false
 
 [[test]]
 name = "competition_id"
-path = "../../../specs/rust/domain/tournaments/competition_id.steps.rs"
+path = "../../../specs/rust/domain/tournaments/competition/id.steps.rs"
 harness = false
 
 [[test]]
 name = "competition_name"
-path = "../../../specs/rust/domain/tournaments/value_objects/competition_name.steps.rs"
+path = "../../../specs/rust/domain/tournaments/value-objects/competition_name.steps.rs"
 harness = false
 
 [[test]]
 name = "competition_reference"
-path = "../../../specs/rust/domain/tournaments/competition_reference.steps.rs"
+path = "../../../specs/rust/domain/tournaments/tournament/competition_reference.steps.rs"
 harness = false
 
 [[test]]
 name = "countries"
-path = "../../../specs/rust/domain/tournaments/value_objects/countries.steps.rs"
+path = "../../../specs/rust/domain/tournaments/value-objects/countries.steps.rs"
 harness = false
 
 [[test]]
 name = "country"
-path = "../../../specs/rust/domain/tournaments/value_objects/country.steps.rs"
+path = "../../../specs/rust/domain/tournaments/value-objects/country.steps.rs"
 harness = false
 
 [[test]]
 name = "email_address"
-path = "../../../specs/rust/domain/accounts/value_objects/email_address.steps.rs"
+path = "../../../specs/rust/domain/accounts/value-objects/email_address.steps.rs"
 harness = false
 
 [[test]]
@@ -127,17 +127,17 @@ harness = false
 
 [[test]]
 name = "expected_matches"
-path = "../../../specs/rust/domain/tournaments/value_objects/expected_matches.steps.rs"
+path = "../../../specs/rust/domain/tournaments/value-objects/expected_matches.steps.rs"
 harness = false
 
 [[test]]
 name = "flag"
-path = "../../../specs/rust/domain/tournaments/value_objects/flag.steps.rs"
+path = "../../../specs/rust/domain/tournaments/value-objects/flag.steps.rs"
 harness = false
 
 [[test]]
 name = "flags"
-path = "../../../specs/rust/domain/tournaments/value_objects/flags.steps.rs"
+path = "../../../specs/rust/domain/tournaments/value-objects/flags.steps.rs"
 harness = false
 
 [[test]]
@@ -157,7 +157,7 @@ harness = false
 
 [[test]]
 name = "knockout_draw"
-path = "../../../specs/rust/domain/tournaments/value_objects/knockout_draw.steps.rs"
+path = "../../../specs/rust/domain/tournaments/value-objects/knockout_draw.steps.rs"
 harness = false
 
 [[test]]
@@ -167,17 +167,17 @@ harness = false
 
 [[test]]
 name = "manager_note_description"
-path = "../../../specs/rust/domain/tournaments/value_objects/manager_note_description.steps.rs"
+path = "../../../specs/rust/domain/tournaments/value-objects/manager_note_description.steps.rs"
 harness = false
 
 [[test]]
 name = "manager_note_id"
-path = "../../../specs/rust/domain/tournaments/manager_note_id.steps.rs"
+path = "../../../specs/rust/domain/tournaments/manager-note/id.steps.rs"
 harness = false
 
 [[test]]
 name = "manager_note_title"
-path = "../../../specs/rust/domain/tournaments/value_objects/manager_note_title.steps.rs"
+path = "../../../specs/rust/domain/tournaments/value-objects/manager_note_title.steps.rs"
 harness = false
 
 [[test]]
@@ -187,22 +187,22 @@ harness = false
 
 [[test]]
 name = "pair_name"
-path = "../../../specs/rust/domain/tournaments/value_objects/pair_name.steps.rs"
+path = "../../../specs/rust/domain/tournaments/value-objects/pair_name.steps.rs"
 harness = false
 
 [[test]]
 name = "pair_representing"
-path = "../../../specs/rust/domain/tournaments/value_objects/pair_representing.steps.rs"
+path = "../../../specs/rust/domain/tournaments/value-objects/pair_representing.steps.rs"
 harness = false
 
 [[test]]
 name = "password"
-path = "../../../specs/rust/domain/accounts/value_objects/password.steps.rs"
+path = "../../../specs/rust/domain/accounts/value-objects/password.steps.rs"
 harness = false
 
 [[test]]
 name = "person_name"
-path = "../../../specs/rust/domain/accounts/value_objects/person_name.steps.rs"
+path = "../../../specs/rust/domain/accounts/value-objects/person_name.steps.rs"
 harness = false
 
 [[test]]
@@ -212,27 +212,27 @@ harness = false
 
 [[test]]
 name = "region"
-path = "../../../specs/rust/domain/tournaments/value_objects/region.steps.rs"
+path = "../../../specs/rust/domain/tournaments/value-objects/region.steps.rs"
 harness = false
 
 [[test]]
 name = "role"
-path = "../../../specs/rust/domain/accounts/value_objects/role.steps.rs"
+path = "../../../specs/rust/domain/accounts/value-objects/role.steps.rs"
 harness = false
 
 [[test]]
 name = "rounds"
-path = "../../../specs/rust/domain/tournaments/value_objects/rounds.steps.rs"
+path = "../../../specs/rust/domain/tournaments/value-objects/rounds.steps.rs"
 harness = false
 
 [[test]]
 name = "score"
-path = "../../../specs/rust/domain/tournaments/competitions/value_objects/score.steps.rs"
+path = "../../../specs/rust/domain/tournaments/competition/value-objects/score.steps.rs"
 harness = false
 
 [[test]]
 name = "scoring_fraction"
-path = "../../../specs/rust/domain/tournaments/competitions/value_objects/scoring_fraction.steps.rs"
+path = "../../../specs/rust/domain/tournaments/competition/value-objects/scoring_fraction.steps.rs"
 harness = false
 
 [[test]]
@@ -242,12 +242,12 @@ harness = false
 
 [[test]]
 name = "sport"
-path = "../../../specs/rust/domain/tournaments/value_objects/sport.steps.rs"
+path = "../../../specs/rust/domain/tournaments/value-objects/sport.steps.rs"
 harness = false
 
 [[test]]
 name = "sports"
-path = "../../../specs/rust/domain/tournaments/value_objects/sports.steps.rs"
+path = "../../../specs/rust/domain/tournaments/value-objects/sports.steps.rs"
 harness = false
 
 [[test]]
@@ -257,12 +257,12 @@ harness = false
 
 [[test]]
 name = "team_id"
-path = "../../../specs/rust/domain/tournaments/team_id.steps.rs"
+path = "../../../specs/rust/domain/tournaments/team/id.steps.rs"
 harness = false
 
 [[test]]
 name = "team_name"
-path = "../../../specs/rust/domain/tournaments/value_objects/team_name.steps.rs"
+path = "../../../specs/rust/domain/tournaments/value-objects/team_name.steps.rs"
 harness = false
 
 [[test]]
@@ -272,22 +272,22 @@ harness = false
 
 [[test]]
 name = "team_player_id"
-path = "../../../specs/rust/domain/tournaments/team_player_id.steps.rs"
+path = "../../../specs/rust/domain/tournaments/team-player/id.steps.rs"
 harness = false
 
 [[test]]
 name = "team_short_name"
-path = "../../../specs/rust/domain/tournaments/value_objects/team_short_name.steps.rs"
+path = "../../../specs/rust/domain/tournaments/value-objects/team_short_name.steps.rs"
 harness = false
 
 [[test]]
 name = "test_group"
-path = "../../../specs/rust/domain/tournaments/value_objects/test_group.steps.rs"
+path = "../../../specs/rust/domain/tournaments/value-objects/test_group.steps.rs"
 harness = false
 
 [[test]]
 name = "tie_break"
-path = "../../../specs/rust/domain/tournaments/value_objects/tie_break.steps.rs"
+path = "../../../specs/rust/domain/tournaments/value-objects/tie_break.steps.rs"
 harness = false
 
 [[test]]
@@ -297,32 +297,32 @@ harness = false
 
 [[test]]
 name = "tournament_address"
-path = "../../../specs/rust/domain/tournaments/value_objects/tournament_address.steps.rs"
+path = "../../../specs/rust/domain/tournaments/value-objects/tournament_address.steps.rs"
 harness = false
 
 [[test]]
 name = "tournament_filter"
-path = "../../../specs/rust/domain/tournaments/value_objects/tournament_filter.steps.rs"
+path = "../../../specs/rust/domain/tournaments/value-objects/tournament_filter.steps.rs"
 harness = false
 
 [[test]]
 name = "tournament_format"
-path = "../../../specs/rust/domain/tournaments/value_objects/tournament_format.steps.rs"
+path = "../../../specs/rust/domain/tournaments/value-objects/tournament_format.steps.rs"
 harness = false
 
 [[test]]
 name = "tournament_formats"
-path = "../../../specs/rust/domain/tournaments/value_objects/tournament_formats.steps.rs"
+path = "../../../specs/rust/domain/tournaments/value-objects/tournament_formats.steps.rs"
 harness = false
 
 [[test]]
 name = "tournament_id"
-path = "../../../specs/rust/domain/tournaments/tournament_id.steps.rs"
+path = "../../../specs/rust/domain/tournaments/tournament/id.steps.rs"
 harness = false
 
 [[test]]
 name = "tournament_name"
-path = "../../../specs/rust/domain/tournaments/value_objects/tournament_name.steps.rs"
+path = "../../../specs/rust/domain/tournaments/value-objects/tournament_name.steps.rs"
 harness = false
 
 [[test]]
@@ -332,12 +332,12 @@ harness = false
 
 [[test]]
 name = "tournament_player_id"
-path = "../../../specs/rust/domain/tournaments/tournament_player_id.steps.rs"
+path = "../../../specs/rust/domain/tournaments/tournament-player/id.steps.rs"
 harness = false
 
 [[test]]
 name = "tournament_subtitle"
-path = "../../../specs/rust/domain/tournaments/value_objects/tournament_subtitle.steps.rs"
+path = "../../../specs/rust/domain/tournaments/value-objects/tournament_subtitle.steps.rs"
 harness = false
 
 [[test]]
@@ -362,7 +362,7 @@ harness = false
 
 [[test]]
 name = "world_ranking_name"
-path = "../../../specs/rust/domain/tournaments/value_objects/world_ranking_name.steps.rs"
+path = "../../../specs/rust/domain/tournaments/value-objects/world_ranking_name.steps.rs"
 harness = false
 
 [lints]

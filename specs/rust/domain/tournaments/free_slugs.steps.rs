@@ -4,7 +4,7 @@
 // section 1).
 use croquetscores_domain::common::slug::Slug;
 use croquetscores_domain::tournaments::free_slugs::{first_free, slugs_for};
-use croquetscores_domain::tournaments::manager_note_id::ManagerNoteId;
+use croquetscores_domain::tournaments::manager_note::ManagerNoteId;
 use cucumber::{World, given, then, when};
 
 #[derive(Debug, Default, World)]

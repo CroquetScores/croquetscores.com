@@ -11,11 +11,25 @@
 //! the tournament refuses is what it asks of them together, and of them against what it
 //! already holds.
 
+mod competition_in_tournament;
+mod competition_reference;
+mod id;
+
+pub use competition_in_tournament::{
+    CompetitionInTournament, CompetitionRules, CompetitionRulesSaid, CompetitionShape,
+    KnockoutRoundsPlayed, LosersOf, TestDetails, TestPlayed,
+};
+pub use competition_reference::{
+    CompetitionReference, CompetitionReferenceCode, CompetitionReferenceDetails,
+    CompetitionReferenceError,
+};
+pub use id::{TournamentId, TournamentKind};
+
 use std::fmt;
 
 use unicode_normalization::UnicodeNormalization;
 
-use crate::accounts::account_id::AccountId;
+use crate::accounts::account::AccountId;
 use crate::accounts::asker::Asker;
 use crate::common::aggregate_root::{AggregateRoot, State};
 use crate::common::orders::{Direction, ORDER_STEP, order_after, order_past};
@@ -35,24 +49,16 @@ use crate::events::{
     TournamentPlayerArchived, TournamentPlayerMoved, TournamentPlayerRestored,
     TournamentPlayerUpdated, TournamentPlayersSpacedOut, TournamentRestored, TournamentUpdated,
 };
-use crate::tournaments::competition_id::CompetitionId;
-use crate::tournaments::competition_in_tournament::{
-    CompetitionInTournament, CompetitionRules, CompetitionRulesSaid, CompetitionShape,
-    KnockoutRoundsPlayed, LosersOf, TestDetails, TestPlayed,
-};
-use crate::tournaments::competition_reference::{
-    CompetitionReference, CompetitionReferenceDetails,
-};
+use crate::tournaments::competition::CompetitionId;
 use crate::tournaments::free_slugs::{first_free, slugs_for};
+use crate::tournaments::team::TeamId;
 use crate::tournaments::team::{Team, TeamDetails, TeamError};
-use crate::tournaments::team_id::TeamId;
+use crate::tournaments::team_player::TeamPlayerId;
 use crate::tournaments::team_player::{TeamPlayer, TeamPlayerDetails, TeamPlayerError};
-use crate::tournaments::team_player_id::TeamPlayerId;
-use crate::tournaments::tournament_id::{TournamentId, TournamentKind};
+use crate::tournaments::tournament_player::TournamentPlayerId;
 use crate::tournaments::tournament_player::{
     TournamentPlayer, TournamentPlayerDetails, TournamentPlayerError,
 };
-use crate::tournaments::tournament_player_id::TournamentPlayerId;
 use crate::tournaments::value_objects::best_of::BestOf;
 use crate::tournaments::value_objects::competition_name::CompetitionName;
 use crate::tournaments::value_objects::countries::Countries;

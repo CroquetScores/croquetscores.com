@@ -9,16 +9,19 @@
 //! Who may add, edit or delete one is its tournament's to say, and whatever asks has
 //! asked the tournament first.
 
+mod id;
+
+pub use id::{ManagerNoteId, ManagerNoteKind};
+
 use std::fmt;
 
-use crate::accounts::account_id::AccountId;
+use crate::accounts::account::AccountId;
 use crate::common::aggregate_root::{AggregateRoot, State};
 use crate::common::read_only_date::ReadOnlyDate;
 use crate::common::slug::Slug;
 use crate::events::{Event, ManagerNoteAdded, ManagerNoteDeleted, ManagerNoteEdited};
 use crate::tournaments::free_slugs::first_free;
-use crate::tournaments::manager_note_id::{ManagerNoteId, ManagerNoteKind};
-use crate::tournaments::tournament_id::TournamentId;
+use crate::tournaments::tournament::TournamentId;
 use crate::tournaments::value_objects::manager_note_description::ManagerNoteDescription;
 use crate::tournaments::value_objects::manager_note_title::ManagerNoteTitle;
 
