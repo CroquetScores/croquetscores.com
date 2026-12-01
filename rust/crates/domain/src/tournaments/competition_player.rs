@@ -93,6 +93,12 @@ impl CompetitionPlayer {
         }
     }
 
+    /// Whether this is a bye, which fills a place in a knockout but is nobody.
+    #[must_use]
+    pub fn is_bye(&self) -> bool {
+        self.id == crate::tournaments::competition_player_id::bye()
+    }
+
     /// The id the player is known by.
     #[must_use]
     pub fn id(&self) -> &CompetitionPlayerId {

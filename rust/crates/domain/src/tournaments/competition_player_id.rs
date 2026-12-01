@@ -13,3 +13,10 @@ impl IdKind for CompetitionPlayerKind {
 
 /// What a player in a competition is known by.
 pub type CompetitionPlayerId = Id<CompetitionPlayerKind>;
+
+/// The id every bye has: a bye is nobody, so it is the same id in every knockout.
+#[must_use]
+pub fn bye() -> CompetitionPlayerId {
+    CompetitionPlayerId::read("competition-player/00000000-0000-0000-0000-000000000000")
+        .expect("the bye's id is an id")
+}

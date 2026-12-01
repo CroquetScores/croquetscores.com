@@ -1,4 +1,4 @@
-// The steps of a competition's players and games, carried out against
+// The steps of a competition's players, byes and games, carried out against
 // rust/crates/domain/src/tournaments/competition.rs and competition_player.rs. Not a harness of
 // cargo's: cucumber reads the features and calls these, and there are no tests besides (AI.md
 // section 1).
@@ -8,19 +8,21 @@ use croquetscores_domain::accounts::account_id::AccountId;
 use croquetscores_domain::common::orders::{Direction, ORDER_STEP, order_after};
 use croquetscores_domain::common::read_only_date::ReadOnlyDate;
 use croquetscores_domain::common::website::Website;
-use croquetscores_domain::events::{CompetitionPlayerMoved, Event, Number};
+use croquetscores_domain::events::{CompetitionGameAdded, CompetitionPlayerMoved, Event, Number};
 use croquetscores_domain::tournaments::competition::{
     Competition, CompetitionError, CompetitionType,
 };
 use croquetscores_domain::tournaments::competition_game::GameId;
 use croquetscores_domain::tournaments::competition_id::CompetitionId;
 use croquetscores_domain::tournaments::competition_player::CompetitionPlayer;
-use croquetscores_domain::tournaments::competition_player_id::CompetitionPlayerId;
+use croquetscores_domain::tournaments::competition_player_id::{self, CompetitionPlayerId};
 use croquetscores_domain::tournaments::competitions::value_objects::carry_forward::{
     CarryForward, CarryForwardCount, CarryForwardCounts,
 };
 use croquetscores_domain::tournaments::competitions::value_objects::score::Score;
+use croquetscores_domain::tournaments::knockout_play::{Side, is_player};
 use croquetscores_domain::tournaments::tournament_player_id::TournamentPlayerId;
+use croquetscores_domain::tournaments::value_objects::knockout_draw::KnockoutDraw;
 use cucumber::{World, given, then, when};
 
 // The account and the moment a scenario is about when it does not say.
@@ -55,6 +57,33 @@ fn counts_of(name: &str, number: f64) -> CarryForwardCounts {
     counts
 }
 
+// A knockout of `places` places, each of its rounds the best of the games given for it, and whether
+// it takes its players as the losers of another knockout's rounds.
+fn knockout(places: u64, bests: &[u64], losers: bool) -> CompetitionType {
+    let rounds: Vec<f64> = bests.iter().map(|best| *best as f64).collect();
+    CompetitionType::Knockout {
+        draw: KnockoutDraw::from(places as f64, &rounds).expect("a knockout draw"),
+        losers,
+    }
+}
+
+// The rounds a knockout of `places` places has: each halves the places still to play for.
+fn rounds_of(places: u64) -> usize {
+    places.trailing_zeros() as usize
+}
+
+// The place a word names, the first being 0.
+fn place_named(word: &str) -> usize {
+    match word {
+        "first" => 0,
+        "second" => 1,
+        "third" => 2,
+        "fourth" => 3,
+        "fifth" => 4,
+        other => panic!("no such place as {other}"),
+    }
+}
+
 fn code_of(refusal: &CompetitionError) -> String {
     refusal.code().to_owned()
 }
@@ -80,6 +109,23 @@ fn player_named(competition: &Competition, world: &Competitions, name: &str) -> 
     let tournament_player = world.tournament_player_called(name);
     player_of(competition, &tournament_player)
         .unwrap_or_else(|| panic!("the competition has no player {name}"))
+}
+
+// Whether a side of a knockout's match is the tournament player called `name`, or as the feature
+// says it is: nobody, or not yet known.
+fn assert_side(world: &Competitions, side: &Side, what: &str) {
+    let holds = match what {
+        "nobody" => matches!(side, Side::Nobody),
+        "not yet known" => matches!(side, Side::NotYetKnown),
+        quoted => match side {
+            Side::Player(player) => {
+                player.tournament_player()
+                    == &world.tournament_player_called(quoted.trim_matches('"'))
+            }
+            _ => false,
+        },
+    };
+    assert!(holds, "the side is not {what}, it is {side:?}");
 }
 
 #[derive(Debug, Default, World)]
@@ -135,7 +181,7 @@ impl Competitions {
     }
 
     fn told(&self) -> CompetitionType {
-        self.told.unwrap_or(CompetitionType::Block {
+        self.told.clone().unwrap_or(CompetitionType::Block {
             best_of: 1,
             rounds: 1,
         })
@@ -221,8 +267,6 @@ impl Competitions {
             .expect("there is no competition: the scenario has not rebuilt or asked it")
     }
 
-    // The player of the tournament player called `name`, in the competition as the stream
-    // leaves it.
     // The player of a tournament player called `name` in the competition, or a player it does not
     // have, so that a request about them is refused as one the competition does not have.
     fn player_id_or_new(&mut self, name: &str) -> CompetitionPlayerId {
@@ -272,9 +316,29 @@ fn the_competition_is_a_swiss(world: &mut Competitions) {
     world.told = Some(CompetitionType::Swiss);
 }
 
-#[given(regex = r"^the competition is a knockout of \d+ places, each round the best of \d+$")]
-fn the_competition_is_a_knockout(world: &mut Competitions) {
-    world.told = Some(CompetitionType::Knockout);
+#[given(regex = r"^the competition is a knockout of (\d+) places, each round the best of (\d+)$")]
+#[given(regex = r"^a knockout draw of (\d+) places, each round the best of (\d+)$")]
+fn the_competition_is_a_knockout(world: &mut Competitions, places: u64, best: u64) {
+    world.told = Some(knockout(places, &vec![best; rounds_of(places)], false));
+}
+
+#[given(
+    regex = r"^the competition is a knockout of (\d+) places, its first round the best of (\d+) and its second the best of (\d+)$"
+)]
+fn the_competition_is_a_knockout_with_two_rounds(
+    world: &mut Competitions,
+    places: u64,
+    first: u64,
+    second: u64,
+) {
+    world.told = Some(knockout(places, &[first, second], false));
+}
+
+#[given(
+    regex = r"^the competition is a losers knockout of (\d+) places, each round the best of (\d+)$"
+)]
+fn the_competition_is_a_losers_knockout(world: &mut Competitions, places: u64, best: u64) {
+    world.told = Some(knockout(places, &vec![best; rounds_of(places)], true));
 }
 
 #[given(regex = r#"^the tournament player "([^"]*)" has the order (\d+)$"#)]
@@ -288,8 +352,9 @@ fn the_tournament_player_was_entered_in_it(world: &mut Competitions, name: Strin
     let id = world.name_tournament_player(&name);
     let order = world.tournament_order_of(&name);
     let competition_player = CompetitionPlayerId::mint();
+    let told = world.told();
     world.happened(|competition, by, at| {
-        competition.enter_player(&competition_player, &id, order, by, at)
+        competition.enter_player(&competition_player, &id, order, &told, by, at)
     });
 }
 
@@ -298,9 +363,139 @@ fn the_tournament_player_is_entered(world: &mut Competitions, name: String) {
     let id = world.name_tournament_player(&name);
     let order = world.tournament_order_of(&name);
     let competition_player = CompetitionPlayerId::mint();
+    let told = world.told();
     world.ask(|competition, by, at| {
-        competition.enter_player(&competition_player, &id, order, by, at)
+        competition.enter_player(&competition_player, &id, order, &told, by, at)
     });
+}
+
+#[given(regex = r#"^"([^"]*)" is drawn in the next place$"#)]
+fn is_drawn_in_the_next_place(world: &mut Competitions, name: String) {
+    let id = world.name_tournament_player(&name);
+    let competition_player = CompetitionPlayerId::mint();
+    let told = world.told();
+    world.happened(|competition, by, at| {
+        let order = competition.order_after_every_player() as f64;
+        competition.enter_player(&competition_player, &id, order, &told, by, at)
+    });
+}
+
+#[given("a bye was entered in it")]
+fn a_bye_was_entered_in_it(world: &mut Competitions) {
+    let told = world.told();
+    world.happened(|competition, by, at| competition.enter_bye(&told, by, at));
+}
+
+#[when("a bye is entered")]
+fn a_bye_is_entered(world: &mut Competitions) {
+    let told = world.told();
+    world.ask(|competition, by, at| competition.enter_bye(&told, by, at));
+}
+
+#[given(regex = r"^a bye was entered as the loser in the (first|second|third|fourth|fifth) place$")]
+fn a_bye_was_entered_as_the_loser(world: &mut Competitions, place: String) {
+    let told = world.told();
+    let place = place_named(&place) as i64;
+    let competition_player = CompetitionPlayerId::mint();
+    world.happened(|competition, by, at| {
+        competition.enter_loser(&competition_player, None, place, &told, by, at)
+    });
+}
+
+#[when(regex = r"^a bye is entered as the loser in the (first|second|third|fourth|fifth) place$")]
+fn a_bye_is_entered_as_the_loser(world: &mut Competitions, place: String) {
+    let told = world.told();
+    let place = place_named(&place) as i64;
+    let competition_player = CompetitionPlayerId::mint();
+    world.ask(|competition, by, at| {
+        competition.enter_loser(&competition_player, None, place, &told, by, at)
+    });
+}
+
+#[given(
+    regex = r#"^the loser "([^"]*)" was entered in the (first|second|third|fourth|fifth) place$"#
+)]
+fn the_loser_was_entered_in_the_place(world: &mut Competitions, name: String, place: String) {
+    let id = world.name_tournament_player(&name);
+    let told = world.told();
+    let place = place_named(&place) as i64;
+    let competition_player = CompetitionPlayerId::mint();
+    world.happened(|competition, by, at| {
+        competition.enter_loser(&competition_player, Some(&id), place, &told, by, at)
+    });
+}
+
+#[when(
+    regex = r#"^the loser "([^"]*)" is entered in the (first|second|third|fourth|fifth) place$"#
+)]
+fn the_loser_is_entered_in_the_place(world: &mut Competitions, name: String, place: String) {
+    let id = world.name_tournament_player(&name);
+    let told = world.told();
+    let place = place_named(&place) as i64;
+    let competition_player = CompetitionPlayerId::mint();
+    world.ask(|competition, by, at| {
+        competition.enter_loser(&competition_player, Some(&id), place, &told, by, at)
+    });
+}
+
+#[when(regex = r"^the (first|second|third|fourth|fifth) place is cleared$")]
+fn the_place_is_cleared(world: &mut Competitions, place: String) {
+    let told = world.told();
+    let place = place_named(&place) as i64;
+    world.ask(|competition, by, at| competition.clear_loser(place, &told, by, at));
+}
+
+#[given(regex = r"^the bye with the order (\d+) was removed from it$")]
+fn the_bye_was_removed_from_it(world: &mut Competitions, order: i64) {
+    let told = world.told();
+    world.happened(|competition, by, at| competition.remove_bye(order, &told, by, at));
+}
+
+#[when(regex = r"^the bye with the order (\d+) is removed$")]
+fn the_bye_is_removed(world: &mut Competitions, order: i64) {
+    let told = world.told();
+    world.ask(|competition, by, at| competition.remove_bye(order, &told, by, at));
+}
+
+#[when(regex = r"^the bye with the order (\d+) is moved (up|down)$")]
+fn the_bye_is_moved(world: &mut Competitions, order: i64, direction: String) {
+    let direction = if direction == "up" {
+        Direction::Up
+    } else {
+        Direction::Down
+    };
+    let told = world.told();
+    world.ask(|competition, by, at| competition.move_bye(order, direction, &told, by, at));
+}
+
+#[when(regex = r"^the knockout is played out$")]
+#[when(regex = r"^the competition's matches are worked out$")]
+fn the_knockout_is_played_out(world: &mut Competitions) {
+    world.competition = Some(world.rebuilt());
+    world.refusal = None;
+}
+
+// A game already played in a knockout, as a scenario's history: it is recorded as it was, since the
+// draw it was played in may not yet be filled as the knockout's rules would have it.
+#[given(regex = r#"^"([^"]*)" beat "([^"]*)" in the knockout$"#)]
+fn beat_in_the_knockout(world: &mut Competitions, winner: String, loser: String) {
+    let game = add_game_id(world, &winner, &loser);
+    let winner_id = world.competition_player_id(&winner);
+    let loser_id = world.competition_player_id(&loser);
+    let by = world.by();
+    let at = world.at();
+    world
+        .stream
+        .push(Event::CompetitionGameAdded(CompetitionGameAdded {
+            created_by: by.to_string(),
+            occurred_at: at.to_iso_string(),
+            game_id: game.to_string(),
+            winner_id: winner_id.to_string(),
+            winner_score: "1".to_owned(),
+            loser_id: loser_id.to_string(),
+            loser_score: "0".to_owned(),
+            winner_marked: false,
+        }));
 }
 
 #[given(regex = r"^the competition is rebuilt from its stream$")]
@@ -311,42 +506,46 @@ fn the_competition_is_rebuilt_from_its_stream(world: &mut Competitions) {
 }
 
 #[given(regex = r#"^the player "([^"]*)" withdrew from it$"#)]
+#[given(regex = r#"^the drawn player "([^"]*)" has withdrawn$"#)]
 fn the_player_withdrew_from_it(world: &mut Competitions, name: String) {
     let id = world.competition_player_id(&name);
     let told = world.told();
-    world.happened(|competition, by, at| competition.withdraw_player(&id, told, by, at));
+    world.happened(|competition, by, at| competition.withdraw_player(&id, &told, by, at));
 }
 
 #[when(regex = r#"^the player "([^"]*)" (?:is withdrawn|withdraws)$"#)]
 fn the_player_is_withdrawn(world: &mut Competitions, name: String) {
     let id = world.competition_player_id(&name);
     let told = world.told();
-    world.ask(|competition, by, at| competition.withdraw_player(&id, told, by, at));
+    world.ask(|competition, by, at| competition.withdraw_player(&id, &told, by, at));
 }
 
 #[when(regex = r#"^the player "([^"]*)" is withdrawn by their id$"#)]
 fn the_player_is_withdrawn_by_their_id(world: &mut Competitions, written: String) {
     let id = CompetitionPlayerId::read(&written).expect("a competition player id");
     let told = world.told();
-    world.ask(|competition, by, at| competition.withdraw_player(&id, told, by, at));
+    world.ask(|competition, by, at| competition.withdraw_player(&id, &told, by, at));
 }
 
 #[given(regex = r#"^the withdrawal of the player "([^"]*)" was reversed$"#)]
 fn the_withdrawal_was_reversed(world: &mut Competitions, name: String) {
     let id = world.competition_player_id(&name);
-    world.happened(|competition, by, at| competition.reverse_withdrawal(&id, by, at));
+    let told = world.told();
+    world.happened(|competition, by, at| competition.reverse_withdrawal(&id, &told, by, at));
 }
 
 #[when(regex = r#"^the withdrawal of the player "([^"]*)" is reversed$"#)]
 fn the_withdrawal_is_reversed(world: &mut Competitions, name: String) {
     let id = world.competition_player_id(&name);
-    world.ask(|competition, by, at| competition.reverse_withdrawal(&id, by, at));
+    let told = world.told();
+    world.ask(|competition, by, at| competition.reverse_withdrawal(&id, &told, by, at));
 }
 
 #[when(regex = r#"^the withdrawal of the player "([^"]*)" is reversed by their id$"#)]
 fn the_withdrawal_is_reversed_by_their_id(world: &mut Competitions, written: String) {
     let id = CompetitionPlayerId::read(&written).expect("a competition player id");
-    world.ask(|competition, by, at| competition.reverse_withdrawal(&id, by, at));
+    let told = world.told();
+    world.ask(|competition, by, at| competition.reverse_withdrawal(&id, &told, by, at));
 }
 
 #[given(regex = r#"^the player "([^"]*)" was moved to the order (\d+)$"#)]
@@ -370,7 +569,8 @@ fn the_player_is_moved(world: &mut Competitions, name: String, direction: String
     } else {
         Direction::Down
     };
-    world.ask(|competition, by, at| competition.move_player(&id, direction, by, at));
+    let told = world.told();
+    world.ask(|competition, by, at| competition.move_player(&id, direction, &told, by, at));
 }
 
 #[when(regex = r#"^the player "([^"]*)" is moved (up|down) by their id$"#)]
@@ -381,7 +581,8 @@ fn the_player_is_moved_by_their_id(world: &mut Competitions, written: String, di
     } else {
         Direction::Down
     };
-    world.ask(|competition, by, at| competition.move_player(&id, direction, by, at));
+    let told = world.told();
+    world.ask(|competition, by, at| competition.move_player(&id, direction, &told, by, at));
 }
 
 #[given(regex = r#"^the players were spaced out$"#)]
@@ -392,31 +593,36 @@ fn the_players_were_spaced_out(world: &mut Competitions) {
 #[given(regex = r#"^the player "([^"]*)" was removed from it$"#)]
 fn the_player_was_removed_from_it(world: &mut Competitions, name: String) {
     let id = world.competition_player_id(&name);
-    world.happened(|competition, by, at| competition.remove_player(&id, by, at));
+    let told = world.told();
+    world.happened(|competition, by, at| competition.remove_player(&id, &told, by, at));
 }
 
 #[when(regex = r#"^the player "([^"]*)" is removed$"#)]
 fn the_player_is_removed(world: &mut Competitions, name: String) {
     let id = world.competition_player_id(&name);
-    world.ask(|competition, by, at| competition.remove_player(&id, by, at));
+    let told = world.told();
+    world.ask(|competition, by, at| competition.remove_player(&id, &told, by, at));
 }
 
 #[when(regex = r#"^the player "([^"]*)" is removed by their id$"#)]
 fn the_player_is_removed_by_their_id(world: &mut Competitions, written: String) {
     let id = CompetitionPlayerId::read(&written).expect("a competition player id");
-    world.ask(|competition, by, at| competition.remove_player(&id, by, at));
+    let told = world.told();
+    world.ask(|competition, by, at| competition.remove_player(&id, &told, by, at));
 }
 
 #[given(regex = r#"^the archived tournament player "([^"]*)" was removed from it$"#)]
 fn the_archived_tournament_player_was_removed_from_it(world: &mut Competitions, name: String) {
     let id = world.name_tournament_player(&name);
-    world.happened(|competition, by, at| competition.remove_archived_player(&id, by, at));
+    let told = world.told();
+    world.happened(|competition, by, at| competition.remove_archived_player(&id, &told, by, at));
 }
 
 #[when(regex = r#"^the archived tournament player "([^"]*)" is removed$"#)]
 fn the_archived_tournament_player_is_removed(world: &mut Competitions, name: String) {
     let id = world.name_tournament_player(&name);
-    world.ask(|competition, by, at| competition.remove_archived_player(&id, by, at));
+    let told = world.told();
+    world.ask(|competition, by, at| competition.remove_archived_player(&id, &told, by, at));
 }
 
 #[given(
@@ -444,7 +650,7 @@ fn the_player_was_given_a_carry_forward(
     let counts = counts_of(&count, number);
     let told = world.told();
     world.happened(|competition, by, at| {
-        competition.change_carry_forward(&id, counts, told, by, at)
+        competition.change_carry_forward(&id, counts, &told, by, at)
     });
 }
 
@@ -453,7 +659,7 @@ fn the_player_is_given_the_carry_forward(world: &mut Competitions, name: String)
     let id = world.competition_player_id(&name);
     let counts = world.counts;
     let told = world.told();
-    world.ask(|competition, by, at| competition.change_carry_forward(&id, counts, told, by, at));
+    world.ask(|competition, by, at| competition.change_carry_forward(&id, counts, &told, by, at));
 }
 
 #[when(regex = r#"^the player "([^"]*)" is given the carry forward by their id$"#)]
@@ -461,7 +667,7 @@ fn the_player_is_given_the_carry_forward_by_their_id(world: &mut Competitions, w
     let id = CompetitionPlayerId::read(&written).expect("a competition player id");
     let counts = world.counts;
     let told = world.told();
-    world.ask(|competition, by, at| competition.change_carry_forward(&id, counts, told, by, at));
+    world.ask(|competition, by, at| competition.change_carry_forward(&id, counts, &told, by, at));
 }
 
 #[given(regex = r#"^the game of "([^"]*)" beating "([^"]*)" (\S+) to (\S+) was added to it$"#)]
@@ -475,14 +681,15 @@ fn the_game_was_added_to_it(
     let game = add_game_id(world, &winner, &loser);
     let winner_id = world.competition_player_id(&winner);
     let loser_id = world.competition_player_id(&loser);
-    let (told, draws_allowed) = (world.told(), world.draws_allowed);
+    let told = world.told();
+    let draws_allowed = world.draws_allowed;
     world.happened(|competition, by, at| {
         competition.add_game(
             &game,
             &winner_id,
             &loser_id,
             (score_of(&won), score_of(&lost)),
-            told,
+            &told,
             draws_allowed,
             by,
             at,
@@ -501,14 +708,41 @@ fn the_game_is_added(
     let game = add_game_id(world, &winner, &loser);
     let winner_id = world.player_id_or_new(&winner);
     let loser_id = world.player_id_or_new(&loser);
-    let (told, draws_allowed) = (world.told(), world.draws_allowed);
+    let told = world.told();
+    let draws_allowed = world.draws_allowed;
     world.ask(|competition, by, at| {
         competition.add_game(
             &game,
             &winner_id,
             &loser_id,
             (score_of(&won), score_of(&lost)),
-            told,
+            &told,
+            draws_allowed,
+            by,
+            at,
+        )
+    });
+}
+
+// A game against a bye, which is nobody the competition has as a player.
+#[when(regex = r#"^the game of "([^"]*)" beating a bye (\S+) to (\S+) is added$"#)]
+fn the_game_is_added_beating_a_bye(
+    world: &mut Competitions,
+    winner: String,
+    won: String,
+    lost: String,
+) {
+    let game = add_game_id(world, &winner, "a bye");
+    let winner_id = world.player_id_or_new(&winner);
+    let told = world.told();
+    let draws_allowed = world.draws_allowed;
+    world.ask(|competition, by, at| {
+        competition.add_game(
+            &game,
+            &winner_id,
+            &competition_player_id::bye(),
+            (score_of(&won), score_of(&lost)),
+            &told,
             draws_allowed,
             by,
             at,
@@ -555,8 +789,9 @@ fn plays_for(world: &mut Competitions, name: String, _team: String) {
     let id = world.name_tournament_player(&name);
     let order = world.tournament_order_of(&name);
     let competition_player = CompetitionPlayerId::mint();
+    let told = world.told();
     world.happened(|competition, by, at| {
-        competition.enter_player(&competition_player, &id, order, by, at)
+        competition.enter_player(&competition_player, &id, order, &told, by, at)
     });
 }
 
@@ -600,7 +835,8 @@ fn the_game_was_archived(
     _lost: String,
 ) {
     let game = world.game_id(&winner, &loser);
-    world.happened(|competition, by, at| competition.archive_game(&game, by, at));
+    let told = world.told();
+    world.happened(|competition, by, at| competition.archive_game(&game, &told, by, at));
 }
 
 #[when(regex = r#"^the game of "([^"]*)" beating "([^"]*)" (\S+) to (\S+) is archived$"#)]
@@ -612,7 +848,8 @@ fn the_game_is_archived(
     _lost: String,
 ) {
     let game = world.game_id(&winner, &loser);
-    world.ask(|competition, by, at| competition.archive_game(&game, by, at));
+    let told = world.told();
+    world.ask(|competition, by, at| competition.archive_game(&game, &told, by, at));
 }
 
 #[given(regex = r#"^the game of "([^"]*)" beating "([^"]*)" (\S+) to (\S+) was withdrawn$"#)]
@@ -625,7 +862,7 @@ fn the_game_was_withdrawn(
 ) {
     let game = world.game_id(&winner, &loser);
     let told = world.told();
-    world.happened(|competition, by, at| competition.withdraw_game(&game, told, by, at));
+    world.happened(|competition, by, at| competition.withdraw_game(&game, &told, by, at));
 }
 
 #[when(regex = r#"^the game of "([^"]*)" beating "([^"]*)" (\S+) to (\S+) is withdrawn$"#)]
@@ -638,7 +875,7 @@ fn the_game_is_withdrawn(
 ) {
     let game = world.game_id(&winner, &loser);
     let told = world.told();
-    world.ask(|competition, by, at| competition.withdraw_game(&game, told, by, at));
+    world.ask(|competition, by, at| competition.withdraw_game(&game, &told, by, at));
 }
 
 // The standalone players ----------------------------------------------------------------------
@@ -949,16 +1186,23 @@ fn the_competitions_player_has_the_order(world: &mut Competitions, name: String,
     );
 }
 
-#[then(regex = r#"^the competition's first player is "([^"]*)"$"#)]
-fn the_competitions_first_player_is(world: &mut Competitions, name: String) {
-    let first = world.competition().players()[0].tournament_player().clone();
-    assert_eq!(first, world.tournament_player_called(&name));
-}
-
-#[then(regex = r#"^the competition's second player is "([^"]*)"$"#)]
-fn the_competitions_second_player_is(world: &mut Competitions, name: String) {
-    let second = world.competition().players()[1].tournament_player().clone();
-    assert_eq!(second, world.tournament_player_called(&name));
+// The players and byes in the order they are in, a bye being the player who is nobody.
+#[then(
+    regex = r#"^the competition's (first|second|third|fourth|fifth) player is (a bye|"[^"]*")$"#
+)]
+fn the_competitions_player_in_place_is(world: &mut Competitions, place: String, what: String) {
+    let all = world.competition().all_players();
+    let player = all
+        .get(place_named(&place))
+        .unwrap_or_else(|| panic!("the competition has no {place} player"));
+    if what == "a bye" {
+        assert!(player.is_bye(), "the {place} player is not a bye");
+    } else {
+        assert_eq!(
+            player.tournament_player(),
+            &world.tournament_player_called(what.trim_matches('"'))
+        );
+    }
 }
 
 #[then(regex = r#"^the competition has (\d+) players?$"#)]
@@ -969,6 +1213,101 @@ fn the_competition_has_players(world: &mut Competitions, count: usize) {
 #[then(regex = r#"^the competition has (\d+) games?$"#)]
 fn the_competition_has_games(world: &mut Competitions, count: usize) {
     assert_eq!(world.competition().games().len(), count);
+}
+
+#[then(regex = r"^the competition has (\d+) byes?$")]
+fn the_competition_has_byes(world: &mut Competitions, count: usize) {
+    assert_eq!(world.competition().bye_orders().len(), count);
+}
+
+#[then(regex = r"^the competition's bye has the order (\d+)$")]
+fn the_competitions_bye_has_the_order(world: &mut Competitions, order: i64) {
+    assert_eq!(
+        world.competition().bye_orders().first().copied(),
+        Some(order)
+    );
+}
+
+fn the_bye(world: &Competitions) -> CompetitionPlayer {
+    world
+        .competition()
+        .all_players()
+        .into_iter()
+        .find(CompetitionPlayer::is_bye)
+        .expect("the competition has a bye")
+}
+
+#[then(regex = r#"^the competition's bye has the id "([^"]*)"$"#)]
+fn the_competitions_bye_has_the_id(world: &mut Competitions, written: String) {
+    assert_eq!(the_bye(world).id().to_string(), written);
+}
+
+#[then(regex = r#"^the competition's bye is the tournament player "([^"]*)"$"#)]
+fn the_competitions_bye_is_the_tournament_player(world: &mut Competitions, written: String) {
+    assert_eq!(the_bye(world).tournament_player().to_string(), written);
+}
+
+#[then(
+    regex = r#"^the competition's game of "([^"]*)" beating "([^"]*)" (\S+) to (\S+) (counts|counts for nothing)$"#
+)]
+fn the_competitions_game_counts(
+    world: &mut Competitions,
+    winner: String,
+    loser: String,
+    _won: String,
+    _lost: String,
+    state: String,
+) {
+    let game_id = world.game_id(&winner, &loser);
+    let told = world.told();
+    let competition = world.competition();
+    let game = competition
+        .games()
+        .iter()
+        .find(|game| game.id() == &game_id)
+        .expect("the game is the competition's");
+    let counts_for_nothing = competition.counts_for_nothing(game, &told);
+    assert_eq!(counts_for_nothing, state == "counts for nothing");
+}
+
+#[then(regex = r#"^the game of "([^"]*)" beating "([^"]*)" counts$"#)]
+fn the_game_counts(world: &mut Competitions, winner: String, loser: String) {
+    let game_id = world.game_id(&winner, &loser);
+    let told = world.told();
+    let competition = world.competition();
+    let game = competition
+        .games()
+        .iter()
+        .find(|game| game.id() == &game_id)
+        .expect("the game is the competition's");
+    assert!(
+        !competition.counts_for_nothing(game, &told),
+        "the game of {winner} beating {loser} counts for nothing"
+    );
+}
+
+#[then(regex = r#"^the competition has the game of "([^"]*)" beating "([^"]*)" (\S+) to (\S+)$"#)]
+fn the_competition_has_the_game(
+    world: &mut Competitions,
+    winner: String,
+    loser: String,
+    won: String,
+    lost: String,
+) {
+    let game_id = world.game_id(&winner, &loser);
+    let game = world
+        .competition()
+        .games()
+        .iter()
+        .find(|game| game.id() == &game_id)
+        .expect("the competition has the game");
+    assert_eq!(
+        (
+            game.winner_score().to_string(),
+            game.loser_score().to_string()
+        ),
+        (won, lost)
+    );
 }
 
 #[then(regex = r#"^the competition's player "([^"]*)" (has withdrawn|has not withdrawn)$"#)]
@@ -1008,52 +1347,6 @@ fn the_competitions_player_carries_forward(
     assert_eq!(player.carry_forward().of(count_named(&count)), Some(number));
 }
 
-#[then(
-    regex = r#"^the competition's game of "([^"]*)" beating "([^"]*)" (\S+) to (\S+) (counts|counts for nothing)$"#
-)]
-fn the_competitions_game_counts(
-    world: &mut Competitions,
-    winner: String,
-    loser: String,
-    _won: String,
-    _lost: String,
-    state: String,
-) {
-    let game_id = world.game_id(&winner, &loser);
-    let competition = world.competition();
-    let game = competition
-        .games()
-        .iter()
-        .find(|game| game.id() == &game_id)
-        .expect("the game is the competition's");
-    let counts_for_nothing = competition.counts_for_nothing(game, world.told());
-    assert_eq!(counts_for_nothing, state == "counts for nothing");
-}
-
-#[then(regex = r#"^the competition has the game of "([^"]*)" beating "([^"]*)" (\S+) to (\S+)$"#)]
-fn the_competition_has_the_game(
-    world: &mut Competitions,
-    winner: String,
-    loser: String,
-    won: String,
-    lost: String,
-) {
-    let game_id = world.game_id(&winner, &loser);
-    let game = world
-        .competition()
-        .games()
-        .iter()
-        .find(|game| game.id() == &game_id)
-        .expect("the competition has the game");
-    assert_eq!(
-        (
-            game.winner_score().to_string(),
-            game.loser_score().to_string()
-        ),
-        (won, lost)
-    );
-}
-
 #[then(regex = r#"^the order found is (\d+)$"#)]
 fn the_order_found_is(world: &mut Competitions, order: i64) {
     assert_eq!(world.order_found, Some(order));
@@ -1072,6 +1365,84 @@ fn the_player_in_the_competition_is_the_tournament_player(world: &mut Competitio
 fn the_players_order_in_the_competition_is(world: &mut Competitions, order: i64) {
     let player = world.player.as_ref().expect("a player in a competition");
     assert_eq!(player.order(), order);
+}
+
+// The knockout's matches as the games have played them out --------------------------------------
+
+#[then(regex = r#"^the (first|second) side of the first match is (nobody|not yet known|"[^"]*")$"#)]
+fn the_side_of_the_first_match_is(world: &mut Competitions, which: String, what: String) {
+    let matches = world.competition().knockout_matches(&world.told());
+    let first = matches.first().expect("a match in the first round");
+    assert_side(world, &first.sides[place_named(&which)], &what);
+}
+
+#[then(
+    regex = r#"^the loser of the (first|second) match of the first round is (nobody|not yet known|"[^"]*")$"#
+)]
+fn the_loser_of_the_first_round_is(world: &mut Competitions, which: String, what: String) {
+    let losers = world.competition().losers_of_round(0, &world.told());
+    assert_side(world, &losers[place_named(&which)], &what);
+}
+
+#[then(regex = r#"^the knockout is won by "([^"]*)"$"#)]
+fn the_knockout_is_won_by(world: &mut Competitions, name: String) {
+    let matches = world.competition().knockout_matches(&world.told());
+    let last = matches.last().expect("a match");
+    assert_side(world, &last.winner, &format!("\"{name}\""));
+}
+
+#[then("nobody wins the knockout")]
+fn nobody_wins_the_knockout(world: &mut Competitions) {
+    let matches = world.competition().knockout_matches(&world.told());
+    assert_side(world, &matches.last().expect("a match").winner, "nobody");
+}
+
+#[then("the knockout's winner is not yet known")]
+fn the_knockouts_winner_is_not_yet_known(world: &mut Competitions) {
+    let matches = world.competition().knockout_matches(&world.told());
+    assert_side(
+        world,
+        &matches.last().expect("a match").winner,
+        "not yet known",
+    );
+}
+
+#[then(regex = r#"^"([^"]*)" is drawn against "([^"]*)"$"#)]
+fn is_drawn_against(world: &mut Competitions, name: String, other: String) {
+    let id = player_named(world.competition(), world, &name).id().clone();
+    let other_id = player_named(world.competition(), world, &other)
+        .id()
+        .clone();
+    assert_eq!(
+        world.competition().drawn_against(&id, &world.told()),
+        Some(other_id)
+    );
+}
+
+#[then(regex = r#"^"([^"]*)" is drawn against nobody$"#)]
+fn is_drawn_against_nobody(world: &mut Competitions, name: String) {
+    let id = player_named(world.competition(), world, &name).id().clone();
+    assert_eq!(world.competition().drawn_against(&id, &world.told()), None);
+}
+
+#[then(regex = r#"^"([^"]*)" goes through their match with "([^"]*)"$"#)]
+fn goes_through_their_match_with(world: &mut Competitions, name: String, other: String) {
+    let id = player_named(world.competition(), world, &name).id().clone();
+    let other_id = player_named(world.competition(), world, &other)
+        .id()
+        .clone();
+    let matches = world.competition().knockout_matches(&world.told());
+    let found = matches
+        .iter()
+        .find(|found| {
+            found.sides.iter().any(|side| is_player(side, &id))
+                && found.sides.iter().any(|side| is_player(side, &other_id))
+        })
+        .expect("they are drawn to meet in the knockout");
+    assert!(
+        is_player(&found.winner, &id),
+        "{name} does not go through their match with {other}"
+    );
 }
 
 #[then("the player has withdrawn")]

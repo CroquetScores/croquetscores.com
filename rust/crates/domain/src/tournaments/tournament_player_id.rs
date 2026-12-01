@@ -13,3 +13,10 @@ impl IdKind for TournamentPlayerKind {
 
 /// What a tournament-player on a tournament is known by.
 pub type TournamentPlayerId = Id<TournamentPlayerKind>;
+
+/// The tournament player a bye is: the same in every knockout, as the bye's id is.
+#[must_use]
+pub fn bye() -> TournamentPlayerId {
+    TournamentPlayerId::read("tournament-player/00000000-0000-0000-0000-000000000000")
+        .expect("the bye's tournament player is an id")
+}
