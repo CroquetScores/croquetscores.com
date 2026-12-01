@@ -13,19 +13,30 @@
 
 use std::fmt;
 
+use unicode_normalization::UnicodeNormalization;
+
 use crate::accounts::account_id::AccountId;
 use crate::accounts::asker::Asker;
 use crate::common::aggregate_root::{AggregateRoot, State};
+use crate::common::orders::{Direction, ORDER_STEP, order_after, order_past};
 use crate::common::read_only_date::ReadOnlyDate;
 use crate::common::slug::Slug;
+use crate::common::trim::trim;
+use crate::common::unicode::case::lowercase;
 use crate::common::validation::{Code, ValidationError};
 use crate::common::website::Website;
 use crate::events::{
-    Event, ManagerAdded, ManagerRemoved, ScorerAdded, ScorerRemoved, TournamentArchived,
-    TournamentCreated, TournamentRestored, TournamentUpdated,
+    Event, ManagerAdded, ManagerRemoved, Number, ScorerAdded, ScorerRemoved, TournamentArchived,
+    TournamentCreated, TournamentPlayerAdded, TournamentPlayerArchived, TournamentPlayerMoved,
+    TournamentPlayerRestored, TournamentPlayerUpdated, TournamentPlayersSpacedOut,
+    TournamentRestored, TournamentUpdated,
 };
-use crate::tournaments::free_slugs::slugs_for;
+use crate::tournaments::free_slugs::{first_free, slugs_for};
 use crate::tournaments::tournament_id::{TournamentId, TournamentKind};
+use crate::tournaments::tournament_player::{
+    TournamentPlayer, TournamentPlayerDetails, TournamentPlayerError,
+};
+use crate::tournaments::tournament_player_id::TournamentPlayerId;
 use crate::tournaments::value_objects::countries::Countries;
 use crate::tournaments::value_objects::country::Country;
 use crate::tournaments::value_objects::region::Region;
@@ -66,6 +77,23 @@ pub enum TournamentError {
     LastManager,
     /// The account to make a scorer already manages the tournament.
     AlreadyAManager,
+    /// Another player has the id.
+    PlayerAlreadyAdded,
+    /// Another player has the name, archived or not, however it is capitalised.
+    PlayerNameTaken,
+    /// The tournament has no such player.
+    NoSuchPlayer,
+    /// The tournament is played by teams, which play between their own players.
+    PlayedByTeams,
+    /// It holds what only its format can have, so its format is not changed.
+    PlayedByTeamsFixed,
+    /// Whoever asks may neither manage the tournament nor change a world ranking name in it.
+    NotAManagerOrRankingOfficer,
+    /// The sport has no world rankings of its own, so there is no world ranking name to
+    /// change.
+    NoWorldRankings,
+    /// A player's own rules refuse what is asked.
+    Player(TournamentPlayerError),
     /// Where it would be found is not an address: the year it starts is not one a
     /// tournament can start in.
     Address(ValidationError<TournamentAddressCode>),
@@ -99,6 +127,14 @@ impl TournamentError {
             Self::NotAManager => "Tournament.NotAManager",
             Self::LastManager => "Tournament.LastManager",
             Self::AlreadyAManager => "Tournament.AlreadyAManager",
+            Self::PlayerAlreadyAdded => "Tournament.PlayerAlreadyAdded",
+            Self::PlayerNameTaken => "Tournament.PlayerNameTaken",
+            Self::NoSuchPlayer => "Tournament.NoSuchPlayer",
+            Self::PlayedByTeams => "Tournament.PlayedByTeams",
+            Self::PlayedByTeamsFixed => "Tournament.PlayedByTeamsFixed",
+            Self::NotAManagerOrRankingOfficer => "Tournament.NotAManagerOrRankingOfficer",
+            Self::NoWorldRankings => "Tournament.NoWorldRankings",
+            Self::Player(refusal) => refusal.code(),
             Self::Address(refusal) => refusal.code().as_str(),
             Self::NotCreated => "Tournament.NotCreated",
             Self::Unreadable { .. } => "Tournament.Unreadable",
@@ -208,6 +244,9 @@ impl Settled {
 #[derive(Debug, Default)]
 pub struct TournamentState {
     settled: Option<Settled>,
+    // By the order the players were first added in, which is how players of the same order
+    // are told apart. How they are listed is `Tournament::players`.
+    players: Vec<TournamentPlayer>,
     // Every address it has been found at, the first first, each once.
     addresses: Vec<TournamentAddress>,
     archived: bool,
@@ -269,6 +308,20 @@ impl TournamentState {
             international: written.international,
             address,
         })
+    }
+
+    // The player an event names by the words it has them in, which is how the old site finds
+    // them, so that a name that is no id's is a player there is not.
+    fn player_written(&self, written: &str) -> Option<&TournamentPlayer> {
+        self.players
+            .iter()
+            .find(|player| player.id().value() == written)
+    }
+
+    fn player_becomes(&mut self, player: TournamentPlayer) {
+        if let Some(had) = self.players.iter_mut().find(|had| had.id() == player.id()) {
+            *had = player;
+        }
     }
 
     fn become_settled(&mut self, settled: Settled) {
@@ -340,13 +393,133 @@ impl State for TournamentState {
                 self.scorers
                     .retain(|scorer| scorer.value() != removed.account);
             }
-            // What a tournament holds, and what is done to it, comes with the players, the
+            Event::TournamentPlayerAdded(added) => {
+                let id = TournamentPlayerId::read(&added.player_id)
+                    .map_err(|why| unreadable("the player", why.code()))?;
+                let slug =
+                    Slug::read(&added.slug).map_err(|why| unreadable("the slug", why.code()))?;
+                let player = TournamentPlayer::from(
+                    id,
+                    &TournamentPlayerDetails {
+                        name: &added.name,
+                        representing: added.representing.as_deref(),
+                        handicap: added.handicap.as_deref(),
+                        flag: added.flag.as_deref(),
+                        world_ranking_name: added.world_ranking_name.as_deref(),
+                    },
+                    slug,
+                    written_number(&added.order),
+                )
+                .map_err(|why| unreadable("the player", why.code()))?;
+                moment(&added.occurred_at)?;
+                // Adding under an id the tournament has replaces that player where they stand,
+                // as the old site's map does, rather than adding another.
+                match self.players.iter_mut().find(|had| had.id() == player.id()) {
+                    Some(had) => *had = player,
+                    None => self.players.push(player),
+                }
+            }
+            Event::TournamentPlayerUpdated(updated) => {
+                moment(&updated.occurred_at)?;
+                // What is kept of a player the tournament does not have is passed over unread,
+                // as the old site does.
+                if let Some(had) = self.player_written(&updated.player_id) {
+                    let player = had
+                        .update(&TournamentPlayerDetails {
+                            name: &updated.name,
+                            representing: updated.representing.as_deref(),
+                            handicap: updated.handicap.as_deref(),
+                            flag: updated.flag.as_deref(),
+                            world_ranking_name: updated.world_ranking_name.as_deref(),
+                        })
+                        .map_err(|why| unreadable("the player", why.code()))?;
+                    self.player_becomes(player);
+                }
+            }
+            Event::TournamentPlayerArchived(archived) => {
+                moment(&archived.occurred_at)?;
+                if let Some(had) = self.player_written(&archived.player_id) {
+                    // Whether the player had games was asked when it was recorded, and a player
+                    // who had any was never archived.
+                    let player = had
+                        .archive(false)
+                        .and_then(|player| player.with_order(written_number(&archived.order)))
+                        .map_err(|why| unreadable("the player", why.code()))?;
+                    self.player_becomes(player);
+                }
+            }
+            Event::TournamentPlayerRestored(restored) => {
+                moment(&restored.occurred_at)?;
+                if let Some(had) = self.player_written(&restored.player_id) {
+                    let player = had.restore();
+                    self.player_becomes(player);
+                }
+            }
+            Event::TournamentPlayerMoved(moved) => {
+                moment(&moved.occurred_at)?;
+                if let Some(had) = self.player_written(&moved.player_id) {
+                    let player = had
+                        .with_order(written_number(&moved.order))
+                        .map_err(|why| unreadable("the player", why.code()))?;
+                    self.player_becomes(player);
+                }
+            }
+            Event::TournamentPlayersSpacedOut(spaced) => {
+                moment(&spaced.occurred_at)?;
+                for (index, written) in spaced.player_ids.iter().enumerate() {
+                    if let Some(had) = self.player_written(written) {
+                        #[allow(clippy::cast_precision_loss)]
+                        let order = ((index as i64 + 1) * ORDER_STEP) as f64;
+                        let player = had
+                            .with_order(order)
+                            .map_err(|why| unreadable("the player", why.code()))?;
+                        self.player_becomes(player);
+                    }
+                }
+            }
+            // What a tournament holds besides, and what is done to it, comes with the
             // competitions and the teams; the old site passes over any other kind of event
             // without a word.
             _ => {}
         }
         Ok(())
     }
+}
+
+// A number as it was kept, which the old site reads as the number it is.
+fn written_number(number: &Number) -> f64 {
+    number.as_f64().unwrap_or(f64::NAN)
+}
+
+// A name is the same name however it is capitalised and however its accents were typed, as a
+// reader takes it.
+fn same_name(one: &str, other: &str) -> bool {
+    lowercase(one).nfc().eq(lowercase(other).nfc())
+}
+
+// Whatever a player is added with or updated to, they have a world ranking name, since it is
+// what the public site knows a player by from one tournament to the next: the one given, or
+// their name where none was, in every sport.
+fn known_in_the_rankings<'a>(details: &TournamentPlayerDetails<'a>) -> TournamentPlayerDetails<'a> {
+    let blank = trim(details.world_ranking_name.unwrap_or("")).is_empty();
+    TournamentPlayerDetails {
+        world_ranking_name: if blank {
+            Some(details.name)
+        } else {
+            details.world_ranking_name
+        },
+        ..*details
+    }
+}
+
+// What a player is, as an event of them writes it, so that two players are the same when
+// every one of these is, and an update that changes nothing records nothing.
+fn same_player(one: &TournamentPlayer, other: &TournamentPlayer) -> bool {
+    one.name() == other.name()
+        && one.representing() == other.representing()
+        && one.handicap() == other.handicap()
+        && one.flag().map(ToString::to_string) == other.flag().map(ToString::to_string)
+        && one.world_ranking_name() == other.world_ranking_name()
 }
 
 fn add_once(accounts: &mut Vec<AccountId>, account: AccountId) {
@@ -948,6 +1121,16 @@ impl Tournament {
                 taken,
             )
         })?;
+        // What a tournament holds depends on whether it is played by teams, so once it holds
+        // anything, a change to that would leave it holding what it could no longer have. (A
+        // format played by teams is not to be changed for another once it holds a team, since
+        // what a test in one has may be something the other has none of; that comes with the
+        // teams.)
+        if settled.format.is_team_format() != current.format.is_team_format()
+            && self.holds_anything()
+        {
+            return Err(TournamentError::PlayedByTeamsFixed);
+        }
         let written = settled.written();
         if written == current.written() {
             return Ok(());
@@ -968,6 +1151,366 @@ impl Tournament {
             international: written.international,
             address: written.address,
         }));
+        Ok(())
+    }
+
+    /// Its players, lowest order first, the archived after all the others whatever their order.
+    #[must_use]
+    pub fn players(&self) -> Vec<&TournamentPlayer> {
+        let in_order = self.players_by_order();
+        in_order
+            .iter()
+            .copied()
+            .filter(|player| !player.archived())
+            .chain(in_order.iter().copied().filter(|player| player.archived()))
+            .collect()
+    }
+
+    // Every player lowest order first, archived or not: the order that room to move into and
+    // spacing out are reckoned in, since an archived player's order still counts, wherever they
+    // are listed. Players of the same order are in the order they were first added.
+    fn players_by_order(&self) -> Vec<&TournamentPlayer> {
+        let mut players: Vec<&TournamentPlayer> = self.state().players.iter().collect();
+        players.sort_by_key(|player| player.order());
+        players
+    }
+
+    // A step more than the highest order there is, for a player put last: one added, or one
+    // archived. Archived players still count, so that no order is ever given twice.
+    fn next_player_order(&self) -> i64 {
+        order_after(self.state().players.iter().map(TournamentPlayer::order))
+    }
+
+    // Whether it holds anything whose having depends on its format, archived or not. Only
+    // its players are counted so far: its competitions and its teams are added to this as they
+    // are held.
+    fn holds_anything(&self) -> bool {
+        !self.state().players.is_empty()
+    }
+
+    fn player_found(&self, id: &TournamentPlayerId) -> Result<&TournamentPlayer, TournamentError> {
+        self.state()
+            .players
+            .iter()
+            .find(|player| player.id() == id)
+            .ok_or(TournamentError::NoSuchPlayer)
+    }
+
+    // Another player's name, archived or not, however it is capitalised. An archived player
+    // keeps theirs, since the two could not be told apart if they were restored.
+    fn refuse_a_player_name_taken(&self, player: &TournamentPlayer) -> Result<(), TournamentError> {
+        let name = player.name().to_string();
+        if self
+            .state()
+            .players
+            .iter()
+            .any(|other| other != player && same_name(&other.name().to_string(), &name))
+        {
+            return Err(TournamentError::PlayerNameTaken);
+        }
+        Ok(())
+    }
+
+    // A tournament played by teams is played between its teams' players, so it has no players
+    // of its own, nor blocks, knockouts or Swiss.
+    fn refuse_once_played_by_teams(&self) -> Result<(), TournamentError> {
+        if self.format().is_team_format() {
+            Err(TournamentError::PlayedByTeams)
+        } else {
+            Ok(())
+        }
+    }
+
+    /// That a player was added, as `details` say, given a step more than the highest order
+    /// there is, and found at the first slug of their name that no other player has, archived
+    /// or not.
+    ///
+    /// # Errors
+    ///
+    /// `Tournament.NotAManager` unless `by` may manage it, `Tournament.Archived` once it is
+    /// archived, `Tournament.PlayedByTeams` where it is played by teams, whatever a player
+    /// refuses of `details`, `Tournament.PlayerAlreadyAdded` where another player has the id
+    /// and `Tournament.PlayerNameTaken` where another has the name.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a name that passes is one a slug can be made of.
+    pub fn add_player(
+        &mut self,
+        id: TournamentPlayerId,
+        details: &TournamentPlayerDetails<'_>,
+        by: &Asker,
+        at: ReadOnlyDate,
+    ) -> Result<(), TournamentError> {
+        self.refuse_unless_manager(by)?;
+        self.refuse_once_archived()?;
+        self.refuse_once_played_by_teams()?;
+        let details = known_in_the_rankings(details);
+        // Asked what a player is first, so that a name that is no name is refused as one
+        // rather than as a slug that cannot be made of it.
+        TournamentPlayer::ensure_valid(&details).map_err(TournamentError::Player)?;
+        let slug = Slug::from_name(details.name).expect("a name that passes makes a slug");
+        let taken: Vec<String> = self
+            .state()
+            .players
+            .iter()
+            .map(|player| player.slug().to_string())
+            .collect();
+        let slug = first_free(&slug, &id, &taken);
+        #[allow(clippy::cast_precision_loss)]
+        let player = TournamentPlayer::from(id, &details, slug, self.next_player_order() as f64)
+            .map_err(TournamentError::Player)?;
+        if self.player_found(player.id()).is_ok() {
+            return Err(TournamentError::PlayerAlreadyAdded);
+        }
+        self.refuse_a_player_name_taken(&player)?;
+        self.record(Event::TournamentPlayerAdded(TournamentPlayerAdded {
+            created_by: by.account().to_string(),
+            occurred_at: at.to_iso_string(),
+            player_id: player.id().to_string(),
+            name: player.name().to_string(),
+            representing: player.representing().map(str::to_owned),
+            handicap: player.handicap().map(str::to_owned),
+            flag: player.flag().map(ToString::to_string),
+            world_ranking_name: player.world_ranking_name().map(ToString::to_string),
+            slug: player.slug().to_string(),
+            order: Number::from(player.order()),
+        }));
+        Ok(())
+    }
+
+    fn player_updated(player: &TournamentPlayer, by: &Asker, at: ReadOnlyDate) -> Event {
+        Event::TournamentPlayerUpdated(TournamentPlayerUpdated {
+            created_by: by.account().to_string(),
+            occurred_at: at.to_iso_string(),
+            player_id: player.id().to_string(),
+            name: player.name().to_string(),
+            representing: player.representing().map(str::to_owned),
+            handicap: player.handicap().map(str::to_owned),
+            flag: player.flag().map(ToString::to_string),
+            world_ranking_name: player.world_ranking_name().map(ToString::to_string),
+        })
+    }
+
+    /// That the player `id` is now as `details` say. An update that changes nothing records
+    /// nothing.
+    ///
+    /// # Errors
+    ///
+    /// As `add_player` for who asks and whether it is archived, `Tournament.NoSuchPlayer` where
+    /// there is no such player, whatever the player refuses, and `Tournament.PlayerNameTaken`
+    /// where another has the name.
+    pub fn update_player(
+        &mut self,
+        id: &TournamentPlayerId,
+        details: &TournamentPlayerDetails<'_>,
+        by: &Asker,
+        at: ReadOnlyDate,
+    ) -> Result<(), TournamentError> {
+        self.refuse_unless_manager(by)?;
+        self.refuse_once_archived()?;
+        let found = self.player_found(id)?;
+        let player = found
+            .update(&known_in_the_rankings(details))
+            .map_err(TournamentError::Player)?;
+        self.refuse_a_player_name_taken(&player)?;
+        if same_player(&player, found) {
+            return Ok(());
+        }
+        self.record(Self::player_updated(&player, by, at));
+        Ok(())
+    }
+
+    /// That the player `id` is set aside. Whether they have played any games is not the
+    /// tournament's to know, so whatever asks says, and the player refuses if they have. They
+    /// are out of the way, so they are put last, given a step more than the highest order there
+    /// is, and keep that order if they are restored. Archiving one who is archived records
+    /// nothing.
+    ///
+    /// # Errors
+    ///
+    /// As `update_player`, and `TournamentPlayer.HasGames` for a player who has played games.
+    pub fn archive_player(
+        &mut self,
+        id: &TournamentPlayerId,
+        has_played_games: bool,
+        by: &Asker,
+        at: ReadOnlyDate,
+    ) -> Result<(), TournamentError> {
+        self.refuse_unless_manager(by)?;
+        self.refuse_once_archived()?;
+        let found = self.player_found(id)?;
+        if found.archived() {
+            return Ok(());
+        }
+        found
+            .archive(has_played_games)
+            .map_err(TournamentError::Player)?;
+        self.record(Event::TournamentPlayerArchived(TournamentPlayerArchived {
+            created_by: by.account().to_string(),
+            occurred_at: at.to_iso_string(),
+            player_id: id.to_string(),
+            order: Number::from(self.next_player_order()),
+        }));
+        Ok(())
+    }
+
+    /// That the player `id` is moved a place among those not archived: given the order halfway
+    /// between the two they now come between, rounded down, with every player spaced out again
+    /// first where there is no whole number left in the room. An archived player keeps their
+    /// order and still counts. Moving the first up or the last down records nothing, since
+    /// there is nowhere for them to go.
+    ///
+    /// # Errors
+    ///
+    /// As `update_player`, and `TournamentPlayer.Archived` for an archived player.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: once the players are spaced out there is room to move into.
+    pub fn move_player(
+        &mut self,
+        id: &TournamentPlayerId,
+        direction: Direction,
+        by: &Asker,
+        at: ReadOnlyDate,
+    ) -> Result<(), TournamentError> {
+        self.refuse_unless_manager(by)?;
+        self.refuse_once_archived()?;
+        self.player_found(id)?
+            .ensure_movable()
+            .map_err(TournamentError::Player)?;
+        let in_use: Vec<&TournamentPlayer> = self
+            .players_by_order()
+            .into_iter()
+            .filter(|player| !player.archived())
+            .collect();
+        let place = in_use
+            .iter()
+            .position(|player| player.id() == id)
+            .expect("a player there is, not archived, is in use");
+        let passed = match direction {
+            Direction::Up => place.checked_sub(1),
+            Direction::Down => place.checked_add(1),
+        }
+        .and_then(|index| in_use.get(index))
+        .map(|player| player.id().clone());
+        let Some(passed) = passed else {
+            return Ok(());
+        };
+        let order_past_passed = |tournament: &Self| {
+            let all = tournament.players_by_order();
+            let orders: Vec<i64> = all.iter().map(|player| player.order()).collect();
+            let at = all
+                .iter()
+                .position(|player| *player.id() == passed)
+                .expect("the player passed is one of the players");
+            order_past(&orders, at, direction)
+        };
+        let mut order = order_past_passed(self);
+        if order.is_none() {
+            let player_ids = self
+                .players_by_order()
+                .iter()
+                .map(|player| player.id().to_string())
+                .collect();
+            self.record(Event::TournamentPlayersSpacedOut(
+                TournamentPlayersSpacedOut {
+                    created_by: by.account().to_string(),
+                    occurred_at: at.to_iso_string(),
+                    player_ids,
+                },
+            ));
+            order = order_past_passed(self);
+        }
+        let order = order.expect("spaced out, there is room to move into");
+        self.record(Event::TournamentPlayerMoved(TournamentPlayerMoved {
+            created_by: by.account().to_string(),
+            occurred_at: at.to_iso_string(),
+            player_id: id.to_string(),
+            order: Number::from(order),
+        }));
+        Ok(())
+    }
+
+    /// That the archived player `id` is restored. One who is not records nothing.
+    ///
+    /// # Errors
+    ///
+    /// As `update_player` for who asks, whether it is archived and whether there is such a
+    /// player.
+    pub fn restore_player(
+        &mut self,
+        id: &TournamentPlayerId,
+        by: &Asker,
+        at: ReadOnlyDate,
+    ) -> Result<(), TournamentError> {
+        self.refuse_unless_manager(by)?;
+        self.refuse_once_archived()?;
+        if !self.player_found(id)?.archived() {
+            return Ok(());
+        }
+        self.record(Event::TournamentPlayerRestored(TournamentPlayerRestored {
+            created_by: by.account().to_string(),
+            occurred_at: at.to_iso_string(),
+            player_id: id.to_string(),
+        }));
+        Ok(())
+    }
+
+    /// Whether `by` may change its players' world ranking names: whoever may manage it, or an
+    /// account asking as a world ranking officer, which may do that to every tournament of a
+    /// sport ranked across the world that it holds the role for, and nothing else. In any other
+    /// sport there are no rankings for it to look after, and in one it holds no role for they
+    /// are not its to.
+    #[must_use]
+    pub fn may_change_world_ranking_names(&self, by: &Asker) -> bool {
+        self.may_manage(by)
+            || (self.sport().has_world_rankings() && by.looks_after(self.sport().code()))
+    }
+
+    /// That the player `id`'s world ranking name is now `world_ranking_name`, their name where
+    /// it is blank, and nothing else about them changed. Recorded as the player being updated.
+    /// Changing it to what it is records nothing.
+    ///
+    /// # Errors
+    ///
+    /// `Tournament.NotAManagerOrRankingOfficer` unless `by` may change world ranking names,
+    /// `Tournament.Archived` once it is archived, `Tournament.NoWorldRankings` where the sport
+    /// has none, `Tournament.NoSuchPlayer`, and whatever the player refuses.
+    pub fn change_world_ranking_name(
+        &mut self,
+        id: &TournamentPlayerId,
+        world_ranking_name: &str,
+        by: &Asker,
+        at: ReadOnlyDate,
+    ) -> Result<(), TournamentError> {
+        if !self.may_change_world_ranking_names(by) {
+            return Err(TournamentError::NotAManagerOrRankingOfficer);
+        }
+        self.refuse_once_archived()?;
+        // A sport with no world rankings of its own has no world ranking name to change: one
+        // given when a player is added or updated is kept, but there is no officer to say
+        // another is better.
+        if !self.sport().has_world_rankings() {
+            return Err(TournamentError::NoWorldRankings);
+        }
+        let found = self.player_found(id)?;
+        let name = found.name().to_string();
+        let flag = found.flag().map(ToString::to_string);
+        let player = found
+            .update(&known_in_the_rankings(&TournamentPlayerDetails {
+                name: &name,
+                representing: found.representing(),
+                handicap: found.handicap(),
+                flag: flag.as_deref(),
+                world_ranking_name: Some(world_ranking_name),
+            }))
+            .map_err(TournamentError::Player)?;
+        if same_player(&player, found) {
+            return Ok(());
+        }
+        self.record(Self::player_updated(&player, by, at));
         Ok(())
     }
 

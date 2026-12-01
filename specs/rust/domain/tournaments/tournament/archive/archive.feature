@@ -55,6 +55,13 @@ Feature: Archiving a tournament
       When somebody archives the tournament
       Then the tournament is found at "2026/ac/spring-open"
 
+    Scenario: An archived tournament keeps its players
+      Given a stream where a tournament was created as "Spring Open"
+      And the player "Sam Someone" was added to it
+      And the tournament is rebuilt from the stream
+      When somebody archives the tournament
+      Then the tournament has the player "Sam Someone"
+
   Rule: Archiving an archived tournament records nothing
 
     Scenario: Archiving an archived tournament records nothing
