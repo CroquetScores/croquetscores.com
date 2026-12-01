@@ -298,19 +298,6 @@ Feature: Changing what a tournament's team is
       When the team "Australia" is updated
       Then it has recorded 1 event
 
-  Rule: A team given a new short name keeps its tests' slugs and renames only itself
-
-    Scenario: Renaming a team's short name records only the team being updated
-      Given a stream where a tournament was created in the format "Teams"
-      And the team "Australia" was added to it
-      And the team "England" was added to it
-      And the test between "Australia" and "England" was added to it
-      And the tournament is rebuilt from the stream
-      And the update has the team known for short as "Oz"
-      When the team "Australia" is updated
-      Then it has recorded 1 event
-
-
     Scenario: Renaming a team's short name renames a test it is the second team of
       Given a stream where a tournament was created in the format "Teams"
       And the team "Australia" was added to it

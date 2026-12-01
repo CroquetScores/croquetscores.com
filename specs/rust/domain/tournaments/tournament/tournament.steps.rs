@@ -4922,13 +4922,23 @@ fn the_update_has_the_test_in_no_group(world: &mut Tournaments) {
     world.test_update.group = Some(None);
 }
 
-#[given(regex = r#"^it was updated with the days "([^"]*)" to "([^"]*)"$"#)]
-fn it_was_updated_with_the_days(world: &mut Tournaments, starts: String, finishes: String) {
+#[given(regex = r#"^it was updated to start on "([^"]*)"$"#)]
+fn it_was_updated_to_start_on(world: &mut Tournaments, day: String) {
     updated_with(
         world,
         Said {
-            starts: Some(day_moment(&starts[..10]).to_millis()),
-            finishes: Some(day_moment(&finishes[..10]).to_millis()),
+            starts: Some(day_moment(&day).to_millis()),
+            ..Said::default()
+        },
+    );
+}
+
+#[given(regex = r#"^it was updated to finish on "([^"]*)"$"#)]
+fn it_was_updated_to_finish_on(world: &mut Tournaments, day: String) {
+    updated_with(
+        world,
+        Said {
+            finishes: Some(day_moment(&day).to_millis()),
             ..Said::default()
         },
     );

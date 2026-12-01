@@ -365,7 +365,8 @@ Feature: Changing a test
   Rule: A day left as it was is not refused for what the tournament became
 
     Scenario: A test on a day the tournament no longer has can be given a group
-      Given it was updated with the days "2026-10-04T00:00:00Z" to "2026-10-05T00:00:00Z"
+      Given it was updated to start on "2026-10-04"
+      And it was updated to finish on "2026-10-05"
       And the tournament is rebuilt from the stream
       And the test "AUS v ENG" has no games
       And the update has the test in the group "Group A"
@@ -373,7 +374,8 @@ Feature: Changing a test
       Then the test "AUS v ENG" is in the group "Group A"
 
     Scenario: A test on a day the tournament no longer has can be moved within it
-      Given it was updated with the days "2026-10-04T00:00:00Z" to "2026-10-05T00:00:00Z"
+      Given it was updated to start on "2026-10-04"
+      And it was updated to finish on "2026-10-05"
       And the tournament is rebuilt from the stream
       And the test "AUS v ENG" has no games
       And the update has the test start on "2026-10-04"
@@ -382,7 +384,8 @@ Feature: Changing a test
       Then the test "AUS v ENG" starts on "2026-10-04"
 
     Scenario: A test on a day the tournament no longer has cannot be moved to another day outside it
-      Given it was updated with the days "2026-10-04T00:00:00Z" to "2026-10-04T00:00:00Z"
+      Given it was updated to start on "2026-10-04"
+      And it was updated to finish on "2026-10-04"
       And the tournament is rebuilt from the stream
       And the test "AUS v ENG" has no games
       And the update has the test finish on "2026-10-05"
