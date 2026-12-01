@@ -372,6 +372,14 @@ macro_rules! kinds {
                 self.kind().name()
             }
 
+            /// The account whose request caused it, as it was kept.
+            #[must_use]
+            pub fn created_by(&self) -> &str {
+                match self {
+                    $(Self::$kind(event) => &event.created_by,)+
+                }
+            }
+
             /// The event that was kept under `name` as `data`, refused where it
             /// says a key the kind has no field for: the way to read for the
             /// tests, and to check the port against what is kept, since such a
