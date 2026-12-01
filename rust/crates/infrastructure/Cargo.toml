@@ -13,6 +13,46 @@ publish.workspace = true
 doctest = false
 
 [[test]]
+name = "argon2_password_hasher"
+path = "../../../specs/rust/infrastructure/argon2_password_hasher.steps.rs"
+harness = false
+
+[[test]]
+name = "have_i_been_pwned_passwords"
+path = "../../../specs/rust/infrastructure/have_i_been_pwned_passwords.steps.rs"
+harness = false
+
+[[test]]
+name = "imported_password_hasher"
+path = "../../../specs/rust/infrastructure/imported_password_hasher.steps.rs"
+harness = false
+
+[[test]]
+name = "old_site_password_hasher"
+path = "../../../specs/rust/infrastructure/old_site_password_hasher.steps.rs"
+harness = false
+
+[[test]]
+name = "postgres_handled_requests"
+path = "../../../specs/rust/infrastructure/postgres_handled_requests.steps.rs"
+harness = false
+
+[[test]]
+name = "breached_passwords"
+path = "../../../specs/rust/application/breached_passwords.steps.rs"
+harness = false
+
+[[test]]
+name = "handled_requests"
+path = "../../../specs/rust/application/handled_requests.steps.rs"
+harness = false
+
+[[test]]
+name = "password_hasher"
+path = "../../../specs/rust/application/password_hasher.steps.rs"
+harness = false
+
+[[test]]
 name = "aggregate_repository"
 path = "../../../specs/rust/application/aggregate_repository.steps.rs"
 harness = false
@@ -36,17 +76,31 @@ harness = false
 workspace = true
 
 [dependencies]
+# Argon2id, the hash passwords are kept as. It writes and reads the same strings the TypeScript
+# site's library does, so a password set on either site is checked on the other.
+argon2 = "0.6"
 async-trait = "0.1"
+# The old site's salts and hashes, which it kept in base64.
+base64 = "0.23"
 croquetscores-application = { path = "../application" }
 croquetscores-domain = { path = "../domain" }
+hex = "0.4"
+# Asking Have I Been Pwned, over TLS.
+reqwest = { version = "0.13", default-features = false, features = ["rustls"] }
 serde_json = { version = "1", features = ["arbitrary_precision"] }
 # Asynchronous, as what waits on the database has to be, and on tokio, which is what a web server
 # will be run by. No TLS yet: the database is reached on the machine it runs on until something
 # says otherwise.
 sqlx = { version = "0.9", default-features = false, features = ["runtime-tokio", "postgres", "json"] }
-# The lock that holds the one connection of the request being served, which is held across waits.
-tokio = { version = "1", features = ["sync"] }
+# SHA-1, which is what Have I Been Pwned's range search is asked in. Not for keeping anything.
+sha1 = "0.11"
+# The lock that holds the one connection of the request being served, which is held across waits,
+# and the threads hashing a password is moved to, so that it does not hold up everything else.
+tokio = { version = "1", features = ["rt", "sync"] }
+# A password taken as its reader meant it, however its accents were typed.
+unicode-normalization = "0.1"
 
 [dev-dependencies]
 cucumber = "0.23.0"
-tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
+futures = "0.3.34"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "time"] }
