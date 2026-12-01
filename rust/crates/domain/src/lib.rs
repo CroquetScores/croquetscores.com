@@ -4,6 +4,10 @@
 //! carried out by anything and held to the same scenarios by all of it.
 
 pub mod accounts;
-pub mod common;
+pub mod aggregate_root;
 pub mod events;
+pub mod id;
+pub mod read_only_date;
+pub mod text;
 pub mod tournaments;
+pub mod validation;

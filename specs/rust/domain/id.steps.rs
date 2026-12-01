@@ -1,7 +1,7 @@
-// The steps of id.feature, carried out against rust/crates/domain/src/common/id.rs.
+// The steps of id.feature, carried out against rust/crates/domain/src/id.rs.
 // Not a harness of cargo's: cucumber reads the feature and calls these, and
 // there are no tests besides (AI.md section 1).
-use croquetscores_domain::common::id::{Id, IdError, IdKind, uuid_of};
+use croquetscores_domain::id::{Id, IdError, IdKind, uuid_of};
 use cucumber::{World, given, then, when};
 
 // The only kind there is here, which exists to exercise what every kind of id
@@ -90,7 +90,7 @@ fn it_begins_with(world: &mut Ids, start: String) {
 #[then("the rest of it is a uuid in its plain form")]
 fn the_rest_is_a_plain_uuid(world: &mut Ids) {
     assert!(
-        croquetscores_domain::common::id::is_plain_uuid(world.id().uuid()),
+        croquetscores_domain::id::is_plain_uuid(world.id().uuid()),
         "{}",
         world.id()
     );
@@ -137,6 +137,6 @@ fn main() {
     // that passed.
     futures::executor::block_on(Ids::cucumber().fail_on_skipped().run_and_exit(concat!(
         env!("CARGO_MANIFEST_DIR"),
-        "/../../../specs/rust/domain/common/id"
+        "/../../../specs/rust/domain/id.feature"
     )));
 }

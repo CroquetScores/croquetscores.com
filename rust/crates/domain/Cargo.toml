@@ -22,7 +22,7 @@ harness = false
 
 [[test]]
 name = "aggregate_root"
-path = "../../../specs/rust/domain/common/aggregate_root/aggregate_root.steps.rs"
+path = "../../../specs/rust/domain/aggregate_root.steps.rs"
 harness = false
 
 [[test]]
@@ -57,7 +57,7 @@ harness = false
 
 [[test]]
 name = "characters_in"
-path = "../../../specs/rust/domain/common/characters_in/characters_in.steps.rs"
+path = "../../../specs/rust/domain/text/characters_in.steps.rs"
 harness = false
 
 [[test]]
@@ -152,7 +152,7 @@ harness = false
 
 [[test]]
 name = "id"
-path = "../../../specs/rust/domain/common/id/id.steps.rs"
+path = "../../../specs/rust/domain/id.steps.rs"
 harness = false
 
 [[test]]
@@ -182,7 +182,7 @@ harness = false
 
 [[test]]
 name = "orders"
-path = "../../../specs/rust/domain/common/orders/orders.steps.rs"
+path = "../../../specs/rust/domain/tournaments/orders.steps.rs"
 harness = false
 
 [[test]]
@@ -207,7 +207,7 @@ harness = false
 
 [[test]]
 name = "read_only_date"
-path = "../../../specs/rust/domain/common/read_only_date/read_only_date.steps.rs"
+path = "../../../specs/rust/domain/read_only_date.steps.rs"
 harness = false
 
 [[test]]
@@ -237,7 +237,7 @@ harness = false
 
 [[test]]
 name = "slug"
-path = "../../../specs/rust/domain/common/slug/slug.steps.rs"
+path = "../../../specs/rust/domain/text/slug.steps.rs"
 harness = false
 
 [[test]]
@@ -342,22 +342,22 @@ harness = false
 
 [[test]]
 name = "trim"
-path = "../../../specs/rust/domain/common/trim/trim.steps.rs"
+path = "../../../specs/rust/domain/text/trim.steps.rs"
 harness = false
 
 [[test]]
 name = "validation"
-path = "../../../specs/rust/domain/common/validation/validation.steps.rs"
+path = "../../../specs/rust/domain/validation.steps.rs"
 harness = false
 
 [[test]]
 name = "website"
-path = "../../../specs/rust/domain/common/website/website.steps.rs"
+path = "../../../specs/rust/domain/tournaments/value_objects/website.steps.rs"
 harness = false
 
 [[test]]
 name = "without_html"
-path = "../../../specs/rust/domain/common/without_html/without_html.steps.rs"
+path = "../../../specs/rust/domain/text/without_html.steps.rs"
 harness = false
 
 [[test]]

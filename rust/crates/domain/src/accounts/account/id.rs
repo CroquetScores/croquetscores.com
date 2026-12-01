@@ -1,6 +1,6 @@
 //! What an account is known by.
 
-use crate::common::id::{Id, IdKind};
+use crate::id::{Id, IdKind};
 
 /// The kind of thing an account's id names: written `account/`, then a uuid. Named for the kind
 /// and not for the account, which is the aggregate's own name.

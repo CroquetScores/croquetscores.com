@@ -26,11 +26,10 @@ use super::value_objects::flag::Flag;
 use super::value_objects::flags::Flags;
 use super::value_objects::world_ranking_name::{WorldRankingName, WorldRankingNameCode};
 use crate::accounts::value_objects::person_name::{PersonName, PersonNameCode};
-use crate::common::orders::{OrderError, check_order};
-use crate::common::slug::Slug;
-use crate::common::trim::trim;
-use crate::common::unicode::letter_or_number::is_letter_or_number;
-use crate::common::validation::{Code, ValidationError};
+use crate::text::unicode::letter_or_number::is_letter_or_number;
+use crate::text::{Slug, trim};
+use crate::tournaments::orders::{OrderError, check_order};
+use crate::validation::{Code, ValidationError};
 
 /// Every rule a player can break, besides those of a person's name.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

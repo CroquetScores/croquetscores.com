@@ -11,10 +11,9 @@
 
 use std::fmt;
 
-use crate::common::characters_in::characters_in;
-use crate::common::trim::trim;
-use crate::common::unicode::letter_or_number::is_letter_or_number;
-use crate::common::validation::{Code, Field, FieldRule, ValidationError, Validator};
+use crate::text::unicode::letter_or_number::is_letter_or_number;
+use crate::text::{characters_in, trim};
+use crate::validation::{Code, Field, FieldRule, ValidationError, Validator};
 
 const MOST_CHARACTERS: usize = 10;
 

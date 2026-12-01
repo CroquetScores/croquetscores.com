@@ -7,7 +7,7 @@
 //! is not a number at all, or is infinite, is refused as it is there, and one too large to be
 //! counted exactly is kept as it was given.
 
-use crate::common::validation::{Code, Field, FieldRule, ValidationError, Validator};
+use crate::validation::{Code, Field, FieldRule, ValidationError, Validator};
 
 /// What a key's limits' rules read.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

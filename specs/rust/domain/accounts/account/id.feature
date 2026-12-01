@@ -2,7 +2,7 @@ Feature: What an account is known by
 
   An account is known by an id, written as the word account, a slash, and a uuid
   in its plain form: thirty-six characters of lowercase hex and hyphens. What an
-  id is in general is specified in specs/rust/domain/common/id, with an example
+  id is in general is specified in specs/rust/domain/id.feature, with an example
   kind. This says that an account's id is that kind of id, written `account`,
   since every event says which account caused it and the events kept before
   there was a Rust site are read by it.

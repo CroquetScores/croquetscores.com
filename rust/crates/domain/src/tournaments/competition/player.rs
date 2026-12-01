@@ -3,7 +3,7 @@
 
 use super::CompetitionPlayerId;
 use super::value_objects::carry_forward::CarryForward;
-use crate::common::orders::{OrderError, check_order};
+use crate::tournaments::orders::{OrderError, check_order};
 use crate::tournaments::tournament_player::TournamentPlayerId;
 
 /// Every rule a player in a competition can break.

@@ -19,7 +19,7 @@
 
 use std::fmt::Debug;
 
-use crate::common::id::{Id, IdKind};
+use crate::id::{Id, IdKind};
 
 /// What a thing is, as its events leave it: the part of an aggregate that is its own.
 pub trait State {

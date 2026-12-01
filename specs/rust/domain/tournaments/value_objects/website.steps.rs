@@ -1,7 +1,7 @@
 // The steps of website.feature, carried out against
-// rust/crates/domain/src/common/website.rs. Not a harness of cargo's: cucumber reads
+// rust/crates/domain/src/tournaments/value_objects/website.rs. Not a harness of cargo's: cucumber reads
 // the feature and calls these, and there are no tests besides (AI.md section 1).
-use croquetscores_domain::common::website::{Site, Website, WebsiteError};
+use croquetscores_domain::tournaments::value_objects::website::{Site, Website, WebsiteError};
 use cucumber::{World, given, then, when};
 
 #[derive(Debug, Default, World)]
@@ -127,6 +127,6 @@ fn main() {
     // that passed.
     futures::executor::block_on(Websites::cucumber().fail_on_skipped().run_and_exit(concat!(
         env!("CARGO_MANIFEST_DIR"),
-        "/../../../specs/rust/domain/common/website"
+        "/../../../specs/rust/domain/tournaments/value_objects/website.feature"
     )));
 }

@@ -1,10 +1,10 @@
-// The steps of without_html.feature, carried out against rust/crates/domain/src/common/without_html.rs.
+// The steps of without_html.feature, carried out against rust/crates/domain/src/text/without_html.rs.
 // Not a harness of cargo's: cucumber reads the feature and calls these, and there are no tests
 // besides (AI.md section 1).
-use croquetscores_domain::common::without_html::without_html_or_scripts;
+use croquetscores_domain::text::without_html_or_scripts;
 use cucumber::{World, then, when};
 
-#[path = "../../support/unescape.rs"]
+#[path = "../support/unescape.rs"]
 mod unescape;
 use unescape::unescape;
 
@@ -53,6 +53,6 @@ fn main() {
     // that passed.
     futures::executor::block_on(Texts::cucumber().fail_on_skipped().run_and_exit(concat!(
         env!("CARGO_MANIFEST_DIR"),
-        "/../../../specs/rust/domain/common/without_html/without_html.feature"
+        "/../../../specs/rust/domain/text/without_html.feature"
     )));
 }

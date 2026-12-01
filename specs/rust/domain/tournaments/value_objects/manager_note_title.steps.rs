@@ -2,10 +2,10 @@
 // rust/crates/domain/src/tournaments/value_objects/manager_note_title.rs. Not a harness of
 // cargo's: cucumber reads the feature and calls these, and there are no tests
 // besides (AI.md section 1).
-use croquetscores_domain::common::validation::{Code, ValidationError};
 use croquetscores_domain::tournaments::value_objects::manager_note_title::{
     ManagerNoteTitle, ManagerNoteTitleCode,
 };
+use croquetscores_domain::validation::{Code, ValidationError};
 use cucumber::{World, then, when};
 
 #[path = "../../support/unescape.rs"]

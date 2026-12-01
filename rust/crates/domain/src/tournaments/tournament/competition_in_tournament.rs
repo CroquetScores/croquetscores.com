@@ -3,8 +3,8 @@
 //! a stream of its own.
 
 use super::CompetitionReference;
-use crate::common::read_only_date::ReadOnlyDate;
 use crate::events::Maybe;
+use crate::read_only_date::ReadOnlyDate;
 use crate::tournaments::competition::CompetitionId;
 use crate::tournaments::team::TeamId;
 use crate::tournaments::value_objects::best_of::BestOf;

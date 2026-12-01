@@ -2,7 +2,7 @@
 //! Croquet and Golf Croquet first, then American 6 Wicket and Ricochet.
 
 use super::sport::Sport;
-use crate::common::website::Site;
+use crate::tournaments::value_objects::website::Site;
 
 /// The sports Croquet Scores offers: the four croquet sports.
 pub const CROQUET_SCORES_SPORTS: [Sport; 4] = [

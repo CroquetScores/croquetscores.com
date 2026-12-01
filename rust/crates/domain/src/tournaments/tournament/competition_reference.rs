@@ -11,11 +11,11 @@
 
 use std::fmt;
 
-use crate::common::orders::{OrderError, check_order};
-use crate::common::slug::{Slug, SlugError};
-use crate::common::validation::{Code, ValidationError};
+use crate::text::{Slug, SlugError};
 use crate::tournaments::competition::CompetitionId;
+use crate::tournaments::orders::{OrderError, check_order};
 use crate::tournaments::value_objects::competition_name::{CompetitionName, CompetitionNameCode};
+use crate::validation::{Code, ValidationError};
 
 /// Every rule a reference can break, besides those of its name and slug.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

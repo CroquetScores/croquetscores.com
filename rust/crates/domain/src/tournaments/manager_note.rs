@@ -16,10 +16,10 @@ pub use id::{ManagerNoteId, ManagerNoteKind};
 use std::fmt;
 
 use crate::accounts::account::AccountId;
-use crate::common::aggregate_root::{AggregateRoot, State};
-use crate::common::read_only_date::ReadOnlyDate;
-use crate::common::slug::Slug;
+use crate::aggregate_root::{AggregateRoot, State};
 use crate::events::{Event, ManagerNoteAdded, ManagerNoteDeleted, ManagerNoteEdited};
+use crate::read_only_date::ReadOnlyDate;
+use crate::text::Slug;
 use crate::tournaments::free_slugs::first_free;
 use crate::tournaments::tournament::TournamentId;
 use crate::tournaments::value_objects::manager_note_description::ManagerNoteDescription;

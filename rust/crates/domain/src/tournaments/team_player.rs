@@ -20,9 +20,9 @@ use std::fmt;
 use super::is_named_bye::is_named_bye;
 use super::value_objects::world_ranking_name::{WorldRankingName, WorldRankingNameCode};
 use crate::accounts::value_objects::person_name::{PersonName, PersonNameCode};
-use crate::common::orders::{OrderError, check_order};
-use crate::common::slug::Slug;
-use crate::common::validation::{Code, ValidationError};
+use crate::text::Slug;
+use crate::tournaments::orders::{OrderError, check_order};
+use crate::validation::{Code, ValidationError};
 
 /// Every rule a player in a team can break, besides those of a person's name.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

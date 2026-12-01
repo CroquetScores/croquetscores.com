@@ -3,10 +3,8 @@
 //! A group is named by what the manager types, and is often a letter alone, so it is as
 //! long as a competition's name may be. A field left blank says the test is in none.
 
-use crate::common::characters_in::characters_in;
-use crate::common::slug::Slug;
-use crate::common::trim::trim;
-use crate::common::validation::{Code, Field, FieldRule, ValidationError, Validator};
+use crate::text::{Slug, characters_in, trim};
+use crate::validation::{Code, Field, FieldRule, ValidationError, Validator};
 
 const MOST_CHARACTERS: usize = 254;
 

@@ -1,7 +1,7 @@
 // The steps of team_player_id.feature, carried out against
 // rust/crates/domain/src/tournaments/team_player/id.rs. Not a harness of cargo's: cucumber reads
 // the feature and calls these, and there are no tests besides (AI.md section 1).
-use croquetscores_domain::common::id::IdError;
+use croquetscores_domain::id::IdError;
 use croquetscores_domain::tournaments::team_player::TeamPlayerId;
 use cucumber::{World, given, then, when};
 

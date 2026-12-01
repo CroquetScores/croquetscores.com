@@ -7,9 +7,8 @@
 
 use std::fmt;
 
-use crate::common::characters_in::characters_in;
-use crate::common::trim::trim;
-use crate::common::validation::{Code, Field, FieldRule, ValidationError, Validator};
+use crate::text::{characters_in, trim};
+use crate::validation::{Code, Field, FieldRule, ValidationError, Validator};
 
 const FEWEST_CHARACTERS: usize = 3;
 const MOST_CHARACTERS: usize = 254;

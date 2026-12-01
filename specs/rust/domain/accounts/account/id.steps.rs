@@ -2,7 +2,7 @@
 // Not a harness of cargo's: cucumber reads the feature and calls these, and
 // there are no tests besides (AI.md section 1).
 use croquetscores_domain::accounts::account::AccountId;
-use croquetscores_domain::common::id::IdError;
+use croquetscores_domain::id::IdError;
 use cucumber::{World, then, when};
 
 #[derive(Debug, Default, World)]

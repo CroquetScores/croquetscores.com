@@ -5,13 +5,13 @@
 #[path = "../../support/aggregate_features.rs"]
 mod aggregate_features;
 use croquetscores_domain::accounts::account::AccountId;
-use croquetscores_domain::common::read_only_date::ReadOnlyDate;
-use croquetscores_domain::common::validation::Code;
 use croquetscores_domain::events::{Event, ManagerNoteDeleted};
+use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::tournaments::manager_note::{ManagerNote, ManagerNoteId};
 use croquetscores_domain::tournaments::tournament::TournamentId;
 use croquetscores_domain::tournaments::value_objects::manager_note_description::ManagerNoteDescription;
 use croquetscores_domain::tournaments::value_objects::manager_note_title::ManagerNoteTitle;
+use croquetscores_domain::validation::Code;
 use cucumber::{World, given, then, when};
 
 #[derive(Debug, Default, World)]

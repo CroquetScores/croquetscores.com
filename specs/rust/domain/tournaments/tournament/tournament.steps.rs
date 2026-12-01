@@ -7,11 +7,6 @@ use std::collections::{HashMap, HashSet};
 
 use croquetscores_domain::accounts::account::AccountId;
 use croquetscores_domain::accounts::asker::Asker;
-use croquetscores_domain::common::orders::Direction;
-use croquetscores_domain::common::read_only_date::ReadOnlyDate;
-use croquetscores_domain::common::slug::Slug;
-use croquetscores_domain::common::validation::Code;
-use croquetscores_domain::common::website::Website;
 use croquetscores_domain::events::{
     BlockAdded, CompetitionArchived, CompetitionMoved, CompetitionsSpacedOut, Event, KnockoutAdded,
     Maybe, Number, SwissAdded, TeamAdded, TeamMoved, TeamPlayerAdded, TeamPlayerMoved,
@@ -19,7 +14,10 @@ use croquetscores_domain::events::{
     TournamentArchived, TournamentPlayerAdded, TournamentPlayerMoved, TournamentPlayerUpdated,
     TournamentPlayersSpacedOut,
 };
+use croquetscores_domain::read_only_date::ReadOnlyDate;
+use croquetscores_domain::text::Slug;
 use croquetscores_domain::tournaments::competition::CompetitionId;
+use croquetscores_domain::tournaments::orders::Direction;
 use croquetscores_domain::tournaments::team::{Team, TeamDetails, TeamId};
 use croquetscores_domain::tournaments::team_player::{TeamPlayer, TeamPlayerDetails, TeamPlayerId};
 use croquetscores_domain::tournaments::tournament::{
@@ -42,6 +40,8 @@ use croquetscores_domain::tournaments::value_objects::tournament_address::Tourna
 use croquetscores_domain::tournaments::value_objects::tournament_format::TournamentFormat;
 use croquetscores_domain::tournaments::value_objects::tournament_name::TournamentName;
 use croquetscores_domain::tournaments::value_objects::tournament_subtitle::TournamentSubtitle;
+use croquetscores_domain::tournaments::value_objects::website::Website;
+use croquetscores_domain::validation::Code;
 use cucumber::{World, given, then, when};
 
 // What a scenario says of a tournament, each part written as the feature writes it. What it
@@ -101,9 +101,7 @@ impl Made {
 const SPRING_OPEN_STARTS: i64 = 1_790_985_600_000; // 3 October 2026
 const SPRING_OPEN_FINISHES: i64 = 1_791_158_400_000; // 5 October 2026
 
-fn code_of<C: Code>(
-    refusal: croquetscores_domain::common::validation::ValidationError<C>,
-) -> String {
+fn code_of<C: Code>(refusal: croquetscores_domain::validation::ValidationError<C>) -> String {
     refusal.code().as_str().to_owned()
 }
 
@@ -129,12 +127,13 @@ fn made_of(said: &Said) -> Result<Made, String> {
     } else {
         starts
     });
-    let default_sport =
-        if website.site() == croquetscores_domain::common::website::Site::GateballScores {
-            "gb"
-        } else {
-            "ac"
-        };
+    let default_sport = if website.site()
+        == croquetscores_domain::tournaments::value_objects::website::Site::GateballScores
+    {
+        "gb"
+    } else {
+        "ac"
+    };
     Ok(Made {
         website,
         name: TournamentName::from(said.name.as_deref().unwrap_or("Spring Open"))

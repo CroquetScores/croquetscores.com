@@ -2,8 +2,9 @@
 //! and hoops won and lost. Each count is optional, and one left out is kept as nothing
 //! rather than as 0, so that whoever changes it later sees it as it was left.
 
-use crate::common::numbers::is_safe_integer;
-use crate::common::validation::{Broken, Code, Field, FieldRule, ValidationError, Validator};
+use crate::validation::{
+    Broken, Code, Field, FieldRule, ValidationError, Validator, is_safe_integer,
+};
 
 /// The six counts, in the order they are asked.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]

@@ -18,14 +18,14 @@ pub use id::{CommentaryId, CommentaryKind};
 use std::fmt;
 
 use crate::accounts::account::AccountId;
-use crate::common::aggregate_root::{AggregateRoot, State};
-use crate::common::read_only_date::ReadOnlyDate;
-use crate::common::slug::Slug;
-use crate::common::unicode::case::lowercase;
+use crate::aggregate_root::{AggregateRoot, State};
 use crate::events::{
     CommentaryCommentAdded, CommentaryCommentDeleted, CommentaryCommentEdited, CommentaryStarted,
     CommentaryTitleChanged, Event,
 };
+use crate::read_only_date::ReadOnlyDate;
+use crate::text::Slug;
+use crate::text::unicode::case::lowercase;
 use crate::tournaments::free_slugs::first_free;
 use crate::tournaments::tournament::TournamentId;
 use crate::tournaments::value_objects::comment_text::CommentText;

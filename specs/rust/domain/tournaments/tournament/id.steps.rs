@@ -1,7 +1,7 @@
 // The steps of tournament_id.feature, carried out against
 // rust/crates/domain/src/tournaments/tournament/id.rs. Not a harness of cargo's: cucumber reads
 // the feature and calls these, and there are no tests besides (AI.md section 1).
-use croquetscores_domain::common::id::IdError;
+use croquetscores_domain::id::IdError;
 use croquetscores_domain::tournaments::tournament::TournamentId;
 use cucumber::{World, given, then, when};
 

@@ -5,6 +5,7 @@ pub mod competition;
 pub mod free_slugs;
 pub mod is_named_bye;
 pub mod manager_note;
+pub mod orders;
 pub mod team;
 pub mod team_player;
 pub mod tournament;

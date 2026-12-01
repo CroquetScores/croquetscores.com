@@ -1,7 +1,7 @@
-// The steps of slug.feature, carried out against rust/crates/domain/src/common/slug.rs.
+// The steps of slug.feature, carried out against rust/crates/domain/src/text/slug.rs.
 // Not a harness of cargo's: cucumber reads the feature and calls these, and
 // there are no tests besides (AI.md section 1).
-use croquetscores_domain::common::slug::{Slug, SlugError};
+use croquetscores_domain::text::{Slug, SlugError};
 use cucumber::{World, then, when};
 
 #[derive(Debug, Default, World)]
@@ -55,6 +55,6 @@ fn main() {
     // that passed.
     futures::executor::block_on(Slugs::cucumber().fail_on_skipped().run_and_exit(concat!(
         env!("CARGO_MANIFEST_DIR"),
-        "/../../../specs/rust/domain/common/slug"
+        "/../../../specs/rust/domain/text/slug.feature"
     )));
 }

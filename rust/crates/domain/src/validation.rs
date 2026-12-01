@@ -17,6 +17,10 @@
 //! does not compile. That matters because nothing else would notice: a rule
 //! reading several fields that misspells one would simply never hear it is broken.
 
+mod numbers;
+
+pub(crate) use numbers::is_safe_integer;
+
 use std::fmt;
 
 /// A code a rule reports, which is the contract: what whoever asked decides by.

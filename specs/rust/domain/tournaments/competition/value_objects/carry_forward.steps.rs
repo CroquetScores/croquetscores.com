@@ -1,10 +1,10 @@
 // The steps of carry_forward.feature, carried out against
 // rust/crates/domain/src/tournaments/competition/value_objects/carry_forward.rs. Not a harness of cargo's: cucumber reads the feature
 // and calls these, and there are no tests besides (AI.md section 1).
-use croquetscores_domain::common::validation::{Code, ValidationError};
 use croquetscores_domain::tournaments::competition::value_objects::carry_forward::{
     CarryForward, CarryForwardCode, CarryForwardCount, CarryForwardCounts,
 };
+use croquetscores_domain::validation::{Code, ValidationError};
 use cucumber::{World, given, then, when};
 
 type Made = Result<CarryForward, ValidationError<CarryForwardCode>>;

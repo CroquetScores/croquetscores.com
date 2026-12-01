@@ -3,7 +3,7 @@
 
 use super::CompetitionPlayerId;
 use super::value_objects::score::Score;
-use crate::common::id::{Id, IdKind};
+use crate::id::{Id, IdKind};
 
 /// The kind of thing a game's id names: written `game/`, then a uuid.
 #[derive(Debug)]

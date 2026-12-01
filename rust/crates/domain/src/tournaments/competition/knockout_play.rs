@@ -11,7 +11,7 @@ use crate::tournaments::value_objects::knockout_draw::KnockoutDraw;
 /// above nought, so the places are given the steps players are usually given.
 #[must_use]
 pub fn order_of_place(place: u64) -> i64 {
-    (place as i64 + 1) * crate::common::orders::ORDER_STEP
+    (place as i64 + 1) * crate::tournaments::orders::ORDER_STEP
 }
 
 /// One side of a match.

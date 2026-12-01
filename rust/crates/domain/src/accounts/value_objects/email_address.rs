@@ -13,9 +13,9 @@ use std::hash::{Hash, Hasher};
 
 use unicode_normalization::UnicodeNormalization;
 
-use crate::common::trim::{is_whitespace, trim};
-use crate::common::unicode::case::lowercase;
-use crate::common::validation::{Code, Field, FieldRule, ValidationError, Validator};
+use crate::text::unicode::case::lowercase;
+use crate::text::{is_whitespace, trim};
+use crate::validation::{Code, Field, FieldRule, ValidationError, Validator};
 
 // The most any mail system will carry, in bytes of UTF-8, which is how mail systems
 // count it. Counted in characters, an address of accented letters could pass here and

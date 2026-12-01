@@ -31,14 +31,7 @@ use unicode_normalization::UnicodeNormalization;
 
 use crate::accounts::account::AccountId;
 use crate::accounts::asker::Asker;
-use crate::common::aggregate_root::{AggregateRoot, State};
-use crate::common::orders::{Direction, ORDER_STEP, order_after, order_past};
-use crate::common::read_only_date::ReadOnlyDate;
-use crate::common::slug::{Slug, SlugError};
-use crate::common::trim::trim;
-use crate::common::unicode::case::lowercase;
-use crate::common::validation::{Code, ValidationError};
-use crate::common::website::Website;
+use crate::aggregate_root::{AggregateRoot, State};
 use crate::events::{
     BlockAdded, BlockUpdated, CompetitionArchived, CompetitionMoved, CompetitionRestored,
     CompetitionsSpacedOut, Event, KnockoutAdded, KnockoutUpdated, ManagerAdded, ManagerRemoved,
@@ -49,8 +42,12 @@ use crate::events::{
     TournamentPlayerArchived, TournamentPlayerMoved, TournamentPlayerRestored,
     TournamentPlayerUpdated, TournamentPlayersSpacedOut, TournamentRestored, TournamentUpdated,
 };
+use crate::read_only_date::ReadOnlyDate;
+use crate::text::unicode::case::lowercase;
+use crate::text::{Slug, SlugError, trim};
 use crate::tournaments::competition::CompetitionId;
 use crate::tournaments::free_slugs::{first_free, slugs_for};
+use crate::tournaments::orders::{Direction, ORDER_STEP, order_after, order_past};
 use crate::tournaments::team::{Team, TeamDetails, TeamError, TeamId};
 use crate::tournaments::team_player::{
     TeamPlayer, TeamPlayerDetails, TeamPlayerError, TeamPlayerId,
@@ -77,6 +74,8 @@ use crate::tournaments::value_objects::tournament_format::TournamentFormat;
 use crate::tournaments::value_objects::tournament_formats::formats_offered;
 use crate::tournaments::value_objects::tournament_name::TournamentName;
 use crate::tournaments::value_objects::tournament_subtitle::TournamentSubtitle;
+use crate::tournaments::value_objects::website::Website;
+use crate::validation::{Code, ValidationError};
 
 /// Why a tournament will not do what it was asked, or is not rebuilt.
 #[derive(Debug, Clone, PartialEq, Eq)]
