@@ -12,13 +12,19 @@ use croquetscores_domain::common::validation::Code;
 use croquetscores_domain::common::website::Website;
 use croquetscores_domain::events::{
     BlockAdded, CompetitionArchived, CompetitionMoved, CompetitionsSpacedOut, Event, KnockoutAdded,
-    Maybe, Number, SwissAdded, TournamentArchived, TournamentPlayerAdded, TournamentPlayerMoved,
-    TournamentPlayerUpdated, TournamentPlayersSpacedOut,
+    Maybe, Number, SwissAdded, TeamAdded, TeamMoved, TeamPlayerAdded, TeamPlayerMoved,
+    TeamPlayerUpdated, TeamPlayersSpacedOut, TeamUpdated, TeamsSpacedOut, TournamentArchived,
+    TournamentPlayerAdded, TournamentPlayerMoved, TournamentPlayerUpdated,
+    TournamentPlayersSpacedOut,
 };
 use croquetscores_domain::tournaments::competition_id::CompetitionId;
 use croquetscores_domain::tournaments::competition_in_tournament::{
     CompetitionInTournament, CompetitionRulesSaid, CompetitionShape, KnockoutRoundsPlayed,
 };
+use croquetscores_domain::tournaments::team::{Team, TeamDetails};
+use croquetscores_domain::tournaments::team_id::TeamId;
+use croquetscores_domain::tournaments::team_player::{TeamPlayer, TeamPlayerDetails};
+use croquetscores_domain::tournaments::team_player_id::TeamPlayerId;
 use croquetscores_domain::tournaments::tournament::{Tournament, TournamentDetails};
 use croquetscores_domain::tournaments::tournament_id::TournamentId;
 use croquetscores_domain::tournaments::tournament_player::{
@@ -174,6 +180,13 @@ struct Tournaments {
     competitions_with_games_kept: HashSet<String>,
     rounds_with_decided_match: HashMap<String, Vec<u64>>,
     rounds_with_games: HashMap<String, Vec<u64>>,
+    // What the next team added is to be, and what the next update of one says, and the team
+    // players, what the next one added is to be and what the next update of one says, and which
+    // have played games (`team/player`).
+    team: TeamSaid,
+    team_update: TeamSaid,
+    team_player: TeamPlayerSaid,
+    team_players_with_games: HashSet<String>,
     // What the next player added is to be, and what the next update of one says.
     player: PlayerSaid,
     player_update: PlayerSaid,
@@ -1401,6 +1414,27 @@ fn the_player_was_kept_as_updated_to_be_called(
     name: String,
     called: String,
 ) {
+    // A player of the tournament, or else of the team that holds one of that name, as a team's
+    // player's update is kept.
+    let tournament = world.rebuilt().expect("a stream that makes a tournament");
+    if !tournament
+        .players()
+        .iter()
+        .any(|player| player.name().as_str() == name)
+    {
+        let team = team_having(&tournament, &name);
+        let player = team_player_named(&team, &name);
+        let (by, at) = world.kept_by();
+        world.push_kept(Event::TeamPlayerUpdated(TeamPlayerUpdated {
+            created_by: by,
+            occurred_at: at,
+            team_id: team.id().to_string(),
+            player_id: player.id().to_string(),
+            name: called,
+            world_ranking_name: None,
+        }));
+        return;
+    }
     let id = world.player_named(&name).id().to_string();
     let (by, at) = (world.creator().to_string(), world.at().to_iso_string());
     world.push_kept(Event::TournamentPlayerUpdated(TournamentPlayerUpdated {
@@ -3215,6 +3249,1188 @@ fn the_tournaments_competition_has_no_maximum_number_of_hoops(
             .maximum_hoops,
         None
     );
+}
+
+// Teams -------------------------------------------------------------------------------------
+
+// What a scenario says a team is to be added as, or updated to, each as the feature writes it.
+#[derive(Debug, Default, Clone)]
+struct TeamSaid {
+    id: Option<String>,
+    name: Option<String>,
+    short: Option<String>,
+    flag: Option<String>,
+}
+
+// What a scenario says a team player is to be added as: its id, where it says one.
+#[derive(Debug, Default, Clone)]
+struct TeamPlayerSaid {
+    id: Option<String>,
+}
+
+// A team's short name where a scenario does not say it: the first three letters of its name in
+// capitals, so that a scenario about something else need not say it.
+fn short_name_for(name: &str) -> String {
+    name.chars().take(3).collect::<String>().to_uppercase()
+}
+
+fn team_named(tournament: &Tournament, name: &str) -> Team {
+    tournament
+        .teams()
+        .into_iter()
+        .find(|team| team.name().to_string() == name)
+        .cloned()
+        .unwrap_or_else(|| panic!("the tournament has no team {name}"))
+}
+
+fn team_player_named(team: &Team, name: &str) -> TeamPlayer {
+    team.players()
+        .into_iter()
+        .find(|player| player.name().to_string() == name)
+        .cloned()
+        .unwrap_or_else(|| panic!("the team has no player {name}"))
+}
+
+// The team that has a player of this name, for what is said of a player without the team.
+fn team_having(tournament: &Tournament, name: &str) -> Team {
+    tournament
+        .teams()
+        .into_iter()
+        .find(|team| {
+            team.players()
+                .iter()
+                .any(|player| player.name().to_string() == name)
+        })
+        .cloned()
+        .unwrap_or_else(|| panic!("no team has a player {name}"))
+}
+
+// The team a name is for and its id, or a new id where there is none, so that what is asked of a
+// team the tournament does not have is refused as it would be, not failed to be asked at all.
+fn team_or_new(tournament: &Tournament, name: &str) -> (TeamId, Option<Team>) {
+    match tournament
+        .teams()
+        .into_iter()
+        .find(|team| team.name().to_string() == name)
+        .cloned()
+    {
+        Some(team) => (team.id().clone(), Some(team)),
+        None => (TeamId::mint(), None),
+    }
+}
+
+// The world ranking name a team's player of that name has, if any.
+fn team_player_wrn(team: Option<&Team>, name: &str) -> Option<String> {
+    team.and_then(|team| {
+        team.players()
+            .into_iter()
+            .find(|player| player.name().to_string() == name)
+            .and_then(|player| player.world_ranking_name().map(ToString::to_string))
+    })
+}
+
+fn team_player_or_new(team: Option<&Team>, name: &str) -> TeamPlayerId {
+    team.and_then(|team| {
+        team.players()
+            .into_iter()
+            .find(|player| player.name().to_string() == name)
+            .map(|player| player.id().clone())
+    })
+    .unwrap_or_else(TeamPlayerId::mint)
+}
+
+// The team a written reference is: its id where it is one, or else the team of that name.
+fn team_ref_of(tournament: &Tournament, written: &str) -> TeamId {
+    TeamId::read(written).unwrap_or_else(|_| team_or_new(tournament, written).0)
+}
+
+fn team_id_of(written: &str) -> TeamId {
+    TeamId::read(written).expect("a team id")
+}
+
+fn team_player_id_of(written: &str) -> TeamPlayerId {
+    TeamPlayerId::read(written).expect("a team player id")
+}
+
+fn add_team_now(
+    tournament: &mut Tournament,
+    name: &str,
+    said: &TeamSaid,
+    by: &Asker,
+    at: ReadOnlyDate,
+) -> Result<(), String> {
+    let id = said.id.as_deref().map_or_else(TeamId::mint, team_id_of);
+    let short = said.short.clone().unwrap_or_else(|| short_name_for(name));
+    tournament
+        .add_team(
+            &id,
+            &TeamDetails {
+                name,
+                short_name: &short,
+                flag: said.flag.as_deref(),
+            },
+            by,
+            at,
+        )
+        .map_err(|refusal| code(&refusal))
+}
+
+// The team `team` said again with what the scenario's update changes, and otherwise what it is.
+fn update_team_now(
+    tournament: &mut Tournament,
+    team: &Team,
+    said: &TeamSaid,
+    by: &Asker,
+    at: ReadOnlyDate,
+) -> Result<(), String> {
+    let name = said.name.clone().unwrap_or_else(|| team.name().to_string());
+    let short = said
+        .short
+        .clone()
+        .unwrap_or_else(|| team.short_name().to_string());
+    let flag = said
+        .flag
+        .clone()
+        .or_else(|| team.flag().map(ToString::to_string));
+    tournament
+        .update_team(
+            team.id(),
+            &TeamDetails {
+                name: &name,
+                short_name: &short,
+                flag: flag.as_deref(),
+            },
+            by,
+            at,
+        )
+        .map_err(|refusal| code(&refusal))
+}
+
+fn add_team_player_now(
+    tournament: &mut Tournament,
+    team: &Team,
+    name: &str,
+    id: Option<&str>,
+    world_ranking_name: Option<&str>,
+    by: &Asker,
+    at: ReadOnlyDate,
+) -> Result<(), String> {
+    let id = id.map_or_else(TeamPlayerId::mint, team_player_id_of);
+    tournament
+        .add_team_player(
+            team.id(),
+            &id,
+            &TeamPlayerDetails {
+                name,
+                world_ranking_name,
+            },
+            by,
+            at,
+        )
+        .map_err(|refusal| code(&refusal))
+}
+
+impl Tournaments {
+    fn team_of(&mut self, name: &str) -> Team {
+        let tournament = self.rebuilt().expect("a stream that makes a tournament");
+        team_named(&tournament, name)
+    }
+
+    fn kept_by(&self) -> (String, String) {
+        (self.creator().to_string(), self.at().to_iso_string())
+    }
+}
+
+#[given(expr = "the team is to be known for short as {string}")]
+fn the_team_is_to_be_known_for_short_as(world: &mut Tournaments, short: String) {
+    world.team.short = Some(short);
+}
+
+#[given(expr = "the team is to fly the flag {string}")]
+fn the_team_is_to_fly_the_flag(world: &mut Tournaments, flag: String) {
+    world.team.flag = Some(flag);
+}
+
+#[given(expr = "the team id {string}")]
+fn the_team_id(world: &mut Tournaments, id: String) {
+    world.team.id = Some(id);
+}
+
+#[given(expr = "the team {string} was added to it")]
+fn the_team_was_added_to_it(world: &mut Tournaments, name: String) {
+    let said = std::mem::take(&mut world.team);
+    world.happened(|tournament, by, at| add_team_now(tournament, &name, &said, by, at));
+}
+
+#[given(expr = "the team {string} was added to it as {string}")]
+fn the_team_was_added_to_it_as(world: &mut Tournaments, name: String, id: String) {
+    let mut said = std::mem::take(&mut world.team);
+    said.id = Some(id);
+    world.happened(|tournament, by, at| add_team_now(tournament, &name, &said, by, at));
+}
+
+// A team kept as adding it would not have made it: its order is given, and it is the last.
+#[given(expr = "the team {string} was kept as added as {string}")]
+fn the_team_was_kept_as_added_as(world: &mut Tournaments, name: String, id: String) {
+    let (by, at) = world.kept_by();
+    let short = short_name_for(&name);
+    let slug = Slug::from_name(&short)
+        .expect("a short name makes a slug")
+        .to_string();
+    world.push_kept(Event::TeamAdded(TeamAdded {
+        created_by: by,
+        occurred_at: at,
+        team_id: id,
+        name,
+        short_name: short,
+        flag: None,
+        slug,
+        order: Number::from(30_000),
+    }));
+}
+
+#[given(expr = "the team {string} was archived")]
+fn the_team_was_archived(world: &mut Tournaments, name: String) {
+    world.happened(|tournament, by, at| {
+        let id = team_named(tournament, &name).id().clone();
+        tournament
+            .archive_team(&id, by, at)
+            .map_err(|refusal| code(&refusal))
+    });
+}
+
+#[given(expr = "the team {string} was restored")]
+fn the_team_was_restored(world: &mut Tournaments, name: String) {
+    world.happened(|tournament, by, at| {
+        let id = team_named(tournament, &name).id().clone();
+        tournament
+            .restore_team(&id, by, at)
+            .map_err(|refusal| code(&refusal))
+    });
+}
+
+#[given(expr = "the team {string} was moved to the order {int}")]
+fn the_team_was_moved_to_the_order(world: &mut Tournaments, name: String, order: i64) {
+    let team = world.team_of(&name);
+    let (by, at) = world.kept_by();
+    world.push_kept(Event::TeamMoved(TeamMoved {
+        created_by: by,
+        occurred_at: at,
+        team_id: team.id().to_string(),
+        order: Number::from(order),
+    }));
+}
+
+#[given("the teams were spaced out")]
+fn the_teams_were_spaced_out(world: &mut Tournaments) {
+    let tournament = world.rebuilt().expect("a stream that makes a tournament");
+    let mut all: Vec<Team> = tournament.teams().into_iter().cloned().collect();
+    all.sort_by_key(Team::order);
+    let team_ids = all.iter().map(|team| team.id().to_string()).collect();
+    let (by, at) = world.kept_by();
+    world.push_kept(Event::TeamsSpacedOut(TeamsSpacedOut {
+        created_by: by,
+        occurred_at: at,
+        team_ids,
+    }));
+}
+
+#[given(expr = "the team {string} was updated to be called {string}")]
+fn the_team_was_updated_to_be_called(world: &mut Tournaments, name: String, called: String) {
+    let said = TeamSaid {
+        name: Some(called),
+        ..TeamSaid::default()
+    };
+    world.happened(|tournament, by, at| {
+        let team = team_named(tournament, &name);
+        update_team_now(tournament, &team, &said, by, at)
+    });
+}
+
+// A team's update kept as nothing asked of the tournament would have kept it: its short name and
+// flag are what it has.
+#[given(expr = "the team {string} was kept as updated to be called {string}")]
+fn the_team_was_kept_as_updated_to_be_called(
+    world: &mut Tournaments,
+    name: String,
+    called: String,
+) {
+    let team = world.team_of(&name);
+    let (by, at) = world.kept_by();
+    world.push_kept(Event::TeamUpdated(TeamUpdated {
+        created_by: by,
+        occurred_at: at,
+        team_id: team.id().to_string(),
+        name: called,
+        short_name: team.short_name().to_string(),
+        flag: team.flag().map(ToString::to_string),
+    }));
+}
+
+#[given(expr = "the update calls the team {string}")]
+fn the_update_calls_the_team(world: &mut Tournaments, name: String) {
+    world.team_update.name = Some(name);
+}
+
+#[given(expr = "the update has the team known for short as {string}")]
+fn the_update_has_the_team_known_for_short_as(world: &mut Tournaments, short: String) {
+    world.team_update.short = Some(short);
+}
+
+#[given(expr = "the player {string} was added to the team {string}")]
+fn the_player_was_added_to_the_team(world: &mut Tournaments, name: String, team: String) {
+    let wrn = world.player.world_ranking_name.clone();
+    let team = world.team_of(&team);
+    let by = world.by();
+    let at = world.at();
+    let tournament = world.rebuilt();
+    let mut tournament = tournament.expect("a stream that makes a tournament");
+    let made = add_team_player_now(&mut tournament, &team, &name, None, wrn.as_deref(), &by, at);
+    made.expect("a team player that can be added");
+    world.later.extend(tournament.hand_over());
+}
+
+#[given(expr = "the player {string} was added to the team {string} as {string}")]
+fn the_player_was_added_to_the_team_as(
+    world: &mut Tournaments,
+    name: String,
+    team: String,
+    id: String,
+) {
+    let wrn = world.player.world_ranking_name.clone();
+    world.happened(|tournament, by, at| {
+        let team = team_named(tournament, &team);
+        add_team_player_now(tournament, &team, &name, Some(&id), wrn.as_deref(), by, at)
+    });
+}
+
+// A player kept as adding them to a team, which is as the old site keeps it: an order given, and
+// a slug made from the name.
+#[given(expr = "the player {string} was kept as added to the team {string}")]
+fn the_player_was_kept_as_added_to_the_team(world: &mut Tournaments, name: String, team: String) {
+    let team = world.team_of(&team);
+    let (by, at) = world.kept_by();
+    let slug = Slug::from_name(&name)
+        .expect("a name makes a slug")
+        .to_string();
+    world.push_kept(Event::TeamPlayerAdded(TeamPlayerAdded {
+        created_by: by,
+        occurred_at: at,
+        team_id: team.id().to_string(),
+        player_id: TeamPlayerId::mint().to_string(),
+        name,
+        slug,
+        world_ranking_name: None,
+        order: Number::from(50_000),
+    }));
+}
+
+#[given(expr = "the team player id {string}")]
+fn the_team_player_id(world: &mut Tournaments, id: String) {
+    world.team_player.id = Some(id);
+}
+
+#[given(expr = "the player {string} of the team {string} was archived")]
+fn the_team_player_was_archived(world: &mut Tournaments, name: String, team: String) {
+    let team = world.team_of(&team);
+    let player = team_player_named(&team, &name);
+    world.happened(|tournament, by, at| {
+        tournament
+            .archive_team_player(team.id(), player.id(), false, by, at)
+            .map_err(|refusal| code(&refusal))
+    });
+}
+
+#[given(expr = "the player {string} of the team {string} was restored")]
+fn the_team_player_was_restored(world: &mut Tournaments, name: String, team: String) {
+    let team = world.team_of(&team);
+    let player = team_player_named(&team, &name);
+    world.happened(|tournament, by, at| {
+        tournament
+            .restore_team_player(team.id(), player.id(), by, at)
+            .map_err(|refusal| code(&refusal))
+    });
+}
+
+#[given(expr = "the player {string} of the team {string} has played games")]
+fn the_team_player_has_played_games(world: &mut Tournaments, name: String, team: String) {
+    world
+        .team_players_with_games
+        .insert(format!("{team}/{name}"));
+}
+
+#[given(expr = "the player {string} of the team {string} has played no games")]
+fn the_team_player_has_played_no_games(world: &mut Tournaments, name: String, team: String) {
+    world
+        .team_players_with_games
+        .remove(&format!("{team}/{name}"));
+}
+
+#[given(expr = "the player {string} of the team {string} was updated to be called {string}")]
+fn the_team_player_was_updated_to_be_called(
+    world: &mut Tournaments,
+    name: String,
+    team: String,
+    called: String,
+) {
+    let team = world.team_of(&team);
+    let player = team_player_named(&team, &name);
+    world.happened(|tournament, by, at| {
+        tournament
+            .update_team_player(
+                team.id(),
+                player.id(),
+                &TeamPlayerDetails {
+                    name: &called,
+                    world_ranking_name: None,
+                },
+                by,
+                at,
+            )
+            .map_err(|refusal| code(&refusal))
+    });
+}
+
+#[given(
+    expr = "the player {string} of the team {string} was updated to be known in the world rankings as {string}"
+)]
+fn the_team_player_was_updated_to_be_known_as(
+    world: &mut Tournaments,
+    name: String,
+    team: String,
+    known: String,
+) {
+    let team = world.team_of(&team);
+    let player = team_player_named(&team, &name);
+    world.happened(|tournament, by, at| {
+        tournament
+            .update_team_player(
+                team.id(),
+                player.id(),
+                &TeamPlayerDetails {
+                    name: &name,
+                    world_ranking_name: Some(&known),
+                },
+                by,
+                at,
+            )
+            .map_err(|refusal| code(&refusal))
+    });
+}
+
+#[given(expr = "the player {string} of the team {string} was moved to the order {int}")]
+fn the_team_player_was_moved_to_the_order(
+    world: &mut Tournaments,
+    name: String,
+    team: String,
+    order: i64,
+) {
+    let team = world.team_of(&team);
+    let player = team_player_named(&team, &name);
+    let (by, at) = world.kept_by();
+    world.push_kept(Event::TeamPlayerMoved(TeamPlayerMoved {
+        created_by: by,
+        occurred_at: at,
+        team_id: team.id().to_string(),
+        player_id: player.id().to_string(),
+        order: Number::from(order),
+    }));
+}
+
+#[given(expr = "the players of the team {string} were spaced out")]
+fn the_players_of_the_team_were_spaced_out(world: &mut Tournaments, team: String) {
+    let team = world.team_of(&team);
+    let mut players: Vec<TeamPlayer> = team.players().into_iter().cloned().collect();
+    players.sort_by_key(TeamPlayer::order);
+    let player_ids = players
+        .iter()
+        .map(|player| player.id().to_string())
+        .collect();
+    let (by, at) = world.kept_by();
+    world.push_kept(Event::TeamPlayersSpacedOut(TeamPlayersSpacedOut {
+        created_by: by,
+        occurred_at: at,
+        team_id: team.id().to_string(),
+        player_ids,
+    }));
+}
+
+#[when(expr = "the team {string} is added")]
+fn the_team_is_added(world: &mut Tournaments, name: String) {
+    let said = std::mem::take(&mut world.team);
+    world.ask(|tournament, by, at| add_team_now(tournament, &name, &said, by, at));
+}
+
+#[when(expr = "the team {string} is updated")]
+fn the_team_is_updated(world: &mut Tournaments, name: String) {
+    let said = std::mem::take(&mut world.team_update);
+    world.ask(|tournament, by, at| {
+        let team = team_named(tournament, &name);
+        update_team_now(tournament, &team, &said, by, at)
+    });
+}
+
+#[when(expr = "the team {string} is updated by its id")]
+fn the_team_is_updated_by_its_id(world: &mut Tournaments, id: String) {
+    let said = std::mem::take(&mut world.team_update);
+    world.ask(|tournament, by, at| {
+        let name = said.name.clone().unwrap_or_else(|| "Australia".to_owned());
+        let short = said.short.clone().unwrap_or_else(|| short_name_for(&name));
+        tournament
+            .update_team(
+                &team_id_of(&id),
+                &TeamDetails {
+                    name: &name,
+                    short_name: &short,
+                    flag: said.flag.as_deref(),
+                },
+                by,
+                at,
+            )
+            .map_err(|refusal| code(&refusal))
+    });
+}
+
+#[when(expr = "the team {string} is archived")]
+fn the_team_is_archived(world: &mut Tournaments, name: String) {
+    world.ask(|tournament, by, at| {
+        let id = team_named(tournament, &name).id().clone();
+        tournament
+            .archive_team(&id, by, at)
+            .map_err(|refusal| code(&refusal))
+    });
+}
+
+#[when(expr = "the team {string} is archived by its id")]
+fn the_team_is_archived_by_its_id(world: &mut Tournaments, id: String) {
+    world.ask(|tournament, by, at| {
+        tournament
+            .archive_team(&team_id_of(&id), by, at)
+            .map_err(|refusal| code(&refusal))
+    });
+}
+
+#[when(expr = "the team {string} is restored")]
+fn the_team_is_restored(world: &mut Tournaments, name: String) {
+    world.ask(|tournament, by, at| {
+        let id = team_named(tournament, &name).id().clone();
+        tournament
+            .restore_team(&id, by, at)
+            .map_err(|refusal| code(&refusal))
+    });
+}
+
+#[when(expr = "the team {string} is restored by its id")]
+fn the_team_is_restored_by_its_id(world: &mut Tournaments, id: String) {
+    world.ask(|tournament, by, at| {
+        tournament
+            .restore_team(&team_id_of(&id), by, at)
+            .map_err(|refusal| code(&refusal))
+    });
+}
+
+#[when(regex = r#"^the team "([^"]*)" is moved (up|down)$"#)]
+fn the_team_is_moved(world: &mut Tournaments, name: String, direction: String) {
+    let direction = if direction == "up" {
+        Direction::Up
+    } else {
+        Direction::Down
+    };
+    world.ask(|tournament, by, at| {
+        let id = team_named(tournament, &name).id().clone();
+        tournament
+            .move_team(&id, direction, by, at)
+            .map_err(|refusal| code(&refusal))
+    });
+}
+
+#[when(regex = r#"^the team "([^"]*)" is moved (up|down) by its id$"#)]
+fn the_team_is_moved_by_its_id(world: &mut Tournaments, id: String, direction: String) {
+    let direction = if direction == "up" {
+        Direction::Up
+    } else {
+        Direction::Down
+    };
+    world.ask(|tournament, by, at| {
+        tournament
+            .move_team(&team_id_of(&id), direction, by, at)
+            .map_err(|refusal| code(&refusal))
+    });
+}
+
+#[when(expr = "the player {string} is added to the team {string}")]
+fn the_player_is_added_to_the_team(world: &mut Tournaments, name: String, team: String) {
+    let wrn = world.player.world_ranking_name.clone();
+    let id = world.team_player.id.clone();
+    world.ask(|tournament, by, at| {
+        let team = team_named(tournament, &team);
+        add_team_player_now(
+            tournament,
+            &team,
+            &name,
+            id.as_deref(),
+            wrn.as_deref(),
+            by,
+            at,
+        )
+    });
+}
+
+#[when(
+    regex = r#"^the player "([^"]*)" of the team "([^"]*)" is (updated|archived|restored|moved up|moved down)$"#
+)]
+fn the_team_player_is_changed(world: &mut Tournaments, name: String, team: String, what: String) {
+    let tournament = world.rebuilt().expect("a stream that makes a tournament");
+    let (team_id, found) = team_or_new(&tournament, &team);
+    let player_id = team_player_or_new(found.as_ref(), &name);
+    let has_games = world
+        .team_players_with_games
+        .contains(&format!("{team}/{name}"));
+    let said = world.player_update.clone();
+    let existing = team_player_wrn(found.as_ref(), &name);
+    let (by, at) = (world.by(), world.at());
+    let mut tournament = tournament;
+    let outcome = team_player_change(
+        &mut tournament,
+        &team_id,
+        &player_id,
+        &name,
+        &said,
+        existing.as_deref(),
+        &what,
+        has_games,
+        &by,
+        at,
+    );
+    world.keep_outcome(tournament, outcome);
+}
+
+#[when(
+    regex = r#"^the player "([^"]*)" of the team "([^"]*)" is (updated|archived|restored|moved up|moved down) by their ids?$"#
+)]
+fn the_team_player_is_changed_by_their_id(
+    world: &mut Tournaments,
+    id: String,
+    team: String,
+    what: String,
+) {
+    let tournament = world.rebuilt().expect("a stream that makes a tournament");
+    let team_id = team_ref_of(&tournament, &team);
+    let player_id = team_player_id_of(&id);
+    let has_games = world
+        .team_players_with_games
+        .contains(&format!("{team}/{id}"));
+    let said = world.player_update.clone();
+    let existing = tournament
+        .teams()
+        .into_iter()
+        .find(|team| team.id() == &team_id)
+        .and_then(|team| team_player_wrn(Some(team), "Sam Someone"));
+    let (by, at) = (world.by(), world.at());
+    let mut tournament = tournament;
+    let outcome = team_player_change(
+        &mut tournament,
+        &team_id,
+        &player_id,
+        "Sam Someone",
+        &said,
+        existing.as_deref(),
+        &what,
+        has_games,
+        &by,
+        at,
+    );
+    world.keep_outcome(tournament, outcome);
+}
+
+#[when(
+    regex = r#"^the player "([^"]*)" of the team "([^"]*)" is updated as a player of the team "([^"]*)"$"#
+)]
+fn the_team_player_is_updated_as_a_player_of_the_team(
+    world: &mut Tournaments,
+    name: String,
+    team: String,
+    other: String,
+) {
+    let tournament = world.rebuilt().expect("a stream that makes a tournament");
+    let (_, found) = team_or_new(&tournament, &team);
+    let player_id = team_player_or_new(found.as_ref(), &name);
+    let (other_id, _) = team_or_new(&tournament, &other);
+    let (by, at) = (world.by(), world.at());
+    let mut tournament = tournament;
+    let outcome = tournament
+        .update_team_player(
+            &other_id,
+            &player_id,
+            &TeamPlayerDetails {
+                name: &name,
+                world_ranking_name: None,
+            },
+            &by,
+            at,
+        )
+        .map_err(|refusal| code(&refusal));
+    world.keep_outcome(tournament, outcome);
+}
+
+#[when(expr = "the player {string} is added to the team {string} by its id")]
+fn the_player_is_added_to_the_team_by_its_id(world: &mut Tournaments, name: String, team: String) {
+    let wrn = world.player.world_ranking_name.clone();
+    world.ask(|tournament, by, at| {
+        let team_id = team_ref_of(tournament, &team);
+        tournament
+            .add_team_player(
+                &team_id,
+                &TeamPlayerId::mint(),
+                &TeamPlayerDetails {
+                    name: &name,
+                    world_ranking_name: wrn.as_deref(),
+                },
+                by,
+                at,
+            )
+            .map_err(|refusal| code(&refusal))
+    });
+}
+
+#[given(expr = "the update has the team fly the flag {string}")]
+fn the_update_has_the_team_fly_the_flag(world: &mut Tournaments, flag: String) {
+    world.team_update.flag = Some(flag);
+}
+
+#[when(
+    regex = r#"^the world ranking name of the player "([^"]*)" of the team "([^"]*)" is changed to "([^"]*)"$"#
+)]
+fn the_world_ranking_name_of_the_team_player_is_changed(
+    world: &mut Tournaments,
+    name: String,
+    team: String,
+    changed: String,
+) {
+    let tournament = world.rebuilt().expect("a stream that makes a tournament");
+    let (team_id, found) = team_or_new(&tournament, &team);
+    let player_id = team_player_or_new(found.as_ref(), &name);
+    let (by, at) = (world.by(), world.at());
+    let mut tournament = tournament;
+    let outcome = tournament
+        .change_team_player_world_ranking_name(&team_id, &player_id, &changed, &by, at)
+        .map_err(|refusal| code(&refusal));
+    world.keep_outcome(tournament, outcome);
+}
+
+// One change to a team player, asked of the tournament as whoever asks, and refused as it is.
+#[allow(clippy::too_many_arguments)]
+fn team_player_change(
+    tournament: &mut Tournament,
+    team_id: &TeamId,
+    player_id: &TeamPlayerId,
+    name: &str,
+    said: &PlayerSaid,
+    existing: Option<&str>,
+    what: &str,
+    has_games: bool,
+    by: &Asker,
+    at: ReadOnlyDate,
+) -> Result<(), String> {
+    let outcome = match what {
+        // An update says the ranking name it is given, and otherwise the one the player has, as the
+        // old site's update does.
+        "updated" => tournament.update_team_player(
+            team_id,
+            player_id,
+            &TeamPlayerDetails {
+                name: said.name.as_deref().unwrap_or(name),
+                world_ranking_name: said.world_ranking_name.as_deref().or(existing),
+            },
+            by,
+            at,
+        ),
+        "archived" => tournament.archive_team_player(team_id, player_id, has_games, by, at),
+        "restored" => tournament.restore_team_player(team_id, player_id, by, at),
+        "moved up" => tournament.move_team_player(team_id, player_id, Direction::Up, by, at),
+        _ => tournament.move_team_player(team_id, player_id, Direction::Down, by, at),
+    };
+    outcome.map_err(|refusal| code(&refusal))
+}
+
+impl Tournaments {
+    // The tournament a change left, with what it recorded, as a request's is kept; a refusal is
+    // kept as the refusal, and the tournament it was asked of is what it was.
+    fn keep_outcome(&mut self, tournament: Tournament, outcome: Result<(), String>) {
+        if let Err(code) = outcome {
+            self.refusal = Some(code);
+        }
+        self.tournament = Some(tournament);
+    }
+}
+
+// What its teams are -------------------------------------------------------------------------
+
+#[then(expr = "the tournament has the team {string}")]
+fn the_tournament_has_the_team(world: &mut Tournaments, name: String) {
+    team_named(world.tournament(), &name);
+}
+
+#[then(expr = "the tournament has no team {string}")]
+fn the_tournament_has_no_team(world: &mut Tournaments, name: String) {
+    assert!(
+        world
+            .tournament()
+            .teams()
+            .iter()
+            .all(|team| team.name().to_string() != name)
+    );
+}
+
+#[then(regex = r#"^the tournament's (first|second|third|fourth|fifth) team is "([^"]*)"$"#)]
+fn the_tournaments_nth_team_is(world: &mut Tournaments, ordinal: String, name: String) {
+    let teams = world.tournament().teams();
+    assert_eq!(
+        teams
+            .get(position_of(&ordinal))
+            .map(|team| team.name().to_string()),
+        Some(name)
+    );
+}
+
+#[then(regex = r#"^the tournament's team "([^"]*)" is (not )?archived$"#)]
+fn the_tournaments_team_is_archived(world: &mut Tournaments, name: String, not: String) {
+    assert_eq!(
+        team_named(world.tournament(), &name).archived(),
+        not.is_empty()
+    );
+}
+
+#[then(expr = "the tournament's team {string} is known for short as {string}")]
+fn the_tournaments_team_is_known_for_short_as(
+    world: &mut Tournaments,
+    name: String,
+    short: String,
+) {
+    assert_eq!(
+        team_named(world.tournament(), &name)
+            .short_name()
+            .to_string(),
+        short
+    );
+}
+
+#[then(expr = "the tournament's team {string} flies the flag {string}")]
+fn the_tournaments_team_flies_the_flag(world: &mut Tournaments, name: String, flag: String) {
+    assert_eq!(
+        team_named(world.tournament(), &name)
+            .flag()
+            .map(ToString::to_string),
+        Some(flag)
+    );
+}
+
+#[then(expr = "the tournament's team {string} has the slug {string}")]
+fn the_tournaments_team_has_the_slug(world: &mut Tournaments, name: String, slug: String) {
+    assert_eq!(team_named(world.tournament(), &name).slug().as_str(), slug);
+}
+
+#[then(expr = "the tournament's team {string} has the order {int}")]
+fn the_tournaments_team_has_the_order(world: &mut Tournaments, name: String, order: i64) {
+    assert_eq!(team_named(world.tournament(), &name).order(), order);
+}
+
+#[then(expr = "the tournament's team {string} has no players")]
+fn the_tournaments_team_has_no_players(world: &mut Tournaments, name: String) {
+    assert!(team_named(world.tournament(), &name).players().is_empty());
+}
+
+#[then(expr = "the tournament's team {string} has the player {string}")]
+fn the_tournaments_team_has_the_player(world: &mut Tournaments, name: String, player: String) {
+    team_player_named(&team_named(world.tournament(), &name), &player);
+}
+
+#[then(expr = "the team {string} has no player {string}")]
+fn the_team_has_no_player(world: &mut Tournaments, name: String, player: String) {
+    let team = team_named(world.tournament(), &name);
+    assert!(
+        team.players()
+            .iter()
+            .all(|found| found.name().to_string() != player)
+    );
+}
+
+#[then(expr = "the tournament's team {string} is known by {string}")]
+fn the_tournaments_team_is_known_by(world: &mut Tournaments, name: String, id: String) {
+    assert_eq!(team_named(world.tournament(), &name).id().value(), id);
+}
+
+#[then(regex = r#"^the player "([^"]*)" of the team "([^"]*)" has the order (\d+)$"#)]
+fn the_player_of_the_team_has_the_order(
+    world: &mut Tournaments,
+    name: String,
+    team: String,
+    order: i64,
+) {
+    let team = team_named(world.tournament(), &team);
+    assert_eq!(team_player_named(&team, &name).order(), order);
+}
+
+#[then(regex = r#"^the player "([^"]*)" of the team "([^"]*)" has the slug "([^"]*)"$"#)]
+fn the_player_of_the_team_has_the_slug(
+    world: &mut Tournaments,
+    name: String,
+    team: String,
+    slug: String,
+) {
+    let team = team_named(world.tournament(), &team);
+    assert_eq!(team_player_named(&team, &name).slug().as_str(), slug);
+}
+
+#[then(regex = r#"^the player "([^"]*)" of the team "([^"]*)" is known by "([^"]*)"$"#)]
+fn the_player_of_the_team_is_known_by(
+    world: &mut Tournaments,
+    name: String,
+    team: String,
+    id: String,
+) {
+    let team = team_named(world.tournament(), &team);
+    assert_eq!(team_player_named(&team, &name).id().value(), id);
+}
+
+#[then(
+    regex = r#"^the player "([^"]*)" of the team "([^"]*)" has the world ranking name "([^"]*)"$"#
+)]
+fn the_player_of_the_team_has_the_world_ranking_name(
+    world: &mut Tournaments,
+    name: String,
+    team: String,
+    known: String,
+) {
+    let team = team_named(world.tournament(), &team);
+    assert_eq!(
+        team_player_named(&team, &name)
+            .world_ranking_name()
+            .map(ToString::to_string),
+        Some(known)
+    );
+}
+
+#[then(regex = r#"^the player "([^"]*)" of the team "([^"]*)" is (not )?archived$"#)]
+fn the_player_of_the_team_is_archived(
+    world: &mut Tournaments,
+    name: String,
+    team: String,
+    not: String,
+) {
+    let team = team_named(world.tournament(), &team);
+    assert_eq!(team_player_named(&team, &name).archived(), not.is_empty());
+}
+
+#[then(expr = "the team {string} has the player {string}")]
+fn the_team_has_the_player(world: &mut Tournaments, name: String, player: String) {
+    team_player_named(&team_named(world.tournament(), &name), &player);
+}
+
+#[then(
+    regex = r#"^the (?:tournament's )?team "([^"]*)"'s (first|second|third) player is "([^"]*)"$"#
+)]
+fn the_teams_nth_player_is(world: &mut Tournaments, name: String, ordinal: String, player: String) {
+    let team = team_named(world.tournament(), &name);
+    let players = team.players();
+    assert_eq!(
+        players
+            .get(position_of(&ordinal))
+            .map(|found| found.name().to_string()),
+        Some(player)
+    );
+}
+
+#[then(regex = r#"^the team "([^"]*)"'s player "([^"]*)" has the world ranking name "([^"]*)"$"#)]
+fn the_teams_player_has_the_world_ranking_name(
+    world: &mut Tournaments,
+    team: String,
+    name: String,
+    known: String,
+) {
+    let team = team_named(world.tournament(), &team);
+    assert_eq!(
+        team_player_named(&team, &name)
+            .world_ranking_name()
+            .map(ToString::to_string),
+        Some(known)
+    );
+}
+
+#[then(regex = r#"^the team "([^"]*)"'s player "([^"]*)" is (not )?archived$"#)]
+fn the_teams_player_is_archived(world: &mut Tournaments, team: String, name: String, not: String) {
+    let team = team_named(world.tournament(), &team);
+    assert_eq!(team_player_named(&team, &name).archived(), not.is_empty());
+}
+
+#[then(regex = r#"^the team "([^"]*)"'s player "([^"]*)" has the order (\d+)$"#)]
+fn the_teams_player_has_the_order(world: &mut Tournaments, team: String, name: String, order: i64) {
+    let team = team_named(world.tournament(), &team);
+    assert_eq!(team_player_named(&team, &name).order(), order);
+}
+
+#[then(regex = r#"^the team "([^"]*)"'s player "([^"]*)" has the slug "([^"]*)"$"#)]
+fn the_teams_player_has_the_slug(
+    world: &mut Tournaments,
+    team: String,
+    name: String,
+    slug: String,
+) {
+    let team = team_named(world.tournament(), &team);
+    assert_eq!(team_player_named(&team, &name).slug().as_str(), slug);
+}
+
+// What it recorded, and what the teams are ---------------------------------------------------
+
+macro_rules! first_recorded_team {
+    ($($text:literal => $function:ident, $kind:ident;)+) => {$(
+        #[then($text)]
+        fn $function(world: &mut Tournaments) {
+            first_recorded_is(world, |event| matches!(event, Event::$kind(_)));
+        }
+    )+};
+}
+
+first_recorded_team! {
+    "the first thing it recorded is a team being added" => the_first_thing_it_recorded_is_a_team_added, TeamAdded;
+    "the first thing it recorded is a team being updated" => the_first_thing_it_recorded_is_a_team_updated, TeamUpdated;
+    "the first thing it recorded is a team being archived" => the_first_thing_it_recorded_is_a_team_archived, TeamArchived;
+    "the first thing it recorded is a team being restored" => the_first_thing_it_recorded_is_a_team_restored, TeamRestored;
+    "the first thing it recorded is a team being moved" => the_first_thing_it_recorded_is_a_team_moved, TeamMoved;
+    "the first thing it recorded is the teams being spaced out" => the_first_thing_it_recorded_is_the_teams_spaced_out, TeamsSpacedOut;
+    "the first thing it recorded is a player in a team being added" => the_first_thing_it_recorded_is_a_team_player_added, TeamPlayerAdded;
+    "the first thing it recorded is a player being added to a team" => the_first_thing_it_recorded_is_a_player_added_to_a_team, TeamPlayerAdded;
+    "the first thing it recorded is a player in a team being updated" => the_first_thing_it_recorded_is_a_team_player_updated, TeamPlayerUpdated;
+    "the first thing it recorded is a player in a team being archived" => the_first_thing_it_recorded_is_a_team_player_archived, TeamPlayerArchived;
+    "the first thing it recorded is a player in a team being restored" => the_first_thing_it_recorded_is_a_team_player_restored, TeamPlayerRestored;
+    "the first thing it recorded is a player in a team being moved" => the_first_thing_it_recorded_is_a_team_player_moved, TeamPlayerMoved;
+    "the first thing it recorded is a team's players being spaced out" => the_first_thing_it_recorded_is_the_team_players_spaced_out, TeamPlayersSpacedOut;
+}
+
+#[then("the second thing it recorded is a team being moved")]
+fn the_second_thing_it_recorded_is_a_team_being_moved(world: &mut Tournaments) {
+    let recorded = world.tournament().recorded();
+    assert!(
+        matches!(recorded.get(1), Some(Event::TeamMoved(_))),
+        "{recorded:?}"
+    );
+}
+
+#[then("the second thing it recorded is a player in a team being moved")]
+fn the_second_thing_it_recorded_is_a_team_player_being_moved(world: &mut Tournaments) {
+    let recorded = world.tournament().recorded();
+    assert!(
+        matches!(recorded.get(1), Some(Event::TeamPlayerMoved(_))),
+        "{recorded:?}"
+    );
+}
+
+// A number as it is written in what is kept: a whole one as a whole number, and any other as it is.
+fn kept_number(written: &str) -> Number {
+    let value: f64 = written
+        .parse()
+        .unwrap_or_else(|_| panic!("{written} is no number"));
+    if value.fract() == 0.0 {
+        #[allow(clippy::cast_possible_truncation)]
+        Number::from(value as i64)
+    } else {
+        Number::from_f64(value).expect("a number")
+    }
+}
+
+// What was kept of a team, written over after the fact.
+#[given(
+    regex = r#"^the last thing kept has the team (short name|name|id|flag|slug|order|moment) "([^"]*)"$"#
+)]
+fn the_last_thing_kept_has_the_team(world: &mut Tournaments, thing: String, kept: String) {
+    let mut stream = world.stream();
+    let last = stream.last_mut().expect("nothing has been kept");
+    let number = || kept_number(&kept);
+    match (last, thing.as_str()) {
+        (Event::TeamAdded(event), "id") => event.team_id = kept,
+        (Event::TeamAdded(event), "name") => event.name = kept,
+        (Event::TeamAdded(event), "short name") => event.short_name = kept,
+        (Event::TeamAdded(event), "flag") => event.flag = Some(kept),
+        (Event::TeamAdded(event), "slug") => event.slug = kept,
+        (Event::TeamAdded(event), "order") => event.order = number(),
+        (Event::TeamAdded(event), "moment") => event.occurred_at = kept,
+        (Event::TeamUpdated(event), "id") => event.team_id = kept,
+        (Event::TeamUpdated(event), "name") => event.name = kept,
+        (Event::TeamUpdated(event), "short name") => event.short_name = kept,
+        (Event::TeamUpdated(event), "flag") => event.flag = Some(kept),
+        (Event::TeamUpdated(event), "moment") => event.occurred_at = kept,
+        (Event::TeamArchived(event), "order") => event.order = number(),
+        (Event::TeamArchived(event), "moment") => event.occurred_at = kept,
+        (Event::TeamRestored(event), "moment") => event.occurred_at = kept,
+        (Event::TeamMoved(event), "order") => event.order = number(),
+        (Event::TeamMoved(event), "moment") => event.occurred_at = kept,
+        (other, thing) => panic!("no {thing} of a team to say of {other:?}"),
+    }
+    world.kept = Some(stream);
+}
+
+#[given(
+    regex = r#"^the last thing kept has the team player (id|name|slug|order|moment|world ranking name) "([^"]*)"$"#
+)]
+fn the_last_thing_kept_has_the_team_player(world: &mut Tournaments, thing: String, kept: String) {
+    let mut stream = world.stream();
+    let last = stream.last_mut().expect("nothing has been kept");
+    let number = || kept_number(&kept);
+    match (last, thing.as_str()) {
+        (Event::TeamPlayerAdded(event), "id") => event.player_id = kept,
+        (Event::TeamPlayerAdded(event), "name") => event.name = kept,
+        (Event::TeamPlayerAdded(event), "slug") => event.slug = kept,
+        (Event::TeamPlayerAdded(event), "order") => event.order = number(),
+        (Event::TeamPlayerAdded(event), "moment") => event.occurred_at = kept,
+        (Event::TeamPlayerAdded(event), "world ranking name") => {
+            event.world_ranking_name = Some(kept)
+        }
+        (Event::TeamPlayerUpdated(event), "name") => event.name = kept,
+        (Event::TeamPlayerUpdated(event), "moment") => event.occurred_at = kept,
+        (Event::TeamPlayerUpdated(event), "world ranking name") => {
+            event.world_ranking_name = Some(kept)
+        }
+        (Event::TeamPlayerArchived(event), "order") => event.order = number(),
+        (Event::TeamPlayerArchived(event), "moment") => event.occurred_at = kept,
+        (Event::TeamPlayerMoved(event), "order") => event.order = number(),
+        (Event::TeamPlayerMoved(event), "moment") => event.occurred_at = kept,
+        (Event::TeamPlayerRestored(event), "moment") => event.occurred_at = kept,
+        (other, thing) => panic!("no {thing} of a team player to say of {other:?}"),
+    }
+    world.kept = Some(stream);
+}
+
+// What was kept of a team the tournament does not have, or of a player whose team it does not
+// have, as nothing asked would have kept it.
+#[given("the last thing kept is of a team the tournament does not have")]
+fn the_last_thing_kept_is_of_a_team_the_tournament_does_not_have(world: &mut Tournaments) {
+    let mut stream = world.stream();
+    let nobody = TeamId::mint().to_string();
+    match stream.last_mut().expect("nothing has been kept") {
+        Event::TeamUpdated(event) => event.team_id = nobody,
+        Event::TeamArchived(event) => event.team_id = nobody,
+        Event::TeamRestored(event) => event.team_id = nobody,
+        Event::TeamMoved(event) => event.team_id = nobody,
+        Event::TeamsSpacedOut(event) => event.team_ids[0] = nobody,
+        other => panic!("not what is kept of a team: {other:?}"),
+    }
+    world.kept = Some(stream);
+}
+
+#[given("the last thing kept is of a team player the team does not have")]
+fn the_last_thing_kept_is_of_a_team_player_the_team_does_not_have(world: &mut Tournaments) {
+    let mut stream = world.stream();
+    let nobody = TeamId::mint().to_string();
+    match stream.last_mut().expect("nothing has been kept") {
+        Event::TeamPlayerUpdated(event) => event.team_id = nobody,
+        Event::TeamPlayerArchived(event) => event.team_id = nobody,
+        Event::TeamPlayerRestored(event) => event.team_id = nobody,
+        Event::TeamPlayerMoved(event) => event.team_id = nobody,
+        Event::TeamPlayersSpacedOut(event) => event.team_id = nobody,
+        Event::TeamPlayerAdded(event) => event.team_id = nobody,
+        other => panic!("not what is kept of a team player: {other:?}"),
+    }
+    world.kept = Some(stream);
 }
 
 fn main() {

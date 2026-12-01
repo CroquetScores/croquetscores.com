@@ -325,6 +325,45 @@ Feature: Changing what a tournament is
       When the tournament is updated
       Then the tournament is played in the format "Standard"
 
+    Scenario: A tournament with a team cannot be made Standard
+      Given a stream where a tournament was created in the format "Teams"
+      And the team "Australia" was added to it
+      And the tournament is rebuilt from the stream
+      And the update plays it in the format "Standard"
+      When the tournament is updated
+      Then it is refused for breaking "Tournament.PlayedByTeamsFixed"
+
+    Scenario Outline: A tournament with a team cannot be played in <other> instead of Teams
+      Given a stream where a tournament was created in the format "Teams"
+      And the team "Australia" was added to it
+      And the tournament is rebuilt from the stream
+      And the update plays it in the format "<other>"
+      When the tournament is updated
+      Then it is refused for breaking "Tournament.PlayedByTeamsFixed"
+
+      Examples:
+        | other                      |
+        | Eire Cup                   |
+        | Interstate Shield          |
+        | GC World Team Championship |
+
+    Scenario: A tournament with a team cannot be moved from an Eire Cup to an Interstate Shield
+      Given a stream where a tournament was created in the format "Eire Cup"
+      And the team "Australia" was added to it
+      And the tournament is rebuilt from the stream
+      And the update plays it in the format "Interstate Shield"
+      When the tournament is updated
+      Then it is refused for breaking "Tournament.PlayedByTeamsFixed"
+
+    Scenario: A tournament with a team can be updated in the format it has
+      Given a stream where a tournament was created in the format "Eire Cup"
+      And the team "Australia" was added to it
+      And the tournament is rebuilt from the stream
+      And the update plays it in the format "Eire Cup"
+      When the tournament is updated
+      Then the tournament has the team "Australia"
+
+
   Rule: An update that changes nothing records nothing
 
     Scenario: Updating a tournament to what it already is records nothing

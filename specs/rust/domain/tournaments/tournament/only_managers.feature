@@ -118,6 +118,47 @@ Feature: Only a tournament's managers change it
         | the tournament's manager notes are written                                           |
         | the account "account/5f0c7a2e-3b1d-4c8e-9f6a-2d4b8e1c7a3f" is taken off the scorers  |
 
+  Rule: Nobody but a manager can do anything to a tournament's teams
+
+    A tournament played by teams has teams where a Standard one has players and
+    competitions (`add_team.feature`), so the Background's tournament cannot show
+    them. The rule is the same one, and a scorer is refused as somebody the
+    tournament does not know is.
+
+    Scenario Outline: A request about teams from anybody but a manager is refused
+      Given a stream where a tournament was created in the format "Teams"
+      And the team "Australia" was added to it
+      And the team "England" was added to it
+      And the player "Sam Someone" was added to the team "Australia"
+      And the account "account/5f0c7a2e-3b1d-4c8e-9f6a-2d4b8e1c7a3f" was made a scorer of it
+      And the tournament is rebuilt from the stream
+      And it is asked for by "<account>"
+      When <asking>
+      Then it is refused for breaking "Tournament.NotAManager"
+
+      Examples:
+        | account                                      | asking                                                         |
+        | account/0d1e2f3a-4b5c-4d6e-8f7a-9b0c1d2e3f4a | the team "Scotland" is added                                   |
+        | account/0d1e2f3a-4b5c-4d6e-8f7a-9b0c1d2e3f4a | the team "Australia" is updated                                |
+        | account/0d1e2f3a-4b5c-4d6e-8f7a-9b0c1d2e3f4a | the team "Australia" is archived                               |
+        | account/0d1e2f3a-4b5c-4d6e-8f7a-9b0c1d2e3f4a | the team "Australia" is restored                               |
+        | account/0d1e2f3a-4b5c-4d6e-8f7a-9b0c1d2e3f4a | the team "England" is moved up                                 |
+        | account/0d1e2f3a-4b5c-4d6e-8f7a-9b0c1d2e3f4a | the player "Alex Another" is added to the team "Australia"     |
+        | account/0d1e2f3a-4b5c-4d6e-8f7a-9b0c1d2e3f4a | the player "Sam Someone" of the team "Australia" is updated    |
+        | account/0d1e2f3a-4b5c-4d6e-8f7a-9b0c1d2e3f4a | the player "Sam Someone" of the team "Australia" is archived   |
+        | account/0d1e2f3a-4b5c-4d6e-8f7a-9b0c1d2e3f4a | the player "Sam Someone" of the team "Australia" is restored   |
+        | account/0d1e2f3a-4b5c-4d6e-8f7a-9b0c1d2e3f4a | the player "Sam Someone" of the team "Australia" is moved down |
+        | account/5f0c7a2e-3b1d-4c8e-9f6a-2d4b8e1c7a3f | the team "Scotland" is added                                   |
+        | account/5f0c7a2e-3b1d-4c8e-9f6a-2d4b8e1c7a3f | the team "Australia" is updated                                |
+        | account/5f0c7a2e-3b1d-4c8e-9f6a-2d4b8e1c7a3f | the team "Australia" is archived                               |
+        | account/5f0c7a2e-3b1d-4c8e-9f6a-2d4b8e1c7a3f | the team "Australia" is restored                               |
+        | account/5f0c7a2e-3b1d-4c8e-9f6a-2d4b8e1c7a3f | the team "England" is moved up                                 |
+        | account/5f0c7a2e-3b1d-4c8e-9f6a-2d4b8e1c7a3f | the player "Alex Another" is added to the team "Australia"     |
+        | account/5f0c7a2e-3b1d-4c8e-9f6a-2d4b8e1c7a3f | the player "Sam Someone" of the team "Australia" is updated    |
+        | account/5f0c7a2e-3b1d-4c8e-9f6a-2d4b8e1c7a3f | the player "Sam Someone" of the team "Australia" is archived   |
+        | account/5f0c7a2e-3b1d-4c8e-9f6a-2d4b8e1c7a3f | the player "Sam Someone" of the team "Australia" is restored   |
+        | account/5f0c7a2e-3b1d-4c8e-9f6a-2d4b8e1c7a3f | the player "Sam Someone" of the team "Australia" is moved down |
+
   Rule: Every manager can do anything to the tournament
 
     Scenario: A manager other than the one who created it can change it
