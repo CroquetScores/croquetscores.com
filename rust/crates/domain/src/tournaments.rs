@@ -3,8 +3,12 @@
 pub mod comment_id;
 pub mod commentary;
 pub mod commentary_id;
+pub mod competition;
+pub mod competition_game;
 pub mod competition_id;
 pub mod competition_in_tournament;
+pub mod competition_player;
+pub mod competition_player_id;
 pub mod competition_reference;
 pub mod competitions;
 pub mod free_slugs;
