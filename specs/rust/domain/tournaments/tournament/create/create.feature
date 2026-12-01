@@ -126,11 +126,15 @@ Feature: Creating a tournament
       When a tournament is created
       Then the tournament has no subtitle
 
-  Rule: A new tournament is not archived
+  Rule: A new tournament is not archived and has nobody and nothing in it
 
     Scenario: A new tournament is not archived
       When a tournament is created
       Then the tournament is not archived
+
+    Scenario: A new tournament has no players
+      When a tournament is created
+      Then the tournament has no players
 
   Rule: A tournament is played in a sport and a format its website's site offers
 

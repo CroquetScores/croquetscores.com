@@ -2,8 +2,8 @@ Feature: Who may write commentary on a tournament
 
   Anybody with an account may write commentary on a tournament: start a
   commentary, and then, as its writer, change its title and add, edit and
-  delete its comments (`start.feature`, `changeTitle.feature`,
-  `addComment.feature`). A commentary is kept by itself rather than as part
+  delete its comments (`start.feature`, `change_title.feature`,
+  `add_comment.feature`). A commentary is kept by itself rather than as part
   of the tournament, so writing it records nothing of the tournament's. But
   whether it may be written is the tournament's to say, since it knows
   whether it is archived: an archived tournament can only be restored

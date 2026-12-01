@@ -13,7 +13,7 @@ Feature: Only a tournament's managers change it
   exception: it can do anything a manager can, to every tournament. So, for
   one thing alone, is an account that holds the World Ranking Officer role,
   which may change any player's world ranking name
-  (`changeWorldRankingName.feature`) and nothing else.
+  (`change_world_ranking_name.feature`) and nothing else.
 
   Who is asking is what every event already records as its cause, so the
   tournament is told on every request, and asks it before anything else. A
@@ -35,6 +35,7 @@ Feature: Only a tournament's managers change it
     Given the account "account/123e4567-e89b-42d3-a456-426614174000"
     And the moment 1790416800000 milliseconds after the start of 1970
     And a stream where a tournament was created as "Spring Open"
+    And the player "Sam Someone" was added to it
     And the account "account/9b2f6a4e-1d3c-4e5f-8a7b-6c5d4e3f2a1b" was made a manager of it
     And the account "account/5f0c7a2e-3b1d-4c8e-9f6a-2d4b8e1c7a3f" was made a scorer of it
 
@@ -51,6 +52,12 @@ Feature: Only a tournament's managers change it
         | the tournament is updated                                                            |
         | somebody archives the tournament                                                     |
         | the tournament is restored                                                           |
+        | the player "Alex Another" is added                                                   |
+        | the player "Sam Someone" is updated                                                  |
+        | the player "Sam Someone" is archived                                                 |
+        | the player "Sam Someone" is restored                                                 |
+        | the player "Sam Someone" is moved up                                                 |
+        | the player "Sam Someone" is moved down                                               |
         | the account "account/0d1e2f3a-4b5c-4d6e-8f7a-9b0c1d2e3f4a" is made a manager         |
         | the account "account/9b2f6a4e-1d3c-4e5f-8a7b-6c5d4e3f2a1b" is taken off the managers |
         | the account "account/0d1e2f3a-4b5c-4d6e-8f7a-9b0c1d2e3f4a" is made a scorer          |
@@ -76,6 +83,12 @@ Feature: Only a tournament's managers change it
         | the tournament is updated                                                            |
         | somebody archives the tournament                                                     |
         | the tournament is restored                                                           |
+        | the player "Alex Another" is added                                                   |
+        | the player "Sam Someone" is updated                                                  |
+        | the player "Sam Someone" is archived                                                 |
+        | the player "Sam Someone" is restored                                                 |
+        | the player "Sam Someone" is moved up                                                 |
+        | the player "Sam Someone" is moved down                                               |
         | the account "account/0d1e2f3a-4b5c-4d6e-8f7a-9b0c1d2e3f4a" is made a manager         |
         | the account "account/9b2f6a4e-1d3c-4e5f-8a7b-6c5d4e3f2a1b" is taken off the managers |
         | the account "account/0d1e2f3a-4b5c-4d6e-8f7a-9b0c1d2e3f4a" is made a scorer          |
@@ -123,6 +136,12 @@ Feature: Only a tournament's managers change it
         | asking                                                                               |
         | the tournament is updated                                                            |
         | somebody archives the tournament                                                     |
+        | the player "Alex Another" is added                                                   |
+        | the player "Sam Someone" is updated                                                  |
+        | the player "Sam Someone" is archived                                                 |
+        | the player "Sam Someone" is restored                                                 |
+        | the player "Sam Someone" is moved up                                                 |
+        | the player "Sam Someone" is moved down                                               |
         | the account "account/0d1e2f3a-4b5c-4d6e-8f7a-9b0c1d2e3f4a" is made a manager         |
         | the account "account/9b2f6a4e-1d3c-4e5f-8a7b-6c5d4e3f2a1b" is taken off the managers |
         | the account "account/0d1e2f3a-4b5c-4d6e-8f7a-9b0c1d2e3f4a" is made a scorer          |

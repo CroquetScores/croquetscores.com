@@ -19,7 +19,7 @@ Feature: Changing what a tournament is
   as somebody else's.
 
   Whether a tournament is played by teams is in its format
-  (`TournamentFormat.feature`), and it decides what the tournament holds: a
+  (`tournament_format.feature`), and it decides what the tournament holds: a
   Standard tournament has players and blocks, knockouts and Swiss, and one
   played by teams has teams and tests (`addTeam.feature`, `addTest.feature`).
   So once a tournament holds any of them, archived ones counting, an update
@@ -292,6 +292,23 @@ Feature: Changing what a tournament is
       And the update plays it in the format "Eire Cup"
       When the tournament is updated
       Then the tournament is played in the format "Eire Cup"
+
+    Scenario: A Standard tournament with a player cannot be played by teams
+      Given a stream where a tournament was created in the format "Standard"
+      And the player "Sam Someone" was added to it
+      And the tournament is rebuilt from the stream
+      And the update plays it in the format "Teams"
+      When the tournament is updated
+      Then it is refused for breaking "Tournament.PlayedByTeamsFixed"
+
+    Scenario: A Standard tournament with an archived player cannot be played by teams
+      Given a stream where a tournament was created in the format "Standard"
+      And the player "Sam Someone" was added to it
+      And the player "Sam Someone" was archived
+      And the tournament is rebuilt from the stream
+      And the update plays it in the format "Teams"
+      When the tournament is updated
+      Then it is refused for breaking "Tournament.PlayedByTeamsFixed"
 
     Scenario: A tournament played by teams with no teams can be made Standard
       Given a stream where a tournament was created in the format "Teams"
