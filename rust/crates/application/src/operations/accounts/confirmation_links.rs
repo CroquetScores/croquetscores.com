@@ -26,15 +26,13 @@ use crate::links::{LinkPurpose, Links};
 /// link is judged.
 pub const CONFIRMATION_LINK_WORKS_FOR_HOURS: i64 = 24;
 
-/// What a confirmation link is worth: one that would confirm, with the account it names, so that
-/// whoever asked does not load it a second time to use it; or one of the codes confirming is
-/// refused with, since the page that shows the answer shows the same page for each however it came
-/// by it.
-#[derive(Debug)]
+/// What a confirmation link is worth. Named by the codes confirming is refused with, and one more
+/// for a link that would confirm, because the page that shows the answer shows the same page for
+/// each however it came by it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ConfirmationLinkWorth {
-    /// It would confirm the account it names. Boxed, since the answers that are not it carry
-    /// nothing, and an answer is handed back far more often than it is kept.
-    Works(Box<Account>),
+    /// It would confirm the account it names.
+    Works,
     /// It has stopped working, and a new one can be asked for.
     Expired,
     /// It was not made here, was made for something else, or names an account that cannot be
@@ -47,12 +45,60 @@ pub enum ConfirmationLinkWorth {
 impl ConfirmationLinkWorth {
     /// The code of the answer.
     #[must_use]
-    pub fn code(&self) -> &'static str {
+    pub fn code(self) -> &'static str {
         match self {
-            Self::Works(_) => "Link.Works",
+            Self::Works => "Link.Works",
             Self::Expired => "Link.Expired",
             Self::NoLongerWorks => "Link.NoLongerWorks",
             Self::AlreadyConfirmed => "Account.AlreadyConfirmed",
+        }
+    }
+}
+
+/// Why a link would not confirm: every worth but working, so that a link judged not to work cannot
+/// be said to.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ConfirmationLinkRefusal {
+    /// It has stopped working, and a new one can be asked for.
+    Expired,
+    /// It was not made here, was made for something else, or names an account that cannot be
+    /// confirmed.
+    NoLongerWorks,
+    /// The account it names is confirmed already.
+    AlreadyConfirmed,
+}
+
+impl ConfirmationLinkRefusal {
+    /// What a link refused for this is worth.
+    #[must_use]
+    pub fn worth(self) -> ConfirmationLinkWorth {
+        match self {
+            Self::Expired => ConfirmationLinkWorth::Expired,
+            Self::NoLongerWorks => ConfirmationLinkWorth::NoLongerWorks,
+            Self::AlreadyConfirmed => ConfirmationLinkWorth::AlreadyConfirmed,
+        }
+    }
+}
+
+/// What a link was judged to be worth, and the account it names where that account is one a
+/// confirmation could still be kept against, so that whoever asked does not load it a second time
+/// to use it.
+#[derive(Debug)]
+pub enum ConfirmationLinkJudged {
+    /// It would confirm the account it names. Boxed, since the answers that are not it carry
+    /// nothing.
+    Works(Box<Account>),
+    /// It would not, for the reason given.
+    WorksNot(ConfirmationLinkRefusal),
+}
+
+impl ConfirmationLinkJudged {
+    /// What the link is worth.
+    #[must_use]
+    pub fn worth(&self) -> ConfirmationLinkWorth {
+        match self {
+            Self::Works(_) => ConfirmationLinkWorth::Works,
+            Self::WorksNot(refusal) => refusal.worth(),
         }
     }
 }
@@ -72,21 +118,29 @@ pub async fn worth_of_confirmation_link<E: EventStore<Event = Event>>(
     accounts: &AggregateRepository<AccountState, E>,
     link: &str,
     at: ReadOnlyDate,
-) -> Result<ConfirmationLinkWorth, Failure> {
+) -> Result<ConfirmationLinkJudged, Failure> {
     let Some(carried) = links.read(link) else {
-        return Ok(ConfirmationLinkWorth::NoLongerWorks);
+        return Ok(ConfirmationLinkJudged::WorksNot(
+            ConfirmationLinkRefusal::NoLongerWorks,
+        ));
     };
     if carried.purpose != LinkPurpose::ConfirmEmailAddress {
-        return Ok(ConfirmationLinkWorth::NoLongerWorks);
+        return Ok(ConfirmationLinkJudged::WorksNot(
+            ConfirmationLinkRefusal::NoLongerWorks,
+        ));
     }
 
     // An account the link names and the store has never heard of is a link nobody here made for
     // anything that exists.
     let Some(account) = accounts.load(&carried.account).await? else {
-        return Ok(ConfirmationLinkWorth::NoLongerWorks);
+        return Ok(ConfirmationLinkJudged::WorksNot(
+            ConfirmationLinkRefusal::NoLongerWorks,
+        ));
     };
     if account.forgotten() {
-        return Ok(ConfirmationLinkWorth::NoLongerWorks);
+        return Ok(ConfirmationLinkJudged::WorksNot(
+            ConfirmationLinkRefusal::NoLongerWorks,
+        ));
     }
 
     // Asked here rather than of the account, because the account says nothing about it: confirming
@@ -94,12 +148,16 @@ pub async fn worth_of_confirmation_link<E: EventStore<Event = Event>>(
     // would be answered as though it had confirmed the address, under a name and a password thrown
     // away.
     if account.confirmed() {
-        return Ok(ConfirmationLinkWorth::AlreadyConfirmed);
+        return Ok(ConfirmationLinkJudged::WorksNot(
+            ConfirmationLinkRefusal::AlreadyConfirmed,
+        ));
     }
 
     if carried.works_until < at {
-        return Ok(ConfirmationLinkWorth::Expired);
+        return Ok(ConfirmationLinkJudged::WorksNot(
+            ConfirmationLinkRefusal::Expired,
+        ));
     }
 
-    Ok(ConfirmationLinkWorth::Works(Box::new(account)))
+    Ok(ConfirmationLinkJudged::Works(Box::new(account)))
 }

@@ -1,9 +1,10 @@
-// The steps of confirming an account's email address, over the world of what keeps accounts and
-// registering's steps: confirming's handler is put in the mediator registering stood up, beside
-// registering's, over the same accounts, links and validation, with a password hasher, the
-// requests already handled, the unit of work for the transactions it runs, and a breached password
-// check the scenario fills. The link is read out of the email the queue holds, as a reader reads it
-// out of their mail. Included by the steps of confirming.
+// The steps of confirming an account's email address, and of asking what a link to confirm one is
+// worth, over the world of what keeps accounts and registering's steps: confirming's handler, and
+// asking's, are put in the mediator registering stood up, beside registering's, over the same
+// accounts, links and validation, with a password hasher, the requests already handled, the unit of
+// work for the transactions confirming runs and asking is asked in, and a breached password check
+// the scenario fills. The link is read out of the email the queue holds, as a reader reads it out
+// of their mail. Included by the steps of confirming and of asking.
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
@@ -19,6 +20,9 @@ use croquetscores_application::moments::{AN_HOUR, shifted_by};
 use croquetscores_application::operations::accounts::confirm_email_address::{
     ConfirmEmailAddress, ConfirmEmailAddressHandler, ConfirmEmailAddressValidator, ConfirmingWith,
 };
+use croquetscores_application::operations::accounts::what_a_confirmation_link_is_worth::{
+    WhatAConfirmationLinkIsWorth, WhatAConfirmationLinkIsWorthHandler,
+};
 use croquetscores_application::projecting_event_store::ProjectingEventStore;
 use croquetscores_application::transactions::Transactions;
 use croquetscores_application::validation_behaviour::broken_by;
@@ -28,6 +32,7 @@ use croquetscores_domain::tournaments::value_objects::website::Website;
 use croquetscores_infrastructure::argon2_password_hasher::Argon2PasswordHasher;
 use croquetscores_infrastructure::argon2id::Argon2id;
 use croquetscores_infrastructure::postgres_handled_requests::PostgresHandledRequests;
+use croquetscores_infrastructure::read_only_transaction_behaviour::ReadOnlyTransactionBehaviour;
 use cucumber::{given, then, when};
 
 use crate::accounts::{Accounts, Building, Pairing, Store, code_of, wait_for_the_other};
@@ -200,12 +205,13 @@ fn the_applications_confirming(world: &mut Accounts) {
             Account::from_stream(id, events).map_err(|failure| failure.code().into())
         },
     ));
+    let worth = WhatAConfirmationLinkIsWorthHandler::new(Arc::clone(&accounts), world.links());
     let handler = ConfirmEmailAddressHandler::new(ConfirmingWith {
         accounts,
         links: world.links(),
         passwords: Arc::new(Argon2PasswordHasher::over(Arc::new(Argon2id::default()))),
         handled: Arc::new(PostgresHandledRequests::new(Arc::clone(&unit_of_work))),
-        transactions: unit_of_work as Arc<dyn Transactions>,
+        transactions: Arc::clone(&unit_of_work) as Arc<dyn Transactions>,
         breached: Arc::clone(&world.breaches) as _,
     });
     world
@@ -214,12 +220,14 @@ fn the_applications_confirming(world: &mut Accounts) {
         .expect("The application's registering has not been stood up.")
         .register_command(ConfirmEmailAddressValidator)
         .expect("registered");
-    world
+    let mediator = world
         .mediator
         .as_mut()
-        .expect("The application's registering has not been stood up.")
-        .handle_command(handler)
-        .expect("registered");
+        .expect("The application's registering has not been stood up.");
+    mediator.handle_command(handler).expect("registered");
+    // Asked in a read-only transaction, as every query is.
+    mediator.add_query_behaviour(ReadOnlyTransactionBehaviour::new(unit_of_work));
+    mediator.handle_query(worth).expect("registered");
 }
 
 // What registering left to be confirmed ------------------------------------------------------
@@ -290,6 +298,45 @@ async fn a_link_to_forget(world: &mut Accounts, address: String) {
         )
         .expect("a link");
     world.confirmations.link_in_hand = Some(link);
+}
+
+#[given(expr = "the link emailed to {string} is taken out of it")]
+async fn the_link_is_taken_out(world: &mut Accounts, address: String) {
+    let link = world.link_emailed_to(&address, None).await;
+    world.confirmations.link_in_hand = Some(link);
+}
+
+// Asking what it is worth -------------------------------------------------------------------------
+
+#[given(expr = "what that link is worth has been asked")]
+#[when(expr = "what that link is worth is asked")]
+async fn what_it_is_worth(world: &mut Accounts) {
+    let link = world
+        .confirmations
+        .link_in_hand
+        .clone()
+        .expect("The scenario has hold of no link.");
+    let query = WhatAConfirmationLinkIsWorth {
+        link,
+        followed_at: world.moment(),
+    };
+    let worth = world.mediator().query(query).await.expect("an answer");
+    world.confirmations.worths.push(worth.code().to_owned());
+}
+
+#[then(expr = "the link is worth {string}")]
+fn the_link_is_worth(world: &mut Accounts, worth: String) {
+    assert_eq!(
+        world.confirmations.worths.last().map(String::as_str),
+        Some(worth.as_str())
+    );
+}
+
+#[then(expr = "both askings answer the same")]
+fn both_answer_the_same(world: &mut Accounts) {
+    let worths = &world.confirmations.worths;
+    assert_eq!(worths.len(), 2, "{} answers came back.", worths.len());
+    assert_eq!(worths[0], worths[1]);
 }
 
 // Building one ---------------------------------------------------------------------------------
