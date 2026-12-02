@@ -3,6 +3,7 @@
 //! here is carried out the same whatever is in front of it.
 
 pub mod aggregate_repository;
+pub mod api_keys;
 pub mod behaviour;
 pub mod breached_passwords;
 pub mod broken_rule;

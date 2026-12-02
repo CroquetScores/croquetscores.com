@@ -40,6 +40,11 @@ path = "../../../specs/rust/infrastructure/argon2_password_hasher.steps.rs"
 harness = false
 
 [[test]]
+name = "crypto_api_keys"
+path = "../../../specs/rust/infrastructure/crypto_api_keys.steps.rs"
+harness = false
+
+[[test]]
 name = "have_i_been_pwned_passwords"
 path = "../../../specs/rust/infrastructure/have_i_been_pwned_passwords.steps.rs"
 harness = false
@@ -147,6 +152,11 @@ harness = false
 [[test]]
 name = "remove_role"
 path = "../../../specs/rust/application/operations/accounts/remove_role.steps.rs"
+harness = false
+
+[[test]]
+name = "create_api_key"
+path = "../../../specs/rust/application/operations/accounts/create_api_key.steps.rs"
 harness = false
 
 [[test]]
