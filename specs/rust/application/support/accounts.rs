@@ -320,6 +320,14 @@ pub struct Accounts {
     pub role_from: Option<String>,
     pub takings: Opaque<Vec<croquetscores_application::operations::accounts::remove_role::RemoveRole>>,
     pub listed: Option<Vec<croquetscores_application::operations::accounts::accounts_with_role::AccountWithRole>>,
+    // Making API keys', in support/making_api_keys.rs: what the next key is given, the keys made,
+    // by their ids, and the keys the last listing answered with.
+    pub key_label: Option<String>,
+    pub key_scope: Option<String>,
+    pub key_tournament: Option<String>,
+    // Not shown when the world is, since a key is a way in.
+    pub keys_made: Opaque<Vec<(String, String)>>,
+    pub keys_listed: Option<Vec<croquetscores_application::operations::accounts::api_keys_of_account::ApiKeyShown>>,
     // Finding a profile's, in support/finding_profiles.rs: what the last asking answered.
     pub profile: Option<Option<croquetscores_application::operations::accounts::account_profile::Profile>>,
     // Signing in with Google's, in support/signing_in_with_google.rs: what Google says about the

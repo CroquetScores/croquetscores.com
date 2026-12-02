@@ -9,6 +9,7 @@ pub mod accounts_by_google_account;
 pub mod accounts_by_role;
 pub mod argon2_password_hasher;
 pub mod argon2id;
+pub mod crypto_api_keys;
 pub mod event_registry;
 pub mod have_i_been_pwned_passwords;
 pub mod imported_password_hasher;

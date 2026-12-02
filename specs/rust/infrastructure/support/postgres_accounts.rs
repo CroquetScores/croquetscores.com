@@ -21,6 +21,7 @@ use croquetscores_application::operations::accounts::accounts_by_address::{
 };
 use croquetscores_application::operations::accounts::accounts_with_role::AccountsWithRoleHandler;
 use croquetscores_application::operations::accounts::add_role::{AddRoleHandler, AddRoleValidator};
+use croquetscores_application::operations::accounts::api_keys_of_account::ApiKeysOfAccountHandler;
 use croquetscores_application::operations::accounts::ask_to_change_email_address::{
     AskToChangeEmailAddressHandler, AskToChangeEmailAddressValidator, AskingToMoveWith,
 };
@@ -38,6 +39,9 @@ use croquetscores_application::operations::accounts::change_password::{
 };
 use croquetscores_application::operations::accounts::confirm_email_address::{
     ConfirmEmailAddressHandler, ConfirmEmailAddressValidator, ConfirmingWith,
+};
+use croquetscores_application::operations::accounts::create_api_key::{
+    CreateApiKeyHandler, CreateApiKeyValidator,
 };
 use croquetscores_application::operations::accounts::register_account::{
     RegisterAccountHandler, RegisterAccountValidator, RegisteringWith,
@@ -69,6 +73,7 @@ use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_infrastructure::accounts_by_email_address::AccountsByEmailAddress;
 use croquetscores_infrastructure::argon2_password_hasher::Argon2PasswordHasher;
 use croquetscores_infrastructure::argon2id::Argon2id;
+use croquetscores_infrastructure::crypto_api_keys::CryptoApiKeys;
 use croquetscores_infrastructure::imported_password_hasher::{IMPORTED, ImportedPasswordHasher};
 use croquetscores_infrastructure::old_site_password_hasher::OldSitePasswordHasher;
 use croquetscores_infrastructure::postgres_emails_written::PostgresEmailsWritten;
@@ -755,5 +760,25 @@ async fn the_applications_accounts(world: &mut Accounts) {
         .expect("registered");
     validation(world, "giving a role")
         .register_command(AddRoleValidator)
+        .expect("registered");
+}
+
+// Making keys, with the keys the site makes, and listing an account's keys, asked in a read-only
+// transaction, as every query is.
+#[given(expr = "the application's creating of API keys")]
+async fn the_applications_creating_of_api_keys(world: &mut Accounts) {
+    let postgres = stood_up(world).await;
+    let accounts = PostgresAccounts::accounts(postgres.projecting());
+    let making = CreateApiKeyHandler::new(Arc::clone(&accounts), Arc::new(CryptoApiKeys));
+    let mediator = a_mediator(world, &postgres);
+    mediator.handle_command(making).expect("registered");
+    mediator.add_query_behaviour(ReadOnlyTransactionBehaviour::new(Arc::clone(
+        &postgres.kept.unit_of_work,
+    )));
+    mediator
+        .handle_query(ApiKeysOfAccountHandler::new(accounts))
+        .expect("registered");
+    validation(world, "making a key")
+        .register_command(CreateApiKeyValidator)
         .expect("registered");
 }
