@@ -19,12 +19,10 @@ use croquetscores_application::validation_behaviour::broken_by;
 use croquetscores_domain::accounts::account::{Account, AccountId};
 use croquetscores_domain::events::Event;
 use croquetscores_domain::tournaments::value_objects::website::Website;
-use croquetscores_infrastructure::argon2id::Argon2id;
-use croquetscores_infrastructure::imported_password_hasher::ImportedPasswordHasher;
 use croquetscores_infrastructure::postgres_handled_requests::PostgresHandledRequests;
 use cucumber::{given, then, when};
 
-use crate::accounts::{Accounts, Opaque, Setting, SigningIn, a_key, code_of};
+use crate::accounts::{Accounts, Setting, a_key, code_of};
 
 impl Accounts {
     fn link_in_hand(&self) -> String {
@@ -77,17 +75,7 @@ impl Accounts {
 async fn the_applications_setting(world: &mut Accounts) {
     world.ensure().await;
     let unit_of_work = world.unit_of_work();
-    if world.signing_in.is_none() {
-        let argon2 = Arc::new(Argon2id::default());
-        let hasher = Arc::new(ImportedPasswordHasher::new(Arc::clone(&argon2), None));
-        hasher.prepare().await.expect("prepared");
-        world.signing_in = Some(Opaque(SigningIn {
-            argon2,
-            hasher,
-            while_checking: Arc::default(),
-        }));
-    }
-    let passwords = Arc::clone(&world.signing_in.as_ref().expect("a hasher").0.hasher);
+    let passwords = crate::signing_in::the_application_hasher(world).await;
     let handler = SetNewPasswordHandler::new(SettingWith {
         // Its loads taken in pairs once the scenario says so, so that two settings sent at once
         // have both read the account before either goes on, in the reading and in the writing.
