@@ -190,6 +190,11 @@ path = "../../../specs/rust/application/operations/accounts/forget_account.steps
 harness = false
 
 [[test]]
+name = "report_unreachable_service"
+path = "../../../specs/rust/application/operations/accounts/report_unreachable_service.steps.rs"
+harness = false
+
+[[test]]
 name = "change_email_address"
 path = "../../../specs/rust/application/operations/accounts/change_email_address.steps.rs"
 harness = false

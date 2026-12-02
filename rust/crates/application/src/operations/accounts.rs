@@ -24,6 +24,7 @@ pub mod identify_api_key;
 pub mod moving_links;
 pub mod register_account;
 pub mod remove_role;
+pub mod report_unreachable_service;
 pub mod reset_password;
 pub mod revoke_api_key;
 pub mod role_operations;

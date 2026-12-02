@@ -62,6 +62,8 @@ pub struct SeenEmail {
     pub link_works_until: Option<ReadOnlyDate>,
     // Whether sending it has been given up, which leaves it kept a while but not waiting to be sent.
     pub given_up: bool,
+    // What fills it, where it can be opened.
+    pub fill: std::collections::BTreeMap<String, String>,
 }
 
 // What keeps the accounts, as the scenarios ask it: each asking is a request of its own, as a
