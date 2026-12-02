@@ -1,5 +1,5 @@
-//! Links to set a new password: what asking to set a password sends. Asking for a way back in will
-//! send them too, and setting a new password will judge them here, as confirming's are judged in
+//! Links to set a new password: what asking to set a password and asking for a way back in send.
+//! Setting a new password will judge them here, as confirming's are judged in
 //! confirmation_links.rs.
 
 /// How long a link to set a new password works, in hours. An hour, where confirming's work for a
