@@ -22,3 +22,26 @@ pub trait ReservesAddress: Send + Sync + 'static {
         account: &AccountId,
     ) -> Result<AccountId, Failure>;
 }
+
+/// Finds the account an email address belongs to.
+#[async_trait]
+pub trait FindsAccountByAddress: Send + Sync + 'static {
+    /// The account `address` belongs to, where it has one: an account forgotten has none.
+    ///
+    /// # Errors
+    ///
+    /// The read model's own failure.
+    async fn find(&self, address: &EmailAddress) -> Result<Option<AccountId>, Failure>;
+}
+
+/// Holds an account for the rest of the request.
+#[async_trait]
+pub trait HoldsAccount: Send + Sync + 'static {
+    /// Holds `account` until the request is kept, so that whatever else is done to it at once
+    /// waits its turn.
+    ///
+    /// # Errors
+    ///
+    /// The read model's own failure.
+    async fn hold(&self, account: &AccountId) -> Result<(), Failure>;
+}

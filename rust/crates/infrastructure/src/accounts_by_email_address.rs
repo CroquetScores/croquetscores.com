@@ -331,3 +331,21 @@ impl croquetscores_application::operations::accounts::accounts_by_address::Reser
         Self::reserve(self, address, account).await
     }
 }
+
+#[async_trait]
+impl croquetscores_application::operations::accounts::accounts_by_address::FindsAccountByAddress
+    for AccountsByEmailAddress
+{
+    async fn find(&self, address: &EmailAddress) -> Result<Option<AccountId>, Failure> {
+        Self::find(self, address).await
+    }
+}
+
+#[async_trait]
+impl croquetscores_application::operations::accounts::accounts_by_address::HoldsAccount
+    for AccountsByEmailAddress
+{
+    async fn hold(&self, account: &AccountId) -> Result<(), Failure> {
+        Self::hold(self, account).await
+    }
+}

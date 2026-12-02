@@ -11,7 +11,6 @@ use argon2::password_hash::PasswordHasher as _;
 use argon2::password_hash::phc::PasswordHash;
 use argon2::{Algorithm, Argon2, Params, Version};
 use croquetscores_application::password_hasher::{PasswordCheck, PasswordHasher};
-use croquetscores_domain::accounts::account::AccountId;
 use croquetscores_domain::refused::Refused;
 use croquetscores_infrastructure::argon2_password_hasher::Argon2PasswordHasher;
 use croquetscores_infrastructure::argon2id::Argon2id;
@@ -30,9 +29,10 @@ fn as_letter_then_accent(password: &str) -> String {
     password.nfd().collect()
 }
 
-/// The site-wide salt the scenarios' old hashes were made with: made up for them, so that the real
-/// one stays out of the repository.
-const SCENARIOS_SITE_SALT: &str = "{00000000-5CE4-4A10-8000-000000000001}";
+#[path = "old_site.rs"]
+mod old_site;
+
+use old_site::{SCENARIOS_SITE_SALT, old_hash_of};
 
 // The hasher a scenario asked for: the application's, or today's alone.
 #[derive(Debug)]
@@ -397,18 +397,6 @@ fn should_be_made_again(world: &mut Hashing) {
 }
 
 // The old site's hashes, imported ---------------------------------------------
-
-// The old site's hash of a password, made as the old site made one: a salt of its own, sixteen
-// bytes taken from a fresh id's, and the two kept together in 52 characters.
-fn old_hash_of(password: &str) -> String {
-    use base64::Engine as _;
-    let id = AccountId::mint();
-    let bytes = hex::decode(id.uuid().replace('-', "")).expect("a uuid is hex");
-    let salt = base64::engine::general_purpose::STANDARD.encode(bytes);
-    let old_site = OldSitePasswordHasher::new(Some(SCENARIOS_SITE_SALT)).expect("a salt");
-    let hash = old_site.hash_of(password, &salt);
-    format!("{}{hash}{}", &salt[..4], &salt[4..])
-}
 
 #[given(expr = "the old site's hash of {string}")]
 fn the_old_hash_of(world: &mut Hashing, password: String) {

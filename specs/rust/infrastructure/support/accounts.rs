@@ -169,6 +169,17 @@ pub struct Pairing {
     pub left: std::sync::atomic::AtomicUsize,
 }
 
+// Something done to an account while a password is checked, in a request of its own.
+pub type WhileChecking = std::pin::Pin<Box<dyn std::future::Future<Output = ()> + Send + 'static>>;
+
+// What signing in checks and hashes its passwords with.
+pub struct SigningIn {
+    // Counts every check, real ones and those against no hash alike.
+    pub argon2: Arc<croquetscores_infrastructure::argon2id::Argon2id>,
+    pub hasher: Arc<croquetscores_infrastructure::imported_password_hasher::ImportedPasswordHasher>,
+    pub while_checking: Arc<Mutex<Option<WhileChecking>>>,
+}
+
 // A confirmation a scenario is building, before it is submitted. The request id is minted once, so
 // that submitting the same confirmation again submits the same id, which is the whole of what
 // "again" means.
@@ -290,6 +301,14 @@ pub struct Accounts {
     pub validation: Option<croquetscores_application::validation_behaviour::ValidationBehaviour>,
     pub breaches: Arc<KnownBreaches>,
     pub confirmations: Confirmations,
+    // Signing in's, in support/signing_in.rs: what checks and hashes its passwords, the argon2
+    // counting every check among them, and what is done while the next password is checked; the
+    // signings in waiting to be sent at once; and the account each signing in was answered with,
+    // or nothing where it was refused.
+    pub signing_in: Option<Opaque<SigningIn>>,
+    pub waiting: Vec<(String, String)>,
+    pub answers: Vec<Option<AccountId>>,
+    pub old_site_passwords: Vec<(String, String)>,
 }
 
 impl Accounts {
