@@ -187,7 +187,7 @@ impl<E: EventStore<Event = Event>> SignInWithGoogleHandler<E> {
 /// click, take turns with it rather than each changing it from where it stood before any began.
 ///
 /// An account made or confirmed here is given no password: its owner signs in with Google, and sets
-/// one of their own, if they want one, by asking for a way back in.
+/// one of their own, if they want one, by asking to set a password.
 #[async_trait]
 impl<E: EventStore<Event = Event>> CommandHandler for SignInWithGoogleHandler<E> {
     type Command = SignInWithGoogle;
