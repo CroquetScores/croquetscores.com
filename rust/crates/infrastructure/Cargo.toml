@@ -170,6 +170,11 @@ path = "../../../specs/rust/application/operations/accounts/identify_api_key.ste
 harness = false
 
 [[test]]
+name = "change_api_key_limits"
+path = "../../../specs/rust/application/operations/accounts/change_api_key_limits.steps.rs"
+harness = false
+
+[[test]]
 name = "change_email_address"
 path = "../../../specs/rust/application/operations/accounts/change_email_address.steps.rs"
 harness = false

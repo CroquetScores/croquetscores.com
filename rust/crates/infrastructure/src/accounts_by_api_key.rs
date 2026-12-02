@@ -189,4 +189,15 @@ impl FindsApiKeys for AccountsByApiKey {
         })
         .transpose()
     }
+
+    async fn account_of(&self, key_id: &str) -> Result<Option<AccountId>, Failure> {
+        let account: Option<String> =
+            sqlx::query_scalar("select account_id from accounts_by_api_key where key_id = $1")
+                .bind(key_id)
+                .fetch_optional(self.unit_of_work.connection()?.get())
+                .await?;
+        account
+            .map(|account| AccountId::read(&account).map_err(|failure| failure.code().into()))
+            .transpose()
+    }
 }

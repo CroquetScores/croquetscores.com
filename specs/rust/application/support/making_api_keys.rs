@@ -247,6 +247,15 @@ fn made_at(world: &mut Accounts, at: String) {
     );
 }
 
+#[then(expr = "the second key may make {int} requests a minute")]
+fn second_per_minute(world: &mut Accounts, count: u32) {
+    let second = world
+        .keys_listed()
+        .get(1)
+        .expect("No second key was listed.");
+    assert!((second.per_minute - f64::from(count)).abs() < f64::EPSILON);
+}
+
 #[then(expr = "the first key is not revoked")]
 fn not_revoked(world: &mut Accounts) {
     assert!(!world.first_key().revoked);

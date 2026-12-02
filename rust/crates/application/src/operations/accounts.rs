@@ -8,6 +8,7 @@ pub mod api_key_operations;
 pub mod api_keys_of_account;
 pub mod ask_to_change_email_address;
 pub mod ask_to_set_password;
+pub mod change_api_key_limits;
 pub mod change_email_address;
 pub mod change_name;
 pub mod change_password;
