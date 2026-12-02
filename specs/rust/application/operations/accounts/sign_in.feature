@@ -171,12 +171,24 @@ Feature: Signing in with an email address and a password
 
     These are sent for real at once, each in a transaction of its own, and
     several of them, so that they meet rather than happening to arrive one
-    after another. Signings in with a password and with Google at once are
-    specified with signing in with Google, once it is here to send.
+    after another.
 
     Scenario: Signings in with a password at once are each answered with the account
       Given "someone@example.com" has an account, confirmed
       And the password of the account for "someone@example.com" is "correct horse battery staple"
       And 5 signings in as "someone@example.com" with the password "correct horse battery staple"
+      When they are sent at once
+      Then each of them is answered with the account for "someone@example.com"
+
+    Scenario: Signings in with a password and with Google at once are each answered with the account
+      Given "someone@example.com" has an account, confirmed
+      And the password of the account for "someone@example.com" is "correct horse battery staple"
+      And the account for "someone@example.com" was linked to the Google account "google-subject-1"
+      And Google knows the reader as "google-subject-1"
+      And Google gives the email address "someone@example.com"
+      And Google has verified the email address
+      And Google calls the reader "Sam Someone"
+      And 3 signings in as "someone@example.com" with the password "correct horse battery staple"
+      And 3 signings in with Google
       When they are sent at once
       Then each of them is answered with the account for "someone@example.com"

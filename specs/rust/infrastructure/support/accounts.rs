@@ -169,8 +169,45 @@ pub struct Pairing {
     pub left: std::sync::atomic::AtomicUsize,
 }
 
+// What Google says about the reader, as the scenario has told it.
+#[derive(Debug, Default, Clone)]
+pub struct Google {
+    pub subject: String,
+    pub email_address: String,
+    pub verified: bool,
+    pub name: Option<String>,
+}
+
+// What the next finding of a Google account does besides finding it.
+pub enum GoogleFinding {
+    // Finds nothing, as a finding that looked before another signing in had linked it would.
+    TooEarly,
+    // Finds the account, then has this done to it before the signing in goes on.
+    ThenMeanwhile(WhileChecking),
+}
+
+impl fmt::Debug for GoogleFinding {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str(match self {
+            Self::TooEarly => "TooEarly",
+            Self::ThenMeanwhile(_) => "ThenMeanwhile",
+        })
+    }
+}
+
 // Something done to an account while a password is checked, in a request of its own.
 pub type WhileChecking = std::pin::Pin<Box<dyn std::future::Future<Output = ()> + Send + 'static>>;
+
+// Does `done` in a task of its own and waits for it, but no more than ten seconds. What it does
+// may wait on a lock the request it is done during holds, while that request waits for it, and
+// nothing would ever end that: so a scenario fails rather than hangs.
+pub async fn done_meanwhile(done: WhileChecking) -> Result<(), Failure> {
+    tokio::time::timeout(std::time::Duration::from_secs(10), tokio::spawn(done))
+        .await
+        .map_err(|_| "What was done meanwhile waited on the request it was done during.")?
+        .map_err(|failure| format!("What was done meanwhile failed: {failure}"))?;
+    Ok(())
+}
 
 // What signing in checks and hashes its passwords with.
 pub struct SigningIn {
@@ -217,6 +254,23 @@ struct Shared(Arc<AccountsByEmailAddress>);
 
 #[async_trait]
 impl Projection<Event> for Shared {
+    async fn project(
+        &self,
+        stream: &str,
+        first_event: u64,
+        events: &[Event],
+    ) -> Result<(), Failure> {
+        self.0.project(stream, first_event, events).await
+    }
+}
+
+// The Google accounts' read model, shared the same way.
+struct SharedGoogle(
+    Arc<croquetscores_infrastructure::accounts_by_google_account::AccountsByGoogleAccount>,
+);
+
+#[async_trait]
+impl Projection<Event> for SharedGoogle {
     async fn project(
         &self,
         stream: &str,
@@ -309,6 +363,21 @@ pub struct Accounts {
     pub waiting: Vec<(String, String)>,
     pub answers: Vec<Option<AccountId>>,
     pub old_site_passwords: Vec<(String, String)>,
+    // Signing in with Google's, in support/signing_in_with_google.rs: the accounts found by their
+    // Google account, what Google says about the reader, how many signings in with Google wait to
+    // be sent at once, and what the next finding of a Google account does besides.
+    pub by_google: Option<
+        Arc<croquetscores_infrastructure::accounts_by_google_account::AccountsByGoogleAccount>,
+    >,
+    pub google: Google,
+    pub google_waiting: usize,
+    pub google_finding: Arc<Mutex<Option<GoogleFinding>>>,
+    // The read model of accounts_by_google_account.feature, with the key it names.
+    pub keyed_google: Option<
+        Opaque<
+            Arc<croquetscores_infrastructure::accounts_by_google_account::AccountsByGoogleAccount>,
+        >,
+    >,
 }
 
 impl Accounts {
@@ -341,7 +410,16 @@ impl Accounts {
         }
         let database = ScenarioDatabase::create().await;
         let unit_of_work = Arc::new(UnitOfWork::new(database.pool()));
-        let hasher = Arc::new(KeyedEmailAddressHasher::new(&a_key()));
+        // One key for addresses and Google accounts, as the site has, each hashing what it hashes
+        // with a prefix of its own.
+        let address_key = a_key();
+        let hasher = Arc::new(KeyedEmailAddressHasher::new(&address_key));
+        self.by_google = Some(Arc::new(
+            croquetscores_infrastructure::accounts_by_google_account::AccountsByGoogleAccount::new(
+                Arc::clone(&unit_of_work),
+                &address_key,
+            ),
+        ));
         self.by_address = Some(Arc::new(AccountsByEmailAddress::new(
             Arc::clone(&unit_of_work),
             Arc::clone(&hasher) as Arc<dyn EmailAddressHasher>,
@@ -370,7 +448,12 @@ impl Accounts {
         ));
         let projecting = Arc::new(ProjectingEventStore::new(
             PostgresEventStore::sealed(Arc::clone(&unit_of_work), SiteEvents, sealing),
-            vec![Box::new(Shared(self.by_address()))],
+            vec![
+                Box::new(Shared(self.by_address())),
+                Box::new(SharedGoogle(Arc::clone(
+                    self.by_google.as_ref().expect("Nothing keeps accounts."),
+                ))),
+            ],
         ));
         let queue = Arc::new(PostgresEmailQueue::new(
             unit_of_work,

@@ -43,7 +43,7 @@ impl PasswordHasher for Interrupting {
     async fn check(&self, password: &str, hash: Option<&str>) -> Result<PasswordCheck, Failure> {
         let done = self.while_checking.lock().expect("what is done").take();
         if let Some(done) = done {
-            tokio::spawn(done).await.expect("done");
+            crate::accounts::done_meanwhile(done).await?;
         }
         self.hasher.check(password, hash).await
     }
@@ -80,6 +80,17 @@ impl Accounts {
         address: &str,
         change: impl FnOnce(&mut Account, croquetscores_domain::read_only_date::ReadOnlyDate),
     ) {
+        let done = self.changed_later(address, change).await;
+        *self.while_checking().lock().expect("what is done") = Some(done);
+    }
+
+    // `change` made to the account at `address`, to be kept later in a request of its own, as a
+    // request that reached it in the meantime would keep it.
+    pub async fn changed_later(
+        &mut self,
+        address: &str,
+        change: impl FnOnce(&mut Account, croquetscores_domain::read_only_date::ReadOnlyDate),
+    ) -> WhileChecking {
         let mut account = self.the_account_at(address).await;
         change(&mut account, self.moment());
         let id = account.id().clone();
@@ -87,7 +98,7 @@ impl Accounts {
         let events = account.recorded().to_vec();
         let unit_of_work = self.unit_of_work();
         let projecting = Arc::clone(&self.keeping().projecting);
-        *self.while_checking().lock().expect("what is done") = Some(Box::pin(async move {
+        Box::pin(async move {
             unit_of_work
                 .in_transaction(|| async {
                     projecting
@@ -96,7 +107,7 @@ impl Accounts {
                 })
                 .await
                 .expect("kept");
-        }));
+        })
     }
 
     fn argon2(&self) -> Arc<Argon2id> {
@@ -115,7 +126,7 @@ impl Accounts {
     }
 
     // Kept for the scenario to look at: the account answered with, or the code it was refused with.
-    fn signed_in(&mut self, outcome: Result<AccountId, Failure>) {
+    pub fn signed_in(&mut self, outcome: Result<AccountId, Failure>) {
         match outcome {
             Ok(id) => {
                 self.failure = None;
@@ -128,7 +139,7 @@ impl Accounts {
         }
     }
 
-    async fn the_account_at(&self, address: &str) -> Account {
+    pub async fn the_account_at(&self, address: &str) -> Account {
         self.account_at(address)
             .await
             .unwrap_or_else(|| panic!("There is no account for {address}."))
@@ -136,6 +147,7 @@ impl Accounts {
 }
 
 #[given(expr = "the application's signing in")]
+#[given(expr = "the application's signing in with Google")]
 async fn the_applications_signing_in(world: &mut Accounts) {
     world.ensure().await;
     let unit_of_work = world.unit_of_work();
@@ -164,6 +176,10 @@ async fn the_applications_signing_in(world: &mut Accounts) {
     let mut mediator = Mediator::default();
     mediator.add_command_behaviour(TransactionBehaviour::new(unit_of_work));
     mediator.handle_command(handler).expect("registered");
+    // Signing in with Google beside it, as the application has the two.
+    mediator
+        .handle_command(crate::signing_in_with_google::handler(world))
+        .expect("registered");
     world.mediator = Some(mediator);
     world.signing_in = Some(crate::accounts::Opaque(crate::accounts::SigningIn {
         argon2,
@@ -282,17 +298,34 @@ fn signings_in(world: &mut Accounts, many: usize, address: String, password: Str
     }
 }
 
-// Each in a request of its own, all underway at once.
+// Each in a request of its own, all underway at once: the signings in with a password and those
+// with Google that are waiting.
 #[when(expr = "they are sent at once")]
 async fn sent_at_once(world: &mut Accounts) {
-    let commands: Vec<SignIn> = world
+    send_waiting(world).await;
+}
+
+pub async fn send_waiting(world: &mut Accounts) {
+    type Sending<'a> = std::pin::Pin<
+        Box<dyn std::future::Future<Output = Result<AccountId, Failure>> + Send + 'a>,
+    >;
+    let with_passwords: Vec<SignIn> = world
         .waiting
         .iter()
         .map(|(address, password)| world.sign_in(address, password))
         .collect();
+    let with_google: Vec<_> = (0..world.google_waiting)
+        .map(|_| world.sign_in_with_google())
+        .collect();
     let mediator = world.mediator();
-    let outcomes =
-        futures::future::join_all(commands.into_iter().map(|command| mediator.send(command))).await;
+    let mut sendings: Vec<Sending<'_>> = Vec::new();
+    for command in with_passwords {
+        sendings.push(Box::pin(mediator.send(command)));
+    }
+    for command in with_google {
+        sendings.push(Box::pin(mediator.send(command)));
+    }
+    let outcomes = futures::future::join_all(sendings).await;
     world.answers.clear();
     for outcome in outcomes {
         world.signed_in(outcome);
@@ -310,7 +343,10 @@ async fn answered_with(world: &mut Accounts, address: String) {
 #[then(expr = "each of them is answered with the account for {string}")]
 async fn each_answered_with(world: &mut Accounts, address: String) {
     let id = world.the_account_at(&address).await.id().clone();
-    assert_eq!(world.answers.len(), world.waiting.len());
+    assert_eq!(
+        world.answers.len(),
+        world.waiting.len() + world.google_waiting
+    );
     assert!(
         world
             .answers

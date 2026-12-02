@@ -2,7 +2,8 @@
 // In the infrastructure crate's targets for the reason registering's are. They share the world of
 // what keeps accounts, in infrastructure/support/accounts.rs, registering's steps and
 // confirming's, for the accounts they keep and forget, and the old site's hashes, in
-// infrastructure/support/old_site.rs; signing in's own are in infrastructure/support/signing_in.rs.
+// infrastructure/support/old_site.rs; signing in's own are in infrastructure/support/signing_in.rs,
+// and signing in with Google's, for signings in of both kinds at once, beside them.
 // Not a harness of cargo's: cucumber reads the feature and calls them, and there are no tests
 // besides (AI.md section 1).
 #[path = "../../../infrastructure/support/accounts.rs"]
@@ -21,6 +22,8 @@ mod old_site;
 mod registering;
 #[path = "../../../infrastructure/support/signing_in.rs"]
 mod signing_in;
+#[path = "../../../infrastructure/support/signing_in_with_google.rs"]
+mod signing_in_with_google;
 
 use accounts::Accounts;
 use cucumber::World;

@@ -23,6 +23,11 @@ path = "../../../specs/rust/infrastructure/accounts_by_email_address.steps.rs"
 harness = false
 
 [[test]]
+name = "accounts_by_google_account"
+path = "../../../specs/rust/infrastructure/accounts_by_google_account.steps.rs"
+harness = false
+
+[[test]]
 name = "argon2_password_hasher"
 path = "../../../specs/rust/infrastructure/argon2_password_hasher.steps.rs"
 harness = false
@@ -90,6 +95,11 @@ harness = false
 [[test]]
 name = "sign_in"
 path = "../../../specs/rust/application/operations/accounts/sign_in.steps.rs"
+harness = false
+
+[[test]]
+name = "sign_in_with_google"
+path = "../../../specs/rust/application/operations/accounts/sign_in_with_google.steps.rs"
 harness = false
 
 [[test]]
