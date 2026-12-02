@@ -135,6 +135,11 @@ path = "../../../specs/rust/application/operations/accounts/account_profile.step
 harness = false
 
 [[test]]
+name = "accounts_with_role"
+path = "../../../specs/rust/application/operations/accounts/accounts_with_role.steps.rs"
+harness = false
+
+[[test]]
 name = "add_role"
 path = "../../../specs/rust/application/operations/accounts/add_role.steps.rs"
 harness = false

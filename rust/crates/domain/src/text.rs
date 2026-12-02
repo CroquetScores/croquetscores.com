@@ -13,4 +13,5 @@ pub use characters_in::{UNICODE_VERSION, characters_in};
 pub(crate) use slug::can_make_a_slug;
 pub use slug::{Slug, SlugError};
 pub use trim::{is_whitespace, trim};
+pub use unicode::collation::by_name;
 pub use without_html::without_html_or_scripts;
