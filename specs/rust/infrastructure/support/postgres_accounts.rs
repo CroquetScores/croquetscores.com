@@ -54,6 +54,7 @@ use croquetscores_application::operations::accounts::register_account::{
     RegisterAccountHandler, RegisterAccountValidator, RegisteringWith,
 };
 use croquetscores_application::operations::accounts::remove_role::RemoveRoleHandler;
+use croquetscores_application::operations::accounts::report_unreachable_service::ReportUnreachableServiceHandler;
 use croquetscores_application::operations::accounts::reset_password::{
     ResetPasswordHandler, ResetPasswordValidator, ResettingWith,
 };
@@ -225,6 +226,7 @@ impl KeepsAccounts for PostgresAccounts {
                 link: email.link,
                 link_works_until: email.link_works_until,
                 given_up: email.given_up,
+                fill: email.fill.unwrap_or_default(),
             })
             .collect()
     }
@@ -889,4 +891,26 @@ async fn the_applications_forgetting_of_accounts(world: &mut Accounts) {
     let mediator = a_mediator(world, &postgres);
     mediator.handle_command(asking).expect("registered");
     mediator.handle_command(forgetting).expect("registered");
+}
+
+// A mediator running each report in a transaction of its own, as whatever found the service down
+// asks it, which reporting is put in once the scenario says where the administrator is.
+#[given(expr = "the application's reporting of unreachable services")]
+async fn the_applications_reporting_of_unreachable_services(world: &mut Accounts) {
+    let postgres = stood_up(world).await;
+    a_mediator(world, &postgres);
+}
+
+// Where the site is set up to tell its administrator, which reporting is made with.
+#[given(expr = "the site's administrator is at {string}")]
+async fn the_administrator_is_at(world: &mut Accounts, address: String) {
+    let postgres = stood_up(world).await;
+    let reporting = ReportUnreachableServiceHandler::new(
+        Arc::clone(&postgres.kept.keeping.queue) as _,
+        postgres.written(),
+        &address,
+    );
+    mediator(world, "reporting a service unreachable")
+        .handle_command(reporting)
+        .expect("registered");
 }
