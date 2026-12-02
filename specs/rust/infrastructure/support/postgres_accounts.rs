@@ -16,8 +16,14 @@ use croquetscores_application::event_store::EventStore;
 use croquetscores_application::failure::Failure;
 use croquetscores_application::mediator::Mediator;
 use croquetscores_application::operations::accounts::accounts_by_address::FindsAccountByAddress;
+use croquetscores_application::operations::accounts::ask_to_change_email_address::{
+    AskToChangeEmailAddressHandler, AskToChangeEmailAddressValidator, AskingToMoveWith,
+};
 use croquetscores_application::operations::accounts::ask_to_set_password::{
     AskToSetPasswordHandler, AskingToSetPasswordWith,
+};
+use croquetscores_application::operations::accounts::change_email_address::{
+    ChangeEmailAddressHandler, MovingWith,
 };
 use croquetscores_application::operations::accounts::change_name::{
     ChangeNameHandler, ChangeNameValidator,
@@ -45,6 +51,7 @@ use croquetscores_application::operations::accounts::sign_in_with_google::{
     AccountsByGoogleAccount, SignInWithGoogleHandler, SigningInWithGoogleWith,
 };
 use croquetscores_application::operations::accounts::what_a_confirmation_link_is_worth::WhatAConfirmationLinkIsWorthHandler;
+use croquetscores_application::operations::accounts::what_a_moving_link_is_worth::WhatAMovingLinkIsWorthHandler;
 use croquetscores_application::password_hasher::{PasswordCheck, PasswordHasher};
 use croquetscores_application::projecting_event_store::ProjectingEventStore;
 use croquetscores_application::transactions::Transactions;
@@ -638,4 +645,47 @@ async fn the_applications_changing_names(world: &mut Accounts) {
     validation(world, "changing a name")
         .register_command(ChangeNameValidator)
         .expect("registered");
+}
+
+// Asking to move, moving and asking what a link to move is worth, put in the mediator registering
+// stands up, beside registering, over the same accounts, queue and links, with the application's
+// password hasher.
+#[given(expr = "the application's changing of email addresses")]
+async fn the_applications_changing_email_addresses(world: &mut Accounts) {
+    the_applications_registering(world).await;
+    let postgres = stood_up(world).await;
+    let passwords = the_application_hasher(world).await;
+    let accounts = PostgresAccounts::accounts(postgres.projecting());
+    let asking = AskToChangeEmailAddressHandler::new(AskingToMoveWith {
+        accounts: Arc::clone(&accounts),
+        // Which the scenario can have forget an account just after finding it, as asking for a way
+        // back in's can.
+        by_address: Arc::new(WatchedAddress {
+            read_model: Arc::clone(&postgres.kept.by_address),
+            next: Arc::clone(&world.confirmations.address_finding.0),
+        }),
+        addresses: postgres.addresses(),
+        passwords: passwords as Arc<dyn PasswordHasher>,
+        queue: Arc::clone(&postgres.kept.keeping.queue) as _,
+        written: postgres.written(),
+        links: world.links(),
+    });
+    let moving = ChangeEmailAddressHandler::new(MovingWith {
+        accounts: Arc::clone(&accounts),
+        addresses: postgres.addresses(),
+        queue: Arc::clone(&postgres.kept.keeping.queue) as _,
+        links: world.links(),
+    });
+    let worth = WhatAMovingLinkIsWorthHandler::new(accounts, world.links());
+    validation(world, "asking to move an account")
+        .register_command(AskToChangeEmailAddressValidator)
+        .expect("registered");
+    let mediator = mediator(world, "moving an account");
+    mediator.handle_command(asking).expect("registered");
+    mediator.handle_command(moving).expect("registered");
+    // Asked in a read-only transaction, as every query is.
+    mediator.add_query_behaviour(ReadOnlyTransactionBehaviour::new(Arc::clone(
+        &postgres.kept.unit_of_work,
+    )));
+    mediator.handle_query(worth).expect("registered");
 }

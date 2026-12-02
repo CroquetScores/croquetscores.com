@@ -1,0 +1,86 @@
+//! Asking what a link to confirm moving is worth to the reader signed in, without moving anything:
+//! so that the page the link opens can say where the account will move to before anybody presses
+//! anything.
+
+use std::sync::Arc;
+
+use async_trait::async_trait;
+use croquetscores_domain::accounts::account::{AccountId, AccountState};
+use croquetscores_domain::events::Event;
+use croquetscores_domain::read_only_date::ReadOnlyDate;
+use croquetscores_domain::refused::Refused;
+
+use crate::aggregate_repository::AggregateRepository;
+use crate::event_store::EventStore;
+use crate::failure::Failure;
+use crate::links::Links;
+use crate::operations::accounts::moving_links::{MovingLinkJudged, worth_of_moving_link};
+use crate::query::Query;
+use crate::query_handler::QueryHandler;
+
+/// What `link` is worth to the reader signed in to `reader`, followed at `followed_at`, which it
+/// carries for the reason asking what a confirmation link is worth does: whether it still works is
+/// a comparison against the moment somebody is asking.
+#[derive(Debug)]
+pub struct WhatAMovingLinkIsWorth {
+    /// What the link carries.
+    pub link: String,
+    /// The account the reader is signed in to, as its id is written.
+    pub reader: String,
+    /// When it was followed.
+    pub followed_at: ReadOnlyDate,
+}
+
+/// What a link to confirm moving is worth, and where it moves the account.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum MovingLinkWorth {
+    /// It moves the account to the address.
+    Works(String),
+    /// It moves nothing.
+    NoLongerWorks,
+}
+
+impl Query for WhatAMovingLinkIsWorth {
+    type Answer = MovingLinkWorth;
+}
+
+/// What a link to confirm moving is worth, asked as moving asks it. The account is loaded and put
+/// down again.
+pub struct WhatAMovingLinkIsWorthHandler<E: EventStore<Event = Event>> {
+    accounts: Arc<AggregateRepository<AccountState, E>>,
+    links: Arc<dyn Links>,
+}
+
+impl<E: EventStore<Event = Event>> WhatAMovingLinkIsWorthHandler<E> {
+    /// Asking, of `accounts`, about links read by `links`.
+    #[must_use]
+    pub fn new(accounts: Arc<AggregateRepository<AccountState, E>>, links: Arc<dyn Links>) -> Self {
+        Self { accounts, links }
+    }
+}
+
+#[async_trait]
+impl<E: EventStore<Event = Event>> QueryHandler for WhatAMovingLinkIsWorthHandler<E> {
+    type Query = WhatAMovingLinkIsWorth;
+
+    async fn handle(&self, query: &WhatAMovingLinkIsWorth) -> Result<MovingLinkWorth, Failure> {
+        let reader = AccountId::read(&query.reader).map_err(|failure| {
+            Refused::new(
+                failure.code(),
+                "The account asked about is not an account's id.",
+            )
+        })?;
+        let judged = worth_of_moving_link(
+            self.links.as_ref(),
+            &self.accounts,
+            &query.link,
+            &reader,
+            query.followed_at,
+        )
+        .await?;
+        Ok(match judged {
+            MovingLinkJudged::Works(works) => MovingLinkWorth::Works(works.1.as_str().to_owned()),
+            MovingLinkJudged::NoLongerWorks => MovingLinkWorth::NoLongerWorks,
+        })
+    }
+}
