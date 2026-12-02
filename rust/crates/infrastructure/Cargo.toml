@@ -125,6 +125,11 @@ path = "../../../specs/rust/application/operations/accounts/change_password.step
 harness = false
 
 [[test]]
+name = "account_profile"
+path = "../../../specs/rust/application/operations/accounts/account_profile.steps.rs"
+harness = false
+
+[[test]]
 name = "change_email_address"
 path = "../../../specs/rust/application/operations/accounts/change_email_address.steps.rs"
 harness = false
