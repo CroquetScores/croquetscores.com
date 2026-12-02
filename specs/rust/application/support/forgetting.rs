@@ -1,0 +1,156 @@
+// The steps of forgetting an account, over the world of the application's features about accounts:
+// askings and forgettings sent through the mediator forgetting is stood up in, the link read out of
+// the email the queue holds, as confirming reads one. Included by the steps of forgetting.
+use croquetscores_application::failure::Failure;
+use croquetscores_application::operations::accounts::ask_to_forget_account::AskToForgetAccount;
+use croquetscores_application::operations::accounts::forget_account::ForgetAccount;
+use croquetscores_domain::accounts::account::AccountId;
+use cucumber::{given, then, when};
+
+use crate::accounts::{Accounts, code_of};
+
+impl Accounts {
+    async fn id_at(&self, address: &str) -> String {
+        self.the_account_at(address).await.id().value().to_owned()
+    }
+
+    fn held_id(&self) -> String {
+        self.confirmations
+            .held
+            .clone()
+            .expect("No account has been taken hold of.")
+    }
+
+    async fn ask_to_forget(&mut self, account: &str) {
+        // The address whose emails "that email" means, where the account has one.
+        if let Ok(id) = AccountId::read(account)
+            && let Ok(asked) = self.read_back(&id).await
+        {
+            self.confirmations.address_in_hand = Some(asked.email_address().as_str().to_owned());
+        }
+        let website = self
+            .confirmations
+            .asking_from
+            .clone()
+            .unwrap_or_else(|| "croquetscores.com".to_owned());
+        let command = AskToForgetAccount::new(account, "en", &website, Some(self.moment()))
+            .expect("an asking");
+        let outcome = self.mediator().send(command).await;
+        self.answered_or_refused(outcome);
+    }
+
+    fn forgetting(&self, reader: &str) -> ForgetAccount {
+        let link = self
+            .confirmations
+            .link_in_hand
+            .clone()
+            .expect("The scenario has hold of no link.");
+        ForgetAccount::new(&link, reader, Some(self.moment())).expect("a forgetting")
+    }
+
+    async fn forget_with_that_link(&mut self, reader: &str) {
+        let command = self.forgetting(reader);
+        let outcome = self.mediator().send(command).await;
+        let answered = self.answered_or_refused(outcome);
+        self.answers.push(answered);
+    }
+}
+
+// Asking ------------------------------------------------------------------------------------------
+
+#[when(expr = "the reader signed in to the account for {string} asks to forget it")]
+async fn asks_to_forget(world: &mut Accounts, address: String) {
+    let account = world.id_at(&address).await;
+    world.ask_to_forget(&account).await;
+}
+
+#[given(expr = "the reader signed in to the account for {string} has asked to forget it")]
+async fn has_asked_to_forget(world: &mut Accounts, address: String) {
+    asks_to_forget(world, address).await;
+    assert_eq!(world.failure, None, "Asking was refused.");
+}
+
+#[when(expr = "the reader signed in to that account asks to forget it")]
+async fn that_account_asks(world: &mut Accounts) {
+    let account = world.held_id();
+    world.ask_to_forget(&account).await;
+}
+
+#[when(expr = "the reader signed in to an account nobody has asks to forget it")]
+async fn nobody_asks(world: &mut Accounts) {
+    world.ask_to_forget(AccountId::mint().value()).await;
+}
+
+#[when(expr = "the reader signed in to the account written as {string} asks to forget it")]
+async fn written_as_asks(world: &mut Accounts, account: String) {
+    world.ask_to_forget(&account).await;
+}
+
+// Forgetting --------------------------------------------------------------------------------------
+
+#[when(expr = "the reader signed in to the account for {string} forgets it with that link")]
+async fn forgets_it(world: &mut Accounts, address: String) {
+    let reader = world.id_at(&address).await;
+    world.forget_with_that_link(&reader).await;
+}
+
+#[when(expr = "the reader signed in to that account forgets it with that link")]
+async fn that_account_forgets_it(world: &mut Accounts) {
+    let reader = world.held_id();
+    world.forget_with_that_link(&reader).await;
+}
+
+#[given(expr = "the reader signed in to that account has forgotten it with that link")]
+async fn that_account_has_forgotten_it(world: &mut Accounts) {
+    that_account_forgets_it(world).await;
+    assert_eq!(world.failure, None, "Forgetting was refused.");
+}
+
+#[when(expr = "the reader signed in to the account written as {string} forgets it with that link")]
+async fn written_as_forgets_it(world: &mut Accounts, reader: String) {
+    world.forget_with_that_link(&reader).await;
+}
+
+// Asked for, its link taken out of the email, and made ready to send with the others waiting.
+#[given(expr = "the reader signed in to the account for {string} is to forget it")]
+async fn is_to_forget(world: &mut Accounts, address: String) {
+    has_asked_to_forget(world, address.clone()).await;
+    world.confirmations.link_in_hand = Some(world.link_emailed_to(&address, Some(1)).await);
+    let reader = world.id_at(&address).await;
+    let command = world.forgetting(&reader);
+    world.forgettings.0.push(command);
+}
+
+// Each in a request of its own, both underway at once.
+#[when(expr = "the two forgettings are sent at once")]
+async fn the_two_at_once(world: &mut Accounts) {
+    let forgettings = std::mem::take(&mut world.forgettings.0);
+    assert_eq!(
+        forgettings.len(),
+        2,
+        "{} forgettings are waiting.",
+        forgettings.len()
+    );
+    let mediator = world.mediator();
+    let outcomes: Vec<Result<AccountId, Failure>> = futures::future::join_all(
+        forgettings
+            .into_iter()
+            .map(|command| mediator.send(command)),
+    )
+    .await;
+    world.outcomes = outcomes
+        .iter()
+        .map(|outcome| outcome.as_ref().err().map(code_of))
+        .collect();
+}
+
+#[then(expr = "{int} of {string} and {string} has an account")]
+async fn so_many_have_an_account(world: &mut Accounts, many: usize, first: String, second: String) {
+    let mut having = 0;
+    for address in [first, second] {
+        if world.account_at(&address).await.is_some() {
+            having += 1;
+        }
+    }
+    assert_eq!(having, many);
+}
