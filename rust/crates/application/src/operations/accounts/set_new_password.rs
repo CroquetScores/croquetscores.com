@@ -258,7 +258,20 @@ impl<E: EventStore<Event = Event>> SetNewPasswordHandler<E> {
         if let Some(kept) = self.already_kept(command).await? {
             return Ok(kept);
         }
-        let mut account = self.account_the_link_names(command).await?;
+        // Asked once more where the link is refused: the same setting sent at once may have been
+        // kept between the asking above and the judging, and then spent the link, and this one is a
+        // retry of it to be answered as it was, not a setting the link no longer works for. Each
+        // statement reads what is kept as it begins, so the second asking sees what the first could
+        // not.
+        let mut account = match self.account_the_link_names(command).await {
+            Ok(account) => account,
+            Err(refused) => {
+                return match self.already_kept(command).await? {
+                    Some(kept) => Ok(kept),
+                    None => Err(refused),
+                };
+            }
+        };
         let at = command.stamp().requested_at();
 
         // Claimed once the link is known to be good, so that a setting sent twice at once sets one
