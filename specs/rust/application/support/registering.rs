@@ -1,89 +1,23 @@
-// The steps of registering an account, over the world of what keeps accounts: the application's
-// mediator, validating each registration and running it in a transaction, with registering's
-// handler over the accounts, the accounts found by their address, the email queue, the record of
-// emails written, the requests already handled and the site's signed links. Included by the steps
-// of registering.
-use std::sync::Arc;
+// The steps of registering an account, over the world of the application's features about
+// accounts: registrations sent through the mediator registering is stood up in, and what came of
+// them read back from what keeps the accounts. What registering is stood up over is the
+// infrastructure's to say (specs/rust/infrastructure/support/postgres_accounts.rs). Included by the
+// steps of registering, and of the features whose accounts are registered the same way.
 use std::sync::atomic::Ordering;
 
-use async_trait::async_trait;
-use croquetscores_application::aggregate_repository::AggregateRepository;
-use croquetscores_application::email_address_hasher::EmailAddressHasher;
-use croquetscores_application::emails_written::{EmailsWritten, WrittenTo};
-use croquetscores_application::event_store::EventStore;
+use croquetscores_application::emails_written::WrittenTo;
 use croquetscores_application::failure::Failure;
-use croquetscores_application::links::Links;
-use croquetscores_application::mediator::Mediator;
 use croquetscores_application::moments::shifted_by;
-use croquetscores_application::operations::accounts::register_account::{
-    RegisterAccount, RegisterAccountHandler, RegisterAccountValidator, RegisteringWith,
-};
-use croquetscores_application::projecting_event_store::ProjectingEventStore;
-use croquetscores_application::validation_behaviour::{ValidationBehaviour, broken_by};
-use croquetscores_domain::accounts::account::{Account, AccountId};
+use croquetscores_application::operations::accounts::register_account::RegisterAccount;
+use croquetscores_application::validation_behaviour::broken_by;
+use croquetscores_domain::accounts::account::AccountId;
 use croquetscores_domain::accounts::value_objects::email_address::EmailAddress;
 use croquetscores_domain::accounts::value_objects::person_name::PersonName;
-use croquetscores_domain::events::Event;
-use croquetscores_infrastructure::postgres_emails_written::PostgresEmailsWritten;
-use croquetscores_infrastructure::postgres_handled_requests::PostgresHandledRequests;
-use croquetscores_infrastructure::signed_links::SignedLinks;
-use croquetscores_infrastructure::transaction_behaviour::TransactionBehaviour;
 use cucumber::{given, then, when};
 
-use crate::accounts::{Accounts, Opaque, Store, a_key, code_of};
-
-// The store the accounts are kept in, which fails every append once the scenario says recording the
-// account will, so that what is kept with the account can be seen to go with it.
-struct Refusing {
-    store: Arc<ProjectingEventStore<Store>>,
-    refusing: Arc<std::sync::atomic::AtomicBool>,
-}
-
-#[async_trait]
-impl EventStore for Refusing {
-    type Event = Event;
-
-    async fn append_events(
-        &self,
-        stream: &str,
-        expected_version: u64,
-        events: &[Event],
-    ) -> Result<(), Failure> {
-        if self.refusing.load(Ordering::Relaxed) {
-            return Err("Recording the account failed.".into());
-        }
-        self.store
-            .append_events(stream, expected_version, events)
-            .await
-    }
-
-    async fn get_events(&self, stream: &str) -> Result<Vec<Event>, Failure> {
-        self.store.get_events(stream).await
-    }
-}
+use crate::accounts::{Accounts, SeenEmail, a_key, code_of};
 
 impl Accounts {
-    pub fn mediator(&self) -> &Mediator {
-        self.mediator
-            .as_ref()
-            .expect("The application's registering has not been stood up.")
-    }
-
-    // The site's links, made the first time anything asks, so that what registering makes and
-    // what confirming reads are signed with the one key.
-    pub fn links(&mut self) -> Arc<dyn Links> {
-        Arc::clone(
-            &self
-                .links
-                .get_or_insert_with(|| Opaque(Arc::new(SignedLinks::new(&a_key()))))
-                .0,
-        )
-    }
-
-    fn emails_written(&self) -> PostgresEmailsWritten {
-        PostgresEmailsWritten::new(self.unit_of_work())
-    }
-
     // Sends the registration at `which`, keeping how it was answered.
     pub async fn send(&mut self, which: usize) {
         self.send_from(which, "croquetscores.com").await;
@@ -120,21 +54,7 @@ impl Accounts {
         self.registrations.push((a_key(), address.to_owned()));
     }
 
-    // The account registered at `address`, in any case, read back.
-    pub async fn account_at(&self, address: &str) -> Option<Account> {
-        let by_address = self.by_address();
-        let address = EmailAddress::from(address).expect("an email address");
-        let id = self
-            .request(|| async { by_address.find(&address).await })
-            .await
-            .expect("looked")?;
-        Some(self.read_back(&id).await.expect("read back"))
-    }
-
-    async fn queued_for(
-        &self,
-        address: &str,
-    ) -> Vec<croquetscores_infrastructure::postgres_email_queue::QueuedEmail> {
+    async fn queued_for(&self, address: &str) -> Vec<SeenEmail> {
         self.emails()
             .await
             .into_iter()
@@ -142,10 +62,7 @@ impl Accounts {
             .collect()
     }
 
-    async fn the_email_queued_for(
-        &self,
-        address: &str,
-    ) -> croquetscores_infrastructure::postgres_email_queue::QueuedEmail {
+    async fn the_email_queued_for(&self, address: &str) -> SeenEmail {
         let queued = self.queued_for(address).await;
         assert_eq!(
             queued.len(),
@@ -165,46 +82,6 @@ impl Accounts {
         );
         (self.outcomes[0].clone(), self.outcomes[1].clone())
     }
-}
-
-// Standing it up ------------------------------------------------------------------------
-
-#[given(expr = "the application's registering")]
-pub async fn the_applications_registering(world: &mut Accounts) {
-    world.ensure().await;
-    let unit_of_work = world.unit_of_work();
-    let store = Refusing {
-        store: Arc::clone(&world.keeping().projecting),
-        refusing: Arc::clone(&world.refusing),
-    };
-    let accounts = Arc::new(AggregateRepository::new(
-        store,
-        |id: AccountId, events: &[Event]| {
-            Account::from_stream(id, events).map_err(|failure| failure.code().into())
-        },
-    ));
-    let handler = RegisterAccountHandler::new(RegisteringWith {
-        accounts,
-        by_address: world.by_address(),
-        addresses: Arc::clone(world.hasher.as_ref().expect("a hasher"))
-            as Arc<dyn EmailAddressHasher>,
-        queue: Arc::clone(&world.keeping().queue) as _,
-        written: Arc::new(world.emails_written()),
-        handled: Arc::new(PostgresHandledRequests::new(Arc::clone(&unit_of_work))),
-        links: world.links(),
-    });
-    let validation = ValidationBehaviour::default();
-    validation
-        .register_command(RegisterAccountValidator)
-        .expect("registered");
-    world.validation = Some(validation.clone());
-    let mut mediator = Mediator::default();
-    // Validated first, so that a registration breaking a rule is refused before a transaction is
-    // opened for it.
-    mediator.add_command_behaviour(validation);
-    mediator.add_command_behaviour(TransactionBehaviour::new(unit_of_work));
-    mediator.handle_command(handler).expect("registered");
-    world.mediator = Some(mediator);
 }
 
 // What is there already -----------------------------------------------------------------
@@ -242,16 +119,11 @@ async fn written_to(world: &mut Accounts, address: &str, kind: &str, times: usiz
         .id()
         .clone();
     let at = shifted_by(world.moment(), -5 * 60 * 1000);
-    let written = world.emails_written();
     for _ in 0..times {
         world
-            .request(|| async {
-                written
-                    .record(&WrittenTo::Account(id.clone()), kind, at)
-                    .await
-            })
-            .await
-            .expect("recorded");
+            .keeping()
+            .record_written(&WrittenTo::Account(id.clone()), kind, at)
+            .await;
     }
 }
 
@@ -379,20 +251,8 @@ async fn there_is_no_account(world: &mut Accounts, address: String) {
 
 #[then(expr = "there is one account for {string}")]
 async fn there_is_one_account(world: &mut Accounts, address: String) {
-    let hash = world
-        .hasher
-        .as_ref()
-        .expect("a hasher")
-        .hash(&EmailAddress::from(&address).expect("an email address"));
-    let database = world.database.as_ref().expect("There is no database.");
-    let accounts: i64 = sqlx::query_scalar(
-        "select count(*) from accounts_by_email_address where email_address_hash = $1",
-    )
-    .bind(hash)
-    .fetch_one(&mut database.connect().await)
-    .await
-    .expect("counted");
-    assert_eq!(accounts, 1);
+    let address = EmailAddress::from(&address).expect("an email address");
+    assert_eq!(world.keeping().accounts_at(&address).await, 1);
 }
 
 #[then(expr = "the account for {string} is not confirmed")]

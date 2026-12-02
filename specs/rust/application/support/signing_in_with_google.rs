@@ -1,71 +1,13 @@
-// The steps of signing in with Google, over the world of what keeps accounts and signing in's
-// steps: its handler is put in the mediator signing in stands up, as the application has the two,
-// over the same accounts, the accounts found by their address, and the accounts found by their
-// Google account, which the scenario can have look too early or find an account about to be
-// forgotten. Included by the steps of signing in and of signing in with Google.
-use std::sync::{Arc, Mutex};
-
-use async_trait::async_trait;
-use croquetscores_application::aggregate_repository::AggregateRepository;
-use croquetscores_application::email_address_hasher::EmailAddressHasher;
-use croquetscores_application::failure::Failure;
-use croquetscores_application::operations::accounts::sign_in_with_google::{
-    AccountsByGoogleAccount, SignInWithGoogle, SignInWithGoogleHandler, SigningInWithGoogleWith,
-};
-use croquetscores_domain::accounts::account::{Account, AccountId};
+// The steps of signing in with Google, over the world of the application's features about accounts
+// and signing in's steps: its handler is put in the mediator signing in is stood up in, as the
+// application has the two, over accounts found by their Google account, which the scenario can
+// have look too early or find an account about to be forgotten. Included by the steps of signing
+// in and of signing in with Google.
+use croquetscores_application::operations::accounts::sign_in_with_google::SignInWithGoogle;
 use croquetscores_domain::accounts::value_objects::person_name::PersonName;
-use croquetscores_domain::events::Event;
-use croquetscores_infrastructure::accounts_by_google_account::AccountsByGoogleAccount as ReadModel;
 use cucumber::{given, then, when};
 
-use crate::accounts::{Accounts, GoogleFinding, Store};
-
-// The accounts found by their Google account, doing what the scenario said the next finding does
-// besides: in a task of its own, since what is done is kept in a request of its own, and the
-// signing in it happens during is still underway on this one.
-struct Watched {
-    read_model: Arc<ReadModel>,
-    next: Arc<Mutex<Option<GoogleFinding>>>,
-}
-
-#[async_trait]
-impl AccountsByGoogleAccount for Watched {
-    async fn find(&self, subject: &str) -> Result<Option<AccountId>, Failure> {
-        let next = self.next.lock().expect("what the next does").take();
-        match next {
-            Some(GoogleFinding::TooEarly) => Ok(None),
-            Some(GoogleFinding::ThenMeanwhile(done)) => {
-                let found = self.read_model.find(subject).await?;
-                crate::accounts::done_meanwhile(done).await?;
-                Ok(found)
-            }
-            None => self.read_model.find(subject).await,
-        }
-    }
-}
-
-// Signing in with Google's handler, over what keeps the world's accounts.
-pub fn handler(
-    world: &Accounts,
-) -> SignInWithGoogleHandler<
-    Arc<croquetscores_application::projecting_event_store::ProjectingEventStore<Store>>,
-> {
-    SignInWithGoogleHandler::new(SigningInWithGoogleWith {
-        accounts: Arc::new(AggregateRepository::new(
-            Arc::clone(&world.keeping().projecting),
-            |id: AccountId, events: &[Event]| {
-                Account::from_stream(id, events).map_err(|failure| failure.code().into())
-            },
-        )),
-        by_address: world.by_address(),
-        by_google: Arc::new(Watched {
-            read_model: Arc::clone(world.by_google.as_ref().expect("Nothing keeps accounts.")),
-            next: Arc::clone(&world.google_finding),
-        }),
-        addresses: Arc::clone(world.hasher.as_ref().expect("a hasher"))
-            as Arc<dyn EmailAddressHasher>,
-    })
-}
+use crate::accounts::{Accounts, GoogleFinding};
 
 impl Accounts {
     pub fn sign_in_with_google(&self) -> SignInWithGoogle {
@@ -188,7 +130,6 @@ async fn is_linked_to_none(world: &mut Accounts, address: String) {
 
 #[then(expr = "{string} has no account")]
 async fn has_no_account(world: &mut Accounts, address: String) {
-    world.ensure().await;
     assert!(
         world.account_at(&address).await.is_none(),
         "There is an account for {address}."

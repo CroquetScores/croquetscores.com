@@ -1,22 +1,12 @@
-// The steps of sending the link to confirm an email address again, over the world of what keeps
-// accounts and registering's steps: its handler is put in the mediator registering stands up, over
-// the same accounts, queue, record of emails written, requests already handled and links, so that
-// confirming, stood up beside it, reads the links it sends. Included by the steps of sending the
-// link again.
-use std::sync::Arc;
-
-use croquetscores_application::aggregate_repository::AggregateRepository;
-use croquetscores_application::operations::accounts::send_confirmation_link_again::{
-    SendConfirmationLinkAgain, SendConfirmationLinkAgainHandler, SendingAgainWith,
-};
-use croquetscores_domain::accounts::account::{Account, AccountId};
-use croquetscores_domain::events::Event;
-use croquetscores_infrastructure::postgres_emails_written::PostgresEmailsWritten;
-use croquetscores_infrastructure::postgres_handled_requests::PostgresHandledRequests;
+// The steps of sending the link to confirm an email address again, over the world of the
+// application's features about accounts and registering's steps: its handler is put in the mediator
+// registering is stood up in, so that confirming, stood up beside it, reads the links it sends.
+// Included by the steps of sending the link again.
+use croquetscores_application::operations::accounts::send_confirmation_link_again::SendConfirmationLinkAgain;
+use croquetscores_domain::accounts::account::AccountId;
 use cucumber::{given, when};
 
 use crate::accounts::{Accounts, a_key};
-use crate::registering::the_applications_registering;
 
 impl Accounts {
     async fn id_for(&self, address: &str) -> String {
@@ -57,30 +47,6 @@ impl Accounts {
     }
 }
 
-#[given(expr = "the application's sending of the confirmation link again")]
-async fn the_applications_sending_again(world: &mut Accounts) {
-    the_applications_registering(world).await;
-    let unit_of_work = world.unit_of_work();
-    let handler = SendConfirmationLinkAgainHandler::new(SendingAgainWith {
-        accounts: Arc::new(AggregateRepository::new(
-            Arc::clone(&world.keeping().projecting),
-            |id: AccountId, events: &[Event]| {
-                Account::from_stream(id, events).map_err(|failure| failure.code().into())
-            },
-        )),
-        queue: Arc::clone(&world.keeping().queue) as _,
-        written: Arc::new(PostgresEmailsWritten::new(Arc::clone(&unit_of_work))),
-        handled: Arc::new(PostgresHandledRequests::new(unit_of_work)),
-        links: world.links(),
-    });
-    world
-        .mediator
-        .as_mut()
-        .expect("The application's registering has not been stood up.")
-        .handle_command(handler)
-        .expect("registered");
-}
-
 #[given(expr = "sending the link again is asked for the account for {string}")]
 #[when(expr = "sending the link again is asked for the account for {string}")]
 async fn asked_for_the_account_for(world: &mut Accounts, address: String) {
@@ -94,7 +60,6 @@ fn the_asking_is_from(world: &mut Accounts, website: String) {
 
 #[when(expr = "sending the link again is asked for an account nobody has")]
 async fn asked_for_nobody(world: &mut Accounts) {
-    world.ensure().await;
     world
         .ask(a_key(), AccountId::mint().value().to_owned())
         .await;
@@ -102,7 +67,6 @@ async fn asked_for_nobody(world: &mut Accounts) {
 
 #[when(expr = "sending the link again is asked for the account written as {string}")]
 async fn asked_for_written_as(world: &mut Accounts, account: String) {
-    world.ensure().await;
     world.ask(a_key(), account).await;
 }
 

@@ -1,121 +1,76 @@
-// The world and the steps of the password hasher's feature, the argon2 hasher's and the imported
-// hasher's, each held to every scenario of the first and adding its own: so they are written in the
-// same words, and each step is defined once, here. What stands behind "a password hasher" is the
-// application's own, which takes the old site's hashes as well as today's, with the old site's
-// hasher given the site-wide salt the scenarios' old hashes were made with. Included by the steps of
-// all three features.
-use std::sync::Arc;
-use std::time::{Duration, Instant};
+// What stands behind the password hasher's feature, the argon2 hasher's and the imported hasher's,
+// and the steps the last two add to it. "A password hasher" is the application's own, which takes
+// the old site's hashes as well as today's, with the old site's hasher given the site-wide salt the
+// scenarios' old hashes were made with. The world and the steps every hasher is held to are the
+// application's (specs/rust/application/support/hashing.rs). Included by the steps of all three
+// features.
+use std::sync::{Arc, Mutex};
 
 use argon2::password_hash::PasswordHasher as _;
 use argon2::password_hash::phc::PasswordHash;
 use argon2::{Algorithm, Argon2, Params, Version};
+use async_trait::async_trait;
+use croquetscores_application::failure::Failure;
 use croquetscores_application::password_hasher::{PasswordCheck, PasswordHasher};
 use croquetscores_domain::refused::Refused;
 use croquetscores_infrastructure::argon2_password_hasher::Argon2PasswordHasher;
 use croquetscores_infrastructure::argon2id::Argon2id;
 use croquetscores_infrastructure::imported_password_hasher::{IMPORTED, ImportedPasswordHasher};
 use croquetscores_infrastructure::old_site_password_hasher::OldSitePasswordHasher;
-use cucumber::{World, given, then, when};
+use cucumber::{given, then, when};
 use unicode_normalization::UnicodeNormalization;
 
-// An accented letter as one character, and as the letter followed by the accent: the two spellings
-// a keyboard can give the same password.
-fn as_one_character(password: &str) -> String {
-    password.nfc().collect()
-}
-
-fn as_letter_then_accent(password: &str) -> String {
-    password.nfd().collect()
-}
+use crate::hashing::{Hashing, as_letter_then_accent};
+use crate::opaque::Opaque;
 
 #[path = "old_site.rs"]
 mod old_site;
 
 use old_site::{SCENARIOS_SITE_SALT, old_hash_of};
 
-// The hasher a scenario asked for: the application's, or today's alone.
-#[derive(Debug)]
-enum Hasher {
-    Application(ImportedPasswordHasher),
-    Today(Argon2PasswordHasher),
-}
-
-#[derive(Debug, Default, World)]
-pub struct Hashing {
-    hasher: Option<Hasher>,
-    // What the application's hasher checks with, held so that a scenario can say how often each was
-    // asked while a password was checked.
-    argon2: Option<Arc<Argon2id>>,
-    old_site: Option<Arc<OldSitePasswordHasher>>,
-    asked_of_argon2: usize,
-    asked_of_the_old_site: usize,
+// What the infrastructure stood up behind the world: the application's hasher, where it was that
+// hasher a scenario asked for, and how often each of the hashers it checks with was asked during
+// the last check; and the old site's hashes a scenario imports, and the hashes made some older way.
+#[derive(Default)]
+pub struct Hashers {
+    application: Option<Arc<ImportedPasswordHasher>>,
+    asked: Arc<Mutex<(usize, usize)>>,
     // The old site's hash a scenario starts from, as the old site kept it; what importing it made;
     // a hash made again from its password; and how importing it was refused.
     old_hash: Option<String>,
     imported_hash: Option<String>,
     remade: Option<String>,
     refusal: Option<String>,
-    password: Option<String>,
-    hashes: Vec<String>,
-    checked: Option<PasswordCheck>,
-    against_the_hash: Option<Duration>,
-    against_no_hash: Option<Duration>,
-    against_a_given_hash: Option<Duration>,
     older_way: Option<OlderWay>,
 }
 
-impl Hashing {
-    fn hasher(&self) -> &dyn PasswordHasher {
-        match self.hasher.as_ref().expect("There is no password hasher.") {
-            Hasher::Application(hasher) => hasher,
-            Hasher::Today(hasher) => hasher,
-        }
+fn hashers(world: &mut Hashing) -> &mut Hashers {
+    world.behind.get_mut::<Hashers>()
+}
+
+// The application's hasher, counting what each hasher it checks with was asked while it checked, so
+// that a scenario can say: the counts go on rising between checks, as importing asks argon2id too.
+struct Counting {
+    hasher: Arc<ImportedPasswordHasher>,
+    argon2: Arc<Argon2id>,
+    old_site: Arc<OldSitePasswordHasher>,
+    asked: Arc<Mutex<(usize, usize)>>,
+}
+
+#[async_trait]
+impl PasswordHasher for Counting {
+    async fn hash(&self, password: &str) -> Result<String, Failure> {
+        self.hasher.hash(password).await
     }
 
-    fn application(&self) -> &ImportedPasswordHasher {
-        match self.hasher.as_ref() {
-            Some(Hasher::Application(hasher)) => hasher,
-            _ => panic!("There is no application's password hasher."),
-        }
-    }
-
-    fn asked(&self) -> (usize, usize) {
-        (
-            self.argon2.as_ref().map_or(0, |argon2| argon2.asked()),
-            self.old_site
-                .as_ref()
-                .map_or(0, |old_site| old_site.asked()),
-        )
-    }
-
-    fn password(&self) -> String {
-        self.password.clone().expect("No password has been given.")
-    }
-
-    fn hash(&self, which: usize) -> String {
-        self.hashes
-            .get(which)
-            .cloned()
-            .expect("The password has not been hashed.")
-    }
-
-    // Checks, keeping what it found and how long it took.
-    // Counting what each hasher was asked while it did.
-    async fn check(&mut self, password: &str, hash: Option<&str>) -> Duration {
-        let before = self.asked();
-        let started = Instant::now();
-        let checked = self.hasher().check(password, hash).await.expect("checked");
-        let took = started.elapsed();
-        let after = self.asked();
-        self.asked_of_argon2 = after.0 - before.0;
-        self.asked_of_the_old_site = after.1 - before.1;
-        self.checked = Some(checked);
-        took
-    }
-
-    fn checked(&self) -> PasswordCheck {
-        self.checked.expect("Nothing has been checked.")
+    async fn check(&self, password: &str, hash: Option<&str>) -> Result<PasswordCheck, Failure> {
+        let before = (self.argon2.asked(), self.old_site.asked());
+        let checked = self.hasher.check(password, hash).await;
+        *self.asked.lock().expect("the counts") = (
+            self.argon2.asked() - before.0,
+            self.old_site.asked() - before.1,
+        );
+        checked
     }
 }
 
@@ -125,90 +80,30 @@ impl Hashing {
 async fn a_password_hasher(world: &mut Hashing) {
     let argon2 = Arc::new(Argon2id::default());
     let old_site = Arc::new(OldSitePasswordHasher::new(Some(SCENARIOS_SITE_SALT)).expect("a salt"));
-    let hasher = ImportedPasswordHasher::new(Arc::clone(&argon2), Some(Arc::clone(&old_site)));
+    let hasher = Arc::new(ImportedPasswordHasher::new(
+        Arc::clone(&argon2),
+        Some(Arc::clone(&old_site)),
+    ));
     hasher.prepare().await.expect("prepared");
-    world.argon2 = Some(argon2);
-    world.old_site = Some(old_site);
-    world.hasher = Some(Hasher::Application(hasher));
+    let stood_up = Hashers {
+        application: Some(Arc::clone(&hasher)),
+        ..Hashers::default()
+    };
+    world.hasher = Some(Opaque(Arc::new(Counting {
+        hasher,
+        argon2,
+        old_site,
+        asked: Arc::clone(&stood_up.asked),
+    })));
+    world.behind.put(stood_up);
 }
 
 #[given(expr = "the argon2 password hasher")]
 async fn the_argon2_password_hasher(world: &mut Hashing) {
     let hasher = Argon2PasswordHasher::default();
     hasher.prepare().await.expect("prepared");
-    world.hasher = Some(Hasher::Today(hasher));
-}
-
-#[given(expr = "the password {string}")]
-fn the_password(world: &mut Hashing, password: String) {
-    world.password = Some(password);
-}
-
-#[given(expr = "a password of {int} characters ending in {string}")]
-fn a_long_password(world: &mut Hashing, length: usize, last: String) {
-    world.password = Some(format!(
-        "{}{last}",
-        "x".repeat(length - last.chars().count())
-    ));
-}
-
-#[given(expr = "the password {string} with its accent typed as part of the letter")]
-fn the_password_as_one_character(world: &mut Hashing, password: String) {
-    world.password = Some(as_one_character(&password));
-}
-
-#[when(expr = "the password is hashed")]
-#[when(expr = "the password is hashed again")]
-async fn the_password_is_hashed(world: &mut Hashing) {
-    let hash = world
-        .hasher()
-        .hash(&world.password())
-        .await
-        .expect("hashed");
-    world.hashes.push(hash);
-}
-
-#[when(expr = "{string} is checked against the hash")]
-async fn checked_against_the_hash(world: &mut Hashing, password: String) {
-    let hash = world.hash(0);
-    let took = world.check(&password, Some(&hash)).await;
-    world.against_the_hash = Some(took);
-}
-
-#[when(expr = "{string} is checked against the second hash")]
-async fn checked_against_the_second_hash(world: &mut Hashing, password: String) {
-    let hash = world.hash(1);
-    world.check(&password, Some(&hash)).await;
-}
-
-#[when(expr = "the same password ending in {string} is checked against the hash")]
-async fn the_same_password_ending_in(world: &mut Hashing, last: String) {
-    let password = world.password();
-    let mut changed: Vec<char> = password.chars().collect();
-    changed.pop();
-    let changed: String = changed.into_iter().chain(last.chars()).collect();
-    let hash = world.hash(0);
-    world.check(&changed, Some(&hash)).await;
-}
-
-#[when(expr = "{string} with its accent typed after the letter is checked against the hash")]
-async fn checked_as_letter_then_accent(world: &mut Hashing, password: String) {
-    let hash = world.hash(0);
-    world
-        .check(&as_letter_then_accent(&password), Some(&hash))
-        .await;
-}
-
-#[when(expr = "{string} is checked against no hash")]
-async fn checked_against_no_hash(world: &mut Hashing, password: String) {
-    let took = world.check(&password, None).await;
-    world.against_no_hash = Some(took);
-}
-
-#[when(expr = "{string} is checked against the hash {string}")]
-async fn checked_against_a_given_hash(world: &mut Hashing, password: String, hash: String) {
-    let took = world.check(&password, Some(&hash)).await;
-    world.against_a_given_hash = Some(took);
+    world.hasher = Some(Opaque(Arc::new(hasher)));
+    world.behind.put(Hashers::default());
 }
 
 // Twice, and not the same, for the reason the check against no hash is given half: two checks of
@@ -230,54 +125,6 @@ async fn took_no_more_than_twice_as_long(world: &mut Hashing) {
     assert!(
         took <= today_took * 2,
         "It took {took:?}, and a hash made today {today_took:?}."
-    );
-}
-
-#[then(expr = "it matches")]
-fn it_matches(world: &mut Hashing) {
-    assert!(world.checked().matches, "It did not match.");
-}
-
-#[then(expr = "it does not match")]
-fn it_does_not_match(world: &mut Hashing) {
-    assert!(!world.checked().matches, "It matched.");
-}
-
-#[then(expr = "the hash need not be made again")]
-fn need_not_be_made_again(world: &mut Hashing) {
-    assert!(
-        !world.checked().remake,
-        "It says the hash should be made again."
-    );
-}
-
-#[then(expr = "the hash does not contain {string}")]
-fn the_hash_does_not_contain(world: &mut Hashing, password: String) {
-    assert!(
-        !world.hash(0).contains(&password),
-        "The hash holds the password."
-    );
-}
-
-#[then(expr = "the two hashes differ")]
-fn the_two_hashes_differ(world: &mut Hashing) {
-    assert_ne!(world.hash(0), world.hash(1));
-}
-
-// Half, and not the same: two checks of the same cost on a busy machine differ by a good deal, and
-// what this is here to catch is an answer that took next to no time, as one that checked nothing
-// would.
-#[then(expr = "checking against no hash took at least half as long as checking against the hash")]
-fn took_at_least_half_as_long(world: &mut Hashing) {
-    let against_hash = world
-        .against_the_hash
-        .expect("Nothing was checked against the hash.");
-    let against_none = world
-        .against_no_hash
-        .expect("Nothing was checked against no hash.");
-    assert!(
-        against_none * 2 >= against_hash,
-        "No hash took {against_none:?}, and a hash {against_hash:?}."
     );
 }
 
@@ -331,15 +178,17 @@ impl Default for OlderWay {
     }
 }
 
-impl Hashing {
+impl Hashers {
     fn older_way(&mut self) -> &mut OlderWay {
         self.older_way
             .as_mut()
             .expect("No hash has been made some older way.")
     }
+}
 
-    fn that_hash(&self) -> String {
-        let way = self
+impl Hashing {
+    fn that_hash(&mut self) -> String {
+        let way = hashers(self)
             .older_way
             .expect("No hash has been made some older way.");
         let params =
@@ -355,28 +204,28 @@ impl Hashing {
 
 #[given(expr = "a hash of it made some older way")]
 fn a_hash_made_some_older_way(world: &mut Hashing) {
-    world.older_way = Some(OlderWay::default());
+    hashers(world).older_way = Some(OlderWay::default());
 }
 
 #[given(expr = "that way used {int} KiB of memory")]
 fn that_way_used_memory(world: &mut Hashing, memory: u32) {
-    world.older_way().memory = memory;
+    hashers(world).older_way().memory = memory;
 }
 
 #[given(expr = "that way made {int} pass(es)")]
 fn that_way_made_passes(world: &mut Hashing, passes: u32) {
-    world.older_way().passes = passes;
+    hashers(world).older_way().passes = passes;
 }
 
 #[given(expr = "that way used {int} lanes")]
 fn that_way_used_lanes(world: &mut Hashing, lanes: u32) {
-    world.older_way().lanes = lanes;
+    hashers(world).older_way().lanes = lanes;
 }
 
 #[given(expr = "a hash of it made with version {int} of argon2")]
 fn a_hash_made_with_version(world: &mut Hashing, version: u32) {
     let version = Version::try_from(version).expect("a version of argon2");
-    world.older_way = Some(OlderWay {
+    hashers(world).older_way = Some(OlderWay {
         version,
         ..OlderWay::default()
     });
@@ -400,27 +249,36 @@ fn should_be_made_again(world: &mut Hashing) {
 
 #[given(expr = "the old site's hash of {string}")]
 fn the_old_hash_of(world: &mut Hashing, password: String) {
-    world.old_hash = Some(old_hash_of(&password));
+    hashers(world).old_hash = Some(old_hash_of(&password));
 }
 
 #[given(expr = "the old site's hash of {string} with its accent typed after the letter")]
 fn the_old_hash_as_letter_then_accent(world: &mut Hashing, password: String) {
-    world.old_hash = Some(old_hash_of(&as_letter_then_accent(&password)));
+    hashers(world).old_hash = Some(old_hash_of(&as_letter_then_accent(&password)));
 }
 
 #[given(expr = "an old hash {string}")]
 fn an_old_hash(world: &mut Hashing, kept: String) {
-    world.old_hash = Some(kept);
+    hashers(world).old_hash = Some(kept);
 }
 
 #[when(expr = "the old hash is imported")]
 async fn the_old_hash_is_imported(world: &mut Hashing) {
-    let old = world.old_hash.clone().expect("There is no old hash.");
-    match world.application().import(&old).await {
-        Ok(imported) => world.imported_hash = Some(imported),
+    let old = hashers(world)
+        .old_hash
+        .clone()
+        .expect("There is no old hash.");
+    let application = Arc::clone(
+        hashers(world)
+            .application
+            .as_ref()
+            .expect("There is no application's password hasher."),
+    );
+    match application.import(&old).await {
+        Ok(imported) => hashers(world).imported_hash = Some(imported),
         Err(failure) => {
             let code = failure.downcast_ref::<Refused>().map(Refused::code);
-            world.refusal = Some(
+            hashers(world).refusal = Some(
                 code.unwrap_or_else(|| panic!("It failed: {failure}"))
                     .to_owned(),
             );
@@ -428,7 +286,7 @@ async fn the_old_hash_is_imported(world: &mut Hashing) {
     }
 }
 
-impl Hashing {
+impl Hashers {
     fn imported(&self) -> String {
         self.imported_hash
             .clone()
@@ -450,15 +308,18 @@ impl Hashing {
 
 #[then(expr = "the imported hash says it was imported")]
 fn says_it_was_imported(world: &mut Hashing) {
-    assert!(world.imported().starts_with(IMPORTED));
+    assert!(hashers(world).imported().starts_with(IMPORTED));
 }
 
 #[then(expr = "the imported hash does not contain the old hash")]
 fn does_not_contain_the_old_hash(world: &mut Hashing) {
-    let old = world.old_hash.clone().expect("There is no old hash.");
+    let old = hashers(world)
+        .old_hash
+        .clone()
+        .expect("There is no old hash.");
     let hash = &old[4..32];
     assert!(
-        !world.imported().contains(hash),
+        !hashers(world).imported().contains(hash),
         "The imported hash holds the old one."
     );
 }
@@ -466,7 +327,7 @@ fn does_not_contain_the_old_hash(world: &mut Hashing) {
 #[then(expr = "it is refused with {string}")]
 fn it_is_refused_with(world: &mut Hashing, code: String) {
     assert_eq!(
-        world.refusal.as_deref(),
+        hashers(world).refusal.as_deref(),
         Some(code.as_str()),
         "It was not refused."
     );
@@ -474,17 +335,17 @@ fn it_is_refused_with(world: &mut Hashing, code: String) {
 
 #[then(expr = "the imported hash says it costs at least {int} KiB of memory")]
 fn imported_costs_memory(world: &mut Hashing, memory: u32) {
-    assert!(world.imported_says("m") >= memory);
+    assert!(hashers(world).imported_says("m") >= memory);
 }
 
 #[then(expr = "the imported hash says it costs at least {int} passes")]
 fn imported_costs_passes(world: &mut Hashing, passes: u32) {
-    assert!(world.imported_says("t") >= passes);
+    assert!(hashers(world).imported_says("t") >= passes);
 }
 
 #[when(expr = "{string} is checked against the imported hash")]
 async fn checked_against_the_imported_hash(world: &mut Hashing, password: String) {
-    let imported = world.imported();
+    let imported = hashers(world).imported();
     world.check(&password, Some(&imported)).await;
 }
 
@@ -495,7 +356,7 @@ async fn checked_against_the_imported_hash_as_letter_then_accent(
     world: &mut Hashing,
     password: String,
 ) {
-    let imported = world.imported();
+    let imported = hashers(world).imported();
     world
         .check(&as_letter_then_accent(&password), Some(&imported))
         .await;
@@ -503,30 +364,33 @@ async fn checked_against_the_imported_hash_as_letter_then_accent(
 
 #[when(expr = "the old hash is checked, as a password, against the imported hash")]
 async fn the_old_hash_as_a_password(world: &mut Hashing) {
-    let old = world.old_hash.clone().expect("There is no old hash.");
-    let imported = world.imported();
+    let old = hashers(world)
+        .old_hash
+        .clone()
+        .expect("There is no old hash.");
+    let imported = hashers(world).imported();
     world.check(&old, Some(&imported)).await;
 }
 
 #[then(expr = "argon2id was asked once")]
 fn argon2id_was_asked_once(world: &mut Hashing) {
-    assert_eq!(world.asked_of_argon2, 1);
+    assert_eq!(hashers(world).asked.lock().expect("the counts").0, 1);
 }
 
 #[then(expr = "the old hasher was not asked")]
 fn the_old_hasher_was_not_asked(world: &mut Hashing) {
-    assert_eq!(world.asked_of_the_old_site, 0);
+    assert_eq!(hashers(world).asked.lock().expect("the counts").1, 0);
 }
 
 #[when(expr = "the hash is made again from {string}")]
 async fn made_again(world: &mut Hashing, password: String) {
     let remade = world.hasher().hash(&password).await.expect("hashed");
-    world.remade = Some(remade);
+    hashers(world).remade = Some(remade);
 }
 
 #[then(expr = "the hash made again does not say it was imported")]
 fn made_again_is_ordinary(world: &mut Hashing) {
-    let remade = world
+    let remade = hashers(world)
         .remade
         .clone()
         .expect("The hash has not been made again.");
@@ -535,7 +399,7 @@ fn made_again_is_ordinary(world: &mut Hashing) {
 
 #[when(expr = "{string} is checked against the hash made again")]
 async fn checked_against_the_hash_made_again(world: &mut Hashing, password: String) {
-    let remade = world
+    let remade = hashers(world)
         .remade
         .clone()
         .expect("The hash has not been made again.");

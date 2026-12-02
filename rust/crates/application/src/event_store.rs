@@ -43,9 +43,10 @@ pub trait EventStore: Send + Sync + 'static {
 }
 
 // A store shared by reference is the store, so that a repository and whatever else appends can
-// stand on the one store rather than each on a copy.
+// stand on the one store rather than each on a copy. A store of a kind not known until it is made,
+// as one a scenario is handed, is shared the same way.
 #[async_trait]
-impl<S: EventStore> EventStore for std::sync::Arc<S> {
+impl<S: EventStore + ?Sized> EventStore for std::sync::Arc<S> {
     type Event = S::Event;
 
     async fn append_events(

@@ -1,14 +1,18 @@
-// The steps of account_keys.feature, carried out against the Postgres event store sealing account events,
-// the account keys, the email queue and the accounts found by their address. They are the steps of
-// all three of those features, so they are together in infrastructure/support/accounts.rs, where
-// each is defined once. Not a harness of cargo's: cucumber reads the feature and calls them, and
-// there are no tests besides (AI.md section 1).
+// The steps of account_keys.feature, carried out against the Postgres event store sealing account
+// events, the account keys, the email queue and the accounts found by their address. They are the
+// steps of all of those features, so they are together in infrastructure/support/accounts.rs, where
+// each is defined once, over what keeps the accounts, in infrastructure/support/kept_accounts.rs.
+// Not a harness of cargo's: cucumber reads the feature and calls them, and there are no tests
+// besides (AI.md section 1).
 #[path = "support/accounts.rs"]
 #[allow(dead_code)]
 mod accounts;
 #[path = "support/database.rs"]
 #[allow(dead_code)]
 mod database;
+#[path = "support/kept_accounts.rs"]
+#[allow(dead_code)]
+mod kept_accounts;
 
 use accounts::Accounts;
 use cucumber::World;
@@ -24,7 +28,9 @@ async fn main() {
         .max_concurrent_scenarios(4)
         .after(|_, _, _, _, world| {
             Box::pin(async move {
-                if let Some(database) = world.and_then(|world| world.database.take()) {
+                if let Some(database) =
+                    world.and_then(|world| world.postgres.take().map(|kept| kept.0.database))
+                {
                     database.discard().await;
                 }
             })

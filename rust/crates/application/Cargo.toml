@@ -45,6 +45,11 @@ name = "validation_behaviour"
 path = "../../../specs/rust/application/validation_behaviour.steps.rs"
 harness = false
 
+[[test]]
+name = "layers"
+path = "../../../specs/rust/application/layers.steps.rs"
+harness = false
+
 [lints]
 workspace = true
 

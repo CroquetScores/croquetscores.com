@@ -1,7 +1,9 @@
-// The steps of event_store.feature, carried out against the Postgres event store. They are the steps of
-// both the event store's feature and the Postgres store's, so they are together in
-// infrastructure/support/event_stores.rs, where each is defined once. Not a harness of cargo's:
-// cucumber reads the feature and calls them, and there are no tests besides (AI.md section 1).
+// The steps of event_store.feature, carried out against the Postgres event store. The steps are the
+// application's, in application/support/event_stores.rs, which the Postgres store's feature is held
+// to as well; what stands behind them is the infrastructure's, in
+// infrastructure/support/postgres_event_stores.rs; and this puts the two together. Not a harness of
+// cargo's: cucumber reads the feature and calls them, and there are no tests besides (AI.md section
+// 1).
 //
 // The TypeScript feature's rule that the version an append expects is a count is not here: the
 // version is a `u64`, which cannot be below zero, a fraction or not a number, so the compiler holds
@@ -9,8 +11,13 @@
 #[path = "../infrastructure/support/database.rs"]
 #[allow(dead_code)]
 mod database;
-#[path = "../infrastructure/support/event_stores.rs"]
+#[path = "../application/support/event_stores.rs"]
 mod event_stores;
+#[path = "../application/support/opaque.rs"]
+#[allow(dead_code)]
+mod opaque;
+#[path = "../infrastructure/support/postgres_event_stores.rs"]
+mod postgres_event_stores;
 
 use cucumber::World;
 use event_stores::Stores;
@@ -26,7 +33,15 @@ async fn main() {
         .max_concurrent_scenarios(4)
         .after(|_, _, _, _, world| {
             Box::pin(async move {
-                if let Some(database) = world.and_then(|world| world.database.take()) {
+                if let Some(database) = world.and_then(|world| {
+                    world
+                        .behind
+                        .0
+                        .as_mut()?
+                        .downcast_mut::<postgres_event_stores::Kept>()?
+                        .database
+                        .take()
+                }) {
                     database.discard().await;
                 }
             })

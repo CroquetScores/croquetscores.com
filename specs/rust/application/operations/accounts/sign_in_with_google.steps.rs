@@ -1,28 +1,38 @@
 // The steps of sign_in_with_google.feature, carried out against the application's signing in, with
-// a password and with Google, over Postgres. In the infrastructure crate's targets for the reason
-// registering's are. They share the world of what keeps accounts, in
-// infrastructure/support/accounts.rs, registering's steps and confirming's, for the accounts they
-// keep and forget, and signing in's, in infrastructure/support/signing_in.rs, which stands up
-// both; signing in with Google's own are in infrastructure/support/signing_in_with_google.rs. Not a
-// harness of cargo's: cucumber reads the feature and calls them, and there are no tests besides
-// (AI.md section 1).
-#[path = "../../../infrastructure/support/accounts.rs"]
+// a password and with Google, over Postgres. They are in the infrastructure crate's targets because
+// they put the application's steps, in application/support/, in front of what the infrastructure
+// stands up behind them, in infrastructure/support/postgres_accounts.rs, which only the
+// infrastructure may name; this puts the two together and defines no steps of its own. Signing in
+// with Google's own steps are in application/support/signing_in_with_google.rs. Not a harness of
+// cargo's: cucumber reads the feature and calls them, and there are no tests besides (AI.md section
+// 1).
+#[path = "../../support/accounts.rs"]
 #[allow(dead_code)]
 mod accounts;
-#[path = "../../../infrastructure/support/confirming.rs"]
+#[path = "../../support/confirming.rs"]
 #[allow(dead_code)]
 mod confirming;
 #[path = "../../../infrastructure/support/database.rs"]
 #[allow(dead_code)]
 mod database;
+#[path = "../../../infrastructure/support/kept_accounts.rs"]
+#[allow(dead_code)]
+mod kept_accounts;
 #[path = "../../../infrastructure/support/old_site.rs"]
+#[allow(dead_code)]
 mod old_site;
-#[path = "../../../infrastructure/support/registering.rs"]
+#[path = "../../support/opaque.rs"]
+#[allow(dead_code)]
+mod opaque;
+#[path = "../../../infrastructure/support/postgres_accounts.rs"]
+#[allow(dead_code)]
+mod postgres_accounts;
+#[path = "../../support/registering.rs"]
 #[allow(dead_code)]
 mod registering;
-#[path = "../../../infrastructure/support/signing_in.rs"]
+#[path = "../../support/signing_in.rs"]
 mod signing_in;
-#[path = "../../../infrastructure/support/signing_in_with_google.rs"]
+#[path = "../../support/signing_in_with_google.rs"]
 mod signing_in_with_google;
 
 use accounts::Accounts;
@@ -39,7 +49,14 @@ async fn main() {
         .max_concurrent_scenarios(4)
         .after(|_, _, _, _, world| {
             Box::pin(async move {
-                if let Some(database) = world.and_then(|world| world.database.take()) {
+                if let Some(database) = world.and_then(|world| {
+                    world
+                        .behind
+                        .0
+                        .as_ref()?
+                        .downcast_ref::<std::sync::Arc<postgres_accounts::PostgresAccounts>>()
+                        .map(|postgres| postgres.database())
+                }) {
                     database.discard().await;
                 }
             })

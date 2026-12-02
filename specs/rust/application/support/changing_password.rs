@@ -1,24 +1,12 @@
-// The steps of changing a password with the one the account has now, over the world of what keeps
-// accounts: its handler, and its validator, are put in the mediator asking for a way back in stood
-// up, over the same accounts, with the application's password hasher, the email queue, the unit of
-// work for the transactions it runs, and the breached password check the scenario fills. Included
-// by the steps of changing a password.
-use std::sync::Arc;
-
-use croquetscores_application::aggregate_repository::AggregateRepository;
+// The steps of changing a password with the one the account has now, over the world of the
+// application's features about accounts: its handler, and its validator, are put in the mediator
+// asking for a way back in is stood up in. Included by the steps of changing a password.
 use croquetscores_application::moments::shifted_by;
-use croquetscores_application::operations::accounts::change_password::{
-    ChangePassword, ChangePasswordHandler, ChangePasswordValidator, ChangingWith,
-};
-use croquetscores_application::password_hasher::PasswordHasher;
-use croquetscores_application::transactions::Transactions;
+use croquetscores_application::operations::accounts::change_password::ChangePassword;
 use croquetscores_application::validation_behaviour::broken_by;
-use croquetscores_domain::accounts::account::{Account, AccountId};
-use croquetscores_domain::events::Event;
 use cucumber::{given, then, when};
 
 use crate::accounts::{Accounts, code_of};
-use crate::signing_in::the_application_hasher;
 
 impl Accounts {
     // From the site's own website, unless the scenario said otherwise, with the passwords the
@@ -57,36 +45,6 @@ impl Accounts {
     }
 }
 
-#[given(expr = "the application's changing of passwords")]
-async fn the_applications_changing(world: &mut Accounts) {
-    let unit_of_work = world.unit_of_work();
-    let passwords = the_application_hasher(world).await;
-    let handler = ChangePasswordHandler::new(ChangingWith {
-        accounts: Arc::new(AggregateRepository::new(
-            Arc::clone(&world.keeping().projecting),
-            |id: AccountId, events: &[Event]| {
-                Account::from_stream(id, events).map_err(|failure| failure.code().into())
-            },
-        )),
-        passwords: passwords as Arc<dyn PasswordHasher>,
-        queue: Arc::clone(&world.keeping().queue) as _,
-        transactions: unit_of_work as Arc<dyn Transactions>,
-        breached: Arc::clone(&world.breaches) as _,
-    });
-    world
-        .validation
-        .as_ref()
-        .expect("Nothing stands in front of changing a password to validate it.")
-        .register_command(ChangePasswordValidator)
-        .expect("registered");
-    world
-        .mediator
-        .as_mut()
-        .expect("Nothing stands in front of changing a password to send it.")
-        .handle_command(handler)
-        .expect("registered");
-}
-
 // What is given ------------------------------------------------------------------------------------
 
 #[given(expr = "the password the account has now is given as {string}")]
@@ -109,11 +67,7 @@ fn the_new_password_confirmed(world: &mut Accounts, password: String) {
     expr = "the password of the account for {string} is changed to {string} while the new one is asked about"
 )]
 async fn changed_meanwhile(world: &mut Accounts, address: String, password: String) {
-    let hash = the_application_hasher(world)
-        .await
-        .hash(&password)
-        .await
-        .expect("hashed");
+    let hash = world.passwords().hash(&password).await.expect("hashed");
     let done = world
         .changed_later(&address, |account, at| {
             account.set_new_password(&hash, at).expect("set");
@@ -148,7 +102,6 @@ async fn changes_that_accounts(world: &mut Accounts) {
 
 #[when(expr = "the reader signed in to the account written as {string} changes its password")]
 async fn changes_written_as(world: &mut Accounts, account: String) {
-    world.ensure().await;
     world.change_password(account).await;
 }
 
@@ -157,8 +110,8 @@ async fn changes_written_as(world: &mut Accounts, account: String) {
 #[then(expr = "{string} is not the password of the account for {string}")]
 async fn is_not_the_password(world: &mut Accounts, password: String, address: String) {
     let account = world.the_account_at(&address).await;
-    let checked = the_application_hasher(world)
-        .await
+    let checked = world
+        .passwords()
         .check(&password, account.password_hash())
         .await
         .expect("checked");
@@ -171,7 +124,7 @@ async fn is_not_the_password(world: &mut Accounts, password: String, address: St
 #[then(expr = "nothing kept for the account for {string} contains {string}")]
 async fn nothing_kept_contains(world: &mut Accounts, address: String, text: String) {
     let account = world.the_account_at(&address).await;
-    for (_, _, data) in world.events_of(account.id()).await {
+    for (_, data) in world.events_of(account.id()).await {
         assert!(
             !data.to_string().contains(&text),
             "An event holds it: {data}"

@@ -1,25 +1,21 @@
 // The world and the steps of what keeps accounts: their keys and what is sealed with them, the
-// email queue, and the accounts found by their email address. The three features register, confirm,
-// move and forget accounts in the same words, and the queue's are written to accounts the keys
-// seal, so each step is defined once, here. What stands behind them is the Postgres event store,
-// sealing account events with each account's key, on the scenario's database. Included by the steps
-// of the three features.
+// email queue, and the accounts found by their email address and by their Google account. The
+// features register, confirm, move and forget accounts in the same words, and the queue's are
+// written to accounts the keys seal, so each step is defined once, here. What stands behind them is
+// the Postgres event store, sealing account events with each account's key, on the scenario's
+// database (infrastructure/support/kept_accounts.rs). Included by the steps of those features.
 use std::collections::BTreeMap;
 use std::fmt;
-use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, Mutex};
+use std::sync::Arc;
+use std::sync::atomic::Ordering;
 
 use aes_gcm::aead::{Aead, KeyInit, Payload};
 use aes_gcm::{Aes256Gcm, Nonce};
-use async_trait::async_trait;
-use croquetscores_application::breached_passwords::BreachedPasswords;
-use croquetscores_application::email_address_hasher::EmailAddressHasher;
 use croquetscores_application::email_queue::{EmailQueue, EmailToQueue};
-use croquetscores_application::email_sender::{EmailSender, OutgoingEmail};
-use croquetscores_application::email_writer::{EmailToWrite, EmailWriter, WrittenEmail};
+use croquetscores_application::email_sender::OutgoingEmail;
+use croquetscores_application::email_writer::EmailToWrite;
 use croquetscores_application::event_store::EventStore;
 use croquetscores_application::failure::Failure;
-use croquetscores_application::projecting_event_store::ProjectingEventStore;
 use croquetscores_application::projection::Projection;
 use croquetscores_domain::accounts::account::{Account, AccountId, ApiKeyId};
 use croquetscores_domain::accounts::value_objects::api_key_label::ApiKeyLabel;
@@ -30,20 +26,19 @@ use croquetscores_domain::accounts::value_objects::person_name::PersonName;
 use croquetscores_domain::events::{Event, Kind};
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::refused::Refused;
-use croquetscores_infrastructure::account_event_sealing::{AccountEventSealing, PERSONAL};
+use croquetscores_infrastructure::account_event_sealing::PERSONAL;
 use croquetscores_infrastructure::account_keys::AccountKeys;
 use croquetscores_infrastructure::accounts_by_email_address::AccountsByEmailAddress;
-use croquetscores_infrastructure::keyed_email_address_hasher::KeyedEmailAddressHasher;
-use croquetscores_infrastructure::postgres_email_queue::{PostgresEmailQueue, QueuedEmail};
-use croquetscores_infrastructure::postgres_event_store::PostgresEventStore;
-use croquetscores_infrastructure::site_events::SiteEvents;
+use croquetscores_infrastructure::postgres_email_queue::QueuedEmail;
 use croquetscores_infrastructure::unit_of_work::UnitOfWork;
 use cucumber::{World, given, then, when};
 use serde_json::Value;
 use sha2::{Digest, Sha256};
 use sqlx::Row;
 
-use crate::database::ScenarioDatabase;
+use crate::kept_accounts::{Keeping, KeptAccounts};
+
+use crate::kept_accounts::{RecordingSender, RecordingWriter};
 
 // The moment a scenario that names none is at.
 const THE_MOMENT: &str = "2026-09-19T10:00:00.000Z";
@@ -58,265 +53,10 @@ pub fn moment(written: &str) -> ReadOnlyDate {
     ReadOnlyDate::from_iso_string(&written).expect("a moment")
 }
 
-pub fn a_key() -> String {
-    AccountId::mint().uuid().to_owned()
-}
-
 pub fn code_of(failure: &Failure) -> String {
     failure
         .downcast_ref::<Refused>()
         .map_or_else(|| format!("{failure}"), |refused| refused.code().to_owned())
-}
-
-// A writer that writes every email by its kind, or cannot write any, and remembers what it was
-// asked to write.
-#[derive(Debug, Default)]
-pub struct RecordingWriter {
-    asked: Mutex<Vec<EmailToWrite>>,
-    cannot: AtomicBool,
-}
-
-impl EmailWriter for RecordingWriter {
-    fn write(&self, email: &EmailToWrite) -> Result<WrittenEmail, Failure> {
-        if self.cannot.load(Ordering::Relaxed) {
-            return Err("The writer cannot write it.".into());
-        }
-        self.asked
-            .lock()
-            .expect("what it was asked")
-            .push(email.clone());
-        Ok(WrittenEmail {
-            subject: format!("The subject of {}", email.kind),
-            body: format!("The body of {}, {:?}", email.kind, email.fill),
-        })
-    }
-}
-
-// A sender that sends, or fails to, as the scenario says, and remembers what it sent.
-#[derive(Debug, Default)]
-pub struct RecordingSender {
-    sent: Mutex<Vec<OutgoingEmail>>,
-    failing: AtomicBool,
-    // Told each time a sending begins, for the scenario that starts a second sender part way
-    // through the first's.
-    started: tokio::sync::Notify,
-}
-
-#[async_trait]
-impl EmailSender for RecordingSender {
-    async fn send(&self, email: OutgoingEmail, _at: ReadOnlyDate) -> Result<(), Failure> {
-        // A moment spent sending, as any real sender spends one, during which a second sender may
-        // look at the queue.
-        self.started.notify_one();
-        tokio::time::sleep(std::time::Duration::from_millis(20)).await;
-        if self.failing.load(Ordering::Relaxed) {
-            return Err("Sending failed.".into());
-        }
-        self.sent.lock().expect("what it sent").push(email);
-        Ok(())
-    }
-}
-
-// A breached password check that knows what the scenario tells it, and remembers what it was asked,
-// for confirming's scenarios. Of its own rather than Have I Been Pwned's fake: what is asked of the
-// service is specified with the service, and what confirming's scenarios ask is only whether it was
-// asked and about what.
-#[derive(Debug, Default)]
-pub struct KnownBreaches {
-    pub known: Mutex<Vec<String>>,
-    pub asked: Mutex<Vec<String>>,
-    // Where the scenario says so, what every asking waits at until the others have asked, so that
-    // confirmations sent at once have all read before any of them writes.
-    pub held: Mutex<Option<Arc<tokio::sync::Barrier>>>,
-    // Where the scenario says so, what is done to an account, in a request of its own, while the
-    // next password is asked about.
-    pub meanwhile: Opaque<Mutex<Option<WhileChecking>>>,
-}
-
-#[async_trait]
-impl BreachedPasswords for KnownBreaches {
-    async fn is_breached(&self, password: &str) -> Result<bool, Failure> {
-        self.asked
-            .lock()
-            .expect("what it was asked")
-            .push(password.to_owned());
-        let held = self.held.lock().expect("what holds it").clone();
-        if let Some(held) = held {
-            wait_for_the_other(&held).await?;
-        }
-        let meanwhile = self.meanwhile.0.lock().expect("what is done").take();
-        if let Some(done) = meanwhile {
-            done_meanwhile(done).await?;
-        }
-        Ok(self
-            .known
-            .lock()
-            .expect("what it knows")
-            .iter()
-            .any(|known| known == password))
-    }
-}
-
-// Waits at `barrier` until the other has come to it, or fails where it has not in ten seconds, so
-// that a scenario whose other half never comes fails rather than hanging.
-pub async fn wait_for_the_other(barrier: &tokio::sync::Barrier) -> Result<(), Failure> {
-    tokio::time::timeout(std::time::Duration::from_secs(10), barrier.wait())
-        .await
-        .map(|_| ())
-        .map_err(|_| "The other never came.".into())
-}
-
-// The first loads of the account confirming makes, taken in pairs, so that two confirmations sent
-// at once have both read the account before either goes on, in the reading and again in the
-// writing. Only the first four: a load after those, judging the link again, has no other to wait
-// for.
-#[derive(Debug)]
-pub struct Pairing {
-    pub barrier: tokio::sync::Barrier,
-    pub left: std::sync::atomic::AtomicUsize,
-}
-
-// What Google says about the reader, as the scenario has told it.
-#[derive(Debug, Default, Clone)]
-pub struct Google {
-    pub subject: String,
-    pub email_address: String,
-    pub verified: bool,
-    pub name: Option<String>,
-}
-
-// What the next finding of a Google account does besides finding it.
-pub enum GoogleFinding {
-    // Finds nothing, as a finding that looked before another signing in had linked it would.
-    TooEarly,
-    // Finds the account, then has this done to it before the signing in goes on.
-    ThenMeanwhile(WhileChecking),
-}
-
-impl fmt::Debug for GoogleFinding {
-    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
-        formatter.write_str(match self {
-            Self::TooEarly => "TooEarly",
-            Self::ThenMeanwhile(_) => "ThenMeanwhile",
-        })
-    }
-}
-
-// Something done to an account while a password is checked, in a request of its own.
-pub type WhileChecking = std::pin::Pin<Box<dyn std::future::Future<Output = ()> + Send + 'static>>;
-
-// Does `done` in a task of its own and waits for it, but no more than ten seconds. What it does
-// may wait on a lock the request it is done during holds, while that request waits for it, and
-// nothing would ever end that: so a scenario fails rather than hangs.
-pub async fn done_meanwhile(done: WhileChecking) -> Result<(), Failure> {
-    tokio::time::timeout(std::time::Duration::from_secs(10), tokio::spawn(done))
-        .await
-        .map_err(|_| "What was done meanwhile waited on the request it was done during.")?
-        .map_err(|failure| format!("What was done meanwhile failed: {failure}"))?;
-    Ok(())
-}
-
-// What signing in checks and hashes its passwords with.
-pub struct SigningIn {
-    // Counts every check, real ones and those against no hash alike.
-    pub argon2: Arc<croquetscores_infrastructure::argon2id::Argon2id>,
-    pub hasher: Arc<croquetscores_infrastructure::imported_password_hasher::ImportedPasswordHasher>,
-    pub while_checking: Arc<Mutex<Option<WhileChecking>>>,
-}
-
-// A setting of a new password, as it was sent, so that the same setting can be sent again.
-#[derive(Debug, Clone)]
-pub struct Setting {
-    pub request_id: String,
-    pub link: String,
-    pub password: String,
-    pub confirmation: String,
-}
-
-// The passwords a change of password is given.
-#[derive(Debug, Default, Clone)]
-pub struct Changing {
-    pub current: Option<String>,
-    pub new: Option<String>,
-    pub confirmed: Option<String>,
-}
-
-// A confirmation a scenario is building, before it is submitted. The request id is minted once, so
-// that submitting the same confirmation again submits the same id, which is the whole of what
-// "again" means.
-#[derive(Debug, Clone)]
-pub struct Building {
-    pub request_id: String,
-    pub link: String,
-    pub name: String,
-    pub password: String,
-    pub password_confirmation: String,
-}
-
-// Confirming's, in support/confirming.rs: the address whose emails "that email" means, the link the
-// scenario has hold of, the confirmation it is building, how each submission was answered, and
-// what each asking what a link is worth answered.
-#[derive(Debug, Default)]
-pub struct Confirmations {
-    pub address_in_hand: Option<String>,
-    pub link_in_hand: Option<String>,
-    pub building: Option<Building>,
-    pub built: Vec<Building>,
-    pub outcomes: Vec<Option<String>>,
-    pub worths: Vec<String>,
-    // The askings', in support/sending_again.rs and beside it: the account taken hold of before it
-    // was forgotten, since it is no longer found by its address after; the website an asking is
-    // from; and the last asking, its request id and what it asked about, an account or an
-    // address, for the asking sent again.
-    pub held: Option<String>,
-    pub asking_from: Option<String>,
-    pub asking: Option<(String, String)>,
-    // What the next finding of an account by its address does to it once it is found.
-    pub address_finding: Opaque<Arc<Mutex<Option<WhileChecking>>>>,
-    pub pairing: Arc<Mutex<Option<Arc<Pairing>>>>,
-}
-
-// The read model, shared by the projecting store and the steps that ask it.
-struct Shared(Arc<AccountsByEmailAddress>);
-
-#[async_trait]
-impl Projection<Event> for Shared {
-    async fn project(
-        &self,
-        stream: &str,
-        first_event: u64,
-        events: &[Event],
-    ) -> Result<(), Failure> {
-        self.0.project(stream, first_event, events).await
-    }
-}
-
-// The Google accounts' read model, shared the same way.
-struct SharedGoogle(
-    Arc<croquetscores_infrastructure::accounts_by_google_account::AccountsByGoogleAccount>,
-);
-
-#[async_trait]
-impl Projection<Event> for SharedGoogle {
-    async fn project(
-        &self,
-        stream: &str,
-        first_event: u64,
-        events: &[Event],
-    ) -> Result<(), Failure> {
-        self.0.project(stream, first_event, events).await
-    }
-}
-
-pub type Store = PostgresEventStore<SiteEvents>;
-
-// Everything that keeps accounts, made over one site's key. Made again when a scenario changes it.
-pub struct Keeping {
-    pub site_key: String,
-    pub keys: Arc<AccountKeys>,
-    pub store: Arc<Store>,
-    pub projecting: Arc<ProjectingEventStore<Store>>,
-    pub queue: Arc<PostgresEmailQueue>,
 }
 
 // What a field holds is shown as what it is, since what it holds cannot be.
@@ -334,15 +74,15 @@ impl<T> fmt::Debug for Opaque<T> {
     }
 }
 
+pub use crate::kept_accounts::a_key;
+
 #[derive(Debug, Default, World)]
 pub struct Accounts {
-    pub database: Option<ScenarioDatabase>,
-    pub unit_of_work: Option<Arc<UnitOfWork>>,
-    pub hasher: Option<Arc<KeyedEmailAddressHasher>>,
-    pub by_address: Option<Arc<AccountsByEmailAddress>>,
+    // What keeps the accounts, made the first time anything asks, writing and sending its emails
+    // with the writer and the sender here, which the scenarios about the queue tell what to do.
+    pub postgres: Option<Opaque<KeptAccounts>>,
     pub writer: Arc<RecordingWriter>,
     pub sender: Arc<RecordingSender>,
-    pub keeping: Option<Opaque<Keeping>>,
     // What the scenario said the moment is, if it said.
     pub now: Option<ReadOnlyDate>,
     // Every account kept, in the order it was first kept, and by the address it was registered at.
@@ -367,55 +107,14 @@ pub struct Accounts {
     pub listed: Vec<QueuedEmail>,
     pub queued_in_order: Vec<String>,
     pub command: Option<(String, String, bool)>,
-    // Registering, in support/registering.rs: the application's mediator, the registrations a
-    // scenario has written and how each sending of one was answered, the rules the last refusal
-    // named, and whether recording an account will fail.
-    pub mediator: Option<croquetscores_application::mediator::Mediator>,
-    pub registrations: Vec<(String, String)>,
+    // How each of two appends sent at once was answered.
     pub outcomes: Vec<Option<String>>,
-    pub broken: Vec<croquetscores_application::broken_rule::BrokenRule>,
-    pub rules_checked: usize,
-    pub refusing: Arc<AtomicBool>,
     // The account an address was reserved for, before anything was kept of it.
     pub reserved: Option<AccountId>,
     // The account a scenario is recording things on, before they are kept together.
     pub holding: Option<Account>,
     // A key made for an account nothing was kept of, as it was kept then.
     pub key_made_before: Option<(AccountId, Vec<u8>)>,
-    // What registering and confirming share: the site's links, which one makes and the other reads,
-    // and the validation both are asked through.
-    pub links: Option<Opaque<Arc<dyn croquetscores_application::links::Links>>>,
-    pub validation: Option<croquetscores_application::validation_behaviour::ValidationBehaviour>,
-    pub breaches: Arc<KnownBreaches>,
-    pub confirmations: Confirmations,
-    // Signing in's, in support/signing_in.rs: what checks and hashes its passwords, the argon2
-    // counting every check among them, and what is done while the next password is checked; the
-    // signings in waiting to be sent at once; and the account each signing in was answered with,
-    // or nothing where it was refused.
-    pub signing_in: Option<Opaque<SigningIn>>,
-    pub waiting: Vec<(String, String)>,
-    pub answers: Vec<Option<AccountId>>,
-    pub old_site_passwords: Vec<(String, String)>,
-    // Setting a new password's, in support/setting_new_password.rs: the last setting sent, for the
-    // same setting sent again.
-    pub setting: Option<Setting>,
-    // What the next setting carries besides its password, where the scenario said.
-    pub next_confirmation: Option<String>,
-    pub next_request_id: Option<String>,
-    // Changing a password's, in support/changing_password.rs: the passwords the scenario gave.
-    pub changing: Changing,
-    // Changing a name's, in support/changing_name.rs: the name the scenario gave.
-    pub new_name: Option<String>,
-    pub events_before: usize,
-    // Signing in with Google's, in support/signing_in_with_google.rs: the accounts found by their
-    // Google account, what Google says about the reader, how many signings in with Google wait to
-    // be sent at once, and what the next finding of a Google account does besides.
-    pub by_google: Option<
-        Arc<croquetscores_infrastructure::accounts_by_google_account::AccountsByGoogleAccount>,
-    >,
-    pub google: Google,
-    pub google_waiting: usize,
-    pub google_finding: Arc<Mutex<Option<GoogleFinding>>>,
     // The read model of accounts_by_google_account.feature, with the key it names.
     pub keyed_google: Option<
         Opaque<
@@ -429,106 +128,58 @@ impl Accounts {
         self.now.unwrap_or_else(|| moment(THE_MOMENT))
     }
 
+    pub fn postgres(&self) -> &KeptAccounts {
+        &self.postgres.as_ref().expect("Nothing keeps accounts.").0
+    }
+
+    pub fn database(&self) -> &crate::database::ScenarioDatabase {
+        &self.postgres().database
+    }
+
     pub fn unit_of_work(&self) -> Arc<UnitOfWork> {
-        Arc::clone(self.unit_of_work.as_ref().expect("Nothing keeps accounts."))
+        Arc::clone(&self.postgres().unit_of_work)
     }
 
     pub fn keeping(&self) -> &Keeping {
-        &self.keeping.as_ref().expect("Nothing keeps accounts.").0
+        &self.postgres().keeping
     }
 
     pub fn by_address(&self) -> Arc<AccountsByEmailAddress> {
-        Arc::clone(self.by_address.as_ref().expect("Nothing keeps accounts."))
+        Arc::clone(&self.postgres().by_address)
     }
 
     pub fn hash(&self, address: &str) -> String {
-        let hasher = self.hasher.as_ref().expect("Nothing keeps accounts.");
-        hasher.hash(&EmailAddress::from(address).expect("an email address"))
+        self.postgres()
+            .hash(&EmailAddress::from(address).expect("an email address"))
     }
 
     // Everything that keeps accounts, on a database of the scenario's own, made the first time
     // anything asks.
     pub async fn ensure(&mut self) {
-        if self.database.is_some() {
-            return;
+        if self.postgres.is_none() {
+            let postgres =
+                KeptAccounts::stand_up(Arc::clone(&self.writer), Arc::clone(&self.sender)).await;
+            self.postgres = Some(Opaque(postgres));
         }
-        let database = ScenarioDatabase::create().await;
-        let unit_of_work = Arc::new(UnitOfWork::new(database.pool()));
-        // One key for addresses and Google accounts, as the site has, each hashing what it hashes
-        // with a prefix of its own.
-        let address_key = a_key();
-        let hasher = Arc::new(KeyedEmailAddressHasher::new(&address_key));
-        self.by_google = Some(Arc::new(
-            croquetscores_infrastructure::accounts_by_google_account::AccountsByGoogleAccount::new(
-                Arc::clone(&unit_of_work),
-                &address_key,
-            ),
-        ));
-        self.by_address = Some(Arc::new(AccountsByEmailAddress::new(
-            Arc::clone(&unit_of_work),
-            Arc::clone(&hasher) as Arc<dyn EmailAddressHasher>,
-        )));
-        self.hasher = Some(hasher);
-        self.unit_of_work = Some(unit_of_work);
-        self.database = Some(database);
-        self.keep_with(&a_key());
     }
 
     // Keeps accounts with `site_key` from now on: its key store, and the store and queue sealing
     // with it.
     pub fn keep_with(&mut self, site_key: &str) {
-        let unit_of_work = self.unit_of_work();
-        let keys = Arc::new(
-            AccountKeys::new(Arc::clone(&unit_of_work), Some(site_key)).expect("a key store"),
-        );
-        let sealing = Arc::new(AccountEventSealing::new(
-            Arc::clone(&keys),
-            Arc::clone(&unit_of_work),
-        ));
-        let store = Arc::new(PostgresEventStore::sealed(
-            Arc::clone(&unit_of_work),
-            SiteEvents,
-            Arc::clone(&sealing) as _,
-        ));
-        let projecting = Arc::new(ProjectingEventStore::new(
-            PostgresEventStore::sealed(Arc::clone(&unit_of_work), SiteEvents, sealing),
-            vec![
-                Box::new(Shared(self.by_address())),
-                Box::new(SharedGoogle(Arc::clone(
-                    self.by_google.as_ref().expect("Nothing keeps accounts."),
-                ))),
-            ],
-        ));
-        let queue = Arc::new(PostgresEmailQueue::new(
-            unit_of_work,
-            Arc::clone(&keys),
-            Arc::clone(&self.writer) as _,
-            Arc::clone(&self.sender) as _,
-            "site@example.com",
-        ));
-        self.keeping = Some(Opaque(Keeping {
-            site_key: site_key.to_owned(),
-            keys,
-            store,
-            projecting,
-            queue,
-        }));
+        self.postgres
+            .as_mut()
+            .expect("Nothing keeps accounts.")
+            .0
+            .keep_with(site_key);
     }
 
     // Keeps what `account` recorded, through the read model, as a command would, and notes it among
     // the accounts kept. A refusal is kept for the scenario rather than failing the step.
     pub async fn keep(&mut self, mut account: Account, registered_at: Option<&str>) {
         let id = account.id().clone();
-        let expected = account.expected_version();
-        let events = account.recorded().to_vec();
-        let projecting = Arc::clone(&self.keeping().projecting);
         let outcome = self
-            .unit_of_work()
-            .in_transaction(|| async {
-                projecting
-                    .append_events(id.value(), expected, &events)
-                    .await
-            })
+            .postgres()
+            .append(&id, account.expected_version(), account.recorded())
             .await;
         match outcome {
             Ok(()) => {
@@ -555,7 +206,6 @@ impl Accounts {
         }
         self.account = Some(account);
     }
-
     pub async fn register(&mut self, address: &str, id: AccountId) {
         self.ensure().await;
         let at = self.moment();
@@ -580,12 +230,7 @@ impl Accounts {
     }
 
     pub async fn read_back(&self, id: &AccountId) -> Result<Account, Failure> {
-        let store = Arc::clone(&self.keeping().store);
-        let events = self
-            .unit_of_work()
-            .in_transaction(|| async { store.get_events(id.value()).await })
-            .await?;
-        Account::from_stream(id.clone(), &events).map_err(|failure| failure.code().into())
+        self.postgres().read_back(id).await
     }
 
     // The account the scenario is doing things to, changed by `change`, and kept.
@@ -628,27 +273,15 @@ impl Accounts {
         Work: FnOnce() -> Working,
         Working: std::future::Future<Output = Result<T, Failure>>,
     {
-        self.unit_of_work().in_transaction(work).await
+        self.postgres().request(work).await
     }
 
     pub async fn rows(&self, sql: &'static str) -> Vec<String> {
-        let database = self.database.as_ref().expect("There is no database.");
-        sqlx::query_scalar(sql)
-            .fetch_all(&mut database.connect().await)
-            .await
-            .expect("the rows")
+        self.postgres().rows(sql).await
     }
 
     pub async fn events_of(&self, id: &AccountId) -> Vec<(i32, String, Value)> {
-        let database = self.database.as_ref().expect("There is no database.");
-        sqlx::query("select version, name, data from events where stream_id = $1 order by version")
-            .bind(id.value())
-            .fetch_all(&mut database.connect().await)
-            .await
-            .expect("the events")
-            .into_iter()
-            .map(|row| (row.get("version"), row.get("name"), row.get("data")))
-            .collect()
+        self.postgres().events_of(id).await
     }
 
     pub async fn queue_email(&mut self, email: EmailToQueue) {
@@ -677,14 +310,11 @@ impl Accounts {
     }
 
     pub async fn emails(&self) -> Vec<QueuedEmail> {
-        let queue = Arc::clone(&self.keeping().queue);
-        self.request(|| async { queue.emails().await })
-            .await
-            .expect("the queue")
+        self.postgres().emails().await
     }
 
     pub async fn send_at(&mut self, at: ReadOnlyDate) {
-        if let Err(failure) = self.keeping().queue.send_due(at).await {
+        if let Err(failure) = self.postgres().send_at(at).await {
             self.failure = Some(code_of(&failure));
         }
     }
@@ -1000,7 +630,7 @@ fn it_is_not_refused(world: &mut Accounts) {
 
 impl Accounts {
     pub async fn kept_key_of(&self, id: &AccountId) -> Option<Vec<u8>> {
-        let database = self.database.as_ref().expect("There is no database.");
+        let database = self.database();
         sqlx::query_scalar("select key from account_keys where account_id = $1")
             .bind(id.value())
             .fetch_optional(&mut database.connect().await)
@@ -1045,7 +675,7 @@ async fn the_two_keys_differ(world: &mut Accounts) {
 async fn no_row_holds_the_key(world: &mut Accounts) {
     let id = world.account.as_ref().expect("No account.").id().clone();
     let key = world.key_of(&id).await;
-    let database = world.database.as_ref().expect("There is no database.");
+    let database = world.database();
     let rows: Vec<Vec<u8>> = sqlx::query_scalar("select key from account_keys")
         .fetch_all(&mut database.connect().await)
         .await
@@ -1127,7 +757,7 @@ async fn write_name_over(world: &Accounts, position: usize, name: Value) {
         .find(|(_, kind, _)| kind == "account-email-address-confirmed")
         .expect("a confirming");
     data["name"] = name;
-    let database = world.database.as_ref().expect("There is no database.");
+    let database = world.database();
     sqlx::query("update events set data = $3 where stream_id = $1 and version = $2")
         .bind(id.value())
         .bind(version)
@@ -1474,7 +1104,7 @@ async fn move_again(world: &mut Accounts) {
 
 #[given(expr = "every account's key is deleted")]
 async fn every_key_is_deleted(world: &mut Accounts) {
-    let database = world.database.as_ref().expect("There is no database.");
+    let database = world.database();
     sqlx::query("delete from account_keys")
         .execute(&mut database.connect().await)
         .await
@@ -1662,7 +1292,7 @@ async fn many_queued(world: &mut Accounts, count: usize, to: String) {
 
 #[given(expr = "what is kept of the email has been altered in the database")]
 async fn the_email_is_altered(world: &mut Accounts) {
-    let database = world.database.as_ref().expect("There is no database.");
+    let database = world.database();
     let mut connection = database.connect().await;
     let rows = sqlx::query("select id, sealed from email_queue")
         .fetch_all(&mut connection)
@@ -2025,7 +1655,7 @@ async fn kept_as_noted(world: &mut Accounts) {
 #[then(expr = "the account's key is not marked as forgotten")]
 async fn key_not_forgotten(world: &mut Accounts) {
     let id = world.account.as_ref().expect("No account.").id().clone();
-    let database = world.database.as_ref().expect("There is no database.");
+    let database = world.database();
     let forgotten: bool =
         sqlx::query_scalar("select forgotten from account_keys where account_id = $1")
             .bind(id.value())
@@ -2072,7 +1702,7 @@ async fn what_was_recorded_is_kept(world: &mut Accounts) {
 #[given(expr = "the account's key is deleted")]
 async fn the_key_is_deleted(world: &mut Accounts) {
     let id = world.account.as_ref().expect("No account.").id().clone();
-    let database = world.database.as_ref().expect("There is no database.");
+    let database = world.database();
     sqlx::query("delete from account_keys where account_id = $1")
         .bind(id.value())
         .execute(&mut database.connect().await)
@@ -2085,7 +1715,7 @@ async fn the_key_is_deleted(world: &mut Accounts) {
 #[given(expr = "the account's key is marked as forgotten, its emails left in the queue")]
 async fn key_marked_forgotten(world: &mut Accounts) {
     let id = world.account.as_ref().expect("No account.").id().clone();
-    let database = world.database.as_ref().expect("There is no database.");
+    let database = world.database();
     sqlx::query("update account_keys set forgotten = true where account_id = $1")
         .bind(id.value())
         .execute(&mut database.connect().await)

@@ -9,7 +9,9 @@ publish.workspace = true
 # Nothing here is tested by a doctest or a unit test: what is worth testing is stated as
 # behaviour, in specs/rust, and carried out by the targets below. These carry out features of
 # the application that are written for any store and run against Postgres, since the infrastructure
-# is what holds Postgres and the application may not.
+# is what holds Postgres and the application may not: each puts the application's steps, which name
+# nothing of the infrastructure, in front of what the infrastructure's steps stand up behind them
+# (specs/rust/application/layers.feature).
 doctest = false
 
 [[test]]

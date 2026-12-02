@@ -1,78 +1,24 @@
 // The steps of confirming an account's email address, and of asking what a link to confirm one is
-// worth, over the world of what keeps accounts and registering's steps: confirming's handler, and
-// asking's, are put in the mediator registering stood up, beside registering's, over the same
-// accounts, links and validation, with a password hasher, the requests already handled, the unit of
-// work for the transactions confirming runs and asking is asked in, and a breached password check
-// the scenario fills. The link is read out of the email the queue holds, as a reader reads it out
-// of their mail. Included by the steps of confirming and of asking.
-use std::sync::atomic::{AtomicUsize, Ordering};
-use std::sync::{Arc, Mutex};
-
-use async_trait::async_trait;
+// worth, over the world of the application's features about accounts and registering's steps:
+// confirming's handler, and asking's, are put in the mediator registering is stood up in. The link
+// is read out of the email the queue holds, as a reader reads it out of their mail. Included by the
+// steps of confirming and of asking.
+use std::sync::Arc;
+use std::sync::atomic::AtomicUsize;
 
 use base64::Engine;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
-use croquetscores_application::aggregate_repository::AggregateRepository;
-use croquetscores_application::event_store::EventStore;
 use croquetscores_application::failure::Failure;
 use croquetscores_application::links::LinkPurpose;
 use croquetscores_application::moments::{AN_HOUR, shifted_by};
-use croquetscores_application::operations::accounts::confirm_email_address::{
-    ConfirmEmailAddress, ConfirmEmailAddressHandler, ConfirmEmailAddressValidator, ConfirmingWith,
-};
-use croquetscores_application::operations::accounts::what_a_confirmation_link_is_worth::{
-    WhatAConfirmationLinkIsWorth, WhatAConfirmationLinkIsWorthHandler,
-};
-use croquetscores_application::projecting_event_store::ProjectingEventStore;
-use croquetscores_application::transactions::Transactions;
+use croquetscores_application::operations::accounts::confirm_email_address::ConfirmEmailAddress;
+use croquetscores_application::operations::accounts::what_a_confirmation_link_is_worth::WhatAConfirmationLinkIsWorth;
 use croquetscores_application::validation_behaviour::broken_by;
-use croquetscores_domain::accounts::account::{Account, AccountId};
-use croquetscores_domain::events::Event;
+use croquetscores_domain::accounts::account::Account;
 use croquetscores_domain::tournaments::value_objects::website::Website;
-use croquetscores_infrastructure::argon2_password_hasher::Argon2PasswordHasher;
-use croquetscores_infrastructure::argon2id::Argon2id;
-use croquetscores_infrastructure::postgres_handled_requests::PostgresHandledRequests;
-use croquetscores_infrastructure::read_only_transaction_behaviour::ReadOnlyTransactionBehaviour;
 use cucumber::{given, then, when};
 
-use crate::accounts::{Accounts, Building, Pairing, Store, code_of, wait_for_the_other};
-
-// The accounts confirming keeps, whose loads are taken in pairs once the scenario says so.
-pub struct Paired {
-    pub store: Arc<ProjectingEventStore<Store>>,
-    pub pairing: Arc<Mutex<Option<Arc<Pairing>>>>,
-}
-
-#[async_trait]
-impl EventStore for Paired {
-    type Event = Event;
-
-    async fn append_events(
-        &self,
-        stream: &str,
-        expected_version: u64,
-        events: &[Event],
-    ) -> Result<(), Failure> {
-        self.store
-            .append_events(stream, expected_version, events)
-            .await
-    }
-
-    async fn get_events(&self, stream: &str) -> Result<Vec<Event>, Failure> {
-        let pairing = self.pairing.lock().expect("the pairing").clone();
-        if let Some(pairing) = pairing
-            && pairing
-                .left
-                .try_update(Ordering::SeqCst, Ordering::SeqCst, |left| {
-                    left.checked_sub(1)
-                })
-                .is_ok()
-        {
-            wait_for_the_other(&pairing.barrier).await?;
-        }
-        self.store.get_events(stream).await
-    }
-}
+use crate::accounts::{Accounts, Building, Pairing, code_of};
 
 // Ten days, which an altered link is moved back by.
 const TEN_DAYS: i64 = 10 * 24 * AN_HOUR;
@@ -189,45 +135,6 @@ impl Accounts {
             .await
             .unwrap_or_else(|| panic!("There is no account for {address}."))
     }
-}
-
-// Standing it up ----------------------------------------------------------------------------
-
-#[given(expr = "the application's confirming")]
-fn the_applications_confirming(world: &mut Accounts) {
-    let unit_of_work = world.unit_of_work();
-    let accounts = Arc::new(AggregateRepository::new(
-        Paired {
-            store: Arc::clone(&world.keeping().projecting),
-            pairing: Arc::clone(&world.confirmations.pairing),
-        },
-        |id: AccountId, events: &[Event]| {
-            Account::from_stream(id, events).map_err(|failure| failure.code().into())
-        },
-    ));
-    let worth = WhatAConfirmationLinkIsWorthHandler::new(Arc::clone(&accounts), world.links());
-    let handler = ConfirmEmailAddressHandler::new(ConfirmingWith {
-        accounts,
-        links: world.links(),
-        passwords: Arc::new(Argon2PasswordHasher::over(Arc::new(Argon2id::default()))),
-        handled: Arc::new(PostgresHandledRequests::new(Arc::clone(&unit_of_work))),
-        transactions: Arc::clone(&unit_of_work) as Arc<dyn Transactions>,
-        breached: Arc::clone(&world.breaches) as _,
-    });
-    world
-        .validation
-        .as_ref()
-        .expect("The application's registering has not been stood up.")
-        .register_command(ConfirmEmailAddressValidator)
-        .expect("registered");
-    let mediator = world
-        .mediator
-        .as_mut()
-        .expect("The application's registering has not been stood up.");
-    mediator.handle_command(handler).expect("registered");
-    // Asked in a read-only transaction, as every query is.
-    mediator.add_query_behaviour(ReadOnlyTransactionBehaviour::new(unit_of_work));
-    mediator.handle_query(worth).expect("registered");
 }
 
 // What registering left to be confirmed ------------------------------------------------------
@@ -494,7 +401,7 @@ async fn is_called(world: &mut Accounts, address: String, name: String) {
 #[then(expr = "nothing kept for the account contains {string}")]
 async fn nothing_kept_contains(world: &mut Accounts, text: String) {
     let account = world.confirmed_account_for(&world.address_in_hand()).await;
-    for (_, _, data) in world.events_of(account.id()).await {
+    for (_, data) in world.events_of(account.id()).await {
         assert!(
             !data.to_string().contains(&text),
             "An event holds it: {data}"
