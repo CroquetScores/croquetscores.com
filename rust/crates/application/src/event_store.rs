@@ -41,3 +41,25 @@ pub trait EventStore: Send + Sync + 'static {
     /// The store's own failure.
     async fn get_events(&self, stream: &str) -> Result<Vec<Self::Event>, Failure>;
 }
+
+// A store shared by reference is the store, so that a repository and whatever else appends can
+// stand on the one store rather than each on a copy.
+#[async_trait]
+impl<S: EventStore> EventStore for std::sync::Arc<S> {
+    type Event = S::Event;
+
+    async fn append_events(
+        &self,
+        stream: &str,
+        expected_version: u64,
+        events: &[Self::Event],
+    ) -> Result<(), Failure> {
+        self.as_ref()
+            .append_events(stream, expected_version, events)
+            .await
+    }
+
+    async fn get_events(&self, stream: &str) -> Result<Vec<Self::Event>, Failure> {
+        self.as_ref().get_events(stream).await
+    }
+}

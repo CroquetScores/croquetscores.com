@@ -1,0 +1,177 @@
+// The steps of postgres_emails_written.feature, carried out against the record of emails written
+// kept in Postgres. Not a harness of cargo's: cucumber reads the feature and calls these, and there
+// are no tests besides (AI.md section 1).
+#[path = "support/database.rs"]
+#[allow(dead_code)]
+mod database;
+
+use std::sync::Arc;
+use std::time::Duration;
+
+use croquetscores_application::emails_written::{EmailsWritten, WrittenTo};
+use croquetscores_domain::accounts::account::AccountId;
+use croquetscores_domain::read_only_date::ReadOnlyDate;
+use croquetscores_infrastructure::postgres_emails_written::PostgresEmailsWritten;
+use croquetscores_infrastructure::unit_of_work::UnitOfWork;
+use cucumber::{World, given, then, when};
+use tokio::sync::Notify;
+
+// The features write a moment as the old site's tests do, without the milliseconds.
+fn moment(written: &str) -> ReadOnlyDate {
+    ReadOnlyDate::from_iso_string(&written.replace('Z', ".000Z")).expect("a moment")
+}
+
+#[derive(Debug, Default, World)]
+struct Written {
+    database: Option<database::ScenarioDatabase>,
+    unit_of_work: Option<Arc<UnitOfWork>>,
+    moment: Option<ReadOnlyDate>,
+    account: Option<AccountId>,
+    counted: Option<u64>,
+    latest: Option<Option<ReadOnlyDate>>,
+}
+
+impl Written {
+    fn unit_of_work(&self) -> Arc<UnitOfWork> {
+        Arc::clone(self.unit_of_work.as_ref().expect("There is no record."))
+    }
+
+    fn record(&self) -> PostgresEmailsWritten {
+        PostgresEmailsWritten::new(self.unit_of_work())
+    }
+
+    fn the_account(&self) -> WrittenTo {
+        WrittenTo::Account(self.account.clone().expect("There is no account."))
+    }
+
+    async fn write_to(&self, whom: WrittenTo, at: ReadOnlyDate) {
+        let record = self.record();
+        self.unit_of_work()
+            .in_transaction(|| async { record.record(&whom, "Email.AlreadyRegistered", at).await })
+            .await
+            .expect("recorded");
+    }
+}
+
+#[given(expr = "the record of emails written")]
+async fn the_record(world: &mut Written) {
+    let database = database::ScenarioDatabase::create().await;
+    world.unit_of_work = Some(Arc::new(UnitOfWork::new(database.pool())));
+    world.database = Some(database);
+    world.account = Some(AccountId::mint());
+}
+
+#[given(expr = "the moment {string}")]
+fn the_moment(world: &mut Written, written: String) {
+    world.moment = Some(moment(&written));
+}
+
+#[given(expr = "an email was written to the account at {string}")]
+async fn written_to_the_account(world: &mut Written, at: String) {
+    world.write_to(world.the_account(), moment(&at)).await;
+}
+
+#[given(expr = "an email was written to another account at {string}")]
+async fn written_to_another(world: &mut Written, at: String) {
+    world
+        .write_to(WrittenTo::Account(AccountId::mint()), moment(&at))
+        .await;
+}
+
+#[when(expr = "what was written to the account since {string} is counted")]
+async fn counted_since(world: &mut Written, since: String) {
+    let record = world.record();
+    let whom = world.the_account();
+    let counted = world
+        .unit_of_work()
+        .in_transaction(|| async { record.count_since(&whom, moment(&since)).await })
+        .await
+        .expect("counted");
+    world.counted = Some(counted);
+}
+
+#[then(expr = "{int} email(s) is/are counted")]
+fn counted(world: &mut Written, count: u64) {
+    assert_eq!(world.counted, Some(count));
+}
+
+#[when(expr = "when the latest email was written to the account is asked")]
+async fn latest_asked(world: &mut Written) {
+    let record = world.record();
+    let whom = world.the_account();
+    let latest = world
+        .unit_of_work()
+        .in_transaction(|| async { record.latest_at(&whom).await })
+        .await
+        .expect("asked");
+    world.latest = Some(latest);
+}
+
+#[then(expr = "it was written at {string}")]
+fn written_at(world: &mut Written, at: String) {
+    assert_eq!(world.latest, Some(Some(moment(&at))));
+}
+
+// The first counts, says so, takes a moment and then writes; the second counts once the first has
+// counted, while the first is still underway, and so has to wait for it to be kept to count what it
+// wrote.
+#[when(expr = "two requests count for the account at once, each writing to it afterwards")]
+async fn two_count_at_once(world: &mut Written) {
+    let unit_of_work = world.unit_of_work();
+    let record = world.record();
+    let whom = world.the_account();
+    let at = world.moment.expect("No moment has been named.");
+    let since = ReadOnlyDate::from_millis(at.to_millis() - 60 * 60 * 1000).expect("a moment");
+    let first_counted = Notify::new();
+    let first = unit_of_work.in_transaction(|| async {
+        let counted = record.count_since(&whom, since).await?;
+        first_counted.notify_one();
+        tokio::time::sleep(Duration::from_millis(200)).await;
+        record.record(&whom, "Email.AlreadyRegistered", at).await?;
+        Ok(counted)
+    });
+    let second = async {
+        first_counted.notified().await;
+        unit_of_work
+            .in_transaction(|| async {
+                let counted = record.count_since(&whom, since).await?;
+                record.record(&whom, "Email.AlreadyRegistered", at).await?;
+                Ok(counted)
+            })
+            .await
+    };
+    let (first, second) = tokio::join!(first, second);
+    first.expect("the first counted");
+    world.counted = Some(second.expect("the second counted"));
+}
+
+#[then(expr = "the second counted {int} email(s)")]
+fn the_second_counted(world: &mut Written, count: u64) {
+    assert_eq!(world.counted, Some(count));
+}
+
+#[tokio::main]
+async fn main() {
+    // Run to the end and say what happened, and fail when a step has no definition, since a
+    // scenario that quietly did nothing would read as one that passed. Four at a time, each in its
+    // own database. A database is dropped once its scenario is over, whether it passed or not.
+    let writer = Written::cucumber()
+        .fail_on_skipped()
+        .max_concurrent_scenarios(4)
+        .after(|_, _, _, _, world| {
+            Box::pin(async move {
+                if let Some(database) = world.and_then(|world| world.database.take()) {
+                    database.discard().await;
+                }
+            })
+        })
+        .run(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../../specs/rust/infrastructure/postgres_emails_written.feature"
+        ))
+        .await;
+    database::finish().await;
+    if cucumber::writer::Stats::execution_has_failed(&writer) {
+        std::process::exit(1);
+    }
+}

@@ -20,17 +20,175 @@ use crate::unit_of_work::UnitOfWork;
 pub struct PostgresEventStore<R: EventRegistry> {
     unit_of_work: Arc<UnitOfWork>,
     registry: R,
+    sealing: Arc<dyn KeptEventSealing>,
+}
+
+/// What is done to an event between being written down and being kept, and between being read and
+/// being read back: encrypting what is personal in it, say. Given the stream it belongs to, since
+/// that decides whose it is. It may ask for the request's connection itself, so the store lets go of
+/// the connection before asking it.
+#[async_trait]
+pub trait KeptEventSealing: Send + Sync + 'static {
+    /// Every one of `kept`, events appended to `stream` together, as each is to be kept. Given the
+    /// whole of the append at once, since what one event means for how another is kept is the
+    /// sealing's to say: an account forgotten in the same append as its name was changed keeps
+    /// neither name.
+    ///
+    /// # Errors
+    ///
+    /// The sealing's own failure, which fails the append.
+    async fn seal_all(&self, stream: &str, kept: Vec<KeptEvent>)
+    -> Result<Vec<KeptEvent>, Failure>;
+
+    /// Every one of `kept`, events of `stream` in the order they were kept, as they were written
+    /// down.
+    ///
+    /// # Errors
+    ///
+    /// The sealing's own failure, which fails the reading.
+    async fn open_all(&self, stream: &str, kept: Vec<KeptEvent>)
+    -> Result<Vec<KeptEvent>, Failure>;
+}
+
+/// Kept as it was written down, for a store that seals nothing.
+#[derive(Debug)]
+pub struct AsItIs;
+
+#[async_trait]
+impl KeptEventSealing for AsItIs {
+    async fn seal_all(
+        &self,
+        _stream: &str,
+        kept: Vec<KeptEvent>,
+    ) -> Result<Vec<KeptEvent>, Failure> {
+        Ok(kept)
+    }
+
+    async fn open_all(
+        &self,
+        _stream: &str,
+        kept: Vec<KeptEvent>,
+    ) -> Result<Vec<KeptEvent>, Failure> {
+        Ok(kept)
+    }
 }
 
 impl<R: EventRegistry> PostgresEventStore<R> {
-    /// A store over `unit_of_work`, which knows the kinds of event `registry` does.
+    /// A store over `unit_of_work`, which knows the kinds of event `registry` does, and keeps them as
+    /// they are written down.
     #[must_use]
     pub fn new(unit_of_work: Arc<UnitOfWork>, registry: R) -> Self {
+        Self::sealed(unit_of_work, registry, Arc::new(AsItIs))
+    }
+
+    /// A store as [`Self::new`] makes one, which keeps events sealed by `sealing`.
+    #[must_use]
+    pub fn sealed(
+        unit_of_work: Arc<UnitOfWork>,
+        registry: R,
+        sealing: Arc<dyn KeptEventSealing>,
+    ) -> Self {
         Self {
             unit_of_work,
             registry,
+            sealing,
         }
     }
+}
+
+// How an append inside its savepoint failed: an event's version taken by a race, which is a refusal
+// for concurrency; the account's key made already, which is a race or a key left behind, told apart
+// once the savepoint is rolled back; or anything else, which is handed back as it is.
+enum Appending {
+    Taken,
+    // The account the stream belongs to already has a key: another append beginning it got in
+    // first, or a key was left behind for a stream with no events.
+    KeyAlreadyMade,
+    Failed(Failure),
+}
+
+impl From<Failure> for Appending {
+    fn from(failure: Failure) -> Self {
+        Self::Failed(failure)
+    }
+}
+
+impl<R: EventRegistry> PostgresEventStore<R> {
+    async fn seal_and_insert(
+        &self,
+        stream: &str,
+        expected_version: u64,
+        written: Vec<KeptEvent>,
+    ) -> Result<(), Appending> {
+        let sealed = self
+            .sealing
+            .seal_all(stream, written)
+            .await
+            .map_err(|failure| match failure.downcast_ref::<sqlx::Error>() {
+                Some(database) if is_the_account_key_taken(database) => Appending::KeyAlreadyMade,
+                _ => Appending::Failed(failure),
+            })?;
+        for (offset, kept) in (1_u64..).zip(&sealed) {
+            // Refused rather than wrapped where it would not fit the table's column.
+            let next = i32::try_from(expected_version + offset)
+                .map_err(|failure| Appending::Failed(Box::new(failure)))?;
+            let inserted = sqlx::query(
+                "insert into events (stream_id, version, name, data) values ($1, $2, $3, $4)",
+            )
+            .bind(stream)
+            .bind(next)
+            .bind(&kept.name)
+            .bind(&kept.data)
+            .execute(self.unit_of_work.connection()?.get())
+            .await;
+            if let Err(failure) = inserted {
+                return Err(if is_the_version_taken(&failure) {
+                    Appending::Taken
+                } else {
+                    Appending::Failed(Box::new(failure))
+                });
+            }
+        }
+        Ok(())
+    }
+}
+
+impl<R: EventRegistry> PostgresEventStore<R> {
+    // An account key already made for the stream, told apart once the savepoint is rolled back: a
+    // stream that has moved on since it was checked had a race, lost to an append that began the
+    // same account, and is refused as coming too late; one that has not has a key left behind with
+    // no events, which is something gone wrong and not a race, and is refused as that, so that no
+    // caller retries it, and no new account is ever given an old one's key.
+    async fn key_already_made(&self, stream: &str, expected_version: u64) -> Failure {
+        let version: Result<i32, Failure> = async {
+            Ok(sqlx::query_scalar(
+                "select coalesce(max(version), 0)::int from events where stream_id = $1",
+            )
+            .bind(stream)
+            .fetch_one(self.unit_of_work.connection()?.get())
+            .await?)
+        }
+        .await;
+        match version {
+            Ok(version) if u64::try_from(version) == Ok(expected_version) => {
+                Box::new(Refused::new(
+                    "AccountKeys.KeyAlreadyMade",
+                    format!(
+                        "{stream} already has a key, and its stream holds no events: a key left behind, and no new account is given it."
+                    ),
+                ))
+            }
+            Ok(_) => concurrency(stream, expected_version),
+            Err(failure) => failure,
+        }
+    }
+}
+
+fn is_the_account_key_taken(failure: &sqlx::Error) -> bool {
+    failure.as_database_error().is_some_and(|database| {
+        database.code().as_deref() == Some("23505")
+            && database.constraint() == Some("account_keys_pkey")
+    })
 }
 
 fn concurrency(stream: &str, expected: u64) -> Failure {
@@ -40,11 +198,11 @@ fn concurrency(stream: &str, expected: u64) -> Failure {
     ))
 }
 
-// 23505 is unique_violation, and this is the only key an append can break: another command found
-// the stream at the same version and got its append in first. The check before could not see it,
-// because it had not committed; the key could, and made this one wait until it had. It is the
-// same refusal as any other append expecting a version the stream is not at, because a caller
-// retries on that and would not know to retry on a database error.
+// 23505 is unique_violation, and this is the events' key, which an append breaks where another
+// command found the stream at the same version and got its append in first. The check before could not see it,
+// because it had not committed; the key could, and made this one wait until it had. It is the same
+// refusal as any other append expecting a version the stream is not at, because a caller retries on
+// that and would not know to retry on a database error.
 fn is_the_version_taken(failure: &sqlx::Error) -> bool {
     failure.as_database_error().is_some_and(|database| {
         database.code().as_deref() == Some("23505")
@@ -76,62 +234,79 @@ impl<R: EventRegistry> EventStore for PostgresEventStore<R> {
             .map(|event| self.registry.write_down(event))
             .collect::<Result<Vec<KeptEvent>, Refused>>()?;
 
-        let mut connection = self.unit_of_work.connection()?;
         let version: i32 = sqlx::query_scalar(
             "select coalesce(max(version), 0)::int from events where stream_id = $1",
         )
         .bind(stream)
-        .fetch_one(connection.get())
+        .fetch_one(self.unit_of_work.connection()?.get())
         .await?;
         if u64::try_from(version) != Ok(expected_version) {
             return Err(concurrency(stream, expected_version));
         }
 
-        // Inserted inside a savepoint, so that a key broken by a race leaves the request's
-        // transaction as usable as the version check above does. Postgres would otherwise abort the
-        // whole of it, and a command could not load the thing again in it and decide again, which is
-        // what a refusal for concurrency asks of it.
-        let mut appending = sqlx::Connection::begin(connection.get()).await?;
-        for (offset, kept) in (1_u64..).zip(&written) {
-            // Refused rather than wrapped where it would not fit the table's column.
-            let next = i32::try_from(expected_version + offset)?;
-            let inserted = sqlx::query(
-                "insert into events (stream_id, version, name, data) values ($1, $2, $3, $4)",
-            )
-            .bind(stream)
-            .bind(next)
-            .bind(&kept.name)
-            .bind(&kept.data)
-            .execute(&mut *appending)
+        // Sealed and inserted inside a savepoint, so that an append refused leaves nothing behind
+        // and the request's transaction as usable as the version check above does. Sealing may write
+        // things of its own, an account's key made as its registering is sealed, or its events
+        // rewritten as its forgetting is, and those go with a refused append, as the events do. A key
+        // broken by a race, the events' own or an account key's, would otherwise abort the whole of
+        // the transaction, and a command could not load the thing again in it and decide again,
+        // which is what a refusal for concurrency asks of it. Written as statements, and not as a
+        // transaction of the library's, since sealing asks for the request's connection itself.
+        sqlx::query("savepoint appending")
+            .execute(self.unit_of_work.connection()?.get())
+            .await?;
+        let appended = self
+            .seal_and_insert(stream, expected_version, written)
             .await;
-            // Returning drops the savepoint's transaction, which rolls back to the savepoint.
-            if let Err(failure) = inserted {
-                return Err(if is_the_version_taken(&failure) {
-                    concurrency(stream, expected_version)
-                } else {
-                    Box::new(failure)
-                });
+        match appended {
+            Ok(()) => {
+                sqlx::query("release savepoint appending")
+                    .execute(self.unit_of_work.connection()?.get())
+                    .await?;
+                Ok(())
+            }
+            // Rolled back to the savepoint, and the append's own failure handed back whatever came
+            // of that: a rollback that failed, on a connection gone, says nothing of why the append
+            // was refused, and a caller that retries on a refusal for concurrency has to be told it.
+            Err(failure) => {
+                if let Ok(mut connection) = self.unit_of_work.connection() {
+                    let _ = sqlx::query("rollback to savepoint appending")
+                        .execute(connection.get())
+                        .await;
+                }
+                Err(match failure {
+                    Appending::Taken => concurrency(stream, expected_version),
+                    Appending::KeyAlreadyMade => {
+                        self.key_already_made(stream, expected_version).await
+                    }
+                    Appending::Failed(failure) => failure,
+                })
             }
         }
-        appending.commit().await?;
-        Ok(())
     }
 
     async fn get_events(&self, stream: &str) -> Result<Vec<R::Event>, Failure> {
-        let mut connection = self.unit_of_work.connection()?;
         let rows =
             sqlx::query("select name, data from events where stream_id = $1 order by version")
                 .bind(stream)
-                .fetch_all(connection.get())
+                .fetch_all(self.unit_of_work.connection()?.get())
                 .await?;
-        rows.iter()
+        let kept = rows
+            .iter()
             .map(|row| {
-                let kept = KeptEvent {
+                Ok(KeptEvent {
                     name: row.try_get("name")?,
                     data: row.try_get("data")?,
-                };
+                })
+            })
+            .collect::<Result<Vec<KeptEvent>, Failure>>()?;
+        self.sealing
+            .open_all(stream, kept)
+            .await?
+            .iter()
+            .map(|kept| {
                 self.registry
-                    .read_back(&kept)
+                    .read_back(kept)
                     .map_err(|refusal| Box::new(refusal) as Failure)
             })
             .collect()

@@ -171,7 +171,9 @@ Feature: Keeping events in Postgres
     The second to arrive waits for the first to finish, finds version 2 already
     taken, and is refused with the same code as any other append expecting a
     version the stream is not at. Not with a database error: a caller retries on
-    a concurrency refusal, and would not know to retry on anything else.
+    a concurrency refusal, and would not know to retry on anything else. Nor
+    with its command's transaction spoiled: the command can read the stream
+    again in it, and decide again from what it now finds.
 
     Scenario: The second of two appends expecting the same version is refused
       Given an event store in Postgres
@@ -182,6 +184,16 @@ Feature: Keeping events in Postgres
       And the handler waits for the other command before appending
       When two example commands are sent at the same time
       Then sending one of them is refused with "EventStore.Concurrency"
+
+    Scenario: A command whose append loses a race can read the stream again
+      Given an event store in Postgres
+      And a mediator whose commands run in a transaction
+      And a stream holding 2 events
+      And an event called "raced"
+      And a handler registered for the example command that appends the events expecting version 2
+      And the handler reads the stream again when its append is refused
+      When the example command is sent while another append to the stream is underway
+      Then the command refused read the stream again, finding 3 events
 
     Scenario: The stream holds only what the first append added
       Given an event store in Postgres
