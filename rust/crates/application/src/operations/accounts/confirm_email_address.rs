@@ -31,7 +31,7 @@ use crate::failure::Failure;
 use crate::handled_requests::HandledRequests;
 use crate::links::Links;
 use crate::operations::accounts::confirmation_links::{
-    ConfirmationLinkWorth, worth_of_confirmation_link,
+    ConfirmationLinkJudged, ConfirmationLinkRefusal, worth_of_confirmation_link,
 };
 use crate::operations::accounts::unless_breached::unless_breached;
 use crate::password_hasher::PasswordHasher;
@@ -254,28 +254,31 @@ impl<E: EventStore<Event = Event>> ConfirmEmailAddressHandler<E> {
         &self,
         command: &ConfirmEmailAddress,
     ) -> Result<croquetscores_domain::accounts::account::Account, Failure> {
-        let worth = worth_of_confirmation_link(
+        let judged = worth_of_confirmation_link(
             self.links.as_ref(),
             &self.accounts,
             &command.link,
             command.stamp().requested_at(),
         )
         .await?;
-        // Why each answer but "it would confirm" is refused, in the words a log reads. The codes
-        // are the contract, and the page shows a reader a page for each.
-        let said = match worth {
-            ConfirmationLinkWorth::Works(account) => return Ok(*account),
-            ConfirmationLinkWorth::NoLongerWorks => {
+        let refusal = match judged {
+            ConfirmationLinkJudged::Works(account) => return Ok(*account),
+            ConfirmationLinkJudged::WorksNot(refusal) => refusal,
+        };
+        // Why it is refused, in the words a log reads. The codes are the contract, and the page
+        // shows a reader a page for each.
+        let said = match refusal {
+            ConfirmationLinkRefusal::NoLongerWorks => {
                 "The link was not made here, was made for something else, or is for an account that cannot be confirmed."
             }
-            ConfirmationLinkWorth::Expired => {
+            ConfirmationLinkRefusal::Expired => {
                 "The link has stopped working, and a new one can be asked for."
             }
-            ConfirmationLinkWorth::AlreadyConfirmed => {
+            ConfirmationLinkRefusal::AlreadyConfirmed => {
                 "The account's email address is already confirmed."
             }
         };
-        Err(Box::new(Refused::new(worth.code(), said)))
+        Err(Box::new(Refused::new(refusal.worth().code(), said)))
     }
 }
 

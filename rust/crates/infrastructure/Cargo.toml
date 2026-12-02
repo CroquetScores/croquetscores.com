@@ -78,6 +78,11 @@ path = "../../../specs/rust/application/operations/accounts/confirm_email_addres
 harness = false
 
 [[test]]
+name = "what_a_confirmation_link_is_worth"
+path = "../../../specs/rust/application/operations/accounts/what_a_confirmation_link_is_worth.steps.rs"
+harness = false
+
+[[test]]
 name = "register_account"
 path = "../../../specs/rust/application/operations/accounts/register_account.steps.rs"
 harness = false

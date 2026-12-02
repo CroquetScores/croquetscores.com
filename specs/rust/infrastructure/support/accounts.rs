@@ -182,7 +182,8 @@ pub struct Building {
 }
 
 // Confirming's, in support/confirming.rs: the address whose emails "that email" means, the link the
-// scenario has hold of, the confirmation it is building, and how each submission was answered.
+// scenario has hold of, the confirmation it is building, how each submission was answered, and
+// what each asking what a link is worth answered.
 #[derive(Debug, Default)]
 pub struct Confirmations {
     pub address_in_hand: Option<String>,
@@ -190,6 +191,7 @@ pub struct Confirmations {
     pub building: Option<Building>,
     pub built: Vec<Building>,
     pub outcomes: Vec<Option<String>>,
+    pub worths: Vec<String>,
     pub pairing: Arc<Mutex<Option<Arc<Pairing>>>>,
 }
 

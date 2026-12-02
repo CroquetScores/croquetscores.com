@@ -6,3 +6,4 @@ pub mod confirmation_links;
 pub mod emails_an_hour;
 pub mod register_account;
 pub mod unless_breached;
+pub mod what_a_confirmation_link_is_worth;
