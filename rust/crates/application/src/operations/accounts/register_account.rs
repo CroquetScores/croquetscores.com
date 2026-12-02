@@ -34,7 +34,9 @@ use crate::handled_requests::HandledRequests;
 use crate::links::{LinkPurpose, Links};
 use crate::moments::{AN_HOUR, shifted_by};
 use crate::operations::accounts::accounts_by_address::ReservesAddress;
-use crate::operations::accounts::confirmation_links::CONFIRMATION_LINK_WORKS_FOR_HOURS;
+use crate::operations::accounts::confirmation_links::{
+    CONFIRM_ADDRESS_AGAIN, CONFIRMATION_LINK_WORKS_FOR_HOURS,
+};
 use crate::operations::accounts::emails_an_hour::inbox_is_full;
 
 /// Asking for an account: an email address, and the language and website to write to it from.
@@ -117,7 +119,6 @@ impl CommandValidator for RegisterAccountValidator {
 
 // The kinds of email registering writes.
 const CONFIRM_ADDRESS: &str = "Email.ConfirmAddress";
-const CONFIRM_ADDRESS_AGAIN: &str = "Email.ConfirmAddressAgain";
 const ALREADY_REGISTERED: &str = "Email.AlreadyRegistered";
 
 /// What registering is done by.
