@@ -8,7 +8,7 @@ use croquetscores_domain::accounts::value_objects::email_address::EmailAddress;
 use croquetscores_domain::accounts::value_objects::person_name::PersonName;
 use cucumber::{given, then, when};
 
-use crate::accounts::{Accounts, a_key, moment};
+use crate::accounts::{Accounts, moment};
 
 // The site's own website, which asking is made from unless a scenario says otherwise, and none does.
 const THE_WEBSITE: &str = "croquetscores.com";
@@ -113,14 +113,13 @@ async fn an_account_begun_days_ago(world: &mut Accounts, name: String, address: 
 #[given(expr = "an account {string} at {string} brought over from the old site")]
 async fn an_account_from_the_old_site(world: &mut Accounts, name: String, address: String) {
     world.people.push((name.clone(), address.clone()));
-    // Whatever the old site had for it: nobody signs in here, so it is made up afresh and not written.
-    let imported = world.keeping().brought_over_with(&a_key()).await;
     let account = Account::bring_over(
         AccountId::mint(),
         &PersonName::from(&name).expect("a name"),
         &EmailAddress::from(&address).expect("an email address"),
         &world.hash(&address),
-        &imported,
+        // Nobody signs in as this account, so what it is kept with is only a placeholder.
+        "a password hash",
         world.moment(),
     );
     world.keep(account, Some(&address)).await;
