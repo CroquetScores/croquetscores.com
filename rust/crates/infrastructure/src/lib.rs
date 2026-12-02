@@ -4,6 +4,7 @@
 
 pub mod account_event_sealing;
 pub mod account_keys;
+pub mod accounts_by_api_key;
 pub mod accounts_by_email_address;
 pub mod accounts_by_google_account;
 pub mod accounts_by_role;

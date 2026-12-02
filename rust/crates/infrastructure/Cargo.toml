@@ -20,6 +20,11 @@ path = "../../../specs/rust/infrastructure/account_keys.steps.rs"
 harness = false
 
 [[test]]
+name = "accounts_by_api_key"
+path = "../../../specs/rust/infrastructure/accounts_by_api_key.steps.rs"
+harness = false
+
+[[test]]
 name = "accounts_by_email_address"
 path = "../../../specs/rust/infrastructure/accounts_by_email_address.steps.rs"
 harness = false
@@ -157,6 +162,11 @@ harness = false
 [[test]]
 name = "create_api_key"
 path = "../../../specs/rust/application/operations/accounts/create_api_key.steps.rs"
+harness = false
+
+[[test]]
+name = "identify_api_key"
+path = "../../../specs/rust/application/operations/accounts/identify_api_key.steps.rs"
 harness = false
 
 [[test]]
