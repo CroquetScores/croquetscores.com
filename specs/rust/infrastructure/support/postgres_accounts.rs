@@ -15,6 +15,7 @@ use croquetscores_application::emails_written::{EmailsWritten, WrittenTo};
 use croquetscores_application::event_store::EventStore;
 use croquetscores_application::failure::Failure;
 use croquetscores_application::mediator::Mediator;
+use croquetscores_application::operations::accounts::account_profile::AccountProfileHandler;
 use croquetscores_application::operations::accounts::accounts_by_address::FindsAccountByAddress;
 use croquetscores_application::operations::accounts::ask_to_change_email_address::{
     AskToChangeEmailAddressHandler, AskToChangeEmailAddressValidator, AskingToMoveWith,
@@ -688,4 +689,18 @@ async fn the_applications_changing_email_addresses(world: &mut Accounts) {
         &postgres.kept.unit_of_work,
     )));
     mediator.handle_query(worth).expect("registered");
+}
+
+// Finding profiles, asked in a read-only transaction, as every query is, with the application's
+// password hasher beside it, for the accounts given a password.
+#[given(expr = "the application's finding of profiles")]
+async fn the_applications_finding_of_profiles(world: &mut Accounts) {
+    let postgres = stood_up(world).await;
+    the_application_hasher(world).await;
+    let handler = AccountProfileHandler::new(PostgresAccounts::accounts(postgres.projecting()));
+    let mediator = a_mediator(world, &postgres);
+    mediator.add_query_behaviour(ReadOnlyTransactionBehaviour::new(Arc::clone(
+        &postgres.kept.unit_of_work,
+    )));
+    mediator.handle_query(handler).expect("registered");
 }

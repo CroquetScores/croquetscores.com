@@ -19,6 +19,7 @@ use croquetscores_application::validation_behaviour::ValidationBehaviour;
 use croquetscores_domain::accounts::account::{Account, AccountId};
 use croquetscores_domain::accounts::value_objects::email_address::EmailAddress;
 use croquetscores_domain::accounts::value_objects::person_name::PersonName;
+use croquetscores_domain::accounts::value_objects::role::Role;
 use croquetscores_domain::events::Event;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::refused::Refused;
@@ -311,6 +312,8 @@ pub struct Accounts {
     // and what asking what a link is worth answered.
     pub new_address: Option<String>,
     pub moving_worth: Option<croquetscores_application::operations::accounts::what_a_moving_link_is_worth::MovingLinkWorth>,
+    // Finding a profile's, in support/finding_profiles.rs: what the last asking answered.
+    pub profile: Option<Option<croquetscores_application::operations::accounts::account_profile::Profile>>,
     // Signing in with Google's, in support/signing_in_with_google.rs: what Google says about the
     // reader, how many signings in with Google wait to be sent at once, and what the next finding of
     // a Google account does besides.
@@ -398,6 +401,13 @@ impl Accounts {
             Err(failure) => self.failure = Some(code_of(&failure)),
         }
         self.account = Some(account);
+    }
+
+    // Keeps what `account` recorded, leaving the account the scenario is doing things to as it was.
+    pub async fn keep_aside(&mut self, account: Account) {
+        let in_hand = self.account.take();
+        self.keep(account, None).await;
+        self.account = in_hand;
     }
 
     pub async fn register(&mut self, address: &str, id: AccountId) {
@@ -503,6 +513,35 @@ async fn the_account_for_is_moved(world: &mut Accounts, from: String, to: String
                 .expect("moved");
         })
         .await;
+}
+
+// A role, as a scenario names it: in words, "AC World Ranking Officer", rather than as it is kept.
+pub fn role_called(name: &str) -> Role {
+    Role::read(&name.to_lowercase().replace(' ', "-"))
+        .unwrap_or_else(|| panic!("There is no role called {name}."))
+}
+
+// Given and taken away by somebody the scenario does not name, since who may give one is for
+// add_role.feature and remove_role.feature to say, and a scenario elsewhere only needs the role
+// held.
+#[given(expr = "{string} has been given the role {string}")]
+async fn has_been_given_the_role(world: &mut Accounts, address: String, role: String) {
+    let role = role_called(&role);
+    let mut account = world.the_account_at(&address).await;
+    account
+        .add_role(role, &AccountId::mint(), world.moment())
+        .expect("given");
+    world.keep_aside(account).await;
+}
+
+#[given(expr = "{string} has had the role {string} taken away")]
+async fn has_had_the_role_taken_away(world: &mut Accounts, address: String, role: String) {
+    let role = role_called(&role);
+    let mut account = world.the_account_at(&address).await;
+    account
+        .remove_role(role, &AccountId::mint(), world.moment())
+        .expect("taken away");
+    world.keep_aside(account).await;
 }
 
 #[then(expr = "it is refused with {string}")]
