@@ -19,6 +19,7 @@ use croquetscores_application::operations::accounts::account_profile::AccountPro
 use croquetscores_application::operations::accounts::accounts_by_address::{
     FindsAccountByAddress, FindsConfirmedAccountByAddress,
 };
+use croquetscores_application::operations::accounts::accounts_with_role::AccountsWithRoleHandler;
 use croquetscores_application::operations::accounts::add_role::{AddRoleHandler, AddRoleValidator};
 use croquetscores_application::operations::accounts::ask_to_change_email_address::{
     AskToChangeEmailAddressHandler, AskToChangeEmailAddressValidator, AskingToMoveWith,
@@ -722,7 +723,8 @@ async fn the_applications_finding_of_profiles(world: &mut Accounts) {
 }
 
 // What the accounts page asks of the application: giving roles, over the accounts found by their
-// address, and taking them, over the accounts found by the roles they hold.
+// address, and taking them and listing who holds them, over the accounts found by the roles they
+// hold.
 #[given(expr = "the application's accounts")]
 async fn the_applications_accounts(world: &mut Accounts) {
     let postgres = stood_up(world).await;
@@ -741,6 +743,16 @@ async fn the_applications_accounts(world: &mut Accounts) {
     let mediator = a_mediator(world, &postgres);
     mediator.handle_command(giving).expect("registered");
     mediator.handle_command(taking).expect("registered");
+    // Asked in a read-only transaction, as every query is.
+    mediator.add_query_behaviour(ReadOnlyTransactionBehaviour::new(Arc::clone(
+        &postgres.kept.unit_of_work,
+    )));
+    mediator
+        .handle_query(AccountsWithRoleHandler::new(
+            Arc::clone(&accounts),
+            Arc::clone(&postgres.kept.by_role) as _,
+        ))
+        .expect("registered");
     validation(world, "giving a role")
         .register_command(AddRoleValidator)
         .expect("registered");

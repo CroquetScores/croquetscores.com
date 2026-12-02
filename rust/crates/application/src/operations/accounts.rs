@@ -2,6 +2,7 @@
 
 pub mod account_profile;
 pub mod accounts_by_address;
+pub mod accounts_with_role;
 pub mod add_role;
 pub mod ask_to_change_email_address;
 pub mod ask_to_set_password;

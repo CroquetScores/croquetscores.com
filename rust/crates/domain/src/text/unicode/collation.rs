@@ -24,6 +24,6 @@ static ENGLISH: LazyLock<CollatorBorrowed<'static>> = LazyLock::new(|| {
 
 /// How `one` is ordered against `other` in a list of names.
 #[must_use]
-pub(crate) fn by_name(one: &str, other: &str) -> Ordering {
+pub fn by_name(one: &str, other: &str) -> Ordering {
     ENGLISH.compare(one, other)
 }

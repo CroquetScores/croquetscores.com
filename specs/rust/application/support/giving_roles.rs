@@ -1,8 +1,11 @@
-// The steps of giving and taking roles, over the world of the application's features about
+// The steps of giving, taking and listing roles, over the world of the application's features about
 // accounts: requests sent through the mediator the application's accounts are stood up in, as an
-// administrator sends them from the accounts page. Included by the steps of giving and of taking a
-// role.
+// administrator sends them from the accounts page. Included by the steps of giving, of taking and of
+// listing a role.
 use croquetscores_application::failure::Failure;
+use croquetscores_application::operations::accounts::accounts_with_role::{
+    AccountWithRole, AccountsWithRole,
+};
 use croquetscores_application::operations::accounts::add_role::AddRole;
 use croquetscores_application::operations::accounts::remove_role::RemoveRole;
 use croquetscores_domain::accounts::account::{Account, AccountId};
@@ -188,4 +191,79 @@ async fn so_many_hold(
         }
     }
     assert_eq!(holding, many);
+}
+
+// Listing ---------------------------------------------------------------------------------------
+
+impl Accounts {
+    fn listed(&self) -> &[AccountWithRole] {
+        self.listed.as_deref().expect("Nothing has been listed.")
+    }
+
+    fn listed_called(&self, name: &str) -> Option<&AccountWithRole> {
+        self.listed().iter().find(|listed| listed.name == name)
+    }
+}
+
+#[given(expr = "the role to list is given as {string}")]
+fn the_role_to_list(world: &mut Accounts, role: String) {
+    world.role = Some(role);
+}
+
+#[when(expr = "the reader signed in to the account for {string} lists the accounts with the role")]
+async fn lists_the_accounts(world: &mut Accounts, address: String) {
+    let query = AccountsWithRole {
+        account: world.asking_id(&address).await,
+        role: role_written(world.role.as_deref().expect("No role has been given.")),
+    };
+    let outcome = world.mediator().query(query).await;
+    world.listed = world.answered_or_refused(outcome);
+}
+
+#[then(expr = "the account {string} is answered")]
+fn is_answered(world: &mut Accounts, name: String) {
+    assert!(
+        world.listed_called(&name).is_some(),
+        "It is not among {:?}.",
+        world.listed()
+    );
+}
+
+#[then(expr = "the account {string} is answered with the id of the account for {string}")]
+async fn is_answered_with_the_id(world: &mut Accounts, name: String, address: String) {
+    let id = world.asking_id(&address).await;
+    assert_eq!(
+        world.listed_called(&name).map(|listed| listed.id.as_str()),
+        Some(id.as_str())
+    );
+}
+
+#[then(expr = "the account {string} is not answered")]
+fn is_not_answered(world: &mut Accounts, name: String) {
+    assert!(world.listed_called(&name).is_none(), "It was answered.");
+}
+
+#[then(expr = "the first account answered is {string}")]
+fn the_first_answered(world: &mut Accounts, name: String) {
+    assert_eq!(
+        world.listed().first().map(|listed| listed.name.as_str()),
+        Some(name.as_str())
+    );
+}
+
+#[then(expr = "the second account answered is {string}")]
+fn the_second_answered(world: &mut Accounts, name: String) {
+    assert_eq!(
+        world.listed().get(1).map(|listed| listed.name.as_str()),
+        Some(name.as_str())
+    );
+}
+
+#[then(expr = "no account is answered")]
+fn none_answered(world: &mut Accounts) {
+    assert!(
+        world.listed().is_empty(),
+        "{:?} were answered.",
+        world.listed()
+    );
 }
