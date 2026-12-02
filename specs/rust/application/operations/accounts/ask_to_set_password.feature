@@ -37,9 +37,7 @@ Feature: Asking for a link to set a password on an account that has none
   sent twice — because an answer was lost on its way back — carries the same
   request id both times, and the second sends nothing more.
 
-  Nothing about the account changes until the link is used. That the link
-  sets a password is specified with setting a new password, once it is here to
-  set one.
+  Nothing about the account changes until the link is used.
 
   The website asked from is the one the email is written from and its link
   points to, so one that is not the site's is refused, as it is when
@@ -51,6 +49,7 @@ Feature: Asking for a link to set a password on an account that has none
 
   Background:
     Given the application's asking to set a password
+    And the application's setting of new passwords
     And the moment "2026-09-19T10:00:00Z"
 
   Rule: Asking sends a link to set a password to the account's own address
@@ -69,6 +68,13 @@ Feature: Asking for a link to set a password on an account that has none
       Given "someone@example.com" has an account, confirmed with Google
       When setting a password is asked for by the reader signed in to the account for "someone@example.com"
       Then the email queued for "someone@example.com" stops working at "2026-09-19T11:00:00Z"
+
+    Scenario: The link sets a password
+      Given "someone@example.com" has an account, confirmed with Google
+      And setting a password has been asked for by the reader signed in to the account for "someone@example.com"
+      And the link emailed to "someone@example.com" is taken out of it
+      When the new password "a different long password" is set with that link
+      Then "a different long password" is the password of the account for "someone@example.com"
 
     Scenario: Asking changes nothing about the account
       Given "someone@example.com" has an account, confirmed with Google

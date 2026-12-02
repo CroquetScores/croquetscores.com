@@ -61,6 +61,8 @@ impl Accounts {
         let command =
             ResetPassword::new(&request_id, &address, "en", &website, Some(self.moment()))
                 .expect("an asking");
+        // The address whose emails "that email" means.
+        self.confirmations.address_in_hand = Some(address.trim().to_owned());
         self.confirmations.asking = Some((request_id, address));
         let outcome = self.mediator().send(command).await;
         self.settle(outcome);
@@ -93,6 +95,7 @@ async fn the_applications_asking(world: &mut Accounts) {
     validation
         .register_command(ResetPasswordValidator)
         .expect("registered");
+    world.validation = Some(validation.clone());
     let mut mediator = Mediator::default();
     // Validated first, so that an asking breaking a rule is refused before a transaction is opened
     // for it.
