@@ -106,8 +106,9 @@ impl HandledRequests for PostgresHandledRequests {
 
     // Nothing is forgotten here, and nothing is written: asking is a read, and a read that tidied up
     // would make a page's every visit a write. What claiming would forget is passed over instead, by
-    // the same boundary claiming uses. Asked inside a command only, for now: a query has no
-    // transaction to ask on until the read-only one is ported (see unit_of_work.rs).
+    // the same boundary claiming uses. Asked inside a read-only transaction as often as inside a
+    // command's, by a command that reads before it writes, which is one more reason it must not
+    // write.
     async fn was_handled(&self, request: &str, at: ReadOnlyDate) -> Result<bool, Failure> {
         let oldest = at.to_millis() - REMEMBERED_FOR;
         let mut connection = self.unit_of_work.connection()?;

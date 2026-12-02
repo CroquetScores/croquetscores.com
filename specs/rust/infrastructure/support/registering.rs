@@ -12,6 +12,7 @@ use croquetscores_application::email_address_hasher::EmailAddressHasher;
 use croquetscores_application::emails_written::{EmailsWritten, WrittenTo};
 use croquetscores_application::event_store::EventStore;
 use croquetscores_application::failure::Failure;
+use croquetscores_application::links::Links;
 use croquetscores_application::mediator::Mediator;
 use croquetscores_application::moments::shifted_by;
 use croquetscores_application::operations::accounts::register_account::{
@@ -29,7 +30,7 @@ use croquetscores_infrastructure::signed_links::SignedLinks;
 use croquetscores_infrastructure::transaction_behaviour::TransactionBehaviour;
 use cucumber::{given, then, when};
 
-use crate::accounts::{Accounts, Store, a_key, code_of};
+use crate::accounts::{Accounts, Opaque, Store, a_key, code_of};
 
 // The store the accounts are kept in, which fails every append once the scenario says recording the
 // account will, so that what is kept with the account can be seen to go with it.
@@ -62,10 +63,21 @@ impl EventStore for Refusing {
 }
 
 impl Accounts {
-    fn mediator(&self) -> &Mediator {
+    pub fn mediator(&self) -> &Mediator {
         self.mediator
             .as_ref()
             .expect("The application's registering has not been stood up.")
+    }
+
+    // The site's links, made the first time anything asks, so that what registering makes and
+    // what confirming reads are signed with the one key.
+    pub fn links(&mut self) -> Arc<dyn Links> {
+        Arc::clone(
+            &self
+                .links
+                .get_or_insert_with(|| Opaque(Arc::new(SignedLinks::new(&a_key()))))
+                .0,
+        )
     }
 
     fn emails_written(&self) -> PostgresEmailsWritten {
@@ -73,7 +85,7 @@ impl Accounts {
     }
 
     // Sends the registration at `which`, keeping how it was answered.
-    async fn send(&mut self, which: usize) {
+    pub async fn send(&mut self, which: usize) {
         self.send_from(which, "croquetscores.com").await;
     }
 
@@ -86,7 +98,7 @@ impl Accounts {
         self.settle(outcome);
     }
 
-    fn settle(&mut self, outcome: Result<(), Failure>) {
+    pub fn settle(&mut self, outcome: Result<(), Failure>) {
         match outcome {
             Ok(()) => {
                 self.failure = None;
@@ -104,12 +116,12 @@ impl Accounts {
         }
     }
 
-    fn write(&mut self, address: &str) {
+    pub fn write(&mut self, address: &str) {
         self.registrations.push((a_key(), address.to_owned()));
     }
 
     // The account registered at `address`, in any case, read back.
-    async fn account_at(&self, address: &str) -> Option<Account> {
+    pub async fn account_at(&self, address: &str) -> Option<Account> {
         let by_address = self.by_address();
         let address = EmailAddress::from(address).expect("an email address");
         let id = self
@@ -179,12 +191,13 @@ async fn the_applications_registering(world: &mut Accounts) {
         queue: Arc::clone(&world.keeping().queue) as _,
         written: Arc::new(world.emails_written()),
         handled: Arc::new(PostgresHandledRequests::new(Arc::clone(&unit_of_work))),
-        links: Arc::new(SignedLinks::new(&a_key())),
+        links: world.links(),
     });
     let validation = ValidationBehaviour::default();
     validation
         .register_command(RegisterAccountValidator)
         .expect("registered");
+    world.validation = Some(validation.clone());
     let mut mediator = Mediator::default();
     // Validated first, so that a registration breaking a rule is refused before a transaction is
     // opened for it.
