@@ -26,6 +26,7 @@ use croquetscores_application::operations::accounts::api_keys_of_every_account::
 use croquetscores_application::operations::accounts::ask_to_change_email_address::{
     AskToChangeEmailAddressHandler, AskToChangeEmailAddressValidator, AskingToMoveWith,
 };
+use croquetscores_application::operations::accounts::ask_to_forget_account::AskToForgetAccountHandler;
 use croquetscores_application::operations::accounts::ask_to_set_password::{
     AskToSetPasswordHandler, AskingToSetPasswordWith,
 };
@@ -47,6 +48,7 @@ use croquetscores_application::operations::accounts::confirm_email_address::{
 use croquetscores_application::operations::accounts::create_api_key::{
     CreateApiKeyHandler, CreateApiKeyValidator,
 };
+use croquetscores_application::operations::accounts::forget_account::ForgetAccountHandler;
 use croquetscores_application::operations::accounts::identify_api_key::IdentifyApiKeyHandler;
 use croquetscores_application::operations::accounts::register_account::{
     RegisterAccountHandler, RegisterAccountValidator, RegisteringWith,
@@ -866,4 +868,25 @@ async fn the_applications_listing_of_every_accounts_api_keys(world: &mut Account
             Arc::clone(&postgres.kept.by_api_key) as _,
         ))
         .expect("registered");
+}
+
+// Asking to forget an account and forgetting it, over the accounts found by their roles, which say
+// who the administrators are.
+#[given(expr = "the application's forgetting of accounts")]
+async fn the_applications_forgetting_of_accounts(world: &mut Accounts) {
+    let postgres = stood_up(world).await;
+    let accounts = PostgresAccounts::accounts(postgres.projecting());
+    let asking = AskToForgetAccountHandler::new(
+        Arc::clone(&accounts),
+        Arc::clone(&postgres.kept.keeping.queue) as _,
+        world.links(),
+    );
+    let forgetting = ForgetAccountHandler::new(
+        accounts,
+        world.links(),
+        Arc::clone(&postgres.kept.by_role) as _,
+    );
+    let mediator = a_mediator(world, &postgres);
+    mediator.handle_command(asking).expect("registered");
+    mediator.handle_command(forgetting).expect("registered");
 }

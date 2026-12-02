@@ -185,6 +185,11 @@ path = "../../../specs/rust/application/operations/accounts/api_keys_of_every_ac
 harness = false
 
 [[test]]
+name = "forget_account"
+path = "../../../specs/rust/application/operations/accounts/forget_account.steps.rs"
+harness = false
+
+[[test]]
 name = "change_email_address"
 path = "../../../specs/rust/application/operations/accounts/change_email_address.steps.rs"
 harness = false

@@ -343,6 +343,8 @@ pub struct Accounts {
     >,
     pub new_per_minute: Option<f64>,
     pub new_per_day: Option<f64>,
+    // Forgetting's, in support/forgetting.rs: the forgettings waiting to be sent at once.
+    pub forgettings: Opaque<Vec<croquetscores_application::operations::accounts::forget_account::ForgetAccount>>,
     // Finding a profile's, in support/finding_profiles.rs: what the last asking answered.
     pub profile: Option<Option<croquetscores_application::operations::accounts::account_profile::Profile>>,
     // Signing in with Google's, in support/signing_in_with_google.rs: what Google says about the
