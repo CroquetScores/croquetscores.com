@@ -1,7 +1,8 @@
 // The steps of accounts_by_google_account.feature, carried out against the read model over
-// Postgres. They share the world of what keeps accounts, in infrastructure/support/accounts.rs, and
-// the read model's own are in infrastructure/support/by_google.rs. Not a harness of cargo's:
-// cucumber reads the feature and calls them, and there are no tests besides (AI.md section 1).
+// Postgres. They share the world of what keeps accounts, in infrastructure/support/accounts.rs,
+// over what keeps them, in infrastructure/support/kept_accounts.rs; the read model's own are in
+// infrastructure/support/by_google.rs. Not a harness of cargo's: cucumber reads the feature and
+// calls them, and there are no tests besides (AI.md section 1).
 #[path = "support/accounts.rs"]
 #[allow(dead_code)]
 mod accounts;
@@ -10,6 +11,9 @@ mod by_google;
 #[path = "support/database.rs"]
 #[allow(dead_code)]
 mod database;
+#[path = "support/kept_accounts.rs"]
+#[allow(dead_code)]
+mod kept_accounts;
 
 use accounts::Accounts;
 use cucumber::World;
@@ -25,7 +29,9 @@ async fn main() {
         .max_concurrent_scenarios(4)
         .after(|_, _, _, _, world| {
             Box::pin(async move {
-                if let Some(database) = world.and_then(|world| world.database.take()) {
+                if let Some(database) =
+                    world.and_then(|world| world.postgres.take().map(|kept| kept.0.database))
+                {
                     database.discard().await;
                 }
             })

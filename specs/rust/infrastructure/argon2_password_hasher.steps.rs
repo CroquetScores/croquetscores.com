@@ -1,9 +1,14 @@
-// The steps of argon2_password_hasher.feature, carried out against the Argon2id password hasher. They are the steps
-// of both the password hasher's feature and the argon2 hasher's, so they are together in
-// infrastructure/support/hashing.rs, where each is defined once. Not a harness of cargo's: cucumber
-// reads the feature and calls them, and there are no tests besides (AI.md section 1).
-#[path = "support/hashing.rs"]
+// The steps of argon2_password_hasher.feature, carried out against the Argon2id password hasher:
+// the password hasher's, in application/support/hashing.rs, and those the argon2 hasher adds, in
+// infrastructure/support/hashers.rs. Not a harness of cargo's: cucumber reads the feature and calls
+// them, and there are no tests besides (AI.md section 1).
+#[path = "../infrastructure/support/hashers.rs"]
+mod hashers;
+#[path = "../application/support/hashing.rs"]
 mod hashing;
+#[path = "../application/support/opaque.rs"]
+#[allow(dead_code)]
+mod opaque;
 
 use cucumber::World;
 use hashing::Hashing;

@@ -17,7 +17,7 @@ use crate::accounts::{Accounts, Opaque, code_of};
 
 impl Accounts {
     fn by_google(&self) -> Arc<AccountsByGoogleAccount> {
-        Arc::clone(self.by_google.as_ref().expect("Nothing keeps accounts."))
+        Arc::clone(&self.postgres().by_google)
     }
 }
 

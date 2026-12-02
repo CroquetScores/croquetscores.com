@@ -1,0 +1,557 @@
+// The world of the application's features about accounts, and the steps they share. What keeps the
+// accounts, and what stands each part of the application up over it, is for the infrastructure's
+// steps to say (specs/rust/infrastructure/support/postgres_accounts.rs), since the features are
+// written for any store and these steps may name none: they keep, read back and look for accounts
+// through `KeepsAccounts`, and send what they ask through the mediator the infrastructure's steps
+// put together. Included by the steps of every feature of the application about accounts.
+use std::fmt;
+use std::sync::atomic::AtomicBool;
+use std::sync::{Arc, Mutex};
+
+use async_trait::async_trait;
+use croquetscores_application::breached_passwords::BreachedPasswords;
+use croquetscores_application::emails_written::WrittenTo;
+use croquetscores_application::failure::Failure;
+use croquetscores_application::links::Links;
+use croquetscores_application::mediator::Mediator;
+use croquetscores_application::password_hasher::PasswordHasher;
+use croquetscores_application::validation_behaviour::ValidationBehaviour;
+use croquetscores_domain::accounts::account::{Account, AccountId};
+use croquetscores_domain::accounts::value_objects::email_address::EmailAddress;
+use croquetscores_domain::accounts::value_objects::person_name::PersonName;
+use croquetscores_domain::events::Event;
+use croquetscores_domain::read_only_date::ReadOnlyDate;
+use croquetscores_domain::refused::Refused;
+use cucumber::{World, given, then, when};
+use serde_json::Value;
+
+use crate::opaque::{Behind, Opaque};
+
+// The moment a scenario that names none is at.
+const THE_MOMENT: &str = "2026-09-19T10:00:00.000Z";
+
+// The features write a moment as the old site's tests do, without the milliseconds.
+pub fn moment(written: &str) -> ReadOnlyDate {
+    let written = if written.ends_with(".000Z") {
+        written.to_owned()
+    } else {
+        written.replace('Z', ".000Z")
+    };
+    ReadOnlyDate::from_iso_string(&written).expect("a moment")
+}
+
+pub fn a_key() -> String {
+    AccountId::mint().uuid().to_owned()
+}
+
+pub fn code_of(failure: &Failure) -> String {
+    failure
+        .downcast_ref::<Refused>()
+        .map_or_else(|| format!("{failure}"), |refused| refused.code().to_owned())
+}
+
+// An email waiting in the queue, as a scenario reads it back.
+#[derive(Debug, Clone)]
+pub struct SeenEmail {
+    pub kind: String,
+    // Its address, or nothing where it cannot be opened.
+    pub to: Option<String>,
+    // The link it carries, where it carries one and can be opened.
+    pub link: Option<String>,
+    pub link_works_until: Option<ReadOnlyDate>,
+    // Whether sending it has been given up, which leaves it kept a while but not waiting to be sent.
+    pub given_up: bool,
+}
+
+// What keeps the accounts, as the scenarios ask it: each asking is a request of its own, as a
+// command's would be, and is let go of before the next.
+#[async_trait]
+pub trait KeepsAccounts: Send + Sync {
+    // The keyed hash of `address` an account is found by.
+    fn hash(&self, address: &EmailAddress) -> String;
+
+    // Appends `events` to the account's stream, which is expected to be at `expected`, as a command
+    // would, so that what finds accounts by their address and their Google account is told of them.
+    async fn append(&self, id: &AccountId, expected: u64, events: &[Event]) -> Result<(), Failure>;
+
+    // The account, as a command would load it.
+    async fn read_back(&self, id: &AccountId) -> Result<Account, Failure>;
+
+    // The account found at `address`, in any case.
+    async fn find(&self, address: &EmailAddress) -> Option<AccountId>;
+
+    // How many accounts are found at `address`, which is one at most where nothing has gone wrong.
+    async fn accounts_at(&self, address: &EmailAddress) -> usize;
+
+    // Every email queued, given up or not, in the order it was queued.
+    async fn emails(&self) -> Vec<SeenEmail>;
+
+    // The name and what was kept of each of the account's events, in the order they were kept, as
+    // they are kept: what is personal is sealed.
+    async fn kept_events(&self, id: &AccountId) -> Vec<(String, Value)>;
+
+    // Counts an email of `kind` as written to `to` at `at`, as sending it would have.
+    async fn record_written(&self, to: &WrittenTo, kind: &str, at: ReadOnlyDate);
+
+    // Whom every email counted as written was written to, as each is kept.
+    async fn written_to(&self) -> Vec<String>;
+
+    // How many passwords have been checked, against a hash or against none.
+    fn passwords_checked(&self) -> usize;
+
+    // What an account brought over from the old site with `password` is kept with: the old site's
+    // hash of it, imported as the site imports one.
+    async fn brought_over_with(&self, password: &str) -> String;
+
+    // Whether `hash` is still the old site's, imported and not yet made again.
+    fn is_the_old_sites(&self, hash: &str) -> bool;
+}
+
+// A breached password check that knows what the scenario tells it, and remembers what it was asked,
+// for confirming's scenarios. Of its own rather than Have I Been Pwned's fake: what is asked of the
+// service is specified with the service, and what confirming's scenarios ask is only whether it was
+// asked and about what.
+#[derive(Debug, Default)]
+pub struct KnownBreaches {
+    pub known: Mutex<Vec<String>>,
+    pub asked: Mutex<Vec<String>>,
+    // Where the scenario says so, what every asking waits at until the others have asked, so that
+    // confirmations sent at once have all read before any of them writes.
+    pub held: Mutex<Option<Arc<tokio::sync::Barrier>>>,
+    // Where the scenario says so, what is done to an account, in a request of its own, while the
+    // next password is asked about.
+    pub meanwhile: Opaque<Mutex<Option<WhileChecking>>>,
+}
+
+#[async_trait]
+impl BreachedPasswords for KnownBreaches {
+    async fn is_breached(&self, password: &str) -> Result<bool, Failure> {
+        self.asked
+            .lock()
+            .expect("what it was asked")
+            .push(password.to_owned());
+        let held = self.held.lock().expect("what holds it").clone();
+        if let Some(held) = held {
+            wait_for_the_other(&held).await?;
+        }
+        let meanwhile = self.meanwhile.0.lock().expect("what is done").take();
+        if let Some(done) = meanwhile {
+            done_meanwhile(done).await?;
+        }
+        Ok(self
+            .known
+            .lock()
+            .expect("what it knows")
+            .iter()
+            .any(|known| known == password))
+    }
+}
+
+// Waits at `barrier` until the other has come to it, or fails where it has not in ten seconds, so
+// that a scenario whose other half never comes fails rather than hanging.
+pub async fn wait_for_the_other(barrier: &tokio::sync::Barrier) -> Result<(), Failure> {
+    tokio::time::timeout(std::time::Duration::from_secs(10), barrier.wait())
+        .await
+        .map(|_| ())
+        .map_err(|_| "The other never came.".into())
+}
+
+// The first loads of the account confirming makes, taken in pairs, so that two confirmations sent
+// at once have both read the account before either goes on, in the reading and again in the
+// writing. Only the first four: a load after those, judging the link again, has no other to wait
+// for.
+#[derive(Debug)]
+pub struct Pairing {
+    pub barrier: tokio::sync::Barrier,
+    pub left: std::sync::atomic::AtomicUsize,
+}
+
+// What Google says about the reader, as the scenario has told it.
+#[derive(Debug, Default, Clone)]
+pub struct Google {
+    pub subject: String,
+    pub email_address: String,
+    pub verified: bool,
+    pub name: Option<String>,
+}
+
+// What the next finding of a Google account does besides finding it.
+pub enum GoogleFinding {
+    // Finds nothing, as a finding that looked before another signing in had linked it would.
+    TooEarly,
+    // Finds the account, then has this done to it before the signing in goes on.
+    ThenMeanwhile(WhileChecking),
+}
+
+impl fmt::Debug for GoogleFinding {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str(match self {
+            Self::TooEarly => "TooEarly",
+            Self::ThenMeanwhile(_) => "ThenMeanwhile",
+        })
+    }
+}
+
+// Something done to an account while a password is checked, in a request of its own.
+pub type WhileChecking = std::pin::Pin<Box<dyn std::future::Future<Output = ()> + Send + 'static>>;
+
+// Does `done` in a task of its own and waits for it, but no more than ten seconds. What it does
+// may wait on a lock the request it is done during holds, while that request waits for it, and
+// nothing would ever end that: so a scenario fails rather than hangs.
+pub async fn done_meanwhile(done: WhileChecking) -> Result<(), Failure> {
+    tokio::time::timeout(std::time::Duration::from_secs(10), tokio::spawn(done))
+        .await
+        .map_err(|_| "What was done meanwhile waited on the request it was done during.")?
+        .map_err(|failure| format!("What was done meanwhile failed: {failure}"))?;
+    Ok(())
+}
+
+// A setting of a new password, as it was sent, so that the same setting can be sent again.
+#[derive(Debug, Clone)]
+pub struct Setting {
+    pub request_id: String,
+    pub link: String,
+    pub password: String,
+    pub confirmation: String,
+}
+
+// The passwords a change of password is given.
+#[derive(Debug, Default, Clone)]
+pub struct Changing {
+    pub current: Option<String>,
+    pub new: Option<String>,
+    pub confirmed: Option<String>,
+}
+
+// A confirmation a scenario is building, before it is submitted. The request id is minted once, so
+// that submitting the same confirmation again submits the same id, which is the whole of what
+// "again" means.
+#[derive(Debug, Clone)]
+pub struct Building {
+    pub request_id: String,
+    pub link: String,
+    pub name: String,
+    pub password: String,
+    pub password_confirmation: String,
+}
+
+// Confirming's, in support/confirming.rs: the address whose emails "that email" means, the link the
+// scenario has hold of, the confirmation it is building, how each submission was answered, and
+// what each asking what a link is worth answered.
+#[derive(Debug, Default)]
+pub struct Confirmations {
+    pub address_in_hand: Option<String>,
+    pub link_in_hand: Option<String>,
+    pub building: Option<Building>,
+    pub built: Vec<Building>,
+    pub outcomes: Vec<Option<String>>,
+    pub worths: Vec<String>,
+    // The askings', in support/sending_again.rs and beside it: the account taken hold of before it
+    // was forgotten, since it is no longer found by its address after; the website an asking is
+    // from; and the last asking, its request id and what it asked about, an account or an
+    // address, for the asking sent again.
+    pub held: Option<String>,
+    pub asking_from: Option<String>,
+    pub asking: Option<(String, String)>,
+    // What the next finding of an account by its address does to it once it is found.
+    pub address_finding: Opaque<Arc<Mutex<Option<WhileChecking>>>>,
+    pub pairing: Arc<Mutex<Option<Arc<Pairing>>>>,
+}
+
+#[derive(Debug, Default, World)]
+pub struct Accounts {
+    // What keeps the accounts, and what the infrastructure's steps stood up behind it.
+    pub keeping: Option<Opaque<Arc<dyn KeepsAccounts>>>,
+    pub behind: Behind,
+    // What the scenario said the moment is, if it said.
+    pub now: Option<ReadOnlyDate>,
+    // Every account kept, in the order it was first kept, and by the address it was registered at.
+    pub kept: Vec<AccountId>,
+    pub registered_at: Vec<(String, Vec<AccountId>)>,
+    // The account the scenario is doing things to.
+    pub account: Option<Account>,
+    // The code of the last refusal, or the words of the last failure.
+    pub failure: Option<String>,
+    // The application's mediator, which the infrastructure's steps put together; the registrations
+    // a scenario has written and how each sending of one was answered, the rules the last refusal
+    // named, and whether recording an account will fail.
+    pub mediator: Option<Mediator>,
+    pub registrations: Vec<(String, String)>,
+    pub outcomes: Vec<Option<String>>,
+    pub broken: Vec<croquetscores_application::broken_rule::BrokenRule>,
+    pub rules_checked: usize,
+    pub refusing: Arc<AtomicBool>,
+    // What the parts of the application stood up share: the site's links, which one makes and
+    // another reads, the validation they are asked through, and the password hasher.
+    pub links: Option<Opaque<Arc<dyn Links>>>,
+    pub validation: Option<ValidationBehaviour>,
+    pub passwords: Option<Opaque<Arc<dyn PasswordHasher>>>,
+    pub breaches: Arc<KnownBreaches>,
+    pub confirmations: Confirmations,
+    // Signing in's, in support/signing_in.rs: what is done while the next password is checked; the
+    // signings in waiting to be sent at once; and the account each signing in was answered with, or
+    // nothing where it was refused.
+    pub while_checking: Opaque<Arc<Mutex<Option<WhileChecking>>>>,
+    pub waiting: Vec<(String, String)>,
+    pub answers: Vec<Option<AccountId>>,
+    pub old_site_passwords: Vec<(String, String)>,
+    // Setting a new password's, in support/setting_new_password.rs: the last setting sent, for the
+    // same setting sent again.
+    pub setting: Option<Setting>,
+    // What the next setting carries besides its password, where the scenario said.
+    pub next_confirmation: Option<String>,
+    pub next_request_id: Option<String>,
+    // Changing a password's, in support/changing_password.rs: the passwords the scenario gave.
+    pub changing: Changing,
+    // Changing a name's, in support/changing_name.rs: the name the scenario gave, and how many
+    // events the account had before it was changed.
+    pub new_name: Option<String>,
+    pub events_before: usize,
+    // Signing in with Google's, in support/signing_in_with_google.rs: what Google says about the
+    // reader, how many signings in with Google wait to be sent at once, and what the next finding of
+    // a Google account does besides.
+    pub google: Google,
+    pub google_waiting: usize,
+    pub google_finding: Arc<Mutex<Option<GoogleFinding>>>,
+}
+
+impl Accounts {
+    pub fn moment(&self) -> ReadOnlyDate {
+        self.now.unwrap_or_else(|| moment(THE_MOMENT))
+    }
+
+    pub fn keeping(&self) -> Arc<dyn KeepsAccounts> {
+        Arc::clone(
+            &self
+                .keeping
+                .as_ref()
+                .expect("Nothing keeps accounts: no part of the application has been stood up.")
+                .0,
+        )
+    }
+
+    pub fn mediator(&self) -> &Mediator {
+        self.mediator
+            .as_ref()
+            .expect("No part of the application has been stood up.")
+    }
+
+    pub fn links(&self) -> Arc<dyn Links> {
+        Arc::clone(
+            &self
+                .links
+                .as_ref()
+                .expect("No part of the application that makes links has been stood up.")
+                .0,
+        )
+    }
+
+    // The application's password hasher, which checks today's hashes and the old site's.
+    pub fn passwords(&self) -> Arc<dyn PasswordHasher> {
+        Arc::clone(
+            &self
+                .passwords
+                .as_ref()
+                .expect("No part of the application that hashes passwords has been stood up.")
+                .0,
+        )
+    }
+
+    pub fn hash(&self, address: &str) -> String {
+        self.keeping()
+            .hash(&EmailAddress::from(address).expect("an email address"))
+    }
+
+    // Keeps what `account` recorded, as a command would, and notes it among the accounts kept. A
+    // refusal is kept for the scenario rather than failing the step.
+    pub async fn keep(&mut self, mut account: Account, registered_at: Option<&str>) {
+        let id = account.id().clone();
+        let outcome = self
+            .keeping()
+            .append(&id, account.expected_version(), account.recorded())
+            .await;
+        match outcome {
+            Ok(()) => {
+                let _kept = account.hand_over();
+                self.failure = None;
+                if !self.kept.contains(&id) {
+                    self.kept.push(id.clone());
+                    if let Some(address) = registered_at {
+                        let comparable = EmailAddress::from(address)
+                            .expect("an email address")
+                            .comparable();
+                        match self
+                            .registered_at
+                            .iter_mut()
+                            .find(|(at, _)| *at == comparable)
+                        {
+                            Some((_, ids)) => ids.push(id.clone()),
+                            None => self.registered_at.push((comparable, vec![id.clone()])),
+                        }
+                    }
+                }
+            }
+            Err(failure) => self.failure = Some(code_of(&failure)),
+        }
+        self.account = Some(account);
+    }
+
+    pub async fn register(&mut self, address: &str, id: AccountId) {
+        let at = self.moment();
+        let account = Account::register(
+            id,
+            &EmailAddress::from(address).expect("an email address"),
+            &self.hash(address),
+            at,
+        );
+        self.keep(account, Some(address)).await;
+    }
+
+    // The account the scenario is doing things to, read back afresh, as a command would load it.
+    pub async fn the_account(&mut self) -> Account {
+        let id = self
+            .account
+            .as_ref()
+            .expect("No account has been registered.")
+            .id()
+            .clone();
+        self.read_back(&id).await.expect("read back")
+    }
+
+    pub async fn read_back(&self, id: &AccountId) -> Result<Account, Failure> {
+        self.keeping().read_back(id).await
+    }
+
+    // The account the scenario is doing things to, changed by `change`, and kept.
+    pub async fn change(&mut self, change: impl FnOnce(&mut Account, ReadOnlyDate)) {
+        let mut account = self.the_account().await;
+        change(&mut account, self.moment());
+        self.keep(account, None).await;
+    }
+
+    pub fn registered_for(&self, address: &str) -> Vec<AccountId> {
+        let comparable = EmailAddress::from(address)
+            .expect("an email address")
+            .comparable();
+        self.registered_at
+            .iter()
+            .find(|(at, _)| *at == comparable)
+            .map(|(_, ids)| ids.clone())
+            .unwrap_or_default()
+    }
+
+    pub async fn the_account_for(&mut self, address: &str) {
+        let id = self
+            .registered_for(address)
+            .last()
+            .cloned()
+            .unwrap_or_else(|| panic!("No account was registered for {address}."));
+        let account = self.read_back(&id).await.expect("read back");
+        self.account = Some(account);
+    }
+
+    // The account found at `address`, in any case, read back.
+    pub async fn account_at(&self, address: &str) -> Option<Account> {
+        let address = EmailAddress::from(address).expect("an email address");
+        let id = self.keeping().find(&address).await?;
+        Some(self.read_back(&id).await.expect("read back"))
+    }
+
+    pub async fn the_account_at(&self, address: &str) -> Account {
+        self.account_at(address)
+            .await
+            .unwrap_or_else(|| panic!("There is no account for {address}."))
+    }
+
+    pub async fn emails(&self) -> Vec<SeenEmail> {
+        self.keeping().emails().await
+    }
+
+    pub async fn events_of(&self, id: &AccountId) -> Vec<(String, Value)> {
+        self.keeping().kept_events(id).await
+    }
+}
+
+// What every feature says ----------------------------------------------------
+
+#[given(expr = "the moment {string}")]
+fn the_moment(world: &mut Accounts, written: String) {
+    world.now = Some(moment(&written));
+}
+
+#[given(expr = "the account for {string} is moved to {string}")]
+#[when(expr = "the account for {string} is moved to {string}")]
+async fn the_account_for_is_moved(world: &mut Accounts, from: String, to: String) {
+    world.the_account_for(&from).await;
+    let hash = world.hash(&to);
+    let address = EmailAddress::from(&to).expect("an email address");
+    let name = PersonName::from("Sam Someone").expect("a name");
+    // Only a confirmed account is moved, so one that is not is confirmed first.
+    world
+        .change(|account, at| {
+            if !account.confirmed() {
+                account
+                    .confirm(&name, Some("a password hash"), at)
+                    .expect("confirmed");
+            }
+            account
+                .change_email_address(&address, &hash, at)
+                .expect("moved");
+        })
+        .await;
+}
+
+#[then(expr = "it is refused with {string}")]
+fn it_is_refused_with(world: &mut Accounts, code: String) {
+    assert_eq!(
+        world.failure.as_deref(),
+        Some(code.as_str()),
+        "It was not refused with it."
+    );
+}
+
+#[then(expr = "it is not refused")]
+fn it_is_not_refused(world: &mut Accounts) {
+    assert_eq!(world.failure, None, "It was refused.");
+}
+
+#[then(expr = "the email {string} is queued for {string}")]
+async fn the_email_is_queued(world: &mut Accounts, kind: String, to: String) {
+    let emails = world.emails().await;
+    assert!(
+        emails
+            .iter()
+            .any(|email| email.kind == kind && email.to.as_deref() == Some(to.as_str())),
+        "It is not queued: {emails:?}"
+    );
+}
+
+// An email given up is kept a while, to be looked into, and is not waiting to be sent.
+#[then(expr = "nothing is queued to be sent")]
+async fn nothing_is_queued(world: &mut Accounts) {
+    let waiting: Vec<SeenEmail> = world
+        .emails()
+        .await
+        .into_iter()
+        .filter(|email| !email.given_up)
+        .collect();
+    assert!(
+        waiting.is_empty(),
+        "Something is queued to be sent: {waiting:?}"
+    );
+}
+
+#[then(expr = "one of them is refused with {string}")]
+fn one_is_refused_with(world: &mut Accounts, code: String) {
+    let refused: Vec<&Option<String>> = world
+        .outcomes
+        .iter()
+        .filter(|outcome| outcome.is_some())
+        .collect();
+    assert_eq!(
+        refused,
+        [&Some(code)],
+        "They were answered {:?}.",
+        world.outcomes
+    );
+}

@@ -1,12 +1,17 @@
-// The steps of postgres_handled_requests.feature, carried out against the handled requests kept in Postgres. They are
-// the steps of both the handled requests' feature and the Postgres record's, so they are together in
-// infrastructure/support/claiming.rs, where each is defined once. Not a harness of cargo's: cucumber
+// The steps of postgres_handled_requests.feature, carried out against the handled requests kept in
+// Postgres: the handled requests', in application/support/claiming.rs, and those keeping them in
+// Postgres adds, in infrastructure/support/postgres_claiming.rs. Not a harness of cargo's: cucumber
 // reads the feature and calls them, and there are no tests besides (AI.md section 1).
-#[path = "support/claiming.rs"]
+#[path = "../application/support/claiming.rs"]
 mod claiming;
-#[path = "support/database.rs"]
+#[path = "../infrastructure/support/database.rs"]
 #[allow(dead_code)]
 mod database;
+#[path = "../application/support/opaque.rs"]
+#[allow(dead_code)]
+mod opaque;
+#[path = "../infrastructure/support/postgres_claiming.rs"]
+mod postgres_claiming;
 
 use claiming::Claiming;
 use cucumber::World;
@@ -22,7 +27,15 @@ async fn main() {
         .max_concurrent_scenarios(4)
         .after(|_, _, _, _, world| {
             Box::pin(async move {
-                if let Some(database) = world.and_then(|world| world.database.take()) {
+                if let Some(database) = world.and_then(|world| {
+                    world
+                        .behind
+                        .0
+                        .as_mut()?
+                        .downcast_mut::<postgres_claiming::Kept>()?
+                        .database
+                        .take()
+                }) {
                     database.discard().await;
                 }
             })

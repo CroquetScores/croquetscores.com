@@ -1,17 +1,9 @@
-// The steps of changing what an account is called, over the world of what keeps accounts: the
-// application's mediator, validating each change and running it in a transaction, with its handler
-// over the accounts. Included by the steps of changing a name.
-use std::sync::Arc;
-
-use croquetscores_application::aggregate_repository::AggregateRepository;
-use croquetscores_application::mediator::Mediator;
-use croquetscores_application::operations::accounts::change_name::{
-    ChangeName, ChangeNameHandler, ChangeNameValidator,
-};
-use croquetscores_application::validation_behaviour::{ValidationBehaviour, broken_by};
-use croquetscores_domain::accounts::account::{Account, AccountId};
-use croquetscores_domain::events::Event;
-use croquetscores_infrastructure::transaction_behaviour::TransactionBehaviour;
+// The steps of changing what an account is called, over the world of the application's features
+// about accounts: changes sent through the mediator changing is stood up in. Included by the steps
+// of changing a name.
+use croquetscores_application::operations::accounts::change_name::ChangeName;
+use croquetscores_application::validation_behaviour::broken_by;
+use croquetscores_domain::accounts::account::AccountId;
 use cucumber::{given, then, when};
 
 use crate::accounts::{Accounts, code_of};
@@ -49,31 +41,9 @@ impl Accounts {
             .await
             .into_iter()
             .skip(skipped)
-            .map(|(_, name, _)| name)
+            .map(|(name, _)| name)
             .collect()
     }
-}
-
-#[given(expr = "the application's changing of names")]
-async fn the_applications_changing(world: &mut Accounts) {
-    world.ensure().await;
-    let handler = ChangeNameHandler::new(Arc::new(AggregateRepository::new(
-        Arc::clone(&world.keeping().projecting),
-        |id: AccountId, events: &[Event]| {
-            Account::from_stream(id, events).map_err(|failure| failure.code().into())
-        },
-    )));
-    let validation = ValidationBehaviour::default();
-    validation
-        .register_command(ChangeNameValidator)
-        .expect("registered");
-    let mut mediator = Mediator::default();
-    // Validated first, so that a change breaking a rule is refused before a transaction is opened
-    // for it.
-    mediator.add_command_behaviour(validation);
-    mediator.add_command_behaviour(TransactionBehaviour::new(world.unit_of_work()));
-    mediator.handle_command(handler).expect("registered");
-    world.mediator = Some(mediator);
 }
 
 #[given(expr = "the new name is given as one {int} characters long")]

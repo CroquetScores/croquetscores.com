@@ -1,25 +1,13 @@
-// The steps of setting a new password with the link that was emailed, over the world of what keeps
-// accounts: its handler, and its validator, are put in the mediator asking for a way back in, or
-// asking to set a password, stood up, over the same accounts and links, with the application's
-// password hasher, the requests already handled, the unit of work for the transactions it runs, and
-// the breached password check the scenario fills. Included by the steps of setting a new password
-// and of asking to set one.
-use std::sync::Arc;
-
-use croquetscores_application::aggregate_repository::AggregateRepository;
+// The steps of setting a new password with the link that was emailed, over the world of the
+// application's features about accounts: its handler, and its validator, are put in the mediator
+// asking for a way back in, or asking to set a password, is stood up in. Included by the steps of
+// setting a new password and of asking to set one.
 use croquetscores_application::failure::Failure;
 use croquetscores_application::links::LinkPurpose;
 use croquetscores_application::moments::{AN_HOUR, shifted_by};
-use croquetscores_application::operations::accounts::set_new_password::{
-    SetNewPassword, SetNewPasswordHandler, SetNewPasswordValidator, SettingWith,
-};
-use croquetscores_application::password_hasher::PasswordHasher;
-use croquetscores_application::transactions::Transactions;
+use croquetscores_application::operations::accounts::set_new_password::SetNewPassword;
 use croquetscores_application::validation_behaviour::broken_by;
-use croquetscores_domain::accounts::account::{Account, AccountId};
-use croquetscores_domain::events::Event;
 use croquetscores_domain::tournaments::value_objects::website::Website;
-use croquetscores_infrastructure::postgres_handled_requests::PostgresHandledRequests;
 use cucumber::{given, then, when};
 
 use crate::accounts::{Accounts, Setting, a_key, code_of};
@@ -69,43 +57,6 @@ impl Accounts {
         };
         self.set(setting).await;
     }
-}
-
-#[given(expr = "the application's setting of new passwords")]
-async fn the_applications_setting(world: &mut Accounts) {
-    world.ensure().await;
-    let unit_of_work = world.unit_of_work();
-    let passwords = crate::signing_in::the_application_hasher(world).await;
-    let handler = SetNewPasswordHandler::new(SettingWith {
-        // Its loads taken in pairs once the scenario says so, so that two settings sent at once
-        // have both read the account before either goes on, in the reading and in the writing.
-        accounts: Arc::new(AggregateRepository::new(
-            crate::confirming::Paired {
-                store: Arc::clone(&world.keeping().projecting),
-                pairing: Arc::clone(&world.confirmations.pairing),
-            },
-            |id: AccountId, events: &[Event]| {
-                Account::from_stream(id, events).map_err(|failure| failure.code().into())
-            },
-        )),
-        links: world.links(),
-        passwords: passwords as Arc<dyn PasswordHasher>,
-        handled: Arc::new(PostgresHandledRequests::new(Arc::clone(&unit_of_work))),
-        transactions: unit_of_work as Arc<dyn Transactions>,
-        breached: Arc::clone(&world.breaches) as _,
-    });
-    world
-        .validation
-        .as_ref()
-        .expect("Nothing stands in front of setting a new password to validate it.")
-        .register_command(SetNewPasswordValidator)
-        .expect("registered");
-    world
-        .mediator
-        .as_mut()
-        .expect("Nothing stands in front of setting a new password to send it.")
-        .handle_command(handler)
-        .expect("registered");
 }
 
 // The links the scenario has hold of ------------------------------------------------------------
@@ -257,11 +208,7 @@ fn made_with_no_request_id(world: &mut Accounts) {
 async fn is_the_password(world: &mut Accounts, password: String, address: String) {
     let account = world.the_account_at(&address).await;
     let checked = world
-        .signing_in
-        .as_ref()
-        .expect("a hasher")
-        .0
-        .hasher
+        .passwords()
         .check(&password, account.password_hash())
         .await
         .expect("checked");

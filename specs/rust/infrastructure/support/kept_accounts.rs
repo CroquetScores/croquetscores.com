@@ -1,0 +1,299 @@
+// What keeps accounts in Postgres, on a database of the scenario's own: each account's key, the
+// event store sealing account events with it, the read models finding accounts by their address and
+// their Google account, which appending through the projecting store tells, and the email queue,
+// with a writer and a sender that remember what they were given. Made over one site's key, and made
+// again when a scenario changes it. Shared by the world of what keeps accounts
+// (infrastructure/support/accounts.rs) and by what stands the application's parts up over it for
+// the application's features (infrastructure/support/postgres_accounts.rs). Included by the steps
+// of both.
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex};
+
+use async_trait::async_trait;
+use croquetscores_application::email_address_hasher::EmailAddressHasher;
+use croquetscores_application::email_sender::{EmailSender, OutgoingEmail};
+use croquetscores_application::email_writer::{EmailToWrite, EmailWriter, WrittenEmail};
+use croquetscores_application::event_store::EventStore;
+use croquetscores_application::failure::Failure;
+use croquetscores_application::projecting_event_store::ProjectingEventStore;
+use croquetscores_application::projection::Projection;
+use croquetscores_domain::accounts::account::{Account, AccountId};
+use croquetscores_domain::accounts::value_objects::email_address::EmailAddress;
+use croquetscores_domain::events::Event;
+use croquetscores_domain::read_only_date::ReadOnlyDate;
+use croquetscores_infrastructure::account_event_sealing::AccountEventSealing;
+use croquetscores_infrastructure::account_keys::AccountKeys;
+use croquetscores_infrastructure::accounts_by_email_address::AccountsByEmailAddress;
+use croquetscores_infrastructure::accounts_by_google_account::AccountsByGoogleAccount;
+use croquetscores_infrastructure::keyed_email_address_hasher::KeyedEmailAddressHasher;
+use croquetscores_infrastructure::postgres_email_queue::{PostgresEmailQueue, QueuedEmail};
+use croquetscores_infrastructure::postgres_event_store::PostgresEventStore;
+use croquetscores_infrastructure::site_events::SiteEvents;
+use croquetscores_infrastructure::unit_of_work::UnitOfWork;
+use serde_json::Value;
+use sqlx::Row;
+
+use crate::database::ScenarioDatabase;
+
+// A key, for the site, for addresses, or for a request: what makes each is that nothing else has it.
+pub fn a_key() -> String {
+    AccountId::mint().uuid().to_owned()
+}
+
+// A writer that writes every email by its kind, or cannot write any, and remembers what it was
+// asked to write.
+#[derive(Debug, Default)]
+pub struct RecordingWriter {
+    pub asked: Mutex<Vec<EmailToWrite>>,
+    pub cannot: AtomicBool,
+}
+
+impl EmailWriter for RecordingWriter {
+    fn write(&self, email: &EmailToWrite) -> Result<WrittenEmail, Failure> {
+        if self.cannot.load(Ordering::Relaxed) {
+            return Err("The writer cannot write it.".into());
+        }
+        self.asked
+            .lock()
+            .expect("what it was asked")
+            .push(email.clone());
+        Ok(WrittenEmail {
+            subject: format!("The subject of {}", email.kind),
+            body: format!("The body of {}, {:?}", email.kind, email.fill),
+        })
+    }
+}
+
+// A sender that sends, or fails to, as the scenario says, and remembers what it sent.
+#[derive(Debug, Default)]
+pub struct RecordingSender {
+    pub sent: Mutex<Vec<OutgoingEmail>>,
+    pub failing: AtomicBool,
+    // Told each time a sending begins, for the scenario that starts a second sender part way
+    // through the first's.
+    pub started: tokio::sync::Notify,
+}
+
+#[async_trait]
+impl EmailSender for RecordingSender {
+    async fn send(&self, email: OutgoingEmail, _at: ReadOnlyDate) -> Result<(), Failure> {
+        // A moment spent sending, as any real sender spends one, during which a second sender may
+        // look at the queue.
+        self.started.notify_one();
+        tokio::time::sleep(std::time::Duration::from_millis(20)).await;
+        if self.failing.load(Ordering::Relaxed) {
+            return Err("Sending failed.".into());
+        }
+        self.sent.lock().expect("what it sent").push(email);
+        Ok(())
+    }
+}
+
+// The read model, shared by the projecting store and the steps that ask it.
+struct Shared(Arc<AccountsByEmailAddress>);
+
+#[async_trait]
+impl Projection<Event> for Shared {
+    async fn project(
+        &self,
+        stream: &str,
+        first_event: u64,
+        events: &[Event],
+    ) -> Result<(), Failure> {
+        self.0.project(stream, first_event, events).await
+    }
+}
+
+// The Google accounts' read model, shared the same way.
+struct SharedGoogle(Arc<AccountsByGoogleAccount>);
+
+#[async_trait]
+impl Projection<Event> for SharedGoogle {
+    async fn project(
+        &self,
+        stream: &str,
+        first_event: u64,
+        events: &[Event],
+    ) -> Result<(), Failure> {
+        self.0.project(stream, first_event, events).await
+    }
+}
+
+pub type Store = PostgresEventStore<SiteEvents>;
+
+// Everything that keeps accounts, made over one site's key. Made again when a scenario changes it.
+pub struct Keeping {
+    pub site_key: String,
+    pub keys: Arc<AccountKeys>,
+    pub store: Arc<Store>,
+    pub projecting: Arc<ProjectingEventStore<Store>>,
+    pub queue: Arc<PostgresEmailQueue>,
+}
+
+pub struct KeptAccounts {
+    pub database: ScenarioDatabase,
+    pub unit_of_work: Arc<UnitOfWork>,
+    pub hasher: Arc<KeyedEmailAddressHasher>,
+    pub by_address: Arc<AccountsByEmailAddress>,
+    pub by_google: Arc<AccountsByGoogleAccount>,
+    pub keeping: Keeping,
+    pub writer: Arc<RecordingWriter>,
+    pub sender: Arc<RecordingSender>,
+}
+
+impl KeptAccounts {
+    // Everything that keeps accounts, on a database of the scenario's own, writing and sending its
+    // emails with `writer` and `sender`.
+    pub async fn stand_up(writer: Arc<RecordingWriter>, sender: Arc<RecordingSender>) -> Self {
+        let database = ScenarioDatabase::create().await;
+        let unit_of_work = Arc::new(UnitOfWork::new(database.pool()));
+        // One key for addresses and Google accounts, as the site has, each hashing what it hashes
+        // with a prefix of its own.
+        let address_key = a_key();
+        let hasher = Arc::new(KeyedEmailAddressHasher::new(&address_key));
+        let by_google = Arc::new(AccountsByGoogleAccount::new(
+            Arc::clone(&unit_of_work),
+            &address_key,
+        ));
+        let by_address = Arc::new(AccountsByEmailAddress::new(
+            Arc::clone(&unit_of_work),
+            Arc::clone(&hasher) as Arc<dyn EmailAddressHasher>,
+        ));
+        let keeping = Self::keeping(
+            &a_key(),
+            &unit_of_work,
+            &by_address,
+            &by_google,
+            &writer,
+            &sender,
+        );
+        Self {
+            database,
+            unit_of_work,
+            hasher,
+            by_address,
+            by_google,
+            keeping,
+            writer,
+            sender,
+        }
+    }
+
+    // Keeps accounts with `site_key` from now on: its key store, and the store and queue sealing
+    // with it.
+    pub fn keep_with(&mut self, site_key: &str) {
+        self.keeping = Self::keeping(
+            site_key,
+            &self.unit_of_work,
+            &self.by_address,
+            &self.by_google,
+            &self.writer,
+            &self.sender,
+        );
+    }
+
+    fn keeping(
+        site_key: &str,
+        unit_of_work: &Arc<UnitOfWork>,
+        by_address: &Arc<AccountsByEmailAddress>,
+        by_google: &Arc<AccountsByGoogleAccount>,
+        writer: &Arc<RecordingWriter>,
+        sender: &Arc<RecordingSender>,
+    ) -> Keeping {
+        let keys = Arc::new(
+            AccountKeys::new(Arc::clone(unit_of_work), Some(site_key)).expect("a key store"),
+        );
+        let sealing = Arc::new(AccountEventSealing::new(
+            Arc::clone(&keys),
+            Arc::clone(unit_of_work),
+        ));
+        let store = Arc::new(PostgresEventStore::sealed(
+            Arc::clone(unit_of_work),
+            SiteEvents,
+            Arc::clone(&sealing) as _,
+        ));
+        let projecting = Arc::new(ProjectingEventStore::new(
+            PostgresEventStore::sealed(Arc::clone(unit_of_work), SiteEvents, sealing),
+            vec![
+                Box::new(Shared(Arc::clone(by_address))),
+                Box::new(SharedGoogle(Arc::clone(by_google))),
+            ],
+        ));
+        let queue = Arc::new(PostgresEmailQueue::new(
+            Arc::clone(unit_of_work),
+            Arc::clone(&keys),
+            Arc::clone(writer) as _,
+            Arc::clone(sender) as _,
+            "site@example.com",
+        ));
+        Keeping {
+            site_key: site_key.to_owned(),
+            keys,
+            store,
+            projecting,
+            queue,
+        }
+    }
+
+    pub fn hash(&self, address: &EmailAddress) -> String {
+        self.hasher.hash(address)
+    }
+
+    // `work` in a request of its own, as a command's would be.
+    pub async fn request<T, Work, Working>(&self, work: Work) -> Result<T, Failure>
+    where
+        Work: FnOnce() -> Working,
+        Working: std::future::Future<Output = Result<T, Failure>>,
+    {
+        self.unit_of_work.in_transaction(work).await
+    }
+
+    // Appends through the projecting store, so that the read models are told, as a command would.
+    pub async fn append(
+        &self,
+        id: &AccountId,
+        expected: u64,
+        events: &[Event],
+    ) -> Result<(), Failure> {
+        let projecting = Arc::clone(&self.keeping.projecting);
+        self.request(|| async { projecting.append_events(id.value(), expected, events).await })
+            .await
+    }
+
+    pub async fn read_back(&self, id: &AccountId) -> Result<Account, Failure> {
+        let store = Arc::clone(&self.keeping.store);
+        let events = self
+            .request(|| async { store.get_events(id.value()).await })
+            .await?;
+        Account::from_stream(id.clone(), &events).map_err(|failure| failure.code().into())
+    }
+
+    pub async fn rows(&self, sql: &'static str) -> Vec<String> {
+        sqlx::query_scalar(sql)
+            .fetch_all(&mut self.database.connect().await)
+            .await
+            .expect("the rows")
+    }
+
+    pub async fn events_of(&self, id: &AccountId) -> Vec<(i32, String, Value)> {
+        sqlx::query("select version, name, data from events where stream_id = $1 order by version")
+            .bind(id.value())
+            .fetch_all(&mut self.database.connect().await)
+            .await
+            .expect("the events")
+            .into_iter()
+            .map(|row| (row.get("version"), row.get("name"), row.get("data")))
+            .collect()
+    }
+
+    pub async fn emails(&self) -> Vec<QueuedEmail> {
+        let queue = Arc::clone(&self.keeping.queue);
+        self.request(|| async { queue.emails().await })
+            .await
+            .expect("the queue")
+    }
+
+    pub async fn send_at(&self, at: ReadOnlyDate) -> Result<(), Failure> {
+        self.keeping.queue.send_due(at).await
+    }
+}

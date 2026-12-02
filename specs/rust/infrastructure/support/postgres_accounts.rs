@@ -1,0 +1,641 @@
+// What stands behind the application's features about accounts: the accounts kept in Postgres, on a
+// database of the scenario's own (infrastructure/support/kept_accounts.rs), and each part of the
+// application, stood up over them as the site stands it up, with what the scenarios ask of it put
+// around what it is given. The world and the steps are the application's
+// (specs/rust/application/support/accounts.rs and those beside it), which ask what keeps the
+// accounts through `KeepsAccounts` and send what they ask through the mediator put together here.
+// Included by the steps of every feature of the application about accounts.
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex};
+
+use async_trait::async_trait;
+use croquetscores_application::aggregate_repository::AggregateRepository;
+use croquetscores_application::email_address_hasher::EmailAddressHasher;
+use croquetscores_application::emails_written::{EmailsWritten, WrittenTo};
+use croquetscores_application::event_store::EventStore;
+use croquetscores_application::failure::Failure;
+use croquetscores_application::mediator::Mediator;
+use croquetscores_application::operations::accounts::accounts_by_address::FindsAccountByAddress;
+use croquetscores_application::operations::accounts::ask_to_set_password::{
+    AskToSetPasswordHandler, AskingToSetPasswordWith,
+};
+use croquetscores_application::operations::accounts::change_name::{
+    ChangeNameHandler, ChangeNameValidator,
+};
+use croquetscores_application::operations::accounts::change_password::{
+    ChangePasswordHandler, ChangePasswordValidator, ChangingWith,
+};
+use croquetscores_application::operations::accounts::confirm_email_address::{
+    ConfirmEmailAddressHandler, ConfirmEmailAddressValidator, ConfirmingWith,
+};
+use croquetscores_application::operations::accounts::register_account::{
+    RegisterAccountHandler, RegisterAccountValidator, RegisteringWith,
+};
+use croquetscores_application::operations::accounts::reset_password::{
+    ResetPasswordHandler, ResetPasswordValidator, ResettingWith,
+};
+use croquetscores_application::operations::accounts::send_confirmation_link_again::{
+    SendConfirmationLinkAgainHandler, SendingAgainWith,
+};
+use croquetscores_application::operations::accounts::set_new_password::{
+    SetNewPasswordHandler, SetNewPasswordValidator, SettingWith,
+};
+use croquetscores_application::operations::accounts::sign_in::SignInHandler;
+use croquetscores_application::operations::accounts::sign_in_with_google::{
+    AccountsByGoogleAccount, SignInWithGoogleHandler, SigningInWithGoogleWith,
+};
+use croquetscores_application::operations::accounts::what_a_confirmation_link_is_worth::WhatAConfirmationLinkIsWorthHandler;
+use croquetscores_application::password_hasher::{PasswordCheck, PasswordHasher};
+use croquetscores_application::projecting_event_store::ProjectingEventStore;
+use croquetscores_application::transactions::Transactions;
+use croquetscores_application::validation_behaviour::ValidationBehaviour;
+use croquetscores_domain::accounts::account::{Account, AccountId, AccountState};
+use croquetscores_domain::accounts::value_objects::email_address::EmailAddress;
+use croquetscores_domain::events::Event;
+use croquetscores_domain::read_only_date::ReadOnlyDate;
+use croquetscores_infrastructure::accounts_by_email_address::AccountsByEmailAddress;
+use croquetscores_infrastructure::argon2_password_hasher::Argon2PasswordHasher;
+use croquetscores_infrastructure::argon2id::Argon2id;
+use croquetscores_infrastructure::imported_password_hasher::{IMPORTED, ImportedPasswordHasher};
+use croquetscores_infrastructure::old_site_password_hasher::OldSitePasswordHasher;
+use croquetscores_infrastructure::postgres_emails_written::PostgresEmailsWritten;
+use croquetscores_infrastructure::postgres_handled_requests::PostgresHandledRequests;
+use croquetscores_infrastructure::read_only_transaction_behaviour::ReadOnlyTransactionBehaviour;
+use croquetscores_infrastructure::signed_links::SignedLinks;
+use croquetscores_infrastructure::transaction_behaviour::TransactionBehaviour;
+use cucumber::given;
+use serde_json::Value;
+
+use crate::accounts::{
+    Accounts, GoogleFinding, KeepsAccounts, Pairing, SeenEmail, WhileChecking, done_meanwhile,
+    wait_for_the_other,
+};
+use crate::database::ScenarioDatabase;
+use crate::kept_accounts::{KeptAccounts, Store, a_key};
+use crate::old_site::{SCENARIOS_SITE_SALT, old_hash_of};
+use crate::opaque::Opaque;
+
+// What signing in checks and hashes its passwords with: the application's hasher, which checks
+// today's hashes and the old site's, and the argon2 it checks with, which counts every check, real
+// ones and those against no hash alike.
+struct SigningIn {
+    argon2: Arc<Argon2id>,
+    hasher: Arc<ImportedPasswordHasher>,
+}
+
+// What keeps the accounts, and the password hasher, made the first time anything stood up asks for
+// it, so that everything stood up beside it checks and hashes alike.
+pub struct PostgresAccounts {
+    kept: KeptAccounts,
+    signing_in: tokio::sync::OnceCell<SigningIn>,
+}
+
+impl PostgresAccounts {
+    // The scenario's database, to be dropped once the scenario is over.
+    pub fn database(&self) -> ScenarioDatabase {
+        self.kept.database.clone()
+    }
+
+    fn signing_in(&self) -> &SigningIn {
+        self.signing_in
+            .get()
+            .expect("The application's password hasher has not been stood up.")
+    }
+
+    async fn hasher(&self) -> Arc<ImportedPasswordHasher> {
+        let signing_in = self
+            .signing_in
+            .get_or_init(|| async {
+                let argon2 = Arc::new(Argon2id::default());
+                let old_site = Arc::new(
+                    OldSitePasswordHasher::new(Some(SCENARIOS_SITE_SALT)).expect("a salt"),
+                );
+                let hasher = Arc::new(ImportedPasswordHasher::new(
+                    Arc::clone(&argon2),
+                    Some(old_site),
+                ));
+                hasher.prepare().await.expect("prepared");
+                SigningIn { argon2, hasher }
+            })
+            .await;
+        Arc::clone(&signing_in.hasher)
+    }
+
+    fn accounts<E: EventStore<Event = Event>>(
+        store: E,
+    ) -> Arc<AggregateRepository<AccountState, E>> {
+        Arc::new(AggregateRepository::new(
+            store,
+            |id: AccountId, events: &[Event]| {
+                Account::from_stream(id, events).map_err(|failure| failure.code().into())
+            },
+        ))
+    }
+
+    fn projecting(&self) -> Arc<ProjectingEventStore<Store>> {
+        Arc::clone(&self.kept.keeping.projecting)
+    }
+
+    fn handled(&self) -> Arc<PostgresHandledRequests> {
+        Arc::new(PostgresHandledRequests::new(Arc::clone(
+            &self.kept.unit_of_work,
+        )))
+    }
+
+    fn written(&self) -> Arc<PostgresEmailsWritten> {
+        Arc::new(PostgresEmailsWritten::new(Arc::clone(
+            &self.kept.unit_of_work,
+        )))
+    }
+
+    fn addresses(&self) -> Arc<dyn EmailAddressHasher> {
+        Arc::clone(&self.kept.hasher) as Arc<dyn EmailAddressHasher>
+    }
+}
+
+#[async_trait]
+impl KeepsAccounts for PostgresAccounts {
+    fn hash(&self, address: &EmailAddress) -> String {
+        self.kept.hash(address)
+    }
+
+    async fn append(&self, id: &AccountId, expected: u64, events: &[Event]) -> Result<(), Failure> {
+        self.kept.append(id, expected, events).await
+    }
+
+    async fn read_back(&self, id: &AccountId) -> Result<Account, Failure> {
+        self.kept.read_back(id).await
+    }
+
+    async fn find(&self, address: &EmailAddress) -> Option<AccountId> {
+        let by_address = Arc::clone(&self.kept.by_address);
+        self.kept
+            .request(|| async { by_address.find(address).await })
+            .await
+            .expect("looked")
+    }
+
+    async fn accounts_at(&self, address: &EmailAddress) -> usize {
+        let accounts: i64 = sqlx::query_scalar(
+            "select count(*) from accounts_by_email_address where email_address_hash = $1",
+        )
+        .bind(self.kept.hash(address))
+        .fetch_one(&mut self.kept.database.connect().await)
+        .await
+        .expect("counted");
+        usize::try_from(accounts).expect("a count")
+    }
+
+    async fn emails(&self) -> Vec<SeenEmail> {
+        self.kept
+            .emails()
+            .await
+            .into_iter()
+            .map(|email| SeenEmail {
+                kind: email.kind,
+                to: email.to,
+                link: email.link,
+                link_works_until: email.link_works_until,
+                given_up: email.given_up,
+            })
+            .collect()
+    }
+
+    async fn kept_events(&self, id: &AccountId) -> Vec<(String, Value)> {
+        self.kept
+            .events_of(id)
+            .await
+            .into_iter()
+            .map(|(_, name, data)| (name, data))
+            .collect()
+    }
+
+    async fn record_written(&self, to: &WrittenTo, kind: &str, at: ReadOnlyDate) {
+        let written = self.written();
+        self.kept
+            .request(|| async { written.record(to, kind, at).await })
+            .await
+            .expect("recorded");
+    }
+
+    async fn written_to(&self) -> Vec<String> {
+        self.kept
+            .rows("select written_to from emails_written")
+            .await
+    }
+
+    fn passwords_checked(&self) -> usize {
+        self.signing_in().argon2.asked()
+    }
+
+    async fn brought_over_with(&self, password: &str) -> String {
+        self.hasher()
+            .await
+            .import(&old_hash_of(password))
+            .await
+            .expect("imported")
+    }
+
+    fn is_the_old_sites(&self, hash: &str) -> bool {
+        hash.starts_with(IMPORTED)
+    }
+}
+
+// What keeps the scenario's accounts, made the first time anything stood up asks, with the site's
+// links beside it, so that what one part makes and another reads are signed with the one key.
+async fn stood_up(world: &mut Accounts) -> Arc<PostgresAccounts> {
+    if world.keeping.is_none() {
+        let kept = KeptAccounts::stand_up(Arc::default(), Arc::default()).await;
+        let postgres = Arc::new(PostgresAccounts {
+            kept,
+            signing_in: tokio::sync::OnceCell::new(),
+        });
+        world.keeping = Some(Opaque(Arc::clone(&postgres) as Arc<dyn KeepsAccounts>));
+        world.links = Some(Opaque(Arc::new(SignedLinks::new(&a_key()))));
+        world.behind.put(Arc::clone(&postgres));
+    }
+    Arc::clone(world.behind.get::<Arc<PostgresAccounts>>())
+}
+
+// The application's password hasher, made the first time anything stood up asks for it.
+async fn the_application_hasher(world: &mut Accounts) -> Arc<ImportedPasswordHasher> {
+    let hasher = stood_up(world).await.hasher().await;
+    if world.passwords.is_none() {
+        world.passwords = Some(Opaque(Arc::clone(&hasher) as Arc<dyn PasswordHasher>));
+    }
+    hasher
+}
+
+fn validation(world: &Accounts, what: &str) -> ValidationBehaviour {
+    world
+        .validation
+        .clone()
+        .unwrap_or_else(|| panic!("Nothing stands in front of {what} to validate it."))
+}
+
+fn mediator<'a>(world: &'a mut Accounts, what: &str) -> &'a mut Mediator {
+    world
+        .mediator
+        .as_mut()
+        .unwrap_or_else(|| panic!("Nothing stands in front of {what} to send it."))
+}
+
+// A mediator validating each command first, so that one breaking a rule is refused before a
+// transaction is opened for it, and running it in a transaction then.
+fn a_mediator<'a>(world: &'a mut Accounts, postgres: &PostgresAccounts) -> &'a mut Mediator {
+    let validation = ValidationBehaviour::default();
+    world.validation = Some(validation.clone());
+    let mut mediator = Mediator::default();
+    mediator.add_command_behaviour(validation);
+    mediator.add_command_behaviour(TransactionBehaviour::new(Arc::clone(
+        &postgres.kept.unit_of_work,
+    )));
+    world.mediator.insert(mediator)
+}
+
+// What is put around what the parts are given ----------------------------------------------------
+
+// The store the accounts are kept in, which fails every append once the scenario says recording the
+// account will, so that what is kept with the account can be seen to go with it.
+struct Refusing {
+    store: Arc<ProjectingEventStore<Store>>,
+    refusing: Arc<AtomicBool>,
+}
+
+#[async_trait]
+impl EventStore for Refusing {
+    type Event = Event;
+
+    async fn append_events(
+        &self,
+        stream: &str,
+        expected_version: u64,
+        events: &[Event],
+    ) -> Result<(), Failure> {
+        if self.refusing.load(Ordering::Relaxed) {
+            return Err("Recording the account failed.".into());
+        }
+        self.store
+            .append_events(stream, expected_version, events)
+            .await
+    }
+
+    async fn get_events(&self, stream: &str) -> Result<Vec<Event>, Failure> {
+        self.store.get_events(stream).await
+    }
+}
+
+// The accounts confirming and setting a new password keep, whose loads are taken in pairs once the
+// scenario says so.
+struct Paired {
+    store: Arc<ProjectingEventStore<Store>>,
+    pairing: Arc<Mutex<Option<Arc<Pairing>>>>,
+}
+
+#[async_trait]
+impl EventStore for Paired {
+    type Event = Event;
+
+    async fn append_events(
+        &self,
+        stream: &str,
+        expected_version: u64,
+        events: &[Event],
+    ) -> Result<(), Failure> {
+        self.store
+            .append_events(stream, expected_version, events)
+            .await
+    }
+
+    async fn get_events(&self, stream: &str) -> Result<Vec<Event>, Failure> {
+        let pairing = self.pairing.lock().expect("the pairing").clone();
+        if let Some(pairing) = pairing
+            && pairing
+                .left
+                .try_update(Ordering::SeqCst, Ordering::SeqCst, |left| {
+                    left.checked_sub(1)
+                })
+                .is_ok()
+        {
+            wait_for_the_other(&pairing.barrier).await?;
+        }
+        self.store.get_events(stream).await
+    }
+}
+
+// The application's hasher, which does what the scenario said is to be done while a password is
+// checked before it checks it: in a task of its own, since what is done is kept in a request of its
+// own, and the signing in it happens during is still underway on this one.
+struct Interrupting {
+    hasher: Arc<ImportedPasswordHasher>,
+    while_checking: Arc<Mutex<Option<WhileChecking>>>,
+}
+
+#[async_trait]
+impl PasswordHasher for Interrupting {
+    async fn hash(&self, password: &str) -> Result<String, Failure> {
+        self.hasher.hash(password).await
+    }
+
+    async fn check(&self, password: &str, hash: Option<&str>) -> Result<PasswordCheck, Failure> {
+        let done = self.while_checking.lock().expect("what is done").take();
+        if let Some(done) = done {
+            done_meanwhile(done).await?;
+        }
+        self.hasher.check(password, hash).await
+    }
+}
+
+// The accounts found by their Google account, doing what the scenario said the next finding does
+// besides: in a task of its own, since what is done is kept in a request of its own, and the
+// signing in it happens during is still underway on this one.
+struct WatchedGoogle {
+    read_model:
+        Arc<croquetscores_infrastructure::accounts_by_google_account::AccountsByGoogleAccount>,
+    next: Arc<Mutex<Option<GoogleFinding>>>,
+}
+
+#[async_trait]
+impl AccountsByGoogleAccount for WatchedGoogle {
+    async fn find(&self, subject: &str) -> Result<Option<AccountId>, Failure> {
+        let next = self.next.lock().expect("what the next does").take();
+        match next {
+            Some(GoogleFinding::TooEarly) => Ok(None),
+            Some(GoogleFinding::ThenMeanwhile(done)) => {
+                let found = self.read_model.find(subject).await?;
+                done_meanwhile(done).await?;
+                Ok(found)
+            }
+            None => self.read_model.find(subject).await,
+        }
+    }
+}
+
+// The accounts found by their address, doing what the scenario said the next finding does to the
+// account once it is found.
+struct WatchedAddress {
+    read_model: Arc<AccountsByEmailAddress>,
+    next: Arc<Mutex<Option<WhileChecking>>>,
+}
+
+#[async_trait]
+impl FindsAccountByAddress for WatchedAddress {
+    async fn find(&self, address: &EmailAddress) -> Result<Option<AccountId>, Failure> {
+        let found = self.read_model.find(address).await?;
+        let next = self.next.lock().expect("what the next does").take();
+        if let Some(done) = next {
+            done_meanwhile(done).await?;
+        }
+        Ok(found)
+    }
+}
+
+// Standing each part up ----------------------------------------------------------------------------
+
+#[given(expr = "the application's registering")]
+async fn the_applications_registering(world: &mut Accounts) {
+    let postgres = stood_up(world).await;
+    let handler = RegisterAccountHandler::new(RegisteringWith {
+        accounts: PostgresAccounts::accounts(Refusing {
+            store: postgres.projecting(),
+            refusing: Arc::clone(&world.refusing),
+        }),
+        by_address: Arc::clone(&postgres.kept.by_address) as _,
+        addresses: postgres.addresses(),
+        queue: Arc::clone(&postgres.kept.keeping.queue) as _,
+        written: postgres.written(),
+        handled: postgres.handled(),
+        links: world.links(),
+    });
+    a_mediator(world, &postgres)
+        .handle_command(handler)
+        .expect("registered");
+    validation(world, "registering")
+        .register_command(RegisterAccountValidator)
+        .expect("registered");
+}
+
+// Confirming, and asking what a link to confirm is worth, are put in the mediator registering stood
+// up, beside registering, over the same accounts, links and validation.
+#[given(expr = "the application's confirming")]
+async fn the_applications_confirming(world: &mut Accounts) {
+    let postgres = stood_up(world).await;
+    let accounts = PostgresAccounts::accounts(Paired {
+        store: postgres.projecting(),
+        pairing: Arc::clone(&world.confirmations.pairing),
+    });
+    let worth = WhatAConfirmationLinkIsWorthHandler::new(Arc::clone(&accounts), world.links());
+    let handler = ConfirmEmailAddressHandler::new(ConfirmingWith {
+        accounts,
+        links: world.links(),
+        passwords: Arc::new(Argon2PasswordHasher::over(Arc::new(Argon2id::default()))),
+        handled: postgres.handled(),
+        transactions: Arc::clone(&postgres.kept.unit_of_work) as Arc<dyn Transactions>,
+        breached: Arc::clone(&world.breaches) as _,
+    });
+    validation(world, "confirming")
+        .register_command(ConfirmEmailAddressValidator)
+        .expect("registered");
+    let mediator = mediator(world, "confirming");
+    mediator.handle_command(handler).expect("registered");
+    // Asked in a read-only transaction, as every query is.
+    mediator.add_query_behaviour(ReadOnlyTransactionBehaviour::new(Arc::clone(
+        &postgres.kept.unit_of_work,
+    )));
+    mediator.handle_query(worth).expect("registered");
+}
+
+// Put in the mediator registering stands up, over the same accounts, queue, record of emails
+// written, requests already handled and links, so that confirming, stood up beside it, reads the
+// links it sends.
+#[given(expr = "the application's sending of the confirmation link again")]
+async fn the_applications_sending_again(world: &mut Accounts) {
+    the_applications_registering(world).await;
+    let postgres = stood_up(world).await;
+    let handler = SendConfirmationLinkAgainHandler::new(SendingAgainWith {
+        accounts: PostgresAccounts::accounts(postgres.projecting()),
+        queue: Arc::clone(&postgres.kept.keeping.queue) as _,
+        written: postgres.written(),
+        handled: postgres.handled(),
+        links: world.links(),
+    });
+    mediator(world, "sending the link again")
+        .handle_command(handler)
+        .expect("registered");
+}
+
+// Signing in's handler over the accounts, the accounts found by their address, and the application's
+// password hasher; and signing in with Google's beside it, as the application has the two.
+#[given(expr = "the application's signing in")]
+#[given(expr = "the application's signing in with Google")]
+async fn the_applications_signing_in(world: &mut Accounts) {
+    let postgres = stood_up(world).await;
+    let hasher = the_application_hasher(world).await;
+    let handler = SignInHandler::new(
+        PostgresAccounts::accounts(postgres.projecting()),
+        Arc::clone(&postgres.kept.by_address) as _,
+        Arc::new(Interrupting {
+            hasher,
+            while_checking: Arc::clone(&world.while_checking.0),
+        }),
+    );
+    let google = SignInWithGoogleHandler::new(SigningInWithGoogleWith {
+        accounts: PostgresAccounts::accounts(postgres.projecting()),
+        by_address: Arc::clone(&postgres.kept.by_address) as _,
+        by_google: Arc::new(WatchedGoogle {
+            read_model: Arc::clone(&postgres.kept.by_google),
+            next: Arc::clone(&world.google_finding),
+        }),
+        addresses: postgres.addresses(),
+    });
+    // Beside whatever was stood up before it, as every other part is.
+    let mediator = if world.mediator.is_some() {
+        mediator(world, "signing in")
+    } else {
+        a_mediator(world, &postgres)
+    };
+    mediator.handle_command(handler).expect("registered");
+    mediator.handle_command(google).expect("registered");
+}
+
+// Validated first, though asking has no rules of its own, so that what stands beside it in the
+// mediator is validated too.
+#[given(expr = "the application's asking to set a password")]
+async fn the_applications_asking_to_set_a_password(world: &mut Accounts) {
+    let postgres = stood_up(world).await;
+    let handler = AskToSetPasswordHandler::new(AskingToSetPasswordWith {
+        accounts: PostgresAccounts::accounts(postgres.projecting()),
+        queue: Arc::clone(&postgres.kept.keeping.queue) as _,
+        written: postgres.written(),
+        handled: postgres.handled(),
+        links: world.links(),
+    });
+    a_mediator(world, &postgres)
+        .handle_command(handler)
+        .expect("registered");
+}
+
+// Over the accounts found by their address, which the scenario can have forget an account just
+// after finding it.
+#[given(expr = "the application's asking for a way back in")]
+async fn the_applications_asking_for_a_way_back_in(world: &mut Accounts) {
+    let postgres = stood_up(world).await;
+    let handler = ResetPasswordHandler::new(ResettingWith {
+        accounts: PostgresAccounts::accounts(postgres.projecting()),
+        by_address: Arc::new(WatchedAddress {
+            read_model: Arc::clone(&postgres.kept.by_address),
+            next: Arc::clone(&world.confirmations.address_finding.0),
+        }),
+        addresses: postgres.addresses(),
+        queue: Arc::clone(&postgres.kept.keeping.queue) as _,
+        written: postgres.written(),
+        handled: postgres.handled(),
+        links: world.links(),
+    });
+    a_mediator(world, &postgres)
+        .handle_command(handler)
+        .expect("registered");
+    validation(world, "asking for a way back in")
+        .register_command(ResetPasswordValidator)
+        .expect("registered");
+}
+
+// Put in the mediator asking for a way back in, or asking to set a password, stood up, over the
+// same accounts and links, with the application's password hasher.
+#[given(expr = "the application's setting of new passwords")]
+async fn the_applications_setting(world: &mut Accounts) {
+    let postgres = stood_up(world).await;
+    let passwords = the_application_hasher(world).await;
+    let handler = SetNewPasswordHandler::new(SettingWith {
+        // Its loads taken in pairs once the scenario says so, so that two settings sent at once
+        // have both read the account before either goes on, in the reading and in the writing.
+        accounts: PostgresAccounts::accounts(Paired {
+            store: postgres.projecting(),
+            pairing: Arc::clone(&world.confirmations.pairing),
+        }),
+        links: world.links(),
+        passwords: passwords as Arc<dyn PasswordHasher>,
+        handled: postgres.handled(),
+        transactions: Arc::clone(&postgres.kept.unit_of_work) as Arc<dyn Transactions>,
+        breached: Arc::clone(&world.breaches) as _,
+    });
+    validation(world, "setting a new password")
+        .register_command(SetNewPasswordValidator)
+        .expect("registered");
+    mediator(world, "setting a new password")
+        .handle_command(handler)
+        .expect("registered");
+}
+
+// Put in the mediator asking for a way back in stood up, over the same accounts, with the
+// application's password hasher and the email queue.
+#[given(expr = "the application's changing of passwords")]
+async fn the_applications_changing_passwords(world: &mut Accounts) {
+    let postgres = stood_up(world).await;
+    let passwords = the_application_hasher(world).await;
+    let handler = ChangePasswordHandler::new(ChangingWith {
+        accounts: PostgresAccounts::accounts(postgres.projecting()),
+        passwords: passwords as Arc<dyn PasswordHasher>,
+        queue: Arc::clone(&postgres.kept.keeping.queue) as _,
+        transactions: Arc::clone(&postgres.kept.unit_of_work) as Arc<dyn Transactions>,
+        breached: Arc::clone(&world.breaches) as _,
+    });
+    validation(world, "changing a password")
+        .register_command(ChangePasswordValidator)
+        .expect("registered");
+    mediator(world, "changing a password")
+        .handle_command(handler)
+        .expect("registered");
+}
+
+#[given(expr = "the application's changing of names")]
+async fn the_applications_changing_names(world: &mut Accounts) {
+    let postgres = stood_up(world).await;
+    let handler = ChangeNameHandler::new(PostgresAccounts::accounts(postgres.projecting()));
+    a_mediator(world, &postgres)
+        .handle_command(handler)
+        .expect("registered");
+    validation(world, "changing a name")
+        .register_command(ChangeNameValidator)
+        .expect("registered");
+}

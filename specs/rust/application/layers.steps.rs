@@ -1,0 +1,477 @@
+// The steps of layers.feature, which reads the application's specs as Rust reads them, a word at a
+// time, with what comments and messages say set aside: what it holds to is what they say, not what
+// they do, so there is nothing to run but the reading. In the application's crate, since it needs
+// nothing of any other. Not a harness of cargo's: cucumber reads the feature and calls these, and
+// there are no tests besides (AI.md section 1).
+use std::fs;
+use std::path::{Path, PathBuf};
+
+use cucumber::gherkin::Step;
+use cucumber::{World, given, then, when};
+
+// The infrastructure's crate, and those it keeps things, reaches other services and keeps secrets
+// with.
+const THE_INFRASTRUCTURES_CRATES: [&str; 8] = [
+    "croquetscores_infrastructure",
+    "sqlx",
+    "reqwest",
+    "argon2",
+    "aes_gcm",
+    "hmac",
+    "sha1",
+    "sha2",
+];
+
+// The application's specs, and the infrastructure's steps beside them.
+fn specs() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../specs/rust")
+}
+
+// Reading ---------------------------------------------------------------------------------------
+
+// A word of Rust, as far as the checks need: a name, a mark, or the words of a message, which are
+// kept whole and looked into only where a file is included by its path.
+#[derive(Debug, Clone, PartialEq, Eq)]
+enum Token {
+    Name(String),
+    Mark(char),
+    Words(String),
+}
+
+// Reads `source` a word at a time, leaving out comments, of a line or of several, and numbers.
+fn tokens(source: &str) -> Vec<Token> {
+    let characters: Vec<char> = source.chars().collect();
+    let mut read = Vec::new();
+    let mut at = 0;
+    while at < characters.len() {
+        let character = characters[at];
+        let next = characters.get(at + 1).copied();
+        if character.is_whitespace() {
+            at += 1;
+        } else if character == '/' && next == Some('/') {
+            while at < characters.len() && characters[at] != '\n' {
+                at += 1;
+            }
+        } else if character == '/' && next == Some('*') {
+            at = past_a_block_comment(&characters, at);
+        } else if character == '"' {
+            let (words, after) = words_from(&characters, at + 1, 0);
+            read.push(Token::Words(words));
+            at = after;
+        } else if let Some((hashes, opening)) = a_raw_string_at(&characters, at) {
+            let (words, after) = words_from(&characters, opening + 1, hashes);
+            read.push(Token::Words(words));
+            at = after;
+        } else if character == '\'' {
+            at = past_a_character_or_lifetime(&characters, at, &mut read);
+        } else if character.is_alphabetic() || character == '_' {
+            let start = at;
+            while at < characters.len()
+                && (characters[at].is_alphanumeric() || characters[at] == '_')
+            {
+                at += 1;
+            }
+            read.push(Token::Name(characters[start..at].iter().collect()));
+        } else if character.is_ascii_digit() {
+            while at < characters.len() && characters[at].is_alphanumeric() {
+                at += 1;
+            }
+        } else {
+            read.push(Token::Mark(character));
+            at += 1;
+        }
+    }
+    read
+}
+
+// Where a comment begun at `at` ends, one inside it ending first, as Rust nests them.
+fn past_a_block_comment(characters: &[char], mut at: usize) -> usize {
+    let mut depth = 0;
+    while at < characters.len() {
+        if characters[at] == '/' && characters.get(at + 1) == Some(&'*') {
+            depth += 1;
+            at += 2;
+        } else if characters[at] == '*' && characters.get(at + 1) == Some(&'/') {
+            depth -= 1;
+            at += 2;
+            if depth == 0 {
+                break;
+            }
+        } else {
+            at += 1;
+        }
+    }
+    at
+}
+
+// The number of hashes, and where the quote opening it is, of a raw string beginning at `at`: `r"`,
+// `r#"`, `br"` and the like.
+fn a_raw_string_at(characters: &[char], at: usize) -> Option<(usize, usize)> {
+    // Not the end of a longer name, such as `bar`.
+    if at > 0 && (characters[at - 1].is_alphanumeric() || characters[at - 1] == '_') {
+        return None;
+    }
+    let mut after = at;
+    if characters.get(after) == Some(&'b') {
+        after += 1;
+    }
+    if characters.get(after) != Some(&'r') {
+        return None;
+    }
+    after += 1;
+    let mut hashes = 0;
+    while characters.get(after) == Some(&'#') {
+        hashes += 1;
+        after += 1;
+    }
+    (characters.get(after) == Some(&'"')).then_some((hashes, after))
+}
+
+// The words of a message beginning at `from`, and where the message ends: at a quote followed by
+// `hashes` hashes, with an escaped quote not ending it unless the message is raw.
+fn words_from(characters: &[char], from: usize, hashes: usize) -> (String, usize) {
+    let mut at = from;
+    let mut words = String::new();
+    while at < characters.len() {
+        let character = characters[at];
+        if hashes == 0 && character == '\\' {
+            words.extend(characters.get(at..at + 2).unwrap_or_default());
+            at += 2;
+            continue;
+        }
+        if character == '"' && (1..=hashes).all(|ahead| characters.get(at + ahead) == Some(&'#')) {
+            return (words, at + 1 + hashes);
+        }
+        words.push(character);
+        at += 1;
+    }
+    (words, at)
+}
+
+// Past a character, `'x'` or `'\n'`, which says nothing; or past the mark of a lifetime, whose name
+// is read as any other.
+fn past_a_character_or_lifetime(characters: &[char], at: usize, read: &mut Vec<Token>) -> usize {
+    if characters.get(at + 1) == Some(&'\\') {
+        let mut after = at + 2;
+        while after < characters.len() && characters[after] != '\'' {
+            after += 1;
+        }
+        return after + 1;
+    }
+    if characters.get(at + 2) == Some(&'\'') {
+        return at + 3;
+    }
+    read.push(Token::Mark('\''));
+    at + 1
+}
+
+fn is_name(token: Option<&Token>, name: &str) -> bool {
+    matches!(token, Some(Token::Name(said)) if said == name)
+}
+
+fn is_mark(token: Option<&Token>, mark: char) -> bool {
+    matches!(token, Some(Token::Mark(said)) if *said == mark)
+}
+
+// Whether `::` follows the token at `at`.
+fn a_path_goes_on(read: &[Token], at: usize) -> bool {
+    is_mark(read.get(at + 1), ':') && is_mark(read.get(at + 2), ':')
+}
+
+// What a file says ------------------------------------------------------------------------------
+
+// The files a file includes by their path, and the name each is included under.
+fn included(read: &[Token]) -> Vec<(String, String)> {
+    let mut found = Vec::new();
+    for at in 0..read.len() {
+        let Some(Token::Words(path)) = read.get(at + 4) else {
+            continue;
+        };
+        if !(is_mark(read.get(at), '#')
+            && is_mark(read.get(at + 1), '[')
+            && is_name(read.get(at + 2), "path")
+            && is_mark(read.get(at + 3), '=')
+            && is_mark(read.get(at + 5), ']'))
+        {
+            continue;
+        }
+        // Past any other attribute of the same module, to its name.
+        let mut after = at + 6;
+        while is_mark(read.get(after), '#') && is_mark(read.get(after + 1), '[') {
+            while after < read.len() && !is_mark(read.get(after), ']') {
+                after += 1;
+            }
+            after += 1;
+        }
+        if is_name(read.get(after), "mod")
+            && let Some(Token::Name(name)) = read.get(after + 1)
+        {
+            found.push((path.clone(), name.clone()));
+        }
+    }
+    found
+}
+
+fn is_the_infrastructures(path: &str) -> bool {
+    path.contains("infrastructure/")
+}
+
+// The names a file gives the infrastructure's crate, as `extern crate … as infra;` or
+// `use … as infra;` give it one.
+fn names_for_the_crate(read: &[Token]) -> Vec<String> {
+    let mut found = Vec::new();
+    for at in 0..read.len() {
+        if is_name(read.get(at), THE_INFRASTRUCTURES_CRATES[0])
+            && is_name(read.get(at + 1), "as")
+            && let Some(Token::Name(name)) = read.get(at + 2)
+        {
+            found.push(name.clone());
+        }
+    }
+    found
+}
+
+// Whether a file says any of `names` as something of its own: the start of a path, `name::…`; a
+// crate it is given, `extern crate name;`; or anything in a `use`, where a module is brought in
+// among others, `use crate::{name, …};`, or by itself, `use super::name;`.
+fn says_any_of(read: &[Token], names: &[String]) -> bool {
+    let mut in_a_use = false;
+    for (at, token) in read.iter().enumerate() {
+        match token {
+            Token::Name(name) if name == "use" => in_a_use = true,
+            Token::Mark(';') => in_a_use = false,
+            Token::Name(name) if names.contains(name) => {
+                let given = at >= 2
+                    && is_name(read.get(at - 1), "crate")
+                    && is_name(read.get(at - 2), "extern");
+                if in_a_use || given || a_path_goes_on(read, at) {
+                    return true;
+                }
+            }
+            _ => {}
+        }
+    }
+    false
+}
+
+fn defines_steps(read: &[Token]) -> bool {
+    let a_step = |at: usize| {
+        ["given", "when", "then"]
+            .iter()
+            .any(|step| is_name(read.get(at), step))
+            && is_mark(read.get(at + 1), '(')
+    };
+    (0..read.len()).any(|at| {
+        // By cucumber's attribute, by its short name or its whole one.
+        let attribute = is_mark(read.get(at), '#') && is_mark(read.get(at + 1), '[');
+        let by_attribute = attribute
+            && (a_step(at + 2) || (is_name(read.get(at + 2), "cucumber") && a_step(at + 5)));
+        // Or by its builder.
+        let by_builder = is_mark(read.get(at), '.') && a_step(at + 1);
+        by_attribute || by_builder
+    })
+}
+
+// The tree -------------------------------------------------------------------------------------
+
+fn stems(folder: &Path) -> Vec<String> {
+    fs::read_dir(folder)
+        .expect("a folder of steps")
+        .map(|entry| entry.expect("an entry").path())
+        .filter(|path| path.extension().is_some_and(|extension| extension == "rs"))
+        .map(|path| {
+            path.file_stem()
+                .expect("a name")
+                .to_string_lossy()
+                .into_owned()
+        })
+        .collect()
+}
+
+// The names the application's steps have files of, which a file of the infrastructure's must not be
+// included under.
+fn the_applications_files() -> Vec<String> {
+    stems(&specs().join("application/support"))
+}
+
+// Every file under `folder`, and under the folders in it, whose name ends in `ending`.
+fn every_file(folder: &Path, ending: &str) -> Vec<PathBuf> {
+    let mut found = Vec::new();
+    for entry in fs::read_dir(folder).expect("a folder of specs") {
+        let path = entry.expect("an entry").path();
+        if path.is_dir() {
+            found.extend(every_file(&path, ending));
+        } else if path.to_string_lossy().ends_with(ending) {
+            found.push(path);
+        }
+    }
+    found
+}
+
+fn the_applications_runners() -> Vec<String> {
+    every_file(&specs().join("application"), ".steps.rs")
+        .iter()
+        .map(|path| fs::read_to_string(path).expect("a runner"))
+        .collect()
+}
+
+// Everything a file of the application's steps could know the infrastructure by: its crates; the
+// names of the infrastructure's files of steps, other than those the application's steps have files
+// of too, which mean the application's wherever the application's steps say them; and the names
+// `runners` include the infrastructure's files, and give its crate, under.
+fn the_infrastructures_names(runners: &[String]) -> Vec<String> {
+    let own = the_applications_files();
+    let mut names: Vec<String> = THE_INFRASTRUCTURES_CRATES
+        .iter()
+        .map(|name| (*name).to_owned())
+        .collect();
+    names.extend(
+        stems(&specs().join("infrastructure/support"))
+            .into_iter()
+            .filter(|name| !own.contains(name)),
+    );
+    for runner in runners {
+        let read = tokens(runner);
+        names.extend(
+            included(&read)
+                .into_iter()
+                .filter(|(path, _)| is_the_infrastructures(path))
+                .map(|(_, name)| name),
+        );
+        names.extend(names_for_the_crate(&read));
+    }
+    names
+}
+
+// What is named ---------------------------------------------------------------------------------
+
+fn names_the_infrastructure(text: &str, names: &[String]) -> bool {
+    let read = tokens(text);
+    included(&read)
+        .iter()
+        .any(|(path, _)| is_the_infrastructures(path))
+        || says_any_of(&read, names)
+}
+
+fn a_runner_is_named(text: &str, names: &[String]) -> bool {
+    let read = tokens(text);
+    let own = the_applications_files();
+    let under_an_applications_name = included(&read)
+        .iter()
+        .any(|(path, name)| is_the_infrastructures(path) && own.contains(name));
+    (names_the_infrastructure(text, names) && defines_steps(&read)) || under_an_applications_name
+}
+
+#[derive(Debug, Clone, Copy)]
+enum Kind {
+    Steps,
+    Runner,
+}
+
+#[derive(Debug, Default, World)]
+struct Layers {
+    // The file a scenario checks, and the runners it said are beside it.
+    given: Option<(Kind, String)>,
+    runners: Vec<String>,
+    named: Option<bool>,
+    // The files that were named, where every file of a kind was checked.
+    every_named: Option<Vec<PathBuf>>,
+}
+
+impl Layers {
+    fn give(&mut self, kind: Kind, text: String) {
+        if matches!(kind, Kind::Runner) {
+            self.runners.push(text.clone());
+        }
+        self.given = Some((kind, text));
+    }
+}
+
+fn docstring(step: &Step) -> String {
+    step.docstring
+        .clone()
+        .expect("The step gives the file as a docstring.")
+}
+
+#[given(expr = "a file of the application's steps holding")]
+fn a_file_holding(world: &mut Layers, step: &Step) {
+    world.give(Kind::Steps, docstring(step));
+}
+
+#[given(expr = "a file of the application's steps saying {string}")]
+fn a_file_saying(world: &mut Layers, said: String) {
+    world.give(Kind::Steps, said);
+}
+
+#[given(expr = "a runner of the application's holding")]
+fn a_runner_holding(world: &mut Layers, step: &Step) {
+    world.give(Kind::Runner, docstring(step));
+}
+
+#[given(expr = "a runner of the application's saying {string}")]
+fn a_runner_saying(world: &mut Layers, said: String) {
+    world.give(Kind::Runner, said);
+}
+
+#[when(expr = "it is checked")]
+fn it_is_checked(world: &mut Layers) {
+    let (kind, text) = world.given.clone().expect("Nothing was given to check.");
+    let names = the_infrastructures_names(&world.runners);
+    world.named = Some(match kind {
+        Kind::Steps => names_the_infrastructure(&text, &names),
+        Kind::Runner => a_runner_is_named(&text, &names),
+    });
+}
+
+#[when(expr = "every file of the application's steps is checked")]
+fn every_file_is_checked(world: &mut Layers) {
+    let names = the_infrastructures_names(&the_applications_runners());
+    let files = every_file(&specs().join("application/support"), ".rs");
+    assert!(!files.is_empty(), "There was nothing to check.");
+    world.every_named = Some(
+        files
+            .into_iter()
+            .filter(|path| {
+                names_the_infrastructure(&fs::read_to_string(path).expect("a file"), &names)
+            })
+            .collect(),
+    );
+}
+
+#[when(expr = "every runner of the application's is checked")]
+fn every_runner_is_checked(world: &mut Layers) {
+    let names = the_infrastructures_names(&the_applications_runners());
+    let runners = every_file(&specs().join("application"), ".steps.rs");
+    assert!(!runners.is_empty(), "There was nothing to check.");
+    world.every_named = Some(
+        runners
+            .into_iter()
+            .filter(|path| a_runner_is_named(&fs::read_to_string(path).expect("a runner"), &names))
+            .collect(),
+    );
+}
+
+#[then(expr = "it is named")]
+fn it_is_named(world: &mut Layers) {
+    assert_eq!(world.named, Some(true), "It was not named.");
+}
+
+#[then(expr = "it is not named")]
+fn it_is_not_named(world: &mut Layers) {
+    assert_eq!(world.named, Some(false), "It was named.");
+}
+
+#[then(expr = "none of them is named")]
+fn none_is_named(world: &mut Layers) {
+    let named = world.every_named.as_ref().expect("Nothing was checked.");
+    assert!(named.is_empty(), "These are named: {named:?}");
+}
+
+fn main() {
+    // Run to the end and say what happened, and fail when a step has no definition, since a
+    // scenario that quietly did nothing would read as one that passed.
+    futures::executor::block_on(Layers::cucumber().fail_on_skipped().run_and_exit(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../../specs/rust/application/layers.feature"
+    )));
+}

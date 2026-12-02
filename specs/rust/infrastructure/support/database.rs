@@ -140,8 +140,9 @@ pub async fn finish() {
     }
 }
 
-/// A scenario's database, made from the template and dropped when the scenario is over.
-#[derive(Debug)]
+/// A scenario's database, made from the template and dropped when the scenario is over. A copy is
+/// the same database, so that whatever is done with it can hand one to what drops it.
+#[derive(Debug, Clone)]
 pub struct ScenarioDatabase {
     name: String,
     pool: PgPool,

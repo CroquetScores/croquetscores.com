@@ -1,12 +1,17 @@
-// The steps of have_i_been_pwned_passwords.feature, carried out against the Have I Been Pwned check and a fake of the
-// service. They are the steps of both the breached password check's feature and Have I Been Pwned's,
-// so they are together in infrastructure/support/breach_checking.rs, where each is defined once. Not
-// a harness of cargo's: cucumber reads the feature and calls them, and there are no tests besides
-// (AI.md section 1).
-#[path = "support/breach_checking.rs"]
+// The steps of have_i_been_pwned_passwords.feature, carried out against the Have I Been Pwned check
+// and a fake of the service: the breached password check's, in
+// application/support/breach_checking.rs, and those asking an outside service adds, in
+// infrastructure/support/have_i_been_pwned.rs. Not a harness of cargo's: cucumber reads the feature
+// and calls them, and there are no tests besides (AI.md section 1).
+#[path = "../application/support/breach_checking.rs"]
 mod breach_checking;
-#[path = "support/fake_have_i_been_pwned.rs"]
+#[path = "../infrastructure/support/fake_have_i_been_pwned.rs"]
 mod fake_have_i_been_pwned;
+#[path = "../infrastructure/support/have_i_been_pwned.rs"]
+mod have_i_been_pwned;
+#[path = "../application/support/opaque.rs"]
+#[allow(dead_code)]
+mod opaque;
 
 use breach_checking::Checking;
 use cucumber::World;

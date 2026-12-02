@@ -1,0 +1,216 @@
+Feature: The application's specs name nothing of the infrastructure
+
+  A spec obeys the import rule of the layer it describes, and the application
+  may not name the infrastructure. So the application's steps are written for
+  whatever implements what the application asks for, and say nothing of
+  Postgres, a key store or a fake of somebody else's service: what stands
+  behind a step is for the infrastructure's steps to say, as the infrastructure
+  supplies what the application asks for on the site itself.
+
+  Some of the application's features are carried out against Postgres, because
+  what is worth knowing about a store or a transaction is whether anything was
+  kept. Those are run by a runner of the infrastructure's crate, which includes
+  the application's steps and the infrastructure's, and puts the two together.
+  That is all such a runner does: it defines no steps of its own, so that every
+  step it carries out is one of the two kinds and nothing in between, and it
+  gives each file of the infrastructure's a name of its own, so that a name the
+  application's steps use always means one of theirs.
+
+  The infrastructure is its own crate, its steps, and the crates it keeps
+  things, reaches other services and keeps secrets with: sqlx, reqwest, argon2,
+  aes_gcm, hmac, sha1 and sha2. Naming is saying one of those in code. A file
+  says where the infrastructure's half of its steps is, in a comment, so that
+  the two are found together, and a message may say a name in words: neither
+  is naming.
+
+  Cargo cannot hold this, as it holds the crates' layers: a runner in the
+  infrastructure's crate may name everything that crate may, and so may every
+  file it includes. These scenarios hold it instead.
+
+  Rule: A file of the application's steps names nothing of the infrastructure
+
+    Scenario Outline: A file that uses a crate the infrastructure works with is named
+      Given a file of the application's steps saying "use <crate>::Something;"
+      When it is checked
+      Then it is named
+
+      Examples:
+        | crate                        |
+        | croquetscores_infrastructure |
+        | sqlx                         |
+        | reqwest                      |
+        | argon2                       |
+        | aes_gcm                      |
+        | hmac                         |
+        | sha1                         |
+        | sha2                         |
+
+    Scenario: A file that brings in a crate the infrastructure works with is named
+      Given a file of the application's steps saying "extern crate sqlx;"
+      When it is checked
+      Then it is named
+
+    Scenario: A file that asks the database itself is named
+      Given a file of the application's steps saying "let rows = sqlx::query_scalar(select).fetch_all(connection);"
+      When it is checked
+      Then it is named
+
+    Scenario: A file that includes a file of the infrastructure's steps is named
+      Given a file of the application's steps holding
+        """
+        #[path = "../../infrastructure/support/database.rs"]
+        mod database;
+        """
+      When it is checked
+      Then it is named
+
+    Scenario: A file that uses a file of the infrastructure's steps is named
+      Given a file of the application's steps saying "use crate::database::ScenarioDatabase;"
+      When it is checked
+      Then it is named
+
+    Scenario: A file that uses a file of the infrastructure's steps among its own is named
+      Given a file of the application's steps saying "use crate::{database, opaque::Opaque};"
+      When it is checked
+      Then it is named
+
+    Scenario: A file that reaches a file of the infrastructure's steps from beside it is named
+      Given a file of the application's steps saying "use super::database;"
+      When it is checked
+      Then it is named
+
+    Scenario: A file that uses what a runner includes of the infrastructure's under a name of the runner's is named
+      Given a runner of the application's holding
+        """
+        #[path = "../infrastructure/support/postgres_things.rs"]
+        mod kept_things;
+        """
+      And a file of the application's steps saying "use crate::kept_things::Kept;"
+      When it is checked
+      Then it is named
+
+    Scenario: A file that uses the infrastructure's crate by a name a runner gives it is named
+      Given a runner of the application's saying "extern crate croquetscores_infrastructure as infra;"
+      And a file of the application's steps saying "use crate::infra::unit_of_work::UnitOfWork;"
+      When it is checked
+      Then it is named
+
+    Scenario: A file that only says where the infrastructure's steps are is not named
+      Given a file of the application's steps holding
+        """
+        // What stands behind it is for specs/rust/infrastructure/support/database.rs to say,
+        // which was once `use crate::database::ScenarioDatabase;` here.
+        /* Nor here, where `use croquetscores_infrastructure::unit_of_work;` is said
+           in a comment of more than one line, /* one inside another */ and sqlx::query too. */
+        use crate::opaque::Opaque;
+        """
+      When it is checked
+      Then it is not named
+
+    Scenario: A file that only says a name in a message is not named
+      Given a file of the application's steps holding
+        """
+        panic!("crate::database and sqlx::query are the infrastructure's, and \"use reqwest\" too");
+        let said = r#"use crate::database; and "sqlx::query" said again"#;
+        """
+      When it is checked
+      Then it is not named
+
+    Scenario: No file of the application's steps names the infrastructure
+      When every file of the application's steps is checked
+      Then none of them is named
+
+  Rule: A runner that puts the infrastructure behind an application feature only puts it there
+
+    Scenario: A runner that includes a file of the infrastructure's steps and defines a step is named
+      Given a runner of the application's holding
+        """
+        #[path = "../infrastructure/support/database.rs"]
+        mod database;
+
+        #[given(expr = "a database")]
+        async fn a_database(world: &mut Things) {}
+        """
+      When it is checked
+      Then it is named
+
+    Scenario: A runner that names the infrastructure's crate and defines a step is named
+      Given a runner of the application's holding
+        """
+        use croquetscores_infrastructure::unit_of_work::UnitOfWork;
+
+        #[then(expr = "it is kept")]
+        fn it_is_kept(world: &mut Things) {}
+        """
+      When it is checked
+      Then it is named
+
+    Scenario: A runner that defines a step by cucumber's whole name is named
+      Given a runner of the application's holding
+        """
+        #[path = "../infrastructure/support/database.rs"]
+        mod database;
+
+        #[cucumber::when(expr = "it is kept")]
+        async fn it_is_kept(world: &mut Things) {}
+        """
+      When it is checked
+      Then it is named
+
+    Scenario: A runner that defines a step after another attribute on the same line is named
+      Given a runner of the application's holding
+        """
+        #[path = "../infrastructure/support/database.rs"]
+        mod database;
+
+        #[allow(unused)] #[ given(expr = "a database")]
+        async fn a_database(world: &mut Things) {}
+        """
+      When it is checked
+      Then it is named
+
+    Scenario: A runner that defines a step through cucumber's builder is named
+      Given a runner of the application's holding
+        """
+        #[path = "../infrastructure/support/database.rs"]
+        mod database;
+
+        fn main() {
+            Things::cucumber().given(None, a_database_said, a_database);
+        }
+        """
+      When it is checked
+      Then it is named
+
+    Scenario: A runner that includes a file of the infrastructure's under a name the application's steps use is named
+      Given a runner of the application's holding
+        """
+        #[path = "../../../infrastructure/support/accounts.rs"]
+        mod accounts;
+        """
+      When it is checked
+      Then it is named
+
+    Scenario: A runner that includes a file of the infrastructure's steps and defines none is not named
+      Given a runner of the application's holding
+        """
+        #[path = "../infrastructure/support/database.rs"]
+        mod database;
+        #[path = "support/things.rs"]
+        mod things;
+        """
+      When it is checked
+      Then it is not named
+
+    Scenario: A runner that names nothing of the infrastructure may define steps
+      Given a runner of the application's holding
+        """
+        #[when(expr = "the example command is sent")]
+        async fn the_example_command_is_sent(world: &mut Requests) {}
+        """
+      When it is checked
+      Then it is not named
+
+    Scenario: No runner of the application's does more than put the infrastructure behind its feature
+      When every runner of the application's is checked
+      Then none of them is named
