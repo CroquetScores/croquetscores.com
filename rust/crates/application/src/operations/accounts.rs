@@ -21,6 +21,7 @@ pub mod moving_links;
 pub mod register_account;
 pub mod remove_role;
 pub mod reset_password;
+pub mod revoke_api_key;
 pub mod role_operations;
 pub mod send_confirmation_link_again;
 pub mod set_new_password;
