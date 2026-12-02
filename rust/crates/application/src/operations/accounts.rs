@@ -13,6 +13,7 @@ pub mod confirmation_links;
 pub mod emails_an_hour;
 pub mod moving_links;
 pub mod register_account;
+pub mod remove_role;
 pub mod reset_password;
 pub mod role_operations;
 pub mod send_confirmation_link_again;

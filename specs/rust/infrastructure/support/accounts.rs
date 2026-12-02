@@ -95,6 +95,8 @@ pub struct Accounts {
     // The code of the last refusal, or the words of the last failure.
     pub failure: Option<String>,
     pub found: Option<Option<AccountId>>,
+    // The accounts found holding a role, where they were looked for.
+    pub held_by_role: Option<Vec<AccountId>>,
     pub noted: Vec<(i32, String, Value)>,
     pub encryptions: Vec<String>,
     // The check of the kinds of account event.

@@ -1,12 +1,15 @@
-// The steps of giving roles, over the world of the application's features about accounts:
-// requests sent through the mediator the application's accounts are stood up in, as an
-// administrator sends them from the accounts page. Included by the steps of giving a role.
+// The steps of giving and taking roles, over the world of the application's features about
+// accounts: requests sent through the mediator the application's accounts are stood up in, as an
+// administrator sends them from the accounts page. Included by the steps of giving and of taking a
+// role.
+use croquetscores_application::failure::Failure;
 use croquetscores_application::operations::accounts::add_role::AddRole;
+use croquetscores_application::operations::accounts::remove_role::RemoveRole;
 use croquetscores_domain::accounts::account::{Account, AccountId};
 use croquetscores_domain::accounts::value_objects::role::Role;
 use cucumber::{given, then, when};
 
-use crate::accounts::{Accounts, role_called, role_written};
+use crate::accounts::{Accounts, code_of, role_called, role_written};
 
 impl Accounts {
     async fn give_the_role(&mut self, asking: &str) {
@@ -19,6 +22,22 @@ impl Accounts {
         .expect("a giving");
         let outcome = self.mediator().send(command).await;
         self.answered_or_refused(outcome);
+    }
+
+    fn taking(&self, asking: &str) -> RemoveRole {
+        RemoveRole::new(
+            asking,
+            &role_written(self.role.as_deref().expect("No role has been given.")),
+            self.role_from
+                .as_deref()
+                .expect("No account to take it from has been given."),
+            Some(self.moment()),
+        )
+        .expect("a taking")
+    }
+
+    async fn asking_id(&self, address: &str) -> String {
+        self.the_account_at(address).await.id().value().to_owned()
     }
 
     // Who caused the last thing the account at `address` recorded, as its event was kept.
@@ -91,4 +110,82 @@ async fn caused_by(world: &mut Accounts, address: String, by: String) {
 async fn not_caused_by(world: &mut Accounts, address: String, by: String) {
     let by = world.the_account_at(&by).await.id().to_string();
     assert_ne!(world.last_caused_by(&address).await, by);
+}
+
+// Taking ---------------------------------------------------------------------------------------
+
+#[given(expr = "the role to take is given as {string}")]
+fn the_role_to_take(world: &mut Accounts, role: String) {
+    world.role = Some(role);
+}
+
+#[given(expr = "the account to take it from is the account for {string}")]
+async fn to_take_it_from(world: &mut Accounts, address: String) {
+    world.role_from = Some(world.asking_id(&address).await);
+}
+
+#[given(expr = "the account to take it from is one there is not")]
+fn to_take_it_from_nobody(world: &mut Accounts) {
+    world.role_from = Some(AccountId::mint().value().to_owned());
+}
+
+#[given(expr = "the account to take it from is written as {string}")]
+fn to_take_it_from_written_as(world: &mut Accounts, written: String) {
+    world.role_from = Some(written);
+}
+
+#[when(expr = "the reader signed in to the account for {string} takes the role")]
+async fn takes_the_role(world: &mut Accounts, address: String) {
+    let command = world.taking(&world.asking_id(&address).await);
+    let outcome = world.mediator().send(command).await;
+    world.answered_or_refused(outcome);
+}
+
+// Made now, with the role and the account the scenario has said so far, and sent with the others
+// waiting when the scenario says.
+#[given(expr = "the reader signed in to the account for {string} is to take the role")]
+async fn is_to_take_the_role(world: &mut Accounts, address: String) {
+    let command = world.taking(&world.asking_id(&address).await);
+    world.takings.0.push(command);
+}
+
+// Each in a request of its own, all underway at once.
+#[when(expr = "both are asked for at once")]
+async fn both_at_once(world: &mut Accounts) {
+    let takings = std::mem::take(&mut world.takings.0);
+    assert_eq!(takings.len(), 2, "{} takings are waiting.", takings.len());
+    let mediator = world.mediator();
+    let outcomes: Vec<Result<(), Failure>> =
+        futures::future::join_all(takings.into_iter().map(|command| mediator.send(command))).await;
+    world.outcomes = outcomes
+        .iter()
+        .map(|outcome| outcome.as_ref().err().map(code_of))
+        .collect();
+}
+
+#[then(expr = "the account for {string} does not hold the role {string}")]
+async fn does_not_hold_the_role(world: &mut Accounts, address: String, role: String) {
+    let account = world.the_account_at(&address).await;
+    assert!(
+        !holds(&account, role_called(&role)),
+        "It still holds {role}."
+    );
+}
+
+#[then(expr = "{int} of {string} and {string} holds the role {string}")]
+async fn so_many_hold(
+    world: &mut Accounts,
+    many: usize,
+    first: String,
+    second: String,
+    role: String,
+) {
+    let role = role_called(&role);
+    let mut holding = 0;
+    for address in [first, second] {
+        if holds(&world.the_account_at(&address).await, role) {
+            holding += 1;
+        }
+    }
+    assert_eq!(holding, many);
 }
