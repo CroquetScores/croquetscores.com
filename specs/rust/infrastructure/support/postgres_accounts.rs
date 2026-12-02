@@ -54,6 +54,9 @@ use croquetscores_application::operations::accounts::remove_role::RemoveRoleHand
 use croquetscores_application::operations::accounts::reset_password::{
     ResetPasswordHandler, ResetPasswordValidator, ResettingWith,
 };
+use croquetscores_application::operations::accounts::revoke_api_key::{
+    RevokeApiKeyHandler, RevokeApiKeyValidator,
+};
 use croquetscores_application::operations::accounts::send_confirmation_link_again::{
     SendConfirmationLinkAgainHandler, SendingAgainWith,
 };
@@ -823,5 +826,21 @@ async fn the_applications_changing_of_the_limits_of_api_keys(world: &mut Account
         .expect("registered");
     validation(world, "changing a key's limits")
         .register_command(ChangeApiKeyLimitsValidator)
+        .expect("registered");
+}
+
+// Revoking keys, beside making and listing them, and knowing them, so that a key revoked can be
+// shown to be known to nobody.
+#[given(expr = "the application's revoking of API keys")]
+async fn the_applications_revoking_of_api_keys(world: &mut Accounts) {
+    the_applications_identifying_of_api_keys(world).await;
+    let postgres = stood_up(world).await;
+    mediator(world, "revoking a key")
+        .handle_command(RevokeApiKeyHandler::new(PostgresAccounts::accounts(
+            postgres.projecting(),
+        )))
+        .expect("registered");
+    validation(world, "revoking a key")
+        .register_command(RevokeApiKeyValidator)
         .expect("registered");
 }

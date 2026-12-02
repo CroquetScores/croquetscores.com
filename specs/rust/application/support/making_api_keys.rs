@@ -1,11 +1,12 @@
-// The steps of making the keys an app uses in place of a password, over the world of the
-// application's features about accounts: keys made, and listed, through the mediator making keys
-// is stood up in. Included by the steps of making a key.
+// The steps of making, and revoking, the keys an app uses in place of a password, over the world of
+// the application's features about accounts: keys made, listed and revoked through the mediator
+// making or revoking them is stood up in. Included by the steps of making and of revoking a key.
 use croquetscores_application::operations::accounts::api_keys_of_account::{
     ApiKeyShown, ApiKeysOfAccount,
 };
 use croquetscores_application::operations::accounts::create_api_key::CreateApiKey;
-use croquetscores_domain::accounts::account::AccountId;
+use croquetscores_application::operations::accounts::revoke_api_key::RevokeApiKey;
+use croquetscores_domain::accounts::account::{AccountId, ApiKeyId};
 use croquetscores_domain::tournaments::tournament::TournamentId;
 use cucumber::{given, then, when};
 
@@ -259,4 +260,116 @@ fn second_per_minute(world: &mut Accounts, count: u32) {
 #[then(expr = "the first key is not revoked")]
 fn not_revoked(world: &mut Accounts) {
     assert!(!world.first_key().revoked);
+}
+
+// Revoking ----------------------------------------------------------------------------------------
+
+impl Accounts {
+    async fn revoke(&mut self, account: &str, key_id: &str) {
+        let command = RevokeApiKey::new(account, key_id, Some(self.moment())).expect("a revoking");
+        let outcome = self.mediator().send(command).await;
+        let answered = self.answered_or_refused(outcome);
+        self.answers.push(answered);
+    }
+
+    async fn signed_in_as(&self, address: &str) -> String {
+        self.the_account_at(address).await.id().value().to_owned()
+    }
+}
+
+#[when(expr = "the reader signed in to the account for {string} revokes that key")]
+async fn revokes_that_key(world: &mut Accounts, address: String) {
+    let account = world.signed_in_as(&address).await;
+    let (key, _) = world.key_made().clone();
+    world.revoke(&account, &key).await;
+}
+
+#[when(expr = "the reader signed in to the account for {string} revokes the first key")]
+async fn revokes_the_first_key(world: &mut Accounts, address: String) {
+    let account = world.signed_in_as(&address).await;
+    let (key, _) = world
+        .keys_made
+        .0
+        .first()
+        .cloned()
+        .expect("No key was made.");
+    world.revoke(&account, &key).await;
+}
+
+#[when(expr = "the reader signed in to the account for {string} revokes a key that was never made")]
+async fn revokes_a_key_never_made(world: &mut Accounts, address: String) {
+    let account = world.signed_in_as(&address).await;
+    world.revoke(&account, ApiKeyId::mint().value()).await;
+}
+
+#[when(
+    expr = "the reader signed in to the account for {string} revokes the key written as {string}"
+)]
+async fn revokes_a_key_written_as(world: &mut Accounts, address: String, key: String) {
+    let account = world.signed_in_as(&address).await;
+    world.revoke(&account, &key).await;
+}
+
+#[when(expr = "the reader signed in to that account revokes that key")]
+async fn that_account_revokes_that_key(world: &mut Accounts) {
+    let account = world
+        .confirmations
+        .held
+        .clone()
+        .expect("No account has been taken hold of.");
+    let (key, _) = world.key_made().clone();
+    world.revoke(&account, &key).await;
+}
+
+#[when(expr = "the reader signed in to an account nobody has revokes a key that was never made")]
+async fn nobody_revokes(world: &mut Accounts) {
+    world
+        .revoke(AccountId::mint().value(), ApiKeyId::mint().value())
+        .await;
+}
+
+#[when(
+    expr = "the reader signed in to the account written as {string} revokes a key that was never made"
+)]
+async fn written_as_revokes(world: &mut Accounts, account: String) {
+    world.revoke(&account, ApiKeyId::mint().value()).await;
+}
+
+#[then(expr = "the first key is revoked")]
+fn first_revoked(world: &mut Accounts) {
+    assert!(world.first_key().revoked);
+}
+
+#[then(expr = "the second key is not revoked")]
+fn second_not_revoked(world: &mut Accounts) {
+    assert!(
+        !world
+            .keys_listed()
+            .get(1)
+            .expect("No second key was listed.")
+            .revoked
+    );
+}
+
+#[then(expr = "the last thing the account for {string} recorded is a key being revoked")]
+async fn last_is_a_revoking(world: &mut Accounts, address: String) {
+    let id = world.the_account_at(&address).await.id().clone();
+    let events = world.events_of(&id).await;
+    assert_eq!(
+        events.last().map(|(name, _)| name.as_str()),
+        Some("account-api-key-revoked")
+    );
+}
+
+#[then(expr = "the account for {string} has recorded {int} revoking(s) of a key")]
+async fn so_many_revokings(world: &mut Accounts, address: String, count: usize) {
+    let id = world.the_account_at(&address).await.id().clone();
+    let events = world.events_of(&id).await;
+    assert_eq!(
+        events
+            .iter()
+            .filter(|(name, _)| name == "account-api-key-revoked")
+            .count(),
+        count
+    );
 }
