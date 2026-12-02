@@ -2,3 +2,4 @@
 
 pub mod accounts;
 pub mod logs;
+pub mod emergency;

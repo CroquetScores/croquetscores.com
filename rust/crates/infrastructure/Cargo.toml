@@ -293,3 +293,8 @@ cucumber = "0.23.0"
 # Sending many requests at once, as the scenarios about registrations sent together do.
 futures = "0.3.34"
 tokio = { version = "1", features = ["macros", "rt-multi-thread", "time"] }
+
+[[test]]
+name = "ask_for_emergency_access"
+path = "../../../specs/rust/application/operations/emergency/ask_for_emergency_access.steps.rs"
+harness = false
