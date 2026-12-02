@@ -17,7 +17,7 @@ use std::sync::Arc;
 
 use croquetscores_domain::refused::Refused;
 
-use crate::behaviour::{Answering, Behaviour, Outcome, Request};
+use crate::behaviour::{About, Answering, Behaviour, Outcome, Request};
 use crate::command::Command;
 use crate::command_handler::CommandHandler;
 use crate::failure::Failure;
@@ -119,7 +119,10 @@ impl Mediator {
             .command_handlers
             .get(&TypeId::of::<C>())
             .ok_or_else(unhandled::<C>)?;
-        answer(run(&self.command_behaviours, &command, handler).await)
+        let about = About {
+            runs_its_own_transactions: command.runs_its_own_transactions(),
+        };
+        answer(run(&self.command_behaviours, &command, about, handler).await)
     }
 
     /// Asks `query` of its handler, by way of the queries' behaviours.
@@ -133,7 +136,7 @@ impl Mediator {
             .query_handlers
             .get(&TypeId::of::<Q>())
             .ok_or_else(unhandled::<Q>)?;
-        answer(run(&self.query_behaviours, &query, handler).await)
+        answer(run(&self.query_behaviours, &query, About::default(), handler).await)
     }
 }
 
@@ -158,11 +161,16 @@ fn register(
 fn run<'a>(
     behaviours: &'a [Box<dyn Behaviour>],
     request: &'a Request,
+    about: About,
     handle: &'a ErasedHandler,
 ) -> Answering<'a> {
     match behaviours.split_first() {
         None => handle(request),
-        Some((first, rest)) => first.invoke(request, Box::new(move || run(rest, request, handle))),
+        Some((first, rest)) => first.invoke(
+            request,
+            about,
+            Box::new(move || run(rest, request, about, handle)),
+        ),
     }
 }
 

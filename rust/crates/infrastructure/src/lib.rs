@@ -16,6 +16,7 @@ pub mod postgres_email_queue;
 pub mod postgres_emails_written;
 pub mod postgres_event_store;
 pub mod postgres_handled_requests;
+pub mod read_only_transaction_behaviour;
 pub mod signed_links;
 pub mod site_events;
 pub mod transaction_behaviour;

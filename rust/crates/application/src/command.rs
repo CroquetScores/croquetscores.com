@@ -17,6 +17,13 @@ pub trait Command: Send + Sync + 'static {
 
     /// What the command says about itself.
     fn stamp(&self) -> &Stamp;
+
+    /// Whether the command runs its own transactions, and is to be given none around the whole of
+    /// it: one that has to let go of its connection part way, to ask another site something, say.
+    /// Nearly none does.
+    fn runs_its_own_transactions(&self) -> bool {
+        false
+    }
 }
 
 /// When a command was asked for, and who asked for it if anybody signed in did.

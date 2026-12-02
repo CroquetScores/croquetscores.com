@@ -14,7 +14,7 @@ use croquetscores_domain::refused::Refused;
 
 use async_trait::async_trait;
 
-use crate::behaviour::{Behaviour, Next, Outcome, Request};
+use crate::behaviour::{About, Behaviour, Next, Outcome, Request};
 use crate::broken_rule::BrokenRule;
 use crate::command_validator::CommandValidator;
 use crate::failure::Failure;
@@ -129,7 +129,7 @@ impl ValidationBehaviour {
 
 #[async_trait]
 impl Behaviour for ValidationBehaviour {
-    async fn invoke<'a>(&self, request: &'a Request, next: Next<'a>) -> Outcome {
+    async fn invoke<'a>(&self, request: &'a Request, _about: About, next: Next<'a>) -> Outcome {
         // A request nobody gave a validator is passed on as it is. Nothing invalid gets further by
         // that: whatever its handler makes from what it carries is required to be valid where it
         // is made, and fails there, as a mistake in the code that let it through.

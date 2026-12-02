@@ -48,6 +48,16 @@ path = "../../../specs/rust/infrastructure/postgres_handled_requests.steps.rs"
 harness = false
 
 [[test]]
+name = "read_only_transaction_behaviour"
+path = "../../../specs/rust/infrastructure/read_only_transaction_behaviour.steps.rs"
+harness = false
+
+[[test]]
+name = "transaction_behaviour"
+path = "../../../specs/rust/infrastructure/transaction_behaviour.steps.rs"
+harness = false
+
+[[test]]
 name = "breached_passwords"
 path = "../../../specs/rust/application/breached_passwords.steps.rs"
 harness = false
