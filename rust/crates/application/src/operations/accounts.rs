@@ -2,6 +2,7 @@
 
 pub mod account_profile;
 pub mod accounts_by_address;
+pub mod add_role;
 pub mod ask_to_change_email_address;
 pub mod ask_to_set_password;
 pub mod change_email_address;
@@ -13,6 +14,7 @@ pub mod emails_an_hour;
 pub mod moving_links;
 pub mod register_account;
 pub mod reset_password;
+pub mod role_operations;
 pub mod send_confirmation_link_again;
 pub mod set_new_password;
 pub mod set_new_password_links;
