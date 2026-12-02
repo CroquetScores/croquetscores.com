@@ -1,8 +1,12 @@
-// The steps of making, and revoking, the keys an app uses in place of a password, over the world of
+// The steps of making, revoking and listing the keys an app uses in place of a password, over the world of
 // the application's features about accounts: keys made, listed and revoked through the mediator
-// making or revoking them is stood up in. Included by the steps of making and of revoking a key.
+// making, revoking or listing them is stood up in. Included by the steps of making, of revoking and
+// of listing keys.
 use croquetscores_application::operations::accounts::api_keys_of_account::{
     ApiKeyShown, ApiKeysOfAccount,
+};
+use croquetscores_application::operations::accounts::api_keys_of_every_account::{
+    ApiKeyOfAnAccount, ApiKeysOfEveryAccount,
 };
 use croquetscores_application::operations::accounts::create_api_key::CreateApiKey;
 use croquetscores_application::operations::accounts::revoke_api_key::RevokeApiKey;
@@ -335,6 +339,12 @@ async fn written_as_revokes(world: &mut Accounts, account: String) {
     world.revoke(&account, ApiKeyId::mint().value()).await;
 }
 
+#[given(expr = "the reader signed in to the account for {string} has revoked that key")]
+async fn has_revoked_that_key(world: &mut Accounts, address: String) {
+    revokes_that_key(world, address).await;
+    assert_eq!(world.failure, None, "Revoking was refused.");
+}
+
 #[then(expr = "the first key is revoked")]
 fn first_revoked(world: &mut Accounts) {
     assert!(world.first_key().revoked);
@@ -372,4 +382,95 @@ async fn so_many_revokings(world: &mut Accounts, address: String, count: usize) 
             .count(),
         count
     );
+}
+
+// Listing every account's keys --------------------------------------------------------------------
+
+impl Accounts {
+    fn of_every_account(&self) -> &[ApiKeyOfAnAccount] {
+        self.every_key
+            .as_deref()
+            .expect("The keys of every account have not been listed.")
+    }
+
+    fn of_every_account_at(&self, position: usize) -> &ApiKeyOfAnAccount {
+        self.of_every_account()
+            .get(position)
+            .unwrap_or_else(|| panic!("Not so many keys were listed."))
+    }
+}
+
+fn position_of(which: &str) -> usize {
+    match which {
+        "first" => 0,
+        "second" => 1,
+        other => panic!("There is no {other} key."),
+    }
+}
+
+#[when(expr = "the reader signed in to the account for {string} lists the keys of every account")]
+async fn lists_every_key(world: &mut Accounts, address: String) {
+    let account = world.signed_in_as(&address).await;
+    let outcome = world
+        .mediator()
+        .query(ApiKeysOfEveryAccount { account })
+        .await;
+    world.every_key = world.answered_or_refused(outcome);
+}
+
+#[then(expr = "{int} key(s) is/are listed of every account")]
+fn so_many_listed(world: &mut Accounts, count: usize) {
+    assert_eq!(world.of_every_account().len(), count);
+}
+
+#[then(expr = "the first key of every account is the one that was made")]
+fn first_of_every_is_made(world: &mut Accounts) {
+    assert_eq!(world.of_every_account_at(0).id, world.key_made().0);
+}
+
+#[then(expr = "the first key of every account is labelled {string}")]
+fn first_of_every_labelled(world: &mut Accounts, label: String) {
+    assert_eq!(world.of_every_account_at(0).label, label);
+}
+
+#[then(expr = "the {word} key of every account belongs to {string}")]
+fn of_every_belongs_to(world: &mut Accounts, which: String, owner: String) {
+    assert_eq!(world.of_every_account_at(position_of(&which)).owner, owner);
+}
+
+#[then(expr = "the first key of every account may write")]
+fn first_of_every_may_write(world: &mut Accounts) {
+    let key = world.of_every_account_at(0);
+    assert!(key.may_read && key.may_write);
+}
+
+#[then(expr = "the first key of every account may make {int} requests a minute")]
+fn first_of_every_a_minute(world: &mut Accounts, count: u32) {
+    assert!((world.of_every_account_at(0).per_minute - f64::from(count)).abs() < f64::EPSILON);
+}
+
+#[then(expr = "the first key of every account may make {int} requests a day")]
+fn first_of_every_a_day(world: &mut Accounts, count: u32) {
+    assert!((world.of_every_account_at(0).per_day - f64::from(count)).abs() < f64::EPSILON);
+}
+
+#[then(expr = "the first key of every account was made at {string}")]
+fn first_of_every_made_at(world: &mut Accounts, at: String) {
+    assert_eq!(
+        world.of_every_account_at(0).made_at,
+        crate::accounts::moment(&at).to_iso_string()
+    );
+}
+
+#[then(expr = "the keys of every account are listed in the order of their ids")]
+fn in_the_order_of_their_ids(world: &mut Accounts) {
+    let ids: Vec<&str> = world
+        .of_every_account()
+        .iter()
+        .map(|key| key.id.as_str())
+        .collect();
+    let mut ordered = ids.clone();
+    ordered.sort_unstable();
+    assert_eq!(ids.len(), 2, "{} keys were listed.", ids.len());
+    assert_eq!(ids, ordered);
 }

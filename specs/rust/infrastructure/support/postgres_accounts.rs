@@ -22,6 +22,7 @@ use croquetscores_application::operations::accounts::accounts_by_address::{
 use croquetscores_application::operations::accounts::accounts_with_role::AccountsWithRoleHandler;
 use croquetscores_application::operations::accounts::add_role::{AddRoleHandler, AddRoleValidator};
 use croquetscores_application::operations::accounts::api_keys_of_account::ApiKeysOfAccountHandler;
+use croquetscores_application::operations::accounts::api_keys_of_every_account::ApiKeysOfEveryAccountHandler;
 use croquetscores_application::operations::accounts::ask_to_change_email_address::{
     AskToChangeEmailAddressHandler, AskToChangeEmailAddressValidator, AskingToMoveWith,
 };
@@ -842,5 +843,27 @@ async fn the_applications_revoking_of_api_keys(world: &mut Accounts) {
         .expect("registered");
     validation(world, "revoking a key")
         .register_command(RevokeApiKeyValidator)
+        .expect("registered");
+}
+
+// Listing the keys of every account, found in the accounts by API key, beside revoking keys and
+// changing their limits, which change what is listed.
+#[given(expr = "the application's listing of every account's API keys")]
+async fn the_applications_listing_of_every_accounts_api_keys(world: &mut Accounts) {
+    the_applications_changing_of_the_limits_of_api_keys(world).await;
+    let postgres = stood_up(world).await;
+    mediator(world, "revoking a key")
+        .handle_command(RevokeApiKeyHandler::new(PostgresAccounts::accounts(
+            postgres.projecting(),
+        )))
+        .expect("registered");
+    validation(world, "revoking a key")
+        .register_command(RevokeApiKeyValidator)
+        .expect("registered");
+    mediator(world, "listing every account's keys")
+        .handle_query(ApiKeysOfEveryAccountHandler::new(
+            PostgresAccounts::accounts(postgres.projecting()),
+            Arc::clone(&postgres.kept.by_api_key) as _,
+        ))
         .expect("registered");
 }
