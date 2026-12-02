@@ -1,11 +1,11 @@
 // What keeps accounts in Postgres, on a database of the scenario's own: each account's key, the
-// event store sealing account events with it, the read models finding accounts by their address and
-// their Google account, which appending through the projecting store tells, and the email queue,
-// with a writer and a sender that remember what they were given. Made over one site's key, and made
-// again when a scenario changes it. Shared by the world of what keeps accounts
-// (infrastructure/support/accounts.rs) and by what stands the application's parts up over it for
-// the application's features (infrastructure/support/postgres_accounts.rs). Included by the steps
-// of both.
+// event store sealing account events with it, the read models finding accounts by their address, by
+// their Google account and by the roles they hold, which appending through the projecting store
+// tells, and the email queue, with a writer and a sender that remember what they were given. Made
+// over one site's key, and made again when a scenario changes it. Shared by the world of what keeps
+// accounts (infrastructure/support/accounts.rs) and by what stands the application's parts up over
+// it for the application's features (infrastructure/support/postgres_accounts.rs). Included by the
+// steps of both.
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
@@ -25,6 +25,7 @@ use croquetscores_infrastructure::account_event_sealing::AccountEventSealing;
 use croquetscores_infrastructure::account_keys::AccountKeys;
 use croquetscores_infrastructure::accounts_by_email_address::AccountsByEmailAddress;
 use croquetscores_infrastructure::accounts_by_google_account::AccountsByGoogleAccount;
+use croquetscores_infrastructure::accounts_by_role::AccountsByRole;
 use croquetscores_infrastructure::keyed_email_address_hasher::KeyedEmailAddressHasher;
 use croquetscores_infrastructure::postgres_email_queue::{PostgresEmailQueue, QueuedEmail};
 use croquetscores_infrastructure::postgres_event_store::PostgresEventStore;
@@ -119,6 +120,21 @@ impl Projection<Event> for SharedGoogle {
     }
 }
 
+// The accounts by role, shared the same way.
+struct SharedRoles(Arc<AccountsByRole>);
+
+#[async_trait]
+impl Projection<Event> for SharedRoles {
+    async fn project(
+        &self,
+        stream: &str,
+        first_event: u64,
+        events: &[Event],
+    ) -> Result<(), Failure> {
+        self.0.project(stream, first_event, events).await
+    }
+}
+
 pub type Store = PostgresEventStore<SiteEvents>;
 
 // Everything that keeps accounts, made over one site's key. Made again when a scenario changes it.
@@ -136,6 +152,7 @@ pub struct KeptAccounts {
     pub hasher: Arc<KeyedEmailAddressHasher>,
     pub by_address: Arc<AccountsByEmailAddress>,
     pub by_google: Arc<AccountsByGoogleAccount>,
+    pub by_role: Arc<AccountsByRole>,
     pub keeping: Keeping,
     pub writer: Arc<RecordingWriter>,
     pub sender: Arc<RecordingSender>,
@@ -159,11 +176,13 @@ impl KeptAccounts {
             Arc::clone(&unit_of_work),
             Arc::clone(&hasher) as Arc<dyn EmailAddressHasher>,
         ));
+        let by_role = Arc::new(AccountsByRole::new(Arc::clone(&unit_of_work)));
         let keeping = Self::keeping(
             &a_key(),
             &unit_of_work,
             &by_address,
             &by_google,
+            &by_role,
             &writer,
             &sender,
         );
@@ -173,6 +192,7 @@ impl KeptAccounts {
             hasher,
             by_address,
             by_google,
+            by_role,
             keeping,
             writer,
             sender,
@@ -187,6 +207,7 @@ impl KeptAccounts {
             &self.unit_of_work,
             &self.by_address,
             &self.by_google,
+            &self.by_role,
             &self.writer,
             &self.sender,
         );
@@ -197,6 +218,7 @@ impl KeptAccounts {
         unit_of_work: &Arc<UnitOfWork>,
         by_address: &Arc<AccountsByEmailAddress>,
         by_google: &Arc<AccountsByGoogleAccount>,
+        by_role: &Arc<AccountsByRole>,
         writer: &Arc<RecordingWriter>,
         sender: &Arc<RecordingSender>,
     ) -> Keeping {
@@ -217,6 +239,7 @@ impl KeptAccounts {
             vec![
                 Box::new(Shared(Arc::clone(by_address))),
                 Box::new(SharedGoogle(Arc::clone(by_google))),
+                Box::new(SharedRoles(Arc::clone(by_role))),
             ],
         ));
         let queue = Arc::new(PostgresEmailQueue::new(

@@ -1,6 +1,7 @@
 //! What giving a role, taking one, and listing who holds one share: that only an administrator may
-//! ask, and finding the role a request names.
+//! ask, finding the role a request names, and where the accounts holding each role are found.
 
+use async_trait::async_trait;
 use croquetscores_domain::accounts::account::{AccountId, AccountState};
 use croquetscores_domain::accounts::value_objects::role::Role;
 use croquetscores_domain::events::Event;
@@ -10,7 +11,28 @@ use crate::aggregate_repository::AggregateRepository;
 use crate::event_store::EventStore;
 use crate::failure::Failure;
 
-/// The refusal of whoever asks without holding the Administrator role.
+/// Where the accounts holding each role are found.
+#[async_trait]
+pub trait AccountsByRole: Send + Sync + 'static {
+    /// Every account holding `role`, in no order.
+    ///
+    /// # Errors
+    ///
+    /// The read model's own failure.
+    async fn holding(&self, role: Role) -> Result<Vec<AccountId>, Failure>;
+
+    /// Every account holding `role`, in no order, each held until the request is kept: whoever
+    /// else takes hold of them waits until then, and finds them as this request left them.
+    ///
+    /// # Errors
+    ///
+    /// The read model's own failure.
+    async fn hold_every(&self, role: Role) -> Result<Vec<AccountId>, Failure>;
+}
+
+/// The refusal of whoever asks without holding the Administrator role, kept in one place since it
+/// is said both before the administrators are held and, where taking the role is asked, again once
+/// they are.
 #[must_use]
 pub fn not_an_administrator() -> Failure {
     Box::new(Refused::new(

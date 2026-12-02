@@ -41,6 +41,7 @@ use croquetscores_application::operations::accounts::confirm_email_address::{
 use croquetscores_application::operations::accounts::register_account::{
     RegisterAccountHandler, RegisterAccountValidator, RegisteringWith,
 };
+use croquetscores_application::operations::accounts::remove_role::RemoveRoleHandler;
 use croquetscores_application::operations::accounts::reset_password::{
     ResetPasswordHandler, ResetPasswordValidator, ResettingWith,
 };
@@ -721,7 +722,7 @@ async fn the_applications_finding_of_profiles(world: &mut Accounts) {
 }
 
 // What the accounts page asks of the application: giving roles, over the accounts found by their
-// address.
+// address, and taking them, over the accounts found by the roles they hold.
 #[given(expr = "the application's accounts")]
 async fn the_applications_accounts(world: &mut Accounts) {
     let postgres = stood_up(world).await;
@@ -733,9 +734,13 @@ async fn the_applications_accounts(world: &mut Accounts) {
             next: Arc::clone(&world.confirmations.address_finding.0),
         }),
     );
-    a_mediator(world, &postgres)
-        .handle_command(giving)
-        .expect("registered");
+    let taking = RemoveRoleHandler::new(
+        Arc::clone(&accounts),
+        Arc::clone(&postgres.kept.by_role) as _,
+    );
+    let mediator = a_mediator(world, &postgres);
+    mediator.handle_command(giving).expect("registered");
+    mediator.handle_command(taking).expect("registered");
     validation(world, "giving a role")
         .register_command(AddRoleValidator)
         .expect("registered");

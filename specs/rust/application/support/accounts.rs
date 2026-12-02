@@ -312,10 +312,13 @@ pub struct Accounts {
     // and what asking what a link is worth answered.
     pub new_address: Option<String>,
     pub moving_worth: Option<croquetscores_application::operations::accounts::what_a_moving_link_is_worth::MovingLinkWorth>,
-    // Giving and taking roles', in support/giving_roles.rs: the address and the role the scenario
-    // gave.
+    // Giving and taking roles', in support/giving_roles.rs: the address to give a role to, the
+    // role, and the account to take one from, as the scenario gave them; and the takings waiting
+    // to be sent at once.
     pub role_to: Option<String>,
     pub role: Option<String>,
+    pub role_from: Option<String>,
+    pub takings: Opaque<Vec<croquetscores_application::operations::accounts::remove_role::RemoveRole>>,
     // Finding a profile's, in support/finding_profiles.rs: what the last asking answered.
     pub profile: Option<Option<croquetscores_application::operations::accounts::account_profile::Profile>>,
     // Signing in with Google's, in support/signing_in_with_google.rs: what Google says about the
