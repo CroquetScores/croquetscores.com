@@ -1,5 +1,5 @@
 //! What making, revoking, listing, identifying and changing the limits of a key share: where a key
-//! is found by its hash.
+//! is found by its hash and by its id.
 
 use async_trait::async_trait;
 use croquetscores_domain::accounts::account::AccountId;
@@ -33,4 +33,13 @@ pub trait FindsApiKeys: Send + Sync + 'static {
     ///
     /// The read model's own failure.
     async fn find_by_hash(&self, hash: &str) -> Result<Option<ApiKeyFound>, Failure>;
+
+    /// The account the key `key_id` belongs to, where it is one that works: what the keys of
+    /// accounts other than the one asking are found by, since an administrator changing a key's
+    /// limits names the key and not its account.
+    ///
+    /// # Errors
+    ///
+    /// The read model's own failure.
+    async fn account_of(&self, key_id: &str) -> Result<Option<AccountId>, Failure>;
 }

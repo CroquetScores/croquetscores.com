@@ -28,6 +28,9 @@ use croquetscores_application::operations::accounts::ask_to_change_email_address
 use croquetscores_application::operations::accounts::ask_to_set_password::{
     AskToSetPasswordHandler, AskingToSetPasswordWith,
 };
+use croquetscores_application::operations::accounts::change_api_key_limits::{
+    ChangeApiKeyLimitsHandler, ChangeApiKeyLimitsValidator,
+};
 use croquetscores_application::operations::accounts::change_email_address::{
     ChangeEmailAddressHandler, MovingWith,
 };
@@ -802,5 +805,23 @@ async fn the_applications_identifying_of_api_keys(world: &mut Accounts) {
             Arc::clone(&postgres.kept.by_api_key) as _,
             Arc::new(CryptoApiKeys),
         ))
+        .expect("registered");
+}
+
+// Changing the limits of keys, beside making, listing and knowing them, with the keys found by their
+// ids in the accounts by API key.
+#[given(expr = "the application's changing of the limits of API keys")]
+async fn the_applications_changing_of_the_limits_of_api_keys(world: &mut Accounts) {
+    the_applications_identifying_of_api_keys(world).await;
+    let postgres = stood_up(world).await;
+    let changing = ChangeApiKeyLimitsHandler::new(
+        PostgresAccounts::accounts(postgres.projecting()),
+        Arc::clone(&postgres.kept.by_api_key) as _,
+    );
+    mediator(world, "changing a key's limits")
+        .handle_command(changing)
+        .expect("registered");
+    validation(world, "changing a key's limits")
+        .register_command(ChangeApiKeyLimitsValidator)
         .expect("registered");
 }
