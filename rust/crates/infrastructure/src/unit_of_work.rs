@@ -12,10 +12,8 @@
 //! Since the request owns it, a request that is dropped part way, timed out or cancelled or
 //! panicking, drops its transaction with it, which rolls it back and gives the connection back.
 //!
-//! Only commands are given a transaction so far, by the transaction behaviour. The read-only one a
-//! query runs in (the old site's `ReadOnlyTransactionBehaviour.feature`) is not ported yet, and until
-//! it is, a query that asks for the connection is refused with `UnitOfWork.NothingUnderway`. No
-//! query that reads the database is ported yet either.
+//! A command is given a transaction it writes in, by the transaction behaviour, and a query a
+//! read-only one, by the read-only transaction behaviour, which joins a command already underway.
 
 use std::future::Future;
 use std::ops::DerefMut;
@@ -133,9 +131,71 @@ impl UnitOfWork {
             ));
         }
 
-        let slot: Slot = Arc::new(Mutex::new(Some(self.pool.begin().await?)));
-        // Called inside the scope, so that anything `serve` does before it first waits is done as part
-        // of the request too.
+        self.around(None, serve).await
+    }
+
+    /// Refuses where this task is already serving a request here: what a command that runs its own
+    /// transactions is asked before it is let go on with nothing underway, since a command may not be
+    /// sent from inside another request, whether or not it would open a transaction of its own.
+    ///
+    /// # Errors
+    ///
+    /// `UnitOfWork.AlreadyUnderway` where a request is being served here.
+    pub fn refuse_if_underway(&self) -> Result<(), Failure> {
+        if self.serving().is_some() {
+            return Err(refused(
+                "UnitOfWork.AlreadyUnderway",
+                "A command was sent while another request was being served, and one request is one unit of work.",
+            ));
+        }
+        Ok(())
+    }
+
+    /// Runs `serve` inside a read-only transaction, so that what it reads more than once it reads as
+    /// of one moment, and it cannot write. A request already being served here is joined rather than
+    /// refused: a query asked inside a command reads what the command has written, on its
+    /// connection, and commits nothing of its own.
+    ///
+    /// # Errors
+    ///
+    /// Whatever `serve` fails with, after the transaction is rolled back; or the database's failure
+    /// to begin or end it.
+    pub async fn in_read_only_transaction<T, Serve, Serving>(
+        &self,
+        serve: Serve,
+    ) -> Result<T, Failure>
+    where
+        Serve: FnOnce() -> Serving,
+        Serving: Future<Output = Result<T, Failure>>,
+    {
+        if self.serving().is_some() {
+            return serve().await;
+        }
+        self.around(
+            Some("begin transaction isolation level repeatable read read only"),
+            serve,
+        )
+        .await
+    }
+
+    // Serves inside a transaction begun by `begin`, or as the pool begins one where there is none,
+    // committed when `serve` answers and rolled back when it fails.
+    async fn around<T, Serve, Serving>(
+        &self,
+        begin: Option<&'static str>,
+        serve: Serve,
+    ) -> Result<T, Failure>
+    where
+        Serve: FnOnce() -> Serving,
+        Serving: Future<Output = Result<T, Failure>>,
+    {
+        let begun = match begin {
+            Some(statement) => self.pool.begin_with(statement).await?,
+            None => self.pool.begin().await?,
+        };
+        let slot: Slot = Arc::new(Mutex::new(Some(begun)));
+        // Called inside the scope, so that anything `serve` does before it first waits is done as
+        // part of the request too.
         let outcome = SERVING
             .scope((self.id, Arc::clone(&slot)), async move { serve().await })
             .await;

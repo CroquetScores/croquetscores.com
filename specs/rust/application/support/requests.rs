@@ -6,7 +6,7 @@
 use std::sync::Arc;
 
 use async_trait::async_trait;
-use croquetscores_application::behaviour::{Behaviour, Next, Outcome, Request};
+use croquetscores_application::behaviour::{About, Behaviour, Next, Outcome, Request};
 use croquetscores_application::broken_rule::BrokenRule;
 use croquetscores_application::mediator::Mediator;
 use croquetscores_application::validation_behaviour::{ValidationBehaviour, broken_by};
@@ -37,7 +37,7 @@ impl Recording {
 
 #[async_trait]
 impl Behaviour for Recording {
-    async fn invoke<'a>(&self, _request: &'a Request, next: Next<'a>) -> Outcome {
+    async fn invoke<'a>(&self, _request: &'a Request, _about: About, next: Next<'a>) -> Outcome {
         self.say("going in");
         let outcome = next().await;
         self.say(if outcome.is_ok() {
@@ -54,7 +54,7 @@ struct Answering(String);
 
 #[async_trait]
 impl Behaviour for Answering {
-    async fn invoke<'a>(&self, _request: &'a Request, _next: Next<'a>) -> Outcome {
+    async fn invoke<'a>(&self, _request: &'a Request, _about: About, _next: Next<'a>) -> Outcome {
         Ok(Box::new(self.0.clone()))
     }
 }

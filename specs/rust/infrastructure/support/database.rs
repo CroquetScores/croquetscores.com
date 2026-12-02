@@ -173,6 +173,11 @@ impl ScenarioDatabase {
         Self { name, pool }
     }
 
+    /// Where the database is, for a connection made by something other than the scenario.
+    pub fn url(&self) -> String {
+        url_for(&server_url(), &self.name)
+    }
+
     /// The database's name.
     pub fn name(&self) -> &str {
         &self.name

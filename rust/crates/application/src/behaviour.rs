@@ -30,9 +30,18 @@ pub type Answering<'a> = Pin<Box<dyn Future<Output = Outcome> + Send + 'a>>;
 /// by whoever sent it, in a transaction of its own, since the one it was refused in is spent.
 pub type Next<'a> = Box<dyn FnOnce() -> Answering<'a> + Send + 'a>;
 
+/// What the mediator says about a request, beside the request itself, which a behaviour cannot ask
+/// of a request it holds type-erased.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct About {
+    /// Whether the request runs its own transactions, and is to be given none.
+    pub runs_its_own_transactions: bool,
+}
+
 /// Something every request of one side of the mediator passes through.
 #[async_trait]
 pub trait Behaviour: Send + Sync + 'static {
-    /// Handles `request`, calling `next` for the rest of the way where it means to go on.
-    async fn invoke<'a>(&self, request: &'a Request, next: Next<'a>) -> Outcome;
+    /// Handles `request`, of which the mediator says `about`, calling `next` for the rest of the way
+    /// where it means to go on.
+    async fn invoke<'a>(&self, request: &'a Request, about: About, next: Next<'a>) -> Outcome;
 }
