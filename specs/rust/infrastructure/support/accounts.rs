@@ -404,6 +404,9 @@ pub struct Accounts {
     pub next_request_id: Option<String>,
     // Changing a password's, in support/changing_password.rs: the passwords the scenario gave.
     pub changing: Changing,
+    // Changing a name's, in support/changing_name.rs: the name the scenario gave.
+    pub new_name: Option<String>,
+    pub events_before: usize,
     // Signing in with Google's, in support/signing_in_with_google.rs: the accounts found by their
     // Google account, what Google says about the reader, how many signings in with Google wait to
     // be sent at once, and what the next finding of a Google account does besides.
