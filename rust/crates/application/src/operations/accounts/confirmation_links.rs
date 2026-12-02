@@ -26,6 +26,11 @@ use crate::links::{LinkPurpose, Links};
 /// link is judged.
 pub const CONFIRMATION_LINK_WORKS_FOR_HOURS: i64 = 24;
 
+/// The kind of email that sends a link to confirm an address again: what registering sends an
+/// address registered and not yet confirmed, and what asking for the link again sends. One kind,
+/// so that the two are the one email, written the one way and counted as one.
+pub const CONFIRM_ADDRESS_AGAIN: &str = "Email.ConfirmAddressAgain";
+
 /// What a confirmation link is worth. Named by the codes confirming is refused with, and one more
 /// for a link that would confirm, because the page that shows the answer shows the same page for
 /// each however it came by it.

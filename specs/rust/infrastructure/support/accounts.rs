@@ -192,6 +192,12 @@ pub struct Confirmations {
     pub built: Vec<Building>,
     pub outcomes: Vec<Option<String>>,
     pub worths: Vec<String>,
+    // Sending the link again's, in support/sending_again.rs: the account taken hold of before it
+    // was forgotten, since it is no longer found by its address after, and the last asking, its
+    // request id and account, for the asking sent again.
+    pub held: Option<String>,
+    pub asking_from: Option<String>,
+    pub asking: Option<(String, String)>,
     pub pairing: Arc<Mutex<Option<Arc<Pairing>>>>,
 }
 

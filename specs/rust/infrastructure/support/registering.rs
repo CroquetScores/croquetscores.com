@@ -170,7 +170,7 @@ impl Accounts {
 // Standing it up ------------------------------------------------------------------------
 
 #[given(expr = "the application's registering")]
-async fn the_applications_registering(world: &mut Accounts) {
+pub async fn the_applications_registering(world: &mut Accounts) {
     world.ensure().await;
     let unit_of_work = world.unit_of_work();
     let store = Refusing {
