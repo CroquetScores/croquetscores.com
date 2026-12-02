@@ -342,6 +342,15 @@ impl croquetscores_application::operations::accounts::accounts_by_address::Finds
 }
 
 #[async_trait]
+impl croquetscores_application::operations::accounts::accounts_by_address::FindsConfirmedAccountByAddress
+    for AccountsByEmailAddress
+{
+    async fn find_confirmed(&self, address: &EmailAddress) -> Result<Option<AccountId>, Failure> {
+        Self::find_confirmed(self, address).await
+    }
+}
+
+#[async_trait]
 impl croquetscores_application::operations::accounts::accounts_by_address::HoldsAccount
     for AccountsByEmailAddress
 {

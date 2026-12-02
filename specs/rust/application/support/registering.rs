@@ -9,13 +9,12 @@ use croquetscores_application::emails_written::WrittenTo;
 use croquetscores_application::failure::Failure;
 use croquetscores_application::moments::shifted_by;
 use croquetscores_application::operations::accounts::register_account::RegisterAccount;
-use croquetscores_application::validation_behaviour::broken_by;
 use croquetscores_domain::accounts::account::AccountId;
 use croquetscores_domain::accounts::value_objects::email_address::EmailAddress;
 use croquetscores_domain::accounts::value_objects::person_name::PersonName;
 use cucumber::{given, then, when};
 
-use crate::accounts::{Accounts, SeenEmail, a_key, code_of};
+use crate::accounts::{Accounts, SeenEmail, a_key};
 
 impl Accounts {
     // Sends the registration at `which`, keeping how it was answered.
@@ -32,22 +31,11 @@ impl Accounts {
         self.settle(outcome);
     }
 
+    // Kept as any answer is, and among the answers sent so far.
     pub fn settle(&mut self, outcome: Result<(), Failure>) {
-        match outcome {
-            Ok(()) => {
-                self.failure = None;
-                self.outcomes.push(None);
-            }
-            Err(failure) => {
-                if let Some(broken) = broken_by(&failure) {
-                    self.broken = broken.to_vec();
-                    self.rules_checked = 0;
-                }
-                let code = code_of(&failure);
-                self.failure = Some(code.clone());
-                self.outcomes.push(Some(code));
-            }
-        }
+        let answered = self.answered_or_refused(outcome).is_some();
+        let code = (!answered).then(|| self.failure.clone()).flatten();
+        self.outcomes.push(code);
     }
 
     pub fn write(&mut self, address: &str) {

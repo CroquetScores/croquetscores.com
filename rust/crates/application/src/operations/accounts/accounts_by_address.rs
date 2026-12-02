@@ -34,6 +34,21 @@ pub trait FindsAccountByAddress: Send + Sync + 'static {
     async fn find(&self, address: &EmailAddress) -> Result<Option<AccountId>, Failure>;
 }
 
+/// Finds the account an email address belongs to, where it can be given something: a role, or a part
+/// in a tournament.
+#[async_trait]
+pub trait FindsConfirmedAccountByAddress: Send + Sync + 'static {
+    /// The account `address` belongs to, where it is confirmed and not forgotten. Nothing where
+    /// there is no such account, whatever the reason: none found, one not yet confirmed, or one
+    /// forgotten, so that whoever asks learns no more about somebody else's address than that it
+    /// cannot be given what they asked.
+    ///
+    /// # Errors
+    ///
+    /// The read model's own failure.
+    async fn find_confirmed(&self, address: &EmailAddress) -> Result<Option<AccountId>, Failure>;
+}
+
 /// Holds an account for the rest of the request.
 #[async_trait]
 pub trait HoldsAccount: Send + Sync + 'static {

@@ -16,7 +16,10 @@ use croquetscores_application::event_store::EventStore;
 use croquetscores_application::failure::Failure;
 use croquetscores_application::mediator::Mediator;
 use croquetscores_application::operations::accounts::account_profile::AccountProfileHandler;
-use croquetscores_application::operations::accounts::accounts_by_address::FindsAccountByAddress;
+use croquetscores_application::operations::accounts::accounts_by_address::{
+    FindsAccountByAddress, FindsConfirmedAccountByAddress,
+};
+use croquetscores_application::operations::accounts::add_role::{AddRoleHandler, AddRoleValidator};
 use croquetscores_application::operations::accounts::ask_to_change_email_address::{
     AskToChangeEmailAddressHandler, AskToChangeEmailAddressValidator, AskingToMoveWith,
 };
@@ -438,6 +441,18 @@ impl FindsAccountByAddress for WatchedAddress {
     }
 }
 
+#[async_trait]
+impl FindsConfirmedAccountByAddress for WatchedAddress {
+    async fn find_confirmed(&self, address: &EmailAddress) -> Result<Option<AccountId>, Failure> {
+        let found = self.read_model.find_confirmed(address).await?;
+        let next = self.next.lock().expect("what the next does").take();
+        if let Some(done) = next {
+            done_meanwhile(done).await?;
+        }
+        Ok(found)
+    }
+}
+
 // Standing each part up ----------------------------------------------------------------------------
 
 #[given(expr = "the application's registering")]
@@ -703,4 +718,25 @@ async fn the_applications_finding_of_profiles(world: &mut Accounts) {
         &postgres.kept.unit_of_work,
     )));
     mediator.handle_query(handler).expect("registered");
+}
+
+// What the accounts page asks of the application: giving roles, over the accounts found by their
+// address.
+#[given(expr = "the application's accounts")]
+async fn the_applications_accounts(world: &mut Accounts) {
+    let postgres = stood_up(world).await;
+    let accounts = PostgresAccounts::accounts(postgres.projecting());
+    let giving = AddRoleHandler::new(
+        Arc::clone(&accounts),
+        Arc::new(WatchedAddress {
+            read_model: Arc::clone(&postgres.kept.by_address),
+            next: Arc::clone(&world.confirmations.address_finding.0),
+        }),
+    );
+    a_mediator(world, &postgres)
+        .handle_command(giving)
+        .expect("registered");
+    validation(world, "giving a role")
+        .register_command(AddRoleValidator)
+        .expect("registered");
 }

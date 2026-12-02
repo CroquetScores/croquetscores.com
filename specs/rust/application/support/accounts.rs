@@ -312,6 +312,10 @@ pub struct Accounts {
     // and what asking what a link is worth answered.
     pub new_address: Option<String>,
     pub moving_worth: Option<croquetscores_application::operations::accounts::what_a_moving_link_is_worth::MovingLinkWorth>,
+    // Giving and taking roles', in support/giving_roles.rs: the address and the role the scenario
+    // gave.
+    pub role_to: Option<String>,
+    pub role: Option<String>,
     // Finding a profile's, in support/finding_profiles.rs: what the last asking answered.
     pub profile: Option<Option<croquetscores_application::operations::accounts::account_profile::Profile>>,
     // Signing in with Google's, in support/signing_in_with_google.rs: what Google says about the
@@ -477,6 +481,28 @@ impl Accounts {
             .unwrap_or_else(|| panic!("There is no account for {address}."))
     }
 
+    // Kept for the scenario to look at: the answer, or the code it was refused with and the rules
+    // it broke.
+    pub fn answered_or_refused<T>(&mut self, outcome: Result<T, Failure>) -> Option<T> {
+        self.broken = Vec::new();
+        self.rules_checked = 0;
+        match outcome {
+            Ok(answer) => {
+                self.failure = None;
+                Some(answer)
+            }
+            Err(failure) => {
+                if let Some(broken) =
+                    croquetscores_application::validation_behaviour::broken_by(&failure)
+                {
+                    self.broken = broken.to_vec();
+                }
+                self.failure = Some(code_of(&failure));
+                None
+            }
+        }
+    }
+
     pub async fn emails(&self) -> Vec<SeenEmail> {
         self.keeping().emails().await
     }
@@ -515,10 +541,16 @@ async fn the_account_for_is_moved(world: &mut Accounts, from: String, to: String
         .await;
 }
 
-// A role, as a scenario names it: in words, "AC World Ranking Officer", rather than as it is kept.
+// A role as a feature names it, "Administrator" or "AC World Ranking Officer", written as a request
+// carries it. Not checked against the roles there are, since some scenarios name one there is not,
+// to see it refused.
+pub fn role_written(name: &str) -> String {
+    name.to_lowercase().replace(' ', "-")
+}
+
+// A role, as a scenario names it, which has to be one there is.
 pub fn role_called(name: &str) -> Role {
-    Role::read(&name.to_lowercase().replace(' ', "-"))
-        .unwrap_or_else(|| panic!("There is no role called {name}."))
+    Role::read(&role_written(name)).unwrap_or_else(|| panic!("There is no role called {name}."))
 }
 
 // Given and taken away by somebody the scenario does not name, since who may give one is for
