@@ -146,25 +146,47 @@ impl Accounts {
     }
 }
 
+// The application's password hasher, which checks today's hashes and the old site's, made the first
+// time anything stood up asks for it, so that everything stood up beside it checks and hashes alike.
+pub async fn the_application_hasher(world: &mut Accounts) -> Arc<ImportedPasswordHasher> {
+    if world.signing_in.is_none() {
+        let argon2 = Arc::new(Argon2id::default());
+        let old_site =
+            Arc::new(OldSitePasswordHasher::new(Some(SCENARIOS_SITE_SALT)).expect("a salt"));
+        let hasher = Arc::new(ImportedPasswordHasher::new(
+            Arc::clone(&argon2),
+            Some(old_site),
+        ));
+        hasher.prepare().await.expect("prepared");
+        world.signing_in = Some(crate::accounts::Opaque(crate::accounts::SigningIn {
+            argon2,
+            hasher,
+            while_checking: Arc::default(),
+        }));
+    }
+    Arc::clone(&world.signing_in.as_ref().expect("a hasher").0.hasher)
+}
+
 #[given(expr = "the application's signing in")]
 #[given(expr = "the application's signing in with Google")]
 async fn the_applications_signing_in(world: &mut Accounts) {
     world.ensure().await;
     let unit_of_work = world.unit_of_work();
-    let argon2 = Arc::new(Argon2id::default());
-    let old_site = Arc::new(OldSitePasswordHasher::new(Some(SCENARIOS_SITE_SALT)).expect("a salt"));
-    let hasher = Arc::new(ImportedPasswordHasher::new(
-        Arc::clone(&argon2),
-        Some(old_site),
-    ));
-    hasher.prepare().await.expect("prepared");
+    let hasher = the_application_hasher(world).await;
     let accounts = Arc::new(AggregateRepository::new(
         Arc::clone(&world.keeping().projecting),
         |id: AccountId, events: &[Event]| {
             Account::from_stream(id, events).map_err(|failure| failure.code().into())
         },
     ));
-    let while_checking: Arc<Mutex<Option<WhileChecking>>> = Arc::default();
+    let while_checking = Arc::clone(
+        &world
+            .signing_in
+            .as_ref()
+            .expect("a hasher")
+            .0
+            .while_checking,
+    );
     let handler = SignInHandler::new(
         accounts,
         world.by_address(),
@@ -181,11 +203,6 @@ async fn the_applications_signing_in(world: &mut Accounts) {
         .handle_command(crate::signing_in_with_google::handler(world))
         .expect("registered");
     world.mediator = Some(mediator);
-    world.signing_in = Some(crate::accounts::Opaque(crate::accounts::SigningIn {
-        argon2,
-        hasher,
-        while_checking,
-    }));
 }
 
 // What is there already -----------------------------------------------------------------------

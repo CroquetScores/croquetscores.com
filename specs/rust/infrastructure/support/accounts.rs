@@ -128,6 +128,9 @@ pub struct KnownBreaches {
     // Where the scenario says so, what every asking waits at until the others have asked, so that
     // confirmations sent at once have all read before any of them writes.
     pub held: Mutex<Option<Arc<tokio::sync::Barrier>>>,
+    // Where the scenario says so, what is done to an account, in a request of its own, while the
+    // next password is asked about.
+    pub meanwhile: Opaque<Mutex<Option<WhileChecking>>>,
 }
 
 #[async_trait]
@@ -140,6 +143,10 @@ impl BreachedPasswords for KnownBreaches {
         let held = self.held.lock().expect("what holds it").clone();
         if let Some(held) = held {
             wait_for_the_other(&held).await?;
+        }
+        let meanwhile = self.meanwhile.0.lock().expect("what is done").take();
+        if let Some(done) = meanwhile {
+            done_meanwhile(done).await?;
         }
         Ok(self
             .known
@@ -224,6 +231,14 @@ pub struct Setting {
     pub link: String,
     pub password: String,
     pub confirmation: String,
+}
+
+// The passwords a change of password is given.
+#[derive(Debug, Default, Clone)]
+pub struct Changing {
+    pub current: Option<String>,
+    pub new: Option<String>,
+    pub confirmed: Option<String>,
 }
 
 // A confirmation a scenario is building, before it is submitted. The request id is minted once, so
@@ -387,6 +402,8 @@ pub struct Accounts {
     // What the next setting carries besides its password, where the scenario said.
     pub next_confirmation: Option<String>,
     pub next_request_id: Option<String>,
+    // Changing a password's, in support/changing_password.rs: the passwords the scenario gave.
+    pub changing: Changing,
     // Signing in with Google's, in support/signing_in_with_google.rs: the accounts found by their
     // Google account, what Google says about the reader, how many signings in with Google wait to
     // be sent at once, and what the next finding of a Google account does besides.
