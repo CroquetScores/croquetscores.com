@@ -1,0 +1,133 @@
+// The steps of the accounts by their Google account: the read model the world's accounts are
+// projected into, looked in, projected into again and rebuilt; and, for how a Google account is
+// kept, a read model of its own over the scenario's database, with the key the scenario names,
+// handed the linking event as the projecting store would hand it. Included by the steps of the
+// read model's feature.
+use std::sync::Arc;
+
+use croquetscores_application::event_store::EventStore;
+use croquetscores_application::operations::accounts::sign_in_with_google::AccountsByGoogleAccount as _;
+use croquetscores_application::projection::Projection;
+use croquetscores_domain::accounts::account::AccountId;
+use croquetscores_domain::events::{Event, GoogleAccountLinked};
+use croquetscores_infrastructure::accounts_by_google_account::AccountsByGoogleAccount;
+use cucumber::{given, then, when};
+
+use crate::accounts::{Accounts, Opaque, code_of};
+
+impl Accounts {
+    fn by_google(&self) -> Arc<AccountsByGoogleAccount> {
+        Arc::clone(self.by_google.as_ref().expect("Nothing keeps accounts."))
+    }
+}
+
+#[given(expr = "the accounts by Google account read model, with the key {string}")]
+async fn the_read_model(world: &mut Accounts, key: String) {
+    world.ensure().await;
+    world.keyed_google = Some(Opaque(Arc::new(AccountsByGoogleAccount::new(
+        world.unit_of_work(),
+        &key,
+    ))));
+}
+
+#[when(expr = "an account is linked to the Google account {string}")]
+async fn linked(world: &mut Accounts, subject: String) {
+    let read_model = Arc::clone(
+        &world
+            .keyed_google
+            .as_ref()
+            .expect("There is no read model.")
+            .0,
+    );
+    let id = AccountId::mint();
+    let event = Event::GoogleAccountLinked(GoogleAccountLinked {
+        created_by: id.to_string(),
+        occurred_at: world.moment().to_iso_string(),
+        subject,
+    });
+    world
+        .request(|| async { read_model.project(id.value(), 2, &[event]).await })
+        .await
+        .expect("projected");
+}
+
+#[then(expr = "the Google account is kept as {string}")]
+async fn kept_as(world: &mut Accounts, hash: String) {
+    assert_eq!(
+        world
+            .rows("select subject_hash from accounts_by_google_account")
+            .await,
+        [hash]
+    );
+}
+
+#[then(expr = "nothing the read model keeps contains {string}")]
+async fn nothing_contains(world: &mut Accounts, text: String) {
+    for row in world
+        .rows("select r::text from accounts_by_google_account r")
+        .await
+    {
+        assert!(!row.contains(&text), "A row holds it: {row}");
+    }
+}
+
+#[when(expr = "the Google account {string} is looked for")]
+async fn looked_for(world: &mut Accounts, subject: String) {
+    let by_google = world.by_google();
+    world.found = Some(
+        world
+            .request(|| async { by_google.find(&subject).await })
+            .await
+            .expect("looked"),
+    );
+}
+
+#[when(expr = "its linking is projected again")]
+async fn linking_again(world: &mut Accounts) {
+    let first = world.kept_at(1);
+    let store = Arc::clone(&world.keeping().store);
+    let by_google = world.by_google();
+    world
+        .request(|| async {
+            let linking: Vec<Event> = store
+                .get_events(first.value())
+                .await?
+                .into_iter()
+                .filter(|event| event.name() == "account-google-account-linked")
+                .collect();
+            by_google.project(first.value(), 3, &linking).await
+        })
+        .await
+        .expect("projected");
+}
+
+#[when(expr = "the Google read model is rebuilt from the events")]
+async fn rebuilt(world: &mut Accounts) {
+    let streams = world.kept.clone();
+    rebuild(world, streams).await;
+}
+
+#[when(expr = "the Google read model is rebuilt from no events")]
+async fn rebuilt_from_none(world: &mut Accounts) {
+    rebuild(world, Vec::new()).await;
+}
+
+// Rebuilt as rebuilding the read models does: emptied, then each of `streams` in turn.
+async fn rebuild(world: &mut Accounts, streams: Vec<AccountId>) {
+    let store = Arc::clone(&world.keeping().store);
+    let by_google = world.by_google();
+    let outcome = world
+        .request(|| async {
+            by_google.clear().await?;
+            for stream in &streams {
+                let events = store.get_events(stream.value()).await?;
+                by_google
+                    .rebuild_from_stream(stream.value(), &events)
+                    .await?;
+            }
+            Ok(())
+        })
+        .await;
+    world.failure = outcome.err().map(|failure| code_of(&failure));
+    assert_eq!(world.failure, None, "The rebuild failed.");
+}
