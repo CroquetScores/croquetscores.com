@@ -4,13 +4,16 @@
 
 pub mod aggregate_repository;
 pub mod behaviour;
+pub mod breached_passwords;
 pub mod broken_rule;
 pub mod command;
 pub mod command_handler;
 pub mod command_validator;
 pub mod event_store;
 pub mod failure;
+pub mod handled_requests;
 pub mod mediator;
+pub mod password_hasher;
 pub mod projecting_event_store;
 pub mod projection;
 pub mod query;

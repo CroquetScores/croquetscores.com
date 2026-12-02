@@ -11,6 +11,11 @@
 //! be one transaction for every request in flight, and each would end up writing inside another's.
 //! Since the request owns it, a request that is dropped part way, timed out or cancelled or
 //! panicking, drops its transaction with it, which rolls it back and gives the connection back.
+//!
+//! Only commands are given a transaction so far, by the transaction behaviour. The read-only one a
+//! query runs in (the old site's `ReadOnlyTransactionBehaviour.feature`) is not ported yet, and until
+//! it is, a query that asks for the connection is refused with `UnitOfWork.NothingUnderway`. No
+//! query that reads the database is ported yet either.
 
 use std::future::Future;
 use std::ops::DerefMut;
