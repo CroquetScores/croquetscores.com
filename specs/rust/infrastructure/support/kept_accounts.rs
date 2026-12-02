@@ -1,11 +1,11 @@
 // What keeps accounts in Postgres, on a database of the scenario's own: each account's key, the
 // event store sealing account events with it, the read models finding accounts by their address, by
-// their Google account and by the roles they hold, which appending through the projecting store
-// tells, and the email queue, with a writer and a sender that remember what they were given. Made
-// over one site's key, and made again when a scenario changes it. Shared by the world of what keeps
-// accounts (infrastructure/support/accounts.rs) and by what stands the application's parts up over
-// it for the application's features (infrastructure/support/postgres_accounts.rs). Included by the
-// steps of both.
+// their Google account, by the roles they hold and by the keys that work, which appending through
+// the projecting store tells, and the email queue, with a writer and a sender that remember what
+// they were given. Made over one site's key, and made again when a scenario changes it. Shared by
+// the world of what keeps accounts (infrastructure/support/accounts.rs) and by what stands the
+// application's parts up over it for the application's features
+// (infrastructure/support/postgres_accounts.rs). Included by the steps of both.
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
@@ -23,6 +23,7 @@ use croquetscores_domain::events::Event;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_infrastructure::account_event_sealing::AccountEventSealing;
 use croquetscores_infrastructure::account_keys::AccountKeys;
+use croquetscores_infrastructure::accounts_by_api_key::AccountsByApiKey;
 use croquetscores_infrastructure::accounts_by_email_address::AccountsByEmailAddress;
 use croquetscores_infrastructure::accounts_by_google_account::AccountsByGoogleAccount;
 use croquetscores_infrastructure::accounts_by_role::AccountsByRole;
@@ -36,7 +37,8 @@ use sqlx::Row;
 
 use crate::database::ScenarioDatabase;
 
-// A key, for the site, for addresses, or for a request: what makes each is that nothing else has it.
+// A key, for the site, for addresses, or for a request: what makes each is that nothing else
+// has it.
 pub fn a_key() -> String {
     AccountId::mint().uuid().to_owned()
 }
@@ -135,6 +137,21 @@ impl Projection<Event> for SharedRoles {
     }
 }
 
+// The accounts by API key, shared the same way.
+struct SharedKeys(Arc<AccountsByApiKey>);
+
+#[async_trait]
+impl Projection<Event> for SharedKeys {
+    async fn project(
+        &self,
+        stream: &str,
+        first_event: u64,
+        events: &[Event],
+    ) -> Result<(), Failure> {
+        self.0.project(stream, first_event, events).await
+    }
+}
+
 pub type Store = PostgresEventStore<SiteEvents>;
 
 // Everything that keeps accounts, made over one site's key. Made again when a scenario changes it.
@@ -153,6 +170,7 @@ pub struct KeptAccounts {
     pub by_address: Arc<AccountsByEmailAddress>,
     pub by_google: Arc<AccountsByGoogleAccount>,
     pub by_role: Arc<AccountsByRole>,
+    pub by_api_key: Arc<AccountsByApiKey>,
     pub keeping: Keeping,
     pub writer: Arc<RecordingWriter>,
     pub sender: Arc<RecordingSender>,
@@ -177,12 +195,11 @@ impl KeptAccounts {
             Arc::clone(&hasher) as Arc<dyn EmailAddressHasher>,
         ));
         let by_role = Arc::new(AccountsByRole::new(Arc::clone(&unit_of_work)));
+        let by_api_key = Arc::new(AccountsByApiKey::new(Arc::clone(&unit_of_work)));
         let keeping = Self::keeping(
             &a_key(),
             &unit_of_work,
-            &by_address,
-            &by_google,
-            &by_role,
+            Self::projections(&by_address, &by_google, &by_role, &by_api_key),
             &writer,
             &sender,
         );
@@ -193,6 +210,7 @@ impl KeptAccounts {
             by_address,
             by_google,
             by_role,
+            by_api_key,
             keeping,
             writer,
             sender,
@@ -205,20 +223,36 @@ impl KeptAccounts {
         self.keeping = Self::keeping(
             site_key,
             &self.unit_of_work,
-            &self.by_address,
-            &self.by_google,
-            &self.by_role,
+            Self::projections(
+                &self.by_address,
+                &self.by_google,
+                &self.by_role,
+                &self.by_api_key,
+            ),
             &self.writer,
             &self.sender,
         );
     }
 
-    fn keeping(
-        site_key: &str,
-        unit_of_work: &Arc<UnitOfWork>,
+    // Every read model, as the projecting store tells them of what is appended.
+    fn projections(
         by_address: &Arc<AccountsByEmailAddress>,
         by_google: &Arc<AccountsByGoogleAccount>,
         by_role: &Arc<AccountsByRole>,
+        by_api_key: &Arc<AccountsByApiKey>,
+    ) -> Vec<Box<dyn Projection<Event>>> {
+        vec![
+            Box::new(Shared(Arc::clone(by_address))),
+            Box::new(SharedGoogle(Arc::clone(by_google))),
+            Box::new(SharedRoles(Arc::clone(by_role))),
+            Box::new(SharedKeys(Arc::clone(by_api_key))),
+        ]
+    }
+
+    fn keeping(
+        site_key: &str,
+        unit_of_work: &Arc<UnitOfWork>,
+        projections: Vec<Box<dyn Projection<Event>>>,
         writer: &Arc<RecordingWriter>,
         sender: &Arc<RecordingSender>,
     ) -> Keeping {
@@ -236,11 +270,7 @@ impl KeptAccounts {
         ));
         let projecting = Arc::new(ProjectingEventStore::new(
             PostgresEventStore::sealed(Arc::clone(unit_of_work), SiteEvents, sealing),
-            vec![
-                Box::new(Shared(Arc::clone(by_address))),
-                Box::new(SharedGoogle(Arc::clone(by_google))),
-                Box::new(SharedRoles(Arc::clone(by_role))),
-            ],
+            projections,
         ));
         let queue = Arc::new(PostgresEmailQueue::new(
             Arc::clone(unit_of_work),

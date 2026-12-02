@@ -76,6 +76,22 @@ impl<T> fmt::Debug for Opaque<T> {
 
 pub use crate::kept_accounts::a_key;
 
+// What the next key is made with, and the keys made, by what the scenario calls them.
+#[derive(Debug, Default)]
+pub struct KeysMade {
+    pub scope: Option<croquetscores_domain::accounts::value_objects::api_key_scope::ApiKeyScope>,
+    pub tournament: Option<String>,
+    pub per_minute: Option<f64>,
+    pub per_day: Option<f64>,
+    pub new_per_minute: Option<f64>,
+    pub new_per_day: Option<f64>,
+    pub ids: std::collections::HashMap<String, croquetscores_domain::accounts::account::ApiKeyId>,
+    pub found: Option<
+        Option<croquetscores_application::operations::accounts::api_key_operations::ApiKeyFound>,
+    >,
+    pub noted: Vec<String>,
+}
+
 #[derive(Debug, Default, World)]
 pub struct Accounts {
     // What keeps the accounts, made the first time anything asks, writing and sending its emails
@@ -95,6 +111,8 @@ pub struct Accounts {
     // The code of the last refusal, or the words of the last failure.
     pub failure: Option<String>,
     pub found: Option<Option<AccountId>>,
+    // The keys made of the accounts by API key read model, in support/by_api_key.rs.
+    pub keys_made: KeysMade,
     // The accounts found holding a role, where they were looked for.
     pub held_by_role: Option<Vec<AccountId>>,
     pub noted: Vec<(i32, String, Value)>,
@@ -280,6 +298,15 @@ impl Accounts {
 
     pub async fn rows(&self, sql: &'static str) -> Vec<String> {
         self.postgres().rows(sql).await
+    }
+
+    // The rows `sql` answers, given `bound` as its one parameter.
+    pub async fn rows_bound(&self, sql: &'static str, bound: &str) -> Vec<String> {
+        sqlx::query_scalar(sql)
+            .bind(bound)
+            .fetch_all(&mut self.database().connect().await)
+            .await
+            .expect("the rows")
     }
 
     pub async fn events_of(&self, id: &AccountId) -> Vec<(i32, String, Value)> {

@@ -43,6 +43,7 @@ use croquetscores_application::operations::accounts::confirm_email_address::{
 use croquetscores_application::operations::accounts::create_api_key::{
     CreateApiKeyHandler, CreateApiKeyValidator,
 };
+use croquetscores_application::operations::accounts::identify_api_key::IdentifyApiKeyHandler;
 use croquetscores_application::operations::accounts::register_account::{
     RegisterAccountHandler, RegisterAccountValidator, RegisteringWith,
 };
@@ -256,6 +257,13 @@ impl KeepsAccounts for PostgresAccounts {
 
     fn is_the_old_sites(&self, hash: &str) -> bool {
         hash.starts_with(IMPORTED)
+    }
+
+    async fn lose_the_events(&self) {
+        sqlx::raw_sql("delete from events")
+            .execute(&mut self.kept.database.connect().await)
+            .await
+            .expect("the events gone");
     }
 }
 
@@ -780,5 +788,19 @@ async fn the_applications_creating_of_api_keys(world: &mut Accounts) {
         .expect("registered");
     validation(world, "making a key")
         .register_command(CreateApiKeyValidator)
+        .expect("registered");
+}
+
+// Making keys, as creating them is stood up, and knowing who a key sent belongs to, asked of the
+// accounts by API key, as every request an app makes asks it.
+#[given(expr = "the application's identifying of API keys")]
+async fn the_applications_identifying_of_api_keys(world: &mut Accounts) {
+    the_applications_creating_of_api_keys(world).await;
+    let postgres = stood_up(world).await;
+    mediator(world, "knowing who a key belongs to")
+        .handle_query(IdentifyApiKeyHandler::new(
+            Arc::clone(&postgres.kept.by_api_key) as _,
+            Arc::new(CryptoApiKeys),
+        ))
         .expect("registered");
 }

@@ -1,0 +1,36 @@
+//! What making, revoking, listing, identifying and changing the limits of a key share: where a key
+//! is found by its hash.
+
+use async_trait::async_trait;
+use croquetscores_domain::accounts::account::AccountId;
+
+use crate::failure::Failure;
+
+/// A key that works, as it is found by its hash: whose it is, what it may do, and what it may ask.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ApiKeyFound {
+    /// The account it acts for.
+    pub account: AccountId,
+    /// Its id.
+    pub key_id: String,
+    /// Whether it may write; every key may read.
+    pub may_write: bool,
+    /// The tournament it is limited to, where it is limited to one.
+    pub tournament: Option<String>,
+    /// How many requests it may make a minute.
+    pub per_minute: i64,
+    /// How many requests it may make a day.
+    pub per_day: i64,
+}
+
+/// Where the keys that work are found.
+#[async_trait]
+pub trait FindsApiKeys: Send + Sync + 'static {
+    /// The key whose hash is `hash`, where it is one that works: made, not revoked, and of an
+    /// account not forgotten.
+    ///
+    /// # Errors
+    ///
+    /// The read model's own failure.
+    async fn find_by_hash(&self, hash: &str) -> Result<Option<ApiKeyFound>, Failure>;
+}

@@ -106,6 +106,10 @@ pub trait KeepsAccounts: Send + Sync {
 
     // Whether `hash` is still the old site's, imported and not yet made again.
     fn is_the_old_sites(&self, hash: &str) -> bool;
+
+    // Takes every kept event away, as nothing on the site does, so that a scenario can show what is
+    // answered without them: what the read models keep, and nothing the events would say.
+    async fn lose_the_events(&self);
 }
 
 // A breached password check that knows what the scenario tells it, and remembers what it was asked,
@@ -328,6 +332,13 @@ pub struct Accounts {
     // Not shown when the world is, since a key is a way in.
     pub keys_made: Opaque<Vec<(String, String)>>,
     pub keys_listed: Option<Vec<croquetscores_application::operations::accounts::api_keys_of_account::ApiKeyShown>>,
+    // Knowing who a key belongs to's, in support/identifying_api_keys.rs: what presenting the
+    // last key answered, and the limits that key is to be changed to.
+    pub identified: Option<
+        Option<croquetscores_application::operations::accounts::identify_api_key::ApiKeyIdentified>,
+    >,
+    pub new_per_minute: Option<f64>,
+    pub new_per_day: Option<f64>,
     // Finding a profile's, in support/finding_profiles.rs: what the last asking answered.
     pub profile: Option<Option<croquetscores_application::operations::accounts::account_profile::Profile>>,
     // Signing in with Google's, in support/signing_in_with_google.rs: what Google says about the
