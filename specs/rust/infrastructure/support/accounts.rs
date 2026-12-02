@@ -240,12 +240,15 @@ pub struct Confirmations {
     pub built: Vec<Building>,
     pub outcomes: Vec<Option<String>>,
     pub worths: Vec<String>,
-    // Sending the link again's, in support/sending_again.rs: the account taken hold of before it
-    // was forgotten, since it is no longer found by its address after, and the last asking, its
-    // request id and account, for the asking sent again.
+    // The askings', in support/sending_again.rs and beside it: the account taken hold of before it
+    // was forgotten, since it is no longer found by its address after; the website an asking is
+    // from; and the last asking, its request id and what it asked about, an account or an
+    // address, for the asking sent again.
     pub held: Option<String>,
     pub asking_from: Option<String>,
     pub asking: Option<(String, String)>,
+    // What the next finding of an account by its address does to it once it is found.
+    pub address_finding: Opaque<Arc<Mutex<Option<WhileChecking>>>>,
     pub pairing: Arc<Mutex<Option<Arc<Pairing>>>>,
 }
 
@@ -294,6 +297,12 @@ pub struct Keeping {
 
 // What a field holds is shown as what it is, since what it holds cannot be.
 pub struct Opaque<T>(pub T);
+
+impl<T: Default> Default for Opaque<T> {
+    fn default() -> Self {
+        Self(T::default())
+    }
+}
 
 impl<T> fmt::Debug for Opaque<T> {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {

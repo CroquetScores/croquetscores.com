@@ -23,3 +23,23 @@ pub async fn inbox_is_full(
 ) -> Result<bool, Failure> {
     Ok(written.count_since(whom, shifted_by(now, -AN_HOUR)).await? >= EMAILS_AN_HOUR)
 }
+
+/// Whether `whoms` between them have been written to as often as one inbox may be in the hour
+/// before `now`: what counts emails sent to one inbox under more than one name, as an address is
+/// counted by its keyed hash before it has an account and by the account after.
+///
+/// # Errors
+///
+/// The record's own failure.
+pub async fn inboxes_are_full(
+    written: &dyn EmailsWritten,
+    whoms: &[&WrittenTo],
+    now: ReadOnlyDate,
+) -> Result<bool, Failure> {
+    let since = shifted_by(now, -AN_HOUR);
+    let mut count = 0;
+    for whom in whoms {
+        count += written.count_since(whom, since).await?;
+    }
+    Ok(count >= EMAILS_AN_HOUR)
+}

@@ -6,6 +6,7 @@ pub mod confirm_email_address;
 pub mod confirmation_links;
 pub mod emails_an_hour;
 pub mod register_account;
+pub mod reset_password;
 pub mod send_confirmation_link_again;
 pub mod set_new_password_links;
 pub mod sign_in;

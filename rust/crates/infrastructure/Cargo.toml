@@ -108,6 +108,11 @@ path = "../../../specs/rust/application/operations/accounts/ask_to_set_password.
 harness = false
 
 [[test]]
+name = "reset_password"
+path = "../../../specs/rust/application/operations/accounts/reset_password.steps.rs"
+harness = false
+
+[[test]]
 name = "register_account"
 path = "../../../specs/rust/application/operations/accounts/register_account.steps.rs"
 harness = false
