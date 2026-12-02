@@ -14,13 +14,17 @@
 //!
 //! A command is given a transaction it writes in, by the transaction behaviour, and a query a
 //! read-only one, by the read-only transaction behaviour, which joins a command already underway.
+//! A command that runs its own transactions is given neither, and begins them through the
+//! application's transactions, which this is too.
 
 use std::future::Future;
 use std::ops::DerefMut;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 
+use async_trait::async_trait;
 use croquetscores_application::failure::Failure;
+use croquetscores_application::transactions::{Transactions, Work};
 use croquetscores_domain::refused::Refused;
 use sqlx::{PgConnection, PgPool, Postgres, Transaction};
 use tokio::sync::{Mutex, OwnedMutexGuard};
@@ -224,5 +228,16 @@ impl UnitOfWork {
                 Err(failure)
             }
         }
+    }
+}
+
+#[async_trait]
+impl Transactions for UnitOfWork {
+    async fn in_transaction<'a>(&self, work: Work<'a>) -> Result<(), Failure> {
+        UnitOfWork::in_transaction(self, || work).await
+    }
+
+    async fn in_read_only_transaction<'a>(&self, work: Work<'a>) -> Result<(), Failure> {
+        UnitOfWork::in_read_only_transaction(self, || work).await
     }
 }

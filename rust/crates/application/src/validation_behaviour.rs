@@ -46,6 +46,15 @@ impl std::fmt::Display for RequestInvalid {
 
 impl std::error::Error for RequestInvalid {}
 
+/// The refusal of a request that broke `broken`. Made here for a rule only a handler can ask, a
+/// password breached, say, so that it comes back to whoever typed the request as every other broken
+/// rule does.
+#[must_use]
+pub fn request_invalid(broken: Vec<BrokenRule>) -> Refused {
+    let message = format!("A request breaks {} of its rules.", broken.len());
+    Refused::because("Request.Invalid", message, RequestInvalid { broken })
+}
+
 /// The rules a failure says a request broke, or nothing where it is not the refusal for that.
 #[must_use]
 pub fn broken_by(failure: &Failure) -> Option<&[BrokenRule]> {
@@ -144,12 +153,7 @@ impl Behaviour for ValidationBehaviour {
         if broken.is_empty() {
             next().await
         } else {
-            let message = format!("A request breaks {} of its rules.", broken.len());
-            Err(Box::new(Refused::because(
-                "Request.Invalid",
-                message,
-                RequestInvalid { broken },
-            )))
+            Err(Box::new(request_invalid(broken)))
         }
     }
 }

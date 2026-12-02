@@ -1,5 +1,8 @@
 //! What is done to accounts.
 
 pub mod accounts_by_address;
+pub mod confirm_email_address;
+pub mod confirmation_links;
 pub mod emails_an_hour;
 pub mod register_account;
+pub mod unless_breached;

@@ -34,10 +34,8 @@ use crate::handled_requests::HandledRequests;
 use crate::links::{LinkPurpose, Links};
 use crate::moments::{AN_HOUR, shifted_by};
 use crate::operations::accounts::accounts_by_address::ReservesAddress;
+use crate::operations::accounts::confirmation_links::CONFIRMATION_LINK_WORKS_FOR_HOURS;
 use crate::operations::accounts::emails_an_hour::inbox_is_full;
-
-/// How long a link to confirm an address works for, in hours.
-pub const CONFIRMATION_LINK_WORKS_FOR_HOURS: i64 = 24;
 
 /// Asking for an account: an email address, and the language and website to write to it from.
 #[derive(Debug)]

@@ -12,6 +12,7 @@ use std::sync::{Arc, Mutex};
 use aes_gcm::aead::{Aead, KeyInit, Payload};
 use aes_gcm::{Aes256Gcm, Nonce};
 use async_trait::async_trait;
+use croquetscores_application::breached_passwords::BreachedPasswords;
 use croquetscores_application::email_address_hasher::EmailAddressHasher;
 use croquetscores_application::email_queue::{EmailQueue, EmailToQueue};
 use croquetscores_application::email_sender::{EmailSender, OutgoingEmail};
@@ -116,6 +117,82 @@ impl EmailSender for RecordingSender {
     }
 }
 
+// A breached password check that knows what the scenario tells it, and remembers what it was asked,
+// for confirming's scenarios. Of its own rather than Have I Been Pwned's fake: what is asked of the
+// service is specified with the service, and what confirming's scenarios ask is only whether it was
+// asked and about what.
+#[derive(Debug, Default)]
+pub struct KnownBreaches {
+    pub known: Mutex<Vec<String>>,
+    pub asked: Mutex<Vec<String>>,
+    // Where the scenario says so, what every asking waits at until the others have asked, so that
+    // confirmations sent at once have all read before any of them writes.
+    pub held: Mutex<Option<Arc<tokio::sync::Barrier>>>,
+}
+
+#[async_trait]
+impl BreachedPasswords for KnownBreaches {
+    async fn is_breached(&self, password: &str) -> Result<bool, Failure> {
+        self.asked
+            .lock()
+            .expect("what it was asked")
+            .push(password.to_owned());
+        let held = self.held.lock().expect("what holds it").clone();
+        if let Some(held) = held {
+            wait_for_the_other(&held).await?;
+        }
+        Ok(self
+            .known
+            .lock()
+            .expect("what it knows")
+            .iter()
+            .any(|known| known == password))
+    }
+}
+
+// Waits at `barrier` until the other has come to it, or fails where it has not in ten seconds, so
+// that a scenario whose other half never comes fails rather than hanging.
+pub async fn wait_for_the_other(barrier: &tokio::sync::Barrier) -> Result<(), Failure> {
+    tokio::time::timeout(std::time::Duration::from_secs(10), barrier.wait())
+        .await
+        .map(|_| ())
+        .map_err(|_| "The other never came.".into())
+}
+
+// The first loads of the account confirming makes, taken in pairs, so that two confirmations sent
+// at once have both read the account before either goes on, in the reading and again in the
+// writing. Only the first four: a load after those, judging the link again, has no other to wait
+// for.
+#[derive(Debug)]
+pub struct Pairing {
+    pub barrier: tokio::sync::Barrier,
+    pub left: std::sync::atomic::AtomicUsize,
+}
+
+// A confirmation a scenario is building, before it is submitted. The request id is minted once, so
+// that submitting the same confirmation again submits the same id, which is the whole of what
+// "again" means.
+#[derive(Debug, Clone)]
+pub struct Building {
+    pub request_id: String,
+    pub link: String,
+    pub name: String,
+    pub password: String,
+    pub password_confirmation: String,
+}
+
+// Confirming's, in support/confirming.rs: the address whose emails "that email" means, the link the
+// scenario has hold of, the confirmation it is building, and how each submission was answered.
+#[derive(Debug, Default)]
+pub struct Confirmations {
+    pub address_in_hand: Option<String>,
+    pub link_in_hand: Option<String>,
+    pub building: Option<Building>,
+    pub built: Vec<Building>,
+    pub outcomes: Vec<Option<String>>,
+    pub pairing: Arc<Mutex<Option<Arc<Pairing>>>>,
+}
+
 // The read model, shared by the projecting store and the steps that ask it.
 struct Shared(Arc<AccountsByEmailAddress>);
 
@@ -199,6 +276,12 @@ pub struct Accounts {
     pub holding: Option<Account>,
     // A key made for an account nothing was kept of, as it was kept then.
     pub key_made_before: Option<(AccountId, Vec<u8>)>,
+    // What registering and confirming share: the site's links, which one makes and the other reads,
+    // and the validation both are asked through.
+    pub links: Option<Opaque<Arc<dyn croquetscores_application::links::Links>>>,
+    pub validation: Option<croquetscores_application::validation_behaviour::ValidationBehaviour>,
+    pub breaches: Arc<KnownBreaches>,
+    pub confirmations: Confirmations,
 }
 
 impl Accounts {
