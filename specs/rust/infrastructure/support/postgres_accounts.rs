@@ -74,6 +74,7 @@ use croquetscores_application::operations::accounts::sign_in_with_google::{
 use croquetscores_application::operations::accounts::what_a_confirmation_link_is_worth::WhatAConfirmationLinkIsWorthHandler;
 use croquetscores_application::operations::accounts::what_a_moving_link_is_worth::WhatAMovingLinkIsWorthHandler;
 use croquetscores_application::operations::emergency::ask_for_emergency_access::AskForEmergencyAccessHandler;
+use croquetscores_application::operations::emergency::when_emergency_access_may_be_asked_again::WhenEmergencyAccessMayBeAskedAgainHandler;
 use croquetscores_application::operations::logs::log_entries::LogEntriesHandler;
 use croquetscores_application::operations::logs::prune_log::PruneLogHandler;
 use croquetscores_application::password_hasher::{PasswordCheck, PasswordHasher};
@@ -960,12 +961,18 @@ async fn the_applications_server_log(world: &mut Accounts) {
         .expect("registered");
 }
 
-// Asking is put in the mediator once the people to ask are named, since they are what the handler
-// is made with.
+// Asking when an account may ask again, which is read from what was written and asked in a
+// read-only transaction as every query is. Asking itself is put in the mediator once the people to
+// ask are named, since they are what its handler is made with.
 #[given(expr = "the application's asking for emergency access")]
 async fn the_applications_asking_for_emergency_access(world: &mut Accounts) {
     let postgres = stood_up(world).await;
-    a_mediator(world, &postgres);
+    let handler = WhenEmergencyAccessMayBeAskedAgainHandler::new(postgres.written());
+    let mediator = a_mediator(world, &postgres);
+    mediator.add_query_behaviour(ReadOnlyTransactionBehaviour::new(Arc::clone(
+        &postgres.kept.unit_of_work,
+    )));
+    mediator.handle_query(handler).expect("registered");
 }
 
 async fn asking_the(world: &mut Accounts, contacts: Vec<String>) {

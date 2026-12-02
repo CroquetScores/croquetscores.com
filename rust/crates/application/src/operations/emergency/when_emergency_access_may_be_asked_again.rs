@@ -1,0 +1,66 @@
+//! When an account may next ask for emergency access, or nothing where it may ask now: so that
+//! whoever opens the page is told to wait before they have written a message the site would only
+//! refuse.
+
+use std::sync::Arc;
+
+use async_trait::async_trait;
+use croquetscores_domain::accounts::account::AccountId;
+use croquetscores_domain::read_only_date::ReadOnlyDate;
+
+use crate::emails_written::{EmailsWritten, WrittenTo};
+use crate::failure::Failure;
+use crate::moments::{AN_HOUR, shifted_by};
+use crate::operations::emergency::ask_for_emergency_access::HOURS_BETWEEN_ASKINGS;
+use crate::query::Query;
+use crate::query_handler::QueryHandler;
+
+/// When `account` may ask again, as it stands at `at`.
+///
+/// It is given the moment it is asked at, since a query carries none and nothing below the web
+/// layer reads a clock.
+#[derive(Debug)]
+pub struct WhenEmergencyAccessMayBeAskedAgain {
+    /// The account that may ask.
+    pub account: AccountId,
+    /// The moment it is asked at.
+    pub at: ReadOnlyDate,
+}
+
+impl Query for WhenEmergencyAccessMayBeAskedAgain {
+    type Answer = Option<ReadOnlyDate>;
+}
+
+/// What finding out when an account may ask again is done by.
+pub struct WhenEmergencyAccessMayBeAskedAgainHandler {
+    written: Arc<dyn EmailsWritten>,
+}
+
+impl WhenEmergencyAccessMayBeAskedAgainHandler {
+    /// Looking in `written` for when each account last asked.
+    #[must_use]
+    pub fn new(written: Arc<dyn EmailsWritten>) -> Self {
+        Self { written }
+    }
+}
+
+/// The moment an account's last asking is `HOURS_BETWEEN_ASKINGS` behind it, where that is still to
+/// come. Counted
+/// the way the asking is limited, from what the site wrote, so that the page and the refusal cannot
+/// disagree about when.
+#[async_trait]
+impl QueryHandler for WhenEmergencyAccessMayBeAskedAgainHandler {
+    type Query = WhenEmergencyAccessMayBeAskedAgain;
+
+    async fn handle(
+        &self,
+        query: &WhenEmergencyAccessMayBeAskedAgain,
+    ) -> Result<Option<ReadOnlyDate>, Failure> {
+        let whom = WrittenTo::EmergencyAccessBy(query.account.clone());
+        let Some(last) = self.written.latest_at(&whom).await? else {
+            return Ok(None);
+        };
+        let until = shifted_by(last, HOURS_BETWEEN_ASKINGS * AN_HOUR);
+        Ok((until > query.at).then_some(until))
+    }
+}
