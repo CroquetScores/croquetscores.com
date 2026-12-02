@@ -307,6 +307,10 @@ pub struct Accounts {
     // events the account had before it was changed.
     pub new_name: Option<String>,
     pub events_before: usize,
+    // Moving an account's, in support/changing_email_address.rs: the address the scenario gave,
+    // and what asking what a link is worth answered.
+    pub new_address: Option<String>,
+    pub moving_worth: Option<croquetscores_application::operations::accounts::what_a_moving_link_is_worth::MovingLinkWorth>,
     // Signing in with Google's, in support/signing_in_with_google.rs: what Google says about the
     // reader, how many signings in with Google wait to be sent at once, and what the next finding of
     // a Google account does besides.
