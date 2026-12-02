@@ -123,6 +123,11 @@ path = "../../../specs/rust/application/operations/accounts/change_password.step
 harness = false
 
 [[test]]
+name = "change_name"
+path = "../../../specs/rust/application/operations/accounts/change_name.steps.rs"
+harness = false
+
+[[test]]
 name = "register_account"
 path = "../../../specs/rust/application/operations/accounts/register_account.steps.rs"
 harness = false

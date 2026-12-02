@@ -2,6 +2,7 @@
 
 pub mod accounts_by_address;
 pub mod ask_to_set_password;
+pub mod change_name;
 pub mod change_password;
 pub mod confirm_email_address;
 pub mod confirmation_links;
