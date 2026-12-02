@@ -217,6 +217,15 @@ pub struct SigningIn {
     pub while_checking: Arc<Mutex<Option<WhileChecking>>>,
 }
 
+// A setting of a new password, as it was sent, so that the same setting can be sent again.
+#[derive(Debug, Clone)]
+pub struct Setting {
+    pub request_id: String,
+    pub link: String,
+    pub password: String,
+    pub confirmation: String,
+}
+
 // A confirmation a scenario is building, before it is submitted. The request id is minted once, so
 // that submitting the same confirmation again submits the same id, which is the whole of what
 // "again" means.
@@ -372,6 +381,12 @@ pub struct Accounts {
     pub waiting: Vec<(String, String)>,
     pub answers: Vec<Option<AccountId>>,
     pub old_site_passwords: Vec<(String, String)>,
+    // Setting a new password's, in support/setting_new_password.rs: the last setting sent, for the
+    // same setting sent again.
+    pub setting: Option<Setting>,
+    // What the next setting carries besides its password, where the scenario said.
+    pub next_confirmation: Option<String>,
+    pub next_request_id: Option<String>,
     // Signing in with Google's, in support/signing_in_with_google.rs: the accounts found by their
     // Google account, what Google says about the reader, how many signings in with Google wait to
     // be sent at once, and what the next finding of a Google account does besides.

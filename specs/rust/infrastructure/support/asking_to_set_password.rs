@@ -9,6 +9,7 @@ use croquetscores_application::mediator::Mediator;
 use croquetscores_application::operations::accounts::ask_to_set_password::{
     AskToSetPassword, AskToSetPasswordHandler, AskingToSetPasswordWith,
 };
+use croquetscores_application::validation_behaviour::ValidationBehaviour;
 use croquetscores_domain::accounts::account::{Account, AccountId};
 use croquetscores_domain::events::Event;
 use croquetscores_infrastructure::postgres_emails_written::PostgresEmailsWritten;
@@ -52,7 +53,12 @@ async fn the_applications_asking(world: &mut Accounts) {
         handled: Arc::new(PostgresHandledRequests::new(Arc::clone(&unit_of_work))),
         links: world.links(),
     });
+    // Validated first, though asking has no rules of its own, so that what stands beside it in the
+    // mediator is validated too.
+    let validation = ValidationBehaviour::default();
+    world.validation = Some(validation.clone());
     let mut mediator = Mediator::default();
+    mediator.add_command_behaviour(validation);
     mediator.add_command_behaviour(TransactionBehaviour::new(unit_of_work));
     mediator.handle_command(handler).expect("registered");
     world.mediator = Some(mediator);

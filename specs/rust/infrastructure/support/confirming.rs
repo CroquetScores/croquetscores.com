@@ -38,9 +38,9 @@ use cucumber::{given, then, when};
 use crate::accounts::{Accounts, Building, Pairing, Store, code_of, wait_for_the_other};
 
 // The accounts confirming keeps, whose loads are taken in pairs once the scenario says so.
-struct Paired {
-    store: Arc<ProjectingEventStore<Store>>,
-    pairing: Arc<Mutex<Option<Arc<Pairing>>>>,
+pub struct Paired {
+    pub store: Arc<ProjectingEventStore<Store>>,
+    pub pairing: Arc<Mutex<Option<Arc<Pairing>>>>,
 }
 
 #[async_trait]
@@ -108,7 +108,7 @@ impl Accounts {
 
     // The link in the `nth` email queued for `address`, counting from one, or in the one queued
     // last where no `nth` is named, since "that email" is the one just sent.
-    async fn link_emailed_to(&self, address: &str, nth: Option<usize>) -> String {
+    pub async fn link_emailed_to(&self, address: &str, nth: Option<usize>) -> String {
         let waiting: Vec<_> = self
             .emails()
             .await
@@ -259,6 +259,7 @@ fn answers_once_asked_twice(world: &mut Accounts) {
 }
 
 #[given(expr = "the two confirmations read the account together")]
+#[given(expr = "the two settings read the account together")]
 fn read_together(world: &mut Accounts) {
     *world.confirmations.pairing.lock().expect("the pairing") = Some(Arc::new(Pairing {
         barrier: tokio::sync::Barrier::new(2),
@@ -300,9 +301,10 @@ async fn a_link_to_forget(world: &mut Accounts, address: String) {
     world.confirmations.link_in_hand = Some(link);
 }
 
+// The first emailed there, as "the second link" names the next.
 #[given(expr = "the link emailed to {string} is taken out of it")]
 async fn the_link_is_taken_out(world: &mut Accounts, address: String) {
-    let link = world.link_emailed_to(&address, None).await;
+    let link = world.link_emailed_to(&address, Some(1)).await;
     world.confirmations.link_in_hand = Some(link);
 }
 
@@ -427,6 +429,7 @@ async fn the_two_at_once(world: &mut Accounts) {
 
 // Forgets what the check has been asked, so that a scenario about a second submission can say what
 // that submission asked rather than what the two of them asked between them.
+#[given(expr = "what the breached password check was asked is forgotten")]
 #[when(expr = "what the breached password check was asked is forgotten")]
 fn what_was_asked_is_forgotten(world: &mut Accounts) {
     world

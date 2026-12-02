@@ -2,7 +2,8 @@
 // password over Postgres. In the infrastructure crate's targets for the reason registering's are.
 // They share the world of what keeps accounts, in infrastructure/support/accounts.rs, and the steps
 // of registering, confirming, sending the link again, signing in and signing in with Google, for
-// the accounts, the emails and the askings they make; asking's own are in infrastructure/support/asking_to_set_password.rs.
+// the accounts, the emails and the askings they make; asking's own are in infrastructure/support/asking_to_set_password.rs, and setting a new password's,
+// for the link it sends, in infrastructure/support/setting_new_password.rs.
 // Not a harness of cargo's: cucumber reads the feature and calls them, and there are no tests
 // besides (AI.md section 1).
 #[path = "../../../infrastructure/support/accounts.rs"]
@@ -24,6 +25,8 @@ mod registering;
 #[path = "../../../infrastructure/support/sending_again.rs"]
 #[allow(dead_code)]
 mod sending_again;
+#[path = "../../../infrastructure/support/setting_new_password.rs"]
+mod setting_new_password;
 #[path = "../../../infrastructure/support/signing_in.rs"]
 #[allow(dead_code)]
 mod signing_in;
