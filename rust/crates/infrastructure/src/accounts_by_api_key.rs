@@ -200,4 +200,19 @@ impl FindsApiKeys for AccountsByApiKey {
             .map(|account| AccountId::read(&account).map_err(|failure| failure.code().into()))
             .transpose()
     }
+
+    async fn all(&self) -> Result<Vec<(AccountId, String)>, Failure> {
+        let rows: Vec<(String, String)> =
+            sqlx::query_as("select account_id, key_id from accounts_by_api_key")
+                .fetch_all(self.unit_of_work.connection()?.get())
+                .await?;
+        rows.into_iter()
+            .map(|(account, key_id)| {
+                Ok((
+                    AccountId::read(&account).map_err(|failure| failure.code())?,
+                    key_id,
+                ))
+            })
+            .collect()
+    }
 }

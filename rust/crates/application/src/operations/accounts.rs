@@ -6,6 +6,7 @@ pub mod accounts_with_role;
 pub mod add_role;
 pub mod api_key_operations;
 pub mod api_keys_of_account;
+pub mod api_keys_of_every_account;
 pub mod ask_to_change_email_address;
 pub mod ask_to_set_password;
 pub mod change_api_key_limits;

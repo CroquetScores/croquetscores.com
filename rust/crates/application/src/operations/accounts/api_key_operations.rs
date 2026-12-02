@@ -42,4 +42,12 @@ pub trait FindsApiKeys: Send + Sync + 'static {
     ///
     /// The read model's own failure.
     async fn account_of(&self, key_id: &str) -> Result<Option<AccountId>, Failure>;
+
+    /// Every key that works, as its account and its id, in no order: what an administrator
+    /// listing the keys of every account starts from.
+    ///
+    /// # Errors
+    ///
+    /// The read model's own failure.
+    async fn all(&self) -> Result<Vec<(AccountId, String)>, Failure>;
 }

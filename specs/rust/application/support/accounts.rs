@@ -325,12 +325,16 @@ pub struct Accounts {
     pub takings: Opaque<Vec<croquetscores_application::operations::accounts::remove_role::RemoveRole>>,
     pub listed: Option<Vec<croquetscores_application::operations::accounts::accounts_with_role::AccountWithRole>>,
     // Making API keys', in support/making_api_keys.rs: what the next key is given, the keys made,
-    // by their ids, and the keys the last listing answered with.
+    // by their ids, and the keys the last listing of an account's, or of every account's, answered
+    // with.
     pub key_label: Option<String>,
     pub key_scope: Option<String>,
     pub key_tournament: Option<String>,
     // Not shown when the world is, since a key is a way in.
     pub keys_made: Opaque<Vec<(String, String)>>,
+    pub every_key: Option<
+        Vec<croquetscores_application::operations::accounts::api_keys_of_every_account::ApiKeyOfAnAccount>,
+    >,
     pub keys_listed: Option<Vec<croquetscores_application::operations::accounts::api_keys_of_account::ApiKeyShown>>,
     // Knowing who a key belongs to's, in support/identifying_api_keys.rs: what presenting the
     // last key answered, and the limits that key is to be changed to.
