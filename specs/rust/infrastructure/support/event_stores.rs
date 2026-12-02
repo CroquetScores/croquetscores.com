@@ -176,6 +176,10 @@ struct Appends {
     meeting: Option<Arc<Barrier>>,
     carries_on_when_refused: bool,
     fails_afterwards: bool,
+    // Whether a refused append is followed by reading the stream again in the same command, and how
+    // many events that reading found, or the code it failed with.
+    reads_again: bool,
+    read_again: Arc<std::sync::Mutex<Option<Result<usize, String>>>>,
 }
 
 #[async_trait]
@@ -191,6 +195,13 @@ impl CommandHandler for Appends {
             .append_events(&self.stream, self.expecting, &self.events)
             .await
         {
+            if self.reads_again {
+                let read = self.store.get_events(&self.stream).await;
+                *self.read_again.lock().expect("what was read again") = Some(
+                    read.map(|events| events.len())
+                        .map_err(|failure| failure.to_string()),
+                );
+            }
             let carries_on =
                 self.carries_on_when_refused && failure.downcast_ref::<Refused>().is_some();
             if !carries_on {
@@ -228,6 +239,7 @@ pub struct Stores {
     // What the scenario has asked of the example command's handler, which is put together when the
     // handler is registered and changed until the command is sent.
     handler: Option<Opaque<Appends>>,
+    read_again: Arc<std::sync::Mutex<Option<Result<usize, String>>>>,
 }
 
 impl Stores {
@@ -549,7 +561,26 @@ fn a_handler_that_appends(world: &mut Stores, expecting: u64) {
         meeting: None,
         carries_on_when_refused: false,
         fails_afterwards: false,
+        reads_again: false,
+        read_again: Arc::clone(&world.read_again),
     }));
+}
+
+// What a command does that is refused for coming too late and decides again: it reads the thing
+// again, in the same command, to decide from what it now finds.
+#[given(expr = "the handler reads the stream again when its append is refused")]
+fn the_handler_reads_again(world: &mut Stores) {
+    world.handler().reads_again = true;
+}
+
+#[then(expr = "the command refused read the stream again, finding {int} events")]
+fn read_again_finding(world: &mut Stores, count: usize) {
+    let read = world
+        .read_again
+        .lock()
+        .expect("what was read again")
+        .clone();
+    assert_eq!(read, Some(Ok(count)), "Reading it again found {read:?}.");
 }
 
 #[given(expr = "the handler waits for the other command before appending")]
@@ -584,6 +615,61 @@ fn mediator(world: &mut Stores) -> &Mediator {
 async fn the_example_command_is_sent(world: &mut Stores) {
     let outcome = mediator(world).send(ExampleCommand::asked()).await;
     world.failure = outcome.err();
+}
+
+// The other append is made on a connection of its own, in a transaction that holds the stream's
+// next version, not yet kept, while the command is sent. So the command finds the stream where it
+// expected, and its insert waits on the other's key until the other is kept, and is refused then:
+// the race, made certain rather than left to which request is quicker.
+#[when(expr = "the example command is sent while another append to the stream is underway")]
+async fn sent_while_another_appends(world: &mut Stores) {
+    let mut other = world.database().connect().await;
+    sqlx::raw_sql("begin")
+        .execute(&mut other)
+        .await
+        .expect("begun");
+    let kept = Examples {
+        knows_the_other_kind: true,
+    }
+    .write_down(&example("the other's"))
+    .expect("written down");
+    sqlx::query("insert into events (stream_id, version, name, data) values ($1, 3, $2, $3)")
+        .bind(world.stream(0))
+        .bind(&kept.name)
+        .bind(&kept.data)
+        .execute(&mut other)
+        .await
+        .expect("the other's event");
+    let mut watching = world.database().connect().await;
+    let mediator = mediator(world);
+    // Kept only once the command is seen waiting on the other's key, so that the command is refused
+    // by the key and not by its check of the version, which is the path being asked about. A
+    // command never seen waiting fails the scenario, rather than passing without asking it.
+    let keeping_the_other = async {
+        let mut waited = false;
+        for _ in 0..500 {
+            let waiting: i64 =
+                sqlx::query_scalar("select count(*) from pg_locks where not granted")
+                    .fetch_one(&mut watching)
+                    .await
+                    .expect("the locks");
+            if waiting > 0 {
+                waited = true;
+                break;
+            }
+            tokio::time::sleep(std::time::Duration::from_millis(10)).await;
+        }
+        sqlx::raw_sql("commit")
+            .execute(&mut other)
+            .await
+            .expect("kept");
+        assert!(
+            waited,
+            "The command was never seen waiting on the other's key."
+        );
+    };
+    let (sent, ()) = tokio::join!(mediator.send(ExampleCommand::asked()), keeping_the_other);
+    world.failure = sent.err();
 }
 
 #[when(expr = "two example commands are sent at the same time")]

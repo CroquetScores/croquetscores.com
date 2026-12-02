@@ -438,6 +438,12 @@ impl Account {
         self.state().confirmed
     }
 
+    /// The subject of the Google account linked to it, where one is.
+    #[must_use]
+    pub fn google_subject(&self) -> Option<&str> {
+        self.state().google_subject.as_deref()
+    }
+
     /// Whether it has been forgotten, for good.
     #[must_use]
     pub fn forgotten(&self) -> bool {
