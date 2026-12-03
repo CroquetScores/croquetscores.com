@@ -1,0 +1,169 @@
+// The steps of pool.feature, carried out against the pool the site makes for its database. Not a
+// harness of cargo's: cucumber reads the feature and calls them, and there are no tests besides
+// (AI.md section 1).
+//
+// What a pool connects to is read off the pool and not off a connection made with it: nothing here
+// needs a database, which is what keeps these scenarios quick. A pool connects only when it is
+// first used, so the one made here never does.
+use croquetscores_infrastructure::pool::{PoolSettings, connected_to, create_pool};
+use cucumber::{World, given, then, when};
+use sqlx::PgPool;
+use sqlx::postgres::PgConnectOptions;
+use url::Url;
+
+#[derive(Default, World)]
+struct Pools {
+    address: Option<String>,
+    limit: Option<u32>,
+    // The address the driver was handed. The driver gives back every part of it but the password,
+    // so the password is read from here, and the rest from the pool.
+    handed: Option<String>,
+    made: Option<Result<PgPool, sqlx::Error>>,
+}
+
+impl std::fmt::Debug for Pools {
+    // Not the address, which holds a password.
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter.write_str("Pools")
+    }
+}
+
+impl Pools {
+    // An address is made here from what a scenario says of it, so that the scenarios say a password
+    // and not how an address spells one.
+    fn on_localhost(&mut self, password: &str, asked: Option<(&str, &str)>) {
+        let mut address =
+            Url::parse("postgres://postgres@localhost:5432/croquet_scores_development")
+                .expect("an address");
+        address.set_password(Some(password)).expect("a password");
+        if let Some((name, value)) = asked {
+            address.query_pairs_mut().append_pair(name, value);
+        }
+        self.address = Some(address.into());
+    }
+
+    fn pool(&self) -> &PgPool {
+        self.made
+            .as_ref()
+            .expect("No pool was made.")
+            .as_ref()
+            .expect("The database driver refused to make the pool.")
+    }
+
+    fn handed(&self) -> &str {
+        self.handed.as_deref().expect("No pool was made.")
+    }
+}
+
+#[given(expr = "the database address {string}")]
+fn the_database_address(world: &mut Pools, address: String) {
+    world.address = Some(address);
+}
+
+#[given(expr = "a database on localhost with the password {string}")]
+fn with_the_password(world: &mut Pools, password: String) {
+    world.on_localhost(&password, None);
+}
+
+#[given(expr = "a database on localhost asked for with the application name {string}")]
+fn with_the_application_name(world: &mut Pools, name: String) {
+    world.on_localhost("postgres", Some(("application_name", &name)));
+}
+
+#[given(expr = "a database on localhost that is connected to with encryption")]
+fn with_encryption(world: &mut Pools) {
+    world.on_localhost("postgres", Some(("sslmode", "require")));
+}
+
+#[given(expr = "a database on localhost that is connected to without encryption")]
+fn without_encryption(world: &mut Pools) {
+    world.on_localhost("postgres", Some(("sslmode", "disable")));
+}
+
+#[given(expr = "the pool is allowed {int} connections")]
+fn is_allowed(world: &mut Pools, limit: u32) {
+    world.limit = Some(limit);
+}
+
+#[when(expr = "a pool is made for it")]
+fn a_pool_is_made(world: &mut Pools) {
+    let address = world.address.clone().expect("No address was given.");
+    let settings = world
+        .limit
+        .map_or_else(PoolSettings::default, |limit| PoolSettings {
+            connection_limit: limit,
+            ..PoolSettings::default()
+        });
+    world.handed = Some(connected_to(&address));
+    world.made = Some(create_pool(&address, settings));
+}
+
+// The whole of the address: what the driver was handed, and that the pool it made of it connects
+// where the driver would connect for the address expected.
+#[then(expr = "the pool connects to {string}")]
+fn connects_to(world: &mut Pools, expected: String) {
+    assert_eq!(world.handed(), expected);
+    let wanted: PgConnectOptions = expected.parse().expect("an address the driver reads");
+    let options = world.pool().connect_options();
+    assert_eq!(options.get_host(), wanted.get_host());
+    assert_eq!(options.get_port(), wanted.get_port());
+    assert_eq!(options.get_username(), wanted.get_username());
+    assert_eq!(options.get_database(), wanted.get_database());
+}
+
+#[then(expr = "the pool connects to the host {string}")]
+fn connects_to_the_host(world: &mut Pools, host: String) {
+    assert_eq!(world.pool().connect_options().get_host(), host);
+}
+
+#[then(expr = "the pool connects with the password {string}")]
+fn connects_with_the_password(world: &mut Pools, password: String) {
+    // Made sure of first, since a pool the driver refused would have been handed a password too.
+    let _ = world.pool();
+    let handed = Url::parse(world.handed()).expect("an address");
+    // Compared as an address spells it, which is how the driver is handed it.
+    let mut wanted = handed.clone();
+    wanted.set_password(Some(&password)).expect("a password");
+    assert_eq!(handed.password(), wanted.password());
+}
+
+#[then(expr = "the pool connects with the application name {string}")]
+fn connects_with_the_application_name(world: &mut Pools, name: String) {
+    assert_eq!(
+        world.pool().connect_options().get_application_name(),
+        Some(name.as_str())
+    );
+}
+
+#[then(expr = "the pool holds at most {int} connections")]
+fn holds_at_most(world: &mut Pools, limit: u32) {
+    assert_eq!(world.pool().options().get_max_connections(), limit);
+}
+
+#[then(expr = "the database driver is handed {string}")]
+fn the_driver_is_handed(world: &mut Pools, expected: String) {
+    assert_eq!(world.handed(), expected);
+}
+
+#[then(expr = "the database driver refuses to make the pool")]
+fn the_driver_refuses(world: &mut Pools) {
+    assert!(
+        world.made.as_ref().expect("No pool was made.").is_err(),
+        "The database driver made a pool of it."
+    );
+}
+
+// On tokio, since a pool is made inside the runtime that will run its connections, though none is
+// opened here.
+#[tokio::main]
+async fn main() {
+    // Run to the end and say what happened, and fail when a step has no definition, since a
+    // scenario that quietly did nothing would read as one that passed.
+    Pools::cucumber()
+        .fail_on_skipped()
+        .run_and_exit(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../../specs/rust/infrastructure/pool.feature"
+        ))
+        .await;
+}
