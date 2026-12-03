@@ -50,6 +50,11 @@ name = "layers"
 path = "../../../specs/rust/application/layers.steps.rs"
 harness = false
 
+[[test]]
+name = "placings_of_block"
+path = "../../../specs/rust/application/operations/tournaments/placings_of_block.steps.rs"
+harness = false
+
 [lints]
 workspace = true
 

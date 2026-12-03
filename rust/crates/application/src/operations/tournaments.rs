@@ -31,6 +31,7 @@ pub mod manager_notes_of_tournament;
 pub mod managers_of_tournament;
 pub mod move_team;
 pub mod move_team_player;
+pub mod placings_of_block;
 pub mod players_of_team;
 pub mod public_player_of_tournament;
 pub mod public_players_of_tournament;
