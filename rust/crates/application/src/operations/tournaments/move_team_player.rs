@@ -1,0 +1,159 @@
+//! Moving a player in one of a tournament's teams up or down a place among the team's players in
+//! use. Where they go and what order they are given are the tournament's to say.
+
+use std::sync::Arc;
+
+use async_trait::async_trait;
+use croquetscores_domain::accounts::account::AccountState;
+use croquetscores_domain::events::Event;
+use croquetscores_domain::read_only_date::ReadOnlyDate;
+use croquetscores_domain::refused::Refused;
+use croquetscores_domain::tournaments::team::TeamId;
+use croquetscores_domain::tournaments::team_player::TeamPlayerId;
+use croquetscores_domain::tournaments::tournament::TournamentState;
+
+use crate::aggregate_repository::AggregateRepository;
+use crate::broken_rule::BrokenRule;
+use crate::command::{Command, Stamp};
+use crate::command_handler::CommandHandler;
+use crate::command_validator::CommandValidator;
+use crate::event_store::EventStore;
+use crate::failure::Failure;
+use crate::operations::tournaments::move_team::direction_of;
+use crate::operations::tournaments::tournament_operations::{asked_by, tournament_for};
+
+/// Moving a player in one of a tournament's teams up or down a place.
+#[derive(Debug)]
+pub struct MoveTeamPlayer {
+    stamp: Stamp,
+    /// The account the reader is signed in to, from the session, as its id is written.
+    pub account: String,
+    /// The tournament, as its id is written.
+    pub tournament: String,
+    /// The team, as its id is written.
+    pub team: String,
+    /// The player, as their id is written.
+    pub player: String,
+    /// Which way it is moved: `up` or `down`, and nothing else, as it was written.
+    pub direction: String,
+}
+
+impl MoveTeamPlayer {
+    /// A moving of the player `player` of the team `team` the way `direction`, asked for at
+    /// `requested_at`.
+    ///
+    /// # Errors
+    ///
+    /// `Command.RequestedAtMissing`, as every command is.
+    pub fn new(
+        account: &str,
+        tournament: &str,
+        team: &str,
+        player: &str,
+        direction: &str,
+        requested_at: Option<ReadOnlyDate>,
+    ) -> Result<Self, Refused> {
+        Ok(Self {
+            stamp: Stamp::new(requested_at, None)?,
+            account: account.to_owned(),
+            tournament: tournament.to_owned(),
+            team: team.to_owned(),
+            player: player.to_owned(),
+            direction: direction.to_owned(),
+        })
+    }
+}
+
+impl Command for MoveTeamPlayer {
+    type Answer = ();
+
+    fn stamp(&self) -> &Stamp {
+        &self.stamp
+    }
+}
+
+/// Asked on the way in: that the way to move is up or down, as the field `direction`.
+#[derive(Debug, Default)]
+pub struct MoveTeamPlayerValidator;
+
+impl CommandValidator for MoveTeamPlayerValidator {
+    type Command = MoveTeamPlayer;
+
+    fn validate(&self, command: &MoveTeamPlayer) -> Vec<BrokenRule> {
+        if direction_of(&command.direction).is_some() {
+            Vec::new()
+        } else {
+            vec![BrokenRule {
+                code: "MoveTeamPlayer.NoSuchDirection",
+                fields: vec!["direction".into()],
+            }]
+        }
+    }
+}
+
+/// What moving a team's player is done by.
+pub struct MoveTeamPlayerHandler<E: EventStore<Event = Event>> {
+    tournaments: Arc<AggregateRepository<TournamentState, E>>,
+    accounts: Arc<AggregateRepository<AccountState, E>>,
+}
+
+impl<E: EventStore<Event = Event>> MoveTeamPlayerHandler<E> {
+    /// Moving the players of the teams of the tournaments kept in `tournaments`, as the accounts
+    /// kept in `accounts` ask.
+    #[must_use]
+    pub fn new(
+        tournaments: Arc<AggregateRepository<TournamentState, E>>,
+        accounts: Arc<AggregateRepository<AccountState, E>>,
+    ) -> Self {
+        Self {
+            tournaments,
+            accounts,
+        }
+    }
+}
+
+/// The player moved as the tournament allows it. Who may move them, whether the tournament has the
+/// team and the team the player, and whether the player, the team or the tournament is archived,
+/// are the tournament's to refuse.
+#[async_trait]
+impl<E: EventStore<Event = Event>> CommandHandler for MoveTeamPlayerHandler<E> {
+    type Command = MoveTeamPlayer;
+
+    async fn handle(&self, command: &MoveTeamPlayer) -> Result<(), Failure> {
+        let by = asked_by(&self.accounts, &command.account).await?;
+        let mut tournament = tournament_for(
+            &self.tournaments,
+            &command.tournament,
+            "MoveTeamPlayer.NoSuchTournament",
+        )
+        .await?;
+        let team = TeamId::read(&command.team).map_err(|failure| {
+            Refused::new(failure.code(), "The team asked about is not a team's id.")
+        })?;
+        let player = TeamPlayerId::read(&command.player).map_err(|failure| {
+            Refused::new(
+                failure.code(),
+                "The player asked about is not a team player's id.",
+            )
+        })?;
+        // Up or down, and nothing else, once the validator has let it in; refused as it would have
+        // been where nothing asked first.
+        let direction = direction_of(&command.direction).ok_or_else(|| {
+            Refused::new(
+                "MoveTeamPlayer.NoSuchDirection",
+                "A player moves up or down.",
+            )
+        })?;
+        tournament
+            .move_team_player(
+                &team,
+                &player,
+                direction,
+                &by,
+                command.stamp().requested_at(),
+            )
+            .map_err(|failure| failure.code())?;
+        self.tournaments.save(&mut tournament).await?;
+        Ok(())
+    }
+}
