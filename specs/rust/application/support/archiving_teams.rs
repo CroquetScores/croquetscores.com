@@ -2,7 +2,7 @@
 // accounts and tournaments: archivings sent through the mediator the application's tournaments are
 // stood up in, of the team the scenario names, in the tournament it asks about, and whether the
 // team is archived, read back from where the tournament is kept. Included by the steps of each
-// feature that archives a team.
+// feature that archives a team, or asks whether one is, as restoring one does.
 use croquetscores_application::operations::tournaments::archive_team::ArchiveTeam;
 use cucumber::{given, then, when};
 
