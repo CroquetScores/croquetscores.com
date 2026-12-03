@@ -37,6 +37,14 @@ use crate::operations::accounts::accounts_by_address::FindsConfirmedAccountByAdd
 /// an old address still leads to its tournament and must not be given to another.
 #[async_trait]
 pub trait TournamentAddresses: Send + Sync + 'static {
+    /// The tournament found at `address`, now or before, written as "2026/ac/spring-open", or
+    /// nothing where none has ever been found there.
+    ///
+    /// # Errors
+    ///
+    /// The read model's own failure.
+    async fn tournament_at(&self, address: &str) -> Result<Option<TournamentId>, Failure>;
+
     /// Every address in `year` and `sport` that a tournament other than `tournament` has ever been
     /// found at, written as "2026/ac/spring-open". Every one in a year and a sport rather than
     /// asked one at a time, because the tournament asks of them as it decides, and it decides

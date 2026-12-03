@@ -492,6 +492,9 @@ pub struct Tournaments {
             croquetscores_application::operations::tournaments::what_a_key_may_do_in_tournament::WhatAKeyMayDo,
         >,
     >,
+    // Reading a tournament's public pages', in support/reading_tournament_pages.rs: what the last
+    // page read answered, as whichever page it was.
+    pub page_read: Behind,
     pub website: Option<String>,
     pub says: std::collections::BTreeMap<String, String>,
     // What the last creating answered.

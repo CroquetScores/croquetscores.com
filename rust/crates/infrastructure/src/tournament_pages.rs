@@ -1,0 +1,257 @@
+//! What the public pages of a tournament show of it that no page's own data says: its header, the
+//! competitions its section bar leads to, and who plays in it. It keeps nothing itself: it asks
+//! what the tournaments' read model and `TournamentContents` keep, in the request that asks it.
+use std::sync::Arc;
+
+use async_trait::async_trait;
+use croquetscores_application::failure::Failure;
+use croquetscores_application::operations::tournaments::tournament_for_readers::{
+    CompetitionOfTournament, GroupOfTest, TeamsOfTest,
+};
+use croquetscores_application::operations::tournaments::tournament_pages::{
+    PeopleOfTournament, PlayerOfTournamentPage, TeamOfTournamentPage, TeamPlayerOfTournamentPage,
+    TournamentOfPage, TournamentPages as Asked,
+};
+use croquetscores_domain::tournaments::value_objects::test_group::TestGroup;
+
+use crate::unit_of_work::UnitOfWork;
+
+/// The read model.
+pub struct TournamentPages {
+    unit_of_work: Arc<UnitOfWork>,
+}
+
+impl std::fmt::Debug for TournamentPages {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("TournamentPages")
+            .finish_non_exhaustive()
+    }
+}
+
+impl TournamentPages {
+    /// The read model over `unit_of_work`.
+    #[must_use]
+    pub fn new(unit_of_work: Arc<UnitOfWork>) -> Self {
+        Self { unit_of_work }
+    }
+}
+
+// A test's group as its page says it, with the slug the page is found at made of its name, and so
+// never kept beside it to disagree. A name with nothing in it to make a slug from has no group
+// page, and says none.
+fn group_of(name: Option<String>) -> Option<GroupOfTest> {
+    let name = name?;
+    let slug = TestGroup::from(&name).ok()??.slug()?.to_string();
+    Some(GroupOfTest { name, slug })
+}
+
+// A page links to a player by their slug, so a player a reader is sent to without one would link
+// to the wrong page: the read models are not whole, and are to be made again. An archived player is
+// sent to by nobody, so one without a slug is no reason to refuse the page of everybody else.
+fn slug_of(player: &str, slug: Option<String>, archived: bool) -> Result<Option<String>, Failure> {
+    match slug {
+        None if !archived => Err(format!(
+            "The player {player} has no slug kept: the read models are to be made again."
+        )
+        .into()),
+        slug => Ok(slug),
+    }
+}
+
+type TournamentRow = (
+    String,
+    String,
+    Option<String>,
+    String,
+    bool,
+    String,
+    Option<String>,
+    String,
+    String,
+    Option<String>,
+    bool,
+);
+
+type CompetitionRow = (
+    String,
+    String,
+    String,
+    String,
+    Option<String>,
+    Option<String>,
+    Option<String>,
+);
+
+#[async_trait]
+impl Asked for TournamentPages {
+    async fn tournament(&self, id: &str) -> Result<Option<TournamentOfPage>, Failure> {
+        let mut connection = self.unit_of_work.connection()?;
+        // The days cast to text, since they are kept as dates and a page shows the day as it was
+        // given.
+        let found: Option<TournamentRow> = sqlx::query_as(
+            "select website, name, subtitle, address, archived, sport, country,
+                    starts::text, finishes::text, format, level_tests_drawn
+               from tournaments where tournament_id = $1",
+        )
+        .bind(id)
+        .fetch_optional(&mut *connection.get())
+        .await?;
+        let Some((
+            website,
+            name,
+            subtitle,
+            address,
+            archived,
+            sport,
+            country,
+            starts,
+            finishes,
+            format,
+            level_tests_drawn,
+        )) = found
+        else {
+            return Ok(None);
+        };
+        // The competitions in use, each with what its section is said as: a test by its teams'
+        // short names as they are now, and its group.
+        let competitions: Vec<CompetitionRow> = sqlx::query_as(
+            "select c.competition_id, n.name, c.kind, c.slug,
+                    f.short_name, s.short_name, c.group_name
+               from competitions c
+               join competition_names n on n.competition_id = c.competition_id
+               left join tournament_teams f on f.team_id = c.first_team_id
+               left join tournament_teams s on s.team_id = c.second_team_id
+              where c.tournament_id = $1 and not c.archived and c.kind is not null
+              order by c.position",
+        )
+        .bind(id)
+        .fetch_all(&mut *connection.get())
+        .await?;
+        let competitions = competitions
+            .into_iter()
+            .map(|(competition, name, kind, slug, first, second, group)| {
+                let test = kind == "test";
+                // A test has its own part of the tournament's address, as its page does.
+                let part = if test { "tests" } else { "competitions" };
+                CompetitionOfTournament {
+                    id: competition,
+                    name,
+                    address: format!("{address}/{part}/{slug}"),
+                    teams: test.then(|| TeamsOfTest {
+                        first: first.unwrap_or_default(),
+                        second: second.unwrap_or_default(),
+                    }),
+                    group: if test { group_of(group) } else { None },
+                }
+            })
+            .collect();
+        Ok(Some(TournamentOfPage {
+            id: id.to_owned(),
+            website,
+            name,
+            subtitle,
+            address,
+            archived,
+            sport,
+            country: country.unwrap_or_default(),
+            starts,
+            finishes,
+            competitions,
+            format,
+            level_tests_drawn,
+        }))
+    }
+
+    async fn people_of(&self, tournament: &str) -> Result<PeopleOfTournament, Failure> {
+        let mut connection = self.unit_of_work.connection()?;
+        let players: Vec<(
+            String,
+            String,
+            String,
+            Option<String>,
+            Option<String>,
+            Option<String>,
+            Option<String>,
+            bool,
+        )> = sqlx::query_as(
+            "select player_id, name, world_ranking_name, representing,
+                    trim_scale(handicap)::text, flag, slug, archived
+               from tournament_players where tournament_id = $1",
+        )
+        .bind(tournament)
+        .fetch_all(&mut *connection.get())
+        .await?;
+        let teams: Vec<(String, String, String, bool)> = sqlx::query_as(
+            "select team_id, name, short_name, archived
+               from tournament_teams where tournament_id = $1
+              order by position",
+        )
+        .bind(tournament)
+        .fetch_all(&mut *connection.get())
+        .await?;
+        let team_players: Vec<(String, String, String, String, Option<String>, bool)> =
+            sqlx::query_as(
+                "select p.player_id, p.team_id, p.name, p.world_ranking_name, p.slug, p.archived
+                   from tournament_team_players p
+                   join tournament_teams t on t.team_id = p.team_id
+                  where t.tournament_id = $1
+                  order by p.position",
+            )
+            .bind(tournament)
+            .fetch_all(&mut *connection.get())
+            .await?;
+        let players = players
+            .into_iter()
+            .map(
+                |(
+                    player_id,
+                    name,
+                    world_ranking_name,
+                    representing,
+                    handicap,
+                    flag,
+                    slug,
+                    archived,
+                )| {
+                    Ok(PlayerOfTournamentPage {
+                        slug: slug_of(&player_id, slug, archived)?,
+                        player_id,
+                        name,
+                        world_ranking_name,
+                        representing,
+                        handicap,
+                        flag,
+                        archived,
+                    })
+                },
+            )
+            .collect::<Result<Vec<_>, Failure>>()?;
+        let teams = teams
+            .into_iter()
+            .map(|(id, name, short_name, archived)| {
+                let players = team_players
+                    .iter()
+                    .filter(|player| player.1 == id)
+                    .map(|(player_id, _, name, world_ranking_name, slug, archived)| {
+                        Ok(TeamPlayerOfTournamentPage {
+                            slug: slug_of(player_id, slug.clone(), *archived)?,
+                            player_id: player_id.clone(),
+                            name: name.clone(),
+                            world_ranking_name: world_ranking_name.clone(),
+                            archived: *archived,
+                        })
+                    })
+                    .collect::<Result<Vec<_>, Failure>>()?;
+                Ok(TeamOfTournamentPage {
+                    id,
+                    name,
+                    short_name,
+                    archived,
+                    players,
+                })
+            })
+            .collect::<Result<Vec<_>, Failure>>()?;
+        Ok(PeopleOfTournament { players, teams })
+    }
+}
