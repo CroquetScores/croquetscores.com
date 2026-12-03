@@ -329,6 +329,14 @@ Feature: Adding several players to a tournament at once
       When the reader signed in to the account for "organiser@example.com" adds the listed players
       Then it is refused with "Tournament.Archived"
 
+    Scenario: A tournament played by teams is refused
+      Given the tournament is to be played as "Teams"
+      And "organiser@example.com" has created the tournament "Spring Tests"
+      And the list's fields are written as "Name"
+      And the list has the row "Sam Someone"
+      When the reader signed in to the account for "organiser@example.com" adds the listed players
+      Then it is refused with "Tournament.PlayedByTeams"
+
     Scenario: A tournament there is not is refused
       Given the tournament asked about is one there is not
       And the list's fields are written as "Name"

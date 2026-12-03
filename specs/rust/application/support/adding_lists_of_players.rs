@@ -106,7 +106,8 @@ async fn id_of_the_answer_is(world: &mut Accounts, place: usize, name: String) {
         .players_added
         .as_ref()
         .unwrap_or_else(|| panic!("Nobody was added: {:?}", world.failure));
-    assert_eq!(ids.get(place - 1), Some(player.id()));
+    let index = place.checked_sub(1).expect("Ids are counted from 1.");
+    assert_eq!(ids.get(index), Some(player.id()));
 }
 
 #[then(expr = "the tournament's player {string} represents {string}")]
@@ -170,6 +171,9 @@ fn about_the_list(world: &mut Accounts) {
 fn about_the_player_on_row(world: &mut Accounts, row: usize) {
     assert_eq!(
         world.rule_looked_at().fields,
-        vec![format!("rows.{}", row - 1)]
+        vec![format!(
+            "rows.{}",
+            row.checked_sub(1).expect("Rows are counted from 1.")
+        )]
     );
 }

@@ -33,9 +33,9 @@ enum PlayerField {
     WorldRankingName,
 }
 
-/// What a field written in a list is of a player, in any case and however it is spaced around, or
+/// What a field written in a list is of a player, in any case and with any spaces around it, or
 /// nothing where it is no field there is. The names are the ones a manager sees in the players
-/// dialog.
+/// dialog, written as one word, as the TypeScript site has always read them.
 fn player_field_of(written: &str) -> Option<PlayerField> {
     match written.trim().to_lowercase().as_str() {
         "name" => Some(PlayerField::Name),
@@ -277,7 +277,9 @@ impl<E: EventStore<Event = Event>> AddPlayersHandler<E> {
 /// Every name that is taken is reported, not only the first, which is why a refusal for it is
 /// caught here and the rest still asked. It is refused as the validator's rules are, so that the
 /// caller reads them the same way. Any other refusal, that the reader does not manage the
-/// tournament or that it is archived, holds for every player alike and ends the asking.
+/// tournament or that it is archived, holds for every player alike and ends the asking. A player
+/// refused for what they are has been refused already, by the validator, which asks what the
+/// tournament asks of them.
 #[async_trait]
 impl<E: EventStore<Event = Event>> CommandHandler for AddPlayersHandler<E> {
     type Command = AddPlayers;
