@@ -41,6 +41,7 @@ pub mod tournament_operations;
 pub mod tournaments_of_account;
 pub mod tournaments_of_website;
 pub mod update_block;
+pub mod update_swiss;
 pub mod update_team;
 pub mod update_team_player;
 pub mod update_tournament;
