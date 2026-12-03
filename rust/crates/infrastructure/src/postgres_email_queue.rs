@@ -47,6 +47,8 @@ pub struct QueuedEmail {
     pub language: String,
     /// Its address, or nothing where it cannot be opened.
     pub to: Option<String>,
+    /// The website it is sent for, by its host, or nothing where it cannot be opened.
+    pub website: Option<String>,
     /// The link it carries, where it carries one and can be opened.
     pub link: Option<String>,
     /// What fills it, where it can be opened.
@@ -179,6 +181,7 @@ impl PostgresEmailQueue {
                 kind: row.try_get("kind")?,
                 language: row.try_get("language")?,
                 to: sealed.as_ref().map(|sealed| sealed.to.clone()),
+                website: sealed.as_ref().map(|sealed| sealed.website.clone()),
                 link: sealed
                     .as_ref()
                     .and_then(|sealed| sealed.fill.get("link").cloned()),

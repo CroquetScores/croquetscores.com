@@ -60,8 +60,9 @@ pub struct SeenEmail {
     pub kind: String,
     // The language it is to be written in.
     pub language: String,
-    // Its address, or nothing where it cannot be opened.
+    // Its address, and the website it is sent for, or nothing where it cannot be opened.
     pub to: Option<String>,
+    pub website: Option<String>,
     // The link it carries, where it carries one and can be opened.
     pub link: Option<String>,
     pub link_works_until: Option<ReadOnlyDate>,
@@ -196,6 +197,10 @@ pub struct Tournaments {
     pub creating: TournamentSaid,
     // What the next update is to change, where the scenario said.
     pub updating: TournamentSaid,
+    // What the administrator says to a tournament's managers, where the scenario said, and whether
+    // the tournament is to be archived as well.
+    pub message: Option<String>,
+    pub archiving_too: bool,
     pub website: Option<String>,
     pub says: std::collections::BTreeMap<String, String>,
     // What the last creating answered.
