@@ -167,6 +167,9 @@ use croquetscores_application::operations::tournaments::tournament_operations::T
 use croquetscores_application::operations::tournaments::update_block::{
     UpdateBlockHandler, UpdateBlockValidator,
 };
+use croquetscores_application::operations::tournaments::update_knockout::{
+    UpdateKnockoutHandler, UpdateKnockoutValidator,
+};
 use croquetscores_application::operations::tournaments::update_swiss::{
     UpdateSwissHandler, UpdateSwissValidator,
 };
@@ -199,7 +202,7 @@ use croquetscores_domain::tournaments::manager_note::{
 };
 use croquetscores_domain::tournaments::team_player::TeamPlayerId;
 use croquetscores_domain::tournaments::tournament::{
-    TestPlayed, Tournament, TournamentId, TournamentState,
+    KnockoutRoundsPlayed, TestPlayed, Tournament, TournamentId, TournamentState,
 };
 use croquetscores_domain::tournaments::tournament_player::TournamentPlayerId;
 use croquetscores_domain::tournaments::value_objects::knockout_draw::KnockoutDraw;
@@ -1422,6 +1425,13 @@ async fn the_applications_tournaments(world: &mut Accounts) {
         ))
         .expect("registered");
     mediator
+        .handle_command(UpdateKnockoutHandler::new(
+            Arc::clone(&with.tournaments),
+            Arc::clone(&with.accounts),
+            Arc::clone(&games),
+        ))
+        .expect("registered");
+    mediator
         .handle_query(PlayersOfTeamHandler::new(
             Arc::clone(&with.tournaments),
             Arc::clone(&with.accounts),
@@ -1708,6 +1718,9 @@ async fn the_applications_tournaments(world: &mut Accounts) {
         .register_command(AddKnockoutValidator)
         .expect("registered");
     validating
+        .register_command(UpdateKnockoutValidator)
+        .expect("registered");
+    validating
         .register_command(AddScorerValidator)
         .expect("registered");
     validating
@@ -1797,6 +1810,16 @@ impl Games for GamesInARequest {
                 self.games
                     .moves_a_player_who_has_played(tournament, competition, draw)
             })
+            .await
+    }
+
+    async fn knockout_rounds_played(
+        &self,
+        tournament: &TournamentId,
+        competition: &CompetitionId,
+    ) -> Result<KnockoutRoundsPlayed, Failure> {
+        self.unit_of_work
+            .in_transaction(|| self.games.knockout_rounds_played(tournament, competition))
             .await
     }
 

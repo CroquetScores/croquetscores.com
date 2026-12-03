@@ -16,7 +16,7 @@ use croquetscores_domain::tournaments::competition::{
 use croquetscores_domain::tournaments::team::{TeamDetails, TeamId};
 use croquetscores_domain::tournaments::team_player::{TeamPlayerDetails, TeamPlayerId};
 use croquetscores_domain::tournaments::tournament::{
-    CompetitionShape, TestDetails, TestPlayed, Tournament,
+    CompetitionShape, KnockoutRoundsPlayed, TestDetails, TestPlayed, Tournament,
 };
 use croquetscores_domain::tournaments::tournament_player::{
     TournamentPlayerDetails, TournamentPlayerId,
@@ -30,6 +30,7 @@ use croquetscores_domain::tournaments::value_objects::tie_break::TieBreak;
 use cucumber::{given, then, when};
 
 use crate::accounts::{Accounts, GamesSaid};
+use crate::adding_competitions::round_index;
 
 impl Accounts {
     fn games(&self) -> Arc<dyn Games> {
@@ -249,6 +250,46 @@ async fn has_the_knockout(world: &mut Accounts, name: String) {
     world.tournaments.competition_looking = Some(id);
 }
 
+// Changed as its manager would change it before it has any game, so nothing it is asked turns on
+// what has been played.
+#[given(expr = "the competition's {word} round is made the best of {int}")]
+async fn round_made_the_best_of(world: &mut Accounts, ordinal: String, games: u32) {
+    let id = world.competition_looked_at();
+    world
+        .change_the_tournament(|tournament, by, at| {
+            let found = tournament
+                .competitions()
+                .into_iter()
+                .find(|each| each.reference.id() == &id)
+                .expect("The tournament has no such competition.");
+            let CompetitionShape::Knockout { draw, .. } = &found.shape else {
+                panic!("The competition is not a knockout.");
+            };
+            let mut rounds: Vec<f64> = draw
+                .rounds()
+                .iter()
+                .map(|each| each.count() as f64)
+                .collect();
+            rounds[round_index(&ordinal)] = f64::from(games);
+            let draw = KnockoutDraw::from(draw.places() as f64, &rounds).expect("a draw");
+            let name = found.reference.name().clone();
+            tournament
+                .update_knockout(
+                    &id,
+                    &name,
+                    &draw,
+                    false,
+                    &KnockoutRoundsPlayed::default(),
+                    false,
+                    None,
+                    by,
+                    at,
+                )
+                .expect("updated");
+        })
+        .await;
+}
+
 // Known by the first three letters of its name, since a team must have a short name and nothing
 // here asks for it.
 #[given(expr = "the tournament has the team {string}")]
@@ -423,6 +464,19 @@ async fn has_beaten(world: &mut Accounts, winner: String, loser: String) {
     world.tournaments.last_game = Some(id);
 }
 
+#[given(expr = "{string} has withdrawn from the competition")]
+async fn has_withdrawn(world: &mut Accounts, name: String) {
+    let by = world.first_manager().await;
+    world
+        .change_the_competition(|competition, told, at, tournament| {
+            let player = competitor_called(tournament, competition, told, &name);
+            competition
+                .withdraw_player(&player, told, &by, at)
+                .expect("withdrawn");
+        })
+        .await;
+}
+
 #[given(expr = "the last game is archived")]
 async fn last_game_archived(world: &mut Accounts) {
     let by = world.first_manager().await;
@@ -512,6 +566,27 @@ async fn asked_whether_best_of_moves(world: &mut Accounts, games: u32) {
 }
 
 impl Accounts {
+    async fn knockout_rounds_played(&self) -> KnockoutRoundsPlayed {
+        self.games()
+            .knockout_rounds_played(&self.tournament_looked_at(), &self.competition_looked_at())
+            .await
+            .expect("an answer")
+    }
+}
+
+#[when(expr = "the games are asked which rounds of the competition have a decided match")]
+async fn asked_rounds_decided(world: &mut Accounts) {
+    let played = world.knockout_rounds_played().await;
+    world.said(GamesSaid::Rounds(played.rounds_with_decided_match));
+}
+
+#[when(expr = "the games are asked which rounds of the competition have a game")]
+async fn asked_rounds_with_games(world: &mut Accounts) {
+    let played = world.knockout_rounds_played().await;
+    world.said(GamesSaid::Rounds(played.rounds_with_games));
+}
+
+impl Accounts {
     async fn played_in_the_test(&self) -> TestPlayed {
         self.games()
             .played_in(&self.tournament_looked_at(), &self.competition_looked_at())
@@ -597,6 +672,35 @@ impl Accounts {
             said => panic!("The games named no players: they said {said:?}."),
         }
     }
+}
+
+impl Accounts {
+    // The rounds of a knockout the games named, where they named rounds.
+    fn rounds_named(&self) -> &[u64] {
+        match &self.tournaments.games_said {
+            Some(GamesSaid::Rounds(named)) => named,
+            said => panic!("The games named no rounds: they said {said:?}."),
+        }
+    }
+}
+
+#[then(expr = "they name no round")]
+fn name_no_round(world: &mut Accounts) {
+    assert_eq!(world.rounds_named(), &[] as &[u64]);
+}
+
+#[then(expr = "they name the {word} round")]
+fn name_the_round(world: &mut Accounts, ordinal: String) {
+    let round = round_index(&ordinal) as u64;
+    assert!(
+        world.rounds_named().contains(&round),
+        "The {ordinal} round is not named."
+    );
+}
+
+#[then(expr = "they name the {word} round alone")]
+fn name_the_round_alone(world: &mut Accounts, ordinal: String) {
+    assert_eq!(world.rounds_named(), &[round_index(&ordinal) as u64]);
 }
 
 #[then(expr = "they name nobody")]

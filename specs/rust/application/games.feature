@@ -8,9 +8,9 @@ Feature: Asking whether games have been played
   its competitions. So the application asks its games, and this is what it
   wants of that asking.
 
-  Each answer is yes or no, a count, or the players who have played, and only
-  that. The games are never told what to do about it: refusing is the
-  tournament's, and is specified with it.
+  Each answer is yes or no, a count, the players who have played, or the
+  rounds of a knockout played, and only that. The games are never told what to
+  do about it: refusing is the tournament's, and is specified with it.
 
   A player in a team who has played any game in use in a test cannot be
   archived either, and a test's games are kept by the test as any
@@ -162,6 +162,106 @@ Feature: Asking whether games have been played
       And "Sam Someone" has beaten "Alex Another" in the competition
       When the games are asked whether making the final of the competition the best of 3 moves a player who has played
       Then they say no
+
+  Rule: A knockout's rounds are played where a match is won by playing it, or has a game in use
+
+    Whether a round has a match decided, or any game at all, is what a change
+    to what the round is the best of turns on, and the tournament does not
+    know it. A match is decided by playing it once one of its players has won
+    more than half of what its round is the best of: a player through on a
+    bye, or because the other player withdrew, has not played for it. Each
+    round is named once, however many of its matches are played.
+
+    Background:
+      Given the tournament has the player "Dana Fourth"
+      And the tournament has the knockout "Final Stage"
+      And "Sam Someone" is entered in the competition
+      And "Alex Another" is entered in the competition
+      And "Chris Third" is entered in the competition
+      And "Dana Fourth" is entered in the competition
+
+    Scenario: A knockout with no games has no round with a decided match
+      When the games are asked which rounds of the competition have a decided match
+      Then they name no round
+
+    Scenario: A match won by playing it is a decided match of its round
+      Given "Sam Someone" has beaten "Alex Another" in the competition
+      When the games are asked which rounds of the competition have a decided match
+      Then they name the first round
+
+    Scenario: A round with two decided matches is named once
+      Given "Sam Someone" has beaten "Alex Another" in the competition
+      And "Chris Third" has beaten "Dana Fourth" in the competition
+      When the games are asked which rounds of the competition have a decided match
+      Then they name the first round alone
+
+    Scenario: A match won in a later round is a decided match of that round
+      Given "Sam Someone" has beaten "Alex Another" in the competition
+      And "Chris Third" has beaten "Dana Fourth" in the competition
+      And "Sam Someone" has beaten "Chris Third" in the competition
+      When the games are asked which rounds of the competition have a decided match
+      Then they name the second round
+
+    Scenario: A match not yet won is not decided, though it has a game
+      Given the competition's first round is made the best of 3
+      And "Sam Someone" has beaten "Alex Another" in the competition
+      When the games are asked which rounds of the competition have a decided match
+      Then they name no round
+
+    Scenario: A player whose opponent withdrew has not decided a match by playing it
+      Given "Alex Another" has withdrawn from the competition
+      When the games are asked which rounds of the competition have a decided match
+      Then they name no round
+
+    Scenario: A player through on a bye has not decided a match by playing it
+      Given the tournament has the knockout "Plate"
+      And "Sam Someone" is entered in the competition
+      And "Alex Another" is entered in the competition
+      And "Chris Third" is entered in the competition
+      And a bye is entered in the competition
+      When the games are asked which rounds of the competition have a decided match
+      Then they name no round
+
+    Scenario: A knockout with no games has no round with a game
+      When the games are asked which rounds of the competition have a game
+      Then they name no round
+
+    Scenario: A match not yet won has a game in its round
+      Given the competition's first round is made the best of 3
+      And "Sam Someone" has beaten "Alex Another" in the competition
+      When the games are asked which rounds of the competition have a game
+      Then they name the first round
+
+    Scenario: A round with two matches with a game is named once
+      Given "Sam Someone" has beaten "Alex Another" in the competition
+      And "Chris Third" has beaten "Dana Fourth" in the competition
+      When the games are asked which rounds of the competition have a game
+      Then they name the first round alone
+
+    Scenario: A game in a later round puts a game in that round
+      Given "Sam Someone" has beaten "Alex Another" in the competition
+      And "Chris Third" has beaten "Dana Fourth" in the competition
+      And "Sam Someone" has beaten "Chris Third" in the competition
+      When the games are asked which rounds of the competition have a game
+      Then they name the second round
+
+    Scenario: An archived game decides no match
+      Given "Sam Someone" has beaten "Alex Another" in the competition
+      And the last game is archived
+      When the games are asked which rounds of the competition have a decided match
+      Then they name no round
+
+    Scenario: An archived game puts no game in its round
+      Given "Sam Someone" has beaten "Alex Another" in the competition
+      And the last game is archived
+      When the games are asked which rounds of the competition have a game
+      Then they name no round
+
+    Scenario: A competition that is not a knockout has no round played
+      Given the competition looked at is "Block A"
+      And "Sam Someone" has beaten "Alex Another" in the competition
+      When the games are asked which rounds of the competition have a game
+      Then they name no round
 
   Rule: A player in a team has played if they won or lost a game in any of the tournament's tests
 

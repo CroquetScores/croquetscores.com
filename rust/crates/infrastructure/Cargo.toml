@@ -380,6 +380,11 @@ path = "../../../specs/rust/application/operations/tournaments/add_knockout.step
 harness = false
 
 [[test]]
+name = "update_knockout"
+path = "../../../specs/rust/application/operations/tournaments/update_knockout.steps.rs"
+harness = false
+
+[[test]]
 name = "teams_of_tournament"
 path = "../../../specs/rust/application/operations/tournaments/teams_of_tournament.steps.rs"
 harness = false

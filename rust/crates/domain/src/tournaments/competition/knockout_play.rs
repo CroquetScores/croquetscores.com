@@ -49,6 +49,8 @@ pub struct Match {
     pub games: Vec<Game>,
     /// Whoever goes through.
     pub winner: Side,
+    /// Whether a player won it by playing, rather than by a bye or a walkover.
+    pub won_by_playing: bool,
 }
 
 fn between(game: &Game, one: &CompetitionPlayerId, other: &CompetitionPlayerId) -> bool {
@@ -67,14 +69,15 @@ fn decided(
     withdrew_at: &dyn Fn(&CompetitionPlayerId) -> Option<usize>,
 ) -> Match {
     let [one, other] = &sides;
-    let finish = |winner: Side, played: Vec<Game>| Match {
+    let finish = |winner: Side, won_by_playing: bool, played: Vec<Game>| Match {
         round,
         sides: sides.clone(),
         games: played,
         winner,
+        won_by_playing,
     };
     if matches!(one, Side::NotYetKnown) || matches!(other, Side::NotYetKnown) {
-        return finish(Side::NotYetKnown, Vec::new());
+        return finish(Side::NotYetKnown, false, Vec::new());
     }
     // A withdrawn player loses a bye they had not used when they withdrew, and goes through one they
     // had, so that the games they played after it count.
@@ -85,10 +88,10 @@ fn decided(
         }
     };
     if matches!(one, Side::Nobody) {
-        return finish(bye_to(other), Vec::new());
+        return finish(bye_to(other), false, Vec::new());
     }
     if matches!(other, Side::Nobody) {
-        return finish(bye_to(one), Vec::new());
+        return finish(bye_to(one), false, Vec::new());
     }
     let (Some(one_id), Some(other_id)) = (one.player_id(), other.player_id()) else {
         unreachable!("both sides are players here");
@@ -104,7 +107,7 @@ fn decided(
         let id = side.player_id().expect("a player");
         let won = played.iter().filter(|game| game.winner() == id).count() as u64;
         if won >= needed {
-            return finish(side.clone(), played);
+            return finish(side.clone(), true, played);
         }
     }
     let one_withdrawn = matches!(one, Side::Player(player) if player.withdrawn());
@@ -117,15 +120,15 @@ fn decided(
         } else {
             other
         };
-        return finish(later.clone(), played);
+        return finish(later.clone(), false, played);
     }
     if one_withdrawn {
-        return finish(other.clone(), played);
+        return finish(other.clone(), false, played);
     }
     if other_withdrawn {
-        return finish(one.clone(), played);
+        return finish(one.clone(), false, played);
     }
-    finish(Side::NotYetKnown, played)
+    finish(Side::NotYetKnown, false, played)
 }
 
 /// Every match of a knockout with `draw`, round by round, given its `players` in the competition's

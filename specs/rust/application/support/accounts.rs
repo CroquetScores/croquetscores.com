@@ -280,6 +280,7 @@ pub enum GamesSaid {
     Players(
         std::collections::HashSet<croquetscores_domain::tournaments::team_player::TeamPlayerId>,
     ),
+    Rounds(Vec<u64>),
 }
 
 // What the next team added is to be, where the scenario said: its name, its short name and the
@@ -316,6 +317,10 @@ pub struct CompetitionUpdateSaid {
     pub rounds: Option<f64>,
     pub tie_break: Option<String>,
     pub rules: Option<croquetscores_domain::tournaments::tournament::CompetitionRulesSaid>,
+    // A knockout's rounds by index, as an adding's are, since an update says some rounds and not
+    // others, and the draw is filled in around them.
+    pub places: Option<f64>,
+    pub round_best_of: std::collections::BTreeMap<usize, f64>,
 }
 
 // What the next update of a team's player is to say of them, where the scenario said: their name,
