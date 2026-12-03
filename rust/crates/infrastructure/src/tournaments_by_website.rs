@@ -13,7 +13,10 @@ use croquetscores_application::operations::tournaments::tournaments_of_website::
     TournamentOfWebsite, TournamentsByWebsite as Asked,
 };
 use croquetscores_domain::tournaments::value_objects::sport::Sport;
+use croquetscores_domain::tournaments::value_objects::tournament_filter::TournamentFilter;
 use croquetscores_domain::tournaments::value_objects::website::Website;
+
+use sqlx::AssertSqlSafe;
 
 use crate::unit_of_work::UnitOfWork;
 
@@ -51,24 +54,55 @@ type Row = (
     bool,
 );
 
-#[async_trait]
-impl Asked for TournamentsByWebsite {
-    async fn with_sports(&self) -> Result<Vec<TournamentOfWebsite>, Failure> {
-        // The days as text, since a day is what is kept.
-        let rows: Vec<Row> = sqlx::query_as(
-            "select t.tournament_id, t.name,
-                    to_char(t.starts, 'YYYY-MM-DD'), to_char(t.finishes, 'YYYY-MM-DD'),
-                    t.country, t.region, t.sport, t.address, t.national, t.international
-               from tournaments t
-              where not t.archived
-              order by t.starts, t.name",
-        )
-        .fetch_all(self.unit_of_work.connection()?.get())
-        .await?;
-        Ok(rows
-            .into_iter()
-            .map(
-                |(
+// The columns of a row of a list, the days as text, since a day is what is kept. The statements
+// that name them are built with `AssertSqlSafe`, since they are put together from these columns and
+// from the filter's conditions, which name only columns written here and bind every value.
+const COLUMNS: &str = "t.tournament_id, t.name,
+       to_char(t.starts, 'YYYY-MM-DD'), to_char(t.finishes, 'YYYY-MM-DD'),
+       t.country, t.region, t.sport, t.address, t.national, t.international";
+
+// What the filter narrows by, as conditions on the tournaments' table from the parameter numbered
+// `first` on, and the values to bind to them in order. Each is left out where nothing was chosen,
+// rather than written to match anything, so that the index on the website and the start is still
+// of use.
+fn narrowed_by(filter: &TournamentFilter, first: usize) -> (String, Vec<String>) {
+    let chosen = [
+        (
+            "country",
+            filter.country().map(|country| country.code().to_owned()),
+        ),
+        (
+            "region",
+            filter.region().map(|region| region.code().to_owned()),
+        ),
+        ("sport", filter.sport().map(|sport| sport.code().to_owned())),
+    ];
+    let mut conditions = String::new();
+    let mut values = Vec::new();
+    for (column, value) in chosen {
+        let Some(value) = value else { continue };
+        conditions.push_str(&format!(" and t.{column} = ${}", first + values.len()));
+        values.push(value);
+    }
+    (conditions, values)
+}
+
+fn listed(rows: Vec<Row>) -> Vec<TournamentOfWebsite> {
+    rows.into_iter()
+        .map(
+            |(
+                id,
+                name,
+                starts,
+                finishes,
+                country,
+                region,
+                sport,
+                address,
+                national,
+                international,
+            )| {
+                TournamentOfWebsite {
                     id,
                     name,
                     starts,
@@ -79,22 +113,53 @@ impl Asked for TournamentsByWebsite {
                     address,
                     national,
                     international,
-                )| {
-                    TournamentOfWebsite {
-                        id,
-                        name,
-                        starts,
-                        finishes,
-                        country,
-                        region,
-                        sport,
-                        address,
-                        national,
-                        international,
-                    }
-                },
-            )
-            .collect())
+                }
+            },
+        )
+        .collect()
+}
+
+#[async_trait]
+impl Asked for TournamentsByWebsite {
+    async fn with_sports(&self) -> Result<Vec<TournamentOfWebsite>, Failure> {
+        let rows: Vec<Row> = sqlx::query_as(AssertSqlSafe(format!(
+            "select {COLUMNS}
+               from tournaments t
+              where not t.archived
+              order by t.starts, t.name"
+        )))
+        .fetch_all(self.unit_of_work.connection()?.get())
+        .await?;
+        Ok(listed(rows))
+    }
+
+    async fn starting_between(
+        &self,
+        website: Website,
+        first: &str,
+        last: &str,
+        filter: &TournamentFilter,
+    ) -> Result<Vec<TournamentOfWebsite>, Failure> {
+        let (narrowed, values) = narrowed_by(filter, 4);
+        let sql = format!(
+            "select {COLUMNS}
+               from tournaments t
+              where t.website = $1 and not t.archived
+                and t.starts between $2::date and $3::date
+                {narrowed}
+              order by t.starts, t.name"
+        );
+        let mut query = sqlx::query_as(AssertSqlSafe(sql))
+            .bind(website.host())
+            .bind(first)
+            .bind(last);
+        for value in values {
+            query = query.bind(value);
+        }
+        let rows: Vec<Row> = query
+            .fetch_all(self.unit_of_work.connection()?.get())
+            .await?;
+        Ok(listed(rows))
     }
 
     async fn years_of(&self, website: Website, sport: Option<Sport>) -> Result<Vec<i32>, Failure> {
