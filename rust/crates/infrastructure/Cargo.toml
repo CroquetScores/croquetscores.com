@@ -415,6 +415,11 @@ path = "../../../specs/rust/application/operations/tournaments/move_competition.
 harness = false
 
 [[test]]
+name = "competitions_of_tournament"
+path = "../../../specs/rust/application/operations/tournaments/competitions_of_tournament.steps.rs"
+harness = false
+
+[[test]]
 name = "teams_of_tournament"
 path = "../../../specs/rust/application/operations/tournaments/teams_of_tournament.steps.rs"
 harness = false
