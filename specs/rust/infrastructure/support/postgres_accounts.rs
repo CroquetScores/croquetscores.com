@@ -82,6 +82,9 @@ use croquetscores_application::operations::tournaments::add_manager::{
     AddManagerHandler, AddManagerValidator,
 };
 use croquetscores_application::operations::tournaments::archive_tournament::ArchiveTournamentHandler;
+use croquetscores_application::operations::tournaments::change_commentary_title::{
+    ChangeCommentaryTitleHandler, ChangeCommentaryTitleValidator,
+};
 use croquetscores_application::operations::tournaments::create_tournament::{
     CreateTournamentHandler, CreateTournamentValidator,
 };
@@ -556,8 +559,12 @@ struct HeldAtOnce {
 
 #[async_trait]
 impl TournamentCommentaries for HeldAtOnce {
-    async fn taken(&self, tournament: &TournamentId) -> Result<CommentariesTaken, Failure> {
-        let taken = self.read_model.taken(tournament).await?;
+    async fn taken(
+        &self,
+        tournament: &TournamentId,
+        except: Option<&CommentaryId>,
+    ) -> Result<CommentariesTaken, Failure> {
+        let taken = self.read_model.taken(tournament, except).await?;
         let barrier = self.holding.lock().expect("the holding").clone();
         if let Some(barrier) = barrier {
             // A timeout is the expected end for the request that waits on the tournament's lock,
@@ -1166,6 +1173,10 @@ async fn the_applications_tournaments(world: &mut Accounts) {
         next: Arc::clone(&world.confirmations.address_finding.0),
     });
     let holding = Arc::clone(&world.commentaries.holding);
+    let listed = Arc::new(HeldAtOnce {
+        read_model: Arc::clone(&postgres.kept.commentaries),
+        holding,
+    });
     let mediator = a_mediator(world, &postgres);
     mediator
         .handle_command(CreateTournamentHandler::new(with.clone()))
@@ -1217,10 +1228,15 @@ async fn the_applications_tournaments(world: &mut Accounts) {
             Arc::clone(&with.tournaments),
             Arc::clone(&with.accounts),
             PostgresAccounts::commentaries(postgres.projecting()),
-            Arc::new(HeldAtOnce {
-                read_model: Arc::clone(&postgres.kept.commentaries),
-                holding,
-            }),
+            Arc::clone(&listed) as _,
+        ))
+        .expect("registered");
+    mediator
+        .handle_command(ChangeCommentaryTitleHandler::new(
+            Arc::clone(&with.tournaments),
+            Arc::clone(&with.accounts),
+            PostgresAccounts::commentaries(postgres.projecting()),
+            listed,
         ))
         .expect("registered");
     mediator
@@ -1238,5 +1254,8 @@ async fn the_applications_tournaments(world: &mut Accounts) {
         .expect("registered");
     validating
         .register_command(StartCommentaryValidator)
+        .expect("registered");
+    validating
+        .register_command(ChangeCommentaryTitleValidator)
         .expect("registered");
 }

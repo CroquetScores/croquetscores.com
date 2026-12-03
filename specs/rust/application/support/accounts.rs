@@ -187,6 +187,8 @@ pub struct Commentaries {
     // The startings waiting to be sent at once.
     pub starting:
         Vec<croquetscores_application::operations::tournaments::start_commentary::StartCommentary>,
+    // The changings of titles waiting to be sent at once, with them.
+    pub changing: Vec<croquetscores_application::operations::tournaments::change_commentary_title::ChangeCommentaryTitle>,
     // Waited at, once, by each of two requests sent at once, just after each has read what it
     // decides by: set while they are sent and nowhere else, so that the two are underway at the
     // same moment and not one done before the other begins.

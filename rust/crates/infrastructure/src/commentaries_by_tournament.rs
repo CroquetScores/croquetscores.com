@@ -11,7 +11,7 @@ use croquetscores_application::operations::tournaments::tournament_for_readers::
 use croquetscores_application::projection::Projection;
 use croquetscores_domain::events::Event;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
-use croquetscores_domain::tournaments::commentary::CommentariesTaken;
+use croquetscores_domain::tournaments::commentary::{CommentariesTaken, CommentaryId};
 use croquetscores_domain::tournaments::tournament::TournamentId;
 
 use crate::unit_of_work::UnitOfWork;
@@ -52,7 +52,18 @@ impl Projection<Event> for CommentariesByTournament {
         events: &[Event],
     ) -> Result<(), Failure> {
         for event in events {
-            if let Event::CommentaryStarted(started) = event {
+            if let Event::CommentaryTitleChanged(changed) = event {
+                // Set to what the event says, which is what the stream's last change leaves when
+                // the whole stream is given again in order. Its slug is kept, so that every link
+                // to it still finds it.
+                sqlx::query(
+                    "update commentaries_by_tournament set title = $2 where commentary_id = $1",
+                )
+                .bind(stream)
+                .bind(&changed.title)
+                .execute(self.unit_of_work.connection()?.get())
+                .await?;
+            } else if let Event::CommentaryStarted(started) = event {
                 // Never later than now, as a read model's moments never are, since an event can
                 // say anything. Safe to run twice: a commentary started again is the row it
                 // already has.
@@ -81,7 +92,11 @@ impl Projection<Event> for CommentariesByTournament {
 
 #[async_trait]
 impl TournamentCommentaries for CommentariesByTournament {
-    async fn taken(&self, tournament: &TournamentId) -> Result<CommentariesTaken, Failure> {
+    async fn taken(
+        &self,
+        tournament: &TournamentId,
+        except: Option<&CommentaryId>,
+    ) -> Result<CommentariesTaken, Failure> {
         let mut connection = self.unit_of_work.connection()?;
         // Held by a lock of the tournament's own until the request ends, taken before anything is
         // read, so that a second asking waits for the first's work to be kept and then reads what
@@ -91,9 +106,11 @@ impl TournamentCommentaries for CommentariesByTournament {
             .execute(connection.get())
             .await?;
         let rows: Vec<(String, String)> = sqlx::query_as(
-            "select title, slug from commentaries_by_tournament where tournament_id = $1",
+            "select title, slug from commentaries_by_tournament
+              where tournament_id = $1 and commentary_id is distinct from $2",
         )
         .bind(tournament.value())
+        .bind(except.map(CommentaryId::value))
         .fetch_all(connection.get())
         .await?;
         let (titles, slugs) = rows.into_iter().unzip();

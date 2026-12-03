@@ -3,7 +3,7 @@
 
 use async_trait::async_trait;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
-use croquetscores_domain::tournaments::commentary::CommentariesTaken;
+use croquetscores_domain::tournaments::commentary::{CommentariesTaken, CommentaryId};
 use croquetscores_domain::tournaments::tournament::TournamentId;
 
 use crate::failure::Failure;
@@ -35,10 +35,17 @@ pub trait TournamentCommentaries: Send + Sync + 'static {
     /// and not by a table as a fault. A lock of the request rather than of rows, since what it
     /// guards is a title nobody has yet, which no row holds.
     ///
+    /// Those of the commentary `except` are left out, where there is one, so that a commentary
+    /// changing its title is not told that its own is taken.
+    ///
     /// # Errors
     ///
     /// The read model's own failure.
-    async fn taken(&self, tournament: &TournamentId) -> Result<CommentariesTaken, Failure>;
+    async fn taken(
+        &self,
+        tournament: &TournamentId,
+        except: Option<&CommentaryId>,
+    ) -> Result<CommentariesTaken, Failure>;
 
     /// The tournament's commentaries, the most recently started first.
     ///

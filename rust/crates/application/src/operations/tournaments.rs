@@ -2,6 +2,7 @@
 
 pub mod add_manager;
 pub mod archive_tournament;
+pub mod change_commentary_title;
 pub mod create_tournament;
 pub mod delete_tournament;
 pub mod managers_of_tournament;

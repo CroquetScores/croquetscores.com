@@ -36,7 +36,7 @@ pub struct Commentaries {
     // The tournaments the scenario has named, by name.
     tournaments: Vec<(String, TournamentId)>,
     // Every commentary started, and its events, in the order they were started.
-    started: Vec<(CommentaryId, Vec<Event>)>,
+    started: Vec<(String, CommentaryId, Vec<Event>)>,
     // What the last looking for answered.
     found: Vec<CommentaryListed>,
     taken: Option<CommentariesTaken>,
@@ -119,13 +119,39 @@ async fn started(world: &mut Commentaries, title: String, name: String) {
     )
     .expect("an event");
     let id = CommentaryId::mint();
-    world.started.push((id.clone(), vec![event.clone()]));
+    world.started.push((title, id.clone(), vec![event.clone()]));
     world.project(id.value().to_owned(), 1, vec![event]).await;
+}
+
+// Named by the title it was started with, as a scenario goes on naming it.
+#[given(expr = "the title of {string} is changed to {string}")]
+async fn title_changed(world: &mut Commentaries, title: String, to: String) {
+    let event = Event::from_stored(
+        "commentary-title-changed",
+        &json!({
+            "createdBy": WRITER,
+            "occurredAt": world.moment(),
+            "title": to,
+        }),
+    )
+    .expect("an event");
+    let at = world
+        .started
+        .iter()
+        .position(|(started, _, _)| *started == title)
+        .unwrap_or_else(|| panic!("No commentary was started called {title}."));
+    let (_, id, events) = &mut world.started[at];
+    events.push(event.clone());
+    let (stream, first) = (
+        id.value().to_owned(),
+        u64::try_from(events.len()).expect("a count"),
+    );
+    world.project(stream, first, vec![event]).await;
 }
 
 #[when(expr = "every commentary's events are projected again")]
 async fn projected_again(world: &mut Commentaries) {
-    for (id, events) in world.started.clone() {
+    for (_, id, events) in world.started.clone() {
         world.project(id.value().to_owned(), 1, events).await;
     }
 }
@@ -146,16 +172,36 @@ async fn looked_for(world: &mut Commentaries, name: String) {
 
 #[when(expr = "the titles and slugs taken by the commentaries of {string} are looked for")]
 async fn taken_looked_for(world: &mut Commentaries, name: String) {
-    let tournament = world.tournament_called(&name);
-    let standing = world.standing().await;
-    let read_model = Arc::clone(&standing.read_model);
-    world.taken = Some(
-        standing
-            .unit_of_work
-            .in_transaction(|| async { read_model.taken(&tournament).await })
-            .await
-            .expect("looked for"),
-    );
+    world.look_for_taken(&name, None).await;
+}
+
+// As the commentary started with the title `title` asks, which is not told of its own.
+#[when(
+    expr = "the titles and slugs taken by the commentaries of {string} other than {string} are looked for"
+)]
+async fn taken_looked_for_by(world: &mut Commentaries, name: String, title: String) {
+    let asking = world
+        .started
+        .iter()
+        .find(|(started, _, _)| *started == title)
+        .map(|(_, id, _)| id.clone())
+        .unwrap_or_else(|| panic!("No commentary was started called {title}."));
+    world.look_for_taken(&name, Some(asking)).await;
+}
+
+impl Commentaries {
+    async fn look_for_taken(&mut self, name: &str, except: Option<CommentaryId>) {
+        let tournament = self.tournament_called(name);
+        let standing = self.standing().await;
+        let read_model = Arc::clone(&standing.read_model);
+        self.taken = Some(
+            standing
+                .unit_of_work
+                .in_transaction(|| async { read_model.taken(&tournament, except.as_ref()).await })
+                .await
+                .expect("looked for"),
+        );
+    }
 }
 
 fn found<'a>(world: &'a Commentaries, title: &str) -> &'a CommentaryListed {
@@ -212,6 +258,12 @@ fn found_last_changed(world: &mut Commentaries, title: String, moment: String) {
     assert_eq!(found(world, &title).changed_at.to_iso_string(), moment);
 }
 
+#[then(expr = "the first commentary found last changed at {string}")]
+fn first_found_last_changed(world: &mut Commentaries, moment: String) {
+    let first = world.found.first().expect("No commentary was found.");
+    assert_eq!(first.changed_at.to_iso_string(), moment);
+}
+
 #[then(expr = "the commentary {string} found last changed no later than now")]
 async fn found_last_changed_by_now(world: &mut Commentaries, title: String) {
     let at = found(world, &title).changed_at;
@@ -234,6 +286,20 @@ fn title_taken(world: &mut Commentaries, title: String) {
         "{:?}",
         world.taken
     );
+}
+
+#[then(expr = "the title {string} is not among those taken")]
+fn title_not_taken(world: &mut Commentaries, title: String) {
+    assert!(
+        !the_taken(world).titles.contains(&title),
+        "{:?}",
+        world.taken
+    );
+}
+
+#[then(expr = "the slug {string} is not among those taken")]
+fn slug_not_taken(world: &mut Commentaries, slug: String) {
+    assert!(!the_taken(world).slugs.contains(&slug), "{:?}", world.taken);
 }
 
 #[then(expr = "the slug {string} is among those taken")]

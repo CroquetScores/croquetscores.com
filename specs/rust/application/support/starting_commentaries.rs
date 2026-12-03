@@ -3,6 +3,8 @@
 // alone or two at once. Included by the steps of starting a commentary.
 use croquetscores_application::failure::Failure;
 use cucumber::{given, then, when};
+use futures::FutureExt as _;
+use futures::future::BoxFuture;
 
 use crate::accounts::{Accounts, code_of};
 
@@ -83,12 +85,6 @@ async fn answered_with_the_id(world: &mut Accounts, title: String) {
     assert_eq!(answered, world.commentary_in(&looking, &title).await);
 }
 
-#[then(expr = "the commentary {string} of {string} is found at {string}")]
-async fn found_at(world: &mut Accounts, title: String, name: String, slug: String) {
-    let commentary = world.commentary_called(&title, &name).await;
-    assert_eq!(commentary.slug().to_string(), slug);
-}
-
 // Two at once -------------------------------------------------------------------------------------
 
 // Asked for with another at once, each in a request of its own.
@@ -108,12 +104,24 @@ fn is_to_start(world: &mut Accounts, address: String, title: String, name: Strin
 #[when(expr = "both are asked for at once")]
 async fn both_at_once(world: &mut Accounts) {
     let starting = std::mem::take(&mut world.commentaries.starting);
-    assert_eq!(starting.len(), 2, "{} are waiting.", starting.len());
+    let changing = std::mem::take(&mut world.commentaries.changing);
+    assert_eq!(
+        starting.len() + changing.len(),
+        2,
+        "{} are waiting.",
+        starting.len() + changing.len()
+    );
     *world.commentaries.holding.lock().expect("the holding") =
         Some(std::sync::Arc::new(tokio::sync::Barrier::new(2)));
     let mediator = world.mediator();
-    let outcomes: Vec<Result<_, Failure>> =
-        futures::future::join_all(starting.into_iter().map(|command| mediator.send(command))).await;
+    let mut asking: Vec<BoxFuture<'_, Result<(), Failure>>> = Vec::new();
+    for command in starting {
+        asking.push(async move { mediator.send(command).await.map(|_| ()) }.boxed());
+    }
+    for command in changing {
+        asking.push(async move { mediator.send(command).await }.boxed());
+    }
+    let outcomes = futures::future::join_all(asking).await;
     *world.commentaries.holding.lock().expect("the holding") = None;
     world.outcomes = outcomes
         .iter()

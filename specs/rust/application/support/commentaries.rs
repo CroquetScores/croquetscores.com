@@ -107,6 +107,12 @@ async fn last_caused_by(world: &mut Accounts, title: String, name: String, addre
     );
 }
 
+#[then(expr = "the commentary {string} of {string} is found at {string}")]
+async fn found_at(world: &mut Accounts, title: String, name: String, slug: String) {
+    let commentary = world.commentary_called(&title, &name).await;
+    assert_eq!(commentary.slug().to_string(), slug);
+}
+
 // What the tournament's commentaries are afterwards -----------------------------------------------
 
 #[then(expr = "the tournament {string} has the commentary {string}")]
