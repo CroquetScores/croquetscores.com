@@ -210,6 +210,19 @@ async fn has_the_player(world: &mut Accounts, competition: String, name: String)
     world.competition_player_called(&competition, &name).await;
 }
 
+#[then(expr = "the competition {string} does not have the player {string}")]
+async fn does_not_have_the_player(world: &mut Accounts, competition: String, name: String) {
+    let player = world.tournament_player_called(&name).await;
+    assert!(
+        world
+            .competition_as_kept(&competition)
+            .await
+            .players()
+            .iter()
+            .all(|each| each.tournament_player() != &player)
+    );
+}
+
 #[then(expr = "the competition {string} has {int} player(s)")]
 async fn has_so_many_players(world: &mut Accounts, competition: String, count: usize) {
     assert_eq!(
