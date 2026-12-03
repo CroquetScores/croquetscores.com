@@ -11,6 +11,7 @@ use croquetscores_application::projection::Projection;
 use croquetscores_domain::events::Event;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::tournaments::tournament::TournamentId;
+use croquetscores_infrastructure::search_by_website::SearchByWebsite;
 use croquetscores_infrastructure::tournament_contents::TournamentContents;
 use croquetscores_infrastructure::tournaments::Tournaments;
 use croquetscores_infrastructure::tournaments_by_website::TournamentsByWebsite;
@@ -27,6 +28,7 @@ pub struct Standing {
     read_model: Arc<Tournaments>,
     by_website: Arc<TournamentsByWebsite>,
     pub contents: Arc<TournamentContents>,
+    pub search: Arc<SearchByWebsite>,
 }
 
 // Whoever manages, where nothing turns on it.
@@ -117,6 +119,8 @@ pub struct HeldTournaments {
     looked_for_every_website: bool,
     // Whether what is in each tournament is kept too, which only the features about it stand up.
     pub keeping_contents: bool,
+    // Whether the names a search finds are kept too, which only the features about them stand up.
+    pub keeping_search: bool,
     // What each player the scenario names is to be when they are added, as an event says it. Read
     // only by the steps of what is in a tournament, in support/kept_contents.rs, as are the two
     // below.
@@ -153,6 +157,7 @@ impl HeldTournaments {
                 read_model: Arc::new(Tournaments::new(Arc::clone(&unit_of_work))),
                 by_website: Arc::new(TournamentsByWebsite::new(Arc::clone(&unit_of_work))),
                 contents: Arc::new(TournamentContents::new(Arc::clone(&unit_of_work))),
+                search: Arc::new(SearchByWebsite::new(Arc::clone(&unit_of_work))),
                 unit_of_work,
                 database,
             });
@@ -174,15 +179,20 @@ impl HeldTournaments {
     // them.
     pub async fn project(&mut self, stream: String, first: u64, events: Vec<Event>) {
         let keeping_contents = self.keeping_contents;
+        let keeping_search = self.keeping_search;
         let standing = self.standing().await;
         let read_model = Arc::clone(&standing.read_model);
         let contents = Arc::clone(&standing.contents);
+        let search = Arc::clone(&standing.search);
         standing
             .unit_of_work
             .in_transaction(|| async {
                 read_model.project(&stream, first, &events).await?;
                 if keeping_contents {
                     contents.project(&stream, first, &events).await?;
+                }
+                if keeping_search {
+                    search.project(&stream, first, &events).await?;
                 }
                 Ok(())
             })
