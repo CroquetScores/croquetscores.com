@@ -1,8 +1,8 @@
 name: Delete closed pull request caches
 
 # A cache saved by a pull request's run can be read by that pull request and no
-# other (see rust.yml), so once it is closed its caches are only taking up the
-# room the repository is allowed for them.
+# other, so once it is closed its caches are only taking up the room the
+# repository is allowed for them.
 #
 # Every closed pull request's caches are deleted, and not only those of the one
 # that has just closed. A run still going when its pull request is merged saves

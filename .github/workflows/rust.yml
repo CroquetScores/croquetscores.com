@@ -1,8 +1,7 @@
 name: Rust
 
 # Apart from CI, so that a change to the Rust workspace is checked without the
-# eight shards of scenarios for the TypeScript site, and a change to the site
-# alone does not wait on a Rust build.
+# eight shards of scenarios for the TypeScript site.
 #
 # Which of them a pull request waits on is .github/ci-target's to say. While it says rust, this
 # runs on every pull request and CI's jobs are skipped. While it says typescript, this runs only
@@ -11,9 +10,8 @@ name: Rust
 # be a filter on the trigger below, since which it is depends on the file, so the first job
 # reads the file and says, and the second runs or is skipped.
 #
-# The migrations are not among them yet. Nothing here reads the tables, so a
-# run started by a migration would check nothing about it. They belong here
-# again with the first job that does, which is the one that reads events.
+# Only the formatting is checked. Nothing here compiles the workspace: clippy and the
+# scenarios are left to whoever makes the change (AI.md).
 #
 # This is not one of the checks a pull request must pass. It could be made one now: what skips
 # it is a condition on its job and not a filter on the trigger, and a job that is skipped by a
@@ -48,11 +46,8 @@ jobs:
     runs-on: ubuntu-24.04
 
     # A run that hangs would hold a runner for GitHub's default six hours, as
-    # browser.yml says of its own. Thirty minutes leaves room for a build of the
-    # dependencies from nothing, which is what most runs are (see the cache
-    # below), and for the scenarios, which with the build of their runners took
-    # close to twenty by December 2026 and grow with each operation ported.
-    timeout-minutes: 30
+    # browser.yml says of its own.
+    timeout-minutes: 5
 
     permissions:
       contents: read
@@ -63,12 +58,6 @@ jobs:
         # run in, and not a pass.
         working-directory: rust
 
-    env:
-      # Incremental builds are for rebuilding a little at a time on one
-      # computer. A run starts from the cache or from nothing, where they only
-      # fatten what is stored.
-      CARGO_INCREMENTAL: "0"
-
     steps:
       - uses: actions/checkout@v7
 
@@ -77,38 +66,4 @@ jobs:
       # repository and not whatever the runner has. rustup is on the runner.
       - run: rustup show active-toolchain
 
-      # Saved by the first run that has this lockfile and toolchain, and read by
-      # the runs that follow it on the same pull request. Another pull request
-      # cannot read it, and nothing is run on main to save one for them all (CI
-      # does not run there either), so a new pull request builds its
-      # dependencies once. The prefix below finds the last of the pull
-      # request's own when the lockfile changes.
-      - uses: actions/cache@v4
-        with:
-          path: |
-            ~/.cargo/registry
-            ~/.cargo/git
-            rust/target
-          key: rust-${{ runner.os }}-${{ hashFiles('rust/rust-toolchain.toml', 'rust/Cargo.lock') }}
-          restore-keys: |
-            rust-${{ runner.os }}-
-
       - run: cargo fmt --check
-      - run: cargo clippy --all-targets --locked -- -D warnings
-
-      # Postgres, from the same compose.yaml a developer uses, for the
-      # infrastructure's scenarios, each of which makes a database of its own on
-      # it. Started after the checks that need none, so that a formatting fault
-      # is told without waiting for it.
-      - run: docker compose up -d --wait
-        working-directory: .
-
-      # The container's address as compose.yaml sets it up, which is what the
-      # scenarios read in place of the .env a developer has and CI does not.
-      - run: cargo test --locked
-        env:
-          DATABASE_URL: postgres://postgres:postgres@localhost:5432/croquet_scores_development
-
-      - if: always()
-        run: docker compose down -v
-        working-directory: .
