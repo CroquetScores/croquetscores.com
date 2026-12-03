@@ -8,6 +8,7 @@ use std::sync::Arc;
 
 use croquetscores_application::operations::tournaments::add_manager_note::AddManagerNote;
 use croquetscores_application::operations::tournaments::delete_manager_note::DeleteManagerNote;
+use croquetscores_application::operations::tournaments::edit_manager_note::EditManagerNote;
 use croquetscores_application::operations::tournaments::manager_note_operations::ManagerNoteHeading;
 use croquetscores_domain::tournaments::manager_note::{ManagerNote, ManagerNoteId};
 use croquetscores_domain::tournaments::tournament::TournamentId;
@@ -138,6 +139,31 @@ async fn has_deleted_the_manager_note(
     )
     .expect("a deleting");
     world.mediator().send(command).await.expect("deleted");
+}
+
+// Sent as the scenario's own requests are, and not refused, saying what the scenario said the next
+// note is to say.
+#[given(expr = "{string} has edited the manager note {string} of {string} to {string}")]
+async fn has_edited_the_manager_note(
+    world: &mut Accounts,
+    address: String,
+    title: String,
+    name: String,
+    to: String,
+) {
+    let account = world.account_id_for(&address);
+    let tournament = world.tournament_named(&name);
+    let id = world.manager_note_in(&tournament, &title).await;
+    let command = EditManagerNote::new(
+        account.value(),
+        tournament.value(),
+        id.value(),
+        &to,
+        &world.manager_notes.saying,
+        Some(world.moment()),
+    )
+    .expect("an editing");
+    world.mediator().send(command).await.expect("edited");
 }
 
 // What the tournament's notes are afterwards -----------------------------------------------------
