@@ -27,6 +27,7 @@ pub mod manager_note_operations;
 pub mod manager_note_to_edit;
 pub mod manager_notes_of_tournament;
 pub mod managers_of_tournament;
+pub mod move_competition;
 pub mod move_team;
 pub mod move_team_player;
 pub mod players_of_team;
