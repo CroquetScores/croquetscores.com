@@ -248,6 +248,12 @@ pub struct Tournaments {
     pub managers_listed: Option<
         croquetscores_application::operations::tournaments::managers_of_tournament::ManagersListed,
     >,
+    // What the last listing of a tournament's scorers answered.
+    pub scorers_listed: Option<
+        Vec<
+            croquetscores_application::operations::tournaments::scorers_of_tournament::ListedScorer,
+        >,
+    >,
     pub website: Option<String>,
     pub says: std::collections::BTreeMap<String, String>,
     // What the last creating answered.

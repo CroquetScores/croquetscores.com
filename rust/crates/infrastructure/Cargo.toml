@@ -330,6 +330,11 @@ path = "../../../specs/rust/application/operations/tournaments/start_commentary.
 harness = false
 
 [[test]]
+name = "scorers_of_tournament"
+path = "../../../specs/rust/application/operations/tournaments/scorers_of_tournament.steps.rs"
+harness = false
+
+[[test]]
 name = "update_tournament"
 path = "../../../specs/rust/application/operations/tournaments/update_tournament.steps.rs"
 harness = false

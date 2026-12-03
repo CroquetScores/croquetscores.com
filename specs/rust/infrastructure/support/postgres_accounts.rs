@@ -103,6 +103,7 @@ use croquetscores_application::operations::tournaments::managers_of_tournament::
 use croquetscores_application::operations::tournaments::remove_manager::RemoveManagerHandler;
 use croquetscores_application::operations::tournaments::remove_scorer::RemoveScorerHandler;
 use croquetscores_application::operations::tournaments::restore_tournament::RestoreTournamentHandler;
+use croquetscores_application::operations::tournaments::scorers_of_tournament::ScorersOfTournamentHandler;
 use croquetscores_application::operations::tournaments::start_commentary::{
     StartCommentaryHandler, StartCommentaryValidator,
 };
@@ -1287,6 +1288,12 @@ async fn the_applications_tournaments(world: &mut Accounts) {
             Arc::clone(&with.accounts),
             PostgresAccounts::commentaries(postgres.projecting()),
             listed,
+        ))
+        .expect("registered");
+    mediator
+        .handle_query(ScorersOfTournamentHandler::new(
+            Arc::clone(&with.tournaments),
+            Arc::clone(&with.accounts),
         ))
         .expect("registered");
     mediator
