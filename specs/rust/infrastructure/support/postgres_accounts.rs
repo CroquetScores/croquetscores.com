@@ -124,6 +124,7 @@ use croquetscores_application::operations::tournaments::tournament_operations::T
 use croquetscores_application::operations::tournaments::update_tournament::{
     UpdateTournamentHandler, UpdateTournamentValidator,
 };
+use croquetscores_application::operations::tournaments::what_a_key_may_do_in_tournament::WhatAKeyMayDoInTournamentHandler;
 use croquetscores_application::operations::world_rankings::tournaments_in_unlisted_countries::TournamentsInUnlistedCountriesHandler;
 use croquetscores_application::password_hasher::{PasswordCheck, PasswordHasher};
 use croquetscores_application::projecting_event_store::ProjectingEventStore;
@@ -1435,5 +1436,42 @@ async fn the_applications_tournaments(world: &mut Accounts) {
         .expect("registered");
     validating
         .register_command(ChangeCommentaryTitleValidator)
+        .expect("registered");
+}
+
+// The application's tournaments, with making and revoking keys beside them in the one mediator, and
+// asking what a key may do in a tournament: the key known as every request an app makes knows it,
+// from the accounts by API key, and the part its account has asked of the tournaments by account.
+#[given(expr = "the application's tournaments and API keys")]
+async fn the_applications_tournaments_and_api_keys(world: &mut Accounts) {
+    the_applications_tournaments(world).await;
+    let postgres = stood_up(world).await;
+    let mediator = mediator(world, "making a key");
+    mediator
+        .handle_command(CreateApiKeyHandler::new(
+            PostgresAccounts::accounts(postgres.projecting()),
+            Arc::new(CryptoApiKeys),
+        ))
+        .expect("registered");
+    mediator
+        .handle_command(RevokeApiKeyHandler::new(PostgresAccounts::accounts(
+            postgres.projecting(),
+        )))
+        .expect("registered");
+    mediator
+        .handle_query(WhatAKeyMayDoInTournamentHandler::new(
+            IdentifyApiKeyHandler::new(
+                Arc::clone(&postgres.kept.by_api_key) as _,
+                Arc::new(CryptoApiKeys),
+            ),
+            Arc::clone(&postgres.kept.tournaments_by_account) as _,
+        ))
+        .expect("registered");
+    let validating = validation(world, "making a key");
+    validating
+        .register_command(CreateApiKeyValidator)
+        .expect("registered");
+    validating
+        .register_command(RevokeApiKeyValidator)
         .expect("registered");
 }

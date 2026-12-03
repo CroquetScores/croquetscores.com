@@ -294,6 +294,13 @@ pub struct Tournaments {
             croquetscores_application::operations::tournaments::scorers_of_tournament::ListedScorer,
         >,
     >,
+    // What the last asking what a key may do in a tournament answered: nothing, where the key does
+    // not work.
+    pub key_may_do: Option<
+        Option<
+            croquetscores_application::operations::tournaments::what_a_key_may_do_in_tournament::WhatAKeyMayDo,
+        >,
+    >,
     pub website: Option<String>,
     pub says: std::collections::BTreeMap<String, String>,
     // What the last creating answered.
