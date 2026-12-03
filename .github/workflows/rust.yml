@@ -105,14 +105,21 @@ jobs:
       # collide, since target/ is far too large to hand on. The list is sorted so that every
       # shard reads the same order and no binary is run twice or left out.
       - name: Build the scenarios
+        # pipefail, which the runner's default shell does not set: without it a build that fails
+        # part-way passes here, and the shards run what little was built and pass too.
         run: |
+          set -euo pipefail
           mkdir test-binaries
           cargo test --locked --no-run --message-format=json \
             | jq -r 'select(.profile.test == true and .executable != null) | .executable' \
             | sort \
             | while read -r binary; do cp "$binary" test-binaries/; done
-          ls test-binaries | sort > test-binaries/LIST
-          wc -l test-binaries/LIST
+          # Made from the names copied, before the list exists, so that the list is not in it.
+          ls test-binaries | sort > LIST
+          mv LIST test-binaries/LIST
+          wc -l < test-binaries/LIST
+          # A list of nothing would have every shard pass having run nothing.
+          test "$(wc -l < test-binaries/LIST)" -gt 0
 
       - uses: actions/upload-artifact@v4
         with:
@@ -168,12 +175,15 @@ jobs:
           SHARD: ${{ matrix.shard }}
         run: |
           failed=0
+          ran=0
           for binary in $(awk -v shard="$SHARD" '(NR - 1) % 8 == shard - 1' test-binaries/LIST); do
             echo "::group::$binary"
             chmod +x "test-binaries/$binary"
             "test-binaries/$binary" || { echo "::error::$binary failed"; failed=1; }
             echo "::endgroup::"
+            ran=$((ran + 1))
           done
+          echo "Ran $ran binaries."
           exit "$failed"
 
       - if: always()
