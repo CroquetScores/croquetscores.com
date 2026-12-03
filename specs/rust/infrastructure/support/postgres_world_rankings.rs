@@ -12,8 +12,11 @@ use croquetscores_application::error_log::ErrorLog;
 use croquetscores_application::failure::Failure;
 use croquetscores_application::operations::world_rankings::import_world_ranking_players::ImportWorldRankingPlayersHandler;
 use croquetscores_application::operations::world_rankings::importing_world_ranking_players::ImportParts;
+use croquetscores_application::operations::world_rankings::refresh_world_ranking_player_names::RefreshWorldRankingPlayerNamesHandler;
 use croquetscores_application::transactions::Transactions;
-use croquetscores_application::world_ranking_lists::WorldRankingSport;
+use croquetscores_application::world_ranking_lists::{
+    ListedPlayer, WorldRankingLists, WorldRankingSport,
+};
 use croquetscores_infrastructure::postgres_world_ranking_players::PostgresWorldRankingPlayers;
 use cucumber::given;
 use serde_json::Value;
@@ -91,6 +94,35 @@ impl EmailQueue for RefusingQueue {
     }
 }
 
+// The reading of the lists, failing as the site itself fails while the scenario says it is broken,
+// and reading as it did before once it is mended.
+struct BreakableLists {
+    lists: Arc<dyn WorldRankingLists>,
+    broken: Arc<AtomicBool>,
+}
+
+impl BreakableLists {
+    fn check(&self) -> Result<(), Failure> {
+        if self.broken.load(Ordering::SeqCst) {
+            return Err("The reading broke.".into());
+        }
+        Ok(())
+    }
+}
+
+#[async_trait]
+impl WorldRankingLists for BreakableLists {
+    async fn association_croquet_players(&self) -> Result<Vec<ListedPlayer>, Failure> {
+        self.check()?;
+        self.lists.association_croquet_players().await
+    }
+
+    async fn golf_croquet_players(&self) -> Result<Vec<ListedPlayer>, Failure> {
+        self.check()?;
+        self.lists.golf_croquet_players().await
+    }
+}
+
 // The players kept, read back as the scenarios ask, once the scenario has said where the
 // administrator is.
 fn keeping_the_players(world: &mut Accounts, postgres: &PostgresAccounts) {
@@ -107,14 +139,17 @@ async fn the_administrator_of_the_site_is_at(world: &mut Accounts, address: Stri
     keeping_the_players(world, &postgres);
     let parts = ImportParts {
         // Stood up before this, by the scenario's Background, which is what the import reads.
-        lists: Arc::clone(
-            &world
-                .world_rankings
-                .lists
-                .as_ref()
-                .expect("There is no fake of the world rankings.")
-                .0,
-        ),
+        lists: Arc::new(BreakableLists {
+            lists: Arc::clone(
+                &world
+                    .world_rankings
+                    .lists
+                    .as_ref()
+                    .expect("There is no fake of the world rankings.")
+                    .0,
+            ),
+            broken: Arc::clone(&world.world_rankings.reading_broken),
+        }),
         players: Arc::new(PostgresWorldRankingPlayers::new(Arc::clone(
             &postgres.kept.unit_of_work,
         ))),
@@ -128,9 +163,12 @@ async fn the_administrator_of_the_site_is_at(world: &mut Accounts, address: Stri
     };
     let importing = ImportWorldRankingPlayersHandler::new(
         PostgresAccounts::accounts(postgres.projecting()),
-        parts,
+        parts.clone(),
     );
-    mediator(world, "importing the world ranking players")
-        .handle_command(importing)
+    let mediator = mediator(world, "importing the world ranking players");
+    mediator.handle_command(importing).expect("registered");
+    // The refresh of one sport's names is made of the same parts, as an import is.
+    mediator
+        .handle_command(RefreshWorldRankingPlayerNamesHandler::new(parts))
         .expect("registered");
 }

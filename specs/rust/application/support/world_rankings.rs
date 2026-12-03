@@ -5,6 +5,7 @@
 // (specs/rust/infrastructure/support/world_ranking_site.rs). Included by the steps of every feature
 // about the world rankings.
 use std::sync::Arc;
+use std::sync::atomic::Ordering;
 
 use croquetscores_application::world_ranking_lists::WorldRankingSport;
 use cucumber::{given, then};
@@ -130,6 +131,16 @@ fn the_rankings_answer_with_a_failure(world: &mut Accounts, sport: String) {
         .answers(sport_called(&sport), ListAnswer::Failure);
 }
 
+// As it was before a scenario had it answer with a failure.
+#[given(
+    regex = r"^the world rankings answer the (association croquet|golf croquet) list with the list$"
+)]
+fn the_rankings_answer_with_the_list(world: &mut Accounts, sport: String) {
+    world
+        .rankings()
+        .answers(sport_called(&sport), ListAnswer::List);
+}
+
 #[given(
     regex = r"^the world rankings answer the (association croquet|golf croquet) list only after the reading has stopped waiting$"
 )]
@@ -150,6 +161,48 @@ fn the_rankings_cannot_be_reached(world: &mut Accounts) {
 #[then(expr = "nothing was asked of the world rankings")]
 fn nothing_was_asked(world: &mut Accounts) {
     assert_eq!(world.rankings().asked(), Vec::<String>::new());
+}
+
+// Read from the stand-in, as above, and by the path the list is served at, since another sport's
+// list is served at another.
+#[then(regex = r"^the (association croquet|golf croquet) list was not asked for$")]
+fn the_list_was_not_asked_for(world: &mut Accounts, sport: String) {
+    let rankings = world.rankings();
+    let path = rankings.path_of(sport_called(&sport));
+    assert!(
+        !rankings.asked().contains(&path),
+        "Asked for {:?}.",
+        rankings.asked()
+    );
+}
+
+#[then(regex = r"^the (association croquet|golf croquet) list was asked for once$")]
+fn the_list_was_asked_for_once(world: &mut Accounts, sport: String) {
+    let rankings = world.rankings();
+    let path = rankings.path_of(sport_called(&sport));
+    let asked = rankings.asked();
+    assert_eq!(
+        asked.iter().filter(|each| **each == path).count(),
+        1,
+        "Asked for {asked:?}."
+    );
+}
+
+// The reading failing as the site itself fails, which is not a list refused.
+#[given(expr = "the reading of the rankings' lists breaks")]
+fn the_reading_breaks(world: &mut Accounts) {
+    world
+        .world_rankings
+        .reading_broken
+        .store(true, Ordering::SeqCst);
+}
+
+#[given(expr = "the reading of the rankings' lists is mended")]
+fn the_reading_is_mended(world: &mut Accounts) {
+    world
+        .world_rankings
+        .reading_broken
+        .store(false, Ordering::SeqCst);
 }
 
 // The players kept ---------------------------------------------------------------------------------

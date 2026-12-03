@@ -332,6 +332,9 @@ pub struct WorldRankings {
     // Whether the queue refuses what the import gives it, as an administrator who cannot be
     // reached would.
     pub queue_refusing: Arc<AtomicBool>,
+    // Whether the reading of the lists fails as the site itself fails, which is not a list refused:
+    // what a broken connection to the database or a mistake in the code would do.
+    pub reading_broken: Arc<AtomicBool>,
 }
 
 // A breached password check that knows what the scenario tells it, and remembers what it was asked,

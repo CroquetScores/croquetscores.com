@@ -40,6 +40,11 @@ path = "../../../specs/rust/application/operations/world_rankings/import_world_r
 harness = false
 
 [[test]]
+name = "refresh_world_ranking_player_names"
+path = "../../../specs/rust/application/operations/world_rankings/refresh_world_ranking_player_names.steps.rs"
+harness = false
+
+[[test]]
 name = "postgres_world_ranking_players"
 path = "../../../specs/rust/infrastructure/postgres_world_ranking_players.steps.rs"
 harness = false
