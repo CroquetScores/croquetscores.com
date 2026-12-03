@@ -69,7 +69,7 @@ impl CommandValidator for RevokeApiKeyValidator {
             Ok(_) => Vec::new(),
             Err(failure) => vec![BrokenRule {
                 code: failure.code(),
-                fields: vec!["keyId"],
+                fields: vec!["keyId".into()],
             }],
         }
     }

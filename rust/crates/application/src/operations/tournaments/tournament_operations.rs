@@ -458,7 +458,7 @@ fn broken_as<T>(field: &'static str, made: Result<T, &'static str>) -> Vec<Broke
         Ok(_) => Vec::new(),
         Err(code) => vec![BrokenRule {
             code,
-            fields: vec![field],
+            fields: vec![field.into()],
         }],
     }
 }
@@ -495,7 +495,7 @@ pub fn broken_by_tournament(
     if Countries::there_are().find(&request.country).is_none() {
         broken.push(BrokenRule {
             code: no_such_country,
-            fields: vec!["country"],
+            fields: vec!["country".into()],
         });
     }
     if let Some(subtitle) = &request.subtitle {

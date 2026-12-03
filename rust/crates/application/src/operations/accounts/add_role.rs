@@ -76,7 +76,7 @@ impl CommandValidator for AddRoleValidator {
             Ok(_) => Vec::new(),
             Err(broken) => vec![BrokenRule {
                 code: broken.code().as_str(),
-                fields: vec!["emailAddress"],
+                fields: vec!["emailAddress".into()],
             }],
         }
     }

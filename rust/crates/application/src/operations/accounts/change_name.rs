@@ -72,7 +72,7 @@ impl CommandValidator for ChangeNameValidator {
             Ok(_) => Vec::new(),
             Err(broken) => vec![BrokenRule {
                 code: broken.code().as_str(),
-                fields: vec!["name"],
+                fields: vec!["name".into()],
             }],
         }
     }

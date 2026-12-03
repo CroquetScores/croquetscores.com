@@ -94,19 +94,19 @@ impl CommandValidator for CreateApiKeyValidator {
         if let Err(failure) = ApiKeyLabel::from(&command.label) {
             broken.push(BrokenRule {
                 code: failure.code().as_str(),
-                fields: vec!["label"],
+                fields: vec!["label".into()],
             });
         }
         if let Err(failure) = ApiKeyScope::from(&command.scope) {
             broken.push(BrokenRule {
                 code: failure.code().as_str(),
-                fields: vec!["scope"],
+                fields: vec!["scope".into()],
             });
         }
         if let Some(Err(failure)) = command.tournament.as_deref().map(TournamentId::read) {
             broken.push(BrokenRule {
                 code: failure.code(),
-                fields: vec!["tournament"],
+                fields: vec!["tournament".into()],
             });
         }
         broken

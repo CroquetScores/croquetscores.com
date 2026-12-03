@@ -79,14 +79,14 @@ impl CommandValidator for ChangeApiKeyLimitsValidator {
         if let Err(failure) = ApiKeyId::read(&command.key_id) {
             return vec![BrokenRule {
                 code: failure.code(),
-                fields: vec!["keyId"],
+                fields: vec!["keyId".into()],
             }];
         }
         match ApiKeyLimits::from(command.per_minute, command.per_day) {
             Ok(_) => Vec::new(),
             Err(failure) => vec![BrokenRule {
                 code: failure.code().as_str(),
-                fields: vec!["limits"],
+                fields: vec!["limits".into()],
             }],
         }
     }

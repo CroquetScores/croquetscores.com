@@ -25,7 +25,7 @@ pub async fn unless_breached(
     {
         return Err(Box::new(request_invalid(vec![BrokenRule {
             code: "Password.Breached",
-            fields: vec!["password"],
+            fields: vec!["password".into()],
         }])));
     }
     Ok(())

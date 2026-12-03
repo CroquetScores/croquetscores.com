@@ -114,7 +114,7 @@ impl CommandValidator for SetNewPasswordValidator {
         match Password::from(&command.password) {
             Err(failure) => vec![BrokenRule {
                 code: failure.code().as_str(),
-                fields: vec!["password"],
+                fields: vec!["password".into()],
             }],
             // Asked only once the password itself is sound: told both that it is too short and
             // that it was typed differently, a reader has two messages about one piece of typing,
@@ -123,7 +123,7 @@ impl CommandValidator for SetNewPasswordValidator {
             Ok(password) if password.reveal() != trim(&command.password_confirmation) => {
                 vec![BrokenRule {
                     code: "Password.ConfirmationDiffers",
-                    fields: vec!["passwordConfirmation"],
+                    fields: vec!["passwordConfirmation".into()],
                 }]
             }
             Ok(_) => Vec::new(),

@@ -525,7 +525,13 @@ fn no_other_rule_broken(world: &mut Requests) {
 
 #[then(expr = "it reads the field {string}")]
 fn it_reads_the_field(world: &mut Requests, field: String) {
-    assert!(world.current_rule().fields.contains(&field.as_str()));
+    assert!(
+        world
+            .current_rule()
+            .fields
+            .iter()
+            .any(|read| *read == field)
+    );
     world.fields_named += 1;
 }
 

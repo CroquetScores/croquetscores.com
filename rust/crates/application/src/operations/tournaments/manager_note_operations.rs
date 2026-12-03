@@ -26,13 +26,13 @@ pub fn broken_by_manager_note(title: &str, description: &str) -> Vec<BrokenRule>
     if let Err(rule) = ManagerNoteTitle::from(title) {
         broken.push(BrokenRule {
             code: rule.code().as_str(),
-            fields: vec!["title"],
+            fields: vec!["title".into()],
         });
     }
     if let Err(rule) = ManagerNoteDescription::from(description) {
         broken.push(BrokenRule {
             code: rule.code().as_str(),
-            fields: vec!["description"],
+            fields: vec!["description".into()],
         });
     }
     broken
