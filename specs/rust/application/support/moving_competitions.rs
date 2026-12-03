@@ -4,7 +4,8 @@
 // about, and the tournament's competitions in their order, read back from where the tournament is
 // kept. The way to move, where the scenario writes it, is moving a team's step, in
 // support/moving_teams.rs, and the competition a request asks about is found as correcting one
-// finds it, in support/updating_competitions.rs. Included by the steps of moving a competition.
+// finds it, in support/updating_competitions.rs. Included by the steps of moving a competition, and
+// of listing competitions, which puts them in order first.
 use croquetscores_application::operations::tournaments::move_competition::MoveCompetition;
 use cucumber::{given, then, when};
 

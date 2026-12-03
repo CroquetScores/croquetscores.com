@@ -19,6 +19,7 @@ pub mod archive_tournament;
 pub mod change_commentary_title;
 pub mod change_player_world_ranking_name;
 pub mod change_team_player_world_ranking_name;
+pub mod competitions_of_tournament;
 pub mod create_tournament;
 pub mod delete_manager_note;
 pub mod delete_tournament;
