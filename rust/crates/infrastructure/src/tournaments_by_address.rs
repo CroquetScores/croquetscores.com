@@ -217,10 +217,17 @@ impl TournamentAddresses for TournamentsByAddress {
         .bind(address)
         .fetch_optional(self.unit_of_work.connection()?.get())
         .await?;
-        Ok(found
-            .map(|id| TournamentId::read(&id))
+        found
+            .map(|id| {
+                TournamentId::read(&id).map_err(|failure| -> Failure {
+                    format!(
+                        "The tournament at {address} is held as {id}, which is not a tournament's id: {}.",
+                        failure.code()
+                    )
+                    .into()
+                })
+            })
             .transpose()
-            .map_err(|failure| failure.code())?)
     }
 
     async fn taken_in(
