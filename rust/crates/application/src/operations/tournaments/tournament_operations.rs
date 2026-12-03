@@ -5,7 +5,7 @@ use std::collections::HashSet;
 use std::sync::Arc;
 
 use async_trait::async_trait;
-use croquetscores_domain::accounts::account::{AccountId, AccountState};
+use croquetscores_domain::accounts::account::{Account, AccountId, AccountState};
 use croquetscores_domain::accounts::asker::Asker;
 use croquetscores_domain::accounts::value_objects::email_address::EmailAddress;
 use croquetscores_domain::events::Event;
@@ -181,6 +181,77 @@ pub fn refuse_unless_it_may_be_changed(tournament: &Tournament, by: &Asker) -> R
         return Err(TournamentError::Archived.code().into());
     }
     Ok(())
+}
+
+/// The tournament `written`, once `account` is known to be asking and to manage it, or to write to
+/// its managers as an administrator or a world ranking officer of its sport does.
+#[derive(Debug)]
+pub struct ManagedOrWrittenTo {
+    /// Who asks.
+    pub by: Asker,
+    /// The tournament.
+    pub tournament: Tournament,
+    /// Whether it may change the tournament's managers, as a manager and an administrator may
+    /// while the tournament is not archived: an archived tournament can only be restored.
+    pub may_change: bool,
+    /// Whether it may write to the managers, as an administrator and a world ranking officer of
+    /// the tournament's sport may.
+    pub may_write: bool,
+}
+
+/// The tournament `written`, and what `account` may do with its managers, once it is known to be
+/// asking and to manage it or write to its managers: refused as a manager's list is otherwise.
+///
+/// # Errors
+///
+/// As `asked_by` and `tournament_for`, with `no_such_tournament` for a tournament there is not, and
+/// `Tournament.NotAManager` for anybody else.
+pub async fn managed_or_written_to_by<E: EventStore<Event = Event>>(
+    tournaments: &AggregateRepository<TournamentState, E>,
+    accounts: &AggregateRepository<AccountState, E>,
+    account: &str,
+    written: &str,
+    no_such_tournament: &'static str,
+) -> Result<ManagedOrWrittenTo, Failure> {
+    let by = asked_by(accounts, account).await?;
+    let tournament = tournament_for(tournaments, written, no_such_tournament).await?;
+    let may_change = tournament.may_manage(&by) && !tournament.archived();
+    let may_write = tournament.may_write_to_managers(&by);
+    if !tournament.may_manage(&by) && !may_write {
+        return Err(Box::new(Refused::new(
+            TournamentError::NotAManager.code(),
+            "Only a manager of the tournament, an administrator or a world ranking officer of its sport can ask for this.",
+        )));
+    }
+    Ok(ManagedOrWrittenTo {
+        by,
+        tournament,
+        may_change,
+        may_write,
+    })
+}
+
+/// Each of `ids` with its account, in the order given. A forgotten account is left out, since no
+/// list answers one unless it is expressly asked to, and its name could not be read in any case;
+/// so is one with no events, which there is nothing to answer of. One never confirmed has no name
+/// to answer it by, which is for whoever lists them to leave out.
+///
+/// # Errors
+///
+/// Where accounts are kept's own failure.
+pub async fn accounts_of<E: EventStore<Event = Event>>(
+    accounts: &AggregateRepository<AccountState, E>,
+    ids: &[AccountId],
+) -> Result<Vec<Account>, Failure> {
+    let mut found = Vec::with_capacity(ids.len());
+    for id in ids {
+        if let Some(account) = accounts.load(id).await?
+            && !account.forgotten()
+        {
+            found.push(account);
+        }
+    }
+    Ok(found)
 }
 
 /// The account at `written`, an email address as it was typed, where it can be given a part in a

@@ -41,6 +41,16 @@ impl Tournament {
         self.manages(by.account()) || by.is_administrator()
     }
 
+    /// Whether `by` may write to its managers, and so read who they are: an account asking as an
+    /// administrator, or as a world ranking officer of a sport ranked across the world that it
+    /// holds the role for, as for its players' world ranking names. Whether it may also be one of
+    /// the managers is `may_manage`'s; this lets an officer see them, and change none.
+    #[must_use]
+    pub fn may_write_to_managers(&self, by: &Asker) -> bool {
+        by.is_administrator()
+            || (self.sport().has_world_rankings() && by.looks_after(self.sport().code()))
+    }
+
     /// That `account` is a manager of the tournament. A scorer made one is no longer a scorer,
     /// since a manager can do everything a scorer can. Making a manager of a manager records
     /// nothing.
