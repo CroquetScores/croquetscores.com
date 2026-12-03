@@ -2,6 +2,8 @@
 //! across the sites. The application names what it asks; the infrastructure keeps the answer.
 
 use async_trait::async_trait;
+use croquetscores_domain::tournaments::value_objects::sport::Sport;
+use croquetscores_domain::tournaments::value_objects::website::Website;
 
 use crate::failure::Failure;
 
@@ -41,4 +43,12 @@ pub trait TournamentsByWebsite: Send + Sync + 'static {
     ///
     /// The store's own failure.
     async fn with_sports(&self) -> Result<Vec<TournamentOfWebsite>, Failure>;
+
+    /// The years `website` has a tournament starting in, of `sport` where one is given, the newest
+    /// first, each once.
+    ///
+    /// # Errors
+    ///
+    /// The store's own failure.
+    async fn years_of(&self, website: Website, sport: Option<Sport>) -> Result<Vec<i32>, Failure>;
 }

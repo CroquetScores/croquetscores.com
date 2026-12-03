@@ -474,6 +474,8 @@ pub struct Tournaments {
     pub teams_listed: Option<
         Vec<croquetscores_application::operations::tournaments::teams_of_tournament::ListedTeam>,
     >,
+    // Listing the years', in support/listing_tournament_years.rs: what the last asking answered.
+    pub years: Option<Vec<i32>>,
     // Reading a tournament's events', in support/reading_tournament_events.rs: what the last
     // reading answered.
     pub events_read: Option<

@@ -525,6 +525,11 @@ path = "../../../specs/rust/application/operations/tournaments/update_tournament
 harness = false
 
 [[test]]
+name = "tournament_years"
+path = "../../../specs/rust/application/operations/tournaments/tournament_years.steps.rs"
+harness = false
+
+[[test]]
 name = "games"
 path = "../../../specs/rust/application/games.steps.rs"
 harness = false

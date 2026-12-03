@@ -1,8 +1,9 @@
 //! The tournaments of each website, asked across the sites (`tournaments_by_website.feature`).
 //!
 //! It keeps nothing of its own: the tournaments are held once for every list of them
-//! (`tournaments`), and are put together when asked. Only the question the administrator's list of
-//! tournaments in unlisted countries asks is here so far; the home page's come with its own.
+//! (`tournaments`), and are put together when asked. Only the questions the administrator's list of
+//! tournaments in unlisted countries and the years of a website ask are here so far; the home
+//! page's others come with their own.
 
 use std::sync::Arc;
 
@@ -11,6 +12,8 @@ use croquetscores_application::failure::Failure;
 use croquetscores_application::operations::tournaments::tournaments_of_website::{
     TournamentOfWebsite, TournamentsByWebsite as Asked,
 };
+use croquetscores_domain::tournaments::value_objects::sport::Sport;
+use croquetscores_domain::tournaments::value_objects::website::Website;
 
 use crate::unit_of_work::UnitOfWork;
 
@@ -92,5 +95,19 @@ impl Asked for TournamentsByWebsite {
                 },
             )
             .collect())
+    }
+
+    async fn years_of(&self, website: Website, sport: Option<Sport>) -> Result<Vec<i32>, Failure> {
+        Ok(sqlx::query_scalar(
+            "select distinct extract(year from starts)::int as year
+               from tournaments
+              where website = $1 and not archived
+                and ($2::text is null or sport = $2)
+              order by year desc",
+        )
+        .bind(website.host())
+        .bind(sport.map(Sport::code))
+        .fetch_all(self.unit_of_work.connection()?.get())
+        .await?)
     }
 }

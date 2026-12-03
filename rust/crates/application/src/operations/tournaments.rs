@@ -44,6 +44,7 @@ pub mod telling_the_administrator;
 pub mod test_operations;
 pub mod tournament_for_readers;
 pub mod tournament_operations;
+pub mod tournament_years;
 pub mod tournaments_of_account;
 pub mod tournaments_of_website;
 pub mod update_block;

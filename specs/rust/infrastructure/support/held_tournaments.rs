@@ -11,6 +11,8 @@ use croquetscores_application::projection::Projection;
 use croquetscores_domain::events::Event;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::tournaments::tournament::TournamentId;
+use croquetscores_domain::tournaments::value_objects::sport::Sport;
+use croquetscores_domain::tournaments::value_objects::website::Website;
 use croquetscores_infrastructure::search_by_website::SearchByWebsite;
 use croquetscores_infrastructure::tournament_contents::TournamentContents;
 use croquetscores_infrastructure::tournaments::Tournaments;
@@ -114,6 +116,8 @@ pub struct HeldTournaments {
     held: Vec<HeldRow>,
     // What the last asking of every website's tournaments answered.
     listed: Vec<TournamentOfWebsite>,
+    // What the last asking of a website's years answered.
+    years: Vec<i32>,
     // Whether it is every website's tournaments that were last looked for, and not the tables'
     // rows that were last read back.
     looked_for_every_website: bool,
@@ -144,6 +148,7 @@ impl std::fmt::Debug for HeldTournaments {
             .debug_struct("Tournaments")
             .field("held", &self.held)
             .field("listed", &self.listed)
+            .field("years", &self.years)
             .finish_non_exhaustive()
     }
 }
@@ -670,4 +675,50 @@ fn the_place_found_is(world: &mut HeldTournaments, place: String, name: String) 
         "{:?}",
         world.listed
     );
+}
+
+// A website's years ------------------------------------------------------------------------------
+
+// The years of a website, of one sport where the scenario says, asked as the application asks.
+async fn years_looked_for(world: &mut HeldTournaments, website: &str, sport: Option<&str>) {
+    let website = Website::from(website).expect("a website");
+    let sport = sport.map(|code| Sport::from(code).expect("a sport"));
+    let standing = world.standing().await;
+    let by_website = Arc::clone(&standing.by_website);
+    let years = standing
+        .unit_of_work
+        .in_transaction(|| async { by_website.years_of(website, sport).await })
+        .await
+        .expect("looked for");
+    world.years = years;
+}
+
+#[when(expr = "the years of {string} are looked for")]
+async fn years_of_looked_for(world: &mut HeldTournaments, website: String) {
+    years_looked_for(world, &website, None).await;
+}
+
+#[when(expr = "the years of {string} for the sport {string} are looked for")]
+async fn years_of_the_sport_looked_for(
+    world: &mut HeldTournaments,
+    website: String,
+    sport: String,
+) {
+    years_looked_for(world, &website, Some(&sport)).await;
+}
+
+#[then(regex = r"^the (first|second) year is (\d+)$")]
+fn the_place_year_is(world: &mut HeldTournaments, place: String, year: i32) {
+    let at = usize::from(place == "second");
+    assert_eq!(world.years.get(at), Some(&year), "{:?}", world.years);
+}
+
+#[then(regex = r"^(\d+) years? (?:is|are) found$")]
+fn so_many_years_found(world: &mut HeldTournaments, count: usize) {
+    assert_eq!(world.years.len(), count, "{:?}", world.years);
+}
+
+#[then(expr = "no year is found")]
+fn no_year_is_found(world: &mut HeldTournaments) {
+    assert!(world.years.is_empty(), "{:?}", world.years);
 }
