@@ -1,0 +1,183 @@
+//! The players the world rankings know, in a table for each sport
+//! (`postgres_world_ranking_players.feature`): each kept by the number the rankings give them, and
+//! brought up to date with the rankings' list.
+
+use std::sync::Arc;
+
+use async_trait::async_trait;
+use croquetscores_application::failure::Failure;
+use croquetscores_application::world_ranking_lists::{
+    ListRefused, ListedPlayer, WorldRankingSport,
+};
+use croquetscores_application::world_ranking_players::WorldRankingPlayers;
+use croquetscores_domain::read_only_date::ReadOnlyDate;
+use sqlx::AssertSqlSafe;
+
+use crate::unit_of_work::UnitOfWork;
+use crate::world_ranking_ids::look_for_ids_again;
+
+// Statements here are built with `AssertSqlSafe`, since a table's name cannot be a bound value. That is
+// safe because every name in one comes from the functions below, chosen by the sport's enum, and
+// none from anything a caller or a reader typed.
+// Written out rather than made from the sport, so that nothing a caller says is ever part of a
+// statement.
+const fn table_of(sport: WorldRankingSport) -> &'static str {
+    match sport {
+        WorldRankingSport::AssociationCroquet => "ac_world_ranking_players",
+        WorldRankingSport::GolfCroquet => "gc_world_ranking_players",
+    }
+}
+
+// The column each table keeps the site's own identifier in.
+const fn identifier_of(sport: WorldRankingSport) -> &'static str {
+    match sport {
+        WorldRankingSport::AssociationCroquet => "ac_world_ranking_id",
+        WorldRankingSport::GolfCroquet => "gc_world_ranking_id",
+    }
+}
+
+/// The players, on the connection of the request being served.
+#[derive(Debug)]
+pub struct PostgresWorldRankingPlayers {
+    unit_of_work: Arc<UnitOfWork>,
+}
+
+impl PostgresWorldRankingPlayers {
+    /// The players kept over `unit_of_work`.
+    #[must_use]
+    pub fn new(unit_of_work: Arc<UnitOfWork>) -> Self {
+        Self { unit_of_work }
+    }
+
+    // The same for both sports, so that two keepings of one sport at once are one after the other.
+    async fn keep_by_number(
+        &self,
+        sport: WorldRankingSport,
+        players: &[ListedPlayer],
+        at: ReadOnlyDate,
+    ) -> Result<(), Failure> {
+        // Nobody given is no list the rankings would send, and would archive everybody kept (an
+        // empty list is one nobody is different from), so nothing is done.
+        if players.is_empty() {
+            return Ok(());
+        }
+        let table = table_of(sport);
+        let identifier = identifier_of(sport);
+        // Golf croquet's players are told apart by their country as well as their name, so a name
+        // taken is a name taken in that country. Association croquet's are told apart by name
+        // alone, and have a country all the same.
+        let countries: Vec<Option<&str>> = players
+            .iter()
+            .map(|player| player.country.as_deref())
+            .collect();
+        let numbers: Vec<i32> = players
+            .iter()
+            .map(|player| player.world_ranking_id)
+            .collect();
+        let names: Vec<&str> = players.iter().map(|player| player.name.as_str()).collect();
+        sqlx::query(AssertSqlSafe(format!(
+            "lock table {table} in share row exclusive mode"
+        )))
+        .execute(self.unit_of_work.connection()?.get())
+        .await?;
+        // A name is one player's, so a name on the list that another number holds is refused
+        // before anything is written, whether that player is listed or archived: the table would
+        // refuse it anyway, with nothing to say what was wrong, and a swap of names in one list is
+        // refused with the rest rather than guessed at.
+        let taken: Vec<String> = sqlx::query_scalar(AssertSqlSafe(format!(
+            "select kept.name
+               from unnest($1::integer[], $2::text[], $3::text[])
+                    as given (world_ranking_id, name, country)
+               join {table} kept
+                 on kept.name = given.name
+                and kept.world_ranking_id <> given.world_ranking_id
+                {}
+              order by kept.name",
+            if sport == WorldRankingSport::GolfCroquet {
+                "and kept.country = given.country"
+            } else {
+                ""
+            }
+        )))
+        .bind(&numbers)
+        .bind(&names)
+        .bind(&countries)
+        .fetch_all(self.unit_of_work.connection()?.get())
+        .await?;
+        if !taken.is_empty() {
+            return Err(Box::new(ListRefused::name_taken(
+                format!(
+                    "The world rankings' {} list gives {} to a player other than the one the site keeps it for, so none of it was kept.",
+                    sport.name(),
+                    taken.join(", ")
+                ),
+                taken,
+            )));
+        }
+        // The identifier is made here, one for each player given, and kept only for those that are
+        // new: a player kept before keeps the one they have.
+        let identifiers: Vec<String> = players
+            .iter()
+            .map(|_| format!("{}-world-ranking-id/{}", sport.code(), uuid::Uuid::new_v4()))
+            .collect();
+        sqlx::query(AssertSqlSafe(format!(
+            "insert into {table}
+               ({identifier}, world_ranking_id, name, country, changed_at)
+             select given.{identifier}, given.world_ranking_id, given.name,
+                    given.country, to_timestamp($5 / 1000.0)
+               from unnest($1::text[], $2::integer[], $3::text[], $4::text[])
+                    as given ({identifier}, world_ranking_id, name, country)
+             on conflict (world_ranking_id) do update
+                set name = excluded.name,
+                    country = excluded.country,
+                    changed_at = excluded.changed_at,
+                    archived_at = null
+              where {table}.name is distinct from excluded.name
+                 or {table}.country is distinct from excluded.country
+                 or {table}.archived_at is not null"
+        )))
+        .bind(&identifiers)
+        .bind(&numbers)
+        .bind(&names)
+        .bind(&countries)
+        .bind(at.to_millis())
+        .execute(self.unit_of_work.connection()?.get())
+        .await?;
+        sqlx::query(AssertSqlSafe(format!(
+            "update {table}
+                set archived_at = to_timestamp($2 / 1000.0), changed_at = to_timestamp($2 / 1000.0)
+              where archived_at is null
+                and world_ranking_id <> all($1::integer[])"
+        )))
+        .bind(&numbers)
+        .bind(at.to_millis())
+        .execute(self.unit_of_work.connection()?.get())
+        .await?;
+        // A player of a tournament whose name the rankings did not know, or whose name two players
+        // now share, has the id looked for again by what the rankings now say.
+        look_for_ids_again(self.unit_of_work.connection()?.get(), Some(sport), None).await
+    }
+}
+
+// Both sports' players are kept by the number the rankings give them, and a player who drops off a
+// list is still one the site has met, so is archived rather than let go.
+#[async_trait]
+impl WorldRankingPlayers for PostgresWorldRankingPlayers {
+    async fn keep_association_croquet(
+        &self,
+        players: &[ListedPlayer],
+        at: ReadOnlyDate,
+    ) -> Result<(), Failure> {
+        self.keep_by_number(WorldRankingSport::AssociationCroquet, players, at)
+            .await
+    }
+
+    async fn keep_golf_croquet(
+        &self,
+        players: &[ListedPlayer],
+        at: ReadOnlyDate,
+    ) -> Result<(), Failure> {
+        self.keep_by_number(WorldRankingSport::GolfCroquet, players, at)
+            .await
+    }
+}

@@ -4,3 +4,4 @@ pub mod accounts;
 pub mod emergency;
 pub mod logs;
 pub mod tournaments;
+pub mod world_rankings;

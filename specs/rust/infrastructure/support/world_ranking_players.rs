@@ -1,0 +1,630 @@
+// The world of the world ranking players kept in Postgres, and its steps: players given as the
+// rankings' list gives them, each keeping made as a request would make it, in a transaction of its
+// own on the scenario's unit of work, on a database of the scenario's own; and what was kept read
+// back from a connection of its own, so that only what was committed is read. Both sports' players
+// are kept by the number the rankings give them, so the steps are the same for either and say which
+// sport they are about. Included by the steps of the feature about keeping them.
+use std::collections::HashMap;
+use std::sync::Arc;
+use std::time::{SystemTime, UNIX_EPOCH};
+
+use croquetscores_application::failure::Failure;
+use croquetscores_application::world_ranking_lists::{
+    ListRefused, ListedPlayer, Refusal, WorldRankingSport,
+};
+use croquetscores_application::world_ranking_players::WorldRankingPlayers;
+use croquetscores_domain::read_only_date::ReadOnlyDate;
+use croquetscores_infrastructure::postgres_world_ranking_players::PostgresWorldRankingPlayers;
+use croquetscores_infrastructure::unit_of_work::UnitOfWork;
+use cucumber::{World, given, then, when};
+use sqlx::Row;
+use tokio::sync::{Barrier, oneshot};
+use tokio::task::JoinHandle;
+
+use crate::database::ScenarioDatabase;
+
+// The store, on the scenario's own database.
+pub struct Standing {
+    pub database: ScenarioDatabase,
+    unit_of_work: Arc<UnitOfWork>,
+    store: Arc<PostgresWorldRankingPlayers>,
+}
+
+// A keeping left open until the scenario is over, so that what is read meanwhile is read while it
+// is under way.
+struct Open {
+    let_go: oneshot::Sender<()>,
+    transaction: JoinHandle<Result<(), Failure>>,
+}
+
+#[derive(Default, World)]
+pub struct Players {
+    pub standing: Option<Standing>,
+    // The moment the next keeping is at, where the scenario said.
+    now: Option<ReadOnlyDate>,
+    // What came of the keepings made at once.
+    refusals: Vec<String>,
+    // What was read on another connection, and of which sport's players.
+    read_elsewhere: Option<(WorldRankingSport, Vec<String>)>,
+    // The players a scenario has said are to be given, all at once, and whose sport's list they are.
+    to_be_given: Vec<ListedPlayer>,
+    to_be_given_for: Option<WorldRankingSport>,
+    // What giving players was refused with, where it was.
+    refused: Option<Failure>,
+    // The identifier each player had when last asked, by their sport and their world ranking number.
+    identifiers: HashMap<(WorldRankingSport, i32), String>,
+    open: Vec<Open>,
+}
+
+impl std::fmt::Debug for Players {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("Players")
+            .field("to_be_given", &self.to_be_given)
+            .field("refused", &self.refused)
+            .finish_non_exhaustive()
+    }
+}
+
+// Written out rather than made from the sport, as the store writes them.
+const fn table_of(sport: WorldRankingSport) -> &'static str {
+    match sport {
+        WorldRankingSport::AssociationCroquet => "ac_world_ranking_players",
+        WorldRankingSport::GolfCroquet => "gc_world_ranking_players",
+    }
+}
+
+const fn identifier_of(sport: WorldRankingSport) -> &'static str {
+    match sport {
+        WorldRankingSport::AssociationCroquet => "ac_world_ranking_id",
+        WorldRankingSport::GolfCroquet => "gc_world_ranking_id",
+    }
+}
+
+fn sport_called(name: &str) -> WorldRankingSport {
+    match name {
+        "association croquet" | "association" => WorldRankingSport::AssociationCroquet,
+        "golf croquet" | "golf" => WorldRankingSport::GolfCroquet,
+        _ => panic!("There is no world ranking list for {name}."),
+    }
+}
+
+fn the_moment_of(written: &str) -> ReadOnlyDate {
+    ReadOnlyDate::from_iso_string(&written.replace("Z", ".000Z")).expect("a moment")
+}
+
+fn player(world_ranking_id: i32, name: &str, country: Option<String>) -> ListedPlayer {
+    ListedPlayer {
+        world_ranking_id,
+        name: name.to_owned(),
+        country,
+    }
+}
+
+// A golf croquet player given no country by the scenario is from England, which a scenario that
+// does not mind says nothing of. Association croquet's players have none.
+fn with_a_country(sport: WorldRankingSport, players: Vec<ListedPlayer>) -> Vec<ListedPlayer> {
+    if sport == WorldRankingSport::AssociationCroquet {
+        return players;
+    }
+    players
+        .into_iter()
+        .map(|each| ListedPlayer {
+            country: each.country.or_else(|| Some("england".to_owned())),
+            ..each
+        })
+        .collect()
+}
+
+impl Players {
+    async fn standing(&mut self) -> &Standing {
+        if self.standing.is_none() {
+            let database = ScenarioDatabase::create().await;
+            let unit_of_work = Arc::new(UnitOfWork::new(database.pool()));
+            let store = Arc::new(PostgresWorldRankingPlayers::new(Arc::clone(&unit_of_work)));
+            self.standing = Some(Standing {
+                database,
+                unit_of_work,
+                store,
+            });
+        }
+        self.standing.as_ref().expect("stood up")
+    }
+
+    fn at(&self) -> ReadOnlyDate {
+        self.now.unwrap_or_else(|| {
+            let milliseconds = SystemTime::now()
+                .duration_since(UNIX_EPOCH)
+                .expect("a clock")
+                .as_millis();
+            ReadOnlyDate::from_millis(i64::try_from(milliseconds).expect("a moment"))
+                .expect("a moment")
+        })
+    }
+
+    // `players` kept in a transaction of its own, as a request would keep them.
+    async fn keep(
+        &mut self,
+        sport: WorldRankingSport,
+        players: Vec<ListedPlayer>,
+    ) -> Result<(), Failure> {
+        let at = self.at();
+        let players = with_a_country(sport, players);
+        let standing = self.standing().await;
+        let store = Arc::clone(&standing.store);
+        standing
+            .unit_of_work
+            .in_transaction(|| async move { keep_within(&store, sport, &players, at).await })
+            .await
+    }
+
+    // The same, where what it is refused with is what the scenario is about.
+    async fn attempt(&mut self, sport: WorldRankingSport, players: Vec<ListedPlayer>) {
+        self.refused = self.keep(sport, players).await.err();
+    }
+
+    // Every connection's work is over before the database is dropped, which waits on them.
+    pub async fn finish(&mut self) {
+        for open in self.open.drain(..) {
+            let _ = open.let_go.send(());
+            let _ = open.transaction.await;
+        }
+    }
+
+    // What is kept of one player, read from a connection of its own: their identifier, and when
+    // they changed and were archived, in milliseconds.
+    async fn kept_of(
+        &mut self,
+        sport: WorldRankingSport,
+        world_ranking_id: i32,
+    ) -> (String, i64, Option<i64>) {
+        let (table, identifier) = (table_of(sport), identifier_of(sport));
+        let mut outside = self.standing().await.database.connect().await;
+        let row = sqlx::query(sqlx::AssertSqlSafe(format!(
+            "select {identifier} as identifier,
+                    (extract(epoch from changed_at) * 1000)::bigint as changed_at,
+                    (extract(epoch from archived_at) * 1000)::bigint as archived_at
+               from {table} where world_ranking_id = $1"
+        )))
+        .bind(world_ranking_id)
+        .fetch_optional(&mut outside)
+        .await
+        .expect("a read")
+        .unwrap_or_else(|| panic!("Nobody is kept as {world_ranking_id}."));
+        (
+            row.get("identifier"),
+            row.get("changed_at"),
+            row.get("archived_at"),
+        )
+    }
+
+    async fn names_kept(&mut self, sport: WorldRankingSport) -> Vec<String> {
+        let table = table_of(sport);
+        let mut outside = self.standing().await.database.connect().await;
+        sqlx::query_scalar(sqlx::AssertSqlSafe(format!(
+            "select name from {table} order by name"
+        )))
+        .fetch_all(&mut outside)
+        .await
+        .expect("a read")
+    }
+}
+
+// Kept in the transaction underway, which the caller has begun.
+async fn keep_within(
+    store: &PostgresWorldRankingPlayers,
+    sport: WorldRankingSport,
+    players: &[ListedPlayer],
+    at: ReadOnlyDate,
+) -> Result<(), Failure> {
+    match sport {
+        WorldRankingSport::AssociationCroquet => store.keep_association_croquet(players, at).await,
+        WorldRankingSport::GolfCroquet => store.keep_golf_croquet(players, at).await,
+    }
+}
+
+#[given(expr = "the application's world ranking players")]
+async fn the_applications_world_ranking_players(world: &mut Players) {
+    world.standing().await;
+}
+
+#[given(expr = "the moment {string}")]
+fn the_moment(world: &mut Players, written: String) {
+    world.now = Some(the_moment_of(&written));
+}
+
+// Remembered as the player is first given, for the scenario that asks whether they kept it.
+#[given(
+    regex = r#"^the (association croquet|golf croquet) player (\d+) called "([^"]*)"(?: from "([^"]*)")? has been given$"#
+)]
+async fn has_been_given(
+    world: &mut Players,
+    sport: String,
+    number: i32,
+    name: String,
+    country: String,
+) {
+    let sport = sport_called(&sport);
+    let country = (!country.is_empty()).then_some(country);
+    world
+        .keep(sport, vec![player(number, &name, country)])
+        .await
+        .expect("The players were given.");
+    let (identifier, ..) = world.kept_of(sport, number).await;
+    world.identifiers.insert((sport, number), identifier);
+}
+
+#[given(
+    regex = r"^the (association croquet|golf croquet) players (\d+) and (\d+) have been given$"
+)]
+async fn two_have_been_given(world: &mut Players, sport: String, one: i32, other: i32) {
+    world
+        .keep(
+            sport_called(&sport),
+            vec![
+                player(one, &format!("Player {one}"), None),
+                player(other, &format!("Player {other}"), None),
+            ],
+        )
+        .await
+        .expect("The players were given.");
+}
+
+#[when(
+    regex = r#"^the (association croquet|golf croquet) player (\d+) called "([^"]*)"(?: from "([^"]*)")? is given$"#
+)]
+async fn is_given(world: &mut Players, sport: String, number: i32, name: String, country: String) {
+    let country = (!country.is_empty()).then_some(country);
+    world
+        .attempt(sport_called(&sport), vec![player(number, &name, country)])
+        .await;
+}
+
+#[given(
+    regex = r#"^the (association croquet|golf croquet) player (\d+) called "([^"]*)"(?: from "([^"]*)")? is to be given$"#
+)]
+fn is_to_be_given(world: &mut Players, sport: String, number: i32, name: String, country: String) {
+    let country = (!country.is_empty()).then_some(country);
+    world.to_be_given.push(player(number, &name, country));
+    world.to_be_given_for = Some(sport_called(&sport));
+}
+
+#[when(expr = "those to be given are given")]
+async fn those_to_be_given_are_given(world: &mut Players) {
+    let sport = world.to_be_given_for.expect("Nobody is to be given.");
+    let players = std::mem::take(&mut world.to_be_given);
+    world.attempt(sport, players).await;
+}
+
+#[when(regex = r"^no (association croquet|golf croquet) players are given$")]
+async fn no_players_are_given(world: &mut Players, sport: String) {
+    world.attempt(sport_called(&sport), Vec::new()).await;
+}
+
+#[when(
+    regex = r#"^the (association croquet|golf croquet) players (\d+) and (\d+) called "([^"]*)" are given$"#
+)]
+async fn two_called_one_name_are_given(
+    world: &mut Players,
+    sport: String,
+    one: i32,
+    other: i32,
+    name: String,
+) {
+    world
+        .attempt(
+            sport_called(&sport),
+            vec![player(one, &name, None), player(other, &name, None)],
+        )
+        .await;
+}
+
+// Two players already kept are given again by their numbers alone, under the names they have, so
+// that all the scenario varies is who is listed.
+#[when(regex = r"^the (association croquet|golf croquet) players (\d+) and (\d+) are given$")]
+async fn two_kept_are_given_again(world: &mut Players, sport: String, one: i32, other: i32) {
+    let sport = sport_called(&sport);
+    let table = table_of(sport);
+    let mut outside = world.standing().await.database.connect().await;
+    let kept: Vec<(i32, String)> = sqlx::query_as(sqlx::AssertSqlSafe(format!(
+        "select world_ranking_id, name from {table} where world_ranking_id = any($1)"
+    )))
+    .bind(vec![one, other])
+    .fetch_all(&mut outside)
+    .await
+    .expect("a read");
+    let players = kept
+        .into_iter()
+        .map(|(id, name)| player(id, &name, None))
+        .collect();
+    world
+        .keep(sport, players)
+        .await
+        .expect("The players were given.");
+}
+
+fn refused_of(world: &Players) -> &ListRefused {
+    world
+        .refused
+        .as_ref()
+        .expect("Giving them was not refused.")
+        .downcast_ref::<ListRefused>()
+        .expect("Giving them was refused with something other than a list refused.")
+}
+
+#[then(expr = "the refusal names the name taken {string}")]
+fn the_refusal_names_the_name_taken(world: &mut Players, name: String) {
+    match refused_of(world).refusal() {
+        Refusal::NamesTaken(names) => assert!(names.contains(&name), "Named {names:?}."),
+        other => panic!("Expected a name taken, and got {other:?}."),
+    }
+}
+
+#[then(expr = "giving them is refused with {string}")]
+fn giving_them_is_refused_with(world: &mut Players, code: String) {
+    assert_eq!(refused_of(world).code(), code);
+}
+
+#[then(
+    regex = r#"^the (association croquet|golf croquet) player (\d+) has an identifier that begins "([^"]*)"$"#
+)]
+async fn has_an_identifier_that_begins(
+    world: &mut Players,
+    sport: String,
+    number: i32,
+    beginning: String,
+) {
+    let (identifier, ..) = world.kept_of(sport_called(&sport), number).await;
+    assert!(identifier.starts_with(&beginning), "Kept as {identifier}.");
+}
+
+#[then(
+    regex = r"^the (association croquet|golf croquet) player (\d+) has the identifier they had$"
+)]
+async fn has_the_identifier_they_had(world: &mut Players, sport: String, number: i32) {
+    let sport = sport_called(&sport);
+    let had = world.identifiers.get(&(sport, number)).cloned();
+    let (identifier, ..) = world.kept_of(sport, number).await;
+    assert_eq!(Some(identifier), had);
+}
+
+#[then(regex = r#"^the (association croquet|golf croquet) player (\d+) is from "([^"]*)"$"#)]
+async fn is_from(world: &mut Players, sport: String, number: i32, country: String) {
+    let table = table_of(sport_called(&sport));
+    let mut outside = world.standing().await.database.connect().await;
+    let kept: Option<String> = sqlx::query_scalar(sqlx::AssertSqlSafe(format!(
+        "select country from {table} where world_ranking_id = $1"
+    )))
+    .bind(number)
+    .fetch_one(&mut outside)
+    .await
+    .expect("a read");
+    assert_eq!(kept, Some(country));
+}
+
+#[then(regex = r#"^the (association croquet|golf croquet) player (\d+) changed at "([^"]*)"$"#)]
+async fn changed_at(world: &mut Players, sport: String, number: i32, moment: String) {
+    let (_, changed, _) = world.kept_of(sport_called(&sport), number).await;
+    assert_eq!(changed, the_moment_of(&moment).to_millis());
+}
+
+#[then(regex = r#"^the (association croquet|golf croquet) player (\d+) archived at "([^"]*)"$"#)]
+async fn archived_at(world: &mut Players, sport: String, number: i32, moment: String) {
+    let (.., archived) = world.kept_of(sport_called(&sport), number).await;
+    assert_eq!(archived, Some(the_moment_of(&moment).to_millis()));
+}
+
+#[then(regex = r"^the (association croquet|golf croquet) player (\d+) is not archived$")]
+async fn is_not_archived(world: &mut Players, sport: String, number: i32) {
+    let (.., archived) = world.kept_of(sport_called(&sport), number).await;
+    assert_eq!(archived, None);
+}
+
+#[then(regex = r"^(\d+) (association croquet|golf croquet) players? (?:is|are) not archived$")]
+async fn so_many_are_not_archived(world: &mut Players, count: usize, sport: String) {
+    let table = table_of(sport_called(&sport));
+    let mut outside = world.standing().await.database.connect().await;
+    let kept: Vec<String> = sqlx::query_scalar(sqlx::AssertSqlSafe(format!(
+        "select name from {table} where archived_at is null"
+    )))
+    .fetch_all(&mut outside)
+    .await
+    .expect("a read");
+    assert_eq!(kept.len(), count, "Not archived: {kept:?}.");
+}
+
+#[then(regex = r#"^"([^"]*)" is kept among the (association croquet|golf croquet) players$"#)]
+async fn is_kept(world: &mut Players, name: String, sport: String) {
+    let kept = world.names_kept(sport_called(&sport)).await;
+    assert!(kept.contains(&name), "Kept {kept:?}.");
+}
+
+#[then(regex = r#"^"([^"]*)" is not kept among the (association croquet|golf croquet) players$"#)]
+async fn is_not_kept(world: &mut Players, name: String, sport: String) {
+    let kept = world.names_kept(sport_called(&sport)).await;
+    assert!(!kept.contains(&name), "Kept {kept:?}.");
+}
+
+// Two keepings at once --------------------------------------------------------------------------
+
+// Each in a transaction of its own, both underway before either keeps anything, so that they are at
+// once rather than one after the other.
+#[when(
+    regex = r#"^the (association croquet|golf croquet) players (\d+) called "([^"]*)" and (\d+) called "([^"]*)" are given at once$"#
+)]
+async fn given_at_once(
+    world: &mut Players,
+    sport: String,
+    one_number: i32,
+    one_name: String,
+    other_number: i32,
+    other_name: String,
+) {
+    let sport = sport_called(&sport);
+    let at = world.at();
+    let standing = world.standing().await;
+    let meeting = Arc::new(Barrier::new(2));
+    let keeping = |number: i32, name: String| {
+        let store = Arc::clone(&standing.store);
+        let meeting = Arc::clone(&meeting);
+        let unit_of_work = Arc::clone(&standing.unit_of_work);
+        async move {
+            let players = with_a_country(sport, vec![player(number, &name, None)]);
+            unit_of_work
+                .in_transaction(|| async move {
+                    meeting.wait().await;
+                    keep_within(&store, sport, &players, at).await
+                })
+                .await
+        }
+    };
+    let (one, other) = tokio::join!(
+        keeping(one_number, one_name),
+        keeping(other_number, other_name)
+    );
+    world.refusals = [one, other]
+        .into_iter()
+        .filter_map(Result::err)
+        .map(|refused| refused.to_string())
+        .collect();
+}
+
+#[then(expr = "neither keeping was refused")]
+fn neither_was_refused(world: &mut Players) {
+    assert_eq!(world.refusals, Vec::<String>::new());
+}
+
+// Kept in a transaction left open until the scenario is over, so that what is read meanwhile is read
+// while it is under way. Let go of before the database is dropped, since the transaction holds a
+// connection of its pool.
+#[given(
+    regex = r#"^the (association croquet|golf croquet) player (\d+) called "([^"]*)" is being given$"#
+)]
+async fn is_being_given(world: &mut Players, sport: String, number: i32, name: String) {
+    let sport = sport_called(&sport);
+    let at = world.at();
+    let standing = world.standing().await;
+    let (let_go, over) = oneshot::channel::<()>();
+    let (underway, keeping) = oneshot::channel::<()>();
+    let store = Arc::clone(&standing.store);
+    let unit_of_work = Arc::clone(&standing.unit_of_work);
+    let players = with_a_country(sport, vec![player(number, &name, None)]);
+    let transaction = tokio::spawn(async move {
+        unit_of_work
+            .in_transaction(|| async move {
+                keep_within(&store, sport, &players, at).await?;
+                let _ = underway.send(());
+                let _ = over.await;
+                Ok(())
+            })
+            .await
+    });
+    keeping.await.expect("The keeping is under way.");
+    world.open.push(Open {
+        let_go,
+        transaction,
+    });
+}
+
+#[when(regex = r"^the (association croquet|golf croquet) players are read on another connection$")]
+async fn read_on_another_connection(world: &mut Players, sport: String) {
+    let sport = sport_called(&sport);
+    let names = world.names_kept(sport).await;
+    world.read_elsewhere = Some((sport, names));
+}
+
+#[then(regex = r#"^"([^"]*)" is among the (association croquet|golf croquet) players read$"#)]
+fn is_among_those_read(world: &mut Players, name: String, sport: String) {
+    let (read_of, names) = world.read_elsewhere.as_ref().expect("Nothing was read.");
+    assert_eq!(*read_of, sport_called(&sport));
+    assert!(names.contains(&name), "Read {names:?}.");
+}
+
+// A tournament's players ------------------------------------------------------------------------
+
+// Put straight into the tables the tournaments' read models keep them in, without the events that
+// would have made them, since what is kept of the rankings' players is what the scenario is about.
+// One tournament to a scenario, and one player of it.
+#[given(
+    regex = r#"^a player "([^"]*)"(?: representing "([^"]*)")? of a tournament of the sport "([^"]*)" played in "([^"]*)"$"#
+)]
+async fn a_player_of_a_tournament(
+    world: &mut Players,
+    name: String,
+    representing: String,
+    sport: String,
+    country: String,
+) {
+    let mut connection = world.standing().await.database.connect().await;
+    let tournament = format!("tournament/{}", uuid::Uuid::new_v4());
+    sqlx::query(
+        "insert into tournaments
+           (tournament_id, website, name, starts, finishes, address, country, sport, changed_at)
+         values ($1, 'croquetscores.com', 'A Tournament', '2026-10-03', '2026-10-04',
+                 'Somewhere', $2, $3, now())",
+    )
+    .bind(&tournament)
+    .bind(&country)
+    .bind(&sport)
+    .execute(&mut connection)
+    .await
+    .expect("a tournament");
+    sqlx::query(
+        "insert into tournament_players
+           (player_id, tournament_id, name, world_ranking_name, representing)
+         values ($1, $2, $3, $3, $4)",
+    )
+    .bind(format!("tournament-player/{}", uuid::Uuid::new_v4()))
+    .bind(&tournament)
+    .bind(&name)
+    .bind((!representing.is_empty()).then_some(representing))
+    .execute(&mut connection)
+    .await
+    .expect("a player");
+}
+
+// The ids the one tournament player is kept with, a column for each sport.
+async fn ids_of_tournament_player(
+    world: &mut Players,
+    name: &str,
+) -> (Option<String>, Option<String>) {
+    let mut outside = world.standing().await.database.connect().await;
+    let rows: Vec<(Option<String>, Option<String>)> = sqlx::query_as(
+        "select ac_world_ranking_id, gc_world_ranking_id from tournament_players where name = $1",
+    )
+    .bind(name)
+    .fetch_all(&mut outside)
+    .await
+    .expect("a read");
+    assert_eq!(rows.len(), 1, "{name} was not kept.");
+    rows.into_iter().next().expect("one")
+}
+
+#[then(
+    regex = r#"^the tournament player "([^"]*)" is kept with the id of the (association|golf) croquet player (\d+)$"#
+)]
+async fn is_kept_with_the_id(world: &mut Players, name: String, said: String, number: i32) {
+    let sport = sport_called(&said);
+    let (table, identifier) = (table_of(sport), identifier_of(sport));
+    let mut outside = world.standing().await.database.connect().await;
+    let ids: Vec<String> = sqlx::query_scalar(sqlx::AssertSqlSafe(format!(
+        "select {identifier} from {table} where world_ranking_id = $1"
+    )))
+    .bind(number)
+    .fetch_all(&mut outside)
+    .await
+    .expect("a read");
+    assert_eq!(ids.len(), 1, "The rankings know no player {number}.");
+    // Only the sport's own column is filled in.
+    let id = ids.into_iter().next();
+    let expected = match sport {
+        WorldRankingSport::AssociationCroquet => (id, None),
+        WorldRankingSport::GolfCroquet => (None, id),
+    };
+    assert_eq!(ids_of_tournament_player(world, &name).await, expected);
+}
+
+#[then(regex = r#"^the tournament player "([^"]*)" is kept with no world ranking id$"#)]
+async fn is_kept_with_no_id(world: &mut Players, name: String) {
+    assert_eq!(ids_of_tournament_player(world, &name).await, (None, None));
+}

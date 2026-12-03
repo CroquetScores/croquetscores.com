@@ -1,0 +1,136 @@
+// What the application's features about the world rankings stand on in Postgres: the players kept on
+// the scenario's database, read back from a connection of its own so that only what was committed
+// is read, and the import over them, which is registered when the scenario says where the
+// administrator is, since that is what it is made with, as the site's is made with its config. Put
+// beside the accounts (infrastructure/support/postgres_accounts.rs), whose parts it stands over.
+use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
+
+use async_trait::async_trait;
+use croquetscores_application::email_queue::{EmailQueue, EmailToQueue};
+use croquetscores_application::error_log::ErrorLog;
+use croquetscores_application::failure::Failure;
+use croquetscores_application::operations::world_rankings::import_world_ranking_players::ImportWorldRankingPlayersHandler;
+use croquetscores_application::operations::world_rankings::importing_world_ranking_players::ImportParts;
+use croquetscores_application::transactions::Transactions;
+use croquetscores_application::world_ranking_lists::WorldRankingSport;
+use croquetscores_infrastructure::postgres_world_ranking_players::PostgresWorldRankingPlayers;
+use cucumber::given;
+use serde_json::Value;
+use sqlx::AssertSqlSafe;
+
+use super::{PostgresAccounts, mediator, stood_up};
+use crate::accounts::{Accounts, KeepsWorldRankings};
+use crate::database::ScenarioDatabase;
+use crate::opaque::Opaque;
+
+// Written out rather than made from the sport, as the store writes them.
+const fn table_of(sport: WorldRankingSport) -> &'static str {
+    match sport {
+        WorldRankingSport::AssociationCroquet => "ac_world_ranking_players",
+        WorldRankingSport::GolfCroquet => "gc_world_ranking_players",
+    }
+}
+
+// The players, read as anybody would read them.
+struct KeptPlayers {
+    database: ScenarioDatabase,
+}
+
+#[async_trait]
+impl KeepsWorldRankings for KeptPlayers {
+    async fn names_kept(&self, sport: WorldRankingSport) -> Vec<String> {
+        let mut outside = self.database.connect().await;
+        sqlx::query_scalar(AssertSqlSafe(format!(
+            "select name from {} order by name",
+            table_of(sport)
+        )))
+        .fetch_all(&mut outside)
+        .await
+        .expect("a read")
+    }
+
+    async fn archived(&self, sport: WorldRankingSport, name: &str) -> Option<bool> {
+        let mut outside = self.database.connect().await;
+        sqlx::query_scalar(AssertSqlSafe(format!(
+            "select archived_at is not null from {} where name = $1",
+            table_of(sport)
+        )))
+        .bind(name)
+        .fetch_optional(&mut outside)
+        .await
+        .expect("a read")
+    }
+}
+
+// Every error said, in the words a log would have them in: what it says and its details.
+struct RecordedErrors(Arc<std::sync::Mutex<Vec<String>>>);
+
+impl ErrorLog for RecordedErrors {
+    fn error(&self, message: &str, details: &Value) {
+        self.0
+            .lock()
+            .expect("what was logged")
+            .push(format!("{message} {details}"));
+    }
+}
+
+// The queue, refusing what it is given once the scenario says the administrator cannot be reached.
+struct RefusingQueue {
+    queue: Arc<dyn EmailQueue>,
+    refusing: Arc<AtomicBool>,
+}
+
+#[async_trait]
+impl EmailQueue for RefusingQueue {
+    async fn queue(&self, email: EmailToQueue) -> Result<(), Failure> {
+        if self.refusing.load(Ordering::SeqCst) {
+            return Err("The queue refused it.".into());
+        }
+        self.queue.queue(email).await
+    }
+}
+
+// The players kept, read back as the scenarios ask, once the scenario has said where the
+// administrator is.
+fn keeping_the_players(world: &mut Accounts, postgres: &PostgresAccounts) {
+    world.world_rankings.keeping = Some(Opaque(Arc::new(KeptPlayers {
+        database: postgres.database(),
+    })));
+}
+
+// Registered when the scenario says who the administrator is, since that is what the handler is made
+// with, as the site's is made with its config.
+#[given(expr = "the administrator of the site is at {string}")]
+async fn the_administrator_of_the_site_is_at(world: &mut Accounts, address: String) {
+    let postgres = stood_up(world).await;
+    keeping_the_players(world, &postgres);
+    let parts = ImportParts {
+        // Stood up before this, by the scenario's Background, which is what the import reads.
+        lists: Arc::clone(
+            &world
+                .world_rankings
+                .lists
+                .as_ref()
+                .expect("There is no fake of the world rankings.")
+                .0,
+        ),
+        players: Arc::new(PostgresWorldRankingPlayers::new(Arc::clone(
+            &postgres.kept.unit_of_work,
+        ))),
+        transactions: Arc::clone(&postgres.kept.unit_of_work) as Arc<dyn Transactions>,
+        errors: Arc::new(RecordedErrors(Arc::clone(&world.world_rankings.errors))),
+        queue: Arc::new(RefusingQueue {
+            queue: Arc::clone(&postgres.kept.keeping.queue) as _,
+            refusing: Arc::clone(&world.world_rankings.queue_refusing),
+        }),
+        administrator: address,
+    };
+    let importing = ImportWorldRankingPlayersHandler::new(
+        PostgresAccounts::accounts(postgres.projecting()),
+        parts,
+    );
+    mediator(world, "importing the world ranking players")
+        .handle_command(importing)
+        .expect("registered");
+}

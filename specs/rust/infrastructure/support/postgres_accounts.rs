@@ -140,6 +140,11 @@ use crate::opaque::Opaque;
 #[path = "server_log_rows.rs"]
 mod server_log_rows;
 
+// The players the world rankings know are kept on the same database, and the import is stood up
+// over them in the mediator the accounts stand up.
+#[path = "postgres_world_rankings.rs"]
+mod postgres_world_rankings;
+
 // What signing in checks and hashes its passwords with: the application's hasher, which checks
 // today's hashes and the old site's, and the argon2 it checks with, which counts every check, real
 // ones and those against no hash alike.
