@@ -13,6 +13,7 @@ pub mod add_team;
 pub mod add_team_player;
 pub mod add_test;
 pub mod archive_competition;
+pub mod archive_player;
 pub mod archive_team;
 pub mod archive_team_player;
 pub mod archive_tournament;
