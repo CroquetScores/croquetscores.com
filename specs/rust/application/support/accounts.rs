@@ -408,7 +408,7 @@ pub struct Tournaments {
         Option<Vec<croquetscores_domain::tournaments::tournament_player::TournamentPlayerId>>,
     // Changing a player's world ranking name, in support/changing_world_ranking_names.rs: the
     // name to change it to, where the scenario said, and the player asked about, as their id is
-    // written, where it said.
+    // written, where it said, which entering a player, in support/entering_players.rs, reads too.
     pub world_ranking_name_said: Option<String>,
     pub player_written_as: Option<String>,
     // Finding what players represent, in support/finding_what_players_represent.rs: how many
@@ -470,6 +470,8 @@ pub struct Tournaments {
     // the competition asked about, as its id is written, where it said.
     pub competition_update: CompetitionUpdateSaid,
     pub competition_written_as: Option<String>,
+    // Entering players', in support/entering_players.rs: the id the last entering answered with.
+    pub competition_player_entered: Option<croquetscores_domain::tournaments::competition::CompetitionPlayerId>,
     // Listing competitions', in support/listing_competitions.rs: what the last listing answered.
     pub competitions_listed: Option<
         Vec<

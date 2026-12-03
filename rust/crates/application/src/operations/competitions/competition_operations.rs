@@ -5,7 +5,8 @@
 use std::future::Future;
 use std::pin::Pin;
 
-use croquetscores_domain::accounts::account::AccountId;
+use croquetscores_domain::accounts::account::{AccountId, AccountState};
+use croquetscores_domain::accounts::asker::Asker;
 use croquetscores_domain::aggregate_root::AggregateRoot;
 use croquetscores_domain::events::Event;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
@@ -14,11 +15,17 @@ use croquetscores_domain::tournaments::competition::{
     Competition, CompetitionId, CompetitionPlayerId, CompetitionState, CompetitionType, Side,
     TestPlayer,
 };
-use croquetscores_domain::tournaments::tournament::{CompetitionShape, Tournament};
+use croquetscores_domain::tournaments::tournament::{
+    CompetitionShape, Tournament, TournamentError, TournamentState,
+};
+use croquetscores_domain::tournaments::tournament_player::TournamentPlayerId;
 
 use crate::aggregate_repository::AggregateRepository;
 use crate::event_store::EventStore;
 use crate::failure::Failure;
+use crate::operations::tournaments::tournament_operations::{
+    asked_by, refuse_unless_it_may_be_changed, tournament_for,
+};
 
 /// The competition `id`, rebuilt from its stream, or one with no players where nothing has been
 /// done to it: a competition's stream begins with the first thing done to it, not when the
@@ -212,4 +219,106 @@ pub async fn keep_losers_knockouts_in_step<E: EventStore<Event = Event>>(
         Ok(()) | Err(Stopped::Refused) => Ok(()),
         Err(Stopped::Failed(failure)) => Err(failure),
     }
+}
+
+/// A competition of a tournament, as an operation on it finds it once the tournament has said the
+/// account asking may change it.
+pub struct ManagedCompetition {
+    /// Who asks.
+    pub by: Asker,
+    /// The tournament, as it is kept.
+    pub tournament: Tournament,
+    /// The competition's id.
+    pub id: CompetitionId,
+    /// The competition, rebuilt from its stream, or one with no players where nothing has been
+    /// done to it.
+    pub competition: Competition,
+    /// What the tournament tells the competition of itself.
+    pub told: CompetitionType,
+}
+
+/// The competition `competition` of the tournament `tournament`, once the tournament has said
+/// `account` may change it, as it says for whatever is done to it. A competition knows nothing of
+/// who may change it, so the tournament is asked first.
+///
+/// # Errors
+///
+/// In this order: as `asked_by`, `Account.Forgotten` among them; `no_such_tournament` for a
+/// tournament there is not, or the id's own code for one written as no id could be; as
+/// `refuse_unless_it_may_be_changed`, `Tournament.NotAManager` then `Tournament.Archived`; the id's
+/// own code for a competition written as no id could be; `Tournament.NoSuchCompetition`; and
+/// `Tournament.CompetitionArchived` for a competition that can only be restored.
+pub async fn competition_managed_by<E: EventStore<Event = Event>>(
+    tournaments: &AggregateRepository<TournamentState, E>,
+    accounts: &AggregateRepository<AccountState, E>,
+    competitions: &AggregateRepository<CompetitionState, E>,
+    request: CompetitionAskedAbout<'_>,
+    no_such_tournament: &'static str,
+) -> Result<ManagedCompetition, Failure> {
+    let by = asked_by(accounts, request.account).await?;
+    let tournament = tournament_for(tournaments, request.tournament, no_such_tournament).await?;
+    refuse_unless_it_may_be_changed(&tournament, &by)?;
+    let id = CompetitionId::read(request.competition).map_err(|failure| {
+        Refused::new(
+            failure.code(),
+            "The competition asked about is not a competition's id.",
+        )
+    })?;
+    let told = told_of(&tournament, &id)?;
+    if tournament
+        .competitions()
+        .into_iter()
+        .any(|each| each.reference.id() == &id && each.reference.archived())
+    {
+        return Err(TournamentError::CompetitionArchived.code().into());
+    }
+    let competition = competition_of(competitions, &id).await?;
+    Ok(ManagedCompetition {
+        by,
+        tournament,
+        id,
+        competition,
+        told,
+    })
+}
+
+/// What a request about one of a tournament's competitions names, each as it was written.
+#[derive(Debug, Clone, Copy)]
+pub struct CompetitionAskedAbout<'a> {
+    /// The account the reader is signed in to.
+    pub account: &'a str,
+    /// The tournament.
+    pub tournament: &'a str,
+    /// The competition.
+    pub competition: &'a str,
+}
+
+/// The tournament player `id` entered in `competition`, the tournament's competition, as the player
+/// `entered`, at the order the tournament has them at. Entering one player and entering a list
+/// share this, so that a player is refused for the same reasons by either.
+///
+/// # Errors
+///
+/// The code of the refusal: `Tournament.NoSuchPlayer` for a player the tournament does not have,
+/// `TournamentPlayer.Archived` for one set aside, who is in no competition until they are
+/// restored, and what the competition refuses. A code rather than a failure, since entering a list
+/// says each player's refusal of them and goes on.
+pub fn enter_tournament_player(
+    tournament: &Tournament,
+    competition: &mut Competition,
+    entered: &CompetitionPlayerId,
+    id: &TournamentPlayerId,
+    told: &CompetitionType,
+    by: &AccountId,
+    at: ReadOnlyDate,
+) -> Result<(), &'static str> {
+    let player = tournament
+        .players()
+        .into_iter()
+        .find(|each| each.id() == id)
+        .ok_or(TournamentError::NoSuchPlayer.code())?;
+    player.ensure_movable().map_err(|failure| failure.code())?;
+    competition
+        .enter_player(entered, id, player.order() as f64, told, by, at)
+        .map_err(|failure| failure.code())
 }

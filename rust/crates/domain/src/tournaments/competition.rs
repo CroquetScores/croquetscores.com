@@ -183,9 +183,10 @@ pub enum CompetitionError {
 }
 
 impl CompetitionError {
-    /// The code of the refusal, which is the old site's where it has one.
+    /// The code of the refusal, which is the old site's where it has one. Every code is written
+    /// into the program, so that one can be held after the refusal is gone, as a rule broken is.
     #[must_use]
-    pub fn code(&self) -> &str {
+    pub fn code(&self) -> &'static str {
         match self {
             Self::Player(refusal) => refusal.code(),
             Self::PlayerAlreadyEntered => "Competition.PlayerAlreadyEntered",
