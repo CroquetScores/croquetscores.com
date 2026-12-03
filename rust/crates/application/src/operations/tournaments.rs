@@ -6,6 +6,7 @@ pub mod add_manager_note;
 pub mod add_player;
 pub mod add_players;
 pub mod add_scorer;
+pub mod add_swiss;
 pub mod add_team;
 pub mod add_team_player;
 pub mod archive_team;
