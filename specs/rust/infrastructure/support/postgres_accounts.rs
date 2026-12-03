@@ -73,8 +73,8 @@ use croquetscores_application::operations::accounts::sign_in_with_google::{
 };
 use croquetscores_application::operations::accounts::what_a_confirmation_link_is_worth::WhatAConfirmationLinkIsWorthHandler;
 use croquetscores_application::operations::accounts::what_a_moving_link_is_worth::WhatAMovingLinkIsWorthHandler;
-use croquetscores_application::operations::logs::log_entries::LogEntriesHandler;
 use croquetscores_application::operations::emergency::ask_for_emergency_access::AskForEmergencyAccessHandler;
+use croquetscores_application::operations::logs::log_entries::LogEntriesHandler;
 use croquetscores_application::password_hasher::{PasswordCheck, PasswordHasher};
 use croquetscores_application::projecting_event_store::ProjectingEventStore;
 use croquetscores_application::transactions::Transactions;
