@@ -51,6 +51,13 @@ Feature: Changing what a tournament's team is
       When the reader signed in to the account for "organiser@example.com" updates the team "Australia"
       Then the team updated flies the flag "au"
 
+    Scenario: The team can be updated to fly no flag
+      Given the update has the team fly the flag "au"
+      And "organiser@example.com" has updated the team "Australia"
+      And the update has the team fly no flag
+      When the reader signed in to the account for "organiser@example.com" updates the team "Australia"
+      Then the team updated flies no flag
+
     Scenario: What the update does not change is kept
       Given the update has the team fly the flag "au"
       When the reader signed in to the account for "organiser@example.com" updates the team "Australia"

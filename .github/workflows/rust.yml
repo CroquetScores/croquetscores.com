@@ -48,10 +48,11 @@ jobs:
     runs-on: ubuntu-24.04
 
     # A run that hangs would hold a runner for GitHub's default six hours, as
-    # browser.yml says of its own. Twenty minutes leaves room for a build of the
+    # browser.yml says of its own. Thirty minutes leaves room for a build of the
     # dependencies from nothing, which is what most runs are (see the cache
-    # below), and is a great deal more than the scenarios take.
-    timeout-minutes: 20
+    # below), and for the scenarios, which with the build of their runners took
+    # close to twenty by December 2026 and grow with each operation ported.
+    timeout-minutes: 30
 
     permissions:
       contents: read

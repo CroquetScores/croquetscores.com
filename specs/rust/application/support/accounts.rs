@@ -360,9 +360,10 @@ pub struct Tournaments {
     pub team_said: TeamSaid,
     pub team_added: Option<croquetscores_domain::tournaments::team::TeamId>,
     // Updating teams', in support/updating_teams.rs: what the next update is to change, where the
-    // scenario said; the team asked about, as its id is written, where it said; and the team the
-    // last update asked about.
+    // scenario said, and whether it is to take the team's flag down; the team asked about, as its
+    // id is written, where it said; and the team the last update asked about.
     pub team_update: TeamSaid,
+    pub team_update_flies_no_flag: bool,
     pub team_written_as: Option<String>,
     pub team_updated: Option<croquetscores_domain::tournaments::team::TeamId>,
     // The application's games, in support/asking_games.rs: what is asked of them, each asking a

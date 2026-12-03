@@ -55,11 +55,15 @@ impl Accounts {
                     .as_ref()
                     .map_or_else(|| "AUS".to_owned(), |team| team.short_name().to_string())
             }),
-            flag: said.flag.clone().or_else(|| {
-                found
-                    .as_ref()
-                    .and_then(|team| team.flag().map(ToString::to_string))
-            }),
+            flag: if self.tournaments.team_update_flies_no_flag {
+                None
+            } else {
+                said.flag.clone().or_else(|| {
+                    found
+                        .as_ref()
+                        .and_then(|team| team.flag().map(ToString::to_string))
+                })
+            },
         }
     }
 
@@ -127,6 +131,13 @@ fn update_known_for_short_as(world: &mut Accounts, short_name: String) {
 #[given(expr = "the update has the team fly the flag {string}")]
 fn update_flies(world: &mut Accounts, flag: String) {
     world.tournaments.team_update.flag = Some(flag);
+    world.tournaments.team_update_flies_no_flag = false;
+}
+
+#[given(expr = "the update has the team fly no flag")]
+fn update_flies_none(world: &mut Accounts) {
+    world.tournaments.team_update.flag = None;
+    world.tournaments.team_update_flies_no_flag = true;
 }
 
 // The team asked about --------------------------------------------------------------------------
@@ -157,6 +168,15 @@ async fn team_archived(world: &mut Accounts, name: String) {
 }
 
 // Updating ---------------------------------------------------------------------------------------
+
+// Sent as the account asks, and not refused: a scenario that says it was done is not about whether
+// it could be.
+#[given(expr = "{string} has updated the team {string}")]
+async fn has_updated(world: &mut Accounts, address: String, name: String) {
+    let account = world.account_id_for(&address);
+    world.update_the_team(account.value(), &name).await;
+    assert_eq!(world.failure, None, "Updating the team was refused.");
+}
 
 #[when(expr = "the reader signed in to the account for {string} updates the team {string}")]
 async fn updates(world: &mut Accounts, address: String, name: String) {
@@ -195,6 +215,11 @@ async fn flies_the_flag(world: &mut Accounts, flag: String) {
             .map(ToString::to_string),
         Some(flag)
     );
+}
+
+#[then(expr = "the team updated flies no flag")]
+async fn flies_no_flag(world: &mut Accounts) {
+    assert_eq!(world.the_team_updated().await.flag(), None);
 }
 
 // Where a page shows the rule last named: beside the team's fields, which an update calls its
