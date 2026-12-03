@@ -13,6 +13,7 @@ use croquetscores_domain::tournaments::competition::value_objects::score::Score;
 use croquetscores_domain::tournaments::competition::{
     Competition, CompetitionId, CompetitionPlayerId, CompetitionType, GameId, TestPlayer,
 };
+use croquetscores_domain::tournaments::orders::Direction;
 use croquetscores_domain::tournaments::team::{TeamDetails, TeamId};
 use croquetscores_domain::tournaments::team_player::{TeamPlayerDetails, TeamPlayerId};
 use croquetscores_domain::tournaments::tournament::{
@@ -200,6 +201,18 @@ async fn has_the_player(world: &mut Accounts, name: String) {
             tournament
                 .add_player(TournamentPlayerId::mint(), &details, by, at)
                 .expect("added");
+        })
+        .await;
+}
+
+#[given(expr = "the tournament's player {string} is moved up")]
+async fn player_moved_up(world: &mut Accounts, name: String) {
+    world
+        .change_the_tournament(|tournament, by, at| {
+            let player = tournament_player_called(tournament, &name);
+            tournament
+                .move_player(&player, Direction::Up, by, at)
+                .expect("moved");
         })
         .await;
 }
@@ -523,6 +536,19 @@ async fn has_withdrawn(world: &mut Accounts, name: String) {
             competition
                 .withdraw_player(&player, told, &by, at)
                 .expect("withdrawn");
+        })
+        .await;
+}
+
+#[given(expr = "{string} is moved down in the competition")]
+async fn moved_down(world: &mut Accounts, name: String) {
+    let by = world.first_manager().await;
+    world
+        .change_the_competition(|competition, told, at, tournament| {
+            let player = competitor_called(tournament, competition, told, &name);
+            competition
+                .move_player(&player, Direction::Down, told, &by, at)
+                .expect("moved");
         })
         .await;
 }
