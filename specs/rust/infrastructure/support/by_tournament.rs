@@ -1,0 +1,251 @@
+// The world of the commentaries by tournament, and its steps: commentaries' events made as a
+// feature names them, projected into the read model on a database of the scenario's own, each
+// append in a request of its own, as the projecting store makes one; and what it answers read
+// back. Included by the steps of the read model's feature.
+use std::sync::Arc;
+
+use croquetscores_application::operations::tournaments::tournament_for_readers::{
+    CommentaryListed, TournamentCommentaries as _,
+};
+use croquetscores_application::projection::Projection;
+use croquetscores_domain::events::Event;
+use croquetscores_domain::tournaments::commentary::{CommentariesTaken, CommentaryId};
+use croquetscores_domain::tournaments::tournament::TournamentId;
+use croquetscores_infrastructure::commentaries_by_tournament::CommentariesByTournament;
+use croquetscores_infrastructure::unit_of_work::UnitOfWork;
+use cucumber::{World, given, then, when};
+use serde_json::json;
+
+use crate::database::ScenarioDatabase;
+
+// What the commentaries are asked of, on the scenario's own database.
+pub struct Standing {
+    pub database: ScenarioDatabase,
+    unit_of_work: Arc<UnitOfWork>,
+    read_model: Arc<CommentariesByTournament>,
+}
+
+// Whoever writes, where nothing turns on it.
+const WRITER: &str = "account/123e4567-e89b-42d3-a456-426614174000";
+
+#[derive(Default, World)]
+pub struct Commentaries {
+    pub standing: Option<Standing>,
+    // The moment the next event says it happened at.
+    now: Option<String>,
+    // The tournaments the scenario has named, by name.
+    tournaments: Vec<(String, TournamentId)>,
+    // Every commentary started, and its events, in the order they were started.
+    started: Vec<(CommentaryId, Vec<Event>)>,
+    // What the last looking for answered.
+    found: Vec<CommentaryListed>,
+    taken: Option<CommentariesTaken>,
+}
+
+impl std::fmt::Debug for Commentaries {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("Commentaries")
+            .field("found", &self.found)
+            .field("taken", &self.taken)
+            .finish_non_exhaustive()
+    }
+}
+
+impl Commentaries {
+    async fn standing(&mut self) -> &Standing {
+        if self.standing.is_none() {
+            let database = ScenarioDatabase::create().await;
+            let unit_of_work = Arc::new(UnitOfWork::new(database.pool()));
+            let read_model = Arc::new(CommentariesByTournament::new(Arc::clone(&unit_of_work)));
+            self.standing = Some(Standing {
+                database,
+                unit_of_work,
+                read_model,
+            });
+        }
+        self.standing.as_ref().expect("stood up")
+    }
+
+    fn moment(&self) -> String {
+        self.now.clone().expect("The scenario has said no moment.")
+    }
+
+    fn tournament_called(&mut self, name: &str) -> TournamentId {
+        if let Some((_, id)) = self.tournaments.iter().find(|(called, _)| called == name) {
+            return id.clone();
+        }
+        let id = TournamentId::mint();
+        self.tournaments.push((name.to_owned(), id.clone()));
+        id
+    }
+
+    async fn project(&mut self, stream: String, first: u64, events: Vec<Event>) {
+        let standing = self.standing().await;
+        let read_model = Arc::clone(&standing.read_model);
+        standing
+            .unit_of_work
+            .in_transaction(|| async { read_model.project(&stream, first, &events).await })
+            .await
+            .expect("projected");
+    }
+}
+
+// The slug a commentary's start gives it, where nothing else has it.
+fn slug_of(title: &str) -> String {
+    title.to_lowercase().replace(' ', "-")
+}
+
+// What was done ----------------------------------------------------------------------------------
+
+#[given(expr = "the moment {string}")]
+fn the_moment(world: &mut Commentaries, moment: String) {
+    world.now = Some(moment);
+}
+
+#[given(expr = "the commentary {string} is started on the tournament {string}")]
+async fn started(world: &mut Commentaries, title: String, name: String) {
+    let tournament = world.tournament_called(&name);
+    let event = Event::from_stored(
+        "commentary-started",
+        &json!({
+            "createdBy": WRITER,
+            "occurredAt": world.moment(),
+            "tournamentId": tournament.value(),
+            "title": title,
+            "slug": slug_of(&title),
+            "writer": WRITER,
+        }),
+    )
+    .expect("an event");
+    let id = CommentaryId::mint();
+    world.started.push((id.clone(), vec![event.clone()]));
+    world.project(id.value().to_owned(), 1, vec![event]).await;
+}
+
+#[when(expr = "every commentary's events are projected again")]
+async fn projected_again(world: &mut Commentaries) {
+    for (id, events) in world.started.clone() {
+        world.project(id.value().to_owned(), 1, events).await;
+    }
+}
+
+// What it answers -------------------------------------------------------------------------------
+
+#[when(expr = "the commentaries of {string} are looked for")]
+async fn looked_for(world: &mut Commentaries, name: String) {
+    let tournament = world.tournament_called(&name);
+    let standing = world.standing().await;
+    let read_model = Arc::clone(&standing.read_model);
+    world.found = standing
+        .unit_of_work
+        .in_transaction(|| async { read_model.listed(&tournament).await })
+        .await
+        .expect("looked for");
+}
+
+#[when(expr = "the titles and slugs taken by the commentaries of {string} are looked for")]
+async fn taken_looked_for(world: &mut Commentaries, name: String) {
+    let tournament = world.tournament_called(&name);
+    let standing = world.standing().await;
+    let read_model = Arc::clone(&standing.read_model);
+    world.taken = Some(
+        standing
+            .unit_of_work
+            .in_transaction(|| async { read_model.taken(&tournament).await })
+            .await
+            .expect("looked for"),
+    );
+}
+
+fn found<'a>(world: &'a Commentaries, title: &str) -> &'a CommentaryListed {
+    world
+        .found
+        .iter()
+        .find(|listed| listed.title == title)
+        .unwrap_or_else(|| panic!("{title} is not found: {:?}", world.found))
+}
+
+#[then(expr = "the commentary {string} is found")]
+fn is_found(world: &mut Commentaries, title: String) {
+    found(world, &title);
+}
+
+#[then(expr = "the first commentary found is {string}")]
+fn first_found(world: &mut Commentaries, title: String) {
+    assert_eq!(
+        world.found.first().map(|listed| listed.title.as_str()),
+        Some(title.as_str())
+    );
+}
+
+#[then(expr = "the second commentary found is {string}")]
+fn second_found(world: &mut Commentaries, title: String) {
+    assert_eq!(
+        world.found.get(1).map(|listed| listed.title.as_str()),
+        Some(title.as_str())
+    );
+}
+
+#[then(expr = "no commentaries are found")]
+fn none_found(world: &mut Commentaries) {
+    assert!(world.found.is_empty(), "{:?}", world.found);
+}
+
+#[then(expr = "{int} commentary is found")]
+fn count_found(world: &mut Commentaries, count: usize) {
+    assert_eq!(world.found.len(), count, "{:?}", world.found);
+}
+
+#[then(expr = "the commentary {string} found is at {string}")]
+fn found_at(world: &mut Commentaries, title: String, slug: String) {
+    assert_eq!(found(world, &title).slug, slug);
+}
+
+#[then(expr = "the commentary {string} found is written by {string}")]
+fn found_written_by(world: &mut Commentaries, title: String, writer: String) {
+    assert_eq!(found(world, &title).writer, writer);
+}
+
+#[then(expr = "the commentary {string} found last changed at {string}")]
+fn found_last_changed(world: &mut Commentaries, title: String, moment: String) {
+    assert_eq!(found(world, &title).changed_at.to_iso_string(), moment);
+}
+
+#[then(expr = "the commentary {string} found last changed no later than now")]
+async fn found_last_changed_by_now(world: &mut Commentaries, title: String) {
+    let at = found(world, &title).changed_at;
+    let standing = world.standing().await;
+    let now: i64 = sqlx::query_scalar("select round(extract(epoch from now()) * 1000)::bigint")
+        .fetch_one(&mut standing.database.connect().await)
+        .await
+        .expect("now");
+    assert!(at.to_millis() <= now, "{at:?}");
+}
+
+fn the_taken(world: &Commentaries) -> &CommentariesTaken {
+    world.taken.as_ref().expect("Nothing has been looked for.")
+}
+
+#[then(expr = "the title {string} is among those taken")]
+fn title_taken(world: &mut Commentaries, title: String) {
+    assert!(
+        the_taken(world).titles.contains(&title),
+        "{:?}",
+        world.taken
+    );
+}
+
+#[then(expr = "the slug {string} is among those taken")]
+fn slug_taken(world: &mut Commentaries, slug: String) {
+    assert!(the_taken(world).slugs.contains(&slug), "{:?}", world.taken);
+}
+
+#[then(expr = "nothing is taken")]
+fn nothing_taken(world: &mut Commentaries) {
+    let taken = the_taken(world);
+    assert!(
+        taken.titles.is_empty() && taken.slugs.is_empty(),
+        "{taken:?}"
+    );
+}

@@ -28,6 +28,7 @@ use croquetscores_infrastructure::accounts_by_api_key::AccountsByApiKey;
 use croquetscores_infrastructure::accounts_by_email_address::AccountsByEmailAddress;
 use croquetscores_infrastructure::accounts_by_google_account::AccountsByGoogleAccount;
 use croquetscores_infrastructure::accounts_by_role::AccountsByRole;
+use croquetscores_infrastructure::commentaries_by_tournament::CommentariesByTournament;
 use croquetscores_infrastructure::keyed_email_address_hasher::KeyedEmailAddressHasher;
 use croquetscores_infrastructure::postgres_email_queue::{PostgresEmailQueue, QueuedEmail};
 use croquetscores_infrastructure::postgres_event_store::PostgresEventStore;
@@ -169,6 +170,21 @@ impl Projection<Event> for SharedTournamentAddresses {
     }
 }
 
+// The commentaries by their tournaments, shared the same way.
+struct SharedCommentaries(Arc<CommentariesByTournament>);
+
+#[async_trait]
+impl Projection<Event> for SharedCommentaries {
+    async fn project(
+        &self,
+        stream: &str,
+        first_event: u64,
+        events: &[Event],
+    ) -> Result<(), Failure> {
+        self.0.project(stream, first_event, events).await
+    }
+}
+
 pub type Store = PostgresEventStore<SiteEvents>;
 
 // Everything that keeps accounts, made over one site's key. Made again when a scenario changes it.
@@ -189,6 +205,7 @@ pub struct KeptAccounts {
     pub by_role: Arc<AccountsByRole>,
     pub by_api_key: Arc<AccountsByApiKey>,
     pub tournament_addresses: Arc<TournamentsByAddress>,
+    pub commentaries: Arc<CommentariesByTournament>,
     pub keeping: Keeping,
     pub writer: Arc<RecordingWriter>,
     pub sender: Arc<RecordingSender>,
@@ -215,6 +232,7 @@ impl KeptAccounts {
         let by_role = Arc::new(AccountsByRole::new(Arc::clone(&unit_of_work)));
         let by_api_key = Arc::new(AccountsByApiKey::new(Arc::clone(&unit_of_work)));
         let tournament_addresses = Arc::new(TournamentsByAddress::new(Arc::clone(&unit_of_work)));
+        let commentaries = Arc::new(CommentariesByTournament::new(Arc::clone(&unit_of_work)));
         let keeping = Self::keeping(
             &a_key(),
             &unit_of_work,
@@ -224,6 +242,7 @@ impl KeptAccounts {
                 &by_role,
                 &by_api_key,
                 &tournament_addresses,
+                &commentaries,
             ),
             &writer,
             &sender,
@@ -237,6 +256,7 @@ impl KeptAccounts {
             by_role,
             by_api_key,
             tournament_addresses,
+            commentaries,
             keeping,
             writer,
             sender,
@@ -255,6 +275,7 @@ impl KeptAccounts {
                 &self.by_role,
                 &self.by_api_key,
                 &self.tournament_addresses,
+                &self.commentaries,
             ),
             &self.writer,
             &self.sender,
@@ -268,6 +289,7 @@ impl KeptAccounts {
         by_role: &Arc<AccountsByRole>,
         by_api_key: &Arc<AccountsByApiKey>,
         tournament_addresses: &Arc<TournamentsByAddress>,
+        commentaries: &Arc<CommentariesByTournament>,
     ) -> Vec<Box<dyn Projection<Event>>> {
         vec![
             Box::new(Shared(Arc::clone(by_address))),
@@ -275,6 +297,7 @@ impl KeptAccounts {
             Box::new(SharedRoles(Arc::clone(by_role))),
             Box::new(SharedKeys(Arc::clone(by_api_key))),
             Box::new(SharedTournamentAddresses(Arc::clone(tournament_addresses))),
+            Box::new(SharedCommentaries(Arc::clone(commentaries))),
         ]
     }
 
