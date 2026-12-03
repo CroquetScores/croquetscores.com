@@ -13,16 +13,18 @@ use croquetscores_application::failure::Failure;
 use croquetscores_application::operations::world_rankings::import_world_ranking_players::ImportWorldRankingPlayersHandler;
 use croquetscores_application::operations::world_rankings::importing_world_ranking_players::ImportParts;
 use croquetscores_application::operations::world_rankings::refresh_world_ranking_player_names::RefreshWorldRankingPlayerNamesHandler;
+use croquetscores_application::operations::world_rankings::world_ranking_players_matching::WorldRankingPlayersMatchingHandler;
 use croquetscores_application::transactions::Transactions;
 use croquetscores_application::world_ranking_lists::{
     ListedPlayer, WorldRankingLists, WorldRankingSport,
 };
 use croquetscores_infrastructure::postgres_world_ranking_players::PostgresWorldRankingPlayers;
+use croquetscores_infrastructure::read_only_transaction_behaviour::ReadOnlyTransactionBehaviour;
 use cucumber::given;
 use serde_json::Value;
 use sqlx::AssertSqlSafe;
 
-use super::{PostgresAccounts, mediator, stood_up};
+use super::{PostgresAccounts, a_mediator, mediator, stood_up};
 use crate::accounts::{Accounts, KeepsWorldRankings};
 use crate::database::ScenarioDatabase;
 use crate::opaque::Opaque;
@@ -63,6 +65,35 @@ impl KeepsWorldRankings for KeptPlayers {
         .fetch_optional(&mut outside)
         .await
         .expect("a read")
+    }
+
+    async fn put_in(&self, sport: WorldRankingSport, name: &str) {
+        let mut outside = self.database.connect().await;
+        let (table, identifier) = (table_of(sport), identifier_of(sport));
+        let golf = sport == WorldRankingSport::GolfCroquet;
+        sqlx::query(AssertSqlSafe(format!(
+            "insert into {table}
+               ({identifier}, world_ranking_id, name, changed_at{})
+             select '{}-world-ranking-id/' || gen_random_uuid(), next, $1, now(){}
+               from (select coalesce(max(world_ranking_id), 0) + 1 as next from {table}) numbered
+              where not exists (select 1 from {table} where name = $1)",
+            if golf { ", country" } else { "" },
+            sport.code(),
+            if golf { ", 'england'" } else { "" },
+        )))
+        .bind(name)
+        .execute(&mut outside)
+        .await
+        .expect("a player put in");
+    }
+}
+
+// Written out here as the store writes them, rather than taken from it, so that nothing a scenario
+// says is part of a statement and the specs do not lean on the code they hold to account.
+const fn identifier_of(sport: WorldRankingSport) -> &'static str {
+    match sport {
+        WorldRankingSport::AssociationCroquet => "ac_world_ranking_id",
+        WorldRankingSport::GolfCroquet => "gc_world_ranking_id",
     }
 }
 
@@ -170,5 +201,22 @@ async fn the_administrator_of_the_site_is_at(world: &mut Accounts, address: Stri
     // The refresh of one sport's names is made of the same parts, as an import is.
     mediator
         .handle_command(RefreshWorldRankingPlayerNamesHandler::new(parts))
+        .expect("registered");
+}
+
+// Finding the players a name typed may be, in a read-only transaction, over the tables the import
+// keeps, as the player dialogs' offers are asked for.
+#[given(expr = "the application's finding of world ranking players")]
+async fn the_applications_finding_of_world_ranking_players(world: &mut Accounts) {
+    let postgres = stood_up(world).await;
+    keeping_the_players(world, &postgres);
+    let mediator = a_mediator(world, &postgres);
+    mediator.add_query_behaviour(ReadOnlyTransactionBehaviour::new(Arc::clone(
+        &postgres.kept.unit_of_work,
+    )));
+    mediator
+        .handle_query(WorldRankingPlayersMatchingHandler::new(Arc::new(
+            PostgresWorldRankingPlayers::new(Arc::clone(&postgres.kept.unit_of_work)),
+        )))
         .expect("registered");
 }

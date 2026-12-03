@@ -17,6 +17,7 @@ use croquetscores_application::failure::Failure;
 use croquetscores_application::links::Links;
 use croquetscores_application::mediator::Mediator;
 use croquetscores_application::operations::world_rankings::importing_world_ranking_players::ImportReport;
+use croquetscores_application::operations::world_rankings::world_ranking_players_matching::PlayersMatching;
 use croquetscores_application::password_hasher::PasswordHasher;
 use croquetscores_application::validation_behaviour::ValidationBehaviour;
 use croquetscores_application::world_ranking_lists::{
@@ -308,6 +309,11 @@ pub trait KeepsWorldRankings: Send + Sync {
     // Whether the player of `sport` called `name` is archived, or nothing where nobody is kept by
     // it.
     async fn archived(&self, sport: WorldRankingSport, name: &str) -> Option<bool>;
+
+    // Puts a player called `name` straight into `sport`'s table, as an import would have left
+    // them, with the next world ranking number and, where the sport has countries, from England.
+    // Nothing where a player of that name is already there.
+    async fn put_in(&self, sport: WorldRankingSport, name: &str);
 }
 
 // The world rankings', in support/world_rankings.rs and beside it.
@@ -330,6 +336,8 @@ pub struct WorldRankings {
     // Whether the reading of the lists fails as the site itself fails, which is not a list refused:
     // what a broken connection to the database or a mistake in the code would do.
     pub reading_broken: Arc<AtomicBool>,
+    // What the last finding of the players a name may be answered.
+    pub matched: Option<PlayersMatching>,
 }
 
 // A breached password check that knows what the scenario tells it, and remembers what it was asked,

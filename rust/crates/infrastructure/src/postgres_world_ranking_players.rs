@@ -9,7 +9,9 @@ use croquetscores_application::failure::Failure;
 use croquetscores_application::world_ranking_lists::{
     ListRefused, ListedPlayer, WorldRankingSport,
 };
-use croquetscores_application::world_ranking_players::WorldRankingPlayers;
+use croquetscores_application::world_ranking_players::{
+    WorldRankingPlayerNames, WorldRankingPlayers,
+};
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use sqlx::AssertSqlSafe;
 
@@ -179,5 +181,60 @@ impl WorldRankingPlayers for PostgresWorldRankingPlayers {
     ) -> Result<(), Failure> {
         self.keep_by_number(WorldRankingSport::GolfCroquet, players, at)
             .await
+    }
+}
+
+// What is typed, written so that a pattern reads it as itself: a backslash, a percent sign and an
+// underscore would otherwise stand for something else. Not put into lower case here: Postgres does
+// that to the pattern and the names alike, so that the two are lowered the same way whatever the
+// database's collation.
+fn literally(typed: &str) -> String {
+    let mut written = String::with_capacity(typed.len());
+    for character in typed.chars() {
+        if matches!(character, '\\' | '%' | '_') {
+            written.push('\\');
+        }
+        written.push(character);
+    }
+    written
+}
+
+// A word can begin anywhere in a name, which no index of the name as a whole can find.
+#[async_trait]
+impl WorldRankingPlayerNames for PostgresWorldRankingPlayers {
+    async fn beginning(
+        &self,
+        sport: WorldRankingSport,
+        typed: &str,
+        most: usize,
+    ) -> Result<Vec<String>, Failure> {
+        let pattern = literally(typed);
+        let names = sqlx::query_scalar(AssertSqlSafe(format!(
+            "select distinct name from {}
+              where lower(name) like lower($1) escape '\\'
+                 or lower(name) like lower($2) escape '\\'
+                 or lower(name) like lower($3) escape '\\'
+              order by name
+              limit $4",
+            table_of(sport)
+        )))
+        .bind(format!("{pattern}%"))
+        .bind(format!("% {pattern}%"))
+        .bind(format!("%-{pattern}%"))
+        .bind(i64::try_from(most).unwrap_or(i64::MAX))
+        .fetch_all(self.unit_of_work.connection()?.get())
+        .await?;
+        Ok(names)
+    }
+
+    async fn has(&self, sport: WorldRankingSport, name: &str) -> Result<bool, Failure> {
+        let found = sqlx::query_scalar(AssertSqlSafe(format!(
+            "select exists (select 1 from {} where name = $1)",
+            table_of(sport)
+        )))
+        .bind(name)
+        .fetch_one(self.unit_of_work.connection()?.get())
+        .await?;
+        Ok(found)
     }
 }

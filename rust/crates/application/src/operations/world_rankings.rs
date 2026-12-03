@@ -3,3 +3,4 @@
 pub mod import_world_ranking_players;
 pub mod importing_world_ranking_players;
 pub mod refresh_world_ranking_player_names;
+pub mod world_ranking_players_matching;
