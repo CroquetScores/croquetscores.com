@@ -1,0 +1,240 @@
+// The steps of adding a test to a tournament played by teams, over the world of the application's
+// features about accounts and tournaments: addings sent through the mediator the application's
+// tournaments are stood up in, to the tournament the scenario looks at, of the test it describes:
+// between Australia and England, starting and finishing on 3 October 2026, expected to have 1
+// match, each the best of 1, in no group, and played and counted as the tournament decides,
+// unless it said otherwise; and what the test added is, read from the tournament. What every
+// feature about adding a competition reads besides is in support/adding_competitions.rs. Included
+// by the steps of adding a test.
+use croquetscores_application::operations::tournaments::add_test::AddTest;
+use croquetscores_application::operations::tournaments::test_operations::TestRequest;
+use croquetscores_domain::tournaments::team::TeamId;
+use croquetscores_domain::tournaments::tournament::CompetitionShape;
+use cucumber::{given, then, when};
+
+use crate::accounts::Accounts;
+use crate::adding_competitions::about;
+
+impl Accounts {
+    // The team called `name`, as its id is written.
+    async fn team_id_called(&self, name: &str) -> String {
+        self.team_called(name)
+            .await
+            .unwrap_or_else(|| panic!("No tournament has a team called {name}."))
+            .id()
+            .to_string()
+    }
+
+    // Taken, not read, so that what a scenario says of the next test is not said of every one
+    // after it. Its expected matches and best-of are said as a test given to the tournament through
+    // the domain is, in support/asking_games.rs.
+    async fn test_to_add(&mut self) -> TestRequest {
+        let said = std::mem::take(&mut self.tournaments.test_said);
+        let first_team = match said.first_team {
+            Some(team) => team,
+            None => Some(self.team_id_called("Australia").await),
+        };
+        let second_team = match said.second_team {
+            Some(team) => team,
+            None => Some(self.team_id_called("England").await),
+        };
+        let rules = std::mem::take(&mut self.tournaments.competition_said.rules);
+        TestRequest {
+            first_team,
+            second_team,
+            starts: said.starts.unwrap_or_else(|| "2026-10-03".to_owned()),
+            finishes: said.finishes.unwrap_or_else(|| "2026-10-03".to_owned()),
+            expected_matches: self.tournaments.test_expected_matches.take().unwrap_or(1.0),
+            best_of: self.tournaments.test_best_of.take().unwrap_or(1.0),
+            group: said.group,
+            rules,
+        }
+    }
+
+    async fn add_the_test(&mut self, account: &str) {
+        let tournament = self.tournament_asked_about().await;
+        let test = self.test_to_add().await;
+        let command =
+            AddTest::new(account, &tournament, test, Some(self.moment())).expect("an adding");
+        let outcome = self.mediator().send(command).await;
+        self.tournaments.competition_added = self.answered_or_refused(outcome);
+    }
+
+    // What the test `name` of the tournament looked at is besides a competition.
+    async fn test_called(&self, name: &str) -> CompetitionShape {
+        let shape = self.competition_called(name).await.shape;
+        assert!(
+            matches!(shape, CompetitionShape::Test { .. }),
+            "{name} is not a test."
+        );
+        shape
+    }
+}
+
+// What the next test is to be ---------------------------------------------------------------------
+
+#[given(expr = "the test's first team is to be {string}")]
+async fn first_team(world: &mut Accounts, name: String) {
+    let team = world.team_id_called(&name).await;
+    world.tournaments.test_said.first_team = Some(Some(team));
+}
+
+#[given(expr = "the test's second team is to be {string}")]
+async fn second_team(world: &mut Accounts, name: String) {
+    let team = world.team_id_called(&name).await;
+    world.tournaments.test_said.second_team = Some(Some(team));
+}
+
+#[given(expr = "the test's second team is to be {string} with spaces about its id")]
+async fn second_team_spaced(world: &mut Accounts, name: String) {
+    let team = world.team_id_called(&name).await;
+    world.tournaments.test_said.second_team = Some(Some(format!(" {team} ")));
+}
+
+// A team's id of the right kind, which no tournament has.
+#[given(expr = "the test's second team is to be one the tournament does not have")]
+fn second_team_not_had(world: &mut Accounts) {
+    world.tournaments.test_said.second_team = Some(Some(TeamId::mint().to_string()));
+}
+
+#[given(expr = "the test's second team is to be written as {string}")]
+fn second_team_written_as(world: &mut Accounts, written: String) {
+    world.tournaments.test_said.second_team = Some(Some(written));
+}
+
+#[given(expr = "the test is to have no first team")]
+fn no_first_team(world: &mut Accounts) {
+    world.tournaments.test_said.first_team = Some(None);
+}
+
+#[given(expr = "the test is to have no second team")]
+fn no_second_team(world: &mut Accounts) {
+    world.tournaments.test_said.second_team = Some(None);
+}
+
+#[given(expr = "the test is to start on {string}")]
+fn to_start(world: &mut Accounts, day: String) {
+    world.tournaments.test_said.starts = Some(day);
+}
+
+#[given(expr = "the test is to finish on {string}")]
+fn to_finish(world: &mut Accounts, day: String) {
+    world.tournaments.test_said.finishes = Some(day);
+}
+
+#[given(expr = "the test is to be in the group {string}")]
+fn in_group(world: &mut Accounts, group: String) {
+    world.tournaments.test_said.group = Some(group);
+}
+
+#[given(expr = "the test is to be in a group of {int} characters")]
+fn in_group_of(world: &mut Accounts, length: usize) {
+    world.tournaments.test_said.group = Some("g".repeat(length));
+}
+
+// Adding -----------------------------------------------------------------------------------------
+
+#[when(expr = "the reader signed in to the account for {string} adds the test")]
+async fn adds(world: &mut Accounts, address: String) {
+    let account = world.account_id_for(&address);
+    world.add_the_test(account.value()).await;
+}
+
+#[when(expr = "the reader signed in to that account adds the test")]
+async fn that_account_adds(world: &mut Accounts) {
+    let account = world.account_held();
+    world.add_the_test(&account).await;
+}
+
+#[when(expr = "the reader signed in to the account written as {string} adds the test")]
+async fn the_account_written_as_adds(world: &mut Accounts, written: String) {
+    world.add_the_test(&written).await;
+}
+
+// What the test is -------------------------------------------------------------------------------
+
+#[then(expr = "the tournament's competition {string} is a test")]
+async fn is_a_test(world: &mut Accounts, name: String) {
+    world.test_called(&name).await;
+}
+
+#[then(expr = "the test {string} starts on {string}")]
+async fn starts_on(world: &mut Accounts, name: String, day: String) {
+    let CompetitionShape::Test { starts, .. } = world.test_called(&name).await else {
+        unreachable!("a test");
+    };
+    assert_eq!(starts.to_iso_string(), format!("{day}T00:00:00.000Z"));
+}
+
+#[then(expr = "the test {string} finishes on {string}")]
+async fn finishes_on(world: &mut Accounts, name: String, day: String) {
+    let CompetitionShape::Test { finishes, .. } = world.test_called(&name).await else {
+        unreachable!("a test");
+    };
+    assert_eq!(finishes.to_iso_string(), format!("{day}T00:00:00.000Z"));
+}
+
+#[then(expr = "the test {string} is expected to have {int} matches")]
+async fn expected_to_have(world: &mut Accounts, name: String, matches: u64) {
+    let CompetitionShape::Test {
+        expected_matches, ..
+    } = world.test_called(&name).await
+    else {
+        unreachable!("a test");
+    };
+    assert_eq!(expected_matches.count(), matches);
+}
+
+#[then(expr = "the test {string} is in the group {string}")]
+async fn in_the_group(world: &mut Accounts, name: String, group: String) {
+    let CompetitionShape::Test { group: kept, .. } = world.test_called(&name).await else {
+        unreachable!("a test");
+    };
+    assert_eq!(kept.map(|kept| kept.as_str().to_owned()), Some(group));
+}
+
+#[then(expr = "the test {string} is in no group")]
+async fn in_no_group(world: &mut Accounts, name: String) {
+    let CompetitionShape::Test { group, .. } = world.test_called(&name).await else {
+        unreachable!("a test");
+    };
+    assert!(group.is_none(), "It is in a group.");
+}
+
+// Nothing in its stream, which a test's first game would begin.
+#[then(expr = "the competition {string} has had nothing done to it")]
+async fn nothing_done(world: &mut Accounts, name: String) {
+    let id = world.competition_called(&name).await.reference.id().clone();
+    let events = world.tournaments_keeping().stream_events(id.value()).await;
+    assert!(events.is_empty(), "Something has been done to it.");
+}
+
+#[then(expr = "that rule is about the test's first team")]
+fn about_the_first_team(world: &mut Accounts) {
+    about(world, "firstTeam");
+}
+
+#[then(expr = "that rule is about the test's second team")]
+fn about_the_second_team(world: &mut Accounts) {
+    about(world, "secondTeam");
+}
+
+#[then(expr = "that rule is about the day the test starts")]
+fn about_the_start(world: &mut Accounts) {
+    about(world, "starts");
+}
+
+#[then(expr = "that rule is about the day the test finishes")]
+fn about_the_finish(world: &mut Accounts) {
+    about(world, "finishes");
+}
+
+#[then(expr = "that rule is about how many matches the test is expected to have")]
+fn about_the_expected_matches(world: &mut Accounts) {
+    about(world, "expectedMatches");
+}
+
+#[then(expr = "that rule is about the test's group")]
+fn about_the_group(world: &mut Accounts) {
+    about(world, "group");
+}
