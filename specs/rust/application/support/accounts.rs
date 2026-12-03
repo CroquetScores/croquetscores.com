@@ -371,13 +371,17 @@ pub struct Tournaments {
     // Moving teams', in support/moving_teams.rs: the way to move, as written, where the scenario
     // said.
     pub direction_written_as: Option<String>,
+    // Adding team players', in support/adding_team_players.rs: the id the last adding answered
+    // with.
+    pub team_player_added: Option<croquetscores_domain::tournaments::team_player::TeamPlayerId>,
     // Listing teams', in support/listing_teams.rs: what the last listing answered.
     pub teams_listed: Option<
         Vec<croquetscores_application::operations::tournaments::teams_of_tournament::ListedTeam>,
     >,
     // The application's games, in support/asking_games.rs: what is asked of them, each asking a
     // request of its own; the competition, the team and the game the scenario last added or looked
-    // at; what the next test is to be; and what the last asking answered.
+    // at, a team added through the application among them; what the next test is to be; and what
+    // the last asking answered.
     pub games: Option<Opaque<Arc<dyn croquetscores_application::games::Games>>>,
     pub competition_looking: Option<croquetscores_domain::tournaments::competition::CompetitionId>,
     pub team_looking: Option<croquetscores_domain::tournaments::team::TeamId>,
