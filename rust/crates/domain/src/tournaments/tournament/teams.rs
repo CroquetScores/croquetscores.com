@@ -236,15 +236,9 @@ impl Tournament {
         if found.archived() {
             return Ok(());
         }
-        let in_a_test = self.state().competitions.iter().any(|competition| {
-            !competition.reference.archived()
-                && matches!(
-                    &competition.shape,
-                    CompetitionShape::Test { first_team, second_team, .. }
-                        if first_team == id || second_team == id
-                )
-        });
-        found.archive(in_a_test).map_err(TournamentError::Team)?;
+        found
+            .archive(self.team_in_a_test(id))
+            .map_err(TournamentError::Team)?;
         self.record(Event::TeamArchived(TeamArchived {
             created_by: by.account().to_string(),
             occurred_at: at.to_iso_string(),
@@ -252,6 +246,20 @@ impl Tournament {
             order: Number::from(self.next_team_order()),
         }));
         Ok(())
+    }
+
+    /// Whether the team `id` plays in a test that is not archived, which is what stops it being
+    /// archived, so that whatever lists the teams says so as archiving would.
+    #[must_use]
+    pub fn team_in_a_test(&self, id: &TeamId) -> bool {
+        self.state().competitions.iter().any(|competition| {
+            !competition.reference.archived()
+                && matches!(
+                    &competition.shape,
+                    CompetitionShape::Test { first_team, second_team, .. }
+                        if first_team == id || second_team == id
+                )
+        })
     }
 
     /// That the archived team `id` is restored. One that is not records nothing.

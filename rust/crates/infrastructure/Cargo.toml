@@ -320,6 +320,11 @@ path = "../../../specs/rust/application/operations/tournaments/move_team.steps.r
 harness = false
 
 [[test]]
+name = "teams_of_tournament"
+path = "../../../specs/rust/application/operations/tournaments/teams_of_tournament.steps.rs"
+harness = false
+
+[[test]]
 name = "representing_matching"
 path = "../../../specs/rust/application/operations/tournaments/representing_matching.steps.rs"
 harness = false

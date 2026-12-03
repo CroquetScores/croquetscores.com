@@ -371,6 +371,10 @@ pub struct Tournaments {
     // Moving teams', in support/moving_teams.rs: the way to move, as written, where the scenario
     // said.
     pub direction_written_as: Option<String>,
+    // Listing teams', in support/listing_teams.rs: what the last listing answered.
+    pub teams_listed: Option<
+        Vec<croquetscores_application::operations::tournaments::teams_of_tournament::ListedTeam>,
+    >,
     // The application's games, in support/asking_games.rs: what is asked of them, each asking a
     // request of its own; the competition, the team and the game the scenario last added or looked
     // at; what the next test is to be; and what the last asking answered.

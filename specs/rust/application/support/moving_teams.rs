@@ -37,6 +37,15 @@ impl Accounts {
     }
 }
 
+// Sent as the account asks, and not refused: a scenario that says it was done is not about whether
+// it could be.
+#[given(regex = r#"^"([^"]*)" has moved the team "([^"]*)" (up|down)$"#)]
+async fn has_moved(world: &mut Accounts, address: String, name: String, way: String) {
+    let account = world.account_id_for(&address);
+    world.move_the_team(account.value(), &name, &way).await;
+    assert_eq!(world.failure, None, "Moving the team was refused.");
+}
+
 #[given(expr = "the way to move is written as {string}")]
 fn way_written_as(world: &mut Accounts, written: String) {
     world.tournaments.direction_written_as = Some(written);

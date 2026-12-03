@@ -26,6 +26,7 @@ pub mod restore_team;
 pub mod restore_tournament;
 pub mod scorers_of_tournament;
 pub mod start_commentary;
+pub mod teams_of_tournament;
 pub mod telling_the_administrator;
 pub mod tournament_for_readers;
 pub mod tournament_operations;
