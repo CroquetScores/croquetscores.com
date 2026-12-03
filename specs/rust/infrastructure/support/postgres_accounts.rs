@@ -102,6 +102,9 @@ use croquetscores_application::operations::tournaments::create_tournament::{
     CreateTournamentHandler, CreateTournamentValidator,
 };
 use croquetscores_application::operations::tournaments::delete_tournament::DeleteTournamentHandler;
+use croquetscores_application::operations::tournaments::edit_manager_note::{
+    EditManagerNoteHandler, EditManagerNoteValidator,
+};
 use croquetscores_application::operations::tournaments::manager_note_operations::{
     ManagerNoteHeading, TournamentManagerNotes,
 };
@@ -1359,6 +1362,13 @@ async fn the_applications_tournaments(world: &mut Accounts) {
         ))
         .expect("registered");
     mediator
+        .handle_command(EditManagerNoteHandler::new(
+            Arc::clone(&with.tournaments),
+            Arc::clone(&with.accounts),
+            PostgresAccounts::manager_notes(postgres.projecting()),
+        ))
+        .expect("registered");
+    mediator
         .handle_command(StartCommentaryHandler::new(
             Arc::clone(&with.tournaments),
             Arc::clone(&with.accounts),
@@ -1419,6 +1429,9 @@ async fn the_applications_tournaments(world: &mut Accounts) {
         .expect("registered");
     validating
         .register_command(AddManagerNoteValidator)
+        .expect("registered");
+    validating
+        .register_command(EditManagerNoteValidator)
         .expect("registered");
     validating
         .register_command(StartCommentaryValidator)
