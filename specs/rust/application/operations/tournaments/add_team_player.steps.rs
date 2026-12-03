@@ -3,10 +3,11 @@
 // steps, in application/support/, in front of what the infrastructure stands up behind them, in
 // infrastructure/support/postgres_accounts.rs, which only the infrastructure may name; this puts
 // the two together and defines no steps of its own. Adding a player to a team has its own steps in
-// application/support/adding_team_players.rs, beside adding a tournament's players' in
-// adding_players.rs, which describe the player, adding teams' in adding_teams.rs, archiving them in
-// archiving_teams.rs, what every request about a team shares in team_requests.rs, and changing the
-// tournament directly in asking_games.rs, and those every feature about tournaments shares are in
+// application/support/adding_team_players.rs. Beside them are adding a tournament's players' in
+// adding_players.rs, which describe the player; adding teams' in adding_teams.rs; archiving them in
+// archiving_teams.rs; what every request about a team shares in team_requests.rs, and every
+// request about a team's player in team_player_requests.rs; changing the tournament directly in
+// asking_games.rs; and what every feature about tournaments shares in
 // application/support/tournaments.rs. Not a harness of cargo's: cucumber reads the feature and
 // calls them, and there are no tests besides (AI.md section 1).
 #[path = "../../support/accounts.rs"]
@@ -59,6 +60,9 @@ mod signing_in;
 #[path = "../../support/signing_in_with_google.rs"]
 #[allow(dead_code)]
 mod signing_in_with_google;
+#[path = "../../support/team_player_requests.rs"]
+#[allow(dead_code)]
+mod team_player_requests;
 #[path = "../../support/team_requests.rs"]
 #[allow(dead_code)]
 mod team_requests;

@@ -287,6 +287,14 @@ pub struct TeamSaid {
     pub flag: Option<String>,
 }
 
+// What the next update of a team's player is to say of them, where the scenario said: their name,
+// and their world ranking name, as typed, or none at all.
+#[derive(Debug, Default)]
+pub struct TeamPlayerSaid {
+    pub name: Option<String>,
+    pub world_ranking_name: Option<Option<String>>,
+}
+
 // Tournaments', in support/tournaments.rs and beside it.
 #[derive(Debug, Default)]
 pub struct Tournaments {
@@ -374,6 +382,13 @@ pub struct Tournaments {
     // Adding team players', in support/adding_team_players.rs: the id the last adding answered
     // with.
     pub team_player_added: Option<croquetscores_domain::tournaments::team_player::TeamPlayerId>,
+    // Every request about a team's player's, in support/team_player_requests.rs: the player asked
+    // about, as their id is written, where the scenario said.
+    pub team_player_written_as: Option<String>,
+    // Updating team players', in support/updating_team_players.rs: what the next update is to
+    // change, where the scenario said, and the player the last update was not refused for.
+    pub team_player_update: TeamPlayerSaid,
+    pub team_player_updated: Option<croquetscores_domain::tournaments::team_player::TeamPlayerId>,
     // Listing teams', in support/listing_teams.rs: what the last listing answered.
     pub teams_listed: Option<
         Vec<croquetscores_application::operations::tournaments::teams_of_tournament::ListedTeam>,
