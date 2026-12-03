@@ -14,8 +14,8 @@ Feature: Changing what a tournament is
   national or international. Each is asked its own rules on the way in, as
   creating asks them (`create_tournament.feature`), and what the tournament
   asks of them together is the tournament's to refuse
-  (`domain/tournaments/tournament/update`). The website is not among them: a
-  tournament keeps the one it was created on.
+  (`domain/tournaments/tournament/update`). The website is not among them: an
+  update carries none, so a tournament keeps the one it was created on.
 
   A tournament keeps its address unless the year it starts or its sport
   changes, and is then found at an address no other tournament has ever had.
@@ -52,9 +52,10 @@ Feature: Changing what a tournament is
       Then the last thing the tournament recorded was caused by the account for "someone@example.com"
 
     Scenario: Updating the tournament is recorded as done at the moment it was asked
-      Given the update calls it "Spring Open Championship"
+      Given the moment "2026-09-27T08:30:00Z"
+      And the update calls it "Spring Open Championship"
       When the reader signed in to the account for "organiser@example.com" updates the tournament
-      Then the last thing the tournament recorded happened at "2026-09-26T10:00:00.000Z"
+      Then the last thing the tournament recorded happened at "2026-09-27T08:30:00.000Z"
 
     Scenario: An update that changes nothing records nothing
       Given the update calls it "Spring Open"
@@ -330,6 +331,13 @@ Feature: Changing what a tournament is
       And the update calls it "Spring Open Championship"
       When the reader signed in to that account updates the tournament
       Then it is refused with "Account.Forgotten"
+
+    Scenario: A forgotten account leaves the tournament as it was
+      Given the account for "organiser@example.com" is taken hold of
+      And the account for "organiser@example.com" has been forgotten
+      And the update calls it "Spring Open Championship"
+      When the reader signed in to that account updates the tournament
+      Then the tournament is called "Spring Open"
 
     Scenario: An account written as no account's id is refused
       Given the update calls it "Spring Open Championship"
