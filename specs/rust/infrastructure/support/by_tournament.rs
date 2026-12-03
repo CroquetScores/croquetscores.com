@@ -9,7 +9,7 @@ use croquetscores_application::operations::tournaments::tournament_for_readers::
 };
 use croquetscores_application::projection::Projection;
 use croquetscores_domain::events::Event;
-use croquetscores_domain::tournaments::commentary::{CommentariesTaken, CommentaryId};
+use croquetscores_domain::tournaments::commentary::{CommentId, CommentariesTaken, CommentaryId};
 use croquetscores_domain::tournaments::tournament::TournamentId;
 use croquetscores_infrastructure::commentaries_by_tournament::CommentariesByTournament;
 use croquetscores_infrastructure::unit_of_work::UnitOfWork;
@@ -37,6 +37,8 @@ pub struct Commentaries {
     tournaments: Vec<(String, TournamentId)>,
     // Every commentary started, and its events, in the order they were started.
     started: Vec<(String, CommentaryId, Vec<Event>)>,
+    // Every comment added, by what it first said.
+    comments: Vec<(String, CommentId)>,
     // What the last looking for answered.
     found: Vec<CommentaryListed>,
     taken: Option<CommentariesTaken>,
@@ -88,6 +90,38 @@ impl Commentaries {
             .in_transaction(|| async { read_model.project(&stream, first, &events).await })
             .await
             .expect("projected");
+    }
+}
+
+impl Commentaries {
+    fn comment_said(&self, text: &str) -> CommentId {
+        self.comments
+            .iter()
+            .find(|(said, _)| said == text)
+            .map(|(_, id)| id.clone())
+            .unwrap_or_else(|| panic!("No comment has said {text}."))
+    }
+
+    // Appends an event of `name` to the commentary started with `title`, at the scenario's moment,
+    // as its writer.
+    async fn append_to(&mut self, title: &str, name: &str, more: serde_json::Value) {
+        let mut data = json!({"createdBy": WRITER, "occurredAt": self.moment()});
+        data.as_object_mut()
+            .expect("an object")
+            .extend(more.as_object().expect("an object").clone());
+        let event = Event::from_stored(name, &data).expect("an event");
+        let at = self
+            .started
+            .iter()
+            .position(|(started, _, _)| started == title)
+            .unwrap_or_else(|| panic!("No commentary was started called {title}."));
+        let (_, id, events) = &mut self.started[at];
+        events.push(event.clone());
+        let (stream, first) = (
+            id.value().to_owned(),
+            u64::try_from(events.len()).expect("a count"),
+        );
+        self.project(stream, first, vec![event]).await;
     }
 }
 
@@ -147,6 +181,35 @@ async fn title_changed(world: &mut Commentaries, title: String, to: String) {
         u64::try_from(events.len()).expect("a count"),
     );
     world.project(stream, first, vec![event]).await;
+}
+
+// Each comment is named by what it first said, so that the steps after it find it.
+#[given(expr = "the comment {string} is added to {string}")]
+async fn comment_added(world: &mut Commentaries, text: String, title: String) {
+    let id = CommentId::mint();
+    world.comments.push((text.clone(), id.clone()));
+    let data = json!({"commentId": id.value(), "text": text});
+    world
+        .append_to(&title, "commentary-comment-added", data)
+        .await;
+}
+
+#[given(expr = "the comment {string} in {string} is edited to {string}")]
+async fn comment_edited(world: &mut Commentaries, text: String, title: String, to: String) {
+    let id = world.comment_said(&text);
+    let data = json!({"commentId": id.value(), "text": to});
+    world
+        .append_to(&title, "commentary-comment-edited", data)
+        .await;
+}
+
+#[given(expr = "the comment {string} in {string} is deleted")]
+async fn comment_deleted(world: &mut Commentaries, text: String, title: String) {
+    let id = world.comment_said(&text);
+    let data = json!({"commentId": id.value()});
+    world
+        .append_to(&title, "commentary-comment-deleted", data)
+        .await;
 }
 
 #[when(expr = "every commentary's events are projected again")]

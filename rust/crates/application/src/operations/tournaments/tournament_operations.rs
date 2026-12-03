@@ -14,6 +14,7 @@ use croquetscores_domain::refused::Refused;
 use croquetscores_domain::tournaments::tournament::{
     Tournament, TournamentDetails, TournamentError, TournamentId, TournamentState,
 };
+use croquetscores_domain::tournaments::value_objects::comment_text::CommentText;
 use croquetscores_domain::tournaments::value_objects::commentary_title::CommentaryTitle;
 use croquetscores_domain::tournaments::value_objects::countries::Countries;
 use croquetscores_domain::tournaments::value_objects::country::Country;
@@ -314,6 +315,16 @@ pub fn broken_by_email_address(written: &str) -> Vec<BrokenRule> {
     broken_as(
         "emailAddress",
         EmailAddress::from(written).map_err(|broken| broken.code().as_str()),
+    )
+}
+
+/// The rule `written` breaks of what a comment says, as the field `text`, or nothing where it
+/// breaks none.
+#[must_use]
+pub fn broken_by_comment_text(written: &str) -> Vec<BrokenRule> {
+    broken_as(
+        "text",
+        CommentText::from(written).map_err(|broken| broken.code().as_str()),
     )
 }
 

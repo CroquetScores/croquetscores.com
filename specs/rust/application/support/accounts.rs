@@ -25,7 +25,7 @@ use croquetscores_domain::accounts::value_objects::role::Role;
 use croquetscores_domain::events::Event;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::refused::Refused;
-use croquetscores_domain::tournaments::commentary::{Commentary, CommentaryId};
+use croquetscores_domain::tournaments::commentary::{CommentId, Commentary, CommentaryId};
 use croquetscores_domain::tournaments::tournament::{Tournament, TournamentId};
 use cucumber::{World, given, then, when};
 use serde_json::Value;
@@ -184,6 +184,10 @@ pub struct Commentaries {
     pub keeping: Option<Opaque<Arc<dyn KeepsCommentaries>>>,
     // What the last starting answered.
     pub started: Option<CommentaryId>,
+    // What the last adding of a comment answered, and every comment the scenario has had added, by
+    // what it said, so that one edited or deleted is still found by what it said.
+    pub commented: Option<CommentId>,
+    pub comments: Vec<(String, CommentId)>,
     // The startings waiting to be sent at once.
     pub starting:
         Vec<croquetscores_application::operations::tournaments::start_commentary::StartCommentary>,

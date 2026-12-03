@@ -1,0 +1,131 @@
+//! Adding a comment to a commentary, by its writer. It is answered with the new comment's id.
+
+use std::sync::Arc;
+
+use async_trait::async_trait;
+use croquetscores_domain::accounts::account::AccountState;
+use croquetscores_domain::events::Event;
+use croquetscores_domain::read_only_date::ReadOnlyDate;
+use croquetscores_domain::refused::Refused;
+use croquetscores_domain::tournaments::commentary::{CommentId, CommentaryState};
+use croquetscores_domain::tournaments::tournament::TournamentState;
+use croquetscores_domain::tournaments::value_objects::comment_text::CommentText;
+use croquetscores_domain::validation::Code;
+
+use crate::aggregate_repository::AggregateRepository;
+use crate::broken_rule::BrokenRule;
+use crate::command::{Command, Stamp};
+use crate::command_handler::CommandHandler;
+use crate::command_validator::CommandValidator;
+use crate::event_store::EventStore;
+use crate::failure::Failure;
+use crate::operations::commentaries::commentary_operations::commentary_asked_by;
+use crate::operations::tournaments::tournament_operations::broken_by_comment_text;
+
+/// Adding a comment to a commentary.
+#[derive(Debug)]
+pub struct AddComment {
+    stamp: Stamp,
+    /// The account the reader is signed in to, from the session, as its id is written.
+    pub account: String,
+    /// The tournament, as its id is written.
+    pub tournament: String,
+    /// The commentary, as its id is written.
+    pub commentary: String,
+    /// What the comment says, in Markdown, as it was typed.
+    pub text: String,
+}
+
+impl AddComment {
+    /// An adding of a comment, asked for at `requested_at`.
+    ///
+    /// # Errors
+    ///
+    /// `Command.RequestedAtMissing`, as every command is.
+    pub fn new(
+        account: &str,
+        tournament: &str,
+        commentary: &str,
+        text: &str,
+        requested_at: Option<ReadOnlyDate>,
+    ) -> Result<Self, Refused> {
+        Ok(Self {
+            stamp: Stamp::new(requested_at, None)?,
+            account: account.to_owned(),
+            tournament: tournament.to_owned(),
+            commentary: commentary.to_owned(),
+            text: text.to_owned(),
+        })
+    }
+}
+
+impl Command for AddComment {
+    type Answer = CommentId;
+
+    fn stamp(&self) -> &Stamp {
+        &self.stamp
+    }
+}
+
+/// What a comment to be added must say, asked on the way in.
+#[derive(Debug, Default)]
+pub struct AddCommentValidator;
+
+impl CommandValidator for AddCommentValidator {
+    type Command = AddComment;
+
+    fn validate(&self, command: &AddComment) -> Vec<BrokenRule> {
+        broken_by_comment_text(&command.text)
+    }
+}
+
+/// What adding a comment is done by.
+pub struct AddCommentHandler<E: EventStore<Event = Event>> {
+    tournaments: Arc<AggregateRepository<TournamentState, E>>,
+    accounts: Arc<AggregateRepository<AccountState, E>>,
+    commentaries: Arc<AggregateRepository<CommentaryState, E>>,
+}
+
+impl<E: EventStore<Event = Event>> AddCommentHandler<E> {
+    /// Adding comments to the commentaries kept in `commentaries` on the tournaments kept in
+    /// `tournaments`, as the accounts kept in `accounts` ask.
+    #[must_use]
+    pub fn new(
+        tournaments: Arc<AggregateRepository<TournamentState, E>>,
+        accounts: Arc<AggregateRepository<AccountState, E>>,
+        commentaries: Arc<AggregateRepository<CommentaryState, E>>,
+    ) -> Self {
+        Self {
+            tournaments,
+            accounts,
+            commentaries,
+        }
+    }
+}
+
+/// Adding a comment to a commentary, which only its writer may do. It is answered with the new
+/// comment's id.
+#[async_trait]
+impl<E: EventStore<Event = Event>> CommandHandler for AddCommentHandler<E> {
+    type Command = AddComment;
+
+    async fn handle(&self, command: &AddComment) -> Result<CommentId, Failure> {
+        let (by, mut commentary) = commentary_asked_by(
+            &self.tournaments,
+            &self.accounts,
+            &self.commentaries,
+            &command.account,
+            &command.tournament,
+            &command.commentary,
+            "AddComment.NoSuchCommentary",
+        )
+        .await?;
+        let id = CommentId::mint();
+        let text = CommentText::from(&command.text).map_err(|broken| broken.code().as_str())?;
+        commentary
+            .add_comment(&id, &text, by.account(), command.stamp().requested_at())
+            .map_err(|failure| failure.code())?;
+        self.commentaries.save(&mut commentary).await?;
+        Ok(id)
+    }
+}
