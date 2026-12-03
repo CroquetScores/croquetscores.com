@@ -30,12 +30,15 @@ impl std::fmt::Debug for Pools {
 
 impl Pools {
     // An address is made here from what a scenario says of it, so that the scenarios say a password
-    // and not how an address spells one.
-    fn on_localhost(&mut self, password: &str, asked: Option<(&str, &str)>) {
+    // and not how an address spells one. The password is the development database's unless the
+    // scenario says another.
+    fn on_localhost(&mut self, password: Option<&str>, asked: Option<(&str, &str)>) {
         let mut address =
-            Url::parse("postgres://postgres@localhost:5432/croquet_scores_development")
+            Url::parse("postgres://postgres:postgres@localhost:5432/croquet_scores_development")
                 .expect("an address");
-        address.set_password(Some(password)).expect("a password");
+        if password.is_some() {
+            address.set_password(password).expect("a password");
+        }
         if let Some((name, value)) = asked {
             address.query_pairs_mut().append_pair(name, value);
         }
@@ -62,22 +65,22 @@ fn the_database_address(world: &mut Pools, address: String) {
 
 #[given(expr = "a database on localhost with the password {string}")]
 fn with_the_password(world: &mut Pools, password: String) {
-    world.on_localhost(&password, None);
+    world.on_localhost(Some(&password), None);
 }
 
 #[given(expr = "a database on localhost asked for with the application name {string}")]
 fn with_the_application_name(world: &mut Pools, name: String) {
-    world.on_localhost("postgres", Some(("application_name", &name)));
+    world.on_localhost(None, Some(("application_name", &name)));
 }
 
 #[given(expr = "a database on localhost that is connected to with encryption")]
 fn with_encryption(world: &mut Pools) {
-    world.on_localhost("postgres", Some(("sslmode", "require")));
+    world.on_localhost(None, Some(("sslmode", "require")));
 }
 
 #[given(expr = "a database on localhost that is connected to without encryption")]
 fn without_encryption(world: &mut Pools) {
-    world.on_localhost("postgres", Some(("sslmode", "disable")));
+    world.on_localhost(None, Some(("sslmode", "disable")));
 }
 
 #[given(expr = "the pool is allowed {int} connections")]
