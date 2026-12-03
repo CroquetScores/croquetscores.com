@@ -2,6 +2,7 @@
 
 pub mod add_block;
 pub mod add_knockout;
+pub mod add_losers_knockout;
 pub mod add_manager;
 pub mod add_manager_note;
 pub mod add_player;

@@ -92,6 +92,9 @@ use croquetscores_application::operations::tournaments::add_block::{
 use croquetscores_application::operations::tournaments::add_knockout::{
     AddKnockoutHandler, AddKnockoutValidator,
 };
+use croquetscores_application::operations::tournaments::add_losers_knockout::{
+    AddLosersKnockoutHandler, AddLosersKnockoutValidator,
+};
 use croquetscores_application::operations::tournaments::add_manager::{
     AddManagerHandler, AddManagerValidator,
 };
@@ -1425,6 +1428,13 @@ async fn the_applications_tournaments(world: &mut Accounts) {
         ))
         .expect("registered");
     mediator
+        .handle_command(AddLosersKnockoutHandler::new(
+            Arc::clone(&with.tournaments),
+            Arc::clone(&with.accounts),
+            PostgresAccounts::competitions(postgres.projecting()),
+        ))
+        .expect("registered");
+    mediator
         .handle_command(UpdateKnockoutHandler::new(
             Arc::clone(&with.tournaments),
             Arc::clone(&with.accounts),
@@ -1719,6 +1729,9 @@ async fn the_applications_tournaments(world: &mut Accounts) {
         .expect("registered");
     validating
         .register_command(UpdateKnockoutValidator)
+        .expect("registered");
+    validating
+        .register_command(AddLosersKnockoutValidator)
         .expect("registered");
     validating
         .register_command(AddScorerValidator)

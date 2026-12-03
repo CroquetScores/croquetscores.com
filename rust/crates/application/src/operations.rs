@@ -2,6 +2,7 @@
 
 pub mod accounts;
 pub mod commentaries;
+pub mod competitions;
 pub mod emergency;
 pub mod logs;
 pub mod tournaments;

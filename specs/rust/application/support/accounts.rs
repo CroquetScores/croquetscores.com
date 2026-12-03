@@ -307,6 +307,14 @@ pub struct CompetitionSaid {
     pub losers: Vec<(String, f64)>,
 }
 
+// What the next losers knockout added is to take the losers of, where the scenario said: the
+// knockout, as its id is written, and the round, the first being 0.
+#[derive(Debug, Default)]
+pub struct LosersKnockoutSaid {
+    pub from: Option<String>,
+    pub round: Option<f64>,
+}
+
 // What the next update of a competition is to change, where the scenario said, each as typed;
 // taken by the update, so that it is said of that one alone. Not every kind of competition has
 // every one.
@@ -437,6 +445,8 @@ pub struct Tournaments {
     // in support/adding_blocks.rs, support/adding_swisses.rs and support/adding_knockouts.rs; and
     // the id the last adding answered with.
     pub competition_said: CompetitionSaid,
+    // Adding losers knockouts', in support/adding_losers_knockouts.rs.
+    pub losers_knockout_said: LosersKnockoutSaid,
     pub competition_added: Option<croquetscores_domain::tournaments::competition::CompetitionId>,
     // Updating competitions', in support/updating_competitions.rs, and what of a block alone in
     // support/updating_blocks.rs: what the next update is to change, where the scenario said, and

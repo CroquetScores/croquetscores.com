@@ -666,6 +666,13 @@ impl From<AggregateRoot<CompetitionState>> for Competition {
     }
 }
 
+// Handed back to whatever keeps aggregates, so that what it recorded can be kept.
+impl From<Competition> for AggregateRoot<CompetitionState> {
+    fn from(competition: Competition) -> Self {
+        competition.root
+    }
+}
+
 impl Competition {
     /// The competition `events` leave, with no players or games where there are none.
     ///
