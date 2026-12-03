@@ -73,6 +73,7 @@ use croquetscores_application::operations::accounts::sign_in_with_google::{
 };
 use croquetscores_application::operations::accounts::what_a_confirmation_link_is_worth::WhatAConfirmationLinkIsWorthHandler;
 use croquetscores_application::operations::accounts::what_a_moving_link_is_worth::WhatAMovingLinkIsWorthHandler;
+use croquetscores_application::operations::emergency::ask_for_emergency_access::AskForEmergencyAccessHandler;
 use croquetscores_application::operations::logs::log_entries::LogEntriesHandler;
 use croquetscores_application::operations::logs::prune_log::PruneLogHandler;
 use croquetscores_application::password_hasher::{PasswordCheck, PasswordHasher};
@@ -233,6 +234,7 @@ impl KeepsAccounts for PostgresAccounts {
                 to: email.to,
                 link: email.link,
                 link_works_until: email.link_works_until,
+                reply_to: email.reply_to,
                 given_up: email.given_up,
                 fill: email.fill.unwrap_or_default(),
             })
@@ -956,4 +958,35 @@ async fn the_applications_server_log(world: &mut Accounts) {
     mediator
         .handle_query(LogEntriesHandler::new(accounts, log))
         .expect("registered");
+}
+
+// Asking is put in the mediator once the people to ask are named, since they are what the handler
+// is made with.
+#[given(expr = "the application's asking for emergency access")]
+async fn the_applications_asking_for_emergency_access(world: &mut Accounts) {
+    let postgres = stood_up(world).await;
+    a_mediator(world, &postgres);
+}
+
+async fn asking_the(world: &mut Accounts, contacts: Vec<String>) {
+    let postgres = stood_up(world).await;
+    let handler = AskForEmergencyAccessHandler::new(
+        PostgresAccounts::accounts(postgres.projecting()),
+        Arc::clone(&postgres.kept.keeping.queue) as _,
+        postgres.written(),
+        contacts,
+    );
+    mediator(world, "asking for emergency access")
+        .handle_command(handler)
+        .expect("registered");
+}
+
+#[given(expr = "the emergency contacts are at {string} and {string}")]
+async fn the_contacts_are_at(world: &mut Accounts, first: String, second: String) {
+    asking_the(world, vec![first, second]).await;
+}
+
+#[given(expr = "no emergency contacts are set")]
+async fn no_contacts(world: &mut Accounts) {
+    asking_the(world, Vec::new()).await;
 }

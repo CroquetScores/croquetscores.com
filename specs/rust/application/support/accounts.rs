@@ -60,6 +60,8 @@ pub struct SeenEmail {
     // The link it carries, where it carries one and can be opened.
     pub link: Option<String>,
     pub link_works_until: Option<ReadOnlyDate>,
+    // Where a reply to it goes, where it can be opened and says.
+    pub reply_to: Option<String>,
     // Whether sending it has been given up, which leaves it kept a while but not waiting to be sent.
     pub given_up: bool,
     // What fills it, where it can be opened.
@@ -373,6 +375,10 @@ pub struct Accounts {
     pub google: Google,
     pub google_waiting: usize,
     pub google_finding: Arc<Mutex<Option<GoogleFinding>>>,
+    // Asking for emergency access's, in support/asking_for_emergency_access.rs: the address each
+    // person the scenario named is reached at, and what the next asking says.
+    pub people: Vec<(String, String)>,
+    pub emergency_message: String,
 }
 
 impl Accounts {

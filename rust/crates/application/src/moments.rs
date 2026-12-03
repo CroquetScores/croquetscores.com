@@ -17,3 +17,6 @@ pub fn shifted_by(moment: ReadOnlyDate, milliseconds: i64) -> ReadOnlyDate {
     ReadOnlyDate::from_millis(moment.to_millis() + milliseconds)
         .expect("a moment moved by a length the application uses")
 }
+
+/// A day, in milliseconds.
+pub const A_DAY: i64 = 24 * AN_HOUR;
