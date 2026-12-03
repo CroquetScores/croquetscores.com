@@ -635,6 +635,13 @@ async fn one_more_recorded(world: &mut Accounts) {
     assert_eq!(events.len(), world.tournaments.events_before + 1);
 }
 
+#[then(expr = "{int} things more are recorded of the tournament")]
+async fn more_recorded(world: &mut Accounts, count: usize) {
+    let id = world.tournament_looked_at();
+    let events = world.tournaments_keeping().tournament_events(&id).await;
+    assert_eq!(events.len(), world.tournaments.events_before + count);
+}
+
 #[then(expr = "the last thing the tournament recorded was caused by the account for {string}")]
 async fn last_caused_by(world: &mut Accounts, address: String) {
     let account = world.account_id_for(&address);

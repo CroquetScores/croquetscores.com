@@ -9,6 +9,18 @@ use cucumber::{given, then};
 
 use crate::accounts::Accounts;
 
+// A knockout's round as a scenario says it, "first" being the one with index 0.
+pub(crate) fn round_index(ordinal: &str) -> usize {
+    match ordinal {
+        "first" => 0,
+        "second" => 1,
+        "third" => 2,
+        "fourth" => 3,
+        "fifth" => 4,
+        _ => panic!("{ordinal} is not a round a scenario says."),
+    }
+}
+
 impl Accounts {
     // Each rule a scenario does not say is left unsaid, so that the tournament decides it.
     fn rules_said(&mut self) -> &mut CompetitionRulesSaid {
@@ -106,6 +118,58 @@ async fn is_a_swiss(world: &mut Accounts, name: String) {
     ));
 }
 
+#[then(expr = "the tournament's competition {string} is a knockout")]
+async fn is_a_knockout(world: &mut Accounts, name: String) {
+    assert!(matches!(
+        world.competition_called(&name).await.shape,
+        CompetitionShape::Knockout { .. }
+    ));
+}
+
+#[then(expr = "the tournament's competition {string} has a draw of {int} places")]
+async fn has_places(world: &mut Accounts, name: String, places: u64) {
+    let CompetitionShape::Knockout { draw, .. } = world.competition_called(&name).await.shape
+    else {
+        panic!("{name} is not a knockout.");
+    };
+    assert_eq!(draw.places(), places);
+}
+
+#[then(expr = "the tournament's competition {string} has its {word} round the best of {int}")]
+async fn has_round_best_of(world: &mut Accounts, name: String, ordinal: String, games: u64) {
+    let CompetitionShape::Knockout { draw, .. } = world.competition_called(&name).await.shape
+    else {
+        panic!("{name} is not a knockout.");
+    };
+    assert_eq!(
+        draw.rounds()
+            .get(round_index(&ordinal))
+            .map(|best_of| best_of.count()),
+        Some(games)
+    );
+}
+
+#[then(
+    expr = "the tournament's competition {string} takes the losers of the {word} round of {string}"
+)]
+async fn takes_the_losers(world: &mut Accounts, name: String, ordinal: String, source: String) {
+    let from = world
+        .competition_called(&source)
+        .await
+        .reference
+        .id()
+        .clone();
+    let CompetitionShape::Knockout { losers_of, .. } = world.competition_called(&name).await.shape
+    else {
+        panic!("{name} is not a knockout.");
+    };
+    let losers_of = losers_of.unwrap_or_else(|| panic!("{name} takes nobody's losers."));
+    assert_eq!(
+        (losers_of.competition_id, losers_of.round),
+        (from, round_index(&ordinal) as f64)
+    );
+}
+
 #[then(expr = "the tournament's competition {string} is the best of {int}")]
 async fn is_the_best_of(world: &mut Accounts, name: String, games: u64) {
     let best_of = match world.competition_called(&name).await.shape {
@@ -194,6 +258,16 @@ fn about_the_best_of(world: &mut Accounts) {
 #[then(expr = "that rule is about the rounds")]
 fn about_the_rounds(world: &mut Accounts) {
     about(world, "rounds");
+}
+
+#[then(expr = "that rule is about the draw")]
+fn about_the_draw(world: &mut Accounts) {
+    about(world, "draw");
+}
+
+#[then(expr = "that rule is about the losers knockouts")]
+fn about_the_losers(world: &mut Accounts) {
+    about(world, "losers");
 }
 
 #[then(expr = "that rule is about the tie break")]
