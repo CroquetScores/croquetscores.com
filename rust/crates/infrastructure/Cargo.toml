@@ -50,6 +50,11 @@ path = "../../../specs/rust/infrastructure/argon2_password_hasher.steps.rs"
 harness = false
 
 [[test]]
+name = "commentaries_by_tournament"
+path = "../../../specs/rust/infrastructure/commentaries_by_tournament.steps.rs"
+harness = false
+
+[[test]]
 name = "crypto_api_keys"
 path = "../../../specs/rust/infrastructure/crypto_api_keys.steps.rs"
 harness = false
@@ -247,6 +252,11 @@ harness = false
 [[test]]
 name = "restore_tournament"
 path = "../../../specs/rust/application/operations/tournaments/restore_tournament.steps.rs"
+harness = false
+
+[[test]]
+name = "start_commentary"
+path = "../../../specs/rust/application/operations/tournaments/start_commentary.steps.rs"
 harness = false
 
 [[test]]

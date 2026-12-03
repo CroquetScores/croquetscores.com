@@ -89,6 +89,12 @@ use croquetscores_application::operations::tournaments::delete_tournament::Delet
 use croquetscores_application::operations::tournaments::managers_of_tournament::ManagersOfTournamentHandler;
 use croquetscores_application::operations::tournaments::remove_manager::RemoveManagerHandler;
 use croquetscores_application::operations::tournaments::restore_tournament::RestoreTournamentHandler;
+use croquetscores_application::operations::tournaments::start_commentary::{
+    StartCommentaryHandler, StartCommentaryValidator,
+};
+use croquetscores_application::operations::tournaments::tournament_for_readers::{
+    CommentaryListed, TournamentCommentaries,
+};
 use croquetscores_application::operations::tournaments::tournament_operations::TournamentsWith;
 use croquetscores_application::operations::tournaments::update_tournament::{
     UpdateTournamentHandler, UpdateTournamentValidator,
@@ -101,6 +107,9 @@ use croquetscores_domain::accounts::account::{Account, AccountId, AccountState};
 use croquetscores_domain::accounts::value_objects::email_address::EmailAddress;
 use croquetscores_domain::events::Event;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
+use croquetscores_domain::tournaments::commentary::{
+    CommentariesTaken, Commentary, CommentaryId, CommentaryState,
+};
 use croquetscores_domain::tournaments::tournament::{Tournament, TournamentId, TournamentState};
 use croquetscores_infrastructure::accounts_by_email_address::AccountsByEmailAddress;
 use croquetscores_infrastructure::argon2_password_hasher::Argon2PasswordHasher;
@@ -118,8 +127,8 @@ use cucumber::given;
 use serde_json::Value;
 
 use crate::accounts::{
-    Accounts, GoogleFinding, KeepsAccounts, KeepsTournaments, Pairing, SeenEmail, WhileChecking,
-    done_meanwhile, wait_for_the_other,
+    Accounts, GoogleFinding, KeepsAccounts, KeepsCommentaries, KeepsTournaments, Pairing,
+    SeenEmail, WhileChecking, done_meanwhile, wait_for_the_other,
 };
 use crate::database::ScenarioDatabase;
 use crate::kept_accounts::{KeptAccounts, Store, a_key};
@@ -195,6 +204,17 @@ impl PostgresAccounts {
             store,
             |id: TournamentId, events: &[Event]| {
                 Tournament::from_stream(id, events).map_err(|failure| failure.code().into())
+            },
+        ))
+    }
+
+    fn commentaries<E: EventStore<Event = Event>>(
+        store: E,
+    ) -> Arc<AggregateRepository<CommentaryState, E>> {
+        Arc::new(AggregateRepository::new(
+            store,
+            |id: CommentaryId, events: &[Event]| {
+                Commentary::from_stream(id, events).map_err(|failure| failure.code().into())
             },
         ))
     }
@@ -372,6 +392,31 @@ impl KeepsTournaments for PostgresAccounts {
     }
 }
 
+#[async_trait]
+impl KeepsCommentaries for PostgresAccounts {
+    async fn commentaries_of(&self, tournament: &TournamentId) -> Vec<CommentaryListed> {
+        let commentaries = Arc::clone(&self.kept.commentaries);
+        self.kept
+            .request(|| async { commentaries.listed(tournament).await })
+            .await
+            .expect("its commentaries")
+    }
+
+    async fn commentary(&self, id: &CommentaryId) -> Option<Commentary> {
+        let events = self.commentary_events(id).await;
+        (!events.is_empty())
+            .then(|| Commentary::from_stream(id.clone(), &events).expect("a commentary"))
+    }
+
+    async fn commentary_events(&self, id: &CommentaryId) -> Vec<Event> {
+        let store = Arc::clone(&self.kept.keeping.store);
+        self.kept
+            .request(|| async { store.get_events(id.value()).await })
+            .await
+            .expect("its events")
+    }
+}
+
 // What keeps the scenario's accounts, made the first time anything stood up asks, with the site's
 // links beside it, so that what one part makes and another reads are signed with the one key.
 async fn stood_up(world: &mut Accounts) -> Arc<PostgresAccounts> {
@@ -384,6 +429,8 @@ async fn stood_up(world: &mut Accounts) -> Arc<PostgresAccounts> {
         world.keeping = Some(Opaque(Arc::clone(&postgres) as Arc<dyn KeepsAccounts>));
         world.tournaments.keeping =
             Some(Opaque(Arc::clone(&postgres) as Arc<dyn KeepsTournaments>));
+        world.commentaries.keeping =
+            Some(Opaque(Arc::clone(&postgres) as Arc<dyn KeepsCommentaries>));
         world.links = Some(Opaque(Arc::new(SignedLinks::new(&a_key()))));
         world.behind.put(Arc::clone(&postgres));
     }
@@ -493,6 +540,37 @@ impl EventStore for Paired {
             wait_for_the_other(&pairing.barrier).await?;
         }
         self.store.get_events(stream).await
+    }
+}
+
+// The commentaries' read model, held just after it says what the tournament's commentaries have
+// taken, until whatever is asked at once has been told too, once the scenario says two are. Where
+// nothing is asked at once nothing is held, and one that cannot be told until the other is done,
+// since asking takes a lock of the tournament's, goes on alone after a moment, as it would had
+// nothing held it.
+struct HeldAtOnce {
+    read_model:
+        Arc<croquetscores_infrastructure::commentaries_by_tournament::CommentariesByTournament>,
+    holding: Arc<Mutex<Option<Arc<tokio::sync::Barrier>>>>,
+}
+
+#[async_trait]
+impl TournamentCommentaries for HeldAtOnce {
+    async fn taken(&self, tournament: &TournamentId) -> Result<CommentariesTaken, Failure> {
+        let taken = self.read_model.taken(tournament).await?;
+        let barrier = self.holding.lock().expect("the holding").clone();
+        if let Some(barrier) = barrier {
+            // A timeout is the expected end for the request that waits on the tournament's lock,
+            // which the other holds until it is kept: it goes on alone, as it would had nothing
+            // held it.
+            let _ =
+                tokio::time::timeout(std::time::Duration::from_millis(250), barrier.wait()).await;
+        }
+        Ok(taken)
+    }
+
+    async fn listed(&self, tournament: &TournamentId) -> Result<Vec<CommentaryListed>, Failure> {
+        self.read_model.listed(tournament).await
     }
 }
 
@@ -1087,6 +1165,7 @@ async fn the_applications_tournaments(world: &mut Accounts) {
         read_model: Arc::clone(&postgres.kept.by_address),
         next: Arc::clone(&world.confirmations.address_finding.0),
     });
+    let holding = Arc::clone(&world.commentaries.holding);
     let mediator = a_mediator(world, &postgres);
     mediator
         .handle_command(CreateTournamentHandler::new(with.clone()))
@@ -1134,6 +1213,17 @@ async fn the_applications_tournaments(world: &mut Accounts) {
         ))
         .expect("registered");
     mediator
+        .handle_command(StartCommentaryHandler::new(
+            Arc::clone(&with.tournaments),
+            Arc::clone(&with.accounts),
+            PostgresAccounts::commentaries(postgres.projecting()),
+            Arc::new(HeldAtOnce {
+                read_model: Arc::clone(&postgres.kept.commentaries),
+                holding,
+            }),
+        ))
+        .expect("registered");
+    mediator
         .handle_command(UpdateTournamentHandler::new(with))
         .expect("registered");
     let validating = validation(world, "the application's tournaments");
@@ -1145,5 +1235,8 @@ async fn the_applications_tournaments(world: &mut Accounts) {
         .expect("registered");
     validating
         .register_command(AddManagerValidator)
+        .expect("registered");
+    validating
+        .register_command(StartCommentaryValidator)
         .expect("registered");
 }

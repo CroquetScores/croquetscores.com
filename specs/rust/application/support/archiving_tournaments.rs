@@ -2,7 +2,7 @@
 // and tournaments: archivings sent through the mediator the application's tournaments are stood up
 // in, about the tournament the scenario looks at. Included by the steps of archiving a tournament.
 use croquetscores_application::operations::tournaments::archive_tournament::ArchiveTournament;
-use cucumber::when;
+use cucumber::{given, when};
 
 use crate::accounts::Accounts;
 
@@ -31,4 +31,16 @@ async fn the_account_written_as_archives(world: &mut Accounts, written: String) 
     world
         .ask_about_the_tournament(&written, ArchiveTournament::new)
         .await;
+}
+
+// Sent as the account asks, and not refused: a scenario that says it was done is not about whether
+// it could be. The tournament is then the one the scenario looks at.
+#[given(expr = "{string} has archived the tournament {string}")]
+async fn has_archived_the_named_tournament(world: &mut Accounts, address: String, name: String) {
+    let account = world.account_id_for(&address);
+    world.tournaments.looking = Some(world.tournament_named(&name));
+    world
+        .ask_about_the_tournament(account.value(), ArchiveTournament::new)
+        .await;
+    assert_eq!(world.failure, None, "Archiving was refused.");
 }
