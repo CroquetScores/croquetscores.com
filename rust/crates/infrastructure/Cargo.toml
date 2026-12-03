@@ -350,6 +350,11 @@ path = "../../../specs/rust/application/operations/tournaments/players_of_team.s
 harness = false
 
 [[test]]
+name = "public_players_of_tournament"
+path = "../../../specs/rust/application/operations/tournaments/public_players_of_tournament.steps.rs"
+harness = false
+
+[[test]]
 name = "change_team_player_world_ranking_name"
 path = "../../../specs/rust/application/operations/tournaments/change_team_player_world_ranking_name.steps.rs"
 harness = false
@@ -402,6 +407,21 @@ harness = false
 [[test]]
 name = "archive_competition"
 path = "../../../specs/rust/application/operations/tournaments/archive_competition.steps.rs"
+harness = false
+
+[[test]]
+name = "restore_competition"
+path = "../../../specs/rust/application/operations/tournaments/restore_competition.steps.rs"
+harness = false
+
+[[test]]
+name = "move_competition"
+path = "../../../specs/rust/application/operations/tournaments/move_competition.steps.rs"
+harness = false
+
+[[test]]
+name = "competitions_of_tournament"
+path = "../../../specs/rust/application/operations/tournaments/competitions_of_tournament.steps.rs"
 harness = false
 
 [[test]]

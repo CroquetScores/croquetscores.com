@@ -1,0 +1,121 @@
+//! What the public pages of a tournament ask of the read models, so that a page asks the events
+//! nothing. The application names what it asks; the infrastructure keeps the answer.
+
+use async_trait::async_trait;
+
+use crate::failure::Failure;
+use crate::operations::tournaments::tournament_for_readers::CompetitionOfTournament;
+
+/// A tournament as every page of it knows it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TournamentOfPage {
+    /// Its id, as it is written.
+    pub id: String,
+    /// The host of the website it is on.
+    pub website: String,
+    /// What it is called.
+    pub name: String,
+    /// Its subtitle, in Markdown, or nothing where it has none.
+    pub subtitle: Option<String>,
+    /// Where it is found now, as "2026/ac/spring-open".
+    pub address: String,
+    /// Whether it is archived.
+    pub archived: bool,
+    /// Its sport, by its code, as "ac".
+    pub sport: String,
+    /// The country it is played in, by its code, as "au".
+    pub country: String,
+    /// The first day it is played, written "2026-03-12".
+    pub starts: String,
+    /// The last day it is played, written the same way.
+    pub finishes: String,
+    /// The competitions in use, in its order, for its section bar.
+    pub competitions: Vec<CompetitionOfTournament>,
+    /// Its format by its name, as "Teams", which says whether it is played by teams, or nothing
+    /// where the read models were made before it was kept: only the pages that need it refuse for
+    /// want of it.
+    pub format: Option<String>,
+    /// Whether a test level on matches is drawn and not decided by nets.
+    pub level_tests_drawn: bool,
+}
+
+/// A player of a tournament, as its players' pages list them and lead to them.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PlayerOfTournamentPage {
+    /// Their id, as it is written.
+    pub player_id: String,
+    /// What the tournament calls them now.
+    pub name: String,
+    /// What the world rankings know them by, which is their name where none was given.
+    pub world_ranking_name: String,
+    /// What they represent, or nothing.
+    pub representing: Option<String>,
+    /// Their handicap as the number it is, or nothing.
+    pub handicap: Option<String>,
+    /// The name of the flag they fly, or nothing.
+    pub flag: Option<String>,
+    /// What finds them within the tournament. Nothing only for an archived player kept before it
+    /// was said, whom nobody is sent to.
+    pub slug: Option<String>,
+    /// Whether they are archived.
+    pub archived: bool,
+}
+
+/// A player of a team, as the tournament's players' pages know them.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TeamPlayerOfTournamentPage {
+    /// Their id, as it is written.
+    pub player_id: String,
+    /// What the tournament calls them now.
+    pub name: String,
+    /// What the world rankings know them by, which is their name where none was given.
+    pub world_ranking_name: String,
+    /// As for a tournament's own player.
+    pub slug: Option<String>,
+    /// Whether they are archived.
+    pub archived: bool,
+}
+
+/// A team of a tournament, with its players, as the tournament's players' pages know it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TeamOfTournamentPage {
+    /// Its id, as it is written.
+    pub id: String,
+    /// What it is called.
+    pub name: String,
+    /// As "ENG", which is how a game of a test names the team.
+    pub short_name: String,
+    /// Whether it is archived.
+    pub archived: bool,
+    /// Its players, archived ones among them, in the team's order.
+    pub players: Vec<TeamPlayerOfTournamentPage>,
+}
+
+/// Everybody who plays in a tournament, archived ones among them.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct PeopleOfTournament {
+    /// The tournament's own players, which a tournament played by teams has none of.
+    pub players: Vec<PlayerOfTournamentPage>,
+    /// Its teams in its order, each with its players.
+    pub teams: Vec<TeamOfTournamentPage>,
+}
+
+/// What the public pages of a tournament read.
+#[async_trait]
+pub trait TournamentPages: Send + Sync + 'static {
+    /// The tournament `id`, as it is written, or nothing where there is none.
+    ///
+    /// # Errors
+    ///
+    /// The read model's own failure.
+    async fn tournament(&self, id: &str) -> Result<Option<TournamentOfPage>, Failure>;
+
+    /// Every player of the tournament `tournament`, and of each of its teams, archived or not: an
+    /// archived one is not found by a reader but is still named as the opponent in a game that was
+    /// played.
+    ///
+    /// # Errors
+    ///
+    /// The read model's own failure.
+    async fn people_of(&self, tournament: &str) -> Result<PeopleOfTournament, Failure>;
+}

@@ -1,0 +1,126 @@
+// The steps every public page of a tournament shares, over the world of the application's features
+// about accounts and tournaments: what the last page read answered, kept as whichever page it was,
+// and what it said of the tournament above its own section, which every page says alike. Asked
+// with nobody signed in, since the pages are for anybody. Each page's own asking and what it says
+// of its own section are beside this, in support/reading_public_players.rs and the rest. Included
+// by the steps of every feature about a tournament's public pages.
+use std::any::Any;
+
+use croquetscores_application::failure::Failure;
+use croquetscores_application::operations::tournaments::tournament_of_page::TournamentHeading;
+use cucumber::then;
+
+use crate::accounts::{Accounts, moment};
+
+// A page as it was answered: what every page says of the tournament, and the page itself, as
+// whichever page it was.
+pub struct PageRead {
+    pub heading: TournamentHeading,
+    pub page: Box<dyn Any + Send + Sync>,
+}
+
+impl Accounts {
+    // Keeps what reading a page answered, or the code it was refused with, for the scenario to look
+    // at: the page, with what `heading` says it says of its tournament.
+    pub fn page_answered<P: Any + Send + Sync>(
+        &mut self,
+        outcome: Result<P, Failure>,
+        heading: impl FnOnce(&P) -> TournamentHeading,
+    ) {
+        self.tournaments.page_read.0 = None;
+        if let Some(page) = self.answered_or_refused(outcome) {
+            self.tournaments.page_read.put(PageRead {
+                heading: heading(&page),
+                page: Box::new(page),
+            });
+        }
+    }
+
+    fn page_read(&self) -> &PageRead {
+        assert!(
+            self.tournaments.page_read.0.is_some(),
+            "No page was answered: {:?}",
+            self.failure
+        );
+        self.tournaments.page_read.get::<PageRead>()
+    }
+
+    // The page last read, as the page the scenario says it was.
+    pub fn page_answered_as<P: Any>(&self) -> &P {
+        self.page_read()
+            .page
+            .downcast_ref::<P>()
+            .expect("The page read was another page.")
+    }
+
+    fn heading_answered(&self) -> &TournamentHeading {
+        &self.page_read().heading
+    }
+}
+
+// Where in a list "first", "second" and the rest are.
+pub fn place(ordinal: &str) -> usize {
+    ["first", "second", "third", "fourth", "fifth"]
+        .iter()
+        .position(|each| *each == ordinal)
+        .unwrap_or_else(|| panic!("{ordinal} is no place in a list."))
+}
+
+#[then(expr = "the tournament answered is called {string}")]
+fn tournament_called(world: &mut Accounts, name: String) {
+    assert_eq!(world.heading_answered().name, name);
+}
+
+#[then(expr = "the tournament answered has the subtitle {string}")]
+fn has_the_subtitle(world: &mut Accounts, subtitle: String) {
+    assert_eq!(
+        world.heading_answered().subtitle.as_deref(),
+        Some(subtitle.as_str())
+    );
+}
+
+#[then(expr = "the tournament answered has no subtitle")]
+fn has_no_subtitle(world: &mut Accounts) {
+    assert_eq!(world.heading_answered().subtitle, None);
+}
+
+#[then(expr = "the tournament answered is found at {string}")]
+fn tournament_found_at(world: &mut Accounts, address: String) {
+    assert_eq!(world.heading_answered().address, address);
+}
+
+#[then(expr = "the {word} manager note of the tournament answered last changed at {string}")]
+fn manager_note_changed_at(world: &mut Accounts, ordinal: String, at: String) {
+    let note = world
+        .heading_answered()
+        .manager_notes
+        .get(place(&ordinal))
+        .unwrap_or_else(|| panic!("No {ordinal} manager note is answered."));
+    assert_eq!(note.changed_at, moment(&at));
+}
+
+#[then(expr = "the {word} commentary of the tournament answered last changed at {string}")]
+fn commentary_changed_at(world: &mut Accounts, ordinal: String, at: String) {
+    let commentary = world
+        .heading_answered()
+        .commentaries_changed
+        .get(place(&ordinal))
+        .unwrap_or_else(|| panic!("No {ordinal} commentary is answered."));
+    assert_eq!(commentary.changed_at, moment(&at));
+}
+
+#[then(expr = "the competition {string} is answered as found at {string}")]
+fn competition_found_at(world: &mut Accounts, name: String, address: String) {
+    let competition = world
+        .heading_answered()
+        .competitions
+        .iter()
+        .find(|competition| competition.name == name)
+        .unwrap_or_else(|| panic!("{name} is not answered."));
+    assert_eq!(competition.address, address);
+}
+
+#[then(expr = "{int} competition(s) of the tournament is/are answered")]
+fn so_many_competitions(world: &mut Accounts, count: usize) {
+    assert_eq!(world.heading_answered().competitions.len(), count);
+}

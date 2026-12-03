@@ -55,6 +55,16 @@ fn allows_draws(world: &mut Accounts) {
     world.rules_said().draws_allowed = Some(true);
 }
 
+#[given(expr = "the competition is to be played to no most hoops")]
+fn to_no_most_hoops(world: &mut Accounts) {
+    world.rules_said().maximum_hoops = croquetscores_domain::events::Maybe::Null;
+}
+
+#[given(expr = "the competition is to be Advantage")]
+fn to_be_advantage(world: &mut Accounts) {
+    world.rules_said().advantage = Some(true);
+}
+
 #[given(expr = "the competition is said to count towards the world rankings")]
 fn said_to_count(world: &mut Accounts) {
     world.rules_said().world_rankings = Some(true);
