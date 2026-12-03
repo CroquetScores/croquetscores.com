@@ -494,6 +494,12 @@ pub struct Tournaments {
     pub page_answered: Option<
         croquetscores_application::operations::tournaments::tournaments_in_days::TournamentsPage,
     >,
+    // Asking what tournaments are called', in support/naming_tournaments.rs: the ids the scenario
+    // said are asked about, and what the last asking answered.
+    pub ids_asked_about: Vec<String>,
+    pub named: Option<
+        Vec<croquetscores_application::operations::tournaments::tournaments_named::TournamentNamed>,
+    >,
     // Reading a tournament's events', in support/reading_tournament_events.rs: what the last
     // reading answered.
     pub events_read: Option<
