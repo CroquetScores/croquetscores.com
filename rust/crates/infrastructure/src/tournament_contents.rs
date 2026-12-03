@@ -83,6 +83,10 @@ impl TournamentContents {
     }
 
     async fn project_events(&self, stream: &str, events: &[Event]) -> Result<(), Failure> {
+        // Only a tournament's own stream says what is in it.
+        if !stream.starts_with("tournament/") {
+            return Ok(());
+        }
         for event in events {
             match event {
                 // The sport or the country it is played in may be what is new, and a player's

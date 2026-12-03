@@ -52,12 +52,13 @@ impl HeldTournaments {
             .await;
     }
 
-    // An event of the player `called` that says nothing of them but who they are, and `more`.
-    async fn player_event(&mut self, called: &str, name: &str, more: &Value) {
+    // An event of the player `called` at `at` that says nothing of them but who they are, and
+    // `more`.
+    async fn player_event(&mut self, called: &str, name: &str, at: &str, more: &Value) {
         let (_, tournament, now) = self.the_player_made(called);
         let mut said = json!({
             "createdBy": MANAGER,
-            "occurredAt": AT,
+            "occurredAt": at,
             "playerId": now["playerId"],
         });
         for (field, value) in more.as_object().expect("fields") {
@@ -183,20 +184,46 @@ async fn is_made_to_represent(world: &mut HeldTournaments, called: String, repre
 
 #[given(expr = "the player {string} is archived")]
 async fn is_archived(world: &mut HeldTournaments, called: String) {
+    is_archived_at(world, called, AT.to_owned()).await;
+}
+
+#[given(expr = "the player {string} is archived at {string}")]
+async fn is_archived_at(world: &mut HeldTournaments, called: String, at: String) {
+    let order = json!({ "order": 1 });
     world
-        .player_event(
-            &called,
-            "tournament-player-archived",
-            &json!({ "order": 1 }),
-        )
+        .player_event(&called, "tournament-player-archived", &at, &order)
         .await;
 }
 
 #[given(expr = "the player {string} is restored")]
 async fn is_restored(world: &mut HeldTournaments, called: String) {
+    is_restored_at(world, called, AT.to_owned()).await;
+}
+
+#[given(expr = "the player {string} is restored at {string}")]
+async fn is_restored_at(world: &mut HeldTournaments, called: String, at: String) {
     world
-        .player_event(&called, "tournament-player-restored", &json!({}))
+        .player_event(&called, "tournament-player-restored", &at, &json!({}))
         .await;
+}
+
+// A player's event in the stream of something other than a tournament, as a stream of the wrong
+// kind handed over by a fault would be. The stream is what is read back after.
+#[given(expr = "a player is added in a stream that is not a tournament's")]
+async fn added_elsewhere(world: &mut HeldTournaments) {
+    let stream = format!("competition/{}", uuid::Uuid::new_v4());
+    let said = json!({
+        "createdBy": MANAGER,
+        "occurredAt": AT,
+        "playerId": TournamentPlayerId::mint().value(),
+        "name": "Sam Someone",
+        "slug": "sam-someone",
+        "order": 1,
+    });
+    let event = croquetscores_domain::events::Event::from_stored("tournament-player-added", &said)
+        .expect("an event");
+    world.project(stream.clone(), 1, vec![event]).await;
+    world.other_stream = Some(stream);
 }
 
 // Written straight into the table, as a row a fault left there would be.
@@ -250,14 +277,23 @@ async fn association_croquet_knows(world: &mut HeldTournaments, number: i32, nam
     ranked(world, "ac", number, &name, None).await;
 }
 
-#[given(expr = "the golf croquet rankings know player {int}, {string} from {string}")]
-async fn golf_croquet_knows(
-    world: &mut HeldTournaments,
-    number: i32,
-    name: String,
-    country: String,
-) {
-    ranked(world, "gc", number, &name, Some(&country)).await;
+// From a country of their own until the scenario says which, since the list keeps a country for
+// every golf croquet player, and one name is kept once for each country.
+#[given(expr = "the golf croquet rankings know player {int} as {string}")]
+async fn golf_croquet_knows(world: &mut HeldTournaments, number: i32, name: String) {
+    let unsaid = format!("unsaid-{number}");
+    ranked(world, "gc", number, &name, Some(&unsaid)).await;
+}
+
+#[given(expr = "golf croquet player {int} is from {string}")]
+async fn golf_croquet_from(world: &mut HeldTournaments, number: i32, country: String) {
+    let standing = world.standing().await;
+    sqlx::query("update gc_world_ranking_players set country = $2 where world_ranking_id = $1")
+        .bind(number)
+        .bind(country)
+        .execute(&standing.database.pool())
+        .await
+        .expect("from");
 }
 
 #[given(expr = "the association croquet rankings have archived player {int}")]
@@ -318,6 +354,19 @@ async fn read_back(world: &mut HeldTournaments, tournament: String) {
         .find(|(each, _, _)| *each == tournament)
         .map(|(_, id, _)| id.value().to_owned())
         .unwrap_or_else(|| panic!("No tournament called {tournament} was created."));
+    read_back_of(world, id).await;
+}
+
+#[when(expr = "the players of that stream are read back")]
+async fn read_back_that_stream(world: &mut HeldTournaments) {
+    let stream = world
+        .other_stream
+        .clone()
+        .expect("No other stream was written to.");
+    read_back_of(world, stream).await;
+}
+
+async fn read_back_of(world: &mut HeldTournaments, id: String) {
     let standing = world.standing().await;
     let rows: Vec<PlayerRow> = sqlx::query_as(
         "select name, world_ranking_name, handicap::text, representing, flag, slug, archived,
@@ -441,8 +490,7 @@ async fn held_as_association_croquet(world: &mut HeldTournaments, name: String, 
     let id = world
         .ranked_id("ac_world_ranking_players", "ac_world_ranking_id", number)
         .await;
-    let held = world.held_player(&name);
-    assert_eq!((&held["ac"], &held["gc"]), (&json!(id), &Value::Null));
+    assert_eq!(world.held_player(&name)["ac"], json!(id));
 }
 
 #[then(expr = "the player {string} is held as golf croquet player {int}")]
@@ -450,12 +498,15 @@ async fn held_as_golf_croquet(world: &mut HeldTournaments, name: String, number:
     let id = world
         .ranked_id("gc_world_ranking_players", "gc_world_ranking_id", number)
         .await;
-    let held = world.held_player(&name);
-    assert_eq!((&held["ac"], &held["gc"]), (&Value::Null, &json!(id)));
+    assert_eq!(world.held_player(&name)["gc"], json!(id));
 }
 
-#[then(expr = "the player {string} is held as no world ranking player")]
-fn held_as_no_world_ranking_player(world: &mut HeldTournaments, name: String) {
-    let held = world.held_player(&name);
-    assert_eq!((&held["ac"], &held["gc"]), (&Value::Null, &Value::Null));
+#[then(expr = "the player {string} is held as no association croquet player")]
+fn held_as_no_association_croquet_player(world: &mut HeldTournaments, name: String) {
+    assert_eq!(world.held_player(&name)["ac"], Value::Null);
+}
+
+#[then(expr = "the player {string} is held as no golf croquet player")]
+fn held_as_no_golf_croquet_player(world: &mut HeldTournaments, name: String) {
+    assert_eq!(world.held_player(&name)["gc"], Value::Null);
 }

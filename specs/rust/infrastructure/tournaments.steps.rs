@@ -5,7 +5,6 @@
 #[allow(dead_code)]
 mod database;
 #[path = "support/held_tournaments.rs"]
-#[allow(dead_code)]
 mod held_tournaments;
 
 use cucumber::World;

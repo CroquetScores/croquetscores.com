@@ -117,13 +117,21 @@ pub struct HeldTournaments {
     looked_for_every_website: bool,
     // Whether what is in each tournament is kept too, which only the features about it stand up.
     pub keeping_contents: bool,
-    // What each player the scenario names is to be when they are added, as an event says it.
+    // What each player the scenario names is to be when they are added, as an event says it. Read
+    // only by the steps of what is in a tournament, in support/kept_contents.rs, as are the two
+    // below.
+    #[allow(dead_code)]
     pub player_to_be: Vec<(String, Value)>,
     // Each player added, by the name the scenario goes on calling them, with the tournament they
     // were added to and what they are now, as an event says it.
+    #[allow(dead_code)]
     pub players_made: Vec<(String, String, Value)>,
     // What the last reading back of a tournament's players found in the table, a row to each.
+    #[allow(dead_code)]
     pub players_held: Vec<Value>,
+    // A stream that is not a tournament's, where a scenario wrote to one.
+    #[allow(dead_code)]
+    pub other_stream: Option<String>,
 }
 
 impl std::fmt::Debug for HeldTournaments {

@@ -143,11 +143,29 @@ Feature: What is in a tournament, kept for the API and the pages
       When the players of "Spring Open" are read back
       Then the player "Samuel Someone" is held as last changed at "2026-09-27T08:30:00.000Z"
 
+    Scenario: When a player was archived is kept as when they last changed
+      Given the player "Sam Someone" is added to "Spring Open"
+      And the player "Sam Someone" is archived at "2026-09-27T08:30:00.000Z"
+      When the players of "Spring Open" are read back
+      Then the player "Sam Someone" is held as last changed at "2026-09-27T08:30:00.000Z"
+
+    Scenario: When a player was restored is kept as when they last changed
+      Given the player "Sam Someone" is added to "Spring Open"
+      And the player "Sam Someone" is archived
+      And the player "Sam Someone" is restored at "2026-09-28T08:30:00.000Z"
+      When the players of "Spring Open" are read back
+      Then the player "Sam Someone" is held as last changed at "2026-09-28T08:30:00.000Z"
+
     Scenario: A moment yet to come is kept as now
       Given the player "Sam Someone" is added to "Spring Open"
       And the player "Sam Someone" is renamed "Samuel Someone" at "2999-01-01T00:00:00.000Z"
       When the players of "Spring Open" are read back
       Then the player "Samuel Someone" is held as last changed no later than now
+
+    Scenario: What a stream that is not a tournament's says of a player is not kept
+      Given a player is added in a stream that is not a tournament's
+      When the players of that stream are read back
+      Then 0 players are held
 
   Rule: A player is kept with the slug their page is found by
 
@@ -233,6 +251,7 @@ Feature: What is in a tournament, kept for the API and the pages
       And the player "Sam Someone" is added to "Spring Open"
       When the players of "Spring Open" are read back
       Then the player "Sam Someone" is held as association croquet player 3
+      And the player "Sam Someone" is held as no golf croquet player
 
     Scenario: A player is looked for by their world ranking name
       Given the association croquet rankings know player 3 as "Samuel Someone"
@@ -240,24 +259,30 @@ Feature: What is in a tournament, kept for the API and the pages
       And the player "Sam Someone" is added to "Spring Open"
       When the players of "Spring Open" are read back
       Then the player "Sam Someone" is held as association croquet player 3
+      And the player "Sam Someone" is held as no golf croquet player
 
     Scenario: A player the rankings do not know is kept with no number
       Given the association croquet rankings know player 3 as "Sam Someone"
       And the player "Pat Player" is added to "Spring Open"
       When the players of "Spring Open" are read back
-      Then the player "Pat Player" is held as no world ranking player
+      Then the player "Pat Player" is held as no association croquet player
+      And the player "Pat Player" is held as no golf croquet player
 
     Scenario: A golf croquet player the rankings know is kept with their number
-      Given the golf croquet rankings know player 4, "Ivor Brand" from "england"
+      Given the golf croquet rankings know player 4 as "Ivor Brand"
+      And golf croquet player 4 is from "england"
       And the player "Ivor Brand" is added to "Golf Open"
       When the players of "Golf Open" are read back
       Then the player "Ivor Brand" is held as golf croquet player 4
+      And the player "Ivor Brand" is held as no association croquet player
 
     Scenario: A player is not looked for among the other sport's players
-      Given the golf croquet rankings know player 4, "Sam Someone" from "england"
+      Given the golf croquet rankings know player 4 as "Sam Someone"
+      And golf croquet player 4 is from "england"
       And the player "Sam Someone" is added to "Spring Open"
       When the players of "Spring Open" are read back
-      Then the player "Sam Someone" is held as no world ranking player
+      Then the player "Sam Someone" is held as no association croquet player
+      And the player "Sam Someone" is held as no golf croquet player
 
     Scenario: A player of a sport the rankings keep no players for is kept with no number
       Given a tournament "Gateball Open" to start on "2026-10-03"
@@ -266,7 +291,8 @@ Feature: What is in a tournament, kept for the API and the pages
       And the association croquet rankings know player 3 as "Sam Someone"
       And the player "Sam Someone" is added to "Gateball Open"
       When the players of "Gateball Open" are read back
-      Then the player "Sam Someone" is held as no world ranking player
+      Then the player "Sam Someone" is held as no association croquet player
+      And the player "Sam Someone" is held as no golf croquet player
 
     Scenario: A player the rankings have archived is still found
       Given the association croquet rankings know player 3 as "Sam Someone"
@@ -274,52 +300,70 @@ Feature: What is in a tournament, kept for the API and the pages
       And the player "Sam Someone" is added to "Spring Open"
       When the players of "Spring Open" are read back
       Then the player "Sam Someone" is held as association croquet player 3
+      And the player "Sam Someone" is held as no golf croquet player
 
     Scenario: A name two players share is told apart by the country the player represents
-      Given the golf croquet rankings know player 4, "Ivor Brand" from "england"
-      And the golf croquet rankings know player 5, "Ivor Brand" from "wales"
+      Given the golf croquet rankings know player 4 as "Ivor Brand"
+      And golf croquet player 4 is from "england"
+      And the golf croquet rankings know player 5 as "Ivor Brand"
+      And golf croquet player 5 is from "wales"
       And the player "Ivor Brand" is to represent "Wales"
       And the player "Ivor Brand" is added to "Golf Open"
       When the players of "Golf Open" are read back
       Then the player "Ivor Brand" is held as golf croquet player 5
+      And the player "Ivor Brand" is held as no association croquet player
 
     Scenario: A country is understood in the letters the golf croquet list uses
-      Given the golf croquet rankings know player 4, "Ivor Brand" from "england"
-      And the golf croquet rankings know player 5, "Ivor Brand" from "wales"
+      Given the golf croquet rankings know player 4 as "Ivor Brand"
+      And golf croquet player 4 is from "england"
+      And the golf croquet rankings know player 5 as "Ivor Brand"
+      And golf croquet player 5 is from "wales"
       And the player "Ivor Brand" is to represent "WAL"
       And the player "Ivor Brand" is added to "Golf Open"
       When the players of "Golf Open" are read back
       Then the player "Ivor Brand" is held as golf croquet player 5
+      And the player "Ivor Brand" is held as no association croquet player
 
     Scenario: A name two players share is told apart by the tournament's country where the player represents no country
-      Given the golf croquet rankings know player 4, "Ivor Brand" from "england"
-      And the golf croquet rankings know player 5, "Ivor Brand" from "wales"
+      Given the golf croquet rankings know player 4 as "Ivor Brand"
+      And golf croquet player 4 is from "england"
+      And the golf croquet rankings know player 5 as "Ivor Brand"
+      And golf croquet player 5 is from "wales"
       And the player "Ivor Brand" is to represent "Surrey Croquet Club"
       And the player "Ivor Brand" is added to "Golf Open"
       When the players of "Golf Open" are read back
       Then the player "Ivor Brand" is held as golf croquet player 4
+      And the player "Ivor Brand" is held as no association croquet player
 
     Scenario: A name two players share is told apart by the tournament's country where the player represents nobody
-      Given the golf croquet rankings know player 4, "Ivor Brand" from "england"
-      And the golf croquet rankings know player 5, "Ivor Brand" from "wales"
+      Given the golf croquet rankings know player 4 as "Ivor Brand"
+      And golf croquet player 4 is from "england"
+      And the golf croquet rankings know player 5 as "Ivor Brand"
+      And golf croquet player 5 is from "wales"
       And the player "Ivor Brand" is added to "Golf Open"
       When the players of "Golf Open" are read back
       Then the player "Ivor Brand" is held as golf croquet player 4
+      And the player "Ivor Brand" is held as no association croquet player
 
     Scenario: A name two players share is kept with no number where nothing tells them apart
-      Given the golf croquet rankings know player 4, "Ivor Brand" from "wales"
-      And the golf croquet rankings know player 5, "Ivor Brand" from "nz"
+      Given the golf croquet rankings know player 4 as "Ivor Brand"
+      And golf croquet player 4 is from "wales"
+      And the golf croquet rankings know player 5 as "Ivor Brand"
+      And golf croquet player 5 is from "nz"
       And the player "Ivor Brand" is to represent "Surrey Croquet Club"
       And the player "Ivor Brand" is added to "Golf Open"
       When the players of "Golf Open" are read back
-      Then the player "Ivor Brand" is held as no world ranking player
+      Then the player "Ivor Brand" is held as no association croquet player
+      And the player "Ivor Brand" is held as no golf croquet player
 
     Scenario: A name only one player has is found whatever the player represents
-      Given the golf croquet rankings know player 4, "Ivor Brand" from "england"
+      Given the golf croquet rankings know player 4 as "Ivor Brand"
+      And golf croquet player 4 is from "england"
       And the player "Ivor Brand" is to represent "Wales"
       And the player "Ivor Brand" is added to "Golf Open"
       When the players of "Golf Open" are read back
       Then the player "Ivor Brand" is held as golf croquet player 4
+      And the player "Ivor Brand" is held as no association croquet player
 
     Scenario: A player given another world ranking name is looked for again
       Given the association croquet rankings know player 3 as "Samuel Someone"
@@ -327,27 +371,35 @@ Feature: What is in a tournament, kept for the API and the pages
       And the player "Sam Someone" is given the world ranking name "Samuel Someone"
       When the players of "Spring Open" are read back
       Then the player "Sam Someone" is held as association croquet player 3
+      And the player "Sam Someone" is held as no golf croquet player
 
     Scenario: A player made to represent another country is looked for again
-      Given the golf croquet rankings know player 4, "Ivor Brand" from "england"
-      And the golf croquet rankings know player 5, "Ivor Brand" from "nz"
-      And the player "Ivor Brand" is to represent "NZ"
+      Given the golf croquet rankings know player 4 as "Ivor Brand"
+      And golf croquet player 4 is from "england"
+      And the golf croquet rankings know player 5 as "Ivor Brand"
+      And golf croquet player 5 is from "nz"
+      And the player "Ivor Brand" is to represent "England"
       And the player "Ivor Brand" is added to "Golf Open"
       And the player "Ivor Brand" is made to represent "New Zealand"
       When the players of "Golf Open" are read back
       Then the player "Ivor Brand" is held as golf croquet player 5
+      And the player "Ivor Brand" is held as no association croquet player
 
     Scenario: A player is looked for again when the tournament is played in another country
-      Given the golf croquet rankings know player 4, "Ivor Brand" from "england"
-      And the golf croquet rankings know player 5, "Ivor Brand" from "wales"
+      Given the golf croquet rankings know player 4 as "Ivor Brand"
+      And golf croquet player 4 is from "england"
+      And the golf croquet rankings know player 5 as "Ivor Brand"
+      And golf croquet player 5 is from "wales"
       And the player "Ivor Brand" is added to "Golf Open"
       And "Golf Open" is updated to be played in the country "wales"
       When the players of "Golf Open" are read back
       Then the player "Ivor Brand" is held as golf croquet player 5
+      And the player "Ivor Brand" is held as no association croquet player
 
     Scenario: A player is looked for again when the tournament is for another sport
       Given the association croquet rankings know player 3 as "Sam Someone"
       And the player "Sam Someone" is added to "Spring Open"
       And "Spring Open" is updated to be for the sport "gb"
       When the players of "Spring Open" are read back
-      Then the player "Sam Someone" is held as no world ranking player
+      Then the player "Sam Someone" is held as no association croquet player
+      And the player "Sam Someone" is held as no golf croquet player
