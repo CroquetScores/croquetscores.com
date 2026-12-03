@@ -6,12 +6,15 @@
 // every feature of the application about tournaments.
 use std::sync::Arc;
 
+use croquetscores_application::command::Command;
+use croquetscores_application::operations::tournaments::archive_tournament::ArchiveTournament;
 use croquetscores_application::operations::tournaments::create_tournament::CreateTournament;
 use croquetscores_application::operations::tournaments::tournament_operations::TournamentRequest;
 use croquetscores_application::operations::tournaments::update_tournament::UpdateTournament;
 use croquetscores_domain::accounts::account::AccountId;
 use croquetscores_domain::accounts::asker::Asker;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
+use croquetscores_domain::refused::Refused;
 use croquetscores_domain::tournaments::tournament::{Tournament, TournamentId};
 use croquetscores_domain::tournaments::value_objects::website::{Site, Website};
 use cucumber::{given, then};
@@ -121,9 +124,8 @@ impl Accounts {
             sport: says("sport")
                 .or_else(|| said.sport.clone())
                 .unwrap_or_else(|| first_sport.to_owned()),
-            region: said
-                .region
-                .clone()
+            region: says("region")
+                .or_else(|| said.region.clone())
                 .or_else(|| (country == "au").then(|| "vic".to_owned())),
             country,
             subtitle: says("subtitle"),
@@ -173,9 +175,8 @@ impl Accounts {
             country: says("country")
                 .or_else(|| changed.country.clone())
                 .unwrap_or_else(|| tournament.country().code().to_owned()),
-            region: changed
-                .region
-                .clone()
+            region: says("region")
+                .or_else(|| changed.region.clone())
                 .or_else(|| tournament.region().map(|region| region.code().to_owned())),
             subtitle: says("subtitle").or_else(|| {
                 tournament
@@ -190,25 +191,62 @@ impl Accounts {
         }
     }
 
-    // The tournament the scenario looks at, updated by its first manager, who created it, with what
-    // `changed` changes, and not refused: a scenario that says it was done is not about whether it
-    // could be. Sent as the scenario's own updates are, so that the administrator is told of it as
-    // they would be.
-    pub async fn update_as_its_manager(&mut self, changed: &TournamentSaid) {
+    // Sends what `asking` makes of the account written as `account`, the tournament the scenario
+    // asks about as a request writes it, and the scenario's moment, noting how many events the
+    // tournament had before, and what it was answered with.
+    pub async fn ask_about_the_tournament<C: Command<Answer = ()>>(
+        &mut self,
+        account: &str,
+        asking: impl FnOnce(&str, &str, Option<ReadOnlyDate>) -> Result<C, Refused>,
+    ) {
+        let id = self.tournament_looked_at();
+        self.tournaments.events_before = self
+            .tournaments_keeping()
+            .tournament_events(&id)
+            .await
+            .len();
+        let written = self
+            .tournaments
+            .written_as
+            .clone()
+            .unwrap_or_else(|| id.value().to_owned());
+        let command = asking(account, &written, Some(self.moment())).expect("a command");
+        let outcome = self.mediator().send(command).await;
+        self.answered_or_refused(outcome);
+    }
+
+    // Sends what `asking` makes of the first manager of the tournament the scenario looks at, who
+    // created it, the tournament and the scenario's moment, and expects it done. For what was done
+    // before the request the scenario is about: a scenario that says it was done is not about
+    // whether it could be. Sent as the scenario's own requests are, so that whoever is told of it is
+    // told as they would be.
+    pub async fn ask_as_its_manager<C: Command<Answer = ()>>(
+        &mut self,
+        asking: impl FnOnce(&str, &str, Option<ReadOnlyDate>) -> Result<C, Refused>,
+    ) {
         let tournament = self.the_tournament().await;
         let manager = tournament
             .managers()
             .first()
             .cloned()
             .expect("a tournament has a manager");
-        let command = UpdateTournament::new(
+        let command = asking(
             manager.value(),
             tournament.id().value(),
-            self.update_of(&tournament, changed, false),
             Some(self.moment()),
         )
-        .expect("an update");
-        self.mediator().send(command).await.expect("updated");
+        .expect("a command");
+        self.mediator().send(command).await.expect("done");
+    }
+
+    // The tournament the scenario looks at, updated by its first manager with what `changed`
+    // changes.
+    pub async fn update_as_its_manager(&mut self, changed: &TournamentSaid) {
+        let request = self.update_of(&self.the_tournament().await, changed, false);
+        self.ask_as_its_manager(|manager, tournament, at| {
+            UpdateTournament::new(manager, tournament, request, at)
+        })
+        .await;
     }
 
     // The tournament the scenario looks at, changed by `change` as its first manager, who created
@@ -409,14 +447,9 @@ async fn made_a_scorer(world: &mut Accounts, address: String) {
         .await;
 }
 
-// Through the tournament itself, until archiving is ported, as its first manager would.
 #[given(expr = "the tournament has been archived")]
 async fn archived(world: &mut Accounts) {
-    world
-        .change_the_tournament(|tournament, by, at| {
-            tournament.archive(by, at).expect("archived");
-        })
-        .await;
+    world.ask_as_its_manager(ArchiveTournament::new).await;
 }
 
 // Which tournament a request is about ----------------------------------------------------------
@@ -516,6 +549,16 @@ async fn is_on_the_website(world: &mut Accounts, website: String) {
 async fn manages(world: &mut Accounts, address: String) {
     let account = world.account_id_for(&address);
     assert!(world.the_tournament().await.manages(&account));
+}
+
+#[then(expr = "the tournament is archived")]
+async fn is_archived(world: &mut Accounts) {
+    assert!(world.the_tournament().await.archived());
+}
+
+#[then(expr = "the tournament is not archived")]
+async fn is_not_archived(world: &mut Accounts) {
+    assert!(!world.the_tournament().await.archived());
 }
 
 #[then(expr = "the tournament is found at {string}")]

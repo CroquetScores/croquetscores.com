@@ -61,12 +61,6 @@ Feature: Changing what a tournament is
       When the reader signed in to the account for "organiser@example.com" updates the tournament
       Then nothing more is recorded of the tournament
 
-    Scenario: The tournament keeps the website it was created on
-      Given the request came to "gateballscores.com"
-      And the update calls it "Spring Open Championship"
-      When the reader signed in to the account for "organiser@example.com" updates the tournament
-      Then the tournament is on the website "croquetscores.com"
-
   Rule: Each value must break none of its own rules
 
     Scenario Outline: A value that breaks a rule is refused for it

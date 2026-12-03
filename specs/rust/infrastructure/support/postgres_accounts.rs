@@ -78,6 +78,7 @@ use croquetscores_application::operations::emergency::ask_for_emergency_access::
 use croquetscores_application::operations::emergency::when_emergency_access_may_be_asked_again::WhenEmergencyAccessMayBeAskedAgainHandler;
 use croquetscores_application::operations::logs::log_entries::LogEntriesHandler;
 use croquetscores_application::operations::logs::prune_log::PruneLogHandler;
+use croquetscores_application::operations::tournaments::archive_tournament::ArchiveTournamentHandler;
 use croquetscores_application::operations::tournaments::create_tournament::{
     CreateTournamentHandler, CreateTournamentValidator,
 };
@@ -1076,6 +1077,12 @@ async fn the_applications_tournaments(world: &mut Accounts) {
     let mediator = a_mediator(world, &postgres);
     mediator
         .handle_command(CreateTournamentHandler::new(with.clone()))
+        .expect("registered");
+    mediator
+        .handle_command(ArchiveTournamentHandler::new(
+            Arc::clone(&with.tournaments),
+            Arc::clone(&with.accounts),
+        ))
         .expect("registered");
     mediator
         .handle_command(UpdateTournamentHandler::new(with))
