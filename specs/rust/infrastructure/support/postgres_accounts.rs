@@ -110,6 +110,7 @@ use croquetscores_application::operations::tournaments::manager_note_operations:
     ManagerNoteHeading, TournamentManagerNotes,
 };
 use croquetscores_application::operations::tournaments::manager_note_to_edit::ManagerNoteToEditHandler;
+use croquetscores_application::operations::tournaments::manager_notes_of_tournament::ManagerNotesOfTournamentHandler;
 use croquetscores_application::operations::tournaments::managers_of_tournament::ManagersOfTournamentHandler;
 use croquetscores_application::operations::tournaments::remove_manager::RemoveManagerHandler;
 use croquetscores_application::operations::tournaments::remove_scorer::RemoveScorerHandler;
@@ -1344,7 +1345,7 @@ async fn the_applications_tournaments(world: &mut Accounts) {
             Arc::clone(&with.tournaments),
             Arc::clone(&with.accounts),
             PostgresAccounts::manager_notes(postgres.projecting()),
-            headings,
+            Arc::clone(&headings) as _,
         ))
         .expect("registered");
     mediator
@@ -1403,6 +1404,13 @@ async fn the_applications_tournaments(world: &mut Accounts) {
             Arc::clone(&with.tournaments),
             Arc::clone(&with.accounts),
             PostgresAccounts::manager_notes(postgres.projecting()),
+        ))
+        .expect("registered");
+    mediator
+        .handle_query(ManagerNotesOfTournamentHandler::new(
+            Arc::clone(&with.tournaments),
+            Arc::clone(&with.accounts),
+            Arc::clone(&headings) as _,
         ))
         .expect("registered");
     mediator
