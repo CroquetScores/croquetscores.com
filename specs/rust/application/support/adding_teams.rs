@@ -101,6 +101,15 @@ async fn has_added(world: &mut Accounts, address: String, name: String) {
     assert_eq!(world.failure, None, "Adding the team was refused.");
 }
 
+// The team the scenario described, sent as the account asks and not refused.
+#[given(expr = "{string} has added the team described")]
+async fn has_added_the_team_described(world: &mut Accounts, address: String) {
+    let account = world.account_id_for(&address);
+    let team = world.team_to_add();
+    world.add_the_team(account.value(), team).await;
+    assert_eq!(world.failure, None, "Adding the team was refused.");
+}
+
 // Adding ----------------------------------------------------------------------------------------
 
 #[when(expr = "the reader signed in to the account for {string} adds the team")]

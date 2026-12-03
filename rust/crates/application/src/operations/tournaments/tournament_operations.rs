@@ -209,6 +209,33 @@ pub async fn managed_by<E: EventStore<Event = Event>>(
     Ok(tournament)
 }
 
+/// The tournament `written`, once `account` is known to be asking and to manage it, or to ask as a
+/// world ranking officer of its sport, who may change any of its players' world ranking names and
+/// so is shown what finds them, as listing its teams does: refused as a manager's list is
+/// otherwise, by the same code.
+///
+/// # Errors
+///
+/// As `asked_by` and `tournament_for`, with `no_such_tournament` for a tournament there is not, and
+/// `Tournament.NotAManager` for anybody else.
+pub async fn managed_or_ranked_by<E: EventStore<Event = Event>>(
+    tournaments: &AggregateRepository<TournamentState, E>,
+    accounts: &AggregateRepository<AccountState, E>,
+    account: &str,
+    written: &str,
+    no_such_tournament: &'static str,
+) -> Result<Tournament, Failure> {
+    let by = asked_by(accounts, account).await?;
+    let tournament = tournament_for(tournaments, written, no_such_tournament).await?;
+    if !tournament.may_change_world_ranking_names(&by) {
+        return Err(Box::new(Refused::new(
+            TournamentError::NotAManager.code(),
+            "Only a manager or a world ranking officer can ask for this.",
+        )));
+    }
+    Ok(tournament)
+}
+
 /// The tournament `written`, once `account` is known to be asking and to manage it, or to write to
 /// its managers as an administrator or a world ranking officer of its sport does.
 #[derive(Debug)]
