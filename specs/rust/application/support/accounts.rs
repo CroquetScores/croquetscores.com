@@ -299,6 +299,11 @@ pub struct CompetitionSaid {
     pub rounds: Option<f64>,
     pub tie_break: Option<String>,
     pub rules: Option<croquetscores_domain::tournaments::tournament::CompetitionRulesSaid>,
+    // A knockout's rounds are kept by index, since a scenario says some rounds and not others,
+    // and the draw is filled in around them.
+    pub places: Option<f64>,
+    pub round_best_of: std::collections::BTreeMap<usize, f64>,
+    pub losers: Vec<(String, f64)>,
 }
 
 // What the next update of a competition is to change, where the scenario said, each as typed;
@@ -423,9 +428,9 @@ pub struct Tournaments {
         Vec<croquetscores_application::operations::tournaments::players_of_team::ListedTeamPlayer>,
     >,
     // Adding competitions': what the next competition is to be, where the scenario said, its
-    // rules in support/adding_competitions.rs and what a block or a Swiss is besides in
-    // support/adding_blocks.rs and support/adding_swisses.rs; and the id the last adding answered
-    // with.
+    // rules in support/adding_competitions.rs and what a block, a Swiss or a knockout is besides
+    // in support/adding_blocks.rs, support/adding_swisses.rs and support/adding_knockouts.rs; and
+    // the id the last adding answered with.
     pub competition_said: CompetitionSaid,
     pub competition_added: Option<croquetscores_domain::tournaments::competition::CompetitionId>,
     // Updating competitions', in support/updating_competitions.rs, and what of a block alone in
