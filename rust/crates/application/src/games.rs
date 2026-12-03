@@ -72,6 +72,20 @@ pub trait Games: Send + Sync + 'static {
         tournament: &TournamentId,
     ) -> Result<HashSet<TeamPlayerId>, Failure>;
 
+    /// Whether the competition `competition` of `tournament` has any game kept, not only one in
+    /// use: an archived game counts, since it can be restored, and so does a withdrawn one.
+    /// Whether a competition may be switched to or from Advantage turns on it, since a game of one
+    /// is kept as a scoring fraction and a game of the other as typed points.
+    ///
+    /// # Errors
+    ///
+    /// The store's own failure.
+    async fn has_any_in(
+        &self,
+        tournament: &TournamentId,
+        competition: &CompetitionId,
+    ) -> Result<bool, Failure>;
+
     /// What has been played in the test `test` of `tournament`: how many of its matches have
     /// started, the most games any two of its players have played, and whether it has any game
     /// kept.
@@ -254,6 +268,17 @@ impl<E: EventStore<Event = Event>> Games for GamesKeptByCompetitions<E> {
             .flat_map(|game| [game.winner().value(), game.loser().value()])
             .filter_map(|written| TeamPlayerId::read(written).ok())
             .collect())
+    }
+
+    async fn has_any_in(
+        &self,
+        _tournament: &TournamentId,
+        competition: &CompetitionId,
+    ) -> Result<bool, Failure> {
+        Ok(self
+            .competition(competition)
+            .await?
+            .is_some_and(|kept| !kept.games().is_empty()))
     }
 
     async fn played_in(

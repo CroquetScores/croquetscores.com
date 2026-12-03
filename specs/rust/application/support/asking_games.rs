@@ -544,6 +544,19 @@ async fn asked_whether_any_kept(world: &mut Accounts) {
     world.said(GamesSaid::YesOrNo(played.has_games));
 }
 
+#[when(expr = "the games are asked whether the competition keeps any game")]
+async fn asked_whether_it_keeps_any(world: &mut Accounts) {
+    let kept = world
+        .games()
+        .has_any_in(
+            &world.tournament_looked_at(),
+            &world.competition_looked_at(),
+        )
+        .await
+        .expect("an answer");
+    world.said(GamesSaid::YesOrNo(kept));
+}
+
 #[when(expr = "the games are asked how many matches of the competition have started")]
 async fn asked_how_many_started(world: &mut Accounts) {
     let played = world.played_in_the_test().await;

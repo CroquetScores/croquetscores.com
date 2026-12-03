@@ -301,6 +301,17 @@ pub struct CompetitionSaid {
     pub rules: Option<croquetscores_domain::tournaments::tournament::CompetitionRulesSaid>,
 }
 
+// What the next update of a block is to change, where the scenario said, each as typed; taken by
+// the update, so that it is said of that one alone.
+#[derive(Debug, Default)]
+pub struct BlockSaid {
+    pub name: Option<String>,
+    pub best_of: Option<f64>,
+    pub rounds: Option<f64>,
+    pub tie_break: Option<String>,
+    pub rules: Option<croquetscores_domain::tournaments::tournament::CompetitionRulesSaid>,
+}
+
 // What the next update of a team's player is to say of them, where the scenario said: their name,
 // and their world ranking name, as typed, or none at all.
 #[derive(Debug, Default)]
@@ -415,6 +426,10 @@ pub struct Tournaments {
     // support/adding_blocks.rs; and the id the last adding answered with.
     pub competition_said: CompetitionSaid,
     pub competition_added: Option<croquetscores_domain::tournaments::competition::CompetitionId>,
+    // Updating blocks', in support/updating_blocks.rs: what the next update is to change, where
+    // the scenario said, and the competition asked about, as its id is written, where it said.
+    pub block_update: BlockSaid,
+    pub competition_written_as: Option<String>,
     // Listing teams', in support/listing_teams.rs: what the last listing answered.
     pub teams_listed: Option<
         Vec<croquetscores_application::operations::tournaments::teams_of_tournament::ListedTeam>,

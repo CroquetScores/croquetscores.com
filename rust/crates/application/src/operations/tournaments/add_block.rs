@@ -83,9 +83,35 @@ impl Command for AddBlock {
     }
 }
 
-/// What a block to be added must carry, asked on the way in: a competition's name, a best-of, a
-/// number of rounds, and a tie break there is if one is said. Every rule broken is named, in that
-/// order, so that a page can show each beside its field.
+/// Every rule `block` breaks of its values' own, in the order a form asks them, so that a page can
+/// show each beside its field: a competition's name, a best-of, a number of rounds, and a tie
+/// break there is if one is said. Correcting a block asks the same.
+#[must_use]
+pub fn broken_by_block(block: &BlockRequest) -> Vec<BrokenRule> {
+    [
+        broken_as(
+            "name",
+            CompetitionName::from(&block.name).map_err(|broken| broken.code().as_str()),
+        ),
+        broken_as(
+            "bestOf",
+            BestOf::from(block.best_of).map_err(|broken| broken.code().as_str()),
+        ),
+        broken_as(
+            "rounds",
+            Rounds::from(block.rounds).map_err(|broken| broken.code().as_str()),
+        ),
+        block.tie_break.as_deref().map_or_else(Vec::new, |written| {
+            broken_as(
+                "tieBreak",
+                TieBreak::from(written).map_err(|broken| broken.code().as_str()),
+            )
+        }),
+    ]
+    .concat()
+}
+
+/// What a block to be added must carry, asked on the way in.
 #[derive(Debug, Default)]
 pub struct AddBlockValidator;
 
@@ -93,29 +119,30 @@ impl CommandValidator for AddBlockValidator {
     type Command = AddBlock;
 
     fn validate(&self, command: &AddBlock) -> Vec<BrokenRule> {
-        let block = &command.block;
-        [
-            broken_as(
-                "name",
-                CompetitionName::from(&block.name).map_err(|broken| broken.code().as_str()),
-            ),
-            broken_as(
-                "bestOf",
-                BestOf::from(block.best_of).map_err(|broken| broken.code().as_str()),
-            ),
-            broken_as(
-                "rounds",
-                Rounds::from(block.rounds).map_err(|broken| broken.code().as_str()),
-            ),
-            block.tie_break.as_deref().map_or_else(Vec::new, |written| {
-                broken_as(
-                    "tieBreak",
-                    TieBreak::from(written).map_err(|broken| broken.code().as_str()),
-                )
-            }),
-        ]
-        .concat()
+        broken_by_block(&command.block)
     }
+}
+
+/// The values of `block` as the tournament is lent them.
+///
+/// # Errors
+///
+/// The code of the first rule a value breaks, which the validator has already refused, so never
+/// in practice.
+pub fn block_values(
+    block: &BlockRequest,
+) -> Result<(CompetitionName, BestOf, Rounds, Option<TieBreak>), &'static str> {
+    Ok((
+        CompetitionName::from(&block.name).map_err(|broken| broken.code().as_str())?,
+        BestOf::from(block.best_of).map_err(|broken| broken.code().as_str())?,
+        Rounds::from(block.rounds).map_err(|broken| broken.code().as_str())?,
+        block
+            .tie_break
+            .as_deref()
+            .map(TieBreak::from)
+            .transpose()
+            .map_err(|broken| broken.code().as_str())?,
+    ))
 }
 
 /// What adding a block is done by.
@@ -154,17 +181,8 @@ impl<E: EventStore<Event = Event>> CommandHandler for AddBlockHandler<E> {
             "AddBlock.NoSuchTournament",
         )
         .await?;
-        // Already asked on the way in; read again here for the types the tournament is lent.
         let block = &command.block;
-        let name = CompetitionName::from(&block.name).map_err(|broken| broken.code().as_str())?;
-        let best_of = BestOf::from(block.best_of).map_err(|broken| broken.code().as_str())?;
-        let rounds = Rounds::from(block.rounds).map_err(|broken| broken.code().as_str())?;
-        let tie_break = block
-            .tie_break
-            .as_deref()
-            .map(TieBreak::from)
-            .transpose()
-            .map_err(|broken| broken.code().as_str())?;
+        let (name, best_of, rounds, tie_break) = block_values(block)?;
         let id = CompetitionId::mint();
         tournament
             .add_block(

@@ -1,0 +1,163 @@
+//! Correcting one of a tournament's blocks: its name, what each of its matches is the best of and
+//! the rounds it is played in, said again, and the tie break it goes by and how it is played and
+//! counted, where they are said.
+
+use std::sync::Arc;
+
+use async_trait::async_trait;
+use croquetscores_domain::accounts::account::AccountState;
+use croquetscores_domain::events::Event;
+use croquetscores_domain::read_only_date::ReadOnlyDate;
+use croquetscores_domain::refused::Refused;
+use croquetscores_domain::tournaments::competition::CompetitionId;
+use croquetscores_domain::tournaments::tournament::TournamentState;
+
+use crate::aggregate_repository::AggregateRepository;
+use crate::broken_rule::BrokenRule;
+use crate::command::{Command, Stamp};
+use crate::command_handler::CommandHandler;
+use crate::command_validator::CommandValidator;
+use crate::event_store::EventStore;
+use crate::failure::Failure;
+use crate::games::Games;
+use crate::operations::tournaments::add_block::{BlockRequest, block_values, broken_by_block};
+use crate::operations::tournaments::tournament_operations::{asked_by, tournament_for};
+
+/// Correcting one of a tournament's blocks.
+#[derive(Debug)]
+pub struct UpdateBlock {
+    stamp: Stamp,
+    /// The account the reader is signed in to, from the session, as its id is written.
+    pub account: String,
+    /// The tournament, as its id is written.
+    pub tournament: String,
+    /// The block, as its id is written.
+    pub competition: String,
+    /// What the block is to be. A tie break not said leaves the one it goes by, and rules not
+    /// said leave how it is played and counted.
+    pub block: BlockRequest,
+}
+
+impl UpdateBlock {
+    /// A correcting of the block `competition` to `block`, asked for at `requested_at`.
+    ///
+    /// # Errors
+    ///
+    /// `Command.RequestedAtMissing`, as every command is.
+    pub fn new(
+        account: &str,
+        tournament: &str,
+        competition: &str,
+        block: BlockRequest,
+        requested_at: Option<ReadOnlyDate>,
+    ) -> Result<Self, Refused> {
+        Ok(Self {
+            stamp: Stamp::new(requested_at, None)?,
+            account: account.to_owned(),
+            tournament: tournament.to_owned(),
+            competition: competition.to_owned(),
+            block,
+        })
+    }
+}
+
+impl Command for UpdateBlock {
+    type Answer = ();
+
+    fn stamp(&self) -> &Stamp {
+        &self.stamp
+    }
+}
+
+/// What a block corrected must carry, asked on the way in, as adding one asks it.
+#[derive(Debug, Default)]
+pub struct UpdateBlockValidator;
+
+impl CommandValidator for UpdateBlockValidator {
+    type Command = UpdateBlock;
+
+    fn validate(&self, command: &UpdateBlock) -> Vec<BrokenRule> {
+        broken_by_block(&command.block)
+    }
+}
+
+/// What correcting a block is done by.
+pub struct UpdateBlockHandler<E: EventStore<Event = Event>> {
+    tournaments: Arc<AggregateRepository<TournamentState, E>>,
+    accounts: Arc<AggregateRepository<AccountState, E>>,
+    games: Arc<dyn Games>,
+}
+
+impl<E: EventStore<Event = Event>> UpdateBlockHandler<E> {
+    /// Correcting blocks of the tournaments kept in `tournaments`, as the accounts kept in
+    /// `accounts` ask, with whether a block has any game kept asked of `games`.
+    #[must_use]
+    pub fn new(
+        tournaments: Arc<AggregateRepository<TournamentState, E>>,
+        accounts: Arc<AggregateRepository<AccountState, E>>,
+        games: Arc<dyn Games>,
+    ) -> Self {
+        Self {
+            tournaments,
+            accounts,
+            games,
+        }
+    }
+}
+
+/// The block corrected as the tournament allows it. Whether it has any game kept is the games' to
+/// say, since the tournament does not keep its competitions' games; whether the account may correct
+/// it, whether the tournament has it and it is a block in use, what the tournament asks of its
+/// competitions' names, and whether its rules may change as said are the tournament's to refuse.
+///
+/// The games are asked before the tournament refuses anything, as the TypeScript asks them, since
+/// only the tournament knows what it would refuse and in what order.
+///
+/// Nothing ties what the games said to what is saved: a block's first game recorded while this
+/// request is underway is appended to the block, not the tournament, so neither request is
+/// refused, and the block is switched to or from Advantage with a game kept. The TypeScript's
+/// handler is the same. Closing it would take the request's transaction serializable, or a lock
+/// both requests take, which is a change to every command and not to this one.
+#[async_trait]
+impl<E: EventStore<Event = Event>> CommandHandler for UpdateBlockHandler<E> {
+    type Command = UpdateBlock;
+
+    async fn handle(&self, command: &UpdateBlock) -> Result<(), Failure> {
+        let by = asked_by(&self.accounts, &command.account).await?;
+        let mut tournament = tournament_for(
+            &self.tournaments,
+            &command.tournament,
+            "UpdateBlock.NoSuchTournament",
+        )
+        .await?;
+        let id = CompetitionId::read(&command.competition).map_err(|failure| {
+            Refused::new(
+                failure.code(),
+                "The competition asked about is not a competition's id.",
+            )
+        })?;
+        let block = &command.block;
+        let (name, best_of, rounds, tie_break) = block_values(block)?;
+        // Only a change to whether it is Advantage turns on its games, and only an update that
+        // says its rules can make one, so an update that says none does not read them.
+        let has_games = match block.rules {
+            Some(_) => self.games.has_any_in(tournament.id(), &id).await?,
+            None => false,
+        };
+        tournament
+            .update_block(
+                &id,
+                &name,
+                best_of,
+                rounds,
+                has_games,
+                block.rules.as_ref(),
+                tie_break,
+                &by,
+                command.stamp().requested_at(),
+            )
+            .map_err(|failure| failure.code())?;
+        self.tournaments.save(&mut tournament).await?;
+        Ok(())
+    }
+}

@@ -30,6 +30,11 @@ impl Accounts {
             AddBlock::new(account, &tournament, block, Some(self.moment())).expect("an adding");
         let outcome = self.mediator().send(command).await;
         self.tournaments.competition_added = self.answered_or_refused(outcome);
+        // The block added is the one the scenario goes on to be about, as a block the tournament
+        // is given directly is.
+        if let Some(added) = self.tournaments.competition_added.clone() {
+            self.tournaments.competition_looking = Some(added);
+        }
     }
 }
 
