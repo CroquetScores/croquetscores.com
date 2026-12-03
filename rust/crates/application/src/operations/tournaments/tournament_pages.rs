@@ -100,6 +100,19 @@ pub struct PeopleOfTournament {
     pub teams: Vec<TeamOfTournamentPage>,
 }
 
+/// A competition of a tournament in use, as what it is rather than how it is shown.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CompetitionInUse {
+    /// Its id, as it is written.
+    pub id: String,
+    /// What kind it is: "block", "knockout", "swiss" or "test".
+    pub kind: String,
+    /// A test's first team, by its id as it is written, and nothing for any other competition.
+    pub first_team: Option<String>,
+    /// A test's second team, the same way.
+    pub second_team: Option<String>,
+}
+
 /// What the public pages of a tournament read.
 #[async_trait]
 pub trait TournamentPages: Send + Sync + 'static {
@@ -118,4 +131,12 @@ pub trait TournamentPages: Send + Sync + 'static {
     ///
     /// The read model's own failure.
     async fn people_of(&self, tournament: &str) -> Result<PeopleOfTournament, Failure>;
+
+    /// Every competition in use of the tournament `tournament`, in the tournament's order.
+    ///
+    /// # Errors
+    ///
+    /// The read model's own failure.
+    async fn competitions_in_use(&self, tournament: &str)
+    -> Result<Vec<CompetitionInUse>, Failure>;
 }

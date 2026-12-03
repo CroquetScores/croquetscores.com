@@ -544,6 +544,106 @@ async fn last_game_archived(world: &mut Accounts) {
         .await;
 }
 
+// Drawn where the scores are equal: whether the competition allows a drawn game is the operation's
+// to ask, and nothing here turns on it.
+#[given(expr = "{string} has beaten {string} {int} to {int} in the competition")]
+async fn has_beaten_by(
+    world: &mut Accounts,
+    winner: String,
+    loser: String,
+    winner_score: u32,
+    loser_score: u32,
+) {
+    let by = world.first_manager().await;
+    let id = GameId::mint();
+    let game = id.clone();
+    world
+        .change_the_competition(|competition, told, at, tournament| {
+            let winner = competitor_called(tournament, competition, told, &winner);
+            let loser = competitor_called(tournament, competition, told, &loser);
+            competition
+                .add_game(
+                    &game,
+                    &winner,
+                    &loser,
+                    scores_of(winner_score, loser_score),
+                    told,
+                    true,
+                    &by,
+                    at,
+                )
+                .expect("added");
+        })
+        .await;
+    world.tournaments.last_game = Some(id);
+}
+
+#[given(expr = "the score of {string} beating {string} has been corrected to {int} to {int}")]
+async fn corrected(
+    world: &mut Accounts,
+    winner: String,
+    loser: String,
+    winner_score: u32,
+    loser_score: u32,
+) {
+    let by = world.first_manager().await;
+    world
+        .change_the_competition(|competition, told, at, tournament| {
+            let game = game_between(tournament, competition, told, &winner, &loser);
+            competition
+                .correct_game(
+                    &game,
+                    scores_of(winner_score, loser_score),
+                    None,
+                    told,
+                    true,
+                    &by,
+                    at,
+                )
+                .expect("corrected");
+        })
+        .await;
+}
+
+#[given(expr = "the score of {string} beating {string} has been withdrawn")]
+async fn game_withdrawn(world: &mut Accounts, winner: String, loser: String) {
+    let by = world.first_manager().await;
+    world
+        .change_the_competition(|competition, told, at, tournament| {
+            let game = game_between(tournament, competition, told, &winner, &loser);
+            competition
+                .withdraw_game(&game, told, &by, at)
+                .expect("withdrawn");
+        })
+        .await;
+}
+
+// Each score as it would be typed, neither marked.
+fn scores_of(winner: u32, loser: u32) -> (Score, Score) {
+    (
+        Score::kept(&winner.to_string(), false).expect("a score"),
+        Score::kept(&loser.to_string(), false).expect("a score"),
+    )
+}
+
+// The game in use in which `winner` beat `loser`.
+fn game_between(
+    tournament: &Tournament,
+    competition: &Competition,
+    told: &CompetitionType,
+    winner: &str,
+    loser: &str,
+) -> GameId {
+    let winner = competitor_called(tournament, competition, told, winner);
+    let loser = competitor_called(tournament, competition, told, loser);
+    competition
+        .games()
+        .iter()
+        .find(|game| !game.archived() && *game.winner() == winner && *game.loser() == loser)
+        .map(|game| game.id().clone())
+        .expect("No such game has been added.")
+}
+
 // What the games are asked -----------------------------------------------------------------------
 
 #[when(expr = "the games are asked whether {string} has played")]

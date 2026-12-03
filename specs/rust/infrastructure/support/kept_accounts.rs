@@ -30,6 +30,7 @@ use croquetscores_infrastructure::accounts_by_email_address::AccountsByEmailAddr
 use croquetscores_infrastructure::accounts_by_google_account::AccountsByGoogleAccount;
 use croquetscores_infrastructure::accounts_by_role::AccountsByRole;
 use croquetscores_infrastructure::commentaries_by_tournament::CommentariesByTournament;
+use croquetscores_infrastructure::competition_games::CompetitionGames;
 use croquetscores_infrastructure::keyed_email_address_hasher::KeyedEmailAddressHasher;
 use croquetscores_infrastructure::manager_notes_by_tournament::ManagerNotesByTournament;
 use croquetscores_infrastructure::postgres_email_queue::{PostgresEmailQueue, QueuedEmail};
@@ -206,6 +207,21 @@ impl Projection<Event> for SharedContents {
     }
 }
 
+// The games of each competition, shared the same way.
+struct SharedGames(Arc<CompetitionGames>);
+
+#[async_trait]
+impl Projection<Event> for SharedGames {
+    async fn project(
+        &self,
+        stream: &str,
+        first_event: u64,
+        events: &[Event],
+    ) -> Result<(), Failure> {
+        self.0.project(stream, first_event, events).await
+    }
+}
+
 // The players a search finds, shared the same way.
 struct SharedSearch(Arc<SearchByWebsite>);
 
@@ -274,6 +290,7 @@ struct TournamentModels<'a> {
     tournaments: &'a Arc<Tournaments>,
     by_account: &'a Arc<TournamentsByAccount>,
     contents: &'a Arc<TournamentContents>,
+    games: &'a Arc<CompetitionGames>,
     search: &'a Arc<SearchByWebsite>,
 }
 
@@ -302,6 +319,7 @@ pub struct KeptAccounts {
     pub tournaments: Arc<Tournaments>,
     pub tournaments_by_account: Arc<TournamentsByAccount>,
     pub tournament_contents: Arc<TournamentContents>,
+    pub competition_games: Arc<CompetitionGames>,
     pub search_by_website: Arc<SearchByWebsite>,
     pub keeping: Keeping,
     pub writer: Arc<RecordingWriter>,
@@ -334,6 +352,7 @@ impl KeptAccounts {
         let tournaments = Arc::new(Tournaments::new(Arc::clone(&unit_of_work)));
         let tournaments_by_account = Arc::new(TournamentsByAccount::new(Arc::clone(&unit_of_work)));
         let tournament_contents = Arc::new(TournamentContents::new(Arc::clone(&unit_of_work)));
+        let competition_games = Arc::new(CompetitionGames::new(Arc::clone(&unit_of_work)));
         let search_by_website = Arc::new(SearchByWebsite::new(Arc::clone(&unit_of_work)));
         let keeping = Self::keeping(
             &a_key(),
@@ -350,6 +369,7 @@ impl KeptAccounts {
                     tournaments: &tournaments,
                     by_account: &tournaments_by_account,
                     contents: &tournament_contents,
+                    games: &competition_games,
                     search: &search_by_website,
                 },
             ),
@@ -370,6 +390,7 @@ impl KeptAccounts {
             tournaments,
             tournaments_by_account,
             tournament_contents,
+            competition_games,
             search_by_website,
             keeping,
             writer,
@@ -395,6 +416,7 @@ impl KeptAccounts {
                     tournaments: &self.tournaments,
                     by_account: &self.tournaments_by_account,
                     contents: &self.tournament_contents,
+                    games: &self.competition_games,
                     search: &self.search_by_website,
                 },
             ),
@@ -428,6 +450,7 @@ impl KeptAccounts {
             Box::new(SharedTournaments(Arc::clone(tournament_models.tournaments))),
             Box::new(SharedParts(Arc::clone(tournament_models.by_account))),
             Box::new(SharedContents(Arc::clone(tournament_models.contents))),
+            Box::new(SharedGames(Arc::clone(tournament_models.games))),
             Box::new(SharedSearch(Arc::clone(tournament_models.search))),
         ]
     }
