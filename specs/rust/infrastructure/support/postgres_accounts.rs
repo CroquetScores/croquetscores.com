@@ -135,6 +135,7 @@ use croquetscores_application::operations::tournaments::change_player_world_rank
 use croquetscores_application::operations::tournaments::change_team_player_world_ranking_name::{
     ChangeTeamPlayerWorldRankingNameHandler, ChangeTeamPlayerWorldRankingNameValidator,
 };
+use croquetscores_application::operations::tournaments::competitions_of_tournament::CompetitionsOfTournamentHandler;
 use croquetscores_application::operations::tournaments::create_tournament::{
     CreateTournamentHandler, CreateTournamentValidator,
 };
@@ -150,6 +151,9 @@ use croquetscores_application::operations::tournaments::manager_note_operations:
 use croquetscores_application::operations::tournaments::manager_note_to_edit::ManagerNoteToEditHandler;
 use croquetscores_application::operations::tournaments::manager_notes_of_tournament::ManagerNotesOfTournamentHandler;
 use croquetscores_application::operations::tournaments::managers_of_tournament::ManagersOfTournamentHandler;
+use croquetscores_application::operations::tournaments::move_competition::{
+    MoveCompetitionHandler, MoveCompetitionValidator,
+};
 use croquetscores_application::operations::tournaments::move_team::{
     MoveTeamHandler, MoveTeamValidator,
 };
@@ -1487,6 +1491,13 @@ async fn the_applications_tournaments(world: &mut Accounts) {
         ))
         .expect("registered");
     mediator
+        .handle_query(CompetitionsOfTournamentHandler::new(
+            Arc::clone(&with.tournaments),
+            Arc::clone(&with.accounts),
+            Arc::clone(&games),
+        ))
+        .expect("registered");
+    mediator
         .handle_query(PlayersOfTeamHandler::new(
             Arc::clone(&with.tournaments),
             Arc::clone(&with.accounts),
@@ -1511,6 +1522,12 @@ async fn the_applications_tournaments(world: &mut Accounts) {
         .expect("registered");
     mediator
         .handle_command(RestoreTeamPlayerHandler::new(
+            Arc::clone(&with.tournaments),
+            Arc::clone(&with.accounts),
+        ))
+        .expect("registered");
+    mediator
+        .handle_command(MoveCompetitionHandler::new(
             Arc::clone(&with.tournaments),
             Arc::clone(&with.accounts),
         ))
@@ -1771,6 +1788,9 @@ async fn the_applications_tournaments(world: &mut Accounts) {
         .expect("registered");
     validating
         .register_command(UpdateTeamValidator)
+        .expect("registered");
+    validating
+        .register_command(MoveCompetitionValidator)
         .expect("registered");
     validating
         .register_command(MoveTeamValidator)
