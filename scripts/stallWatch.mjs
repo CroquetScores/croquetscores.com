@@ -6,25 +6,35 @@
 //
 // When no scenario has finished for the limit, it says which scenarios were
 // still running and fails the run, so that the stall is a failure with a name
-// on it. The limit is ten minutes, which no scenario here comes near (a step
-// is given three minutes at the most), or CUCUMBER_STALL_MINUTES.
+// on it. The limit between scenarios is ten minutes, which no scenario here
+// comes near (a step is given three minutes at the most), or
+// CUCUMBER_STALL_MINUTES. Before the first scenario has started it is twenty,
+// or CUCUMBER_START_STALL_MINUTES, since that is the run loading.
+//
+// The watch begins with the run and not with its first scenario. It began there
+// once, so that loading was not counted against a run, and a run that hung
+// before it reached a first scenario then sat for two hours and twenty minutes
+// with nothing to say.
 import { Formatter } from "@cucumber/cucumber";
 import { clearInterval, setInterval } from "node:timers";
-import { stallMinutes } from "./stallLimit.mjs";
-
-const limit = stallMinutes() * 60_000;
+import { startMinutes, stallMinutes } from "./stallLimit.mjs";
 
 export default class StallWatch extends Formatter {
   constructor(options) {
     super(options);
+    // Read when a run begins and not when this module is loaded, so that the
+    // limits in force are the settings' of that run.
+    const betweenScenarios = stallMinutes() * 60_000;
+    let limit = startMinutes() * 60_000;
     const pickles = new Map();
     const testCases = new Map();
     const running = new Map();
     let lastProgress = Date.now();
-    let timer;
+    let started = false;
 
     const check = () => {
       if (Date.now() - lastProgress < limit) return;
+      clearInterval(timer);
       const names = [...running.values()].map(
         ({ uri, name }) => `  ${name} # ${uri}`,
       );
@@ -35,6 +45,15 @@ export default class StallWatch extends Formatter {
       process.exit(1);
     };
 
+    // Checked often enough to name a stall soon after it begins, and never
+    // less often than the shortest limit is long.
+    const timer = setInterval(
+      check,
+      Math.min(15_000, betweenScenarios / 2, limit / 2),
+    );
+    // Not a reason for the process to stay alive once the run is done.
+    timer.unref();
+
     options.eventBroadcaster.on("envelope", (envelope) => {
       if (envelope.pickle !== undefined) {
         pickles.set(envelope.pickle.id, envelope.pickle);
@@ -44,13 +63,12 @@ export default class StallWatch extends Formatter {
         const { id, testCaseId } = envelope.testCaseStarted;
         const pickle = pickles.get(testCases.get(testCaseId));
         running.set(id, { name: pickle?.name, uri: pickle?.uri });
-        // The clock starts with the first scenario, not the run, so that the
-        // minutes the run spends loading are not counted against it.
-        if (timer === undefined) {
+        // The first scenario starting is the run having loaded: it is progress,
+        // and from here the shorter limit between scenarios is the one in force.
+        if (!started) {
+          started = true;
+          limit = betweenScenarios;
           lastProgress = Date.now();
-          timer = setInterval(check, Math.min(15_000, limit / 2));
-          // Not a reason for the process to stay alive once the run is done.
-          timer.unref();
         }
       } else if (envelope.testCaseFinished !== undefined) {
         running.delete(envelope.testCaseFinished.testCaseStartedId);

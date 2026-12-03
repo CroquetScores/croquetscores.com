@@ -470,9 +470,24 @@ pub struct Tournaments {
     // the competition asked about, as its id is written, where it said.
     pub competition_update: CompetitionUpdateSaid,
     pub competition_written_as: Option<String>,
+    // Listing competitions', in support/listing_competitions.rs: what the last listing answered.
+    pub competitions_listed: Option<
+        Vec<
+            croquetscores_application::operations::tournaments::competitions_of_tournament::ListedCompetition,
+        >,
+    >,
     // Listing teams', in support/listing_teams.rs: what the last listing answered.
     pub teams_listed: Option<
         Vec<croquetscores_application::operations::tournaments::teams_of_tournament::ListedTeam>,
+    >,
+    // Listing the years', in support/listing_tournament_years.rs: what the last asking answered.
+    pub years: Option<Vec<i32>>,
+    // Every list of a website's tournaments', in support/listing_tournaments_of_website.rs: what
+    // the scenario chose to narrow them by, and what the last list answered.
+    pub filter_chosen:
+        croquetscores_application::operations::tournaments::tournaments_of_website::FilterChosen,
+    pub listed_of_website: Option<
+        Vec<croquetscores_application::operations::tournaments::tournaments_of_website::TournamentOfWebsite>,
     >,
     // Reading a tournament's events', in support/reading_tournament_events.rs: what the last
     // reading answered.
