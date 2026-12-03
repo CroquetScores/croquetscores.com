@@ -330,6 +330,11 @@ pub struct Tournaments {
     pub list_rows: Vec<Vec<String>>,
     pub players_added:
         Option<Vec<croquetscores_domain::tournaments::tournament_player::TournamentPlayerId>>,
+    // Changing a player's world ranking name, in support/changing_world_ranking_names.rs: the
+    // name to change it to, where the scenario said, and the player asked about, as their id is
+    // written, where it said.
+    pub world_ranking_name_said: Option<String>,
+    pub player_written_as: Option<String>,
     // The application's games, in support/asking_games.rs: what is asked of them, each asking a
     // request of its own; the competition, the team and the game the scenario last added or looked
     // at; what the next test is to be; and what the last asking answered.
