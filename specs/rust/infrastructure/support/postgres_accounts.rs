@@ -82,6 +82,7 @@ use croquetscores_application::operations::tournaments::archive_tournament::Arch
 use croquetscores_application::operations::tournaments::create_tournament::{
     CreateTournamentHandler, CreateTournamentValidator,
 };
+use croquetscores_application::operations::tournaments::restore_tournament::RestoreTournamentHandler;
 use croquetscores_application::operations::tournaments::tournament_operations::TournamentsWith;
 use croquetscores_application::operations::tournaments::update_tournament::{
     UpdateTournamentHandler, UpdateTournamentValidator,
@@ -1080,6 +1081,12 @@ async fn the_applications_tournaments(world: &mut Accounts) {
         .expect("registered");
     mediator
         .handle_command(ArchiveTournamentHandler::new(
+            Arc::clone(&with.tournaments),
+            Arc::clone(&with.accounts),
+        ))
+        .expect("registered");
+    mediator
+        .handle_command(RestoreTournamentHandler::new(
             Arc::clone(&with.tournaments),
             Arc::clone(&with.accounts),
         ))

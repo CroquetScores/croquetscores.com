@@ -35,8 +35,9 @@ Feature: Archiving a tournament
       Then the last thing the tournament recorded was caused by the account for "organiser@example.com"
 
     Scenario: Archiving the tournament is recorded as done at the moment it was asked
+      Given the moment "2026-09-27T08:30:00Z"
       When the reader signed in to the account for "organiser@example.com" archives the tournament
-      Then the last thing the tournament recorded happened at "2026-09-26T10:00:00.000Z"
+      Then the last thing the tournament recorded happened at "2026-09-27T08:30:00.000Z"
 
     Scenario: Archiving the tournament is recorded as done by whichever manager asked
       Given "someone@example.com" has an account, confirmed
@@ -95,6 +96,12 @@ Feature: Archiving a tournament
       And the account for "organiser@example.com" has been forgotten
       When the reader signed in to that account archives the tournament
       Then it is refused with "Account.Forgotten"
+
+    Scenario: A forgotten account leaves the tournament as it was
+      Given the account for "organiser@example.com" is taken hold of
+      And the account for "organiser@example.com" has been forgotten
+      When the reader signed in to that account archives the tournament
+      Then the tournament is not archived
 
     Scenario: An account written as no account's id is refused
       When the reader signed in to the account written as "account/nothing" archives the tournament

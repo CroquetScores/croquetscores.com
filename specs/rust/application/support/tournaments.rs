@@ -276,15 +276,17 @@ impl Accounts {
             .expect("kept");
     }
 
-    // The last event the tournament the scenario looks at recorded, as it was kept.
+    // The last event the tournament the scenario looks at recorded, as it was kept, which the
+    // request the scenario is about must have recorded: one recorded before it, such as its
+    // creation, is not what the scenario asks about.
     pub async fn the_last_recorded(&self) -> serde_json::Value {
         let id = self.tournament_looked_at();
-        self.tournaments_keeping()
-            .tournament_events(&id)
-            .await
-            .last()
-            .expect("The tournament recorded nothing.")
-            .data()
+        let events = self.tournaments_keeping().tournament_events(&id).await;
+        assert!(
+            events.len() > self.tournaments.events_before,
+            "The request recorded nothing of the tournament."
+        );
+        events.last().expect("an event").data()
     }
 
     // The one email queued for `address`.
