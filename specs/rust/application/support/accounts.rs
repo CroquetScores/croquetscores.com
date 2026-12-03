@@ -60,8 +60,6 @@ pub struct SeenEmail {
     // The link it carries, where it carries one and can be opened.
     pub link: Option<String>,
     pub link_works_until: Option<ReadOnlyDate>,
-    // What fills it, where it can be opened.
-    pub fill: Option<std::collections::BTreeMap<String, String>>,
     // Where a reply to it goes, where it can be opened and says.
     pub reply_to: Option<String>,
     // Whether sending it has been given up, which leaves it kept a while but not waiting to be sent.

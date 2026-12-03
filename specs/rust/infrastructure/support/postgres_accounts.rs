@@ -233,7 +233,6 @@ impl KeepsAccounts for PostgresAccounts {
                 to: email.to,
                 link: email.link,
                 link_works_until: email.link_works_until,
-                fill: email.fill,
                 reply_to: email.reply_to,
                 given_up: email.given_up,
                 fill: email.fill.unwrap_or_default(),

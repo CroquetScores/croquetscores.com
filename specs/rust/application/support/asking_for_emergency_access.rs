@@ -70,7 +70,6 @@ impl Accounts {
         self.the_email_for(address)
             .await
             .fill
-            .expect("The email cannot be opened.")
             .get(key)
             .cloned()
             .unwrap_or_else(|| panic!("It is filled with no {key}."))
