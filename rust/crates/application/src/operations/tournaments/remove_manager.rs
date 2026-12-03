@@ -96,6 +96,8 @@ impl<E: EventStore<Event = Event>> CommandHandler for RemoveManagerHandler<E> {
             "RemoveManager.NoSuchTournament",
         )
         .await?;
+        // Before the account named is read, so that somebody who may not ask is told only that; the
+        // tournament asks the same again, and its refusal is passed on all the same.
         refuse_unless_it_may_be_changed(&tournament, &by)?;
         let manager = account_named(&command.manager)?;
         tournament

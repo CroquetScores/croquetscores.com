@@ -166,11 +166,11 @@ pub async fn tournament_for<E: EventStore<Event = Event>>(
     })
 }
 
-/// That `by` may change `tournament`, asked before anything else an operation looks at: one of its
-/// managers, or an administrator, and the tournament not archived. Refused as the tournament itself
-/// refuses, with its own codes, which it asks again of whatever is done; asked here first so that
-/// somebody who may not ask learns nothing else from what they asked, such as whether an address
-/// they typed has an account.
+/// That `by` may change `tournament`, asked once the tournament is found and before anything else
+/// the operation was asked: one of its managers, or an administrator, and the tournament not
+/// archived. Refused as the tournament itself refuses, with its own codes, which it asks again of
+/// whatever is done; asked here first so that somebody who may not ask learns nothing else from
+/// what they asked, such as whether an address they typed has an account.
 ///
 /// # Errors
 ///

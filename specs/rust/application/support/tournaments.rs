@@ -12,6 +12,7 @@ use croquetscores_application::operations::tournaments::add_scorer::AddScorer;
 use croquetscores_application::operations::tournaments::archive_tournament::ArchiveTournament;
 use croquetscores_application::operations::tournaments::create_tournament::CreateTournament;
 use croquetscores_application::operations::tournaments::remove_manager::RemoveManager;
+use croquetscores_application::operations::tournaments::remove_scorer::RemoveScorer;
 use croquetscores_application::operations::tournaments::tournament_operations::TournamentRequest;
 use croquetscores_application::operations::tournaments::update_tournament::UpdateTournament;
 use croquetscores_domain::accounts::account::AccountId;
@@ -473,6 +474,18 @@ async fn made_a_scorer(world: &mut Accounts, address: String) {
     world
         .ask_as_its_manager(|manager, tournament, at| {
             AddScorer::new(manager, tournament, &address, at)
+        })
+        .await;
+}
+
+// Sent as its first manager asks, so it needs what taking a scorer off needs: the tournament not
+// archived, or it is refused and the scenario stops.
+#[given(expr = "{string} has been taken off the scorers of the tournament")]
+async fn taken_off_the_scorers(world: &mut Accounts, address: String) {
+    let account = world.account_id_for(&address);
+    world
+        .ask_as_its_manager(|manager, tournament, at| {
+            RemoveScorer::new(manager, tournament, account.value(), at)
         })
         .await;
 }
