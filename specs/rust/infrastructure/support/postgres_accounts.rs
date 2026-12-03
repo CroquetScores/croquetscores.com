@@ -101,6 +101,7 @@ use croquetscores_application::operations::tournaments::change_commentary_title:
 use croquetscores_application::operations::tournaments::create_tournament::{
     CreateTournamentHandler, CreateTournamentValidator,
 };
+use croquetscores_application::operations::tournaments::delete_manager_note::DeleteManagerNoteHandler;
 use croquetscores_application::operations::tournaments::delete_tournament::DeleteTournamentHandler;
 use croquetscores_application::operations::tournaments::edit_manager_note::{
     EditManagerNoteHandler, EditManagerNoteValidator,
@@ -472,23 +473,6 @@ impl KeepsManagerNotes for PostgresAccounts {
             .request(|| async { store.get_events(id.value()).await })
             .await
             .expect("its events")
-    }
-
-    async fn delete_manager_note_directly(
-        &self,
-        id: &ManagerNoteId,
-        by: &AccountId,
-        at: ReadOnlyDate,
-    ) {
-        let notes = Self::manager_notes(self.projecting());
-        self.kept
-            .request(|| async {
-                let mut note = notes.load(id).await?.expect("a manager note");
-                note.delete(by, at).map_err(|failure| failure.code())?;
-                notes.save(&mut note).await
-            })
-            .await
-            .expect("deleted");
     }
 }
 
@@ -1359,6 +1343,13 @@ async fn the_applications_tournaments(world: &mut Accounts) {
             Arc::clone(&with.accounts),
             PostgresAccounts::manager_notes(postgres.projecting()),
             headings,
+        ))
+        .expect("registered");
+    mediator
+        .handle_command(DeleteManagerNoteHandler::new(
+            Arc::clone(&with.tournaments),
+            Arc::clone(&with.accounts),
+            PostgresAccounts::manager_notes(postgres.projecting()),
         ))
         .expect("registered");
     mediator

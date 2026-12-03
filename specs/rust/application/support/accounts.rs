@@ -213,16 +213,6 @@ pub trait KeepsManagerNotes: Send + Sync {
 
     // Every event kept of the note, in the order it was kept.
     async fn manager_note_events(&self, id: &ManagerNoteId) -> Vec<Event>;
-
-    // Deletes the note through the domain, as `by` at `at`, for a scenario that needs a note
-    // deleted before the application can delete one. Not a request of the application's, so
-    // nothing but the note's own stream is told of it.
-    async fn delete_manager_note_directly(
-        &self,
-        id: &ManagerNoteId,
-        by: &AccountId,
-        at: ReadOnlyDate,
-    );
 }
 
 // Manager notes', in support/manager_notes.rs and beside it.
