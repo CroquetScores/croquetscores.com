@@ -19,7 +19,7 @@ const AT: &str = "2026-09-26T10:00:00.000Z";
 impl HeldTournaments {
     // What the player the scenario calls `called` is to be when added, made where it said nothing
     // yet.
-    fn player_to_be(&mut self, called: &str) -> &mut Value {
+    pub(crate) fn player_to_be(&mut self, called: &str) -> &mut Value {
         if !self.player_to_be.iter().any(|(each, _)| each == called) {
             self.player_to_be
                 .push((called.to_owned(), json!({ "name": called })));
@@ -32,7 +32,7 @@ impl HeldTournaments {
             .1
     }
 
-    fn the_player_made(&mut self, called: &str) -> &mut (String, String, Value) {
+    pub(crate) fn the_player_made(&mut self, called: &str) -> &mut (String, String, Value) {
         self.players_made
             .iter_mut()
             .find(|(each, _, _)| each == called)
@@ -68,7 +68,7 @@ impl HeldTournaments {
         self.append_to(&tournament, name, &said).await;
     }
 
-    fn held_player(&self, name: &str) -> &Value {
+    pub(crate) fn held_player(&self, name: &str) -> &Value {
         self.players_held
             .iter()
             .find(|held| held["name"] == name)
@@ -310,20 +310,30 @@ async fn association_croquet_archived(world: &mut HeldTournaments, number: i32) 
 
 // Projecting and rebuilding -----------------------------------------------------------------------
 
-// Every tournament's stream handed over again after the tables are emptied, in one transaction as
-// a rebuild runs, and the rebuild said not to have failed, since one that fails is rolled back and
-// leaves the tables as they were.
+// Every tournament's stream handed over again to each read model the scenario keeps, after its
+// tables are emptied, in one transaction as a rebuild runs, and the rebuild said not to have
+// failed, since one that fails is rolled back and leaves the tables as they were.
 #[when(expr = "the read model is rebuilt from the events")]
 async fn rebuilt(world: &mut HeldTournaments) {
     let made = world.made.clone();
+    let (keeping_contents, keeping_search) = (world.keeping_contents, world.keeping_search);
     let standing = world.standing().await;
     let contents = std::sync::Arc::clone(&standing.contents);
+    let search = std::sync::Arc::clone(&standing.search);
     standing
         .unit_of_work
         .in_transaction(|| async {
-            contents.clear().await?;
-            for (_, id, events) in &made {
-                contents.rebuild_from_stream(id.value(), events).await?;
+            if keeping_contents {
+                contents.clear().await?;
+                for (_, id, events) in &made {
+                    contents.rebuild_from_stream(id.value(), events).await?;
+                }
+            }
+            if keeping_search {
+                search.clear().await?;
+                for (_, id, events) in &made {
+                    search.rebuild_from_stream(id.value(), events).await?;
+                }
             }
             Ok(())
         })

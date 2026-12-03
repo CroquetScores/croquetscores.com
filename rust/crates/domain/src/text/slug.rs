@@ -82,6 +82,15 @@ fn slug_of(name: &str) -> String {
         .collect()
 }
 
+/// `text` as a name is looked for by it, and as a name is kept to be looked in: with its accents
+/// off, in lower case, and with whatever separates its words made one space. The words are the
+/// slug's, so that what a search finds by and what an address is made of never disagree about
+/// where a word ends.
+#[must_use]
+pub fn folded_for_search(text: &str) -> String {
+    slug_of(text).replace('-', " ")
+}
+
 /// Whether a slug can be made of `name`, as [`Slug::from_name`] would make it. Asked of
 /// the slug itself rather than of the name, since a slug takes accents off, and a name
 /// of nothing but one has a letter in it as typed and none once the slug is made.

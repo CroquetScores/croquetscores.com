@@ -65,6 +65,11 @@ path = "../../../specs/rust/infrastructure/tournament_contents.steps.rs"
 harness = false
 
 [[test]]
+name = "search_by_website"
+path = "../../../specs/rust/infrastructure/search_by_website.steps.rs"
+harness = false
+
+[[test]]
 name = "tournaments_by_website"
 path = "../../../specs/rust/infrastructure/tournaments_by_website.steps.rs"
 harness = false
