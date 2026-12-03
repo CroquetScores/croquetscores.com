@@ -1,8 +1,10 @@
 // The steps of restoring a tournament, over the world of the application's features about accounts
 // and tournaments: restorings sent through the mediator the application's tournaments are stood up
-// in, about the tournament the scenario looks at. Included by the steps of restoring a tournament.
+// in, about the tournament the scenario looks at, and a tournament restored before the request a
+// scenario is about. Included by the steps of restoring a tournament, and of the lists a restored
+// tournament comes back to.
 use croquetscores_application::operations::tournaments::restore_tournament::RestoreTournament;
-use cucumber::when;
+use cucumber::{given, when};
 
 use crate::accounts::Accounts;
 
@@ -31,4 +33,16 @@ async fn the_account_written_as_restores(world: &mut Accounts, written: String) 
     world
         .ask_about_the_tournament(&written, RestoreTournament::new)
         .await;
+}
+
+// Sent as the account asks, and not refused: a scenario that says it was done is not about whether
+// it could be. The tournament is then the one the scenario looks at.
+#[given(expr = "{string} has restored the tournament {string}")]
+async fn has_restored_the_named_tournament(world: &mut Accounts, address: String, name: String) {
+    let account = world.account_id_for(&address);
+    world.tournaments.looking = Some(world.tournament_named(&name));
+    world
+        .ask_about_the_tournament(account.value(), RestoreTournament::new)
+        .await;
+    assert_eq!(world.failure, None, "Restoring was refused.");
 }
