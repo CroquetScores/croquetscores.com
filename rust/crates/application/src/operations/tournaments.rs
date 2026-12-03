@@ -72,6 +72,7 @@ pub mod tournaments_of_website;
 pub mod upcoming_tournaments;
 pub mod update_block;
 pub mod update_knockout;
+pub mod update_player;
 pub mod update_swiss;
 pub mod update_team;
 pub mod update_team_player;

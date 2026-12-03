@@ -1,0 +1,201 @@
+@postgres
+Feature: Changing what a tournament's player is
+
+  A manager of the tournament can correct a tournament's player: everything
+  they are, said again together, and the account they are signed in to is who
+  changed them. The tournament and the player are each named by their id. A
+  tournament there is not is refused as `UpdatePlayer.NoSuchTournament`, and a
+  player written as no tournament player's id could be is refused with the
+  id's own code. Only the tournament's managers can: anybody else, a scorer
+  among them, is refused with `Tournament.NotAManager`
+  (`domain/tournaments/tournament/only_managers.feature`).
+
+  The name, the handicap, the flag and the world ranking name are asked their
+  own rules on the way in, as they are when a player is added
+  (`add_player.feature`), and a request that breaks one is refused with
+  `Request.Invalid` and the first rule it breaks, about the player's fields.
+  What the player represents has no rules of its own. What the tournament and the player ask is
+  theirs to refuse (`domain/tournaments/tournament/update_player`): a player
+  the tournament has, neither of them archived, and a name no other player
+  has. A player keeps their slug, so that a link to them still finds them,
+  and an update that changes nothing records nothing.
+
+  A forgotten account changes nobody, and is refused with `Account.Forgotten`.
+
+  The update says the player again as they are, but for what the scenario says
+  it changes, as a page would. The scenarios run against Postgres, with the
+  application's event store and read models.
+
+  Background:
+    Given the application's tournaments
+    And the moment "2026-09-26T10:00:00Z"
+    And "organiser@example.com" has an account, confirmed
+    And "organiser@example.com" has created the tournament "Spring Open"
+    And "organiser@example.com" has added the player "Sam Someone"
+
+  Rule: A sound change is kept
+
+    Scenario: The player has their new name
+      Given the update calls the player "Samantha Someone"
+      When the reader signed in to the account for "organiser@example.com" updates the player "Sam Someone"
+      Then the player updated is called "Samantha Someone"
+
+    Scenario: The player represents what they were updated to
+      Given the update has the player represent "Melbourne"
+      When the reader signed in to the account for "organiser@example.com" updates the player "Sam Someone"
+      Then the player updated represents "Melbourne"
+
+    Scenario: The player has the handicap they were updated to
+      Given the update gives the player the handicap "2.5"
+      When the reader signed in to the account for "organiser@example.com" updates the player "Sam Someone"
+      Then the player updated has the handicap "2.5"
+
+    Scenario: The player flies the flag they were updated to
+      Given the update has the player fly the flag "au"
+      When the reader signed in to the account for "organiser@example.com" updates the player "Sam Someone"
+      Then the player updated flies the flag "au"
+
+    Scenario: The player has the world ranking name they were updated to
+      Given the update gives the player the world ranking name "Samuel Someone"
+      When the reader signed in to the account for "organiser@example.com" updates the player "Sam Someone"
+      Then the player updated has the world ranking name "Samuel Someone"
+
+    Scenario: What the update does not change is kept
+      Given the update has the player represent "Melbourne"
+      And the update has the player fly the flag "au"
+      And "organiser@example.com" has updated the player "Sam Someone"
+      And the update calls the player "Samantha Someone"
+      When the reader signed in to the account for "organiser@example.com" updates the player "Sam Someone"
+      Then the player updated represents "Melbourne"
+      And the player updated flies the flag "au"
+
+    Scenario: A player given no world ranking name is known in the rankings by their name
+      Given the update calls the player "Samantha Someone"
+      And the update gives the player no world ranking name
+      When the reader signed in to the account for "organiser@example.com" updates the player "Sam Someone"
+      Then the player updated has the world ranking name "Samantha Someone"
+
+    Scenario: The player keeps their slug
+      Given the update calls the player "Samantha Someone"
+      When the reader signed in to the account for "organiser@example.com" updates the player "Sam Someone"
+      Then the player updated has the slug "sam-someone"
+
+    Scenario: Changing the player is recorded as done by whoever asked
+      Given the update calls the player "Samantha Someone"
+      When the reader signed in to the account for "organiser@example.com" updates the player "Sam Someone"
+      Then the last thing the tournament recorded was caused by the account for "organiser@example.com"
+
+    Scenario: An update that changes nothing is not refused
+      When the reader signed in to the account for "organiser@example.com" updates the player "Sam Someone"
+      Then it is not refused
+
+    Scenario: An update that changes nothing records nothing
+      When the reader signed in to the account for "organiser@example.com" updates the player "Sam Someone"
+      Then nothing more is recorded of the tournament
+
+  Rule: Each value must break none of its own rules
+
+    Scenario Outline: A value that breaks a rule is refused for it
+      Given the update calls the player "<name>"
+      And the update has the player fly the flag "<flag>"
+      When the reader signed in to the account for "organiser@example.com" updates the player "Sam Someone"
+      Then it is refused with "Request.Invalid"
+      And the first rule broken is "<code>"
+      And that rule is about the player's fields
+
+      Examples:
+        | name             | flag | code                             |
+        |                  | nz   | PersonName.Missing               |
+        | Sa               | nz   | PersonName.TooShort              |
+        | Samantha Someone | zz   | TournamentPlayer.NoSuchFlag      |
+        | Bye              | nz   | TournamentPlayer.NamedBye        |
+        | — ! —            | nz   | TournamentPlayer.NoLetterOrDigit |
+
+    Scenario: A world ranking name that breaks a rule is refused for it
+      Given the update gives the player the world ranking name "Sa"
+      When the reader signed in to the account for "organiser@example.com" updates the player "Sam Someone"
+      Then it is refused with "Request.Invalid"
+      And the first rule broken is "WorldRankingName.TooShort"
+      And that rule is about the player's fields
+
+    Scenario: A handicap not written as a handicap is refused for it
+      Given the update gives the player the handicap "four"
+      When the reader signed in to the account for "organiser@example.com" updates the player "Sam Someone"
+      Then it is refused with "Request.Invalid"
+      And the first rule broken is "TournamentPlayer.HandicapMalformed"
+      And that rule is about the player's fields
+
+    Scenario: A player whose update breaks a rule is not changed
+      Given the update calls the player "Sa"
+      When the reader signed in to the account for "organiser@example.com" updates the player "Sam Someone"
+      Then "Sam Someone" is one of the tournament's players
+
+  Rule: What the tournament and the player ask is theirs to refuse
+
+    Scenario: A name another player has is refused as the tournament refuses it
+      Given "organiser@example.com" has added the player "Alex Another"
+      And the update calls the player "ALEX ANOTHER"
+      When the reader signed in to the account for "organiser@example.com" updates the player "Sam Someone"
+      Then it is refused with "Tournament.PlayerNameTaken"
+
+    Scenario: Updating an archived player is refused as the player refuses it
+      Given "organiser@example.com" has archived the player "Sam Someone"
+      And the update calls the player "Samantha Someone"
+      When the reader signed in to the account for "organiser@example.com" updates the player "Sam Someone"
+      Then it is refused with "TournamentPlayer.Archived"
+
+    Scenario: Updating a player in an archived tournament is refused as the tournament refuses it
+      Given the tournament has been archived
+      And the update calls the player "Samantha Someone"
+      When the reader signed in to the account for "organiser@example.com" updates the player "Sam Someone"
+      Then it is refused with "Tournament.Archived"
+
+    Scenario: A player refused is not changed
+      Given "organiser@example.com" has added the player "Alex Another"
+      And the update calls the player "Alex Another"
+      When the reader signed in to the account for "organiser@example.com" updates the player "Sam Someone"
+      Then "Sam Someone" is one of the tournament's players
+
+    Scenario: Updating a player the tournament does not have is refused as the tournament refuses it
+      Given the player asked about is one there is not
+      And the update calls the player "Samantha Someone"
+      When the reader signed in to the account for "organiser@example.com" updates the player asked about
+      Then it is refused with "Tournament.NoSuchPlayer"
+
+  Rule: Only a player in a tournament there is can be changed
+
+    Scenario: Updating a player in a tournament there is not is refused
+      Given the tournament asked about is one there is not
+      And the update calls the player "Samantha Someone"
+      When the reader signed in to the account for "organiser@example.com" updates the player asked about
+      Then it is refused with "UpdatePlayer.NoSuchTournament"
+
+    Scenario: A player written as another kind of id is refused
+      Given the player asked about is written as "team-player/nothing"
+      And the update calls the player "Samantha Someone"
+      When the reader signed in to the account for "organiser@example.com" updates the player asked about
+      Then it is refused with "Id.WrongKind"
+
+  Rule: Only a manager of the tournament can ask for this
+
+    Scenario: A reader who does not manage the tournament is refused
+      Given "someone@example.com" has an account, confirmed
+      And the update calls the player "Samantha Someone"
+      When the reader signed in to the account for "someone@example.com" updates the player "Sam Someone"
+      Then it is refused with "Tournament.NotAManager"
+
+    Scenario: A scorer of the tournament is refused
+      Given "scorer@example.com" has an account, confirmed
+      And "scorer@example.com" has been made a scorer of the tournament
+      And the update calls the player "Samantha Someone"
+      When the reader signed in to the account for "scorer@example.com" updates the player "Sam Someone"
+      Then it is refused with "Tournament.NotAManager"
+
+  Rule: A forgotten account changes nobody
+
+    Scenario: A forgotten account is refused
+      Given the account for "organiser@example.com" is taken hold of
+      And the account for "organiser@example.com" has been forgotten
+      And the update calls the player "Samantha Someone"
+      When the reader signed in to that account updates the player "Sam Someone"
+      Then it is refused with "Account.Forgotten"
