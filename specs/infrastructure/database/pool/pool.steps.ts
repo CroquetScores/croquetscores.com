@@ -9,6 +9,7 @@ import type { SpecWorld } from "../../../support/world.js";
 // shares: nothing else has any use for the address a pool was asked for.
 const addresses = new WeakMap<SpecWorld, string>();
 const pools = new WeakMap<SpecWorld, pg.Pool>();
+const limits = new WeakMap<SpecWorld, number>();
 
 Given(
   "the database address {string}",
@@ -62,10 +63,23 @@ Given(
   },
 );
 
+Given(
+  "the pool is allowed {int} connections",
+  function (this: SpecWorld, limit: number) {
+    limits.set(this, limit);
+  },
+);
+
 When("a pool is made for it", function (this: SpecWorld) {
   const address = addresses.get(this);
   assert.ok(address !== undefined, "No address was given.");
-  pools.set(this, createPool(address));
+  const limit = limits.get(this);
+  pools.set(
+    this,
+    limit === undefined
+      ? createPool(address)
+      : createPool(address, undefined, { max: limit }),
+  );
 });
 
 const poolOf = (world: SpecWorld): pg.Pool => {
@@ -109,5 +123,12 @@ Then(
   "the pool connects with the application name {string}",
   function (this: SpecWorld, name: string) {
     assert.equal(addressOf(this).searchParams.get("application_name"), name);
+  },
+);
+
+Then(
+  "the pool holds at most {int} connections",
+  function (this: SpecWorld, limit: number) {
+    assert.equal(poolOf(this).options.max, limit);
   },
 );

@@ -9,6 +9,13 @@ import pg from "pg";
  */
 export const defaultConnectionTimeoutMilliseconds = 10_000;
 
+/**
+ * How many connections a pool holds when the site is not told. It is the
+ * driver's own number, said here so that the site's setting and the pool agree
+ * on what "not told" means.
+ */
+export const defaultConnectionLimit = 10;
+
 // A database named localhost is on the computer the site runs on, so
 // 127.0.0.1 reaches the same one. It is said that way because localhost is
 // looked up as ::1 before 127.0.0.1 where a computer lists them in that order,
@@ -58,7 +65,10 @@ const connectedTo = (address: string): string => {
 export const createPool = (
   connectionString: string,
   onIdleError: (error: Error) => void = () => {},
-  connectionTimeoutMillis: number = defaultConnectionTimeoutMilliseconds,
+  {
+    connectionTimeoutMillis = defaultConnectionTimeoutMilliseconds,
+    max = defaultConnectionLimit,
+  }: { connectionTimeoutMillis?: number; max?: number } = {},
 ): pg.Pool => {
   // Left to itself the pool waits for a connection for as long as it takes,
   // which for a database that drops what it is sent is as long as the
@@ -68,6 +78,7 @@ export const createPool = (
   const pool = new pg.Pool({
     connectionString: connectedTo(connectionString),
     connectionTimeoutMillis,
+    max,
   });
   pool.on("error", onIdleError);
   return pool;

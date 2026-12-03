@@ -90,3 +90,22 @@ Feature: Making a pool for a database
       Given the database address "not an address"
       When a pool is made for it
       Then the pool connects to "not an address"
+
+  Rule: The pool holds as many connections as the site is told to allow
+
+    A pool that is never told how many it may hold takes the driver's ten,
+    and ten is soon every one of them when a program that scans the site opens
+    pages faster than they are drawn: the rest wait for a connection and give
+    up. How many a site needs depends on what its database is set to accept,
+    which only whoever set the site up knows, so it is a setting.
+
+    Scenario: A pool that is not told how many holds ten
+      Given the database address "postgres://postgres:postgres@database.example.com:5432/croquet_scores_development"
+      When a pool is made for it
+      Then the pool holds at most 10 connections
+
+    Scenario: A pool that is told how many holds so many
+      Given the database address "postgres://postgres:postgres@database.example.com:5432/croquet_scores_development"
+      And the pool is allowed 25 connections
+      When a pool is made for it
+      Then the pool holds at most 25 connections

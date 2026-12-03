@@ -133,6 +133,33 @@ Feature: The settings the site is started with
       When the settings are loaded
       Then the world rankings are waited for 1500 milliseconds
 
+  Rule: The site holds ten database connections unless it is told to hold more
+
+    Scenario: A site not told how many connections to hold holds ten
+      Given the administrator's email address is "administrator@example.com"
+      When the settings are loaded
+      Then the database connections are limited to 10
+
+    Scenario: A site told how many connections to hold holds so many
+      Given the administrator's email address is "administrator@example.com"
+      And the database connections are limited to "25" in the environment
+      When the settings are loaded
+      Then the database connections are limited to 25
+
+    Scenario Outline: A site told a number of connections that is not a whole number above nought does not start
+      Given the administrator's email address is "administrator@example.com"
+      And the database connections are limited to "<limit>" in the environment
+      When the settings are loaded
+      Then they are refused
+      And the refusal names the setting "DATABASE_CONNECTION_LIMIT"
+
+      Examples:
+        | limit |
+        | many  |
+        | 0     |
+        | -3    |
+        | 2.5   |
+
   Rule: The site logs warnings and what is worse unless it is told to log more
 
     The log is read by an administrator for what went wrong

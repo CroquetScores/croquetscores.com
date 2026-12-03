@@ -128,3 +128,52 @@ Feature: The site says so when it cannot reach its database
       When the example page is asked for
       Then the page says the server failed
       And the page does not say the site is unavailable
+
+  Rule: A site whose every connection is busy says it is busy, and says how busy
+
+    A request that waited for a connection and was given none is not an error
+    in the site, and logging it as one buried the log under a hundred of them
+    when a program scanned the public pages. It is answered as the site being
+    unable to answer just now, as an unreachable database is, but it is told
+    apart in the log, by a warning that says how many connections the pool
+    holds, how many are free and how many requests are waiting, which is what
+    whoever reads it needs to see whether the limit is too low or something is
+    holding connections.
+
+    The administrator is not emailed: the database is not down.
+
+    Scenario: A request that waited for a connection is told the site is busy
+      Given every connection to the database is in use
+      When a page is asked for
+      Then the site says it is unavailable
+      And the answer says to try again later
+
+    Scenario: A busy site is not logged as an unhandled error
+      Given every connection to the database is in use
+      When a page is asked for
+      Then no unhandled error is logged
+
+    Scenario: A busy site is logged as a warning
+      Given every connection to the database is in use
+      When a page is asked for
+      Then a warning is logged that the connections were all in use
+
+    Scenario: The warning says how many connections the pool holds
+      Given every connection to the database is in use
+      When a page is asked for
+      Then the warning says how many connections the pool holds
+
+    Scenario: The warning says how many are free
+      Given every connection to the database is in use
+      When a page is asked for
+      Then the warning says how many connections are free
+
+    Scenario: The warning says how many requests are waiting
+      Given every connection to the database is in use
+      When a page is asked for
+      Then the warning says how many requests are waiting
+
+    Scenario: The administrator is not told the database is down
+      Given every connection to the database is in use
+      When a page is asked for
+      Then the administrator is not emailed

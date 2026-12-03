@@ -13,6 +13,7 @@ import { isIP } from "node:net";
 
 import { EmailAddress } from "../../domain/aggregates/accounts/value-objects/EmailAddress.js";
 import type { SmtpSettings } from "../email/SmtpEmailSender.js";
+import { defaultConnectionLimit } from "../database/pool.js";
 
 /** What reCAPTCHA needs: the key the page shows, and the one only the site has. */
 export interface RecaptchaKeys {
@@ -28,6 +29,11 @@ export interface OAuthCredentials {
 export interface Config {
   readonly port: number;
   readonly databaseUrl: string;
+  // How many connections the site may hold to its database at once. Ten is the
+  // driver's own, and is soon all of them when a program scans the public
+  // pages; what is enough depends on how many the database accepts, which only
+  // whoever set the site up knows (`DATABASE_CONNECTION_LIMIT`).
+  readonly databaseConnectionLimit: number;
   readonly sessionCookieSecret: string;
   readonly tokenSigningKey: string;
   // The site's key, which each account's own key is encrypted with, and the
@@ -529,6 +535,23 @@ const readWorldRankingWait = (
   return milliseconds;
 };
 
+const readDatabaseConnectionLimit = (
+  env: NodeJS.ProcessEnv,
+  problems: string[],
+): number => {
+  const key = "DATABASE_CONNECTION_LIMIT";
+  const raw = env[key]?.trim() ?? "";
+  if (raw === "") return defaultConnectionLimit;
+  const limit = Number(raw);
+  if (!/^\d+$/.test(raw) || !Number.isSafeInteger(limit) || limit < 1) {
+    problems.push(
+      `${key} must be a whole number of connections, one or more, not ${JSON.stringify(raw)}.`,
+    );
+    return defaultConnectionLimit;
+  }
+  return limit;
+};
+
 const readDatabaseUnreachableEmailIntervalMinutes = (
   env: NodeJS.ProcessEnv,
   problems: string[],
@@ -600,6 +623,7 @@ export const loadConfig = (env: NodeJS.ProcessEnv = process.env): Config => {
   const emergencyContactEmailAddresses = readEmergencyContacts(env, problems);
   const worldRankingAddresses = readWorldRankingAddresses(env, problems);
   const worldRankingWaitMilliseconds = readWorldRankingWait(env, problems);
+  const databaseConnectionLimit = readDatabaseConnectionLimit(env, problems);
   const logLevel = readLogLevel(env, problems);
   const databaseUnreachableEmailIntervalMinutes =
     readDatabaseUnreachableEmailIntervalMinutes(env, problems);
@@ -657,6 +681,7 @@ export const loadConfig = (env: NodeJS.ProcessEnv = process.env): Config => {
   return {
     port,
     databaseUrl: env["DATABASE_URL"]!,
+    databaseConnectionLimit,
     sessionCookieSecret: env["SESSION_COOKIE_SECRET"]!,
     tokenSigningKey: env["TOKEN_SIGNING_KEY"]!,
     accountEncryptionKey: env["ACCOUNT_ENCRYPTION_KEY"]!,

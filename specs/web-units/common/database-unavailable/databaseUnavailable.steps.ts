@@ -1,4 +1,5 @@
-import { Given, Then, When } from "@cucumber/cucumber";
+import { After, Given, Then, When } from "@cucumber/cucumber";
+import type pg from "pg";
 import { strict as assert } from "node:assert";
 import type { LightMyRequestResponse } from "fastify";
 
@@ -640,3 +641,113 @@ Then(
     assert.ok(refusal.message.includes(name), refusal.message);
   },
 );
+
+// Every connection in use ----------------------------------------------------
+
+// The connections held by a scenario, to be given back when it ends so that
+// the pool is not left with them.
+const held = new WeakMap<SpecWorld, pg.PoolClient[]>();
+
+// A pool that is full and a page that reads: the page is the request that
+// waits for a connection and is given none. The wait is shortened here from
+// the ten seconds a site gives it, since it is the giving up that is being
+// specified and not how long it takes.
+Given(
+  "every connection to the database is in use",
+  async function (this: SpecWorld) {
+    mount(this, (application) => {
+      application.server.get(pagePath, async (_request, reply) => {
+        await readFromTheDatabase(application);
+        return reply.type("text/html; charset=utf-8").send(examplePage);
+      });
+    });
+    builtFor(this).route = { method: "GET", url: pagePath };
+    const { pool } = builtFor(this).application;
+    const connections: pg.PoolClient[] = [];
+    for (let each = 0; each < (pool.options.max ?? 10); each += 1) {
+      connections.push(await pool.connect());
+    }
+    held.set(this, connections);
+    pool.options.connectionTimeoutMillis = 50;
+  },
+);
+
+// A connection is given back only to a pool that is still open: the database
+// teardown may have ended it first, and giving one back to an ended pool throws.
+After(function (this: SpecWorld) {
+  const connections = held.get(this);
+  if (connections === undefined) return;
+  const { pool } = builtFor(this).application;
+  for (const connection of connections) {
+    if (!pool.ended) connection.release();
+  }
+  held.delete(this);
+});
+
+When("a page is asked for", ask);
+
+Then("the site says it is unavailable", function (this: SpecWorld) {
+  const response = answered(this);
+  assert.equal(
+    response.statusCode,
+    503,
+    `The route answered ${response.statusCode}: ${response.body}`,
+  );
+  assert.ok(response.body.includes(words("errors.unavailable")));
+});
+
+Then("the answer says to try again later", function (this: SpecWorld) {
+  assert.ok(answered(this).body.includes(words("errors.unavailableDetail")));
+});
+
+const logged = (world: SpecWorld): Record<string, unknown>[] =>
+  logOf(world).map((line) => JSON.parse(line) as Record<string, unknown>);
+
+const busyWarning = (world: SpecWorld): Record<string, unknown> => {
+  const found = logged(world).find((line) => line["code"] === "Database.Busy");
+  assert.ok(found !== undefined, "The log has no warning that it was busy.");
+  return found;
+};
+
+Then("no unhandled error is logged", function (this: SpecWorld) {
+  assert.deepEqual(
+    logged(this).filter((line) => line["msg"] === "Unhandled error"),
+    [],
+  );
+});
+
+Then(
+  "a warning is logged that the connections were all in use",
+  function (this: SpecWorld) {
+    assert.equal(busyWarning(this)["level"], 40);
+  },
+);
+
+Then(
+  "the warning says how many connections the pool holds",
+  function (this: SpecWorld) {
+    assert.equal(
+      busyWarning(this)["connections"],
+      builtFor(this).application.pool.options.max,
+    );
+  },
+);
+
+Then(
+  "the warning says how many connections are free",
+  function (this: SpecWorld) {
+    assert.equal(busyWarning(this)["free"], 0);
+  },
+);
+
+Then(
+  "the warning says how many requests are waiting",
+  function (this: SpecWorld) {
+    assert.equal(busyWarning(this)["waiting"], 0);
+  },
+);
+
+Then("the administrator is not emailed", async function (this: SpecWorld) {
+  await afterTheAdministratorIsTold(this);
+  assert.deepEqual(senderOf(this).sent, []);
+});
