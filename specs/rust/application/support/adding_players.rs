@@ -89,13 +89,13 @@ fn to_have_the_world_ranking_name(world: &mut Accounts, name: String) {
 // What was done before ---------------------------------------------------------------------------
 
 // Sent as the account asks, and not refused: a scenario that says it was done is not about whether
-// it could be.
+// it could be. The player is what the scenario said the next one was to be, but for their name.
 #[given(expr = "{string} has added the player {string}")]
 async fn has_added(world: &mut Accounts, address: String, name: String) {
     let account = world.account_id_for(&address);
     let player = PlayerRequest {
         name,
-        ..PlayerRequest::default()
+        ..world.tournaments.player_said.clone()
     };
     world.add_the_player(account.value(), player).await;
     assert_eq!(world.failure, None, "Adding the player was refused.");

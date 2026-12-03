@@ -290,6 +290,11 @@ path = "../../../specs/rust/application/operations/tournaments/add_players.steps
 harness = false
 
 [[test]]
+name = "change_player_world_ranking_name"
+path = "../../../specs/rust/application/operations/tournaments/change_player_world_ranking_name.steps.rs"
+harness = false
+
+[[test]]
 name = "add_scorer"
 path = "../../../specs/rust/application/operations/tournaments/add_scorer.steps.rs"
 harness = false

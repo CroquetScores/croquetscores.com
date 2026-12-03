@@ -1,0 +1,142 @@
+//! Changing one of a tournament's players' world ranking name, and nothing else about them: what a
+//! world ranking officer may do to any player of their sport, and a manager to their tournament's.
+
+use std::sync::Arc;
+
+use async_trait::async_trait;
+use croquetscores_domain::accounts::account::AccountState;
+use croquetscores_domain::events::Event;
+use croquetscores_domain::read_only_date::ReadOnlyDate;
+use croquetscores_domain::refused::Refused;
+use croquetscores_domain::tournaments::tournament::TournamentState;
+use croquetscores_domain::tournaments::tournament_player::TournamentPlayerId;
+use croquetscores_domain::tournaments::value_objects::world_ranking_name::WorldRankingName;
+use croquetscores_domain::validation::Code;
+
+use crate::aggregate_repository::AggregateRepository;
+use crate::broken_rule::BrokenRule;
+use crate::command::{Command, Stamp};
+use crate::command_handler::CommandHandler;
+use crate::command_validator::CommandValidator;
+use crate::event_store::EventStore;
+use crate::failure::Failure;
+use crate::operations::tournaments::tournament_operations::{asked_by, tournament_for};
+
+/// Changing a tournament player's world ranking name alone.
+#[derive(Debug)]
+pub struct ChangePlayerWorldRankingName {
+    stamp: Stamp,
+    /// The account the reader is signed in to, from the session, as its id is written.
+    pub account: String,
+    /// The tournament, as its id is written.
+    pub tournament: String,
+    /// The player, as their id is written.
+    pub player: String,
+    /// The name the world rankings are to know them by, as it was typed; blank for their own.
+    pub world_ranking_name: String,
+}
+
+impl ChangePlayerWorldRankingName {
+    /// A changing of `player`'s world ranking name to `world_ranking_name`, asked for at
+    /// `requested_at`.
+    ///
+    /// # Errors
+    ///
+    /// `Command.RequestedAtMissing`, as every command is.
+    pub fn new(
+        account: &str,
+        tournament: &str,
+        player: &str,
+        world_ranking_name: &str,
+        requested_at: Option<ReadOnlyDate>,
+    ) -> Result<Self, Refused> {
+        Ok(Self {
+            stamp: Stamp::new(requested_at, None)?,
+            account: account.to_owned(),
+            tournament: tournament.to_owned(),
+            player: player.to_owned(),
+            world_ranking_name: world_ranking_name.to_owned(),
+        })
+    }
+}
+
+impl Command for ChangePlayerWorldRankingName {
+    type Answer = ();
+
+    fn stamp(&self) -> &Stamp {
+        &self.stamp
+    }
+}
+
+/// What a world ranking name changed to must be, asked on the way in: one, or blank.
+#[derive(Debug, Default)]
+pub struct ChangePlayerWorldRankingNameValidator;
+
+impl CommandValidator for ChangePlayerWorldRankingNameValidator {
+    type Command = ChangePlayerWorldRankingName;
+
+    fn validate(&self, command: &ChangePlayerWorldRankingName) -> Vec<BrokenRule> {
+        match WorldRankingName::from(&command.world_ranking_name) {
+            Ok(_) => Vec::new(),
+            Err(broken) => vec![BrokenRule {
+                code: broken.code().as_str(),
+                fields: vec!["worldRankingName".into()],
+            }],
+        }
+    }
+}
+
+/// What changing a player's world ranking name is done by.
+pub struct ChangePlayerWorldRankingNameHandler<E: EventStore<Event = Event>> {
+    tournaments: Arc<AggregateRepository<TournamentState, E>>,
+    accounts: Arc<AggregateRepository<AccountState, E>>,
+}
+
+impl<E: EventStore<Event = Event>> ChangePlayerWorldRankingNameHandler<E> {
+    /// Changing world ranking names in the tournaments kept in `tournaments`, as the accounts
+    /// kept in `accounts` ask.
+    #[must_use]
+    pub fn new(
+        tournaments: Arc<AggregateRepository<TournamentState, E>>,
+        accounts: Arc<AggregateRepository<AccountState, E>>,
+    ) -> Self {
+        Self {
+            tournaments,
+            accounts,
+        }
+    }
+}
+
+/// The world ranking name changed as the tournament allows it. Who may change it, whether the
+/// sport has world rankings and whether the tournament has the player are the tournament's to
+/// refuse.
+#[async_trait]
+impl<E: EventStore<Event = Event>> CommandHandler for ChangePlayerWorldRankingNameHandler<E> {
+    type Command = ChangePlayerWorldRankingName;
+
+    async fn handle(&self, command: &ChangePlayerWorldRankingName) -> Result<(), Failure> {
+        let by = asked_by(&self.accounts, &command.account).await?;
+        let mut tournament = tournament_for(
+            &self.tournaments,
+            &command.tournament,
+            "ChangePlayerWorldRankingName.NoSuchTournament",
+        )
+        .await?;
+        let player = TournamentPlayerId::read(&command.player).map_err(|failure| {
+            Refused::new(
+                failure.code(),
+                "The player asked about is not a tournament player's id.",
+            )
+        })?;
+        tournament
+            .change_world_ranking_name(
+                &player,
+                &command.world_ranking_name,
+                &by,
+                command.stamp().requested_at(),
+            )
+            .map_err(|failure| failure.code())?;
+        self.tournaments.save(&mut tournament).await?;
+        Ok(())
+    }
+}
