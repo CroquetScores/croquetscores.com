@@ -16,6 +16,7 @@ pub mod countries_of_lists;
 pub mod crypto_api_keys;
 pub mod event_registry;
 pub mod file_world_ranking_countries;
+pub mod google_open_id_connect;
 pub mod have_i_been_pwned_passwords;
 pub mod imported_password_hasher;
 pub mod keyed_email_address_hasher;
