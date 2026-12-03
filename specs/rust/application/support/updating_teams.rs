@@ -2,9 +2,7 @@
 // accounts and tournaments: updates sent through the mediator the application's tournaments are
 // stood up in, of the team the scenario names, in the tournament it looks at, saying the team again
 // as it is but for what the scenario says the update changes, and the team updated, read back from
-// where the tournament is kept. Archiving a team is made to the tournament through the domain, as
-// its manager would, since it is not yet an operation of its own. Included by the steps of
-// correcting a team.
+// where the tournament is kept. Included by the steps of correcting a team.
 use croquetscores_application::operations::tournaments::add_team::TeamRequest;
 use croquetscores_application::operations::tournaments::update_team::UpdateTeam;
 use croquetscores_domain::tournaments::team::{Team, TeamId};
@@ -13,23 +11,6 @@ use cucumber::{given, then, when};
 use crate::accounts::Accounts;
 
 impl Accounts {
-    // The team called `name` among those of the tournaments the scenario created, so that it is
-    // found whichever tournament the scenario asks about.
-    async fn team_called(&self, name: &str) -> Option<Team> {
-        let keeping = self.tournaments_keeping();
-        for created in &self.tournaments.created {
-            if let Some(tournament) = keeping.tournament(created).await
-                && let Some(team) = tournament
-                    .teams()
-                    .into_iter()
-                    .find(|team| team.name().to_string() == name)
-            {
-                return Some(team.clone());
-            }
-        }
-        None
-    }
-
     // The team called `name` as it is, with what the scenario says the update changes. Where the
     // team asked about is written as the scenario says, the tournament has no such team, so it is
     // said as the update says it, and as Australia otherwise.
@@ -68,27 +49,8 @@ impl Accounts {
     }
 
     async fn update_the_team(&mut self, account: &str, name: &str) {
-        let tournament = self
-            .tournaments
-            .written_as
-            .clone()
-            .unwrap_or_else(|| self.tournament_looked_at().value().to_owned());
-        let team = match self.tournaments.team_written_as.clone() {
-            Some(written) => written,
-            None => self
-                .team_called(name)
-                .await
-                .unwrap_or_else(|| panic!("The tournament has no team called {name}."))
-                .id()
-                .to_string(),
-        };
-        if let Some(looked_at) = self.tournaments.looking.clone() {
-            self.tournaments.events_before = self
-                .tournaments_keeping()
-                .tournament_events(&looked_at)
-                .await
-                .len();
-        }
+        let tournament = self.tournament_asked_about().await;
+        let team = self.team_asked_about(name).await;
         let details = self.team_update_of(name).await;
         let command = UpdateTeam::new(account, &tournament, &team, details, Some(self.moment()))
             .expect("an update");
@@ -138,33 +100,6 @@ fn update_flies(world: &mut Accounts, flag: String) {
 fn update_flies_none(world: &mut Accounts) {
     world.tournaments.team_update.flag = None;
     world.tournaments.team_update_flies_no_flag = true;
-}
-
-// The team asked about --------------------------------------------------------------------------
-
-#[given(expr = "the team asked about is one the tournament does not have")]
-fn team_not_had(world: &mut Accounts) {
-    world.tournaments.team_written_as = Some(TeamId::mint().to_string());
-}
-
-#[given(expr = "the team asked about is written as {string}")]
-fn team_written_as(world: &mut Accounts, written: String) {
-    world.tournaments.team_written_as = Some(written);
-}
-
-#[given(expr = "the team {string} has been archived")]
-async fn team_archived(world: &mut Accounts, name: String) {
-    let id = world
-        .team_called(&name)
-        .await
-        .unwrap_or_else(|| panic!("The tournament has no team called {name}."))
-        .id()
-        .clone();
-    world
-        .change_the_tournament(|tournament, by, at| {
-            tournament.archive_team(&id, by, at).expect("archived");
-        })
-        .await;
 }
 
 // Updating ---------------------------------------------------------------------------------------

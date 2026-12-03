@@ -21,10 +21,9 @@ Feature: Changing what a tournament's team is
   A forgotten account changes nothing, and is refused with `Account.Forgotten`.
 
   The update says the team again as it is, but for what the scenario says it
-  changes. Archiving a team and adding a test are not yet operations of their
-  own, so the scenarios make those changes to the tournament as its manager
-  would, and keep them. They run against Postgres, with the application's
-  event store and read models.
+  changes. Adding a test is not yet an operation of its own, so the scenarios
+  make it to the tournament as its manager would, and keep it. They run
+  against Postgres, with the application's event store and read models.
 
   Background:
     Given the application's tournaments
@@ -112,7 +111,7 @@ Feature: Changing what a tournament's team is
       Then it is refused with "Tournament.TeamShortNameTaken"
 
     Scenario: Updating an archived team is refused as the tournament refuses it
-      Given the team "Australia" has been archived
+      Given "organiser@example.com" has archived the team "Australia"
       And the update calls the team "Australia A"
       When the reader signed in to the account for "organiser@example.com" updates the team "Australia"
       Then it is refused with "Team.Archived"
