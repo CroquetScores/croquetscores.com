@@ -70,6 +70,11 @@ path = "../../../specs/rust/infrastructure/postgres_handled_requests.steps.rs"
 harness = false
 
 [[test]]
+name = "postgres_server_log"
+path = "../../../specs/rust/infrastructure/postgres_server_log.steps.rs"
+harness = false
+
+[[test]]
 name = "read_only_transaction_behaviour"
 path = "../../../specs/rust/infrastructure/read_only_transaction_behaviour.steps.rs"
 harness = false
@@ -187,6 +192,11 @@ harness = false
 [[test]]
 name = "forget_account"
 path = "../../../specs/rust/application/operations/accounts/forget_account.steps.rs"
+harness = false
+
+[[test]]
+name = "log_entries"
+path = "../../../specs/rust/application/operations/logs/log_entries.steps.rs"
 harness = false
 
 [[test]]

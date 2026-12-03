@@ -112,6 +112,17 @@ pub trait KeepsAccounts: Send + Sync {
     // Takes every kept event away, as nothing on the site does, so that a scenario can show what is
     // answered without them: what the read models keep, and nothing the events would say.
     async fn lose_the_events(&self);
+
+    // Keeps an entry in the server's log as the logger's stream would have written it, `at` the
+    // moment it says it was written, and what it carried besides what it said where the scenario
+    // says.
+    async fn keep_log_line(
+        &self,
+        at: ReadOnlyDate,
+        message: &str,
+        severity: Option<&str>,
+        reference: Option<&str>,
+    );
 }
 
 // A breached password check that knows what the scenario tells it, and remembers what it was asked,
@@ -338,6 +349,8 @@ pub struct Accounts {
         Vec<croquetscores_application::operations::accounts::api_keys_of_every_account::ApiKeyOfAnAccount>,
     >,
     pub keys_listed: Option<Vec<croquetscores_application::operations::accounts::api_keys_of_account::ApiKeyShown>>,
+    // Reading the log's, in support/reading_the_log.rs: the entries the last reading answered.
+    pub log_read: Option<Vec<croquetscores_application::server_log::LogEntry>>,
     // Knowing who a key belongs to's, in support/identifying_api_keys.rs: what presenting the
     // last key answered, and the limits that key is to be changed to.
     pub identified: Option<

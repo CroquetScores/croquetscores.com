@@ -58,6 +58,8 @@ workspace = true
 # on, and the projections in front of it are held as a list of them.
 async-trait = "0.1"
 croquetscores-domain = { path = "../domain" }
+# What an entry of the server's log carries besides what it says: whatever the logger put in the line.
+serde_json = { version = "1", features = ["arbitrary_precision"] }
 
 [dev-dependencies]
 cucumber = "0.23.0"
