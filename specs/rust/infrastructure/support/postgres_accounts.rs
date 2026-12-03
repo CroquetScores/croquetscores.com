@@ -101,6 +101,9 @@ use croquetscores_application::operations::tournaments::add_players::{
 use croquetscores_application::operations::tournaments::add_scorer::{
     AddScorerHandler, AddScorerValidator,
 };
+use croquetscores_application::operations::tournaments::add_team::{
+    AddTeamHandler, AddTeamValidator,
+};
 use croquetscores_application::operations::tournaments::archive_tournament::ArchiveTournamentHandler;
 use croquetscores_application::operations::tournaments::change_commentary_title::{
     ChangeCommentaryTitleHandler, ChangeCommentaryTitleValidator,
@@ -1330,6 +1333,12 @@ async fn the_applications_tournaments(world: &mut Accounts) {
         ))
         .expect("registered");
     mediator
+        .handle_command(AddTeamHandler::new(
+            Arc::clone(&with.tournaments),
+            Arc::clone(&with.accounts),
+        ))
+        .expect("registered");
+    mediator
         .handle_command(AddPlayersHandler::new(
             Arc::clone(&with.tournaments),
             Arc::clone(&with.accounts),
@@ -1505,6 +1514,9 @@ async fn the_applications_tournaments(world: &mut Accounts) {
         .expect("registered");
     validating
         .register_command(AddPlayerValidator)
+        .expect("registered");
+    validating
+        .register_command(AddTeamValidator)
         .expect("registered");
     validating
         .register_command(AddPlayersValidator)

@@ -1,0 +1,160 @@
+//! Adding a team to a tournament played by teams. It is answered with the new team's id.
+
+use std::sync::Arc;
+
+use async_trait::async_trait;
+use croquetscores_domain::accounts::account::AccountState;
+use croquetscores_domain::events::Event;
+use croquetscores_domain::read_only_date::ReadOnlyDate;
+use croquetscores_domain::refused::Refused;
+use croquetscores_domain::tournaments::team::{Team, TeamDetails, TeamId};
+use croquetscores_domain::tournaments::tournament::TournamentState;
+
+use crate::aggregate_repository::AggregateRepository;
+use crate::broken_rule::BrokenRule;
+use crate::command::{Command, Stamp};
+use crate::command_handler::CommandHandler;
+use crate::command_validator::CommandValidator;
+use crate::event_store::EventStore;
+use crate::failure::Failure;
+use crate::operations::tournaments::tournament_operations::{asked_by, tournament_for};
+
+/// What a request says a team is, each as it was typed: its name, its short name, and the flag it
+/// flies, if any.
+#[derive(Debug, Clone, Default)]
+pub struct TeamRequest {
+    /// What it is called.
+    pub name: String,
+    /// What its tests are called by.
+    pub short_name: String,
+    /// The name of the flag it flies.
+    pub flag: Option<String>,
+}
+
+impl TeamRequest {
+    /// The request as the tournament is lent it.
+    #[must_use]
+    pub fn details(&self) -> TeamDetails<'_> {
+        TeamDetails {
+            name: &self.name,
+            short_name: &self.short_name,
+            flag: self.flag.as_deref(),
+        }
+    }
+}
+
+/// Adding a team to a tournament.
+#[derive(Debug)]
+pub struct AddTeam {
+    stamp: Stamp,
+    /// The account the reader is signed in to, from the session, as its id is written.
+    pub account: String,
+    /// The tournament, as its id is written.
+    pub tournament: String,
+    /// What the team is.
+    pub team: TeamRequest,
+}
+
+impl AddTeam {
+    /// An adding of `team`, asked for at `requested_at`.
+    ///
+    /// # Errors
+    ///
+    /// `Command.RequestedAtMissing`, as every command is.
+    pub fn new(
+        account: &str,
+        tournament: &str,
+        team: TeamRequest,
+        requested_at: Option<ReadOnlyDate>,
+    ) -> Result<Self, Refused> {
+        Ok(Self {
+            stamp: Stamp::new(requested_at, None)?,
+            account: account.to_owned(),
+            tournament: tournament.to_owned(),
+            team,
+        })
+    }
+}
+
+impl Command for AddTeam {
+    type Answer = TeamId;
+
+    fn stamp(&self) -> &Stamp {
+        &self.stamp
+    }
+}
+
+/// The rule `team` breaks of a team's own, as the field `team`, or nothing where it breaks none:
+/// asked as making the team asks it, before the tournament says where it comes.
+#[must_use]
+pub fn broken_by_team(team: &TeamRequest) -> Vec<BrokenRule> {
+    match Team::ensure_valid(&team.details()) {
+        Ok(()) => Vec::new(),
+        Err(broken) => vec![BrokenRule {
+            code: broken.code(),
+            fields: vec!["team".into()],
+        }],
+    }
+}
+
+/// What a team to be added must carry, asked on the way in: a team name, a short name no longer
+/// than it, and a flag there is if there is one.
+#[derive(Debug, Default)]
+pub struct AddTeamValidator;
+
+impl CommandValidator for AddTeamValidator {
+    type Command = AddTeam;
+
+    fn validate(&self, command: &AddTeam) -> Vec<BrokenRule> {
+        broken_by_team(&command.team)
+    }
+}
+
+/// What adding a team is done by.
+pub struct AddTeamHandler<E: EventStore<Event = Event>> {
+    tournaments: Arc<AggregateRepository<TournamentState, E>>,
+    accounts: Arc<AggregateRepository<AccountState, E>>,
+}
+
+impl<E: EventStore<Event = Event>> AddTeamHandler<E> {
+    /// Adding teams to the tournaments kept in `tournaments`, as the accounts kept in `accounts`
+    /// ask.
+    #[must_use]
+    pub fn new(
+        tournaments: Arc<AggregateRepository<TournamentState, E>>,
+        accounts: Arc<AggregateRepository<AccountState, E>>,
+    ) -> Self {
+        Self {
+            tournaments,
+            accounts,
+        }
+    }
+}
+
+/// The team added to the tournament under a new id, which is the answer. Whether the account may
+/// add one, and what the tournament asks of its teams, are the tournament's to refuse.
+#[async_trait]
+impl<E: EventStore<Event = Event>> CommandHandler for AddTeamHandler<E> {
+    type Command = AddTeam;
+
+    async fn handle(&self, command: &AddTeam) -> Result<TeamId, Failure> {
+        let by = asked_by(&self.accounts, &command.account).await?;
+        let mut tournament = tournament_for(
+            &self.tournaments,
+            &command.tournament,
+            "AddTeam.NoSuchTournament",
+        )
+        .await?;
+        let id = TeamId::mint();
+        tournament
+            .add_team(
+                &id,
+                &command.team.details(),
+                &by,
+                command.stamp().requested_at(),
+            )
+            .map_err(|failure| failure.code())?;
+        self.tournaments.save(&mut tournament).await?;
+        Ok(id)
+    }
+}
