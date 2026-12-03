@@ -2,17 +2,17 @@
 //! the tournament does not know: games are played in its competitions. Each answer is yes or no, a
 //! count, or the players who have played. What to do about it is the tournament's to say.
 
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeSet, HashMap, HashSet};
 use std::sync::Arc;
 
 use async_trait::async_trait;
 use croquetscores_domain::events::Event;
 use croquetscores_domain::tournaments::competition::{
-    Competition, CompetitionId, CompetitionState,
+    Competition, CompetitionId, CompetitionState, CompetitionType, Match,
 };
 use croquetscores_domain::tournaments::team_player::TeamPlayerId;
 use croquetscores_domain::tournaments::tournament::{
-    CompetitionShape, TestPlayed, TournamentId, TournamentState,
+    CompetitionShape, KnockoutRoundsPlayed, TestPlayed, TournamentId, TournamentState,
 };
 use croquetscores_domain::tournaments::tournament_player::TournamentPlayerId;
 use croquetscores_domain::tournaments::value_objects::knockout_draw::KnockoutDraw;
@@ -47,6 +47,19 @@ pub trait Games: Send + Sync + 'static {
         competition: &CompetitionId,
         draw: &KnockoutDraw,
     ) -> Result<bool, Failure>;
+
+    /// Which rounds of the knockout `competition` of `tournament` have a match won by playing it,
+    /// and which have any game in use, the first round being 0. Nothing is played where the
+    /// knockout is not found.
+    ///
+    /// # Errors
+    ///
+    /// The store's own failure.
+    async fn knockout_rounds_played(
+        &self,
+        tournament: &TournamentId,
+        competition: &CompetitionId,
+    ) -> Result<KnockoutRoundsPlayed, Failure>;
 
     /// Whether the player of a team `player` has played any game in use in any of the tests of
     /// `tournament`.
@@ -163,6 +176,18 @@ impl<E: EventStore<Event = Event>> GamesKeptByCompetitions<E> {
     }
 }
 
+/// The rounds, each named once and in order, the first being 0, of the matches of `matches` that
+/// `keep` keeps.
+fn rounds_where(matches: &[Match], keep: impl Fn(&Match) -> bool) -> Vec<u64> {
+    matches
+        .iter()
+        .filter(|each| keep(each))
+        .map(|each| each.round as u64)
+        .collect::<BTreeSet<u64>>()
+        .into_iter()
+        .collect()
+}
+
 /// What has been played in `competition`, a test: a match is started once its two players have a
 /// game in use, and its games are those between them, whichever of them won. Whether it has any
 /// game counts every game kept, archived or withdrawn, as whether it may change Advantage asks.
@@ -232,6 +257,40 @@ impl<E: EventStore<Event = Event>> Games for GamesKeptByCompetitions<E> {
             .competition(competition)
             .await?
             .is_some_and(|kept| kept.games().iter().any(|game| !game.archived())))
+    }
+
+    // Played out as the knockout's own matches are, from the games that count, so an archived game
+    // decides nothing and is in no round. A match is decided by playing only where its winner won
+    // it, which a bye or a withdrawal is not, since only then could a shorter best-of undo it. A
+    // game that counts is always in a match: the competition refuses whatever would leave one in
+    // none.
+    async fn knockout_rounds_played(
+        &self,
+        tournament: &TournamentId,
+        competition: &CompetitionId,
+    ) -> Result<KnockoutRoundsPlayed, Failure> {
+        let Some(found) = self.tournaments.load(tournament).await? else {
+            return Ok(KnockoutRoundsPlayed::default());
+        };
+        let Some(CompetitionShape::Knockout { draw, losers_of }) = found
+            .competitions()
+            .into_iter()
+            .find(|each| each.reference.id() == competition)
+            .map(|each| &each.shape)
+        else {
+            return Ok(KnockoutRoundsPlayed::default());
+        };
+        let Some(kept) = self.competition(competition).await? else {
+            return Ok(KnockoutRoundsPlayed::default());
+        };
+        let matches = kept.knockout_matches(&CompetitionType::Knockout {
+            draw: draw.clone(),
+            losers: losers_of.is_some(),
+        });
+        Ok(KnockoutRoundsPlayed {
+            rounds_with_decided_match: rounds_where(&matches, |each| each.won_by_playing),
+            rounds_with_games: rounds_where(&matches, |each| !each.games.is_empty()),
+        })
     }
 
     // A test names its players by their ids in their teams, so a game of theirs is found by that

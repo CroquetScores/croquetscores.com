@@ -15,6 +15,9 @@
 #[path = "../../support/accounts.rs"]
 #[allow(dead_code)]
 mod accounts;
+#[path = "../../support/adding_competitions.rs"]
+#[allow(dead_code)]
+mod adding_competitions;
 #[path = "../../support/adding_players.rs"]
 #[allow(dead_code)]
 mod adding_players;

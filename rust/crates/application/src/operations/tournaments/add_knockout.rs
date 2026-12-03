@@ -90,12 +90,12 @@ impl Command for AddKnockout {
     }
 }
 
-fn name_of(written: &str) -> Result<CompetitionName, &'static str> {
+pub(crate) fn name_of(written: &str) -> Result<CompetitionName, &'static str> {
     CompetitionName::from(written).map_err(|broken| broken.code().as_str())
 }
 
-fn draw_of(knockout: &KnockoutRequest) -> Result<KnockoutDraw, &'static str> {
-    KnockoutDraw::from(knockout.places, &knockout.rounds).map_err(|broken| broken.code())
+pub(crate) fn draw_of(places: f64, rounds: &[f64]) -> Result<KnockoutDraw, &'static str> {
+    KnockoutDraw::from(places, rounds).map_err(|broken| broken.code())
 }
 
 /// What a knockout to be added must carry, asked on the way in: a competition's name, a draw's
@@ -111,7 +111,10 @@ impl CommandValidator for AddKnockoutValidator {
     fn validate(&self, command: &AddKnockout) -> Vec<BrokenRule> {
         let knockout = &command.knockout;
         let mut broken = broken_as("name", name_of(&knockout.name));
-        broken.extend(broken_as("draw", draw_of(knockout)));
+        broken.extend(broken_as(
+            "draw",
+            draw_of(knockout.places, &knockout.rounds),
+        ));
         for each in &knockout.losers {
             broken.extend(broken_as("losers", name_of(&each.name)));
         }
@@ -162,7 +165,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for AddKnockoutHandler<E> {
             .add_knockout(
                 &id,
                 &name_of(&knockout.name)?,
-                &draw_of(knockout)?,
+                &draw_of(knockout.places, &knockout.rounds)?,
                 knockout.rules.as_ref(),
                 &by,
                 at,

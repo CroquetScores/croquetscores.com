@@ -9,6 +9,9 @@
 #[path = "support/accounts.rs"]
 #[allow(dead_code)]
 mod accounts;
+#[path = "support/adding_competitions.rs"]
+#[allow(dead_code)]
+mod adding_competitions;
 #[path = "support/asking_games.rs"]
 mod asking_games;
 #[path = "support/confirming.rs"]

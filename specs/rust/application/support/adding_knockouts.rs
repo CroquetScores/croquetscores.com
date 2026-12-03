@@ -80,6 +80,16 @@ fn losers_played_on(world: &mut Accounts, ordinal: String, name: String) {
         .push((name, round_index(&ordinal) as f64));
 }
 
+// Done before ------------------------------------------------------------------------------------
+
+// Not refused: a scenario that says it was done is not about whether it could be.
+#[given(expr = "{string} has added the knockout {string}")]
+async fn has_added(world: &mut Accounts, address: String, name: String) {
+    let account = world.account_id_for(&address);
+    world.add_the_knockout(account.value(), &name).await;
+    assert_eq!(world.failure, None, "Adding the knockout was refused.");
+}
+
 // Adding -----------------------------------------------------------------------------------------
 
 #[when(expr = "the reader signed in to the account for {string} adds the knockout {string}")]
