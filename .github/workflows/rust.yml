@@ -40,7 +40,9 @@ jobs:
           BASE: ${{ github.base_ref }}
         run: .github/scripts/ci-target.sh
 
-  rust:
+  # Everything that needs the toolchain: the checks, and the build of every scenario's binary,
+  # once, so that the shards below only run what was built and do not each compile it again.
+  build:
     needs: target
     if: needs.target.outputs.rust_changed == 'true'
 
@@ -50,7 +52,7 @@ jobs:
     # A run that hangs would hold a runner for GitHub's default six hours, as
     # browser.yml says of its own. Twenty minutes leaves room for a build of the
     # dependencies from nothing, which is what most runs are (see the cache
-    # below), and is a great deal more than the scenarios take.
+    # below).
     timeout-minutes: 20
 
     permissions:
@@ -95,19 +97,84 @@ jobs:
       - run: cargo fmt --check
       - run: cargo clippy --all-targets --locked -- -D warnings
 
+      # Built here and not run. Each scenario file is a binary of its own, and Cucumber's does not
+      # answer the question a test runner such as nextest asks of one (which tests it holds), so
+      # the shards are split by binary and not by scenario.
+      #
+      # They are copied out of target/ under their own names, which carry a hash and so cannot
+      # collide, since target/ is far too large to hand on. The list is sorted so that every
+      # shard reads the same order and no binary is run twice or left out.
+      - name: Build the scenarios
+        run: |
+          mkdir test-binaries
+          cargo test --locked --no-run --message-format=json \
+            | jq -r 'select(.profile.test == true and .executable != null) | .executable' \
+            | sort \
+            | while read -r binary; do cp "$binary" test-binaries/; done
+          ls test-binaries | sort > test-binaries/LIST
+          wc -l test-binaries/LIST
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rust-test-binaries
+          path: rust/test-binaries
+          retention-days: 1
+
+  # An eighth of the binaries each, side by side, each on a runner of its own with a Postgres of
+  # its own. A shard that fails does not stop the others, so that a run names every scenario
+  # file that failed and not only those of the first shard to.
+  #
+  # Where a binary looks for its feature files is fixed when it is built, as the checkout's
+  # absolute path, so the shards check out to where the build did: the same runner image and the
+  # same checkout step give the same path.
+  tests:
+    needs: build
+
+    runs-on: ubuntu-24.04
+
+    timeout-minutes: 20
+
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
+
+    permissions:
+      contents: read
+
+    steps:
+      # For the feature files and compose.yaml. The toolchain is not needed: nothing is built.
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: rust-test-binaries
+          path: rust/test-binaries
+
       # Postgres, from the same compose.yaml a developer uses, for the
       # infrastructure's scenarios, each of which makes a database of its own on
-      # it. Started after the checks that need none, so that a formatting fault
-      # is told without waiting for it.
+      # it.
       - run: docker compose up -d --wait
-        working-directory: .
 
-      # The container's address as compose.yaml sets it up, which is what the
-      # scenarios read in place of the .env a developer has and CI does not.
-      - run: cargo test --locked
+      # Every eighth line of the list, from this shard's. Each binary is run even where one before
+      # it failed, since the point of a run is to say everything that is wrong, and the job fails
+      # at the end if any did. A downloaded file has lost its executable bit.
+      - name: Run this shard's scenarios
+        working-directory: rust
         env:
+          # The container's address as compose.yaml sets it up, which is what the
+          # scenarios read in place of the .env a developer has and CI does not.
           DATABASE_URL: postgres://postgres:postgres@localhost:5432/croquet_scores_development
+          SHARD: ${{ matrix.shard }}
+        run: |
+          failed=0
+          for binary in $(awk -v shard="$SHARD" '(NR - 1) % 8 == shard - 1' test-binaries/LIST); do
+            echo "::group::$binary"
+            chmod +x "test-binaries/$binary"
+            "test-binaries/$binary" || { echo "::error::$binary failed"; failed=1; }
+            echo "::endgroup::"
+          done
+          exit "$failed"
 
       - if: always()
         run: docker compose down -v
-        working-directory: .
