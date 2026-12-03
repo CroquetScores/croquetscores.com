@@ -67,21 +67,6 @@ async fn has_added(world: &mut Accounts, address: String, name: String) {
     assert_eq!(world.failure, None, "Adding the player was refused.");
 }
 
-// Archiving a team's player is not yet an operation of the application's, so the tournament is
-// changed directly, as its manager would change it.
-#[given(expr = "the team's player {string} is archived")]
-async fn player_is_archived(world: &mut Accounts, name: String) {
-    let team = world.team_looked_at();
-    let id = world.team_player_called(&name).await.id().clone();
-    world
-        .change_the_tournament(|tournament, by, at| {
-            tournament
-                .archive_team_player(&team, &id, false, by, at)
-                .expect("archived");
-        })
-        .await;
-}
-
 // Adding ----------------------------------------------------------------------------------------
 
 #[when(expr = "the reader signed in to the account for {string} adds the player to the team")]
