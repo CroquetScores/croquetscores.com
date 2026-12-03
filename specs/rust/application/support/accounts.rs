@@ -340,6 +340,10 @@ pub struct CompetitionUpdateSaid {
     // others, and the draw is filled in around them.
     pub places: Option<f64>,
     pub round_best_of: std::collections::BTreeMap<usize, f64>,
+    // A test's teams, days and group, as an adding's are, and how many matches it is expected to
+    // have.
+    pub test: TestSaid,
+    pub expected_matches: Option<f64>,
 }
 
 // What the next update of a team's player is to say of them, where the scenario said: their name,

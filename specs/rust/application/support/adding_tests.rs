@@ -17,7 +17,7 @@ use crate::adding_competitions::about;
 
 impl Accounts {
     // The team called `name`, as its id is written.
-    async fn team_id_called(&self, name: &str) -> String {
+    pub(crate) async fn team_id_called(&self, name: &str) -> String {
         self.team_called(name)
             .await
             .unwrap_or_else(|| panic!("No tournament has a team called {name}."))
@@ -130,6 +130,16 @@ fn in_group(world: &mut Accounts, group: String) {
 #[given(expr = "the test is to be in a group of {int} characters")]
 fn in_group_of(world: &mut Accounts, length: usize) {
     world.tournaments.test_said.group = Some("g".repeat(length));
+}
+
+// Done before ------------------------------------------------------------------------------------
+
+// Not refused: a scenario that says it was done is not about whether it could be.
+#[given(expr = "{string} has added the test")]
+async fn has_added(world: &mut Accounts, address: String) {
+    let account = world.account_id_for(&address);
+    world.add_the_test(account.value()).await;
+    assert_eq!(world.failure, None, "Adding the test was refused.");
 }
 
 // Adding -----------------------------------------------------------------------------------------
