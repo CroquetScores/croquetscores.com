@@ -2,30 +2,25 @@
 //! request came to, and what the tournament is to be. It is answered with the new tournament's id
 //! and the address it is found at, so that the reader can be taken to it.
 
-use std::sync::Arc;
-
 use async_trait::async_trait;
-use croquetscores_domain::accounts::account::AccountState;
 use croquetscores_domain::events::Event;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::refused::Refused;
-use croquetscores_domain::tournaments::tournament::{Tournament, TournamentId, TournamentState};
+use croquetscores_domain::tournaments::tournament::{Tournament, TournamentId};
 use croquetscores_domain::tournaments::value_objects::tournament_address::TournamentAddress;
 use croquetscores_domain::tournaments::value_objects::website::Website;
 
-use crate::aggregate_repository::AggregateRepository;
 use crate::broken_rule::BrokenRule;
 use crate::command::{Command, Stamp};
 use crate::command_handler::CommandHandler;
 use crate::command_validator::CommandValidator;
-use crate::email_queue::EmailQueue;
 use crate::event_store::EventStore;
 use crate::failure::Failure;
 use crate::operations::tournaments::telling_the_administrator::{
     Change, tell_of_notable_tournament, tell_of_possible_test_tournament,
 };
 use crate::operations::tournaments::tournament_operations::{
-    DetailsGiven, TournamentAddresses, TournamentRequest, asked_by, broken_by_tournament, taken_for,
+    DetailsGiven, TournamentRequest, TournamentsWith, asked_by, broken_by_tournament, taken_for,
 };
 
 /// Creating a tournament.
@@ -91,30 +86,15 @@ impl CommandValidator for CreateTournamentValidator {
     }
 }
 
-/// What creating a tournament is done with.
-pub struct CreatingWith<E: EventStore<Event = Event>> {
-    /// Where tournaments are kept.
-    pub tournaments: Arc<AggregateRepository<TournamentState, E>>,
-    /// Where accounts are kept, for the account asking.
-    pub accounts: Arc<AggregateRepository<AccountState, E>>,
-    /// Every address a tournament has been found at.
-    pub addresses: Arc<dyn TournamentAddresses>,
-    /// Where the administrator's emails are queued.
-    pub queue: Arc<dyn EmailQueue>,
-    /// Who is told of a national or an international tournament, and of one whose name suggests
-    /// it was only a test.
-    pub administrator_email_address: String,
-}
-
 /// What creating a tournament is done by.
 pub struct CreateTournamentHandler<E: EventStore<Event = Event>> {
-    with: CreatingWith<E>,
+    with: TournamentsWith<E>,
 }
 
 impl<E: EventStore<Event = Event>> CreateTournamentHandler<E> {
     /// Creating tournaments with `with`.
     #[must_use]
-    pub fn new(with: CreatingWith<E>) -> Self {
+    pub fn new(with: TournamentsWith<E>) -> Self {
         Self { with }
     }
 }

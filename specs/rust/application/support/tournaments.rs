@@ -8,17 +8,15 @@ use std::sync::Arc;
 
 use croquetscores_application::operations::tournaments::create_tournament::CreateTournament;
 use croquetscores_application::operations::tournaments::tournament_operations::TournamentRequest;
+use croquetscores_application::operations::tournaments::update_tournament::UpdateTournament;
 use croquetscores_domain::accounts::account::AccountId;
 use croquetscores_domain::accounts::asker::Asker;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
-use croquetscores_domain::tournaments::tournament::{Tournament, TournamentDetails, TournamentId};
-use croquetscores_domain::tournaments::value_objects::countries::Countries;
-use croquetscores_domain::tournaments::value_objects::sport::Sport;
-use croquetscores_domain::tournaments::value_objects::tournament_address::TournamentAddress;
+use croquetscores_domain::tournaments::tournament::{Tournament, TournamentId};
 use croquetscores_domain::tournaments::value_objects::website::{Site, Website};
 use cucumber::{given, then};
 
-use crate::accounts::{Accounts, KeepsTournaments, SeenEmail};
+use crate::accounts::{Accounts, KeepsTournaments, SeenEmail, TournamentSaid};
 
 impl Accounts {
     pub fn tournaments_keeping(&self) -> Arc<dyn KeepsTournaments> {
@@ -82,8 +80,8 @@ impl Accounts {
     // says put in as typed, where `as_typed`. What it leaves unsaid is a tournament that is well
     // made: the Spring Open, in the first sport its site offers, played Standard, from 3 to 5
     // October 2026, in Victoria. A start said with no finish is a tournament of one day, and a
-    // country said with no region is a tournament in none of its regions, so that saying one never
-    // makes the other wrong.
+    // country other than Australia, however it is said, is a tournament in none of its regions
+    // unless one is said, so that saying one never makes the other wrong.
     pub fn tournament_to_create(&self, as_typed: bool) -> TournamentRequest {
         let said = &self.tournaments.creating;
         let says = |field: &str| {
@@ -100,6 +98,9 @@ impl Accounts {
             Ok(Site::GateballScores) => "gb",
             _ => "ac",
         };
+        let country = says("country")
+            .or_else(|| said.country.clone())
+            .unwrap_or_else(|| "au".to_owned());
         TournamentRequest {
             name: says("name")
                 .or_else(|| said.name.clone())
@@ -120,13 +121,11 @@ impl Accounts {
             sport: says("sport")
                 .or_else(|| said.sport.clone())
                 .unwrap_or_else(|| first_sport.to_owned()),
-            country: says("country")
-                .or_else(|| said.country.clone())
-                .unwrap_or_else(|| "au".to_owned()),
             region: said
                 .region
                 .clone()
-                .or_else(|| said.country.is_none().then(|| "vic".to_owned())),
+                .or_else(|| (country == "au").then(|| "vic".to_owned())),
+            country,
             subtitle: says("subtitle"),
             level_tests_drawn: said.level_tests_drawn,
             national: said.national,
@@ -140,6 +139,76 @@ impl Accounts {
             .website
             .clone()
             .unwrap_or_else(|| "croquetscores.com".to_owned())
+    }
+
+    // The request to update `tournament`, which says everything again: as it is, with what `changed`
+    // changes, and anything the scenario says a request says put in as typed, where `as_typed`.
+    pub fn update_of(
+        &self,
+        tournament: &Tournament,
+        changed: &TournamentSaid,
+        as_typed: bool,
+    ) -> TournamentRequest {
+        let says = |field: &str| {
+            as_typed
+                .then(|| self.tournaments.says.get(field).cloned())
+                .flatten()
+        };
+        TournamentRequest {
+            name: says("name")
+                .or_else(|| changed.name.clone())
+                .unwrap_or_else(|| tournament.name().to_string()),
+            starts: says("starts")
+                .or_else(|| changed.starts.clone())
+                .unwrap_or_else(|| tournament.starts().to_iso_string()),
+            finishes: says("finishes")
+                .or_else(|| changed.finishes.clone())
+                .unwrap_or_else(|| tournament.finishes().to_iso_string()),
+            format: says("format")
+                .or_else(|| changed.format.clone())
+                .unwrap_or_else(|| tournament.format().name().to_owned()),
+            sport: says("sport")
+                .or_else(|| changed.sport.clone())
+                .unwrap_or_else(|| tournament.sport().code().to_owned()),
+            country: says("country")
+                .or_else(|| changed.country.clone())
+                .unwrap_or_else(|| tournament.country().code().to_owned()),
+            region: changed
+                .region
+                .clone()
+                .or_else(|| tournament.region().map(|region| region.code().to_owned())),
+            subtitle: says("subtitle").or_else(|| {
+                tournament
+                    .subtitle()
+                    .map(|subtitle| subtitle.markdown().to_owned())
+            }),
+            level_tests_drawn: changed
+                .level_tests_drawn
+                .or(Some(tournament.level_tests_drawn())),
+            national: changed.national.or(Some(tournament.national())),
+            international: changed.international.or(Some(tournament.international())),
+        }
+    }
+
+    // The tournament the scenario looks at, updated by its first manager, who created it, with what
+    // `changed` changes, and not refused: a scenario that says it was done is not about whether it
+    // could be. Sent as the scenario's own updates are, so that the administrator is told of it as
+    // they would be.
+    pub async fn update_as_its_manager(&mut self, changed: &TournamentSaid) {
+        let tournament = self.the_tournament().await;
+        let manager = tournament
+            .managers()
+            .first()
+            .cloned()
+            .expect("a tournament has a manager");
+        let command = UpdateTournament::new(
+            manager.value(),
+            tournament.id().value(),
+            self.update_of(&tournament, changed, false),
+            Some(self.moment()),
+        )
+        .expect("an update");
+        self.mediator().send(command).await.expect("updated");
     }
 
     // The tournament the scenario looks at, changed by `change` as its first manager, who created
@@ -167,6 +236,17 @@ impl Accounts {
             )
             .await
             .expect("kept");
+    }
+
+    // The last event the tournament the scenario looks at recorded, as it was kept.
+    pub async fn the_last_recorded(&self) -> serde_json::Value {
+        let id = self.tournament_looked_at();
+        self.tournaments_keeping()
+            .tournament_events(&id)
+            .await
+            .last()
+            .expect("The tournament recorded nothing.")
+            .data()
     }
 
     // The one email queued for `address`.
@@ -283,48 +363,86 @@ async fn has_created_the_tournament(world: &mut Accounts, address: String, name:
     world.created_tournament(created.id, &name);
 }
 
-// Said again as it is, with its sport changed, as an update says everything again.
 #[given(expr = "the tournament has been moved to the sport {string}")]
 async fn moved_to_the_sport(world: &mut Accounts, sport: String) {
-    let sport = Sport::from(&sport).expect("a sport");
-    let id = world.tournament_looked_at();
-    let tournament = world.the_tournament().await;
-    let starts = tournament.starts();
-    let taken = world
-        .tournaments_keeping()
-        .taken_from(TournamentAddress::year_of(starts), sport, &id)
-        .await;
-    let name = tournament.name().clone();
-    let country = Countries::there_are()
-        .find(tournament.country().code())
-        .expect("a country there is");
-    let region = tournament.region().map(|region| region.code().to_owned());
-    let subtitle = tournament.subtitle().cloned();
-    let details = TournamentDetails {
-        name: &name,
-        starts,
-        finishes: tournament.finishes(),
-        format: tournament.format(),
-        sport,
-        country,
-        region: region.as_deref(),
-        subtitle: subtitle.as_ref(),
-        level_tests_drawn: Some(tournament.level_tests_drawn()),
-        national: Some(tournament.national()),
-        international: Some(tournament.international()),
+    let changed = TournamentSaid {
+        sport: Some(sport),
+        ..TournamentSaid::default()
     };
+    world.update_as_its_manager(&changed).await;
+}
+
+// Never both, as the form never lets a reader tick both.
+#[given(expr = "the tournament has been made national")]
+async fn made_national(world: &mut Accounts) {
+    let changed = TournamentSaid {
+        national: Some(true),
+        international: Some(false),
+        ..TournamentSaid::default()
+    };
+    world.update_as_its_manager(&changed).await;
+}
+
+// Through the tournament itself, until adding a manager is ported, as its first manager would.
+#[given(expr = "{string} has been made a manager of the tournament")]
+async fn made_a_manager(world: &mut Accounts, address: String) {
+    let account = world.account_id_for(&address);
     world
         .change_the_tournament(|tournament, by, at| {
             tournament
-                .update(
-                    &details,
-                    &|address| taken.contains(&address.to_string()),
-                    by,
-                    at,
-                )
-                .expect("moved");
+                .add_manager(&account, by, at)
+                .expect("made a manager");
         })
         .await;
+}
+
+// Through the tournament itself, until adding a scorer is ported, as its first manager would.
+#[given(expr = "{string} has been made a scorer of the tournament")]
+async fn made_a_scorer(world: &mut Accounts, address: String) {
+    let account = world.account_id_for(&address);
+    world
+        .change_the_tournament(|tournament, by, at| {
+            tournament
+                .add_scorer(&account, by, at)
+                .expect("made a scorer");
+        })
+        .await;
+}
+
+// Through the tournament itself, until archiving is ported, as its first manager would.
+#[given(expr = "the tournament has been archived")]
+async fn archived(world: &mut Accounts) {
+    world
+        .change_the_tournament(|tournament, by, at| {
+            tournament.archive(by, at).expect("archived");
+        })
+        .await;
+}
+
+// Which tournament a request is about ----------------------------------------------------------
+
+// Where two tournaments have the one name, the one found at `address` now.
+#[given(expr = "the tournament asked about is the one found at {string}")]
+async fn asked_about_found_at(world: &mut Accounts, address: String) {
+    let keeping = world.tournaments_keeping();
+    for id in world.tournaments.created.clone() {
+        let found = keeping.tournament(&id).await;
+        if found.is_some_and(|tournament| tournament.address().to_string() == address) {
+            world.tournaments.looking = Some(id);
+            return;
+        }
+    }
+    panic!("No tournament created is found at {address}.");
+}
+
+#[given(expr = "the tournament asked about is one there is not")]
+fn asked_about_none(world: &mut Accounts) {
+    world.tournaments.looking = Some(TournamentId::mint());
+}
+
+#[given(expr = "the tournament asked about is written as {string}")]
+fn asked_about_written_as(world: &mut Accounts, written: String) {
+    world.tournaments.written_as = Some(written);
 }
 
 // What a tournament is afterwards -----------------------------------------------------------------
@@ -398,6 +516,47 @@ async fn is_on_the_website(world: &mut Accounts, website: String) {
 async fn manages(world: &mut Accounts, address: String) {
     let account = world.account_id_for(&address);
     assert!(world.the_tournament().await.manages(&account));
+}
+
+#[then(expr = "the tournament is found at {string}")]
+async fn is_found_at(world: &mut Accounts, address: String) {
+    assert_eq!(world.the_tournament().await.address().to_string(), address);
+}
+
+#[then(expr = "nothing is kept of the tournament asked about")]
+async fn nothing_kept_of_asked_about(world: &mut Accounts) {
+    let id = world.tournament_looked_at();
+    assert!(
+        world
+            .tournaments_keeping()
+            .tournament_events(&id)
+            .await
+            .is_empty()
+    );
+}
+
+#[then(expr = "nothing more is recorded of the tournament")]
+async fn nothing_more_recorded(world: &mut Accounts) {
+    let id = world.tournament_looked_at();
+    let events = world.tournaments_keeping().tournament_events(&id).await;
+    assert_eq!(events.len(), world.tournaments.events_before);
+}
+
+#[then(expr = "the last thing the tournament recorded was caused by the account for {string}")]
+async fn last_caused_by(world: &mut Accounts, address: String) {
+    let account = world.account_id_for(&address);
+    assert_eq!(
+        world.the_last_recorded().await["createdBy"].as_str(),
+        Some(account.value())
+    );
+}
+
+#[then(expr = "the last thing the tournament recorded happened at {string}")]
+async fn last_happened_at(world: &mut Accounts, moment: String) {
+    assert_eq!(
+        world.the_last_recorded().await["occurredAt"].as_str(),
+        Some(moment.as_str())
+    );
 }
 
 #[then(expr = "no tournament is kept")]

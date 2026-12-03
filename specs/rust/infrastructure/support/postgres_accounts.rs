@@ -79,9 +79,12 @@ use croquetscores_application::operations::emergency::when_emergency_access_may_
 use croquetscores_application::operations::logs::log_entries::LogEntriesHandler;
 use croquetscores_application::operations::logs::prune_log::PruneLogHandler;
 use croquetscores_application::operations::tournaments::create_tournament::{
-    CreateTournamentHandler, CreateTournamentValidator, CreatingWith,
+    CreateTournamentHandler, CreateTournamentValidator,
 };
-use croquetscores_application::operations::tournaments::tournament_operations::TournamentAddresses as _;
+use croquetscores_application::operations::tournaments::tournament_operations::TournamentsWith;
+use croquetscores_application::operations::tournaments::update_tournament::{
+    UpdateTournamentHandler, UpdateTournamentValidator,
+};
 use croquetscores_application::password_hasher::{PasswordCheck, PasswordHasher};
 use croquetscores_application::projecting_event_store::ProjectingEventStore;
 use croquetscores_application::transactions::Transactions;
@@ -91,7 +94,6 @@ use croquetscores_domain::accounts::value_objects::email_address::EmailAddress;
 use croquetscores_domain::events::Event;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::tournaments::tournament::{Tournament, TournamentId, TournamentState};
-use croquetscores_domain::tournaments::value_objects::sport::Sport;
 use croquetscores_infrastructure::accounts_by_email_address::AccountsByEmailAddress;
 use croquetscores_infrastructure::argon2_password_hasher::Argon2PasswordHasher;
 use croquetscores_infrastructure::argon2id::Argon2id;
@@ -358,19 +360,6 @@ impl KeepsTournaments for PostgresAccounts {
         .await
         .expect("counted");
         usize::try_from(kept).expect("a count")
-    }
-
-    async fn taken_from(
-        &self,
-        year: i64,
-        sport: Sport,
-        tournament: &TournamentId,
-    ) -> std::collections::HashSet<String> {
-        let addresses = Arc::clone(&self.kept.tournament_addresses);
-        self.kept
-            .request(|| async { addresses.taken_in(year, sport, tournament).await })
-            .await
-            .expect("looked for")
     }
 }
 
@@ -1077,16 +1066,25 @@ async fn no_contacts(world: &mut Accounts) {
 #[given(expr = "the application's tournaments")]
 async fn the_applications_tournaments(world: &mut Accounts) {
     let postgres = stood_up(world).await;
-    let creating = CreateTournamentHandler::new(CreatingWith {
+    let with = TournamentsWith {
         tournaments: PostgresAccounts::tournaments(postgres.projecting()),
         accounts: PostgresAccounts::accounts(postgres.projecting()),
         addresses: Arc::clone(&postgres.kept.tournament_addresses) as _,
         queue: Arc::clone(&postgres.kept.keeping.queue) as _,
         administrator_email_address: "administrator@example.com".to_owned(),
-    });
+    };
     let mediator = a_mediator(world, &postgres);
-    mediator.handle_command(creating).expect("registered");
-    validation(world, "creating a tournament")
+    mediator
+        .handle_command(CreateTournamentHandler::new(with.clone()))
+        .expect("registered");
+    mediator
+        .handle_command(UpdateTournamentHandler::new(with))
+        .expect("registered");
+    let validating = validation(world, "the application's tournaments");
+    validating
         .register_command(CreateTournamentValidator)
+        .expect("registered");
+    validating
+        .register_command(UpdateTournamentValidator)
         .expect("registered");
 }

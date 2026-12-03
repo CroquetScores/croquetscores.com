@@ -2,6 +2,7 @@
 //! what a request carries into what the tournament is given.
 
 use std::collections::HashSet;
+use std::sync::Arc;
 
 use async_trait::async_trait;
 use croquetscores_domain::accounts::account::{AccountId, AccountState};
@@ -9,7 +10,9 @@ use croquetscores_domain::accounts::asker::Asker;
 use croquetscores_domain::events::Event;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::refused::Refused;
-use croquetscores_domain::tournaments::tournament::{TournamentDetails, TournamentId};
+use croquetscores_domain::tournaments::tournament::{
+    Tournament, TournamentDetails, TournamentId, TournamentState,
+};
 use croquetscores_domain::tournaments::value_objects::countries::Countries;
 use croquetscores_domain::tournaments::value_objects::country::Country;
 use croquetscores_domain::tournaments::value_objects::sport::Sport;
@@ -21,6 +24,7 @@ use croquetscores_domain::validation::Code;
 
 use crate::aggregate_repository::AggregateRepository;
 use crate::broken_rule::BrokenRule;
+use crate::email_queue::EmailQueue;
 use crate::event_store::EventStore;
 use crate::failure::Failure;
 use crate::moments::moment_written;
@@ -43,6 +47,36 @@ pub trait TournamentAddresses: Send + Sync + 'static {
         sport: Sport,
         tournament: &TournamentId,
     ) -> Result<HashSet<String>, Failure>;
+}
+
+/// What the operations that change what a tournament is are done with: creating and updating,
+/// which ask of its addresses and tell the administrator of it.
+pub struct TournamentsWith<E: EventStore<Event = Event>> {
+    /// Where tournaments are kept.
+    pub tournaments: Arc<AggregateRepository<TournamentState, E>>,
+    /// Where accounts are kept, for the account asking.
+    pub accounts: Arc<AggregateRepository<AccountState, E>>,
+    /// Every address a tournament has been found at.
+    pub addresses: Arc<dyn TournamentAddresses>,
+    /// Where the administrator's emails are queued.
+    pub queue: Arc<dyn EmailQueue>,
+    /// Who is told of a national or an international tournament, and of one whose name suggests
+    /// it was only a test.
+    pub administrator_email_address: String,
+}
+
+// By hand, since deriving it would ask the event store to be cloned as well, and only the handles
+// to it are.
+impl<E: EventStore<Event = Event>> Clone for TournamentsWith<E> {
+    fn clone(&self) -> Self {
+        Self {
+            tournaments: Arc::clone(&self.tournaments),
+            accounts: Arc::clone(&self.accounts),
+            addresses: Arc::clone(&self.addresses),
+            queue: Arc::clone(&self.queue),
+            administrator_email_address: self.administrator_email_address.clone(),
+        }
+    }
 }
 
 /// What a request says a tournament is, as it was typed.
@@ -100,6 +134,32 @@ pub async fn asked_by<E: EventStore<Event = Event>>(
         )));
     }
     Ok(account.asker())
+}
+
+/// The tournament `written`, as its id is written, which the web layer says from the address it was
+/// asked at.
+///
+/// # Errors
+///
+/// `no_such_tournament`, the operation's own code, where no tournament has that id, rather than
+/// taking it as a new one. One written as no tournament's id is refused with the id's own code.
+pub async fn tournament_for<E: EventStore<Event = Event>>(
+    tournaments: &AggregateRepository<TournamentState, E>,
+    written: &str,
+    no_such_tournament: &'static str,
+) -> Result<Tournament, Failure> {
+    let id = TournamentId::read(written).map_err(|failure| {
+        Refused::new(
+            failure.code(),
+            "The tournament asked about is not a tournament's id.",
+        )
+    })?;
+    tournaments.load(&id).await?.ok_or_else(|| {
+        Box::new(Refused::new(
+            no_such_tournament,
+            "There is no such tournament.",
+        )) as Failure
+    })
 }
 
 /// What a request says a tournament is, made into what the tournament is given. Held here, since
