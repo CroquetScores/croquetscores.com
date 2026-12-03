@@ -300,6 +300,11 @@ path = "../../../specs/rust/application/operations/tournaments/add_team.steps.rs
 harness = false
 
 [[test]]
+name = "update_team"
+path = "../../../specs/rust/application/operations/tournaments/update_team.steps.rs"
+harness = false
+
+[[test]]
 name = "representing_matching"
 path = "../../../specs/rust/application/operations/tournaments/representing_matching.steps.rs"
 harness = false

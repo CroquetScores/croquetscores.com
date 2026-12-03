@@ -28,5 +28,6 @@ pub mod tournament_for_readers;
 pub mod tournament_operations;
 pub mod tournaments_of_account;
 pub mod tournaments_of_website;
+pub mod update_team;
 pub mod update_tournament;
 pub mod what_a_key_may_do_in_tournament;
