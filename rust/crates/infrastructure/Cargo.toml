@@ -295,6 +295,11 @@ path = "../../../specs/rust/application/operations/tournaments/add_player.steps.
 harness = false
 
 [[test]]
+name = "representing_matching"
+path = "../../../specs/rust/application/operations/tournaments/representing_matching.steps.rs"
+harness = false
+
+[[test]]
 name = "add_players"
 path = "../../../specs/rust/application/operations/tournaments/add_players.steps.rs"
 harness = false

@@ -335,6 +335,17 @@ pub struct Tournaments {
     // written, where it said.
     pub world_ranking_name_said: Option<String>,
     pub player_written_as: Option<String>,
+    // Finding what players represent, in support/finding_what_players_represent.rs: how many
+    // players the scenario has added, which names the next, the tournament and the id of the last,
+    // which "that player" is, and what the last finding answered.
+    pub representing_added: usize,
+    pub representing_last: Option<(
+        croquetscores_domain::tournaments::tournament::TournamentId,
+        croquetscores_domain::tournaments::tournament_player::TournamentPlayerId,
+    )>,
+    pub representing_found: Option<
+        croquetscores_application::operations::tournaments::representing_matching::RepresentingFound,
+    >,
     // The application's games, in support/asking_games.rs: what is asked of them, each asking a
     // request of its own; the competition, the team and the game the scenario last added or looked
     // at; what the next test is to be; and what the last asking answered.

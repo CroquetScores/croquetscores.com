@@ -18,6 +18,7 @@ pub mod manager_notes_of_tournament;
 pub mod managers_of_tournament;
 pub mod remove_manager;
 pub mod remove_scorer;
+pub mod representing_matching;
 pub mod restore_tournament;
 pub mod scorers_of_tournament;
 pub mod start_commentary;
