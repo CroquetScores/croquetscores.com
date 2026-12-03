@@ -5,10 +5,11 @@ Feature: Taking somebody off a tournament's managers
   and the account they are signed in to is who did. Only the tournament's
   managers can, and an administrator, who is let through as one of them:
   anybody else is refused with `Tournament.NotAManager`
-  (`domain/tournaments/tournament/only_managers.feature`), before anything
-  else they asked is looked at. The tournament is named by its id; one there
-  is not is refused as `RemoveManager.NoSuchTournament`. Nobody is taken off
-  an archived tournament, which is refused as the tournament refuses it.
+  (`domain/tournaments/tournament/only_managers.feature`), once the tournament
+  is found and before the account named is read. The tournament is named by
+  its id; one there is not is refused as `RemoveManager.NoSuchTournament`.
+  Nobody is taken off an archived tournament, which is refused as the
+  tournament refuses it.
 
   The manager taken off is named by their account's id, since the managers
   are chosen from those the tournament has rather than typed, and one written
