@@ -370,6 +370,11 @@ path = "../../../specs/rust/application/operations/tournaments/add_swiss.steps.r
 harness = false
 
 [[test]]
+name = "update_swiss"
+path = "../../../specs/rust/application/operations/tournaments/update_swiss.steps.rs"
+harness = false
+
+[[test]]
 name = "teams_of_tournament"
 path = "../../../specs/rust/application/operations/tournaments/teams_of_tournament.steps.rs"
 harness = false

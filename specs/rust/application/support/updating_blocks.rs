@@ -1,70 +1,44 @@
 // The steps of correcting a tournament's block, over the world of the application's features about
 // accounts and tournaments: updates sent through the mediator the application's tournaments are
 // stood up in, of the competition the scenario names, in the tournament it looks at, saying the
-// block again as it is but for what the scenario says the update changes. What came of them is read
-// by the steps every feature about adding a competition shares, in support/adding_competitions.rs.
-// Included by the steps of correcting a block.
+// block again as it is but for what the scenario says the update changes. What every update says,
+// and the competition it asks about, are the steps every feature about correcting a competition
+// shares, in support/updating_competitions.rs, and what came of them is read by those every feature
+// about adding one shares, in support/adding_competitions.rs. Included by the steps of correcting a
+// block.
 use croquetscores_application::operations::tournaments::add_block::BlockRequest;
 use croquetscores_application::operations::tournaments::update_block::UpdateBlock;
-use croquetscores_domain::tournaments::competition::CompetitionId;
-use croquetscores_domain::tournaments::tournament::{CompetitionRulesSaid, CompetitionShape};
+use croquetscores_domain::tournaments::tournament::{CompetitionInTournament, CompetitionShape};
 use cucumber::{given, when};
 
 use crate::accounts::Accounts;
 
 impl Accounts {
-    fn block_update_rules(&mut self) -> &mut CompetitionRulesSaid {
-        self.tournaments
-            .block_update
-            .rules
-            .get_or_insert_with(CompetitionRulesSaid::default)
-    }
-
-    // The competition as it is kept, but for what the scenario says the update changes. What the
-    // scenario said is taken, so that it is said of this update alone.
+    // The block as it is kept, but for what the scenario says the update changes. One refused
+    // before what it says is looked at, as a competition the scenario wrote or one that is not a
+    // block is, is said with the least it could be.
     async fn block_update_of(&mut self, name: &str) -> (String, BlockRequest) {
-        let said = std::mem::take(&mut self.tournaments.block_update);
-        let written = self.tournaments.competition_written_as.take();
-        let looked_at = self.tournament_looked_at();
-        let kept = self
-            .tournaments_keeping()
-            .tournament(&looked_at)
-            .await
-            .is_some();
-        // A request that names a competition the scenario wrote, or one in a tournament there is
-        // not, is refused before what it says of the block is looked at, so the block is said
-        // with the least it could be.
-        let found = match written {
-            Some(_) => None,
-            None if !kept => None,
-            None => Some(self.competition_called(name).await),
-        };
-        let Some(found) = found else {
-            return (
-                written.unwrap_or_else(|| CompetitionId::mint().to_string()),
-                BlockRequest {
-                    name: said.name.unwrap_or_else(|| name.to_owned()),
-                    best_of: said.best_of.unwrap_or(1.0),
-                    rounds: said.rounds.unwrap_or(1.0),
-                    rules: said.rules,
-                    tie_break: said.tie_break,
-                },
-            );
-        };
-        // A competition that is not a block is refused as one before what it says is looked at,
-        // so it is said with the least it could be.
-        let (best_of, rounds) = match found.shape {
-            CompetitionShape::Block {
-                best_of, rounds, ..
-            } => (best_of.count() as f64, rounds.count() as f64),
-            _ => (1.0, 1.0),
+        let (id, found, said) = self.competition_to_update(name).await;
+        let (kept_name, best_of, rounds) = match found {
+            Some(CompetitionInTournament {
+                reference,
+                shape:
+                    CompetitionShape::Block {
+                        best_of, rounds, ..
+                    },
+                ..
+            }) => (
+                reference.name().to_string(),
+                best_of.count() as f64,
+                rounds.count() as f64,
+            ),
+            Some(other) => (other.reference.name().to_string(), 1.0, 1.0),
+            None => (name.to_owned(), 1.0, 1.0),
         };
         (
-            found.reference.id().to_string(),
+            id,
             BlockRequest {
-                name: said
-                    .name
-                    .unwrap_or_else(|| found.reference.name().to_string()),
+                name: said.name.unwrap_or(kept_name),
                 best_of: said.best_of.unwrap_or(best_of),
                 rounds: said.rounds.unwrap_or(rounds),
                 rules: said.rules,
@@ -89,58 +63,16 @@ impl Accounts {
     }
 }
 
-// What the next update is to change --------------------------------------------------------------
-
-#[given(expr = "the update calls the competition {string}")]
-fn update_calls(world: &mut Accounts, name: String) {
-    world.tournaments.block_update.name = Some(name);
-}
-
-#[given(expr = "the update makes the competition the best of {int}")]
-fn update_best_of(world: &mut Accounts, games: i32) {
-    world.tournaments.block_update.best_of = Some(f64::from(games));
-}
+// What the next update is to change, of a block alone --------------------------------------------
 
 #[given(expr = "the update makes the block played in {int} rounds")]
 fn update_rounds(world: &mut Accounts, rounds: i32) {
-    world.tournaments.block_update.rounds = Some(f64::from(rounds));
+    world.tournaments.competition_update.rounds = Some(f64::from(rounds));
 }
 
 #[given(expr = "the update makes the block go by the tie break {string}")]
 fn update_tie_break(world: &mut Accounts, code: String) {
-    world.tournaments.block_update.tie_break = Some(code);
-}
-
-#[given(expr = "the update says the competition is played under handicap")]
-fn update_under_handicap(world: &mut Accounts) {
-    world.block_update_rules().handicap = Some(true);
-}
-
-#[given(expr = "the update says the competition is Advantage")]
-fn update_advantage(world: &mut Accounts) {
-    world.block_update_rules().advantage = Some(true);
-}
-
-// A competition's id of the right kind, which the tournament has never had.
-#[given(expr = "the competition asked about is one the tournament does not have")]
-fn competition_not_had(world: &mut Accounts) {
-    world.tournaments.competition_written_as = Some(CompetitionId::mint().to_string());
-}
-
-// Named by the id of the competition looked at, since an archived competition is renamed to free
-// its name.
-#[given(expr = "the competition asked about is the one looked at")]
-fn competition_looked_at(world: &mut Accounts) {
-    world.tournaments.competition_written_as = world
-        .tournaments
-        .competition_looking
-        .as_ref()
-        .map(ToString::to_string);
-}
-
-#[given(expr = "the competition asked about is written as {string}")]
-fn competition_written_as(world: &mut Accounts, written: String) {
-    world.tournaments.competition_written_as = Some(written);
+    world.tournaments.competition_update.tie_break = Some(code);
 }
 
 // Done before ------------------------------------------------------------------------------------

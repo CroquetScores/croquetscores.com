@@ -301,10 +301,11 @@ pub struct CompetitionSaid {
     pub rules: Option<croquetscores_domain::tournaments::tournament::CompetitionRulesSaid>,
 }
 
-// What the next update of a block is to change, where the scenario said, each as typed; taken by
-// the update, so that it is said of that one alone.
+// What the next update of a competition is to change, where the scenario said, each as typed;
+// taken by the update, so that it is said of that one alone. Not every kind of competition has
+// every one.
 #[derive(Debug, Default)]
-pub struct BlockSaid {
+pub struct CompetitionUpdateSaid {
     pub name: Option<String>,
     pub best_of: Option<f64>,
     pub rounds: Option<f64>,
@@ -427,9 +428,10 @@ pub struct Tournaments {
     // with.
     pub competition_said: CompetitionSaid,
     pub competition_added: Option<croquetscores_domain::tournaments::competition::CompetitionId>,
-    // Updating blocks', in support/updating_blocks.rs: what the next update is to change, where
-    // the scenario said, and the competition asked about, as its id is written, where it said.
-    pub block_update: BlockSaid,
+    // Updating competitions', in support/updating_competitions.rs, and what of a block alone in
+    // support/updating_blocks.rs: what the next update is to change, where the scenario said, and
+    // the competition asked about, as its id is written, where it said.
+    pub competition_update: CompetitionUpdateSaid,
     pub competition_written_as: Option<String>,
     // Listing teams', in support/listing_teams.rs: what the last listing answered.
     pub teams_listed: Option<
