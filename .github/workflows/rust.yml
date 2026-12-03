@@ -114,6 +114,11 @@ jobs:
             | jq -r 'select(.profile.test == true and .executable != null) | .executable' \
             | sort \
             | while read -r binary; do cp "$binary" test-binaries/; done
+          # Debug information is most of a binary's size (108 MB to 21 MB in one measured), and
+          # moving them between jobs was what made the shards slower than one job. The scenarios
+          # read none of it. Panics still name their functions, since the symbols stay.
+          strip --strip-debug test-binaries/*
+          du -sh test-binaries
           # Made from the names copied, before the list exists, so that the list is not in it.
           ls test-binaries | sort > LIST
           mv LIST test-binaries/LIST
@@ -126,6 +131,9 @@ jobs:
           name: rust-test-binaries
           path: rust/test-binaries
           retention-days: 1
+          # Not compressed: the first run spent over five minutes zipping and sending these, and
+          # stripping them is what is meant to make that small, not the zip. Not measured yet.
+          compression-level: 0
 
   # An eighth of the binaries each, side by side, each on a runner of its own with a Postgres of
   # its own. A shard that fails does not stop the others, so that a run names every scenario
