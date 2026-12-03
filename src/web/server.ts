@@ -958,7 +958,9 @@ export const buildApplication = async (
   config: Config,
   options: ApplicationOptions = {},
 ): Promise<Application> => {
-  const pool = createPool(config.databaseUrl);
+  const pool = createPool(config.databaseUrl, undefined, {
+    max: config.databaseConnectionLimit,
+  });
   // Where the time comes from. The one a call to the test control can set is
   // made only for a site that has the control, so that no other site has a
   // clock anything can move.

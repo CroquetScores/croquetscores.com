@@ -161,6 +161,13 @@ Given(
 );
 
 Given(
+  "the database connections are limited to {string} in the environment",
+  function (this: SpecWorld, limit: string) {
+    startingOf(this).settings["DATABASE_CONNECTION_LIMIT"] = limit;
+  },
+);
+
+Given(
   "the site is told to log at the level {string}",
   function (this: SpecWorld, level: string) {
     startingOf(this).settings["LOG_LEVEL"] = level;
@@ -201,6 +208,13 @@ Then(
   "the world rankings are waited for {int} milliseconds",
   function (this: SpecWorld, milliseconds: number) {
     assert.equal(configOf(this).worldRankingWaitMilliseconds, milliseconds);
+  },
+);
+
+Then(
+  "the database connections are limited to {int}",
+  function (this: SpecWorld, limit: number) {
+    assert.equal(configOf(this).databaseConnectionLimit, limit);
   },
 );
 

@@ -8,6 +8,7 @@ import type {
 } from "fastify";
 import { randomUUID } from "node:crypto";
 
+import { DatabaseBusy } from "../../application/common/DatabaseBusy.js";
 import { DatabaseUnreachable } from "../../application/common/DatabaseUnreachable.js";
 import { RequestInvalid } from "../../application/common/ValidationBehaviour.js";
 import { DatabaseAccessRefused } from "../../application/common/DatabaseAccess.js";
@@ -164,6 +165,35 @@ export const registerErrorMapping = (
   });
 
   server.setErrorHandler(async (error: FastifyError, request, reply) => {
+    // Every connection busy is the site being asked for more than it holds
+    // connections for, and the database is there. A warning with how the pool
+    // stood, and no email to the administrator: it is for whoever reads the
+    // log to see whether the limit is too low or something is holding them.
+    if (error instanceof DatabaseBusy) {
+      request.log.warn(
+        { code: error.code, ...error.standing },
+        "Every connection to the database was in use.",
+      );
+      reply.header("retry-after", retryAfterSeconds);
+      if (wantsJson(request)) {
+        return sendFailure(
+          request,
+          reply.code(503),
+          {
+            code: error.code,
+            message: "The site cannot answer just now. Try again shortly.",
+          },
+          { error: error.code },
+        );
+      }
+      return sendPage(
+        reply.code(503),
+        assets,
+        request,
+        "errors.unavailable",
+        "errors.unavailableDetail",
+      );
+    }
     // The database being out of reach is the site being unable to answer, and
     // is said as that: not the caller's mistake, and not the server having
     // been built wrongly, which is what falling through would say. It is

@@ -11,6 +11,7 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import type { Pool, PoolClient } from "pg";
 import { Refused } from "../../domain/common/Refused.js";
+import { DatabaseBusy } from "../../application/common/DatabaseBusy.js";
 import { DatabaseUnreachable } from "../../application/common/DatabaseUnreachable.js";
 import { BatchingConnection } from "./BatchingConnection.js";
 import { isUnreachable } from "./unreachable.js";
@@ -149,12 +150,25 @@ export class UnitOfWork {
   // reach unless the pool simply had none free: a pool whose every connection
   // is in use times out waiting for a slot exactly as one that cannot
   // connect does, and is the site being busy, not the database being gone.
+  // It is said as that, with how the pool stood, rather than left to be
+  // logged as a fault in the site: a program that scans the public pages made
+  // a hundred of them look like one.
   private connectionFailed(failure: unknown): unknown {
     const waitedForASlot =
       failure instanceof Error &&
       /timeout exceeded when trying to connect/i.test(failure.message) &&
       this.pool.totalCount >= (this.pool.options.max ?? 10);
-    if (waitedForASlot || !isUnreachable(failure)) return failure;
+    if (waitedForASlot) {
+      return new DatabaseBusy(
+        {
+          connections: this.pool.totalCount,
+          free: this.pool.idleCount,
+          waiting: this.pool.waitingCount,
+        },
+        failure,
+      );
+    }
+    if (!isUnreachable(failure)) return failure;
     return failure instanceof DatabaseUnreachable
       ? failure
       : new DatabaseUnreachable(failure);
