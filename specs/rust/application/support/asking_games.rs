@@ -519,8 +519,16 @@ impl Accounts {
     }
 }
 
-#[when(expr = "the games are asked whether the competition has any games")]
-async fn asked_whether_any(world: &mut Accounts) {
+// A test has games in use where it has a match started, since a match is started by a game in use
+// between its two players.
+#[when(expr = "the games are asked whether the competition has any games in use")]
+async fn asked_whether_any_in_use(world: &mut Accounts) {
+    let played = world.played_in_the_test().await;
+    world.said(GamesSaid::YesOrNo(played.matches_started > 0));
+}
+
+#[when(expr = "the games are asked whether the competition has any game kept")]
+async fn asked_whether_any_kept(world: &mut Accounts) {
     let played = world.played_in_the_test().await;
     world.said(GamesSaid::YesOrNo(played.has_games));
 }

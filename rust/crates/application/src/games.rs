@@ -61,7 +61,8 @@ pub trait Games: Send + Sync + 'static {
     ) -> Result<bool, Failure>;
 
     /// What has been played in the test `test` of `tournament`: how many of its matches have
-    /// started, and the most games any two of its players have played.
+    /// started, the most games any two of its players have played, and whether it has any game
+    /// kept.
     ///
     /// # Errors
     ///
@@ -120,7 +121,8 @@ impl<E: EventStore<Event = Event>> GamesKeptByCompetitions<E> {
 }
 
 /// What has been played in `competition`, a test: a match is started once its two players have a
-/// game in use, and its games are those between them, whichever of them won.
+/// game in use, and its games are those between them, whichever of them won. Whether it has any
+/// game counts every game kept, archived or withdrawn, as whether it may change Advantage asks.
 fn played_in_test(competition: Option<&Competition>) -> TestPlayed {
     let mut matches: HashMap<(String, String), u64> = HashMap::new();
     for game in competition.map(Competition::games).unwrap_or_default() {
@@ -138,7 +140,7 @@ fn played_in_test(competition: Option<&Competition>) -> TestPlayed {
     TestPlayed {
         matches_started: matches.len() as u64,
         most_games_between_two: matches.values().copied().max().unwrap_or(0),
-        has_games: !matches.is_empty(),
+        has_games: competition.is_some_and(|kept| !kept.games().is_empty()),
     }
 }
 

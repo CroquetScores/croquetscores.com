@@ -18,7 +18,9 @@ Feature: Asking whether games have been played
   it has been played bounds what its expected matches and its best-of can be
   changed to: so the games say how many of a test's matches have started, a
   match starting once its two players have a game in use, and the most games
-  in use any two of its players have played.
+  in use any two of its players have played. Whether a test may be switched
+  to or from Advantage turns on whether it has any game kept at all, archived
+  or not, so the games say that too.
 
   The games are the ones the tournament's competitions keep, archived
   competitions among them. An archived game counts for nothing, here as
@@ -202,34 +204,65 @@ Feature: Asking whether games have been played
       When the games are asked whether "Pat Player" of a team has played
       Then they say no
 
-  Rule: A test has games if it has any game in use
+  Rule: A test has games in use if it has any game in use
 
     Background:
       Given the tournament is to be played as "Teams"
       And "organiser@example.com" has created the tournament "Spring Tests"
       And the tournament has the team "Australia"
       And the team has the player "Pat Player"
-      And the team has the player "Jo Jones"
       And the tournament has the team "England"
       And the team has the player "Kim Keeper"
 
-    Scenario: A test with no games says no
+    Scenario: A test with no games has no games in use
       Given the tournament has a test between its teams
-      When the games are asked whether the competition has any games
+      When the games are asked whether the competition has any games in use
       Then they say no
 
-    Scenario: A test with a game says yes
+    Scenario: A test with a game has games in use
       Given the tournament has a test between its teams
       And "Pat Player" has beaten "Kim Keeper" in the competition
-      When the games are asked whether the competition has any games
+      When the games are asked whether the competition has any games in use
       Then they say yes
 
-    Scenario: A test whose only game is archived says no
+    Scenario: A test whose only game is archived has no games in use
       Given the tournament has a test between its teams
       And "Pat Player" has beaten "Kim Keeper" in the competition
       And the last game is archived
-      When the games are asked whether the competition has any games
+      When the games are asked whether the competition has any games in use
       Then they say no
+
+  Rule: A test has a game kept if it has any game, archived or not
+
+    Whether a test may be switched to or from Advantage turns on this, since a
+    game of one is kept as a scoring fraction and a game of the other as typed
+    points, and an archived game can be restored.
+
+    Background:
+      Given the tournament is to be played as "Teams"
+      And "organiser@example.com" has created the tournament "Spring Tests"
+      And the tournament has the team "Australia"
+      And the team has the player "Pat Player"
+      And the tournament has the team "England"
+      And the team has the player "Kim Keeper"
+
+    Scenario: A test with no games has no game kept
+      Given the tournament has a test between its teams
+      When the games are asked whether the competition has any game kept
+      Then they say no
+
+    Scenario: A test with a game has a game kept
+      Given the tournament has a test between its teams
+      And "Pat Player" has beaten "Kim Keeper" in the competition
+      When the games are asked whether the competition has any game kept
+      Then they say yes
+
+    Scenario: A test whose only game is archived still has a game kept
+      Given the tournament has a test between its teams
+      And "Pat Player" has beaten "Kim Keeper" in the competition
+      And the last game is archived
+      When the games are asked whether the competition has any game kept
+      Then they say yes
 
   Rule: A test's matches started are the pairs of players with a game in use
 

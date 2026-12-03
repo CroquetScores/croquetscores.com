@@ -148,7 +148,9 @@ pub struct TestPlayed {
     pub matches_started: u64,
     /// The most games in use any two of its players have played.
     pub most_games_between_two: u64,
-    /// Whether it has any game in use.
+    /// Whether it has any game kept, archived or withdrawn among them: whether it may still be
+    /// switched to or from Advantage, since a game of one is kept as a scoring fraction and a game
+    /// of the other as typed points.
     pub has_games: bool,
 }
 
