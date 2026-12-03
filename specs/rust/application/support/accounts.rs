@@ -170,17 +170,6 @@ pub trait KeepsCommentaries: Send + Sync {
 
     // Every event kept of the commentary, in the order it was kept.
     async fn commentary_events(&self, id: &CommentaryId) -> Vec<Event>;
-
-    // The comment taken away from the commentary by its writer `by` at `at`, done to the commentary
-    // itself and kept as a request of its own would keep it, since deleting a comment is not yet
-    // asked of the application.
-    async fn delete_comment_of(
-        &self,
-        commentary: &CommentaryId,
-        comment: &CommentId,
-        by: &AccountId,
-        at: ReadOnlyDate,
-    );
 }
 
 // Commentaries', in support/commentaries.rs and beside it.
