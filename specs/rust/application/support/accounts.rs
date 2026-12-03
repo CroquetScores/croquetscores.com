@@ -385,6 +385,9 @@ pub struct Tournaments {
     // Every request about a team's player's, in support/team_player_requests.rs: the player asked
     // about, as their id is written, where the scenario said.
     pub team_player_written_as: Option<String>,
+    // Archiving team players', in support/archiving_team_players.rs: how many events the
+    // competition looked at had before the last archiving, where there is one.
+    pub competition_events_before: usize,
     // Updating team players', in support/updating_team_players.rs: what the next update is to
     // change, where the scenario said, and the player the last update was not refused for.
     pub team_player_update: TeamPlayerSaid,

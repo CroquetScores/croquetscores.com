@@ -29,10 +29,8 @@ Feature: Changing what a player in a tournament's team is
 
   The update says the player again as they are, but for what the scenario says
   it changes, as a page would. The team a scenario is about is the one it
-  added last. Archiving a team's player is not yet an operation of its own, so
-  the scenarios archive one as the tournament's manager would, and keep it.
-  They run against Postgres, with the application's event store and read
-  models.
+  added last. The scenarios run against Postgres, with the application's
+  event store and read models.
 
   Background:
     Given the application's tournaments
@@ -128,7 +126,7 @@ Feature: Changing what a player in a tournament's team is
       Then it is not refused
 
     Scenario: Updating an archived player is refused as the player refuses it
-      Given the team's player "Sam Someone" is archived
+      Given "organiser@example.com" has archived the team's player "Sam Someone"
       And the update calls the player "Samantha Someone"
       When the reader signed in to the account for "organiser@example.com" updates the team's player "Sam Someone"
       Then it is refused with "TeamPlayer.Archived"

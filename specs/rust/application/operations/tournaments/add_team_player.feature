@@ -24,10 +24,8 @@ Feature: Adding a player to a tournament's team
   A forgotten account adds nobody, and is refused with `Account.Forgotten`.
 
   The team a scenario is about is the one it added last, unless it says
-  otherwise. Archiving a team's player is not yet an operation of its own, so
-  the scenarios archive one as the tournament's manager would, and keep it.
-  They run against Postgres, with the application's event store and read
-  models.
+  otherwise. The scenarios run against Postgres, with the application's event
+  store and read models.
 
   Background:
     Given the application's tournaments
@@ -122,7 +120,7 @@ Feature: Adding a player to a tournament's team
 
     Scenario: A name an archived player in the team has is refused as the team refuses it
       Given "organiser@example.com" has added the player "Sam Someone" to the team
-      And the team's player "Sam Someone" is archived
+      And "organiser@example.com" has archived the team's player "Sam Someone"
       When the reader signed in to the account for "organiser@example.com" adds the player to the team
       Then it is refused with "Team.PlayerNameTaken"
 
