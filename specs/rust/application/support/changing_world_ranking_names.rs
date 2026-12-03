@@ -2,8 +2,9 @@
 // application's features about accounts and tournaments: changings sent through the mediator the
 // application's tournaments are stood up in, of the player the scenario last added unless it said
 // otherwise, in the tournament it looks at. What came of them is read by adding a player's steps,
-// in support/adding_players.rs, which read the player added back. Included by the steps of
-// changing a player's world ranking name.
+// in support/adding_players.rs, which read the player added back. Included by the steps of changing
+// a player's world ranking name, and of changing a team player's, which say what the name is to be
+// with them.
 use croquetscores_application::operations::tournaments::change_player_world_ranking_name::ChangePlayerWorldRankingName;
 use croquetscores_domain::tournaments::tournament_player::TournamentPlayerId;
 use cucumber::{given, when};
