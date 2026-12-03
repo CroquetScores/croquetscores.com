@@ -165,6 +165,7 @@ use croquetscores_application::operations::tournaments::players_of_team::Players
 use croquetscores_application::operations::tournaments::public_player_of_tournament::PublicPlayerOfTournamentHandler;
 use croquetscores_application::operations::tournaments::public_players_of_tournament::PublicPlayersOfTournamentHandler;
 use croquetscores_application::operations::tournaments::remove_manager::RemoveManagerHandler;
+use croquetscores_application::operations::tournaments::remove_notable_status::RemoveNotableStatusHandler;
 use croquetscores_application::operations::tournaments::remove_scorer::RemoveScorerHandler;
 use croquetscores_application::operations::tournaments::representing_matching::RepresentingMatchingHandler;
 use croquetscores_application::operations::tournaments::restore_competition::RestoreCompetitionHandler;
@@ -1634,6 +1635,14 @@ async fn the_applications_tournaments(world: &mut Accounts) {
         .handle_command(DeleteTournamentHandler::new(
             Arc::clone(&with.tournaments),
             Arc::clone(&with.accounts),
+            Arc::clone(&with.queue),
+        ))
+        .expect("registered");
+    mediator
+        .handle_command(RemoveNotableStatusHandler::new(
+            Arc::clone(&with.tournaments),
+            Arc::clone(&with.accounts),
+            Arc::clone(&with.addresses),
             Arc::clone(&with.queue),
         ))
         .expect("registered");
