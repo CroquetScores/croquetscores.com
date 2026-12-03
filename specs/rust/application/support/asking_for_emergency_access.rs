@@ -1,14 +1,16 @@
-// The steps of asking for emergency access, over the world of the application's features about
-// accounts: askings sent through the mediator they are stood up in, by people the scenario names
-// and the accounts it made for them.
+// The steps of asking for emergency access, and of asking when an account may ask again, over the
+// world of the application's features about accounts: askings sent through the mediator they are
+// stood up in, by people the scenario names and the accounts it made for them. Included by the
+// steps of both.
 use croquetscores_application::moments::{A_DAY, AN_HOUR, shifted_by};
 use croquetscores_application::operations::emergency::ask_for_emergency_access::AskForEmergencyAccess;
+use croquetscores_application::operations::emergency::when_emergency_access_may_be_asked_again::WhenEmergencyAccessMayBeAskedAgain;
 use croquetscores_domain::accounts::account::{Account, AccountId};
 use croquetscores_domain::accounts::value_objects::email_address::EmailAddress;
 use croquetscores_domain::accounts::value_objects::person_name::PersonName;
 use cucumber::{given, then, when};
 
-use crate::accounts::{Accounts, moment};
+use crate::accounts::{Accounts, code_of, moment};
 
 // The site's own website, which asking is made from unless a scenario says otherwise, and none does.
 const THE_WEBSITE: &str = "croquetscores.com";
@@ -197,6 +199,36 @@ fn hours_and_minutes(world: &mut Accounts, hours: i64, minutes: i64) {
         world.moment(),
         hours * AN_HOUR + minutes * 60_000,
     ));
+}
+
+#[when(expr = "{string} is asked when they may ask again")]
+async fn asked_when(world: &mut Accounts, name: String) {
+    let query = WhenEmergencyAccessMayBeAskedAgain {
+        account: world.id_of_person(&name),
+        at: world.moment(),
+    };
+    match world.mediator().query(query).await {
+        Ok(until) => {
+            world.failure = None;
+            world.may_ask_again = Some(until);
+        }
+        Err(failure) => {
+            world.may_ask_again = None;
+            world.failure = Some(code_of(&failure));
+        }
+    }
+}
+
+#[then(expr = "they may ask now")]
+fn they_may_ask_now(world: &mut Accounts) {
+    assert_eq!(world.failure, None, "It was refused.");
+    assert_eq!(world.may_ask_again, Some(None));
+}
+
+#[then(expr = "they may ask again at {string}")]
+fn they_may_ask_again_at(world: &mut Accounts, at: String) {
+    assert_eq!(world.failure, None, "It was refused.");
+    assert_eq!(world.may_ask_again, Some(Some(moment(&at))));
 }
 
 // What was queued ------------------------------------------------------------------------------

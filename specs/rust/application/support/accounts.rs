@@ -376,9 +376,13 @@ pub struct Accounts {
     pub google_waiting: usize,
     pub google_finding: Arc<Mutex<Option<GoogleFinding>>>,
     // Asking for emergency access's, in support/asking_for_emergency_access.rs: the address each
-    // person the scenario named is reached at, and what the next asking says.
+    // person the scenario named is reached at, what the next asking says, and what asking when the
+    // person may ask again answered.
     pub people: Vec<(String, String)>,
     pub emergency_message: String,
+    // Nothing until it was asked; then the moment the account may ask again, or nothing again where
+    // it may ask now.
+    pub may_ask_again: Option<Option<ReadOnlyDate>>,
 }
 
 impl Accounts {
