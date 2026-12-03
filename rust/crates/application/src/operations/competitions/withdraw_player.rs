@@ -1,0 +1,131 @@
+//! Withdrawing a competition's player, who will play no more of it.
+
+use std::sync::Arc;
+
+use async_trait::async_trait;
+use croquetscores_domain::accounts::account::AccountState;
+use croquetscores_domain::aggregate_root::AggregateRoot;
+use croquetscores_domain::events::Event;
+use croquetscores_domain::read_only_date::ReadOnlyDate;
+use croquetscores_domain::refused::Refused;
+use croquetscores_domain::tournaments::competition::{CompetitionPlayerId, CompetitionState};
+use croquetscores_domain::tournaments::tournament::TournamentState;
+
+use crate::aggregate_repository::AggregateRepository;
+use crate::command::{Command, Stamp};
+use crate::command_handler::CommandHandler;
+use crate::event_store::EventStore;
+use crate::failure::Failure;
+use crate::operations::competitions::competition_operations::{
+    CompetitionAskedAbout, competition_managed_by,
+};
+
+/// Withdrawing a competition's player.
+#[derive(Debug)]
+pub struct WithdrawPlayer {
+    stamp: Stamp,
+    /// The account the reader is signed in to, from the session, as its id is written.
+    pub account: String,
+    /// The tournament, as its id is written.
+    pub tournament: String,
+    /// The competition, as its id is written.
+    pub competition: String,
+    /// The player, as their id in the competition is written.
+    pub player: String,
+}
+
+impl WithdrawPlayer {
+    /// A withdrawing of the competition's player `player`, asked for at `requested_at`.
+    ///
+    /// # Errors
+    ///
+    /// `Command.RequestedAtMissing`, as every command is.
+    pub fn new(
+        account: &str,
+        tournament: &str,
+        competition: &str,
+        player: &str,
+        requested_at: Option<ReadOnlyDate>,
+    ) -> Result<Self, Refused> {
+        Ok(Self {
+            stamp: Stamp::new(requested_at, None)?,
+            account: account.to_owned(),
+            tournament: tournament.to_owned(),
+            competition: competition.to_owned(),
+            player: player.to_owned(),
+        })
+    }
+}
+
+impl Command for WithdrawPlayer {
+    type Answer = ();
+
+    fn stamp(&self) -> &Stamp {
+        &self.stamp
+    }
+}
+
+/// What withdrawing a competition's player is done by.
+pub struct WithdrawPlayerHandler<E: EventStore<Event = Event>> {
+    tournaments: Arc<AggregateRepository<TournamentState, E>>,
+    accounts: Arc<AggregateRepository<AccountState, E>>,
+    competitions: Arc<AggregateRepository<CompetitionState, E>>,
+}
+
+impl<E: EventStore<Event = Event>> WithdrawPlayerHandler<E> {
+    /// Withdrawing the players of the competitions, kept in `competitions`, of the tournaments kept
+    /// in `tournaments`, as the accounts kept in `accounts` ask.
+    #[must_use]
+    pub fn new(
+        tournaments: Arc<AggregateRepository<TournamentState, E>>,
+        accounts: Arc<AggregateRepository<AccountState, E>>,
+        competitions: Arc<AggregateRepository<CompetitionState, E>>,
+    ) -> Self {
+        Self {
+            tournaments,
+            accounts,
+            competitions,
+        }
+    }
+}
+
+/// The player withdrawn, once the tournament has said the reader may. Where they are put, last or,
+/// in a knockout, where they were, is the competition's to say, as the tournament tells it what
+/// kind of competition it is.
+#[async_trait]
+impl<E: EventStore<Event = Event>> CommandHandler for WithdrawPlayerHandler<E> {
+    type Command = WithdrawPlayer;
+
+    async fn handle(&self, command: &WithdrawPlayer) -> Result<(), Failure> {
+        let mut managed = competition_managed_by(
+            &self.tournaments,
+            &self.accounts,
+            &self.competitions,
+            CompetitionAskedAbout {
+                account: &command.account,
+                tournament: &command.tournament,
+                competition: &command.competition,
+            },
+            "WithdrawPlayer.NoSuchTournament",
+        )
+        .await?;
+        let id = CompetitionPlayerId::read(&command.player).map_err(|failure| {
+            Refused::new(
+                failure.code(),
+                "The player asked about is not a competition player's id.",
+            )
+        })?;
+        managed
+            .competition
+            .withdraw_player(
+                &id,
+                &managed.told,
+                managed.by.account(),
+                command.stamp().requested_at(),
+            )
+            .map_err(|failure| failure.code())?;
+        let mut root = AggregateRoot::from(managed.competition);
+        self.competitions.save(&mut root).await?;
+        Ok(())
+    }
+}
