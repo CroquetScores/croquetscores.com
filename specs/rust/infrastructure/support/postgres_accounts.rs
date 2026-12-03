@@ -122,6 +122,7 @@ use croquetscores_application::operations::tournaments::add_team_player::{
 use croquetscores_application::operations::tournaments::add_test::{
     AddTestHandler, AddTestValidator,
 };
+use croquetscores_application::operations::tournaments::archive_competition::ArchiveCompetitionHandler;
 use croquetscores_application::operations::tournaments::archive_team::ArchiveTeamHandler;
 use croquetscores_application::operations::tournaments::archive_team_player::ArchiveTeamPlayerHandler;
 use croquetscores_application::operations::tournaments::archive_tournament::ArchiveTournamentHandler;
@@ -1437,6 +1438,13 @@ async fn the_applications_tournaments(world: &mut Accounts) {
         .handle_command(AddTestHandler::new(
             Arc::clone(&with.tournaments),
             Arc::clone(&with.accounts),
+        ))
+        .expect("registered");
+    mediator
+        .handle_command(ArchiveCompetitionHandler::new(
+            Arc::clone(&with.tournaments),
+            Arc::clone(&with.accounts),
+            Arc::clone(&games),
         ))
         .expect("registered");
     mediator
