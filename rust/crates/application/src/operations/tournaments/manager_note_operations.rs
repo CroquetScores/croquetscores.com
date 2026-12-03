@@ -1,0 +1,69 @@
+//! What the operations on a tournament's notes share: what a note must be, asked on the way in, and
+//! the read model that finds a tournament's notes without reading what they say.
+
+use async_trait::async_trait;
+use croquetscores_domain::read_only_date::ReadOnlyDate;
+use croquetscores_domain::tournaments::tournament::TournamentId;
+use croquetscores_domain::tournaments::value_objects::manager_note_description::ManagerNoteDescription;
+use croquetscores_domain::tournaments::value_objects::manager_note_title::ManagerNoteTitle;
+use croquetscores_domain::validation::Code;
+
+use crate::broken_rule::BrokenRule;
+use crate::failure::Failure;
+
+/// Every rule of its own a note's `title` and `description` break, the title's before the
+/// description's, as the panel asks them.
+#[must_use]
+pub fn broken_by_manager_note(title: &str, description: &str) -> Vec<BrokenRule> {
+    let mut broken = Vec::new();
+    if let Err(rule) = ManagerNoteTitle::from(title) {
+        broken.push(BrokenRule {
+            code: rule.code().as_str(),
+            fields: vec!["title"],
+        });
+    }
+    if let Err(rule) = ManagerNoteDescription::from(description) {
+        broken.push(BrokenRule {
+            code: rule.code().as_str(),
+            fields: vec!["description"],
+        });
+    }
+    broken
+}
+
+/// A note as a tournament's pages list it: everything but what it says.
+#[derive(Debug, Clone)]
+pub struct ManagerNoteHeading {
+    /// Its id, as "manager-note/0d1e2f3a-…".
+    pub id: String,
+    /// What it is called.
+    pub title: String,
+    /// Where it is found among its tournament's notes, as "lunch-is-at-noon".
+    pub slug: String,
+    /// When it was written.
+    pub written_at: ReadOnlyDate,
+    /// When it was last edited, or when it was written if it never has been.
+    pub changed_at: ReadOnlyDate,
+}
+
+/// The notes of each tournament, kept in step with every append, and listed without their
+/// descriptions, which a list has no use for and which may be 750,000 characters long.
+#[async_trait]
+pub trait TournamentManagerNotes: Send + Sync + 'static {
+    /// The notes of `tournament` not deleted, the most recently written first.
+    ///
+    /// # Errors
+    ///
+    /// The read model's own failure.
+    async fn of(&self, tournament: &TournamentId) -> Result<Vec<ManagerNoteHeading>, Failure>;
+
+    /// Every slug the notes of `tournament` have, deleted or not, since a deleted note's slug is
+    /// never given to another. Asked by a command about to take one, so it holds every other
+    /// asking of the tournament's until the command's work is kept or not: two asked at once are
+    /// then answered one after the other, the second with the slug the first took.
+    ///
+    /// # Errors
+    ///
+    /// The read model's own failure.
+    async fn slugs_taken_in(&self, tournament: &TournamentId) -> Result<Vec<String>, Failure>;
+}

@@ -33,6 +33,7 @@ use croquetscores_domain::events::Event;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::refused::Refused;
 use croquetscores_domain::tournaments::commentary::{CommentId, Commentary, CommentaryId};
+use croquetscores_domain::tournaments::manager_note::{ManagerNote, ManagerNoteId};
 use croquetscores_domain::tournaments::tournament::{Tournament, TournamentId};
 use cucumber::{World, given, then, when};
 use serde_json::Value;
@@ -191,6 +192,55 @@ pub struct Commentaries {
         Vec<croquetscores_application::operations::tournaments::start_commentary::StartCommentary>,
     // The changings of titles waiting to be sent at once, with them.
     pub changing: Vec<croquetscores_application::operations::tournaments::change_commentary_title::ChangeCommentaryTitle>,
+    // Waited at, once, by each of two requests sent at once, just after each has read what it
+    // decides by: set while they are sent and nowhere else, so that the two are underway at the
+    // same moment and not one done before the other begins.
+    pub holding: Arc<Mutex<Option<Arc<tokio::sync::Barrier>>>>,
+}
+
+// What keeps the manager notes, and what lists them, as the scenarios ask it: each asking is a
+// request of its own, as a command's would be.
+#[async_trait]
+pub trait KeepsManagerNotes: Send + Sync {
+    // The tournament's notes as its read model lists them, the most recently written first.
+    async fn manager_notes_of(
+        &self,
+        tournament: &TournamentId,
+    ) -> Vec<croquetscores_application::operations::tournaments::manager_note_operations::ManagerNoteHeading>;
+
+    // The note, as a command would load it, or nothing where nothing is kept of it.
+    async fn manager_note(&self, id: &ManagerNoteId) -> Option<ManagerNote>;
+
+    // Every event kept of the note, in the order it was kept.
+    async fn manager_note_events(&self, id: &ManagerNoteId) -> Vec<Event>;
+
+    // Deletes the note through the domain, as `by` at `at`, for a scenario that needs a note
+    // deleted before the application can delete one. Not a request of the application's, so
+    // nothing but the note's own stream is told of it.
+    async fn delete_manager_note_directly(
+        &self,
+        id: &ManagerNoteId,
+        by: &AccountId,
+        at: ReadOnlyDate,
+    );
+}
+
+// Manager notes', in support/manager_notes.rs and beside it.
+#[derive(Debug, Default)]
+pub struct ManagerNotes {
+    // What keeps them.
+    pub keeping: Option<Opaque<Arc<dyn KeepsManagerNotes>>>,
+    // What the next adding or editing of a note says beneath its title, which is nothing until the
+    // scenario says.
+    pub saying: String,
+    // What the last adding answered.
+    pub added: Option<ManagerNoteId>,
+    // Every note the scenario has had added, by the title it was added with, so that one deleted,
+    // which the list no longer has, is still found.
+    pub known: Vec<(String, ManagerNoteId)>,
+    // The addings waiting to be sent at once.
+    pub adding:
+        Vec<croquetscores_application::operations::tournaments::add_manager_note::AddManagerNote>,
     // Waited at, once, by each of two requests sent at once, just after each has read what it
     // decides by: set while they are sent and nowhere else, so that the two are underway at the
     // same moment and not one done before the other begins.
@@ -629,6 +679,8 @@ pub struct Accounts {
     pub tournaments: Tournaments,
     // Commentaries', in support/commentaries.rs and beside it.
     pub commentaries: Commentaries,
+    // Manager notes', in support/manager_notes.rs and beside it.
+    pub manager_notes: ManagerNotes,
     // World rankings', in support/world_rankings.rs and beside it.
     pub world_rankings: WorldRankings,
 }

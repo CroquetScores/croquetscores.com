@@ -18,6 +18,7 @@ pub mod file_world_ranking_countries;
 pub mod have_i_been_pwned_passwords;
 pub mod imported_password_hasher;
 pub mod keyed_email_address_hasher;
+pub mod manager_notes_by_tournament;
 pub mod old_site_password_hasher;
 pub mod postgres_email_queue;
 pub mod postgres_emails_written;

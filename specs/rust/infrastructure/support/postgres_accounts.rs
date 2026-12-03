@@ -88,6 +88,9 @@ use croquetscores_application::operations::logs::prune_log::PruneLogHandler;
 use croquetscores_application::operations::tournaments::add_manager::{
     AddManagerHandler, AddManagerValidator,
 };
+use croquetscores_application::operations::tournaments::add_manager_note::{
+    AddManagerNoteHandler, AddManagerNoteValidator,
+};
 use croquetscores_application::operations::tournaments::add_scorer::{
     AddScorerHandler, AddScorerValidator,
 };
@@ -99,6 +102,9 @@ use croquetscores_application::operations::tournaments::create_tournament::{
     CreateTournamentHandler, CreateTournamentValidator,
 };
 use croquetscores_application::operations::tournaments::delete_tournament::DeleteTournamentHandler;
+use croquetscores_application::operations::tournaments::manager_note_operations::{
+    ManagerNoteHeading, TournamentManagerNotes,
+};
 use croquetscores_application::operations::tournaments::managers_of_tournament::ManagersOfTournamentHandler;
 use croquetscores_application::operations::tournaments::remove_manager::RemoveManagerHandler;
 use croquetscores_application::operations::tournaments::remove_scorer::RemoveScorerHandler;
@@ -126,6 +132,9 @@ use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::tournaments::commentary::{
     CommentariesTaken, Commentary, CommentaryId, CommentaryState,
 };
+use croquetscores_domain::tournaments::manager_note::{
+    ManagerNote, ManagerNoteId, ManagerNoteState,
+};
 use croquetscores_domain::tournaments::tournament::{Tournament, TournamentId, TournamentState};
 use croquetscores_infrastructure::accounts_by_email_address::AccountsByEmailAddress;
 use croquetscores_infrastructure::argon2_password_hasher::Argon2PasswordHasher;
@@ -144,8 +153,8 @@ use cucumber::given;
 use serde_json::Value;
 
 use crate::accounts::{
-    Accounts, GoogleFinding, KeepsAccounts, KeepsCommentaries, KeepsTournaments, Pairing,
-    SeenEmail, WhileChecking, done_meanwhile, wait_for_the_other,
+    Accounts, GoogleFinding, KeepsAccounts, KeepsCommentaries, KeepsManagerNotes, KeepsTournaments,
+    Pairing, SeenEmail, WhileChecking, done_meanwhile, wait_for_the_other,
 };
 use crate::database::ScenarioDatabase;
 use crate::kept_accounts::{KeptAccounts, Store, a_key};
@@ -237,6 +246,17 @@ impl PostgresAccounts {
             store,
             |id: CommentaryId, events: &[Event]| {
                 Commentary::from_stream(id, events).map_err(|failure| failure.code().into())
+            },
+        ))
+    }
+
+    fn manager_notes<E: EventStore<Event = Event>>(
+        store: E,
+    ) -> Arc<AggregateRepository<ManagerNoteState, E>> {
+        Arc::new(AggregateRepository::new(
+            store,
+            |id: ManagerNoteId, events: &[Event]| {
+                ManagerNote::from_stream(id, events).map_err(|failure| failure.code().into())
             },
         ))
     }
@@ -427,6 +447,48 @@ impl KeepsCommentaries for PostgresAccounts {
     }
 }
 
+#[async_trait]
+impl KeepsManagerNotes for PostgresAccounts {
+    async fn manager_notes_of(&self, tournament: &TournamentId) -> Vec<ManagerNoteHeading> {
+        let notes = Arc::clone(&self.kept.manager_notes);
+        self.kept
+            .request(|| async { notes.of(tournament).await })
+            .await
+            .expect("its manager notes")
+    }
+
+    async fn manager_note(&self, id: &ManagerNoteId) -> Option<ManagerNote> {
+        let events = self.manager_note_events(id).await;
+        (!events.is_empty())
+            .then(|| ManagerNote::from_stream(id.clone(), &events).expect("a manager note"))
+    }
+
+    async fn manager_note_events(&self, id: &ManagerNoteId) -> Vec<Event> {
+        let store = Arc::clone(&self.kept.keeping.store);
+        self.kept
+            .request(|| async { store.get_events(id.value()).await })
+            .await
+            .expect("its events")
+    }
+
+    async fn delete_manager_note_directly(
+        &self,
+        id: &ManagerNoteId,
+        by: &AccountId,
+        at: ReadOnlyDate,
+    ) {
+        let notes = Self::manager_notes(self.projecting());
+        self.kept
+            .request(|| async {
+                let mut note = notes.load(id).await?.expect("a manager note");
+                note.delete(by, at).map_err(|failure| failure.code())?;
+                notes.save(&mut note).await
+            })
+            .await
+            .expect("deleted");
+    }
+}
+
 // What keeps the scenario's accounts, made the first time anything stood up asks, with the site's
 // links beside it, so that what one part makes and another reads are signed with the one key.
 async fn stood_up(world: &mut Accounts) -> Arc<PostgresAccounts> {
@@ -441,6 +503,8 @@ async fn stood_up(world: &mut Accounts) -> Arc<PostgresAccounts> {
             Some(Opaque(Arc::clone(&postgres) as Arc<dyn KeepsTournaments>));
         world.commentaries.keeping =
             Some(Opaque(Arc::clone(&postgres) as Arc<dyn KeepsCommentaries>));
+        world.manager_notes.keeping =
+            Some(Opaque(Arc::clone(&postgres) as Arc<dyn KeepsManagerNotes>));
         world.links = Some(Opaque(Arc::new(SignedLinks::new(&a_key()))));
         world.behind.put(Arc::clone(&postgres));
     }
@@ -585,6 +649,35 @@ impl TournamentCommentaries for HeldAtOnce {
 
     async fn listed(&self, tournament: &TournamentId) -> Result<Vec<CommentaryListed>, Failure> {
         self.read_model.listed(tournament).await
+    }
+}
+
+// The manager notes' read model, held just after it says which slugs the tournament's notes have
+// taken, as the commentaries' is: until whatever is asked at once has been told too, once the
+// scenario says two are.
+struct NotesHeldAtOnce {
+    read_model:
+        Arc<croquetscores_infrastructure::manager_notes_by_tournament::ManagerNotesByTournament>,
+    holding: Arc<Mutex<Option<Arc<tokio::sync::Barrier>>>>,
+}
+
+#[async_trait]
+impl TournamentManagerNotes for NotesHeldAtOnce {
+    async fn of(&self, tournament: &TournamentId) -> Result<Vec<ManagerNoteHeading>, Failure> {
+        self.read_model.of(tournament).await
+    }
+
+    async fn slugs_taken_in(&self, tournament: &TournamentId) -> Result<Vec<String>, Failure> {
+        let taken = self.read_model.slugs_taken_in(tournament).await?;
+        let barrier = self.holding.lock().expect("the holding").clone();
+        if let Some(barrier) = barrier {
+            // A timeout is the expected end for the request that waits on the tournament's lock,
+            // which the other holds until it is kept: it goes on alone, as it would had nothing
+            // held it.
+            let _ =
+                tokio::time::timeout(std::time::Duration::from_millis(250), barrier.wait()).await;
+        }
+        Ok(taken)
     }
 }
 
@@ -1185,6 +1278,10 @@ async fn the_applications_tournaments(world: &mut Accounts) {
         holding,
     });
     let countries = Arc::clone(&world.world_rankings.listed_countries);
+    let headings = Arc::new(NotesHeldAtOnce {
+        read_model: Arc::clone(&postgres.kept.manager_notes),
+        holding: Arc::clone(&world.manager_notes.holding),
+    });
     let mediator = a_mediator(world, &postgres);
     mediator
         .handle_command(CreateTournamentHandler::new(with.clone()))
@@ -1254,6 +1351,14 @@ async fn the_applications_tournaments(world: &mut Accounts) {
         ))
         .expect("registered");
     mediator
+        .handle_command(AddManagerNoteHandler::new(
+            Arc::clone(&with.tournaments),
+            Arc::clone(&with.accounts),
+            PostgresAccounts::manager_notes(postgres.projecting()),
+            headings,
+        ))
+        .expect("registered");
+    mediator
         .handle_command(StartCommentaryHandler::new(
             Arc::clone(&with.tournaments),
             Arc::clone(&with.accounts),
@@ -1311,6 +1416,9 @@ async fn the_applications_tournaments(world: &mut Accounts) {
         .expect("registered");
     validating
         .register_command(AddScorerValidator)
+        .expect("registered");
+    validating
+        .register_command(AddManagerNoteValidator)
         .expect("registered");
     validating
         .register_command(StartCommentaryValidator)
