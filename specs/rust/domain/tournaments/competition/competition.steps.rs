@@ -19,6 +19,7 @@ use croquetscores_domain::tournaments::competition::{
 };
 use croquetscores_domain::tournaments::orders::{Direction, ORDER_STEP, order_after};
 use croquetscores_domain::tournaments::team::TeamId;
+use croquetscores_domain::tournaments::team_player::TeamPlayerId;
 use croquetscores_domain::tournaments::tournament_player::TournamentPlayerId;
 use croquetscores_domain::tournaments::value_objects::knockout_draw::KnockoutDraw;
 use croquetscores_domain::tournaments::value_objects::website::Website;
@@ -281,11 +282,12 @@ impl Competitions {
             .map_or_else(CompetitionPlayerId::mint, |player| player.id().clone())
     }
 
-    // The team players a test's games are between, known by the id they are given in it.
+    // The team players a test's games are between, known by their ids in their teams, as the
+    // TypeScript site writes them.
     fn team_player_id(&mut self, name: &str) -> CompetitionPlayerId {
         self.team_players
             .entry(name.to_owned())
-            .or_insert_with(CompetitionPlayerId::mint)
+            .or_insert_with(|| CompetitionPlayerId::from(&TeamPlayerId::mint()))
             .clone()
     }
 

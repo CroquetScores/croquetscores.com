@@ -157,6 +157,14 @@ pub trait KeepsTournaments: Send + Sync {
 
     // How many tournaments are kept.
     async fn tournaments_kept(&self) -> usize;
+
+    // Every event kept in `stream`, in the order it was kept: a competition's, as well as a
+    // tournament's.
+    async fn stream_events(&self, stream: &str) -> Vec<Event>;
+
+    // Appends `events` to `stream`, which is at `expected`, through the projecting store in a
+    // request of its own, as a command would, so that the read models are told.
+    async fn append(&self, stream: &str, expected: u64, events: &[Event]);
 }
 
 // What keeps the commentaries, and what finds them, as the scenarios ask it: each asking is a request
@@ -263,6 +271,13 @@ pub struct TournamentSaid {
     pub international: Option<bool>,
 }
 
+// What the games said when they were asked: yes or no, or a count.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum GamesSaid {
+    YesOrNo(bool),
+    Count(u64),
+}
+
 // Tournaments', in support/tournaments.rs and beside it.
 #[derive(Debug, Default)]
 pub struct Tournaments {
@@ -304,6 +319,16 @@ pub struct Tournaments {
             croquetscores_application::operations::tournaments::scorers_of_tournament::ListedScorer,
         >,
     >,
+    // The application's games, in support/asking_games.rs: what is asked of them, each asking a
+    // request of its own; the competition, the team and the game the scenario last added or looked
+    // at; what the next test is to be; and what the last asking answered.
+    pub games: Option<Opaque<Arc<dyn croquetscores_application::games::Games>>>,
+    pub competition_looking: Option<croquetscores_domain::tournaments::competition::CompetitionId>,
+    pub team_looking: Option<croquetscores_domain::tournaments::team::TeamId>,
+    pub last_game: Option<croquetscores_domain::tournaments::competition::GameId>,
+    pub test_best_of: Option<f64>,
+    pub test_expected_matches: Option<f64>,
+    pub games_said: Option<GamesSaid>,
     // What the last asking what a key may do in a tournament answered: nothing, where the key does
     // not work.
     pub key_may_do: Option<

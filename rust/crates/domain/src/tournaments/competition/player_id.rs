@@ -1,6 +1,7 @@
 //! What a player in a competition is known by.
 
 use crate::id::{Id, IdKind};
+use crate::tournaments::team_player::TeamPlayerId;
 
 /// The kind of thing a player in a competition's id names: written `competition-player/`, then a
 /// uuid. Named for the kind and not for the aggregate, which has its own name.
@@ -13,6 +14,15 @@ impl IdKind for CompetitionPlayerKind {
 
 /// What a player in a competition is known by.
 pub type CompetitionPlayerId = Id<CompetitionPlayerKind>;
+
+// A player of a team, as a test's games know them: by their id in their team, since a test's players
+// are its teams' and are not entered in it. The TypeScript site writes them so, and both sites read
+// the one store.
+impl From<&TeamPlayerId> for CompetitionPlayerId {
+    fn from(player: &TeamPlayerId) -> Self {
+        Self::of(player.value().to_owned())
+    }
+}
 
 impl CompetitionPlayerId {
     /// The id every bye has: a bye is nobody, so it is the same id in every knockout.

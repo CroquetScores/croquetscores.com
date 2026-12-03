@@ -100,7 +100,9 @@ impl<K: IdKind> Id<K> {
         }
     }
 
-    fn of(value: String) -> Self {
+    // Only within the domain, where an id of one kind stands for a thing of another, as a player of
+    // a team stands in a test's games for a player of the competition.
+    pub(crate) fn of(value: String) -> Self {
         Self {
             value,
             kind: PhantomData,

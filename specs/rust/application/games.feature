@@ -1,0 +1,306 @@
+@postgres
+Feature: Asking whether games have been played
+
+  Some of what can be done to a tournament depends on whether games have been
+  played. A player who has played any, in any of its competitions, cannot be
+  archived, and a knockout's draw cannot be changed so as to move a player who
+  has played in it. The tournament does not know about games: they are kept by
+  its competitions. So the application asks its games, and this is what it
+  wants of that asking.
+
+  Each answer is yes or no, or a count, and only that. The games are never
+  told what to do about it: refusing is the tournament's, and is specified
+  with it.
+
+  A player in a team who has played any game in use in a test cannot be
+  archived either, and a test's games are kept by the test as any
+  competition's are. A test with any games in use keeps its teams, and how far
+  it has been played bounds what its expected matches and its best-of can be
+  changed to: so the games say how many of a test's matches have started, a
+  match starting once its two players have a game in use, and the most games
+  in use any two of its players have played.
+
+  The games are the ones the tournament's competitions keep, archived
+  competitions among them. An archived game counts for nothing, here as
+  anywhere games are counted, so only the games in use are asked about. A
+  player has played if they won or lost any game in use in any of them. A
+  knockout's draw is fixed once it has a game in use, so a change to the
+  places of a knockout that has one moves a player who has played, and a
+  change to one that has none moves nobody. What its rounds are the best of
+  is not where anybody is, so a change to only that moves nobody.
+
+  What the scenarios say was done is done to the tournament and its
+  competitions as they are kept, so that what is asked here does not wait on
+  the operations that do it. Whatever was done last is what the next thing
+  is done to: the tournament created last, the competition added last, and
+  the team added last.
+
+  These scenarios run against Postgres, with the application's event store and
+  read models.
+
+  Background:
+    Given the application's games
+    And the moment "2026-09-26T10:00:00Z"
+    And "organiser@example.com" has an account, confirmed
+    And "organiser@example.com" has created the tournament "Spring Open"
+    And the tournament has the player "Sam Someone"
+    And the tournament has the player "Alex Another"
+    And the tournament has the player "Chris Third"
+    And the tournament has the block "Block A"
+    And "Sam Someone" is entered in the competition
+    And "Alex Another" is entered in the competition
+    And "Chris Third" is entered in the competition
+
+  Rule: A player has played if they won or lost a game in any of the tournament's competitions
+
+    Scenario: A player who has played no games has not played
+      When the games are asked whether "Sam Someone" has played
+      Then they say no
+
+    Scenario: A player who won a game has played
+      Given "Sam Someone" has beaten "Alex Another" in the competition
+      When the games are asked whether "Sam Someone" has played
+      Then they say yes
+
+    Scenario: A player who lost a game has played
+      Given "Sam Someone" has beaten "Alex Another" in the competition
+      When the games are asked whether "Alex Another" has played
+      Then they say yes
+
+    Scenario: A player who has not played while others have has not played
+      Given "Sam Someone" has beaten "Alex Another" in the competition
+      When the games are asked whether "Chris Third" has played
+      Then they say no
+
+    Scenario: A player whose only game is archived has not played
+      Given "Sam Someone" has beaten "Alex Another" in the competition
+      And the last game is archived
+      When the games are asked whether "Sam Someone" has played
+      Then they say no
+
+    Scenario: A player with a game in use as well as one archived has played
+      Given "Sam Someone" has beaten "Alex Another" in the competition
+      And the last game is archived
+      And "Alex Another" has beaten "Sam Someone" in the competition
+      When the games are asked whether "Sam Someone" has played
+      Then they say yes
+
+    Scenario: A player who has played only in an archived competition has played
+      Given "Sam Someone" has beaten "Alex Another" in the competition
+      And the competition is archived
+      When the games are asked whether "Sam Someone" has played
+      Then they say yes
+
+    Scenario: A player who has played in another tournament has not played in this one
+      Given "organiser@example.com" has created the tournament "Autumn Open"
+      And the tournament has the player "Sam Someone"
+      And the tournament has the player "Alex Another"
+      And the tournament has the block "Block A"
+      And "Sam Someone" is entered in the competition
+      And "Alex Another" is entered in the competition
+      And "Sam Someone" has beaten "Alex Another" in the competition
+      And the tournament asked about is the one called "Spring Open"
+      When the games are asked whether "Sam Someone" has played
+      Then they say no
+
+  Rule: A change to the places of a knockout that has a game in use moves a player who has played
+
+    Background:
+      Given the tournament has the knockout "Final Stage"
+      And "Sam Someone" is entered in the competition
+      And "Alex Another" is entered in the competition
+
+    Scenario: A change to the places of a knockout with no games moves nobody who has played
+      When the games are asked whether changing the competition to 8 places moves a player who has played
+      Then they say no
+
+    Scenario: A change to the places of a knockout with a game moves a player who has played
+      Given a bye is entered in the competition
+      And a bye is entered in the competition
+      And "Sam Someone" has beaten "Alex Another" in the competition
+      When the games are asked whether changing the competition to 8 places moves a player who has played
+      Then they say yes
+
+    Scenario: A change to the places of a knockout whose only game is archived moves nobody who has played
+      Given a bye is entered in the competition
+      And a bye is entered in the competition
+      And "Sam Someone" has beaten "Alex Another" in the competition
+      And the last game is archived
+      When the games are asked whether changing the competition to 8 places moves a player who has played
+      Then they say no
+
+    Scenario: A knockout said again with the places it has moves nobody who has played
+      Given a bye is entered in the competition
+      And a bye is entered in the competition
+      And "Sam Someone" has beaten "Alex Another" in the competition
+      When the games are asked whether changing the competition to 4 places moves a player who has played
+      Then they say no
+
+    Scenario: A game in another competition moves nobody in the knockout
+      Given the competition looked at is "Block A"
+      And "Sam Someone" has beaten "Alex Another" in the competition
+      And the competition looked at is "Final Stage"
+      When the games are asked whether changing the competition to 8 places moves a player who has played
+      Then they say no
+
+    Scenario: A competition that is not a knockout moves nobody who has played
+      Given the competition looked at is "Block A"
+      And "Sam Someone" has beaten "Alex Another" in the competition
+      When the games are asked whether changing the competition to 8 places moves a player who has played
+      Then they say no
+
+  Rule: A change to what a round of a knockout is the best of moves nobody
+
+    Scenario: A change to the best-of of the final of a knockout with a game moves nobody who has played
+      Given the tournament has the knockout "Final Stage"
+      And "Sam Someone" is entered in the competition
+      And "Alex Another" is entered in the competition
+      And a bye is entered in the competition
+      And a bye is entered in the competition
+      And "Sam Someone" has beaten "Alex Another" in the competition
+      When the games are asked whether making the final of the competition the best of 3 moves a player who has played
+      Then they say no
+
+  Rule: A player in a team has played if they won or lost a game in any of the tournament's tests
+
+    Background:
+      Given the tournament is to be played as "Teams"
+      And "organiser@example.com" has created the tournament "Spring Tests"
+      And the tournament has the team "Australia"
+      And the team has the player "Pat Player"
+      And the team has the player "Jo Jones"
+      And the tournament has the team "England"
+      And the team has the player "Kim Keeper"
+
+    Scenario: A player in a team who has not played says no
+      Given the tournament has a test between its teams
+      When the games are asked whether "Pat Player" of a team has played
+      Then they say no
+
+    Scenario: A player in a team who won a game says yes
+      Given the tournament has a test between its teams
+      And "Pat Player" has beaten "Kim Keeper" in the competition
+      When the games are asked whether "Pat Player" of a team has played
+      Then they say yes
+
+    Scenario: A player in a team who lost a game says yes
+      Given the tournament has a test between its teams
+      And "Pat Player" has beaten "Kim Keeper" in the competition
+      When the games are asked whether "Kim Keeper" of a team has played
+      Then they say yes
+
+    Scenario: A player in a team who has not played while others have says no
+      Given the tournament has a test between its teams
+      And "Pat Player" has beaten "Kim Keeper" in the competition
+      When the games are asked whether "Jo Jones" of a team has played
+      Then they say no
+
+    Scenario: A player in a team whose only game is archived says no
+      Given the tournament has a test between its teams
+      And "Pat Player" has beaten "Kim Keeper" in the competition
+      And the last game is archived
+      When the games are asked whether "Pat Player" of a team has played
+      Then they say no
+
+  Rule: A test has games if it has any game in use
+
+    Background:
+      Given the tournament is to be played as "Teams"
+      And "organiser@example.com" has created the tournament "Spring Tests"
+      And the tournament has the team "Australia"
+      And the team has the player "Pat Player"
+      And the team has the player "Jo Jones"
+      And the tournament has the team "England"
+      And the team has the player "Kim Keeper"
+
+    Scenario: A test with no games says no
+      Given the tournament has a test between its teams
+      When the games are asked whether the competition has any games
+      Then they say no
+
+    Scenario: A test with a game says yes
+      Given the tournament has a test between its teams
+      And "Pat Player" has beaten "Kim Keeper" in the competition
+      When the games are asked whether the competition has any games
+      Then they say yes
+
+    Scenario: A test whose only game is archived says no
+      Given the tournament has a test between its teams
+      And "Pat Player" has beaten "Kim Keeper" in the competition
+      And the last game is archived
+      When the games are asked whether the competition has any games
+      Then they say no
+
+  Rule: A test's matches started are the pairs of players with a game in use
+
+    Background:
+      Given the tournament is to be played as "Teams"
+      And "organiser@example.com" has created the tournament "Spring Tests"
+      And the tournament has the team "Australia"
+      And the team has the player "Pat Player"
+      And the team has the player "Jo Jones"
+      And the tournament has the team "England"
+      And the team has the player "Kim Keeper"
+
+    Scenario: A test with no games has no matches started
+      Given the tournament has a test between its teams
+      When the games are asked how many matches of the competition have started
+      Then they say 0
+
+    Scenario: Two games between the same players are one match started
+      Given the test's matches are to be each the best of 3
+      And the tournament has a test between its teams
+      And "Pat Player" has beaten "Kim Keeper" in the competition
+      And "Kim Keeper" has beaten "Pat Player" in the competition
+      When the games are asked how many matches of the competition have started
+      Then they say 1
+
+    Scenario: Games between different pairs are a match started each
+      Given the test is to be expected to have 21 matches
+      And the tournament has a test between its teams
+      And "Pat Player" has beaten "Kim Keeper" in the competition
+      And "Jo Jones" has beaten "Kim Keeper" in the competition
+      When the games are asked how many matches of the competition have started
+      Then they say 2
+
+    Scenario: A match whose only game is archived has not started
+      Given the tournament has a test between its teams
+      And "Pat Player" has beaten "Kim Keeper" in the competition
+      And the last game is archived
+      When the games are asked how many matches of the competition have started
+      Then they say 0
+
+  Rule: The most games two players have played in a test counts the games in use alone
+
+    Background:
+      Given the tournament is to be played as "Teams"
+      And "organiser@example.com" has created the tournament "Spring Tests"
+      And the tournament has the team "Australia"
+      And the team has the player "Pat Player"
+      And the team has the player "Jo Jones"
+      And the tournament has the team "England"
+      And the team has the player "Kim Keeper"
+
+    Scenario: A test with no games has had no games between any two
+      Given the tournament has a test between its teams
+      When the games are asked the most games two players have played in the competition
+      Then they say 0
+
+    Scenario: The most games is the games of the pair who have played most
+      Given the test is to be expected to have 21 matches
+      And the test's matches are to be each the best of 3
+      And the tournament has a test between its teams
+      And "Pat Player" has beaten "Kim Keeper" in the competition
+      And "Kim Keeper" has beaten "Pat Player" in the competition
+      And "Jo Jones" has beaten "Kim Keeper" in the competition
+      When the games are asked the most games two players have played in the competition
+      Then they say 2
+
+    Scenario: An archived game is not counted
+      Given the test's matches are to be each the best of 3
+      And the tournament has a test between its teams
+      And "Pat Player" has beaten "Kim Keeper" in the competition
+      And "Kim Keeper" has beaten "Pat Player" in the competition
+      And the last game is archived
+      When the games are asked the most games two players have played in the competition
+      Then they say 1
