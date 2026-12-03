@@ -315,6 +315,17 @@ pub struct LosersKnockoutSaid {
     pub round: Option<f64>,
 }
 
+// What the next test added is to be, where the scenario said: each team as its id is written,
+// where it said one, or no team at all; and the rest as typed.
+#[derive(Debug, Default)]
+pub struct TestSaid {
+    pub first_team: Option<Option<String>>,
+    pub second_team: Option<Option<String>>,
+    pub starts: Option<String>,
+    pub finishes: Option<String>,
+    pub group: Option<String>,
+}
+
 // What the next update of a competition is to change, where the scenario said, each as typed;
 // taken by the update, so that it is said of that one alone. Not every kind of competition has
 // every one.
@@ -447,6 +458,8 @@ pub struct Tournaments {
     pub competition_said: CompetitionSaid,
     // Adding losers knockouts', in support/adding_losers_knockouts.rs.
     pub losers_knockout_said: LosersKnockoutSaid,
+    // Adding tests', in support/adding_tests.rs.
+    pub test_said: TestSaid,
     pub competition_added: Option<croquetscores_domain::tournaments::competition::CompetitionId>,
     // Updating competitions', in support/updating_competitions.rs, and what of a block alone in
     // support/updating_blocks.rs: what the next update is to change, where the scenario said, and

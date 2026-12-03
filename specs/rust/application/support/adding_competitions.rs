@@ -240,7 +240,7 @@ async fn no_competitions(world: &mut Accounts) {
 }
 
 // Where a page shows the rule last named: beside the field it is about.
-fn about(world: &Accounts, field: &str) {
+pub(crate) fn about(world: &Accounts, field: &str) {
     assert!(world.rules_checked > 0, "No rule has been named yet.");
     assert_eq!(world.broken[world.rules_checked - 1].fields, vec![field]);
 }

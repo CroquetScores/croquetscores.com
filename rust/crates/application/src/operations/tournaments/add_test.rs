@@ -1,0 +1,138 @@
+//! Adding a test to a tournament played by teams: the two teams it is between, the days it is
+//! played on, how many matches it is expected to have, what each is the best of, and the group it
+//! is in. It is answered with the new test's id, which is a competition's.
+
+use std::sync::Arc;
+
+use async_trait::async_trait;
+use croquetscores_domain::accounts::account::AccountState;
+use croquetscores_domain::events::Event;
+use croquetscores_domain::read_only_date::ReadOnlyDate;
+use croquetscores_domain::refused::Refused;
+use croquetscores_domain::tournaments::competition::CompetitionId;
+use croquetscores_domain::tournaments::tournament::TournamentState;
+
+use crate::aggregate_repository::AggregateRepository;
+use crate::broken_rule::BrokenRule;
+use crate::command::{Command, Stamp};
+use crate::command_handler::CommandHandler;
+use crate::command_validator::CommandValidator;
+use crate::event_store::EventStore;
+use crate::failure::Failure;
+use crate::operations::tournaments::test_operations::{
+    TeamsMissing, TestRequest, broken_by_test, test_values,
+};
+use crate::operations::tournaments::tournament_operations::{asked_by, tournament_for};
+
+/// AddTest's own codes for a team not chosen.
+const MISSING: TeamsMissing = TeamsMissing {
+    first: "AddTest.FirstTeamMissing",
+    second: "AddTest.SecondTeamMissing",
+};
+
+/// Adding a test to a tournament played by teams.
+#[derive(Debug)]
+pub struct AddTest {
+    stamp: Stamp,
+    /// The account the reader is signed in to, from the session, as its id is written.
+    pub account: String,
+    /// The tournament, as its id is written.
+    pub tournament: String,
+    /// What the test is, as it was chosen and typed.
+    pub test: TestRequest,
+}
+
+impl AddTest {
+    /// An adding of `test`, asked for at `requested_at`.
+    ///
+    /// # Errors
+    ///
+    /// `Command.RequestedAtMissing`, as every command is.
+    pub fn new(
+        account: &str,
+        tournament: &str,
+        test: TestRequest,
+        requested_at: Option<ReadOnlyDate>,
+    ) -> Result<Self, Refused> {
+        Ok(Self {
+            stamp: Stamp::new(requested_at, None)?,
+            account: account.to_owned(),
+            tournament: tournament.to_owned(),
+            test,
+        })
+    }
+}
+
+impl Command for AddTest {
+    type Answer = CompetitionId;
+
+    fn stamp(&self) -> &Stamp {
+        &self.stamp
+    }
+}
+
+/// What a test to be added must carry, asked on the way in: two teams chosen, days that can be
+/// read, expected matches and a best-of that are whole numbers from 1 up, and a group no longer
+/// than a group may be. What the tournament asks of them together is the tournament's.
+#[derive(Debug, Default)]
+pub struct AddTestValidator;
+
+impl CommandValidator for AddTestValidator {
+    type Command = AddTest;
+
+    fn validate(&self, command: &AddTest) -> Vec<BrokenRule> {
+        broken_by_test(&command.test, MISSING)
+    }
+}
+
+/// What adding a test is done by.
+pub struct AddTestHandler<E: EventStore<Event = Event>> {
+    tournaments: Arc<AggregateRepository<TournamentState, E>>,
+    accounts: Arc<AggregateRepository<AccountState, E>>,
+}
+
+impl<E: EventStore<Event = Event>> AddTestHandler<E> {
+    /// Adding tests to the tournaments kept in `tournaments`, as the accounts kept in `accounts`
+    /// ask.
+    #[must_use]
+    pub fn new(
+        tournaments: Arc<AggregateRepository<TournamentState, E>>,
+        accounts: Arc<AggregateRepository<AccountState, E>>,
+    ) -> Self {
+        Self {
+            tournaments,
+            accounts,
+        }
+    }
+}
+
+/// The test added to the tournament under a new id, which is the answer. Its name and its slug
+/// are the tournament's to give, and whether the account may add it, and what the tournament asks
+/// of its tests, are the tournament's to refuse. A competition's stream begins with the first
+/// thing done to it, so a test has no games, and no stream, until one is added.
+#[async_trait]
+impl<E: EventStore<Event = Event>> CommandHandler for AddTestHandler<E> {
+    type Command = AddTest;
+
+    async fn handle(&self, command: &AddTest) -> Result<CompetitionId, Failure> {
+        let by = asked_by(&self.accounts, &command.account).await?;
+        let mut tournament = tournament_for(
+            &self.tournaments,
+            &command.tournament,
+            "AddTest.NoSuchTournament",
+        )
+        .await?;
+        let values = test_values(&command.test, MISSING)?;
+        let id = CompetitionId::mint();
+        tournament
+            .add_test(
+                &id,
+                &values.details(command.test.rules.as_ref()),
+                &by,
+                command.stamp().requested_at(),
+            )
+            .map_err(|failure| failure.code())?;
+        self.tournaments.save(&mut tournament).await?;
+        Ok(id)
+    }
+}
