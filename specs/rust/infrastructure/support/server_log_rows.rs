@@ -1,9 +1,10 @@
-// The server's log put where it is kept, for the features about reading it. An entry is written as
+// The server's log put where it is kept, for the features about reading and removing it. An entry is written as
 // the logger's stream writes one, a row for each, rather than by logging, since what is held here is
 // what happens to rows already kept. Included by the steps of the log's own features and by what
 // stands the application's server log up.
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use serde_json::json;
+use sqlx::Row;
 
 use crate::database::ScenarioDatabase;
 
@@ -46,4 +47,15 @@ pub async fn keep_line(
     .execute(&mut database.connect().await)
     .await
     .expect("the entry kept");
+}
+
+// What every entry kept says, in no order.
+pub async fn messages_kept(database: &ScenarioDatabase) -> Vec<String> {
+    sqlx::query("select message from server_log")
+        .fetch_all(&mut database.connect().await)
+        .await
+        .expect("the entries")
+        .iter()
+        .map(|row| row.get("message"))
+        .collect()
 }

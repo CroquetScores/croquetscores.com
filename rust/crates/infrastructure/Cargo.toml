@@ -200,6 +200,11 @@ path = "../../../specs/rust/application/operations/logs/log_entries.steps.rs"
 harness = false
 
 [[test]]
+name = "prune_log"
+path = "../../../specs/rust/application/operations/logs/prune_log.steps.rs"
+harness = false
+
+[[test]]
 name = "report_unreachable_service"
 path = "../../../specs/rust/application/operations/accounts/report_unreachable_service.steps.rs"
 harness = false

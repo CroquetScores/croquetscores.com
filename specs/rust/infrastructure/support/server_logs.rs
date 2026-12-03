@@ -12,7 +12,7 @@ use croquetscores_infrastructure::unit_of_work::UnitOfWork;
 use cucumber::{World, given, then, when};
 
 use crate::database::ScenarioDatabase;
-use crate::server_log_rows::keep_line;
+use crate::server_log_rows::{keep_line, messages_kept};
 
 #[derive(Debug, Default, World)]
 pub struct ServerLogs {
@@ -22,6 +22,8 @@ pub struct ServerLogs {
     log: Option<Arc<PostgresServerLog>>,
     // What the last reading answered.
     read: Option<Vec<LogEntry>>,
+    // How many entries the last removal answered it removed.
+    removed: Option<u64>,
 }
 
 // The features write a moment as the old site's tests do, without the milliseconds.
@@ -165,4 +167,40 @@ fn first_has_the_severity(world: &mut ServerLogs, written: String) {
 #[then(expr = "no entry is read")]
 fn none_read(world: &mut ServerLogs) {
     assert!(world.entries().is_empty(), "Entries were read.");
+}
+
+// Removed as a request would, in a transaction of its own.
+#[when(regex = r#"^the entries older than "([^"]*)" are removed$"#)]
+async fn remove_older(world: &mut ServerLogs, moment_written: String) {
+    let log = Arc::clone(world.log.as_ref().expect("There is no log."));
+    let at = moment(&moment_written);
+    let removed = world
+        .unit_of_work
+        .as_ref()
+        .expect("There is no log.")
+        .in_transaction(|| async move { log.remove_before(at).await })
+        .await
+        .expect("the removal");
+    world.removed = Some(removed);
+}
+
+#[then(expr = "an entry says {string}")]
+async fn an_entry_says(world: &mut ServerLogs, said: String) {
+    assert!(
+        messages_kept(world.database()).await.contains(&said),
+        "No entry says it."
+    );
+}
+
+#[then(expr = "no entry says {string}")]
+async fn no_entry_says(world: &mut ServerLogs, said: String) {
+    assert!(
+        !messages_kept(world.database()).await.contains(&said),
+        "An entry says it."
+    );
+}
+
+#[then(regex = r"^(\d+) entr(?:y|ies) (?:was|were) removed$")]
+fn so_many_removed(world: &mut ServerLogs, count: u64) {
+    assert_eq!(world.removed, Some(count));
 }

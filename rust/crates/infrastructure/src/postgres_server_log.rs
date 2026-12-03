@@ -105,4 +105,13 @@ impl ServerLog for PostgresServerLog {
             })
             .collect()
     }
+
+    async fn remove_before(&self, moment: ReadOnlyDate) -> Result<u64, Failure> {
+        let removed =
+            sqlx::query("delete from server_log where written_at < to_timestamp($1 / 1000.0)")
+                .bind(moment.to_millis())
+                .execute(self.unit_of_work.connection()?.get())
+                .await?;
+        Ok(removed.rows_affected())
+    }
 }

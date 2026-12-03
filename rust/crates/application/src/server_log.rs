@@ -90,4 +90,12 @@ pub trait ServerLog: Send + Sync + 'static {
     ///
     /// The log's own failure.
     async fn read(&self, filter: &LogFilter) -> Result<Vec<LogEntry>, Failure>;
+
+    /// Removes every entry written before `moment`, and answers how many that was. An entry
+    /// written at exactly `moment` is kept.
+    ///
+    /// # Errors
+    ///
+    /// The log's own failure.
+    async fn remove_before(&self, moment: ReadOnlyDate) -> Result<u64, Failure>;
 }

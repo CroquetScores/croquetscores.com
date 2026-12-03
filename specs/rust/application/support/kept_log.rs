@@ -1,7 +1,8 @@
 // The steps that put entries in the server's log, over the world of the application's features
 // about accounts: what the logger's stream wrote is kept through what keeps the accounts, since it
-// is the same database, and read back the same way. Included by the steps of reading the log.
-use cucumber::given;
+// is the same database, and read back the same way. Included by the steps of reading the log and
+// of pruning it.
+use cucumber::{given, then};
 
 use crate::accounts::{Accounts, moment};
 
@@ -34,4 +35,18 @@ async fn entries(world: &mut Accounts, count: usize, written_at: String) {
             .keep_log_line(moment(&written_at), &format!("Entry {each}"), None, None)
             .await;
     }
+}
+
+async fn messages(world: &Accounts) -> Vec<String> {
+    world.keeping().log_messages().await
+}
+
+#[then(expr = "an entry says {string}")]
+async fn an_entry_says(world: &mut Accounts, said: String) {
+    assert!(messages(world).await.contains(&said), "No entry says it.");
+}
+
+#[then(expr = "no entry says {string}")]
+async fn no_entry_says(world: &mut Accounts, said: String) {
+    assert!(!messages(world).await.contains(&said), "An entry says it.");
 }
