@@ -278,6 +278,15 @@ pub enum GamesSaid {
     Count(u64),
 }
 
+// What the next team added is to be, where the scenario said: its name, its short name and the
+// flag it flies, each as typed.
+#[derive(Debug, Default)]
+pub struct TeamSaid {
+    pub name: Option<String>,
+    pub short_name: Option<String>,
+    pub flag: Option<String>,
+}
+
 // Tournaments', in support/tournaments.rs and beside it.
 #[derive(Debug, Default)]
 pub struct Tournaments {
@@ -346,6 +355,10 @@ pub struct Tournaments {
     pub representing_found: Option<
         croquetscores_application::operations::tournaments::representing_matching::RepresentingFound,
     >,
+    // Adding teams', in support/adding_teams.rs: what the next team is to be, where the scenario
+    // said, and the id the last adding answered with.
+    pub team_said: TeamSaid,
+    pub team_added: Option<croquetscores_domain::tournaments::team::TeamId>,
     // The application's games, in support/asking_games.rs: what is asked of them, each asking a
     // request of its own; the competition, the team and the game the scenario last added or looked
     // at; what the next test is to be; and what the last asking answered.
