@@ -135,6 +135,13 @@ Feature: Starting a commentary on a tournament
       When both are asked for at once
       Then one of them is refused with "Commentary.TitleTaken"
 
+    Scenario: A commentary started with a title another is changed to at once is refused, or the change is
+      Given "writer@example.com" has started the commentary "Day one" on "Spring Open"
+      And the reader signed in to the account for "writer@example.com" is to change the title of "Day one" of "Spring Open" to "Day 1"
+      And the reader signed in to the account for "organiser@example.com" is to start the commentary "Day 1" on "Spring Open"
+      When both are asked for at once
+      Then one of them is refused with "Commentary.TitleTaken"
+
   Rule: A forgotten writer's commentary keeps its title and its slug
 
     Scenario: A title a forgotten writer's commentary has is refused

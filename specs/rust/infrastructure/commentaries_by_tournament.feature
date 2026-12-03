@@ -18,9 +18,12 @@ Feature: Finding a tournament's commentaries without reading them
   tournament's are not among them. The projection is safe to run twice, as
   making the read model again is.
 
+  A title changed is found as it is now, and the commentary keeps its slug, so
+  that every link to it still finds it. It is taken as it is now, and the
+  commentary whose title is being changed can ask for the others' alone.
+
   The commentaries a writer's forgetting hides are not found here yet, nor are
-  comments, a changed title or a rebuild: none of them is asked of the Rust
-  port so far.
+  comments or a rebuild: none of them is asked of the Rust port so far.
 
   Background:
     Given the moment "2026-09-26T10:00:00.000Z"
@@ -62,6 +65,22 @@ Feature: Finding a tournament's commentaries without reading them
       When the commentaries of "Spring Open" are looked for
       Then the commentary "Day one" found is written by "account/123e4567-e89b-42d3-a456-426614174000"
 
+    Scenario: A commentary whose title was changed is found with the title it was changed to
+      Given the title of "Day one" is changed to "Day one, morning"
+      When the commentaries of "Spring Open" are looked for
+      Then the first commentary found is "Day one, morning"
+
+    Scenario: A commentary whose title was changed keeps its slug
+      Given the title of "Day one" is changed to "Day one, morning"
+      When the commentaries of "Spring Open" are looked for
+      Then the commentary "Day one, morning" found is at "day-one"
+
+    Scenario: A title changed does not change when the commentary last changed
+      Given the moment "2026-09-26T12:00:00.000Z"
+      And the title of "Day one" is changed to "Day one, morning"
+      When the commentaries of "Spring Open" are looked for
+      Then the first commentary found last changed at "2026-09-26T10:00:00.000Z"
+
     Scenario: A commentary never written in last changed when it was started
       When the commentaries of "Spring Open" are looked for
       Then the commentary "Day one" found last changed at "2026-09-26T10:00:00.000Z"
@@ -84,6 +103,21 @@ Feature: Finding a tournament's commentaries without reading them
       When the titles and slugs taken by the commentaries of "Spring Open" are looked for
       Then the slug "day-one" is among those taken
 
+    Scenario: A title changed is taken as it is now
+      Given the commentary "Day one" is started on the tournament "Spring Open"
+      And the title of "Day one" is changed to "Day one, morning"
+      When the titles and slugs taken by the commentaries of "Spring Open" are looked for
+      Then the title "Day one, morning" is among those taken
+      And the title "Day one" is not among those taken
+
+    Scenario: A commentary's own title and slug are left out when it is the one asking
+      Given the commentary "Day one" is started on the tournament "Spring Open"
+      And the commentary "Day two" is started on the tournament "Spring Open"
+      When the titles and slugs taken by the commentaries of "Spring Open" other than "Day one" are looked for
+      Then the title "Day two" is among those taken
+      And the title "Day one" is not among those taken
+      And the slug "day-one" is not among those taken
+
     Scenario: Another tournament's commentaries' titles are not taken
       Given the commentary "Day one" is started on the tournament "Autumn Open"
       When the titles and slugs taken by the commentaries of "Spring Open" are looked for
@@ -96,3 +130,10 @@ Feature: Finding a tournament's commentaries without reading them
       When every commentary's events are projected again
       And the commentaries of "Spring Open" are looked for
       Then 1 commentary is found
+
+    Scenario: A title change projected twice is the title it changed to
+      Given the commentary "Day one" is started on the tournament "Spring Open"
+      And the title of "Day one" is changed to "Day one, morning"
+      When every commentary's events are projected again
+      And the commentaries of "Spring Open" are looked for
+      Then the first commentary found is "Day one, morning"

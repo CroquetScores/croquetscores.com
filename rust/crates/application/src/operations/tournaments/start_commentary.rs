@@ -129,7 +129,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for StartCommentaryHandler<E> 
         let id = CommentaryId::mint();
         // Told the titles and slugs the tournament's other commentaries have, a forgotten
         // writer's among them, by the read model of them.
-        let taken = self.listed.taken(tournament.id()).await?;
+        let taken = self.listed.taken(tournament.id(), None).await?;
         let mut commentary = Commentary::start(
             id.clone(),
             tournament.id(),

@@ -13,6 +13,8 @@ mod accounts;
 #[path = "../../support/archiving_tournaments.rs"]
 #[allow(dead_code)]
 mod archiving_tournaments;
+#[path = "../../support/changing_commentary_titles.rs"]
+mod changing_commentary_titles;
 #[path = "../../support/commentaries.rs"]
 mod commentaries;
 #[path = "../../support/confirming.rs"]
