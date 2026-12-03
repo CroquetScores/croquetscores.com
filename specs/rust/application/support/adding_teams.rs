@@ -1,7 +1,8 @@
 // The steps of adding a team to a tournament, over the world of the application's features about
 // accounts and tournaments: addings sent through the mediator the application's tournaments are
 // stood up in, of the team the scenario describes, to the tournament it looks at, and the team
-// added, read back from where the tournament is kept. Included by the steps of adding a team.
+// added, read back from where the tournament is kept, which the scenario then looks at. Included by
+// the steps of adding a team.
 use croquetscores_application::operations::tournaments::add_team::{AddTeam, TeamRequest};
 use croquetscores_domain::tournaments::team::Team;
 use cucumber::{given, then, when};
@@ -49,6 +50,11 @@ impl Accounts {
             AddTeam::new(account, &tournament, team, Some(self.moment())).expect("an adding");
         let outcome = self.mediator().send(command).await;
         self.tournaments.team_added = self.answered_or_refused(outcome);
+        // The team added is the one the scenario goes on to be about, as a team the tournament is
+        // given directly is.
+        if let Some(added) = self.tournaments.team_added.clone() {
+            self.tournaments.team_looking = Some(added);
+        }
     }
 
     async fn the_team_added(&self) -> Team {
