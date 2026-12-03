@@ -201,6 +201,8 @@ pub struct Tournaments {
     // the tournament is to be archived as well.
     pub message: Option<String>,
     pub archiving_too: bool,
+    // The address typed to name whoever is given a part in a tournament, where the scenario said.
+    pub address_typed: Option<String>,
     pub website: Option<String>,
     pub says: std::collections::BTreeMap<String, String>,
     // What the last creating answered.

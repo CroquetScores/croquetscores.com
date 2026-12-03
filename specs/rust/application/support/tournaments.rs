@@ -7,6 +7,7 @@
 use std::sync::Arc;
 
 use croquetscores_application::command::Command;
+use croquetscores_application::operations::tournaments::add_manager::AddManager;
 use croquetscores_application::operations::tournaments::archive_tournament::ArchiveTournament;
 use croquetscores_application::operations::tournaments::create_tournament::CreateTournament;
 use croquetscores_application::operations::tournaments::tournament_operations::TournamentRequest;
@@ -133,6 +134,15 @@ impl Accounts {
             national: said.national,
             international: said.international,
         }
+    }
+
+    // The address typed to name whoever is given a part in a tournament: somebody else's, unless the
+    // scenario said.
+    pub fn address_typed(&self) -> String {
+        self.tournaments
+            .address_typed
+            .clone()
+            .unwrap_or_else(|| "someone@example.com".to_owned())
     }
 
     // The website the scenario's requests come to: croquetscores.com, unless it said another.
@@ -367,6 +377,11 @@ fn the_request_came_to(world: &mut Accounts, website: String) {
     world.tournaments.website = Some(website);
 }
 
+#[given(expr = "the address typed is {string}")]
+fn the_address_typed(world: &mut Accounts, address: String) {
+    world.tournaments.address_typed = Some(address);
+}
+
 // A value as typed, where the scenario says something none of the other steps could make.
 #[given(expr = "the request says the {word} is {string}")]
 fn the_request_says(world: &mut Accounts, field: String, value: String) {
@@ -423,15 +438,13 @@ async fn made_national(world: &mut Accounts) {
     world.update_as_its_manager(&changed).await;
 }
 
-// Through the tournament itself, until adding a manager is ported, as its first manager would.
+// Sent as its first manager asks, so it needs what making a manager needs: an address with an
+// account in use, and the tournament not archived, or it is refused and the scenario stops.
 #[given(expr = "{string} has been made a manager of the tournament")]
 async fn made_a_manager(world: &mut Accounts, address: String) {
-    let account = world.account_id_for(&address);
     world
-        .change_the_tournament(|tournament, by, at| {
-            tournament
-                .add_manager(&account, by, at)
-                .expect("made a manager");
+        .ask_as_its_manager(|manager, tournament, at| {
+            AddManager::new(manager, tournament, &address, at)
         })
         .await;
 }
@@ -602,6 +615,18 @@ async fn last_happened_at(world: &mut Accounts, moment: String) {
         world.the_last_recorded().await["occurredAt"].as_str(),
         Some(moment.as_str())
     );
+}
+
+#[then(expr = "the account for {string} does not manage the tournament")]
+async fn does_not_manage(world: &mut Accounts, address: String) {
+    let account = world.account_id_for(&address);
+    assert!(!world.the_tournament().await.manages(&account));
+}
+
+#[then(expr = "the account for {string} does not score the tournament")]
+async fn does_not_score(world: &mut Accounts, address: String) {
+    let account = world.account_id_for(&address);
+    assert!(!world.the_tournament().await.scores(&account));
 }
 
 #[then(expr = "no tournament is kept")]

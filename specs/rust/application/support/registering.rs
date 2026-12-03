@@ -216,6 +216,13 @@ fn the_first_rule(world: &mut Accounts, code: String) {
     world.rules_checked = 1;
 }
 
+// The field a page shows the rule beside, as the request names it.
+#[then(expr = "it is broken for the email address")]
+fn broken_for_the_email_address(world: &mut Accounts) {
+    let rule = world.broken.first().expect("No rule is broken.");
+    assert_eq!(rule.fields, vec!["emailAddress"]);
+}
+
 #[then(expr = "no other rule is broken")]
 fn no_other_rule(world: &mut Accounts) {
     assert_eq!(world.broken.len(), world.rules_checked);
