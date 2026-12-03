@@ -229,6 +229,12 @@ pub struct ManagerNotes {
     pub to_edit: Option<
         croquetscores_application::operations::tournaments::manager_note_to_edit::ManagerNoteAsItIs,
     >,
+    // What the last listing of a tournament's notes answered.
+    pub listed: Option<
+        Vec<
+            croquetscores_application::operations::tournaments::manager_note_operations::ManagerNoteHeading,
+        >,
+    >,
     // Every note the scenario has had added, by the title it was added with, so that one deleted,
     // which the list no longer has, is still found.
     pub known: Vec<(String, ManagerNoteId)>,

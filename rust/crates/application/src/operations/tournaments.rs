@@ -11,6 +11,7 @@ pub mod delete_tournament;
 pub mod edit_manager_note;
 pub mod manager_note_operations;
 pub mod manager_note_to_edit;
+pub mod manager_notes_of_tournament;
 pub mod managers_of_tournament;
 pub mod remove_manager;
 pub mod remove_scorer;
