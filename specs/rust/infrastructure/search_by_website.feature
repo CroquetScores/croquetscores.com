@@ -193,7 +193,8 @@ Feature: The players a search finds, kept for it
       And the player "Alex Another" is renamed "Alexandra Another"
       When the read model is rebuilt from the events
       And the players a search finds are read back
-      Then 2 players are held
+      Then it is rebuilt without failing
+      And 2 players are held
       And the player "Alexandra Another" is held as found by "alexandra another"
 
     Scenario: A rebuild forgets what the events do not say
@@ -201,4 +202,5 @@ Feature: The players a search finds, kept for it
       And a player is kept for a search that no event says
       When the read model is rebuilt from the events
       And the players a search finds are read back
-      Then 1 player is held
+      Then it is rebuilt without failing
+      And 1 player is held
