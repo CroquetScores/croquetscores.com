@@ -6,6 +6,7 @@ pub mod add_player;
 pub mod add_players;
 pub mod add_scorer;
 pub mod add_team;
+pub mod archive_team;
 pub mod archive_tournament;
 pub mod change_commentary_title;
 pub mod change_player_world_ranking_name;
