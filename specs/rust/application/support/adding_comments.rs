@@ -30,14 +30,6 @@ impl Accounts {
             self.remember_comment(text, id);
         }
     }
-
-    // The account the scenario took hold of.
-    fn account_held(&self) -> String {
-        self.confirmations
-            .held
-            .clone()
-            .expect("No account has been taken hold of.")
-    }
 }
 
 #[when(

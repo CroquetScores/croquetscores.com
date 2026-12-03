@@ -46,6 +46,14 @@ impl Accounts {
             .unwrap_or_else(|| panic!("No account was registered for {address}."))
     }
 
+    // The account the scenario took hold of.
+    pub fn account_held(&self) -> String {
+        self.confirmations
+            .held
+            .clone()
+            .expect("No account has been taken hold of.")
+    }
+
     pub fn tournament_named(&self, name: &str) -> TournamentId {
         self.tournaments
             .by_name

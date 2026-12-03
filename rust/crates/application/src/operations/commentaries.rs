@@ -2,3 +2,4 @@
 
 pub mod add_comment;
 pub mod commentary_operations;
+pub mod edit_comment;
