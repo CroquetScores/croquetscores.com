@@ -180,7 +180,10 @@ use croquetscores_application::operations::tournaments::tournament_for_readers::
 };
 use croquetscores_application::operations::tournaments::tournament_operations::TournamentsWith;
 use croquetscores_application::operations::tournaments::tournament_years::TournamentYearsHandler;
+use croquetscores_application::operations::tournaments::tournaments_at_addresses::TournamentsAtAddressesHandler;
+use croquetscores_application::operations::tournaments::tournaments_in_days::TournamentsInDaysHandler;
 use croquetscores_application::operations::tournaments::tournaments_in_year::TournamentsInYearHandler;
+use croquetscores_application::operations::tournaments::tournaments_named::TournamentsNamedHandler;
 use croquetscores_application::operations::tournaments::update_block::{
     UpdateBlockHandler, UpdateBlockValidator,
 };
@@ -1665,6 +1668,19 @@ async fn the_applications_tournaments(world: &mut Accounts) {
         .expect("registered");
     mediator
         .handle_query(TournamentYearsHandler::new(Arc::new(
+            TournamentsByWebsite::new(Arc::clone(&postgres.kept.unit_of_work)),
+        )))
+        .expect("registered");
+    mediator
+        .handle_query(TournamentsInDaysHandler::new(Arc::new(
+            TournamentsByWebsite::new(Arc::clone(&postgres.kept.unit_of_work)),
+        )))
+        .expect("registered");
+    mediator
+        .handle_query(TournamentsNamedHandler::new(Arc::clone(&with.tournaments)))
+        .expect("registered");
+    mediator
+        .handle_query(TournamentsAtAddressesHandler::new(Arc::new(
             TournamentsByWebsite::new(Arc::clone(&postgres.kept.unit_of_work)),
         )))
         .expect("registered");

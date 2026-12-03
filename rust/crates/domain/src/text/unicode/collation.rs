@@ -12,7 +12,7 @@ use std::sync::LazyLock;
 
 use icu_collator::options::CollatorOptions;
 use icu_collator::{Collator, CollatorBorrowed, CollatorPreferences};
-use icu_locale::locale;
+use icu_locale::{Locale, locale};
 
 static ENGLISH: LazyLock<CollatorBorrowed<'static>> = LazyLock::new(|| {
     Collator::try_new(
@@ -27,3 +27,27 @@ static ENGLISH: LazyLock<CollatorBorrowed<'static>> = LazyLock::new(|| {
 pub fn by_name(one: &str, other: &str) -> Ordering {
     ENGLISH.compare(one, other)
 }
+
+/// The order names are put in in the language written as `tag`, a language tag such as `sv` or
+/// `en-NZ`, as `Intl.Collator(tag)` puts them: "Östersund" after "Zebra" in Swedish and before it
+/// in English. A language ICU has no collation of its own for is ordered as the root collation
+/// orders it, as the runtime's is.
+///
+/// # Errors
+///
+/// Where `tag` is not a language tag, such as `en_NZ`.
+pub fn by_name_in(
+    tag: &str,
+) -> Result<impl Fn(&str, &str) -> Ordering + Send + use<>, NotALanguage> {
+    let language = Locale::try_from_str(tag).map_err(|_| NotALanguage)?;
+    let collator = Collator::try_new(
+        CollatorPreferences::from(&language),
+        CollatorOptions::default(),
+    )
+    .map_err(|_| NotALanguage)?;
+    Ok(move |one: &str, other: &str| collator.compare(one, other))
+}
+
+/// Why a language tag could not be ordered by: it is not one.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct NotALanguage;

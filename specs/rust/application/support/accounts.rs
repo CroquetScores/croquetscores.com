@@ -489,6 +489,26 @@ pub struct Tournaments {
     pub listed_of_website: Option<
         Vec<croquetscores_application::operations::tournaments::tournaments_of_website::TournamentOfWebsite>,
     >,
+    // Asking for the tournaments at some addresses', in
+    // support/listing_tournaments_at_addresses.rs: the addresses the scenario said are asked about.
+    pub addresses_asked_about: Vec<String>,
+    // Asking for the tournaments in some days', in support/listing_tournaments_in_days.rs: the
+    // language the scenario said the reader reads, the sorting and page it said are asked for, and
+    // the last page answered.
+    pub language_read: Option<String>,
+    pub sorting_asked: Option<
+        croquetscores_application::operations::tournaments::tournaments_in_days::TournamentsSorting,
+    >,
+    pub page_asked: Option<f64>,
+    pub page_answered: Option<
+        croquetscores_application::operations::tournaments::tournaments_in_days::TournamentsPage,
+    >,
+    // Asking what tournaments are called', in support/naming_tournaments.rs: the ids the scenario
+    // said are asked about, and what the last asking answered.
+    pub ids_asked_about: Vec<String>,
+    pub named: Option<
+        Vec<croquetscores_application::operations::tournaments::tournaments_named::TournamentNamed>,
+    >,
     // Reading a tournament's events', in support/reading_tournament_events.rs: what the last
     // reading answered.
     pub events_read: Option<

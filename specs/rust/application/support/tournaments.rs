@@ -422,6 +422,15 @@ async fn has_created_the_tournament(world: &mut Accounts, address: String, name:
     world.created_tournament(created.id, &name);
 }
 
+// Each called "Tournament" and its number, counting from 1, as the scenario has said the next
+// tournament is to be, so that a list can be filled past the end of a page.
+#[given(expr = "{string} has created {int} tournaments")]
+async fn has_created_so_many(world: &mut Accounts, address: String, count: usize) {
+    for each in 1..=count {
+        has_created_the_tournament(world, address.clone(), format!("Tournament {each}")).await;
+    }
+}
+
 #[given(expr = "the tournament has been renamed {string}")]
 async fn renamed(world: &mut Accounts, name: String) {
     let changed = TournamentSaid {
