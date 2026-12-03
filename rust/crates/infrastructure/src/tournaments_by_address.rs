@@ -210,6 +210,26 @@ impl Projection<Event> for TournamentsByAddress {
 
 #[async_trait]
 impl TournamentAddresses for TournamentsByAddress {
+    async fn tournament_at(&self, address: &str) -> Result<Option<TournamentId>, Failure> {
+        let found: Option<String> = sqlx::query_scalar(
+            "select tournament_id from tournaments_by_address where address = $1",
+        )
+        .bind(address)
+        .fetch_optional(self.unit_of_work.connection()?.get())
+        .await?;
+        found
+            .map(|id| {
+                TournamentId::read(&id).map_err(|failure| -> Failure {
+                    format!(
+                        "The tournament at {address} is held as {id}, which is not a tournament's id: {}.",
+                        failure.code()
+                    )
+                    .into()
+                })
+            })
+            .transpose()
+    }
+
     async fn taken_in(
         &self,
         year: i64,

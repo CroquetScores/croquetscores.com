@@ -142,6 +142,7 @@ use croquetscores_application::operations::tournaments::delete_tournament::Delet
 use croquetscores_application::operations::tournaments::edit_manager_note::{
     EditManagerNoteHandler, EditManagerNoteValidator,
 };
+use croquetscores_application::operations::tournaments::events_of_tournament::EventsOfTournamentHandler;
 use croquetscores_application::operations::tournaments::manager_note_operations::{
     ManagerNoteHeading, TournamentManagerNotes,
 };
@@ -224,6 +225,7 @@ use croquetscores_infrastructure::old_site_password_hasher::OldSitePasswordHashe
 use croquetscores_infrastructure::postgres_emails_written::PostgresEmailsWritten;
 use croquetscores_infrastructure::postgres_handled_requests::PostgresHandledRequests;
 use croquetscores_infrastructure::postgres_server_log::PostgresServerLog;
+use croquetscores_infrastructure::postgres_tournament_events::PostgresTournamentEvents;
 use croquetscores_infrastructure::read_only_transaction_behaviour::ReadOnlyTransactionBehaviour;
 use croquetscores_infrastructure::signed_links::SignedLinks;
 use croquetscores_infrastructure::tournaments_by_website::TournamentsByWebsite;
@@ -1582,6 +1584,16 @@ async fn the_applications_tournaments(world: &mut Accounts) {
     mediator.add_query_behaviour(ReadOnlyTransactionBehaviour::new(Arc::clone(
         &postgres.kept.unit_of_work,
     )));
+    mediator
+        .handle_query(EventsOfTournamentHandler::new(
+            Arc::clone(&with.tournaments),
+            Arc::clone(&with.addresses),
+            Arc::clone(&with.accounts),
+            Arc::new(PostgresTournamentEvents::new(Arc::clone(
+                &postgres.kept.unit_of_work,
+            ))),
+        ))
+        .expect("registered");
     mediator
         .handle_query(ManagersOfTournamentHandler::new(
             Arc::clone(&with.tournaments),
