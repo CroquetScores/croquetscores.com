@@ -7,6 +7,7 @@
 use std::sync::Arc;
 
 use croquetscores_application::operations::commentaries::add_comment::AddComment;
+use croquetscores_application::operations::commentaries::delete_comment::DeleteComment;
 use croquetscores_application::operations::tournaments::start_commentary::StartCommentary;
 use croquetscores_application::operations::tournaments::tournament_for_readers::CommentaryListed;
 use croquetscores_domain::tournaments::commentary::{CommentId, Commentary, CommentaryId};
@@ -140,8 +141,7 @@ async fn has_added_the_comment(
     world.remember_comment(&text, id);
 }
 
-// Taken away through the commentary itself, since deleting a comment is not yet asked of the
-// application.
+// Sent as the scenario's own requests are, and not refused.
 #[given(expr = "{string} has deleted the comment {string} in {string} of {string}")]
 async fn has_deleted_the_comment(
     world: &mut Accounts,
@@ -154,10 +154,15 @@ async fn has_deleted_the_comment(
     let tournament = world.tournament_named(&name);
     let commentary = world.commentary_in(&tournament, &title).await;
     let comment = world.comment_saying(&text);
-    world
-        .commentaries_keeping()
-        .delete_comment_of(&commentary, &comment, &account, world.moment())
-        .await;
+    let command = DeleteComment::new(
+        account.value(),
+        tournament.value(),
+        commentary.value(),
+        comment.value(),
+        Some(world.moment()),
+    )
+    .expect("a deleting");
+    world.mediator().send(command).await.expect("deleted");
 }
 
 // What the commentary is afterwards ---------------------------------------------------------------

@@ -77,6 +77,7 @@ use croquetscores_application::operations::accounts::what_a_moving_link_is_worth
 use croquetscores_application::operations::commentaries::add_comment::{
     AddCommentHandler, AddCommentValidator,
 };
+use croquetscores_application::operations::commentaries::delete_comment::DeleteCommentHandler;
 use croquetscores_application::operations::commentaries::edit_comment::{
     EditCommentHandler, EditCommentValidator,
 };
@@ -117,7 +118,7 @@ use croquetscores_domain::accounts::value_objects::email_address::EmailAddress;
 use croquetscores_domain::events::Event;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::tournaments::commentary::{
-    CommentId, CommentariesTaken, Commentary, CommentaryId, CommentaryState,
+    CommentariesTaken, Commentary, CommentaryId, CommentaryState,
 };
 use croquetscores_domain::tournaments::tournament::{Tournament, TournamentId, TournamentState};
 use croquetscores_infrastructure::accounts_by_email_address::AccountsByEmailAddress;
@@ -428,30 +429,6 @@ impl KeepsCommentaries for PostgresAccounts {
             .request(|| async { store.get_events(id.value()).await })
             .await
             .expect("its events")
-    }
-
-    async fn delete_comment_of(
-        &self,
-        commentary: &CommentaryId,
-        comment: &CommentId,
-        by: &AccountId,
-        at: ReadOnlyDate,
-    ) {
-        let commentaries = Self::commentaries(self.projecting());
-        self.kept
-            .request(|| async {
-                let mut found = commentaries
-                    .load(commentary)
-                    .await?
-                    .expect("a commentary to take a comment from");
-                found
-                    .delete_comment(comment, by, at)
-                    .map_err(|failure| failure.code())?;
-                commentaries.save(&mut found).await?;
-                Ok(())
-            })
-            .await
-            .expect("a comment taken away");
     }
 }
 
@@ -1268,6 +1245,13 @@ async fn the_applications_tournaments(world: &mut Accounts) {
         .expect("registered");
     mediator
         .handle_command(AddCommentHandler::new(
+            Arc::clone(&with.tournaments),
+            Arc::clone(&with.accounts),
+            PostgresAccounts::commentaries(postgres.projecting()),
+        ))
+        .expect("registered");
+    mediator
+        .handle_command(DeleteCommentHandler::new(
             Arc::clone(&with.tournaments),
             Arc::clone(&with.accounts),
             PostgresAccounts::commentaries(postgres.projecting()),

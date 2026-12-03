@@ -250,6 +250,11 @@ path = "../../../specs/rust/application/operations/commentaries/add_comment.step
 harness = false
 
 [[test]]
+name = "delete_comment"
+path = "../../../specs/rust/application/operations/commentaries/delete_comment.steps.rs"
+harness = false
+
+[[test]]
 name = "edit_comment"
 path = "../../../specs/rust/application/operations/commentaries/edit_comment.steps.rs"
 harness = false
