@@ -535,6 +535,11 @@ path = "../../../specs/rust/application/operations/tournaments/remove_manager.st
 harness = false
 
 [[test]]
+name = "remove_notable_status"
+path = "../../../specs/rust/application/operations/tournaments/remove_notable_status.steps.rs"
+harness = false
+
+[[test]]
 name = "remove_scorer"
 path = "../../../specs/rust/application/operations/tournaments/remove_scorer.steps.rs"
 harness = false
