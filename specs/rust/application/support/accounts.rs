@@ -17,9 +17,11 @@ use croquetscores_application::failure::Failure;
 use croquetscores_application::links::Links;
 use croquetscores_application::mediator::Mediator;
 use croquetscores_application::operations::world_rankings::importing_world_ranking_players::ImportReport;
+use croquetscores_application::operations::world_rankings::tournaments_in_unlisted_countries::TournamentInUnlistedCountry;
 use croquetscores_application::operations::world_rankings::world_ranking_players_matching::PlayersMatching;
 use croquetscores_application::password_hasher::PasswordHasher;
 use croquetscores_application::validation_behaviour::ValidationBehaviour;
+use croquetscores_application::world_ranking_countries::WorldRankingCountries;
 use croquetscores_application::world_ranking_lists::{
     ListedPlayer, WorldRankingLists, WorldRankingSport,
 };
@@ -338,6 +340,30 @@ pub struct WorldRankings {
     pub reading_broken: Arc<AtomicBool>,
     // What the last finding of the players a name may be answered.
     pub matched: Option<PlayersMatching>,
+    // The countries the lists of events name, as the scenario says they do, and what the last
+    // listing of the tournaments in countries they do not name answered.
+    pub listed_countries: Arc<ListedCountries>,
+    pub unlisted: Option<Vec<TournamentInUnlistedCountry>>,
+}
+
+// The countries each sport's list of events names, which is nothing until a scenario says
+// otherwise. The reading of the files they come from is the infrastructure's
+// (file_world_ranking_countries.feature).
+#[derive(Debug, Default)]
+pub struct ListedCountries {
+    pub named:
+        Mutex<std::collections::HashMap<WorldRankingSport, std::collections::HashSet<String>>>,
+}
+
+impl WorldRankingCountries for ListedCountries {
+    fn countries_of(&self, sport: WorldRankingSport) -> std::collections::HashSet<String> {
+        self.named
+            .lock()
+            .expect("the countries named")
+            .get(&sport)
+            .cloned()
+            .unwrap_or_default()
+    }
 }
 
 // A breached password check that knows what the scenario tells it, and remembers what it was asked,
