@@ -250,14 +250,3 @@ async fn is_not_that_account(world: &mut Accounts, address: String) {
         "{address} is still the account that moved away from it."
     );
 }
-
-#[then(expr = "the email {string} is not queued for {string}")]
-async fn is_not_queued_for(world: &mut Accounts, kind: String, to: String) {
-    let emails = world.emails().await;
-    assert!(
-        !emails
-            .iter()
-            .any(|email| email.kind == kind && email.to.as_deref() == Some(to.as_str())),
-        "It is queued: {emails:?}"
-    );
-}

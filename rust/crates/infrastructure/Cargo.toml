@@ -35,6 +35,11 @@ path = "../../../specs/rust/infrastructure/accounts_by_role.steps.rs"
 harness = false
 
 [[test]]
+name = "tournaments_by_address"
+path = "../../../specs/rust/infrastructure/tournaments_by_address.steps.rs"
+harness = false
+
+[[test]]
 name = "accounts_by_google_account"
 path = "../../../specs/rust/infrastructure/accounts_by_google_account.steps.rs"
 harness = false
@@ -207,6 +212,11 @@ harness = false
 [[test]]
 name = "report_unreachable_service"
 path = "../../../specs/rust/application/operations/accounts/report_unreachable_service.steps.rs"
+harness = false
+
+[[test]]
+name = "create_tournament"
+path = "../../../specs/rust/application/operations/tournaments/create_tournament.steps.rs"
 harness = false
 
 [[test]]
