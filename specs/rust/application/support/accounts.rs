@@ -319,6 +319,11 @@ pub struct Tournaments {
             croquetscores_application::operations::tournaments::scorers_of_tournament::ListedScorer,
         >,
     >,
+    // Adding players', in support/adding_players.rs: what the next player added is to be, where the
+    // scenario said, and the id the last adding answered with.
+    pub player_said: croquetscores_application::operations::tournaments::add_player::PlayerRequest,
+    pub player_name_said: Option<String>,
+    pub player_added: Option<croquetscores_domain::tournaments::tournament_player::TournamentPlayerId>,
     // The application's games, in support/asking_games.rs: what is asked of them, each asking a
     // request of its own; the competition, the team and the game the scenario last added or looked
     // at; what the next test is to be; and what the last asking answered.
