@@ -98,6 +98,14 @@ async fn is_a_block(world: &mut Accounts, name: String) {
     ));
 }
 
+#[then(expr = "the tournament's competition {string} is a Swiss")]
+async fn is_a_swiss(world: &mut Accounts, name: String) {
+    assert!(matches!(
+        world.competition_called(&name).await.shape,
+        CompetitionShape::Swiss { .. }
+    ));
+}
+
 #[then(expr = "the tournament's competition {string} is the best of {int}")]
 async fn is_the_best_of(world: &mut Accounts, name: String, games: u64) {
     let best_of = match world.competition_called(&name).await.shape {

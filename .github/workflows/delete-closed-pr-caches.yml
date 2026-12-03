@@ -1,0 +1,69 @@
+name: Delete closed pull request caches
+
+# A cache saved by a pull request's run can be read by that pull request and no
+# other (see rust.yml), so once it is closed its caches are only taking up the
+# room the repository is allowed for them.
+#
+# Every closed pull request's caches are deleted, and not only those of the one
+# that has just closed. A run still going when its pull request is merged saves
+# its cache afterwards, and the next close is what takes that one.
+on:
+  # Not pull_request_target: nothing here needs it. A pull request from a fork
+  # is given a token that cannot delete, so its close is passed over, and the
+  # next one from this repository takes its caches too.
+  pull_request:
+    types: [closed]
+  workflow_dispatch:
+
+# One at a time, so that two closing together do not both set about deleting the
+# same caches.
+concurrency:
+  group: delete-closed-pr-caches
+
+jobs:
+  delete-caches:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+
+    runs-on: ubuntu-24.04
+
+    timeout-minutes: 5
+
+    # Deleting a cache, and asking whether a pull request is closed.
+    permissions:
+      actions: write
+      pull-requests: read
+
+    steps:
+      # Nothing is checked out: it is all asked of the API.
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+        shell: bash
+        run: |
+          # Listed in full before any is deleted, since deleting while paging
+          # moves the later ones up past a page already read.
+          caches=$(gh api --paginate "repos/$REPOSITORY/actions/caches?per_page=100" \
+            --jq '.actions_caches[] | "\(.id) \(.ref)"')
+
+          failed=0
+          while read -r id ref; do
+            # A cache of a branch, such as main's, is not a pull request's.
+            [[ $ref =~ ^refs/pull/([0-9]+)/merge$ ]] || continue
+            number=${BASH_REMATCH[1]}
+
+            state=$(gh api "repos/$REPOSITORY/pulls/$number" --jq .state)
+            [[ $state == closed ]] || continue
+
+            # One that has gone since it was listed, to GitHub making room or to
+            # somebody's hand, is what was wanted. Any other failure fails the
+            # run, once the rest have been tried.
+            if error=$(gh api --silent -X DELETE "repos/$REPOSITORY/actions/caches/$id" 2>&1); then
+              echo "Deleted cache $id of #$number"
+            elif [[ $error == *"HTTP 404"* ]]; then
+              echo "Cache $id of #$number had already gone"
+            else
+              echo "::error::Cache $id of #$number was not deleted: $error"
+              failed=1
+            fi
+          done <<< "$caches"
+          exit "$failed"

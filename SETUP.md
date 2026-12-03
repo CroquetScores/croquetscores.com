@@ -827,6 +827,8 @@ Which of the two sites a pull request is checked against is one word in `.github
 
 `.github/workflows/rust.yml` is the third. It checks the Rust port (rustfmt, clippy with warnings refused, and the scenarios under `specs/rust/`): on every pull request while the target is `rust`, and while it is `typescript` on one that changes `rust/`, `specs/rust/` or the workflow itself, so that a change to the port does not wait on the eight shards and a change to the site alone does not wait on a Rust build. It is not one of the checks a pull request must pass; since it is skipped by a condition on its job and not by a filter on its trigger it could be made one. The migrations are not among its paths until a job reads the tables.
 
+`.github/workflows/delete-closed-pr-caches.yml` runs when a pull request is closed, merged or not, and on request. It deletes the caches of every closed pull request, which no other run can read.
+
 Nothing is kept of a run but what GitHub shows of it: a failing scenario is read off the log of the shard it failed in, and run again locally.
 
 CI brings up the same `compose.yaml` a developer does, rather than declaring a `services:` block. A second description of the database is a second thing to keep in step.

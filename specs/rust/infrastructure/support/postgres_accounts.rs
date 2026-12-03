@@ -104,6 +104,9 @@ use croquetscores_application::operations::tournaments::add_players::{
 use croquetscores_application::operations::tournaments::add_scorer::{
     AddScorerHandler, AddScorerValidator,
 };
+use croquetscores_application::operations::tournaments::add_swiss::{
+    AddSwissHandler, AddSwissValidator,
+};
 use croquetscores_application::operations::tournaments::add_team::{
     AddTeamHandler, AddTeamValidator,
 };
@@ -160,6 +163,9 @@ use croquetscores_application::operations::tournaments::tournament_for_readers::
 use croquetscores_application::operations::tournaments::tournament_operations::TournamentsWith;
 use croquetscores_application::operations::tournaments::update_block::{
     UpdateBlockHandler, UpdateBlockValidator,
+};
+use croquetscores_application::operations::tournaments::update_swiss::{
+    UpdateSwissHandler, UpdateSwissValidator,
 };
 use croquetscores_application::operations::tournaments::update_team::{
     UpdateTeamHandler, UpdateTeamValidator,
@@ -1406,6 +1412,13 @@ async fn the_applications_tournaments(world: &mut Accounts) {
         ))
         .expect("registered");
     mediator
+        .handle_command(UpdateSwissHandler::new(
+            Arc::clone(&with.tournaments),
+            Arc::clone(&with.accounts),
+            Arc::clone(&games),
+        ))
+        .expect("registered");
+    mediator
         .handle_query(PlayersOfTeamHandler::new(
             Arc::clone(&with.tournaments),
             Arc::clone(&with.accounts),
@@ -1462,6 +1475,12 @@ async fn the_applications_tournaments(world: &mut Accounts) {
         .expect("registered");
     mediator
         .handle_command(AddBlockHandler::new(
+            Arc::clone(&with.tournaments),
+            Arc::clone(&with.accounts),
+        ))
+        .expect("registered");
+    mediator
+        .handle_command(AddSwissHandler::new(
             Arc::clone(&with.tournaments),
             Arc::clone(&with.accounts),
         ))
@@ -1669,6 +1688,12 @@ async fn the_applications_tournaments(world: &mut Accounts) {
         .expect("registered");
     validating
         .register_command(UpdateBlockValidator)
+        .expect("registered");
+    validating
+        .register_command(AddSwissValidator)
+        .expect("registered");
+    validating
+        .register_command(UpdateSwissValidator)
         .expect("registered");
     validating
         .register_command(AddScorerValidator)
