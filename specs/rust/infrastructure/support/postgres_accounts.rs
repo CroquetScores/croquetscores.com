@@ -1,6 +1,7 @@
-// What stands behind the application's features about accounts: the accounts kept in Postgres, on a
-// database of the scenario's own (infrastructure/support/kept_accounts.rs), and each part of the
-// application, stood up over them as the site stands it up, with what the scenarios ask of it put
+// What stands behind the application's features about accounts and tournaments: the accounts and
+// tournaments kept in Postgres, on a database of the scenario's own
+// (infrastructure/support/kept_accounts.rs), and each part of the application, stood up over them
+// as the site stands it up, with what the scenarios ask of it put
 // around what it is given. The world and the steps are the application's
 // (specs/rust/application/support/accounts.rs and those beside it), which ask what keeps the
 // accounts through `KeepsAccounts` and send what they ask through the mediator put together here.
@@ -77,6 +78,10 @@ use croquetscores_application::operations::emergency::ask_for_emergency_access::
 use croquetscores_application::operations::emergency::when_emergency_access_may_be_asked_again::WhenEmergencyAccessMayBeAskedAgainHandler;
 use croquetscores_application::operations::logs::log_entries::LogEntriesHandler;
 use croquetscores_application::operations::logs::prune_log::PruneLogHandler;
+use croquetscores_application::operations::tournaments::create_tournament::{
+    CreateTournamentHandler, CreateTournamentValidator, CreatingWith,
+};
+use croquetscores_application::operations::tournaments::tournament_operations::TournamentAddresses as _;
 use croquetscores_application::password_hasher::{PasswordCheck, PasswordHasher};
 use croquetscores_application::projecting_event_store::ProjectingEventStore;
 use croquetscores_application::transactions::Transactions;
@@ -85,6 +90,8 @@ use croquetscores_domain::accounts::account::{Account, AccountId, AccountState};
 use croquetscores_domain::accounts::value_objects::email_address::EmailAddress;
 use croquetscores_domain::events::Event;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
+use croquetscores_domain::tournaments::tournament::{Tournament, TournamentId, TournamentState};
+use croquetscores_domain::tournaments::value_objects::sport::Sport;
 use croquetscores_infrastructure::accounts_by_email_address::AccountsByEmailAddress;
 use croquetscores_infrastructure::argon2_password_hasher::Argon2PasswordHasher;
 use croquetscores_infrastructure::argon2id::Argon2id;
@@ -101,8 +108,8 @@ use cucumber::given;
 use serde_json::Value;
 
 use crate::accounts::{
-    Accounts, GoogleFinding, KeepsAccounts, Pairing, SeenEmail, WhileChecking, done_meanwhile,
-    wait_for_the_other,
+    Accounts, GoogleFinding, KeepsAccounts, KeepsTournaments, Pairing, SeenEmail, WhileChecking,
+    done_meanwhile, wait_for_the_other,
 };
 use crate::database::ScenarioDatabase;
 use crate::kept_accounts::{KeptAccounts, Store, a_key};
@@ -171,6 +178,17 @@ impl PostgresAccounts {
         ))
     }
 
+    fn tournaments<E: EventStore<Event = Event>>(
+        store: E,
+    ) -> Arc<AggregateRepository<TournamentState, E>> {
+        Arc::new(AggregateRepository::new(
+            store,
+            |id: TournamentId, events: &[Event]| {
+                Tournament::from_stream(id, events).map_err(|failure| failure.code().into())
+            },
+        ))
+    }
+
     fn projecting(&self) -> Arc<ProjectingEventStore<Store>> {
         Arc::clone(&self.kept.keeping.projecting)
     }
@@ -232,6 +250,7 @@ impl KeepsAccounts for PostgresAccounts {
             .into_iter()
             .map(|email| SeenEmail {
                 kind: email.kind,
+                language: email.language,
                 to: email.to,
                 link: email.link,
                 link_works_until: email.link_works_until,
@@ -303,6 +322,58 @@ impl KeepsAccounts for PostgresAccounts {
     }
 }
 
+#[async_trait]
+impl KeepsTournaments for PostgresAccounts {
+    async fn append_tournament(
+        &self,
+        id: &TournamentId,
+        expected: u64,
+        events: &[Event],
+    ) -> Result<(), Failure> {
+        let projecting = self.projecting();
+        self.kept
+            .request(|| async { projecting.append_events(id.value(), expected, events).await })
+            .await
+    }
+
+    async fn tournament(&self, id: &TournamentId) -> Option<Tournament> {
+        let events = self.tournament_events(id).await;
+        (!events.is_empty())
+            .then(|| Tournament::from_stream(id.clone(), &events).expect("a tournament"))
+    }
+
+    async fn tournament_events(&self, id: &TournamentId) -> Vec<Event> {
+        let store = Arc::clone(&self.kept.keeping.store);
+        self.kept
+            .request(|| async { store.get_events(id.value()).await })
+            .await
+            .expect("its events")
+    }
+
+    async fn tournaments_kept(&self) -> usize {
+        let kept: i64 = sqlx::query_scalar(
+            "select count(distinct stream_id) from events where stream_id like 'tournament/%'",
+        )
+        .fetch_one(&mut self.kept.database.connect().await)
+        .await
+        .expect("counted");
+        usize::try_from(kept).expect("a count")
+    }
+
+    async fn taken_from(
+        &self,
+        year: i64,
+        sport: Sport,
+        tournament: &TournamentId,
+    ) -> std::collections::HashSet<String> {
+        let addresses = Arc::clone(&self.kept.tournament_addresses);
+        self.kept
+            .request(|| async { addresses.taken_in(year, sport, tournament).await })
+            .await
+            .expect("looked for")
+    }
+}
+
 // What keeps the scenario's accounts, made the first time anything stood up asks, with the site's
 // links beside it, so that what one part makes and another reads are signed with the one key.
 async fn stood_up(world: &mut Accounts) -> Arc<PostgresAccounts> {
@@ -313,6 +384,8 @@ async fn stood_up(world: &mut Accounts) -> Arc<PostgresAccounts> {
             signing_in: tokio::sync::OnceCell::new(),
         });
         world.keeping = Some(Opaque(Arc::clone(&postgres) as Arc<dyn KeepsAccounts>));
+        world.tournaments.keeping =
+            Some(Opaque(Arc::clone(&postgres) as Arc<dyn KeepsTournaments>));
         world.links = Some(Opaque(Arc::new(SignedLinks::new(&a_key()))));
         world.behind.put(Arc::clone(&postgres));
     }
@@ -996,4 +1069,24 @@ async fn the_contacts_are_at(world: &mut Accounts, first: String, second: String
 #[given(expr = "no emergency contacts are set")]
 async fn no_contacts(world: &mut Accounts) {
     asking_the(world, Vec::new()).await;
+}
+
+// What is done to tournaments, over the tournaments and the accounts that run them, with every
+// address a tournament has been found at, and the administrator told of what they would want to
+// know of at "administrator@example.com".
+#[given(expr = "the application's tournaments")]
+async fn the_applications_tournaments(world: &mut Accounts) {
+    let postgres = stood_up(world).await;
+    let creating = CreateTournamentHandler::new(CreatingWith {
+        tournaments: PostgresAccounts::tournaments(postgres.projecting()),
+        accounts: PostgresAccounts::accounts(postgres.projecting()),
+        addresses: Arc::clone(&postgres.kept.tournament_addresses) as _,
+        queue: Arc::clone(&postgres.kept.keeping.queue) as _,
+        administrator_email_address: "administrator@example.com".to_owned(),
+    });
+    let mediator = a_mediator(world, &postgres);
+    mediator.handle_command(creating).expect("registered");
+    validation(world, "creating a tournament")
+        .register_command(CreateTournamentValidator)
+        .expect("registered");
 }

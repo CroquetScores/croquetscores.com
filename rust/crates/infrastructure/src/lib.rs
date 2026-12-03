@@ -24,5 +24,6 @@ pub mod postgres_server_log;
 pub mod read_only_transaction_behaviour;
 pub mod signed_links;
 pub mod site_events;
+pub mod tournaments_by_address;
 pub mod transaction_behaviour;
 pub mod unit_of_work;

@@ -1,9 +1,10 @@
-// The world of the application's features about accounts, and the steps they share. What keeps the
-// accounts, and what stands each part of the application up over it, is for the infrastructure's
-// steps to say (specs/rust/infrastructure/support/postgres_accounts.rs), since the features are
-// written for any store and these steps may name none: they keep, read back and look for accounts
-// through `KeepsAccounts`, and send what they ask through the mediator the infrastructure's steps
-// put together. Included by the steps of every feature of the application about accounts.
+// The world of the application's features about accounts, and about tournaments, which are run by
+// accounts, and the steps they share. What keeps the accounts, and what stands each part of the
+// application up over it, is for the infrastructure's steps to say
+// (specs/rust/infrastructure/support/postgres_accounts.rs), since the features are written for any
+// store and these steps may name none: they keep, read back and look for accounts through
+// `KeepsAccounts`, and send what they ask through the mediator the infrastructure's steps put
+// together. Included by the steps of every feature of the application about accounts.
 use std::fmt;
 use std::sync::atomic::AtomicBool;
 use std::sync::{Arc, Mutex};
@@ -23,6 +24,8 @@ use croquetscores_domain::accounts::value_objects::role::Role;
 use croquetscores_domain::events::Event;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::refused::Refused;
+use croquetscores_domain::tournaments::tournament::{Tournament, TournamentId};
+use croquetscores_domain::tournaments::value_objects::sport::Sport;
 use cucumber::{World, given, then, when};
 use serde_json::Value;
 
@@ -55,6 +58,8 @@ pub fn code_of(failure: &Failure) -> String {
 #[derive(Debug, Clone)]
 pub struct SeenEmail {
     pub kind: String,
+    // The language it is to be written in.
+    pub language: String,
     // Its address, or nothing where it cannot be opened.
     pub to: Option<String>,
     // The link it carries, where it carries one and can be opened.
@@ -128,6 +133,79 @@ pub trait KeepsAccounts: Send + Sync {
 
     // What every entry kept in the server's log says, in no order.
     async fn log_messages(&self) -> Vec<String>;
+}
+
+// What keeps the tournaments, beside the accounts, as the scenarios ask it: each asking is a
+// request of its own, as a command's would be.
+#[async_trait]
+pub trait KeepsTournaments: Send + Sync {
+    // Appends `events` to the tournament's stream, which is expected to be at `expected`, as a
+    // command would, so that what finds tournaments by their address is told of them.
+    async fn append_tournament(
+        &self,
+        id: &TournamentId,
+        expected: u64,
+        events: &[Event],
+    ) -> Result<(), Failure>;
+
+    // The tournament, as a command would load it, or nothing where nothing is kept of it.
+    async fn tournament(&self, id: &TournamentId) -> Option<Tournament>;
+
+    // Every event kept of the tournament, in the order it was kept.
+    async fn tournament_events(&self, id: &TournamentId) -> Vec<Event>;
+
+    // How many tournaments are kept.
+    async fn tournaments_kept(&self) -> usize;
+
+    // Every address in `year` and `sport` that a tournament other than `tournament` has been found
+    // at.
+    async fn taken_from(
+        &self,
+        year: i64,
+        sport: Sport,
+        tournament: &TournamentId,
+    ) -> std::collections::HashSet<String>;
+}
+
+// What the scenario says the next tournament is to be, or an update is to make it, where it said.
+// What it leaves unsaid is a tournament that is well made (support/tournaments.rs).
+#[derive(Debug, Default, Clone)]
+pub struct TournamentSaid {
+    pub name: Option<String>,
+    pub starts: Option<String>,
+    pub finishes: Option<String>,
+    pub format: Option<String>,
+    pub sport: Option<String>,
+    pub country: Option<String>,
+    pub region: Option<String>,
+    pub level_tests_drawn: Option<bool>,
+    pub national: Option<bool>,
+    pub international: Option<bool>,
+}
+
+// Tournaments', in support/tournaments.rs and beside it.
+#[derive(Debug, Default)]
+pub struct Tournaments {
+    // What keeps them.
+    pub keeping: Option<Opaque<Arc<dyn KeepsTournaments>>>,
+    // Every tournament the scenario has created, in order, and the first by each name, since a
+    // scenario names a tournament by what it is called.
+    pub created: Vec<TournamentId>,
+    pub by_name: Vec<(String, TournamentId)>,
+    // The tournament the scenario is looking at: the last one created or asked about.
+    pub looking: Option<TournamentId>,
+    // How many events the tournament looked at had before the request the scenario is about.
+    pub events_before: usize,
+    // What the next tournament created is to be, where the scenario said; the website the request
+    // came to; and what it says of a value, as typed, where the scenario says something no other
+    // step could make.
+    pub creating: TournamentSaid,
+    pub website: Option<String>,
+    pub says: std::collections::BTreeMap<String, String>,
+    // What the last creating answered.
+    pub answer: Option<
+        croquetscores_application::operations::tournaments::create_tournament::CreatedTournament,
+    >,
 }
 
 // A breached password check that knows what the scenario tells it, and remembers what it was asked,
@@ -383,6 +461,8 @@ pub struct Accounts {
     // Nothing until it was asked; then the moment the account may ask again, or nothing again where
     // it may ask now.
     pub may_ask_again: Option<Option<ReadOnlyDate>>,
+    // Tournaments', in support/tournaments.rs and beside it.
+    pub tournaments: Tournaments,
 }
 
 impl Accounts {
@@ -657,6 +737,17 @@ async fn the_email_is_queued(world: &mut Accounts, kind: String, to: String) {
             .iter()
             .any(|email| email.kind == kind && email.to.as_deref() == Some(to.as_str())),
         "It is not queued: {emails:?}"
+    );
+}
+
+#[then(expr = "the email {string} is not queued for {string}")]
+async fn is_not_queued_for(world: &mut Accounts, kind: String, to: String) {
+    let emails = world.emails().await;
+    assert!(
+        !emails
+            .iter()
+            .any(|email| email.kind == kind && email.to.as_deref() == Some(to.as_str())),
+        "It is queued: {emails:?}"
     );
 }
 

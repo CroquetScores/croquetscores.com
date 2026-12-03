@@ -1,11 +1,12 @@
 // What keeps accounts in Postgres, on a database of the scenario's own: each account's key, the
 // event store sealing account events with it, the read models finding accounts by their address, by
-// their Google account, by the roles they hold and by the keys that work, which appending through
-// the projecting store tells, and the email queue, with a writer and a sender that remember what
-// they were given. Made over one site's key, and made again when a scenario changes it. Shared by
-// the world of what keeps accounts (infrastructure/support/accounts.rs) and by what stands the
-// application's parts up over it for the application's features
-// (infrastructure/support/postgres_accounts.rs). Included by the steps of both.
+// their Google account, by the roles they hold and by the keys that work, and tournaments by the
+// addresses they have been found at, which appending through the projecting store tells, and the
+// email queue, with a writer and a sender that remember what they were given. Made over one site's
+// key, and made again when a scenario changes it. Shared by the world of what keeps accounts
+// (infrastructure/support/accounts.rs) and by what stands the application's parts up over it for
+// the application's features (infrastructure/support/postgres_accounts.rs). Included by the steps
+// of both.
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
@@ -31,6 +32,7 @@ use croquetscores_infrastructure::keyed_email_address_hasher::KeyedEmailAddressH
 use croquetscores_infrastructure::postgres_email_queue::{PostgresEmailQueue, QueuedEmail};
 use croquetscores_infrastructure::postgres_event_store::PostgresEventStore;
 use croquetscores_infrastructure::site_events::SiteEvents;
+use croquetscores_infrastructure::tournaments_by_address::TournamentsByAddress;
 use croquetscores_infrastructure::unit_of_work::UnitOfWork;
 use serde_json::Value;
 use sqlx::Row;
@@ -152,6 +154,21 @@ impl Projection<Event> for SharedKeys {
     }
 }
 
+// The tournaments by their addresses, shared the same way.
+struct SharedTournamentAddresses(Arc<TournamentsByAddress>);
+
+#[async_trait]
+impl Projection<Event> for SharedTournamentAddresses {
+    async fn project(
+        &self,
+        stream: &str,
+        first_event: u64,
+        events: &[Event],
+    ) -> Result<(), Failure> {
+        self.0.project(stream, first_event, events).await
+    }
+}
+
 pub type Store = PostgresEventStore<SiteEvents>;
 
 // Everything that keeps accounts, made over one site's key. Made again when a scenario changes it.
@@ -171,6 +188,7 @@ pub struct KeptAccounts {
     pub by_google: Arc<AccountsByGoogleAccount>,
     pub by_role: Arc<AccountsByRole>,
     pub by_api_key: Arc<AccountsByApiKey>,
+    pub tournament_addresses: Arc<TournamentsByAddress>,
     pub keeping: Keeping,
     pub writer: Arc<RecordingWriter>,
     pub sender: Arc<RecordingSender>,
@@ -196,10 +214,17 @@ impl KeptAccounts {
         ));
         let by_role = Arc::new(AccountsByRole::new(Arc::clone(&unit_of_work)));
         let by_api_key = Arc::new(AccountsByApiKey::new(Arc::clone(&unit_of_work)));
+        let tournament_addresses = Arc::new(TournamentsByAddress::new(Arc::clone(&unit_of_work)));
         let keeping = Self::keeping(
             &a_key(),
             &unit_of_work,
-            Self::projections(&by_address, &by_google, &by_role, &by_api_key),
+            Self::projections(
+                &by_address,
+                &by_google,
+                &by_role,
+                &by_api_key,
+                &tournament_addresses,
+            ),
             &writer,
             &sender,
         );
@@ -211,6 +236,7 @@ impl KeptAccounts {
             by_google,
             by_role,
             by_api_key,
+            tournament_addresses,
             keeping,
             writer,
             sender,
@@ -228,6 +254,7 @@ impl KeptAccounts {
                 &self.by_google,
                 &self.by_role,
                 &self.by_api_key,
+                &self.tournament_addresses,
             ),
             &self.writer,
             &self.sender,
@@ -240,12 +267,14 @@ impl KeptAccounts {
         by_google: &Arc<AccountsByGoogleAccount>,
         by_role: &Arc<AccountsByRole>,
         by_api_key: &Arc<AccountsByApiKey>,
+        tournament_addresses: &Arc<TournamentsByAddress>,
     ) -> Vec<Box<dyn Projection<Event>>> {
         vec![
             Box::new(Shared(Arc::clone(by_address))),
             Box::new(SharedGoogle(Arc::clone(by_google))),
             Box::new(SharedRoles(Arc::clone(by_role))),
             Box::new(SharedKeys(Arc::clone(by_api_key))),
+            Box::new(SharedTournamentAddresses(Arc::clone(tournament_addresses))),
         ]
     }
 

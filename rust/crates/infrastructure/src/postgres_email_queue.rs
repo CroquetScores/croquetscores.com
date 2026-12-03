@@ -43,6 +43,8 @@ fn wait_after(tries: i32) -> i64 {
 pub struct QueuedEmail {
     /// Its kind.
     pub kind: String,
+    /// The language it is to be written in.
+    pub language: String,
     /// Its address, or nothing where it cannot be opened.
     pub to: Option<String>,
     /// The link it carries, where it carries one and can be opened.
@@ -175,6 +177,7 @@ impl PostgresEmailQueue {
             };
             emails.push(QueuedEmail {
                 kind: row.try_get("kind")?,
+                language: row.try_get("language")?,
                 to: sealed.as_ref().map(|sealed| sealed.to.clone()),
                 link: sealed
                     .as_ref()
