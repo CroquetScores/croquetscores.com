@@ -74,6 +74,7 @@ use croquetscores_application::operations::accounts::sign_in_with_google::{
 use croquetscores_application::operations::accounts::what_a_confirmation_link_is_worth::WhatAConfirmationLinkIsWorthHandler;
 use croquetscores_application::operations::accounts::what_a_moving_link_is_worth::WhatAMovingLinkIsWorthHandler;
 use croquetscores_application::operations::logs::log_entries::LogEntriesHandler;
+use croquetscores_application::operations::logs::prune_log::PruneLogHandler;
 use croquetscores_application::password_hasher::{PasswordCheck, PasswordHasher};
 use croquetscores_application::projecting_event_store::ProjectingEventStore;
 use croquetscores_application::transactions::Transactions;
@@ -285,6 +286,10 @@ impl KeepsAccounts for PostgresAccounts {
         reference: Option<&str>,
     ) {
         server_log_rows::keep_line(&self.kept.database, at, message, severity, reference).await;
+    }
+
+    async fn log_messages(&self) -> Vec<String> {
+        server_log_rows::messages_kept(&self.kept.database).await
     }
 
     async fn lose_the_events(&self) {
@@ -932,7 +937,7 @@ async fn the_administrator_is_at(world: &mut Accounts, address: String) {
         .expect("registered");
 }
 
-// Reading the server's log, over the accounts that say who is an administrator and the log kept in
+// Reading and pruning the server's log, over the accounts that say who is an administrator and the log kept in
 // the scenario's database, asked in a read-only transaction, as every query is. What is in the log
 // is put there by the scenario's own steps, as the logger's stream would have written it.
 #[given(expr = "the application's server log")]
@@ -942,7 +947,9 @@ async fn the_applications_server_log(world: &mut Accounts) {
     let log = Arc::new(PostgresServerLog::new(Arc::clone(
         &postgres.kept.unit_of_work,
     )));
+    let pruning = PruneLogHandler::new(Arc::clone(&accounts), Arc::clone(&log) as _);
     let mediator = a_mediator(world, &postgres);
+    mediator.handle_command(pruning).expect("registered");
     mediator.add_query_behaviour(ReadOnlyTransactionBehaviour::new(Arc::clone(
         &postgres.kept.unit_of_work,
     )));

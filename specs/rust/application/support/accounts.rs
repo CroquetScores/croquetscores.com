@@ -123,6 +123,9 @@ pub trait KeepsAccounts: Send + Sync {
         severity: Option<&str>,
         reference: Option<&str>,
     );
+
+    // What every entry kept in the server's log says, in no order.
+    async fn log_messages(&self) -> Vec<String>;
 }
 
 // A breached password check that knows what the scenario tells it, and remembers what it was asked,
@@ -351,6 +354,8 @@ pub struct Accounts {
     pub keys_listed: Option<Vec<croquetscores_application::operations::accounts::api_keys_of_account::ApiKeyShown>>,
     // Reading the log's, in support/reading_the_log.rs: the entries the last reading answered.
     pub log_read: Option<Vec<croquetscores_application::server_log::LogEntry>>,
+    // Pruning the log's, in support/pruning_the_log.rs: how many entries the last pruning removed.
+    pub log_removed: Option<u64>,
     // Knowing who a key belongs to's, in support/identifying_api_keys.rs: what presenting the
     // last key answered, and the limits that key is to be changed to.
     pub identified: Option<

@@ -1,5 +1,5 @@
 @postgres
-Feature: The server's log, read from the database by an administrator
+Feature: The server's log, read and removed from the database by an administrator
 
   The server writes a log, and a copy of it is kept in the database so that an
   administrator can read it at /admin/administrator/logs (`logs.feature`)
@@ -9,8 +9,9 @@ Feature: The server's log, read from the database by an administrator
   page. The severities are the ones the log writes in: Trace, Debug, Info,
   Warn, Error and Fatal, in that order, each more severe than the one before.
 
-  This holds the Rust port's reading of the log to what the TypeScript site's
-  does (`PostgresServerLog.feature`). What writes the log, and the removal of
+  This holds the Rust port's reading of the log, and its removal of entries on
+  request (`prune_log.feature`), to what the TypeScript site's do
+  (`PostgresServerLog.feature`). What writes the log, and the removal of
   what is seven days old as lines are written, is not here: the server's logger
   does it, and the Rust port has no logger yet.
 
@@ -127,3 +128,22 @@ Feature: The server's log, read from the database by an administrator
       And an entry written at "2026-10-09T09:01:00Z" saying "Payment refused" at the severity Error
       When the entries are looked up for "refused" from the severity Warn
       Then 1 entry is read
+
+  Rule: Entries older than a moment are removed on request
+
+    Scenario: An entry older than the moment is removed
+      Given an entry written at "2026-10-09T08:00:00Z" saying "Old"
+      When the entries older than "2026-10-09T09:00:00Z" are removed
+      Then no entry says "Old"
+
+    Scenario: An entry newer than the moment is kept
+      Given an entry written at "2026-10-09T09:30:00Z" saying "Recent"
+      When the entries older than "2026-10-09T09:00:00Z" are removed
+      Then an entry says "Recent"
+
+    Scenario: The number removed is counted
+      Given an entry written at "2026-10-09T08:00:00Z" saying "Old"
+      And an entry written at "2026-10-09T08:30:00Z" saying "Older"
+      And an entry written at "2026-10-09T09:30:00Z" saying "Recent"
+      When the entries older than "2026-10-09T09:00:00Z" are removed
+      Then 2 entries were removed
