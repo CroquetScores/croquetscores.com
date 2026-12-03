@@ -5,12 +5,14 @@
 use std::sync::Arc;
 
 use croquetscores_application::operations::tournaments::tournaments_of_website::{
-    TournamentOfWebsite, TournamentsByWebsite as _,
+    FilterChosen, TournamentOfWebsite, TournamentsByWebsite as _, filter_for,
 };
 use croquetscores_application::projection::Projection;
 use croquetscores_domain::events::Event;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::tournaments::tournament::TournamentId;
+use croquetscores_domain::tournaments::value_objects::sport::Sport;
+use croquetscores_domain::tournaments::value_objects::website::Website;
 use croquetscores_infrastructure::search_by_website::SearchByWebsite;
 use croquetscores_infrastructure::tournament_contents::TournamentContents;
 use croquetscores_infrastructure::tournaments::Tournaments;
@@ -112,11 +114,15 @@ pub struct HeldTournaments {
     pub made: Vec<(String, TournamentId, Vec<Event>)>,
     // What the last reading back found in the tables.
     held: Vec<HeldRow>,
-    // What the last asking of every website's tournaments answered.
+    // What the last asking of a list of tournaments answered.
     listed: Vec<TournamentOfWebsite>,
-    // Whether it is every website's tournaments that were last looked for, and not the tables'
-    // rows that were last read back.
-    looked_for_every_website: bool,
+    // What the last asking of a website's years answered.
+    years: Vec<i32>,
+    // What the scenario chose to narrow a website's tournaments by.
+    filter_chosen: FilterChosen,
+    // Whether it is a list of tournaments, every website's or one website's, that was last looked
+    // for, and not the tables' rows that were last read back.
+    looked_for_a_list: bool,
     // Whether what is in each tournament is kept too, which only the features about it stand up.
     pub keeping_contents: bool,
     // Whether the names a search finds are kept too, which only the features about them stand up.
@@ -144,6 +150,7 @@ impl std::fmt::Debug for HeldTournaments {
             .debug_struct("Tournaments")
             .field("held", &self.held)
             .field("listed", &self.listed)
+            .field("years", &self.years)
             .finish_non_exhaustive()
     }
 }
@@ -467,7 +474,7 @@ async fn read_back(world: &mut HeldTournaments) {
     .fetch_all(&mut standing.database.connect().await)
     .await
     .expect("a read");
-    world.looked_for_every_website = false;
+    world.looked_for_a_list = false;
     world.held = rows
         .into_iter()
         .map(
@@ -511,7 +518,7 @@ fn so_many_are_found(world: &mut HeldTournaments, count: usize) {
 
 #[then(expr = "{string} is found")]
 fn is_found(world: &mut HeldTournaments, name: String) {
-    if world.looked_for_every_website {
+    if world.looked_for_a_list {
         listed(world, &name);
     } else {
         world.held(&name);
@@ -639,7 +646,7 @@ async fn every_website_looked_for(world: &mut HeldTournaments) {
         .in_transaction(|| async { by_website.with_sports().await })
         .await
         .expect("looked for");
-    world.looked_for_every_website = true;
+    world.looked_for_a_list = true;
     world.listed = listed;
 }
 
@@ -670,4 +677,122 @@ fn the_place_found_is(world: &mut HeldTournaments, place: String, name: String) 
         "{:?}",
         world.listed
     );
+}
+
+// A website's tournaments starting -----------------------------------------------------------------
+
+#[given(expr = "a filter of the country {string}")]
+fn a_filter_of_the_country(world: &mut HeldTournaments, country: String) {
+    world.filter_chosen.country = Some(country);
+}
+
+#[given(expr = "a filter of the region {string}")]
+fn a_filter_of_the_region(world: &mut HeldTournaments, region: String) {
+    world.filter_chosen.region = Some(region);
+}
+
+#[given(expr = "a filter of the sport {string}")]
+fn a_filter_of_the_sport(world: &mut HeldTournaments, sport: String) {
+    world.filter_chosen.sport = Some(sport);
+}
+
+// Those of `website` starting from `first` to `last`, narrowed by the filter the scenario chose,
+// made as the application makes it.
+async fn starting_looked_for(world: &mut HeldTournaments, website: &str, first: &str, last: &str) {
+    let website = Website::from(website).expect("a website");
+    let filter = filter_for(website, &world.filter_chosen, "NoSuchCountry").expect("a filter");
+    let standing = world.standing().await;
+    let by_website = Arc::clone(&standing.by_website);
+    let listed = standing
+        .unit_of_work
+        .in_transaction(|| async {
+            by_website
+                .starting_between(website, first, last, &filter)
+                .await
+        })
+        .await
+        .expect("looked for");
+    world.looked_for_a_list = true;
+    world.listed = listed;
+}
+
+#[when(expr = "the tournaments starting from {string} to {string} are looked for")]
+async fn starting_from_looked_for(world: &mut HeldTournaments, first: String, last: String) {
+    starting_looked_for(world, "croquetscores.com", &first, &last).await;
+}
+
+#[when(expr = "the tournaments starting on {string} from {string} to {string} are looked for")]
+async fn starting_on_looked_for(
+    world: &mut HeldTournaments,
+    website: String,
+    first: String,
+    last: String,
+) {
+    starting_looked_for(world, &website, &first, &last).await;
+}
+
+#[then(expr = "{string} is found as starting on {string}")]
+fn found_as_starting_on(world: &mut HeldTournaments, name: String, day: String) {
+    assert_eq!(listed(world, &name).starts, day);
+}
+
+#[then(expr = "{string} is found as finishing on {string}")]
+fn found_as_finishing_on(world: &mut HeldTournaments, name: String, day: String) {
+    assert_eq!(listed(world, &name).finishes, day);
+}
+
+#[then(expr = "{string} is found as played in the country {string}")]
+fn found_as_played_in(world: &mut HeldTournaments, name: String, country: String) {
+    assert_eq!(listed(world, &name).country, country);
+}
+
+#[then(expr = "{string} is found at the address {string}")]
+fn found_at_the_address(world: &mut HeldTournaments, name: String, address: String) {
+    assert_eq!(listed(world, &name).address, address);
+}
+
+// A website's years ------------------------------------------------------------------------------
+
+// The years of a website, of one sport where the scenario says, asked as the application asks.
+async fn years_looked_for(world: &mut HeldTournaments, website: &str, sport: Option<&str>) {
+    let website = Website::from(website).expect("a website");
+    let sport = sport.map(|code| Sport::from(code).expect("a sport"));
+    let standing = world.standing().await;
+    let by_website = Arc::clone(&standing.by_website);
+    let years = standing
+        .unit_of_work
+        .in_transaction(|| async { by_website.years_of(website, sport).await })
+        .await
+        .expect("looked for");
+    world.years = years;
+}
+
+#[when(expr = "the years of {string} are looked for")]
+async fn years_of_looked_for(world: &mut HeldTournaments, website: String) {
+    years_looked_for(world, &website, None).await;
+}
+
+#[when(expr = "the years of {string} for the sport {string} are looked for")]
+async fn years_of_the_sport_looked_for(
+    world: &mut HeldTournaments,
+    website: String,
+    sport: String,
+) {
+    years_looked_for(world, &website, Some(&sport)).await;
+}
+
+#[then(regex = r"^the (first|second) year is (\d+)$")]
+fn the_place_year_is(world: &mut HeldTournaments, place: String, year: i32) {
+    let at = usize::from(place == "second");
+    assert_eq!(world.years.get(at), Some(&year), "{:?}", world.years);
+}
+
+#[then(regex = r"^(\d+) years? (?:is|are) found$")]
+fn so_many_years_found(world: &mut HeldTournaments, count: usize) {
+    assert_eq!(world.years.len(), count, "{:?}", world.years);
+}
+
+#[then(expr = "no year is found")]
+fn no_year_is_found(world: &mut HeldTournaments) {
+    assert!(world.years.is_empty(), "{:?}", world.years);
 }
