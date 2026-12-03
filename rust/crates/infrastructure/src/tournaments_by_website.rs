@@ -2,8 +2,9 @@
 //!
 //! It keeps nothing of its own: the tournaments are held once for every list of them
 //! (`tournaments`), and are put together when asked. The administrator's list of tournaments in
-//! unlisted countries, the years of a website, the tournaments starting in some days and those at
-//! some addresses are asked here so far; the home page's other questions come with their own.
+//! unlisted countries, the years of a website, the tournaments starting in some days, those at
+//! some addresses and those about to start are asked here so far; the home page's other questions
+//! come with their own.
 
 use std::sync::Arc;
 
@@ -153,6 +154,38 @@ impl Asked for TournamentsByWebsite {
             .bind(website.host())
             .bind(first)
             .bind(last);
+        for value in values {
+            query = query.bind(value);
+        }
+        let rows: Vec<Row> = query
+            .fetch_all(self.unit_of_work.connection()?.get())
+            .await?;
+        Ok(listed(rows))
+    }
+
+    // Both ends count, since a tournament is played on its start day and on its finish day.
+    async fn underway_or_starting_between(
+        &self,
+        website: Website,
+        first: &str,
+        last: &str,
+        started_from: &str,
+        filter: &TournamentFilter,
+    ) -> Result<Vec<TournamentOfWebsite>, Failure> {
+        let (narrowed, values) = narrowed_by(filter, 5);
+        let sql = format!(
+            "select {COLUMNS}
+               from tournaments t
+              where t.website = $1 and not t.archived
+                and t.starts <= $3::date and t.finishes >= $2::date and t.starts >= $4::date
+                {narrowed}
+              order by t.starts, t.name"
+        );
+        let mut query = sqlx::query_as(AssertSqlSafe(sql))
+            .bind(website.host())
+            .bind(first)
+            .bind(last)
+            .bind(started_from);
         for value in values {
             query = query.bind(value);
         }
