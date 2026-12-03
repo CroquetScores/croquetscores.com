@@ -15,7 +15,7 @@ import { appendFileSync, mkdirSync, rmSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { stallMinutes } from "./stallLimit.mjs";
+import { startMinutes, stallMinutes } from "./stallLimit.mjs";
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const require = createRequire(import.meta.url);
@@ -39,6 +39,7 @@ if (!kinds.includes(kind)) {
 // and not a trace from Cucumber loading the formatter.
 try {
   stallMinutes();
+  startMinutes();
 } catch (refusal) {
   console.error(refusal.message);
   process.exit(1);

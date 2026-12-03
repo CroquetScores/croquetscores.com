@@ -14,18 +14,29 @@ interface Answer {
 
 const answers = new WeakMap<SpecWorld, Answer>();
 
+const ask = (world: SpecWorld, ...named: string[]): void => {
+  const result = spawnSync(
+    process.execPath,
+    ["scripts/run-cucumber.mjs", ...named],
+    { encoding: "utf8" },
+  );
+  answers.set(world, {
+    status: result.status,
+    said: `${result.stdout}${result.stderr}`,
+  });
+};
+
 When(
   "the runner is asked for {string} and {string}",
   function (this: SpecWorld, kind: string, named: string) {
-    const result = spawnSync(
-      process.execPath,
-      ["scripts/run-cucumber.mjs", kind, named],
-      { encoding: "utf8" },
-    );
-    answers.set(this, {
-      status: result.status,
-      said: `${result.stdout}${result.stderr}`,
-    });
+    ask(this, kind, named);
+  },
+);
+
+When(
+  "the runner is asked for {string}",
+  function (this: SpecWorld, kind: string) {
+    ask(this, kind);
   },
 );
 
