@@ -1,0 +1,132 @@
+//! Making somebody a scorer of a tournament, named by their email address, since that is what the
+//! manager asking knows of them.
+
+use std::sync::Arc;
+
+use async_trait::async_trait;
+use croquetscores_domain::accounts::account::AccountState;
+use croquetscores_domain::events::Event;
+use croquetscores_domain::read_only_date::ReadOnlyDate;
+use croquetscores_domain::refused::Refused;
+use croquetscores_domain::tournaments::tournament::TournamentState;
+
+use crate::aggregate_repository::AggregateRepository;
+use crate::broken_rule::BrokenRule;
+use crate::command::{Command, Stamp};
+use crate::command_handler::CommandHandler;
+use crate::command_validator::CommandValidator;
+use crate::event_store::EventStore;
+use crate::failure::Failure;
+use crate::operations::accounts::accounts_by_address::FindsConfirmedAccountByAddress;
+use crate::operations::tournaments::tournament_operations::{
+    account_that_can_be_given, asked_by, broken_by_email_address, refuse_unless_it_may_be_changed,
+    tournament_for,
+};
+
+/// Making somebody a scorer of a tournament.
+#[derive(Debug)]
+pub struct AddScorer {
+    stamp: Stamp,
+    /// The account the reader is signed in to, from the session, as its id is written.
+    pub account: String,
+    /// The tournament, as its id is written.
+    pub tournament: String,
+    /// The email address of whoever is to be made one, as it was typed.
+    pub email_address: String,
+}
+
+impl AddScorer {
+    /// A making of a scorer, asked for at `requested_at`.
+    ///
+    /// # Errors
+    ///
+    /// `Command.RequestedAtMissing`, as every command is.
+    pub fn new(
+        account: &str,
+        tournament: &str,
+        email_address: &str,
+        requested_at: Option<ReadOnlyDate>,
+    ) -> Result<Self, Refused> {
+        Ok(Self {
+            stamp: Stamp::new(requested_at, None)?,
+            account: account.to_owned(),
+            tournament: tournament.to_owned(),
+            email_address: email_address.to_owned(),
+        })
+    }
+}
+
+impl Command for AddScorer {
+    type Answer = ();
+
+    fn stamp(&self) -> &Stamp {
+        &self.stamp
+    }
+}
+
+/// What making somebody a scorer must carry, asked on the way in: an email address, taken as one
+/// is wherever one is typed.
+#[derive(Debug, Default)]
+pub struct AddScorerValidator;
+
+impl CommandValidator for AddScorerValidator {
+    type Command = AddScorer;
+
+    fn validate(&self, command: &AddScorer) -> Vec<BrokenRule> {
+        broken_by_email_address(&command.email_address)
+    }
+}
+
+/// What making somebody a scorer is done by.
+pub struct AddScorerHandler<E: EventStore<Event = Event>> {
+    tournaments: Arc<AggregateRepository<TournamentState, E>>,
+    accounts: Arc<AggregateRepository<AccountState, E>>,
+    by_address: Arc<dyn FindsConfirmedAccountByAddress>,
+}
+
+impl<E: EventStore<Event = Event>> AddScorerHandler<E> {
+    /// Making scorers of the tournaments kept in `tournaments`, as the accounts kept in `accounts`
+    /// ask, of the accounts `by_address` finds.
+    #[must_use]
+    pub fn new(
+        tournaments: Arc<AggregateRepository<TournamentState, E>>,
+        accounts: Arc<AggregateRepository<AccountState, E>>,
+        by_address: Arc<dyn FindsConfirmedAccountByAddress>,
+    ) -> Self {
+        Self {
+            tournaments,
+            accounts,
+            by_address,
+        }
+    }
+}
+
+/// Making the account at the address typed a scorer of the tournament, as one of its managers
+/// asks. Nothing is emailed: being made a scorer changes what the account can do, and nothing
+/// about how it is reached.
+#[async_trait]
+impl<E: EventStore<Event = Event>> CommandHandler for AddScorerHandler<E> {
+    type Command = AddScorer;
+
+    async fn handle(&self, command: &AddScorer) -> Result<(), Failure> {
+        let by = asked_by(&self.accounts, &command.account).await?;
+        let mut tournament = tournament_for(
+            &self.tournaments,
+            &command.tournament,
+            "AddScorer.NoSuchTournament",
+        )
+        .await?;
+        refuse_unless_it_may_be_changed(&tournament, &by)?;
+        let found = account_that_can_be_given(
+            self.by_address.as_ref(),
+            &self.accounts,
+            &command.email_address,
+            "AddScorer.NoSuchAccount",
+        )
+        .await?;
+        tournament
+            .add_scorer(&found, &by, command.stamp().requested_at())
+            .map_err(|failure| failure.code())?;
+        self.tournaments.save(&mut tournament).await
+    }
+}
