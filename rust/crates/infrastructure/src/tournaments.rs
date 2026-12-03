@@ -2,8 +2,10 @@
 //! model every list of tournaments is joined to, so that a tournament changed is one row changed
 //! rather than one in each list.
 //!
-//! Only the tournaments are held here so far. The competitions, which the TypeScript site holds
-//! beside them, come with the operations that add them.
+//! Each competition is held beside them, once, with the tournament it is in, whether it counts
+//! towards the world rankings and whether it is archived: what is in it is held by
+//! `TournamentContents`, which writes to the row this makes. A competition's own events are not
+//! held here yet, so when one last changed is when it was added.
 
 use std::sync::Arc;
 
@@ -34,7 +36,54 @@ impl Tournaments {
     pub fn new(unit_of_work: Arc<UnitOfWork>) -> Self {
         Self { unit_of_work }
     }
+
+    // Kept as it is first projected, since a competition is added once and its rules are changed
+    // by the events that update it. A competition archived before this is projected again stays
+    // archived for the same reason.
+    async fn competition_added(
+        &self,
+        tournament: &str,
+        competition: &str,
+        world_rankings: bool,
+        at: i64,
+    ) -> Result<(), Failure> {
+        sqlx::query(
+            "insert into competitions (competition_id, tournament_id, world_rankings, changed_at)
+             values ($1, $2, $3, least(to_timestamp($4 / 1000.0), now()))
+             on conflict (competition_id) do update
+               set tournament_id = excluded.tournament_id,
+                   world_rankings = excluded.world_rankings,
+                   changed_at = greatest(competitions.changed_at, excluded.changed_at)
+             where competitions.tournament_id is null",
+        )
+        .bind(competition)
+        .bind(tournament)
+        .bind(world_rankings)
+        .bind(at)
+        .execute(self.unit_of_work.connection()?.get())
+        .await?;
+        Ok(())
+    }
+
+    // `sql` written to the competition, with `value` as its second value.
+    async fn competition_set(
+        &self,
+        sql: &'static str,
+        competition: &str,
+        value: bool,
+    ) -> Result<(), Failure> {
+        sqlx::query(sql)
+            .bind(competition)
+            .bind(value)
+            .execute(self.unit_of_work.connection()?.get())
+            .await?;
+        Ok(())
+    }
 }
+
+const WORLD_RANKINGS: &str =
+    "update competitions set world_rankings = $2 where competition_id = $1";
+const ARCHIVED: &str = "update competitions set archived = $2 where competition_id = $1";
 
 // When an event happened, which every event says.
 fn occurred_at(event: &Event) -> Result<i64, Failure> {
@@ -133,6 +182,62 @@ impl Projection<Event> for Tournaments {
                     .bind(matches!(event, Event::TournamentArchived(_)))
                     .execute(self.unit_of_work.connection()?.get())
                     .await?;
+                }
+                Event::BlockAdded(added) => {
+                    self.competition_added(stream, &added.competition_id, added.world_rankings, at)
+                        .await?;
+                }
+                Event::KnockoutAdded(added) => {
+                    self.competition_added(stream, &added.competition_id, added.world_rankings, at)
+                        .await?;
+                }
+                Event::SwissAdded(added) => {
+                    self.competition_added(stream, &added.competition_id, added.world_rankings, at)
+                        .await?;
+                }
+                Event::TestAdded(added) => {
+                    self.competition_added(stream, &added.competition_id, added.world_rankings, at)
+                        .await?;
+                }
+                Event::BlockUpdated(updated) => {
+                    self.competition_set(
+                        WORLD_RANKINGS,
+                        &updated.competition_id,
+                        updated.world_rankings,
+                    )
+                    .await?;
+                }
+                Event::KnockoutUpdated(updated) => {
+                    self.competition_set(
+                        WORLD_RANKINGS,
+                        &updated.competition_id,
+                        updated.world_rankings,
+                    )
+                    .await?;
+                }
+                Event::SwissUpdated(updated) => {
+                    self.competition_set(
+                        WORLD_RANKINGS,
+                        &updated.competition_id,
+                        updated.world_rankings,
+                    )
+                    .await?;
+                }
+                Event::TestUpdated(updated) => {
+                    self.competition_set(
+                        WORLD_RANKINGS,
+                        &updated.competition_id,
+                        updated.world_rankings,
+                    )
+                    .await?;
+                }
+                Event::CompetitionArchived(archived) => {
+                    self.competition_set(ARCHIVED, &archived.competition_id, true)
+                        .await?;
+                }
+                Event::CompetitionRestored(restored) => {
+                    self.competition_set(ARCHIVED, &restored.competition_id, false)
+                        .await?;
                 }
                 _ => {}
             }

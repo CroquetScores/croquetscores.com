@@ -204,6 +204,56 @@ async fn has_the_player(world: &mut Accounts, name: String) {
         .await;
 }
 
+#[given(expr = "the tournament's player {string} has been archived")]
+async fn player_archived(world: &mut Accounts, name: String) {
+    world
+        .change_the_tournament(|tournament, by, at| {
+            let player = tournament_player_called(tournament, &name);
+            tournament
+                .archive_player(&player, false, by, at)
+                .expect("archived");
+        })
+        .await;
+}
+
+#[given(expr = "the tournament's player {string} has been restored")]
+async fn player_restored(world: &mut Accounts, name: String) {
+    world
+        .change_the_tournament(|tournament, by, at| {
+            let player = tournament_player_called(tournament, &name);
+            tournament
+                .restore_player(&player, by, at)
+                .expect("restored");
+        })
+        .await;
+}
+
+// Renamed and nothing else: what else they are is kept as it was.
+#[given(expr = "the tournament's player {string} has been renamed {string}")]
+async fn player_renamed(world: &mut Accounts, name: String, renamed: String) {
+    world
+        .change_the_tournament(|tournament, by, at| {
+            let id = tournament_player_called(tournament, &name);
+            let player = tournament
+                .players()
+                .into_iter()
+                .find(|player| *player.id() == id)
+                .cloned()
+                .expect("a player");
+            let details = TournamentPlayerDetails {
+                name: &renamed,
+                representing: player.representing(),
+                handicap: player.handicap(),
+                flag: player.flag().map(|flag| flag.name()),
+                world_ranking_name: player.world_ranking_name().map(|name| name.as_str()),
+            };
+            tournament
+                .update_player(&id, &details, by, at)
+                .expect("renamed");
+        })
+        .await;
+}
+
 // Each match the best of 1, played once: what the games are asked turns on whether a game was
 // played, and not on how a block counts them.
 #[given(expr = "the tournament has the block {string}")]

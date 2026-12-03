@@ -440,6 +440,24 @@ async fn moved_to_the_sport(world: &mut Accounts, sport: String) {
     world.update_as_its_manager(&changed).await;
 }
 
+// Everything else about it said again as it is, as the form says it.
+#[given(expr = "the tournament has been given the subtitle {string}")]
+async fn given_the_subtitle(world: &mut Accounts, subtitle: String) {
+    let request = TournamentRequest {
+        subtitle: Some(subtitle),
+        ..world.update_of(
+            &world.the_tournament().await,
+            &TournamentSaid::default(),
+            false,
+        )
+    };
+    world
+        .ask_as_its_manager(|manager, tournament, at| {
+            UpdateTournament::new(manager, tournament, request, at)
+        })
+        .await;
+}
+
 // Never both, as the form never lets a reader tick both.
 #[given(expr = "the tournament has been made national")]
 async fn made_national(world: &mut Accounts) {
