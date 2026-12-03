@@ -158,6 +158,9 @@ use croquetscores_application::operations::tournaments::tournament_for_readers::
     CommentaryListed, TournamentCommentaries,
 };
 use croquetscores_application::operations::tournaments::tournament_operations::TournamentsWith;
+use croquetscores_application::operations::tournaments::update_block::{
+    UpdateBlockHandler, UpdateBlockValidator,
+};
 use croquetscores_application::operations::tournaments::update_team::{
     UpdateTeamHandler, UpdateTeamValidator,
 };
@@ -1396,6 +1399,13 @@ async fn the_applications_tournaments(world: &mut Accounts) {
         ))
         .expect("registered");
     mediator
+        .handle_command(UpdateBlockHandler::new(
+            Arc::clone(&with.tournaments),
+            Arc::clone(&with.accounts),
+            Arc::clone(&games),
+        ))
+        .expect("registered");
+    mediator
         .handle_query(PlayersOfTeamHandler::new(
             Arc::clone(&with.tournaments),
             Arc::clone(&with.accounts),
@@ -1658,6 +1668,9 @@ async fn the_applications_tournaments(world: &mut Accounts) {
         .register_command(AddBlockValidator)
         .expect("registered");
     validating
+        .register_command(UpdateBlockValidator)
+        .expect("registered");
+    validating
         .register_command(AddScorerValidator)
         .expect("registered");
     validating
@@ -1766,6 +1779,16 @@ impl Games for GamesInARequest {
     ) -> Result<std::collections::HashSet<TeamPlayerId>, Failure> {
         self.unit_of_work
             .in_transaction(|| self.games.team_players_who_have_played(tournament))
+            .await
+    }
+
+    async fn has_any_in(
+        &self,
+        tournament: &TournamentId,
+        competition: &CompetitionId,
+    ) -> Result<bool, Failure> {
+        self.unit_of_work
+            .in_transaction(|| self.games.has_any_in(tournament, competition))
             .await
     }
 

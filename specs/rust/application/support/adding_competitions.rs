@@ -157,6 +157,11 @@ async fn does_not_count(world: &mut Accounts, name: String) {
     assert!(!world.competition_called(&name).await.rules.world_rankings);
 }
 
+#[then(expr = "the tournament's competition {string} is Advantage")]
+async fn is_advantage(world: &mut Accounts, name: String) {
+    assert!(world.competition_called(&name).await.rules.advantage);
+}
+
 #[then(expr = "the tournament has no competitions")]
 async fn no_competitions(world: &mut Accounts) {
     assert!(world.the_tournament().await.competitions().is_empty());

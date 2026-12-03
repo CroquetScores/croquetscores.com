@@ -306,6 +306,33 @@ Feature: Asking whether games have been played
       When the games are asked whether the competition has any game kept
       Then they say yes
 
+  Rule: Any competition has a game kept if it has any game, archived or not
+
+    Whether a block, a knockout or a Swiss may be switched to or from
+    Advantage turns on this, as a test's does, and is asked of the competition
+    alone.
+
+    Scenario: A competition with no games keeps none
+      When the games are asked whether the competition keeps any game
+      Then they say no
+
+    Scenario: A competition with a game keeps one
+      Given "Sam Someone" has beaten "Alex Another" in the competition
+      When the games are asked whether the competition keeps any game
+      Then they say yes
+
+    Scenario: A competition whose only game is archived still keeps one
+      Given "Sam Someone" has beaten "Alex Another" in the competition
+      And the last game is archived
+      When the games are asked whether the competition keeps any game
+      Then they say yes
+
+    Scenario: A competition keeps none where only another competition has a game
+      Given "Sam Someone" has beaten "Alex Another" in the competition
+      And the tournament has the block "Block B"
+      When the games are asked whether the competition keeps any game
+      Then they say no
+
   Rule: A test's matches started are the pairs of players with a game in use
 
     Background:
