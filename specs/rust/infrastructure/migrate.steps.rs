@@ -1,0 +1,317 @@
+// The steps of migrate.feature, carried out against the runner of the site's migrations, on a
+// database of the scenario's own. Not a harness of cargo's: cucumber reads the feature and calls
+// them, and there are no tests besides (AI.md section 1).
+#[path = "../infrastructure/support/database.rs"]
+#[allow(dead_code)]
+mod database;
+
+use std::path::PathBuf;
+use std::sync::atomic::{AtomicU32, Ordering};
+
+use croquetscores_infrastructure::migrate::{MigrateError, migrate, migrations_directory};
+use cucumber::{World, given, then, when};
+use database::ScenarioDatabase;
+use sqlx::AssertSqlSafe;
+
+// The table the TypeScript site's runner makes, as src/infrastructure/database/migrate.ts has it.
+// Written out here and not taken from the Rust runner, so that a runner that came to make another
+// table would be found out by the scenarios that stand on this one.
+const AS_THE_TYPESCRIPT_SITE_RECORDS: &str = "
+    create table if not exists schema_migrations (
+        name       text        primary key,
+        applied_at timestamptz not null default now()
+    )";
+
+static FOLDERS: AtomicU32 = AtomicU32::new(0);
+
+#[derive(Default, World)]
+struct Migrating {
+    database: Option<ScenarioDatabase>,
+    // The folder of migrations a scenario wrote for itself, where it did. Otherwise the site's own.
+    folder: Option<PathBuf>,
+    // How each run of the migrations ended, in the order they were begun.
+    runs: Vec<Result<Vec<String>, MigrateError>>,
+}
+
+impl std::fmt::Debug for Migrating {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter.write_str("Migrating")
+    }
+}
+
+impl Migrating {
+    fn database(&self) -> &ScenarioDatabase {
+        self.database.as_ref().expect("No database was made.")
+    }
+
+    fn directory(&self) -> PathBuf {
+        self.folder.clone().unwrap_or_else(migrations_directory)
+    }
+
+    fn folder(&self) -> &PathBuf {
+        self.folder
+            .as_ref()
+            .expect("No folder of migrations was made.")
+    }
+
+    fn run(&self) -> &Result<Vec<String>, MigrateError> {
+        assert_eq!(self.runs.len(), 1, "The migrations were not applied once.");
+        &self.runs[0]
+    }
+
+    fn applied(&self) -> &[String] {
+        self.run()
+            .as_ref()
+            .unwrap_or_else(|failure| panic!("Migrating was refused: {failure}"))
+    }
+
+    fn refusal(&self) -> &MigrateError {
+        self.run().as_ref().expect_err("Migrating was not refused.")
+    }
+
+    async fn execute(&self, sql: String) {
+        sqlx::raw_sql(AssertSqlSafe(sql))
+            .execute(&self.database().pool())
+            .await
+            .expect("the scenario's own statement");
+    }
+
+    async fn exists(&self, table: &str) -> bool {
+        sqlx::query_scalar("select to_regclass($1) is not null")
+            .bind(table)
+            .fetch_one(&self.database().pool())
+            .await
+            .expect("whether the table exists")
+    }
+
+    async fn is_recorded(&self, name: &str) -> bool {
+        sqlx::query_scalar("select exists (select from schema_migrations where name = $1)")
+            .bind(name)
+            .fetch_one(&self.database().pool())
+            .await
+            .expect("whether the migration is recorded")
+    }
+
+    fn write(&self, name: &str, contents: &str) {
+        std::fs::write(self.folder().join(name), contents).expect("a file in the folder");
+    }
+}
+
+#[given(expr = "a database with no tables")]
+async fn a_database_with_no_tables(world: &mut Migrating) {
+    world.database = Some(ScenarioDatabase::create_empty().await);
+}
+
+#[given(expr = "a migrated database")]
+async fn a_migrated_database(world: &mut Migrating) {
+    world.database = Some(ScenarioDatabase::create_empty().await);
+    migrate(&world.database().pool(), &migrations_directory())
+        .await
+        .expect("the site's migrations");
+}
+
+// The harness's own database has the tables and no record of them, since it is made by sending
+// the files and not by a runner. The record is added here as the TypeScript runner writes it.
+#[given(expr = "a database migrated as the TypeScript site migrates one")]
+async fn migrated_as_the_typescript_site(world: &mut Migrating) {
+    world.database = Some(ScenarioDatabase::create().await);
+    world
+        .execute(AS_THE_TYPESCRIPT_SITE_RECORDS.to_owned())
+        .await;
+    for entry in std::fs::read_dir(migrations_directory()).expect("the site's migrations") {
+        let name = entry
+            .expect("a migration")
+            .file_name()
+            .into_string()
+            .expect("a name that is text");
+        if name.ends_with(".sql") {
+            sqlx::query("insert into schema_migrations (name) values ($1)")
+                .bind(&name)
+                .execute(&world.database().pool())
+                .await
+                .expect("the record of a migration");
+        }
+    }
+}
+
+#[given(expr = "a folder of migrations")]
+fn a_folder_of_migrations(world: &mut Migrating) {
+    let folder = std::env::temp_dir().join(format!(
+        "zzz_delete_me_rust_migrations_{}_{}",
+        std::process::id(),
+        FOLDERS.fetch_add(1, Ordering::Relaxed)
+    ));
+    std::fs::create_dir_all(&folder).expect("a folder of migrations");
+    world.folder = Some(folder);
+}
+
+#[given(expr = "a folder of migrations that is not there")]
+fn a_folder_that_is_not_there(world: &mut Migrating) {
+    world.folder = Some(std::env::temp_dir().join(format!(
+        "zzz_delete_me_rust_migrations_{}_{}_not_there",
+        std::process::id(),
+        FOLDERS.fetch_add(1, Ordering::Relaxed)
+    )));
+}
+
+#[given(expr = "the migration {string} making the table {string}")]
+fn a_migration_making(world: &mut Migrating, name: String, table: String) {
+    world.write(&name, &format!("create table \"{table}\" (id integer);"));
+}
+
+#[given(expr = "the migration {string} making the table {string} and then failing")]
+fn a_migration_failing(world: &mut Migrating, name: String, table: String) {
+    world.write(
+        &name,
+        &format!("create table \"{table}\" (id integer);\nselect 1 / 0;"),
+    );
+}
+
+#[given(expr = "the migration {string} applied as the TypeScript site applies one")]
+async fn applied_as_the_typescript_site(world: &mut Migrating, name: String) {
+    world.write(&name, "create table applied_before (id integer);");
+    world
+        .execute(AS_THE_TYPESCRIPT_SITE_RECORDS.to_owned())
+        .await;
+    world
+        .execute("create table applied_before (id integer)".to_owned())
+        .await;
+    sqlx::query("insert into schema_migrations (name) values ($1)")
+        .bind(&name)
+        .execute(&world.database().pool())
+        .await
+        .expect("the record of a migration");
+}
+
+#[given(expr = "the file {string} beside the migrations")]
+fn a_file_beside(world: &mut Migrating, name: String) {
+    world.write(&name, "This is not SQL, and would fail if it were sent.");
+}
+
+#[when(expr = "the migrations are applied")]
+async fn the_migrations_are_applied(world: &mut Migrating) {
+    let outcome = migrate(&world.database().pool(), &world.directory()).await;
+    world.runs.push(outcome);
+}
+
+#[when(expr = "the migrations are applied by two runs at once")]
+async fn applied_by_two_runs(world: &mut Migrating) {
+    let pool = world.database().pool();
+    let directory = world.directory();
+    let (one, other) = tokio::join!(migrate(&pool, &directory), migrate(&pool, &directory));
+    world.runs.push(one);
+    world.runs.push(other);
+}
+
+#[then(expr = "the table {string} exists")]
+async fn the_table_exists(world: &mut Migrating, table: String) {
+    assert!(world.exists(&table).await, "There is no table {table}.");
+}
+
+#[then(expr = "the table {string} does not exist")]
+async fn the_table_does_not_exist(world: &mut Migrating, table: String) {
+    assert!(!world.exists(&table).await, "There is a table {table}.");
+}
+
+#[then(expr = "{string} is recorded as applied")]
+async fn is_recorded_as_applied(world: &mut Migrating, name: String) {
+    assert!(world.is_recorded(&name).await, "{name} is not recorded.");
+}
+
+#[then(expr = "{string} is not recorded as applied")]
+async fn is_not_recorded_as_applied(world: &mut Migrating, name: String) {
+    assert!(!world.is_recorded(&name).await, "{name} is recorded.");
+}
+
+#[then(expr = "no migration is applied")]
+fn no_migration_is_applied(world: &mut Migrating) {
+    assert_eq!(world.applied(), &[] as &[String]);
+}
+
+#[then(expr = "the only migration applied is {string}")]
+fn the_only_migration_applied_is(world: &mut Migrating, name: String) {
+    assert_eq!(world.applied(), &[name]);
+}
+
+#[then(expr = "the first migration applied is {string}")]
+fn the_first_applied_is(world: &mut Migrating, name: String) {
+    assert_eq!(world.applied().first(), Some(&name));
+}
+
+#[then(expr = "the second migration applied is {string}")]
+fn the_second_applied_is(world: &mut Migrating, name: String) {
+    assert_eq!(world.applied().get(1), Some(&name));
+}
+
+#[then(expr = "migrating is refused with {string}")]
+fn is_refused_with(world: &mut Migrating, code: String) {
+    assert_eq!(world.refusal().code(), code);
+}
+
+#[then(expr = "the migration that failed is {string}")]
+fn the_migration_that_failed_is(world: &mut Migrating, expected: String) {
+    match world.refusal() {
+        MigrateError::MigrationFailed { name, .. } => assert_eq!(name, &expected),
+        other => panic!("Migrating was refused with {}.", other.code()),
+    }
+}
+
+#[then(expr = "neither run is refused")]
+fn neither_run_is_refused(world: &mut Migrating) {
+    assert_eq!(world.runs.len(), 2);
+    for run in &world.runs {
+        if let Err(failure) = run {
+            panic!("A run was refused: {failure}");
+        }
+    }
+}
+
+#[then(expr = "each migration was applied by one run")]
+fn each_was_applied_by_one_run(world: &mut Migrating) {
+    let mut applied: Vec<&String> = world.runs.iter().flatten().flatten().collect();
+    applied.sort();
+    let mut files: Vec<String> = std::fs::read_dir(migrations_directory())
+        .expect("the site's migrations")
+        .map(|entry| {
+            entry
+                .expect("a migration")
+                .file_name()
+                .into_string()
+                .expect("a name that is text")
+        })
+        .filter(|name| name.ends_with(".sql"))
+        .collect();
+    files.sort();
+    assert_eq!(applied, files.iter().collect::<Vec<_>>());
+}
+
+#[tokio::main]
+async fn main() {
+    // Run to the end and say what happened, and fail when a step has no definition, since a
+    // scenario that quietly did nothing would read as one that passed. Four at a time, each in its
+    // own database, as making and dropping them is mostly waiting on the disk. A database and a
+    // folder are removed once their scenario is over, whether it passed or not.
+    let writer = Migrating::cucumber()
+        .fail_on_skipped()
+        .max_concurrent_scenarios(4)
+        .after(|_, _, _, _, world| {
+            Box::pin(async move {
+                let Some(world) = world else { return };
+                if let Some(folder) = world.folder.take() {
+                    let _ = std::fs::remove_dir_all(folder);
+                }
+                if let Some(database) = world.database.take() {
+                    database.discard().await;
+                }
+            })
+        })
+        .run(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../../specs/rust/infrastructure/migrate.feature"
+        ))
+        .await;
+    database::finish().await;
+    if cucumber::writer::Stats::execution_has_failed(&writer) {
+        std::process::exit(1);
+    }
+}
