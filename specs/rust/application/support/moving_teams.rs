@@ -1,0 +1,86 @@
+// The steps of moving a tournament's team up or down, over the world of the application's features
+// about accounts and tournaments: movings sent through the mediator the application's tournaments
+// are stood up in, of the team the scenario names, in the tournament it asks about, and the
+// tournament's teams in their order, read back from where the tournament is kept. Included by the
+// steps of moving a team.
+use croquetscores_application::operations::tournaments::move_team::MoveTeam;
+use cucumber::{given, then, when};
+
+use crate::accounts::Accounts;
+
+impl Accounts {
+    async fn move_the_team(&mut self, account: &str, name: &str, way: &str) {
+        let tournament = self.tournament_asked_about().await;
+        let team = self.team_asked_about(name).await;
+        let command =
+            MoveTeam::new(account, &tournament, &team, way, Some(self.moment())).expect("a moving");
+        let outcome = self.mediator().send(command).await;
+        self.answered_or_refused(outcome);
+    }
+
+    fn way_written(&self) -> String {
+        self.tournaments
+            .direction_written_as
+            .clone()
+            .expect("The scenario has written no way to move.")
+    }
+
+    // The name of the team in `place` among the tournament's, counted from 1 as a reader counts
+    // them.
+    async fn team_in_place(&self, place: usize) -> String {
+        self.the_tournament()
+            .await
+            .teams()
+            .get(place - 1)
+            .map(|team| team.name().to_string())
+            .unwrap_or_else(|| panic!("The tournament has no team in place {place}."))
+    }
+}
+
+#[given(expr = "the way to move is written as {string}")]
+fn way_written_as(world: &mut Accounts, written: String) {
+    world.tournaments.direction_written_as = Some(written);
+}
+
+#[when(
+    regex = r#"^the reader signed in to the account for "([^"]*)" moves the team "([^"]*)" (up|down)$"#
+)]
+async fn moves(world: &mut Accounts, address: String, name: String, way: String) {
+    let account = world.account_id_for(&address);
+    world.move_the_team(account.value(), &name, &way).await;
+}
+
+#[when(regex = r#"^the reader signed in to that account moves the team "([^"]*)" (up|down)$"#)]
+async fn that_account_moves(world: &mut Accounts, name: String, way: String) {
+    let account = world.account_held();
+    world.move_the_team(&account, &name, &way).await;
+}
+
+#[when(
+    expr = "the reader signed in to the account for {string} moves the team {string} the way written"
+)]
+async fn moves_the_way_written(world: &mut Accounts, address: String, name: String) {
+    let account = world.account_id_for(&address);
+    let way = world.way_written();
+    world.move_the_team(account.value(), &name, &way).await;
+}
+
+// Where a page shows the rule last named: beside the way to move.
+#[then(expr = "that rule is about the way to move")]
+fn about_the_way(world: &mut Accounts) {
+    assert!(world.rules_checked > 0, "No rule has been named yet.");
+    assert_eq!(
+        world.broken[world.rules_checked - 1].fields,
+        vec!["direction"]
+    );
+}
+
+#[then(expr = "the tournament's first team is {string}")]
+async fn first_team(world: &mut Accounts, name: String) {
+    assert_eq!(world.team_in_place(1).await, name);
+}
+
+#[then(expr = "the tournament's second team is {string}")]
+async fn second_team(world: &mut Accounts, name: String) {
+    assert_eq!(world.team_in_place(2).await, name);
+}
