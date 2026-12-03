@@ -13,11 +13,18 @@ Feature: The part each account has in each tournament
   it (`tournaments.feature`).
 
   An account is a manager, a scorer or neither, never both: one made a
-  manager while it was a scorer keeps one row, as a manager, since that is
-  what the tournament does (`domain/tournaments/tournament/add_manager`), and
-  an account taken off the managers or the scorers loses its row only where
-  it had that part. A tournament there is not is found as none, which is what
-  an id that is no tournament's is too.
+  manager while it was a scorer keeps one row, as a manager, since a
+  tournament stops counting an account among its scorers once it manages it,
+  and an account taken off the managers or the scorers loses its row only
+  where it had that part. A tournament there is not is found as none, which
+  is what an id that is no tournament's is too.
+
+  One recorded as made a scorer while it managed the tournament is held as a
+  scorer, though the tournament still counts it as a manager, because the
+  TypeScript site holds it so and the two sites keep the one table, so they
+  must write the same rows. Neither site lets a manager be made a scorer, so
+  only something recorded before that was refused, or brought over from the
+  old site, could say it; mending it is for both sites at once.
 
   A row last changed when the account was given the part it has, and no later
   than now, since an event may say it happened after it was written, as those
@@ -58,6 +65,12 @@ Feature: The part each account has in each tournament
       And the account for "helper@example.com" is made a manager of "Spring Open"
       When the part of the account for "helper@example.com" in "Spring Open" is looked for
       Then the part found is "manager"
+
+    Scenario: A manager recorded as made a scorer is held as a scorer
+      Given the account for "helper@example.com" is made a manager of "Spring Open"
+      And the account for "helper@example.com" is made a scorer of "Spring Open"
+      When the part of the account for "helper@example.com" in "Spring Open" is looked for
+      Then the part found is "scorer"
 
     Scenario: An account with no part in it is neither
       When the part of the account for "stranger@example.com" in "Spring Open" is looked for

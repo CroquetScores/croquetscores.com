@@ -34,9 +34,10 @@ impl PartInTournament {
 /// The part an account has in one tournament, and whether the tournament is archived.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct PartInTournamentOfAccount {
-    /// The part it has.
+    /// The part it has, which says whether a key of the account may write at all.
     pub part: PartInTournament,
-    /// Whether the tournament is archived.
+    /// Whether the tournament is archived, found with the part so that asking what a key may do
+    /// is one question of the read model and not two.
     pub archived: bool,
 }
 

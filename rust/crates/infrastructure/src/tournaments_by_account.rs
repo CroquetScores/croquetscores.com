@@ -26,7 +26,8 @@ use croquetscores_domain::read_only_date::ReadOnlyDate;
 
 use crate::unit_of_work::UnitOfWork;
 
-/// The read model.
+/// The read model, on the connection of the unit of work the request runs in, so that what a
+/// command appends is projected in its transaction and rolled back with it.
 pub struct TournamentsByAccount {
     unit_of_work: Arc<UnitOfWork>,
 }
