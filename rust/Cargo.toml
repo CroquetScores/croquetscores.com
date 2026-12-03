@@ -12,5 +12,20 @@ edition = "2024"
 license = "AGPL-3.0-only"
 publish = false
 
+# Every file of step definitions is a test binary of its own, each linked with everything it
+# stands on, and most of a run of the checks is spent building and running them. No debug
+# information, since writing it into every one of them costs more than it is used: a panic
+# still says its file and line, though a backtrace no longer does. `test` inherits this.
+# Set CARGO_PROFILE_DEV_DEBUG=2 for a run that is to be stepped through.
+[profile.dev]
+debug = 0
+
+# The dependencies optimised, and the workspace's own crates not: they are rebuilt far more
+# often than the dependencies, and much of what the scenarios wait on, hashing passwords most
+# of all, is a dependency's work and many times slower unoptimised. It makes a build from
+# nothing do more, which is the price.
+[profile.dev.package."*"]
+opt-level = 2
+
 [workspace.lints.rust]
 unsafe_code = "forbid"
