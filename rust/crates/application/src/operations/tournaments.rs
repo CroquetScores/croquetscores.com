@@ -1,11 +1,13 @@
 //! What is done to tournaments, and who runs them.
 
 pub mod add_manager;
+pub mod add_manager_note;
 pub mod add_scorer;
 pub mod archive_tournament;
 pub mod change_commentary_title;
 pub mod create_tournament;
 pub mod delete_tournament;
+pub mod manager_note_operations;
 pub mod managers_of_tournament;
 pub mod remove_manager;
 pub mod remove_scorer;

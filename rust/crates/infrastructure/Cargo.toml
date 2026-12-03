@@ -110,6 +110,11 @@ path = "../../../specs/rust/infrastructure/imported_password_hasher.steps.rs"
 harness = false
 
 [[test]]
+name = "manager_notes_by_tournament"
+path = "../../../specs/rust/infrastructure/manager_notes_by_tournament.steps.rs"
+harness = false
+
+[[test]]
 name = "old_site_password_hasher"
 path = "../../../specs/rust/infrastructure/old_site_password_hasher.steps.rs"
 harness = false
@@ -262,6 +267,11 @@ harness = false
 [[test]]
 name = "add_manager"
 path = "../../../specs/rust/application/operations/tournaments/add_manager.steps.rs"
+harness = false
+
+[[test]]
+name = "add_manager_note"
+path = "../../../specs/rust/application/operations/tournaments/add_manager_note.steps.rs"
 harness = false
 
 [[test]]
