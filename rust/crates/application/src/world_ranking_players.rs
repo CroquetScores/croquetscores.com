@@ -6,7 +6,7 @@ use async_trait::async_trait;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 
 use crate::failure::Failure;
-use crate::world_ranking_lists::ListedPlayer;
+use crate::world_ranking_lists::{ListedPlayer, WorldRankingSport};
 
 /// The players kept.
 #[async_trait]
@@ -38,4 +38,30 @@ pub trait WorldRankingPlayers: Send + Sync + 'static {
         players: &[ListedPlayer],
         at: ReadOnlyDate,
     ) -> Result<(), Failure>;
+}
+
+/// Where the players the world rankings know are found by their names, as the player dialogs ask
+/// for them (`world_ranking_players_matching.feature`).
+#[async_trait]
+pub trait WorldRankingPlayerNames: Send + Sync + 'static {
+    /// The names of `sport`'s players in which `typed` begins a word, whatever its case, in
+    /// alphabetical order, no more than `most` of them. A space or a hyphen begins a word, and no
+    /// character in `typed` stands for another.
+    ///
+    /// # Errors
+    ///
+    /// The store's own failure.
+    async fn beginning(
+        &self,
+        sport: WorldRankingSport,
+        typed: &str,
+        most: usize,
+    ) -> Result<Vec<String>, Failure>;
+
+    /// Whether `name` is one of `sport`'s players, spelled exactly so.
+    ///
+    /// # Errors
+    ///
+    /// The store's own failure.
+    async fn has(&self, sport: WorldRankingSport, name: &str) -> Result<bool, Failure>;
 }
