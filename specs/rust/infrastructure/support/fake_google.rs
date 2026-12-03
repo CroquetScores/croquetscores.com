@@ -22,9 +22,11 @@ use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 use croquetscores_infrastructure::google_open_id_connect::{GoogleCredentials, GoogleEndpoints};
 use serde_json::{Map, Value, json};
 use sha2::{Digest, Sha256};
-use tokio::io::{AsyncReadExt, AsyncWriteExt};
+use tokio::io::AsyncWriteExt;
 use tokio::net::TcpListener;
 use tokio::task::JoinHandle;
+
+use crate::fake_service::{Answer, asked, pairs_of, said, said_json};
 
 /// What the scenarios' site is known to Google by. It is nobody's: what matters is that whatever
 /// the site was given is what the fake is sent.
@@ -192,36 +194,6 @@ fn a_secret() -> String {
 
 const HOUR_SECONDS: u64 = 60 * 60;
 
-// What is sent back: an answer, or nothing, the connection dropped as a service that hangs up
-// drops it.
-enum Answer {
-    Said(String),
-    HangUp,
-}
-
-fn said(status: &str, headers: &str, body: &str) -> Answer {
-    Answer::Said(format!(
-        "HTTP/1.1 {status}\r\n{headers}Content-Length: {}\r\nConnection: close\r\n\r\n{body}",
-        body.len()
-    ))
-}
-
-fn said_json(status: &str, body: &Value) -> Answer {
-    said(
-        status,
-        "Content-Type: application/json\r\n",
-        &body.to_string(),
-    )
-}
-
-fn pairs_of(encoded: &str) -> HashMap<String, String> {
-    reqwest::Url::parse(&format!("http://fake/?{encoded}"))
-        .expect("a form")
-        .query_pairs()
-        .map(|(name, value)| (name.into_owned(), value.into_owned()))
-        .collect()
-}
-
 #[derive(Debug)]
 pub struct FakeGoogle {
     at: String,
@@ -290,41 +262,6 @@ impl Drop for FakeGoogle {
     fn drop(&mut self) {
         self.listening.abort();
     }
-}
-
-// The method, the target and the body of what was asked, or nothing where the connection ended
-// before the whole of it arrived.
-async fn asked(stream: &mut tokio::net::TcpStream) -> Option<(String, String, String)> {
-    let mut read = Vec::new();
-    let mut buffer = [0_u8; 4096];
-    let headers_end = loop {
-        if let Some(end) = read.windows(4).position(|window| window == b"\r\n\r\n") {
-            break end + 4;
-        }
-        match stream.read(&mut buffer).await {
-            Ok(0) | Err(_) => return None,
-            Ok(count) => read.extend_from_slice(&buffer[..count]),
-        }
-    };
-    let headers = String::from_utf8_lossy(&read[..headers_end]).into_owned();
-    let length: usize = headers
-        .lines()
-        .filter_map(|line| line.split_once(':'))
-        .find(|(name, _)| name.eq_ignore_ascii_case("content-length"))
-        .and_then(|(_, value)| value.trim().parse().ok())
-        .unwrap_or(0);
-    while read.len() < headers_end + length {
-        match stream.read(&mut buffer).await {
-            Ok(0) | Err(_) => return None,
-            Ok(count) => read.extend_from_slice(&buffer[..count]),
-        }
-    }
-    let mut first = headers.split_whitespace();
-    Some((
-        first.next()?.to_owned(),
-        first.next()?.to_owned(),
-        String::from_utf8_lossy(&read[headers_end..headers_end + length]).into_owned(),
-    ))
 }
 
 fn answer(told: &Mutex<Told>, issuer: &str, method: &str, target: &str, body: &str) -> Answer {

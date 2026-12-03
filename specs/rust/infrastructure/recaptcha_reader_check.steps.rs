@@ -1,0 +1,180 @@
+// The steps of recaptcha_reader_check.feature, carried out against the reCAPTCHA check and a fake
+// of Google's service, in infrastructure/support/fake_recaptcha.rs, which the check is pointed at
+// in Google's place. What that fake shares with the other fakes of outside services is in
+// infrastructure/support/fake_service.rs. Not a harness of cargo's: cucumber reads the feature and
+// calls them, and there are no tests besides (AI.md section 1).
+#[path = "../infrastructure/support/fake_recaptcha.rs"]
+mod fake_recaptcha;
+#[path = "../infrastructure/support/fake_service.rs"]
+mod fake_service;
+
+use std::time::Duration;
+
+use croquetscores_domain::refused::Refused;
+use croquetscores_infrastructure::recaptcha_reader_check::{Judgement, RecaptchaReaderCheck};
+use cucumber::{World, given, then, when};
+use fake_recaptcha::{Answering, Asked, FakeRecaptcha};
+
+// How long the scenarios' check waits for the fake. Long enough that a fake answering at once on
+// the same machine is never too late, and short enough that a scenario about lateness is over
+// quickly.
+const SCENARIOS_WAIT: Duration = Duration::from_millis(500);
+
+// What the scenarios' site sends as its secret key. It is nobody's: what matters is that whatever
+// the check was given is what Google is sent.
+const SITE_SECRET_KEY: &str = "the scenarios' secret key";
+
+#[derive(Debug, Default, World)]
+struct Judging {
+    fake: Option<FakeRecaptcha>,
+    check: Option<RecaptchaReaderCheck>,
+    judgement: Option<Judgement>,
+    refusal: Option<Refused>,
+}
+
+impl Judging {
+    fn fake(&self) -> &FakeRecaptcha {
+        self.fake.as_ref().expect("There is no fake of reCAPTCHA.")
+    }
+
+    // The check is asked, and whatever comes back, a judgement or a refusal, is kept for the
+    // scenario to look at, so that a refusal fails the step that is about it rather than the step
+    // that asked.
+    async fn judge(&mut self, token: Option<&str>) {
+        let check = self.check.as_ref().expect("There is no fake of reCAPTCHA.");
+        match check.judge(token).await {
+            Ok(judgement) => self.judgement = Some(judgement),
+            Err(refusal) => self.refusal = Some(refusal),
+        }
+    }
+
+    fn judged_as(&self, judgement: Judgement) {
+        assert!(
+            self.refusal.is_none(),
+            "The judging was refused: {:?}.",
+            self.refusal
+        );
+        assert_eq!(self.judgement, Some(judgement));
+    }
+
+    // What the one request asked. Asked more than once, or not at all, is not a request a scenario
+    // can say anything about, so it is a failure rather than a pass.
+    fn the_one_asked(&self) -> Asked {
+        let mut asked = self.fake().asked();
+        assert_eq!(asked.len(), 1, "reCAPTCHA was asked {} times.", asked.len());
+        asked.remove(0)
+    }
+}
+
+// The fake, and the check in front of it ----------------------------------
+
+#[given(expr = "a fake of reCAPTCHA")]
+async fn a_fake_of_recaptcha(world: &mut Judging) {
+    let fake = FakeRecaptcha::start().await;
+    world.check = Some(
+        RecaptchaReaderCheck::new(SITE_SECRET_KEY, &fake.verify_url(), SCENARIOS_WAIT)
+            .expect("a check"),
+    );
+    world.fake = Some(fake);
+}
+
+// What it answers ----------------------------------------------------------
+
+#[given(expr = "reCAPTCHA scores the token {string} at {float}")]
+fn recaptcha_scores(world: &mut Judging, token: String, score: f64) {
+    world.fake().scores(token, score);
+}
+
+#[given(expr = "reCAPTCHA says the answer was for signing in")]
+fn the_answer_was_for_signing_in(world: &mut Judging) {
+    world.fake().says_the_answer_was_for("signIn");
+}
+
+#[given(expr = "reCAPTCHA will not accept the token {string}")]
+fn recaptcha_will_not_accept(world: &mut Judging, token: String) {
+    world.fake().will_not_accept(token);
+}
+
+// Late by several times the wait rather than just over it, so that the scenario does not turn on
+// how promptly a timer fires on a busy machine.
+#[given(expr = "reCAPTCHA answers only after the check has stopped waiting")]
+fn answers_late(world: &mut Judging) {
+    world.fake().answers(Answering::Late(SCENARIOS_WAIT * 4));
+}
+
+#[given(expr = "reCAPTCHA answers with a failure")]
+fn answers_with_a_failure(world: &mut Judging) {
+    world.fake().answers(Answering::Failure);
+}
+
+#[given(expr = "reCAPTCHA answers with something that is not one of its answers")]
+fn answers_with_something_else(world: &mut Judging) {
+    world.fake().answers(Answering::SomethingElse);
+}
+
+#[given(expr = "reCAPTCHA answers with a page rather than an answer")]
+fn answers_with_a_page(world: &mut Judging) {
+    world.fake().answers(Answering::Page);
+}
+
+// The judging ---------------------------------------------------------------
+
+#[when(expr = "{string} is judged")]
+async fn is_judged(world: &mut Judging, token: String) {
+    world.judge(Some(&token)).await;
+}
+
+#[when(expr = "no token is judged")]
+async fn no_token_is_judged(world: &mut Judging) {
+    world.judge(None).await;
+}
+
+// What was made of the reader ---------------------------------------------
+
+#[then(regex = r"^the reader is judged (a person|not a person)$")]
+fn the_reader_is_judged(world: &mut Judging, judged: String) {
+    world.judged_as(if judged == "a person" {
+        Judgement::APerson
+    } else {
+        Judgement::NotAPerson
+    });
+}
+
+#[then(expr = "the reader has no judgement")]
+fn the_reader_has_no_judgement(world: &mut Judging) {
+    world.judged_as(Judgement::NoJudgement);
+}
+
+#[then(expr = "the judging is refused with {string}")]
+fn the_judging_is_refused(world: &mut Judging, code: String) {
+    let refusal = world
+        .refusal
+        .as_ref()
+        .unwrap_or_else(|| panic!("The judging was not refused: {:?}.", world.judgement));
+    assert_eq!(refusal.code(), code);
+}
+
+// What Google was sent -----------------------------------------------------
+
+#[then(expr = "reCAPTCHA was sent the site's secret key")]
+fn was_sent_the_secret_key(world: &mut Judging) {
+    assert_eq!(world.the_one_asked().secret, SITE_SECRET_KEY);
+}
+
+#[then(expr = "reCAPTCHA was sent the token {string}")]
+fn was_sent_the_token(world: &mut Judging, token: String) {
+    assert_eq!(world.the_one_asked().token, token);
+}
+
+#[tokio::main]
+async fn main() {
+    // Run to the end and say what happened, and fail when a step has no definition, since a
+    // scenario that quietly did nothing would read as one that passed.
+    Judging::cucumber()
+        .fail_on_skipped()
+        .run_and_exit(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../../specs/rust/infrastructure/recaptcha_reader_check.feature"
+        ))
+        .await;
+}
