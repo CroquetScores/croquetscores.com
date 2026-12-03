@@ -87,6 +87,9 @@ use croquetscores_application::operations::logs::prune_log::PruneLogHandler;
 use croquetscores_application::operations::tournaments::add_manager::{
     AddManagerHandler, AddManagerValidator,
 };
+use croquetscores_application::operations::tournaments::add_scorer::{
+    AddScorerHandler, AddScorerValidator,
+};
 use croquetscores_application::operations::tournaments::archive_tournament::ArchiveTournamentHandler;
 use croquetscores_application::operations::tournaments::change_commentary_title::{
     ChangeCommentaryTitleHandler, ChangeCommentaryTitleValidator,
@@ -369,18 +372,6 @@ impl KeepsAccounts for PostgresAccounts {
 
 #[async_trait]
 impl KeepsTournaments for PostgresAccounts {
-    async fn append_tournament(
-        &self,
-        id: &TournamentId,
-        expected: u64,
-        events: &[Event],
-    ) -> Result<(), Failure> {
-        let projecting = self.projecting();
-        self.kept
-            .request(|| async { projecting.append_events(id.value(), expected, events).await })
-            .await
-    }
-
     async fn tournament(&self, id: &TournamentId) -> Option<Tournament> {
         let events = self.tournament_events(id).await;
         (!events.is_empty())
@@ -1220,6 +1211,13 @@ async fn the_applications_tournaments(world: &mut Accounts) {
         .handle_command(AddManagerHandler::new(
             Arc::clone(&with.tournaments),
             Arc::clone(&with.accounts),
+            Arc::clone(&watched) as _,
+        ))
+        .expect("registered");
+    mediator
+        .handle_command(AddScorerHandler::new(
+            Arc::clone(&with.tournaments),
+            Arc::clone(&with.accounts),
             watched,
         ))
         .expect("registered");
@@ -1300,6 +1298,9 @@ async fn the_applications_tournaments(world: &mut Accounts) {
         .expect("registered");
     validating
         .register_command(AddManagerValidator)
+        .expect("registered");
+    validating
+        .register_command(AddScorerValidator)
         .expect("registered");
     validating
         .register_command(StartCommentaryValidator)

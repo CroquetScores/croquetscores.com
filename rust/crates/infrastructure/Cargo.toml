@@ -245,6 +245,11 @@ path = "../../../specs/rust/application/operations/tournaments/add_manager.steps
 harness = false
 
 [[test]]
+name = "add_scorer"
+path = "../../../specs/rust/application/operations/tournaments/add_scorer.steps.rs"
+harness = false
+
+[[test]]
 name = "add_comment"
 path = "../../../specs/rust/application/operations/commentaries/add_comment.steps.rs"
 harness = false

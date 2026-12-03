@@ -145,15 +145,6 @@ pub trait KeepsAccounts: Send + Sync {
 // request of its own, as a command's would be.
 #[async_trait]
 pub trait KeepsTournaments: Send + Sync {
-    // Appends `events` to the tournament's stream, which is expected to be at `expected`, as a
-    // command would, so that what finds tournaments by their address is told of them.
-    async fn append_tournament(
-        &self,
-        id: &TournamentId,
-        expected: u64,
-        events: &[Event],
-    ) -> Result<(), Failure>;
-
     // The tournament, as a command would load it, or nothing where nothing is kept of it.
     async fn tournament(&self, id: &TournamentId) -> Option<Tournament>;
 

@@ -8,13 +8,13 @@ use std::sync::Arc;
 
 use croquetscores_application::command::Command;
 use croquetscores_application::operations::tournaments::add_manager::AddManager;
+use croquetscores_application::operations::tournaments::add_scorer::AddScorer;
 use croquetscores_application::operations::tournaments::archive_tournament::ArchiveTournament;
 use croquetscores_application::operations::tournaments::create_tournament::CreateTournament;
 use croquetscores_application::operations::tournaments::remove_manager::RemoveManager;
 use croquetscores_application::operations::tournaments::tournament_operations::TournamentRequest;
 use croquetscores_application::operations::tournaments::update_tournament::UpdateTournament;
 use croquetscores_domain::accounts::account::AccountId;
-use croquetscores_domain::accounts::asker::Asker;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::refused::Refused;
 use croquetscores_domain::tournaments::tournament::{Tournament, TournamentId};
@@ -278,33 +278,6 @@ impl Accounts {
         .await;
     }
 
-    // The tournament the scenario looks at, changed by `change` as its first manager, who created
-    // it, would change it, and kept as a command would keep it. For what was done before the
-    // request the scenario is about: whether it could be done is for that change's own feature to
-    // say, so it is not refused.
-    pub async fn change_the_tournament(
-        &mut self,
-        change: impl FnOnce(&mut Tournament, &Asker, ReadOnlyDate),
-    ) {
-        let mut tournament = self.the_tournament().await;
-        let by = Asker::Account(
-            tournament
-                .managers()
-                .first()
-                .cloned()
-                .expect("a tournament has a manager"),
-        );
-        change(&mut tournament, &by, self.moment());
-        self.tournaments_keeping()
-            .append_tournament(
-                tournament.id(),
-                tournament.expected_version(),
-                tournament.recorded(),
-            )
-            .await
-            .expect("kept");
-    }
-
     // The last event the tournament the scenario looks at recorded, as it was kept, which the
     // request the scenario is about must have recorded: one recorded before it, such as its
     // creation, is not what the scenario asks about.
@@ -479,7 +452,9 @@ async fn made_a_manager(world: &mut Accounts, address: String) {
         .await;
 }
 
-// Sent as its first manager asks.
+// Sent as its first manager asks, so that the tournament records it as the site would. It needs
+// what taking a manager off needs: the tournament not archived, and a manager left once it is done,
+// or it is refused and the scenario stops.
 #[given(expr = "{string} has been taken off the managers of the tournament")]
 async fn taken_off_the_managers(world: &mut Accounts, address: String) {
     let account = world.account_id_for(&address);
@@ -490,15 +465,14 @@ async fn taken_off_the_managers(world: &mut Accounts, address: String) {
         .await;
 }
 
-// Through the tournament itself, until adding a scorer is ported, as its first manager would.
+// Sent as its first manager asks, so it needs what making a scorer needs: an address with an
+// account in use that does not manage the tournament, and the tournament not archived, or it is
+// refused and the scenario stops.
 #[given(expr = "{string} has been made a scorer of the tournament")]
 async fn made_a_scorer(world: &mut Accounts, address: String) {
-    let account = world.account_id_for(&address);
     world
-        .change_the_tournament(|tournament, by, at| {
-            tournament
-                .add_scorer(&account, by, at)
-                .expect("made a scorer");
+        .ask_as_its_manager(|manager, tournament, at| {
+            AddScorer::new(manager, tournament, &address, at)
         })
         .await;
 }
@@ -662,6 +636,12 @@ async fn last_happened_at(world: &mut Accounts, moment: String) {
 async fn does_not_manage(world: &mut Accounts, address: String) {
     let account = world.account_id_for(&address);
     assert!(!world.the_tournament().await.manages(&account));
+}
+
+#[then(expr = "the account for {string} scores the tournament")]
+async fn scores(world: &mut Accounts, address: String) {
+    let account = world.account_id_for(&address);
+    assert!(world.the_tournament().await.scores(&account));
 }
 
 #[then(expr = "the account for {string} does not score the tournament")]
