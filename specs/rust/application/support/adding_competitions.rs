@@ -270,6 +270,11 @@ fn about_the_losers(world: &mut Accounts) {
     about(world, "losers");
 }
 
+#[then(expr = "that rule is about the knockout losers are taken from")]
+fn about_where_losers_are_taken_from(world: &mut Accounts) {
+    about(world, "from");
+}
+
 #[then(expr = "that rule is about the tie break")]
 fn about_the_tie_break(world: &mut Accounts) {
     about(world, "tieBreak");
