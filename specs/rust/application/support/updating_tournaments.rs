@@ -12,25 +12,21 @@ impl Accounts {
     // signed in to the account written as `account`. A tournament there is not is sent what a
     // tournament created would be, since there is nothing to say again.
     async fn update_the_tournament(&mut self, account: &str) {
-        let id = self.tournament_looked_at();
-        let keeping = self.tournaments_keeping();
-        self.tournaments.events_before = keeping.tournament_events(&id).await.len();
-        let request = match keeping.tournament(&id).await {
+        let request = match self
+            .tournaments_keeping()
+            .tournament(&self.tournament_looked_at())
+            .await
+        {
             Some(tournament) => {
                 let changed = self.tournaments.updating.clone();
                 self.update_of(&tournament, &changed, true)
             }
             None => self.tournament_to_create(true),
         };
-        let written = self
-            .tournaments
-            .written_as
-            .clone()
-            .unwrap_or_else(|| id.value().to_owned());
-        let command = UpdateTournament::new(account, &written, request, Some(self.moment()))
-            .expect("an update");
-        let outcome = self.mediator().send(command).await;
-        self.answered_or_refused(outcome);
+        self.ask_about_the_tournament(account, |account, tournament, at| {
+            UpdateTournament::new(account, tournament, request, at)
+        })
+        .await;
     }
 }
 

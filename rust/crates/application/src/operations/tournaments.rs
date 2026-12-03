@@ -1,5 +1,6 @@
 //! What is done to tournaments, and who runs them.
 
+pub mod archive_tournament;
 pub mod create_tournament;
 pub mod telling_the_administrator;
 pub mod tournament_operations;

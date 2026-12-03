@@ -110,7 +110,8 @@ impl TournamentsByAddress {
 
     // A tournament found where it was found before already holds the address. One found where
     // another tournament was, which two requests at once could each have decided without seeing
-    // the other, is refused by the key, and the whole append with it.
+    // the other, fails the whole append: the insert leaves an address with whoever holds it, so the
+    // holder is asked for afterwards, and one that is another tournament is the failure.
     async fn hold_addresses(&self, stream: &str, events: &[Event]) -> Result<(), Failure> {
         for (address, _, occurred_at) in events.iter().filter_map(placing) {
             let mut connection = self.unit_of_work.connection()?;
