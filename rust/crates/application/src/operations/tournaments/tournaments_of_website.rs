@@ -64,6 +64,24 @@ pub trait TournamentsByWebsite: Send + Sync + 'static {
         filter: &TournamentFilter,
     ) -> Result<Vec<TournamentOfWebsite>, Failure>;
 
+    /// Those on `website` the filter lets through that are played on some day from `first` to
+    /// `last` and started no earlier than `started_from`, every day written as the year, the
+    /// month and the day, and every end with them: the soonest started first, and those starting
+    /// on the same day by name. Kept apart from `starting_between`, which must go on leaving out
+    /// what started before `first`.
+    ///
+    /// # Errors
+    ///
+    /// The store's own failure.
+    async fn underway_or_starting_between(
+        &self,
+        website: Website,
+        first: &str,
+        last: &str,
+        started_from: &str,
+        filter: &TournamentFilter,
+    ) -> Result<Vec<TournamentOfWebsite>, Failure>;
+
     /// Those on `website`, none archived, found at `addresses` now, each written as
     /// `2026/ac/spring-open`, in the order the addresses are given. An address no such tournament
     /// is found at is left out, as is one a tournament has moved on from.

@@ -60,6 +60,7 @@ pub mod tournaments_in_year;
 pub mod tournaments_named;
 pub mod tournaments_of_account;
 pub mod tournaments_of_website;
+pub mod upcoming_tournaments;
 pub mod update_block;
 pub mod update_knockout;
 pub mod update_swiss;
