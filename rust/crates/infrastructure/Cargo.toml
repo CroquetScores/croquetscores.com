@@ -240,6 +240,11 @@ path = "../../../specs/rust/application/operations/tournaments/add_manager.steps
 harness = false
 
 [[test]]
+name = "add_comment"
+path = "../../../specs/rust/application/operations/commentaries/add_comment.steps.rs"
+harness = false
+
+[[test]]
 name = "archive_tournament"
 path = "../../../specs/rust/application/operations/tournaments/archive_tournament.steps.rs"
 harness = false

@@ -74,6 +74,9 @@ use croquetscores_application::operations::accounts::sign_in_with_google::{
 };
 use croquetscores_application::operations::accounts::what_a_confirmation_link_is_worth::WhatAConfirmationLinkIsWorthHandler;
 use croquetscores_application::operations::accounts::what_a_moving_link_is_worth::WhatAMovingLinkIsWorthHandler;
+use croquetscores_application::operations::commentaries::add_comment::{
+    AddCommentHandler, AddCommentValidator,
+};
 use croquetscores_application::operations::emergency::ask_for_emergency_access::AskForEmergencyAccessHandler;
 use croquetscores_application::operations::emergency::when_emergency_access_may_be_asked_again::WhenEmergencyAccessMayBeAskedAgainHandler;
 use croquetscores_application::operations::logs::log_entries::LogEntriesHandler;
@@ -1237,6 +1240,13 @@ async fn the_applications_tournaments(world: &mut Accounts) {
         ))
         .expect("registered");
     mediator
+        .handle_command(AddCommentHandler::new(
+            Arc::clone(&with.tournaments),
+            Arc::clone(&with.accounts),
+            PostgresAccounts::commentaries(postgres.projecting()),
+        ))
+        .expect("registered");
+    mediator
         .handle_command(ChangeCommentaryTitleHandler::new(
             Arc::clone(&with.tournaments),
             Arc::clone(&with.accounts),
@@ -1259,6 +1269,9 @@ async fn the_applications_tournaments(world: &mut Accounts) {
         .expect("registered");
     validating
         .register_command(StartCommentaryValidator)
+        .expect("registered");
+    validating
+        .register_command(AddCommentValidator)
         .expect("registered");
     validating
         .register_command(ChangeCommentaryTitleValidator)
