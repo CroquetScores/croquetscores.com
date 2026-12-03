@@ -4,6 +4,7 @@ pub mod add_manager;
 pub mod archive_tournament;
 pub mod create_tournament;
 pub mod delete_tournament;
+pub mod remove_manager;
 pub mod restore_tournament;
 pub mod telling_the_administrator;
 pub mod tournament_operations;

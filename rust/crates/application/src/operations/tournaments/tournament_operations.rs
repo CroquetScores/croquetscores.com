@@ -220,6 +220,21 @@ pub async fn account_that_can_be_given<E: EventStore<Event = Event>>(
     Ok(found)
 }
 
+/// The account `written`, as its id is written, where a request names one chosen from those a
+/// tournament has rather than typed.
+///
+/// # Errors
+///
+/// The id's own code, where it is written as no account's id: a mistake in whatever asked.
+pub fn account_named(written: &str) -> Result<AccountId, Failure> {
+    AccountId::read(written).map_err(|failure| -> Failure {
+        Box::new(Refused::new(
+            failure.code(),
+            "The account named is not an account's id.",
+        ))
+    })
+}
+
 /// The rule `written` breaks of an email address's, as the field `emailAddress`, or nothing where it
 /// breaks none: taken as one is wherever one is typed.
 #[must_use]
