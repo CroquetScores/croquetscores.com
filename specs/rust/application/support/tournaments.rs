@@ -422,6 +422,15 @@ async fn has_created_the_tournament(world: &mut Accounts, address: String, name:
     world.created_tournament(created.id, &name);
 }
 
+#[given(expr = "the tournament has been renamed {string}")]
+async fn renamed(world: &mut Accounts, name: String) {
+    let changed = TournamentSaid {
+        name: Some(name),
+        ..TournamentSaid::default()
+    };
+    world.update_as_its_manager(&changed).await;
+}
+
 #[given(expr = "the tournament has been moved to the sport {string}")]
 async fn moved_to_the_sport(world: &mut Accounts, sport: String) {
     let changed = TournamentSaid {

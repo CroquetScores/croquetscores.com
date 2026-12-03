@@ -37,8 +37,8 @@ use crate::operations::accounts::accounts_by_address::FindsConfirmedAccountByAdd
 /// an old address still leads to its tournament and must not be given to another.
 #[async_trait]
 pub trait TournamentAddresses: Send + Sync + 'static {
-    /// The tournament found at `address`, now or before, written as "2026/ac/spring-open", or
-    /// nothing where none has ever been found there.
+    /// The tournament found at `address`, written as "2026/ac/spring-open", now or before, or
+    /// nothing where no tournament has ever been found there.
     ///
     /// # Errors
     ///

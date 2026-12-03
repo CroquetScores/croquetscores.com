@@ -405,6 +405,16 @@ path = "../../../specs/rust/application/operations/tournaments/update_test.steps
 harness = false
 
 [[test]]
+name = "archive_competition"
+path = "../../../specs/rust/application/operations/tournaments/archive_competition.steps.rs"
+harness = false
+
+[[test]]
+name = "restore_competition"
+path = "../../../specs/rust/application/operations/tournaments/restore_competition.steps.rs"
+harness = false
+
+[[test]]
 name = "teams_of_tournament"
 path = "../../../specs/rust/application/operations/tournaments/teams_of_tournament.steps.rs"
 harness = false
@@ -472,6 +482,11 @@ harness = false
 [[test]]
 name = "delete_tournament"
 path = "../../../specs/rust/application/operations/tournaments/delete_tournament.steps.rs"
+harness = false
+
+[[test]]
+name = "events_of_tournament"
+path = "../../../specs/rust/application/operations/tournaments/events_of_tournament.steps.rs"
 harness = false
 
 [[test]]
