@@ -143,6 +143,7 @@ use croquetscores_application::operations::tournaments::delete_tournament::Delet
 use croquetscores_application::operations::tournaments::edit_manager_note::{
     EditManagerNoteHandler, EditManagerNoteValidator,
 };
+use croquetscores_application::operations::tournaments::events_of_tournament::EventsOfTournamentHandler;
 use croquetscores_application::operations::tournaments::manager_note_operations::{
     ManagerNoteHeading, TournamentManagerNotes,
 };
@@ -159,6 +160,7 @@ use croquetscores_application::operations::tournaments::move_team_player::{
     MoveTeamPlayerHandler, MoveTeamPlayerValidator,
 };
 use croquetscores_application::operations::tournaments::players_of_team::PlayersOfTeamHandler;
+use croquetscores_application::operations::tournaments::public_players_of_tournament::PublicPlayersOfTournamentHandler;
 use croquetscores_application::operations::tournaments::remove_manager::RemoveManagerHandler;
 use croquetscores_application::operations::tournaments::remove_scorer::RemoveScorerHandler;
 use croquetscores_application::operations::tournaments::representing_matching::RepresentingMatchingHandler;
@@ -172,7 +174,7 @@ use croquetscores_application::operations::tournaments::start_commentary::{
 };
 use croquetscores_application::operations::tournaments::teams_of_tournament::TeamsOfTournamentHandler;
 use croquetscores_application::operations::tournaments::tournament_for_readers::{
-    CommentaryListed, TournamentCommentaries,
+    CommentaryChanged, CommentaryListed, TournamentCommentaries,
 };
 use croquetscores_application::operations::tournaments::tournament_operations::TournamentsWith;
 use croquetscores_application::operations::tournaments::update_block::{
@@ -229,8 +231,10 @@ use croquetscores_infrastructure::old_site_password_hasher::OldSitePasswordHashe
 use croquetscores_infrastructure::postgres_emails_written::PostgresEmailsWritten;
 use croquetscores_infrastructure::postgres_handled_requests::PostgresHandledRequests;
 use croquetscores_infrastructure::postgres_server_log::PostgresServerLog;
+use croquetscores_infrastructure::postgres_tournament_events::PostgresTournamentEvents;
 use croquetscores_infrastructure::read_only_transaction_behaviour::ReadOnlyTransactionBehaviour;
 use croquetscores_infrastructure::signed_links::SignedLinks;
+use croquetscores_infrastructure::tournament_pages::TournamentPages;
 use croquetscores_infrastructure::tournaments_by_website::TournamentsByWebsite;
 use croquetscores_infrastructure::transaction_behaviour::TransactionBehaviour;
 use croquetscores_infrastructure::unit_of_work::UnitOfWork;
@@ -741,6 +745,10 @@ impl TournamentCommentaries for HeldAtOnce {
                 tokio::time::timeout(std::time::Duration::from_millis(250), barrier.wait()).await;
         }
         Ok(taken)
+    }
+
+    async fn of(&self, tournament: &TournamentId) -> Result<Vec<CommentaryChanged>, Failure> {
+        self.read_model.of(tournament).await
     }
 
     async fn listed(&self, tournament: &TournamentId) -> Result<Vec<CommentaryListed>, Failure> {
@@ -1487,6 +1495,16 @@ async fn the_applications_tournaments(world: &mut Accounts) {
         ))
         .expect("registered");
     mediator
+        .handle_query(PublicPlayersOfTournamentHandler::new(
+            Arc::clone(&with.addresses),
+            Arc::new(TournamentPages::new(Arc::clone(
+                &postgres.kept.unit_of_work,
+            ))),
+            Arc::clone(&headings) as _,
+            Arc::clone(&listed) as _,
+        ))
+        .expect("registered");
+    mediator
         .handle_command(RestoreTeamHandler::new(
             Arc::clone(&with.tournaments),
             Arc::clone(&with.accounts),
@@ -1607,6 +1625,16 @@ async fn the_applications_tournaments(world: &mut Accounts) {
     mediator.add_query_behaviour(ReadOnlyTransactionBehaviour::new(Arc::clone(
         &postgres.kept.unit_of_work,
     )));
+    mediator
+        .handle_query(EventsOfTournamentHandler::new(
+            Arc::clone(&with.tournaments),
+            Arc::clone(&with.addresses),
+            Arc::clone(&with.accounts),
+            Arc::new(PostgresTournamentEvents::new(Arc::clone(
+                &postgres.kept.unit_of_work,
+            ))),
+        ))
+        .expect("registered");
     mediator
         .handle_query(ManagersOfTournamentHandler::new(
             Arc::clone(&with.tournaments),

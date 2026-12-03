@@ -422,6 +422,15 @@ async fn has_created_the_tournament(world: &mut Accounts, address: String, name:
     world.created_tournament(created.id, &name);
 }
 
+#[given(expr = "the tournament has been renamed {string}")]
+async fn renamed(world: &mut Accounts, name: String) {
+    let changed = TournamentSaid {
+        name: Some(name),
+        ..TournamentSaid::default()
+    };
+    world.update_as_its_manager(&changed).await;
+}
+
 #[given(expr = "the tournament has been moved to the sport {string}")]
 async fn moved_to_the_sport(world: &mut Accounts, sport: String) {
     let changed = TournamentSaid {
@@ -429,6 +438,24 @@ async fn moved_to_the_sport(world: &mut Accounts, sport: String) {
         ..TournamentSaid::default()
     };
     world.update_as_its_manager(&changed).await;
+}
+
+// Everything else about it said again as it is, as the form says it.
+#[given(expr = "the tournament has been given the subtitle {string}")]
+async fn given_the_subtitle(world: &mut Accounts, subtitle: String) {
+    let request = TournamentRequest {
+        subtitle: Some(subtitle),
+        ..world.update_of(
+            &world.the_tournament().await,
+            &TournamentSaid::default(),
+            false,
+        )
+    };
+    world
+        .ask_as_its_manager(|manager, tournament, at| {
+            UpdateTournament::new(manager, tournament, request, at)
+        })
+        .await;
 }
 
 // Never both, as the form never lets a reader tick both.

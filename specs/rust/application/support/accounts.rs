@@ -474,6 +474,11 @@ pub struct Tournaments {
     pub teams_listed: Option<
         Vec<croquetscores_application::operations::tournaments::teams_of_tournament::ListedTeam>,
     >,
+    // Reading a tournament's events', in support/reading_tournament_events.rs: what the last
+    // reading answered.
+    pub events_read: Option<
+        croquetscores_application::operations::tournaments::events_of_tournament::EventsOfTournamentAnswered,
+    >,
     // The application's games, in support/asking_games.rs: what is asked of them, each asking a
     // request of its own; the competition, the team and the game the scenario last added or looked
     // at, a team added through the application among them; what the next test is to be; and what
@@ -492,6 +497,9 @@ pub struct Tournaments {
             croquetscores_application::operations::tournaments::what_a_key_may_do_in_tournament::WhatAKeyMayDo,
         >,
     >,
+    // Reading a tournament's public pages', in support/reading_tournament_pages.rs: what the last
+    // page read answered, as whichever page it was.
+    pub page_read: Behind,
     pub website: Option<String>,
     pub says: std::collections::BTreeMap<String, String>,
     // What the last creating answered.

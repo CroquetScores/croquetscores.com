@@ -350,6 +350,11 @@ path = "../../../specs/rust/application/operations/tournaments/players_of_team.s
 harness = false
 
 [[test]]
+name = "public_players_of_tournament"
+path = "../../../specs/rust/application/operations/tournaments/public_players_of_tournament.steps.rs"
+harness = false
+
+[[test]]
 name = "change_team_player_world_ranking_name"
 path = "../../../specs/rust/application/operations/tournaments/change_team_player_world_ranking_name.steps.rs"
 harness = false
@@ -482,6 +487,11 @@ harness = false
 [[test]]
 name = "delete_tournament"
 path = "../../../specs/rust/application/operations/tournaments/delete_tournament.steps.rs"
+harness = false
+
+[[test]]
+name = "events_of_tournament"
+path = "../../../specs/rust/application/operations/tournaments/events_of_tournament.steps.rs"
 harness = false
 
 [[test]]
