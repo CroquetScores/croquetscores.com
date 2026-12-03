@@ -355,6 +355,11 @@ path = "../../../specs/rust/application/operations/tournaments/change_team_playe
 harness = false
 
 [[test]]
+name = "add_block"
+path = "../../../specs/rust/application/operations/tournaments/add_block.steps.rs"
+harness = false
+
+[[test]]
 name = "teams_of_tournament"
 path = "../../../specs/rust/application/operations/tournaments/teams_of_tournament.steps.rs"
 harness = false
