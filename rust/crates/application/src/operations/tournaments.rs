@@ -51,6 +51,7 @@ pub mod tournament_of_page;
 pub mod tournament_operations;
 pub mod tournament_pages;
 pub mod tournament_years;
+pub mod tournaments_at_addresses;
 pub mod tournaments_in_days;
 pub mod tournaments_in_year;
 pub mod tournaments_named;
