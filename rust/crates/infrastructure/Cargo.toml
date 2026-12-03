@@ -50,6 +50,21 @@ path = "../../../specs/rust/application/operations/world_rankings/world_ranking_
 harness = false
 
 [[test]]
+name = "file_world_ranking_countries"
+path = "../../../specs/rust/infrastructure/file_world_ranking_countries.steps.rs"
+harness = false
+
+[[test]]
+name = "tournaments"
+path = "../../../specs/rust/infrastructure/tournaments.steps.rs"
+harness = false
+
+[[test]]
+name = "tournaments_by_website"
+path = "../../../specs/rust/infrastructure/tournaments_by_website.steps.rs"
+harness = false
+
+[[test]]
 name = "postgres_world_ranking_players"
 path = "../../../specs/rust/infrastructure/postgres_world_ranking_players.steps.rs"
 harness = false
@@ -417,4 +432,9 @@ harness = false
 [[test]]
 name = "when_emergency_access_may_be_asked_again"
 path = "../../../specs/rust/application/operations/emergency/when_emergency_access_may_be_asked_again.steps.rs"
+harness = false
+
+[[test]]
+name = "tournaments_in_unlisted_countries"
+path = "../../../specs/rust/application/operations/world_rankings/tournaments_in_unlisted_countries.steps.rs"
 harness = false

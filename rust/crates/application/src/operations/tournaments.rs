@@ -14,4 +14,5 @@ pub mod start_commentary;
 pub mod telling_the_administrator;
 pub mod tournament_for_readers;
 pub mod tournament_operations;
+pub mod tournaments_of_website;
 pub mod update_tournament;

@@ -33,6 +33,7 @@ use croquetscores_infrastructure::keyed_email_address_hasher::KeyedEmailAddressH
 use croquetscores_infrastructure::postgres_email_queue::{PostgresEmailQueue, QueuedEmail};
 use croquetscores_infrastructure::postgres_event_store::PostgresEventStore;
 use croquetscores_infrastructure::site_events::SiteEvents;
+use croquetscores_infrastructure::tournaments::Tournaments;
 use croquetscores_infrastructure::tournaments_by_address::TournamentsByAddress;
 use croquetscores_infrastructure::unit_of_work::UnitOfWork;
 use serde_json::Value;
@@ -170,6 +171,21 @@ impl Projection<Event> for SharedTournamentAddresses {
     }
 }
 
+// The tournaments, shared the same way.
+struct SharedTournaments(Arc<Tournaments>);
+
+#[async_trait]
+impl Projection<Event> for SharedTournaments {
+    async fn project(
+        &self,
+        stream: &str,
+        first_event: u64,
+        events: &[Event],
+    ) -> Result<(), Failure> {
+        self.0.project(stream, first_event, events).await
+    }
+}
+
 // The commentaries by their tournaments, shared the same way.
 struct SharedCommentaries(Arc<CommentariesByTournament>);
 
@@ -206,6 +222,7 @@ pub struct KeptAccounts {
     pub by_api_key: Arc<AccountsByApiKey>,
     pub tournament_addresses: Arc<TournamentsByAddress>,
     pub commentaries: Arc<CommentariesByTournament>,
+    pub tournaments: Arc<Tournaments>,
     pub keeping: Keeping,
     pub writer: Arc<RecordingWriter>,
     pub sender: Arc<RecordingSender>,
@@ -233,6 +250,7 @@ impl KeptAccounts {
         let by_api_key = Arc::new(AccountsByApiKey::new(Arc::clone(&unit_of_work)));
         let tournament_addresses = Arc::new(TournamentsByAddress::new(Arc::clone(&unit_of_work)));
         let commentaries = Arc::new(CommentariesByTournament::new(Arc::clone(&unit_of_work)));
+        let tournaments = Arc::new(Tournaments::new(Arc::clone(&unit_of_work)));
         let keeping = Self::keeping(
             &a_key(),
             &unit_of_work,
@@ -243,6 +261,7 @@ impl KeptAccounts {
                 &by_api_key,
                 &tournament_addresses,
                 &commentaries,
+                &tournaments,
             ),
             &writer,
             &sender,
@@ -257,6 +276,7 @@ impl KeptAccounts {
             by_api_key,
             tournament_addresses,
             commentaries,
+            tournaments,
             keeping,
             writer,
             sender,
@@ -276,6 +296,7 @@ impl KeptAccounts {
                 &self.by_api_key,
                 &self.tournament_addresses,
                 &self.commentaries,
+                &self.tournaments,
             ),
             &self.writer,
             &self.sender,
@@ -290,6 +311,7 @@ impl KeptAccounts {
         by_api_key: &Arc<AccountsByApiKey>,
         tournament_addresses: &Arc<TournamentsByAddress>,
         commentaries: &Arc<CommentariesByTournament>,
+        tournaments: &Arc<Tournaments>,
     ) -> Vec<Box<dyn Projection<Event>>> {
         vec![
             Box::new(Shared(Arc::clone(by_address))),
@@ -298,6 +320,7 @@ impl KeptAccounts {
             Box::new(SharedKeys(Arc::clone(by_api_key))),
             Box::new(SharedTournamentAddresses(Arc::clone(tournament_addresses))),
             Box::new(SharedCommentaries(Arc::clone(commentaries))),
+            Box::new(SharedTournaments(Arc::clone(tournaments))),
         ]
     }
 

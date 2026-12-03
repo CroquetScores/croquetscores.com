@@ -113,6 +113,7 @@ use croquetscores_application::operations::tournaments::tournament_operations::T
 use croquetscores_application::operations::tournaments::update_tournament::{
     UpdateTournamentHandler, UpdateTournamentValidator,
 };
+use croquetscores_application::operations::world_rankings::tournaments_in_unlisted_countries::TournamentsInUnlistedCountriesHandler;
 use croquetscores_application::password_hasher::{PasswordCheck, PasswordHasher};
 use croquetscores_application::projecting_event_store::ProjectingEventStore;
 use croquetscores_application::transactions::Transactions;
@@ -136,6 +137,7 @@ use croquetscores_infrastructure::postgres_handled_requests::PostgresHandledRequ
 use croquetscores_infrastructure::postgres_server_log::PostgresServerLog;
 use croquetscores_infrastructure::read_only_transaction_behaviour::ReadOnlyTransactionBehaviour;
 use croquetscores_infrastructure::signed_links::SignedLinks;
+use croquetscores_infrastructure::tournaments_by_website::TournamentsByWebsite;
 use croquetscores_infrastructure::transaction_behaviour::TransactionBehaviour;
 use cucumber::given;
 use serde_json::Value;
@@ -1181,6 +1183,7 @@ async fn the_applications_tournaments(world: &mut Accounts) {
         read_model: Arc::clone(&postgres.kept.commentaries),
         holding,
     });
+    let countries = Arc::clone(&world.world_rankings.listed_countries);
     let mediator = a_mediator(world, &postgres);
     mediator
         .handle_command(CreateTournamentHandler::new(with.clone()))
@@ -1238,6 +1241,15 @@ async fn the_applications_tournaments(world: &mut Accounts) {
         .handle_query(ManagersOfTournamentHandler::new(
             Arc::clone(&with.tournaments),
             Arc::clone(&with.accounts),
+        ))
+        .expect("registered");
+    mediator
+        .handle_query(TournamentsInUnlistedCountriesHandler::new(
+            PostgresAccounts::accounts(postgres.projecting()),
+            Arc::new(TournamentsByWebsite::new(Arc::clone(
+                &postgres.kept.unit_of_work,
+            ))),
+            countries,
         ))
         .expect("registered");
     mediator
