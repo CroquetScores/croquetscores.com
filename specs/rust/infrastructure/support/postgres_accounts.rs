@@ -137,6 +137,7 @@ use croquetscores_application::operations::tournaments::remove_manager::RemoveMa
 use croquetscores_application::operations::tournaments::remove_scorer::RemoveScorerHandler;
 use croquetscores_application::operations::tournaments::representing_matching::RepresentingMatchingHandler;
 use croquetscores_application::operations::tournaments::restore_team::RestoreTeamHandler;
+use croquetscores_application::operations::tournaments::restore_team_player::RestoreTeamPlayerHandler;
 use croquetscores_application::operations::tournaments::restore_tournament::RestoreTournamentHandler;
 use croquetscores_application::operations::tournaments::scorers_of_tournament::ScorersOfTournamentHandler;
 use croquetscores_application::operations::tournaments::start_commentary::{
@@ -1386,6 +1387,12 @@ async fn the_applications_tournaments(world: &mut Accounts) {
         .expect("registered");
     mediator
         .handle_command(RestoreTeamHandler::new(
+            Arc::clone(&with.tournaments),
+            Arc::clone(&with.accounts),
+        ))
+        .expect("registered");
+    mediator
+        .handle_command(RestoreTeamPlayerHandler::new(
             Arc::clone(&with.tournaments),
             Arc::clone(&with.accounts),
         ))
