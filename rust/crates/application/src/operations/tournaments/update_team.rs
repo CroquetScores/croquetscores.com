@@ -1,0 +1,131 @@
+//! Correcting one of a tournament's teams: its name, its short name and the flag it flies, said
+//! again together.
+
+use std::sync::Arc;
+
+use async_trait::async_trait;
+use croquetscores_domain::accounts::account::AccountState;
+use croquetscores_domain::events::Event;
+use croquetscores_domain::read_only_date::ReadOnlyDate;
+use croquetscores_domain::refused::Refused;
+use croquetscores_domain::tournaments::team::TeamId;
+use croquetscores_domain::tournaments::tournament::TournamentState;
+
+use crate::aggregate_repository::AggregateRepository;
+use crate::broken_rule::BrokenRule;
+use crate::command::{Command, Stamp};
+use crate::command_handler::CommandHandler;
+use crate::command_validator::CommandValidator;
+use crate::event_store::EventStore;
+use crate::failure::Failure;
+use crate::operations::tournaments::add_team::{TeamRequest, broken_by_team};
+use crate::operations::tournaments::tournament_operations::{asked_by, tournament_for};
+
+/// Correcting one of a tournament's teams.
+#[derive(Debug)]
+pub struct UpdateTeam {
+    stamp: Stamp,
+    /// The account the reader is signed in to, from the session, as its id is written.
+    pub account: String,
+    /// The tournament, as its id is written.
+    pub tournament: String,
+    /// The team, as its id is written.
+    pub team: String,
+    /// What the team is now.
+    pub details: TeamRequest,
+}
+
+impl UpdateTeam {
+    /// A correction of the team `team` to `details`, asked for at `requested_at`.
+    ///
+    /// # Errors
+    ///
+    /// `Command.RequestedAtMissing`, as every command is.
+    pub fn new(
+        account: &str,
+        tournament: &str,
+        team: &str,
+        details: TeamRequest,
+        requested_at: Option<ReadOnlyDate>,
+    ) -> Result<Self, Refused> {
+        Ok(Self {
+            stamp: Stamp::new(requested_at, None)?,
+            account: account.to_owned(),
+            tournament: tournament.to_owned(),
+            team: team.to_owned(),
+            details,
+        })
+    }
+}
+
+impl Command for UpdateTeam {
+    type Answer = ();
+
+    fn stamp(&self) -> &Stamp {
+        &self.stamp
+    }
+}
+
+/// What a team is updated to must carry, asked as a team to be added is, as the field `details`.
+#[derive(Debug, Default)]
+pub struct UpdateTeamValidator;
+
+impl CommandValidator for UpdateTeamValidator {
+    type Command = UpdateTeam;
+
+    fn validate(&self, command: &UpdateTeam) -> Vec<BrokenRule> {
+        broken_by_team(&command.details, "details")
+    }
+}
+
+/// What correcting a team is done by.
+pub struct UpdateTeamHandler<E: EventStore<Event = Event>> {
+    tournaments: Arc<AggregateRepository<TournamentState, E>>,
+    accounts: Arc<AggregateRepository<AccountState, E>>,
+}
+
+impl<E: EventStore<Event = Event>> UpdateTeamHandler<E> {
+    /// Correcting the teams of the tournaments kept in `tournaments`, as the accounts kept in
+    /// `accounts` ask.
+    #[must_use]
+    pub fn new(
+        tournaments: Arc<AggregateRepository<TournamentState, E>>,
+        accounts: Arc<AggregateRepository<AccountState, E>>,
+    ) -> Self {
+        Self {
+            tournaments,
+            accounts,
+        }
+    }
+}
+
+/// The team corrected as the tournament allows it. Who may correct it, whether the tournament has
+/// the team, what it asks of the name and short name, and calling the team's tests by its new
+/// short name, are the tournament's.
+#[async_trait]
+impl<E: EventStore<Event = Event>> CommandHandler for UpdateTeamHandler<E> {
+    type Command = UpdateTeam;
+
+    async fn handle(&self, command: &UpdateTeam) -> Result<(), Failure> {
+        let by = asked_by(&self.accounts, &command.account).await?;
+        let mut tournament = tournament_for(
+            &self.tournaments,
+            &command.tournament,
+            "UpdateTeam.NoSuchTournament",
+        )
+        .await?;
+        let team = TeamId::read(&command.team).map_err(|failure| {
+            Refused::new(failure.code(), "The team asked about is not a team's id.")
+        })?;
+        tournament
+            .update_team(
+                &team,
+                &command.details.details(),
+                &by,
+                command.stamp().requested_at(),
+            )
+            .map_err(|failure| failure.code())?;
+        self.tournaments.save(&mut tournament).await?;
+        Ok(())
+    }
+}

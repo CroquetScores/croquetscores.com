@@ -45,7 +45,7 @@ impl Accounts {
 
     // The tournament looked at, changed by `change` as its first manager asks at the scenario's
     // moment, and kept, so that whatever reads it is told as it would be of an operation's change.
-    async fn change_the_tournament(
+    pub(crate) async fn change_the_tournament(
         &mut self,
         change: impl FnOnce(&mut Tournament, &Asker, ReadOnlyDate),
     ) {

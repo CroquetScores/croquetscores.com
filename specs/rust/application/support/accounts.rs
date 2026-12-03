@@ -359,6 +359,12 @@ pub struct Tournaments {
     // said, and the id the last adding answered with.
     pub team_said: TeamSaid,
     pub team_added: Option<croquetscores_domain::tournaments::team::TeamId>,
+    // Updating teams', in support/updating_teams.rs: what the next update is to change, where the
+    // scenario said; the team asked about, as its id is written, where it said; and the team the
+    // last update asked about.
+    pub team_update: TeamSaid,
+    pub team_written_as: Option<String>,
+    pub team_updated: Option<croquetscores_domain::tournaments::team::TeamId>,
     // The application's games, in support/asking_games.rs: what is asked of them, each asking a
     // request of its own; the competition, the team and the game the scenario last added or looked
     // at; what the next test is to be; and what the last asking answered.
