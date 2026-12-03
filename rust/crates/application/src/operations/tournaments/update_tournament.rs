@@ -1,0 +1,132 @@
+//! Changing what a tournament is: the account the reader is signed in to, who changes it, the
+//! tournament, and everything it is to be, said again.
+
+use async_trait::async_trait;
+use croquetscores_domain::events::Event;
+use croquetscores_domain::read_only_date::ReadOnlyDate;
+use croquetscores_domain::refused::Refused;
+
+use crate::broken_rule::BrokenRule;
+use crate::command::{Command, Stamp};
+use crate::command_handler::CommandHandler;
+use crate::command_validator::CommandValidator;
+use crate::event_store::EventStore;
+use crate::failure::Failure;
+use crate::operations::tournaments::telling_the_administrator::{
+    Change, tell_of_notable_tournament,
+};
+use crate::operations::tournaments::tournament_operations::{
+    DetailsGiven, TournamentRequest, TournamentsWith, asked_by, broken_by_tournament, taken_for,
+    tournament_for,
+};
+
+/// Changing what a tournament is.
+#[derive(Debug)]
+pub struct UpdateTournament {
+    stamp: Stamp,
+    /// The account the reader is signed in to, from the session, as its id is written.
+    pub account: String,
+    /// The tournament, as its id is written.
+    pub tournament: String,
+    /// Everything it is to be. The website is not among it: a tournament keeps the one it was
+    /// created on.
+    pub details: TournamentRequest,
+}
+
+impl UpdateTournament {
+    /// A changing of what a tournament is, asked for at `requested_at`.
+    ///
+    /// # Errors
+    ///
+    /// `Command.RequestedAtMissing`, as every command is.
+    pub fn new(
+        account: &str,
+        tournament: &str,
+        details: TournamentRequest,
+        requested_at: Option<ReadOnlyDate>,
+    ) -> Result<Self, Refused> {
+        Ok(Self {
+            stamp: Stamp::new(requested_at, None)?,
+            account: account.to_owned(),
+            tournament: tournament.to_owned(),
+            details,
+        })
+    }
+}
+
+impl Command for UpdateTournament {
+    type Answer = ();
+
+    fn stamp(&self) -> &Stamp {
+        &self.stamp
+    }
+}
+
+/// What an update of a tournament must carry, asked on the way in, as creating one asks it.
+#[derive(Debug, Default)]
+pub struct UpdateTournamentValidator;
+
+impl CommandValidator for UpdateTournamentValidator {
+    type Command = UpdateTournament;
+
+    fn validate(&self, command: &UpdateTournament) -> Vec<BrokenRule> {
+        broken_by_tournament(&command.details, "UpdateTournament.NoSuchCountry")
+    }
+}
+
+/// What changing a tournament is done by.
+pub struct UpdateTournamentHandler<E: EventStore<Event = Event>> {
+    with: TournamentsWith<E>,
+}
+
+impl<E: EventStore<Event = Event>> UpdateTournamentHandler<E> {
+    /// Changing tournaments with `with`.
+    #[must_use]
+    pub fn new(with: TournamentsWith<E>) -> Self {
+        Self { with }
+    }
+}
+
+/// Changing what a tournament is, as one of its managers asks. It keeps its address unless the
+/// year it starts or its sport changes, and is then found at the first address no other tournament
+/// has ever been found at. The administrator is told of a change to a notable tournament.
+#[async_trait]
+impl<E: EventStore<Event = Event>> CommandHandler for UpdateTournamentHandler<E> {
+    type Command = UpdateTournament;
+
+    async fn handle(&self, command: &UpdateTournament) -> Result<(), Failure> {
+        let by = asked_by(&self.with.accounts, &command.account).await?;
+        let mut tournament = tournament_for(
+            &self.with.tournaments,
+            &command.tournament,
+            "UpdateTournament.NoSuchTournament",
+        )
+        .await?;
+        let given = DetailsGiven::from(&command.details)?;
+        let taken = taken_for(self.with.addresses.as_ref(), &given, tournament.id()).await?;
+        let at = command.stamp().requested_at();
+        tournament
+            .update(
+                &given.details(),
+                &|address| taken.contains(&address.to_string()),
+                &by,
+                at,
+            )
+            .map_err(|failure| failure.code())?;
+        // An update that changed nothing recorded nothing, and has nothing to tell: the email is of
+        // a change made, not of a form sent again.
+        let changed = !tournament.recorded().is_empty();
+        self.with.tournaments.save(&mut tournament).await?;
+        if changed {
+            tell_of_notable_tournament(
+                self.with.queue.as_ref(),
+                &self.with.administrator_email_address,
+                &tournament,
+                Change::Edited,
+                at,
+            )
+            .await?;
+        }
+        Ok(())
+    }
+}

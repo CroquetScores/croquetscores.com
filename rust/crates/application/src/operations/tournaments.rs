@@ -3,3 +3,4 @@
 pub mod create_tournament;
 pub mod telling_the_administrator;
 pub mod tournament_operations;
+pub mod update_tournament;

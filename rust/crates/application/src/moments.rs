@@ -15,7 +15,8 @@ const A_MINUTE: i64 = 60 * 1000;
 /// server it runs on, for a time with no offset. A request does not mean whatever those make of it,
 /// so they are refused, as a day that is not in its month is, rather than carried over into the
 /// next, and as the hour 24 is, which that language reads as the next day's first moment: a request
-/// names that moment by that day.
+/// names that moment by that day. A year is written in four digits, as a form's date is, so the
+/// signed years of six that the standard also has for years beyond them are refused.
 ///
 /// # Errors
 ///

@@ -4,7 +4,8 @@
 // (specs/rust/infrastructure/support/postgres_accounts.rs), since the features are written for any
 // store and these steps may name none: they keep, read back and look for accounts through
 // `KeepsAccounts`, and send what they ask through the mediator the infrastructure's steps put
-// together. Included by the steps of every feature of the application about accounts.
+// together. Included by the steps of every feature of the application about accounts, and about
+// tournaments.
 use std::fmt;
 use std::sync::atomic::AtomicBool;
 use std::sync::{Arc, Mutex};
@@ -25,7 +26,6 @@ use croquetscores_domain::events::Event;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::refused::Refused;
 use croquetscores_domain::tournaments::tournament::{Tournament, TournamentId};
-use croquetscores_domain::tournaments::value_objects::sport::Sport;
 use cucumber::{World, given, then, when};
 use serde_json::Value;
 
@@ -156,15 +156,6 @@ pub trait KeepsTournaments: Send + Sync {
 
     // How many tournaments are kept.
     async fn tournaments_kept(&self) -> usize;
-
-    // Every address in `year` and `sport` that a tournament other than `tournament` has been found
-    // at.
-    async fn taken_from(
-        &self,
-        year: i64,
-        sport: Sport,
-        tournament: &TournamentId,
-    ) -> std::collections::HashSet<String>;
 }
 
 // What the scenario says the next tournament is to be, or an update is to make it, where it said.
@@ -192,14 +183,19 @@ pub struct Tournaments {
     // scenario names a tournament by what it is called.
     pub created: Vec<TournamentId>,
     pub by_name: Vec<(String, TournamentId)>,
-    // The tournament the scenario is looking at: the last one created or asked about.
+    // The tournament the scenario is looking at: the last one created or asked about, and how it is
+    // written in a request, where the scenario says it is written as something no tournament's id
+    // could be.
     pub looking: Option<TournamentId>,
+    pub written_as: Option<String>,
     // How many events the tournament looked at had before the request the scenario is about.
     pub events_before: usize,
     // What the next tournament created is to be, where the scenario said; the website the request
     // came to; and what it says of a value, as typed, where the scenario says something no other
     // step could make.
     pub creating: TournamentSaid,
+    // What the next update is to change, where the scenario said.
+    pub updating: TournamentSaid,
     pub website: Option<String>,
     pub says: std::collections::BTreeMap<String, String>,
     // What the last creating answered.
