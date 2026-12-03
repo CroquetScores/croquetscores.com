@@ -88,7 +88,10 @@ fn refuse(code: TournamentFilterCode) -> TournamentFilterError {
     TournamentFilterError::Filter(ValidationError::of(code))
 }
 
-const EARLIEST_DAY: &str = "1000-01-01";
+/// The first day of the years a tournament's address holds, the only ones it can start in.
+pub const EARLIEST_DAY: &str = "1000-01-01";
+/// The last day of those years, and the last a day written with four figures for its year can be.
+pub const LATEST_DAY: &str = "9999-12-31";
 
 // Read back from the date it makes, so that a day the calendar has not got, such as the
 // thirtieth of February, is refused rather than carried over into March.
