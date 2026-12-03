@@ -66,8 +66,9 @@ impl Command for MoveTeam {
     }
 }
 
-// The way `written` says, where it says one.
-fn direction_of(written: &str) -> Option<Direction> {
+// The way `written` says, where it says one: up or down, as written, and nothing else. Moving a
+// team's player reads it the same.
+pub(crate) fn direction_of(written: &str) -> Option<Direction> {
     match written {
         "up" => Some(Direction::Up),
         "down" => Some(Direction::Down),

@@ -18,7 +18,7 @@ impl Accounts {
         self.answered_or_refused(outcome);
     }
 
-    fn way_written(&self) -> String {
+    pub(crate) fn way_written(&self) -> String {
         self.tournaments
             .direction_written_as
             .clone()
