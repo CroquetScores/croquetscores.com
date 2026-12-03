@@ -49,5 +49,6 @@ pub mod update_knockout;
 pub mod update_swiss;
 pub mod update_team;
 pub mod update_team_player;
+pub mod update_test;
 pub mod update_tournament;
 pub mod what_a_key_may_do_in_tournament;

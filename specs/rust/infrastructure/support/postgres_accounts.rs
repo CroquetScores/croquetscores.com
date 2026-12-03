@@ -185,6 +185,9 @@ use croquetscores_application::operations::tournaments::update_team::{
 use croquetscores_application::operations::tournaments::update_team_player::{
     UpdateTeamPlayerHandler, UpdateTeamPlayerValidator,
 };
+use croquetscores_application::operations::tournaments::update_test::{
+    UpdateTestHandler, UpdateTestValidator,
+};
 use croquetscores_application::operations::tournaments::update_tournament::{
     UpdateTournamentHandler, UpdateTournamentValidator,
 };
@@ -1451,6 +1454,13 @@ async fn the_applications_tournaments(world: &mut Accounts) {
         ))
         .expect("registered");
     mediator
+        .handle_command(UpdateTestHandler::new(
+            Arc::clone(&with.tournaments),
+            Arc::clone(&with.accounts),
+            Arc::clone(&games),
+        ))
+        .expect("registered");
+    mediator
         .handle_query(PlayersOfTeamHandler::new(
             Arc::clone(&with.tournaments),
             Arc::clone(&with.accounts),
@@ -1744,6 +1754,9 @@ async fn the_applications_tournaments(world: &mut Accounts) {
         .expect("registered");
     validating
         .register_command(AddTestValidator)
+        .expect("registered");
+    validating
+        .register_command(UpdateTestValidator)
         .expect("registered");
     validating
         .register_command(AddScorerValidator)
