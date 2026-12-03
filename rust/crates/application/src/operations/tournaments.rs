@@ -22,6 +22,7 @@ pub mod manager_notes_of_tournament;
 pub mod managers_of_tournament;
 pub mod move_team;
 pub mod move_team_player;
+pub mod players_of_team;
 pub mod remove_manager;
 pub mod remove_scorer;
 pub mod representing_matching;

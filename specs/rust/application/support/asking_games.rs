@@ -466,6 +466,17 @@ async fn asked_whether_team_player_played(world: &mut Accounts, name: String) {
     world.said(GamesSaid::YesOrNo(played));
 }
 
+#[when(expr = "the games are asked which players in teams have played")]
+async fn asked_which_team_players_played(world: &mut Accounts) {
+    let tournament = world.the_tournament().await;
+    let played = world
+        .games()
+        .team_players_who_have_played(tournament.id())
+        .await
+        .expect("an answer");
+    world.said(GamesSaid::Players(played));
+}
+
 // Each round of the draw the best of 1.
 #[when(
     expr = "the games are asked whether changing the competition to {int} places moves a player who has played"
@@ -563,4 +574,34 @@ fn no(world: &mut Accounts) {
 #[then(expr = "they say {int}")]
 fn so_many(world: &mut Accounts, count: u64) {
     assert_eq!(world.tournaments.games_said, Some(GamesSaid::Count(count)));
+}
+
+impl Accounts {
+    // The players in teams the games named, where they named players.
+    fn players_named(&self) -> &std::collections::HashSet<TeamPlayerId> {
+        match &self.tournaments.games_said {
+            Some(GamesSaid::Players(named)) => named,
+            said => panic!("The games named no players: they said {said:?}."),
+        }
+    }
+}
+
+#[then(expr = "they name nobody")]
+fn name_nobody(world: &mut Accounts) {
+    assert!(world.players_named().is_empty());
+}
+
+#[then(expr = "they name {string}")]
+async fn names(world: &mut Accounts, name: String) {
+    let player = team_player_called(&world.the_tournament().await, &name);
+    assert!(
+        world.players_named().contains(&player),
+        "{name} is not named."
+    );
+}
+
+#[then(expr = "they do not name {string}")]
+async fn do_not_name(world: &mut Accounts, name: String) {
+    let player = team_player_called(&world.the_tournament().await, &name);
+    assert!(!world.players_named().contains(&player), "{name} is named.");
 }

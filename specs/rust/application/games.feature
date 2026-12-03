@@ -8,9 +8,9 @@ Feature: Asking whether games have been played
   its competitions. So the application asks its games, and this is what it
   wants of that asking.
 
-  Each answer is yes or no, or a count, and only that. The games are never
-  told what to do about it: refusing is the tournament's, and is specified
-  with it.
+  Each answer is yes or no, a count, or the players who have played, and only
+  that. The games are never told what to do about it: refusing is the
+  tournament's, and is specified with it.
 
   A player in a team who has played any game in use in a test cannot be
   archived either, and a test's games are kept by the test as any
@@ -203,6 +203,48 @@ Feature: Asking whether games have been played
       And the last game is archived
       When the games are asked whether "Pat Player" of a team has played
       Then they say no
+
+  Rule: The players in teams who have played are named all at once
+
+    A list of a team's players says of each whether they have played, so
+    that it offers to archive only those who can be. The games name every
+    player in a team who has played at once, so that the list reads the
+    tournament's tests once rather than once for each player.
+
+    Background:
+      Given the tournament is to be played as "Teams"
+      And "organiser@example.com" has created the tournament "Spring Tests"
+      And the tournament has the team "Australia"
+      And the team has the player "Pat Player"
+      And the team has the player "Jo Jones"
+      And the tournament has the team "England"
+      And the team has the player "Kim Keeper"
+      And the tournament has a test between its teams
+
+    Scenario: Where nobody has played they name nobody
+      When the games are asked which players in teams have played
+      Then they name nobody
+
+    Scenario: A player in a team who won a game is named
+      Given "Pat Player" has beaten "Kim Keeper" in the competition
+      When the games are asked which players in teams have played
+      Then they name "Pat Player"
+
+    Scenario: A player in a team who lost a game is named
+      Given "Pat Player" has beaten "Kim Keeper" in the competition
+      When the games are asked which players in teams have played
+      Then they name "Kim Keeper"
+
+    Scenario: A player in a team who has not played while others have is not named
+      Given "Pat Player" has beaten "Kim Keeper" in the competition
+      When the games are asked which players in teams have played
+      Then they do not name "Jo Jones"
+
+    Scenario: A player in a team whose only game is archived is not named
+      Given "Pat Player" has beaten "Kim Keeper" in the competition
+      And the last game is archived
+      When the games are asked which players in teams have played
+      Then they name nobody
 
   Rule: A test has games in use if it has any game in use
 

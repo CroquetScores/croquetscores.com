@@ -136,6 +136,7 @@ use croquetscores_application::operations::tournaments::move_team::{
 use croquetscores_application::operations::tournaments::move_team_player::{
     MoveTeamPlayerHandler, MoveTeamPlayerValidator,
 };
+use croquetscores_application::operations::tournaments::players_of_team::PlayersOfTeamHandler;
 use croquetscores_application::operations::tournaments::remove_manager::RemoveManagerHandler;
 use croquetscores_application::operations::tournaments::remove_scorer::RemoveScorerHandler;
 use croquetscores_application::operations::tournaments::representing_matching::RepresentingMatchingHandler;
@@ -1376,13 +1377,20 @@ async fn the_applications_tournaments(world: &mut Accounts) {
             Arc::clone(&with.accounts),
         ))
         .expect("registered");
-    // Asked inside the request's own transaction, as the rest of what the operation reads is.
+    // Asked inside the request's own transaction, as the rest of what the request reads is.
     let games: Arc<dyn Games> = Arc::new(GamesKeptByCompetitions::new(
         PostgresAccounts::tournaments(postgres.projecting()),
         PostgresAccounts::competitions(postgres.projecting()),
     ));
     mediator
         .handle_command(ArchiveTeamPlayerHandler::new(
+            Arc::clone(&with.tournaments),
+            Arc::clone(&with.accounts),
+            Arc::clone(&games),
+        ))
+        .expect("registered");
+    mediator
+        .handle_query(PlayersOfTeamHandler::new(
             Arc::clone(&with.tournaments),
             Arc::clone(&with.accounts),
             games,
@@ -1725,6 +1733,15 @@ impl Games for GamesInARequest {
     ) -> Result<bool, Failure> {
         self.unit_of_work
             .in_transaction(|| self.games.team_player_has_played(tournament, player))
+            .await
+    }
+
+    async fn team_players_who_have_played(
+        &self,
+        tournament: &TournamentId,
+    ) -> Result<std::collections::HashSet<TeamPlayerId>, Failure> {
+        self.unit_of_work
+            .in_transaction(|| self.games.team_players_who_have_played(tournament))
             .await
     }
 

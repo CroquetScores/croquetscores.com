@@ -271,11 +271,15 @@ pub struct TournamentSaid {
     pub international: Option<bool>,
 }
 
-// What the games said when they were asked: yes or no, or a count.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+// What the games said when they were asked: yes or no, a count, or the players in teams who have
+// played.
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub enum GamesSaid {
     YesOrNo(bool),
     Count(u64),
+    Players(
+        std::collections::HashSet<croquetscores_domain::tournaments::team_player::TeamPlayerId>,
+    ),
 }
 
 // What the next team added is to be, where the scenario said: its name, its short name and the
@@ -392,6 +396,10 @@ pub struct Tournaments {
     // change, where the scenario said, and the player the last update was not refused for.
     pub team_player_update: TeamPlayerSaid,
     pub team_player_updated: Option<croquetscores_domain::tournaments::team_player::TeamPlayerId>,
+    // Listing team players', in support/listing_team_players.rs: what the last listing answered.
+    pub team_players_listed: Option<
+        Vec<croquetscores_application::operations::tournaments::players_of_team::ListedTeamPlayer>,
+    >,
     // Listing teams', in support/listing_teams.rs: what the last listing answered.
     pub teams_listed: Option<
         Vec<croquetscores_application::operations::tournaments::teams_of_tournament::ListedTeam>,

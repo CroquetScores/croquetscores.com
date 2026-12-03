@@ -1,8 +1,8 @@
 //! Whether games have been played, which some of what can be done to a tournament depends on and
-//! the tournament does not know: games are played in its competitions. Each answer is yes or no, or
-//! a count. What to do about it is the tournament's to say.
+//! the tournament does not know: games are played in its competitions. Each answer is yes or no, a
+//! count, or the players who have played. What to do about it is the tournament's to say.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -60,6 +60,18 @@ pub trait Games: Send + Sync + 'static {
         player: &TeamPlayerId,
     ) -> Result<bool, Failure>;
 
+    /// Every player of a team who has played any game in use in any of the tests of `tournament`,
+    /// asked at once, so that a list of a team's players reads the tests once rather than once for
+    /// each player.
+    ///
+    /// # Errors
+    ///
+    /// The store's own failure.
+    async fn team_players_who_have_played(
+        &self,
+        tournament: &TournamentId,
+    ) -> Result<HashSet<TeamPlayerId>, Failure>;
+
     /// What has been played in the test `test` of `tournament`: how many of its matches have
     /// started, the most games any two of its players have played, and whether it has any game
     /// kept.
@@ -113,6 +125,23 @@ impl<E: EventStore<Event = Event>> GamesKeptByCompetitions<E> {
         let mut kept = Vec::new();
         for competition in found.competitions() {
             if let Some(loaded) = self.competition(competition.reference.id()).await? {
+                kept.push(loaded);
+            }
+        }
+        Ok(kept)
+    }
+
+    // The tournament's tests alone, archived ones among them, since only a test names its players
+    // by their ids in their teams.
+    async fn tests_of(&self, tournament: &TournamentId) -> Result<Vec<Competition>, Failure> {
+        let Some(found) = self.tournaments.load(tournament).await? else {
+            return Ok(Vec::new());
+        };
+        let mut kept = Vec::new();
+        for competition in found.competitions() {
+            if matches!(competition.shape, CompetitionShape::Test { .. })
+                && let Some(loaded) = self.competition(competition.reference.id()).await?
+            {
                 kept.push(loaded);
             }
         }
@@ -199,7 +228,7 @@ impl<E: EventStore<Event = Event>> Games for GamesKeptByCompetitions<E> {
         player: &TeamPlayerId,
     ) -> Result<bool, Failure> {
         Ok(self
-            .competitions_of(tournament)
+            .tests_of(tournament)
             .await?
             .iter()
             .flat_map(Competition::games)
@@ -208,6 +237,23 @@ impl<E: EventStore<Event = Event>> Games for GamesKeptByCompetitions<E> {
                     && (game.winner().value() == player.value()
                         || game.loser().value() == player.value())
             }))
+    }
+
+    // Read from the tests' games, as a single player's are. A test names its players by their ids
+    // in their teams, so each id is read as one; one that is not is no player of a team's.
+    async fn team_players_who_have_played(
+        &self,
+        tournament: &TournamentId,
+    ) -> Result<HashSet<TeamPlayerId>, Failure> {
+        Ok(self
+            .tests_of(tournament)
+            .await?
+            .iter()
+            .flat_map(Competition::games)
+            .filter(|game| !game.archived())
+            .flat_map(|game| [game.winner().value(), game.loser().value()])
+            .filter_map(|written| TeamPlayerId::read(written).ok())
+            .collect())
     }
 
     async fn played_in(
