@@ -326,6 +326,7 @@ import {
 } from "../infrastructure/identity/GoogleOpenIdConnect.js";
 import { apiSite } from "./api/site/index.js";
 import { registerQuestionLimit } from "./common/helpSearch.js";
+import { registerPageLimit } from "./common/pageLimit.js";
 import {
   adminBuildHeader,
   adminPage,
@@ -2269,6 +2270,8 @@ export const buildApplication = async (
     done(null, payload);
   });
   await registerQuestionLimit(server);
+  // After the reader is known, since a reader who is signed in is not counted.
+  registerPageLimit(server, config.pageRequestsAMinute, clock);
   // The API's first address, kept as a redirect for the apps already calling
   // it (movedFromV0.feature). 308 so that a POST is sent again as a POST. Only
   // whole segments: /api/v0-notes is not the API (testControlEventStore.ts).

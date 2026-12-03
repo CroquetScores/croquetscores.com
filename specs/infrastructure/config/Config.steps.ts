@@ -168,6 +168,13 @@ Given(
 );
 
 Given(
+  "page requests are allowed {string} a minute in the environment",
+  function (this: SpecWorld, allowance: string) {
+    startingOf(this).settings["PAGE_REQUESTS_A_MINUTE"] = allowance;
+  },
+);
+
+Given(
   "the site is told to log at the level {string}",
   function (this: SpecWorld, level: string) {
     startingOf(this).settings["LOG_LEVEL"] = level;
@@ -208,6 +215,13 @@ Then(
   "the world rankings are waited for {int} milliseconds",
   function (this: SpecWorld, milliseconds: number) {
     assert.equal(configOf(this).worldRankingWaitMilliseconds, milliseconds);
+  },
+);
+
+Then(
+  "page requests are allowed {int} a minute",
+  function (this: SpecWorld, allowance: number) {
+    assert.equal(configOf(this).pageRequestsAMinute, allowance);
   },
 );
 

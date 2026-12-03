@@ -34,6 +34,9 @@ export interface Config {
   // pages; what is enough depends on how many the database accepts, which only
   // whoever set the site up knows (`DATABASE_CONNECTION_LIMIT`).
   readonly databaseConnectionLimit: number;
+  // How many pages one address may ask for in a minute before the rest are
+  // refused (`PAGE_REQUESTS_A_MINUTE`, pageRateLimit.feature).
+  readonly pageRequestsAMinute: number;
   readonly sessionCookieSecret: string;
   readonly tokenSigningKey: string;
   // The site's key, which each account's own key is encrypted with, and the
@@ -535,6 +538,25 @@ const readWorldRankingWait = (
   return milliseconds;
 };
 
+const defaultPageRequestsAMinute = 120;
+
+const readPageRequestsAMinute = (
+  env: NodeJS.ProcessEnv,
+  problems: string[],
+): number => {
+  const key = "PAGE_REQUESTS_A_MINUTE";
+  const raw = env[key]?.trim() ?? "";
+  if (raw === "") return defaultPageRequestsAMinute;
+  const allowance = Number(raw);
+  if (!/^\d+$/.test(raw) || !Number.isSafeInteger(allowance) || allowance < 1) {
+    problems.push(
+      `${key} must be a whole number of pages, one or more, not ${JSON.stringify(raw)}.`,
+    );
+    return defaultPageRequestsAMinute;
+  }
+  return allowance;
+};
+
 const readDatabaseConnectionLimit = (
   env: NodeJS.ProcessEnv,
   problems: string[],
@@ -624,6 +646,7 @@ export const loadConfig = (env: NodeJS.ProcessEnv = process.env): Config => {
   const worldRankingAddresses = readWorldRankingAddresses(env, problems);
   const worldRankingWaitMilliseconds = readWorldRankingWait(env, problems);
   const databaseConnectionLimit = readDatabaseConnectionLimit(env, problems);
+  const pageRequestsAMinute = readPageRequestsAMinute(env, problems);
   const logLevel = readLogLevel(env, problems);
   const databaseUnreachableEmailIntervalMinutes =
     readDatabaseUnreachableEmailIntervalMinutes(env, problems);
@@ -682,6 +705,7 @@ export const loadConfig = (env: NodeJS.ProcessEnv = process.env): Config => {
     port,
     databaseUrl: env["DATABASE_URL"]!,
     databaseConnectionLimit,
+    pageRequestsAMinute,
     sessionCookieSecret: env["SESSION_COOKIE_SECRET"]!,
     tokenSigningKey: env["TOKEN_SIGNING_KEY"]!,
     accountEncryptionKey: env["ACCOUNT_ENCRYPTION_KEY"]!,
