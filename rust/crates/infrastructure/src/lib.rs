@@ -30,6 +30,7 @@ pub mod read_only_transaction_behaviour;
 pub mod signed_links;
 pub mod site_events;
 pub mod tournaments;
+pub mod tournaments_by_account;
 pub mod tournaments_by_address;
 pub mod tournaments_by_website;
 pub mod transaction_behaviour;
