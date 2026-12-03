@@ -2,12 +2,12 @@
 // about accounts and tournaments: addings sent through the mediator the application's tournaments
 // are stood up in, of the player the scenario describes, to the team it looks at, and the player
 // added and the team's players, read back from where the tournament is kept. The player is
-// described by adding players' steps, in adding_players.rs, as a tournament's player is. Included
-// by the steps of each feature that adds a player to a team.
+// described by adding players' steps, in adding_players.rs, as a tournament's player is, and the
+// team looked at is team_player_requests.rs's. Included by the steps of each feature that adds a
+// player to a team.
 use croquetscores_application::operations::tournaments::add_team_player::{
     AddTeamPlayer, TeamPlayerRequest,
 };
-use croquetscores_domain::tournaments::team::{Team, TeamId};
 use croquetscores_domain::tournaments::team_player::TeamPlayer;
 use cucumber::{given, then, when};
 
@@ -27,35 +27,13 @@ impl Accounts {
         }
     }
 
-    fn team_looked_at(&self) -> TeamId {
-        self.tournaments
-            .team_looking
-            .clone()
-            .expect("The scenario looks at no team.")
-    }
-
     async fn add_the_team_player(&mut self, account: &str, player: TeamPlayerRequest) {
         let tournament = self.tournament_asked_about().await;
-        let team = self
-            .tournaments
-            .team_written_as
-            .clone()
-            .unwrap_or_else(|| self.team_looked_at().to_string());
+        let team = self.team_of_players_asked_about();
         let command = AddTeamPlayer::new(account, &tournament, &team, player, Some(self.moment()))
             .expect("an adding");
         let outcome = self.mediator().send(command).await;
         self.tournaments.team_player_added = self.answered_or_refused(outcome);
-    }
-
-    async fn the_team(&self) -> Team {
-        let id = self.team_looked_at();
-        self.the_tournament()
-            .await
-            .teams()
-            .into_iter()
-            .find(|team| team.id() == &id)
-            .cloned()
-            .expect("The tournament does not have the team looked at.")
     }
 
     async fn the_team_player_added(&self) -> TeamPlayer {
@@ -71,19 +49,6 @@ impl Accounts {
             .find_map(|team| team.player_written(id.value()).cloned())
             .expect("No team has the player added.")
     }
-}
-
-// The team looked at ---------------------------------------------------------------------------
-
-#[given(expr = "the team looked at is {string}")]
-async fn team_looked_at(world: &mut Accounts, name: String) {
-    let id = world
-        .team_called(&name)
-        .await
-        .unwrap_or_else(|| panic!("The tournament has no team called {name}."))
-        .id()
-        .clone();
-    world.tournaments.team_looking = Some(id);
 }
 
 // What was done before --------------------------------------------------------------------------
@@ -106,17 +71,12 @@ async fn has_added(world: &mut Accounts, address: String, name: String) {
 // changed directly, as its manager would change it.
 #[given(expr = "the team's player {string} is archived")]
 async fn player_is_archived(world: &mut Accounts, name: String) {
-    let team = world.the_team().await;
-    let id = team
-        .players()
-        .into_iter()
-        .find(|player| player.name().as_str() == name)
-        .map(|player| player.id().clone())
-        .unwrap_or_else(|| panic!("The team has no player called {name}."));
+    let team = world.team_looked_at();
+    let id = world.team_player_called(&name).await.id().clone();
     world
         .change_the_tournament(|tournament, by, at| {
             tournament
-                .archive_team_player(team.id(), &id, false, by, at)
+                .archive_team_player(&team, &id, false, by, at)
                 .expect("archived");
         })
         .await;
