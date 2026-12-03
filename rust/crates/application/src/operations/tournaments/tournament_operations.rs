@@ -480,7 +480,7 @@ pub async fn taken_for(
 
 // The rule `made` broke, as the field `field`, or nothing where it broke none: a value is asked
 // about by being made, which tells the first rule it breaks.
-fn broken_as<T>(field: &'static str, made: Result<T, &'static str>) -> Vec<BrokenRule> {
+pub(crate) fn broken_as<T>(field: &'static str, made: Result<T, &'static str>) -> Vec<BrokenRule> {
     match made {
         Ok(_) => Vec::new(),
         Err(code) => vec![BrokenRule {

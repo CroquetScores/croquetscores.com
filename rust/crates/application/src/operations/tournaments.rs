@@ -1,5 +1,6 @@
 //! What is done to tournaments, and who runs them.
 
+pub mod add_block;
 pub mod add_manager;
 pub mod add_manager_note;
 pub mod add_player;

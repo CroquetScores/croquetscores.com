@@ -1,0 +1,184 @@
+//! Adding a block to a tournament: its name, what each of its matches is the best of, how many
+//! rounds it is played in, how its players level on matches won are told apart, and how it is
+//! played and counted. It is answered with the new competition's id.
+
+use std::sync::Arc;
+
+use async_trait::async_trait;
+use croquetscores_domain::accounts::account::AccountState;
+use croquetscores_domain::events::Event;
+use croquetscores_domain::read_only_date::ReadOnlyDate;
+use croquetscores_domain::refused::Refused;
+use croquetscores_domain::tournaments::competition::CompetitionId;
+use croquetscores_domain::tournaments::tournament::{CompetitionRulesSaid, TournamentState};
+use croquetscores_domain::tournaments::value_objects::best_of::BestOf;
+use croquetscores_domain::tournaments::value_objects::competition_name::CompetitionName;
+use croquetscores_domain::tournaments::value_objects::rounds::Rounds;
+use croquetscores_domain::tournaments::value_objects::tie_break::TieBreak;
+use croquetscores_domain::validation::Code;
+
+use crate::aggregate_repository::AggregateRepository;
+use crate::broken_rule::BrokenRule;
+use crate::command::{Command, Stamp};
+use crate::command_handler::CommandHandler;
+use crate::command_validator::CommandValidator;
+use crate::event_store::EventStore;
+use crate::failure::Failure;
+use crate::operations::tournaments::tournament_operations::{asked_by, broken_as, tournament_for};
+
+/// What a request says a block is, each as it was sent.
+#[derive(Debug, Clone, Default)]
+pub struct BlockRequest {
+    /// What it is called.
+    pub name: String,
+    /// What each of its matches is the best of.
+    pub best_of: f64,
+    /// How many times each pair of its players meet.
+    pub rounds: f64,
+    /// How it is played and counted, or nothing to leave all of that to the tournament.
+    pub rules: Option<CompetitionRulesSaid>,
+    /// The code of how its players level on matches won are told apart, or nothing to leave that
+    /// to what a block goes by unless it is told otherwise.
+    pub tie_break: Option<String>,
+}
+
+/// Adding a block to a tournament.
+#[derive(Debug)]
+pub struct AddBlock {
+    stamp: Stamp,
+    /// The account the reader is signed in to, from the session, as its id is written.
+    pub account: String,
+    /// The tournament, as its id is written.
+    pub tournament: String,
+    /// What the block is.
+    pub block: BlockRequest,
+}
+
+impl AddBlock {
+    /// An adding of `block`, asked for at `requested_at`.
+    ///
+    /// # Errors
+    ///
+    /// `Command.RequestedAtMissing`, as every command is.
+    pub fn new(
+        account: &str,
+        tournament: &str,
+        block: BlockRequest,
+        requested_at: Option<ReadOnlyDate>,
+    ) -> Result<Self, Refused> {
+        Ok(Self {
+            stamp: Stamp::new(requested_at, None)?,
+            account: account.to_owned(),
+            tournament: tournament.to_owned(),
+            block,
+        })
+    }
+}
+
+impl Command for AddBlock {
+    type Answer = CompetitionId;
+
+    fn stamp(&self) -> &Stamp {
+        &self.stamp
+    }
+}
+
+/// What a block to be added must carry, asked on the way in: a competition's name, a best-of, a
+/// number of rounds, and a tie break there is if one is said. Every rule broken is named, in that
+/// order, so that a page can show each beside its field.
+#[derive(Debug, Default)]
+pub struct AddBlockValidator;
+
+impl CommandValidator for AddBlockValidator {
+    type Command = AddBlock;
+
+    fn validate(&self, command: &AddBlock) -> Vec<BrokenRule> {
+        let block = &command.block;
+        [
+            broken_as(
+                "name",
+                CompetitionName::from(&block.name).map_err(|broken| broken.code().as_str()),
+            ),
+            broken_as(
+                "bestOf",
+                BestOf::from(block.best_of).map_err(|broken| broken.code().as_str()),
+            ),
+            broken_as(
+                "rounds",
+                Rounds::from(block.rounds).map_err(|broken| broken.code().as_str()),
+            ),
+            block.tie_break.as_deref().map_or_else(Vec::new, |written| {
+                broken_as(
+                    "tieBreak",
+                    TieBreak::from(written).map_err(|broken| broken.code().as_str()),
+                )
+            }),
+        ]
+        .concat()
+    }
+}
+
+/// What adding a block is done by.
+pub struct AddBlockHandler<E: EventStore<Event = Event>> {
+    tournaments: Arc<AggregateRepository<TournamentState, E>>,
+    accounts: Arc<AggregateRepository<AccountState, E>>,
+}
+
+impl<E: EventStore<Event = Event>> AddBlockHandler<E> {
+    /// Adding blocks to the tournaments kept in `tournaments`, as the accounts kept in `accounts`
+    /// ask.
+    #[must_use]
+    pub fn new(
+        tournaments: Arc<AggregateRepository<TournamentState, E>>,
+        accounts: Arc<AggregateRepository<AccountState, E>>,
+    ) -> Self {
+        Self {
+            tournaments,
+            accounts,
+        }
+    }
+}
+
+/// The block added to the tournament under a new id, which is the answer. Whether the account may
+/// add one, and what the tournament asks of its competitions and their rules, are the
+/// tournament's to refuse.
+#[async_trait]
+impl<E: EventStore<Event = Event>> CommandHandler for AddBlockHandler<E> {
+    type Command = AddBlock;
+
+    async fn handle(&self, command: &AddBlock) -> Result<CompetitionId, Failure> {
+        let by = asked_by(&self.accounts, &command.account).await?;
+        let mut tournament = tournament_for(
+            &self.tournaments,
+            &command.tournament,
+            "AddBlock.NoSuchTournament",
+        )
+        .await?;
+        // Already asked on the way in; read again here for the types the tournament is lent.
+        let block = &command.block;
+        let name = CompetitionName::from(&block.name).map_err(|broken| broken.code().as_str())?;
+        let best_of = BestOf::from(block.best_of).map_err(|broken| broken.code().as_str())?;
+        let rounds = Rounds::from(block.rounds).map_err(|broken| broken.code().as_str())?;
+        let tie_break = block
+            .tie_break
+            .as_deref()
+            .map(TieBreak::from)
+            .transpose()
+            .map_err(|broken| broken.code().as_str())?;
+        let id = CompetitionId::mint();
+        tournament
+            .add_block(
+                &id,
+                &name,
+                best_of,
+                rounds,
+                block.rules.as_ref(),
+                tie_break,
+                &by,
+                command.stamp().requested_at(),
+            )
+            .map_err(|failure| failure.code())?;
+        self.tournaments.save(&mut tournament).await?;
+        Ok(id)
+    }
+}
