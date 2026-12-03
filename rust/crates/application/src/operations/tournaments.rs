@@ -10,6 +10,7 @@ pub mod managers_of_tournament;
 pub mod remove_manager;
 pub mod remove_scorer;
 pub mod restore_tournament;
+pub mod scorers_of_tournament;
 pub mod start_commentary;
 pub mod telling_the_administrator;
 pub mod tournament_for_readers;

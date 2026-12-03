@@ -185,6 +185,30 @@ pub fn refuse_unless_it_may_be_changed(tournament: &Tournament, by: &Asker) -> R
     Ok(())
 }
 
+/// The tournament `written`, once `account` is known to be asking and to manage it,
+/// as one of its managers or an administrator does: refused as the tournament refuses whoever may
+/// not. An archived tournament is answered all the same, since reading what it was is not changing
+/// it.
+///
+/// # Errors
+///
+/// As `asked_by` and `tournament_for`, with `no_such_tournament` for a tournament there is not, and
+/// `Tournament.NotAManager` for anybody else.
+pub async fn managed_by<E: EventStore<Event = Event>>(
+    tournaments: &AggregateRepository<TournamentState, E>,
+    accounts: &AggregateRepository<AccountState, E>,
+    account: &str,
+    written: &str,
+    no_such_tournament: &'static str,
+) -> Result<Tournament, Failure> {
+    let by = asked_by(accounts, account).await?;
+    let tournament = tournament_for(tournaments, written, no_such_tournament).await?;
+    if !tournament.may_manage(&by) {
+        return Err(TournamentError::NotAManager.code().into());
+    }
+    Ok(tournament)
+}
+
 /// The tournament `written`, once `account` is known to be asking and to manage it, or to write to
 /// its managers as an administrator or a world ranking officer of its sport does.
 #[derive(Debug)]
