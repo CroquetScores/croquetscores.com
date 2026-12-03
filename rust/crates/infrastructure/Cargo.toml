@@ -245,6 +245,11 @@ path = "../../../specs/rust/application/operations/commentaries/add_comment.step
 harness = false
 
 [[test]]
+name = "edit_comment"
+path = "../../../specs/rust/application/operations/commentaries/edit_comment.steps.rs"
+harness = false
+
+[[test]]
 name = "archive_tournament"
 path = "../../../specs/rust/application/operations/tournaments/archive_tournament.steps.rs"
 harness = false

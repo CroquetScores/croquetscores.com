@@ -75,6 +75,16 @@ impl Accounts {
         comments.push((text.to_owned(), id));
     }
 
+    // The comment the scenario has had added or edited to say `text`, or one that names nothing
+    // where it has had none.
+    pub fn comment_saying(&self, text: &str) -> CommentId {
+        self.commentaries
+            .comments
+            .iter()
+            .find(|(said, _)| said == text)
+            .map_or_else(CommentId::mint, |(_, id)| id.clone())
+    }
+
     // What the commentary called `title` of the tournament named `name` says, each comment by what
     // it says, the first written first.
     pub async fn texts_in(&self, title: &str, name: &str) -> Vec<String> {
@@ -128,6 +138,26 @@ async fn has_added_the_comment(
     .expect("an adding");
     let id = world.mediator().send(command).await.expect("added");
     world.remember_comment(&text, id);
+}
+
+// Taken away through the commentary itself, since deleting a comment is not yet asked of the
+// application.
+#[given(expr = "{string} has deleted the comment {string} in {string} of {string}")]
+async fn has_deleted_the_comment(
+    world: &mut Accounts,
+    address: String,
+    text: String,
+    title: String,
+    name: String,
+) {
+    let account = world.account_id_for(&address);
+    let tournament = world.tournament_named(&name);
+    let commentary = world.commentary_in(&tournament, &title).await;
+    let comment = world.comment_saying(&text);
+    world
+        .commentaries_keeping()
+        .delete_comment_of(&commentary, &comment, &account, world.moment())
+        .await;
 }
 
 // What the commentary is afterwards ---------------------------------------------------------------
@@ -184,6 +214,17 @@ async fn has_no_commentaries(world: &mut Accounts, name: String) {
 async fn has_the_comment(world: &mut Accounts, title: String, name: String, text: String) {
     let texts = world.texts_in(&title, &name).await;
     assert!(texts.contains(&text), "It has {texts:?}.");
+}
+
+#[then(expr = "the commentary {string} of {string} does not have the comment {string}")]
+async fn does_not_have_the_comment(
+    world: &mut Accounts,
+    title: String,
+    name: String,
+    text: String,
+) {
+    let texts = world.texts_in(&title, &name).await;
+    assert!(!texts.contains(&text), "It has {texts:?}.");
 }
 
 #[then(expr = "the commentary {string} of {string} has no comments")]
