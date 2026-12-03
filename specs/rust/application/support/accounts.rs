@@ -422,8 +422,9 @@ pub struct Tournaments {
         Vec<croquetscores_application::operations::tournaments::players_of_team::ListedTeamPlayer>,
     >,
     // Adding competitions': what the next competition is to be, where the scenario said, its
-    // rules in support/adding_competitions.rs and what a block is besides in
-    // support/adding_blocks.rs; and the id the last adding answered with.
+    // rules in support/adding_competitions.rs and what a block or a Swiss is besides in
+    // support/adding_blocks.rs and support/adding_swisses.rs; and the id the last adding answered
+    // with.
     pub competition_said: CompetitionSaid,
     pub competition_added: Option<croquetscores_domain::tournaments::competition::CompetitionId>,
     // Updating blocks', in support/updating_blocks.rs: what the next update is to change, where
