@@ -82,6 +82,7 @@ use croquetscores_application::operations::tournaments::archive_tournament::Arch
 use croquetscores_application::operations::tournaments::create_tournament::{
     CreateTournamentHandler, CreateTournamentValidator,
 };
+use croquetscores_application::operations::tournaments::delete_tournament::DeleteTournamentHandler;
 use croquetscores_application::operations::tournaments::restore_tournament::RestoreTournamentHandler;
 use croquetscores_application::operations::tournaments::tournament_operations::TournamentsWith;
 use croquetscores_application::operations::tournaments::update_tournament::{
@@ -256,6 +257,7 @@ impl KeepsAccounts for PostgresAccounts {
                 kind: email.kind,
                 language: email.language,
                 to: email.to,
+                website: email.website,
                 link: email.link,
                 link_works_until: email.link_works_until,
                 reply_to: email.reply_to,
@@ -1083,6 +1085,13 @@ async fn the_applications_tournaments(world: &mut Accounts) {
         .handle_command(ArchiveTournamentHandler::new(
             Arc::clone(&with.tournaments),
             Arc::clone(&with.accounts),
+        ))
+        .expect("registered");
+    mediator
+        .handle_command(DeleteTournamentHandler::new(
+            Arc::clone(&with.tournaments),
+            Arc::clone(&with.accounts),
+            Arc::clone(&with.queue),
         ))
         .expect("registered");
     mediator
