@@ -3,11 +3,14 @@
 pub mod add_manager;
 pub mod add_scorer;
 pub mod archive_tournament;
+pub mod change_commentary_title;
 pub mod create_tournament;
 pub mod delete_tournament;
 pub mod managers_of_tournament;
 pub mod remove_manager;
 pub mod restore_tournament;
+pub mod start_commentary;
 pub mod telling_the_administrator;
+pub mod tournament_for_readers;
 pub mod tournament_operations;
 pub mod update_tournament;

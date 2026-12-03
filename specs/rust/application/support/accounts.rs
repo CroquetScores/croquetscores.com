@@ -25,6 +25,7 @@ use croquetscores_domain::accounts::value_objects::role::Role;
 use croquetscores_domain::events::Event;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::refused::Refused;
+use croquetscores_domain::tournaments::commentary::{Commentary, CommentaryId};
 use croquetscores_domain::tournaments::tournament::{Tournament, TournamentId};
 use cucumber::{World, given, then, when};
 use serde_json::Value;
@@ -148,6 +149,41 @@ pub trait KeepsTournaments: Send + Sync {
 
     // How many tournaments are kept.
     async fn tournaments_kept(&self) -> usize;
+}
+
+// What keeps the commentaries, and what finds them, as the scenarios ask it: each asking is a request
+// of its own, as a command's would be.
+#[async_trait]
+pub trait KeepsCommentaries: Send + Sync {
+    // The tournament's commentaries as its read model lists them, the most recently started first.
+    async fn commentaries_of(
+        &self,
+        tournament: &TournamentId,
+    ) -> Vec<croquetscores_application::operations::tournaments::tournament_for_readers::CommentaryListed>;
+
+    // The commentary, as a command would load it, or nothing where nothing is kept of it.
+    async fn commentary(&self, id: &CommentaryId) -> Option<Commentary>;
+
+    // Every event kept of the commentary, in the order it was kept.
+    async fn commentary_events(&self, id: &CommentaryId) -> Vec<Event>;
+}
+
+// Commentaries', in support/commentaries.rs and beside it.
+#[derive(Debug, Default)]
+pub struct Commentaries {
+    // What keeps them.
+    pub keeping: Option<Opaque<Arc<dyn KeepsCommentaries>>>,
+    // What the last starting answered.
+    pub started: Option<CommentaryId>,
+    // The startings waiting to be sent at once.
+    pub starting:
+        Vec<croquetscores_application::operations::tournaments::start_commentary::StartCommentary>,
+    // The changings of titles waiting to be sent at once, with them.
+    pub changing: Vec<croquetscores_application::operations::tournaments::change_commentary_title::ChangeCommentaryTitle>,
+    // Waited at, once, by each of two requests sent at once, just after each has read what it
+    // decides by: set while they are sent and nowhere else, so that the two are underway at the
+    // same moment and not one done before the other begins.
+    pub holding: Arc<Mutex<Option<Arc<tokio::sync::Barrier>>>>,
 }
 
 // What the scenario says the next tournament is to be, or an update is to make it, where it said.
@@ -464,6 +500,8 @@ pub struct Accounts {
     pub may_ask_again: Option<Option<ReadOnlyDate>>,
     // Tournaments', in support/tournaments.rs and beside it.
     pub tournaments: Tournaments,
+    // Commentaries', in support/commentaries.rs and beside it.
+    pub commentaries: Commentaries,
 }
 
 impl Accounts {
