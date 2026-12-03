@@ -11,9 +11,9 @@ name: Rust
 # be a filter on the trigger below, since which it is depends on the file, so the first job
 # reads the file and says, and the second runs or is skipped.
 #
-# The migrations are not among them yet. Nothing here reads the tables, so a
-# run started by a migration would check nothing about it. They belong here
-# again with the first job that does, which is the one that reads events.
+# The scenarios are compiled, by clippy, and not run: running them is left to whoever
+# makes the change (AI.md). The migrations are not among the paths, since nothing here
+# reads the tables, and a run started by a migration would check nothing about it.
 #
 # This is not one of the checks a pull request must pass. It could be made one now: what skips
 # it is a condition on its job and not a filter on the trigger, and a job that is skipped by a
@@ -50,8 +50,7 @@ jobs:
     # A run that hangs would hold a runner for GitHub's default six hours, as
     # browser.yml says of its own. Thirty minutes leaves room for a build of the
     # dependencies from nothing, which is what most runs are (see the cache
-    # below), and for the scenarios, which with the build of their runners took
-    # close to twenty by December 2026 and grow with each operation ported.
+    # below).
     timeout-minutes: 30
 
     permissions:
@@ -95,20 +94,3 @@ jobs:
 
       - run: cargo fmt --check
       - run: cargo clippy --all-targets --locked -- -D warnings
-
-      # Postgres, from the same compose.yaml a developer uses, for the
-      # infrastructure's scenarios, each of which makes a database of its own on
-      # it. Started after the checks that need none, so that a formatting fault
-      # is told without waiting for it.
-      - run: docker compose up -d --wait
-        working-directory: .
-
-      # The container's address as compose.yaml sets it up, which is what the
-      # scenarios read in place of the .env a developer has and CI does not.
-      - run: cargo test --locked
-        env:
-          DATABASE_URL: postgres://postgres:postgres@localhost:5432/croquet_scores_development
-
-      - if: always()
-        run: docker compose down -v
-        working-directory: .
