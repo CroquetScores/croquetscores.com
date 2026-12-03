@@ -6,10 +6,11 @@
 // application/support/updating_team_players.rs. Beside them are adding a tournament's players' in
 // adding_players.rs, which describe a player; adding a team's players' in adding_team_players.rs,
 // and archiving them in archiving_team_players.rs; adding teams' in adding_teams.rs, and archiving
-// them in archiving_teams.rs; what every request about a team shares in team_requests.rs, and every
-// request about a team's player in team_player_requests.rs; and what every feature about
-// tournaments shares in application/support/tournaments.rs. Not a harness of cargo's: cucumber
-// reads the feature and calls them, and there are no tests besides (AI.md section 1).
+// them in archiving_teams.rs; archiving tournaments' in archiving_tournaments.rs; what every
+// request about a team shares in team_requests.rs, and every request about a team's player in
+// team_player_requests.rs; and what every feature about tournaments shares in
+// application/support/tournaments.rs. Not a harness of cargo's: cucumber reads the feature and
+// calls them, and there are no tests besides (AI.md section 1).
 #[path = "../../support/accounts.rs"]
 #[allow(dead_code)]
 mod accounts;
