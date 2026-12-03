@@ -63,6 +63,24 @@ impl Projection<Event> for CommentariesByTournament {
                 .bind(&changed.title)
                 .execute(self.unit_of_work.connection()?.get())
                 .await?;
+            } else if let Some(at) = match event {
+                Event::CommentaryCommentAdded(added) => Some(&added.occurred_at),
+                Event::CommentaryCommentEdited(edited) => Some(&edited.occurred_at),
+                _ => None,
+            } {
+                // What was there before is no longer all there is to read, so the commentary last
+                // changed when a comment was added or edited, and a later moment is kept over an
+                // earlier one whichever comes first. A comment taken away changes nothing a reader
+                // has not already read, so deleting one is not counted, nor is a changed title.
+                sqlx::query(
+                    "update commentaries_by_tournament
+                        set changed_at = greatest(changed_at, least(to_timestamp($2 / 1000.0), now()))
+                      where commentary_id = $1",
+                )
+                .bind(stream)
+                .bind(millis_of(at)?)
+                .execute(self.unit_of_work.connection()?.get())
+                .await?;
             } else if let Event::CommentaryStarted(started) = event {
                 // Never later than now, as a read model's moments never are, since an event can
                 // say anything. Safe to run twice: a commentary started again is the row it

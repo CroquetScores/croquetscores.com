@@ -6,9 +6,10 @@
 // every feature of the application about commentaries.
 use std::sync::Arc;
 
+use croquetscores_application::operations::commentaries::add_comment::AddComment;
 use croquetscores_application::operations::tournaments::start_commentary::StartCommentary;
 use croquetscores_application::operations::tournaments::tournament_for_readers::CommentaryListed;
-use croquetscores_domain::tournaments::commentary::{Commentary, CommentaryId};
+use croquetscores_domain::tournaments::commentary::{CommentId, Commentary, CommentaryId};
 use croquetscores_domain::tournaments::tournament::TournamentId;
 use cucumber::{given, then};
 
@@ -66,6 +67,26 @@ impl Accounts {
     }
 }
 
+impl Accounts {
+    // That the comment `id` says, or said, `text`.
+    pub fn remember_comment(&mut self, text: &str, id: CommentId) {
+        let comments = &mut self.commentaries.comments;
+        comments.retain(|(said, _)| said != text);
+        comments.push((text.to_owned(), id));
+    }
+
+    // What the commentary called `title` of the tournament named `name` says, each comment by what
+    // it says, the first written first.
+    pub async fn texts_in(&self, title: &str, name: &str) -> Vec<String> {
+        self.commentary_called(title, name)
+            .await
+            .comments()
+            .iter()
+            .map(|comment| comment.text.to_string())
+            .collect()
+    }
+}
+
 // What was done before ---------------------------------------------------------------------------
 
 // Sent as the scenario's own requests are, and not refused: a scenario that says it was done is not
@@ -82,6 +103,31 @@ async fn has_started_the_commentary(
     let command = world.start_of(account.value(), tournament.value(), &title);
     world.mediator().send(command).await.expect("started");
     world.tournaments.looking = Some(tournament);
+}
+
+// Sent as the scenario's own requests are, and not refused. A scenario cannot write a line break
+// inside a step's quotes, so it writes "\n", which is sent as the line break it stands for.
+#[given(expr = "{string} has added the comment {string} to {string} of {string}")]
+async fn has_added_the_comment(
+    world: &mut Accounts,
+    address: String,
+    text: String,
+    title: String,
+    name: String,
+) {
+    let account = world.account_id_for(&address);
+    let tournament = world.tournament_named(&name);
+    let commentary = world.commentary_in(&tournament, &title).await;
+    let command = AddComment::new(
+        account.value(),
+        tournament.value(),
+        commentary.value(),
+        &text.replace("\\n", "\n"),
+        Some(world.moment()),
+    )
+    .expect("an adding");
+    let id = world.mediator().send(command).await.expect("added");
+    world.remember_comment(&text, id);
 }
 
 // What the commentary is afterwards ---------------------------------------------------------------
@@ -130,4 +176,17 @@ async fn has_the_commentary(world: &mut Accounts, name: String, title: String) {
 async fn has_no_commentaries(world: &mut Accounts, name: String) {
     let kept = world.commentaries_named(&name).await;
     assert!(kept.is_empty(), "It has {kept:?}.");
+}
+
+// The comments a commentary has ------------------------------------------------------------------
+
+#[then(expr = "the commentary {string} of {string} has the comment {string}")]
+async fn has_the_comment(world: &mut Accounts, title: String, name: String, text: String) {
+    let texts = world.texts_in(&title, &name).await;
+    assert!(texts.contains(&text), "It has {texts:?}.");
+}
+
+#[then(expr = "the commentary {string} of {string} has no comments")]
+async fn has_no_comments(world: &mut Accounts, title: String, name: String) {
+    assert_eq!(world.texts_in(&title, &name).await, Vec::<String>::new());
 }

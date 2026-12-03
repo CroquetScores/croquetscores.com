@@ -1,6 +1,8 @@
 //! What the application is asked to do, by what it is done to.
 
 pub mod accounts;
+pub mod commentaries;
 pub mod emergency;
 pub mod logs;
 pub mod tournaments;
+pub mod world_rankings;

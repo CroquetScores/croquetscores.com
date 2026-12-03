@@ -16,8 +16,12 @@ use croquetscores_application::emails_written::WrittenTo;
 use croquetscores_application::failure::Failure;
 use croquetscores_application::links::Links;
 use croquetscores_application::mediator::Mediator;
+use croquetscores_application::operations::world_rankings::importing_world_ranking_players::ImportReport;
 use croquetscores_application::password_hasher::PasswordHasher;
 use croquetscores_application::validation_behaviour::ValidationBehaviour;
+use croquetscores_application::world_ranking_lists::{
+    ListedPlayer, WorldRankingLists, WorldRankingSport,
+};
 use croquetscores_domain::accounts::account::{Account, AccountId};
 use croquetscores_domain::accounts::value_objects::email_address::EmailAddress;
 use croquetscores_domain::accounts::value_objects::person_name::PersonName;
@@ -25,7 +29,7 @@ use croquetscores_domain::accounts::value_objects::role::Role;
 use croquetscores_domain::events::Event;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::refused::Refused;
-use croquetscores_domain::tournaments::commentary::{Commentary, CommentaryId};
+use croquetscores_domain::tournaments::commentary::{CommentId, Commentary, CommentaryId};
 use croquetscores_domain::tournaments::tournament::{Tournament, TournamentId};
 use cucumber::{World, given, then, when};
 use serde_json::Value;
@@ -175,6 +179,10 @@ pub struct Commentaries {
     pub keeping: Option<Opaque<Arc<dyn KeepsCommentaries>>>,
     // What the last starting answered.
     pub started: Option<CommentaryId>,
+    // What the last adding of a comment answered, and every comment the scenario has had added, by
+    // what it said, so that one edited or deleted is still found by what it said.
+    pub commented: Option<CommentId>,
+    pub comments: Vec<(String, CommentId)>,
     // The startings waiting to be sent at once.
     pub starting:
         Vec<croquetscores_application::operations::tournaments::start_commentary::StartCommentary>,
@@ -243,6 +251,82 @@ pub struct Tournaments {
     pub answer: Option<
         croquetscores_application::operations::tournaments::create_tournament::CreatedTournament,
     >,
+}
+
+// How the stand-in for the world rankings' site answers a sport's list.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ListAnswer {
+    // With the list, as the scenario has written it.
+    List,
+    // With a failure.
+    Failure,
+    // With the list, after the reading has stopped waiting for it.
+    Late,
+}
+
+// What stands in for the world rankings' site, as the scenarios tell it: what each sport's list
+// holds and how it answers. What it is, a site on a port of its own or anything else that answers
+// as the site does, is for the infrastructure's steps to say (support/world_rankings.rs).
+pub trait Rankings: Send + Sync {
+    // Adds a line naming `full_name` to `sport`'s list, with the country a golf croquet line says,
+    // as the three letters that sport writes it in, which an association croquet line does not.
+    fn names(&self, sport: WorldRankingSport, full_name: &str, country: Option<&str>);
+
+    // Takes every line naming `full_name` off `sport`'s list.
+    fn no_longer_names(&self, sport: WorldRankingSport, full_name: &str);
+
+    // Gives the player named `was` the name `now`, as the rankings do when a player's name is
+    // corrected: the line keeps its number, so it is still the same player.
+    fn renames(&self, sport: WorldRankingSport, was: &str, now: &str);
+
+    // Adds `line` to `sport`'s list exactly as it is written.
+    fn has(&self, sport: WorldRankingSport, line: &[u8]);
+
+    // Empties `sport`'s list.
+    fn empties(&self, sport: WorldRankingSport);
+
+    // Answers `sport`'s list as `how` says.
+    fn answers(&self, sport: WorldRankingSport, how: ListAnswer);
+
+    // Nothing listening is as unreachable as a site gets.
+    fn cannot_be_reached(&self);
+
+    // The path of every request made of it, in order.
+    fn asked(&self) -> Vec<String>;
+
+    // The path `sport`'s list is served at.
+    fn path_of(&self, sport: WorldRankingSport) -> String;
+}
+
+// What keeps the world ranking players, as the scenarios read them back: from where anybody would
+// read them, and not through what keeps them.
+#[async_trait]
+pub trait KeepsWorldRankings: Send + Sync {
+    // Every name kept for `sport`, archived or not.
+    async fn names_kept(&self, sport: WorldRankingSport) -> Vec<String>;
+
+    // Whether the player of `sport` called `name` is archived, or nothing where nobody is kept by
+    // it.
+    async fn archived(&self, sport: WorldRankingSport, name: &str) -> Option<bool>;
+}
+
+// The world rankings', in support/world_rankings.rs and beside it.
+#[derive(Debug, Default)]
+pub struct WorldRankings {
+    // What reads the lists, the stand-in for the site it reads them from, and what keeps the
+    // players.
+    pub lists: Option<Opaque<Arc<dyn WorldRankingLists>>>,
+    pub rankings: Option<Opaque<Arc<dyn Rankings>>>,
+    pub keeping: Option<Opaque<Arc<dyn KeepsWorldRankings>>>,
+    // What the last reading of a list answered, or refused with.
+    pub read: Option<Result<Vec<ListedPlayer>, Failure>>,
+    // Everything the last import reported, in order, and every error said, with its details, in
+    // the words a log would have them in.
+    pub reports: Arc<Mutex<Vec<ImportReport>>>,
+    pub errors: Arc<Mutex<Vec<String>>>,
+    // Whether the queue refuses what the import gives it, as an administrator who cannot be
+    // reached would.
+    pub queue_refusing: Arc<AtomicBool>,
 }
 
 // A breached password check that knows what the scenario tells it, and remembers what it was asked,
@@ -502,6 +586,8 @@ pub struct Accounts {
     pub tournaments: Tournaments,
     // Commentaries', in support/commentaries.rs and beside it.
     pub commentaries: Commentaries,
+    // World rankings', in support/world_rankings.rs and beside it.
+    pub world_rankings: WorldRankings,
 }
 
 impl Accounts {

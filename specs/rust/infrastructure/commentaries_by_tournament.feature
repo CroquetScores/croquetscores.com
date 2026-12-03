@@ -12,7 +12,10 @@ Feature: Finding a tournament's commentaries without reading them
   - which titles and slugs the tournament's commentaries have taken, for
     starting one (`start_commentary.feature`).
 
-  A commentary last changed when it was started.
+  A commentary last changed when it was started, or when a comment was last
+  added to it or edited in it, since what was there before is no longer all
+  there is to read. A comment taken away changes nothing a reader has not
+  already read, and is not counted, and nor is a title changed.
 
   A tournament with no commentaries is answered with none, and another
   tournament's are not among them. The projection is safe to run twice, as
@@ -23,7 +26,7 @@ Feature: Finding a tournament's commentaries without reading them
   commentary whose title is being changed can ask for the others' alone.
 
   The commentaries a writer's forgetting hides are not found here yet, nor are
-  comments or a rebuild: none of them is asked of the Rust port so far.
+  the comments themselves or a rebuild: none of them is asked of the Rust port so far.
 
   Background:
     Given the moment "2026-09-26T10:00:00.000Z"
@@ -85,11 +88,47 @@ Feature: Finding a tournament's commentaries without reading them
       When the commentaries of "Spring Open" are looked for
       Then the commentary "Day one" found last changed at "2026-09-26T10:00:00.000Z"
 
+    Scenario: A comment added changes when the commentary last changed
+      Given the moment "2026-09-26T11:00:00.000Z"
+      And the comment "Sam is two hoops up" is added to "Day one"
+      When the commentaries of "Spring Open" are looked for
+      Then the commentary "Day one" found last changed at "2026-09-26T11:00:00.000Z"
+
+    Scenario: A comment edited changes when the commentary last changed
+      Given the moment "2026-09-26T11:00:00.000Z"
+      And the comment "Sam is two hoops up" is added to "Day one"
+      And the moment "2026-09-26T12:00:00.000Z"
+      And the comment "Sam is two hoops up" in "Day one" is edited to "Sam is three hoops up"
+      When the commentaries of "Spring Open" are looked for
+      Then the commentary "Day one" found last changed at "2026-09-26T12:00:00.000Z"
+
+    Scenario: A comment taken away does not change when the commentary last changed
+      Given the moment "2026-09-26T11:00:00.000Z"
+      And the comment "Sam is two hoops up" is added to "Day one"
+      And the moment "2026-09-26T12:00:00.000Z"
+      And the comment "Sam is two hoops up" in "Day one" is deleted
+      When the commentaries of "Spring Open" are looked for
+      Then the commentary "Day one" found last changed at "2026-09-26T11:00:00.000Z"
+
+    Scenario: A comment edited at an earlier moment does not take the commentary's last change back
+      Given the moment "2026-09-26T12:00:00.000Z"
+      And the comment "Sam is two hoops up" is added to "Day one"
+      And the moment "2026-09-26T11:00:00.000Z"
+      And the comment "Sam is two hoops up" in "Day one" is edited to "Sam is three hoops up"
+      When the commentaries of "Spring Open" are looked for
+      Then the commentary "Day one" found last changed at "2026-09-26T12:00:00.000Z"
+
     Scenario: A commentary started at a moment yet to come last changed no later than now
       Given the moment "2999-01-01T00:00:00.000Z"
       And the commentary "Day two" is started on the tournament "Spring Open"
       When the commentaries of "Spring Open" are looked for
       Then the commentary "Day two" found last changed no later than now
+
+    Scenario: A comment added at a moment yet to come last changed the commentary no later than now
+      Given the moment "2999-01-01T00:00:00.000Z"
+      And the comment "Sam is two hoops up" is added to "Day one"
+      When the commentaries of "Spring Open" are looked for
+      Then the commentary "Day one" found last changed no later than now
 
   Rule: The titles and slugs a tournament's commentaries have taken are found
 
@@ -130,6 +169,14 @@ Feature: Finding a tournament's commentaries without reading them
       When every commentary's events are projected again
       And the commentaries of "Spring Open" are looked for
       Then 1 commentary is found
+
+    Scenario: A comment projected twice is the moment it changed the commentary at
+      Given the commentary "Day one" is started on the tournament "Spring Open"
+      And the moment "2026-09-26T11:00:00.000Z"
+      And the comment "Sam is two hoops up" is added to "Day one"
+      When every commentary's events are projected again
+      And the commentaries of "Spring Open" are looked for
+      Then the commentary "Day one" found last changed at "2026-09-26T11:00:00.000Z"
 
     Scenario: A title change projected twice is the title it changed to
       Given the commentary "Day one" is started on the tournament "Spring Open"
