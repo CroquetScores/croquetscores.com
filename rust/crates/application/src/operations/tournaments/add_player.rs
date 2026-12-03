@@ -1,0 +1,168 @@
+//! Adding a player to a tournament. It is answered with the new player's id.
+
+use std::sync::Arc;
+
+use async_trait::async_trait;
+use croquetscores_domain::accounts::account::AccountState;
+use croquetscores_domain::events::Event;
+use croquetscores_domain::read_only_date::ReadOnlyDate;
+use croquetscores_domain::refused::Refused;
+use croquetscores_domain::tournaments::tournament::TournamentState;
+use croquetscores_domain::tournaments::tournament_player::{
+    TournamentPlayer, TournamentPlayerDetails, TournamentPlayerId,
+};
+
+use crate::aggregate_repository::AggregateRepository;
+use crate::broken_rule::BrokenRule;
+use crate::command::{Command, Stamp};
+use crate::command_handler::CommandHandler;
+use crate::command_validator::CommandValidator;
+use crate::event_store::EventStore;
+use crate::failure::Failure;
+use crate::operations::tournaments::tournament_operations::{asked_by, tournament_for};
+
+/// What a request says a player is, each as it was typed: their name, and what they represent,
+/// their handicap, the flag they fly and their world ranking name, if any.
+#[derive(Debug, Clone, Default)]
+pub struct PlayerRequest {
+    /// What they are called.
+    pub name: String,
+    /// The club, region or country they play for.
+    pub representing: Option<String>,
+    /// Their handicap as a reader would write it.
+    pub handicap: Option<String>,
+    /// The name of the flag they fly.
+    pub flag: Option<String>,
+    /// The name the world rankings know them by.
+    pub world_ranking_name: Option<String>,
+}
+
+impl PlayerRequest {
+    /// The request as the tournament is lent it.
+    #[must_use]
+    pub fn details(&self) -> TournamentPlayerDetails<'_> {
+        TournamentPlayerDetails {
+            name: &self.name,
+            representing: self.representing.as_deref(),
+            handicap: self.handicap.as_deref(),
+            flag: self.flag.as_deref(),
+            world_ranking_name: self.world_ranking_name.as_deref(),
+        }
+    }
+}
+
+/// Adding a player to a tournament.
+#[derive(Debug)]
+pub struct AddPlayer {
+    stamp: Stamp,
+    /// The account the reader is signed in to, from the session, as its id is written.
+    pub account: String,
+    /// The tournament, as its id is written.
+    pub tournament: String,
+    /// What the player is.
+    pub player: PlayerRequest,
+}
+
+impl AddPlayer {
+    /// An adding of `player`, asked for at `requested_at`.
+    ///
+    /// # Errors
+    ///
+    /// `Command.RequestedAtMissing`, as every command is.
+    pub fn new(
+        account: &str,
+        tournament: &str,
+        player: PlayerRequest,
+        requested_at: Option<ReadOnlyDate>,
+    ) -> Result<Self, Refused> {
+        Ok(Self {
+            stamp: Stamp::new(requested_at, None)?,
+            account: account.to_owned(),
+            tournament: tournament.to_owned(),
+            player,
+        })
+    }
+}
+
+impl Command for AddPlayer {
+    type Answer = TournamentPlayerId;
+
+    fn stamp(&self) -> &Stamp {
+        &self.stamp
+    }
+}
+
+/// The rule `player` breaks of a player's own, as the field `player`, or nothing where it breaks
+/// none: asked as making the player asks it, before the tournament says where they come.
+#[must_use]
+pub fn broken_by_player(player: &PlayerRequest) -> Vec<BrokenRule> {
+    match TournamentPlayer::ensure_valid(&player.details()) {
+        Ok(()) => Vec::new(),
+        Err(broken) => vec![BrokenRule {
+            code: broken.code(),
+            fields: vec!["player"],
+        }],
+    }
+}
+
+/// What a player to be added must carry, asked on the way in: a person's name, a flag there is if
+/// there is one, and a world ranking name that is one if there is one.
+#[derive(Debug, Default)]
+pub struct AddPlayerValidator;
+
+impl CommandValidator for AddPlayerValidator {
+    type Command = AddPlayer;
+
+    fn validate(&self, command: &AddPlayer) -> Vec<BrokenRule> {
+        broken_by_player(&command.player)
+    }
+}
+
+/// What adding a player is done by.
+pub struct AddPlayerHandler<E: EventStore<Event = Event>> {
+    tournaments: Arc<AggregateRepository<TournamentState, E>>,
+    accounts: Arc<AggregateRepository<AccountState, E>>,
+}
+
+impl<E: EventStore<Event = Event>> AddPlayerHandler<E> {
+    /// Adding players to the tournaments kept in `tournaments`, as the accounts kept in `accounts`
+    /// ask.
+    #[must_use]
+    pub fn new(
+        tournaments: Arc<AggregateRepository<TournamentState, E>>,
+        accounts: Arc<AggregateRepository<AccountState, E>>,
+    ) -> Self {
+        Self {
+            tournaments,
+            accounts,
+        }
+    }
+}
+
+/// The player added to the tournament under a new id, which is the answer. Whether the account may
+/// add one, and what the tournament asks of its players, are the tournament's to refuse.
+#[async_trait]
+impl<E: EventStore<Event = Event>> CommandHandler for AddPlayerHandler<E> {
+    type Command = AddPlayer;
+
+    async fn handle(&self, command: &AddPlayer) -> Result<TournamentPlayerId, Failure> {
+        let by = asked_by(&self.accounts, &command.account).await?;
+        let mut tournament = tournament_for(
+            &self.tournaments,
+            &command.tournament,
+            "AddPlayer.NoSuchTournament",
+        )
+        .await?;
+        let id = TournamentPlayerId::mint();
+        tournament
+            .add_player(
+                id.clone(),
+                &command.player.details(),
+                &by,
+                command.stamp().requested_at(),
+            )
+            .map_err(|failure| failure.code())?;
+        self.tournaments.save(&mut tournament).await?;
+        Ok(id)
+    }
+}
