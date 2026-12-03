@@ -4,7 +4,8 @@ Feature: Changing a tournament player's world ranking name alone
   An account that holds the world ranking officer's role for a tournament's
   sport may change the world ranking name of any player in it, and nothing
   else about them, whether or not it has a part in the tournament; so may the
-  tournament's managers (`domain/tournaments/tournament/change_world_ranking_name`).
+  tournament's managers
+  (`domain/tournaments/tournament/change_world_ranking_name/change_world_ranking_name.feature`).
   The account the reader is signed in to is who changed it. Anybody else, a
   scorer among them, is refused with `Tournament.NotAManagerOrRankingOfficer`.
 
@@ -42,10 +43,32 @@ Feature: Changing a tournament player's world ranking name alone
       When the reader signed in to the account for "organiser@example.com" changes the player's world ranking name
       Then the player added has the world ranking name "Samuel Someone"
 
-    Scenario: Nothing else about the player changes
+    Scenario: What the change is recorded as happening at is when it was asked for
+      When the reader signed in to the account for "ranker@example.com" changes the player's world ranking name
+      Then the last thing the tournament recorded happened at "2026-09-26T10:00:00.000Z"
+
+    Scenario: The player is still called what they were
       Given "organiser@example.com" has added the player "Alex Another"
       When the reader signed in to the account for "ranker@example.com" changes the player's world ranking name
       Then the player added is called "Alex Another"
+
+    Scenario: The player still represents what they did
+      Given the player is to represent "Canterbury Croquet Club"
+      And "organiser@example.com" has added the player "Alex Another"
+      When the reader signed in to the account for "ranker@example.com" changes the player's world ranking name
+      Then the player added represents "Canterbury Croquet Club"
+
+    Scenario: The player still has the handicap they had
+      Given the player is to have the handicap "4"
+      And "organiser@example.com" has added the player "Alex Another"
+      When the reader signed in to the account for "ranker@example.com" changes the player's world ranking name
+      Then the player added has the handicap "4"
+
+    Scenario: The player still flies the flag they did
+      Given the player is to fly the flag "nz"
+      And "organiser@example.com" has added the player "Alex Another"
+      When the reader signed in to the account for "ranker@example.com" changes the player's world ranking name
+      Then the player added flies the flag "nz"
 
     Scenario: A blank world ranking name leaves the player known by their name
       Given the world ranking name is to be "Samuel Someone"
