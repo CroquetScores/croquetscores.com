@@ -64,6 +64,19 @@ pub trait TournamentsByWebsite: Send + Sync + 'static {
         filter: &TournamentFilter,
     ) -> Result<Vec<TournamentOfWebsite>, Failure>;
 
+    /// Those on `website`, none archived, found at `addresses` now, each written as
+    /// `2026/ac/spring-open`, in the order the addresses are given. An address no such tournament
+    /// is found at is left out, as is one a tournament has moved on from.
+    ///
+    /// # Errors
+    ///
+    /// The store's own failure.
+    async fn at_addresses(
+        &self,
+        website: Website,
+        addresses: &[String],
+    ) -> Result<Vec<TournamentOfWebsite>, Failure>;
+
     /// The years `website` has a tournament starting in, of `sport` where one is given, the newest
     /// first, each once.
     ///

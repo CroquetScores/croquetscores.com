@@ -1,9 +1,9 @@
 //! The tournaments of each website, asked across the sites (`tournaments_by_website.feature`).
 //!
 //! It keeps nothing of its own: the tournaments are held once for every list of them
-//! (`tournaments`), and are put together when asked. Only the questions the administrator's list of
-//! tournaments in unlisted countries and the years of a website ask are here so far; the home
-//! page's others come with their own.
+//! (`tournaments`), and are put together when asked. The administrator's list of tournaments in
+//! unlisted countries, the years of a website, the tournaments starting in some days and those at
+//! some addresses are asked here so far; the home page's other questions come with their own.
 
 use std::sync::Arc;
 
@@ -157,6 +157,31 @@ impl Asked for TournamentsByWebsite {
             query = query.bind(value);
         }
         let rows: Vec<Row> = query
+            .fetch_all(self.unit_of_work.connection()?.get())
+            .await?;
+        Ok(listed(rows))
+    }
+
+    // Asked for in the order the addresses are given, which `unnest ... with ordinality` keeps,
+    // since the order a device remembers them in is the order they are shown in.
+    async fn at_addresses(
+        &self,
+        website: Website,
+        addresses: &[String],
+    ) -> Result<Vec<TournamentOfWebsite>, Failure> {
+        if addresses.is_empty() {
+            return Ok(Vec::new());
+        }
+        let sql = format!(
+            "select {COLUMNS}
+               from unnest($2::text[]) with ordinality as asked(address, place)
+               join tournaments t on t.address = asked.address
+              where t.website = $1 and not t.archived
+              order by asked.place"
+        );
+        let rows: Vec<Row> = sqlx::query_as(AssertSqlSafe(sql))
+            .bind(website.host())
+            .bind(addresses)
             .fetch_all(self.unit_of_work.connection()?.get())
             .await?;
         Ok(listed(rows))
