@@ -1,8 +1,11 @@
 //! What is in each tournament, kept as the tournament's events say, so that the API and the pages
 //! ask nothing of the events (`tournament_contents.feature`).
 //!
-//! Only the tournament's players are kept here so far. Its teams and their players, and what the
-//! TypeScript site keeps of its competitions, come with the operations that add them.
+//! Its players, its teams and their players, what the tournament's pages show of it beside what
+//! the tournaments' read model holds, and what each of its competitions is called and is, written
+//! to the row the tournaments' read model has made of the competition, which is projected before
+//! this is. What the TypeScript site keeps of how a competition is played, and of its games, comes
+//! with the pages that read them.
 //!
 //! Written event by event from the tournament's own stream, so that an event changes only the rows
 //! it is about, and no stream has to come before another when the read model is made again. Each
@@ -14,11 +17,18 @@ use async_trait::async_trait;
 use croquetscores_application::failure::Failure;
 use croquetscores_application::projection::Projection;
 use croquetscores_domain::events::Event;
+use croquetscores_domain::events::Number;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::text::Slug;
+use croquetscores_domain::tournaments::orders::ORDER_STEP;
+use croquetscores_domain::tournaments::team::{Team, TeamDetails, TeamId};
+use croquetscores_domain::tournaments::team_player::{TeamPlayer, TeamPlayerDetails, TeamPlayerId};
 use croquetscores_domain::tournaments::tournament_player::{
     TournamentPlayer, TournamentPlayerDetails, TournamentPlayerId,
 };
+use croquetscores_domain::tournaments::value_objects::competition_name::CompetitionName;
+use croquetscores_domain::tournaments::value_objects::test_group::TestGroup;
+use croquetscores_domain::validation::Code;
 
 use crate::unit_of_work::UnitOfWork;
 use crate::world_ranking_ids::{look_for_ids_again, world_ranking_ids_of};
@@ -52,6 +62,53 @@ fn player_of(id: &str, details: &TournamentPlayerDetails<'_>) -> Result<Tourname
     Ok(TournamentPlayer::from(id, details, anywhere, 1.0).map_err(|failure| failure.code())?)
 }
 
+// The same of a team, and of a team's player.
+fn team_of(id: &str, details: &TeamDetails<'_>) -> Result<Team, Failure> {
+    let id = TeamId::read(id).map_err(|failure| failure.code())?;
+    let anywhere = Slug::read("anywhere").map_err(|failure| failure.code())?;
+    Ok(Team::from(id, details, anywhere, 1.0).map_err(|failure| failure.code())?)
+}
+
+fn team_player_of(id: &str, details: &TeamPlayerDetails<'_>) -> Result<TeamPlayer, Failure> {
+    let id = TeamPlayerId::read(id).map_err(|failure| failure.code())?;
+    let anywhere = Slug::read("anywhere").map_err(|failure| failure.code())?;
+    Ok(TeamPlayer::from(id, details, anywhere, 1.0).map_err(|failure| failure.code())?)
+}
+
+const TEAM_MOVED: &str = "update tournament_teams
+    set position = $2, changed_at = least(to_timestamp($3 / 1000.0), now())
+  where team_id = $1";
+const TEAM_PLAYER_MOVED: &str = "update tournament_team_players
+    set position = $2, changed_at = least(to_timestamp($3 / 1000.0), now())
+  where player_id = $1";
+// The table of competitions keeps its moment in the tournaments' read model.
+const COMPETITION_MOVED: &str = "update competitions set position = $2 where competition_id = $1";
+
+// Kept as the domain writes it, which is not always as the event wrote it, so that the name a
+// page shows and its slug are what the tournament says they are.
+fn group_name(group: Option<&str>) -> Result<Option<String>, Failure> {
+    let Some(group) = group else {
+        return Ok(None);
+    };
+    Ok(TestGroup::from(group)
+        .map_err(|failure| failure.code().as_str())?
+        .map(|group| group.as_str().to_owned()))
+}
+
+fn competition_name(name: &str) -> Result<String, Failure> {
+    Ok(CompetitionName::from(name)
+        .map_err(|failure| failure.code().as_str())?
+        .to_string())
+}
+
+// An order as the table keeps it, which is a whole number however the event wrote it.
+fn position(order: &Number) -> Result<i64, Failure> {
+    order
+        .as_i64()
+        .or_else(|| order.as_f64().map(|order| order as i64))
+        .ok_or_else(|| format!("{order} is not an order.").into())
+}
+
 impl TournamentContents {
     /// The read model over `unit_of_work`.
     #[must_use]
@@ -65,7 +122,7 @@ impl TournamentContents {
     ///
     /// The database's own failure.
     pub async fn clear(&self) -> Result<(), Failure> {
-        sqlx::query("truncate tournament_players")
+        sqlx::query("truncate tournament_players, tournament_teams, tournament_team_players")
             .execute(self.unit_of_work.connection()?.get())
             .await?;
         Ok(())
@@ -91,7 +148,25 @@ impl TournamentContents {
             match event {
                 // The sport or the country it is played in may be what is new, and a player's
                 // world ranking id is looked for by both.
-                Event::TournamentCreated(_) | Event::TournamentUpdated(_) => {
+                Event::TournamentCreated(created) => {
+                    self.keep_header(
+                        stream,
+                        created.subtitle.as_deref(),
+                        &created.format,
+                        created.level_tests_drawn,
+                    )
+                    .await?;
+                    let mut connection = self.unit_of_work.connection()?;
+                    look_for_ids_again(connection.get(), None, Some(stream)).await?;
+                }
+                Event::TournamentUpdated(updated) => {
+                    self.keep_header(
+                        stream,
+                        updated.subtitle.as_deref(),
+                        &updated.format,
+                        updated.level_tests_drawn,
+                    )
+                    .await?;
                     let mut connection = self.unit_of_work.connection()?;
                     look_for_ids_again(connection.get(), None, Some(stream)).await?;
                 }
@@ -131,8 +206,466 @@ impl TournamentContents {
                     self.set_archived(&restored.player_id, false, &restored.occurred_at)
                         .await?;
                 }
-                _ => {}
+                _ => self.project_teams(stream, event).await?,
             }
+            self.project_competitions(event).await?;
+        }
+        Ok(())
+    }
+
+    // What the tournament's pages show of it that the tournaments' read model does not hold.
+    async fn keep_header(
+        &self,
+        stream: &str,
+        subtitle: Option<&str>,
+        format: &str,
+        level_tests_drawn: Option<bool>,
+    ) -> Result<(), Failure> {
+        sqlx::query(
+            "update tournaments set subtitle = $2, format = $3, level_tests_drawn = $4
+              where tournament_id = $1",
+        )
+        .bind(stream)
+        .bind(subtitle)
+        .bind(format)
+        .bind(level_tests_drawn.unwrap_or(false))
+        .execute(self.unit_of_work.connection()?.get())
+        .await?;
+        Ok(())
+    }
+
+    // Each team and team player is written alone, as its event says, so that a tournament with
+    // many teams changes one row for each event rather than every one of them.
+    async fn project_teams(&self, stream: &str, event: &Event) -> Result<(), Failure> {
+        match event {
+            Event::TeamAdded(added) => {
+                let team = team_of(
+                    &added.team_id,
+                    &TeamDetails {
+                        name: &added.name,
+                        short_name: &added.short_name,
+                        flag: added.flag.as_deref(),
+                    },
+                )?;
+                self.keep_team(
+                    stream,
+                    &team,
+                    Some(position(&added.order)?),
+                    &added.occurred_at,
+                )
+                .await?;
+            }
+            Event::TeamUpdated(updated) => {
+                let team = team_of(
+                    &updated.team_id,
+                    &TeamDetails {
+                        name: &updated.name,
+                        short_name: &updated.short_name,
+                        flag: updated.flag.as_deref(),
+                    },
+                )?;
+                self.keep_team(stream, &team, None, &updated.occurred_at)
+                    .await?;
+            }
+            Event::TeamArchived(archived) => {
+                self.write_moved(
+                    "update tournament_teams
+                        set archived = true, position = $2,
+                            changed_at = least(to_timestamp($3 / 1000.0), now())
+                      where team_id = $1",
+                    &archived.team_id,
+                    position(&archived.order)?,
+                    &archived.occurred_at,
+                )
+                .await?;
+            }
+            Event::TeamRestored(restored) => {
+                self.write_moment(
+                    "update tournament_teams
+                        set archived = false, changed_at = least(to_timestamp($2 / 1000.0), now())
+                      where team_id = $1",
+                    &restored.team_id,
+                    &restored.occurred_at,
+                )
+                .await?;
+            }
+            Event::TeamMoved(moved) => {
+                self.write_moved(
+                    TEAM_MOVED,
+                    &moved.team_id,
+                    position(&moved.order)?,
+                    &moved.occurred_at,
+                )
+                .await?;
+            }
+            Event::TeamsSpacedOut(spaced) => {
+                for (place, team) in (1..).zip(&spaced.team_ids) {
+                    self.write_moved(TEAM_MOVED, team, place * ORDER_STEP, &spaced.occurred_at)
+                        .await?;
+                }
+            }
+            Event::TeamPlayerAdded(added) => {
+                let player = team_player_of(
+                    &added.player_id,
+                    &TeamPlayerDetails {
+                        name: &added.name,
+                        world_ranking_name: added.world_ranking_name.as_deref(),
+                    },
+                )?;
+                self.keep_team_player(
+                    &added.team_id,
+                    &player,
+                    Some((&added.slug, position(&added.order)?)),
+                    &added.occurred_at,
+                )
+                .await?;
+            }
+            Event::TeamPlayerUpdated(updated) => {
+                let player = team_player_of(
+                    &updated.player_id,
+                    &TeamPlayerDetails {
+                        name: &updated.name,
+                        world_ranking_name: updated.world_ranking_name.as_deref(),
+                    },
+                )?;
+                self.keep_team_player(&updated.team_id, &player, None, &updated.occurred_at)
+                    .await?;
+            }
+            Event::TeamPlayerArchived(archived) => {
+                self.write_moved(
+                    "update tournament_team_players
+                        set archived = true, position = $2,
+                            changed_at = least(to_timestamp($3 / 1000.0), now())
+                      where player_id = $1",
+                    &archived.player_id,
+                    position(&archived.order)?,
+                    &archived.occurred_at,
+                )
+                .await?;
+            }
+            Event::TeamPlayerRestored(restored) => {
+                self.write_moment(
+                    "update tournament_team_players
+                        set archived = false, changed_at = least(to_timestamp($2 / 1000.0), now())
+                      where player_id = $1",
+                    &restored.player_id,
+                    &restored.occurred_at,
+                )
+                .await?;
+            }
+            Event::TeamPlayerMoved(moved) => {
+                self.write_moved(
+                    TEAM_PLAYER_MOVED,
+                    &moved.player_id,
+                    position(&moved.order)?,
+                    &moved.occurred_at,
+                )
+                .await?;
+            }
+            Event::TeamPlayersSpacedOut(spaced) => {
+                for (place, player) in (1..).zip(&spaced.player_ids) {
+                    self.write_moved(
+                        TEAM_PLAYER_MOVED,
+                        player,
+                        place * ORDER_STEP,
+                        &spaced.occurred_at,
+                    )
+                    .await?;
+                }
+            }
+            _ => {}
+        }
+        Ok(())
+    }
+
+    // The team as it is now. Its place is only said when it is added, or moved, so an update keeps
+    // the one it has. What a team is called is what its players are told apart by, so their world
+    // ranking ids are looked for again.
+    async fn keep_team(
+        &self,
+        stream: &str,
+        team: &Team,
+        position: Option<i64>,
+        occurred_at: &str,
+    ) -> Result<(), Failure> {
+        let mut connection = self.unit_of_work.connection()?;
+        sqlx::query(
+            "insert into tournament_teams
+               (team_id, tournament_id, name, short_name, position, changed_at, flag)
+             values ($1, $2, $3, $4, $5, least(to_timestamp($6 / 1000.0), now()), $7)
+             on conflict (team_id) do update
+               set name = excluded.name, short_name = excluded.short_name,
+                   changed_at = excluded.changed_at, flag = excluded.flag",
+        )
+        .bind(team.id().value())
+        .bind(stream)
+        .bind(team.name().to_string())
+        .bind(team.short_name().to_string())
+        .bind(position.unwrap_or(ORDER_STEP))
+        .bind(millis_of(occurred_at)?)
+        .bind(team.flag().map(ToString::to_string))
+        .execute(&mut *connection.get())
+        .await?;
+        look_for_ids_again(connection.get(), None, Some(stream)).await?;
+        Ok(())
+    }
+
+    // The team's player as they are now. Their slug and place are only said when they are added,
+    // so an update keeps the ones they have. Their world ranking id is looked for by what they and
+    // their team are called, in the tournament's sport and country.
+    async fn keep_team_player(
+        &self,
+        team: &str,
+        player: &TeamPlayer,
+        added: Option<(&str, i64)>,
+        occurred_at: &str,
+    ) -> Result<(), Failure> {
+        let name = player.name().to_string();
+        let world_ranking_name = player
+            .world_ranking_name()
+            .map_or_else(|| name.clone(), ToString::to_string);
+        let mut connection = self.unit_of_work.connection()?;
+        let held: Option<(String, Option<String>, String, String)> = sqlx::query_as(
+            "select t.sport, t.country, m.short_name, m.name
+               from tournament_teams m
+               join tournaments t on t.tournament_id = m.tournament_id
+              where m.team_id = $1",
+        )
+        .bind(team)
+        .fetch_optional(&mut *connection.get())
+        .await?;
+        let (sport, country, called) = held.map_or((None, None, Vec::new()), |held| {
+            (Some(held.0), held.1, vec![held.2, held.3])
+        });
+        let (ac, gc) = world_ranking_ids_of(
+            connection.get(),
+            sport.as_deref(),
+            &world_ranking_name,
+            &called,
+            country.as_deref(),
+        )
+        .await?;
+        sqlx::query(
+            "insert into tournament_team_players
+               (player_id, team_id, name, world_ranking_name, position, changed_at, slug,
+                ac_world_ranking_id, gc_world_ranking_id)
+             values ($1, $2, $3, $4, $5, least(to_timestamp($6 / 1000.0), now()), $7, $8, $9)
+             on conflict (player_id) do update
+               set name = excluded.name,
+                   world_ranking_name = excluded.world_ranking_name,
+                   changed_at = excluded.changed_at,
+                   slug = coalesce(tournament_team_players.slug, excluded.slug),
+                   ac_world_ranking_id = excluded.ac_world_ranking_id,
+                   gc_world_ranking_id = excluded.gc_world_ranking_id",
+        )
+        .bind(player.id().value())
+        .bind(team)
+        .bind(&name)
+        .bind(&world_ranking_name)
+        .bind(added.map_or(ORDER_STEP, |(_, position)| position))
+        .bind(millis_of(occurred_at)?)
+        .bind(added.map(|(slug, _)| slug))
+        .bind(ac)
+        .bind(gc)
+        .execute(&mut *connection.get())
+        .await?;
+        Ok(())
+    }
+
+    // `sql`, given the row's id, a place and the event's moment, in that order.
+    async fn write_moved(
+        &self,
+        sql: &'static str,
+        id: &str,
+        position: i64,
+        occurred_at: &str,
+    ) -> Result<(), Failure> {
+        sqlx::query(sql)
+            .bind(id)
+            .bind(position)
+            .bind(millis_of(occurred_at)?)
+            .execute(self.unit_of_work.connection()?.get())
+            .await?;
+        Ok(())
+    }
+
+    // `sql`, given the row's id and the event's moment, in that order.
+    async fn write_moment(
+        &self,
+        sql: &'static str,
+        id: &str,
+        occurred_at: &str,
+    ) -> Result<(), Failure> {
+        sqlx::query(sql)
+            .bind(id)
+            .bind(millis_of(occurred_at)?)
+            .execute(self.unit_of_work.connection()?.get())
+            .await?;
+        Ok(())
+    }
+
+    // Written to the row of the competition the tournaments' read model made, and never inserted
+    // here, so that a competition is kept once whichever read model of it is told first.
+    async fn project_competitions(&self, event: &Event) -> Result<(), Failure> {
+        match event {
+            Event::BlockAdded(added) => {
+                self.competition_added(
+                    &added.competition_id,
+                    &added.name,
+                    "block",
+                    &added.slug,
+                    &added.order,
+                )
+                .await?;
+            }
+            Event::KnockoutAdded(added) => {
+                self.competition_added(
+                    &added.competition_id,
+                    &added.name,
+                    "knockout",
+                    &added.slug,
+                    &added.order,
+                )
+                .await?;
+            }
+            Event::SwissAdded(added) => {
+                self.competition_added(
+                    &added.competition_id,
+                    &added.name,
+                    "swiss",
+                    &added.slug,
+                    &added.order,
+                )
+                .await?;
+            }
+            // A test is called by its teams' short names as they are now, which the view of the
+            // competitions' names makes, so it keeps no name of its own.
+            Event::TestAdded(added) => {
+                self.competition_written(
+                    sqlx::query(
+                        "update competitions
+                            set name = null, kind = 'test', slug = $4, position = $5,
+                                first_team_id = $2, second_team_id = $3, group_name = $6
+                          where competition_id = $1",
+                    )
+                    .bind(&added.competition_id)
+                    .bind(&added.first_team_id)
+                    .bind(&added.second_team_id)
+                    .bind(&added.slug)
+                    .bind(position(&added.order)?)
+                    .bind(group_name(added.group.as_deref())?),
+                )
+                .await?;
+            }
+            Event::BlockUpdated(updated) => {
+                self.competition_renamed(&updated.competition_id, &updated.name)
+                    .await?;
+            }
+            Event::KnockoutUpdated(updated) => {
+                self.competition_renamed(&updated.competition_id, &updated.name)
+                    .await?;
+            }
+            Event::SwissUpdated(updated) => {
+                self.competition_renamed(&updated.competition_id, &updated.name)
+                    .await?;
+            }
+            Event::TestUpdated(updated) => {
+                self.competition_written(
+                    sqlx::query(
+                        "update competitions
+                            set first_team_id = $2, second_team_id = $3, group_name = $4
+                          where competition_id = $1",
+                    )
+                    .bind(&updated.competition_id)
+                    .bind(&updated.first_team_id)
+                    .bind(&updated.second_team_id)
+                    .bind(group_name(updated.group.as_deref())?),
+                )
+                .await?;
+            }
+            // An archived competition is given a number after its name, so that the name can be
+            // used again, and goes after the rest.
+            Event::CompetitionArchived(archived) => {
+                self.competition_written(
+                    sqlx::query(
+                        "update competitions set position = $2, name = coalesce($3, name)
+                          where competition_id = $1",
+                    )
+                    .bind(&archived.competition_id)
+                    .bind(position(&archived.order)?)
+                    .bind(archived.name.as_deref().map(competition_name).transpose()?),
+                )
+                .await?;
+            }
+            Event::CompetitionMoved(moved) => {
+                self.competition_written(
+                    sqlx::query(COMPETITION_MOVED)
+                        .bind(&moved.competition_id)
+                        .bind(position(&moved.order)?),
+                )
+                .await?;
+            }
+            Event::CompetitionsSpacedOut(spaced) => {
+                for (place, competition) in (1..).zip(&spaced.competition_ids) {
+                    self.competition_written(
+                        sqlx::query(COMPETITION_MOVED)
+                            .bind(competition)
+                            .bind(place * ORDER_STEP),
+                    )
+                    .await?;
+                }
+            }
+            _ => {}
+        }
+        Ok(())
+    }
+
+    async fn competition_added(
+        &self,
+        competition: &str,
+        name: &str,
+        kind: &str,
+        slug: &str,
+        order: &Number,
+    ) -> Result<(), Failure> {
+        self.competition_written(
+            sqlx::query(
+                "update competitions set name = $2, kind = $3, slug = $4, position = $5
+                  where competition_id = $1",
+            )
+            .bind(competition)
+            .bind(competition_name(name)?)
+            .bind(kind)
+            .bind(slug)
+            .bind(position(order)?),
+        )
+        .await
+    }
+
+    async fn competition_renamed(&self, competition: &str, name: &str) -> Result<(), Failure> {
+        self.competition_written(
+            sqlx::query("update competitions set name = $2 where competition_id = $1")
+                .bind(competition)
+                .bind(competition_name(name)?),
+        )
+        .await
+    }
+
+    // Writes what an event says of a competition to the row the tournaments' read model has made
+    // of it, which is why that is projected first. A row that is not there says it was not, and is
+    // not skipped in silence: the competition would never be shown, and nothing would say why.
+    async fn competition_written(
+        &self,
+        statement: sqlx::query::Query<'_, sqlx::Postgres, sqlx::postgres::PgArguments>,
+    ) -> Result<(), Failure> {
+        let written = statement
+            .execute(self.unit_of_work.connection()?.get())
+            .await?;
+        if written.rows_affected() != 1 {
+            return Err(
+                "A competition has no row to write to: TournamentContents is projected after Tournaments."
+                    .into(),
+            );
         }
         Ok(())
     }

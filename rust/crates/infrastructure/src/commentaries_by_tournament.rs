@@ -6,7 +6,7 @@ use std::sync::Arc;
 use async_trait::async_trait;
 use croquetscores_application::failure::Failure;
 use croquetscores_application::operations::tournaments::tournament_for_readers::{
-    CommentaryListed, TournamentCommentaries,
+    CommentaryChanged, CommentaryListed, TournamentCommentaries,
 };
 use croquetscores_application::projection::Projection;
 use croquetscores_domain::events::Event;
@@ -133,6 +133,35 @@ impl TournamentCommentaries for CommentariesByTournament {
         .await?;
         let (titles, slugs) = rows.into_iter().unzip();
         Ok(CommentariesTaken { titles, slugs })
+    }
+
+    async fn of(&self, tournament: &TournamentId) -> Result<Vec<CommentaryChanged>, Failure> {
+        // The writer's account as the accounts' read model has it, so that the commentary is not
+        // found once it is forgotten, whichever stream a rebuild took first. A forgotten account
+        // is the one row there that holds no address, and the rows are written in the transaction
+        // of the append, so this is never behind.
+        let rows: Vec<(String, i64)> = sqlx::query_as(
+            "select commentary_id, round(extract(epoch from changed_at) * 1000)::bigint
+               from commentaries_by_tournament c
+              where tournament_id = $1
+                and not exists (
+                      select 1 from accounts_by_email_address a
+                       where a.account_id = c.writer_id
+                         and a.email_address_hash is null)
+              order by started_at desc, commentary_id",
+        )
+        .bind(tournament.value())
+        .fetch_all(self.unit_of_work.connection()?.get())
+        .await?;
+        rows.into_iter()
+            .map(|(id, changed_at)| {
+                Ok(CommentaryChanged {
+                    id,
+                    changed_at: ReadOnlyDate::from_millis(changed_at)
+                        .map_err(|failure| failure.code())?,
+                })
+            })
+            .collect()
     }
 
     async fn listed(&self, tournament: &TournamentId) -> Result<Vec<CommentaryListed>, Failure> {

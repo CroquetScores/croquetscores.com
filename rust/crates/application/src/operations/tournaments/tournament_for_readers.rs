@@ -1,5 +1,7 @@
-//! What the operations on a tournament's commentaries ask of the read model of them. Named for
-//! what is asked, so that the operations name nothing of how it is kept.
+//! What the pages of a tournament a reader follows share, whichever section of it they show: what
+//! its section bar leads to, and what a reader has yet to read of its notes and commentaries; and
+//! what the operations on a tournament's commentaries ask of the read model of them. Named for what
+//! is asked, so that the operations name nothing of how it is kept.
 
 use async_trait::async_trait;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
@@ -7,6 +9,63 @@ use croquetscores_domain::tournaments::commentary::{CommentariesTaken, Commentar
 use croquetscores_domain::tournaments::tournament::TournamentId;
 
 use crate::failure::Failure;
+
+/// A competition as a tournament's pages lead to it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CompetitionOfTournament {
+    /// What the competition is kept by, which never changes.
+    pub id: String,
+    /// What it is called.
+    pub name: String,
+    /// Where it is found, as "2026/ac/spring-open/competitions/block-a".
+    pub address: String,
+    /// A test's two teams, by their short names as they are now; nothing for any other
+    /// competition.
+    pub teams: Option<TeamsOfTest>,
+    /// The group a test is in; nothing for a test in none, for one whose group makes no slug,
+    /// which has no page to be found at, and for any other competition.
+    pub group: Option<GroupOfTest>,
+}
+
+/// A test's two teams, by their short names as they are now, the first team's first.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TeamsOfTest {
+    /// The first team's short name.
+    pub first: String,
+    /// The second team's short name.
+    pub second: String,
+}
+
+/// The group a test is in, by its name as it was typed and the slug its page is found at.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct GroupOfTest {
+    /// Its name, as it was typed.
+    pub name: String,
+    /// Where its page is found.
+    pub slug: String,
+}
+
+/// One of a tournament's notes as every page of the tournament knows it: enough to tell whether a
+/// reader has read it as it is now, so that the page can mark the Notes section while one is still
+/// to be read (`notes.feature` of the TypeScript site).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ManagerNoteChanged {
+    /// The note's id, as "manager-note/0d1e2f3a-…".
+    pub id: String,
+    /// When it was last edited, or when it was written if it never has been.
+    pub changed_at: ReadOnlyDate,
+}
+
+/// One of a tournament's commentaries as every page of the tournament knows it: enough to tell
+/// whether a reader has read it as it is now, so that the page can mark the Commentary section
+/// while one is still to be read (`commentaries.feature` of the TypeScript site).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CommentaryChanged {
+    /// The commentary's id, as "commentary/0d1e2f3a-…".
+    pub id: String,
+    /// When it was started, or when a comment was last added to it or edited in it.
+    pub changed_at: ReadOnlyDate,
+}
 
 /// A commentary of a tournament as a list of them shows it.
 #[derive(Debug, Clone)]
@@ -46,6 +105,14 @@ pub trait TournamentCommentaries: Send + Sync + 'static {
         tournament: &TournamentId,
         except: Option<&CommentaryId>,
     ) -> Result<CommentariesTaken, Failure>;
+
+    /// Each commentary of `tournament` with when it last changed, the most recently started
+    /// first, its writer not forgotten: a reader is shown nothing of a forgotten writer's.
+    ///
+    /// # Errors
+    ///
+    /// The read model's own failure.
+    async fn of(&self, tournament: &TournamentId) -> Result<Vec<CommentaryChanged>, Failure>;
 
     /// The tournament's commentaries, the most recently started first.
     ///
