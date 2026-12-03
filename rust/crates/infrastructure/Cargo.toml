@@ -235,6 +235,11 @@ path = "../../../specs/rust/application/operations/tournaments/delete_tournament
 harness = false
 
 [[test]]
+name = "managers_of_tournament"
+path = "../../../specs/rust/application/operations/tournaments/managers_of_tournament.steps.rs"
+harness = false
+
+[[test]]
 name = "remove_manager"
 path = "../../../specs/rust/application/operations/tournaments/remove_manager.steps.rs"
 harness = false

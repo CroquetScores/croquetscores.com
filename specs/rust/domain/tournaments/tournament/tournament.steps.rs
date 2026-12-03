@@ -1213,6 +1213,18 @@ fn the_tournament_has_been_found_at_addresses(world: &mut Tournaments, count: us
     assert_eq!(world.tournament().addresses().len(), count);
 }
 
+#[then(expr = "it may write to the tournament's managers")]
+fn it_may_write_to_the_managers(world: &mut Tournaments) {
+    let by = world.by();
+    assert!(world.tournament().may_write_to_managers(&by));
+}
+
+#[then(expr = "it may not write to the tournament's managers")]
+fn it_may_not_write_to_the_managers(world: &mut Tournaments) {
+    let by = world.by();
+    assert!(!world.tournament().may_write_to_managers(&by));
+}
+
 #[then(expr = "the account {string} manages the tournament")]
 fn the_account_manages_the_tournament(world: &mut Tournaments, written: String) {
     assert!(
