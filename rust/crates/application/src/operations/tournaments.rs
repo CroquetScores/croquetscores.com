@@ -6,6 +6,7 @@ pub mod add_scorer;
 pub mod archive_tournament;
 pub mod change_commentary_title;
 pub mod create_tournament;
+pub mod delete_manager_note;
 pub mod delete_tournament;
 pub mod edit_manager_note;
 pub mod manager_note_operations;

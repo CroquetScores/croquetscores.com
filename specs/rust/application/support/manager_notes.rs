@@ -7,6 +7,7 @@
 use std::sync::Arc;
 
 use croquetscores_application::operations::tournaments::add_manager_note::AddManagerNote;
+use croquetscores_application::operations::tournaments::delete_manager_note::DeleteManagerNote;
 use croquetscores_application::operations::tournaments::manager_note_operations::ManagerNoteHeading;
 use croquetscores_domain::tournaments::manager_note::{ManagerNote, ManagerNoteId};
 use croquetscores_domain::tournaments::tournament::TournamentId;
@@ -118,8 +119,7 @@ async fn has_added_the_manager_note(
     world.tournaments.looking = Some(tournament);
 }
 
-// Until DeleteManagerNote is carried over, a note is deleted through the domain, which records
-// what deleting it records and tells the read models of it as any command's events are.
+// Sent as the scenario's own requests are, and not refused.
 #[given(expr = "{string} has deleted the manager note {string} of {string}")]
 async fn has_deleted_the_manager_note(
     world: &mut Accounts,
@@ -130,11 +130,14 @@ async fn has_deleted_the_manager_note(
     let account = world.account_id_for(&address);
     let tournament = world.tournament_named(&name);
     let id = world.manager_note_in(&tournament, &title).await;
-    let at = world.moment();
-    world
-        .manager_notes_keeping()
-        .delete_manager_note_directly(&id, &account, at)
-        .await;
+    let command = DeleteManagerNote::new(
+        account.value(),
+        tournament.value(),
+        id.value(),
+        Some(world.moment()),
+    )
+    .expect("a deleting");
+    world.mediator().send(command).await.expect("deleted");
 }
 
 // What the tournament's notes are afterwards -----------------------------------------------------
