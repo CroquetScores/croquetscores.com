@@ -100,7 +100,7 @@ pub fn broken_by_player(player: &PlayerRequest) -> Vec<BrokenRule> {
         Ok(()) => Vec::new(),
         Err(broken) => vec![BrokenRule {
             code: broken.code(),
-            fields: vec!["player"],
+            fields: vec!["player".into()],
         }],
     }
 }

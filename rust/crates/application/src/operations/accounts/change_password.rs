@@ -111,14 +111,14 @@ impl CommandValidator for ChangePasswordValidator {
         match Password::from(&command.password) {
             Err(failure) => vec![BrokenRule {
                 code: failure.code().as_str(),
-                fields: vec!["password"],
+                fields: vec!["password".into()],
             }],
             // Asked only once the password itself is sound, for the reason setting a new password
             // gives: two messages about one piece of typing, and the second not the one to act on.
             Ok(password) if password.reveal() != trim(&command.password_confirmation) => {
                 vec![BrokenRule {
                     code: "Password.ConfirmationDiffers",
-                    fields: vec!["passwordConfirmation"],
+                    fields: vec!["passwordConfirmation".into()],
                 }]
             }
             Ok(_) => Vec::new(),

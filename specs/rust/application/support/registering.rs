@@ -216,6 +216,17 @@ fn the_first_rule(world: &mut Accounts, code: String) {
     world.rules_checked = 1;
 }
 
+#[then(expr = "the next rule broken is {string}")]
+fn the_next_rule(world: &mut Accounts, code: String) {
+    assert_eq!(
+        world.broken.get(world.rules_checked).map(|rule| rule.code),
+        Some(code.as_str()),
+        "{:?}",
+        world.broken
+    );
+    world.rules_checked += 1;
+}
+
 // The field a page shows the rule beside, as the request names it.
 #[then(expr = "it is broken for the email address")]
 fn broken_for_the_email_address(world: &mut Accounts) {

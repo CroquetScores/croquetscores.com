@@ -324,6 +324,12 @@ pub struct Tournaments {
     pub player_said: croquetscores_application::operations::tournaments::add_player::PlayerRequest,
     pub player_name_said: Option<String>,
     pub player_added: Option<croquetscores_domain::tournaments::tournament_player::TournamentPlayerId>,
+    // Adding a list of players', in support/adding_lists_of_players.rs: the list as the scenario
+    // wrote it, and the ids the last adding answered with.
+    pub list_fields: Vec<String>,
+    pub list_rows: Vec<Vec<String>>,
+    pub players_added:
+        Option<Vec<croquetscores_domain::tournaments::tournament_player::TournamentPlayerId>>,
     // The application's games, in support/asking_games.rs: what is asked of them, each asking a
     // request of its own; the competition, the team and the game the scenario last added or looked
     // at; what the next test is to be; and what the last asking answered.

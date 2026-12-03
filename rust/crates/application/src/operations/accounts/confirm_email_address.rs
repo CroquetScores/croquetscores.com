@@ -125,13 +125,13 @@ impl CommandValidator for ConfirmEmailAddressValidator {
         if let Err(failure) = PersonName::from(&command.name) {
             broken.push(BrokenRule {
                 code: failure.code().as_str(),
-                fields: vec!["name"],
+                fields: vec!["name".into()],
             });
         }
         match Password::from(&command.password) {
             Err(failure) => broken.push(BrokenRule {
                 code: failure.code().as_str(),
-                fields: vec!["password"],
+                fields: vec!["password".into()],
             }),
             // The confirmation is only asked about once the password itself is sound: told both
             // that their password is too short and that they typed it differently the second time,
@@ -144,7 +144,7 @@ impl CommandValidator for ConfirmEmailAddressValidator {
                 if password.reveal() != trim(&command.password_confirmation) {
                     broken.push(BrokenRule {
                         code: "Password.ConfirmationDiffers",
-                        fields: vec!["passwordConfirmation"],
+                        fields: vec!["passwordConfirmation".into()],
                     });
                 }
             }
