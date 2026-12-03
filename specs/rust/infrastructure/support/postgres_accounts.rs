@@ -15,6 +15,7 @@ use croquetscores_application::email_address_hasher::EmailAddressHasher;
 use croquetscores_application::emails_written::{EmailsWritten, WrittenTo};
 use croquetscores_application::event_store::EventStore;
 use croquetscores_application::failure::Failure;
+use croquetscores_application::games::{Games, GamesKeptByCompetitions};
 use croquetscores_application::mediator::Mediator;
 use croquetscores_application::operations::accounts::account_profile::AccountProfileHandler;
 use croquetscores_application::operations::accounts::accounts_by_address::{
@@ -134,15 +135,22 @@ use croquetscores_application::transactions::Transactions;
 use croquetscores_application::validation_behaviour::ValidationBehaviour;
 use croquetscores_domain::accounts::account::{Account, AccountId, AccountState};
 use croquetscores_domain::accounts::value_objects::email_address::EmailAddress;
+use croquetscores_domain::aggregate_root::AggregateRoot;
 use croquetscores_domain::events::Event;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::tournaments::commentary::{
     CommentariesTaken, Commentary, CommentaryId, CommentaryState,
 };
+use croquetscores_domain::tournaments::competition::{CompetitionId, CompetitionState};
 use croquetscores_domain::tournaments::manager_note::{
     ManagerNote, ManagerNoteId, ManagerNoteState,
 };
-use croquetscores_domain::tournaments::tournament::{Tournament, TournamentId, TournamentState};
+use croquetscores_domain::tournaments::team_player::TeamPlayerId;
+use croquetscores_domain::tournaments::tournament::{
+    TestPlayed, Tournament, TournamentId, TournamentState,
+};
+use croquetscores_domain::tournaments::tournament_player::TournamentPlayerId;
+use croquetscores_domain::tournaments::value_objects::knockout_draw::KnockoutDraw;
 use croquetscores_infrastructure::accounts_by_email_address::AccountsByEmailAddress;
 use croquetscores_infrastructure::argon2_password_hasher::Argon2PasswordHasher;
 use croquetscores_infrastructure::argon2id::Argon2id;
@@ -156,6 +164,7 @@ use croquetscores_infrastructure::read_only_transaction_behaviour::ReadOnlyTrans
 use croquetscores_infrastructure::signed_links::SignedLinks;
 use croquetscores_infrastructure::tournaments_by_website::TournamentsByWebsite;
 use croquetscores_infrastructure::transaction_behaviour::TransactionBehaviour;
+use croquetscores_infrastructure::unit_of_work::UnitOfWork;
 use cucumber::given;
 use serde_json::Value;
 
@@ -242,6 +251,18 @@ impl PostgresAccounts {
             store,
             |id: TournamentId, events: &[Event]| {
                 Tournament::from_stream(id, events).map_err(|failure| failure.code().into())
+            },
+        ))
+    }
+
+    fn competitions<E: EventStore<Event = Event>>(
+        store: E,
+    ) -> Arc<AggregateRepository<CompetitionState, E>> {
+        Arc::new(AggregateRepository::new(
+            store,
+            |id: CompetitionId, events: &[Event]| {
+                AggregateRoot::rebuilt_from(id, CompetitionState::default(), events)
+                    .map_err(|failure| failure.code().into())
             },
         ))
     }
@@ -426,6 +447,22 @@ impl KeepsTournaments for PostgresAccounts {
         .await
         .expect("counted");
         usize::try_from(kept).expect("a count")
+    }
+
+    async fn stream_events(&self, stream: &str) -> Vec<Event> {
+        let store = Arc::clone(&self.kept.keeping.store);
+        self.kept
+            .request(|| async { store.get_events(stream).await })
+            .await
+            .expect("its events")
+    }
+
+    async fn append(&self, stream: &str, expected: u64, events: &[Event]) {
+        let projecting = self.projecting();
+        self.kept
+            .request(|| async { projecting.append_events(stream, expected, events).await })
+            .await
+            .expect("appended");
     }
 }
 
@@ -1490,4 +1527,74 @@ async fn the_applications_tournaments_and_api_keys(world: &mut Accounts) {
     validating
         .register_command(RevokeApiKeyValidator)
         .expect("registered");
+}
+
+// The application's games, each asking a request of its own, as an operation's asking is part of
+// the request it serves.
+struct GamesInARequest {
+    games: GamesKeptByCompetitions<Arc<ProjectingEventStore<Store>>>,
+    unit_of_work: Arc<UnitOfWork>,
+}
+
+#[async_trait]
+impl Games for GamesInARequest {
+    async fn has_played(
+        &self,
+        tournament: &TournamentId,
+        player: &TournamentPlayerId,
+    ) -> Result<bool, Failure> {
+        self.unit_of_work
+            .in_transaction(|| self.games.has_played(tournament, player))
+            .await
+    }
+
+    async fn moves_a_player_who_has_played(
+        &self,
+        tournament: &TournamentId,
+        competition: &CompetitionId,
+        draw: &KnockoutDraw,
+    ) -> Result<bool, Failure> {
+        self.unit_of_work
+            .in_transaction(|| {
+                self.games
+                    .moves_a_player_who_has_played(tournament, competition, draw)
+            })
+            .await
+    }
+
+    async fn team_player_has_played(
+        &self,
+        tournament: &TournamentId,
+        player: &TeamPlayerId,
+    ) -> Result<bool, Failure> {
+        self.unit_of_work
+            .in_transaction(|| self.games.team_player_has_played(tournament, player))
+            .await
+    }
+
+    async fn played_in(
+        &self,
+        tournament: &TournamentId,
+        test: &CompetitionId,
+    ) -> Result<TestPlayed, Failure> {
+        self.unit_of_work
+            .in_transaction(|| self.games.played_in(tournament, test))
+            .await
+    }
+}
+
+// The application's tournaments, and its games: the ones the tournaments' competitions keep, read
+// from the event store as an operation would.
+#[given(expr = "the application's games")]
+async fn the_applications_games(world: &mut Accounts) {
+    the_applications_tournaments(world).await;
+    let postgres = stood_up(world).await;
+    let games = GamesInARequest {
+        games: GamesKeptByCompetitions::new(
+            PostgresAccounts::tournaments(postgres.projecting()),
+            PostgresAccounts::competitions(postgres.projecting()),
+        ),
+        unit_of_work: Arc::clone(&postgres.kept.unit_of_work),
+    };
+    world.tournaments.games = Some(Opaque(Arc::new(games) as Arc<dyn Games>));
 }

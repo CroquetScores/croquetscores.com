@@ -1,0 +1,566 @@
+// The steps of asking the application's games, over the world of the application's features about
+// accounts and tournaments: what was done to a tournament and its competitions, done to them as
+// they are kept, through the domain, so that what is asked of the games does not wait on the
+// operations that do it; the games asked, as an operation asks them; and what they said. Whatever
+// was done last is what the next thing is done to: the tournament looked at, the competition and
+// the team added last. Included by the steps of asking whether games have been played.
+use std::sync::Arc;
+
+use croquetscores_application::games::Games;
+use croquetscores_domain::accounts::asker::Asker;
+use croquetscores_domain::read_only_date::ReadOnlyDate;
+use croquetscores_domain::tournaments::competition::value_objects::score::Score;
+use croquetscores_domain::tournaments::competition::{
+    Competition, CompetitionId, CompetitionPlayerId, CompetitionType, GameId, TestPlayer,
+};
+use croquetscores_domain::tournaments::team::{TeamDetails, TeamId};
+use croquetscores_domain::tournaments::team_player::{TeamPlayerDetails, TeamPlayerId};
+use croquetscores_domain::tournaments::tournament::{
+    CompetitionShape, TestDetails, TestPlayed, Tournament,
+};
+use croquetscores_domain::tournaments::tournament_player::{
+    TournamentPlayerDetails, TournamentPlayerId,
+};
+use croquetscores_domain::tournaments::value_objects::best_of::BestOf;
+use croquetscores_domain::tournaments::value_objects::competition_name::CompetitionName;
+use croquetscores_domain::tournaments::value_objects::expected_matches::ExpectedMatches;
+use croquetscores_domain::tournaments::value_objects::knockout_draw::KnockoutDraw;
+use croquetscores_domain::tournaments::value_objects::rounds::Rounds;
+use croquetscores_domain::tournaments::value_objects::tie_break::TieBreak;
+use cucumber::{given, then, when};
+
+use crate::accounts::{Accounts, GamesSaid};
+
+impl Accounts {
+    fn games(&self) -> Arc<dyn Games> {
+        Arc::clone(
+            &self
+                .tournaments
+                .games
+                .as_ref()
+                .expect("Nothing answers for the games: the application's games are not stood up.")
+                .0,
+        )
+    }
+
+    // The tournament looked at, changed by `change` as its first manager asks at the scenario's
+    // moment, and kept, so that whatever reads it is told as it would be of an operation's change.
+    async fn change_the_tournament(
+        &mut self,
+        change: impl FnOnce(&mut Tournament, &Asker, ReadOnlyDate),
+    ) {
+        let mut tournament = self.the_tournament().await;
+        let by = Asker::Account(
+            tournament
+                .managers()
+                .first()
+                .cloned()
+                .expect("The tournament has no manager."),
+        );
+        change(&mut tournament, &by, self.moment());
+        self.tournaments_keeping()
+            .append(
+                tournament.id().value(),
+                tournament.expected_version(),
+                tournament.recorded(),
+            )
+            .await;
+    }
+
+    fn competition_looked_at(&self) -> CompetitionId {
+        self.tournaments
+            .competition_looking
+            .clone()
+            .expect("The scenario looks at no competition.")
+    }
+
+    // The competition looked at, changed by `change` as the tournament tells it of itself, at the
+    // scenario's moment, by the tournament's first manager, and kept.
+    async fn change_the_competition(
+        &mut self,
+        change: impl FnOnce(&mut Competition, &CompetitionType, ReadOnlyDate, &Tournament),
+    ) {
+        let id = self.competition_looked_at();
+        let keeping = self.tournaments_keeping();
+        let events = keeping.stream_events(id.value()).await;
+        let mut competition = Competition::from_stream(id.clone(), &events).expect("a competition");
+        let tournament = self.the_tournament().await;
+        let told = told_of(&tournament, &id);
+        change(&mut competition, &told, self.moment(), &tournament);
+        let recorded = competition.hand_over();
+        keeping
+            .append(id.value(), events.len() as u64, &recorded)
+            .await;
+    }
+
+    fn said(&mut self, said: GamesSaid) {
+        self.tournaments.games_said = Some(said);
+    }
+}
+
+// What the tournament tells its competition `id` of itself, as an operation on the competition
+// would: what kind it is, with a knockout's draw, and a test's teams' players.
+fn told_of(tournament: &Tournament, id: &CompetitionId) -> CompetitionType {
+    let found = tournament
+        .competitions()
+        .into_iter()
+        .find(|each| each.reference.id() == id)
+        .expect("The tournament has no such competition.");
+    match &found.shape {
+        CompetitionShape::Block {
+            best_of, rounds, ..
+        } => CompetitionType::Block {
+            best_of: best_of.count(),
+            rounds: rounds.count(),
+        },
+        CompetitionShape::Swiss { .. } => CompetitionType::Swiss,
+        CompetitionShape::Knockout { draw, losers_of } => CompetitionType::Knockout {
+            draw: draw.clone(),
+            losers: losers_of.is_some(),
+        },
+        CompetitionShape::Test {
+            first_team,
+            second_team,
+            best_of,
+            expected_matches,
+            ..
+        } => CompetitionType::Test {
+            first_team: first_team.clone(),
+            second_team: second_team.clone(),
+            best_of: best_of.count(),
+            expected_matches: expected_matches.count(),
+            players: tournament
+                .teams()
+                .into_iter()
+                .flat_map(|team| {
+                    team.players().into_iter().map(|player| TestPlayer {
+                        id: CompetitionPlayerId::from(player.id()),
+                        team: team.id().clone(),
+                        archived: player.archived(),
+                    })
+                })
+                .collect(),
+        },
+    }
+}
+
+fn tournament_player_called(tournament: &Tournament, name: &str) -> TournamentPlayerId {
+    tournament
+        .players()
+        .into_iter()
+        .find(|player| player.name().as_str() == name)
+        .map(|player| player.id().clone())
+        .unwrap_or_else(|| panic!("The tournament has no player called {name}."))
+}
+
+fn team_player_called(tournament: &Tournament, name: &str) -> TeamPlayerId {
+    tournament
+        .teams()
+        .into_iter()
+        .flat_map(|team| team.players().into_iter().cloned().collect::<Vec<_>>())
+        .find(|player| player.name().as_str() == name)
+        .map(|player| player.id().clone())
+        .unwrap_or_else(|| panic!("No team of the tournament has a player called {name}."))
+}
+
+// Who `name` is in the competition: in a test, the player of a team by their id in it, and in any
+// other competition the player entered, by the id the competition gave them.
+fn competitor_called(
+    tournament: &Tournament,
+    competition: &Competition,
+    told: &CompetitionType,
+    name: &str,
+) -> CompetitionPlayerId {
+    if told.is_test() {
+        return CompetitionPlayerId::from(&team_player_called(tournament, name));
+    }
+    let player = tournament_player_called(tournament, name);
+    competition
+        .players()
+        .into_iter()
+        .find(|entered| *entered.tournament_player() == player)
+        .map(|entered| entered.id().clone())
+        .unwrap_or_else(|| panic!("{name} is not entered in the competition."))
+}
+
+// What was done to the tournament --------------------------------------------------------------
+
+#[given(expr = "the tournament has the player {string}")]
+async fn has_the_player(world: &mut Accounts, name: String) {
+    world
+        .change_the_tournament(|tournament, by, at| {
+            let details = TournamentPlayerDetails {
+                name: &name,
+                representing: None,
+                handicap: None,
+                flag: None,
+                world_ranking_name: None,
+            };
+            tournament
+                .add_player(TournamentPlayerId::mint(), &details, by, at)
+                .expect("added");
+        })
+        .await;
+}
+
+// Each match the best of 1, played once: what the games are asked turns on whether a game was
+// played, and not on how a block counts them.
+#[given(expr = "the tournament has the block {string}")]
+async fn has_the_block(world: &mut Accounts, name: String) {
+    let id = CompetitionId::mint();
+    world
+        .change_the_tournament(|tournament, by, at| {
+            tournament
+                .add_block(
+                    &id,
+                    &CompetitionName::from(&name).expect("a name"),
+                    BestOf::from(1.0).expect("a best-of"),
+                    Rounds::from(1.0).expect("rounds"),
+                    None,
+                    Some(TieBreak::from("who-beat-who").expect("a tie-break")),
+                    by,
+                    at,
+                )
+                .expect("added");
+        })
+        .await;
+    world.tournaments.competition_looking = Some(id);
+}
+
+// Of four places, each round the best of 1, which the questions about changing its draw are asked
+// against.
+#[given(expr = "the tournament has the knockout {string}")]
+async fn has_the_knockout(world: &mut Accounts, name: String) {
+    let id = CompetitionId::mint();
+    world
+        .change_the_tournament(|tournament, by, at| {
+            tournament
+                .add_knockout(
+                    &id,
+                    &CompetitionName::from(&name).expect("a name"),
+                    &KnockoutDraw::from(4.0, &[1.0, 1.0]).expect("a draw"),
+                    None,
+                    by,
+                    at,
+                )
+                .expect("added");
+        })
+        .await;
+    world.tournaments.competition_looking = Some(id);
+}
+
+// Known by the first three letters of its name, since a team must have a short name and nothing
+// here asks for it.
+#[given(expr = "the tournament has the team {string}")]
+async fn has_the_team(world: &mut Accounts, name: String) {
+    let id = TeamId::mint();
+    let short_name = name.chars().take(3).collect::<String>().to_uppercase();
+    world
+        .change_the_tournament(|tournament, by, at| {
+            let details = TeamDetails {
+                name: &name,
+                short_name: &short_name,
+                flag: None,
+            };
+            tournament.add_team(&id, &details, by, at).expect("added");
+        })
+        .await;
+    world.tournaments.team_looking = Some(id);
+}
+
+#[given(expr = "the team has the player {string}")]
+async fn the_team_has_the_player(world: &mut Accounts, name: String) {
+    let team = world
+        .tournaments
+        .team_looking
+        .clone()
+        .expect("The scenario looks at no team.");
+    world
+        .change_the_tournament(|tournament, by, at| {
+            let details = TeamPlayerDetails {
+                name: &name,
+                world_ranking_name: None,
+            };
+            tournament
+                .add_team_player(&team, &TeamPlayerId::mint(), &details, by, at)
+                .expect("added");
+        })
+        .await;
+}
+
+#[given(expr = "the test is to be expected to have {int} matches")]
+fn expected_matches(world: &mut Accounts, count: u32) {
+    world.tournaments.test_expected_matches = Some(f64::from(count));
+}
+
+#[given(expr = "the test's matches are to be each the best of {int}")]
+fn test_best_of(world: &mut Accounts, games: u32) {
+    world.tournaments.test_best_of = Some(f64::from(games));
+}
+
+// Between its first two teams, played on the tournament's first day, expected to have 1 match each
+// the best of 1 unless the scenario said otherwise.
+#[given(expr = "the tournament has a test between its teams")]
+async fn has_a_test(world: &mut Accounts) {
+    let id = CompetitionId::mint();
+    let expected = world.tournaments.test_expected_matches.unwrap_or(1.0);
+    let best_of = world.tournaments.test_best_of.unwrap_or(1.0);
+    world
+        .change_the_tournament(|tournament, by, at| {
+            let teams: Vec<TeamId> = tournament
+                .teams()
+                .into_iter()
+                .map(|team| team.id().clone())
+                .collect();
+            let details = TestDetails {
+                first_team: &teams[0],
+                second_team: &teams[1],
+                starts: tournament.starts(),
+                finishes: tournament.starts(),
+                expected_matches: ExpectedMatches::from(expected).expect("expected matches"),
+                best_of: BestOf::from(best_of).expect("a best-of"),
+                group: None,
+                rules: None,
+            };
+            tournament.add_test(&id, &details, by, at).expect("added");
+        })
+        .await;
+    world.tournaments.competition_looking = Some(id);
+}
+
+#[given(expr = "the competition is archived")]
+async fn competition_archived(world: &mut Accounts) {
+    let id = world.competition_looked_at();
+    world
+        .change_the_tournament(|tournament, by, at| {
+            tournament
+                .archive_competition(&id, &TestPlayed::default(), by, at)
+                .expect("archived");
+        })
+        .await;
+}
+
+#[given(expr = "the tournament asked about is the one called {string}")]
+fn asked_about_called(world: &mut Accounts, name: String) {
+    world.tournaments.looking = Some(world.tournament_named(&name));
+}
+
+#[given(expr = "the competition looked at is {string}")]
+async fn competition_looked_at(world: &mut Accounts, name: String) {
+    let tournament = world.the_tournament().await;
+    let id = tournament
+        .competitions()
+        .into_iter()
+        .find(|each| each.reference.name().as_str() == name)
+        .map(|each| each.reference.id().clone())
+        .unwrap_or_else(|| panic!("The tournament has no competition called {name}."));
+    world.tournaments.competition_looking = Some(id);
+}
+
+// What was done to the competition --------------------------------------------------------------
+
+#[given(expr = "{string} is entered in the competition")]
+async fn entered(world: &mut Accounts, name: String) {
+    let by = world.first_manager().await;
+    world
+        .change_the_competition(|competition, told, at, tournament| {
+            let player = tournament
+                .players()
+                .into_iter()
+                .find(|player| player.name().as_str() == name)
+                .unwrap_or_else(|| panic!("The tournament has no player called {name}."));
+            competition
+                .enter_player(
+                    &CompetitionPlayerId::mint(),
+                    player.id(),
+                    player.order() as f64,
+                    told,
+                    &by,
+                    at,
+                )
+                .expect("entered");
+        })
+        .await;
+}
+
+#[given(expr = "a bye is entered in the competition")]
+async fn bye_entered(world: &mut Accounts) {
+    let by = world.first_manager().await;
+    world
+        .change_the_competition(|competition, told, at, _| {
+            competition.enter_bye(told, &by, at).expect("entered");
+        })
+        .await;
+}
+
+// Won 26 to 17, as nothing here turns on the scores.
+#[given(expr = "{string} has beaten {string} in the competition")]
+async fn has_beaten(world: &mut Accounts, winner: String, loser: String) {
+    let by = world.first_manager().await;
+    let id = GameId::mint();
+    let game = id.clone();
+    world
+        .change_the_competition(|competition, told, at, tournament| {
+            let winner = competitor_called(tournament, competition, told, &winner);
+            let loser = competitor_called(tournament, competition, told, &loser);
+            competition
+                .add_game(
+                    &game,
+                    &winner,
+                    &loser,
+                    (
+                        Score::kept("26", false).expect("a score"),
+                        Score::kept("17", false).expect("a score"),
+                    ),
+                    told,
+                    false,
+                    &by,
+                    at,
+                )
+                .expect("added");
+        })
+        .await;
+    world.tournaments.last_game = Some(id);
+}
+
+#[given(expr = "the last game is archived")]
+async fn last_game_archived(world: &mut Accounts) {
+    let by = world.first_manager().await;
+    let game = world
+        .tournaments
+        .last_game
+        .clone()
+        .expect("No game has been added.");
+    world
+        .change_the_competition(|competition, told, at, _| {
+            competition
+                .archive_game(&game, told, &by, at)
+                .expect("archived");
+        })
+        .await;
+}
+
+// What the games are asked -----------------------------------------------------------------------
+
+#[when(expr = "the games are asked whether {string} has played")]
+async fn asked_whether_played(world: &mut Accounts, name: String) {
+    let tournament = world.the_tournament().await;
+    let player = tournament_player_called(&tournament, &name);
+    let played = world
+        .games()
+        .has_played(tournament.id(), &player)
+        .await
+        .expect("an answer");
+    world.said(GamesSaid::YesOrNo(played));
+}
+
+#[when(expr = "the games are asked whether {string} of a team has played")]
+async fn asked_whether_team_player_played(world: &mut Accounts, name: String) {
+    let tournament = world.the_tournament().await;
+    let player = team_player_called(&tournament, &name);
+    let played = world
+        .games()
+        .team_player_has_played(tournament.id(), &player)
+        .await
+        .expect("an answer");
+    world.said(GamesSaid::YesOrNo(played));
+}
+
+// Each round of the draw the best of 1.
+#[when(
+    expr = "the games are asked whether changing the competition to {int} places moves a player who has played"
+)]
+async fn asked_whether_places_move(world: &mut Accounts, places: u32) {
+    let rounds = vec![1.0; places.trailing_zeros() as usize];
+    let draw = KnockoutDraw::from(f64::from(places), &rounds).expect("a draw");
+    let tournament = world.tournament_looked_at();
+    let competition = world.competition_looked_at();
+    let moves = world
+        .games()
+        .moves_a_player_who_has_played(&tournament, &competition, &draw)
+        .await
+        .expect("an answer");
+    world.said(GamesSaid::YesOrNo(moves));
+}
+
+// A knockout as the scenarios add it: four places, each round the best of 1. Only its last round,
+// the final, is given another best-of.
+#[when(
+    expr = "the games are asked whether making the final of the competition the best of {int} moves a player who has played"
+)]
+async fn asked_whether_best_of_moves(world: &mut Accounts, games: u32) {
+    let draw = KnockoutDraw::from(4.0, &[1.0, f64::from(games)]).expect("a draw");
+    let tournament = world.tournament_looked_at();
+    let competition = world.competition_looked_at();
+    let moves = world
+        .games()
+        .moves_a_player_who_has_played(&tournament, &competition, &draw)
+        .await
+        .expect("an answer");
+    world.said(GamesSaid::YesOrNo(moves));
+}
+
+impl Accounts {
+    async fn played_in_the_test(&self) -> TestPlayed {
+        self.games()
+            .played_in(&self.tournament_looked_at(), &self.competition_looked_at())
+            .await
+            .expect("an answer")
+    }
+
+    // Whoever acts on the competition: the tournament's first manager.
+    async fn first_manager(&self) -> croquetscores_domain::accounts::account::AccountId {
+        self.the_tournament()
+            .await
+            .managers()
+            .first()
+            .cloned()
+            .expect("The tournament has no manager.")
+    }
+}
+
+// A test has games in use where it has a match started, since a match is started by a game in use
+// between its two players.
+#[when(expr = "the games are asked whether the competition has any games in use")]
+async fn asked_whether_any_in_use(world: &mut Accounts) {
+    let played = world.played_in_the_test().await;
+    world.said(GamesSaid::YesOrNo(played.matches_started > 0));
+}
+
+#[when(expr = "the games are asked whether the competition has any game kept")]
+async fn asked_whether_any_kept(world: &mut Accounts) {
+    let played = world.played_in_the_test().await;
+    world.said(GamesSaid::YesOrNo(played.has_games));
+}
+
+#[when(expr = "the games are asked how many matches of the competition have started")]
+async fn asked_how_many_started(world: &mut Accounts) {
+    let played = world.played_in_the_test().await;
+    world.said(GamesSaid::Count(played.matches_started));
+}
+
+#[when(expr = "the games are asked the most games two players have played in the competition")]
+async fn asked_most_games(world: &mut Accounts) {
+    let played = world.played_in_the_test().await;
+    world.said(GamesSaid::Count(played.most_games_between_two));
+}
+
+// What they said ----------------------------------------------------------------------------------
+
+#[then(expr = "they say yes")]
+fn yes(world: &mut Accounts) {
+    assert_eq!(world.tournaments.games_said, Some(GamesSaid::YesOrNo(true)));
+}
+
+#[then(expr = "they say no")]
+fn no(world: &mut Accounts) {
+    assert_eq!(
+        world.tournaments.games_said,
+        Some(GamesSaid::YesOrNo(false))
+    );
+}
+
+#[then(expr = "they say {int}")]
+fn so_many(world: &mut Accounts, count: u64) {
+    assert_eq!(world.tournaments.games_said, Some(GamesSaid::Count(count)));
+}

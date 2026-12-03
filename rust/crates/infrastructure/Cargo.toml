@@ -375,6 +375,11 @@ path = "../../../specs/rust/application/operations/tournaments/update_tournament
 harness = false
 
 [[test]]
+name = "games"
+path = "../../../specs/rust/application/games.steps.rs"
+harness = false
+
+[[test]]
 name = "what_a_key_may_do_in_tournament"
 path = "../../../specs/rust/application/operations/tournaments/what_a_key_may_do_in_tournament.steps.rs"
 harness = false

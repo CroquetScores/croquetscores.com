@@ -18,6 +18,7 @@ pub mod emails_written;
 pub mod error_log;
 pub mod event_store;
 pub mod failure;
+pub mod games;
 pub mod handled_requests;
 pub mod links;
 pub mod mediator;

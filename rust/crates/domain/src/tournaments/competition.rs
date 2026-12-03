@@ -24,9 +24,11 @@ use crate::events::{
     CompetitionPlayerMoved, CompetitionPlayerRemoved, CompetitionPlayerWithdrawalReversed,
     CompetitionPlayerWithdrawn, CompetitionPlayersSpacedOut, Event, Number,
 };
+use crate::id::IdError;
 use crate::read_only_date::ReadOnlyDate;
 use crate::tournaments::orders::{Direction, ORDER_STEP, check_order, order_after, order_past};
 use crate::tournaments::team::TeamId;
+use crate::tournaments::team_player::TeamPlayerId;
 use crate::tournaments::tournament_player::TournamentPlayerId;
 use crate::tournaments::value_objects::knockout_draw::KnockoutDraw;
 use crate::validation::Code;
@@ -235,6 +237,20 @@ fn written_order(number: &Number) -> Result<i64, CompetitionError> {
 
 fn written_player(written: &str) -> Result<CompetitionPlayerId, CompetitionError> {
     CompetitionPlayerId::read(written).map_err(|why| unreadable("the player", why.code()))
+}
+
+// A game's player: a player entered in the competition, or, in a test, a player of a team by their
+// id in it. Read as either in any competition, as the TypeScript site reads it: a game is only ever
+// added between the players the competition has, so a block's game kept naming a player of a team
+// was never added by either site. One written as a player of a team that is not a team player's id
+// is unreadable for what is wrong with it, and not for being of the wrong kind.
+fn written_game_player(written: &str) -> Result<CompetitionPlayerId, CompetitionError> {
+    match TeamPlayerId::read(written) {
+        Ok(player) => Ok(CompetitionPlayerId::from(&player)),
+        Err(IdError::WrongKind) => CompetitionPlayerId::read(written),
+        Err(other) => Err(other),
+    }
+    .map_err(|why| unreadable("the player", why.code()))
 }
 
 fn written_tournament_player(written: &str) -> Result<TournamentPlayerId, CompetitionError> {
@@ -570,8 +586,8 @@ impl State for CompetitionState {
                     .map_err(|why| CompetitionError::Score(why.code().as_str()))?;
                 self.games.push(Game::kept(
                     written_game(&added.game_id)?,
-                    written_player(&added.winner_id)?,
-                    written_player(&added.loser_id)?,
+                    written_game_player(&added.winner_id)?,
+                    written_game_player(&added.loser_id)?,
                     (winner_score, loser_score),
                 ));
             }
@@ -610,12 +626,12 @@ impl State for CompetitionState {
                 let winner = corrected
                     .winner_id
                     .as_deref()
-                    .map(written_player)
+                    .map(written_game_player)
                     .transpose()?;
                 let loser = corrected
                     .loser_id
                     .as_deref()
-                    .map(written_player)
+                    .map(written_game_player)
                     .transpose()?;
                 if let Some(game) = self.game_mut(&id) {
                     let changed = game.corrected(
@@ -641,6 +657,13 @@ impl State for CompetitionState {
 #[derive(Debug)]
 pub struct Competition {
     root: AggregateRoot<CompetitionState>,
+}
+
+// A competition loaded as any aggregate is, so that whatever keeps them keeps competitions too.
+impl From<AggregateRoot<CompetitionState>> for Competition {
+    fn from(root: AggregateRoot<CompetitionState>) -> Self {
+        Self { root }
+    }
 }
 
 impl Competition {

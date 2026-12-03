@@ -18,6 +18,10 @@ Feature: The games of a test
   archived player is out of the way (`archive_team_player.feature`), so a game
   with one is refused as the player refuses it.
 
+  A test's games know its players by their ids in their teams, which is how
+  the TypeScript site keeps them, so a test's games kept by either site are
+  read back the same way.
+
   A test has no draw, but it has matches, as a block does (`add_game.feature`):
   two players who meet play a match of the test's best-of (`add_test.feature`),
   and a game between two players whose match is decided, one of them having
