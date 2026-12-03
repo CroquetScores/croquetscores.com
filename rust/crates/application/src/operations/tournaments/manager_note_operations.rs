@@ -2,13 +2,20 @@
 //! the read model that finds a tournament's notes without reading what they say.
 
 use async_trait::async_trait;
+use croquetscores_domain::events::Event;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
+use croquetscores_domain::refused::Refused;
+use croquetscores_domain::tournaments::manager_note::{
+    ManagerNote, ManagerNoteId, ManagerNoteState,
+};
 use croquetscores_domain::tournaments::tournament::TournamentId;
 use croquetscores_domain::tournaments::value_objects::manager_note_description::ManagerNoteDescription;
 use croquetscores_domain::tournaments::value_objects::manager_note_title::ManagerNoteTitle;
 use croquetscores_domain::validation::Code;
 
+use crate::aggregate_repository::AggregateRepository;
 use crate::broken_rule::BrokenRule;
+use crate::event_store::EventStore;
 use crate::failure::Failure;
 
 /// Every rule of its own a note's `title` and `description` break, the title's before the
@@ -66,4 +73,32 @@ pub trait TournamentManagerNotes: Send + Sync + 'static {
     ///
     /// The read model's own failure.
     async fn slugs_taken_in(&self, tournament: &TournamentId) -> Result<Vec<String>, Failure>;
+}
+
+/// The note `written` of `tournament`, or refused as `no_such_manager_note`, the operation's own
+/// code: where there is no such note, where it is another tournament's, since a note is found
+/// under the tournament it is of, and where what was written is no note's id at all. A deleted
+/// note is answered, for the note to refuse what it is asked.
+///
+/// # Errors
+///
+/// As above, and where notes are kept's own failure.
+pub async fn manager_note_of<E: EventStore<Event = Event>>(
+    notes: &AggregateRepository<ManagerNoteState, E>,
+    tournament: &TournamentId,
+    written: &str,
+    no_such_manager_note: &'static str,
+) -> Result<ManagerNote, Failure> {
+    let no_such = || -> Failure {
+        Box::new(Refused::new(
+            no_such_manager_note,
+            "The tournament has no such note.",
+        ))
+    };
+    let id = ManagerNoteId::read(written).map_err(|_| no_such())?;
+    notes
+        .load(&id)
+        .await?
+        .filter(|found| found.tournament() == tournament)
+        .ok_or_else(no_such)
 }
