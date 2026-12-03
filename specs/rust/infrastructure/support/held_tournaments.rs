@@ -11,6 +11,7 @@ use croquetscores_application::projection::Projection;
 use croquetscores_domain::events::Event;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::tournaments::tournament::TournamentId;
+use croquetscores_infrastructure::tournament_contents::TournamentContents;
 use croquetscores_infrastructure::tournaments::Tournaments;
 use croquetscores_infrastructure::tournaments_by_website::TournamentsByWebsite;
 use croquetscores_infrastructure::unit_of_work::UnitOfWork;
@@ -22,9 +23,10 @@ use crate::database::ScenarioDatabase;
 // What the tournaments are asked of, on the scenario's own database.
 pub struct Standing {
     pub database: ScenarioDatabase,
-    unit_of_work: Arc<UnitOfWork>,
+    pub unit_of_work: Arc<UnitOfWork>,
     read_model: Arc<Tournaments>,
     by_website: Arc<TournamentsByWebsite>,
+    pub contents: Arc<TournamentContents>,
 }
 
 // Whoever manages, where nothing turns on it.
@@ -36,7 +38,7 @@ const AT: &str = "2026-09-26T10:00:00.000Z";
 
 // What a tournament is to be, as an update says everything it is.
 #[derive(Debug, Clone)]
-struct ToBe {
+pub struct ToBe {
     name: String,
     starts: String,
     finishes: String,
@@ -105,7 +107,7 @@ pub struct HeldTournaments {
     // What each tournament the scenario has named is to be, by the name it is to have first.
     to_be: Vec<(String, ToBe)>,
     // Each tournament made, by the name the scenario goes on calling it, with its events.
-    made: Vec<(String, TournamentId, Vec<Event>)>,
+    pub made: Vec<(String, TournamentId, Vec<Event>)>,
     // What the last reading back found in the tables.
     held: Vec<HeldRow>,
     // What the last asking of every website's tournaments answered.
@@ -113,6 +115,15 @@ pub struct HeldTournaments {
     // Whether it is every website's tournaments that were last looked for, and not the tables'
     // rows that were last read back.
     looked_for_every_website: bool,
+    // Whether what is in each tournament is kept too, which only the features about it stand up.
+    pub keeping_contents: bool,
+    // What each player the scenario names is to be when they are added, as an event says it.
+    pub player_to_be: Vec<(String, Value)>,
+    // Each player added, by the name the scenario goes on calling them, with the tournament they
+    // were added to and what they are now, as an event says it.
+    pub players_made: Vec<(String, String, Value)>,
+    // What the last reading back of a tournament's players found in the table, a row to each.
+    pub players_held: Vec<Value>,
 }
 
 impl std::fmt::Debug for HeldTournaments {
@@ -126,13 +137,14 @@ impl std::fmt::Debug for HeldTournaments {
 }
 
 impl HeldTournaments {
-    async fn standing(&mut self) -> &Standing {
+    pub async fn standing(&mut self) -> &Standing {
         if self.standing.is_none() {
             let database = ScenarioDatabase::create().await;
             let unit_of_work = Arc::new(UnitOfWork::new(database.pool()));
             self.standing = Some(Standing {
                 read_model: Arc::new(Tournaments::new(Arc::clone(&unit_of_work))),
                 by_website: Arc::new(TournamentsByWebsite::new(Arc::clone(&unit_of_work))),
+                contents: Arc::new(TournamentContents::new(Arc::clone(&unit_of_work))),
                 unit_of_work,
                 database,
             });
@@ -140,7 +152,7 @@ impl HeldTournaments {
         self.standing.as_ref().expect("stood up")
     }
 
-    fn the_to_be_of(&mut self, name: &str) -> &mut ToBe {
+    pub fn the_to_be_of(&mut self, name: &str) -> &mut ToBe {
         &mut self
             .to_be
             .iter_mut()
@@ -149,18 +161,29 @@ impl HeldTournaments {
             .1
     }
 
-    async fn project(&mut self, stream: String, first: u64, events: Vec<Event>) {
+    // Into the tournaments first and then what is in them, as the projecting store has them,
+    // since what is in a tournament is kept with its sport and country as the tournaments hold
+    // them.
+    pub async fn project(&mut self, stream: String, first: u64, events: Vec<Event>) {
+        let keeping_contents = self.keeping_contents;
         let standing = self.standing().await;
         let read_model = Arc::clone(&standing.read_model);
+        let contents = Arc::clone(&standing.contents);
         standing
             .unit_of_work
-            .in_transaction(|| async { read_model.project(&stream, first, &events).await })
+            .in_transaction(|| async {
+                read_model.project(&stream, first, &events).await?;
+                if keeping_contents {
+                    contents.project(&stream, first, &events).await?;
+                }
+                Ok(())
+            })
             .await
             .expect("projected");
     }
 
     // Appends an event of `name`, saying `data`, to the tournament the scenario calls `called`.
-    async fn append_to(&mut self, called: &str, name: &str, data: &Value) {
+    pub async fn append_to(&mut self, called: &str, name: &str, data: &Value) {
         let event = Event::from_stored(name, data).expect("an event");
         let at = self
             .made
@@ -177,7 +200,7 @@ impl HeldTournaments {
     }
 
     // The tournament `called` updated to be as `change` leaves what it is to be, at `at`.
-    async fn updated(&mut self, called: &str, at: &str, change: impl FnOnce(&mut ToBe)) {
+    pub async fn updated(&mut self, called: &str, at: &str, change: impl FnOnce(&mut ToBe)) {
         let mut now = self.the_to_be_of(called).clone();
         change(&mut now);
         // What it is now is what it is to be from here on, under the name it has.
@@ -329,6 +352,18 @@ async fn is_updated_to_start_on(world: &mut HeldTournaments, name: String, day: 
             to_be.starts = starts;
         })
         .await;
+}
+
+#[given(expr = "{string} is updated to be played in the country {string}")]
+async fn is_updated_to_be_played_in(world: &mut HeldTournaments, name: String, country: String) {
+    world
+        .updated(&name, AT, |to_be| to_be.country = country)
+        .await;
+}
+
+#[given(expr = "{string} is updated to be for the sport {string}")]
+async fn is_updated_to_be_for(world: &mut HeldTournaments, name: String, sport: String) {
+    world.updated(&name, AT, |to_be| to_be.sport = sport).await;
 }
 
 #[given(expr = "{string} is updated to be national")]

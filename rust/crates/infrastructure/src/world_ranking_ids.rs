@@ -86,6 +86,43 @@ pub fn id_among(
         .or_else(|| tournament_country.and_then(|country| from_one_of(&[country.to_owned()])))
 }
 
+/// The ids of the world ranking player a tournament's player is, in the columns of the two sports
+/// in turn, association croquet's then golf croquet's: the one of the tournament's `sport` found
+/// by `name` (`id_among`), and none in the other. A sport with no rankings' players has neither.
+/// Looked for by the one name and not by reading the whole of the sport's list, since a player is
+/// added one at a time.
+///
+/// # Errors
+///
+/// The database's own failure.
+pub async fn world_ranking_ids_of(
+    connection: &mut PgConnection,
+    sport: Option<&str>,
+    name: &str,
+    represents: &[String],
+    tournament_country: Option<&str>,
+) -> Result<(Option<String>, Option<String>), Failure> {
+    let Some(rankings) = sport.and_then(WorldRankingSport::from_code) else {
+        return Ok((None, None));
+    };
+    let (table, id) = rankings_of(rankings);
+    let listed: Vec<(String, Option<String>)> = sqlx::query_as(AssertSqlSafe(format!(
+        "select {id}, country from {table} where name = $1"
+    )))
+    .bind(name)
+    .fetch_all(&mut *connection)
+    .await?;
+    let known: Vec<Known> = listed
+        .into_iter()
+        .map(|(id, country)| Known { id, country })
+        .collect();
+    let found = id_among(&known, represents, tournament_country);
+    Ok(match rankings {
+        WorldRankingSport::AssociationCroquet => (found, None),
+        WorldRankingSport::GolfCroquet => (None, found),
+    })
+}
+
 // A tournament's player as looking for an id needs of them.
 type Kept = (
     String,
