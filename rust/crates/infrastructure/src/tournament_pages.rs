@@ -9,8 +9,8 @@ use croquetscores_application::operations::tournaments::tournament_for_readers::
     CompetitionOfTournament, GroupOfTest, TeamsOfTest,
 };
 use croquetscores_application::operations::tournaments::tournament_pages::{
-    PeopleOfTournament, PlayerOfTournamentPage, TeamOfTournamentPage, TeamPlayerOfTournamentPage,
-    TournamentOfPage, TournamentPages as Asked,
+    CompetitionInUse, PeopleOfTournament, PlayerOfTournamentPage, TeamOfTournamentPage,
+    TeamPlayerOfTournamentPage, TournamentOfPage, TournamentPages as Asked,
 };
 use croquetscores_domain::tournaments::value_objects::test_group::TestGroup;
 
@@ -253,5 +253,30 @@ impl Asked for TournamentPages {
             })
             .collect::<Result<Vec<_>, Failure>>()?;
         Ok(PeopleOfTournament { players, teams })
+    }
+
+    async fn competitions_in_use(
+        &self,
+        tournament: &str,
+    ) -> Result<Vec<CompetitionInUse>, Failure> {
+        let mut connection = self.unit_of_work.connection()?;
+        let found: Vec<(String, String, Option<String>, Option<String>)> = sqlx::query_as(
+            "select competition_id, kind, first_team_id, second_team_id
+               from competitions
+              where tournament_id = $1 and not archived and kind is not null
+              order by position",
+        )
+        .bind(tournament)
+        .fetch_all(&mut *connection.get())
+        .await?;
+        Ok(found
+            .into_iter()
+            .map(|(id, kind, first_team, second_team)| CompetitionInUse {
+                id,
+                kind,
+                first_team,
+                second_team,
+            })
+            .collect())
     }
 }

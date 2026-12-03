@@ -1,0 +1,67 @@
+//! What the pages of a tournament ask of the read model that keeps the games of its competitions,
+//! so that they ask the events nothing. The application names what it asks; the infrastructure
+//! keeps the answer.
+
+use async_trait::async_trait;
+use croquetscores_domain::read_only_date::ReadOnlyDate;
+
+use crate::failure::Failure;
+
+/// One game of a competition, as it is kept, archived or not.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct GameKept {
+    /// Its id, as it is written.
+    pub id: String,
+    /// Who won it, by the id the competition gives its players, or a team player's in a test.
+    pub winner: String,
+    /// The winner's score as it was typed, such as "26tp".
+    pub winner_score: String,
+    /// Who lost it, named as the winner is.
+    pub loser: String,
+    /// The loser's score as it was typed.
+    pub loser_score: String,
+    /// Whether nobody won it.
+    pub drawn: bool,
+    /// Whether it is archived.
+    pub archived: bool,
+    /// Withdrawn itself: played, but counts for nothing.
+    pub withdrawn: bool,
+    /// When it last changed.
+    pub changed_at: ReadOnlyDate,
+    /// When it was added, which a change does not move, or nothing for a game kept before it was
+    /// held.
+    pub added_at: Option<ReadOnlyDate>,
+}
+
+/// A player of a competition, as it is kept.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct EntryKept {
+    /// The id the competition gives them, which its games name them by.
+    pub id: String,
+    /// The tournament's player they are, as their id is written.
+    pub tournament_player_id: String,
+    /// Their order in the competition, lowest first.
+    pub order: i64,
+    /// Whether they have withdrawn.
+    pub withdrawn: bool,
+}
+
+/// What is kept of a competition's games, and of who plays them.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct GamesKept {
+    /// Every game, archived ones among them, in the order they are shown.
+    pub games: Vec<GameKept>,
+    /// Its players, in its order.
+    pub entries: Vec<EntryKept>,
+}
+
+/// The games of each competition, kept in step with every append.
+#[async_trait]
+pub trait CompetitionGames: Send + Sync + 'static {
+    /// What is kept of the games of the competition `competition`, as its id is written.
+    ///
+    /// # Errors
+    ///
+    /// The read model's own failure.
+    async fn games_kept(&self, competition: &str) -> Result<GamesKept, Failure>;
+}

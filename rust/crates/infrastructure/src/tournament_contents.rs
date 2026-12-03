@@ -101,12 +101,18 @@ fn competition_name(name: &str) -> Result<String, Failure> {
         .to_string())
 }
 
-// An order as the table keeps it, which is a whole number however the event wrote it.
+// An order as the table keeps it: a whole number, which an event may write as 15000.0. A fraction is
+// refused, as the table would refuse it, rather than cut to the order of another.
 fn position(order: &Number) -> Result<i64, Failure> {
     order
         .as_i64()
-        .or_else(|| order.as_f64().map(|order| order as i64))
-        .ok_or_else(|| format!("{order} is not an order.").into())
+        .or_else(|| {
+            order
+                .as_f64()
+                .filter(|order| order.fract() == 0.0)
+                .map(|order| order as i64)
+        })
+        .ok_or_else(|| format!("{order} is not a whole order.").into())
 }
 
 impl TournamentContents {
