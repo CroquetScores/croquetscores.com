@@ -7,18 +7,23 @@
 //! the tournaments and the competitions, which the TypeScript site keeps beside them, come with the
 //! searches that find them.
 //!
+//! It also answers what players represent, as the player dialog offers it
+//! (`representing_matching.feature`), from these players joined to the tournament's.
+//!
 //! Each event is written so that writing it twice leaves what writing it once did.
 
 use std::sync::Arc;
 
 use async_trait::async_trait;
 use croquetscores_application::failure::Failure;
+use croquetscores_application::players_representing::PlayersRepresenting;
 use croquetscores_application::projection::Projection;
 use croquetscores_domain::events::Event;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::text::{Slug, SlugError, folded_for_search, trim};
 use croquetscores_domain::tournaments::value_objects::pair_name::pair_members;
 
+use crate::postgres_world_ranking_players::literally;
 use crate::unit_of_work::UnitOfWork;
 
 /// The read model.
@@ -231,5 +236,36 @@ impl Projection<Event> for SearchByWebsite {
         events: &[Event],
     ) -> Result<(), Failure> {
         self.project_events(events).await
+    }
+}
+
+// What a player represents is the tournament's to keep, in `every_player`; what is the search's is
+// the order the players were first kept in, which says which of two spellings that differ only in
+// case was kept first.
+#[async_trait]
+impl PlayersRepresenting for SearchByWebsite {
+    async fn beginning(&self, typed: &str, most: usize) -> Result<Vec<String>, Failure> {
+        let pattern = literally(typed);
+        let found = sqlx::query_scalar(
+            "select representing
+               from (select distinct on (lower(e.representing)) e.representing
+                       from search_by_website_players p
+                       join every_player e on e.player_id = p.player_id
+                      where not e.archived
+                        and e.representing is not null
+                        and (lower(e.representing) like lower($1) escape '\\'
+                          or lower(e.representing) like lower($2) escape '\\'
+                          or lower(e.representing) like lower($3) escape '\\')
+                      order by lower(e.representing), p.kept) as once
+              order by representing
+              limit $4",
+        )
+        .bind(format!("{pattern}%"))
+        .bind(format!("% {pattern}%"))
+        .bind(format!("%-{pattern}%"))
+        .bind(i64::try_from(most).unwrap_or(i64::MAX))
+        .fetch_all(self.unit_of_work.connection()?.get())
+        .await?;
+        Ok(found)
     }
 }

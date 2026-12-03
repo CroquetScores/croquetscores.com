@@ -188,7 +188,7 @@ impl WorldRankingPlayers for PostgresWorldRankingPlayers {
 // underscore would otherwise stand for something else. Not put into lower case here: Postgres does
 // that to the pattern and the names alike, so that the two are lowered the same way whatever the
 // database's collation.
-fn literally(typed: &str) -> String {
+pub(crate) fn literally(typed: &str) -> String {
     let mut written = String::with_capacity(typed.len());
     for character in typed.chars() {
         if matches!(character, '\\' | '%' | '_') {

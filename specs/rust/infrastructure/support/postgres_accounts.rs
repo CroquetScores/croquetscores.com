@@ -124,6 +124,7 @@ use croquetscores_application::operations::tournaments::manager_notes_of_tournam
 use croquetscores_application::operations::tournaments::managers_of_tournament::ManagersOfTournamentHandler;
 use croquetscores_application::operations::tournaments::remove_manager::RemoveManagerHandler;
 use croquetscores_application::operations::tournaments::remove_scorer::RemoveScorerHandler;
+use croquetscores_application::operations::tournaments::representing_matching::RepresentingMatchingHandler;
 use croquetscores_application::operations::tournaments::restore_tournament::RestoreTournamentHandler;
 use croquetscores_application::operations::tournaments::scorers_of_tournament::ScorersOfTournamentHandler;
 use croquetscores_application::operations::tournaments::start_commentary::{
@@ -1481,6 +1482,12 @@ async fn the_applications_tournaments(world: &mut Accounts) {
         .handle_query(ScorersOfTournamentHandler::new(
             Arc::clone(&with.tournaments),
             Arc::clone(&with.accounts),
+        ))
+        .expect("registered");
+    // What players represent is found among every tournament's players, as the search keeps them.
+    mediator
+        .handle_query(RepresentingMatchingHandler::new(
+            Arc::clone(&postgres.kept.search_by_website) as _,
         ))
         .expect("registered");
     mediator

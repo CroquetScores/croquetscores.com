@@ -34,7 +34,9 @@ use croquetscores_infrastructure::keyed_email_address_hasher::KeyedEmailAddressH
 use croquetscores_infrastructure::manager_notes_by_tournament::ManagerNotesByTournament;
 use croquetscores_infrastructure::postgres_email_queue::{PostgresEmailQueue, QueuedEmail};
 use croquetscores_infrastructure::postgres_event_store::PostgresEventStore;
+use croquetscores_infrastructure::search_by_website::SearchByWebsite;
 use croquetscores_infrastructure::site_events::SiteEvents;
+use croquetscores_infrastructure::tournament_contents::TournamentContents;
 use croquetscores_infrastructure::tournaments::Tournaments;
 use croquetscores_infrastructure::tournaments_by_account::TournamentsByAccount;
 use croquetscores_infrastructure::tournaments_by_address::TournamentsByAddress;
@@ -189,6 +191,36 @@ impl Projection<Event> for SharedTournaments {
     }
 }
 
+// What is in each tournament, shared the same way.
+struct SharedContents(Arc<TournamentContents>);
+
+#[async_trait]
+impl Projection<Event> for SharedContents {
+    async fn project(
+        &self,
+        stream: &str,
+        first_event: u64,
+        events: &[Event],
+    ) -> Result<(), Failure> {
+        self.0.project(stream, first_event, events).await
+    }
+}
+
+// The players a search finds, shared the same way.
+struct SharedSearch(Arc<SearchByWebsite>);
+
+#[async_trait]
+impl Projection<Event> for SharedSearch {
+    async fn project(
+        &self,
+        stream: &str,
+        first_event: u64,
+        events: &[Event],
+    ) -> Result<(), Failure> {
+        self.0.project(stream, first_event, events).await
+    }
+}
+
 // The part each account has in each tournament, shared the same way.
 struct SharedParts(Arc<TournamentsByAccount>);
 
@@ -241,6 +273,8 @@ struct TournamentModels<'a> {
     manager_notes: &'a Arc<ManagerNotesByTournament>,
     tournaments: &'a Arc<Tournaments>,
     by_account: &'a Arc<TournamentsByAccount>,
+    contents: &'a Arc<TournamentContents>,
+    search: &'a Arc<SearchByWebsite>,
 }
 
 pub type Store = PostgresEventStore<SiteEvents>;
@@ -267,6 +301,8 @@ pub struct KeptAccounts {
     pub manager_notes: Arc<ManagerNotesByTournament>,
     pub tournaments: Arc<Tournaments>,
     pub tournaments_by_account: Arc<TournamentsByAccount>,
+    pub tournament_contents: Arc<TournamentContents>,
+    pub search_by_website: Arc<SearchByWebsite>,
     pub keeping: Keeping,
     pub writer: Arc<RecordingWriter>,
     pub sender: Arc<RecordingSender>,
@@ -297,6 +333,8 @@ impl KeptAccounts {
         let manager_notes = Arc::new(ManagerNotesByTournament::new(Arc::clone(&unit_of_work)));
         let tournaments = Arc::new(Tournaments::new(Arc::clone(&unit_of_work)));
         let tournaments_by_account = Arc::new(TournamentsByAccount::new(Arc::clone(&unit_of_work)));
+        let tournament_contents = Arc::new(TournamentContents::new(Arc::clone(&unit_of_work)));
+        let search_by_website = Arc::new(SearchByWebsite::new(Arc::clone(&unit_of_work)));
         let keeping = Self::keeping(
             &a_key(),
             &unit_of_work,
@@ -311,6 +349,8 @@ impl KeptAccounts {
                     manager_notes: &manager_notes,
                     tournaments: &tournaments,
                     by_account: &tournaments_by_account,
+                    contents: &tournament_contents,
+                    search: &search_by_website,
                 },
             ),
             &writer,
@@ -329,6 +369,8 @@ impl KeptAccounts {
             manager_notes,
             tournaments,
             tournaments_by_account,
+            tournament_contents,
+            search_by_website,
             keeping,
             writer,
             sender,
@@ -352,6 +394,8 @@ impl KeptAccounts {
                     manager_notes: &self.manager_notes,
                     tournaments: &self.tournaments,
                     by_account: &self.tournaments_by_account,
+                    contents: &self.tournament_contents,
+                    search: &self.search_by_website,
                 },
             ),
             &self.writer,
@@ -383,6 +427,8 @@ impl KeptAccounts {
             ))),
             Box::new(SharedTournaments(Arc::clone(tournament_models.tournaments))),
             Box::new(SharedParts(Arc::clone(tournament_models.by_account))),
+            Box::new(SharedContents(Arc::clone(tournament_models.contents))),
+            Box::new(SharedSearch(Arc::clone(tournament_models.search))),
         ]
     }
 
