@@ -35,6 +35,21 @@ path = "../../../specs/rust/infrastructure/accounts_by_role.steps.rs"
 harness = false
 
 [[test]]
+name = "import_world_ranking_players"
+path = "../../../specs/rust/application/operations/world_rankings/import_world_ranking_players.steps.rs"
+harness = false
+
+[[test]]
+name = "postgres_world_ranking_players"
+path = "../../../specs/rust/infrastructure/postgres_world_ranking_players.steps.rs"
+harness = false
+
+[[test]]
+name = "world_ranking_website"
+path = "../../../specs/rust/infrastructure/world_ranking_website.steps.rs"
+harness = false
+
+[[test]]
 name = "tournaments_by_address"
 path = "../../../specs/rust/infrastructure/tournaments_by_address.steps.rs"
 harness = false

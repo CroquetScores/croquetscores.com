@@ -1,0 +1,203 @@
+// The steps every feature about the world rankings shares, over the world of the application's
+// features about accounts: what the stand-in for the rankings' site holds and how it answers, and
+// the players kept, read back from where anybody would read them through `KeepsWorldRankings`.
+// What the stand-in is and what keeps the players are for the infrastructure's steps to say
+// (specs/rust/infrastructure/support/world_ranking_site.rs). Included by the steps of every feature
+// about the world rankings.
+use std::sync::Arc;
+
+use croquetscores_application::world_ranking_lists::WorldRankingSport;
+use cucumber::{given, then};
+
+use crate::accounts::{Accounts, KeepsWorldRankings, ListAnswer, Rankings};
+
+// A sport as the features name it.
+pub fn sport_called(name: &str) -> WorldRankingSport {
+    match name {
+        "association croquet" => WorldRankingSport::AssociationCroquet,
+        "golf croquet" => WorldRankingSport::GolfCroquet,
+        _ => panic!("There is no world ranking list for {name}."),
+    }
+}
+
+impl Accounts {
+    pub fn rankings(&self) -> Arc<dyn Rankings> {
+        Arc::clone(
+            &self
+                .world_rankings
+                .rankings
+                .as_ref()
+                .expect("There is no fake of the world rankings.")
+                .0,
+        )
+    }
+
+    pub fn world_ranking_players_kept(&self) -> Arc<dyn KeepsWorldRankings> {
+        Arc::clone(
+            &self
+                .world_rankings
+                .keeping
+                .as_ref()
+                .expect("The application's world ranking players are not stood up.")
+                .0,
+        )
+    }
+}
+
+// The lists ---------------------------------------------------------------------------------------
+
+#[given(regex = r#"^the (association croquet|golf croquet) list names "([^"]*)"$"#)]
+fn the_list_names(world: &mut Accounts, sport: String, full_name: String) {
+    let sport = sport_called(&sport);
+    // A golf croquet line says where the player is from, which a scenario that does not mind
+    // leaves as England, in the three letters that sport writes it in.
+    let country = (sport == WorldRankingSport::GolfCroquet).then_some("ENG");
+    world.rankings().names(sport, &full_name, country);
+}
+
+// A golf croquet player of the country the scenario says, which is how two players of one name are
+// told apart.
+#[given(regex = r#"^the golf croquet list names "([^"]*)" from "([^"]*)"$"#)]
+fn the_golf_croquet_list_names_from(world: &mut Accounts, full_name: String, country: String) {
+    world
+        .rankings()
+        .names(WorldRankingSport::GolfCroquet, &full_name, Some(&country));
+}
+
+// A second player of the same name, with a number of its own, which is what a list that gives one
+// name to two players is.
+#[given(
+    regex = r#"^the (association croquet|golf croquet) list names "([^"]*)" again with another world ranking number$"#
+)]
+fn the_list_names_again(world: &mut Accounts, sport: String, full_name: String) {
+    the_list_names(world, sport, full_name);
+}
+
+#[given(
+    regex = r#"^the (association croquet|golf croquet) list names the player who was "([^"]*)" as "([^"]*)"$"#
+)]
+fn the_list_renames(world: &mut Accounts, sport: String, was: String, now: String) {
+    world.rankings().renames(sport_called(&sport), &was, &now);
+}
+
+#[given(regex = r#"^the (association croquet|golf croquet) list no longer names "([^"]*)"$"#)]
+fn the_list_no_longer_names(world: &mut Accounts, sport: String, full_name: String) {
+    world
+        .rankings()
+        .no_longer_names(sport_called(&sport), &full_name);
+}
+
+#[given(regex = r#"^the (association croquet|golf croquet) list has the line "([^"]*)"$"#)]
+fn the_list_has_the_line(world: &mut Accounts, sport: String, line: String) {
+    world.rankings().has(sport_called(&sport), line.as_bytes());
+}
+
+#[given(regex = r"^the (association croquet|golf croquet) list has an empty line$")]
+fn the_list_has_an_empty_line(world: &mut Accounts, sport: String) {
+    world.rankings().has(sport_called(&sport), b"");
+}
+
+// Nothing like either sport's lines, so that it is refused whichever list it is on.
+#[given(regex = r"^the (association croquet|golf croquet) list has a line that cannot be read$")]
+fn the_list_has_a_line_that_cannot_be_read(world: &mut Accounts, sport: String) {
+    world
+        .rankings()
+        .has(sport_called(&sport), b"not a line of the list");
+}
+
+// A whole golf croquet line, with its surname spelled in Latin-1, as a list saved in the wrong
+// encoding would spell it: "Méndez", whose é is one byte that UTF-8 never begins a character with.
+#[given(regex = r"^the (association croquet|golf croquet) list has a line that is not UTF-8$")]
+fn the_list_has_a_line_that_is_not_utf8(world: &mut Accounts, sport: String) {
+    let line: Vec<u8> = "1,Méndez,Ana,Ana,f,ESP,ESP,,1300,1300,,,,,0,0,0"
+        .chars()
+        .map(|character| u8::try_from(u32::from(character)).expect("a Latin-1 character"))
+        .collect();
+    world.rankings().has(sport_called(&sport), &line);
+}
+
+#[given(regex = r"^the (association croquet|golf croquet) list is empty$")]
+fn the_list_is_empty(world: &mut Accounts, sport: String) {
+    world.rankings().empties(sport_called(&sport));
+}
+
+#[given(
+    regex = r"^the world rankings answer the (association croquet|golf croquet) list with a failure$"
+)]
+fn the_rankings_answer_with_a_failure(world: &mut Accounts, sport: String) {
+    world
+        .rankings()
+        .answers(sport_called(&sport), ListAnswer::Failure);
+}
+
+#[given(
+    regex = r"^the world rankings answer the (association croquet|golf croquet) list only after the reading has stopped waiting$"
+)]
+fn the_rankings_answer_late(world: &mut Accounts, sport: String) {
+    world
+        .rankings()
+        .answers(sport_called(&sport), ListAnswer::Late);
+}
+
+// Nothing listening is as unreachable as a site gets.
+#[given(expr = "the world rankings cannot be reached")]
+fn the_rankings_cannot_be_reached(world: &mut Accounts) {
+    world.rankings().cannot_be_reached();
+}
+
+// Read from the stand-in rather than from the reading in front of it, because what is asked is
+// whether the site was asked anything at all.
+#[then(expr = "nothing was asked of the world rankings")]
+fn nothing_was_asked(world: &mut Accounts) {
+    assert_eq!(world.rankings().asked(), Vec::<String>::new());
+}
+
+// The players kept ---------------------------------------------------------------------------------
+
+#[then(regex = r#"^"([^"]*)" is kept among the (association croquet|golf croquet) players$"#)]
+async fn is_kept(world: &mut Accounts, name: String, sport: String) {
+    let kept = world
+        .world_ranking_players_kept()
+        .names_kept(sport_called(&sport))
+        .await;
+    assert!(kept.contains(&name), "Kept {kept:?}.");
+}
+
+#[then(regex = r#"^"([^"]*)" is not kept among the (association croquet|golf croquet) players$"#)]
+async fn is_not_kept(world: &mut Accounts, name: String, sport: String) {
+    let kept = world
+        .world_ranking_players_kept()
+        .names_kept(sport_called(&sport))
+        .await;
+    assert!(!kept.contains(&name), "Kept {kept:?}.");
+}
+
+#[then(regex = r#"^"([^"]*)" is archived among the (association croquet|golf croquet) players$"#)]
+async fn is_archived(world: &mut Accounts, name: String, sport: String) {
+    let archived = world
+        .world_ranking_players_kept()
+        .archived(sport_called(&sport), &name)
+        .await;
+    assert_eq!(archived, Some(true));
+}
+
+// A player not kept at all is neither archived nor not archived.
+#[then(
+    regex = r#"^"([^"]*)" is not archived among the (association croquet|golf croquet) players$"#
+)]
+async fn is_not_archived(world: &mut Accounts, name: String, sport: String) {
+    let archived = world
+        .world_ranking_players_kept()
+        .archived(sport_called(&sport), &name)
+        .await;
+    assert_eq!(archived, Some(false));
+}
+
+#[then(regex = r"^(\d+) (association croquet|golf croquet) players? (?:is|are) kept$")]
+async fn so_many_are_kept(world: &mut Accounts, count: usize, sport: String) {
+    let kept = world
+        .world_ranking_players_kept()
+        .names_kept(sport_called(&sport))
+        .await;
+    assert_eq!(kept.len(), count, "Kept {kept:?}.");
+}
