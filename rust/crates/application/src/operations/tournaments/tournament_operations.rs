@@ -7,11 +7,12 @@ use std::sync::Arc;
 use async_trait::async_trait;
 use croquetscores_domain::accounts::account::{AccountId, AccountState};
 use croquetscores_domain::accounts::asker::Asker;
+use croquetscores_domain::accounts::value_objects::email_address::EmailAddress;
 use croquetscores_domain::events::Event;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::refused::Refused;
 use croquetscores_domain::tournaments::tournament::{
-    Tournament, TournamentDetails, TournamentId, TournamentState,
+    Tournament, TournamentDetails, TournamentError, TournamentId, TournamentState,
 };
 use croquetscores_domain::tournaments::value_objects::countries::Countries;
 use croquetscores_domain::tournaments::value_objects::country::Country;
@@ -28,6 +29,7 @@ use crate::email_queue::EmailQueue;
 use crate::event_store::EventStore;
 use crate::failure::Failure;
 use crate::moments::moment_written;
+use crate::operations::accounts::accounts_by_address::FindsConfirmedAccountByAddress;
 
 /// Where tournaments are found. Every address a tournament has ever been found at is kept, since
 /// an old address still leads to its tournament and must not be given to another.
@@ -160,6 +162,72 @@ pub async fn tournament_for<E: EventStore<Event = Event>>(
             "There is no such tournament.",
         )) as Failure
     })
+}
+
+/// That `by` may change `tournament`, asked before anything else an operation looks at: one of its
+/// managers, or an administrator, and the tournament not archived. Refused as the tournament itself
+/// refuses, with its own codes, which it asks again of whatever is done; asked here first so that
+/// somebody who may not ask learns nothing else from what they asked, such as whether an address
+/// they typed has an account.
+///
+/// # Errors
+///
+/// `Tournament.NotAManager`, then `Tournament.Archived`.
+pub fn refuse_unless_it_may_be_changed(tournament: &Tournament, by: &Asker) -> Result<(), Failure> {
+    if !tournament.may_manage(by) {
+        return Err(TournamentError::NotAManager.code().into());
+    }
+    if tournament.archived() {
+        return Err(TournamentError::Archived.code().into());
+    }
+    Ok(())
+}
+
+/// The account at `written`, an email address as it was typed, where it can be given a part in a
+/// tournament: one found there, confirmed, and not forgotten. Found where accounts are found by
+/// their address, and asked again of the account as it is now, so that one forgotten since it was
+/// found, or one the read model is out of step with, is refused as one that cannot be given a part
+/// rather than given one.
+///
+/// # Errors
+///
+/// `no_such_account`, the operation's own code, where there is no such account, whatever the
+/// reason, so that whoever asks learns no more about somebody else's address than that it cannot be
+/// given what they asked. The first rule the address breaks, which the validator refused it for
+/// before it got here (`broken_by_email_address`).
+pub async fn account_that_can_be_given<E: EventStore<Event = Event>>(
+    by_address: &dyn FindsConfirmedAccountByAddress,
+    accounts: &AggregateRepository<AccountState, E>,
+    written: &str,
+    no_such_account: &'static str,
+) -> Result<AccountId, Failure> {
+    let no_such = || -> Failure {
+        Box::new(Refused::new(
+            no_such_account,
+            "The address has no account that can be given a part in the tournament.",
+        ))
+    };
+    let address = EmailAddress::from(written).map_err(|broken| broken.code().as_str())?;
+    let found = by_address
+        .find_confirmed(&address)
+        .await?
+        .ok_or_else(no_such)?;
+    accounts
+        .load(&found)
+        .await?
+        .filter(|account| account.confirmed() && !account.forgotten())
+        .ok_or_else(no_such)?;
+    Ok(found)
+}
+
+/// The rule `written` breaks of an email address's, as the field `emailAddress`, or nothing where it
+/// breaks none: taken as one is wherever one is typed.
+#[must_use]
+pub fn broken_by_email_address(written: &str) -> Vec<BrokenRule> {
+    broken_as(
+        "emailAddress",
+        EmailAddress::from(written).map_err(|broken| broken.code().as_str()),
+    )
 }
 
 /// What a request says a tournament is, made into what the tournament is given. Held here, since

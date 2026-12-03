@@ -78,6 +78,9 @@ use croquetscores_application::operations::emergency::ask_for_emergency_access::
 use croquetscores_application::operations::emergency::when_emergency_access_may_be_asked_again::WhenEmergencyAccessMayBeAskedAgainHandler;
 use croquetscores_application::operations::logs::log_entries::LogEntriesHandler;
 use croquetscores_application::operations::logs::prune_log::PruneLogHandler;
+use croquetscores_application::operations::tournaments::add_manager::{
+    AddManagerHandler, AddManagerValidator,
+};
 use croquetscores_application::operations::tournaments::archive_tournament::ArchiveTournamentHandler;
 use croquetscores_application::operations::tournaments::create_tournament::{
     CreateTournamentHandler, CreateTournamentValidator,
@@ -1066,7 +1069,8 @@ async fn no_contacts(world: &mut Accounts) {
 
 // What is done to tournaments, over the tournaments and the accounts that run them, with every
 // address a tournament has been found at, and the administrator told of what they would want to
-// know of at "administrator@example.com".
+// know of at "administrator@example.com". Accounts are found by their address over the read model
+// the scenario can have forget an account just after finding it.
 #[given(expr = "the application's tournaments")]
 async fn the_applications_tournaments(world: &mut Accounts) {
     let postgres = stood_up(world).await;
@@ -1077,9 +1081,20 @@ async fn the_applications_tournaments(world: &mut Accounts) {
         queue: Arc::clone(&postgres.kept.keeping.queue) as _,
         administrator_email_address: "administrator@example.com".to_owned(),
     };
+    let watched = Arc::new(WatchedAddress {
+        read_model: Arc::clone(&postgres.kept.by_address),
+        next: Arc::clone(&world.confirmations.address_finding.0),
+    });
     let mediator = a_mediator(world, &postgres);
     mediator
         .handle_command(CreateTournamentHandler::new(with.clone()))
+        .expect("registered");
+    mediator
+        .handle_command(AddManagerHandler::new(
+            Arc::clone(&with.tournaments),
+            Arc::clone(&with.accounts),
+            watched,
+        ))
         .expect("registered");
     mediator
         .handle_command(ArchiveTournamentHandler::new(
@@ -1109,5 +1124,8 @@ async fn the_applications_tournaments(world: &mut Accounts) {
         .expect("registered");
     validating
         .register_command(UpdateTournamentValidator)
+        .expect("registered");
+    validating
+        .register_command(AddManagerValidator)
         .expect("registered");
 }
