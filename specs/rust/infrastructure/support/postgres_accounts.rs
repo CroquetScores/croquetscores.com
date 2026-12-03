@@ -73,6 +73,7 @@ use croquetscores_application::operations::accounts::sign_in_with_google::{
 };
 use croquetscores_application::operations::accounts::what_a_confirmation_link_is_worth::WhatAConfirmationLinkIsWorthHandler;
 use croquetscores_application::operations::accounts::what_a_moving_link_is_worth::WhatAMovingLinkIsWorthHandler;
+use croquetscores_application::operations::logs::log_entries::LogEntriesHandler;
 use croquetscores_application::password_hasher::{PasswordCheck, PasswordHasher};
 use croquetscores_application::projecting_event_store::ProjectingEventStore;
 use croquetscores_application::transactions::Transactions;
@@ -89,6 +90,7 @@ use croquetscores_infrastructure::imported_password_hasher::{IMPORTED, ImportedP
 use croquetscores_infrastructure::old_site_password_hasher::OldSitePasswordHasher;
 use croquetscores_infrastructure::postgres_emails_written::PostgresEmailsWritten;
 use croquetscores_infrastructure::postgres_handled_requests::PostgresHandledRequests;
+use croquetscores_infrastructure::postgres_server_log::PostgresServerLog;
 use croquetscores_infrastructure::read_only_transaction_behaviour::ReadOnlyTransactionBehaviour;
 use croquetscores_infrastructure::signed_links::SignedLinks;
 use croquetscores_infrastructure::transaction_behaviour::TransactionBehaviour;
@@ -103,6 +105,11 @@ use crate::database::ScenarioDatabase;
 use crate::kept_accounts::{KeptAccounts, Store, a_key};
 use crate::old_site::{SCENARIOS_SITE_SALT, old_hash_of};
 use crate::opaque::Opaque;
+
+// The entries of the server's log are put where they are kept the same way for every feature that
+// holds them, so they are written by one file, found here beside the rest of what keeps accounts.
+#[path = "server_log_rows.rs"]
+mod server_log_rows;
 
 // What signing in checks and hashes its passwords with: the application's hasher, which checks
 // today's hashes and the old site's, and the argon2 it checks with, which counts every check, real
@@ -268,6 +275,16 @@ impl KeepsAccounts for PostgresAccounts {
 
     fn is_the_old_sites(&self, hash: &str) -> bool {
         hash.starts_with(IMPORTED)
+    }
+
+    async fn keep_log_line(
+        &self,
+        at: ReadOnlyDate,
+        message: &str,
+        severity: Option<&str>,
+        reference: Option<&str>,
+    ) {
+        server_log_rows::keep_line(&self.kept.database, at, message, severity, reference).await;
     }
 
     async fn lose_the_events(&self) {
@@ -912,5 +929,24 @@ async fn the_administrator_is_at(world: &mut Accounts, address: String) {
     );
     mediator(world, "reporting a service unreachable")
         .handle_command(reporting)
+        .expect("registered");
+}
+
+// Reading the server's log, over the accounts that say who is an administrator and the log kept in
+// the scenario's database, asked in a read-only transaction, as every query is. What is in the log
+// is put there by the scenario's own steps, as the logger's stream would have written it.
+#[given(expr = "the application's server log")]
+async fn the_applications_server_log(world: &mut Accounts) {
+    let postgres = stood_up(world).await;
+    let accounts = PostgresAccounts::accounts(postgres.projecting());
+    let log = Arc::new(PostgresServerLog::new(Arc::clone(
+        &postgres.kept.unit_of_work,
+    )));
+    let mediator = a_mediator(world, &postgres);
+    mediator.add_query_behaviour(ReadOnlyTransactionBehaviour::new(Arc::clone(
+        &postgres.kept.unit_of_work,
+    )));
+    mediator
+        .handle_query(LogEntriesHandler::new(accounts, log))
         .expect("registered");
 }

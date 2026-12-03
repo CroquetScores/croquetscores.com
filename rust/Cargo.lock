@@ -453,6 +453,7 @@ dependencies = [
  "croquetscores-domain",
  "cucumber",
  "futures",
+ "serde_json",
 ]
 
 [[package]]
