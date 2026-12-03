@@ -10,6 +10,7 @@ use croquetscores_application::command::Command;
 use croquetscores_application::operations::tournaments::add_manager::AddManager;
 use croquetscores_application::operations::tournaments::archive_tournament::ArchiveTournament;
 use croquetscores_application::operations::tournaments::create_tournament::CreateTournament;
+use croquetscores_application::operations::tournaments::remove_manager::RemoveManager;
 use croquetscores_application::operations::tournaments::tournament_operations::TournamentRequest;
 use croquetscores_application::operations::tournaments::update_tournament::UpdateTournament;
 use croquetscores_domain::accounts::account::AccountId;
@@ -143,6 +144,16 @@ impl Accounts {
             .address_typed
             .clone()
             .unwrap_or_else(|| "someone@example.com".to_owned())
+    }
+
+    // The account named, as its id is written, to take off a tournament's managers or scorers:
+    // somebody else's, unless the scenario said.
+    pub fn account_named(&self) -> String {
+        self.tournaments.account_named.clone().unwrap_or_else(|| {
+            self.account_id_for("someone@example.com")
+                .value()
+                .to_owned()
+        })
     }
 
     // The website the scenario's requests come to: croquetscores.com, unless it said another.
@@ -382,6 +393,17 @@ fn the_address_typed(world: &mut Accounts, address: String) {
     world.tournaments.address_typed = Some(address);
 }
 
+#[given(expr = "the account named is the one for {string}")]
+fn the_account_named(world: &mut Accounts, address: String) {
+    let account = world.account_id_for(&address);
+    world.tournaments.account_named = Some(account.value().to_owned());
+}
+
+#[given(expr = "the account named is written as {string}")]
+fn the_account_named_written_as(world: &mut Accounts, written: String) {
+    world.tournaments.account_named = Some(written);
+}
+
 // A value as typed, where the scenario says something none of the other steps could make.
 #[given(expr = "the request says the {word} is {string}")]
 fn the_request_says(world: &mut Accounts, field: String, value: String) {
@@ -445,6 +467,17 @@ async fn made_a_manager(world: &mut Accounts, address: String) {
     world
         .ask_as_its_manager(|manager, tournament, at| {
             AddManager::new(manager, tournament, &address, at)
+        })
+        .await;
+}
+
+// Sent as its first manager asks.
+#[given(expr = "{string} has been taken off the managers of the tournament")]
+async fn taken_off_the_managers(world: &mut Accounts, address: String) {
+    let account = world.account_id_for(&address);
+    world
+        .ask_as_its_manager(|manager, tournament, at| {
+            RemoveManager::new(manager, tournament, account.value(), at)
         })
         .await;
 }

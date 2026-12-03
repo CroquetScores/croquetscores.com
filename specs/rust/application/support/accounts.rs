@@ -203,6 +203,9 @@ pub struct Tournaments {
     pub archiving_too: bool,
     // The address typed to name whoever is given a part in a tournament, where the scenario said.
     pub address_typed: Option<String>,
+    // The account named, as its id is written, to take off a tournament's managers or scorers,
+    // where the scenario said.
+    pub account_named: Option<String>,
     pub website: Option<String>,
     pub says: std::collections::BTreeMap<String, String>,
     // What the last creating answered.

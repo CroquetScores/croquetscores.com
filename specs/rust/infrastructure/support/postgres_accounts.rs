@@ -86,6 +86,7 @@ use croquetscores_application::operations::tournaments::create_tournament::{
     CreateTournamentHandler, CreateTournamentValidator,
 };
 use croquetscores_application::operations::tournaments::delete_tournament::DeleteTournamentHandler;
+use croquetscores_application::operations::tournaments::remove_manager::RemoveManagerHandler;
 use croquetscores_application::operations::tournaments::restore_tournament::RestoreTournamentHandler;
 use croquetscores_application::operations::tournaments::tournament_operations::TournamentsWith;
 use croquetscores_application::operations::tournaments::update_tournament::{
@@ -1107,6 +1108,12 @@ async fn the_applications_tournaments(world: &mut Accounts) {
             Arc::clone(&with.tournaments),
             Arc::clone(&with.accounts),
             Arc::clone(&with.queue),
+        ))
+        .expect("registered");
+    mediator
+        .handle_command(RemoveManagerHandler::new(
+            Arc::clone(&with.tournaments),
+            Arc::clone(&with.accounts),
         ))
         .expect("registered");
     mediator
