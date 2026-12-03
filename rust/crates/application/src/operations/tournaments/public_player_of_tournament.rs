@@ -46,7 +46,8 @@ pub struct Opponent {
     pub team: Option<String>,
 }
 
-/// How a game went for the player whose page it is on.
+/// How a game went for the player it is said of: the player whose page it is on, or the player
+/// of a Swiss whose result it is.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum GameResult {
     /// They beat their opponent.
