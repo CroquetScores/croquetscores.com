@@ -44,6 +44,27 @@ pub struct EntryKept {
     pub order: i64,
     /// Whether they have withdrawn.
     pub withdrawn: bool,
+    /// What they bring into the competition from play not scored in it, nothing for a count not
+    /// carried.
+    pub carried: Carried,
+}
+
+/// What a player brings into a competition from play not scored in it, each count nothing where
+/// none was carried.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct Carried {
+    /// Matches won.
+    pub match_wins: i64,
+    /// Matches lost.
+    pub match_losses: i64,
+    /// Games won.
+    pub game_wins: i64,
+    /// Games lost.
+    pub game_losses: i64,
+    /// Hoops scored.
+    pub hoops_for: i64,
+    /// Hoops scored against them.
+    pub hoops_against: i64,
 }
 
 /// What is kept of a competition's games, and of who plays them.

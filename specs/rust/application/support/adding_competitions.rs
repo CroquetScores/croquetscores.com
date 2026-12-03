@@ -55,6 +55,11 @@ fn allows_draws(world: &mut Accounts) {
     world.rules_said().draws_allowed = Some(true);
 }
 
+#[given(expr = "the competition is to be played to a most of {int} hoops")]
+fn to_most_hoops(world: &mut Accounts, hoops: u32) {
+    world.rules_said().maximum_hoops = croquetscores_domain::events::Maybe::Value(f64::from(hoops));
+}
+
 #[given(expr = "the competition is to be played to no most hoops")]
 fn to_no_most_hoops(world: &mut Accounts) {
     world.rules_said().maximum_hoops = croquetscores_domain::events::Maybe::Null;

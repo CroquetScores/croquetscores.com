@@ -13,7 +13,9 @@ use crate::operations::tournaments::tournament_for_readers::{
     CommentaryChanged, CompetitionOfTournament, ManagerNoteChanged, TournamentCommentaries,
 };
 use crate::operations::tournaments::tournament_operations::TournamentAddresses;
-use crate::operations::tournaments::tournament_pages::{TournamentOfPage, TournamentPages};
+use crate::operations::tournaments::tournament_pages::{
+    CompetitionOfPage, TournamentOfPage, TournamentPages,
+};
 
 /// The tournament of `website` found at `address`, now or before, as a reader may follow it, or
 /// refused as `no_such_tournament`: where no tournament has been found at the address, where the
@@ -49,6 +51,49 @@ pub async fn tournament_of_page(
         return Err(refused());
     }
     Ok(tournament)
+}
+
+/// The codes a page of one kind of competition refuses with, and what the second says.
+#[derive(Debug, Clone, Copy)]
+pub struct CompetitionRefusals {
+    /// For a slug no competition in use of the tournament has.
+    pub no_such_competition: &'static str,
+    /// For a competition of another kind.
+    pub not_of_kind: &'static str,
+    /// What the second says.
+    pub sentence: &'static str,
+}
+
+/// The competition of `tournament` found by `slug`, which must be of `kind`, as its page reads it.
+///
+/// # Errors
+///
+/// `refusals.no_such_competition` where the tournament has none in use found by `slug`, since an
+/// archived one is not one a reader is sent to; `refusals.not_of_kind` where it is another kind;
+/// and the read models' own failure.
+pub async fn competition_of_page(
+    pages: &dyn TournamentPages,
+    tournament: &TournamentOfPage,
+    slug: &str,
+    kind: &str,
+    refusals: CompetitionRefusals,
+) -> Result<CompetitionOfPage, Failure> {
+    let found = pages
+        .competition(&tournament.id, slug)
+        .await?
+        .ok_or_else(|| {
+            Box::new(Refused::new(
+                refusals.no_such_competition,
+                "The tournament has no such competition.",
+            )) as Failure
+        })?;
+    if found.kind != kind {
+        return Err(Box::new(Refused::new(
+            refusals.not_of_kind,
+            refusals.sentence,
+        )));
+    }
+    Ok(found)
 }
 
 /// The format of `tournament`. A tournament whose format was not kept, as one is before the read

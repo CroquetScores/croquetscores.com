@@ -9,8 +9,8 @@ use croquetscores_application::operations::tournaments::tournament_for_readers::
     CompetitionOfTournament, GroupOfTest, TeamsOfTest,
 };
 use croquetscores_application::operations::tournaments::tournament_pages::{
-    CompetitionInUse, PeopleOfTournament, PlayerOfTournamentPage, TeamOfTournamentPage,
-    TeamPlayerOfTournamentPage, TournamentOfPage, TournamentPages as Asked,
+    CompetitionInUse, CompetitionOfPage, PeopleOfTournament, PlayerOfPage, PlayerOfTournamentPage,
+    TeamOfTournamentPage, TeamPlayerOfTournamentPage, TournamentOfPage, TournamentPages as Asked,
 };
 use croquetscores_domain::tournaments::value_objects::test_group::TestGroup;
 
@@ -81,6 +81,29 @@ type CompetitionRow = (
     Option<String>,
     Option<String>,
     Option<String>,
+);
+
+type CompetitionPageRow = (
+    String,
+    String,
+    String,
+    Option<i32>,
+    Option<i32>,
+    Option<String>,
+    Option<i32>,
+    bool,
+    bool,
+);
+
+type EntryPageRow = (
+    String,
+    String,
+    String,
+    Option<String>,
+    Option<String>,
+    Option<String>,
+    Option<String>,
+    bool,
 );
 
 #[async_trait]
@@ -278,5 +301,85 @@ impl Asked for TournamentPages {
                 second_team,
             })
             .collect())
+    }
+
+    async fn competition(
+        &self,
+        tournament: &str,
+        slug: &str,
+    ) -> Result<Option<CompetitionOfPage>, Failure> {
+        let mut connection = self.unit_of_work.connection()?;
+        let found: Option<CompetitionPageRow> = sqlx::query_as(
+            "select c.competition_id, n.name, c.kind, c.best_of, c.rounds, c.tie_break,
+                    c.maximum_hoops, c.maximum_hoops_said, c.advantage
+               from competitions c
+               join competition_names n on n.competition_id = c.competition_id
+              where c.tournament_id = $1 and c.slug = $2 and not c.archived
+                and c.kind is not null",
+        )
+        .bind(tournament)
+        .bind(slug)
+        .fetch_optional(&mut *connection.get())
+        .await?;
+        let whole = |count: Option<i32>| count.map(u32::try_from).transpose();
+        let Some((id, name, kind, best_of, rounds, tie_break, maximum_hoops, said, advantage)) =
+            found
+        else {
+            return Ok(None);
+        };
+        Ok(Some(CompetitionOfPage {
+            id,
+            name,
+            kind,
+            best_of: whole(best_of)?,
+            rounds: whole(rounds)?,
+            tie_break,
+            // Said as none is kept as said, with no most; never said is left to the sport.
+            maximum_hoops: if said {
+                Some(whole(maximum_hoops)?)
+            } else {
+                None
+            },
+            advantage,
+        }))
+    }
+
+    async fn players_of(&self, competition: &str) -> Result<Vec<PlayerOfPage>, Failure> {
+        let mut connection = self.unit_of_work.connection()?;
+        let found: Vec<EntryPageRow> = sqlx::query_as(
+            "select e.entry_id, p.player_id, p.name, p.representing,
+                    trim_scale(p.handicap)::text, p.flag, p.slug, e.withdrawn
+               from competition_entries e
+               join tournament_players p on p.player_id = e.tournament_player_id
+              where e.competition_id = $1
+              order by e.position",
+        )
+        .bind(competition)
+        .fetch_all(&mut *connection.get())
+        .await?;
+        found
+            .into_iter()
+            .map(
+                |(entry_id, player_id, name, representing, handicap, flag, slug, withdrawn)| {
+                    // A page leads to a player by it, so one without it would lead nowhere: the
+                    // read models are not whole, and are to be made again.
+                    let slug = slug.ok_or_else(|| {
+                        format!(
+                            "The player {player_id} has no slug kept: the read models are to be made again."
+                        )
+                    })?;
+                    Ok(PlayerOfPage {
+                        entry_id,
+                        player_id,
+                        name,
+                        representing,
+                        handicap,
+                        flag,
+                        slug,
+                        withdrawn,
+                    })
+                },
+            )
+            .collect()
     }
 }
