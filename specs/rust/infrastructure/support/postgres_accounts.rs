@@ -160,6 +160,7 @@ use croquetscores_application::operations::tournaments::players_of_team::Players
 use croquetscores_application::operations::tournaments::remove_manager::RemoveManagerHandler;
 use croquetscores_application::operations::tournaments::remove_scorer::RemoveScorerHandler;
 use croquetscores_application::operations::tournaments::representing_matching::RepresentingMatchingHandler;
+use croquetscores_application::operations::tournaments::restore_competition::RestoreCompetitionHandler;
 use croquetscores_application::operations::tournaments::restore_team::RestoreTeamHandler;
 use croquetscores_application::operations::tournaments::restore_team_player::RestoreTeamPlayerHandler;
 use croquetscores_application::operations::tournaments::restore_tournament::RestoreTournamentHandler;
@@ -1447,6 +1448,13 @@ async fn the_applications_tournaments(world: &mut Accounts) {
             Arc::clone(&with.tournaments),
             Arc::clone(&with.accounts),
             Arc::clone(&games),
+        ))
+        .expect("registered");
+    mediator
+        .handle_command(RestoreCompetitionHandler::new(
+            Arc::clone(&with.tournaments),
+            Arc::clone(&with.accounts),
+            PostgresAccounts::competitions(postgres.projecting()),
         ))
         .expect("registered");
     mediator

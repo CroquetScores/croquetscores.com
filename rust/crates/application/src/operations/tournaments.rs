@@ -34,6 +34,7 @@ pub mod players_of_team;
 pub mod remove_manager;
 pub mod remove_scorer;
 pub mod representing_matching;
+pub mod restore_competition;
 pub mod restore_team;
 pub mod restore_team_player;
 pub mod restore_tournament;
