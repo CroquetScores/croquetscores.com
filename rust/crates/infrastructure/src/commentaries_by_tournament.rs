@@ -1,12 +1,13 @@
 //! A tournament's commentaries, kept in step with every append, with their titles, slugs, writers
-//! and when each last changed. Every page of a tournament asks for them, and starting a commentary
-//! asks which titles and slugs are taken.
+//! and when each last changed, and beside them their comments. Every page of a tournament asks for
+//! the commentaries and starting a commentary asks which titles and slugs are taken, and neither
+//! selects a comment: only reading one commentary, for its own page, does.
 use std::sync::Arc;
 
 use async_trait::async_trait;
 use croquetscores_application::failure::Failure;
 use croquetscores_application::operations::tournaments::tournament_for_readers::{
-    CommentaryChanged, CommentaryListed, TournamentCommentaries,
+    CommentRead, CommentaryChanged, CommentaryListed, CommentaryRead, TournamentCommentaries,
 };
 use croquetscores_application::projection::Projection;
 use croquetscores_domain::events::Event;
@@ -41,6 +42,55 @@ impl CommentariesByTournament {
     pub fn new(unit_of_work: Arc<UnitOfWork>) -> Self {
         Self { unit_of_work }
     }
+
+    // A comment kept as its events say, in the place it was first kept in, its moments never later
+    // than now. Safe to run twice: a comment added again is the row it already has, an edit sets
+    // what the event says, which is what the stream's last edit leaves when the whole stream is
+    // given again in order, and a second deleting finds the comment already gone.
+    async fn project_comment(&self, stream: &str, event: &Event) -> Result<(), Failure> {
+        match event {
+            Event::CommentaryCommentAdded(added) => {
+                sqlx::query(
+                    "insert into commentary_comments
+                            (commentary_id, comment_id, text, created_at, changed_at)
+                     values ($1, $2, $3,
+                             least(to_timestamp($4 / 1000.0), now()),
+                             least(to_timestamp($4 / 1000.0), now()))
+                     on conflict (commentary_id, comment_id) do nothing",
+                )
+                .bind(stream)
+                .bind(&added.comment_id)
+                .bind(&added.text)
+                .bind(millis_of(&added.occurred_at)?)
+                .execute(self.unit_of_work.connection()?.get())
+                .await?;
+            }
+            Event::CommentaryCommentEdited(edited) => {
+                sqlx::query(
+                    "update commentary_comments
+                        set text = $3, changed_at = least(to_timestamp($4 / 1000.0), now())
+                      where commentary_id = $1 and comment_id = $2",
+                )
+                .bind(stream)
+                .bind(&edited.comment_id)
+                .bind(&edited.text)
+                .bind(millis_of(&edited.occurred_at)?)
+                .execute(self.unit_of_work.connection()?.get())
+                .await?;
+            }
+            Event::CommentaryCommentDeleted(deleted) => {
+                sqlx::query(
+                    "delete from commentary_comments where commentary_id = $1 and comment_id = $2",
+                )
+                .bind(stream)
+                .bind(&deleted.comment_id)
+                .execute(self.unit_of_work.connection()?.get())
+                .await?;
+            }
+            _ => {}
+        }
+        Ok(())
+    }
 }
 
 #[async_trait]
@@ -52,6 +102,7 @@ impl Projection<Event> for CommentariesByTournament {
         events: &[Event],
     ) -> Result<(), Failure> {
         for event in events {
+            self.project_comment(stream, event).await?;
             if let Event::CommentaryTitleChanged(changed) = event {
                 // Set to what the event says, which is what the stream's last change leaves when
                 // the whole stream is given again in order. Its slug is kept, so that every link
@@ -187,5 +238,62 @@ impl TournamentCommentaries for CommentariesByTournament {
                 })
             })
             .collect()
+    }
+
+    async fn read(
+        &self,
+        tournament: &TournamentId,
+        slug: &str,
+    ) -> Result<Option<CommentaryRead>, Failure> {
+        let mut connection = self.unit_of_work.connection()?;
+        let found: Option<(String, String, String, String)> = sqlx::query_as(
+            "select commentary_id, title, slug, writer_id
+               from commentaries_by_tournament
+              where tournament_id = $1 and slug = $2",
+        )
+        .bind(tournament.value())
+        .bind(slug)
+        .fetch_optional(connection.get())
+        .await?;
+        let Some((id, title, slug, writer)) = found else {
+            return Ok(None);
+        };
+        let rows: Vec<(String, String, i64, i64)> = sqlx::query_as(
+            "select comment_id, text,
+                    round(extract(epoch from created_at) * 1000)::bigint,
+                    round(extract(epoch from changed_at) * 1000)::bigint
+               from commentary_comments
+              where commentary_id = $1
+              order by position",
+        )
+        .bind(&id)
+        .fetch_all(connection.get())
+        .await?;
+        let comments = rows
+            .into_iter()
+            .map(|(id, text, created_at, changed_at)| {
+                let at = |millis| ReadOnlyDate::from_millis(millis).map_err(|failure| failure.code());
+                Ok(CommentRead {
+                    id,
+                    text,
+                    written_at: at(created_at)?,
+                    // A comment changes only by being edited, so one that has changed since it was
+                    // made was edited then. One edited at the very moment it was made reads as
+                    // never edited, which a clock that moves does not let happen.
+                    last_edited_at: if changed_at > created_at {
+                        Some(at(changed_at)?)
+                    } else {
+                        None
+                    },
+                })
+            })
+            .collect::<Result<_, Failure>>()?;
+        Ok(Some(CommentaryRead {
+            id,
+            title,
+            slug,
+            writer,
+            comments,
+        }))
     }
 }

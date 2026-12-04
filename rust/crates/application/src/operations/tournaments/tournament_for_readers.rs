@@ -82,6 +82,34 @@ pub struct CommentaryListed {
     pub changed_at: ReadOnlyDate,
 }
 
+/// A comment as a commentary's own page reads it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CommentRead {
+    /// Its id, as the commentary's stream names it.
+    pub id: String,
+    /// What it says, in Markdown, as it was typed or last edited to.
+    pub text: String,
+    /// When it was written.
+    pub written_at: ReadOnlyDate,
+    /// When it was last edited, or nothing where it never has been.
+    pub last_edited_at: Option<ReadOnlyDate>,
+}
+
+/// A commentary as its own page reads it: what heads it, and its comments.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CommentaryRead {
+    /// Its id, as it is written.
+    pub id: String,
+    /// What it is called.
+    pub title: String,
+    /// Where it is found among the tournament's commentaries.
+    pub slug: String,
+    /// The account that writes it, as its id is written.
+    pub writer: String,
+    /// In the order they were written, those deleted left out.
+    pub comments: Vec<CommentRead>,
+}
+
 /// A tournament's commentaries, kept in step with every append.
 #[async_trait]
 pub trait TournamentCommentaries: Send + Sync + 'static {
@@ -120,4 +148,17 @@ pub trait TournamentCommentaries: Send + Sync + 'static {
     ///
     /// The read model's own failure.
     async fn listed(&self, tournament: &TournamentId) -> Result<Vec<CommentaryListed>, Failure>;
+
+    /// The commentary of `tournament` found at `slug`, with its comments, or nothing where no
+    /// commentary of it has the slug. The one thing asked of it that reads a comment, since only a
+    /// commentary's own page shows them.
+    ///
+    /// # Errors
+    ///
+    /// The read model's own failure.
+    async fn read(
+        &self,
+        tournament: &TournamentId,
+        slug: &str,
+    ) -> Result<Option<CommentaryRead>, Failure>;
 }

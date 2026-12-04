@@ -8,6 +8,7 @@ use std::sync::Arc;
 
 use croquetscores_application::operations::commentaries::add_comment::AddComment;
 use croquetscores_application::operations::commentaries::delete_comment::DeleteComment;
+use croquetscores_application::operations::commentaries::edit_comment::EditComment;
 use croquetscores_application::operations::tournaments::start_commentary::StartCommentary;
 use croquetscores_application::operations::tournaments::tournament_for_readers::CommentaryListed;
 use croquetscores_domain::tournaments::commentary::{CommentId, Commentary, CommentaryId};
@@ -139,6 +140,34 @@ async fn has_added_the_comment(
     .expect("an adding");
     let id = world.mediator().send(command).await.expect("added");
     world.remember_comment(&text, id);
+}
+
+// Sent as the scenario's own requests are, and not refused. Found afterwards by what it says now.
+#[given(expr = "{string} has edited the comment {string} in {string} of {string} to {string}")]
+async fn has_edited_the_comment(
+    world: &mut Accounts,
+    address: String,
+    text: String,
+    title: String,
+    name: String,
+    to: String,
+) {
+    let account = world.account_id_for(&address);
+    let tournament = world.tournament_named(&name);
+    let commentary = world.commentary_in(&tournament, &title).await;
+    let comment = world.comment_saying(&text);
+    let command = EditComment::new(
+        account.value(),
+        tournament.value(),
+        commentary.value(),
+        comment.value(),
+        &to,
+        Some(world.moment()),
+    )
+    .expect("an editing");
+    world.mediator().send(command).await.expect("edited");
+    world.commentaries.comments.retain(|(_, id)| *id != comment);
+    world.remember_comment(&to, comment);
 }
 
 // Sent as the scenario's own requests are, and not refused.
