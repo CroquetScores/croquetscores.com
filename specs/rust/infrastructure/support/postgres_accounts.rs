@@ -1114,7 +1114,8 @@ async fn the_applications_changing_names(world: &mut Accounts) {
     let postgres = stood_up(world).await;
     let handler = ChangeNameHandler::new(PostgresAccounts::accounts(postgres.projecting()));
     // Beside what is already stood up, as a tournament's pages name an account by what it is called
-    // now, so that a scenario about them can change it.
+    // now, so that a scenario about them can change it. So it comes after the application's
+    // tournaments, which stand up a mediator of their own.
     if world.mediator.is_none() {
         a_mediator(world, &postgres);
     }

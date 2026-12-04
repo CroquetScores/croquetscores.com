@@ -2,25 +2,27 @@
 Feature: The commentaries on a tournament, for anybody to read
 
   A tournament's commentaries page lists its commentaries, each leading to
-  its own page . The application answers them: every
-  commentary on the tournament, the most recently started first, so that the
-  one being written today is at the top of the list rather than under every
-  day before it. Each is answered with its title, the name its writer is
-  called now, since a commentary is one writer's account and a reader chooses
-  whose to read, and where its page is found, which is the tournament's
-  address followed by "commentaries" and the commentary's slug.
+  its own page (`commentaries.feature` of the TypeScript site). The
+  application answers them: every commentary on the tournament, the most
+  recently started first, so that the one being written today is at the top
+  of the list rather than under every day before it. Each is answered with
+  its title, the name its writer is called now, since a commentary is one
+  writer's account and a reader chooses whose to read, and where its page is
+  found, which is the tournament's address followed by "commentaries" and the
+  commentary's slug (`start.feature`).
 
   A commentary whose writer's account has since been forgotten is not
   answered. Every word of it is that account's, under that account's name,
   and a forgotten account is not one a reader is shown anything of. It is
   set aside rather than done away with, and keeps its title and its slug,
-  as an archived team keeps its own (`addTeam.feature`), so that a link
-  kept to it never leads to somebody else's words (`StartCommentary.feature`).
+  as an archived team keeps its own (`add_team.feature`), so that a link
+  kept to it never leads to somebody else's words
+  (`start_commentary.feature`).
 
   The page is a section of the tournament's, so the tournament is answered
-  with it as its players are (`PublicPlayersOfTournament.feature`): its name,
-  where it is found now, and its competitions in use with where each is
-  found, which is what the page's section bar leads to.
+  with it as its players are (`public_players_of_tournament.feature`): its
+  name, where it is found now, and its competitions in use with where each
+  is found, which is what the page's section bar leads to.
 
   An address no tournament of the website has been found at, or whose
   tournament is archived, is refused as
@@ -34,14 +36,15 @@ Feature: The commentaries on a tournament, for anybody to read
   browser names it.
 
   The tournament's subtitle is answered with it, in Markdown as it is kept
-  (`TournamentSubtitle.feature`), since every page of a tournament shows it
-  beneath its name in the header (`layout.feature`). A tournament with no
-  subtitle is answered with none.
+  (`tournament_subtitle.feature`), since every page of a tournament shows it
+  beneath its name in the header (`layout.feature` of the TypeScript site).
+  A tournament with no subtitle is answered with none.
 
   So are its manager's notes, each by its id with when it last changed
-  (`PublicManagerNotesOfTournament.feature`), since every page of a
-  tournament marks its Notes section while a reader has a note there they
-  have not read as it is now (`notes.feature`).
+  (`PublicManagerNotesOfTournament.feature` of the TypeScript site), since
+  every page of a tournament marks its Notes section while a reader has a
+  note there they have not read as it is now (`notes.feature` of the
+  TypeScript site).
 
   So are its commentaries, each by its id with when it last changed
   (`commentaries_by_tournament.feature`), since every page of a tournament

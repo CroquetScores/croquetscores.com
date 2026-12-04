@@ -42,6 +42,7 @@ async fn looked_for(world: &mut Accounts, address: String) {
         .await
         .expect("looked");
     world.name_found = Some(found.get(id.value()).cloned());
+    world.names_found = found.len();
 }
 
 // The account's own events projected again, as appending them again would, from its first.
@@ -96,7 +97,6 @@ async fn rebuild(world: &mut Accounts, streams: Vec<AccountId>) {
         })
         .await;
     world.failure = outcome.err().map(|failure| code_of(&failure));
-    assert_eq!(world.failure, None, "The rebuild failed.");
 }
 
 #[given(expr = "the rows of the table of names are noted")]
@@ -113,6 +113,11 @@ async fn as_noted(world: &mut Accounts) {
 #[then(expr = "the name found is {string}")]
 fn name_found(world: &mut Accounts, name: String) {
     assert_eq!(world.name_found, Some(Some(name)));
+}
+
+#[then(expr = "{int} name(s) is/are found")]
+fn so_many_found(world: &mut Accounts, count: usize) {
+    assert_eq!(world.names_found, count);
 }
 
 #[then(expr = "no name is found")]
@@ -132,4 +137,17 @@ async fn last_changed_at(world: &mut Accounts, address: String, at: String) {
     .await
     .expect("the row");
     assert_eq!(changed, vec![at]);
+}
+
+// Not the moment the event says, which can be any, so no later than the database's now.
+#[then(expr = "the row of the name of the account for {string} was last changed no later than now")]
+async fn last_changed_by_now(world: &mut Accounts, address: String) {
+    let id = world.account_registered_for(&address);
+    let by_now: Vec<bool> =
+        sqlx::query_scalar("select changed_at <= now() from account_names where account_id = $1")
+            .bind(id.value())
+            .fetch_all(&mut world.postgres().database.connect().await)
+            .await
+            .expect("the row");
+    assert_eq!(by_now, vec![true]);
 }

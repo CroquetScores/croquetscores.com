@@ -78,7 +78,8 @@ async fn has_an_account(world: &mut Accounts, address: &str, confirmed: bool) {
     has_an_account_called(world, address, confirmed.then_some("Sam Someone")).await;
 }
 
-// Confirmed as `called`, where it is confirmed at all.
+// One step for both, so that an account confirmed without a name given is called "Sam Someone"
+// as it always was, and the steps that name it are confirmed the same way.
 async fn has_an_account_called(world: &mut Accounts, address: &str, called: Option<&str>) {
     world.register(address, AccountId::mint()).await;
     if let Some(called) = called {
