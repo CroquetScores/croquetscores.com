@@ -1,0 +1,136 @@
+// The steps of ssh_cli.feature: the sign-in script, run as its own function, with the setting and
+// the connection to the server the scenario's own. No ssh is run and no server is reached. Not a
+// harness of cargo's: cucumber reads the feature and calls them, and there are no tests besides
+// (AI.md section 1).
+use std::sync::Mutex;
+
+use async_trait::async_trait;
+use croquetscores_infrastructure::ssh_cli::{SshWorld, run_ssh};
+use cucumber::{World, given, then, when};
+
+// A name kept for writing about servers, which is nobody's.
+const ADDRESS: &str = "server.example";
+
+#[derive(Debug, Default)]
+struct Scene {
+    // The status the session ends with.
+    session_ends_with: i32,
+    // The account and the address of each sign-in made.
+    signed_in_to: Mutex<Vec<(String, String)>>,
+    said: Mutex<Vec<String>>,
+}
+
+#[async_trait]
+impl SshWorld for Scene {
+    async fn sign_in(&self, account: &str, host: &str) -> i32 {
+        self.signed_in_to
+            .lock()
+            .expect("the sign-ins")
+            .push((account.to_owned(), host.to_owned()));
+        self.session_ends_with
+    }
+
+    fn say(&self, line: &str) {
+        self.said
+            .lock()
+            .expect("what was said")
+            .push(line.to_owned());
+    }
+}
+
+#[derive(Debug, Default, World)]
+struct SigningIn {
+    host: Option<String>,
+    scene: Scene,
+    exit: Option<i32>,
+}
+
+impl SigningIn {
+    // The one sign-in that was made.
+    fn signed_in(&self) -> (String, String) {
+        let made = self.scene.signed_in_to.lock().expect("the sign-ins");
+        assert_eq!(made.len(), 1, "Not one sign-in was made.");
+        made[0].clone()
+    }
+
+    fn exit(&self) -> i32 {
+        self.exit.expect("The script was never run.")
+    }
+}
+
+#[given(expr = "a server to sign in to")]
+fn a_server_to_sign_in_to(world: &mut SigningIn) {
+    world.host = Some(ADDRESS.to_owned());
+}
+
+#[given(expr = "no server to sign in to")]
+fn no_server_to_sign_in_to(world: &mut SigningIn) {
+    world.host = None;
+}
+
+#[given(expr = "the server address {string}")]
+fn the_server_address(world: &mut SigningIn, address: String) {
+    world.host = Some(address);
+}
+
+#[given(expr = "the session ends with status {int}")]
+fn the_session_ends_with(world: &mut SigningIn, status: i32) {
+    world.scene.session_ends_with = status;
+}
+
+#[when(expr = "the sign-in script is run")]
+async fn the_script_is_run(world: &mut SigningIn) {
+    world.exit = Some(run_ssh(world.host.as_deref(), &world.scene).await);
+}
+
+#[then(expr = "the sign-in is to the server address")]
+fn the_sign_in_is_to_the_server_address(world: &mut SigningIn) {
+    assert_eq!(world.signed_in().1, ADDRESS);
+}
+
+#[then(expr = "the sign-in is to {string}")]
+fn the_sign_in_is_to(world: &mut SigningIn, address: String) {
+    assert_eq!(world.signed_in().1, address);
+}
+
+#[then(expr = "the sign-in is as the account {string}")]
+fn the_sign_in_is_as(world: &mut SigningIn, account: String) {
+    assert_eq!(world.signed_in().0, account);
+}
+
+#[then(expr = "no sign-in is made")]
+fn no_sign_in_is_made(world: &mut SigningIn) {
+    let _ = world.exit();
+    assert!(
+        world
+            .scene
+            .signed_in_to
+            .lock()
+            .expect("the sign-ins")
+            .is_empty()
+    );
+}
+
+#[then(expr = "the sign-in script exits with status {int}")]
+fn exits_with_status(world: &mut SigningIn, status: i32) {
+    assert_eq!(world.exit(), status);
+}
+
+#[then(expr = "the sign-in script says {string}")]
+fn says(world: &mut SigningIn, words: String) {
+    let said = world.scene.said.lock().expect("what was said").join("\n");
+    assert!(said.contains(&words), "It said: {said}");
+}
+
+fn main() {
+    // Run to the end and say what happened, and fail when a step has no definition, since a
+    // scenario that quietly did nothing would read as one that passed.
+    futures::executor::block_on(
+        SigningIn::cucumber()
+            .fail_on_skipped()
+            .run_and_exit(concat!(
+                env!("CARGO_MANIFEST_DIR"),
+                "/../../../specs/rust/infrastructure/ssh_cli.feature"
+            )),
+    );
+}
