@@ -157,7 +157,7 @@ impl HeldTournaments {
             .unwrap_or_else(|failure| panic!("{competition} cannot be read: {}", failure.code()));
         let of = self.the_tournament(tournament);
         let told = told_of(&of, &id);
-        let by = Self::manager();
+        let by = self.creator_of(tournament);
         let with = Doing {
             told: &told,
             by: &by,

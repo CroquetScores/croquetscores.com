@@ -1,15 +1,19 @@
 // The steps of tournaments_by_account.feature, carried out against the read model over Postgres,
-// with a world of its own, in infrastructure/support/parts_in_tournaments.rs. Not a harness of
-// cargo's: cucumber reads the feature and calls them, and there are no tests besides (AI.md
-// section 1).
+// in the world of the tournaments the read models hold, in
+// infrastructure/support/held_tournaments.rs, whose steps say what a tournament is and what is done
+// to it, with those of who has a part in it in infrastructure/support/parts_in_tournaments.rs.
+// Not a harness of cargo's: cucumber reads the feature and calls them, and there are no tests
+// besides (AI.md section 1).
 #[path = "support/database.rs"]
 #[allow(dead_code)]
 mod database;
+#[path = "support/held_tournaments.rs"]
+mod held_tournaments;
 #[path = "support/parts_in_tournaments.rs"]
 mod parts_in_tournaments;
 
 use cucumber::World;
-use parts_in_tournaments::PartsInTournaments;
+use held_tournaments::HeldTournaments;
 
 #[tokio::main]
 async fn main() {
@@ -17,7 +21,7 @@ async fn main() {
     // scenario that quietly did nothing would read as one that passed. Four at a time, each in its
     // own database, as making and dropping them is mostly waiting on the disk. A database is
     // dropped once its scenario is over, whether it passed or not.
-    let writer = PartsInTournaments::cucumber()
+    let writer = HeldTournaments::cucumber()
         .fail_on_skipped()
         .max_concurrent_scenarios(4)
         .after(|_, _, _, _, world| {
