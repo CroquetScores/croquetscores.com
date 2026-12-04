@@ -225,6 +225,7 @@ use croquetscores_application::operations::tournaments::restore_team_player::Res
 use croquetscores_application::operations::tournaments::restore_tournament::RestoreTournamentHandler;
 use croquetscores_application::operations::tournaments::scorers_of_tournament::ScorersOfTournamentHandler;
 use croquetscores_application::operations::tournaments::search::SearchHandler;
+use croquetscores_application::operations::tournaments::search_players_of_website::SearchPlayersOfWebsiteHandler;
 use croquetscores_application::operations::tournaments::start_commentary::{
     StartCommentaryHandler, StartCommentaryValidator,
 };
@@ -2071,6 +2072,11 @@ async fn the_applications_tournaments(world: &mut Accounts) {
         .handle_query(PlayerOfWebsiteHandler::new(
             Arc::clone(&postgres.kept.search_by_website) as _,
         ))
+        .expect("registered");
+    mediator
+        .handle_query(SearchPlayersOfWebsiteHandler::new(Arc::clone(
+            &postgres.kept.search_by_website,
+        ) as _))
         .expect("registered");
     mediator
         .handle_query(SearchHandler::new(

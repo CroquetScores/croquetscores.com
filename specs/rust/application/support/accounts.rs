@@ -545,7 +545,9 @@ pub struct Tournaments {
     pub listed_of_website: Option<
         Vec<croquetscores_application::operations::tournaments::tournaments_of_website::TournamentOfWebsite>,
     >,
-    // Searching a website's, in support/searching.rs: what the last search found.
+    // Searching a website's, in support/searching.rs: what the last search found. A search for
+    // players alone, in support/searching_players_of_websites.rs, is kept here too, as one that
+    // found only players.
     pub search_found:
         Option<croquetscores_application::operations::tournaments::searching::SearchFound>,
     // Asking for a player of a website's, in support/asking_for_players_of_websites.rs: the player
