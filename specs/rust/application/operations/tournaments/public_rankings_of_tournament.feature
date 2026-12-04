@@ -19,8 +19,9 @@ Feature: A tournament's results, as the world rankings are sent them
   Every game of a knockout in use is in the answer, in the match it was played
   in, whether or not the match is decided: a match with some of its games
   played is a result of those, won by whoever has won more of them, the first
-  game's winner where they are level. A knockout not yet finished has all of
-  the games it has.
+  game's winner where they are level. A match a player has withdrawn from is
+  won by the other, since the knockout decides it so, whoever has won more of
+  its games. A knockout not yet finished has all of the games it has.
 
   A result is answered with its winner, its loser, and the score each had in
   each game as it was typed. The winner of a knockout's match is the player
@@ -376,6 +377,12 @@ Feature: A tournament's results, as the world rankings are sent them
       And "Alex Another" has beaten "Sam Someone" 26 to 3 in the competition
       When the rankings of the tournament at "2026/ac/spring-open" are asked for
       Then the winner of the first result is "Sam Someone"
+
+    Scenario: A match a player has withdrawn from is won by the other, whoever has won more
+      Given "Sam Someone" has beaten "Alex Another" 26 to 17 in the competition
+      And "Sam Someone" has withdrawn from the competition
+      When the rankings of the tournament at "2026/ac/spring-open" are asked for
+      Then the winner of the first result is "Alex Another"
 
     Scenario: A match not yet played is not a result
       When the rankings of the tournament at "2026/ac/spring-open" are asked for
