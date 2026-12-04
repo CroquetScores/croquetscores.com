@@ -11,7 +11,7 @@ use std::sync::Arc;
 use async_trait::async_trait;
 use croquetscores_application::failure::Failure;
 use croquetscores_application::operations::tournaments::competition_games::{
-    CompetitionGames as Asked, EntryKept, GameKept, GamesKept,
+    Carried, CompetitionGames as Asked, EntryKept, GameKept, GamesKept,
 };
 use croquetscores_application::projection::Projection;
 use croquetscores_domain::events::{Event, Number};
@@ -434,6 +434,10 @@ impl Projection<Event> for CompetitionGames {
     }
 }
 
+// An entry, then what it carries forward: match wins and losses, game wins and losses, and hoops
+// for and against.
+type EntryRow = (String, String, i32, bool, i32, i32, i32, i32, i32, i32);
+
 type GameRow = (
     String,
     String,
@@ -462,8 +466,11 @@ impl Asked for CompetitionGames {
         .bind(competition)
         .fetch_all(connection.get())
         .await?;
-        let entries: Vec<(String, String, i32, bool)> = sqlx::query_as(
-            "select entry_id, tournament_player_id, position, withdrawn
+        let entries: Vec<EntryRow> = sqlx::query_as(
+            "select entry_id, tournament_player_id, position, withdrawn,
+                    coalesce(carry_match_wins, 0), coalesce(carry_match_losses, 0),
+                    coalesce(carry_game_wins, 0), coalesce(carry_game_losses, 0),
+                    coalesce(carry_hoops_for, 0), coalesce(carry_hoops_against, 0)
                from competition_entries where competition_id = $1
               order by position",
         )
@@ -506,12 +513,33 @@ impl Asked for CompetitionGames {
                 .collect::<Result<_, Failure>>()?,
             entries: entries
                 .into_iter()
-                .map(|(id, tournament_player_id, order, withdrawn)| EntryKept {
-                    id,
-                    tournament_player_id,
-                    order: i64::from(order),
-                    withdrawn,
-                })
+                .map(
+                    |(
+                        id,
+                        tournament_player_id,
+                        order,
+                        withdrawn,
+                        match_wins,
+                        match_losses,
+                        game_wins,
+                        game_losses,
+                        hoops_for,
+                        hoops_against,
+                    )| EntryKept {
+                        id,
+                        tournament_player_id,
+                        order: i64::from(order),
+                        withdrawn,
+                        carried: Carried {
+                            match_wins: i64::from(match_wins),
+                            match_losses: i64::from(match_losses),
+                            game_wins: i64::from(game_wins),
+                            game_losses: i64::from(game_losses),
+                            hoops_for: i64::from(hoops_for),
+                            hoops_against: i64::from(hoops_against),
+                        },
+                    },
+                )
                 .collect(),
         })
     }

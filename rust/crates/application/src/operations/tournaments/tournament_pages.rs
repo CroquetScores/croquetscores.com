@@ -113,6 +113,50 @@ pub struct CompetitionInUse {
     pub second_team: Option<String>,
 }
 
+/// A competition as its own page knows it, and as it is played.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CompetitionOfPage {
+    /// Its id, as it is written.
+    pub id: String,
+    /// What it is called now.
+    pub name: String,
+    /// What kind it is: "block", "knockout", "swiss" or "test".
+    pub kind: String,
+    /// What each match is the best of: a block's and a test's, and nothing for a knockout or a
+    /// Swiss, as the TypeScript keeps it.
+    pub best_of: Option<u32>,
+    /// How many matches two of its players play: a block's, nothing for any other.
+    pub rounds: Option<u32>,
+    /// How its players level on matches won are told apart, by code: a block's.
+    pub tie_break: Option<String>,
+    /// The most hoops a game is played to, as it was said, which is nothing for no most; or
+    /// nothing at all where it was never said, which is the usual for the tournament's sport.
+    pub maximum_hoops: Option<Option<u32>>,
+    /// Whether it is played as Advantage Golf Croquet.
+    pub advantage: bool,
+}
+
+/// A player entered in a competition, as a page shows them.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PlayerOfPage {
+    /// What the competition's games name them by.
+    pub entry_id: String,
+    /// What the tournament keeps them by.
+    pub player_id: String,
+    /// What the tournament calls them now.
+    pub name: String,
+    /// What they represent, if anything.
+    pub representing: Option<String>,
+    /// Their handicap, if they have one.
+    pub handicap: Option<String>,
+    /// The flag they fly, if any.
+    pub flag: Option<String>,
+    /// What finds them within the tournament.
+    pub slug: String,
+    /// Whether they have withdrawn from the competition.
+    pub withdrawn: bool,
+}
+
 /// What the public pages of a tournament read.
 #[async_trait]
 pub trait TournamentPages: Send + Sync + 'static {
@@ -139,4 +183,24 @@ pub trait TournamentPages: Send + Sync + 'static {
     /// The read model's own failure.
     async fn competitions_in_use(&self, tournament: &str)
     -> Result<Vec<CompetitionInUse>, Failure>;
+
+    /// The competition of the tournament `tournament` found by `slug`, or nothing where it has
+    /// none in use: an archived one is none, since a reader is not sent to it.
+    ///
+    /// # Errors
+    ///
+    /// The read model's own failure.
+    async fn competition(
+        &self,
+        tournament: &str,
+        slug: &str,
+    ) -> Result<Option<CompetitionOfPage>, Failure>;
+
+    /// The players entered in the competition `competition`, in its order.
+    ///
+    /// # Errors
+    ///
+    /// The read model's own failure, and a failure naming a player kept with no slug, whom a page
+    /// could not lead to: the read models are to be made again.
+    async fn players_of(&self, competition: &str) -> Result<Vec<PlayerOfPage>, Failure>;
 }

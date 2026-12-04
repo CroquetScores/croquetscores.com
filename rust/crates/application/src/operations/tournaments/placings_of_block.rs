@@ -190,6 +190,13 @@ fn any_play(players: &[PlayerToPlace], matches: &[DecidedMatch]) -> bool {
         })
 }
 
+/// What a block's tie break tells players level on the share apart by, in the order it looks,
+/// where each match is the best of `best_of`.
+#[must_use]
+pub fn tells_apart_by_of(tie_break: TieBreak, best_of: u32) -> Vec<TellsApartBy> {
+    steps_for(tie_break, best_of)
+}
+
 /// `players`, in the block's order, placed. They are first placed by the share of their decided
 /// matches that they have won, and those level on that are told apart by `tie_break`; those who
 /// cannot be told apart share a place, which is the place of the first of them, and the player

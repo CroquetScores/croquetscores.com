@@ -9,7 +9,9 @@ use std::sync::Arc;
 use croquetscores_application::games::Games;
 use croquetscores_domain::accounts::asker::Asker;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
+use croquetscores_domain::tournaments::competition::value_objects::carry_forward::CarryForwardCounts;
 use croquetscores_domain::tournaments::competition::value_objects::score::Score;
+use croquetscores_domain::tournaments::competition::value_objects::scoring_fraction::ScoringFraction;
 use croquetscores_domain::tournaments::competition::{
     Competition, CompetitionId, CompetitionPlayerId, CompetitionType, GameId, TestPlayer,
 };
@@ -571,15 +573,43 @@ async fn last_game_archived(world: &mut Accounts) {
 }
 
 // Drawn where the scores are equal: whether the competition allows a drawn game is the operation's
-// to ask, and nothing here turns on it.
-#[given(expr = "{string} has beaten {string} {int} to {int} in the competition")]
+// to ask, and nothing here turns on it. Each score as it would be typed, as "26tp", neither marked.
+#[given(expr = "{string} has beaten {string} {word} to {word} in the competition")]
 async fn has_beaten_by(
     world: &mut Accounts,
     winner: String,
     loser: String,
-    winner_score: u32,
-    loser_score: u32,
+    winner_score: String,
+    loser_score: String,
 ) {
+    play(world, winner, loser, scores_of(&winner_score, &loser_score)).await;
+}
+
+// Each side's scoring fraction kept as an Advantage game keeps it, as the percentage its hoops and
+// target make, neither declared the winner's.
+#[given(expr = "{string} has beaten {string} {int} of {int} to {int} of {int} in the competition")]
+async fn has_beaten_by_fractions(
+    world: &mut Accounts,
+    winner: String,
+    loser: String,
+    winner_hoops: u32,
+    winner_target: u32,
+    loser_hoops: u32,
+    loser_target: u32,
+) {
+    let fraction = |hoops: u32, target: u32| {
+        let fraction = ScoringFraction::from(f64::from(hoops), f64::from(target), false)
+            .expect("a scoring fraction");
+        Score::kept(&fraction.to_string(), false).expect("a score")
+    };
+    let scores = (
+        fraction(winner_hoops, winner_target),
+        fraction(loser_hoops, loser_target),
+    );
+    play(world, winner, loser, scores).await;
+}
+
+async fn play(world: &mut Accounts, winner: String, loser: String, scores: (Score, Score)) {
     let by = world.first_manager().await;
     let id = GameId::mint();
     let game = id.clone();
@@ -588,16 +618,7 @@ async fn has_beaten_by(
             let winner = competitor_called(tournament, competition, told, &winner);
             let loser = competitor_called(tournament, competition, told, &loser);
             competition
-                .add_game(
-                    &game,
-                    &winner,
-                    &loser,
-                    scores_of(winner_score, loser_score),
-                    told,
-                    true,
-                    &by,
-                    at,
-                )
+                .add_game(&game, &winner, &loser, scores, told, true, &by, at)
                 .expect("added");
         })
         .await;
@@ -619,7 +640,7 @@ async fn corrected(
             competition
                 .correct_game(
                     &game,
-                    scores_of(winner_score, loser_score),
+                    scores_of(&winner_score.to_string(), &loser_score.to_string()),
                     None,
                     told,
                     true,
@@ -644,11 +665,94 @@ async fn game_withdrawn(world: &mut Accounts, winner: String, loser: String) {
         .await;
 }
 
+#[given(expr = "the score of {string} beating {string} has been archived")]
+async fn game_archived(world: &mut Accounts, winner: String, loser: String) {
+    let by = world.first_manager().await;
+    world
+        .change_the_competition(|competition, told, at, tournament| {
+            let game = game_between(tournament, competition, told, &winner, &loser);
+            competition
+                .archive_game(&game, told, &by, at)
+                .expect("archived");
+        })
+        .await;
+}
+
+#[given(expr = "the withdrawal of {string} from the competition has been reversed")]
+async fn withdrawal_reversed(world: &mut Accounts, name: String) {
+    let by = world.first_manager().await;
+    world
+        .change_the_competition(|competition, told, at, tournament| {
+            let player = competitor_called(tournament, competition, told, &name);
+            competition
+                .reverse_withdrawal(&player, told, &by, at)
+                .expect("reversed");
+        })
+        .await;
+}
+
+#[given(expr = "{string} has been removed from the competition")]
+async fn removed(world: &mut Accounts, name: String) {
+    let by = world.first_manager().await;
+    world
+        .change_the_competition(|competition, told, at, tournament| {
+            let player = competitor_called(tournament, competition, told, &name);
+            competition
+                .remove_player(&player, told, &by, at)
+                .expect("removed");
+        })
+        .await;
+}
+
+#[given(expr = "{string} has been moved {word} in the competition")]
+async fn moved(world: &mut Accounts, name: String, direction: String) {
+    let by = world.first_manager().await;
+    let direction = match direction.as_str() {
+        "up" => Direction::Up,
+        "down" => Direction::Down,
+        other => panic!("{other} is no way to move."),
+    };
+    world
+        .change_the_competition(|competition, told, at, tournament| {
+            let player = competitor_called(tournament, competition, told, &name);
+            competition
+                .move_player(&player, direction, told, &by, at)
+                .expect("moved");
+        })
+        .await;
+}
+
+// One count carried forward, and nothing of the rest.
+#[given(
+    regex = r#"^"([^"]*)" has been given a carry forward of (match wins|match losses|game wins|game losses|hoops for|hoops against) of (\d+)$"#
+)]
+async fn carried_forward(world: &mut Accounts, name: String, what: String, count: u32) {
+    let by = world.first_manager().await;
+    let count = Some(f64::from(count));
+    let mut counts = CarryForwardCounts::default();
+    match what.as_str() {
+        "match wins" => counts.match_wins = count,
+        "match losses" => counts.match_losses = count,
+        "game wins" => counts.game_wins = count,
+        "game losses" => counts.game_losses = count,
+        "hoops for" => counts.hoops_for = count,
+        _ => counts.hoops_against = count,
+    }
+    world
+        .change_the_competition(|competition, told, at, tournament| {
+            let player = competitor_called(tournament, competition, told, &name);
+            competition
+                .change_carry_forward(&player, counts, told, &by, at)
+                .expect("carried forward");
+        })
+        .await;
+}
+
 // Each score as it would be typed, neither marked.
-fn scores_of(winner: u32, loser: u32) -> (Score, Score) {
+fn scores_of(winner: &str, loser: &str) -> (Score, Score) {
     (
-        Score::kept(&winner.to_string(), false).expect("a score"),
-        Score::kept(&loser.to_string(), false).expect("a score"),
+        Score::kept(winner, false).expect("a score"),
+        Score::kept(loser, false).expect("a score"),
     )
 }
 

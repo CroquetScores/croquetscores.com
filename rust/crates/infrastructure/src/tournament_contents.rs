@@ -24,7 +24,7 @@ use croquetscores_application::operations::tournaments::tournament_contents::{
 };
 use croquetscores_application::projection::Projection;
 use croquetscores_domain::events::Event;
-use croquetscores_domain::events::Number;
+use croquetscores_domain::events::{Maybe, Number};
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::text::{Slug, by_name};
 use croquetscores_domain::tournaments::orders::ORDER_STEP;
@@ -114,6 +114,22 @@ fn position(order: &Number) -> Result<i64, Failure> {
         .as_i64()
         .or_else(|| order.as_f64().map(|order| order as i64))
         .ok_or_else(|| format!("{order} is not an order.").into())
+}
+
+// A count as the table keeps it: whole, and small, since a count of games or hoops is. One that is
+// neither is not rounded or cut to fit, since it would say a different rule from the one written.
+fn count(written: &Number) -> Result<i32, Failure> {
+    written
+        .as_i64()
+        .and_then(|count| i32::try_from(count).ok())
+        .ok_or_else(|| format!("{written} is not a count.").into())
+}
+
+// What a competition is played as, which every event that adds or updates one says.
+struct Rules<'a> {
+    competition: &'a str,
+    maximum_hoops: &'a Maybe<Number>,
+    advantage: Option<bool>,
 }
 
 impl TournamentContents {
@@ -216,6 +232,7 @@ impl TournamentContents {
                 _ => self.project_teams(stream, event).await?,
             }
             self.project_competitions(event).await?;
+            self.project_rules(event).await?;
         }
         Ok(())
     }
@@ -625,6 +642,147 @@ impl TournamentContents {
             _ => {}
         }
         Ok(())
+    }
+
+    // What a competition is played as: the most hoops a game is played to, and Advantage Golf
+    // Croquet, which every competition says; what each match is the best of, which a block and a
+    // test say, as the TypeScript keeps it; a block's rounds and tie break, which its placings are
+    // worked out by; and how many matches a test is expected to have.
+    async fn project_rules(&self, event: &Event) -> Result<(), Failure> {
+        let (rules, best_of) = match event {
+            Event::BlockAdded(added) => {
+                self.block_rules(&added.competition_id, &added.rounds, &added.tie_break)
+                    .await?;
+                (
+                    Rules {
+                        competition: &added.competition_id,
+                        maximum_hoops: &added.maximum_hoops,
+                        advantage: added.advantage,
+                    },
+                    Some(&added.best_of),
+                )
+            }
+            Event::BlockUpdated(updated) => {
+                self.block_rules(&updated.competition_id, &updated.rounds, &updated.tie_break)
+                    .await?;
+                (
+                    Rules {
+                        competition: &updated.competition_id,
+                        maximum_hoops: &updated.maximum_hoops,
+                        advantage: updated.advantage,
+                    },
+                    Some(&updated.best_of),
+                )
+            }
+            Event::KnockoutAdded(added) => (
+                Rules {
+                    competition: &added.competition_id,
+                    maximum_hoops: &added.maximum_hoops,
+                    advantage: added.advantage,
+                },
+                None,
+            ),
+            Event::KnockoutUpdated(updated) => (
+                Rules {
+                    competition: &updated.competition_id,
+                    maximum_hoops: &updated.maximum_hoops,
+                    advantage: updated.advantage,
+                },
+                None,
+            ),
+            Event::SwissAdded(added) => (
+                Rules {
+                    competition: &added.competition_id,
+                    maximum_hoops: &added.maximum_hoops,
+                    advantage: added.advantage,
+                },
+                None,
+            ),
+            Event::SwissUpdated(updated) => (
+                Rules {
+                    competition: &updated.competition_id,
+                    maximum_hoops: &updated.maximum_hoops,
+                    advantage: updated.advantage,
+                },
+                None,
+            ),
+            Event::TestAdded(added) => {
+                self.test_rules(&added.competition_id, &added.expected_matches)
+                    .await?;
+                (
+                    Rules {
+                        competition: &added.competition_id,
+                        maximum_hoops: &added.maximum_hoops,
+                        advantage: added.advantage,
+                    },
+                    Some(&added.best_of),
+                )
+            }
+            Event::TestUpdated(updated) => {
+                self.test_rules(&updated.competition_id, &updated.expected_matches)
+                    .await?;
+                (
+                    Rules {
+                        competition: &updated.competition_id,
+                        maximum_hoops: &updated.maximum_hoops,
+                        advantage: updated.advantage,
+                    },
+                    Some(&updated.best_of),
+                )
+            }
+            _ => return Ok(()),
+        };
+        // Said as no most is kept as said, with no most; never said is left to the tournament's
+        // sport, which the page knows and the table does not.
+        let (maximum_hoops, said) = match rules.maximum_hoops {
+            Maybe::Absent => (None, false),
+            Maybe::Null => (None, true),
+            Maybe::Value(most) => (Some(count(most)?), true),
+        };
+        self.competition_written(
+            sqlx::query(
+                "update competitions
+                    set maximum_hoops = $2, maximum_hoops_said = $3, advantage = $4,
+                        best_of = coalesce($5, best_of)
+                  where competition_id = $1",
+            )
+            .bind(rules.competition)
+            .bind(maximum_hoops)
+            .bind(said)
+            .bind(rules.advantage.unwrap_or(false))
+            .bind(best_of.map(count).transpose()?),
+        )
+        .await
+    }
+
+    async fn block_rules(
+        &self,
+        competition: &str,
+        rounds: &Number,
+        tie_break: &str,
+    ) -> Result<(), Failure> {
+        self.competition_written(
+            sqlx::query(
+                "update competitions set rounds = $2, tie_break = $3 where competition_id = $1",
+            )
+            .bind(competition)
+            .bind(count(rounds)?)
+            .bind(tie_break),
+        )
+        .await
+    }
+
+    async fn test_rules(
+        &self,
+        competition: &str,
+        expected_matches: &Number,
+    ) -> Result<(), Failure> {
+        self.competition_written(
+            sqlx::query("update competitions set expected_matches = $2 where competition_id = $1")
+                .bind(competition)
+                .bind(count(expected_matches)?),
+        )
+        .await
     }
 
     async fn competition_added(
