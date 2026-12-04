@@ -10,11 +10,12 @@
 // updating_competitions.rs; adding teams' in adding_teams.rs, updating them in updating_teams.rs
 // and archiving them in archiving_teams.rs; adding a team's players' in adding_team_players.rs,
 // and archiving them in archiving_team_players.rs; adding a tournament's players' in
-// adding_players.rs; archiving tournaments' in archiving_tournaments.rs; playing, correcting and
-// archiving games, and archiving the competition, all directly, in asking_games.rs; starting
-// commentaries and adding comments in commentaries.rs; adding and editing manager notes in
-// manager_notes.rs; the keys the competitions' steps stand on in identifying_api_keys.rs and
-// making_api_keys.rs; what every request about a team shares in team_requests.rs, and every
+// adding_players.rs; archiving tournaments' in archiving_tournaments.rs; the test described and the
+// competition looked at, and playing, correcting and archiving games and archiving the
+// competition, all directly, in asking_games.rs; starting commentaries and adding comments in
+// commentaries.rs; adding and editing manager notes in manager_notes.rs; identifying_api_keys.rs
+// and making_api_keys.rs, which no step here is taken from but which the infrastructure's half
+// is written against; what every request about a team shares in team_requests.rs, and every
 // request about a team's player in team_player_requests.rs; and what every feature about
 // tournaments shares in application/support/tournaments.rs. Not a harness of cargo's: cucumber
 // reads the feature and calls them, and there are no tests besides (AI.md section 1).

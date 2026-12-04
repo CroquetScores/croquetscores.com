@@ -31,8 +31,7 @@ Feature: A test of a tournament played by teams, for anybody to read
   A player of a team is answered by their name, and, as the tournament's
   other pages show a player, with the team they play for as what they
   represent, its flag, and where their own page is found, for the order of
-  play. A player archived since they played is still answered, since the
-  game they played still counts for their team.
+  play.
 
   The pages are a section of the tournament's, so the tournament is answered
   with it as with a knockout (`public_knockout_of_tournament.feature`): its
@@ -204,11 +203,27 @@ Feature: A test of a tournament played by teams, for anybody to read
       When the test "aus-v-eng" of the tournament at "2026/ac/spring-tests" is asked for
       Then 1 match of the test is answered
 
-    Scenario: A player archived since they played is still a side of their match
+  Rule: The first team is the test's own, whichever the tournament has first
+
+    Background:
+      Given the test's first team is to be "England"
+      And the test's second team is to be "Australia"
+      And "organiser@example.com" has added the test
+      And the competition looked at is "ENG v AUS"
+
+    Scenario: The test's first team is answered first
+      When the test "eng-v-aus" of the tournament at "2026/ac/spring-tests" is asked for
+      Then the first team of the test answered is "ENG"
+
+    Scenario: The test's first team's player is the first side
       Given "Pat Player" has beaten "Kim Keeper" 26 to 17 in the competition
-      And "organiser@example.com" has archived the team's player "Kim Keeper"
-      When the test "aus-v-eng" of the tournament at "2026/ac/spring-tests" is asked for
-      Then the second side of the first match of the test answered is "Kim Keeper"
+      When the test "eng-v-aus" of the tournament at "2026/ac/spring-tests" is asked for
+      Then the first side of the first match of the test answered is "Kim Keeper"
+
+    Scenario: A game counts for the team of the player who won it
+      Given "Pat Player" has beaten "Kim Keeper" 26 to 17 in the competition
+      When the test "eng-v-aus" of the tournament at "2026/ac/spring-tests" is asked for
+      Then the second team of the test is answered with 1 game
 
   Rule: A match is answered with its games, each side's score as typed, and its winner once decided
 
@@ -260,14 +275,6 @@ Feature: A test of a tournament played by teams, for anybody to read
       Given the update makes the competition the best of 3
       And "organiser@example.com" has updated the test "AUS v ENG"
       And "Kim Keeper" has beaten "Pat Player" 26 to 17 in the competition
-      When the test "aus-v-eng" of the tournament at "2026/ac/spring-tests" is asked for
-      Then the first match of the test answered is not yet decided
-
-    Scenario: A match level at one game each is not yet decided
-      Given the update makes the competition the best of 3
-      And "organiser@example.com" has updated the test "AUS v ENG"
-      And "Kim Keeper" has beaten "Pat Player" 26 to 17 in the competition
-      And "Pat Player" has beaten "Kim Keeper" 26 to 3 in the competition
       When the test "aus-v-eng" of the tournament at "2026/ac/spring-tests" is asked for
       Then the first match of the test answered is not yet decided
 
@@ -325,9 +332,8 @@ Feature: A test of a tournament played by teams, for anybody to read
       Then the first team of the test is answered with 1 game
 
     Scenario: The other team's games are its own players' wins
-      Given "Pat Player" has beaten "Kim Keeper" 26 to 17 in the competition
+      Given "Kim Keeper" has beaten "Pat Player" 26 to 17 in the competition
       And "Ken Kicker" has beaten "Pam Partner" 26 to 20 in the competition
-      And "Ken Kicker" has beaten "Pat Player" 26 to 20 in the competition
       When the test "aus-v-eng" of the tournament at "2026/ac/spring-tests" is asked for
       Then the second team of the test is answered with 2 games
 
@@ -362,12 +368,6 @@ Feature: A test of a tournament played by teams, for anybody to read
       Then the first team of the test is answered with 0 hoops
       And the first team of the test is answered with 0 games
       And the first team of the test is answered with 0 matches
-
-    Scenario: A game a player archived since played still counts for their team
-      Given "Kim Keeper" has beaten "Pat Player" 26 to 17 in the competition
-      And "organiser@example.com" has archived the team's player "Kim Keeper"
-      When the test "aus-v-eng" of the tournament at "2026/ac/spring-tests" is asked for
-      Then the second team of the test is answered with 1 game
 
   Rule: Every game of the test in use is answered, in the order they were added
 

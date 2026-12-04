@@ -1,6 +1,6 @@
-//! How a match between two players stands, said once for the page of a test and for the teams'
-//! standings, which both hold that two players meet in one match, so that the two cannot come to
-//! decide a match differently.
+//! How a match between two players stands. Said apart from the page of a test, which asks it, so
+//! that the teams' standings, which hold as that page does that two players meet in one match,
+//! can ask it too, and the two cannot come to decide a match differently.
 
 /// A game as a match is decided by it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

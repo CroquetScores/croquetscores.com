@@ -10,8 +10,8 @@ Feature: What the public pages of a tournament show, asked of the read models
 
   A tournament is kept with its subtitle in Markdown, or none, its format, and
   whether a test level on matches is drawn. A team is known to a page by its
-  names and its flag, and a competition in use by what kind it is and, for a test, its two
-  teams.
+  names and its flag, and a competition in use by what kind it is and, for a
+  test, its two teams.
 
   A competition as its own page asks for it, the players entered in it and
   the teams as they are stood are asked by the pages that show them, and are
@@ -109,9 +109,9 @@ Feature: What the public pages of a tournament show, asked of the read models
   Rule: The people of a tournament played by teams are kept as its pages name them
 
     A team is known to a page by its names and the flag it flies, which its
-    players fly in a test, and each of its players as
-    playing for it, archived or not: an archived team is not shown, but a game
-    that was played still names it.
+    players fly in a test, and each of its players as playing for it, archived
+    or not: an archived team is not shown, but a game that was played still
+    names it.
 
     Background:
       Given a tournament "Spring Tests" to start on "2026-10-03"
