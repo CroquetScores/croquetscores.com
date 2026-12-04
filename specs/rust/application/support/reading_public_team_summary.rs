@@ -1,9 +1,11 @@
 // The steps of reading a tournament's team summary, over the world of the application's features
 // about accounts and tournaments: askings sent through the mediator the application's tournaments
 // are stood up in, by the tournament's address, with nobody signed in, and what they answered:
-// each team by its name, and the teams ranked by their places. What every page says of its
+// each team by its name, and the teams ranked by their places. A group's page answers its teams as
+// the summary does, so these read them of a group answered as well. What every page says of its
 // tournament is in reading_tournament_pages.rs. Included by the steps of reading a tournament's
-// team summary.
+// team summary and a group of its tests.
+use croquetscores_application::operations::tournaments::public_group_of_tournament::GroupToRead;
 use croquetscores_application::operations::tournaments::public_team_summary_of_tournament::{
     PublicTeamSummaryOfTournament, TeamSummaryToRead,
 };
@@ -26,7 +28,12 @@ impl Accounts {
     }
 
     fn team_summary(&self) -> &TeamSummaryToRead {
-        self.page_answered_as::<TeamSummaryToRead>()
+        self.page_answered_if::<TeamSummaryToRead>()
+            .or_else(|| {
+                self.page_answered_if::<GroupToRead>()
+                    .map(|group| &group.summary)
+            })
+            .expect("The page read was neither a team summary nor a group.")
     }
 
     fn team_of_the_summary(&self, name: &str) -> &TeamStanding {

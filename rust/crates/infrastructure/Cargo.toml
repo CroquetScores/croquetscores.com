@@ -415,6 +415,11 @@ path = "../../../specs/rust/application/operations/tournaments/public_block_of_t
 harness = false
 
 [[test]]
+name = "public_group_of_tournament"
+path = "../../../specs/rust/application/operations/tournaments/public_group_of_tournament.steps.rs"
+harness = false
+
+[[test]]
 name = "public_knockout_of_tournament"
 path = "../../../specs/rust/application/operations/tournaments/public_knockout_of_tournament.steps.rs"
 harness = false
@@ -565,6 +570,11 @@ path = "../../../specs/rust/application/operations/competitions/add_game.steps.r
 harness = false
 
 [[test]]
+name = "correct_game"
+path = "../../../specs/rust/application/operations/competitions/correct_game.steps.rs"
+harness = false
+
+[[test]]
 name = "teams_of_tournament"
 path = "../../../specs/rust/application/operations/tournaments/teams_of_tournament.steps.rs"
 harness = false
@@ -682,6 +692,11 @@ harness = false
 [[test]]
 name = "ssh_cli"
 path = "../../../specs/rust/infrastructure/ssh_cli.steps.rs"
+harness = false
+
+[[test]]
+name = "postgres_help_search_index"
+path = "../../../specs/rust/infrastructure/postgres_help_search_index.steps.rs"
 harness = false
 
 [[test]]

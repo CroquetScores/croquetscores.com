@@ -7,6 +7,7 @@
 use std::any::Any;
 
 use croquetscores_application::failure::Failure;
+use croquetscores_application::operations::tournaments::tournament_for_readers::CompetitionOfTournament;
 use croquetscores_application::operations::tournaments::tournament_of_page::TournamentHeading;
 use cucumber::then;
 
@@ -47,10 +48,23 @@ impl Accounts {
 
     // The page last read, as the page the scenario says it was.
     pub fn page_answered_as<P: Any>(&self) -> &P {
-        self.page_read()
-            .page
-            .downcast_ref::<P>()
+        self.page_answered_if::<P>()
             .expect("The page read was another page.")
+    }
+
+    // The page last read, if it was the page asked about; for steps that more than one page's
+    // scenarios take.
+    pub fn page_answered_if<P: Any>(&self) -> Option<&P> {
+        self.page_read().page.downcast_ref::<P>()
+    }
+
+    // The competition `name` the tournament answered has in use.
+    fn competition_answered(&self, name: &str) -> &CompetitionOfTournament {
+        self.heading_answered()
+            .competitions
+            .iter()
+            .find(|competition| competition.name == name)
+            .unwrap_or_else(|| panic!("{name} is not answered."))
     }
 
     fn heading_answered(&self) -> &TournamentHeading {
@@ -111,13 +125,30 @@ fn commentary_changed_at(world: &mut Accounts, ordinal: String, at: String) {
 
 #[then(expr = "the competition {string} is answered as found at {string}")]
 fn competition_found_at(world: &mut Accounts, name: String, address: String) {
-    let competition = world
-        .heading_answered()
-        .competitions
-        .iter()
-        .find(|competition| competition.name == name)
-        .unwrap_or_else(|| panic!("{name} is not answered."));
-    assert_eq!(competition.address, address);
+    assert_eq!(world.competition_answered(&name).address, address);
+}
+
+#[then(expr = "the competition {string} is answered in the group {string}")]
+fn competition_in_group(world: &mut Accounts, name: String, group: String) {
+    let answered = world.competition_answered(&name).group.as_ref();
+    assert_eq!(
+        answered.map(|group| group.name.as_str()),
+        Some(group.as_str())
+    );
+}
+
+#[then(expr = "the competition {string} is answered in the group found at {string}")]
+fn competition_in_group_at(world: &mut Accounts, name: String, slug: String) {
+    let answered = world.competition_answered(&name).group.as_ref();
+    assert_eq!(
+        answered.map(|group| group.slug.as_str()),
+        Some(slug.as_str())
+    );
+}
+
+#[then(expr = "the competition {string} is answered in no group")]
+fn competition_in_no_group(world: &mut Accounts, name: String) {
+    assert_eq!(world.competition_answered(&name).group, None);
 }
 
 #[then(expr = "{int} competition(s) of the tournament is/are answered")]
