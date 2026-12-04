@@ -107,20 +107,23 @@ Feature: Every read model is made again from every event kept
 
     Scenario: A block's standings are made from the events
       Given a tournament whose events are kept
-      And a block of the tournament with a player entered
+      And a block of the tournament
+      And a player entered in the block
       When every read model is made again
       Then the player's line of the standings says they have played nothing
 
     Scenario: A line of the standings is as the events say and not as it was
       Given a tournament whose events are kept
-      And a block of the tournament with a player entered
+      And a block of the tournament
+      And a player entered in the block
       And standings of the competition that no event says
       When every read model is made again
       Then the player's line of the standings says they have played nothing
 
     Scenario: Whether a block's players are level is as the events say and not as it was
       Given a tournament whose events are kept
-      And a block of the tournament with a player entered
+      And a block of the tournament
+      And a player entered in the block
       And standings of the competition that no event says
       When every read model is made again
       Then the competition is said to have nobody level

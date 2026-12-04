@@ -436,10 +436,9 @@ async fn a_commentary(world: &mut Rebuild) {
     world.commentary = Some(stream);
 }
 
-// A block of the tournament, each match the best of 1 and its tie break the usual one, with a
-// player entered in it: the block said by the tournament's stream and the player by the
-// competition's own, as the site keeps them.
-#[given(expr = "a block of the tournament with a player entered")]
+// A block of the tournament, each match the best of 1 and its tie break the usual one, said by the
+// tournament's stream as the site keeps it.
+#[given(expr = "a block of the tournament")]
 async fn a_block(world: &mut Rebuild) {
     let stream = stream_of("competition");
     let tournament = world.tournament();
@@ -462,6 +461,11 @@ async fn a_block(world: &mut Rebuild) {
         )
         .await;
     world.competition = Some(stream);
+}
+
+// Said by the competition's own stream, as the site keeps it.
+#[given(expr = "a player entered in the block")]
+async fn a_player_in_the_block(world: &mut Rebuild) {
     player_entered(world).await;
 }
 

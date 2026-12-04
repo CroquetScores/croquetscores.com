@@ -74,7 +74,9 @@ type EntryRow = (
 );
 
 // A competition's id, then a game: its id, the winner and their score, the loser and theirs,
-// whether it is drawn, archived and withdrawn, and when it last changed and was added.
+// whether it is drawn, archived and withdrawn, and when it last changed and was added. The
+// standings are worked out of neither moment, so a game kept with no moment of its last change is
+// read as changed at the beginning rather than refused, which would refuse the event being kept.
 type GameRow = (
     String,
     String,
@@ -99,7 +101,8 @@ const ENTRIES: &str = "select competition_id, entry_id, tournament_player_id, po
   order by competition_id, position";
 const GAMES: &str =
     "select competition_id, game_id, winner_id, winner_score, loser_id, loser_score,
-        drawn, archived, withdrawn, round(extract(epoch from changed_at) * 1000)::bigint,
+        drawn, archived, withdrawn,
+        coalesce(round(extract(epoch from changed_at) * 1000), 0)::bigint,
         round(extract(epoch from added_at) * 1000)::bigint
    from competition_games where competition_id = any($1)
   order by competition_id, position";
@@ -107,7 +110,9 @@ const GAMES: &str =
 // Every line in one statement, since a block has a line a player. A line that comes out as it was
 // keeps the moment it had, so that a moment moves only when an event changes that line; any other
 // is given the moment of the event, in milliseconds, and no later than now, as a read model's
-// moments never are.
+// moments never are. Written in the order of their ids and not of their ranks, so that two
+// requests standing one competition at once take its lines in the same order, and neither waits
+// on the other for ever.
 const LINES_STOOD: &str = "insert into competition_standings
        (entry_id, rank, played, won, games_won, net_games, net_hoops, place, shared, changed_at)
      select entry_id, rank, played, won, games_won, net_games, net_hoops, place, shared,
@@ -115,6 +120,7 @@ const LINES_STOOD: &str = "insert into competition_standings
        from unnest($1::text[], $2::int[], $3::int[], $4::int[], $5::int[], $6::int[], $7::int[],
                    $8::int[], $9::boolean[])
             as t(entry_id, rank, played, won, games_won, net_games, net_hoops, place, shared)
+      order by entry_id
      on conflict (entry_id) do update
        set rank = excluded.rank, played = excluded.played, won = excluded.won,
            games_won = excluded.games_won, net_games = excluded.net_games,
@@ -131,8 +137,8 @@ const LINES_STOOD: &str = "insert into competition_standings
              then competition_standings.changed_at
              else excluded.changed_at end";
 
-// The same lines as a rebuild writes them, into tables it has emptied: each with the moment noted
-// for its competition, which is the tenth list.
+// The same lines as a rebuild writes them, into tables it has emptied. The tenth list is the
+// competition each line is of, which finds the moment noted for it.
 const LINES_MADE: &str = "insert into competition_standings
        (entry_id, rank, played, won, games_won, net_games, net_hoops, place, shared, changed_at)
      select t.entry_id, t.rank, t.played, t.won, t.games_won, t.net_games, t.net_hoops, t.place,

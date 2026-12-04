@@ -89,6 +89,19 @@ async fn carries_forward(
         .await;
 }
 
+// As the read models are while the tournaments' is being made again, which no event of the
+// scenario's can make.
+#[given(expr = "what {string} of {string} is, is no longer kept")]
+async fn kind_not_kept(world: &mut HeldTournaments, competition: String, tournament: String) {
+    let id = world.the_competition_id(&competition, &tournament);
+    let standing = world.standing().await;
+    sqlx::query("update competitions set kind = null where competition_id = $1")
+        .bind(id.value())
+        .execute(&standing.database.pool())
+        .await
+        .expect("lost");
+}
+
 #[when(expr = "the standings of {string} of {string} are read back")]
 async fn read_back(world: &mut HeldTournaments, competition: String, tournament: String) {
     let id = world.the_competition_id(&competition, &tournament);

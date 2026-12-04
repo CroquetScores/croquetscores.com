@@ -2,11 +2,13 @@
 Feature: The standings of a block and a Swiss, kept so that they are worked out once
 
   A block's places and a Swiss's ranking are worked out when a competition
-  changes, and not each time somebody asks, so that everything that reads
-  them reads the same rows, and cannot say two different things of one
-  competition (`placings_of_block.feature` says how a block's players are
-  placed). The TypeScript site, which shares the database, keeps the same
-  rows the same way.
+  changes and kept, so that what reads them need not work them out each time
+  it is asked, and cannot say two different things of one competition
+  (`placings_of_block.feature` says how a block's players are placed). The
+  TypeScript site, which shares the database, keeps the same rows the same
+  way, and its pages and its API read them. The Rust port's pages of a block
+  and a Swiss still work them out as they are read, by the same working out,
+  until they are changed to read these rows.
 
   A player is kept with the matches they have won and lost, the games they have
   won, their net games and net hoops, what they carry forward counted in, and the
@@ -260,6 +262,19 @@ Feature: The standings of a block and a Swiss, kept so that they are worked out 
       Given a knockout named "Cup" is made in "Spring Open"
       And the player "Sam Someone" is entered in "Cup" of "Spring Open"
       When the standings of "Cup" of "Spring Open" are read back
+      Then no standings are kept
+
+  Rule: Nothing is kept of a competition that can no longer be stood
+
+    What a competition is, is the tournament's to say, and is made again with
+    the tournaments' read model. Standings kept while it was known to be a
+    block are not left to be read as if they still held once it is not.
+
+    Scenario: The standings kept go when what the competition is, is not kept
+      Given "Sam Someone" beat "Alex Another" 26 to 17 in "Block A" of "Spring Open" as "the first"
+      And what "Block A" of "Spring Open" is, is no longer kept
+      And "Sam Someone" beat "Chris Third" 26 to 17 in "Block A" of "Spring Open" as "the second"
+      When the standings of "Block A" of "Spring Open" are read back
       Then no standings are kept
 
   Rule: Projecting the same events again changes nothing
