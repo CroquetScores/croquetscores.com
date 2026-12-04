@@ -1259,22 +1259,42 @@ fn held_or_listed<T>(
 
 #[then(expr = "{string} is held as national")]
 fn held_as_national(world: &mut HeldTournaments, name: String) {
-    assert!(held_or_listed(world, &name, |row| row.national, |found| found.national));
+    assert!(held_or_listed(
+        world,
+        &name,
+        |row| row.national,
+        |found| found.national
+    ));
 }
 
 #[then(expr = "{string} is not held as national")]
 fn not_held_as_national(world: &mut HeldTournaments, name: String) {
-    assert!(!held_or_listed(world, &name, |row| row.national, |found| found.national));
+    assert!(!held_or_listed(
+        world,
+        &name,
+        |row| row.national,
+        |found| found.national
+    ));
 }
 
 #[then(expr = "{string} is held as international")]
 fn held_as_international(world: &mut HeldTournaments, name: String) {
-    assert!(held_or_listed(world, &name, |row| row.international, |found| found.international));
+    assert!(held_or_listed(
+        world,
+        &name,
+        |row| row.international,
+        |found| found.international
+    ));
 }
 
 #[then(expr = "{string} is not held as international")]
 fn not_held_as_international(world: &mut HeldTournaments, name: String) {
-    assert!(!held_or_listed(world, &name, |row| row.international, |found| found.international));
+    assert!(!held_or_listed(
+        world,
+        &name,
+        |row| row.international,
+        |found| found.international
+    ));
 }
 
 #[then(expr = "the tournament {string} is held as archived")]

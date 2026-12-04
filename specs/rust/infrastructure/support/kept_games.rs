@@ -575,7 +575,11 @@ fn added_at(moment: &str, competition: &str, tournament: &str) -> String {
 
 impl HeldTournaments {
     fn the_game_added(&self, moment: &str, competition: &str, tournament: &str) -> GameId {
-        found(&self.games.games, &added_at(moment, competition, tournament)).clone()
+        found(
+            &self.games.games,
+            &added_at(moment, competition, tournament),
+        )
+        .clone()
     }
 
     // The game added to `competition` of `tournament` at `moment` changed by `doing`, at `at`.
@@ -682,22 +686,26 @@ async fn game_added_corrected(
 ) {
     let at = ReadOnlyDate::from_millis(millis_of(&corrected)).expect("a moment");
     world
-        .game_added_changed((&competition, &tournament, &moment), at, |each, game, with| {
-            let website = with.tournament.website();
-            let scores = (
-                Score::read("26", website).expect("a score"),
-                Score::read("20", website).expect("a score"),
-            );
-            each.correct_game(
-                game,
-                scores,
-                None,
-                with.told,
-                draws_allowed_in(with.tournament, with.id),
-                with.by,
-                with.at,
-            )
-        })
+        .game_added_changed(
+            (&competition, &tournament, &moment),
+            at,
+            |each, game, with| {
+                let website = with.tournament.website();
+                let scores = (
+                    Score::read("26", website).expect("a score"),
+                    Score::read("20", website).expect("a score"),
+                );
+                each.correct_game(
+                    game,
+                    scores,
+                    None,
+                    with.told,
+                    draws_allowed_in(with.tournament, with.id),
+                    with.by,
+                    with.at,
+                )
+            },
+        )
         .await;
 }
 
@@ -727,15 +735,21 @@ async fn game_added_restored(
 ) {
     let at = ReadOnlyDate::from_millis(millis_of(&restored)).expect("a moment");
     world
-        .game_added_changed((&competition, &tournament, &moment), at, |each, game, with| {
-            each.restore_game(game, with.told, with.by, with.at)
-        })
+        .game_added_changed(
+            (&competition, &tournament, &moment),
+            at,
+            |each, game, with| each.restore_game(game, with.told, with.by, with.at),
+        )
         .await;
 }
 
 // Every event of the competition's own stream, from its first, as rebuilding would give them.
 #[when(expr = "the events of {string} of {string} are projected again")]
-async fn added_projected_again(world: &mut HeldTournaments, competition: String, tournament: String) {
+async fn added_projected_again(
+    world: &mut HeldTournaments,
+    competition: String,
+    tournament: String,
+) {
     projected_again(world, competition, tournament).await;
 }
 
