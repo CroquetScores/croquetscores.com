@@ -4,5 +4,6 @@ pub mod competition_operations;
 pub mod enter_player;
 pub mod enter_players;
 pub mod move_competition_player;
+pub mod remove_player;
 pub mod reverse_withdrawal;
 pub mod withdraw_player;
