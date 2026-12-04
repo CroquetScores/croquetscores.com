@@ -14,6 +14,8 @@ Feature: Finding a tournament's commentaries without reading them
 
   - a tournament's commentaries, the most recently started first, each with
     its title, slug and writer;
+  - when each last changed, for every page of the tournament to mark its
+    commentaries by;
   - the commentary found at a slug, read with its comments in the order they
     were written, for that commentary's page;
   - which titles and slugs the tournament's commentaries have taken, for
@@ -47,8 +49,14 @@ Feature: Finding a tournament's commentaries without reading them
   The rules of rebuilding are the TypeScript site's, with more scenarios than
   it has, so that every part of what a rebuild writes is looked at.
 
-  The commentaries a writer's forgetting hides are not found here yet: it is
-  not asked of the Rust port so far.
+  A commentary whose writer's account has been forgotten is not listed
+  anywhere a reader looks, so it is not found among a tournament's
+  commentaries and is never news. Its title and slug stay taken, so that a
+  link kept to it never leads to somebody else's words
+  (`start_commentary.feature`). Whether the writer was forgotten is asked of
+  the accounts' read model (`accounts_by_email_address.feature`) when the
+  commentaries are looked for, and not kept here, so that no order a rebuild
+  takes the streams in can lose it.
 
   Background:
     Given the moment "2026-09-26T10:00:00.000Z"
@@ -179,10 +187,44 @@ Feature: Finding a tournament's commentaries without reading them
       And the title "Day one" is not among those taken
       And the slug "day-one" is not among those taken
 
+    Scenario: A forgotten writer's commentary's title stays taken
+      Given the commentary "Day one" is started on the tournament "Spring Open" by "account/123e4567-e89b-42d3-a456-426614174000"
+      And the account "account/123e4567-e89b-42d3-a456-426614174000" is forgotten
+      When the titles and slugs taken by the commentaries of "Spring Open" are looked for
+      Then the title "Day one" is among those taken
+
+    Scenario: A forgotten writer's commentary's slug stays taken
+      Given the commentary "Day one" is started on the tournament "Spring Open" by "account/123e4567-e89b-42d3-a456-426614174000"
+      And the account "account/123e4567-e89b-42d3-a456-426614174000" is forgotten
+      When the titles and slugs taken by the commentaries of "Spring Open" are looked for
+      Then the slug "day-one" is among those taken
+
     Scenario: Another tournament's commentaries' titles are not taken
       Given the commentary "Day one" is started on the tournament "Autumn Open"
       When the titles and slugs taken by the commentaries of "Spring Open" are looked for
       Then nothing is taken
+
+  Rule: A commentary whose writer has been forgotten is not found among the tournament's
+
+    Scenario: A forgotten writer's commentary is not found
+      Given the commentary "Day one" is started on the tournament "Spring Open" by "account/123e4567-e89b-42d3-a456-426614174000"
+      And the account "account/123e4567-e89b-42d3-a456-426614174000" is forgotten
+      When the commentaries of "Spring Open" are looked for
+      Then no commentaries are found
+
+    Scenario: Another writer's commentary is found beside a forgotten writer's
+      Given the commentary "Day one" is started on the tournament "Spring Open" by "account/123e4567-e89b-42d3-a456-426614174000"
+      And the commentary "Day two" is started on the tournament "Spring Open" by "account/9b2f6a4e-1d3c-4e5f-8a7b-6c5d4e3f2a1b"
+      And the account "account/123e4567-e89b-42d3-a456-426614174000" is forgotten
+      When the commentaries of "Spring Open" are looked for
+      Then the commentary "Day two" is found
+
+    Scenario: A forgetting is still counted after the commentaries are made again
+      Given the commentary "Day one" is started on the tournament "Spring Open" by "account/123e4567-e89b-42d3-a456-426614174000"
+      And the account "account/123e4567-e89b-42d3-a456-426614174000" is forgotten
+      When the read model is rebuilt from the events
+      And the commentaries of "Spring Open" are looked for
+      Then no commentaries are found
 
   Rule: A commentary is read with its comments, in the order they were written
 
