@@ -2,44 +2,21 @@
 // accounts and tournaments: correctings sent through the mediator the application's tournaments are
 // stood up in, of the game the scenario names, in the competition it names, in the tournament it
 // asks about, to the scores or the hoops and targets it typed, and to the players it names where it
-// names any, less any part it said to leave out. A game is named by who won and who lost it, as it
-// is kept. What is typed, the parts left out, the players a game is between, and the games the
-// competition has, are adding a game's, in support/adding_games.rs; the competition a request asks
-// about is found as correcting a competition finds it, in support/updating_competitions.rs; and
-// what the competition recorded before is counted as competition_requests.rs counts it. Included
-// by the steps of each feature that corrects a game.
+// names any, less any part it said to leave out. What is typed, the parts left out, the players a
+// request names, and the games the competition has, are adding a game's, in
+// support/adding_games.rs, and the game it names is game_requests.rs's; the competition a request
+// asks about is found as correcting a competition finds it, in support/updating_competitions.rs;
+// and what the competition recorded before is counted as competition_requests.rs counts it.
+// Included by the steps of each feature that corrects a game.
 use croquetscores_application::operations::competitions::add_game::GameRequest;
-use croquetscores_application::operations::competitions::competition_operations::told_of;
 use croquetscores_application::operations::competitions::correct_game::CorrectGame;
-use croquetscores_domain::tournaments::competition::{Competition, GameId};
-use cucumber::{given, then, when};
+use cucumber::{then, when};
 
 use crate::accounts::Accounts;
 use crate::adding_games::{Side, Typing, leave_out, scores_typed};
-
-// The game a scenario corrects: the one in which one player beat another, one the competition does
-// not have, or one written as the scenario wrote it.
-enum GameAsked<'a> {
-    Of(&'a str, &'a str),
-    NotHad,
-    Written(String),
-}
+use crate::game_requests::GameAsked;
 
 impl Accounts {
-    // The game `asked` of the competition `competition`, as its id is written. Where the tournament
-    // asked about is not kept, it is refused before the game is looked for, so any id will do.
-    async fn game_written(&self, competition: &str, asked: GameAsked<'_>) -> String {
-        match asked {
-            GameAsked::Written(written) => written,
-            GameAsked::Of(winner, loser) if self.tournament_is_kept().await => self
-                .game_kept(competition, winner, loser)
-                .await
-                .id()
-                .to_string(),
-            GameAsked::Of(..) | GameAsked::NotHad => GameId::mint().to_string(),
-        }
-    }
-
     // Sent with what the scenario typed, and the players it named where it named any, less what
     // it said to leave out, which is then forgotten so that the next correcting says its own.
     async fn correct_the_game(
@@ -109,37 +86,6 @@ impl Accounts {
             scores.0, scores.1
         );
     }
-}
-
-// Done before ------------------------------------------------------------------------------------
-
-// Built through the competition, as archiving a game would leave it, since archiving one is an
-// operation of its own; by the account named, at the scenario's moment.
-#[given(expr = "{string} has archived the game of {string} beating {string} in {string}")]
-async fn has_archived(
-    world: &mut Accounts,
-    address: String,
-    winner: String,
-    loser: String,
-    competition: String,
-) {
-    let by = world.account_id_for(&address);
-    let game = world.game_kept(&competition, &winner, &loser).await;
-    let id = world
-        .competition_called(&competition)
-        .await
-        .reference
-        .id()
-        .clone();
-    let told = told_of(&world.the_tournament().await, &id).expect("the tournament's competition");
-    let keeping = world.tournaments_keeping();
-    let events = keeping.stream_events(id.value()).await;
-    let mut kept = Competition::from_stream(id.clone(), &events).expect("a competition");
-    kept.archive_game(game.id(), &told, &by, world.moment())
-        .expect("archived");
-    keeping
-        .append(id.value(), events.len() as u64, &kept.hand_over())
-        .await;
 }
 
 // Correcting -------------------------------------------------------------------------------------

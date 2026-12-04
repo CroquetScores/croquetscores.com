@@ -85,6 +85,7 @@ use croquetscores_application::operations::commentaries::edit_comment::{
 use croquetscores_application::operations::competitions::add_game::{
     AddGameHandler, AddGameValidator,
 };
+use croquetscores_application::operations::competitions::archive_game::ArchiveGameHandler;
 use croquetscores_application::operations::competitions::change_carry_forward::{
     ChangeCarryForwardHandler, ChangeCarryForwardValidator,
 };
@@ -1600,6 +1601,13 @@ async fn the_applications_tournaments(world: &mut Accounts) {
         .expect("registered");
     mediator
         .handle_command(CorrectGameHandler::new(
+            Arc::clone(&with.tournaments),
+            Arc::clone(&with.accounts),
+            PostgresAccounts::competitions(postgres.projecting()),
+        ))
+        .expect("registered");
+    mediator
+        .handle_command(ArchiveGameHandler::new(
             Arc::clone(&with.tournaments),
             Arc::clone(&with.accounts),
             PostgresAccounts::competitions(postgres.projecting()),
