@@ -117,6 +117,11 @@ Feature: One of a tournament's manager's notes, for anybody to read
       When the public manager note "lunch" of the tournament at "2026/ac/spring-open" is asked for
       Then the manager note answered is called "Lunch moved"
 
+    Scenario: An edited note is still answered as found where it was
+      Given "organiser@example.com" has edited the manager note "Lunch" of "Spring Open" to "Lunch moved"
+      When the public manager note "lunch" of the tournament at "2026/ac/spring-open" is asked for
+      Then the manager note answered is found at "2026/ac/spring-open/notes/lunch"
+
   Rule: Only a note the tournament has is answered
 
     Scenario: A deleted note is refused
