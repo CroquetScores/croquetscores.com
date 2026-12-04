@@ -77,7 +77,7 @@ impl HeldTournaments {
 
     // The site's own id for the player numbered `number` in the list of the sport whose table is
     // `table` and whose id is kept in `column`.
-    async fn ranked_id(&mut self, table: &str, column: &str, number: i32) -> String {
+    pub(crate) async fn ranked_id(&mut self, table: &str, column: &str, number: i32) -> String {
         let standing = self.standing().await;
         let mut connection = standing
             .database

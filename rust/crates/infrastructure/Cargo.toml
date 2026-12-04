@@ -50,6 +50,11 @@ path = "../../../specs/rust/application/operations/world_rankings/world_ranking_
 harness = false
 
 [[test]]
+name = "file_email_sender"
+path = "../../../specs/rust/infrastructure/file_email_sender.steps.rs"
+harness = false
+
+[[test]]
 name = "file_world_ranking_countries"
 path = "../../../specs/rust/infrastructure/file_world_ranking_countries.steps.rs"
 harness = false
@@ -147,6 +152,11 @@ harness = false
 [[test]]
 name = "postgres_server_log"
 path = "../../../specs/rust/infrastructure/postgres_server_log.steps.rs"
+harness = false
+
+[[test]]
+name = "recaptcha_reader_check"
+path = "../../../specs/rust/infrastructure/recaptcha_reader_check.steps.rs"
 harness = false
 
 [[test]]
@@ -650,6 +660,11 @@ path = "../../../specs/rust/application/event_store.steps.rs"
 harness = false
 
 [[test]]
+name = "migrate"
+path = "../../../specs/rust/infrastructure/migrate.steps.rs"
+harness = false
+
+[[test]]
 name = "pool"
 path = "../../../specs/rust/infrastructure/pool.steps.rs"
 harness = false
@@ -698,7 +713,8 @@ hex = "0.4"
 jsonwebtoken = { version = "12", default-features = false, features = ["aws_lc_rs"] }
 # The mark of the site's key the account keys were kept with.
 hmac = "0.13"
-# Asking Have I Been Pwned and Google, over TLS. `form` is how Google is sent a code to exchange.
+# Asking Have I Been Pwned and Google, over TLS. `form` is how Google is sent a code to exchange
+# and a reCAPTCHA token to judge.
 reqwest = { version = "0.13", default-features = false, features = ["form", "rustls"] }
 serde_json = { version = "1", features = ["arbitrary_precision"] }
 # Asynchronous, as what waits on the database has to be, and on tokio, which is what a web server
@@ -711,7 +727,8 @@ sha2 = "0.11"
 sha1 = "0.11"
 # The lock that holds the one connection of the request being served, which is held across waits,
 # and the threads hashing a password is moved to, so that it does not hold up everything else.
-tokio = { version = "1", features = ["rt", "sync"] }
+# `fs` and `io-util` are for writing an email to a file without holding everything else up either.
+tokio = { version = "1", features = ["fs", "io-util", "rt", "sync"] }
 # The ids of queued emails, made afresh for each.
 uuid = { version = "1", features = ["v4"] }
 # A password taken as its reader meant it, however its accents were typed.

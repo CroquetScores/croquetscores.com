@@ -1,12 +1,15 @@
 // The steps of tournament_contents.feature, carried out against the read model over Postgres, with
 // the world of the tournaments read models, in infrastructure/support/held_tournaments.rs, and
-// steps of their own in infrastructure/support/kept_contents.rs. Not a harness of cargo's:
+// steps of their own in infrastructure/support/kept_contents.rs and
+// infrastructure/support/in_tournaments.rs. Not a harness of cargo's:
 // cucumber reads the feature and calls them, and there are no tests besides (AI.md section 1).
 #[path = "support/database.rs"]
 #[allow(dead_code)]
 mod database;
 #[path = "support/held_tournaments.rs"]
 mod held_tournaments;
+#[path = "support/in_tournaments.rs"]
+mod in_tournaments;
 #[path = "support/kept_contents.rs"]
 mod kept_contents;
 
