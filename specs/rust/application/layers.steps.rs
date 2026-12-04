@@ -1,8 +1,8 @@
-// The steps of layers.feature, which reads the application's specs as Rust reads them, a word at a
-// time, with what comments and messages say set aside: what it holds to is what they say, not what
-// they do, so there is nothing to run but the reading. In the application's crate, since it needs
-// nothing of any other. Not a harness of cargo's: cucumber reads the feature and calls these, and
-// there are no tests besides (AI.md section 1).
+// The steps of layers.feature, which reads the specs beneath the web tier as Rust reads them, a
+// word at a time, with what comments and messages say set aside: what it holds to is what they
+// say, not what they do, so there is nothing to run but the reading. In the application's crate,
+// since it needs nothing of any other. Not a harness of cargo's: cucumber reads the feature and
+// calls these, and there are no tests besides (AI.md section 1).
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -22,7 +22,13 @@ const THE_INFRASTRUCTURES_CRATES: [&str; 8] = [
     "sha2",
 ];
 
-// The application's specs, and the infrastructure's steps beside them.
+// The web tier's crate, which nothing beneath the web tier names.
+const THE_WEB_TIERS_CRATE: &str = "croquetscores_web";
+
+// The layers beneath the web tier, as their specs' folders are named.
+const THE_LAYERS_BENEATH_THE_WEB_TIER: [&str; 3] = ["domain", "application", "infrastructure"];
+
+// The specs of every layer, each in a folder of its own.
 fn specs() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../specs/rust")
 }
@@ -216,12 +222,16 @@ fn is_the_infrastructures(path: &str) -> bool {
     path.contains("infrastructure/")
 }
 
-// The names a file gives the infrastructure's crate, as `extern crate … as infra;` or
-// `use … as infra;` give it one.
-fn names_for_the_crate(read: &[Token]) -> Vec<String> {
+fn is_the_web_tiers(path: &str) -> bool {
+    path.contains("web-units/")
+}
+
+// The names a file gives `the_crate`, as `extern crate … as infra;` or `use … as infra;` give it
+// one.
+fn names_for_the_crate(read: &[Token], the_crate: &str) -> Vec<String> {
     let mut found = Vec::new();
     for at in 0..read.len() {
-        if is_name(read.get(at), THE_INFRASTRUCTURES_CRATES[0])
+        if is_name(read.get(at), the_crate)
             && is_name(read.get(at + 1), "as")
             && let Some(Token::Name(name)) = read.get(at + 2)
         {
@@ -338,9 +348,188 @@ fn the_infrastructures_names(runners: &[String]) -> Vec<String> {
                 .filter(|(path, _)| is_the_infrastructures(path))
                 .map(|(_, name)| name),
         );
-        names.extend(names_for_the_crate(&read));
+        names.extend(names_for_the_crate(&read, THE_INFRASTRUCTURES_CRATES[0]));
     }
     names
+}
+
+// Every file of the web tier's steps, its runners and what they share: a name for the web tier may
+// be given in any of them.
+fn the_web_tiers_files() -> Vec<String> {
+    every_file(&specs().join("web-units"), ".rs")
+        .iter()
+        .map(|path| fs::read_to_string(path).expect("a file of the web tier's steps"))
+        .collect()
+}
+
+// What a file of the steps beneath the web tier could know the web tier by.
+struct TheWebTiersNames {
+    // Its crate, by its own name and the names the web tier's files give it.
+    of_the_crate: Vec<String>,
+    // What the web tier's files have beside them: what they bring in from the crate by name, and
+    // the files of the web tier's steps they include. These mean the web tier only where a file
+    // reaches for them from beside itself, `crate::name` or `super::name`, since a layer beneath
+    // may well have something of its own by the same name, as each has a `config`. What a file
+    // of the web tier's brings in with a `*` is not among them, since only the crate says what
+    // that is.
+    beside_a_runner: Vec<String>,
+}
+
+// Whether a file a runner of the web tier's includes is one of a layer beneath, which it reaches
+// by going up out of its own folder.
+fn is_beneath_the_web_tier(path: &str) -> bool {
+    THE_LAYERS_BENEATH_THE_WEB_TIER
+        .iter()
+        .any(|layer| path.contains(&format!("../{layer}/")))
+}
+
+// The names a `use` of any of `crates` leaves beside the file that says it: the last of each path,
+// the name it is given with `as`, or the module a `self` stands for.
+fn brought_in_from(read: &[Token], crates: &[String]) -> Vec<String> {
+    let mut found = Vec::new();
+    let mut at = 0;
+    while at < read.len() {
+        let is_a_use = is_name(read.get(at), "use");
+        at += 1;
+        if !is_a_use {
+            continue;
+        }
+        // `use ::name` says the crate as `use name` does.
+        while is_mark(read.get(at), ':') {
+            at += 1;
+        }
+        if !matches!(read.get(at), Some(Token::Name(name)) if crates.contains(name)) {
+            continue;
+        }
+        // The module each `{` is inside, which a `self` in it stands for.
+        let mut modules: Vec<Option<&String>> = Vec::new();
+        let mut last_name = None;
+        while at < read.len() && !is_mark(read.get(at), ';') {
+            let ends = [';', ',', '}']
+                .iter()
+                .any(|mark| is_mark(read.get(at + 1), *mark));
+            match &read[at] {
+                Token::Mark('{') => modules.push(last_name),
+                Token::Mark('}') => {
+                    modules.pop();
+                }
+                Token::Name(name) if name == "self" && ends => {
+                    found.extend(modules.last().copied().flatten().cloned());
+                }
+                Token::Name(name) => {
+                    if ends {
+                        found.push(name.clone());
+                    }
+                    last_name = Some(name);
+                }
+                _ => {}
+            }
+            at += 1;
+        }
+    }
+    found
+}
+
+// The modules a file says are in files beside it, with no path given: `mod name;`.
+fn modules_beside(read: &[Token]) -> Vec<String> {
+    (0..read.len())
+        .filter(|at| is_name(read.get(*at), "mod") && is_mark(read.get(at + 2), ';'))
+        .filter_map(|at| match read.get(at + 1) {
+            Some(Token::Name(name)) => Some(name.clone()),
+            _ => None,
+        })
+        .collect()
+}
+
+fn the_web_tiers_names(files: &[String]) -> TheWebTiersNames {
+    let read: Vec<Vec<Token>> = files.iter().map(|file| tokens(file)).collect();
+    let mut of_the_crate = vec![THE_WEB_TIERS_CRATE.to_owned()];
+    for file in &read {
+        of_the_crate.extend(names_for_the_crate(file, THE_WEB_TIERS_CRATE));
+    }
+    let mut beside_a_runner = Vec::new();
+    for file in &read {
+        beside_a_runner.extend(brought_in_from(file, &of_the_crate));
+        beside_a_runner.extend(modules_beside(file));
+        beside_a_runner.extend(
+            included(file)
+                .into_iter()
+                .filter(|(path, _)| !is_beneath_the_web_tier(path))
+                .map(|(_, name)| name),
+        );
+    }
+    TheWebTiersNames {
+        of_the_crate,
+        beside_a_runner,
+    }
+}
+
+// Whether a file brings a file of the web tier's steps into itself whole, as `include!` does,
+// with the path said in one piece or put together from several.
+fn includes_the_web_tiers_whole(read: &[Token]) -> bool {
+    (0..read.len()).any(|at| {
+        if !(is_name(read.get(at), "include") && is_mark(read.get(at + 1), '!')) {
+            return false;
+        }
+        let mut depth = 0;
+        for token in &read[at + 2..] {
+            match token {
+                Token::Mark('(' | '[' | '{') => depth += 1,
+                Token::Mark(')' | ']' | '}') => {
+                    depth -= 1;
+                    if depth == 0 {
+                        break;
+                    }
+                }
+                Token::Words(path) if is_the_web_tiers(path) => return true,
+                _ => {}
+            }
+        }
+        false
+    })
+}
+
+// Whether a file reaches from beside itself for any of `names`: `crate::name` or `super::name`,
+// a name among several, `crate::{name, …}`, or everything there at once, `super::*`, with a name
+// then said bare.
+fn reaches_beside_itself_for(read: &[Token], names: &[String]) -> bool {
+    let named = |at: usize| matches!(read.get(at), Some(Token::Name(name)) if names.contains(name));
+    let mut everything = false;
+    for at in 0..read.len() {
+        if !((is_name(read.get(at), "crate") || is_name(read.get(at), "super"))
+            && a_path_goes_on(read, at))
+        {
+            continue;
+        }
+        let after = at + 3;
+        if named(after) {
+            return true;
+        }
+        everything = everything || is_mark(read.get(after), '*');
+        if !is_mark(read.get(after), '{') {
+            continue;
+        }
+        // The first name of each path in the group, which is the one beside the file.
+        let mut depth = 0;
+        for within in after..read.len() {
+            if is_mark(read.get(within), '{') {
+                depth += 1;
+            } else if is_mark(read.get(within), '}') {
+                depth -= 1;
+                if depth == 0 {
+                    break;
+                }
+            } else if depth == 1 {
+                let begins =
+                    is_mark(read.get(within - 1), '{') || is_mark(read.get(within - 1), ',');
+                if begins && named(within) {
+                    return true;
+                }
+                everything = everything || (begins && is_mark(read.get(within), '*'));
+            }
+        }
+    }
+    everything && (0..read.len()).any(named)
 }
 
 // What is named ---------------------------------------------------------------------------------
@@ -351,6 +540,16 @@ fn names_the_infrastructure(text: &str, names: &[String]) -> bool {
         .iter()
         .any(|(path, _)| is_the_infrastructures(path))
         || says_any_of(&read, names)
+}
+
+fn names_the_web_tier(text: &str, names: &TheWebTiersNames) -> bool {
+    let read = tokens(text);
+    included(&read)
+        .iter()
+        .any(|(path, _)| is_the_web_tiers(path))
+        || includes_the_web_tiers_whole(&read)
+        || says_any_of(&read, &names.of_the_crate)
+        || reaches_beside_itself_for(&read, &names.beside_a_runner)
 }
 
 fn a_runner_is_named(text: &str, names: &[String]) -> bool {
@@ -373,6 +572,8 @@ struct Layers {
     // The file a scenario checks, and the runners it said are beside it.
     given: Option<(Kind, String)>,
     runners: Vec<String>,
+    // The files of the web tier's steps a scenario said there are.
+    web_tiers_files: Vec<String>,
     named: Option<bool>,
     // The files that were named, where every file of a kind was checked.
     every_named: Option<Vec<PathBuf>>,
@@ -401,6 +602,16 @@ fn a_file_holding(world: &mut Layers, step: &Step) {
 #[given(expr = "a file of the application's steps saying {string}")]
 fn a_file_saying(world: &mut Layers, said: String) {
     world.give(Kind::Steps, said);
+}
+
+#[given(expr = "a runner of the web tier's saying {string}")]
+fn a_runner_of_the_web_tiers_saying(world: &mut Layers, said: String) {
+    world.web_tiers_files.push(said);
+}
+
+#[given(expr = "a runner of the web tier's holding")]
+fn a_runner_of_the_web_tiers_holding(world: &mut Layers, step: &Step) {
+    world.web_tiers_files.push(docstring(step));
 }
 
 #[given(expr = "a runner of the application's holding")]
@@ -447,6 +658,31 @@ fn every_runner_is_checked(world: &mut Layers) {
         runners
             .into_iter()
             .filter(|path| a_runner_is_named(&fs::read_to_string(path).expect("a runner"), &names))
+            .collect(),
+    );
+}
+
+#[when(expr = "it is checked for the web tier")]
+fn it_is_checked_for_the_web_tier(world: &mut Layers) {
+    let (_, text) = world.given.clone().expect("Nothing was given to check.");
+    let names = the_web_tiers_names(&world.web_tiers_files);
+    world.named = Some(names_the_web_tier(&text, &names));
+}
+
+#[when(expr = "every file of the {word} steps is checked for the web tier")]
+fn every_file_of_a_layer_is_checked_for_the_web_tier(world: &mut Layers, layers: String) {
+    let layer = layers.trim_end_matches("'s");
+    assert!(
+        THE_LAYERS_BENEATH_THE_WEB_TIER.contains(&layer),
+        "{layer} is not a layer beneath the web tier."
+    );
+    let names = the_web_tiers_names(&the_web_tiers_files());
+    let files = every_file(&specs().join(layer), ".rs");
+    assert!(!files.is_empty(), "There was nothing to check.");
+    world.every_named = Some(
+        files
+            .into_iter()
+            .filter(|path| names_the_web_tier(&fs::read_to_string(path).expect("a file"), &names))
             .collect(),
     );
 }

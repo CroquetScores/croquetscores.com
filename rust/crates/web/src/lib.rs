@@ -1,0 +1,5 @@
+//! The web tier of the site: what a reader is shown, and what is made of what a reader sends.
+//! The outermost layer, so nothing of the domain, the application or the infrastructure names
+//! anything here.
+
+pub mod handicap_shown;
