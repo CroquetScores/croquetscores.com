@@ -710,11 +710,12 @@ impl HeldTournaments {
     }
 }
 
-// The kinds of competition a game can be added to besides a block, each match the best of 1: a
-// knockout of two places; a losers knockout taking the losers of the first round of a knockout of
-// four places made for it, which is two places; a Swiss; and a test between two teams made for it,
-// each known by the short name the test's name says, in a tournament changed to be played by
-// teams, since no other has a test.
+// The kinds of competition a game can be added to besides a block, each match the best of 1. A
+// knockout has two places and a losers knockout takes the losers of the first round of a knockout
+// of four made for it, which is two places as well, so that the two players a game is between are
+// drawn to meet; either takes the one game. A test is between two teams made for it, each known
+// by the short name the test's name says, in a tournament played by teams, since no other has a
+// test.
 #[given(regex = r#"^the (knockout|losers knockout|Swiss|test) "([^"]*)" is added to "([^"]*)"$"#)]
 async fn competition_of_kind_added(
     world: &mut HeldTournaments,
@@ -722,52 +723,39 @@ async fn competition_of_kind_added(
     name: String,
     tournament: String,
 ) {
-    if kind == "test" {
-        world.played_by_teams(&tournament).await;
-    }
-    let id = world.competition_remembered(&name, &tournament);
-    world
-        .done_to(&tournament, |each, by, at| {
-            let called = |name: &str| CompetitionName::from(name).expect("a name");
-            let one = BestOf::from(1.0).expect("a best of");
-            match kind.as_str() {
-                "knockout" => {
-                    let draw = KnockoutDraw::from(2.0, &[1.0]).expect("a draw");
-                    each.add_knockout(&id, &called(&name), &draw, None, by, at)
-                }
-                "losers knockout" => {
+    match kind.as_str() {
+        "knockout" => {
+            world
+                .competition_added(&tournament, &name, "knockout", false)
+                .await;
+        }
+        "Swiss" => {
+            world
+                .competition_added(&tournament, &name, "swiss", false)
+                .await;
+        }
+        "losers knockout" => {
+            let id = world.competition_remembered(&name, &tournament);
+            world
+                .done_to(&tournament, |each, by, at| {
+                    let called = |name: &str| CompetitionName::from(name).expect("a name");
                     let source = CompetitionId::mint();
                     let draw = KnockoutDraw::from(4.0, &[1.0, 1.0]).expect("a draw");
                     let source_called = called(&format!("{name} source"));
                     each.add_knockout(&source, &source_called, &draw, None, by, at)?;
                     each.add_losers_knockout(&id, &called(&name), &source, 0.0, None, by, at)
-                }
-                "Swiss" => each.add_swiss(&id, &called(&name), one, None, by, at),
-                _ => {
-                    let teams = [TeamId::mint(), TeamId::mint()];
-                    for (team, short_name) in teams.iter().zip(name.split(" v ")) {
-                        let details = TeamDetails {
-                            name: short_name,
-                            short_name,
-                            flag: None,
-                        };
-                        each.add_team(team, &details, by, at)?;
-                    }
-                    let details = TestDetails {
-                        first_team: &teams[0],
-                        second_team: &teams[1],
-                        starts: each.starts(),
-                        finishes: each.finishes(),
-                        expected_matches: ExpectedMatches::from(10.0).expect("matches"),
-                        best_of: one,
-                        group: None,
-                        rules: None,
-                    };
-                    each.add_test(&id, &details, by, at)
-                }
+                })
+                .await;
+        }
+        _ => {
+            if !world.the_tournament(&tournament).format().is_team_format() {
+                world.played_by_teams(&tournament).await;
             }
-        })
-        .await;
+            let short_names: Vec<&str> = name.split(" v ").collect();
+            let teams = [short_names[0], short_names[1]].map(|each| (each, each));
+            test_between(world, &name, &tournament, teams).await;
+        }
+    }
 }
 
 // How the two who play a game added come to be in its competition.
@@ -803,7 +791,7 @@ fn playing_in(tournament: &Tournament, id: &CompetitionId) -> Playing {
 }
 
 // Between two players made for the game and put in the competition when it is added, so that no
-// game is ever refused for a match already decided. Who won, and by how much, is not what these
+// game of a block, a Swiss or a test is ever refused for a match already decided. Who won, and by how much, is not what these
 // scenarios are about. The players are put there at the usual moment and only the game at `at`, so
 // that the game is what says when the competition last changed.
 #[given(expr = "a game is added to {string} of {string} at {string}")]
@@ -815,15 +803,19 @@ async fn a_game_added_at(
 ) {
     let id = world.the_competition_id(&competition, &tournament);
     let playing = playing_in(&world.the_tournament(&tournament), &id);
-    let first = world.games.players.len() + 1;
+    // Named by how many games were added before it, so that no two players share a name.
+    let first = world.games.games.len() * 2 + 1;
     let names = [first, first + 1].map(|each| format!("Player {each}"));
     let players = [TournamentPlayerId::mint(), TournamentPlayerId::mint()];
     let team_players = [TeamPlayerId::mint(), TeamPlayerId::mint()];
-    for (player, name) in players.iter().zip(&names) {
-        world
-            .games
-            .players
-            .push((format!("{name} of {tournament}"), player.clone()));
+    // Remembered where they are the tournament's own, which a test's are not.
+    if !matches!(playing, Playing::Teams(_)) {
+        for (player, name) in players.iter().zip(&names) {
+            world
+                .games
+                .players
+                .push((format!("{name} of {tournament}"), player.clone()));
+        }
     }
     world
         .done_to(&tournament, |each, by, at| {
@@ -1013,22 +1005,37 @@ async fn game_added_held_last_changed_at(
 // matches, each the best of 1, played on the tournament's days.
 #[given(expr = "a test between {string} and {string} is made in {string}")]
 async fn test_made(world: &mut HeldTournaments, first: String, second: String, tournament: String) {
-    let id = world.competition_remembered(THE_TEST, &tournament);
-    let teams = [TeamId::mint(), TeamId::mint()];
+    let short_names = [&first, &second].map(|name| name.chars().take(3).collect::<String>());
+    let teams = [
+        (first.as_str(), short_names[0].as_str()),
+        (second.as_str(), short_names[1].as_str()),
+    ];
+    test_between(world, THE_TEST, &tournament, teams).await;
+}
+
+// A test remembered as `name`, between two teams made for it, each with its name and its short
+// name, expected to have 10 matches, each the best of 1, played on the tournament's days.
+async fn test_between(
+    world: &mut HeldTournaments,
+    name: &str,
+    tournament: &str,
+    teams: [(&str, &str); 2],
+) {
+    let id = world.competition_remembered(name, tournament);
+    let ids = [TeamId::mint(), TeamId::mint()];
     world
-        .done_to(&tournament, |each, by, at| {
-            for (team, name) in teams.iter().zip([&first, &second]) {
-                let short_name: String = name.chars().take(3).collect();
+        .done_to(tournament, |each, by, at| {
+            for (team, (name, short_name)) in ids.iter().zip(teams) {
                 let details = TeamDetails {
                     name,
-                    short_name: &short_name,
+                    short_name,
                     flag: None,
                 };
                 each.add_team(team, &details, by, at)?;
             }
             let details = TestDetails {
-                first_team: &teams[0],
-                second_team: &teams[1],
+                first_team: &ids[0],
+                second_team: &ids[1],
                 starts: each.starts(),
                 finishes: each.finishes(),
                 expected_matches: ExpectedMatches::from(10.0).expect("matches"),

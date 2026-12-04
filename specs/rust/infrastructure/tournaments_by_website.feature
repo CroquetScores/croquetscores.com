@@ -22,10 +22,16 @@ Feature: The tournaments of every website, asked across the sites
   The home page lists the tournaments about to start, which are those under
   way on a day or starting after it (`upcoming_tournaments.feature`), so the
   read model answers them too. It lists the tournaments a game has been added
-  to lately as well (`recent_results.feature`): each is found as played since
-  the moment its last game in use was added, restored or corrected, the most
-  lately played first and those played at the same moment by name. A game
-  archived, or in a competition that is, does not count.
+  to lately as well (`recent_results.feature`): a tournament is found as
+  played since a moment where a game in use in it last changed then or after,
+  the most lately played first and those played at the same moment by name. A
+  game has changed when an event about it was kept, as the rule of when each
+  last changed says below, so one restored or corrected counts from then. An
+  archived game counts for nothing, as it does everywhere games are counted,
+  and nor do the games of an archived competition, since what is archived is
+  set aside. How long ago is lately is the application's to say: the read
+  model is asked for the tournaments with a game changed since a moment, and
+  answers exactly that.
 
   The tournaments are held once for every list of them
   (`tournaments.feature`), and are put together when asked.
@@ -42,7 +48,8 @@ Feature: The tournaments of every website, asked across the sites
   The projection is safe to run twice, as rebuilding the read model does.
 
   Where a scenario names no website, the tournament is on croquetscores.com,
-  is for the sport "ac", is played in the region "vic" of the country "au".
+  is for the sport "ac", is played in the region "vic" of the country "au",
+  and is looked for there.
 
   Background:
     Given the tournaments by website read model
@@ -169,12 +176,12 @@ Feature: The tournaments of every website, asked across the sites
       Then "Spring Open" is found
 
       Examples:
-        | kind     | competition |
-        | block    | Block A     |
-        | knockout | Main Event  |
-        | losers knockout | Plate |
-        | Swiss    | Swiss Event |
-        | test     | AUS v ENG   |
+        | kind            | competition |
+        | block           | Block A     |
+        | knockout        | Main Event  |
+        | losers knockout | Plate       |
+        | Swiss           | Swiss Event |
+        | test            | AUS v ENG   |
 
   Rule: Only games in use count
 
@@ -221,7 +228,7 @@ Feature: The tournaments of every website, asked across the sites
       And "Spring Open" is created by the account for "organiser@example.com"
       And the block "Block A" is added to "Spring Open"
       And a game is added to "Block A" of "Spring Open" at "2026-09-30T10:00:00Z"
-      And the competition "Block A" of "Spring Open" is archived
+      And "Spring Open" has its competition "Block A" archived
       When the tournaments played since "2026-09-25T10:00:00Z" are looked for
       Then "Spring Open" is not found
 
@@ -230,8 +237,8 @@ Feature: The tournaments of every website, asked across the sites
       And "Spring Open" is created by the account for "organiser@example.com"
       And the block "Block A" is added to "Spring Open"
       And a game is added to "Block A" of "Spring Open" at "2026-09-30T10:00:00Z"
-      And the competition "Block A" of "Spring Open" is archived
-      And the competition "Block A" of "Spring Open" is restored
+      And "Spring Open" has its competition "Block A" archived
+      And "Spring Open" has its competition "Block A" restored
       When the tournaments played since "2026-09-25T10:00:00Z" are looked for
       Then "Spring Open" is found
 
@@ -562,7 +569,7 @@ Feature: The tournaments of every website, asked across the sites
       When the tournaments starting from "2026-10-02" to "2026-12-01" are looked for
       Then "Spring Open" is found
 
-  Rule: What is found of a tournament starting is what it is now
+  Rule: What is found of a tournament is what it is now
 
     Scenario: The tournament's start is found
       Given a tournament "Spring Open" to start on "2026-10-10"
@@ -620,8 +627,8 @@ Feature: The tournaments of every website, asked across the sites
       And "Spring Open" is created by the account for "organiser@example.com"
       And the block "Block A" is added to "Spring Open"
       And a game is added to "Block A" of "Spring Open" at "2026-09-30T10:00:00Z"
-      When "Spring Open" is renamed "Autumn Open"
-      And the tournaments played since "2026-09-25T10:00:00Z" are looked for
+      And "Spring Open" is renamed "Autumn Open"
+      When the tournaments played since "2026-09-25T10:00:00Z" are looked for
       Then "Autumn Open" is held as last played at "2026-09-30T10:00:00Z"
 
   Rule: Whether a tournament is national or international is held

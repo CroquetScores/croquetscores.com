@@ -312,6 +312,8 @@ pub struct HeldTournaments {
     // Whether it is a list of tournaments, every website's or one website's, that was last looked
     // for, and not the tables' rows that were last read back.
     pub looked_for_a_list: bool,
+    // The website those played were last looked for on, where a scenario named one.
+    played_on: Option<String>,
     // Whether what is in each tournament is kept too, which only the features about it stand up.
     pub keeping_contents: bool,
     // Whether the names a search finds are kept too, which only the features about them stand up.
@@ -982,21 +984,10 @@ async fn is_played_by_teams(world: &mut HeldTournaments, name: String) {
 
 impl HeldTournaments {
     // The tournament `name` updated to be played by teams, which is where it can have a test.
-    #[allow(dead_code)]
     pub async fn played_by_teams(&mut self, name: &str) {
         self.updated(name, AT, |to_be| to_be.format = "Teams".to_owned())
             .await;
     }
-}
-
-#[given(expr = "the competition {string} of {string} is archived")]
-async fn the_competition_is_archived(world: &mut HeldTournaments, name: String, called: String) {
-    world.competition_archived(&called, &name, None).await;
-}
-
-#[given(expr = "the competition {string} of {string} is restored")]
-async fn the_competition_is_restored(world: &mut HeldTournaments, name: String, called: String) {
-    world.competition_restored(&called, &name).await;
 }
 
 #[given(expr = "{string} is archived")]
@@ -1731,18 +1722,11 @@ async fn underway_or_starting_looked_for(
     world.listed = listed;
 }
 
-// Those of croquetscores.com with a game changed at `since` or after, narrowed by the filter the
-// scenario chose, made as the application makes it.
+// Those with a game changed at `since` or after, narrowed by the filter the scenario chose, made
+// as the application makes it: of the website the scenario last named, and of croquetscores.com
+// where it has named none.
 async fn played_since(world: &mut HeldTournaments, since: i64) -> Vec<TournamentOfWebsite> {
-    played_on_since(world, "croquetscores.com", since).await
-}
-
-// The same of the website `website`.
-async fn played_on_since(
-    world: &mut HeldTournaments,
-    website: &str,
-    since: i64,
-) -> Vec<TournamentOfWebsite> {
+    let website = world.played_on.as_deref().unwrap_or("croquetscores.com");
     let website = Website::from(website).expect("a website");
     let filter = filter_for(website, &world.filter_chosen, "NoSuchCountry").expect("a filter");
     let since = ReadOnlyDate::from_millis(since).expect("a moment");
@@ -1764,7 +1748,8 @@ async fn played_since_looked_for(world: &mut HeldTournaments, since: String) {
 
 #[when(expr = "the tournaments played on {string} since {string} are looked for")]
 async fn played_on_since_looked_for(world: &mut HeldTournaments, website: String, since: String) {
-    let listed = played_on_since(world, &website, millis_of(&since)).await;
+    world.played_on = Some(website);
+    let listed = played_since(world, millis_of(&since)).await;
     world.looked_for_a_list = true;
     world.listed = listed;
 }
