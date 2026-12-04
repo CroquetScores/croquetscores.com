@@ -849,7 +849,14 @@ sha1 = "0.11"
 # The lock that holds the one connection of the request being served, which is held across waits,
 # and the threads hashing a password is moved to, so that it does not hold up everything else.
 # `fs` and `io-util` are for writing an email to a file without holding everything else up either.
-tokio = { version = "1", features = ["fs", "io-util", "rt", "sync"] }
+# `time` is for keeping the log's lines a second after the first of them is written.
+tokio = { version = "1", features = ["fs", "io-util", "rt", "sync", "time"] }
+# The server's logger, which is what the database driver already writes to.
+# Only the macros a line is logged with, and no attributes.
+tracing = { version = "0.1", default-features = false, features = ["std"] }
+# What hands each thing logged to whatever writes it as a line. Nothing of its own formatting,
+# since a line is written here as the TypeScript site's logger writes one.
+tracing-subscriber = { version = "0.3", default-features = false, features = ["registry", "std"] }
 # The ids of queued emails, made afresh for each.
 uuid = { version = "1", features = ["v4"] }
 # A password taken as its reader meant it, however its accents were typed.
@@ -862,6 +869,10 @@ url = "2"
 aws-lc-rs = { version = "1", features = ["ring-io"] }
 cucumber = "0.23.0"
 tokio = { version = "1", features = ["macros", "rt-multi-thread", "time"] }
+# Logging as the server does, in the scenarios of the log's writing: the macros a line is written
+# with, and what hands them to the logger for the length of a step.
+tracing = { version = "0.1", default-features = false, features = ["std"] }
+tracing-subscriber = { version = "0.3", default-features = false, features = ["registry", "std"] }
 
 [[test]]
 name = "ask_for_emergency_access"
