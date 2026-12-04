@@ -20,14 +20,15 @@ use crate::command_validator::CommandValidator;
 use crate::event_store::EventStore;
 use crate::failure::Failure;
 use crate::operations::competitions::advantage_scores::{
-    ScoresAsked, given, names_hoops_or_targets, read_typed, scores_of_request,
+    ScoresAsked, Typed, given, names_hoops_or_targets, read_typed, scores_of_request,
 };
 use crate::operations::competitions::competition_operations::{
     CompetitionAskedAbout, competition_managed_or_scored_by, game_player_written,
     keep_losers_knockouts_in_step,
 };
 
-/// What a game to be added says, as it was chosen and typed.
+/// What a game says as it was chosen and typed: one to be added, or what a correction is to leave
+/// one as, where a player not given is the game's own.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct GameRequest {
     /// The winner, as their id in the competition is written, or, in a test, their id in their
@@ -90,78 +91,99 @@ impl Command for AddGame {
 /// field it reads, so that a form can say each beside its own field: each part is given, each score
 /// begins with a digit, and the winner and the loser are two players. A request that names any of
 /// the hoops and targets is for an Advantage game, and is asked for all four in place of the scores;
-/// whether the competition is one is for the tournament to say, once it has. Adding a game and
-/// correcting one ask the same.
+/// whether the competition is one is for the tournament to say, once it has.
 #[must_use]
 pub fn broken_by_game(game: &GameRequest) -> Vec<BrokenRule> {
     let mut broken = Vec::new();
-    let mut breaks = |code: &'static str, field: &'static str| {
-        broken.push(BrokenRule {
-            code,
-            fields: vec![field.into()],
-        });
-    };
     let for_an_advantage_game = names_hoops_or_targets(&game.scores);
-    let scores = &game.scores;
-    let sides = [
-        (
-            &game.winner,
-            ("Game.WinnerMissing", "winner"),
-            (
+    let players = [
+        (&game.winner, "Game.WinnerMissing", "winner"),
+        (&game.loser, "Game.LoserMissing", "loser"),
+    ];
+    for ((player, missing, field), side) in players.into_iter().zip(sides_typed(&game.scores)) {
+        if !given(player.as_deref()) {
+            broken.push(BrokenRule {
+                code: missing,
+                fields: vec![field.into()],
+            });
+        }
+        broken.extend(broken_by_side(for_an_advantage_game, &side));
+    }
+    if given(game.winner.as_deref()) && game.winner == game.loser {
+        broken.push(BrokenRule {
+            code: "Game.SamePlayer",
+            fields: vec!["loser".into()],
+        });
+    }
+    broken
+}
+
+// What a side typed, each part with the rule it breaks where it is missing and the field it is
+// read from.
+pub(crate) struct SideTyped<'a> {
+    score: (&'a Option<String>, &'static str, &'static str),
+    hoops: (&'a Option<Typed>, &'static str, &'static str),
+    target: (&'a Option<Typed>, &'static str, &'static str),
+}
+
+// The winner's side, then the loser's.
+pub(crate) fn sides_typed(scores: &ScoresAsked) -> [SideTyped<'_>; 2] {
+    [
+        SideTyped {
+            score: (
                 &scores.winner_score,
                 "Game.WinnerScoreMissing",
                 "winnerScore",
             ),
-            (
+            hoops: (
                 &scores.winner_hoops,
                 "Game.WinnerHoopsMissing",
                 "winnerHoops",
             ),
-            (
+            target: (
                 &scores.winner_target,
                 "Game.WinnerTargetMissing",
                 "winnerTarget",
             ),
-        ),
-        (
-            &game.loser,
-            ("Game.LoserMissing", "loser"),
-            (&scores.loser_score, "Game.LoserScoreMissing", "loserScore"),
-            (&scores.loser_hoops, "Game.LoserHoopsMissing", "loserHoops"),
-            (
+        },
+        SideTyped {
+            score: (&scores.loser_score, "Game.LoserScoreMissing", "loserScore"),
+            hoops: (&scores.loser_hoops, "Game.LoserHoopsMissing", "loserHoops"),
+            target: (
                 &scores.loser_target,
                 "Game.LoserTargetMissing",
                 "loserTarget",
             ),
-        ),
-    ];
-    for (player, (player_missing, player_field), score, hoops, target) in sides {
-        if !given(player.as_deref()) {
-            breaks(player_missing, player_field);
-        }
-        if for_an_advantage_game {
-            for (typed, missing, field) in [hoops, target] {
-                if read_typed(typed.as_ref()).count.is_none() {
-                    breaks(missing, field);
-                }
-            }
-            continue;
-        }
-        let (typed, missing, field) = score;
-        match typed.as_deref() {
-            Some(typed) if given(Some(typed)) => {
-                // Whatever it goes on to say, a score begins with its number of points.
-                if !trim(typed).starts_with(|first: char| first.is_ascii_digit()) {
-                    breaks("Score.NoPoints", field);
-                }
-            }
-            _ => breaks(missing, field),
-        }
+        },
+    ]
+}
+
+// The rules one side's scores break on the way in, whether a game is added or corrected: its hoops
+// and target, for an Advantage game, or else its score, which must begin with a digit.
+pub(crate) fn broken_by_side(for_an_advantage_game: bool, side: &SideTyped<'_>) -> Vec<BrokenRule> {
+    let rule = |code: &'static str, field: &'static str| BrokenRule {
+        code,
+        fields: vec![field.into()],
+    };
+    if for_an_advantage_game {
+        return [side.hoops, side.target]
+            .into_iter()
+            .filter(|(typed, _, _)| read_typed(typed.as_ref()).count.is_none())
+            .map(|(_, missing, field)| rule(missing, field))
+            .collect();
     }
-    if given(game.winner.as_deref()) && game.winner == game.loser {
-        breaks("Game.SamePlayer", "loser");
+    let (typed, missing, field) = side.score;
+    match typed.as_deref() {
+        Some(typed) if given(Some(typed)) => {
+            // Whatever it goes on to say, a score begins with its number of points.
+            if trim(typed).starts_with(|first: char| first.is_ascii_digit()) {
+                Vec::new()
+            } else {
+                vec![rule("Score.NoPoints", field)]
+            }
+        }
+        _ => vec![rule(missing, field)],
     }
-    broken
 }
 
 /// Asked on the way in: what a game must be that needs nothing of the tournament
