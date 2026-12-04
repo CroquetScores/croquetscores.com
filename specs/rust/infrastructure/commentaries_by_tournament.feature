@@ -36,8 +36,16 @@ Feature: Finding a tournament's commentaries without reading them
   that every link to it still finds it. It is taken as it is now, and the
   commentary whose title is being changed can ask for the others' alone.
 
-  The commentaries a writer's forgetting hides are not found here yet, nor is
-  a rebuild: neither is asked of the Rust port so far.
+  A rebuild takes the streams in no order but each stream's own, since the
+  store keeps no order between them. A title can pass from one commentary to
+  another, given up by the first and taken by the second, and no two hold it
+  at once; so a rebuild sets each commentary as its whole stream leaves it,
+  rather than as each event comes, which could give the title to the second
+  while the first still held it. Rebuilt, every commentary and comment is as
+  projecting left it.
+
+  The commentaries a writer's forgetting hides are not found here yet: it is
+  not asked of the Rust port so far.
 
   Background:
     Given the moment "2026-09-26T10:00:00.000Z"
@@ -352,3 +360,85 @@ Feature: Finding a tournament's commentaries without reading them
       When every commentary's events are projected again
       And the commentaries of "Spring Open" are looked for
       Then the first commentary found is "Day one, morning"
+
+  Rule: A rebuild takes the streams in any order
+
+    Scenario: A title given up by one commentary and taken by another is rebuilt whichever comes first
+      Given the commentary "Day one" is started on the tournament "Spring Open"
+      And the title of "Day one" is changed to "Day 1"
+      And the commentary "Day one" is started again on the tournament "Spring Open", found at "day-one-01"
+      And the commentaries' streams are to be rebuilt the latest started first
+      When the read model is rebuilt from the events
+      Then it is rebuilt without failing
+
+    Scenario: A title given up by one commentary and taken by another is found where it went
+      Given the commentary "Day one" is started on the tournament "Spring Open"
+      And the title of "Day one" is changed to "Day 1"
+      And the commentary "Day one" is started again on the tournament "Spring Open", found at "day-one-01"
+      And the commentaries' streams are to be rebuilt the latest started first
+      When the read model is rebuilt from the events
+      And the commentaries of "Spring Open" are looked for
+      Then the commentary "Day one" found is at "day-one-01"
+
+    Scenario: A title given up is found as it was changed to once the read model is rebuilt
+      Given the commentary "Day one" is started on the tournament "Spring Open"
+      And the title of "Day one" is changed to "Day 1"
+      And the commentary "Day one" is started again on the tournament "Spring Open", found at "day-one-01"
+      And the commentaries' streams are to be rebuilt the latest started first
+      When the read model is rebuilt from the events
+      And the commentaries of "Spring Open" are looked for
+      Then the commentary "Day 1" found is at "day-one"
+
+  Rule: A rebuild reads every commentary as it is now
+
+    Scenario: The comments are read as they were written once the read model is rebuilt
+      Given the commentary "Day one" is started on the tournament "Spring Open"
+      And the comment "Sam is two hoops up" is added to "Day one"
+      And the comment "Alex has levelled it" is added to "Day one"
+      And the comment "Sam is two hoops up" in "Day one" is edited to "Sam is three hoops up"
+      And the comment "Alex has levelled it" in "Day one" is deleted
+      When the read model is rebuilt from the events
+      And the commentary of "Spring Open" at "day-one" is read
+      Then 1 comment is read
+      And the first comment read says "Sam is three hoops up"
+
+    Scenario: A comment edited is read with when it was edited once the read model is rebuilt
+      Given the commentary "Day one" is started on the tournament "Spring Open"
+      And the comment "Sam is two hoops up" is added to "Day one"
+      And the moment "2026-09-26T12:00:00.000Z"
+      And the comment "Sam is two hoops up" in "Day one" is edited to "Sam is three hoops up"
+      When the read model is rebuilt from the events
+      And the commentary of "Spring Open" at "day-one" is read
+      Then the first comment read was last edited at "2026-09-26T12:00:00.000Z"
+
+    Scenario: A commentary is found with when it last changed once the read model is rebuilt
+      Given the commentary "Day one" is started on the tournament "Spring Open"
+      And the moment "2026-09-26T11:00:00.000Z"
+      And the comment "Sam is two hoops up" is added to "Day one"
+      And the moment "2026-09-26T12:00:00.000Z"
+      And the comment "Sam is two hoops up" in "Day one" is deleted
+      When the read model is rebuilt from the events
+      And the commentaries of "Spring Open" are looked for
+      Then the commentary "Day one" found last changed at "2026-09-26T11:00:00.000Z"
+
+    Scenario: A commentary is found with the title it was changed to once the read model is rebuilt
+      Given the commentary "Day one" is started on the tournament "Spring Open"
+      And the title of "Day one" is changed to "Day one, morning"
+      When the read model is rebuilt from the events
+      And the commentaries of "Spring Open" are looked for
+      Then the first commentary found is "Day one, morning"
+
+    Scenario: A commentary is found with when it was started once the read model is rebuilt
+      Given the commentary "Day one" is started on the tournament "Spring Open"
+      And the moment "2026-09-27T10:00:00.000Z"
+      And the commentary "Day two" is started on the tournament "Spring Open"
+      When the read model is rebuilt from the events
+      And the commentaries of "Spring Open" are looked for
+      Then the first commentary found is "Day two"
+      And the second commentary found is "Day one"
+
+    Scenario: A commentary already there is rebuilt without failing
+      Given the commentary "Day one" is started on the tournament "Spring Open"
+      And the comment "Sam is two hoops up" is added to "Day one"
+      When the read model is rebuilt from the events
+      Then it is rebuilt without failing

@@ -39,6 +39,11 @@ pub struct Commentaries {
     started: Vec<(String, CommentaryId, Vec<Event>)>,
     // Every comment added, by what it first said.
     comments: Vec<(String, CommentId)>,
+    // Whether a rebuild takes the commentaries' streams the latest started first.
+    latest_first: bool,
+    // What the last rebuild failed with, kept for the step that asks, since a scenario can be
+    // about whether it failed.
+    rebuild_failed: Option<String>,
     // What the last looking for answered.
     found: Vec<CommentaryListed>,
     taken: Option<CommentariesTaken>,
@@ -53,6 +58,7 @@ impl std::fmt::Debug for Commentaries {
             .field("found", &self.found)
             .field("taken", &self.taken)
             .field("read", &self.read)
+            .field("rebuild_failed", &self.rebuild_failed)
             .finish_non_exhaustive()
     }
 }
@@ -83,6 +89,12 @@ impl Commentaries {
         let id = TournamentId::mint();
         self.tournaments.push((name.to_owned(), id.clone()));
         id
+    }
+
+    // Nothing is asked of a read model whose rebuild failed, since what it answers would be what
+    // was there before, and a scenario would pass on it.
+    fn rebuilt_if_asked(&self) {
+        assert_eq!(self.rebuild_failed, None, "The rebuild failed.");
     }
 
     async fn project(&mut self, stream: String, first: u64, events: Vec<Event>) {
@@ -142,22 +154,39 @@ fn the_moment(world: &mut Commentaries, moment: String) {
 
 #[given(expr = "the commentary {string} is started on the tournament {string}")]
 async fn started(world: &mut Commentaries, title: String, name: String) {
-    let tournament = world.tournament_called(&name);
-    let event = Event::from_stored(
-        "commentary-started",
-        &json!({
-            "createdBy": WRITER,
-            "occurredAt": world.moment(),
-            "tournamentId": tournament.value(),
-            "title": title,
-            "slug": slug_of(&title),
-            "writer": WRITER,
-        }),
-    )
-    .expect("an event");
-    let id = CommentaryId::mint();
-    world.started.push((title, id.clone(), vec![event.clone()]));
-    world.project(id.value().to_owned(), 1, vec![event]).await;
+    let slug = slug_of(&title);
+    world.start(title, &name, slug).await;
+}
+
+// A second commentary with a title another had, found at a slug of its own, since the first keeps
+// the slug it was found at when its title changes.
+#[given(
+    expr = "the commentary {string} is started again on the tournament {string}, found at {string}"
+)]
+async fn started_again(world: &mut Commentaries, title: String, name: String, slug: String) {
+    world.start(title, &name, slug).await;
+}
+
+impl Commentaries {
+    // The commentary `title` started, found at `slug`, as the commentary named so where a step names it.
+    async fn start(&mut self, title: String, name: &str, slug: String) {
+        let tournament = self.tournament_called(name);
+        let event = Event::from_stored(
+            "commentary-started",
+            &json!({
+                "createdBy": WRITER,
+                "occurredAt": self.moment(),
+                "tournamentId": tournament.value(),
+                "title": title,
+                "slug": slug,
+                "writer": WRITER,
+            }),
+        )
+        .expect("an event");
+        let id = CommentaryId::mint();
+        self.started.push((title, id.clone(), vec![event.clone()]));
+        self.project(id.value().to_owned(), 1, vec![event]).await;
+    }
 }
 
 // Named by the title it was started with, as a scenario goes on naming it.
@@ -233,10 +262,47 @@ async fn projected_again(world: &mut Commentaries) {
     }
 }
 
+#[given(expr = "the commentaries' streams are to be rebuilt the latest started first")]
+fn latest_first(world: &mut Commentaries) {
+    world.latest_first = true;
+}
+
+// Emptied, then each stream in turn, as rebuilding the read models does, in one transaction.
+#[when(expr = "the read model is rebuilt from the events")]
+async fn rebuilt(world: &mut Commentaries) {
+    let mut streams: Vec<(CommentaryId, Vec<Event>)> = world
+        .started
+        .iter()
+        .map(|(_, id, events)| (id.clone(), events.clone()))
+        .collect();
+    if world.latest_first {
+        streams.reverse();
+    }
+    let standing = world.standing().await;
+    let read_model = Arc::clone(&standing.read_model);
+    let outcome = standing
+        .unit_of_work
+        .in_transaction(|| async {
+            read_model.clear().await?;
+            for (id, events) in &streams {
+                read_model.rebuild_from_stream(id.value(), events).await?;
+            }
+            Ok(())
+        })
+        .await;
+    world.rebuild_failed = outcome.err().map(|failure| failure.to_string());
+}
+
+#[then(expr = "it is rebuilt without failing")]
+fn rebuilt_without_failing(world: &mut Commentaries) {
+    world.rebuilt_if_asked();
+}
+
 // What it answers -------------------------------------------------------------------------------
 
 #[when(expr = "the commentaries of {string} are looked for")]
 async fn looked_for(world: &mut Commentaries, name: String) {
+    world.rebuilt_if_asked();
     let tournament = world.tournament_called(&name);
     let standing = world.standing().await;
     let read_model = Arc::clone(&standing.read_model);
@@ -268,6 +334,7 @@ async fn taken_looked_for_by(world: &mut Commentaries, name: String, title: Stri
 
 impl Commentaries {
     async fn look_for_taken(&mut self, name: &str, except: Option<CommentaryId>) {
+        self.rebuilt_if_asked();
         let tournament = self.tournament_called(name);
         let standing = self.standing().await;
         let read_model = Arc::clone(&standing.read_model);
@@ -397,6 +464,7 @@ fn nothing_taken(world: &mut Commentaries) {
 
 #[when(expr = "the commentary of {string} at {string} is read")]
 async fn read(world: &mut Commentaries, name: String, slug: String) {
+    world.rebuilt_if_asked();
     let tournament = world.tournament_called(&name);
     let standing = world.standing().await;
     let read_model = Arc::clone(&standing.read_model);
