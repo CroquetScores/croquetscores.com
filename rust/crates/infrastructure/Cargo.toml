@@ -625,6 +625,11 @@ path = "../../../specs/rust/application/operations/competitions/reverse_game_wit
 harness = false
 
 [[test]]
+name = "move_game"
+path = "../../../specs/rust/application/operations/competitions/move_game.steps.rs"
+harness = false
+
+[[test]]
 name = "teams_of_tournament"
 path = "../../../specs/rust/application/operations/tournaments/teams_of_tournament.steps.rs"
 harness = false
