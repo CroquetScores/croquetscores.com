@@ -92,6 +92,8 @@ use croquetscores_application::operations::competitions::enter_players::{
 use croquetscores_application::operations::competitions::move_competition_player::{
     MoveCompetitionPlayerHandler, MoveCompetitionPlayerValidator,
 };
+use croquetscores_application::operations::competitions::players_of_competition::PlayersOfCompetitionHandler;
+use croquetscores_application::operations::competitions::players_of_test::PlayersOfTestHandler;
 use croquetscores_application::operations::competitions::remove_player::RemovePlayerHandler;
 use croquetscores_application::operations::competitions::reverse_withdrawal::ReverseWithdrawalHandler;
 use croquetscores_application::operations::competitions::withdraw_player::WithdrawPlayerHandler;
@@ -1563,6 +1565,19 @@ async fn the_applications_tournaments(world: &mut Accounts) {
             Arc::clone(&with.tournaments),
             Arc::clone(&with.accounts),
             PostgresAccounts::competitions(postgres.projecting()),
+        ))
+        .expect("registered");
+    mediator
+        .handle_query(PlayersOfCompetitionHandler::new(
+            Arc::clone(&with.tournaments),
+            Arc::clone(&with.accounts),
+            PostgresAccounts::competitions(postgres.projecting()),
+        ))
+        .expect("registered");
+    mediator
+        .handle_query(PlayersOfTestHandler::new(
+            Arc::clone(&with.tournaments),
+            Arc::clone(&with.accounts),
         ))
         .expect("registered");
     mediator
