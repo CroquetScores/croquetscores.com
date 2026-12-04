@@ -825,7 +825,22 @@ async fn asked_which_team_players_played(world: &mut Accounts) {
         .team_players_who_have_played(tournament.id())
         .await
         .expect("an answer");
-    world.said(GamesSaid::Players(played));
+    world.said(GamesSaid::Players(
+        played.iter().map(ToString::to_string).collect(),
+    ));
+}
+
+#[when(expr = "the games are asked which players have played")]
+async fn asked_which_players_played(world: &mut Accounts) {
+    let tournament = world.the_tournament().await;
+    let played = world
+        .games()
+        .players_who_have_played(tournament.id())
+        .await
+        .expect("an answer");
+    world.said(GamesSaid::Players(
+        played.iter().map(ToString::to_string).collect(),
+    ));
 }
 
 // Each round of the draw the best of 1.
@@ -962,8 +977,8 @@ fn so_many(world: &mut Accounts, count: u64) {
 }
 
 impl Accounts {
-    // The players in teams the games named, where they named players.
-    fn players_named(&self) -> &std::collections::HashSet<TeamPlayerId> {
+    // The players the games named, where they named players, each as their id is written.
+    fn players_named(&self) -> &std::collections::HashSet<String> {
         match &self.tournaments.games_said {
             Some(GamesSaid::Players(named)) => named,
             said => panic!("The games named no players: they said {said:?}."),
@@ -1005,9 +1020,22 @@ fn name_nobody(world: &mut Accounts) {
     assert!(world.players_named().is_empty());
 }
 
+// The id of the player called `name`, as it is written: one of the tournament's own players, or
+// where it has none called that, a player of one of its teams.
+fn player_named(tournament: &Tournament, name: &str) -> String {
+    tournament
+        .players()
+        .into_iter()
+        .find(|player| player.name().as_str() == name)
+        .map_or_else(
+            || team_player_called(tournament, name).to_string(),
+            |player| player.id().to_string(),
+        )
+}
+
 #[then(expr = "they name {string}")]
 async fn names(world: &mut Accounts, name: String) {
-    let player = team_player_called(&world.the_tournament().await, &name);
+    let player = player_named(&world.the_tournament().await, &name);
     assert!(
         world.players_named().contains(&player),
         "{name} is not named."
@@ -1016,6 +1044,6 @@ async fn names(world: &mut Accounts, name: String) {
 
 #[then(expr = "they do not name {string}")]
 async fn do_not_name(world: &mut Accounts, name: String) {
-    let player = team_player_called(&world.the_tournament().await, &name);
+    let player = player_named(&world.the_tournament().await, &name);
     assert!(!world.players_named().contains(&player), "{name} is named.");
 }

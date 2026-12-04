@@ -277,9 +277,8 @@ pub struct TournamentSaid {
 pub enum GamesSaid {
     YesOrNo(bool),
     Count(u64),
-    Players(
-        std::collections::HashSet<croquetscores_domain::tournaments::team_player::TeamPlayerId>,
-    ),
+    // The players named, a tournament's or its teams', each as their id is written.
+    Players(std::collections::HashSet<String>),
     Rounds(Vec<u64>),
 }
 
@@ -472,6 +471,11 @@ pub struct Tournaments {
     // change, where the scenario said, and the player the last update was not refused for.
     pub team_player_update: TeamPlayerSaid,
     pub team_player_updated: Option<croquetscores_domain::tournaments::team_player::TeamPlayerId>,
+    // Listing a tournament's players', in support/listing_players.rs: what the last listing
+    // answered.
+    pub players_listed: Option<
+        Vec<croquetscores_application::operations::tournaments::players_of_tournament::ListedPlayer>,
+    >,
     // Listing team players', in support/listing_team_players.rs: what the last listing answered.
     pub team_players_listed: Option<
         Vec<croquetscores_application::operations::tournaments::players_of_team::ListedTeamPlayer>,
