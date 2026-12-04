@@ -176,6 +176,29 @@ impl HeldTournaments {
 
 #[given(expr = "the team {string} is added to {string} with the short name {string}")]
 async fn team_added(world: &mut HeldTournaments, name: String, tournament: String, short: String) {
+    add_the_team(world, name, tournament, short, None).await;
+}
+
+#[given(
+    expr = "the team {string} is added to {string} with the short name {string}, flying the flag {string}"
+)]
+async fn team_added_flying(
+    world: &mut HeldTournaments,
+    name: String,
+    tournament: String,
+    short: String,
+    flag: String,
+) {
+    add_the_team(world, name, tournament, short, Some(flag)).await;
+}
+
+async fn add_the_team(
+    world: &mut HeldTournaments,
+    name: String,
+    tournament: String,
+    short: String,
+    flag: Option<String>,
+) {
     let team = TeamMade {
         called: name.clone(),
         name,
@@ -189,7 +212,7 @@ async fn team_added(world: &mut HeldTournaments, name: String, tournament: Strin
             let details = TeamDetails {
                 name: &team.name,
                 short_name: &team.short_name,
-                flag: None,
+                flag: flag.as_deref(),
             };
             each.add_team(&team.id, &details, by, at)
         })

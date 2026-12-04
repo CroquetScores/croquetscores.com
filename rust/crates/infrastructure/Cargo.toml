@@ -430,6 +430,11 @@ path = "../../../specs/rust/application/operations/tournaments/public_swiss_of_t
 harness = false
 
 [[test]]
+name = "public_test_of_tournament"
+path = "../../../specs/rust/application/operations/tournaments/public_test_of_tournament.steps.rs"
+harness = false
+
+[[test]]
 name = "change_team_player_world_ranking_name"
 path = "../../../specs/rust/application/operations/tournaments/change_team_player_world_ranking_name.steps.rs"
 harness = false
