@@ -6,10 +6,12 @@
 // in application/support/moving_competition_players.rs; the way to move, where the scenario writes
 // it, is moving a team's, in moving_teams.rs; entering a player, and who a competition has and in
 // what order, are entering a player's, in entering_players.rs; and the competition a request asks
-// about is found as correcting one finds it, in updating_competitions.rs. Beside them are adding
-// blocks' in adding_blocks.rs, knockouts' in adding_knockouts.rs, and what every feature about
-// adding a competition shares, the rule broken among it, in adding_competitions.rs; adding players'
-// in adding_players.rs; archiving competitions' in archiving_competitions.rs, and tournaments' in
+// about is found as correcting one finds it, in updating_competitions.rs. The player named, and
+// whether the competition recorded anything more, are found as every request about a competition's
+// player finds them, in competition_requests.rs. Beside them are adding blocks' in
+// adding_blocks.rs, knockouts' in adding_knockouts.rs, and what every feature about adding a
+// competition shares, the rule broken among it, in adding_competitions.rs; adding players' in
+// adding_players.rs; archiving competitions' in archiving_competitions.rs, and tournaments' in
 // archiving_tournaments.rs; the tournament asked about, in team_requests.rs; the competition looked
 // at, the withdrawals and the games played, made through the domain, in asking_games.rs; and what
 // every feature about tournaments shares in application/support/tournaments.rs. Not a harness of
@@ -39,6 +41,9 @@ mod archiving_tournaments;
 #[path = "../../support/asking_games.rs"]
 #[allow(dead_code)]
 mod asking_games;
+#[path = "../../support/competition_requests.rs"]
+#[allow(dead_code)]
+mod competition_requests;
 #[path = "../../support/confirming.rs"]
 #[allow(dead_code)]
 mod confirming;
