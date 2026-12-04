@@ -18,6 +18,7 @@ pub mod competition_games;
 pub mod config;
 pub mod countries_of_lists;
 pub mod crypto_api_keys;
+pub mod database_access_cli;
 pub mod deploy_cli;
 pub mod event_registry;
 pub mod file_database_access;
