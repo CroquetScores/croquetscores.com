@@ -109,7 +109,7 @@ impl<R: EventRegistry> PostgresEventStore<R> {
     pub async fn stream_ids(&self) -> Result<Vec<String>, Failure> {
         Ok(
             sqlx::query_scalar("select distinct stream_id from events order by stream_id")
-                .fetch_all(self.unit_of_work.connection()?.get())
+                .fetch_all(self.unit_of_work.connection_after_sending().await?.get())
                 .await?,
         )
     }
@@ -117,7 +117,9 @@ impl<R: EventRegistry> PostgresEventStore<R> {
     /// The events of each of `streams`, each stream's in the order they were kept, in the order the
     /// streams were asked for, whether or not a stream has any. Read in one asking, since what it
     /// costs to ask is more than what it costs to read a stream is long, and a rebuild asks for a
-    /// handful at a time rather than one.
+    /// handful at a time rather than one. Writes the request has kept back are sent first, as they
+    /// are by `stream_ids`, so that a rebuild that batches what it writes can go on to read the next
+    /// streams.
     ///
     /// # Errors
     ///
@@ -131,7 +133,7 @@ impl<R: EventRegistry> PostgresEventStore<R> {
               order by stream_id, version",
         )
         .bind(streams)
-        .fetch_all(self.unit_of_work.connection()?.get())
+        .fetch_all(self.unit_of_work.connection_after_sending().await?.get())
         .await?;
         let mut by_stream: HashMap<String, Vec<KeptEvent>> = HashMap::new();
         for row in &rows {
@@ -145,7 +147,8 @@ impl<R: EventRegistry> PostgresEventStore<R> {
         }
         let mut read = Vec::with_capacity(streams.len());
         for stream in streams {
-            let kept = by_stream.remove(stream).unwrap_or_default();
+            // Cloned rather than taken, so that a stream asked for twice is read the same both times.
+            let kept = by_stream.get(stream).cloned().unwrap_or_default();
             let events = self
                 .sealing
                 .open_all(stream, kept)

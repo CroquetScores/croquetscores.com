@@ -15,7 +15,11 @@ Feature: Rebuilding the read models turns database access off while it runs
   access off says it (`database_access_cli.feature`): a whole number from 1 to
   1440, and needed, since a reader who is told the site is down is going to ask
   when it will be back, and the person running the rebuild is the one who
-  knows. It is refused without it, and nothing is changed.
+  knows. It is refused without it, and nothing is changed. Given with nothing
+  after it, or with anything else beside it, the script says how it is used,
+  as the TypeScript site's does. How it is used names the TypeScript site's
+  command, `db:rebuild-read-models`, for the same reason as turning access on
+  below: the Rust site has no command for it yet.
 
   In order: access is turned off, with the minutes; the script waits a second,
   so that a site that reads the switch once in a second has seen it
@@ -31,7 +35,9 @@ Feature: Rebuilding the read models turns database access off while it runs
   "There are 12,345 streams in the event store.", and an update is said every
   10 seconds as it goes, as "2,000 of 12,345 streams completed, approximately
   6.250 minutes to complete.". Numbers are written with commas, as a person
-  reads them, and the minutes to three decimal places.
+  reads them, and the minutes to three decimal places. A figure exactly
+  halfway between two is rounded up, as the TypeScript site rounds it, so that
+  the two sites say the same.
 
   Ten seconds is counted from the last update, or from when the read models
   began to be made again, and an update is said as the stream being done when
@@ -63,6 +69,7 @@ Feature: Rebuilding the read models turns database access off while it runs
   How long it took is the minutes from when it began making them again to when
   it was done, to one decimal place, as "2.4 minutes". Under a twentieth of a
   minute is "less than 0.1 minutes", since "0.0 minutes" says nothing was done.
+  The time does not count the wait before it began, nor counting the streams.
 
   A rebuild that fails leaves every read model as it was, being one
   transaction (`rebuild_read_models.feature`), so nothing the site would answer
@@ -140,6 +147,14 @@ Feature: Rebuilding the read models turns database access off while it runs
     Scenario: Refused minutes rebuild nothing
       When the rebuild script is run with "--minutes 0"
       Then no read model was rebuilt
+
+    Scenario: The flag with nothing after it is refused
+      When the rebuild script is run with "--minutes"
+      Then the rebuild script exits with failure
+
+    Scenario: The flag with nothing after it says how the script is used
+      When the rebuild script is run with "--minutes"
+      Then the rebuild script says how it is used
 
     Scenario: An unknown flag is refused
       When the rebuild script is run with "--minutes 20 --force"
@@ -245,6 +260,11 @@ Feature: Rebuilding the read models turns database access off while it runs
       When the rebuild script is run with "--minutes 20"
       Then the rebuild script says 100 of 150 streams completed, approximately 0.083 minutes to complete
 
+    Scenario: Minutes left exactly halfway are rounded up
+      Given the rebuild takes 13750 milliseconds over 110 streams
+      When the rebuild script is run with "--minutes 20"
+      Then the rebuild script says 80 of 110 streams completed, approximately 0.063 minutes to complete
+
     Scenario: The minutes left have commas
       Given the rebuild takes 2000 minutes over 200 streams
       When the rebuild script is run with "--minutes 1440"
@@ -275,7 +295,12 @@ Feature: Rebuilding the read models turns database access off while it runs
     Scenario: The first move is to the minutes left and five
       Given the rebuild takes 20 minutes over 12000 streams
       When the rebuild script is run with "--minutes 30"
-      Then the expected return was moved to "2026-10-13T10:25:01.000Z"
+      Then the expected return was first moved to "2026-10-13T10:25:01.000Z"
+
+    Scenario: The minutes left are rounded up to a whole minute
+      Given the rebuild takes 150 seconds over 1500 streams
+      When the rebuild script is run with "--minutes 20"
+      Then the expected return was first moved to "2026-10-13T10:08:21.000Z"
 
     Scenario: A tenth exactly is enough
       Given the rebuild takes 100 seconds over 1000 streams
@@ -310,13 +335,19 @@ Feature: Rebuilding the read models turns database access off while it runs
     Scenario: It is never more than a day
       Given the rebuild takes 2000 minutes over 200 streams
       When the rebuild script is run with "--minutes 1440"
-      Then the expected return was moved to "2026-10-14T13:20:01.000Z"
+      Then the expected return was first moved to "2026-10-14T13:20:01.000Z"
 
     Scenario: Access turned on by somebody else is not turned off again
       Given the rebuild takes 35 seconds over 350 streams
       And somebody turns database access on during the rebuild
       When the rebuild script is run with "--minutes 20"
       Then database access is on
+
+    Scenario: Access turned on by somebody else is not said to be a return that could not be moved
+      Given the rebuild takes 35 seconds over 350 streams
+      And somebody turns database access on during the rebuild
+      When the rebuild script is run with "--minutes 20"
+      Then the rebuild script does not say expected return could not be moved
 
     Scenario: The rebuild goes on when access was turned on by somebody else
       Given the rebuild takes 35 seconds over 350 streams
@@ -359,8 +390,14 @@ Feature: Rebuilding the read models turns database access off while it runs
       When the rebuild script is run with "--minutes 20"
       Then the rebuild script says the rebuild took 45.0 minutes
 
+    Scenario: A rebuild exactly halfway is rounded up
+      Given the rebuild takes 15 seconds
+      When the rebuild script is run with "--minutes 20"
+      Then the rebuild script says the rebuild took 0.3 minutes
+
     Scenario: The time does not count the wait before it began
       Given the rebuild takes 10 minutes
+      And counting the streams takes 30 seconds
       When the rebuild script is run with "--minutes 20"
       Then the rebuild script says the rebuild took 10.0 minutes
 

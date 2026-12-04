@@ -54,13 +54,18 @@ pub trait Rebuilding: Send + Sync {
     async fn rebuild(&self, progress: &mut dyn RebuildProgress) -> Result<u64, Failure>;
 }
 
-// A read model that can be made again from every event kept. Each read model has the two as methods
+// A read model that can be made again from every event kept. Each read model has these as methods
 // of its own, which this hands on to, so that the rebuild can hold them in one list.
 #[async_trait]
 trait RebuildableReadModel: Send + Sync {
     async fn clear(&self) -> Result<(), Failure>;
 
     async fn rebuild_from_stream(&self, stream: &str, events: &[Event]) -> Result<(), Failure>;
+
+    // What is left to do once every stream has been handed over, where there is any.
+    async fn finish_rebuild(&self) -> Result<(), Failure> {
+        Ok(())
+    }
 }
 
 macro_rules! rebuildable {
@@ -95,10 +100,26 @@ rebuildable!(
     TournamentsByAccount,
     SearchByWebsite,
     TournamentContents,
-    CompetitionGames,
     ManagerNotesByTournament,
     CommentariesByTournament,
 );
+
+// The one read model with something left to do once every stream is handed over: the standings it
+// set aside when it was emptied, put back.
+#[async_trait]
+impl RebuildableReadModel for CompetitionGames {
+    async fn clear(&self) -> Result<(), Failure> {
+        CompetitionGames::clear(self).await
+    }
+
+    async fn rebuild_from_stream(&self, stream: &str, events: &[Event]) -> Result<(), Failure> {
+        CompetitionGames::rebuild_from_stream(self, stream, events).await
+    }
+
+    async fn finish_rebuild(&self) -> Result<(), Failure> {
+        CompetitionGames::finish_rebuild(self).await
+    }
+}
 
 // A few streams are read at a time and each handed to every read model in turn, so that how far it
 // has got is a thing that can be said, and so that the whole of the event store is never held at
@@ -139,6 +160,7 @@ pub struct ReadModelsRebuild {
     unit_of_work: Arc<UnitOfWork>,
     events: PostgresEventStore<SiteEvents>,
     read_models: Vec<Box<dyn RebuildableReadModel>>,
+    streams_to_an_analysis: u64,
 }
 
 impl std::fmt::Debug for ReadModelsRebuild {
@@ -181,7 +203,16 @@ impl ReadModelsRebuild {
             unit_of_work,
             events,
             read_models,
+            streams_to_an_analysis: STREAMS_TO_AN_ANALYSIS,
         }
+    }
+
+    /// The same rebuild, telling Postgres what has been written every `streams` streams in place
+    /// of every 5,000, so that a scenario can see it told without keeping thousands of streams.
+    #[must_use]
+    pub fn analysing_every(mut self, streams: u64) -> Self {
+        self.streams_to_an_analysis = streams.max(1);
+        self
     }
 
     async fn rebuild_inside(&self, progress: &mut dyn RebuildProgress) -> Result<u64, Failure> {
@@ -202,9 +233,13 @@ impl ReadModelsRebuild {
                 completed += 1;
                 progress.stream_done(completed).await;
             }
-            if completed / STREAMS_TO_AN_ANALYSIS > before / STREAMS_TO_AN_ANALYSIS {
+            let every = self.streams_to_an_analysis;
+            if completed / every > before / every {
                 self.analyse_what_is_filled().await?;
             }
+        }
+        for read_model in &self.read_models {
+            read_model.finish_rebuild().await?;
         }
         Ok(events)
     }
@@ -240,9 +275,12 @@ impl ReadModelsRebuild {
 #[async_trait]
 impl Rebuilding for ReadModelsRebuild {
     // One transaction, so that a rebuild that fails leaves every read model as it was, and one that
-    // is running is not seen half done. Its writes are kept back and sent together where a read
-    // model writes through the unit of work, since what a rebuild costs is the asking and not the
-    // writing (batching_connection.feature).
+    // is running is not seen half done. Writes are kept back and sent together where a read model
+    // writes through the unit of work, since what a rebuild costs is the asking and not the writing
+    // (batching_connection.feature), and what the rebuild reads asks for its connection once they
+    // are sent. No read model the Rust site has writes that way yet: each asks for the connection
+    // and writes on it, so for now nothing is kept back, and a read model gains from it as it is
+    // changed to write through the unit of work.
     async fn rebuild(&self, progress: &mut dyn RebuildProgress) -> Result<u64, Failure> {
         self.unit_of_work
             .in_transaction(|| {

@@ -50,6 +50,9 @@ const UNDER_A_TENTH: i64 = A_MINUTE / 20;
 // either site's command writes.
 const TURN_IT_ON: &str = "npm run db:access -- on";
 
+// What is said of how the script is used. It names the TypeScript site's command, for the same
+// reason as turning access on does: the Rust site has no command for this yet, and an
+// administrator who knows one site's command is told the same words by either.
 const USAGE: &str = "Usage: db:rebuild-read-models --minutes <minutes>";
 
 // Digits in threes, with commas between, as a person reads them.
@@ -76,12 +79,30 @@ fn streams_said(count: u64) -> String {
     )
 }
 
+// `minutes`, which is never less than nothing, to `places` decimal places and with commas. A figure
+// exactly halfway is rounded up, as the TypeScript site's `toFixed` and `toLocaleString` round it:
+// Rust's own formatting rounds it to the even digit, so that 0.25 would be "0.2" here and "0.3"
+// there.
+#[allow(
+    clippy::cast_precision_loss,
+    clippy::cast_possible_truncation,
+    clippy::cast_sign_loss
+)]
+fn minutes_said(minutes: f64, places: u32) -> String {
+    let scale = 10_u64.pow(places);
+    let scaled = (minutes * scale as f64).round() as u64;
+    let fraction = scaled % scale;
+    format!(
+        "{}.{fraction:0width$}",
+        count_said(scaled / scale),
+        width = places as usize
+    )
+}
+
 // Minutes, to three decimal places and with commas, as the estimate is said.
 #[allow(clippy::cast_precision_loss)]
 fn minutes_left_said(milliseconds: f64) -> String {
-    let written = format!("{:.3}", milliseconds / A_MINUTE as f64);
-    let (whole, fraction) = written.split_once('.').unwrap_or((&written, "000"));
-    format!("{}.{fraction}", commas(whole))
+    minutes_said(milliseconds / A_MINUTE as f64, 3)
 }
 
 #[allow(clippy::cast_precision_loss)]
@@ -89,15 +110,18 @@ fn took_said(milliseconds: i64) -> String {
     if milliseconds < UNDER_A_TENTH {
         "less than 0.1 minutes".to_owned()
     } else {
-        format!("{:.1} minutes", milliseconds as f64 / A_MINUTE as f64)
+        format!(
+            "{} minutes",
+            minutes_said(milliseconds as f64 / A_MINUTE as f64, 1)
+        )
     }
 }
 
 // How many whole minutes the page is told, which cannot be said in parts: rounded up, and no fewer
 // than one, since a page that says "0 minutes" and goes on is worse than one that is a little long.
-#[allow(clippy::cast_possible_truncation)]
+#[allow(clippy::cast_possible_truncation, clippy::cast_precision_loss)]
 fn whole_minutes_left(milliseconds: f64) -> i64 {
-    ((milliseconds / 60_000.0).ceil() as i64).max(1)
+    ((milliseconds / A_MINUTE as f64).ceil() as i64).max(1)
 }
 
 // What the script makes of how far the rebuild has got: an update every 10 seconds, counted from
@@ -219,13 +243,18 @@ pub async fn run_rebuild_read_models(
         world.say(line);
         Ok(Exit::Failure)
     };
-    // The minutes are the one flag, given once, with nothing else: words for readers are not taken,
-    // since a rebuild that finds access off leaves what they were told as it was.
-    let Some(flags) = flags_of(args, "--minutes").filter(|flags| flags.text.is_none()) else {
-        return refuse(USAGE);
-    };
-    let Some(value) = flags.value else {
+    if args.is_empty() {
         return refuse("The minutes are needed: --minutes <minutes>.");
+    }
+    // The minutes are the one flag, given once, with a value and nothing else, as the TypeScript
+    // site's script takes them: the flag with nothing after it is told how the script is used.
+    // Words for readers are not taken, since a rebuild that finds access off leaves what they were
+    // told as it was.
+    let Some(value) = flags_of(args, "--minutes")
+        .filter(|flags| flags.text.is_none())
+        .and_then(|flags| flags.value)
+    else {
+        return refuse(USAGE);
     };
     let minutes = minutes_of(&value);
 
@@ -258,13 +287,14 @@ pub async fn run_rebuild_read_models(
         world.say("Database access is already off, so it is not turned off again.");
     }
 
+    let now = world.now().to_millis();
     let mut saying = Saying {
         world,
         access,
         turned_off,
         total: 0,
-        began: world.now().to_millis(),
-        last_update: world.now().to_millis(),
+        began: now,
+        last_update: now,
         said_it_could_not_move: false,
     };
     let rebuilt = rebuilding.rebuild(&mut saying).await;

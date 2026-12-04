@@ -45,6 +45,8 @@ struct Record {
     returns: Vec<ReadOnlyDate>,
     // How many streams were done when the return was first moved.
     first_moved_at_done: Option<u64>,
+    // How many times the script asked for the return to be moved, whether or not it could be.
+    moves_asked: usize,
 }
 
 type Moment = Arc<Mutex<ReadOnlyDate>>;
@@ -66,6 +68,8 @@ fn record(kept: &Kept) -> MutexGuard<'_, Record> {
 #[derive(Debug, Clone)]
 struct ToBe {
     takes: f64,
+    // How long counting the streams takes, before the rebuild says how many there are.
+    counting: i64,
     streams: u64,
     events: u64,
     fails: bool,
@@ -78,6 +82,7 @@ impl Default for ToBe {
     fn default() -> Self {
         Self {
             takes: 10.0 * 60.0 * 1000.0,
+            counting: 0,
             streams: 100,
             events: 500,
             fails: false,
@@ -120,6 +125,7 @@ impl Default for Script {
 // The switch as the script is given it, failing where the scenario says.
 struct AsGiven {
     writer: Arc<FileDatabaseAccess>,
+    kept: Kept,
     return_fails: bool,
     on_fails: bool,
 }
@@ -154,6 +160,7 @@ impl DatabaseAccess for AsGiven {
         at: ReadOnlyDate,
         words: Option<&str>,
     ) -> Result<(), Failure> {
+        record(&self.kept).moves_asked += 1;
         if self.return_fails {
             return Err("The disk is full.".into());
         }
@@ -230,6 +237,12 @@ impl Rebuilding for TakesAsLongAsSaid {
     #[allow(clippy::cast_precision_loss, clippy::cast_possible_truncation)]
     async fn rebuild(&self, progress: &mut dyn RebuildProgress) -> Result<u64, Failure> {
         record(&self.kept).calls += 1;
+        // Counting the streams takes time, which is not the rebuild's.
+        {
+            let mut moment = self.moment.lock().expect("the moment");
+            *moment = ReadOnlyDate::from_millis(moment.to_millis() + self.to_be.counting)
+                .expect("a moment");
+        }
         progress.streams(self.to_be.streams).await;
         // The read models are touched from here, and what the site would find of its switch is
         // read as they are.
@@ -378,12 +391,24 @@ async fn turned_off(world: &mut Script, minutes: u32) {
         .expect("Database access was not turned off.");
 }
 
-#[given(regex = r"^the rebuild takes (\d+) (minutes|seconds)(?: over (\d+) streams?)?$")]
+#[given(
+    regex = r"^the rebuild takes (\d+) (minutes|seconds|milliseconds)(?: over (\d+) streams?)?$"
+)]
 fn the_rebuild_takes(world: &mut Script, amount: f64, unit: String, streams: String) {
-    world.to_be.takes = amount * if unit == "minutes" { 60_000.0 } else { 1000.0 };
+    world.to_be.takes = amount
+        * match unit.as_str() {
+            "minutes" => 60_000.0,
+            "seconds" => 1000.0,
+            _ => 1.0,
+        };
     if !streams.is_empty() {
         world.to_be.streams = streams.parse().expect("a number of streams");
     }
+}
+
+#[given(expr = "counting the streams takes {int} seconds")]
+fn counting_takes(world: &mut Script, seconds: i64) {
+    world.to_be.counting = seconds * 1000;
 }
 
 #[given(expr = "somebody turns database access on during the rebuild")]
@@ -419,6 +444,7 @@ async fn run_with(world: &mut Script, given: String) {
     let args: Vec<String> = given.split_whitespace().map(str::to_owned).collect();
     let access = AsGiven {
         writer: world.writer(),
+        kept: Arc::clone(&world.kept),
         return_fails: world.to_be.return_fails,
         on_fails: world.to_be.on_fails,
     };
@@ -457,15 +483,16 @@ fn exits_with_failure(world: &mut Script) {
 // What it said ----------------------------------------------------------------
 
 // "database access is off for 20 minutes", "the rebuild took 10.0 minutes", "there are 2,500
-// streams in the event store", and the rest are sentences the script says in so many words. Two
-// are not: "the minutes are needed" is said as "The minutes are needed: --minutes <minutes>.", and
-// "expected return could not be moved" as "The site's expected return could not be moved".
+// streams in the event store", and the rest are sentences the script says in so many words. Three
+// are not: "the minutes are needed" is said as "The minutes are needed: --minutes <minutes>.",
+// "how it is used" as the usage line, and "expected return could not be moved" as "The site's
+// expected return could not be moved".
 #[then(regex = r"^the rebuild script says (.+)$")]
 fn says(world: &mut Script, words: String) {
-    let wanted = if words == "the minutes are needed" {
-        "minutes are needed"
-    } else {
-        &words
+    let wanted = match words.as_str() {
+        "the minutes are needed" => "minutes are needed",
+        "how it is used" => "usage:",
+        _ => &words,
     };
     assert!(world.says(wanted), "The script said:\n{}", world.all_said());
 }
@@ -619,19 +646,21 @@ fn expected_back_at(world: &mut Script, written: String) {
     assert_eq!(*expected_back_at, moment(&written));
 }
 
-#[then(expr = "the expected return was moved to {string}")]
-fn moved_to(world: &mut Script, written: String) {
+// The first moment is the one it was turned off with, and is not a move.
+#[then(expr = "the expected return was first moved to {string}")]
+fn first_moved_to(world: &mut Script, written: String) {
     let returns = world.record().returns.clone();
-    assert!(
-        returns.contains(&moment(&written)),
+    assert_eq!(
+        returns.get(1),
+        Some(&moment(&written)),
         "It was expected back at {returns:?}."
     );
 }
 
-// The first moment is the one it was turned off with, and is not a move.
+// Counted as the switch is asked, so that a move to where it already was is counted too.
 #[then(regex = r"^the expected return was moved (\d+) times?$")]
 fn moved_times(world: &mut Script, count: usize) {
-    assert_eq!(world.record().returns.len().saturating_sub(1), count);
+    assert_eq!(world.record().moves_asked, count);
 }
 
 #[then(expr = "the expected return was first moved when {int} streams were done")]
