@@ -131,6 +131,16 @@ pub struct SearchFound {
     pub more_competitions: bool,
 }
 
+/// What a search of a website for players alone found, in the order a search of everything
+/// answers its players in.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct PlayersFound {
+    /// The players found.
+    pub players: Vec<PlayerFound>,
+    /// Whether there were more players than were answered.
+    pub more: bool,
+}
+
 /// What a website is searched by, read from the read model that keeps every name there folded.
 /// Each is given the words of what was typed, of which every one is to be in a name, and answers
 /// the first `most`, those whose names begin with the words as they were typed first and each
