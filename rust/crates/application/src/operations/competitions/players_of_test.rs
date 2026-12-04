@@ -1,0 +1,152 @@
+//! The players of a test, as its tournament's managers and scorers list them to choose who won a
+//! game in it and who lost.
+
+use std::sync::Arc;
+
+use async_trait::async_trait;
+use croquetscores_domain::accounts::account::AccountState;
+use croquetscores_domain::events::Event;
+use croquetscores_domain::refused::Refused;
+use croquetscores_domain::tournaments::competition::CompetitionId;
+use croquetscores_domain::tournaments::tournament::{
+    CompetitionShape, TournamentError, TournamentState,
+};
+
+use crate::aggregate_repository::AggregateRepository;
+use crate::event_store::EventStore;
+use crate::failure::Failure;
+use crate::operations::tournaments::tournament_operations::{asked_by, tournament_for};
+use crate::query::Query;
+use crate::query_handler::QueryHandler;
+
+/// The players of the test `test` of the tournament `tournament`, as the account the reader is
+/// signed in to lists them: its two teams, the first first, each with its players in use. It names
+/// that account and never one the reader chose.
+#[derive(Debug)]
+pub struct PlayersOfTest {
+    /// The account the reader is signed in to, from the session, as its id is written.
+    pub account: String,
+    /// The tournament, as its id is written.
+    pub tournament: String,
+    /// The test, as its id is written, which is a competition's.
+    pub test: String,
+}
+
+/// One of a test's two teams, with its players in use.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TeamInTest {
+    /// Its id.
+    pub id: String,
+    /// What it is called.
+    pub name: String,
+    /// What its tests are called by.
+    pub short_name: String,
+    /// Its players in use, in the team's order.
+    pub players: Vec<PlayerInTest>,
+}
+
+/// One of the players of a team in a test.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PlayerInTest {
+    /// Their id, which is what a game names them by.
+    pub id: String,
+    /// What they are called.
+    pub name: String,
+}
+
+impl Query for PlayersOfTest {
+    type Answer = Vec<TeamInTest>;
+}
+
+/// What listing a test's players is done by.
+pub struct PlayersOfTestHandler<E: EventStore<Event = Event>> {
+    tournaments: Arc<AggregateRepository<TournamentState, E>>,
+    accounts: Arc<AggregateRepository<AccountState, E>>,
+}
+
+impl<E: EventStore<Event = Event>> PlayersOfTestHandler<E> {
+    /// Listing the players of the tests of the tournaments kept in `tournaments`, as the accounts
+    /// kept in `accounts` ask.
+    #[must_use]
+    pub fn new(
+        tournaments: Arc<AggregateRepository<TournamentState, E>>,
+        accounts: Arc<AggregateRepository<AccountState, E>>,
+    ) -> Self {
+        Self {
+            tournaments,
+            accounts,
+        }
+    }
+}
+
+/// The test's two teams, the first first, each with its players in use. A test has no players
+/// entered in it: its players are its teams', so they are read from the tournament and a player
+/// added after the test was is answered. They are listed to enter the test's scores, which an
+/// archived tournament and an archived test take none of, so either is refused as entering a score
+/// in it is.
+#[async_trait]
+impl<E: EventStore<Event = Event>> QueryHandler for PlayersOfTestHandler<E> {
+    type Query = PlayersOfTest;
+
+    async fn handle(&self, query: &PlayersOfTest) -> Result<Vec<TeamInTest>, Failure> {
+        let by = asked_by(&self.accounts, &query.account).await?;
+        let tournament = tournament_for(
+            &self.tournaments,
+            &query.tournament,
+            "PlayersOfTest.NoSuchTournament",
+        )
+        .await?;
+        // A scorer enters a test's scores as a manager does.
+        if !tournament.may_manage(&by) && !tournament.scores(by.account()) {
+            return Err(Box::new(Refused::new(
+                "Tournament.NotAManagerOrScorer",
+                "Only a manager or a scorer of the tournament can ask for this.",
+            )));
+        }
+        if tournament.archived() {
+            return Err(TournamentError::Archived.code().into());
+        }
+        let id = CompetitionId::read(&query.test).map_err(|failure| {
+            Refused::new(
+                failure.code(),
+                "The test asked about is not a competition's id.",
+            )
+        })?;
+        let competitions = tournament.competitions();
+        let found = competitions
+            .iter()
+            .find(|each| each.reference.id() == &id)
+            .ok_or(TournamentError::NoSuchCompetition.code())?;
+        if found.reference.archived() {
+            return Err(TournamentError::CompetitionArchived.code().into());
+        }
+        let CompetitionShape::Test {
+            first_team,
+            second_team,
+            ..
+        } = &found.shape
+        else {
+            return Err(TournamentError::NotATest.code().into());
+        };
+        let teams = tournament.teams();
+        Ok([first_team, second_team]
+            .into_iter()
+            .filter_map(|team_id| teams.iter().find(|team| team.id() == team_id))
+            .map(|team| TeamInTest {
+                id: team.id().to_string(),
+                name: team.name().to_string(),
+                short_name: team.short_name().to_string(),
+                // An archived player plays no game, so they are not answered.
+                players: team
+                    .players()
+                    .into_iter()
+                    .filter(|player| !player.archived())
+                    .map(|player| PlayerInTest {
+                        id: player.id().to_string(),
+                        name: player.name().to_string(),
+                    })
+                    .collect(),
+            })
+            .collect())
+    }
+}
