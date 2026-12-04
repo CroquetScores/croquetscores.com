@@ -74,6 +74,8 @@ pub struct GamesKept {
     pub games: Vec<GameKept>,
     /// Its players, in its order.
     pub entries: Vec<EntryKept>,
+    /// The place of each bye of a knockout in its order, lowest first.
+    pub byes: Vec<i64>,
 }
 
 /// The games of each competition, kept in step with every append.
