@@ -465,7 +465,7 @@ impl DetailsGiven {
     }
 }
 
-/// Every address taken from a tournament that is to be as `given` says: every address in its
+/// Every address taken from a tournament that is to be as `details` says: every address in its
 /// year and its sport that a tournament other than `tournament` has ever been found at, for the
 /// tournament to ask of as it decides.
 ///
@@ -474,13 +474,13 @@ impl DetailsGiven {
 /// The read model's own failure.
 pub async fn taken_for(
     addresses: &dyn TournamentAddresses,
-    given: &DetailsGiven,
+    details: &TournamentDetails<'_>,
     tournament: &TournamentId,
 ) -> Result<HashSet<String>, Failure> {
     addresses
         .taken_in(
-            TournamentAddress::year_of(given.starts),
-            given.sport,
+            TournamentAddress::year_of(details.starts),
+            details.sport,
             tournament,
         )
         .await

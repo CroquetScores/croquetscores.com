@@ -37,6 +37,29 @@ impl Tournaments {
         Self { unit_of_work }
     }
 
+    /// Empties its tables, so that every stream can be handed to it again.
+    ///
+    /// # Errors
+    ///
+    /// The database's own failure.
+    pub async fn clear(&self) -> Result<(), Failure> {
+        sqlx::query("truncate tournaments, competitions")
+            .execute(self.unit_of_work.connection()?.get())
+            .await?;
+        Ok(())
+    }
+
+    /// Makes the rows of `stream` again from `events`, its events in the order they were kept. A
+    /// tournament and its competitions are written from the tournament's own stream alone, so
+    /// which stream is handed over first changes nothing.
+    ///
+    /// # Errors
+    ///
+    /// As projecting them does.
+    pub async fn rebuild_from_stream(&self, stream: &str, events: &[Event]) -> Result<(), Failure> {
+        self.project_events(stream, events).await
+    }
+
     // Kept as it is first projected, since a competition is added once and its rules are changed
     // by the events that update it. A competition archived before this is projected again stays
     // archived for the same reason.
@@ -79,32 +102,10 @@ impl Tournaments {
             .await?;
         Ok(())
     }
-}
 
-const WORLD_RANKINGS: &str =
-    "update competitions set world_rankings = $2 where competition_id = $1";
-const ARCHIVED: &str = "update competitions set archived = $2 where competition_id = $1";
-
-// When an event happened, which every event says.
-fn occurred_at(event: &Event) -> Result<i64, Failure> {
-    let written = event
-        .data()
-        .get("occurredAt")
-        .and_then(|moment| moment.as_str().map(str::to_owned))
-        .ok_or("An event says no moment.")?;
-    Ok(ReadOnlyDate::from_iso_string(&written)
-        .map_err(|failure| failure.code())?
-        .to_millis())
-}
-
-#[async_trait]
-impl Projection<Event> for Tournaments {
-    async fn project(
-        &self,
-        stream: &str,
-        _first_event: u64,
-        events: &[Event],
-    ) -> Result<(), Failure> {
+    // What projecting and rebuilding both do, since a rebuild hands over the events a projection
+    // was handed, and each is written so that writing it twice leaves what writing it once did.
+    async fn project_events(&self, stream: &str, events: &[Event]) -> Result<(), Failure> {
         // Only a tournament's own stream is held here.
         if !stream.starts_with("tournament/") {
             return Ok(());
@@ -258,5 +259,33 @@ impl Projection<Event> for Tournaments {
             .await?;
         }
         Ok(())
+    }
+}
+
+const WORLD_RANKINGS: &str =
+    "update competitions set world_rankings = $2 where competition_id = $1";
+const ARCHIVED: &str = "update competitions set archived = $2 where competition_id = $1";
+
+// When an event happened, which every event says.
+fn occurred_at(event: &Event) -> Result<i64, Failure> {
+    let written = event
+        .data()
+        .get("occurredAt")
+        .and_then(|moment| moment.as_str().map(str::to_owned))
+        .ok_or("An event says no moment.")?;
+    Ok(ReadOnlyDate::from_iso_string(&written)
+        .map_err(|failure| failure.code())?
+        .to_millis())
+}
+
+#[async_trait]
+impl Projection<Event> for Tournaments {
+    async fn project(
+        &self,
+        stream: &str,
+        _first_event: u64,
+        events: &[Event],
+    ) -> Result<(), Failure> {
+        self.project_events(stream, events).await
     }
 }

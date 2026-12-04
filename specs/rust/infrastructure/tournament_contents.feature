@@ -207,7 +207,8 @@ Feature: What is in a tournament, kept for the API and the pages
       And the player "Alex Another" is archived
       When the read model is rebuilt from the events
       And the players of "Spring Open" are read back
-      Then 2 players are held
+      Then it is rebuilt without failing
+      And 2 players are held
       And the player "Sam Someone" is held with the handicap "5"
       And the player "Alex Another" is held as archived
 
@@ -216,7 +217,8 @@ Feature: What is in a tournament, kept for the API and the pages
       And a player is kept of "Spring Open" that no event says
       When the read model is rebuilt from the events
       And the players of "Spring Open" are read back
-      Then 1 player is held
+      Then it is rebuilt without failing
+      And 1 player is held
 
   Rule: A player is kept with the id of the world ranking player of their name
 

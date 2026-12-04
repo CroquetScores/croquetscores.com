@@ -1,5 +1,5 @@
 @postgres
-Feature: The tournaments that every read model of tournaments is built on
+Feature: The tournaments and competitions that every read model of tournaments is built on
 
   The lists of tournaments (`tournaments_by_website.feature`) once each kept
   their own copy of what a tournament is, which meant every change to a
@@ -9,10 +9,14 @@ Feature: The tournaments that every read model of tournaments is built on
   A tournament is held once, with the facts that are true of it whoever asks:
   its name, its days, its address, the website it was created on, its country,
   its region, its sport, whether it is national or international, whether it
-  is archived, and when it last changed. What only one list needs stays in that
-  list, which joins to these when it is asked. Only the tournaments are held
-  so far: the competitions the TypeScript site holds beside them come with the
-  operations that add them.
+  is archived, and when it last changed. A competition is held once too, with
+  the tournament it is in, whether it is archived and whether it counts
+  towards the world rankings. What only one list needs stays in that list,
+  which joins to these when it is asked.
+
+  A competition's tournament is known from the tournament's own events, and
+  not from the competition's, so everything here is written from a
+  tournament's stream and does not wait for any other.
 
   The projection is safe to run twice, as rebuilding the read models does.
 
@@ -188,6 +192,96 @@ Feature: The tournaments that every read model of tournaments is built on
       When the tournaments are read back
       Then the tournament "Spring Open" is held as archived at no moment
 
+  Rule: A competition is held with the tournament it is in
+
+    Scenario: A competition added is held
+      Given a tournament "Spring Open" to start on "2026-10-03"
+      And "Spring Open" is created by the account for "organiser@example.com"
+      And "Spring Open" has a competition "Block A" that does not count towards the world rankings
+      When the competitions are read back
+      Then 1 competition is found
+      And the competition "Block A" is held as in "Spring Open"
+
+    Scenario: A competition is held in its own tournament
+      Given a tournament "Spring Open" to start on "2026-10-03"
+      And "Spring Open" is created by the account for "organiser@example.com"
+      And a tournament "Autumn Open" to start on "2026-11-03"
+      And "Autumn Open" is created by the account for "organiser@example.com"
+      And "Spring Open" has a competition "Block A" that does not count towards the world rankings
+      And "Autumn Open" has a competition "Block B" that does not count towards the world rankings
+      When the competitions are read back
+      Then the competition "Block A" is held as in "Spring Open"
+      And the competition "Block B" is held as in "Autumn Open"
+
+    Scenario: A competition is not archived when it is added
+      Given a tournament "Spring Open" to start on "2026-10-03"
+      And "Spring Open" is created by the account for "organiser@example.com"
+      And "Spring Open" has a competition "Block A" that does not count towards the world rankings
+      When the competitions are read back
+      Then the competition "Block A" is held as not archived
+
+    Scenario: A competition archived is held as archived
+      Given a tournament "Spring Open" to start on "2026-10-03"
+      And "Spring Open" is created by the account for "organiser@example.com"
+      And "Spring Open" has a competition "Block A" that does not count towards the world rankings
+      And "Spring Open" has its competition "Block A" archived
+      When the competitions are read back
+      Then the competition "Block A" is held as archived
+
+    Scenario: A competition restored is held as not archived
+      Given a tournament "Spring Open" to start on "2026-10-03"
+      And "Spring Open" is created by the account for "organiser@example.com"
+      And "Spring Open" has a competition "Block A" that does not count towards the world rankings
+      And "Spring Open" has its competition "Block A" archived
+      And "Spring Open" has its competition "Block A" restored
+      When the competitions are read back
+      Then the competition "Block A" is held as not archived
+
+    Scenario: Archiving a tournament leaves its competitions as they are
+      Given a tournament "Spring Open" to start on "2026-10-03"
+      And "Spring Open" is created by the account for "organiser@example.com"
+      And "Spring Open" has a competition "Block A" that does not count towards the world rankings
+      And "Spring Open" is archived
+      When the competitions are read back
+      Then the competition "Block A" is held as not archived
+
+
+  Rule: A competition is held as counting towards the world rankings when it says so
+
+    Each competition says for itself, and says again whenever it is changed,
+    so the answer follows the last thing it said.
+
+    Scenario: A competition that counts is held as counting
+      Given a tournament "Spring Open" to start on "2026-10-03"
+      And "Spring Open" is created by the account for "organiser@example.com"
+      And "Spring Open" has a competition "Block A" that counts towards the world rankings
+      When the competitions are read back
+      Then the competition "Block A" is held as counting towards the world rankings
+
+    Scenario: A competition that does not count is held as not counting
+      Given a tournament "Spring Open" to start on "2026-10-03"
+      And "Spring Open" is created by the account for "organiser@example.com"
+      And "Spring Open" has a competition "Block A" that does not count towards the world rankings
+      When the competitions are read back
+      Then the competition "Block A" is held as not counting towards the world rankings
+
+    Scenario: A competition changed to count is held as counting
+      Given a tournament "Spring Open" to start on "2026-10-03"
+      And "Spring Open" is created by the account for "organiser@example.com"
+      And "Spring Open" has a competition "Block A" that does not count towards the world rankings
+      And the competition "Block A" of "Spring Open" is changed to count towards the world rankings
+      When the competitions are read back
+      Then the competition "Block A" is held as counting towards the world rankings
+
+    Scenario: A competition changed not to count is held as not counting
+      Given a tournament "Spring Open" to start on "2026-10-03"
+      And "Spring Open" is created by the account for "organiser@example.com"
+      And "Spring Open" has a competition "Block A" that counts towards the world rankings
+      And the competition "Block A" of "Spring Open" is changed not to count towards the world rankings
+      When the competitions are read back
+      Then the competition "Block A" is held as not counting towards the world rankings
+
+
   Rule: When a tournament last changed is when the newest event of it happened
 
     A row says when it last changed, which is when the last event that changed
@@ -240,3 +334,60 @@ Feature: The tournaments that every read model of tournaments is built on
       When its events are projected again
       And the tournaments are read back
       Then the tournament "Spring Open" is held as archived
+
+    Scenario: A competition's adding projected twice is one competition
+      Given a tournament "Spring Open" to start on "2026-10-03"
+      And "Spring Open" is created by the account for "organiser@example.com"
+      And "Spring Open" has a competition "Block A" that does not count towards the world rankings
+      And "Spring Open" has its competition "Block A" archived
+      When its events are projected again
+      And the competitions are read back
+      Then 1 competition is found
+      And the competition "Block A" is held as archived
+
+  Rule: The read model is rebuilt from the events alone
+
+    Every scenario here says the rebuild did not fail as well as what the
+    tables hold afterwards, because a rebuild that fails is rolled back with
+    the transaction it ran in, which leaves the tables exactly as they were.
+
+    Scenario: A tournament rebuilt keeps what it is now
+      Given a tournament "Spring Open" to start on "2026-10-03"
+      And "Spring Open" is created by the account for "organiser@example.com"
+      And "Spring Open" is renamed "Autumn Open"
+      And "Autumn Open" is archived
+      When the read model is rebuilt from the events
+      And the tournaments are read back
+      Then it is rebuilt without failing
+      And the tournament "Autumn Open" is held as archived
+
+    Scenario: A tournament rebuilt keeps the moment it was archived
+      Given a tournament "Spring Open" to start on "2026-10-03"
+      And "Spring Open" is created by the account for "organiser@example.com"
+      And "Spring Open" is archived
+      When the read model is rebuilt from the events
+      And the tournaments are read back
+      Then it is rebuilt without failing
+      And the tournament "Spring Open" is held as archived at "2026-09-26T10:00:00Z"
+
+    Scenario: A competition rebuilt keeps what it is now
+      Given a tournament "Spring Open" to start on "2026-10-03"
+      And "Spring Open" is created by the account for "organiser@example.com"
+      And "Spring Open" has a competition "Block A" that does not count towards the world rankings
+      And the competition "Block A" of "Spring Open" is changed to count towards the world rankings
+      And "Spring Open" has its competition "Block A" archived
+      When the read model is rebuilt from the events
+      And the competitions are read back
+      Then it is rebuilt without failing
+      And the competition "Block A" is held as in "Spring Open"
+      And the competition "Block A" is held as counting towards the world rankings
+      And the competition "Block A" is held as archived
+
+    Scenario: Nothing is left of what was there before a rebuild
+      Given a tournament "Spring Open" to start on "2026-10-03"
+      And "Spring Open" is created by the account for "organiser@example.com"
+      And a tournament is held that no event says
+      When the read model is rebuilt from the events
+      And the tournaments are read back
+      Then it is rebuilt without failing
+      And 1 tournament is found
