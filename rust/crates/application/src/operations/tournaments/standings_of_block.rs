@@ -4,12 +4,11 @@
 
 use std::collections::HashMap;
 
-use croquetscores_domain::tournaments::competition::value_objects::score::Score;
 use croquetscores_domain::tournaments::value_objects::tie_break::TieBreak;
-use croquetscores_domain::validation::Code;
 
 use crate::failure::Failure;
 use crate::operations::tournaments::competition_games::{EntryKept, GameKept};
+use crate::operations::tournaments::games_that_count::{counting_games, margin_of};
 use crate::operations::tournaments::placings_of_block::{
     DecidedMatch, Placing, PlayerToPlace, place_players,
 };
@@ -43,20 +42,6 @@ pub struct StandingsOfBlock {
     /// Whether any two players who have not withdrawn are level on the share of their decided
     /// matches they have won.
     pub level_on_matches_won: bool,
-}
-
-// The points of a score as it was typed: the digits it begins with.
-fn points_of(typed: &str) -> Result<i64, Failure> {
-    let points = Score::kept(typed, false)
-        .map_err(|failure| failure.code().as_str())?
-        .points();
-    Ok(i64::try_from(points)?)
-}
-
-// The margin by which `id` won `game`, or lost it as a negative.
-fn margin_of(game: &GameKept, id: &str) -> Result<i64, Failure> {
-    let margin = points_of(&game.winner_score)? - points_of(&game.loser_score)?;
-    Ok(if game.winner == id { margin } else { -margin })
 }
 
 // Whether the games of a match so far decide it: it has every game it is the best of, or one of its
@@ -150,20 +135,7 @@ pub fn stand_block(
     best_of: u32,
     tie_break: TieBreak,
 ) -> Result<StandingsOfBlock, Failure> {
-    let withdrawn: Vec<&str> = entries
-        .iter()
-        .filter(|entry| entry.withdrawn)
-        .map(|entry| entry.id.as_str())
-        .collect();
-    let counting: Vec<&GameKept> = games
-        .iter()
-        .filter(|game| {
-            !game.archived
-                && !game.withdrawn
-                && !withdrawn.contains(&game.winner.as_str())
-                && !withdrawn.contains(&game.loser.as_str())
-        })
-        .collect();
+    let counting = counting_games(entries, games);
     let matches = decided_matches_of(&counting, best_of);
     let mut totals = Vec::with_capacity(entries.len());
     let mut games_won = HashMap::new();
