@@ -875,6 +875,8 @@ pub struct Accounts {
     // What keeps the accounts, and what the infrastructure's steps stood up behind it.
     pub keeping: Option<Opaque<Arc<dyn KeepsAccounts>>>,
     pub behind: Behind,
+    // What the steps of a script an administrator runs keep of its run, which only they look into.
+    pub script: Behind,
     // What the scenario said the moment is, if it said.
     pub now: Option<ReadOnlyDate>,
     // Every account kept, in the order it was first kept, and by the address it was registered at.

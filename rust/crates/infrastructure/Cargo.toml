@@ -715,6 +715,11 @@ path = "../../../specs/rust/infrastructure/deploy_cli.steps.rs"
 harness = false
 
 [[test]]
+name = "export_tournaments_cli"
+path = "../../../specs/rust/infrastructure/export_tournaments_cli.steps.rs"
+harness = false
+
+[[test]]
 name = "edit_comment"
 path = "../../../specs/rust/application/operations/commentaries/edit_comment.steps.rs"
 harness = false
