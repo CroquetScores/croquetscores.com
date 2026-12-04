@@ -3,7 +3,7 @@
 //! It keeps nothing of its own: the tournaments are held once for every list of them
 //! (`tournaments`), and are put together when asked. The administrator's list of tournaments in
 //! unlisted countries, the years of a website, the tournaments starting in some days, those at
-//! some addresses and those about to start are asked here so far; the home page's other questions
+//! some addresses, those about to start and those played lately are asked here so far; the rest
 //! come with their own.
 
 use std::sync::Arc;
@@ -13,6 +13,7 @@ use croquetscores_application::failure::Failure;
 use croquetscores_application::operations::tournaments::tournaments_of_website::{
     TournamentOfWebsite, TournamentsByWebsite as Asked,
 };
+use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::tournaments::value_objects::sport::Sport;
 use croquetscores_domain::tournaments::value_objects::tournament_filter::TournamentFilter;
 use croquetscores_domain::tournaments::value_objects::website::Website;
@@ -131,6 +132,40 @@ impl Asked for TournamentsByWebsite {
         )))
         .fetch_all(self.unit_of_work.connection()?.get())
         .await?;
+        Ok(listed(rows))
+    }
+
+    // The moment is bound as milliseconds and made a moment as the games' read model makes the
+    // ones it keeps, so that a game changed at `since` to the millisecond is with them.
+    async fn played_since(
+        &self,
+        website: Website,
+        since: ReadOnlyDate,
+        filter: &TournamentFilter,
+    ) -> Result<Vec<TournamentOfWebsite>, Failure> {
+        let (narrowed, values) = narrowed_by(filter, 3);
+        let sql = format!(
+            "select {COLUMNS}
+               from tournaments t
+               join competitions c
+                 on c.tournament_id = t.tournament_id and not c.archived
+               join competition_games g
+                 on g.competition_id = c.competition_id and not g.archived
+              where t.website = $1 and not t.archived
+                {narrowed}
+              group by t.tournament_id
+             having max(g.changed_at) >= to_timestamp($2 / 1000.0)
+              order by max(g.changed_at) desc, t.name"
+        );
+        let mut query = sqlx::query_as(AssertSqlSafe(sql))
+            .bind(website.host())
+            .bind(since.to_millis());
+        for value in values {
+            query = query.bind(value);
+        }
+        let rows: Vec<Row> = query
+            .fetch_all(self.unit_of_work.connection()?.get())
+            .await?;
         Ok(listed(rows))
     }
 

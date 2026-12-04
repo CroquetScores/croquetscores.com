@@ -2,6 +2,7 @@
 //! across the sites. The application names what it asks; the infrastructure keeps the answer.
 
 use async_trait::async_trait;
+use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::refused::Refused;
 use croquetscores_domain::tournaments::value_objects::countries::Countries;
 use croquetscores_domain::tournaments::value_objects::sport::Sport;
@@ -48,6 +49,20 @@ pub trait TournamentsByWebsite: Send + Sync + 'static {
     ///
     /// The store's own failure.
     async fn with_sports(&self) -> Result<Vec<TournamentOfWebsite>, Failure>;
+
+    /// Those on `website` the filter lets through with a game in use, in a competition in use,
+    /// last changed at `since` or after: the one played most lately first, and those last played
+    /// at the same moment by name.
+    ///
+    /// # Errors
+    ///
+    /// The store's own failure.
+    async fn played_since(
+        &self,
+        website: Website,
+        since: ReadOnlyDate,
+        filter: &TournamentFilter,
+    ) -> Result<Vec<TournamentOfWebsite>, Failure>;
 
     /// Those on `website` the filter lets through starting from the day `first` to the day
     /// `last`, both written as the year, the month and the day, and both ends with them: the

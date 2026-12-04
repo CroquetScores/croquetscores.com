@@ -572,6 +572,23 @@ async fn last_game_archived(world: &mut Accounts) {
         .await;
 }
 
+#[given(expr = "the last game is restored")]
+async fn last_game_restored(world: &mut Accounts) {
+    let by = world.first_manager().await;
+    let game = world
+        .tournaments
+        .last_game
+        .clone()
+        .expect("No game has been added.");
+    world
+        .change_the_competition(|competition, told, at, _| {
+            competition
+                .restore_game(&game, told, &by, at)
+                .expect("restored");
+        })
+        .await;
+}
+
 // Drawn where the scores are equal: whether the competition allows a drawn game is the operation's
 // to ask, and nothing here turns on it. Each score as it would be typed, as "26tp", neither marked.
 #[given(expr = "{string} has beaten {string} {word} to {word} in the competition")]

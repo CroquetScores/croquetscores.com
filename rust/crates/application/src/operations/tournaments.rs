@@ -44,6 +44,7 @@ pub mod public_knockout_of_tournament;
 pub mod public_player_of_tournament;
 pub mod public_players_of_tournament;
 pub mod public_swiss_of_tournament;
+pub mod recent_results;
 pub mod remove_manager;
 pub mod remove_notable_status;
 pub mod remove_scorer;
