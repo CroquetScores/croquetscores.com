@@ -15,6 +15,7 @@ pub mod batching_connection;
 pub mod build_version;
 pub mod commentaries_by_tournament;
 pub mod competition_games;
+pub mod config;
 pub mod countries_of_lists;
 pub mod crypto_api_keys;
 pub mod deploy_cli;

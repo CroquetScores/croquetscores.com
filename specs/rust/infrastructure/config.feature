@@ -1,0 +1,464 @@
+Feature: The settings the site is started with
+
+  Settings are read once, at startup, and a site whose settings are unusable
+  does not start: it says which, and every one at once, rather than being found
+  out on the first request that needs one. Most of what is checked is specified
+  where the setting is used (the TypeScript site's `trustedProxy.feature` for
+  the proxies it believes); this is what belongs to no one place.
+
+  The administrator is who the site's emails are sent from, and who is told
+  when something the site needs cannot be reached
+  (the TypeScript site's `databaseUnavailable.feature`) or a backup has run
+  (`backup_cli.feature`).
+  They are one setting, `ADMINISTRATOR_EMAIL_ADDRESS`, because they are one
+  person's address: an email that comes from the administrator and tells the
+  administrator something is the site talking to the person who runs it.
+
+  The site always has one. A site with nobody to send from would have a mail
+  server refuse every email, and the first anyone would know of it is readers
+  waiting for a link that never comes; a site with nobody to tell would be down
+  and silent. A development machine has one too, an address that goes nowhere,
+  since an email there is written to a file rather than sent.
+
+  Rule: The site has an administrator
+
+    Scenario: A site with an administrator starts
+      Given the administrator's email address is "administrator@example.com"
+      When the settings are loaded
+      Then they are accepted
+
+    Scenario: A site with none does not start
+      Given there is no administrator's email address
+      When the settings are loaded
+      Then they are refused
+      And the refusal names the setting "ADMINISTRATOR_EMAIL_ADDRESS"
+
+    Scenario: A site with a blank one does not start
+      Given the administrator's email address is ""
+      When the settings are loaded
+      Then they are refused
+      And the refusal names the setting "ADMINISTRATOR_EMAIL_ADDRESS"
+
+  Rule: A site that does not start says every setting at fault
+
+    Fixing one setting only to be told about the next is a worse morning than
+    being told about both.
+
+    Scenario: The first of two settings at fault is named
+      Given there is no administrator's email address
+      And the site is told to log at the level "chatty"
+      When the settings are loaded
+      Then the refusal names the setting "ADMINISTRATOR_EMAIL_ADDRESS"
+
+    Scenario: The second of two settings at fault is named
+      Given there is no administrator's email address
+      And the site is told to log at the level "chatty"
+      When the settings are loaded
+      Then the refusal names the setting "LOG_LEVEL"
+
+  Rule: The people who hold the site's passwords are named, and may be nobody
+
+    They are the people the page for taking the site over writes to
+    (`ask_for_emergency_access.feature`). They are a setting and not written in
+    the code, because the code is public and their addresses are not meant to
+    be. A development machine names nobody, and the page then says it has
+    nobody to ask rather than the site refusing to start.
+
+    A setting that is not an address stops the site starting, as any other
+    does, since a mistyped one would be an emergency asked of nobody.
+
+    Scenario: A site with nobody named starts
+      Given the administrator's email address is "administrator@example.com"
+      And nobody is named as an emergency contact
+      When the settings are loaded
+      Then they are accepted
+
+    Scenario: A site with nobody named has no emergency contacts
+      Given the administrator's email address is "administrator@example.com"
+      And nobody is named as an emergency contact
+      When the settings are loaded
+      Then there are no emergency contacts
+
+    Scenario: A site with two named starts
+      Given the administrator's email address is "administrator@example.com"
+      And the emergency contacts' email addresses are "first@example.com, second@example.com"
+      When the settings are loaded
+      Then they are accepted
+
+    Scenario: The first one named is the first emergency contact
+      Given the administrator's email address is "administrator@example.com"
+      And the emergency contacts' email addresses are "first@example.com, second@example.com"
+      When the settings are loaded
+      Then the first emergency contact is "first@example.com"
+
+    Scenario: The second one named is the second emergency contact
+      Given the administrator's email address is "administrator@example.com"
+      And the emergency contacts' email addresses are "first@example.com, second@example.com"
+      When the settings are loaded
+      Then the second emergency contact is "second@example.com"
+
+    Scenario: Somebody named twice is one emergency contact
+      Given the administrator's email address is "administrator@example.com"
+      And the emergency contacts' email addresses are "first@example.com, FIRST@example.com"
+      When the settings are loaded
+      Then there is only one emergency contact
+
+    Scenario: A setting that is not an address does not start
+      Given the administrator's email address is "administrator@example.com"
+      And the emergency contacts' email addresses are "first@example.com, not an address"
+      When the settings are loaded
+      Then they are refused
+      And the refusal names the setting "EMERGENCY_CONTACT_EMAIL_ADDRESSES"
+
+  Rule: The world rankings' lists are read where the site is told, and from the rankings' own site where it is told nothing
+
+    Scenario: A site told nothing reads the Association Croquet list from the rankings' site
+      Given the administrator's email address is "administrator@example.com"
+      When the settings are loaded
+      Then the Association Croquet list is read from "http://rank.worldcroquet.org/cgs/data_dir/names.dat"
+
+    Scenario: A site told where the lists are reads them there
+      Given the administrator's email address is "administrator@example.com"
+      And the world rankings' lists are at "http://127.0.0.1:9001/ac" and "http://127.0.0.1:9001/gc"
+      When the settings are loaded
+      Then the Association Croquet list is read from "http://127.0.0.1:9001/ac"
+      And the Golf Croquet list is read from "http://127.0.0.1:9001/gc"
+
+    Scenario: A site told a list is somewhere that is not an address does not start
+      Given the administrator's email address is "administrator@example.com"
+      And the world rankings' lists are at "rank.worldcroquet.org" and "http://127.0.0.1:9001/gc"
+      When the settings are loaded
+      Then they are refused
+      And the refusal names the setting "WORLD_RANKING_AC_ADDRESS"
+
+    Scenario: A site told where only one list is does not start
+      Given the administrator's email address is "administrator@example.com"
+      And only the Association Croquet list is said to be at "http://127.0.0.1:9001/ac"
+      When the settings are loaded
+      Then they are refused
+      And the refusal names the setting "WORLD_RANKING_GC_ADDRESS"
+
+    Scenario: A site told how long to wait for a list that is not a whole number of milliseconds does not start
+      Given the administrator's email address is "administrator@example.com"
+      And the world rankings are waited for "soon"
+      When the settings are loaded
+      Then they are refused
+      And the refusal names the setting "WORLD_RANKING_WAIT_MILLISECONDS"
+
+    Scenario: A site told to wait no time at all for a list does not start
+      Given the administrator's email address is "administrator@example.com"
+      And the world rankings are waited for "0"
+      When the settings are loaded
+      Then they are refused
+      And the refusal names the setting "WORLD_RANKING_WAIT_MILLISECONDS"
+
+    Scenario: A site told how long to wait waits so long
+      Given the administrator's email address is "administrator@example.com"
+      And the world rankings are waited for "1500"
+      When the settings are loaded
+      Then the world rankings are waited for 1500 milliseconds
+
+  Rule: The site holds ten database connections unless it is told to hold more
+
+    Scenario: A site not told how many connections to hold holds ten
+      Given the administrator's email address is "administrator@example.com"
+      When the settings are loaded
+      Then the database connections are limited to 10
+
+    Scenario: A site told how many connections to hold holds so many
+      Given the administrator's email address is "administrator@example.com"
+      And the database connections are limited to "25" in the environment
+      When the settings are loaded
+      Then the database connections are limited to 25
+
+    Scenario Outline: A site told a number of connections that is not a whole number above nought does not start
+      Given the administrator's email address is "administrator@example.com"
+      And the database connections are limited to "<limit>" in the environment
+      When the settings are loaded
+      Then they are refused
+      And the refusal names the setting "DATABASE_CONNECTION_LIMIT"
+
+      Examples:
+        | limit |
+        | many  |
+        | 0     |
+        | -3    |
+        | 2.5   |
+
+  Rule: The site logs warnings and what is worse unless it is told to log more
+
+    The log is read by an administrator for what went wrong (the TypeScript
+    site's `logs.feature`), and a line for every request the site is asked
+    for buried it. A site is told to log more by `LOG_LEVEL`, which is how the
+    specs that read what the site says of a request have it say so.
+
+    Scenario: A site told nothing logs warnings and what is worse
+      Given the administrator's email address is "administrator@example.com"
+      When the settings are loaded
+      Then the site logs at the level "warn"
+
+    Scenario: A site told to log information logs it
+      Given the administrator's email address is "administrator@example.com"
+      And the site is told to log at the level "info"
+      When the settings are loaded
+      Then the site logs at the level "info"
+
+    Scenario: A site told a level in capitals logs at that level
+      Given the administrator's email address is "administrator@example.com"
+      And the site is told to log at the level "DEBUG"
+      When the settings are loaded
+      Then the site logs at the level "debug"
+
+    Scenario: A site told a level there is none of does not start
+      Given the administrator's email address is "administrator@example.com"
+      And the site is told to log at the level "chatty"
+      When the settings are loaded
+      Then they are refused
+      And the refusal names the setting "LOG_LEVEL"
+
+  Rule: The test control is only for a database the specs made
+
+    The test control lets whoever holds its token do to the site what no
+    reader may. A token left in the settings of a real site would be a way
+    into it that nobody was watching for, so it is refused there rather than
+    ignored. A database the specs made is told by its name alone.
+
+    Scenario: A site told the test control's token, over a database the specs made, starts
+      Given the administrator's email address is "administrator@example.com"
+      And the test control is on for a database the specs made
+      When the settings are loaded
+      Then they are accepted
+
+    Scenario: A site told the test control's token, over any other database, does not start
+      Given the administrator's email address is "administrator@example.com"
+      And the test control is on for a database the specs did not make
+      When the settings are loaded
+      Then they are refused
+      And the refusal names the setting "TEST_CONTROL_TOKEN"
+
+    Scenario: A database whose name only has the specs' mark within it is not one the specs made
+      Given the administrator's email address is "administrator@example.com"
+      And the test control is on for a database whose name only has the specs' mark within it
+      When the settings are loaded
+      Then they are refused
+      And the refusal names the setting "TEST_CONTROL_TOKEN"
+
+    Scenario: An address that names a database of the specs and connects to another does not start the site
+      Given the administrator's email address is "administrator@example.com"
+      And the test control is on for an address that names a database of the specs and connects to another
+      When the settings are loaded
+      Then they are refused
+      And the refusal names the setting "TEST_CONTROL_TOKEN"
+
+  Rule: Where Google answers can be set only for a site that has the test control
+
+    Scenario: A site told where Google is, with the test control, answers there
+      Given the administrator's email address is "administrator@example.com"
+      And the test control is on for a database the specs made
+      And Google is said to answer at "http://127.0.0.1:9002"
+      When the settings are loaded
+      Then Google's keys are read from "http://127.0.0.1:9002/keys"
+
+    Scenario: A site told where Google is, without the test control, answers where Google does
+      Given the administrator's email address is "administrator@example.com"
+      And Google is said to answer at "http://127.0.0.1:9002"
+      When the settings are loaded
+      Then Google's keys are read from "https://www.googleapis.com/oauth2/v3/certs"
+
+    Scenario: A slash at the end of where Google is said to answer is not doubled
+      Given the administrator's email address is "administrator@example.com"
+      And the test control is on for a database the specs made
+      And Google is said to answer at "http://127.0.0.1:9002/"
+      When the settings are loaded
+      Then Google's keys are read from "http://127.0.0.1:9002/keys"
+
+    Scenario: A site told where Google is by nothing but slashes does not start
+      Given the administrator's email address is "administrator@example.com"
+      And the test control is on for a database the specs made
+      And Google is said to answer at "//"
+      When the settings are loaded
+      Then they are refused
+      And the refusal names the setting "TEST_GOOGLE_ADDRESS"
+
+  Rule: The version a site reports can be set only for a site that has the test control
+
+    A version that is not a number would be passed on as one that is not, and a
+    scenario about versions would then behave oddly with nothing to say why. So
+    it stops the site starting, as every other setting that is not understood does.
+
+    Scenario: A site told its version, with the test control, reports it
+      Given the administrator's email address is "administrator@example.com"
+      And the test control is on for a database the specs made
+      And the site is said to be at version "3"
+      When the settings are loaded
+      Then the site reports version 3
+
+    Scenario: A site told it has no version, with the test control, reports none
+      Given the administrator's email address is "administrator@example.com"
+      And the test control is on for a database the specs made
+      And the site is said to be at version "none"
+      When the settings are loaded
+      Then the site reports that it has no version
+
+    Scenario: A site told its version is not a whole number does not start
+      Given the administrator's email address is "administrator@example.com"
+      And the test control is on for a database the specs made
+      And the site is said to be at version "v2"
+      When the settings are loaded
+      Then they are refused
+      And the refusal names the setting "TEST_SITE_VERSION"
+
+    Scenario: A site told its version is a fraction does not start
+      Given the administrator's email address is "administrator@example.com"
+      And the test control is on for a database the specs made
+      And the site is said to be at version "1.5"
+      When the settings are loaded
+      Then they are refused
+      And the refusal names the setting "TEST_SITE_VERSION"
+
+    Scenario Outline: A site told its version is written as anything but digits does not start
+      Given the administrator's email address is "administrator@example.com"
+      And the test control is on for a database the specs made
+      And the site is said to be at version "<written>"
+      When the settings are loaded
+      Then they are refused
+      And the refusal names the setting "TEST_SITE_VERSION"
+
+      Examples:
+        | written |
+        | 0x10    |
+        | 1e2     |
+        | 1.0     |
+        | -3      |
+
+  Rule: The folder the help is searched in can be set only for a site that has the test control
+
+    A scenario about searching the help needs pages of its own to be found, which
+    the help as it is written cannot give it. Told to a site with no test control
+    it would let whoever can set the site's settings choose what the help seems
+    to say, so it is ignored there, and the help the build wrote is searched.
+
+    Scenario: A site told where to search the help, with the test control, searches there
+      Given the administrator's email address is "administrator@example.com"
+      And the test control is on for a database the specs made
+      And a folder the specs made
+      And the help is said to be searched in that folder
+      When the settings are loaded
+      Then the help is searched in that folder
+
+    Scenario: A site told where to search the help, with no test control, searches the help as written
+      Given the administrator's email address is "administrator@example.com"
+      And the help is said to be searched in a folder that is not there
+      When the settings are loaded
+      Then the help is searched where the build wrote it
+
+    Scenario: A folder to search the help in that is not there does not start the site
+      Given the administrator's email address is "administrator@example.com"
+      And the test control is on for a database the specs made
+      And the help is said to be searched in a folder that is not there
+      When the settings are loaded
+      Then they are refused
+      And the refusal names the setting "TEST_HELP_SEARCH_DIRECTORY"
+
+  Rule: The folder the help is read from can be set only for a site that has the test control
+
+    A scenario about a page of the help that is not written needs a folder of
+    its own to read it from. Told to a site with no test control it would let
+    whoever can set the site's settings choose what the help says, so it is
+    ignored there, and the help the build wrote is read.
+
+    Scenario: A site told where to read the help, with the test control, reads there
+      Given the administrator's email address is "administrator@example.com"
+      And the test control is on for a database the specs made
+      And a folder the specs made
+      And the help is said to be read from that folder
+      When the settings are loaded
+      Then the help is read from that folder
+
+    Scenario: A site told where to read the help, with no test control, reads the help as written
+      Given the administrator's email address is "administrator@example.com"
+      And the help is said to be read from a folder that is not there
+      When the settings are loaded
+      Then the help is read where the build wrote it
+
+    Scenario: A folder to read the help from that is not there does not start the site
+      Given the administrator's email address is "administrator@example.com"
+      And the test control is on for a database the specs made
+      And the help is said to be read from a folder that is not there
+      When the settings are loaded
+      Then they are refused
+      And the refusal names the setting "TEST_HELP_DIRECTORY"
+
+  Rule: The folder the emails are written in can be set only for a site that has the test control
+
+    A scenario about an email the site sends to its administrator directly,
+    which is in no queue and no page, needs to read what was sent. Told to a
+    site with no test control it would let whoever can set the site's settings
+    choose where its emails are written, so it is ignored there, and they are
+    written where the site writes them.
+
+    Scenario: A site told where to write its emails, with the test control, writes them there
+      Given the administrator's email address is "administrator@example.com"
+      And the test control is on for a database the specs made
+      And a folder the specs made
+      And emails are said to be written in that folder
+      When the settings are loaded
+      Then emails are written in that folder
+
+    Scenario: A folder to write emails in that is not there yet is made when the first is sent
+      Given the administrator's email address is "administrator@example.com"
+      And the test control is on for a database the specs made
+      And emails are said to be written in a folder that is not there
+      When the settings are loaded
+      Then emails are written in that folder
+
+    Scenario: A place to write emails that is a file and not a folder does not start the site
+      Given the administrator's email address is "administrator@example.com"
+      And the test control is on for a database the specs made
+      And emails are said to be written in a file
+      When the settings are loaded
+      Then they are refused
+      And the refusal names the setting "TEST_EMAIL_FOLDER"
+
+    Scenario: A site told where to write its emails, with no test control, writes them where it does
+      Given the administrator's email address is "administrator@example.com"
+      And emails are said to be written in a file
+      When the settings are loaded
+      Then emails are written where the site writes them
+
+  Rule: The day's allowance of a caller with no key can be set only for a site that has the test control
+
+    The minute's allowance stops a caller long before a day's, so a site run as
+    it is run cannot show the day's being used up. A scenario that means to see
+    it held to tells the site a smaller one. Told to a site with no test control
+    it would let whoever can set the site's settings loosen a limit, so it is
+    ignored there, and the usual allowance is held to. A number that is not one
+    above none would be passed on as one, so it stops the site starting.
+
+    Scenario: A site told a day's allowance, with the test control, holds callers to it
+      Given the administrator's email address is "administrator@example.com"
+      And the test control is on for a database the specs made
+      And a caller with no key is said to be allowed "3" requests a day
+      When the settings are loaded
+      Then a caller with no key is allowed 3 requests a day
+
+    Scenario: A site told a day's allowance, with no test control, holds callers to the usual
+      Given the administrator's email address is "administrator@example.com"
+      And a caller with no key is said to be allowed "3" requests a day
+      When the settings are loaded
+      Then a caller with no key is allowed the usual requests a day
+
+    Scenario Outline: A day's allowance that is not a whole number above none does not start the site
+      Given the administrator's email address is "administrator@example.com"
+      And the test control is on for a database the specs made
+      And a caller with no key is said to be allowed "<written>" requests a day
+      When the settings are loaded
+      Then they are refused
+      And the refusal names the setting "TEST_API_REQUESTS_A_DAY_WITH_NO_KEY"
+
+      Examples:
+        | written |
+        | 0       |
+        | -3      |
+        | 2.5     |
+        | many    |
