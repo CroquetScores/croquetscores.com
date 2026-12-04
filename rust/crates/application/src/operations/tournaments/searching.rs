@@ -64,6 +64,34 @@ pub struct PlayerFound {
     pub address: String,
 }
 
+/// A tournament a player of the website is in, and where their page in it is.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TournamentOfPlayer {
+    /// What it is called.
+    pub name: String,
+    /// The day it starts, as `2026-10-03`.
+    pub starts: String,
+    /// The day it finishes, written the same way.
+    pub finishes: String,
+    /// Where its page is, as `2026/ac/spring-open`.
+    pub address: String,
+    /// Where the player's page in it is, as `2026/ac/spring-open/players/sam-someone`.
+    pub player_address: String,
+    /// Whether its organiser ticked national. Never both this and `international`.
+    pub national: bool,
+    /// Whether its organiser ticked international.
+    pub international: bool,
+}
+
+/// A player of the website, with the tournaments they are in.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PlayerOfWebsiteFound {
+    /// Their world ranking name, as the tournament that started most recently wrote it.
+    pub name: String,
+    /// The tournaments they are in, each once, the one that started most recently first.
+    pub tournaments: Vec<TournamentOfPlayer>,
+}
+
 /// A competition found, with the tournament it is in.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CompetitionFound {
@@ -145,4 +173,17 @@ pub trait SearchByWebsite: Send + Sync + 'static {
         words: &[String],
         most: usize,
     ) -> Result<Limited<CompetitionFound>, Failure>;
+
+    /// The person of `website` whose page is at `slug`, with each tournament that has them in
+    /// use, or none where no tournament there does. Not limited as a search is: it is one
+    /// person's tournaments, and a page of them has to show them all.
+    ///
+    /// # Errors
+    ///
+    /// The store's own failure.
+    async fn player(
+        &self,
+        website: Website,
+        slug: &str,
+    ) -> Result<Option<PlayerOfWebsiteFound>, Failure>;
 }

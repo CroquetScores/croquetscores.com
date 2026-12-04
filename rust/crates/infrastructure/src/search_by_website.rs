@@ -19,8 +19,8 @@ use std::sync::Arc;
 use async_trait::async_trait;
 use croquetscores_application::failure::Failure;
 use croquetscores_application::operations::tournaments::searching::{
-    CompetitionFound, Limited, PlayerFound, SearchByWebsite as Asked, TournamentFound,
-    TournamentFoundByName,
+    CompetitionFound, Limited, PlayerFound, PlayerOfWebsiteFound, SearchByWebsite as Asked,
+    TournamentFound, TournamentFoundByName, TournamentOfPlayer,
 };
 use croquetscores_application::players_representing::PlayersRepresenting;
 use croquetscores_application::projection::Projection;
@@ -404,6 +404,10 @@ type CompetitionRow = (
     String,
 );
 
+// A tournament a person is in. It begins with the player's world ranking name there, since the
+// person's name is whichever tournament's comes first.
+type TournamentOfPlayerRow = (String, String, String, String, String, String, bool, bool);
+
 #[async_trait]
 impl Asked for SearchByWebsite {
     async fn tournaments(
@@ -543,6 +547,55 @@ impl Asked for SearchByWebsite {
             )
             .collect();
         Ok(limited(found, most))
+    }
+
+    // One row for each tournament. Where a tournament has the person twice, one of the two is
+    // chosen by their ids, as a search chooses between them: always the same one, so that the page
+    // does not change between two readings, though which of the two is not promised. The rows are
+    // in the order the tournaments are answered in, so the first is of the one that started most
+    // recently, whose spelling of the name is the person's.
+    async fn player(
+        &self,
+        website: Website,
+        slug: &str,
+    ) -> Result<Option<PlayerOfWebsiteFound>, Failure> {
+        let rows: Vec<TournamentOfPlayerRow> = sqlx::query_as(
+            "select distinct on (t.starts, t.tournament_id)
+                    e.world_ranking_name, t.name, to_char(t.starts, 'YYYY-MM-DD'),
+                    to_char(t.finishes, 'YYYY-MM-DD'), t.address, e.slug, t.national,
+                    t.international
+               from search_by_website_players p
+               join every_player e on e.player_id = p.player_id
+               join tournaments t on t.tournament_id = e.tournament_id
+               left join tournament_teams team on team.team_id = e.team_id
+              where t.website = $1 and p.person = $2 and not t.archived and not e.archived
+                and not coalesce(team.archived, false)
+              order by t.starts desc, t.tournament_id desc, p.player_id desc",
+        )
+        .bind(website.host())
+        .bind(slug)
+        .fetch_all(self.unit_of_work.connection()?.get())
+        .await?;
+        let Some(name) = rows.first().map(|row| row.0.clone()) else {
+            return Ok(None);
+        };
+        let tournaments = rows
+            .into_iter()
+            .map(
+                |(_, name, starts, finishes, address, slug, national, international)| {
+                    TournamentOfPlayer {
+                        name,
+                        starts,
+                        finishes,
+                        player_address: format!("{address}/players/{slug}"),
+                        address,
+                        national,
+                        international,
+                    }
+                },
+            )
+            .collect();
+        Ok(Some(PlayerOfWebsiteFound { name, tournaments }))
     }
 }
 

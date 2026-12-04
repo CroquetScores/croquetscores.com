@@ -197,6 +197,7 @@ use croquetscores_application::operations::tournaments::move_team::{
 use croquetscores_application::operations::tournaments::move_team_player::{
     MoveTeamPlayerHandler, MoveTeamPlayerValidator,
 };
+use croquetscores_application::operations::tournaments::player_of_website::PlayerOfWebsiteHandler;
 use croquetscores_application::operations::tournaments::players_of_team::PlayersOfTeamHandler;
 use croquetscores_application::operations::tournaments::players_of_tournament::PlayersOfTournamentHandler;
 use croquetscores_application::operations::tournaments::public_block_of_tournament::PublicBlockOfTournamentHandler;
@@ -2065,6 +2066,11 @@ async fn the_applications_tournaments(world: &mut Accounts) {
         .handle_query(RecentResultsHandler::new(Arc::new(
             TournamentsByWebsite::new(Arc::clone(&postgres.kept.unit_of_work)),
         )))
+        .expect("registered");
+    mediator
+        .handle_query(PlayerOfWebsiteHandler::new(
+            Arc::clone(&postgres.kept.search_by_website) as _,
+        ))
         .expect("registered");
     mediator
         .handle_query(SearchHandler::new(
