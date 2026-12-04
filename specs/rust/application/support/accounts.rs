@@ -511,6 +511,10 @@ pub struct Tournaments {
             croquetscores_application::operations::competitions::players_of_competition::ListedCompetitionPlayer,
         >,
     >,
+    // Listing a competition's games', in support/listing_games.rs: what the last listing answered.
+    pub games_listed: Option<
+        Vec<croquetscores_application::operations::competitions::games_of_competition::ListedGame>,
+    >,
     // Listing a test's players', in support/listing_test_players.rs: what the last listing
     // answered.
     pub test_players_listed: Option<

@@ -61,6 +61,19 @@ pub fn told_of(tournament: &Tournament, id: &CompetitionId) -> Result<Competitio
     Ok(told_of_found(tournament, competition_in(tournament, id)?))
 }
 
+/// How the tournament says its competition `id` is played and counted, which the competition does
+/// not know of itself.
+///
+/// # Errors
+///
+/// `Tournament.NoSuchCompetition` where the tournament has no such competition.
+pub fn rules_of<'a>(
+    tournament: &'a Tournament,
+    id: &CompetitionId,
+) -> Result<&'a CompetitionRules, Refused> {
+    Ok(&competition_in(tournament, id)?.rules)
+}
+
 fn competition_in<'a>(
     tournament: &'a Tournament,
     id: &CompetitionId,

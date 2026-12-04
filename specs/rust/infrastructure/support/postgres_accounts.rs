@@ -96,6 +96,7 @@ use croquetscores_application::operations::competitions::enter_player::EnterPlay
 use croquetscores_application::operations::competitions::enter_players::{
     EnterPlayersHandler, EnterPlayersValidator,
 };
+use croquetscores_application::operations::competitions::games_of_competition::GamesOfCompetitionHandler;
 use croquetscores_application::operations::competitions::move_competition_player::{
     MoveCompetitionPlayerHandler, MoveCompetitionPlayerValidator,
 };
@@ -1615,6 +1616,13 @@ async fn the_applications_tournaments(world: &mut Accounts) {
         .expect("registered");
     mediator
         .handle_query(PlayersOfCompetitionHandler::new(
+            Arc::clone(&with.tournaments),
+            Arc::clone(&with.accounts),
+            PostgresAccounts::competitions(postgres.projecting()),
+        ))
+        .expect("registered");
+    mediator
+        .handle_query(GamesOfCompetitionHandler::new(
             Arc::clone(&with.tournaments),
             Arc::clone(&with.accounts),
             PostgresAccounts::competitions(postgres.projecting()),

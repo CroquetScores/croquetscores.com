@@ -3,7 +3,7 @@
 // tournaments are stood up in, of the player the scenario names, in the team it looks at, saying
 // the player again as they are but for what the scenario says the update changes, and the player
 // updated, read back from where the tournament is kept. Included by the steps of correcting a
-// team's player.
+// team's player, and of each feature that needs one corrected.
 use croquetscores_application::operations::tournaments::add_team_player::TeamPlayerRequest;
 use croquetscores_application::operations::tournaments::update_team_player::UpdateTeamPlayer;
 use croquetscores_domain::tournaments::team_player::{TeamPlayer, TeamPlayerId};
@@ -89,6 +89,17 @@ fn update_gives_no_world_ranking_name(world: &mut Accounts) {
 }
 
 // Updating ---------------------------------------------------------------------------------------
+
+// Not refused: a scenario that says it was done is not about whether it could be.
+#[given(expr = "{string} has updated the team's player {string}")]
+async fn has_updated(world: &mut Accounts, address: String, name: String) {
+    let account = world.account_id_for(&address);
+    world.update_the_team_player(account.value(), &name).await;
+    assert_eq!(
+        world.failure, None,
+        "Updating the team's player was refused."
+    );
+}
 
 #[when(
     expr = "the reader signed in to the account for {string} updates the team's player {string}"
