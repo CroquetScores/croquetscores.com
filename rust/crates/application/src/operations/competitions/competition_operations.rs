@@ -9,14 +9,17 @@ use croquetscores_domain::accounts::account::{AccountId, AccountState};
 use croquetscores_domain::accounts::asker::Asker;
 use croquetscores_domain::aggregate_root::AggregateRoot;
 use croquetscores_domain::events::Event;
+use croquetscores_domain::id::IdError;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::refused::Refused;
 use croquetscores_domain::tournaments::competition::{
     Competition, CompetitionId, CompetitionPlayerId, CompetitionState, CompetitionType, Side,
     TestPlayer,
 };
+use croquetscores_domain::tournaments::team_player::TeamPlayerId;
 use croquetscores_domain::tournaments::tournament::{
-    CompetitionShape, Tournament, TournamentError, TournamentState,
+    CompetitionInTournament, CompetitionRules, CompetitionShape, Tournament, TournamentError,
+    TournamentState,
 };
 use croquetscores_domain::tournaments::tournament_player::TournamentPlayerId;
 
@@ -24,7 +27,7 @@ use crate::aggregate_repository::AggregateRepository;
 use crate::event_store::EventStore;
 use crate::failure::Failure;
 use crate::operations::tournaments::tournament_operations::{
-    asked_by, refuse_unless_it_may_be_changed, tournament_for,
+    asked_by, refuse_unless_it_may_be_changed, refuse_unless_managed_or_scored_by, tournament_for,
 };
 
 /// The competition `id`, rebuilt from its stream, or one with no players where nothing has been
@@ -55,7 +58,14 @@ pub async fn competition_of<E: EventStore<Event = Event>>(
 ///
 /// `Tournament.NoSuchCompetition` where the tournament has no such competition.
 pub fn told_of(tournament: &Tournament, id: &CompetitionId) -> Result<CompetitionType, Refused> {
-    let found = tournament
+    Ok(told_of_found(tournament, competition_in(tournament, id)?))
+}
+
+fn competition_in<'a>(
+    tournament: &'a Tournament,
+    id: &CompetitionId,
+) -> Result<&'a CompetitionInTournament, Refused> {
+    tournament
         .competitions()
         .into_iter()
         .find(|each| each.reference.id() == id)
@@ -64,8 +74,11 @@ pub fn told_of(tournament: &Tournament, id: &CompetitionId) -> Result<Competitio
                 "Tournament.NoSuchCompetition",
                 "The tournament has no such competition.",
             )
-        })?;
-    Ok(match &found.shape {
+        })
+}
+
+fn told_of_found(tournament: &Tournament, found: &CompetitionInTournament) -> CompetitionType {
+    match &found.shape {
         CompetitionShape::Block {
             best_of, rounds, ..
         } => CompetitionType::Block {
@@ -100,7 +113,7 @@ pub fn told_of(tournament: &Tournament, id: &CompetitionId) -> Result<Competitio
                 })
                 .collect(),
         },
-    })
+    }
 }
 
 // Why carrying losers on stopped: something the competition or the tournament refused, which the
@@ -186,8 +199,8 @@ fn carry_losers_on<'a, E: EventStore<Event = Event>>(
 }
 
 /// `carry_losers_on` for the knockout `source_id`, as what follows a change that is already kept.
-/// Adding a losers knockout and restoring one are the changes ported so far. In the TypeScript,
-/// adding, correcting, archiving and restoring a game call it too, and they are to call it here
+/// Adding a losers knockout, restoring one and adding a game are the changes ported so far. In the
+/// TypeScript, correcting, archiving and restoring a game call it too, and they are to call it here
 /// once they are ported. A refusal does not fail the change it follows.
 /// The change is kept whether the refusal is made or not, and an error told to the reader of a
 /// score that was kept would have them enter it again. What was refused is done by the next of
@@ -235,6 +248,8 @@ pub struct ManagedCompetition {
     pub competition: Competition,
     /// What the tournament tells the competition of itself.
     pub told: CompetitionType,
+    /// How the tournament says the competition is played and counted.
+    pub rules: CompetitionRules,
 }
 
 /// The competition `competition` of the tournament `tournament`, once the tournament has said
@@ -258,20 +273,52 @@ pub async fn competition_managed_by<E: EventStore<Event = Event>>(
     let by = asked_by(accounts, request.account).await?;
     let tournament = tournament_for(tournaments, request.tournament, no_such_tournament).await?;
     refuse_unless_it_may_be_changed(&tournament, &by)?;
-    let id = CompetitionId::read(request.competition).map_err(|failure| {
+    competition_in_use(competitions, by, tournament, request.competition).await
+}
+
+/// As `competition_managed_by`, for what a scorer of the tournament may do as well as a manager,
+/// which is whatever is done to a competition's games, since a scorer enters and keeps its scores.
+///
+/// # Errors
+///
+/// As `competition_managed_by`, but for anybody who neither manages nor scores the tournament, who
+/// is refused with `Tournament.NotAManagerOrScorer`.
+pub async fn competition_managed_or_scored_by<E: EventStore<Event = Event>>(
+    tournaments: &AggregateRepository<TournamentState, E>,
+    accounts: &AggregateRepository<AccountState, E>,
+    competitions: &AggregateRepository<CompetitionState, E>,
+    request: CompetitionAskedAbout<'_>,
+    no_such_tournament: &'static str,
+) -> Result<ManagedCompetition, Failure> {
+    let by = asked_by(accounts, request.account).await?;
+    let tournament = tournament_for(tournaments, request.tournament, no_such_tournament).await?;
+    refuse_unless_managed_or_scored_by(&tournament, &by)?;
+    if tournament.archived() {
+        return Err(TournamentError::Archived.code().into());
+    }
+    competition_in_use(competitions, by, tournament, request.competition).await
+}
+
+// The competition `written` of `tournament`, once the tournament has said `by` may ask: found, not
+// archived, and rebuilt from its stream.
+async fn competition_in_use<E: EventStore<Event = Event>>(
+    competitions: &AggregateRepository<CompetitionState, E>,
+    by: Asker,
+    tournament: Tournament,
+    written: &str,
+) -> Result<ManagedCompetition, Failure> {
+    let id = CompetitionId::read(written).map_err(|failure| {
         Refused::new(
             failure.code(),
             "The competition asked about is not a competition's id.",
         )
     })?;
-    let told = told_of(&tournament, &id)?;
-    if tournament
-        .competitions()
-        .into_iter()
-        .any(|each| each.reference.id() == &id && each.reference.archived())
-    {
+    let found = competition_in(&tournament, &id)?;
+    if found.reference.archived() {
         return Err(TournamentError::CompetitionArchived.code().into());
     }
+    let told = told_of_found(&tournament, found);
+    let rules = found.rules.clone();
     let competition = competition_of(competitions, &id).await?;
     Ok(ManagedCompetition {
         by,
@@ -279,6 +326,29 @@ pub async fn competition_managed_by<E: EventStore<Event = Event>>(
         id,
         competition,
         told,
+        rules,
+    })
+}
+
+/// The player of a game `written`: a player entered in the competition, or, in a test, which has no
+/// players entered in it, a player of one of its teams by their id in the team. Read as whichever
+/// kind it is written as, in any competition, since the competition refuses a player it does not
+/// have.
+///
+/// # Errors
+///
+/// The id's own code for one written as neither could be.
+pub fn game_player_written(written: &str) -> Result<CompetitionPlayerId, Refused> {
+    match TeamPlayerId::read(written) {
+        Ok(player) => Ok(CompetitionPlayerId::from(&player)),
+        Err(IdError::WrongKind) => CompetitionPlayerId::read(written),
+        Err(other) => Err(other),
+    }
+    .map_err(|failure| {
+        Refused::new(
+            failure.code(),
+            "The player asked about is not a player's id.",
+        )
     })
 }
 

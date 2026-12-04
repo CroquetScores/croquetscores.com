@@ -516,6 +516,10 @@ pub struct Tournaments {
     pub test_players_listed: Option<
         Vec<croquetscores_application::operations::competitions::players_of_test::TeamInTest>,
     >,
+    // Adding games', in support/adding_games.rs: the parts the next game is to leave out, in the
+    // words the scenario said them in, and what the last adding answered.
+    pub game_parts_left_out: Vec<String>,
+    pub game_added: Option<croquetscores_domain::tournaments::competition::GameId>,
     // Listing teams', in support/listing_teams.rs: what the last listing answered.
     pub teams_listed: Option<
         Vec<croquetscores_application::operations::tournaments::teams_of_tournament::ListedTeam>,

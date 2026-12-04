@@ -17,7 +17,9 @@ use crate::aggregate_repository::AggregateRepository;
 use crate::event_store::EventStore;
 use crate::failure::Failure;
 use crate::operations::competitions::competition_operations::{competition_of, told_of};
-use crate::operations::tournaments::tournament_operations::{asked_by, tournament_for};
+use crate::operations::tournaments::tournament_operations::{
+    asked_by, refuse_unless_managed_or_scored_by, tournament_for,
+};
 use crate::query::Query;
 use crate::query_handler::QueryHandler;
 
@@ -119,12 +121,7 @@ impl<E: EventStore<Event = Event>> QueryHandler for PlayersOfCompetitionHandler<
         )
         .await?;
         // A scorer lists them too, to choose who won and who lost a game.
-        if !tournament.may_manage(&by) && !tournament.scores(by.account()) {
-            return Err(Box::new(Refused::new(
-                "Tournament.NotAManagerOrScorer",
-                "Only a manager or a scorer of the tournament can ask for this.",
-            )));
-        }
+        refuse_unless_managed_or_scored_by(&tournament, &by)?;
         let id = CompetitionId::read(&query.competition).map_err(|failure| {
             Refused::new(
                 failure.code(),

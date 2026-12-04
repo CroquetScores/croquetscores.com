@@ -193,6 +193,25 @@ pub fn refuse_unless_it_may_be_changed(tournament: &Tournament, by: &Asker) -> R
     Ok(())
 }
 
+/// Refuses `by` unless they manage `tournament` or score it: what a scorer does, entering scores,
+/// needs the competitions' players and games as a manager's does, so both are let in to them.
+///
+/// # Errors
+///
+/// `Tournament.NotAManagerOrScorer` for anybody who does neither.
+pub fn refuse_unless_managed_or_scored_by(
+    tournament: &Tournament,
+    by: &Asker,
+) -> Result<(), Failure> {
+    if !tournament.may_manage(by) && !tournament.scores(by.account()) {
+        return Err(Box::new(Refused::new(
+            "Tournament.NotAManagerOrScorer",
+            "Only a manager or a scorer of the tournament can ask for this.",
+        )));
+    }
+    Ok(())
+}
+
 /// The tournament `written`, once `account` is known to be asking and to manage it,
 /// as one of its managers or an administrator does: refused as the tournament refuses whoever may
 /// not. An archived tournament is answered all the same, since reading what it was is not changing
