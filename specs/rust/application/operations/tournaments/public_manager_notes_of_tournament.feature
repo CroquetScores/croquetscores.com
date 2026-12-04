@@ -9,8 +9,9 @@ Feature: The manager's notes of a tournament, for anybody to read
   still the note it was.
 
   Each is answered with its id; its title; where its page is found, which is
-  the tournament's address followed by "notes" and the note's slug, which it
-  keeps when its title is edited (`add_manager_note.feature`); when it was
+  the tournament's address followed by "notes" and the note's slug, made of
+  its title when it was added (`add_manager_note.feature`) and kept when its
+  title is edited (`edit_manager_note.feature`); when it was
   written; and when it last changed, which is when it was last edited, or
   when it was written if it never has been. A reader is shown which notes
   they have not read since they last changed (`notes.feature` of the
@@ -22,12 +23,22 @@ Feature: The manager's notes of a tournament, for anybody to read
 
   The page is a section of the tournament's, so the tournament is answered
   with it as its players are (`public_players_of_tournament.feature`): its
-  name, where it is found now, its subtitle for the header, its commentaries
-  each by its id with when it last changed, for the section bar to mark
-  Commentary by (`commentaries_by_tournament.feature`), and its competitions
-  in use with where each is found, which is what the page's section bar
-  leads to. Whether it is played by teams is answered too, since its
-  sections are a team tournament's or another's.
+  name, where it is found now, and its competitions in use with where each
+  is found, which is what the page's section bar leads to. Whether it is
+  played by teams is answered too, since its sections are a team
+  tournament's or another's.
+
+  The tournament's subtitle is answered with it, in Markdown as it is kept
+  (`tournament_subtitle.feature`), since every page of a tournament shows it
+  beneath its name in the header. A tournament with no subtitle is answered
+  with none.
+
+  So are its notes, each by its id with when it last changed, as every page
+  of the tournament answers them, since every page marks its Notes section
+  while a reader has a note there they have not read as it is now
+  (`notes.feature` of the TypeScript site); and its commentaries likewise,
+  for the section bar to mark Commentary by
+  (`commentaries_by_tournament.feature`).
 
   An address no tournament of the website has been found at, or whose
   tournament is archived, is refused as
@@ -94,6 +105,11 @@ Feature: The manager's notes of a tournament, for anybody to read
       Then the first manager note answered has the id "Lunch is at noon" was added with
 
     Scenario: A note is answered with where its page is found
+      When the public manager notes of the tournament at "2026/ac/spring-open" are asked for
+      Then the first manager note answered is found at "2026/ac/spring-open/notes/lunch-is-at-noon"
+
+    Scenario: An edited note is still found where it was
+      Given "organiser@example.com" has edited the manager note "Lunch is at noon" of "Spring Open" to "Lunch is at one"
       When the public manager notes of the tournament at "2026/ac/spring-open" are asked for
       Then the first manager note answered is found at "2026/ac/spring-open/notes/lunch-is-at-noon"
 
