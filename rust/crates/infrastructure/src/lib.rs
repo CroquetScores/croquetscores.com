@@ -22,6 +22,7 @@ pub mod imported_password_hasher;
 pub mod keyed_email_address_hasher;
 pub mod manager_notes_by_tournament;
 pub mod old_site_password_hasher;
+pub mod pool;
 pub mod postgres_email_queue;
 pub mod postgres_emails_written;
 pub mod postgres_event_store;

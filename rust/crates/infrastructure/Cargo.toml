@@ -640,6 +640,11 @@ path = "../../../specs/rust/application/event_store.steps.rs"
 harness = false
 
 [[test]]
+name = "pool"
+path = "../../../specs/rust/infrastructure/pool.steps.rs"
+harness = false
+
+[[test]]
 name = "postgres_email_queue"
 path = "../../../specs/rust/infrastructure/postgres_email_queue.steps.rs"
 harness = false
@@ -701,6 +706,8 @@ tokio = { version = "1", features = ["rt", "sync"] }
 uuid = { version = "1", features = ["v4"] }
 # A password taken as its reader meant it, however its accents were typed.
 unicode-normalization = "0.1"
+# Reading a database's address for its host, as the TypeScript site reads it.
+url = "2"
 
 [dev-dependencies]
 # Making the key the scenarios' fake of Google signs its tokens with, afresh for each run.
