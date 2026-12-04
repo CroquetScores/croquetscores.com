@@ -32,6 +32,7 @@ mod outside_answer;
 pub mod pg_dump;
 pub mod pg_restore;
 pub mod pool;
+pub mod postgres_container_cli;
 pub mod postgres_email_queue;
 pub mod postgres_emails_written;
 pub mod postgres_event_store;

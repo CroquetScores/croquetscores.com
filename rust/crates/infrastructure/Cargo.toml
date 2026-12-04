@@ -745,6 +745,11 @@ path = "../../../specs/rust/infrastructure/pool.steps.rs"
 harness = false
 
 [[test]]
+name = "postgres_container_cli"
+path = "../../../specs/rust/infrastructure/postgres_container_cli.steps.rs"
+harness = false
+
+[[test]]
 name = "postgres_email_queue"
 path = "../../../specs/rust/infrastructure/postgres_email_queue.steps.rs"
 harness = false
