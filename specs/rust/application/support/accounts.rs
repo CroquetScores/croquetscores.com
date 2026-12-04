@@ -548,6 +548,11 @@ pub struct Tournaments {
     // Searching a website's, in support/searching.rs: what the last search found.
     pub search_found:
         Option<croquetscores_application::operations::tournaments::searching::SearchFound>,
+    // Asking for a player of a website's, in support/asking_for_players_of_websites.rs: the player
+    // last answered.
+    pub player_of_website: Option<
+        croquetscores_application::operations::tournaments::searching::PlayerOfWebsiteFound,
+    >,
     // Asking for the tournaments at some addresses', in
     // support/listing_tournaments_at_addresses.rs: the addresses the scenario said are asked about.
     pub addresses_asked_about: Vec<String>,

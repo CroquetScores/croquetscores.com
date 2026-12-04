@@ -1,0 +1,52 @@
+//! A player of the website, with the tournaments they are in (`player_of_website.feature`).
+
+use std::sync::Arc;
+
+use async_trait::async_trait;
+use croquetscores_domain::tournaments::value_objects::website::{Website, WebsiteError};
+
+use crate::failure::Failure;
+use crate::operations::tournaments::searching::{PlayerOfWebsiteFound, SearchByWebsite};
+use crate::query::Query;
+use crate::query_handler::QueryHandler;
+
+/// The player of the website being read whose page is at `slug`. For anybody, so it names nobody.
+#[derive(Debug)]
+pub struct PlayerOfWebsite {
+    /// The website being read, by its host.
+    pub website: String,
+    /// The address the player's world ranking name makes, as `sam-someone`.
+    pub slug: String,
+}
+
+impl Query for PlayerOfWebsite {
+    type Answer = PlayerOfWebsiteFound;
+}
+
+/// What a player of a website is answered by.
+pub struct PlayerOfWebsiteHandler {
+    searched: Arc<dyn SearchByWebsite>,
+}
+
+impl PlayerOfWebsiteHandler {
+    /// Answering from what `searched` keeps.
+    #[must_use]
+    pub fn new(searched: Arc<dyn SearchByWebsite>) -> Self {
+        Self { searched }
+    }
+}
+
+#[async_trait]
+impl QueryHandler for PlayerOfWebsiteHandler {
+    type Query = PlayerOfWebsite;
+
+    async fn handle(&self, query: &PlayerOfWebsite) -> Result<PlayerOfWebsiteFound, Failure> {
+        let website = Website::from(&query.website).map_err(WebsiteError::code)?;
+        // A person with no tournament that has them in use is no player of the website, so one
+        // whose every place is archived is refused as one nobody ever added is.
+        self.searched
+            .player(website, &query.slug)
+            .await?
+            .ok_or_else(|| "PlayerOfWebsite.NoSuchPlayer".into())
+    }
+}

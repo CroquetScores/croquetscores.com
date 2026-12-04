@@ -453,6 +453,24 @@ async fn moved_to_the_sport(world: &mut Accounts, sport: String) {
     world.update_as_its_manager(&changed).await;
 }
 
+#[given(expr = "the tournament has been moved to start at {string}")]
+async fn moved_to_start_at(world: &mut Accounts, starts: String) {
+    let changed = TournamentSaid {
+        starts: Some(starts),
+        ..TournamentSaid::default()
+    };
+    world.update_as_its_manager(&changed).await;
+}
+
+#[given(expr = "the tournament has been moved to finish at {string}")]
+async fn moved_to_finish_at(world: &mut Accounts, finishes: String) {
+    let changed = TournamentSaid {
+        finishes: Some(finishes),
+        ..TournamentSaid::default()
+    };
+    world.update_as_its_manager(&changed).await;
+}
+
 // Everything else about it said again as it is, as the form says it.
 #[given(expr = "the tournament has been given the subtitle {string}")]
 async fn given_the_subtitle(world: &mut Accounts, subtitle: String) {
