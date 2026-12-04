@@ -10,6 +10,7 @@ pub mod accounts_by_google_account;
 pub mod accounts_by_role;
 pub mod argon2_password_hasher;
 pub mod argon2id;
+pub mod batching_connection;
 pub mod commentaries_by_tournament;
 pub mod competition_games;
 pub mod countries_of_lists;
