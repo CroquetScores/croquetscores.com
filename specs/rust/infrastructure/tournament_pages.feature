@@ -3,7 +3,9 @@ Feature: What the public pages of a tournament show, asked of the read models
 
   A public page of a tournament asks the events nothing. It asks the read
   models for the tournament's header, the competitions its section bar leads
-  to, who plays in it, and which of its competitions are in use. They keep
+  to, who plays in it, which of its competitions are in use, and one of its
+  competitions and the players entered in it for that competition's own page.
+  They keep
   what the tournament's own events say (`tournament_contents.feature`) and
   what the competition's say (`competition_games.feature`), and this asks them
   together.
@@ -14,9 +16,11 @@ Feature: What the public pages of a tournament show, asked of the read models
   test, its two teams, how many matches it is expected to have and what each
   is the best of, which its teams are stood by.
 
-  A competition as its own page asks for it, the players entered in it and
-  the teams as they are stood are asked by the pages that show them, and are
-  said with those pages.
+  A competition is found for its own page by its slug, with what it is
+  played as, and the players entered in it are read in its order, each with
+  the slug that leads to their own page, their handicap and whether they have
+  withdrawn. How the teams of a tournament are stood is said with the pages
+  that stand them.
 
   Where a scenario names no website, the tournament is on croquetscores.com,
   is for the sport "ac", and is played in the region "vic" of the country "au".
@@ -230,6 +234,134 @@ Feature: What the public pages of a tournament show, asked of the read models
       When the competitions in use of "Autumn Open" are read back
       Then no competitions are in use
 
+  Rule: A competition is found as its page is asked for it
+
+    What a match is the best of is a block's and a test's to say, and a
+    knockout's rounds each say their own, so a knockout is found with none.
+    A block that says its most hoops is found with them, and one whose event
+    was kept before the most hoops were said is found as not saying, which
+    leaves it to the tournament's sport.
+
+    Scenario: A competition is found by its slug
+      When the competition "block-a" of "Spring Open" is read back
+      Then the competition found is called "Block A"
+
+    Scenario: A competition is found as what it is
+      When the competition "block-a" of "Spring Open" is read back
+      Then the competition found is a block
+
+    Scenario: A slug no competition has finds none
+      When the competition "block-z" of "Spring Open" is read back
+      Then no competition is found for the page
+
+    Scenario: A competition archived is not found
+      Given the block "Block B" is archived in "Spring Open"
+      When the competition "block-b" of "Spring Open" is read back
+      Then no competition is found for the page
+
+    Scenario: A competition of another tournament is not found
+      Given a tournament "Autumn Open" to start on "2026-11-03"
+      And "Autumn Open" is created by the account for "organiser@example.com"
+      When the competition "block-a" of "Autumn Open" is read back
+      Then no competition is found for the page
+
+    Scenario: A block is kept as the best of one unless it says
+      When the competition "block-a" of "Spring Open" is read back
+      Then the competition found is played as the best of 1
+
+    Scenario: A block that says what its matches are the best of is kept with it
+      Given a block named "Block C" played as the best of 3 is made in "Spring Open"
+      When the competition "block-c" of "Spring Open" is read back
+      Then the competition found is played as the best of 3
+
+    Scenario: A knockout is kept with no best-of of its own
+      Given a knockout named "Cup" is made in "Spring Open"
+      When the competition "cup" of "Spring Open" is read back
+      Then the competition found has no best-of of its own
+
+    Scenario: A block's rounds are kept
+      Given a block named "Block C" played in 2 rounds is made in "Spring Open"
+      When the competition "block-c" of "Spring Open" is read back
+      Then the competition found is played in 2 rounds
+
+    Scenario: A block's most hoops are kept
+      Given a block named "Block D" played to 14 hoops is made in "Spring Open"
+      When the competition "block-d" of "Spring Open" is read back
+      Then the competition found is played to 14 hoops
+
+    Scenario: A block made without saying its most hoops is told its sport's usual, and kept with it
+      When the competition "block-a" of "Spring Open" is read back
+      Then the competition found is played to 26 hoops
+
+    Scenario: A block kept before its most hoops were said is kept as not saying
+      Given the block "Block E" is added to "Spring Open"
+      When the competition "block-e" of "Spring Open" is read back
+      Then the competition found does not say its most hoops
+
+    Scenario: A test is found by its teams' short names
+      Given a tournament "Spring Tests" to start on "2026-10-03"
+      And "Spring Tests" is to be played by teams
+      And "Spring Tests" is created by the account for "organiser@example.com"
+      And a test between "Australia" and "England" is made in "Spring Tests"
+      When the competition "aus-v-eng" of "Spring Tests" is read back
+      Then the competition found is a test
+
+    Scenario: A test is kept as the best of one unless it says
+      Given a tournament "Spring Tests" to start on "2026-10-03"
+      And "Spring Tests" is to be played by teams
+      And "Spring Tests" is created by the account for "organiser@example.com"
+      And a test between "Australia" and "England" is made in "Spring Tests"
+      When the competition "aus-v-eng" of "Spring Tests" is read back
+      Then the competition found is played as the best of 1
+
+  Rule: The players of a competition are kept as the page names them
+
+    A player who withdraws is moved after the rest by the competition, so the
+    order kept is the order shown. A page leads to a player by their slug, so
+    a player kept with none is not read as if the page could: the reading
+    fails, and the read models are to be made again.
+
+    Scenario: The players are kept in the competition's order
+      When the players of "Block A" of "Spring Open" are read back for its page
+      Then the players of the page are "Sam Someone" and "Alex Another"
+
+    Scenario: A player is kept with the slug that finds them
+      When the players of "Block A" of "Spring Open" are read back for its page
+      Then the player "Sam Someone" of the page has the slug "sam-someone"
+
+    Scenario: A player who has withdrawn is kept after the rest
+      Given the player "Sam Someone" in "Block A" of "Spring Open" is withdrawn
+      When the players of "Block A" of "Spring Open" are read back for its page
+      Then the players of the page are "Alex Another" and "Sam Someone"
+
+    Scenario: A player who has withdrawn is kept as withdrawn
+      Given the player "Sam Someone" in "Block A" of "Spring Open" is withdrawn
+      When the players of "Block A" of "Spring Open" are read back for its page
+      Then the player "Sam Someone" of the page is withdrawn
+
+    Scenario: A player who has not withdrawn is kept as not withdrawn
+      When the players of "Block A" of "Spring Open" are read back for its page
+      Then the player "Sam Someone" of the page is not withdrawn
+
+    Scenario: A player is kept with their handicap as a reader would write it
+      Given the player "Pat Fourth" with the handicap "2.5" is made in "Spring Open"
+      And the player "Pat Fourth" is entered in "Block A" of "Spring Open"
+      When the players of "Block A" of "Spring Open" are read back for its page
+      Then the player "Pat Fourth" of the page has the handicap "2.5"
+
+    Scenario: A player with no handicap is kept with none
+      When the players of "Block A" of "Spring Open" are read back for its page
+      Then the player "Sam Someone" of the page has no handicap
+
+    Scenario: A competition nobody is entered in has no players
+      When the players of "Block B" of "Spring Open" are read back for its page
+      Then no players are read for the page
+
+    Scenario: A player kept with no slug fails the reading
+      Given the slug of the player "Sam Someone" of "Spring Open" is no longer kept
+      When the players of "Block A" of "Spring Open" are read back for its page
+      Then the players of the page cannot be read
+
   Rule: A tournament kept before its format was is still read
 
     A block or a Swiss page needs no format, so it is not refused for want of
@@ -257,3 +389,16 @@ Feature: What the public pages of a tournament show, asked of the read models
       And the page of "Spring Open" is read back
       Then it is rebuilt without failing
       And the competitions of the page are "Block A" and "Block B"
+
+    Scenario: A competition is found as it was after a rebuild with the competitions' streams first
+      Given the competitions' streams are to be rebuilt before the tournament's
+      When the read model is rebuilt from the events
+      And the competition "block-a" of "Spring Open" is read back
+      Then it is rebuilt without failing
+      And the competition found is called "Block A"
+
+    Scenario: The players of a competition are kept as they were after a rebuild
+      When the read model is rebuilt from the events
+      And the players of "Block A" of "Spring Open" are read back for its page
+      Then it is rebuilt without failing
+      And the players of the page are "Sam Someone" and "Alex Another"

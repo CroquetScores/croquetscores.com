@@ -16,7 +16,7 @@ use croquetscores_application::operations::tournaments::tournament_contents::{
     CompetitionOfApps, TournamentForAppsRead,
 };
 use croquetscores_application::operations::tournaments::tournament_pages::{
-    CompetitionInUse, PeopleOfTournament, TournamentOfPage,
+    CompetitionInUse, CompetitionOfPage, PeopleOfTournament, PlayerOfPage, TournamentOfPage,
 };
 use croquetscores_application::operations::tournaments::tournaments_of_account::{
     PartInTournamentOfAccount, TournamentOfAccount,
@@ -287,6 +287,10 @@ pub struct OfPages {
     pub page: Option<Option<TournamentOfPage>>,
     // What the last reading of a tournament's competitions in use answered.
     pub in_use: Option<Vec<CompetitionInUse>>,
+    // What the last reading of a competition for its own page answered.
+    pub competition: Option<Option<CompetitionOfPage>>,
+    // What the last reading of a competition's players for its page answered, or how it failed.
+    pub players: Option<Result<Vec<PlayerOfPage>, String>>,
 }
 
 #[derive(Default, World)]

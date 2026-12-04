@@ -1,12 +1,22 @@
 // The steps of what the public pages of a tournament are told of it, over the world of the
 // tournaments the read models hold, in support/held_tournaments.rs: the tournament as every page
-// shows it, the teams its pages name, and its competitions in use, each asked as a page asks it.
+// shows it, the teams its pages name, its competitions in use, and a competition and its players
+// as its own page asks for them, each asked as a page asks it.
 // Included by the steps of the feature about what the pages show.
 use std::sync::Arc;
 
 use croquetscores_application::operations::tournaments::tournament_pages::{
-    CompetitionInUse, TeamOfTournamentPage, TournamentOfPage, TournamentPages as _,
+    CompetitionInUse, CompetitionOfPage, PlayerOfPage, TeamOfTournamentPage, TournamentOfPage,
+    TournamentPages as _,
 };
+use croquetscores_domain::events::Maybe;
+use croquetscores_domain::tournaments::tournament::CompetitionRulesSaid;
+use croquetscores_domain::tournaments::tournament_player::{
+    TournamentPlayerDetails, TournamentPlayerId,
+};
+use croquetscores_domain::tournaments::value_objects::best_of::BestOf;
+use croquetscores_domain::tournaments::value_objects::competition_name::CompetitionName;
+use croquetscores_domain::tournaments::value_objects::rounds::Rounds;
 use cucumber::{given, then, when};
 
 use crate::held_tournaments::{HeldTournaments, quoted};
@@ -352,4 +362,268 @@ fn competition_in_use_is_between(
         (found.first_team, found.second_team),
         (Some(team(&first)), Some(team(&second)))
     );
+}
+
+// A competition as its own page asks for it ---------------------------------------------------------
+
+impl HeldTournaments {
+    // A block whose matches are each the best of `best_of`, played in `rounds` rounds as `rules`
+    // say. Not the block the steps of a competition's games make, which is always the best of 1 in
+    // one round: what these scenarios are about is what a block says it is played as.
+    async fn block_made_as(
+        &mut self,
+        name: &str,
+        tournament: &str,
+        (best_of, rounds): (f64, f64),
+        rules: Option<&CompetitionRulesSaid>,
+    ) {
+        let id = self.competition_remembered(name, tournament);
+        self.done_to(tournament, |each, by, at| {
+            each.add_block(
+                &id,
+                &CompetitionName::from(name).expect("a name"),
+                BestOf::from(best_of).expect("a best of"),
+                Rounds::from(rounds).expect("rounds"),
+                rules,
+                None,
+                by,
+                at,
+            )
+        })
+        .await;
+    }
+
+    fn the_competition_found(&self) -> &CompetitionOfPage {
+        self.of_pages
+            .competition
+            .as_ref()
+            .expect("No competition was asked for.")
+            .as_ref()
+            .expect("No competition was found.")
+    }
+
+    fn the_players_of_the_page(&self) -> &[PlayerOfPage] {
+        self.of_pages
+            .players
+            .as_ref()
+            .expect("No players were asked for.")
+            .as_deref()
+            .unwrap_or_else(|failure| panic!("The players were not read: {failure}"))
+    }
+
+    fn the_player_of_the_page(&self, name: &str) -> &PlayerOfPage {
+        self.the_players_of_the_page()
+            .iter()
+            .find(|each| each.name == name)
+            .unwrap_or_else(|| panic!("{name} was not read."))
+    }
+}
+
+#[given(expr = "a block named {string} played in {int} rounds is made in {string}")]
+async fn block_made_in_rounds(
+    world: &mut HeldTournaments,
+    name: String,
+    rounds: u32,
+    tournament: String,
+) {
+    world
+        .block_made_as(&name, &tournament, (1.0, f64::from(rounds)), None)
+        .await;
+}
+
+#[given(expr = "a block named {string} played as the best of {int} is made in {string}")]
+async fn block_made_best_of(
+    world: &mut HeldTournaments,
+    name: String,
+    best_of: u32,
+    tournament: String,
+) {
+    world
+        .block_made_as(&name, &tournament, (f64::from(best_of), 1.0), None)
+        .await;
+}
+
+#[given(expr = "a block named {string} played to {int} hoops is made in {string}")]
+async fn block_made_to_hoops(
+    world: &mut HeldTournaments,
+    name: String,
+    hoops: u32,
+    tournament: String,
+) {
+    let rules = CompetitionRulesSaid {
+        maximum_hoops: Maybe::Value(f64::from(hoops)),
+        ..CompetitionRulesSaid::default()
+    };
+    world
+        .block_made_as(&name, &tournament, (1.0, 1.0), Some(&rules))
+        .await;
+}
+
+#[when(expr = "the competition {string} of {string} is read back")]
+async fn competition_read_back(world: &mut HeldTournaments, slug: String, name: String) {
+    let id = world.the_id_of(&name);
+    let standing = world.standing().await;
+    let pages = Arc::clone(&standing.pages);
+    let found = standing
+        .unit_of_work
+        .in_transaction(|| async { pages.competition(&id, &slug).await })
+        .await
+        .expect("read back");
+    world.of_pages.competition = Some(found);
+}
+
+#[then(expr = "no competition is found for the page")]
+fn no_competition_found(world: &mut HeldTournaments) {
+    assert_eq!(world.of_pages.competition, Some(None));
+}
+
+#[then(expr = "the competition found is called {string}")]
+fn competition_found_called(world: &mut HeldTournaments, name: String) {
+    assert_eq!(world.the_competition_found().name, name);
+}
+
+#[then(regex = r"^the competition found is an? (block|test)$")]
+fn competition_found_is(world: &mut HeldTournaments, kind: String) {
+    assert_eq!(world.the_competition_found().kind, kind);
+}
+
+#[then(expr = "the competition found is played as the best of {int}")]
+fn competition_found_best_of(world: &mut HeldTournaments, games: u32) {
+    assert_eq!(world.the_competition_found().best_of, Some(games));
+}
+
+#[then(expr = "the competition found has no best-of of its own")]
+fn competition_found_no_best_of(world: &mut HeldTournaments) {
+    assert_eq!(world.the_competition_found().best_of, None);
+}
+
+#[then(expr = "the competition found is played in {int} rounds")]
+fn competition_found_rounds(world: &mut HeldTournaments, rounds: u32) {
+    assert_eq!(world.the_competition_found().rounds, Some(rounds));
+}
+
+#[then(expr = "the competition found is played to {int} hoops")]
+fn competition_found_hoops(world: &mut HeldTournaments, hoops: u32) {
+    assert_eq!(
+        world.the_competition_found().maximum_hoops,
+        Some(Some(hoops))
+    );
+}
+
+// Never said, which leaves it to the tournament's sport, and not said to have no most.
+#[then(expr = "the competition found does not say its most hoops")]
+fn competition_found_says_no_hoops(world: &mut HeldTournaments) {
+    assert_eq!(world.the_competition_found().maximum_hoops, None);
+}
+
+// The players of a competition, as its page names them ----------------------------------------------
+
+// Made as the steps of a competition's games make a player, and remembered where they remember
+// theirs, so that the player can be entered in a competition by the same words.
+#[given(expr = "the player {string} with the handicap {string} is made in {string}")]
+async fn player_made_with_handicap(
+    world: &mut HeldTournaments,
+    name: String,
+    handicap: String,
+    tournament: String,
+) {
+    let id = TournamentPlayerId::mint();
+    world
+        .games
+        .players
+        .push((format!("{name} of {tournament}"), id.clone()));
+    world
+        .done_to(&tournament, |each, by, at| {
+            let details = TournamentPlayerDetails {
+                name: &name,
+                representing: None,
+                handicap: Some(&handicap),
+                flag: None,
+                world_ranking_name: None,
+            };
+            each.add_player(id, &details, by, at)
+        })
+        .await;
+}
+
+// As the read models are before they are made again after an upgrade, which no event of the
+// scenario's can make.
+#[given(expr = "the slug of the player {string} of {string} is no longer kept")]
+async fn player_slug_not_kept(world: &mut HeldTournaments, name: String, tournament: String) {
+    let id = world
+        .games
+        .players
+        .iter()
+        .find(|(key, _)| *key == format!("{name} of {tournament}"))
+        .map(|(_, id)| id.value().to_owned())
+        .unwrap_or_else(|| panic!("No player called {name} was made in {tournament}."));
+    let standing = world.standing().await;
+    sqlx::query("update tournament_players set slug = null where player_id = $1")
+        .bind(id)
+        .execute(&standing.database.pool())
+        .await
+        .expect("lost");
+}
+
+#[when(expr = "the players of {string} of {string} are read back for its page")]
+async fn players_read_back(world: &mut HeldTournaments, competition: String, tournament: String) {
+    let id = world.the_competition_id(&competition, &tournament);
+    let standing = world.standing().await;
+    let pages = Arc::clone(&standing.pages);
+    let players = standing
+        .unit_of_work
+        .in_transaction(|| async { pages.players_of(id.value()).await })
+        .await
+        .map_err(|failure| failure.to_string());
+    world.of_pages.players = Some(players);
+}
+
+#[then(regex = r"^the players of the page are (.+)$")]
+fn the_players_of_the_page_are(world: &mut HeldTournaments, said: String) {
+    let read: Vec<&str> = world
+        .the_players_of_the_page()
+        .iter()
+        .map(|each| each.name.as_str())
+        .collect();
+    assert_eq!(read, quoted(&said));
+}
+
+#[then(expr = "the players of the page cannot be read")]
+fn the_players_cannot_be_read(world: &mut HeldTournaments) {
+    let read = world
+        .of_pages
+        .players
+        .as_ref()
+        .expect("No players were asked for.");
+    assert!(read.is_err(), "{read:?}");
+}
+
+#[then(expr = "the player {string} of the page has the handicap {string}")]
+fn player_of_the_page_handicap(world: &mut HeldTournaments, name: String, handicap: String) {
+    assert_eq!(world.the_player_of_the_page(&name).handicap, Some(handicap));
+}
+
+#[then(expr = "the player {string} of the page has no handicap")]
+fn player_of_the_page_no_handicap(world: &mut HeldTournaments, name: String) {
+    assert_eq!(world.the_player_of_the_page(&name).handicap, None);
+}
+
+#[then(expr = "no players are read for the page")]
+fn the_page_has_no_players(world: &mut HeldTournaments) {
+    assert_eq!(world.the_players_of_the_page(), Vec::new());
+}
+
+#[then(expr = "the player {string} of the page has the slug {string}")]
+fn player_of_the_page_has_the_slug(world: &mut HeldTournaments, name: String, slug: String) {
+    assert_eq!(world.the_player_of_the_page(&name).slug, slug);
+}
+
+#[then(expr = "the player {string} of the page is withdrawn")]
+fn player_of_the_page_withdrawn(world: &mut HeldTournaments, name: String) {
+    assert!(world.the_player_of_the_page(&name).withdrawn);
+}
+
+#[then(expr = "the player {string} of the page is not withdrawn")]
+fn player_of_the_page_not_withdrawn(world: &mut HeldTournaments, name: String) {
+    assert!(!world.the_player_of_the_page(&name).withdrawn);
 }
