@@ -7,10 +7,11 @@
 // the competition has, and in what order, is read back as entering a player reads it, in
 // support/entering_players.rs; and the player named, and whether the competition recorded anything
 // more, are found as every request about a competition's player finds them, in
-// support/competition_requests.rs. Included by the steps of moving a competition's player.
+// support/competition_requests.rs. Included by the steps of each feature that moves a competition's
+// player.
 use croquetscores_application::operations::competitions::move_competition_player::MoveCompetitionPlayer;
 use croquetscores_domain::tournaments::competition::CompetitionPlayerId;
-use cucumber::when;
+use cucumber::{given, when};
 
 use crate::accounts::Accounts;
 use crate::adding_competitions::round_index;
@@ -63,6 +64,23 @@ fn a_bye(order: Option<i64>) -> Moved {
 }
 
 // Moving --------------------------------------------------------------------------------------------
+
+// Not refused: a scenario that says it was done is not about whether it could be.
+#[given(regex = r#"^"([^"]*)" has moved the player "([^"]*)" in "([^"]*)" (up|down)$"#)]
+async fn has_moved(
+    world: &mut Accounts,
+    address: String,
+    name: String,
+    competition: String,
+    way: String,
+) {
+    let account = world.account_id_for(&address);
+    let player = world.competition_player_written(&competition, &name).await;
+    world
+        .move_the_competition_player(account.value(), &competition, named(player), &way)
+        .await;
+    assert_eq!(world.failure, None, "Moving the player was refused.");
+}
 
 #[when(
     regex = r#"^the reader signed in to the account for "([^"]*)" moves the player "([^"]*)" in "([^"]*)" (up|down)$"#
