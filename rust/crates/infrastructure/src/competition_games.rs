@@ -82,19 +82,61 @@ impl CompetitionGames {
         Self { unit_of_work }
     }
 
-    /// Empties its tables, so that every stream can be handed to it again.
+    /// Empties its tables, so that every stream can be handed to it again, and sets the standings
+    /// aside, for `finish_rebuild` to put back once every stream has been.
+    ///
+    /// The standings are a block's and a Swiss's, which the TypeScript site works out from the
+    /// games and keeps, and the Rust site does not make yet. The two sites share one database, so
+    /// emptying them here would leave the TypeScript site's pages with no standings until it was
+    /// rebuilt itself. So they are left as they are until the standings are ported. A line of the
+    /// standings goes with its entry, by the key, so the entries cannot be emptied with the lines
+    /// left where they are: the lines are set aside for the transaction instead, and those whose
+    /// entry is made again are put back. Whether a competition's standings are kept is not tied to
+    /// an entry, and is not touched at all.
     ///
     /// # Errors
     ///
     /// The database's own failure.
     pub async fn clear(&self) -> Result<(), Failure> {
-        // The standings are kept of the entries, and are made again with them.
+        let mut connection = self.unit_of_work.connection()?;
+        // Set aside once, should it be emptied twice in a transaction, since the second time there
+        // would be nothing left to set aside.
+        sqlx::query(
+            "create temporary table if not exists standings_set_aside
+               (like competition_standings) on commit drop",
+        )
+        .execute(connection.get())
+        .await?;
+        sqlx::query("insert into standings_set_aside select * from competition_standings")
+            .execute(connection.get())
+            .await?;
         sqlx::query(
             "truncate competition_entries, competition_byes, competition_games,
-                      competition_standings, competition_standings_kept",
+                      competition_standings",
         )
-        .execute(self.unit_of_work.connection()?.get())
+        .execute(connection.get())
         .await?;
+        Ok(())
+    }
+
+    /// Puts back the lines of the standings `clear` set aside, for the entries made again: a line
+    /// whose entry the events no longer make goes, as it would have with the entry.
+    ///
+    /// # Errors
+    ///
+    /// The database's own failure, and where nothing was set aside in this transaction.
+    pub async fn finish_rebuild(&self) -> Result<(), Failure> {
+        let mut connection = self.unit_of_work.connection()?;
+        sqlx::query(
+            "insert into competition_standings
+             select s.* from standings_set_aside s
+              where exists (select 1 from competition_entries e where e.entry_id = s.entry_id)",
+        )
+        .execute(connection.get())
+        .await?;
+        sqlx::query("drop table standings_set_aside")
+            .execute(connection.get())
+            .await?;
         Ok(())
     }
 

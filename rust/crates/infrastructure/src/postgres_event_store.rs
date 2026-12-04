@@ -5,6 +5,7 @@
 //! command did, and appending or reading where no request is being served is refused by the unit of
 //! work, as it is for anything else that asks.
 
+use std::collections::HashMap;
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -93,6 +94,75 @@ impl<R: EventRegistry> PostgresEventStore<R> {
             registry,
             sealing,
         }
+    }
+}
+
+impl<R: EventRegistry> PostgresEventStore<R> {
+    /// Every stream there is, by its name, in the order of the names, which says nothing of when it
+    /// was begun. What rebuilding the read models counts its work in (rebuild_read_models.feature).
+    /// Not part of the event store the application is handed, since no command or query has any
+    /// business reading every stream.
+    ///
+    /// # Errors
+    ///
+    /// As `get_events` fails for want of a request being served, or the database's own failure.
+    pub async fn stream_ids(&self) -> Result<Vec<String>, Failure> {
+        Ok(
+            sqlx::query_scalar("select distinct stream_id from events order by stream_id")
+                .fetch_all(self.unit_of_work.connection_after_sending().await?.get())
+                .await?,
+        )
+    }
+
+    /// The events of each of `streams`, each stream's in the order they were kept, in the order the
+    /// streams were asked for, whether or not a stream has any. Read in one asking, since what it
+    /// costs to ask is more than what it costs to read a stream is long, and a rebuild asks for a
+    /// handful at a time rather than one. Writes the request has kept back are sent first, as they
+    /// are by `stream_ids`, so that a rebuild that batches what it writes can go on to read the next
+    /// streams.
+    ///
+    /// # Errors
+    ///
+    /// As `get_events` fails, for any one of the streams.
+    pub async fn read_streams(
+        &self,
+        streams: &[String],
+    ) -> Result<Vec<(String, Vec<R::Event>)>, Failure> {
+        let rows = sqlx::query(
+            "select stream_id, name, data from events where stream_id = any($1)
+              order by stream_id, version",
+        )
+        .bind(streams)
+        .fetch_all(self.unit_of_work.connection_after_sending().await?.get())
+        .await?;
+        let mut by_stream: HashMap<String, Vec<KeptEvent>> = HashMap::new();
+        for row in &rows {
+            by_stream
+                .entry(row.try_get("stream_id")?)
+                .or_default()
+                .push(KeptEvent {
+                    name: row.try_get("name")?,
+                    data: row.try_get("data")?,
+                });
+        }
+        let mut read = Vec::with_capacity(streams.len());
+        for stream in streams {
+            // Cloned rather than taken, so that a stream asked for twice is read the same both times.
+            let kept = by_stream.get(stream).cloned().unwrap_or_default();
+            let events = self
+                .sealing
+                .open_all(stream, kept)
+                .await?
+                .iter()
+                .map(|kept| {
+                    self.registry
+                        .read_back(kept)
+                        .map_err(|refusal| Box::new(refusal) as Failure)
+                })
+                .collect::<Result<Vec<R::Event>, Failure>>()?;
+            read.push((stream.clone(), events));
+        }
+        Ok(read)
     }
 }
 

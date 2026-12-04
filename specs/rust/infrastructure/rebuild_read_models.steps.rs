@@ -1,0 +1,790 @@
+// The steps of rebuild_read_models.feature: every read model the Rust site has, made again against
+// Postgres, on a database of the scenario's own. An account's events are appended through the
+// site's store, sealed as the site seals them; every other event is written straight into the
+// events table, as the site keeps it, which lets a scenario say where the database holds it. None
+// is projected, so that what a read model holds afterwards is what the rebuild made of them. Not a
+// harness of cargo's: cucumber reads the feature and calls them, and there are no tests besides
+// (AI.md section 1).
+#[path = "support/database.rs"]
+#[allow(dead_code)]
+mod database;
+
+use std::collections::HashMap;
+use std::sync::Arc;
+
+use async_trait::async_trait;
+use croquetscores_application::event_store::EventStore;
+use croquetscores_application::failure::Failure;
+use croquetscores_domain::events::Event;
+use croquetscores_infrastructure::account_event_sealing::AccountEventSealing;
+use croquetscores_infrastructure::account_keys::AccountKeys;
+use croquetscores_infrastructure::keyed_email_address_hasher::KeyedEmailAddressHasher;
+use croquetscores_infrastructure::postgres_event_store::PostgresEventStore;
+use croquetscores_infrastructure::rebuild_read_models::{
+    ReadModelsRebuild, RebuildProgress, Rebuilding,
+};
+use croquetscores_infrastructure::site_events::SiteEvents;
+use croquetscores_infrastructure::unit_of_work::UnitOfWork;
+use cucumber::{World, given, then, when};
+use database::ScenarioDatabase;
+use serde_json::{Value, json};
+
+// The moment every event happened at.
+const AT: &str = "2026-10-13T10:00:00.000Z";
+// The key email addresses and Google accounts are hashed with, which is any key at all here.
+const KEY: &str = "a key for the scenarios";
+// The site's key the accounts' own keys are kept with, which is any key at all here.
+const SITE_KEY: &str = "a site key for the scenarios";
+// Who did whatever a scenario says was done.
+const BY: &str = "account/00000000-0000-4000-8000-000000000001";
+// The id the world rankings' player is given.
+const RANKED: &str = "ac-world-ranking-player/the-one-named";
+
+#[derive(Debug, Default, World)]
+struct Rebuild {
+    database: Option<ScenarioDatabase>,
+    unit_of_work: Option<Arc<UnitOfWork>>,
+    // How many events each stream holds, so that the next is kept as the one after.
+    versions: HashMap<String, i32>,
+    // The streams the scenario made, the last made last.
+    tournaments: Vec<String>,
+    account: Option<String>,
+    competition: Option<String>,
+    // The player the competition's player is entered as, which is the line of its standings.
+    entered: Option<String>,
+    note: Option<String>,
+    commentary: Option<String>,
+    players: HashMap<String, String>,
+    // A tournament in the tournaments read model that no event says there is.
+    stray: Option<String>,
+    analysing_every: Option<u64>,
+    outcome: Option<Result<u64, String>>,
+    told: Told,
+}
+
+// What the rebuild told of how far it had got.
+#[derive(Debug, Default, Clone)]
+struct Told {
+    streams: Option<u64>,
+    done: Vec<u64>,
+    // Whether the tournament no event says there is was still in tournaments when the streams were
+    // counted.
+    stray_still_there: Option<bool>,
+    // How many tournaments Postgres had been told of as each stream was done.
+    tournaments_told: Vec<f32>,
+}
+
+fn stream_of(kind: &str) -> String {
+    format!("{kind}/{}", uuid::Uuid::new_v4())
+}
+
+// `said`, with who did it and when.
+fn stamped(said: &Value) -> Value {
+    let mut data = json!({ "createdBy": BY, "occurredAt": AT });
+    data.as_object_mut()
+        .expect("an object")
+        .extend(said.as_object().expect("an object").clone());
+    data
+}
+
+impl Rebuild {
+    async fn database(&mut self) -> &ScenarioDatabase {
+        if self.database.is_none() {
+            let database = ScenarioDatabase::create().await;
+            self.unit_of_work = Some(Arc::new(UnitOfWork::new(database.pool())));
+            self.database = Some(database);
+        }
+        self.database.as_ref().expect("made")
+    }
+
+    async fn unit_of_work(&mut self) -> Arc<UnitOfWork> {
+        self.database().await;
+        Arc::clone(self.unit_of_work.as_ref().expect("made"))
+    }
+
+    // The site's store, sealing an account's events as the site does.
+    fn store(unit_of_work: &Arc<UnitOfWork>) -> PostgresEventStore<SiteEvents> {
+        let keys = AccountKeys::new(Arc::clone(unit_of_work), Some(SITE_KEY)).expect("the keys");
+        let sealing = AccountEventSealing::new(Arc::new(keys), Arc::clone(unit_of_work));
+        PostgresEventStore::sealed(Arc::clone(unit_of_work), SiteEvents, Arc::new(sealing))
+    }
+
+    fn next_version(&mut self, stream: &str) -> i32 {
+        let version = self.versions.entry(stream.to_owned()).or_default();
+        *version += 1;
+        *version
+    }
+
+    // `name`, saying `said`, written straight into the events table as the next event of `stream`.
+    async fn keep(&mut self, stream: &str, name: &str, said: &Value) {
+        let version = self.next_version(stream);
+        self.keep_as(stream, version, name, said).await;
+    }
+
+    async fn keep_as(&mut self, stream: &str, version: i32, name: &str, said: &Value) {
+        sqlx::query("insert into events (stream_id, version, name, data) values ($1, $2, $3, $4)")
+            .bind(stream)
+            .bind(version)
+            .bind(name)
+            .bind(stamped(said))
+            .execute(&self.database().await.pool())
+            .await
+            .expect("kept");
+    }
+
+    // `name`, saying `said`, appended to the account's stream through the site's store, which seals
+    // what is personal in it.
+    async fn append_to_account(&mut self, name: &str, said: &Value) {
+        let account = self.account.clone().expect("No account was made.");
+        let expected = u64::try_from(self.next_version(&account) - 1).expect("a version");
+        let event = Event::from_stored(name, &stamped(said)).expect("an event");
+        let unit_of_work = self.unit_of_work().await;
+        let store = Self::store(&unit_of_work);
+        unit_of_work
+            .in_transaction(|| async { store.append_events(&account, expected, &[event]).await })
+            .await
+            .expect("appended");
+    }
+
+    async fn write(&mut self, sql: &str, values: &[&str]) {
+        let pool = self.database().await.pool();
+        let mut query = sqlx::query(sqlx::AssertSqlSafe(sql.to_owned()));
+        for value in values {
+            query = query.bind(*value);
+        }
+        query.execute(&pool).await.expect("written");
+    }
+
+    // How many rows of `table` have `value` in `column`.
+    async fn rows_in(&mut self, table: &str, column: &str, value: &str) -> i64 {
+        // The table and column are this file's own, from the step's read model.
+        let sql = format!("select count(*) from {table} where {column} = $1");
+        sqlx::query_scalar(sqlx::AssertSqlSafe(sql))
+            .bind(value)
+            .fetch_one(&self.database().await.pool())
+            .await
+            .expect("counted")
+    }
+
+    async fn one<T>(&mut self, sql: &str, value: &str) -> T
+    where
+        T: for<'row> sqlx::Decode<'row, sqlx::Postgres> + sqlx::Type<sqlx::Postgres> + Send + Unpin,
+    {
+        sqlx::query_scalar(sqlx::AssertSqlSafe(sql.to_owned()))
+            .bind(value)
+            .fetch_one(&self.database().await.pool())
+            .await
+            .expect("found")
+    }
+
+    fn tournament(&self) -> String {
+        self.tournaments
+            .last()
+            .expect("No tournament was made.")
+            .clone()
+    }
+
+    fn account(&self) -> String {
+        self.account.clone().expect("No account was made.")
+    }
+
+    fn stray(&self) -> String {
+        self.stray.clone().expect("No such tournament was made.")
+    }
+
+    fn entered(&self) -> String {
+        self.entered.clone().expect("No player was entered.")
+    }
+}
+
+// What the rebuild is told, kept; and, asked on the rebuild's own connection, since its transaction
+// is the one that would have emptied the table, whether the tournament no event says there is was
+// still there when it was told how many streams there are, and how many tournaments Postgres had
+// been told of as each stream was done.
+struct Telling {
+    unit_of_work: Arc<UnitOfWork>,
+    stray: Option<String>,
+    watching_the_analysis: bool,
+    told: Told,
+}
+
+#[async_trait]
+impl RebuildProgress for Telling {
+    async fn streams(&mut self, total: u64) {
+        self.told.streams = Some(total);
+        if let Some(stray) = &self.stray {
+            let mut connection = self.unit_of_work.connection().expect("the connection");
+            let found: i64 =
+                sqlx::query_scalar("select count(*) from tournaments where tournament_id = $1")
+                    .bind(stray)
+                    .fetch_one(connection.get())
+                    .await
+                    .expect("counted");
+            self.told.stray_still_there = Some(found == 1);
+        }
+    }
+
+    async fn stream_done(&mut self, completed: u64) {
+        self.told.done.push(completed);
+        if self.watching_the_analysis {
+            let mut connection = self.unit_of_work.connection().expect("the connection");
+            let told: f32 =
+                sqlx::query_scalar("select reltuples from pg_class where relname = 'tournaments'")
+                    .fetch_one(connection.get())
+                    .await
+                    .expect("told");
+            self.told.tournaments_told.push(told);
+        }
+    }
+}
+
+// The scene -------------------------------------------------------------------
+
+async fn a_tournament_kept(world: &mut Rebuild) {
+    let stream = stream_of("tournament");
+    let address = format!("2026/ac/spring-open-{}", world.tournaments.len());
+    world
+        .keep(
+            &stream,
+            "tournament-created",
+            &json!({
+                "website": "croquetscores.com",
+                "name": "Spring Open",
+                "starts": "2026-10-03T00:00:00.000Z",
+                "finishes": "2026-10-04T00:00:00.000Z",
+                "format": "Standard",
+                "sport": "ac",
+                "country": "au",
+                "national": false,
+                "international": false,
+                "address": address,
+            }),
+        )
+        .await;
+    world.tournaments.push(stream);
+}
+
+#[given(expr = "a tournament whose events are kept")]
+async fn a_tournament(world: &mut Rebuild) {
+    a_tournament_kept(world).await;
+}
+
+#[given(expr = "another tournament whose events are kept")]
+async fn another_tournament(world: &mut Rebuild) {
+    a_tournament_kept(world).await;
+}
+
+#[given(expr = "{int} tournaments whose events are kept")]
+async fn many_tournaments(world: &mut Rebuild, count: usize) {
+    for _ in 0..count {
+        a_tournament_kept(world).await;
+    }
+}
+
+#[given(expr = "the tournament is archived")]
+async fn archived(world: &mut Rebuild) {
+    let stream = world.tournament();
+    world.keep(&stream, "tournament-archived", &json!({})).await;
+}
+
+// The tournament's events written again, the archiving first, so that the database holds them in
+// the order they were not kept in.
+#[given(expr = "the tournament is archived, with its event held before the event that created it")]
+async fn archived_held_first(world: &mut Rebuild) {
+    let stream = world.tournament();
+    let created: Value = world
+        .one(
+            "select data from events where stream_id = $1 and version = 1",
+            &stream,
+        )
+        .await;
+    world
+        .write("delete from events where stream_id = $1", &[&stream])
+        .await;
+    world
+        .keep_as(&stream, 2, "tournament-archived", &json!({}))
+        .await;
+    world
+        .keep_as(&stream, 1, "tournament-created", &created)
+        .await;
+    world.versions.insert(stream, 2);
+}
+
+#[given(expr = "an account whose events are kept")]
+async fn an_account(world: &mut Rebuild) {
+    world.account = Some(stream_of("account"));
+    world
+        .append_to_account(
+            "account-registered",
+            &json!({
+                "emailAddress": "someone@example.com",
+                "emailAddressHash": "a hash of someone's email address",
+            }),
+        )
+        .await;
+}
+
+#[given(expr = "the account's email address is confirmed with the name {string}")]
+async fn confirmed(world: &mut Rebuild, name: String) {
+    world
+        .append_to_account("account-email-address-confirmed", &json!({ "name": name }))
+        .await;
+}
+
+#[given(expr = "the account links a Google account")]
+async fn links_google(world: &mut Rebuild) {
+    world
+        .append_to_account(
+            "account-google-account-linked",
+            &json!({ "subject": "a Google account's subject" }),
+        )
+        .await;
+}
+
+#[given(expr = "the account makes an API key")]
+async fn makes_a_key(world: &mut Rebuild) {
+    world
+        .append_to_account(
+            "account-api-key-created",
+            &json!({
+                "keyId": stream_of("api-key"),
+                "keyHash": "a hash of the key",
+                "label": "The scoreboard",
+                "scope": "read",
+                "perMinute": 60,
+                "perDay": 1000,
+            }),
+        )
+        .await;
+}
+
+#[given(expr = "the account is given the role {string}")]
+async fn given_a_role(world: &mut Rebuild, role: String) {
+    world
+        .append_to_account("account-role-added", &json!({ "role": role }))
+        .await;
+}
+
+// Written straight into the rankings' table, as keeping the rankings' players does.
+#[given(expr = "a player of the world rankings called {string}")]
+async fn ranked(world: &mut Rebuild, name: String) {
+    world
+        .write(
+            "insert into ac_world_ranking_players
+               (name, ac_world_ranking_id, world_ranking_id, changed_at)
+             values ($1, $2, 1, now())",
+            &[&name, RANKED],
+        )
+        .await;
+}
+
+#[given(expr = "the player {string} is added to the tournament")]
+async fn player_added(world: &mut Rebuild, name: String) {
+    let stream = world.tournament();
+    let player = stream_of("tournament-player");
+    world
+        .keep(
+            &stream,
+            "tournament-player-added",
+            &json!({
+                "playerId": player,
+                "name": name,
+                "slug": name.to_lowercase().replace(' ', "-"),
+                "worldRankingName": name,
+                "order": 1,
+            }),
+        )
+        .await;
+    world.players.insert(name, player);
+}
+
+#[given(expr = "a competition with a player entered")]
+async fn a_competition(world: &mut Rebuild) {
+    let stream = stream_of("competition");
+    let entered = stream_of("competition-player");
+    world
+        .keep(
+            &stream,
+            "competition-player-entered",
+            &json!({
+                "playerId": entered,
+                "tournamentPlayerId": stream_of("tournament-player"),
+                "order": 1,
+            }),
+        )
+        .await;
+    world.competition = Some(stream);
+    world.entered = Some(entered);
+}
+
+#[given(expr = "a manager note on the tournament")]
+async fn a_note(world: &mut Rebuild) {
+    let stream = stream_of("manager-note");
+    let tournament = world.tournament();
+    world
+        .keep(
+            &stream,
+            "manager-note-added",
+            &json!({
+                "tournamentId": tournament,
+                "title": "Lawns",
+                "description": "Lawn 3 is closed.",
+                "slug": "lawns",
+            }),
+        )
+        .await;
+    world.note = Some(stream);
+}
+
+#[given(expr = "a commentary on the tournament")]
+async fn a_commentary(world: &mut Rebuild) {
+    let stream = stream_of("commentary");
+    let tournament = world.tournament();
+    world
+        .keep(
+            &stream,
+            "commentary-started",
+            &json!({
+                "tournamentId": tournament,
+                "title": "The final",
+                "slug": "the-final",
+                "writer": BY,
+            }),
+        )
+        .await;
+    world.commentary = Some(stream);
+}
+
+// The entry the read model holds and the TypeScript site's line of the standings for it, written
+// straight in, as the TypeScript site writes them: the line goes with its entry, by the key.
+async fn standings_for(world: &mut Rebuild, competition: &str, entered: &str) {
+    world
+        .write(
+            "insert into competition_entries
+               (entry_id, competition_id, tournament_player_id, position, changed_at)
+             values ($1, $2, $3, 1, now())",
+            &[entered, competition, &stream_of("tournament-player")],
+        )
+        .await;
+    world
+        .write(
+            "insert into competition_standings
+               (entry_id, rank, played, won, net_hoops, changed_at)
+             values ($1, 1, 2, 1, 5, now())",
+            &[entered],
+        )
+        .await;
+    world
+        .write(
+            "insert into competition_standings_kept
+               (competition_id, level_on_matches_won, changed_at)
+             values ($1, true, now())",
+            &[competition],
+        )
+        .await;
+}
+
+#[given(expr = "the standings of the competition kept by the TypeScript site")]
+async fn standings_kept(world: &mut Rebuild) {
+    let competition = world.competition.clone().expect("No competition was made.");
+    let entered = world.entered();
+    standings_for(world, &competition, &entered).await;
+}
+
+#[given(expr = "the standings of a player no event says was entered")]
+async fn standings_of_nobody(world: &mut Rebuild) {
+    let competition = stream_of("competition");
+    let entered = stream_of("competition-player");
+    standings_for(world, &competition, &entered).await;
+    world.competition = Some(competition);
+    world.entered = Some(entered);
+}
+
+// Written straight into the read model, as nothing on the site writes it, for a row the events
+// never said.
+#[given(expr = "a tournament in the tournaments read model that no event says there is")]
+async fn a_stray(world: &mut Rebuild) {
+    let stream = stream_of("tournament");
+    world
+        .write(
+            "insert into tournaments
+               (tournament_id, website, name, starts, finishes, address, country, region, sport,
+                national, international, changed_at)
+             values ($1, 'croquetscores.com', 'Autumn Open', '2026-10-03', '2026-10-04',
+                     '2026/ac/autumn-open', 'au', null, 'ac', false, false, now())",
+            &[&stream],
+        )
+        .await;
+    world.stray = Some(stream);
+}
+
+#[given(expr = "a stream holding an event of a kind the site does not know")]
+async fn an_unknown_kind(world: &mut Rebuild) {
+    let stream = stream_of("tournament");
+    world.keep(&stream, "no-such-kind", &json!({})).await;
+}
+
+#[given(expr = "the rebuild is to tell Postgres what has been written every {int} streams")]
+fn analysing_every(world: &mut Rebuild, streams: u64) {
+    world.analysing_every = Some(streams);
+}
+
+// Making them again ------------------------------------------------------------
+
+#[when(expr = "every read model is made again")]
+async fn made_again(world: &mut Rebuild) {
+    let unit_of_work = world.unit_of_work().await;
+    let mut rebuild = ReadModelsRebuild::new(
+        Arc::clone(&unit_of_work),
+        Rebuild::store(&unit_of_work),
+        Arc::new(KeyedEmailAddressHasher::new(KEY)),
+        KEY,
+    );
+    if let Some(streams) = world.analysing_every {
+        rebuild = rebuild.analysing_every(streams);
+    }
+    let mut telling = Telling {
+        unit_of_work,
+        stray: world.stray.clone(),
+        watching_the_analysis: world.analysing_every.is_some(),
+        told: Told::default(),
+    };
+    let outcome: Result<u64, Failure> = rebuild.rebuild(&mut telling).await;
+    world.outcome = Some(outcome.map_err(|failure| failure.to_string()));
+    world.told = telling.told;
+}
+
+// What it made -----------------------------------------------------------------
+
+fn read(world: &Rebuild) -> u64 {
+    match world.outcome.as_ref().expect("Nothing was made again.") {
+        Ok(events) => *events,
+        Err(failure) => panic!("The rebuild failed: {failure}"),
+    }
+}
+
+// What each read model holds of what the events of the outline's scene say, found where it keeps
+// it.
+#[then(regex = r"^(.+) holds what the events say$")]
+async fn holds_what_the_events_say(world: &mut Rebuild, read_model: String) {
+    read(world);
+    let tournament = world.tournament();
+    let (table, column, value) = match read_model.as_str() {
+        "accounts by email address" => ("accounts_by_email_address", "account_id", world.account()),
+        "account names" => ("account_names", "account_id", world.account()),
+        "accounts by Google account" => {
+            ("accounts_by_google_account", "account_id", world.account())
+        }
+        "accounts by API key" => ("accounts_by_api_key", "account_id", world.account()),
+        "accounts by role" => ("accounts_by_role", "account_id", world.account()),
+        "tournaments" => ("tournaments", "tournament_id", tournament),
+        "tournaments by address" => ("tournaments_by_address", "tournament_id", tournament),
+        "tournaments by account" => ("tournaments_by_account", "tournament_id", tournament),
+        "search by website" => (
+            "search_by_website_tournament_names",
+            "tournament_id",
+            tournament,
+        ),
+        "tournament contents" => ("tournament_players", "tournament_id", tournament),
+        "competition games" => (
+            "competition_entries",
+            "competition_id",
+            world.competition.clone().expect("a competition"),
+        ),
+        "manager notes by tournament" => (
+            "manager_notes_by_tournament",
+            "note_id",
+            world.note.clone().expect("a note"),
+        ),
+        "commentaries by tournament" => (
+            "commentaries_by_tournament",
+            "commentary_id",
+            world.commentary.clone().expect("a commentary"),
+        ),
+        _ => panic!("No read model is called {read_model}."),
+    };
+    assert!(
+        world.rows_in(table, column, &value).await > 0,
+        "{read_model} holds nothing of it."
+    );
+}
+
+#[then(expr = "the player {string} has the world rankings' id")]
+async fn has_the_ranked_id(world: &mut Rebuild, name: String) {
+    read(world);
+    let player = world.players.get(&name).expect("a player").clone();
+    let id: Option<String> = world
+        .one(
+            "select ac_world_ranking_id from tournament_players where player_id = $1",
+            &player,
+        )
+        .await;
+    assert_eq!(id.as_deref(), Some(RANKED));
+}
+
+#[then(expr = "the account is named {string}")]
+async fn is_named(world: &mut Rebuild, name: String) {
+    read(world);
+    let account = world.account();
+    let named: String = world
+        .one(
+            "select name from account_names where account_id = $1",
+            &account,
+        )
+        .await;
+    assert_eq!(named, name);
+}
+
+#[then(expr = "the tournament is archived")]
+async fn is_archived(world: &mut Rebuild) {
+    read(world);
+    let tournament = world.tournament();
+    let archived: bool = world
+        .one(
+            "select archived from tournaments where tournament_id = $1",
+            &tournament,
+        )
+        .await;
+    assert!(archived, "The tournament is not archived.");
+}
+
+#[then(expr = "the player's line of the standings is as it was")]
+async fn line_as_it_was(world: &mut Rebuild) {
+    read(world);
+    let entered = world.entered();
+    let line: (i32, i32, i32) = sqlx::query_as(
+        "select played, won, net_hoops from competition_standings where entry_id = $1",
+    )
+    .bind(&entered)
+    .fetch_optional(&world.database().await.pool())
+    .await
+    .expect("read")
+    .expect("The player has no line of the standings.");
+    assert_eq!(line, (2, 1, 5));
+}
+
+#[then(expr = "the competition is still said to have its standings kept")]
+async fn standings_still_kept(world: &mut Rebuild) {
+    read(world);
+    let competition = world.competition.clone().expect("a competition");
+    assert_eq!(
+        world
+            .rows_in("competition_standings_kept", "competition_id", &competition)
+            .await,
+        1
+    );
+}
+
+#[then(expr = "that player has no line of the standings")]
+async fn no_line(world: &mut Rebuild) {
+    read(world);
+    let entered = world.entered();
+    assert_eq!(
+        world
+            .rows_in("competition_standings", "entry_id", &entered)
+            .await,
+        0
+    );
+}
+
+#[then(expr = "that tournament is not in tournaments")]
+async fn the_stray_is_not_in(world: &mut Rebuild) {
+    read(world);
+    let stray = world.stray();
+    assert_eq!(
+        world.rows_in("tournaments", "tournament_id", &stray).await,
+        0
+    );
+}
+
+#[then(expr = "that tournament is in tournaments")]
+async fn the_stray_is_in(world: &mut Rebuild) {
+    let stray = world.stray();
+    assert_eq!(
+        world.rows_in("tournaments", "tournament_id", &stray).await,
+        1
+    );
+}
+
+#[then(expr = "there are {int} tournaments in tournaments")]
+async fn so_many_tournaments(world: &mut Rebuild, count: i64) {
+    read(world);
+    let found: i64 = sqlx::query_scalar("select count(*) from tournaments")
+        .fetch_one(&world.database().await.pool())
+        .await
+        .expect("counted");
+    assert_eq!(found, count);
+}
+
+#[then(expr = "the rebuild was told there are {int} streams")]
+fn told_streams(world: &mut Rebuild, count: u64) {
+    read(world);
+    assert_eq!(world.told.streams, Some(count));
+}
+
+#[then(expr = "that tournament was still in tournaments when the streams were counted")]
+fn still_there_when_counted(world: &mut Rebuild) {
+    read(world);
+    assert_eq!(world.told.stray_still_there, Some(true));
+}
+
+#[then(expr = "the rebuild was told {int} streams were done, one after another")]
+fn told_done(world: &mut Rebuild, count: u64) {
+    read(world);
+    assert_eq!(world.told.done, (1..=count).collect::<Vec<u64>>());
+}
+
+#[then(
+    regex = r"^Postgres had been told of (\d+) tournaments when the (\d+)(?:st|nd|rd|th) stream was done$"
+)]
+fn told_of_when(world: &mut Rebuild, tournaments: f32, done: usize) {
+    read(world);
+    assert_eq!(
+        world.told.tournaments_told.get(done - 1).copied(),
+        Some(tournaments)
+    );
+}
+
+#[then(expr = "the rebuild read {int} events")]
+fn read_events(world: &mut Rebuild, count: u64) {
+    assert_eq!(read(world), count);
+}
+
+#[then(expr = "the rebuild fails")]
+fn fails(world: &mut Rebuild) {
+    assert!(
+        world
+            .outcome
+            .as_ref()
+            .expect("Nothing was made again.")
+            .is_err(),
+        "The rebuild did not fail."
+    );
+}
+
+#[tokio::main]
+async fn main() {
+    // Run to the end and say what happened, and fail when a step has no definition, since a
+    // scenario that quietly did nothing would read as one that passed. Four at a time, each in its
+    // own database, as making and dropping them is mostly waiting on the disk. A database is
+    // dropped once its scenario is over, whether it passed or not.
+    let writer = Rebuild::cucumber()
+        .fail_on_skipped()
+        .max_concurrent_scenarios(4)
+        .after(|_, _, _, _, world| {
+            Box::pin(async move {
+                if let Some(database) = world.and_then(|world| world.database.take()) {
+                    database.discard().await;
+                }
+            })
+        })
+        .run(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../../specs/rust/infrastructure/rebuild_read_models.feature"
+        ))
+        .await;
+    database::finish().await;
+    if cucumber::writer::Stats::execution_has_failed(&writer) {
+        std::process::exit(1);
+    }
+}

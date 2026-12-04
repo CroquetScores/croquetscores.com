@@ -41,16 +41,18 @@ fn failed(said: impl Into<String>) -> DatabaseAccessOutcome {
     }
 }
 
-// What follows the command: the value of its one flag, where it was given one, and the words.
-struct Flags {
-    value: Option<String>,
-    text: Option<String>,
+// What follows the command: the value of its one flag, where it was given one, and the words. Read
+// the same way by the script that rebuilds the read models (rebuild_read_models_cli.rs), which takes
+// its minutes as this takes them, so that the same words do the same in either.
+pub(crate) struct Flags {
+    pub(crate) value: Option<String>,
+    pub(crate) text: Option<String>,
 }
 
 // Each flag the command takes, given once, with a value after it. Anything else is refused, so
 // that a flag that does nothing is never taken for one that did. The words are the whole of what
 // follows --text, so that they need no quoting, and are last.
-fn flags_of(words: &[String], allowed: &str) -> Option<Flags> {
+pub(crate) fn flags_of(words: &[String], allowed: &str) -> Option<Flags> {
     let mut value = None;
     let mut given = false;
     let mut index = 0;
@@ -77,7 +79,7 @@ fn flags_of(words: &[String], allowed: &str) -> Option<Flags> {
 // (file_database_access.feature), so the rules are in one place. Read as the TypeScript site reads
 // a number from text, so that the same words do the same in either site's script: no number at all
 // where it is blank.
-fn minutes_of(text: &str) -> f64 {
+pub(crate) fn minutes_of(text: &str) -> f64 {
     let text = trim(text);
     if text.is_empty() {
         return f64::NAN;

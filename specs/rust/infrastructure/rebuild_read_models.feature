@@ -1,0 +1,184 @@
+Feature: Every read model is made again from every event kept
+
+  A read model is what the site answers from, and it is made from the events:
+  each is kept up to date as events are appended, and can be made again from
+  all of them. Making them all again is what the script that rebuilds them
+  does (`rebuild_read_models_cli.feature`), when a read model has changed what
+  it keeps, or has been found to hold something the events do not say.
+
+  Each read model is emptied, and then handed every stream there is, whole and
+  one at a time, in the order of the streams' names, which says nothing of
+  when a stream was begun. So each read model has to be made right whichever
+  stream it is handed first, which each read model's own feature holds. Within
+  a stream, the tournaments are made before what is in a tournament, since
+  what is in it is kept with the tournament's sport and country as the
+  tournaments hold them. It is every read model the Rust site has, and each
+  read model ported later is added to it as it is ported, since one left out
+  would be left as it was, and nothing would say so.
+
+  A stream is read with what is personal in an account's events opened, as
+  the site reads it, so that a read model holds a name and not what it is
+  kept encrypted as. Its events are handed over in the order they were kept,
+  however the database holds them.
+
+  A competition's standings, a block's and a Swiss's, are worked out and kept
+  by the TypeScript site, and the Rust site does not make them yet. Both sites
+  keep their read models in the one database, so a rebuild that emptied the
+  standings would leave the TypeScript site's pages with none. They are left
+  as they were until the standings are ported: a line goes only where the
+  events no longer make the player it is the line of.
+
+  It is one transaction. A rebuild that fails part way leaves every read model
+  as it was, so nothing the site would answer from is half made, and a rebuild
+  that is running is not seen half done.
+
+  It says how many streams there are before any read model is touched, and
+  each stream as it is done, so that the script can say how far it has got,
+  and it answers how many events it read. Streams are read a hundred at a
+  time, so that the whole of the event store is never held at once.
+
+  The tables are emptied and filled in the one transaction, so Postgres has
+  been told nothing of how big they are, and plans for tables that are almost
+  empty: a few thousand streams in, it would be scanning every row to find a
+  few. So it is told what has been written every 5,000 streams, which these
+  scenarios make fewer to see it done.
+
+  These scenarios run against Postgres, on a database of the scenario's own,
+  with events kept as the site keeps them and never projected, so that what
+  the read models hold afterwards is what the rebuild made of them.
+
+  Rule: Every read model is made again from the events kept
+
+    Scenario Outline: <read model> is made again
+      Given an account whose events are kept
+      And the account's email address is confirmed with the name "Sam Someone"
+      And the account links a Google account
+      And the account makes an API key
+      And the account is given the role "administrator"
+      And a tournament whose events are kept
+      And a player of the world rankings called "Sam Someone"
+      And the player "Sam Someone" is added to the tournament
+      And a competition with a player entered
+      And a manager note on the tournament
+      And a commentary on the tournament
+      When every read model is made again
+      Then <read model> holds what the events say
+
+      Examples:
+        | read model                  |
+        | accounts by email address   |
+        | account names               |
+        | accounts by Google account  |
+        | accounts by API key         |
+        | accounts by role            |
+        | tournaments                 |
+        | tournaments by address      |
+        | tournaments by account      |
+        | search by website           |
+        | tournament contents         |
+        | competition games           |
+        | manager notes by tournament |
+        | commentaries by tournament  |
+
+    Scenario: What is in a tournament is kept with the tournament as it was made again
+      Given a tournament whose events are kept
+      And a player of the world rankings called "Sam Someone"
+      And the player "Sam Someone" is added to the tournament
+      When every read model is made again
+      Then the player "Sam Someone" has the world rankings' id
+
+    Scenario: What is personal in an account's events is read as it was written
+      Given an account whose events are kept
+      And the account's email address is confirmed with the name "Sam Someone"
+      When every read model is made again
+      Then the account is named "Sam Someone"
+
+    Scenario: A stream's events are handed over in the order they were kept
+      Given a tournament whose events are kept
+      And the tournament is archived, with its event held before the event that created it
+      When every read model is made again
+      Then the tournament is archived
+
+    Scenario: A tournament no event says there is is gone afterwards
+      Given a tournament in the tournaments read model that no event says there is
+      When every read model is made again
+      Then that tournament is not in tournaments
+
+  Rule: A competition's standings are left as they were
+
+    Scenario: A line of the standings is left as it was
+      Given a competition with a player entered
+      And the standings of the competition kept by the TypeScript site
+      When every read model is made again
+      Then the player's line of the standings is as it was
+
+    Scenario: Whether a competition's standings are kept is left as it was
+      Given a competition with a player entered
+      And the standings of the competition kept by the TypeScript site
+      When every read model is made again
+      Then the competition is still said to have its standings kept
+
+    Scenario: A line of the standings whose player the events do not make goes
+      Given the standings of a player no event says was entered
+      When every read model is made again
+      Then that player has no line of the standings
+
+  Rule: It says how far it has got
+
+    Scenario: The streams are counted
+      Given a tournament whose events are kept
+      And an account whose events are kept
+      When every read model is made again
+      Then the rebuild was told there are 2 streams
+
+    Scenario: The streams are counted before any read model is emptied
+      Given a tournament in the tournaments read model that no event says there is
+      When every read model is made again
+      Then that tournament was still in tournaments when the streams were counted
+
+    Scenario: Each stream is said to be done as it is done
+      Given a tournament whose events are kept
+      And an account whose events are kept
+      And another tournament whose events are kept
+      When every read model is made again
+      Then the rebuild was told 3 streams were done, one after another
+
+    Scenario: It answers how many events it read
+      Given a tournament whose events are kept
+      And the tournament is archived
+      And an account whose events are kept
+      When every read model is made again
+      Then the rebuild read 3 events
+
+  Rule: Streams are read a hundred at a time
+
+    Scenario: Every stream is done when there are more than a hundred
+      Given 150 tournaments whose events are kept
+      When every read model is made again
+      Then the rebuild was told 150 streams were done, one after another
+
+    Scenario: Every stream is made again when there are more than a hundred
+      Given 150 tournaments whose events are kept
+      When every read model is made again
+      Then there are 150 tournaments in tournaments
+
+  Rule: Postgres is told what has been written as the rebuild goes
+
+    Scenario: The tables are analysed once enough streams are done
+      Given 150 tournaments whose events are kept
+      And the rebuild is to tell Postgres what has been written every 100 streams
+      When every read model is made again
+      Then Postgres had been told of 100 tournaments when the 101st stream was done
+
+  Rule: A rebuild that fails leaves every read model as it was
+
+    Scenario: A rebuild that cannot read a stream fails
+      Given a stream holding an event of a kind the site does not know
+      When every read model is made again
+      Then the rebuild fails
+
+    Scenario: A rebuild that fails leaves what was emptied as it was
+      Given a tournament in the tournaments read model that no event says there is
+      And a stream holding an event of a kind the site does not know
+      When every read model is made again
+      Then that tournament is in tournaments
