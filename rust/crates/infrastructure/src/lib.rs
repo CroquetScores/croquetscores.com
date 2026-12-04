@@ -27,6 +27,7 @@ pub mod manager_notes_by_tournament;
 pub mod migrate;
 pub mod old_site_password_hasher;
 mod outside_answer;
+pub mod pg_dump;
 pub mod pool;
 pub mod postgres_email_queue;
 pub mod postgres_emails_written;

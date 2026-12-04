@@ -490,6 +490,7 @@ dependencies = [
  "hex",
  "hmac",
  "jsonwebtoken",
+ "percent-encoding",
  "reqwest",
  "serde_json",
  "sha1",
