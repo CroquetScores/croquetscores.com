@@ -635,6 +635,11 @@ path = "../../../specs/rust/application/operations/tournaments/restore_tournamen
 harness = false
 
 [[test]]
+name = "ssh_cli"
+path = "../../../specs/rust/infrastructure/ssh_cli.steps.rs"
+harness = false
+
+[[test]]
 name = "start_commentary"
 path = "../../../specs/rust/application/operations/tournaments/start_commentary.steps.rs"
 harness = false

@@ -46,6 +46,7 @@ pub mod restore_cli;
 pub mod search_by_website;
 pub mod signed_links;
 pub mod site_events;
+pub mod ssh_cli;
 pub mod tournament_contents;
 pub mod tournament_pages;
 pub mod tournaments;
