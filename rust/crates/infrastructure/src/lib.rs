@@ -15,6 +15,7 @@ pub mod competition_games;
 pub mod countries_of_lists;
 pub mod crypto_api_keys;
 pub mod event_registry;
+pub mod file_email_sender;
 pub mod file_world_ranking_countries;
 pub mod google_open_id_connect;
 pub mod have_i_been_pwned_passwords;

@@ -1,0 +1,265 @@
+// The steps of file_email_sender.feature, carried out against the file email sender writing to a
+// folder of the scenario's own, under the machine's folder for what is not kept, which is taken
+// away once the scenario is over. Not a harness of cargo's: cucumber reads the feature and calls
+// them, and there are no tests besides (AI.md section 1).
+use std::path::PathBuf;
+
+use croquetscores_application::email_sender::{EmailSender, OutgoingEmail};
+use croquetscores_domain::read_only_date::ReadOnlyDate;
+use croquetscores_infrastructure::file_email_sender::FileEmailSender;
+use cucumber::{World, given, then, when};
+
+#[derive(Debug, Default, World)]
+struct Sending {
+    folder: Option<PathBuf>,
+    sender: Option<FileEmailSender>,
+    moment: Option<ReadOnlyDate>,
+    last_to: Option<String>,
+}
+
+// What an email says besides who it is to, where a scenario says it.
+#[derive(Default)]
+struct Saying {
+    subject: Option<String>,
+    body: Option<String>,
+    reply_to: Option<String>,
+}
+
+const DOMAIN: &str = "@example.com";
+
+// A well-made address exactly `bytes` long, all of it plain letters before the @, so that bytes
+// and characters are the same.
+fn address_of(bytes: usize) -> String {
+    format!("{}{DOMAIN}", "a".repeat(bytes - DOMAIN.len()))
+}
+
+fn unescape(text: &str) -> String {
+    text.replace("&lt;", "<")
+        .replace("&gt;", ">")
+        .replace("&quot;", "\"")
+        .replace("&#39;", "'")
+        .replace("&amp;", "&")
+}
+
+impl Sending {
+    fn folder(&self) -> &PathBuf {
+        self.folder
+            .as_ref()
+            .expect("There is no file email sender.")
+    }
+
+    async fn send(&mut self, to: String, saying: Saying) {
+        let sender = self
+            .sender
+            .as_ref()
+            .expect("There is no file email sender.");
+        self.last_to = Some(to.clone());
+        sender
+            .send(
+                OutgoingEmail {
+                    to,
+                    from: "croquetscores@example.com".to_owned(),
+                    reply_to: saying.reply_to,
+                    subject: saying.subject.unwrap_or_else(|| "An email".to_owned()),
+                    body: saying.body.unwrap_or_else(|| "<p>An email.</p>".to_owned()),
+                },
+                self.moment.expect("No moment has been named."),
+            )
+            .await
+            .expect("The email was not sent.");
+    }
+
+    fn files(&self) -> Vec<String> {
+        std::fs::read_dir(self.folder())
+            .expect("the folder")
+            .map(|file| {
+                file.expect("a file")
+                    .file_name()
+                    .into_string()
+                    .expect("a name that can be read")
+            })
+            .collect()
+    }
+
+    fn the_file(&self) -> String {
+        let mut files = self.files();
+        assert_eq!(files.len(), 1, "The folder holds {} files.", files.len());
+        files.remove(0)
+    }
+
+    fn content(&self) -> String {
+        std::fs::read_to_string(self.folder().join(self.the_file())).expect("what the file holds")
+    }
+
+    // What the file says in one of its headings, who the email is to or its subject, as a reader
+    // of the file sees it. A heading with markup inside it is not one.
+    fn heading(&self, id: &str) -> String {
+        let content = self.content();
+        let said = content
+            .split_once(&format!("<dd id=\"{id}\">"))
+            .and_then(|(_, after)| after.split_once("</dd>"))
+            .map(|(said, _)| said)
+            .filter(|said| !said.contains('<'))
+            .unwrap_or_else(|| panic!("The file does not say its {id}."));
+        unescape(said)
+    }
+}
+
+// The sender ---------------------------------------------------------------
+
+#[given(expr = "a file email sender writing to a folder of the scenario's own")]
+fn a_file_email_sender(world: &mut Sending) {
+    // Not made here: the sender makes the folder it is told to write to.
+    let folder = std::env::temp_dir().join(format!("file-email-sender-{}", uuid::Uuid::new_v4()));
+    world.sender = Some(FileEmailSender::new(&folder));
+    world.folder = Some(folder);
+}
+
+#[given(expr = "the moment {string}")]
+fn the_moment(world: &mut Sending, written: String) {
+    // The feature writes a moment as the old site's tests do, without the milliseconds.
+    world.moment =
+        Some(ReadOnlyDate::from_iso_string(&written.replace('Z', ".000Z")).expect("a moment"));
+}
+
+// Sending --------------------------------------------------------------------
+
+#[when(expr = "an email to {string} is sent")]
+#[when(expr = "another email to {string} is sent")]
+async fn an_email_is_sent(world: &mut Sending, to: String) {
+    world.send(to, Saying::default()).await;
+}
+
+#[when(expr = "an email to an address of {int} bytes is sent")]
+async fn an_email_to_a_long_address_is_sent(world: &mut Sending, bytes: usize) {
+    world.send(address_of(bytes), Saying::default()).await;
+}
+
+#[when(expr = "an email to {string} with the subject {string} is sent")]
+async fn an_email_with_the_subject_is_sent(world: &mut Sending, to: String, subject: String) {
+    let saying = Saying {
+        subject: Some(subject),
+        ..Saying::default()
+    };
+    world.send(to, saying).await;
+}
+
+#[when(expr = "an email to {string} with replies to {string} is sent")]
+async fn an_email_with_replies_is_sent(world: &mut Sending, to: String, reply_to: String) {
+    let saying = Saying {
+        reply_to: Some(reply_to),
+        ..Saying::default()
+    };
+    world.send(to, saying).await;
+}
+
+#[when(expr = "an email to {string} with the body {string} is sent")]
+async fn an_email_with_the_body_is_sent(world: &mut Sending, to: String, body: String) {
+    let saying = Saying {
+        body: Some(body),
+        ..Saying::default()
+    };
+    world.send(to, saying).await;
+}
+
+// The folder and its files -------------------------------------------------
+
+#[then(expr = "the folder holds {int} file(s)")]
+fn the_folder_holds(world: &mut Sending, count: usize) {
+    assert_eq!(world.files().len(), count);
+}
+
+#[then(expr = "the file's name begins {string}")]
+fn the_name_begins(world: &mut Sending, start: String) {
+    let name = world.the_file();
+    assert!(name.starts_with(&start), "The file is named {name}.");
+}
+
+#[then(expr = "the file's name ends {string}")]
+fn the_name_ends(world: &mut Sending, end: String) {
+    let name = world.the_file();
+    assert!(name.ends_with(&end), "The file is named {name}.");
+}
+
+#[then(expr = "the file's name is no longer than {int} bytes")]
+fn the_name_is_no_longer_than(world: &mut Sending, bytes: usize) {
+    let name = world.the_file();
+    assert!(
+        name.len() <= bytes,
+        "The file's name is {} bytes.",
+        name.len()
+    );
+}
+
+#[then(expr = "the file says it is to {string}")]
+fn the_file_says_it_is_to(world: &mut Sending, to: String) {
+    assert_eq!(world.heading("to"), to);
+}
+
+#[then(expr = "the file says it is to the whole address")]
+fn the_file_says_the_whole_address(world: &mut Sending) {
+    let to = world.last_to.clone().expect("Nothing has been sent.");
+    assert_eq!(world.heading("to"), to);
+}
+
+#[then(expr = "the file says a reply goes to {string}")]
+fn a_reply_goes_to(world: &mut Sending, reply_to: String) {
+    assert_eq!(world.heading("reply-to"), reply_to);
+}
+
+#[then(expr = "the file does not say where a reply goes")]
+fn does_not_say_where_a_reply_goes(world: &mut Sending) {
+    assert!(
+        !world.content().contains("id=\"reply-to\""),
+        "The file says where a reply goes."
+    );
+}
+
+#[then(expr = "the file says its subject is {string}")]
+fn the_subject_is(world: &mut Sending, subject: String) {
+    assert_eq!(world.heading("subject"), subject);
+}
+
+#[then(expr = "the file holds {string}")]
+fn the_file_holds(world: &mut Sending, words: String) {
+    let content = world.content();
+    assert!(content.contains(&words), "The file holds {content}.");
+}
+
+// An element is a less-than sign, then its name, with only spaces allowed between, and the name
+// ending there, in either case, as a browser reads one.
+#[then(expr = "the file contains no element named {string}")]
+fn contains_no_element_named(world: &mut Sending, name: String) {
+    let content = world.content();
+    let lowered = content.to_lowercase();
+    let opens_one = lowered.split('<').skip(1).any(|after| {
+        after
+            .trim_start()
+            .strip_prefix(&name.to_lowercase())
+            .is_some_and(|rest| {
+                !rest.starts_with(|next: char| next.is_alphanumeric() || next == '_')
+            })
+    });
+    assert!(!opens_one, "The file has a {name} element: {content}");
+}
+
+#[tokio::main]
+async fn main() {
+    // Run to the end and say what happened, and fail when a step has no definition, since a
+    // scenario that quietly did nothing would read as one that passed. A scenario's folder is
+    // taken away once it is over, whether it passed or not.
+    Sending::cucumber()
+        .fail_on_skipped()
+        .after(|_, _, _, _, world| {
+            Box::pin(async move {
+                if let Some(folder) = world.and_then(|world| world.folder.take()) {
+                    let _ = std::fs::remove_dir_all(folder);
+                }
+            })
+        })
+        .run_and_exit(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../../specs/rust/infrastructure/file_email_sender.feature"
+        ))
+        .await;
+}

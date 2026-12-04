@@ -50,6 +50,11 @@ path = "../../../specs/rust/application/operations/world_rankings/world_ranking_
 harness = false
 
 [[test]]
+name = "file_email_sender"
+path = "../../../specs/rust/infrastructure/file_email_sender.steps.rs"
+harness = false
+
+[[test]]
 name = "file_world_ranking_countries"
 path = "../../../specs/rust/infrastructure/file_world_ranking_countries.steps.rs"
 harness = false
@@ -712,7 +717,8 @@ sha2 = "0.11"
 sha1 = "0.11"
 # The lock that holds the one connection of the request being served, which is held across waits,
 # and the threads hashing a password is moved to, so that it does not hold up everything else.
-tokio = { version = "1", features = ["rt", "sync"] }
+# `fs` and `io-util` are for writing an email to a file without holding everything else up either.
+tokio = { version = "1", features = ["fs", "io-util", "rt", "sync"] }
 # The ids of queued emails, made afresh for each.
 uuid = { version = "1", features = ["v4"] }
 # A password taken as its reader meant it, however its accents were typed.
