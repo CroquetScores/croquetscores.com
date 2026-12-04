@@ -185,6 +185,7 @@ use croquetscores_application::operations::tournaments::public_group_of_tourname
 use croquetscores_application::operations::tournaments::public_knockout_of_tournament::PublicKnockoutOfTournamentHandler;
 use croquetscores_application::operations::tournaments::public_player_of_tournament::PublicPlayerOfTournamentHandler;
 use croquetscores_application::operations::tournaments::public_players_of_tournament::PublicPlayersOfTournamentHandler;
+use croquetscores_application::operations::tournaments::public_rankings_of_tournament::PublicRankingsOfTournamentHandler;
 use croquetscores_application::operations::tournaments::public_swiss_of_tournament::PublicSwissOfTournamentHandler;
 use croquetscores_application::operations::tournaments::public_team_summary_of_tournament::PublicTeamSummaryOfTournamentHandler;
 use croquetscores_application::operations::tournaments::public_test_of_tournament::PublicTestOfTournamentHandler;
@@ -275,6 +276,7 @@ use croquetscores_infrastructure::postgres_tournament_events::PostgresTournament
 use croquetscores_infrastructure::read_only_transaction_behaviour::ReadOnlyTransactionBehaviour;
 use croquetscores_infrastructure::signed_links::SignedLinks;
 use croquetscores_infrastructure::tournament_pages::TournamentPages;
+use croquetscores_infrastructure::tournament_rankings::TournamentRankings;
 use croquetscores_infrastructure::tournaments_by_website::TournamentsByWebsite;
 use croquetscores_infrastructure::transaction_behaviour::TransactionBehaviour;
 use croquetscores_infrastructure::unit_of_work::UnitOfWork;
@@ -1694,6 +1696,18 @@ async fn the_applications_tournaments(world: &mut Accounts) {
             Arc::clone(&postgres.kept.competition_games) as _,
             Arc::clone(&headings) as _,
             Arc::clone(&listed) as _,
+        ))
+        .expect("registered");
+    mediator
+        .handle_query(PublicRankingsOfTournamentHandler::new(
+            Arc::clone(&with.addresses),
+            Arc::new(TournamentPages::new(Arc::clone(
+                &postgres.kept.unit_of_work,
+            ))),
+            Arc::new(TournamentRankings::new(Arc::clone(
+                &postgres.kept.unit_of_work,
+            ))),
+            Arc::clone(&postgres.kept.competition_games) as _,
         ))
         .expect("registered");
     mediator

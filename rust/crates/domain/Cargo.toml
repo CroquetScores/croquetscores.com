@@ -404,6 +404,11 @@ icu_locale = "2.4.0"
 # each in both cases rather than asked to ignore case, since what the crate ignores is Unicode's
 # idea of case and the old site's is ASCII's.
 regex = "1"
+# The day a game was kept on, where its tournament is played, is worked out by the zone database,
+# which is bundled rather than read from the machine, so that a page says the same day wherever
+# it is served from, as the old site's Intl did with the database it carries. A change to a
+# place's rules comes with a newer jiff-tzdb, then, and not with the machine's.
+jiff = { version = "0.2", default-features = false, features = ["std", "tzdb-bundle-always"] }
 
 [dev-dependencies]
 cucumber = "0.23.0"
