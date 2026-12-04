@@ -115,19 +115,19 @@ fn draws_allowed_in(tournament: &Tournament, id: &CompetitionId) -> bool {
 
 // What is done to a competition is handed the competition, what its tournament tells it of
 // itself, who does it, when, and the tournament.
-struct Doing<'a> {
-    told: &'a CompetitionType,
-    by: &'a AccountId,
-    at: ReadOnlyDate,
-    tournament: &'a Tournament,
-    id: &'a CompetitionId,
+pub struct Doing<'a> {
+    pub told: &'a CompetitionType,
+    pub by: &'a AccountId,
+    pub at: ReadOnlyDate,
+    pub tournament: &'a Tournament,
+    pub id: &'a CompetitionId,
 }
 
 impl HeldTournaments {
     // `doing` done to the competition `competition` of `tournament` by whoever manages the
     // tournament, as the tournament tells it of itself now, and what it records appended to the
     // competition's own stream.
-    async fn done_to_competition(
+    pub async fn done_to_competition(
         &mut self,
         competition: &str,
         tournament: &str,
@@ -171,7 +171,12 @@ impl HeldTournaments {
             .await;
     }
 
-    fn the_entry(&self, player: &str, competition: &str, tournament: &str) -> CompetitionPlayerId {
+    pub fn the_entry(
+        &self,
+        player: &str,
+        competition: &str,
+        tournament: &str,
+    ) -> CompetitionPlayerId {
         found(
             &self.games.entries,
             &format!("{player} in {competition} of {tournament}"),
@@ -250,7 +255,7 @@ impl HeldTournaments {
         called(&self.games.games, game, GameId::value)
     }
 
-    fn name_of(&self, player: &str) -> String {
+    pub fn name_of(&self, player: &str) -> String {
         called(&self.games.entries, player, CompetitionPlayerId::value)
     }
 
@@ -413,6 +418,37 @@ async fn player_entered(
     competition: String,
     tournament: String,
 ) {
+    entered_at(
+        world,
+        &player,
+        &competition,
+        &tournament,
+        HeldTournaments::moment(),
+    )
+    .await;
+}
+
+// At `moment`, where when it was done is what a scenario is about.
+#[given(expr = "the player {string} is entered in {string} of {string} at {string}")]
+#[when(expr = "the player {string} is entered in {string} of {string} at {string}")]
+async fn player_entered_at(
+    world: &mut HeldTournaments,
+    player: String,
+    competition: String,
+    tournament: String,
+    moment: String,
+) {
+    let at = ReadOnlyDate::from_millis(millis_of(&moment)).expect("a moment");
+    entered_at(world, &player, &competition, &tournament, at).await;
+}
+
+async fn entered_at(
+    world: &mut HeldTournaments,
+    player: &str,
+    competition: &str,
+    tournament: &str,
+    at: ReadOnlyDate,
+) {
     let of = found(&world.games.players, &format!("{player} of {tournament}")).clone();
     let id = CompetitionPlayerId::mint();
     world.games.entries.push((
@@ -420,7 +456,7 @@ async fn player_entered(
         id.clone(),
     ));
     world
-        .done_to_competition(&competition, &tournament, |each, with| {
+        .done_to_competition_at(competition, tournament, at, |each, with| {
             let order = with
                 .tournament
                 .players()

@@ -150,6 +150,11 @@ path = "../../../specs/rust/infrastructure/competition_games.steps.rs"
 harness = false
 
 [[test]]
+name = "competition_standings"
+path = "../../../specs/rust/infrastructure/competition_standings.steps.rs"
+harness = false
+
+[[test]]
 name = "config"
 path = "../../../specs/rust/infrastructure/config.steps.rs"
 harness = false

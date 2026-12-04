@@ -398,25 +398,6 @@ async fn player_added(world: &mut Rebuild, name: String) {
     world.players.insert(name, player);
 }
 
-#[given(expr = "a competition with a player entered")]
-async fn a_competition(world: &mut Rebuild) {
-    let stream = stream_of("competition");
-    let entered = stream_of("competition-player");
-    world
-        .keep(
-            &stream,
-            "competition-player-entered",
-            &json!({
-                "playerId": entered,
-                "tournamentPlayerId": stream_of("tournament-player"),
-                "order": 1,
-            }),
-        )
-        .await;
-    world.competition = Some(stream);
-    world.entered = Some(entered);
-}
-
 #[given(expr = "a manager note on the tournament")]
 async fn a_note(world: &mut Rebuild) {
     let stream = stream_of("manager-note");
@@ -455,8 +436,61 @@ async fn a_commentary(world: &mut Rebuild) {
     world.commentary = Some(stream);
 }
 
-// The entry the read model holds and the TypeScript site's line of the standings for it, written
-// straight in, as the TypeScript site writes them: the line goes with its entry, by the key.
+// A block of the tournament, each match the best of 1 and its tie break the usual one, with a
+// player entered in it: the block said by the tournament's stream and the player by the
+// competition's own, as the site keeps them.
+#[given(expr = "a block of the tournament with a player entered")]
+async fn a_block(world: &mut Rebuild) {
+    let stream = stream_of("competition");
+    let tournament = world.tournament();
+    world
+        .keep(
+            &tournament,
+            "tournament-block-added",
+            &json!({
+                "competitionId": stream,
+                "name": "Block A",
+                "slug": "block-a",
+                "order": 1000,
+                "bestOf": 1,
+                "rounds": 1,
+                "handicap": false,
+                "drawsAllowed": false,
+                "worldRankings": false,
+                "tieBreak": "net-games-net-hoops-who-beat-who",
+            }),
+        )
+        .await;
+    world.competition = Some(stream);
+    player_entered(world).await;
+}
+
+#[given(expr = "a competition with a player entered")]
+async fn a_competition(world: &mut Rebuild) {
+    world.competition = Some(stream_of("competition"));
+    player_entered(world).await;
+}
+
+async fn player_entered(world: &mut Rebuild) {
+    let stream = world.competition.clone().expect("No competition was made.");
+    let entered = stream_of("competition-player");
+    world
+        .keep(
+            &stream,
+            "competition-player-entered",
+            &json!({
+                "playerId": entered,
+                "tournamentPlayerId": stream_of("tournament-player"),
+                "order": 1,
+            }),
+        )
+        .await;
+    world.entered = Some(entered);
+}
+
+// An entry and a line of the standings for it, written straight in, with figures no event says: a
+// player who has played two matches and won one, in a competition whose players are level. The
+// line goes with its entry, by the key.
 async fn standings_for(world: &mut Rebuild, competition: &str, entered: &str) {
     world
         .write(
@@ -484,7 +518,7 @@ async fn standings_for(world: &mut Rebuild, competition: &str, entered: &str) {
         .await;
 }
 
-#[given(expr = "the standings of the competition kept by the TypeScript site")]
+#[given(expr = "standings of the competition that no event says")]
 async fn standings_kept(world: &mut Rebuild) {
     let competition = world.competition.clone().expect("No competition was made.");
     let entered = world.entered();
@@ -648,8 +682,8 @@ async fn is_archived(world: &mut Rebuild) {
     assert!(archived, "The tournament is not archived.");
 }
 
-#[then(expr = "the player's line of the standings is as it was")]
-async fn line_as_it_was(world: &mut Rebuild) {
+#[then(expr = "the player's line of the standings says they have played nothing")]
+async fn line_as_the_events_say(world: &mut Rebuild) {
     read(world);
     let entered = world.entered();
     let line: (i32, i32, i32) = sqlx::query_as(
@@ -660,18 +694,32 @@ async fn line_as_it_was(world: &mut Rebuild) {
     .await
     .expect("read")
     .expect("The player has no line of the standings.");
-    assert_eq!(line, (2, 1, 5));
+    assert_eq!(line, (0, 0, 0));
 }
 
-#[then(expr = "the competition is still said to have its standings kept")]
-async fn standings_still_kept(world: &mut Rebuild) {
+#[then(expr = "the competition is said to have nobody level")]
+async fn nobody_level(world: &mut Rebuild) {
+    read(world);
+    let competition = world.competition.clone().expect("a competition");
+    let level: bool = world
+        .one(
+            "select level_on_matches_won from competition_standings_kept
+              where competition_id = $1",
+            &competition,
+        )
+        .await;
+    assert!(!level);
+}
+
+#[then(expr = "the competition is not said to have its standings kept")]
+async fn standings_not_kept(world: &mut Rebuild) {
     read(world);
     let competition = world.competition.clone().expect("a competition");
     assert_eq!(
         world
             .rows_in("competition_standings_kept", "competition_id", &competition)
             .await,
-        1
+        0
     );
 }
 

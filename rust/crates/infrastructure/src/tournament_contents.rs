@@ -37,6 +37,7 @@ use croquetscores_domain::tournaments::value_objects::competition_name::Competit
 use croquetscores_domain::tournaments::value_objects::test_group::TestGroup;
 use croquetscores_domain::validation::Code;
 
+use crate::competition_standings::{StandingsToMake, stand_competition};
 use crate::unit_of_work::UnitOfWork;
 use crate::world_ranking_ids::{look_for_ids_again, world_ranking_ids_of};
 
@@ -145,24 +146,42 @@ impl TournamentContents {
     ///
     /// The database's own failure.
     pub async fn clear(&self) -> Result<(), Failure> {
+        StandingsToMake::forget(&self.unit_of_work).await?;
         sqlx::query("truncate tournament_players, tournament_teams, tournament_team_players")
             .execute(self.unit_of_work.connection()?.get())
             .await?;
         Ok(())
     }
 
+    /// Makes the standings every stream said were to be made, once they are all handed over
+    /// (`StandingsToMake`).
+    ///
+    /// # Errors
+    ///
+    /// The database's own failure, or a competition that cannot be stood.
+    pub async fn finish_rebuild(&self) -> Result<(), Failure> {
+        StandingsToMake::make_all(&self.unit_of_work).await
+    }
+
     /// Makes the rows of the tournament `stream` again from `events`, its events in the order they
     /// were kept. A tournament's rows depend on its own stream, and on the tournaments' read
     /// model, which is made again before this is.
     ///
+    /// The standings of its blocks and Swisses are noted, to be made by `finish_rebuild`.
+    ///
     /// # Errors
     ///
-    /// As projecting them does.
+    /// As projecting them does, and where it was not emptied first in this transaction.
     pub async fn rebuild_from_stream(&self, stream: &str, events: &[Event]) -> Result<(), Failure> {
-        self.project_events(stream, events).await
+        self.project_events(stream, events, true).await
     }
 
-    async fn project_events(&self, stream: &str, events: &[Event]) -> Result<(), Failure> {
+    async fn project_events(
+        &self,
+        stream: &str,
+        events: &[Event],
+        rebuilding: bool,
+    ) -> Result<(), Failure> {
         // Only a tournament's own stream says what is in it.
         if !stream.starts_with("tournament/") {
             return Ok(());
@@ -233,6 +252,29 @@ impl TournamentContents {
             }
             self.project_competitions(event).await?;
             self.project_rules(event).await?;
+            // What a block is played as changes its places, which are kept
+            // (`competition_standings.rs`), so they are worked out again; and a Swiss is not known
+            // to be one until its tournament says so. Where the competition's own events have not
+            // been projected yet there is nothing to work them out of, and the last of them will.
+            let stood = match event {
+                Event::BlockAdded(added) => Some((&added.competition_id, &added.occurred_at)),
+                Event::BlockUpdated(updated) => {
+                    Some((&updated.competition_id, &updated.occurred_at))
+                }
+                Event::SwissAdded(added) => Some((&added.competition_id, &added.occurred_at)),
+                Event::SwissUpdated(updated) => {
+                    Some((&updated.competition_id, &updated.occurred_at))
+                }
+                _ => None,
+            };
+            if let Some((competition, occurred_at)) = stood {
+                let at = millis_of(occurred_at)?;
+                if rebuilding {
+                    StandingsToMake::note(&self.unit_of_work, competition, at).await?;
+                } else {
+                    stand_competition(&self.unit_of_work, competition, at).await?;
+                }
+            }
         }
         Ok(())
     }
@@ -980,7 +1022,7 @@ impl Projection<Event> for TournamentContents {
         _first_event: u64,
         events: &[Event],
     ) -> Result<(), Failure> {
-        self.project_events(stream, events).await
+        self.project_events(stream, events, false).await
     }
 }
 

@@ -21,12 +21,11 @@ Feature: Every read model is made again from every event kept
   kept encrypted as. Its events are handed over in the order they were kept,
   however the database holds them.
 
-  A competition's standings, a block's and a Swiss's, are worked out and kept
-  by the TypeScript site, and the Rust site does not make them yet. Both sites
-  keep their read models in the one database, so a rebuild that emptied the
-  standings would leave the TypeScript site's pages with none. They are left
-  as they were until the standings are ported: a line goes only where the
-  events no longer make the player it is the line of.
+  A competition's standings, a block's and a Swiss's, are worked out of what
+  two of the read models keep, and are made again with them: once, when every
+  stream has been handed over, and not after each
+  (`competition_standings.feature`). What was kept of them before goes, so a
+  line is as the events say and not as it was.
 
   It is one transaction. A rebuild that fails part way leaves every read model
   as it was, so nothing the site would answer from is half made, and a rebuild
@@ -104,24 +103,38 @@ Feature: Every read model is made again from every event kept
       When every read model is made again
       Then that tournament is not in tournaments
 
-  Rule: A competition's standings are left as they were
+  Rule: A competition's standings are made again from the events
 
-    Scenario: A line of the standings is left as it was
-      Given a competition with a player entered
-      And the standings of the competition kept by the TypeScript site
+    Scenario: A block's standings are made from the events
+      Given a tournament whose events are kept
+      And a block of the tournament with a player entered
       When every read model is made again
-      Then the player's line of the standings is as it was
+      Then the player's line of the standings says they have played nothing
 
-    Scenario: Whether a competition's standings are kept is left as it was
-      Given a competition with a player entered
-      And the standings of the competition kept by the TypeScript site
+    Scenario: A line of the standings is as the events say and not as it was
+      Given a tournament whose events are kept
+      And a block of the tournament with a player entered
+      And standings of the competition that no event says
       When every read model is made again
-      Then the competition is still said to have its standings kept
+      Then the player's line of the standings says they have played nothing
+
+    Scenario: Whether a block's players are level is as the events say and not as it was
+      Given a tournament whose events are kept
+      And a block of the tournament with a player entered
+      And standings of the competition that no event says
+      When every read model is made again
+      Then the competition is said to have nobody level
 
     Scenario: A line of the standings whose player the events do not make goes
       Given the standings of a player no event says was entered
       When every read model is made again
       Then that player has no line of the standings
+
+    Scenario: A competition no event says is a block or a Swiss has no standings kept
+      Given a competition with a player entered
+      And standings of the competition that no event says
+      When every read model is made again
+      Then the competition is not said to have its standings kept
 
   Rule: It says how far it has got
 

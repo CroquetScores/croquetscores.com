@@ -22,15 +22,14 @@ Feature: The tournaments' read models keep when each row last changed
   whenever it was asked. That is the one time a moment is not the event's,
   so a rebuild gives these rows the moment of the rebuild.
 
-  The TypeScript site's feature says the same of a block's and a Swiss's
-  standings, and of how a rebuild gives them the moment of the last event
-  that could change them. The Rust port does not keep the standings yet: they
-  come with the competition standings read model, and are not among what
-  `competition_games.feature` says is kept. So those four scenarios are left
-  out until they are: a line of a block's standings as changed as the event that made it, a
-  line that comes out as it was keeping its moment, a withdrawal that leaves a
-  line's figures as they were still moving it, and a rebuild giving the
-  standings the moment of the last event.
+  The one place a rebuild cannot give what the live projection did is a block's
+  and a Swiss's standings (`competition_standings.feature`). A line moves only
+  when an event changes that line, which is told by working the standings out
+  again after each event, and a rebuild works them out once, when every stream
+  is in. So after a rebuild each line of a competition's standings, and the
+  competition's own row beside them, has the moment of the last event that
+  could change the competition's standings, and a line that last changed
+  before it is later than it was.
 
   Everything is done at 2026-09-26T10:00:00.000Z unless a scenario says when.
 
@@ -68,6 +67,9 @@ Feature: The tournaments' read models keep when each row last changed
     Scenario: A player entered in a competition
       Then the entry row of "Sam Someone" was last changed at "2026-09-26T10:00:00.000Z"
 
+    Scenario: A line of a block's standings
+      Then the standing row of "Sam Someone" was last changed at "2026-09-26T10:00:00.000Z"
+
   Rule: A row moves only when an event changes it
 
     Scenario: A player archived moves their row
@@ -101,6 +103,17 @@ Feature: The tournaments' read models keep when each row last changed
     Scenario: A player withdrawn moves their entry
       When the player "Sam Someone" in "Block A" of "Spring Open" is withdrawn at "2026-09-27T10:00:00.000Z"
       Then the entry row of "Sam Someone" was last changed at "2026-09-27T10:00:00.000Z"
+
+    Scenario: A line of the standings that comes out as it was keeps its moment
+      Given the player "Chris Third" is made in "Spring Open"
+      When the player "Chris Third" is entered in "Block A" of "Spring Open" at "2026-09-27T10:00:00.000Z"
+      Then the standing row of "Sam Someone" was last changed at "2026-09-26T10:00:00.000Z"
+
+    Scenario: A withdrawal that leaves a line's figures as they were still moves the line
+      Given the player "Chris Third" is made in "Spring Open"
+      And the player "Chris Third" is entered in "Block A" of "Spring Open" at "2026-09-26T10:00:00.000Z"
+      When the player "Chris Third" in "Block A" of "Spring Open" is withdrawn at "2026-09-27T10:00:00.000Z"
+      Then the standing row of "Chris Third" was last changed at "2026-09-27T10:00:00.000Z"
 
   Rule: A moment still to come is held as the moment it is written
 
@@ -155,6 +168,12 @@ Feature: The tournaments' read models keep when each row last changed
       Given the player "Alex Another" in "Block A" of "Spring Open" is withdrawn at "2026-09-27T10:00:00.000Z"
       When the read model is rebuilt from the events
       Then the entry row of "Sam Someone" was last changed at "2026-09-26T10:00:00.000Z"
+
+    Scenario: A rebuild gives the standings the moment of the last event that could change them
+      Given the player "Chris Third" is made in "Spring Open"
+      And the player "Chris Third" is entered in "Block A" of "Spring Open" at "2026-09-27T10:00:00.000Z"
+      When the read model is rebuilt from the events
+      Then the standing row of "Sam Someone" was last changed at "2026-09-27T10:00:00.000Z"
 
   Rule: The year a tournament was in before is kept, and is the same however the read models are made again
 
