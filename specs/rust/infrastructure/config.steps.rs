@@ -1,0 +1,450 @@
+// The steps of config.feature, carried out against the loader the site's settings are read by.
+// Nothing here opens a database, serves a page or sends an email: the settings are handed to the
+// loader as a scenario wrote them, and what it made of them is read back. Not a harness of
+// cargo's: cucumber reads the feature and calls them, and there are no tests besides (AI.md
+// section 1).
+use std::collections::HashMap;
+use std::path::PathBuf;
+use std::time::Duration;
+
+use croquetscores_infrastructure::config::{Config, ConfigError, load_config};
+use cucumber::{World, given, then, when};
+
+#[derive(Debug, World)]
+struct Starting {
+    // What the site is told, each setting by the name the environment gives it.
+    settings: HashMap<String, String>,
+    // What loading made of them, once they have been loaded.
+    loaded: Option<Result<Config, ConfigError>>,
+    // The folder the scenario made, removed after it.
+    folder: Option<PathBuf>,
+}
+
+// Everything the loader insists on before it will answer at all, but for the administrator's
+// email address, which every scenario says for itself. None of it is reached.
+impl Default for Starting {
+    fn default() -> Self {
+        let settings = [
+            ("DATABASE_URL", "postgres://nobody@localhost:5432/nothing"),
+            ("SESSION_COOKIE_SECRET", "not a secret"),
+            ("TOKEN_SIGNING_KEY", "not a key"),
+            ("ACCOUNT_ENCRYPTION_KEY", "not a key"),
+            ("ACCOUNT_EMAIL_ADDRESS_HASH_KEY", "not a key"),
+            ("ADMINISTRATOR_EMAIL_FROM_NAME", "Nobody"),
+        ]
+        .into_iter()
+        .map(|(key, written)| (key.to_owned(), written.to_owned()))
+        .collect();
+        Self {
+            settings,
+            loaded: None,
+            folder: None,
+        }
+    }
+}
+
+impl Starting {
+    fn set(&mut self, key: &str, written: impl Into<String>) {
+        self.settings.insert(key.to_owned(), written.into());
+    }
+
+    fn loaded(&self) -> &Result<Config, ConfigError> {
+        self.loaded
+            .as_ref()
+            .expect("The settings have not been loaded.")
+    }
+
+    fn config(&self) -> &Config {
+        match self.loaded() {
+            Ok(config) => config,
+            Err(refusal) => panic!("The settings were not accepted: {refusal}"),
+        }
+    }
+
+    // The folder the scenario made, made now if it has not been.
+    fn folder(&mut self) -> PathBuf {
+        self.folder
+            .get_or_insert_with(|| {
+                let folder = std::env::temp_dir().join(format!("config-{}", uuid::Uuid::new_v4()));
+                std::fs::create_dir_all(&folder).expect("a folder");
+                folder
+            })
+            .clone()
+    }
+
+    // A folder that is not there is one inside a folder the scenario made, so that it is missing
+    // on any machine.
+    fn nowhere(&mut self) -> String {
+        written(self.folder().join("not-there"))
+    }
+
+    // What a setting was told, to hold what the loader answered to.
+    fn told(&self, key: &str) -> PathBuf {
+        PathBuf::from(self.settings.get(key).expect("The setting was not told."))
+    }
+}
+
+fn written(path: PathBuf) -> String {
+    path.into_os_string()
+        .into_string()
+        .expect("a path in UTF-8")
+}
+
+// The administrator -----------------------------------------------------------
+
+#[given(expr = "the administrator's email address is {string}")]
+fn the_administrators_email_address_is(world: &mut Starting, address: String) {
+    world.set("ADMINISTRATOR_EMAIL_ADDRESS", address);
+}
+
+#[given(expr = "there is no administrator's email address")]
+fn there_is_no_administrators_email_address(world: &mut Starting) {
+    world.settings.remove("ADMINISTRATOR_EMAIL_ADDRESS");
+}
+
+// The emergency contacts ------------------------------------------------------
+
+#[given(expr = "nobody is named as an emergency contact")]
+fn nobody_is_named_as_an_emergency_contact(world: &mut Starting) {
+    world.settings.remove("EMERGENCY_CONTACT_EMAIL_ADDRESSES");
+}
+
+#[given(expr = "the emergency contacts' email addresses are {string}")]
+fn the_emergency_contacts_are(world: &mut Starting, addresses: String) {
+    world.set("EMERGENCY_CONTACT_EMAIL_ADDRESSES", addresses);
+}
+
+#[then(expr = "there are no emergency contacts")]
+fn there_are_no_emergency_contacts(world: &mut Starting) {
+    assert_eq!(
+        world.config().emergency_contact_email_addresses,
+        Vec::<String>::new()
+    );
+}
+
+#[then(expr = "there is only one emergency contact")]
+fn there_is_only_one_emergency_contact(world: &mut Starting) {
+    assert_eq!(world.config().emergency_contact_email_addresses.len(), 1);
+}
+
+#[then(expr = "the first emergency contact is {string}")]
+fn the_first_emergency_contact_is(world: &mut Starting, address: String) {
+    assert_eq!(
+        world.config().emergency_contact_email_addresses.first(),
+        Some(&address)
+    );
+}
+
+#[then(expr = "the second emergency contact is {string}")]
+fn the_second_emergency_contact_is(world: &mut Starting, address: String) {
+    assert_eq!(
+        world.config().emergency_contact_email_addresses.get(1),
+        Some(&address)
+    );
+}
+
+// Loading ---------------------------------------------------------------------
+
+#[when(expr = "the settings are loaded")]
+fn the_settings_are_loaded(world: &mut Starting) {
+    world.loaded = Some(load_config(&world.settings));
+}
+
+#[then(expr = "they are accepted")]
+fn they_are_accepted(world: &mut Starting) {
+    world.config();
+}
+
+#[then(expr = "they are refused")]
+fn they_are_refused(world: &mut Starting) {
+    assert!(world.loaded().is_err(), "The site started.");
+}
+
+// The setting is looked for in what the refusal says of each thing wrong, which is where a
+// refusal names a setting, and not in the advice it ends with.
+#[then(expr = "the refusal names the setting {string}")]
+fn the_refusal_names_the_setting(world: &mut Starting, setting: String) {
+    let Err(refusal) = world.loaded() else {
+        panic!("The site started.");
+    };
+    assert!(
+        refusal
+            .problems()
+            .iter()
+            .any(|problem| problem.contains(&setting)),
+        "{refusal}"
+    );
+}
+
+// The world rankings ----------------------------------------------------------
+
+#[given(expr = "the world rankings' lists are at {string} and {string}")]
+fn the_world_rankings_lists_are_at(
+    world: &mut Starting,
+    association_croquet: String,
+    golf_croquet: String,
+) {
+    world.set("WORLD_RANKING_AC_ADDRESS", association_croquet);
+    world.set("WORLD_RANKING_GC_ADDRESS", golf_croquet);
+}
+
+#[given(expr = "only the Association Croquet list is said to be at {string}")]
+fn only_the_association_croquet_list_is_at(world: &mut Starting, address: String) {
+    world.set("WORLD_RANKING_AC_ADDRESS", address);
+}
+
+#[given(expr = "the world rankings are waited for {string}")]
+fn the_world_rankings_are_said_to_be_waited_for(world: &mut Starting, milliseconds: String) {
+    world.set("WORLD_RANKING_WAIT_MILLISECONDS", milliseconds);
+}
+
+#[then(expr = "the Association Croquet list is read from {string}")]
+fn the_association_croquet_list_is_read_from(world: &mut Starting, address: String) {
+    assert_eq!(
+        world.config().world_ranking_addresses.association_croquet,
+        address
+    );
+}
+
+#[then(expr = "the Golf Croquet list is read from {string}")]
+fn the_golf_croquet_list_is_read_from(world: &mut Starting, address: String) {
+    assert_eq!(world.config().world_ranking_addresses.golf_croquet, address);
+}
+
+#[then(expr = "the world rankings are waited for {int} milliseconds")]
+fn the_world_rankings_are_waited_for(world: &mut Starting, milliseconds: u64) {
+    assert_eq!(
+        world.config().world_ranking_wait,
+        Duration::from_millis(milliseconds)
+    );
+}
+
+// The database's connections --------------------------------------------------
+
+#[given(expr = "the database connections are limited to {string} in the environment")]
+fn the_database_connections_are_said_to_be_limited_to(world: &mut Starting, limit: String) {
+    world.set("DATABASE_CONNECTION_LIMIT", limit);
+}
+
+#[then(expr = "the database connections are limited to {int}")]
+fn the_database_connections_are_limited_to(world: &mut Starting, limit: u32) {
+    assert_eq!(world.config().database_connection_limit, limit);
+}
+
+// The log ---------------------------------------------------------------------
+
+#[given(expr = "the site is told to log at the level {string}")]
+fn the_site_is_told_to_log_at_the_level(world: &mut Starting, level: String) {
+    world.set("LOG_LEVEL", level);
+}
+
+// A level is named in the feature as the setting writes it, in small letters, and by the log in
+// a capital, so the two are held together without their case.
+#[then(expr = "the site logs at the level {string}")]
+fn the_site_logs_at_the_level(world: &mut Starting, level: String) {
+    assert_eq!(world.config().log_level.name().to_lowercase(), level);
+}
+
+// The test control ------------------------------------------------------------
+
+#[given(expr = "the test control is on for a database the specs made")]
+fn the_test_control_is_on_for_a_scratch_database(world: &mut Starting) {
+    world.set("TEST_CONTROL_TOKEN", "open sesame");
+    world.set(
+        "DATABASE_URL",
+        "postgres://nobody@localhost:5432/zzz_delete_me_spec_nothing",
+    );
+}
+
+#[given(expr = "the test control is on for a database the specs did not make")]
+fn the_test_control_is_on_for_another_database(world: &mut Starting) {
+    world.set("TEST_CONTROL_TOKEN", "open sesame");
+    world.set("DATABASE_URL", "postgres://nobody@localhost:5432/nothing");
+}
+
+// The driver connects to the database `dbname` names, whatever the address's path says.
+#[given(
+    expr = "the test control is on for an address that names a database of the specs and connects to another"
+)]
+fn the_test_control_is_on_for_an_address_of_two_names(world: &mut Starting) {
+    world.set("TEST_CONTROL_TOKEN", "open sesame");
+    world.set(
+        "DATABASE_URL",
+        "postgres://nobody@localhost:5432/zzz_delete_me_spec_nothing?dbname=nothing",
+    );
+}
+
+#[given(
+    expr = "the test control is on for a database whose name only has the specs' mark within it"
+)]
+fn the_test_control_is_on_for_a_name_with_the_mark_within(world: &mut Starting) {
+    world.set("TEST_CONTROL_TOKEN", "open sesame");
+    world.set(
+        "DATABASE_URL",
+        "postgres://nobody@localhost:5432/not_zzz_delete_me_spec_nothing",
+    );
+}
+
+// Google ----------------------------------------------------------------------
+
+#[given(expr = "Google is said to answer at {string}")]
+fn google_is_said_to_answer_at(world: &mut Starting, address: String) {
+    world.set("TEST_GOOGLE_ADDRESS", address);
+}
+
+#[then(expr = "Google's keys are read from {string}")]
+fn googles_keys_are_read_from(world: &mut Starting, address: String) {
+    assert_eq!(world.config().google_endpoints.keys, address);
+}
+
+// The version -----------------------------------------------------------------
+
+#[given(expr = "the site is said to be at version {string}")]
+fn the_site_is_said_to_be_at_version(world: &mut Starting, version: String) {
+    world.set("TEST_SITE_VERSION", version);
+}
+
+#[then(expr = "the site reports version {int}")]
+fn the_site_reports_version(world: &mut Starting, version: u64) {
+    assert_eq!(world.config().test_site_version, Some(Some(version)));
+}
+
+#[then(expr = "the site reports that it has no version")]
+fn the_site_reports_no_version(world: &mut Starting) {
+    assert_eq!(world.config().test_site_version, Some(None));
+}
+
+// Folders ---------------------------------------------------------------------
+
+#[given(expr = "a folder the specs made")]
+fn a_folder_the_specs_made(world: &mut Starting) {
+    world.folder();
+}
+
+#[given(expr = "the help is said to be searched in that folder")]
+fn the_help_is_said_to_be_searched_in_that_folder(world: &mut Starting) {
+    let folder = written(world.folder());
+    world.set("TEST_HELP_SEARCH_DIRECTORY", folder);
+}
+
+#[given(expr = "the help is said to be searched in a folder that is not there")]
+fn the_help_is_said_to_be_searched_nowhere(world: &mut Starting) {
+    let nowhere = world.nowhere();
+    world.set("TEST_HELP_SEARCH_DIRECTORY", nowhere);
+}
+
+#[then(expr = "the help is searched in that folder")]
+fn the_help_is_searched_in_that_folder(world: &mut Starting) {
+    assert_eq!(
+        world.config().test_help_search_directory,
+        Some(world.told("TEST_HELP_SEARCH_DIRECTORY"))
+    );
+}
+
+#[then(expr = "the help is searched where the build wrote it")]
+fn the_help_is_searched_where_the_build_wrote_it(world: &mut Starting) {
+    assert_eq!(world.config().test_help_search_directory, None);
+}
+
+#[given(expr = "the help is said to be read from that folder")]
+fn the_help_is_said_to_be_read_from_that_folder(world: &mut Starting) {
+    let folder = written(world.folder());
+    world.set("TEST_HELP_DIRECTORY", folder);
+}
+
+#[given(expr = "the help is said to be read from a folder that is not there")]
+fn the_help_is_said_to_be_read_from_nowhere(world: &mut Starting) {
+    let nowhere = world.nowhere();
+    world.set("TEST_HELP_DIRECTORY", nowhere);
+}
+
+#[then(expr = "the help is read from that folder")]
+fn the_help_is_read_from_that_folder(world: &mut Starting) {
+    assert_eq!(
+        world.config().test_help_directory,
+        Some(world.told("TEST_HELP_DIRECTORY"))
+    );
+}
+
+#[then(expr = "the help is read where the build wrote it")]
+fn the_help_is_read_where_the_build_wrote_it(world: &mut Starting) {
+    assert_eq!(world.config().test_help_directory, None);
+}
+
+#[given(expr = "emails are said to be written in that folder")]
+fn emails_are_said_to_be_written_in_that_folder(world: &mut Starting) {
+    let folder = written(world.folder());
+    world.set("TEST_EMAIL_FOLDER", folder);
+}
+
+#[given(expr = "emails are said to be written in a folder that is not there")]
+fn emails_are_said_to_be_written_nowhere(world: &mut Starting) {
+    let nowhere = world.nowhere();
+    world.set("TEST_EMAIL_FOLDER", nowhere);
+}
+
+// A file where a folder was meant: this very file, which is there and is none.
+#[given(expr = "emails are said to be written in a file")]
+fn emails_are_said_to_be_written_in_a_file(world: &mut Starting) {
+    world.set(
+        "TEST_EMAIL_FOLDER",
+        concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../../specs/rust/infrastructure/config.steps.rs"
+        ),
+    );
+}
+
+#[then(expr = "emails are written in that folder")]
+fn emails_are_written_in_that_folder(world: &mut Starting) {
+    assert_eq!(
+        world.config().test_email_folder,
+        Some(world.told("TEST_EMAIL_FOLDER"))
+    );
+}
+
+#[then(expr = "emails are written where the site writes them")]
+fn emails_are_written_where_the_site_writes_them(world: &mut Starting) {
+    assert_eq!(world.config().test_email_folder, None);
+}
+
+// The day's allowance ---------------------------------------------------------
+
+#[given(expr = "a caller with no key is said to be allowed {string} requests a day")]
+fn a_caller_with_no_key_is_said_to_be_allowed(world: &mut Starting, written: String) {
+    world.set("TEST_API_REQUESTS_A_DAY_WITH_NO_KEY", written);
+}
+
+#[then(expr = "a caller with no key is allowed {int} requests a day")]
+fn a_caller_with_no_key_is_allowed(world: &mut Starting, allowed: u64) {
+    assert_eq!(
+        world.config().test_requests_a_day_with_no_key,
+        Some(allowed)
+    );
+}
+
+#[then(expr = "a caller with no key is allowed the usual requests a day")]
+fn a_caller_with_no_key_is_allowed_the_usual(world: &mut Starting) {
+    assert_eq!(world.config().test_requests_a_day_with_no_key, None);
+}
+
+#[tokio::main]
+async fn main() {
+    // Run to the end and say what happened, and fail when a step has no definition, since a
+    // scenario that quietly did nothing would read as one that passed. A scenario's folder is
+    // taken away once it is over, whether it passed or not.
+    Starting::cucumber()
+        .fail_on_skipped()
+        .after(|_, _, _, _, world| {
+            Box::pin(async move {
+                if let Some(folder) = world.and_then(|world| world.folder.take()) {
+                    let _ = std::fs::remove_dir_all(folder);
+                }
+            })
+        })
+        .run_and_exit(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../../specs/rust/infrastructure/config.feature"
+        ))
+        .await;
+}

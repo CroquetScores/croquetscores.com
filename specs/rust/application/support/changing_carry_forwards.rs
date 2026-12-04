@@ -19,7 +19,7 @@ use crate::accounts::Accounts;
 use crate::adding_competitions::about;
 
 // The count a scenario names, in the words a manager reads beside it.
-fn count_called(words: &str) -> CarryForwardCount {
+pub(crate) fn count_called(words: &str) -> CarryForwardCount {
     match words {
         "match wins" => CarryForwardCount::MatchWins,
         "match losses" => CarryForwardCount::MatchLosses,
