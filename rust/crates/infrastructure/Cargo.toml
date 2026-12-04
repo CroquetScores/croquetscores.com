@@ -645,6 +645,11 @@ path = "../../../specs/rust/application/event_store.steps.rs"
 harness = false
 
 [[test]]
+name = "batching_connection"
+path = "../../../specs/rust/infrastructure/batching_connection.steps.rs"
+harness = false
+
+[[test]]
 name = "migrate"
 path = "../../../specs/rust/infrastructure/migrate.steps.rs"
 harness = false
@@ -689,6 +694,9 @@ async-trait = "0.1"
 base64 = "0.23"
 croquetscores-application = { path = "../application" }
 croquetscores-domain = { path = "../domain" }
+# Reading the answers to a message of many statements, which come one after another. The scenarios
+# use it too, to send many requests at once, as those about registrations sent together do.
+futures = "0.3.34"
 # Random keys for accounts, and nonces.
 getrandom = "0.4"
 hex = "0.4"
@@ -724,8 +732,6 @@ url = "2"
 # Making the key the scenarios' fake of Google signs its tokens with, afresh for each run.
 aws-lc-rs = { version = "1", features = ["ring-io"] }
 cucumber = "0.23.0"
-# Sending many requests at once, as the scenarios about registrations sent together do.
-futures = "0.3.34"
 tokio = { version = "1", features = ["macros", "rt-multi-thread", "time"] }
 
 [[test]]

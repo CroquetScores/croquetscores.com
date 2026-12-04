@@ -12,6 +12,10 @@
 //! Since the request owns it, a request that is dropped part way, timed out or cancelled or
 //! panicking, drops its transaction with it, which rolls it back and gives the connection back.
 //!
+//! A piece of work may ask for its writes to be kept back and sent together, which is what makes
+//! a rebuild of every read model something that finishes (batching_connection.feature). What is
+//! kept back belongs to the request too, and is held beside its transaction.
+//!
 //! A command is given a transaction it writes in, by the transaction behaviour, and a query a
 //! read-only one, by the read-only transaction behaviour, which joins a command already underway.
 //! A command that runs its own transactions is given neither, and begins them through the
@@ -26,11 +30,23 @@ use async_trait::async_trait;
 use croquetscores_application::failure::Failure;
 use croquetscores_application::transactions::{Transactions, Work};
 use croquetscores_domain::refused::Refused;
-use sqlx::{PgConnection, PgPool, Postgres, Transaction};
+use sqlx::{AssertSqlSafe, PgConnection, PgPool, Postgres, Transaction};
 use tokio::sync::{Mutex, OwnedMutexGuard};
 
+use crate::batching_connection::{
+    BatchingConnection, FailureOf, Value, is_kept_back, with_values_written,
+};
+
 type Underway = Transaction<'static, Postgres>;
-type Slot = Arc<Mutex<Option<Underway>>>;
+
+// What a request being served holds: its transaction, and the writes it has kept back, while it is
+// batching.
+struct Served {
+    transaction: Option<Underway>,
+    batching: Option<BatchingConnection>,
+}
+
+type Slot = Arc<Mutex<Served>>;
 
 tokio::task_local! {
     // The request the task is serving: which unit of work it is being served by, and its
@@ -50,15 +66,33 @@ pub struct UnitOfWork {
 }
 
 /// The connection of the request being served, held until it is let go.
-pub struct Connection(OwnedMutexGuard<Option<Underway>>);
+pub struct Connection(OwnedMutexGuard<Served>);
 
 impl Connection {
     /// The connection itself, to run a query on.
     pub fn get(&mut self) -> &mut PgConnection {
-        self.0
+        self.0.connection()
+    }
+}
+
+impl Served {
+    fn connection(&mut self) -> &mut PgConnection {
+        self.transaction
             .as_mut()
             .expect("a connection is only given out while a request is underway")
             .deref_mut()
+    }
+
+    // Sends what was kept back, where anything was.
+    async fn send(&mut self) -> Result<(), Failure> {
+        let Self {
+            transaction: Some(transaction),
+            batching: Some(batching),
+        } = self
+        else {
+            return Ok(());
+        };
+        batching.flush(transaction).await
     }
 }
 
@@ -93,7 +127,39 @@ impl UnitOfWork {
     /// `UnitOfWork.NothingUnderway` where no request is being served, rather than a connection
     /// nobody is going to commit or give back. `UnitOfWork.ConnectionInUse` where the request
     /// already holds it, since waiting for itself to let go would wait for ever.
+    /// `UnitOfWork.WritesKeptBack` where the work is batching and has writes that are not sent yet:
+    /// what is asked on the connection would not find them, and sending them needs a wait this
+    /// cannot make, so work that reads while it batches asks `connection_after_sending` instead.
     pub fn connection(&self) -> Result<Connection, Failure> {
+        let held = self.held()?;
+        if held
+            .batching
+            .as_ref()
+            .is_some_and(|batching| !batching.is_empty())
+        {
+            return Err(refused(
+                "UnitOfWork.WritesKeptBack",
+                "The request asked for its connection while writes it had made were still kept back.",
+            ));
+        }
+        Ok(Connection(held))
+    }
+
+    /// The connection the request being served is running on, once the writes it has kept back have
+    /// been sent, so that what is asked on it finds what was written before it.
+    ///
+    /// # Errors
+    ///
+    /// As `connection` refuses, but for writes kept back, which are sent; and whatever sending them
+    /// fails with.
+    pub async fn connection_after_sending(&self) -> Result<Connection, Failure> {
+        let mut held = self.held()?;
+        held.send().await?;
+        Ok(Connection(held))
+    }
+
+    // What the request being served holds, held until it is let go.
+    fn held(&self) -> Result<OwnedMutexGuard<Served>, Failure> {
         // The slot holds the transaction for as long as the request is being served: it is taken
         // out only once the request's scope is over, when nothing can ask here any more.
         let slot = self.serving().ok_or_else(|| {
@@ -102,13 +168,114 @@ impl UnitOfWork {
                 "Nothing is being served, so there is no connection to give out.",
             )
         })?;
-        let held = slot.try_lock_owned().map_err(|_| {
+        slot.try_lock_owned().map_err(|_| {
             refused(
                 "UnitOfWork.ConnectionInUse",
                 "The request asked for its connection while it was still holding it.",
             )
-        })?;
-        Ok(Connection(held))
+        })
+    }
+
+    /// Runs `work` with its writes kept back and sent together, as one message where there are
+    /// many. Anything that is not a write sends what was kept back first, and so does the end of
+    /// the work: what the work wrote is in the transaction before it is
+    /// committed, and a write that failed fails the work. Work that is already batching goes on as
+    /// it was, and what it keeps back is sent when the batching it joined ends.
+    ///
+    /// # Errors
+    ///
+    /// `UnitOfWork.NothingUnderway` where no request is being served; whatever `work` fails with,
+    /// with what was kept back never sent; or whatever sending fails with.
+    pub async fn batching_writes<T, Work, Working>(&self, work: Work) -> Result<T, Failure>
+    where
+        Work: FnOnce() -> Working,
+        Working: Future<Output = Result<T, Failure>>,
+    {
+        {
+            let mut held = self.held()?;
+            if held.batching.is_some() {
+                drop(held);
+                return work().await;
+            }
+            held.batching = Some(BatchingConnection::default());
+        }
+        let outcome = work().await;
+        let mut held = self.held()?;
+        let sent = match &outcome {
+            Ok(_) => held.send().await,
+            Err(_) => Ok(()),
+        };
+        held.batching = None;
+        sent.and(outcome)
+    }
+
+    /// Writes with `sql` and `values`, and is handed nothing back. Where the work is batching and
+    /// the statement is an insert, an update or a delete, it is kept back; otherwise what was kept
+    /// back is sent, and then it is.
+    ///
+    /// # Errors
+    ///
+    /// As `connection` refuses; `BatchingConnection.ValueNotGiven` where `sql` names a value it was
+    /// not given; and the database's failure, of this write or of one kept back before it.
+    pub async fn write(&self, sql: &str, values: &[Value]) -> Result<(), Failure> {
+        let statement = with_values_written(sql, values)?;
+        let mut held = self.held()?;
+        let Served {
+            transaction: Some(transaction),
+            batching,
+        } = &mut *held
+        else {
+            unreachable!("a request being served holds its transaction until it is over")
+        };
+        match batching {
+            Some(batching) if is_kept_back(sql) => batching.keep(transaction, &statement).await,
+            _ => {
+                if let Some(batching) = batching {
+                    batching.flush(transaction).await?;
+                }
+                sqlx::raw_sql(AssertSqlSafe(statement))
+                    .execute(&mut **transaction)
+                    .await?;
+                Ok(())
+            }
+        }
+    }
+
+    /// Writes with `sql` and `values`, which is to change exactly one row, and fails with `failure`
+    /// when it does not. Where writes are being kept back that is found out when they are sent, and
+    /// where they are not it is found out at once.
+    ///
+    /// # Errors
+    ///
+    /// As `write` fails, and with `failure` where the write did not change one row.
+    pub async fn write_to_one_row(
+        &self,
+        sql: &str,
+        values: &[Value],
+        failure: FailureOf,
+    ) -> Result<(), Failure> {
+        let statement = with_values_written(sql, values)?;
+        let mut held = self.held()?;
+        let Served {
+            transaction: Some(transaction),
+            batching,
+        } = &mut *held
+        else {
+            unreachable!("a request being served holds its transaction until it is over")
+        };
+        if let Some(batching) = batching {
+            return batching
+                .expecting_one_row(transaction, &statement, failure)
+                .await;
+        }
+        let answer = sqlx::raw_sql(AssertSqlSafe(statement))
+            .execute(&mut **transaction)
+            .await?;
+        if answer.rows_affected() == 1 {
+            Ok(())
+        } else {
+            Err(failure())
+        }
     }
 
     /// Runs `serve` inside a transaction it may write in, committed when it answers and rolled back
@@ -197,7 +364,10 @@ impl UnitOfWork {
             Some(statement) => self.pool.begin_with(statement).await?,
             None => self.pool.begin().await?,
         };
-        let slot: Slot = Arc::new(Mutex::new(Some(begun)));
+        let slot: Slot = Arc::new(Mutex::new(Served {
+            transaction: Some(begun),
+            batching: None,
+        }));
         // Called inside the scope, so that anything `serve` does before it first waits is done as
         // part of the request too.
         let outcome = SERVING
@@ -214,6 +384,7 @@ impl UnitOfWork {
             ));
         };
         let transaction = held
+            .transaction
             .take()
             .expect("the transaction of the request being served");
         drop(held);
