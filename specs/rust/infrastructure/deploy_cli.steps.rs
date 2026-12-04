@@ -1,0 +1,284 @@
+// The steps of deploy_cli.feature: the script's function with git, the settings and the
+// connection to the server stood in for. What is under test is which commit is chosen and when
+// the script refuses, and not git or ssh: nothing here reaches GitHub or a server, and nothing is
+// deployed. Not a harness of cargo's: cucumber reads the feature and calls them, and there are no
+// tests besides (AI.md section 1).
+use std::collections::{BTreeMap, BTreeSet};
+use std::sync::Mutex;
+
+use async_trait::async_trait;
+use croquetscores_application::failure::Failure;
+use croquetscores_infrastructure::deploy_cli::{DeployOptions, DeployWorld, run_deploy};
+use croquetscores_infrastructure::maintenance::Exit;
+use cucumber::{World, given, then, when};
+
+// An address kept for writing about computers, which is nobody's.
+const ADDRESS: &str = "203.0.113.7";
+
+// What the server was given to deploy.
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct Given {
+    host: String,
+    commit: String,
+    left_database_alone: bool,
+}
+
+#[derive(Debug, Default)]
+struct Scene {
+    // Keyed by the full reference, as refs/heads/trial.
+    references: BTreeMap<String, String>,
+    on_github: BTreeSet<String>,
+    github_out_of_reach: bool,
+    server_status: i32,
+    // What was asked of git, in the order it was: "fetch", or the reference looked up.
+    asked: Mutex<Vec<String>>,
+    given: Mutex<Vec<Given>>,
+    said: Mutex<Vec<String>>,
+}
+
+#[async_trait]
+impl DeployWorld for Scene {
+    async fn fetch(&self) -> Result<(), Failure> {
+        self.asked
+            .lock()
+            .expect("what was asked")
+            .push("fetch".to_owned());
+        if self.github_out_of_reach {
+            return Err("no route to github.com".into());
+        }
+        Ok(())
+    }
+
+    async fn resolve(&self, reference: &str) -> Option<String> {
+        self.asked
+            .lock()
+            .expect("what was asked")
+            .push(reference.to_owned());
+        self.references.get(reference).cloned()
+    }
+
+    async fn on_github(&self, commit: &str) -> bool {
+        self.on_github.contains(commit)
+    }
+
+    async fn deploy(&self, host: &str, commit: &str, options: DeployOptions) -> i32 {
+        self.given.lock().expect("what was given").push(Given {
+            host: host.to_owned(),
+            commit: commit.to_owned(),
+            left_database_alone: options.skip_database_update,
+        });
+        self.server_status
+    }
+
+    fn say(&self, line: &str) {
+        self.said
+            .lock()
+            .expect("what was said")
+            .push(line.to_owned());
+    }
+}
+
+#[derive(Debug, Default, World)]
+struct Deploying {
+    host: Option<String>,
+    scene: Scene,
+    exit: Option<Exit>,
+}
+
+impl Deploying {
+    async fn run(&mut self, args: &[String]) {
+        self.exit = Some(run_deploy(args, self.host.as_deref(), &self.scene).await);
+    }
+
+    fn exit(&self) -> Exit {
+        self.exit.expect("The script has not been run.")
+    }
+
+    fn said(&self) -> String {
+        self.scene.said.lock().expect("what was said").join("\n")
+    }
+
+    fn asked(&self) -> Vec<String> {
+        self.scene.asked.lock().expect("what was asked").clone()
+    }
+
+    fn given(&self) -> Vec<Given> {
+        let _ = self.exit();
+        self.scene.given.lock().expect("what was given").clone()
+    }
+
+    // The one deploy the server was given.
+    fn the_one_given(&self) -> Given {
+        let given = self.given();
+        assert_eq!(given.len(), 1, "The server was not given one commit.");
+        given[0].clone()
+    }
+}
+
+#[given(expr = "a server address")]
+fn a_server_address(world: &mut Deploying) {
+    world.host = Some(ADDRESS.to_owned());
+}
+
+#[given(expr = "no server address")]
+fn no_server_address(world: &mut Deploying) {
+    world.host = None;
+}
+
+#[given(expr = "the server address {string}")]
+fn the_server_address(world: &mut Deploying, address: String) {
+    world.host = Some(address);
+}
+
+// A commit on GitHub's copy of a branch is on GitHub by being there.
+#[given(expr = "{string} is the commit {string}")]
+fn is_the_commit(world: &mut Deploying, name: String, commit: String) {
+    world
+        .scene
+        .references
+        .insert(format!("refs/remotes/{name}"), commit.clone());
+    world.scene.on_github.insert(commit);
+}
+
+#[given(expr = "the branch {string} is the commit {string}")]
+fn the_branch_is_the_commit(world: &mut Deploying, name: String, commit: String) {
+    world
+        .scene
+        .references
+        .insert(format!("refs/heads/{name}"), commit);
+}
+
+#[given(expr = "the commit {string} is on GitHub")]
+fn the_commit_is_on_github(world: &mut Deploying, commit: String) {
+    world.scene.on_github.insert(commit);
+}
+
+#[given(expr = "GitHub cannot be reached")]
+fn github_cannot_be_reached(world: &mut Deploying) {
+    world.scene.github_out_of_reach = true;
+}
+
+#[given(expr = "the server's deploy ends with success")]
+fn the_servers_deploy_ends_with_success(world: &mut Deploying) {
+    world.scene.server_status = 0;
+}
+
+#[given(expr = "the server's deploy ends with failure")]
+fn the_servers_deploy_ends_with_failure(world: &mut Deploying) {
+    world.scene.server_status = 1;
+}
+
+#[given(expr = "the server's deploy ends with status {int}")]
+fn the_servers_deploy_ends_with_status(world: &mut Deploying, status: i32) {
+    world.scene.server_status = status;
+}
+
+#[when(expr = "the script is run with no branch")]
+async fn run_with_no_branch(world: &mut Deploying) {
+    world.run(&[]).await;
+}
+
+#[when(expr = "the script is run with the branch {string}")]
+async fn run_with_the_branch(world: &mut Deploying, name: String) {
+    world.run(&[name]).await;
+}
+
+#[when(expr = "the script is run with the branches {string} and {string}")]
+async fn run_with_the_branches(world: &mut Deploying, first: String, second: String) {
+    world.run(&[first, second]).await;
+}
+
+#[when(expr = "the script is run with no branch and the flag {string}")]
+async fn run_with_the_flag(world: &mut Deploying, flag: String) {
+    world.run(&[flag]).await;
+}
+
+#[when(expr = "the script is run with the branch {string} and the flag {string}")]
+async fn run_with_the_branch_and_the_flag(world: &mut Deploying, name: String, flag: String) {
+    world.run(&[name, flag]).await;
+}
+
+#[when(expr = "the script is run with the flag {string} and the branch {string}")]
+async fn run_with_the_flag_and_the_branch(world: &mut Deploying, flag: String, name: String) {
+    world.run(&[flag, name]).await;
+}
+
+#[then(expr = "the server is given the commit {string}")]
+fn the_server_is_given_the_commit(world: &mut Deploying, commit: String) {
+    assert_eq!(
+        world.the_one_given().commit,
+        commit,
+        "It said: {}",
+        world.said()
+    );
+}
+
+#[then(expr = "the commit is given to the server address")]
+fn the_commit_is_given_to_the_server_address(world: &mut Deploying) {
+    assert_eq!(world.the_one_given().host, ADDRESS);
+}
+
+#[then(expr = "the server is given no commit")]
+fn the_server_is_given_no_commit(world: &mut Deploying) {
+    assert_eq!(world.given(), []);
+}
+
+#[then(expr = "the server is told to leave the database alone")]
+fn the_server_is_told_to_leave_the_database_alone(world: &mut Deploying) {
+    assert!(world.the_one_given().left_database_alone);
+}
+
+#[then(expr = "the server is not told to leave the database alone")]
+fn the_server_is_not_told_to_leave_the_database_alone(world: &mut Deploying) {
+    assert!(!world.the_one_given().left_database_alone);
+}
+
+#[then(expr = "GitHub was asked for what is new")]
+fn github_was_asked(world: &mut Deploying) {
+    assert!(
+        world.asked().contains(&"fetch".to_owned()),
+        "GitHub was not asked."
+    );
+}
+
+#[then(expr = "GitHub was not asked for what is new")]
+fn github_was_not_asked(world: &mut Deploying) {
+    let _ = world.exit();
+    assert_eq!(world.asked(), Vec::<String>::new());
+}
+
+#[then(expr = "GitHub was asked for what is new before any branch was looked up")]
+fn github_was_asked_first(world: &mut Deploying) {
+    let asked = world.asked();
+    assert!(asked.len() > 1, "No branch was looked up.");
+    assert_eq!(asked[0], "fetch");
+}
+
+#[then(expr = "the deploy script exits with success")]
+fn exits_with_success(world: &mut Deploying) {
+    assert_eq!(world.exit(), Exit::Success, "It said: {}", world.said());
+}
+
+#[then(expr = "the deploy script exits with failure")]
+fn exits_with_failure(world: &mut Deploying) {
+    assert_eq!(world.exit(), Exit::Failure, "It said: {}", world.said());
+}
+
+#[then(expr = "the deploy script says {string}")]
+fn says(world: &mut Deploying, words: String) {
+    let said = world.said();
+    assert!(said.contains(&words), "It said: {said}");
+}
+
+fn main() {
+    // Run to the end and say what happened, and fail when a step has no definition, since a
+    // scenario that quietly did nothing would read as one that passed.
+    futures::executor::block_on(
+        Deploying::cucumber()
+            .fail_on_skipped()
+            .run_and_exit(concat!(
+                env!("CARGO_MANIFEST_DIR"),
+                "/../../../specs/rust/infrastructure/deploy_cli.feature"
+            )),
+    );
+}
