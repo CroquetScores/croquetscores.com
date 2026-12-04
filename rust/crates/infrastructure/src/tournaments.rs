@@ -4,8 +4,15 @@
 //!
 //! Each competition is held beside them, once, with the tournament it is in, whether it counts
 //! towards the world rankings and whether it is archived: what is in it is held by
-//! `TournamentContents`, which writes to the row this makes. A competition's own events are not
-//! held here yet, so when one last changed is when it was added.
+//! `TournamentContents`, which writes to the row this makes.
+//!
+//! What a tournament and its competitions are is written from the tournament's own stream, since a
+//! competition's events do not say which tournament it is in and its tournament's do. A
+//! competition's own events say only when it last changed. They may be projected before its
+//! tournament's, which makes its row with no tournament until the tournament's events say which it
+//! is in, and the tournament takes the competition's moment then. So no stream has to come before
+//! another in a rebuild, but a competition can be in no tournament until its tournament's stream
+//! has been handed over.
 
 use std::sync::Arc;
 
@@ -49,9 +56,8 @@ impl Tournaments {
         Ok(())
     }
 
-    /// Makes the rows of `stream` again from `events`, its events in the order they were kept. A
-    /// tournament and its competitions are written from the tournament's own stream alone, so
-    /// which stream is handed over first changes nothing.
+    /// Makes the rows of `stream` again from `events`, its events in the order they were kept, as
+    /// projecting them does, in whatever order the streams are handed over.
     ///
     /// # Errors
     ///
@@ -62,7 +68,8 @@ impl Tournaments {
 
     // Kept as it is first projected, since a competition is added once and its rules are changed
     // by the events that update it. A competition archived before this is projected again stays
-    // archived for the same reason.
+    // archived for the same reason. Its own events may have been projected first, which made its
+    // row with no tournament: this is what says which it is in.
     async fn competition_added(
         &self,
         tournament: &str,
@@ -106,7 +113,15 @@ impl Tournaments {
     // What projecting and rebuilding both do, since a rebuild hands over the events a projection
     // was handed, and each is written so that writing it twice leaves what writing it once did.
     async fn project_events(&self, stream: &str, events: &[Event]) -> Result<(), Failure> {
-        // Only a tournament's own stream is held here.
+        // A competition's own events say only when it last changed, since they do not say which
+        // tournament it is in. No other stream is held here.
+        if stream.starts_with("competition/") {
+            for event in events {
+                self.competition_changed(stream, occurred_at(event)?)
+                    .await?;
+            }
+            return Ok(());
+        }
         if !stream.starts_with("tournament/") {
             return Ok(());
         }
@@ -242,24 +257,126 @@ impl Tournaments {
                 }
                 _ => {}
             }
-            // A tournament has changed when anything was kept of its own events: the later of what
-            // is there and the event's moment, so that writing it twice, or in another order,
-            // leaves what writing it once did. The moment is no later than now, which is when the
-            // row is written, since an event may say it happened after it was written, as those
-            // imported from the old sites did, and a row given that moment would be told of by
-            // every answer of what has changed since.
+            self.tournament_changed(stream, event, at).await?;
+        }
+        Ok(())
+    }
+
+    // A tournament has changed when anything was kept of its own events, or of any of its
+    // competitions'. A competition, when anything was kept of its own events, or of its
+    // tournament's that are about it or that change what is told of every one of them. Each is
+    // written with the later of what is there and the event's moment, so that writing it twice,
+    // or in another order, leaves what writing it once did. The moment is no later than now,
+    // which is when the row is written, since an event may say it happened after it was written,
+    // as those imported from the old sites did, and a row given that moment would be told of by
+    // every answer of what has changed since.
+    async fn tournament_changed(
+        &self,
+        tournament: &str,
+        event: &Event,
+        at: i64,
+    ) -> Result<(), Failure> {
+        sqlx::query(
+            "update tournaments
+                set changed_at = greatest(changed_at, least(to_timestamp($2 / 1000.0), now()))
+              where tournament_id = $1",
+        )
+        .bind(tournament)
+        .bind(at)
+        .execute(self.unit_of_work.connection()?.get())
+        .await?;
+        if let Some(competition) = competition_of(event) {
             sqlx::query(
-                "update tournaments
+                "update competitions
+                    set changed_at = greatest(changed_at, least(to_timestamp($2 / 1000.0), now()))
+                  where competition_id = $1",
+            )
+            .bind(&competition)
+            .bind(at)
+            .execute(self.unit_of_work.connection()?.get())
+            .await?;
+            // What the competition's own events said before it was known to be in this
+            // tournament is the tournament's to hear of now.
+            sqlx::query(
+                "update tournaments t
+                    set changed_at = greatest(t.changed_at, c.changed_at)
+                   from competitions c
+                  where c.competition_id = $2 and t.tournament_id = $1",
+            )
+            .bind(tournament)
+            .bind(&competition)
+            .execute(self.unit_of_work.connection()?.get())
+            .await?;
+        } else if changes_what_is_told_of_competitions(event) {
+            // Which of its competitions a player is entered in is not held here, so it is every
+            // one of them: never earlier than it truly was.
+            sqlx::query(
+                "update competitions
                     set changed_at = greatest(changed_at, least(to_timestamp($2 / 1000.0), now()))
                   where tournament_id = $1",
             )
-            .bind(stream)
+            .bind(tournament)
             .bind(at)
             .execute(self.unit_of_work.connection()?.get())
             .await?;
         }
         Ok(())
     }
+
+    // A competition's own events are heard of whichever order the streams come in, so its row is
+    // made here where its tournament's events have not made it, with no tournament until they do.
+    async fn competition_changed(&self, competition: &str, at: i64) -> Result<(), Failure> {
+        sqlx::query(
+            "insert into competitions (competition_id, changed_at)
+             values ($1, least(to_timestamp($2 / 1000.0), now()))
+             on conflict (competition_id) do update
+               set changed_at = greatest(competitions.changed_at, excluded.changed_at)",
+        )
+        .bind(competition)
+        .bind(at)
+        .execute(self.unit_of_work.connection()?.get())
+        .await?;
+        sqlx::query(
+            "update tournaments
+                set changed_at = greatest(changed_at, least(to_timestamp($2 / 1000.0), now()))
+              where tournament_id = (select tournament_id from competitions
+                                      where competition_id = $1)",
+        )
+        .bind(competition)
+        .bind(at)
+        .execute(self.unit_of_work.connection()?.get())
+        .await?;
+        Ok(())
+    }
+}
+
+// The competition a tournament's event is about, where it is about one.
+fn competition_of(event: &Event) -> Option<String> {
+    event
+        .data()
+        .get("competitionId")
+        .and_then(|id| id.as_str().map(str::to_owned))
+}
+
+// What a competition's answers say that is not in its own events: the tournament's days and
+// address, and the names of the players and teams. Archiving or restoring one may change what is
+// shown, since which players are in use is told, so those are here. Adding or moving a player or a
+// team changes none of them: none is in a competition until it is entered, and that is the
+// competition's own event.
+fn changes_what_is_told_of_competitions(event: &Event) -> bool {
+    matches!(
+        event,
+        Event::TournamentUpdated(_)
+            | Event::TournamentPlayerUpdated(_)
+            | Event::TournamentPlayerArchived(_)
+            | Event::TournamentPlayerRestored(_)
+            | Event::TeamUpdated(_)
+            | Event::TeamArchived(_)
+            | Event::TeamRestored(_)
+            | Event::TeamPlayerUpdated(_)
+            | Event::TeamPlayerArchived(_)
+            | Event::TeamPlayerRestored(_)
+    )
 }
 
 const WORLD_RANKINGS: &str =

@@ -1,14 +1,25 @@
 // The steps of tournaments_by_website.feature, carried out against the read model over Postgres, with a world of
-// its own, in infrastructure/support/held_tournaments.rs. Not a harness of cargo's: cucumber reads
-// the feature and calls them, and there are no tests besides (AI.md section 1).
+// its own, in infrastructure/support/held_tournaments.rs, and the steps of a competition's games, in
+// infrastructure/support/kept_games.rs. Not a harness of cargo's: cucumber reads the feature and
+// calls them, and there are no tests besides (AI.md section 1).
 #[path = "support/database.rs"]
 #[allow(dead_code)]
 mod database;
 #[path = "support/held_tournaments.rs"]
 mod held_tournaments;
+#[path = "support/kept_games.rs"]
+mod kept_games;
 
-use cucumber::World;
+use cucumber::{World, given};
 use held_tournaments::HeldTournaments;
+
+// The read model asked, with the games of each competition kept beside it, since which tournaments
+// were played lately is asked of them.
+#[given(expr = "the tournaments by website read model")]
+async fn the_read_model(world: &mut HeldTournaments) {
+    world.games.keeping = true;
+    world.standing().await;
+}
 
 #[tokio::main]
 async fn main() {

@@ -8,7 +8,7 @@ use croquetscores_domain::aggregate_root::AggregateRoot;
 use croquetscores_domain::events::Event;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::refused::Refused;
-use croquetscores_domain::tournaments::competition::{Competition, CompetitionState, GameId};
+use croquetscores_domain::tournaments::competition::{Competition, CompetitionState};
 use croquetscores_domain::tournaments::tournament::TournamentState;
 
 use crate::aggregate_repository::AggregateRepository;
@@ -23,7 +23,7 @@ use crate::operations::competitions::advantage_scores::{
     names_hoops_or_targets, scores_of_request,
 };
 use crate::operations::competitions::competition_operations::{
-    CompetitionAskedAbout, competition_managed_or_scored_by, game_player_written,
+    CompetitionAskedAbout, competition_managed_or_scored_by, game_player_written, game_written,
     keep_losers_knockouts_in_step,
 };
 
@@ -150,9 +150,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for CorrectGameHandler<E> {
             managed.tournament.website(),
             &command.corrected.scores,
         )?;
-        let id = GameId::read(&command.game).map_err(|failure| {
-            Refused::new(failure.code(), "The game asked about is not a game's id.")
-        })?;
+        let id = game_written(&command.game)?;
         let player =
             |written: &Option<String>| written.as_deref().map(game_player_written).transpose();
         let winner = player(&command.corrected.winner)?;

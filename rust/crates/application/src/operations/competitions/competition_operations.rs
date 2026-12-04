@@ -13,8 +13,8 @@ use croquetscores_domain::id::IdError;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::refused::Refused;
 use croquetscores_domain::tournaments::competition::{
-    Competition, CompetitionId, CompetitionPlayerId, CompetitionState, CompetitionType, Side,
-    TestPlayer,
+    Competition, CompetitionId, CompetitionPlayerId, CompetitionState, CompetitionType, GameId,
+    Side, TestPlayer,
 };
 use croquetscores_domain::tournaments::team_player::TeamPlayerId;
 use croquetscores_domain::tournaments::tournament::{
@@ -199,9 +199,9 @@ fn carry_losers_on<'a, E: EventStore<Event = Event>>(
 }
 
 /// `carry_losers_on` for the knockout `source_id`, as what follows a change that is already kept.
-/// Adding a losers knockout, restoring one, and adding and correcting a game are the changes
-/// ported so far. In the TypeScript, archiving and restoring a game call it too, and they are to
-/// call it here once they are ported. A refusal does not fail the change it follows.
+/// Adding a losers knockout, restoring one, and adding, correcting and archiving a game are the
+/// changes ported so far. In the TypeScript, restoring a game calls it too, and it is to call it
+/// here once it is ported. A refusal does not fail the change it follows.
 /// The change is kept whether the refusal is made or not, and an error told to the reader of a
 /// score that was kept would have them enter it again. What was refused is done by the next of
 /// those changes in the knockout, which looks at every match again. Anything else, as a database
@@ -328,6 +328,16 @@ async fn competition_in_use<E: EventStore<Event = Event>>(
         told,
         rules,
     })
+}
+
+/// The game `written`, by its id.
+///
+/// # Errors
+///
+/// The id's own code for one written as no game's id could be.
+pub fn game_written(written: &str) -> Result<GameId, Refused> {
+    GameId::read(written)
+        .map_err(|failure| Refused::new(failure.code(), "The game asked about is not a game's id."))
 }
 
 /// The player of a game `written`: a player entered in the competition, or, in a test, which has no

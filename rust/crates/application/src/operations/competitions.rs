@@ -2,6 +2,7 @@
 
 pub mod add_game;
 pub mod advantage_scores;
+pub mod archive_game;
 pub mod change_carry_forward;
 pub mod competition_operations;
 pub mod correct_game;
