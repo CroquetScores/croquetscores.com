@@ -6,19 +6,28 @@
 // tournaments read models.
 use std::sync::Arc;
 
+use croquetscores_application::operations::tournaments::tournament_contents::{
+    CompetitionOfApps, TournamentForAppsRead,
+};
+use croquetscores_application::operations::tournaments::tournament_pages::PeopleOfTournament;
 use croquetscores_application::operations::tournaments::tournaments_of_website::{
     FilterChosen, TournamentOfWebsite, TournamentsByWebsite as _, filter_for,
 };
 use croquetscores_application::projection::Projection;
+use croquetscores_domain::accounts::account::AccountId;
+use croquetscores_domain::accounts::asker::Asker;
 use croquetscores_domain::events::Event;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::tournaments::competition::CompetitionId;
 use croquetscores_domain::tournaments::orders::ORDER_STEP;
-use croquetscores_domain::tournaments::tournament::TournamentId;
+use croquetscores_domain::tournaments::team::TeamId;
+use croquetscores_domain::tournaments::team_player::TeamPlayerId;
+use croquetscores_domain::tournaments::tournament::{Tournament, TournamentError, TournamentId};
 use croquetscores_domain::tournaments::value_objects::sport::Sport;
 use croquetscores_domain::tournaments::value_objects::website::Website;
 use croquetscores_infrastructure::search_by_website::SearchByWebsite;
 use croquetscores_infrastructure::tournament_contents::TournamentContents;
+use croquetscores_infrastructure::tournament_pages::TournamentPages;
 use croquetscores_infrastructure::tournaments::Tournaments;
 use croquetscores_infrastructure::tournaments_by_website::TournamentsByWebsite;
 use croquetscores_infrastructure::unit_of_work::UnitOfWork;
@@ -35,6 +44,8 @@ pub struct Standing {
     by_website: Arc<TournamentsByWebsite>,
     pub contents: Arc<TournamentContents>,
     pub search: Arc<SearchByWebsite>,
+    #[allow(dead_code)]
+    pub pages: Arc<TournamentPages>,
 }
 
 // Whoever manages, where nothing turns on it.
@@ -50,6 +61,7 @@ pub struct ToBe {
     name: String,
     starts: String,
     finishes: String,
+    format: String,
     sport: String,
     country: String,
     region: Option<String>,
@@ -77,7 +89,7 @@ impl ToBe {
             "name": self.name,
             "starts": self.starts,
             "finishes": self.finishes,
-            "format": "Standard",
+            "format": self.format,
             "sport": self.sport,
             "country": self.country,
             "national": self.national,
@@ -116,7 +128,8 @@ pub struct CompetitionMade {
     pub name: String,
     pub tournament: String,
     pub id: String,
-    // What it is now, as an update says it.
+    // What it is now, as an update says it, where a step of this file added it. Nothing where the
+    // tournament itself did (support/in_tournaments.rs), which is asked what it is instead.
     pub now: Value,
 }
 
@@ -127,6 +140,50 @@ struct HeldCompetition {
     tournament: String,
     world_rankings: bool,
     archived: bool,
+}
+
+// A team the scenario added, with what it was last said to be, since an update says everything it
+// is again.
+#[derive(Debug, Clone)]
+#[allow(dead_code)]
+pub struct TeamMade {
+    // What the scenario goes on calling it, which is the name it was added with.
+    pub name: String,
+    // What it is called now.
+    pub called: String,
+    pub tournament: String,
+    pub id: TeamId,
+    pub short_name: String,
+}
+
+// A player the scenario added to a team, by the name they were added with.
+#[derive(Debug, Clone)]
+#[allow(dead_code)]
+pub struct TeamPlayerMade {
+    pub name: String,
+    pub team: String,
+    pub tournament: String,
+    pub team_id: TeamId,
+    pub id: TeamPlayerId,
+}
+
+// What the steps of what is in a tournament made and were told, in support/in_tournaments.rs: its
+// teams and their players, and what an app and the players' pages last read.
+#[derive(Debug, Default)]
+#[allow(dead_code)]
+pub struct InTournaments {
+    pub teams: Vec<TeamMade>,
+    pub team_players: Vec<TeamPlayerMade>,
+    // What the last reading of a tournament for an app answered, where one was read.
+    pub read: Option<Option<TournamentForAppsRead>>,
+    // What the last reading of a competition for an app answered.
+    pub competition: Option<CompetitionOfApps>,
+    // What the players' pages were last told, or why they were told nothing.
+    pub people: Option<Result<PeopleOfTournament, String>>,
+    // What the last reading back of a team's players found in the table, a row to each.
+    pub team_players_held: Vec<Value>,
+    // Whether a rebuild is to be given every competition's stream before any tournament's.
+    pub competitions_first: bool,
 }
 
 #[derive(Default, World)]
@@ -173,6 +230,8 @@ pub struct HeldTournaments {
     // How the last rebuild went, kept and not thrown so that a scenario can say it did not fail:
     // one that fails is rolled back and leaves the tables as they were.
     rebuilt: Option<Result<(), String>>,
+    #[allow(dead_code)]
+    pub in_it: InTournaments,
 }
 
 impl std::fmt::Debug for HeldTournaments {
@@ -196,6 +255,7 @@ impl HeldTournaments {
                 by_website: Arc::new(TournamentsByWebsite::new(Arc::clone(&unit_of_work))),
                 contents: Arc::new(TournamentContents::new(Arc::clone(&unit_of_work))),
                 search: Arc::new(SearchByWebsite::new(Arc::clone(&unit_of_work))),
+                pages: Arc::new(TournamentPages::new(Arc::clone(&unit_of_work))),
                 unit_of_work,
                 database,
             });
@@ -238,9 +298,39 @@ impl HeldTournaments {
             .expect("projected");
     }
 
+    // `change` made to the tournament the scenario calls `called` by the tournament itself, as its
+    // manager at the moment every change is made, so that what the read models are given is what
+    // the application would give them: the order a thing is moved to, the number an archived
+    // competition's name is given, the slug a test is found by. Each event it records is appended.
+    #[allow(dead_code)]
+    pub async fn done_to(
+        &mut self,
+        called: &str,
+        change: impl FnOnce(&mut Tournament, &Asker, ReadOnlyDate) -> Result<(), TournamentError>,
+    ) {
+        let (_, id, events) = self
+            .made
+            .iter()
+            .find(|(each, _, _)| each == called)
+            .unwrap_or_else(|| panic!("No tournament called {called} was created."));
+        let mut tournament = Tournament::from_stream(id.clone(), events)
+            .unwrap_or_else(|failure| panic!("{called} cannot be read: {}", failure.code()));
+        let by = Asker::Account(AccountId::read(MANAGER).expect("an account"));
+        let at = ReadOnlyDate::from_iso_string(AT).expect("a moment");
+        change(&mut tournament, &by, at)
+            .unwrap_or_else(|failure| panic!("{called} refused it: {}", failure.code()));
+        for event in tournament.hand_over() {
+            self.append_event_to(called, event).await;
+        }
+    }
+
     // Appends an event of `name`, saying `data`, to the tournament the scenario calls `called`.
     pub async fn append_to(&mut self, called: &str, name: &str, data: &Value) {
         let event = Event::from_stored(name, data).expect("an event");
+        self.append_event_to(called, event).await;
+    }
+
+    async fn append_event_to(&mut self, called: &str, event: Event) {
         let at = self
             .made
             .iter()
@@ -265,10 +355,12 @@ impl HeldTournaments {
             .await;
     }
 
+    // The last added of that name, since a name is free to be given again once the competition that
+    // had it is archived.
     pub fn the_competition_made(&mut self, name: &str, tournament: &str) -> &mut CompetitionMade {
         self.competitions_made
             .iter_mut()
-            .find(|made| made.name == name && made.tournament == tournament)
+            .rfind(|made| made.name == name && made.tournament == tournament)
             .unwrap_or_else(|| panic!("{tournament} has no {name}."))
     }
 
@@ -321,6 +413,10 @@ impl HeldTournaments {
     // says the whole of what it is.
     async fn block_updated(&mut self, called: &str, name: &str, change: impl FnOnce(&mut Value)) {
         let made = self.the_competition_made(name, called);
+        assert!(
+            !made.now.is_null(),
+            "{name} was added by the tournament itself, and is changed by it."
+        );
         change(&mut made.now);
         let mut said = made.now.clone();
         said["createdBy"] = json!(MANAGER);
@@ -367,6 +463,7 @@ fn a_tournament_to_start_on(world: &mut HeldTournaments, name: String, day: Stri
             name,
             finishes: starts.clone(),
             starts,
+            format: "Standard".to_owned(),
             sport: "ac".to_owned(),
             country: "au".to_owned(),
             region: Some("vic".to_owned()),
@@ -529,6 +626,13 @@ async fn is_updated_to_be_as_it_is_to_be(world: &mut HeldTournaments, name: Stri
     world.updated(&name, AT, |_| {}).await;
 }
 
+#[given(expr = "{string} is played by teams")]
+async fn is_played_by_teams(world: &mut HeldTournaments, name: String) {
+    world
+        .updated(&name, AT, |to_be| to_be.format = "Teams".to_owned())
+        .await;
+}
+
 #[given(expr = "{string} is archived")]
 async fn is_archived(world: &mut HeldTournaments, name: String) {
     let data = json!({"createdBy": MANAGER, "occurredAt": AT});
@@ -573,10 +677,19 @@ async fn held_that_no_event_says(world: &mut HeldTournaments) {
 // Every tournament's stream handed over again to each read model the scenario keeps, after its
 // tables are emptied, in one transaction as a rebuild runs: the tournaments first, since what is in
 // a tournament and what a search finds are written against them. The streams are the events the
-// scenario made and nothing else, which is what is meant by the events alone.
+// scenario made and nothing else, which is what is meant by the events alone, with a stream for each
+// competition handed over before them where the scenario says the competitions' come first.
 #[when(expr = "the read model is rebuilt from the events")]
 async fn rebuilt(world: &mut HeldTournaments) {
-    let made = world.made.clone();
+    let mut made: Vec<(String, Vec<Event>)> = world
+        .made
+        .iter()
+        .map(|(_, id, events)| (id.value().to_owned(), events.clone()))
+        .collect();
+    if world.in_it.competitions_first {
+        let entered = competitions_streams(world);
+        made.splice(0..0, entered);
+    }
     let (keeping_contents, keeping_search) = (world.keeping_contents, world.keeping_search);
     let standing = world.standing().await;
     let read_model = Arc::clone(&standing.read_model);
@@ -586,25 +699,46 @@ async fn rebuilt(world: &mut HeldTournaments) {
         .unit_of_work
         .in_transaction(|| async {
             read_model.clear().await?;
-            for (_, id, events) in &made {
-                read_model.rebuild_from_stream(id.value(), events).await?;
+            for (stream, events) in &made {
+                read_model.rebuild_from_stream(stream, events).await?;
             }
             if keeping_contents {
                 contents.clear().await?;
-                for (_, id, events) in &made {
-                    contents.rebuild_from_stream(id.value(), events).await?;
+                for (stream, events) in &made {
+                    contents.rebuild_from_stream(stream, events).await?;
                 }
             }
             if keeping_search {
                 search.clear().await?;
-                for (_, id, events) in &made {
-                    search.rebuild_from_stream(id.value(), events).await?;
+                for (stream, events) in &made {
+                    search.rebuild_from_stream(stream, events).await?;
                 }
             }
             Ok(())
         })
         .await;
     world.rebuilt = Some(outcome.map_err(|failure| failure.to_string()));
+}
+
+// A stream of its own for each competition the scenario added, as a competition has once a player
+// is entered in it, which is what a rebuild is handed besides the tournaments' streams.
+fn competitions_streams(world: &HeldTournaments) -> Vec<(String, Vec<Event>)> {
+    world
+        .competitions_made
+        .iter()
+        .map(|made| {
+            let entered = json!({
+                "createdBy": MANAGER,
+                "occurredAt": AT,
+                "playerId": format!("competition-player/{}", uuid::Uuid::new_v4()),
+                "tournamentPlayerId": format!("tournament-player/{}", uuid::Uuid::new_v4()),
+                "order": ORDER_STEP,
+            });
+            let event =
+                Event::from_stored("competition-player-entered", &entered).expect("an event");
+            (made.id.clone(), vec![event])
+        })
+        .collect()
 }
 
 #[then(expr = "it is rebuilt without failing")]
