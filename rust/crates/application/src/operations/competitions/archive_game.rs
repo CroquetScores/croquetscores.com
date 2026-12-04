@@ -1,0 +1,134 @@
+//! Archiving the score of a game entered by mistake in one of a tournament's competitions.
+
+use std::sync::Arc;
+
+use async_trait::async_trait;
+use croquetscores_domain::accounts::account::AccountState;
+use croquetscores_domain::aggregate_root::AggregateRoot;
+use croquetscores_domain::events::Event;
+use croquetscores_domain::read_only_date::ReadOnlyDate;
+use croquetscores_domain::refused::Refused;
+use croquetscores_domain::tournaments::competition::{Competition, CompetitionState};
+use croquetscores_domain::tournaments::tournament::TournamentState;
+
+use crate::aggregate_repository::AggregateRepository;
+use crate::command::{Command, Stamp};
+use crate::command_handler::CommandHandler;
+use crate::event_store::EventStore;
+use crate::failure::Failure;
+use crate::operations::competitions::competition_operations::{
+    CompetitionAskedAbout, competition_managed_or_scored_by, game_written,
+    keep_losers_knockouts_in_step,
+};
+
+/// Archiving the score of a game entered by mistake, so that it no longer counts.
+#[derive(Debug)]
+pub struct ArchiveGame {
+    stamp: Stamp,
+    /// The account the reader is signed in to, from the session, as its id is written.
+    pub account: String,
+    /// The tournament, as its id is written.
+    pub tournament: String,
+    /// The competition, as its id is written.
+    pub competition: String,
+    /// The game, as its id is written.
+    pub game: String,
+}
+
+impl ArchiveGame {
+    /// An archiving of the game `game` of the competition `competition`, asked for at
+    /// `requested_at`.
+    ///
+    /// # Errors
+    ///
+    /// `Command.RequestedAtMissing`, as every command is.
+    pub fn new(
+        account: &str,
+        tournament: &str,
+        competition: &str,
+        game: &str,
+        requested_at: Option<ReadOnlyDate>,
+    ) -> Result<Self, Refused> {
+        Ok(Self {
+            stamp: Stamp::new(requested_at, None)?,
+            account: account.to_owned(),
+            tournament: tournament.to_owned(),
+            competition: competition.to_owned(),
+            game: game.to_owned(),
+        })
+    }
+}
+
+impl Command for ArchiveGame {
+    type Answer = ();
+
+    fn stamp(&self) -> &Stamp {
+        &self.stamp
+    }
+}
+
+/// What archiving a game is done by.
+pub struct ArchiveGameHandler<E: EventStore<Event = Event>> {
+    tournaments: Arc<AggregateRepository<TournamentState, E>>,
+    accounts: Arc<AggregateRepository<AccountState, E>>,
+    competitions: Arc<AggregateRepository<CompetitionState, E>>,
+}
+
+impl<E: EventStore<Event = Event>> ArchiveGameHandler<E> {
+    /// Archiving the games of the competitions, kept in `competitions`, of the tournaments kept in
+    /// `tournaments`, as the accounts kept in `accounts` ask.
+    #[must_use]
+    pub fn new(
+        tournaments: Arc<AggregateRepository<TournamentState, E>>,
+        accounts: Arc<AggregateRepository<AccountState, E>>,
+        competitions: Arc<AggregateRepository<CompetitionState, E>>,
+    ) -> Self {
+        Self {
+            tournaments,
+            accounts,
+            competitions,
+        }
+    }
+}
+
+/// The game archived, by a manager or a scorer, whoever entered it, since a score is the
+/// tournament's and not the scorer's. Whether it can be is the competition's to say.
+#[async_trait]
+impl<E: EventStore<Event = Event>> CommandHandler for ArchiveGameHandler<E> {
+    type Command = ArchiveGame;
+
+    async fn handle(&self, command: &ArchiveGame) -> Result<(), Failure> {
+        let mut managed = competition_managed_or_scored_by(
+            &self.tournaments,
+            &self.accounts,
+            &self.competitions,
+            CompetitionAskedAbout {
+                account: &command.account,
+                tournament: &command.tournament,
+                competition: &command.competition,
+            },
+            "ArchiveGame.NoSuchTournament",
+        )
+        .await?;
+        let id = game_written(&command.game)?;
+        let at = command.stamp().requested_at();
+        managed
+            .competition
+            .archive_game(&id, &managed.told, managed.by.account(), at)
+            .map_err(|failure| failure.code())?;
+        let mut root = AggregateRoot::from(managed.competition);
+        self.competitions.save(&mut root).await?;
+        // A game set aside no longer decides its match, so the knockouts that take the losers of
+        // its rounds may no longer have its loser.
+        keep_losers_knockouts_in_step(
+            &self.competitions,
+            &managed.tournament,
+            &managed.id,
+            managed.by.account(),
+            at,
+            Some(&Competition::from(root)),
+        )
+        .await?;
+        Ok(())
+    }
+}
