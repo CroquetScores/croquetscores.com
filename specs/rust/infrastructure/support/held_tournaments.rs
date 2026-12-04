@@ -99,7 +99,7 @@ pub struct ToBe {
 
 impl ToBe {
     // The address a tournament is found at: the year it starts in, its sport and its name as a slug.
-    fn address(&self) -> String {
+    pub fn address(&self) -> String {
         format!(
             "{}/{}/{}",
             &self.starts[..4],
@@ -555,8 +555,13 @@ impl HeldTournaments {
         self.project(stream, first, vec![event]).await;
     }
 
-    // The tournament `called` updated to be as `change` leaves what it is to be, at `at`.
+    // The tournament `called` updated to be as `change` leaves what it is to be, at `at`, which is
+    // written to the millisecond, as events keep a moment, whether or not the scenario wrote it so.
     pub async fn updated(&mut self, called: &str, at: &str, change: impl FnOnce(&mut ToBe)) {
+        let at = ReadOnlyDate::from_millis(millis_of(at))
+            .expect("a moment")
+            .to_iso_string();
+        let at = at.as_str();
         let mut now = self.the_to_be_of(called).clone();
         change(&mut now);
         // What it is now is what it is to be from here on, under the name it has.
@@ -869,11 +874,6 @@ async fn is_renamed_at(world: &mut HeldTournaments, name: String, renamed: Strin
 }
 
 async fn renamed_at(world: &mut HeldTournaments, name: String, renamed: String, at: String) {
-    // A moment is written to the millisecond, as events keep one, whether or not the scenario
-    // wrote it so.
-    let at = ReadOnlyDate::from_millis(millis_of(&at))
-        .expect("a moment")
-        .to_iso_string();
     world
         .updated(&name, &at, |to_be| to_be.name.clone_from(&renamed))
         .await;

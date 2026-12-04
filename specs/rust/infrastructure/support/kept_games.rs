@@ -319,30 +319,55 @@ async fn competition_made(
     draws: String,
     tournament: String,
 ) {
+    if kind == "block" {
+        block_made(
+            world,
+            &name,
+            &tournament,
+            !draws.is_empty(),
+            HeldTournaments::moment(),
+        )
+        .await;
+        return;
+    }
     let id = world.competition_remembered(&name, &tournament);
     world
         .done_to(&tournament, |each, by, at| {
             let called = CompetitionName::from(&name).expect("a name");
+            let draw = KnockoutDraw::from(4.0, &[1.0, 1.0]).expect("a draw");
+            each.add_knockout(&id, &called, &draw, None, by, at)
+        })
+        .await;
+}
+
+// A block of one round, each match the best of 1, that allows drawn results where `draws` says,
+// added at `at`.
+async fn block_made(
+    world: &mut HeldTournaments,
+    name: &str,
+    tournament: &str,
+    draws: bool,
+    at: ReadOnlyDate,
+) {
+    let id = world.competition_remembered(name, tournament);
+    world
+        .done_to_at(tournament, at, |each, by, at| {
+            let called = CompetitionName::from(name).expect("a name");
             let one = BestOf::from(1.0).expect("a best of");
-            if kind == "block" {
-                let rules = CompetitionRulesSaid {
-                    draws_allowed: Some(true),
-                    ..CompetitionRulesSaid::default()
-                };
-                each.add_block(
-                    &id,
-                    &called,
-                    one,
-                    Rounds::from(1.0).expect("rounds"),
-                    (!draws.is_empty()).then_some(&rules),
-                    None,
-                    by,
-                    at,
-                )
-            } else {
-                let draw = KnockoutDraw::from(4.0, &[1.0, 1.0]).expect("a draw");
-                each.add_knockout(&id, &called, &draw, None, by, at)
-            }
+            let rules = CompetitionRulesSaid {
+                draws_allowed: Some(true),
+                ..CompetitionRulesSaid::default()
+            };
+            each.add_block(
+                &id,
+                &called,
+                one,
+                Rounds::from(1.0).expect("rounds"),
+                draws.then_some(&rules),
+                None,
+                by,
+                at,
+            )
         })
         .await;
 }
@@ -357,15 +382,7 @@ async fn block_made_at(
     moment: String,
 ) {
     let at = ReadOnlyDate::from_millis(millis_of(&moment)).expect("a moment");
-    let id = world.competition_remembered(&name, &tournament);
-    world
-        .done_to_at(&tournament, at, |each, by, at| {
-            let called = CompetitionName::from(&name).expect("a name");
-            let one = BestOf::from(1.0).expect("a best of");
-            let rounds = Rounds::from(1.0).expect("rounds");
-            each.add_block(&id, &called, one, rounds, None, None, by, at)
-        })
-        .await;
+    block_made(world, &name, &tournament, false, at).await;
 }
 
 #[given(expr = "the player {string} is made in {string}")]
@@ -467,8 +484,8 @@ async fn player_withdrawn_at(
 }
 
 // At `moment`, where when it was done is what a scenario is about. Said to have played no games,
-// whatever games they have played: whether they have is not the tournament's to know, and a player
-// who has is refused, which is not what these scenarios are about.
+// though they may have: a player who has is refused archiving, and that refusal is not what these
+// scenarios are about.
 #[given(expr = "the player {string} of {string} is archived at {string}")]
 #[when(expr = "the player {string} of {string} is archived at {string}")]
 async fn player_archived_at(

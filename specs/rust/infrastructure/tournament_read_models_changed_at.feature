@@ -24,9 +24,10 @@ Feature: The tournaments' read models keep when each row last changed
 
   The TypeScript site's feature says the same of a block's and a Swiss's
   standings, and of how a rebuild gives them the moment of the last event
-  that could change them. The Rust port does not keep the standings yet, as
-  `competition_games.rs` says, so those four scenarios are left out until it
-  does: a line of a block's standings as changed as the event that made it, a
+  that could change them. The Rust port does not keep the standings yet: they
+  come with the competition standings read model, and are not among what
+  `competition_games.feature` says is kept. So those four scenarios are left
+  out until they are: a line of a block's standings as changed as the event that made it, a
   line that comes out as it was keeping its moment, a withdrawal that leaves a
   line's figures as they were still moving it, and a rebuild giving the
   standings the moment of the last event.
@@ -69,7 +70,7 @@ Feature: The tournaments' read models keep when each row last changed
 
   Rule: A row moves only when an event changes it
 
-    Scenario: A player archived moves their rows
+    Scenario: A player archived moves their row
       When the player "Sam Someone" of "Spring Open" is archived at "2026-09-27T10:00:00.000Z"
       Then the tournament player row of "Sam Someone" was last changed at "2026-09-27T10:00:00.000Z"
 
@@ -89,7 +90,11 @@ Feature: The tournaments' read models keep when each row last changed
       Given "Spring Open" is renamed "Spring Classic" at "2026-09-27T10:00:00.000Z"
       Then the part row of "Spring Classic" was last changed at "2026-09-26T10:00:00.000Z"
 
-    Scenario: A player withdrawn moves their entry and not another's
+    Scenario: An account given the part it has again later keeps its moment
+      When the account for "organiser@example.com" is made a manager of "Spring Open" at "2026-09-27T10:00:00.000Z"
+      Then the part row of "Spring Open" was last changed at "2026-09-26T10:00:00.000Z"
+
+    Scenario: A player withdrawn leaves another player's entry
       When the player "Sam Someone" in "Block A" of "Spring Open" is withdrawn at "2026-09-27T10:00:00.000Z"
       Then the entry row of "Alex Another" was last changed at "2026-09-26T10:00:00.000Z"
 
@@ -101,7 +106,8 @@ Feature: The tournaments' read models keep when each row last changed
 
     Scenario: A tournament renamed in the future is not changed in the future
       Given "Spring Open" is renamed "Spring Classic" at "2999-01-01T00:00:00.000Z"
-      Then the tournament row of "Spring Classic" was not last changed in the future
+      Then the tournament row of "Spring Classic" was last changed after "2026-09-26T10:00:00.000Z"
+      And the tournament row of "Spring Classic" was not last changed in the future
 
     Scenario: A competition added in the future is not changed in the future
       Given a block named "Block B" is made in "Spring Open" at "2999-01-01T00:00:00.000Z"
@@ -109,7 +115,8 @@ Feature: The tournaments' read models keep when each row last changed
 
     Scenario: A tournament's new address is not changed in the future
       Given "Spring Open" is renamed "Spring Classic" at "2999-01-01T00:00:00.000Z"
-      Then the address row of "Spring Classic" was not last changed in the future
+      Then the address row of "Spring Classic" was last changed after "2026-09-26T10:00:00.000Z"
+      And the address row of "Spring Classic" was not last changed in the future
 
     Scenario: A player archived in the future is not changed in the future
       When the player "Sam Someone" of "Spring Open" is archived at "2999-01-01T00:00:00.000Z"
@@ -129,18 +136,23 @@ Feature: The tournaments' read models keep when each row last changed
 
     Scenario: A tournament moved to another year in the future is not moved in the future
       Given "Spring Open" is updated to start on "2027-03-01" at "2999-01-01T00:00:00.000Z"
-      Then the year row of "Spring Open" was not last changed in the future
+      Then the year row of "Spring Open" was last changed after "2026-09-26T10:00:00.000Z"
+      And the year row of "Spring Open" was not last changed in the future
 
   Rule: The same moments are kept however the read models are made again
 
     Scenario: A rebuild with the competitions' streams first
       Given the player "Sam Someone" of "Spring Open" is archived at "2026-09-27T10:00:00.000Z"
+      And the player "Alex Another" in "Block A" of "Spring Open" is withdrawn at "2026-09-27T10:00:00.000Z"
       And the competitions' streams are to be rebuilt before the tournament's
       When the read model is rebuilt from the events
       Then it is rebuilt without failing
       And the tournament player row of "Sam Someone" was last changed at "2026-09-27T10:00:00.000Z"
+      And the tournament player row of "Alex Another" was last changed at "2026-09-26T10:00:00.000Z"
+      And the entry row of "Sam Someone" was last changed at "2026-09-26T10:00:00.000Z"
 
     Scenario: A rebuild gives the entry the moment of the event that made it
+      Given the player "Alex Another" in "Block A" of "Spring Open" is withdrawn at "2026-09-27T10:00:00.000Z"
       When the read model is rebuilt from the events
       Then the entry row of "Sam Someone" was last changed at "2026-09-26T10:00:00.000Z"
 

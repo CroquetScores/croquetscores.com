@@ -28,10 +28,16 @@ impl HeldTournaments {
     // An event of `name` about the account at `address`, made by whoever created `called`, at the
     // moment the scenario said, where it said one.
     async fn about_an_account(&mut self, called: &str, name: &str, address: &str) {
+        let at = self.now.clone().unwrap_or_else(|| AT.to_owned());
+        self.about_an_account_at(called, name, address, &at).await;
+    }
+
+    // The same, at `at`, where a scenario says when with the step itself.
+    async fn about_an_account_at(&mut self, called: &str, name: &str, address: &str, at: &str) {
         let account = self.account_for(address);
         let data = json!({
             "createdBy": self.creator_of(called).value(),
-            "occurredAt": self.now.clone().unwrap_or_else(|| AT.to_owned()),
+            "occurredAt": at,
             "account": account.value(),
         });
         self.append_to(called, name, &data).await;
@@ -136,6 +142,19 @@ fn the_moment(world: &mut HeldTournaments, moment: String) {
 async fn made_a_manager(world: &mut HeldTournaments, address: String, called: String) {
     world
         .about_an_account(&called, "tournament-manager-added", &address)
+        .await;
+}
+
+#[given(expr = "the account for {string} is made a manager of {string} at {string}")]
+#[when(expr = "the account for {string} is made a manager of {string} at {string}")]
+async fn made_a_manager_at(
+    world: &mut HeldTournaments,
+    address: String,
+    called: String,
+    at: String,
+) {
+    world
+        .about_an_account_at(&called, "tournament-manager-added", &address, &at)
         .await;
 }
 
