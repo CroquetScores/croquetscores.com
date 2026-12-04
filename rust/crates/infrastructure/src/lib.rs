@@ -51,6 +51,7 @@ pub mod server_log_stream;
 pub mod signed_links;
 pub mod site_events;
 pub mod ssh_cli;
+pub mod summarise_log_cli;
 pub mod tournament_contents;
 pub mod tournament_pages;
 pub mod tournaments;
