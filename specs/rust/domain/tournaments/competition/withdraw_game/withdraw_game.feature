@@ -15,7 +15,8 @@ Feature: Withdrawing a competition's game, and reversing it
   Only a block's or a Swiss's games are withdrawn, since there a game counts
   only towards the standings. A knockout's game decides who goes through, and
   a test's which team won, so taking one out would change more than a table,
-  and is refused for breaking `Competition.NotABlockOrSwiss`.
+  and is refused for breaking `Competition.NotABlockOrSwiss`, as reversing
+  the withdrawal of one is.
 
   A withdrawn game's withdrawal can be reversed, and it then counts again,
   where it could be added now: refused as adding it would be, as restoring an
@@ -128,7 +129,6 @@ Feature: Withdrawing a competition's game, and reversing it
       When the game of "Sam Someone" beating "Alex Another" 26 to 17 is withdrawn
       Then the competition's game of "Sam Someone" beating "Alex Another" 26 to 17 is not withdrawn
 
-
   Rule: A withdrawn game no longer counts towards its match
 
     A withdrawn game is taken out of the standings, so it is not one of the games its match is
@@ -142,3 +142,112 @@ Feature: Withdrawing a competition's game, and reversing it
       And the competition is rebuilt from its stream
       When the game of "Alex Another" beating "Sam Someone" 26 to 20 is added
       Then it is not refused
+
+  Rule: A withdrawn game's withdrawal is reversed, and it counts again
+
+    Scenario: Reversing a game's withdrawal records it
+      Given the game of "Sam Someone" beating "Alex Another" 26 to 17 was added to it
+      And the game of "Sam Someone" beating "Alex Another" 26 to 17 was withdrawn
+      And the competition is rebuilt from its stream
+      When the withdrawal of the game of "Sam Someone" beating "Alex Another" 26 to 17 is reversed
+      Then it has recorded 1 event
+      And the first thing it recorded is a game's withdrawal being reversed
+
+    Scenario: A game whose withdrawal is reversed is not withdrawn
+      Given the game of "Sam Someone" beating "Alex Another" 26 to 17 was added to it
+      And the game of "Sam Someone" beating "Alex Another" 26 to 17 was withdrawn
+      And the competition is rebuilt from its stream
+      When the withdrawal of the game of "Sam Someone" beating "Alex Another" 26 to 17 is reversed
+      Then the competition's game of "Sam Someone" beating "Alex Another" 26 to 17 is not withdrawn
+
+    Scenario: A game whose withdrawal is reversed decides its match again
+      Given the competition is a block, each match the best of 3
+      And the game of "Sam Someone" beating "Alex Another" 26 to 17 was added to it
+      And the game of "Sam Someone" beating "Alex Another" 26 to 10 was added to it
+      And the game of "Sam Someone" beating "Alex Another" 26 to 17 was withdrawn
+      And the withdrawal of the game of "Sam Someone" beating "Alex Another" 26 to 17 was reversed
+      And the competition is rebuilt from its stream
+      When the game of "Alex Another" beating "Sam Someone" 26 to 20 is added
+      Then it is refused for breaking "Competition.MatchDecided"
+
+    Scenario: A competition rebuilt after a game's withdrawal was reversed has it not withdrawn
+      Given the game of "Sam Someone" beating "Alex Another" 26 to 17 was added to it
+      And the game of "Sam Someone" beating "Alex Another" 26 to 17 was withdrawn
+      And the withdrawal of the game of "Sam Someone" beating "Alex Another" 26 to 17 was reversed
+      When the competition is rebuilt from its stream
+      Then the competition's game of "Sam Someone" beating "Alex Another" 26 to 17 is not withdrawn
+
+    Scenario: Reversing the withdrawal of a game the competition does not have is refused
+      Given the competition is rebuilt from its stream
+      When the withdrawal of the game "game/123e4567-e89b-42d3-a456-426614174000" is reversed by its id
+      Then it is refused for breaking "Competition.NoSuchGame"
+
+  Rule: Reversing the withdrawal of a game not withdrawn records nothing
+
+    Scenario: Reversing the withdrawal of a game not withdrawn records nothing
+      Given the game of "Sam Someone" beating "Alex Another" 26 to 17 was added to it
+      And the competition is rebuilt from its stream
+      When the withdrawal of the game of "Sam Someone" beating "Alex Another" 26 to 17 is reversed
+      Then it has recorded 0 events
+
+    Scenario: Reversing the withdrawal of a game not withdrawn is not refused
+      Given the game of "Sam Someone" beating "Alex Another" 26 to 17 was added to it
+      And the competition is rebuilt from its stream
+      When the withdrawal of the game of "Sam Someone" beating "Alex Another" 26 to 17 is reversed
+      Then it is not refused
+
+  Rule: A withdrawal is reversed only where the game could be added
+
+    Scenario: A game whose match has since been played without it is refused
+      Given the competition is a block, each match the best of 3
+      And the game of "Sam Someone" beating "Alex Another" 26 to 17 was added to it
+      And the game of "Sam Someone" beating "Alex Another" 26 to 17 was withdrawn
+      And the game of "Alex Another" beating "Sam Someone" 26 to 20 was added to it
+      And the game of "Alex Another" beating "Sam Someone" 26 to 5 was added to it
+      And the competition is rebuilt from its stream
+      When the withdrawal of the game of "Sam Someone" beating "Alex Another" 26 to 17 is reversed
+      Then it is refused for breaking "Competition.MatchDecided"
+
+    Scenario: A game with a player who has withdrawn is refused
+      Given the game of "Sam Someone" beating "Alex Another" 26 to 17 was added to it
+      And the game of "Sam Someone" beating "Alex Another" 26 to 17 was withdrawn
+      And the player "Alex Another" withdrew from it
+      And the competition is rebuilt from its stream
+      When the withdrawal of the game of "Sam Someone" beating "Alex Another" 26 to 17 is reversed
+      Then it is refused for breaking "CompetitionPlayer.Withdrawn"
+
+    Scenario: A refused game stays withdrawn
+      Given the game of "Sam Someone" beating "Alex Another" 26 to 17 was added to it
+      And the game of "Sam Someone" beating "Alex Another" 26 to 17 was withdrawn
+      And the player "Alex Another" withdrew from it
+      And the competition is rebuilt from its stream
+      When the withdrawal of the game of "Sam Someone" beating "Alex Another" 26 to 17 is reversed
+      Then the competition's game of "Sam Someone" beating "Alex Another" 26 to 17 is withdrawn
+
+    Scenario: Reversing the withdrawal of an archived game is refused
+      Given the game of "Sam Someone" beating "Alex Another" 26 to 17 was added to it
+      And the game of "Sam Someone" beating "Alex Another" 26 to 17 was withdrawn
+      And the game of "Sam Someone" beating "Alex Another" 26 to 17 was archived
+      And the competition is rebuilt from its stream
+      When the withdrawal of the game of "Sam Someone" beating "Alex Another" 26 to 17 is reversed
+      Then it is refused for breaking "Game.Archived"
+
+
+  Rule: Only a block's or a Swiss's game has its withdrawal reversed
+
+    Scenario: Reversing the withdrawal of a game in a knockout is refused
+      Given the tournament player "Pat Fourth" was entered in it
+      And the competition is a knockout of 4 places, each round the best of 1
+      And the game of "Sam Someone" beating "Alex Another" 26 to 17 was added to it
+      And the competition is rebuilt from its stream
+      When the withdrawal of the game of "Sam Someone" beating "Alex Another" 26 to 17 is reversed
+      Then it is refused for breaking "Competition.NotABlockOrSwiss"
+
+    Scenario: Reversing the withdrawal of a game in a test is refused
+      Given a test between the teams "Australia" and "England"
+      And "Pat Fourth" plays for "Australia"
+      And "Kim Fifth" plays for "England"
+      And the game of "Pat Fourth" beating "Kim Fifth" 26 to 17 was added to it
+      And the competition is rebuilt from its stream
+      When the withdrawal of the game of "Pat Fourth" beating "Kim Fifth" 26 to 17 is reversed
+      Then it is refused for breaking "Competition.NotABlockOrSwiss"
