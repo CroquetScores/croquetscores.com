@@ -440,6 +440,11 @@ path = "../../../specs/rust/application/operations/tournaments/public_knockout_o
 harness = false
 
 [[test]]
+name = "public_manager_note_of_tournament"
+path = "../../../specs/rust/application/operations/tournaments/public_manager_note_of_tournament.steps.rs"
+harness = false
+
+[[test]]
 name = "public_manager_notes_of_tournament"
 path = "../../../specs/rust/application/operations/tournaments/public_manager_notes_of_tournament.steps.rs"
 harness = false

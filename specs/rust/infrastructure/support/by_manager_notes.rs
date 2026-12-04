@@ -5,7 +5,7 @@
 use std::sync::Arc;
 
 use croquetscores_application::operations::tournaments::manager_note_operations::{
-    ManagerNoteHeading, TournamentManagerNotes as _,
+    ManagerNoteHeading, ManagerNoteRead, TournamentManagerNotes as _,
 };
 use croquetscores_application::projection::Projection;
 use croquetscores_domain::events::Event;
@@ -45,6 +45,9 @@ pub struct ManagerNotes {
     // What the last looking for answered.
     found: Vec<ManagerNoteHeading>,
     taken: Option<Vec<String>>,
+    // What the last reading of one note answered, once one has been read: the note, nothing, or
+    // what it was refused with.
+    read: Option<Result<Option<ManagerNoteRead>, String>>,
 }
 
 impl std::fmt::Debug for ManagerNotes {
@@ -53,6 +56,7 @@ impl std::fmt::Debug for ManagerNotes {
             .debug_struct("ManagerNotes")
             .field("found", &self.found)
             .field("taken", &self.taken)
+            .field("read", &self.read)
             .finish_non_exhaustive()
     }
 }
@@ -372,4 +376,101 @@ fn nothing_taken(world: &mut ManagerNotes) {
 #[then(expr = "the description kept for the manager note {string} is {string}")]
 async fn description_kept(world: &mut ManagerNotes, title: String, said: String) {
     assert_eq!(world.kept(&title, "description").await, said);
+}
+
+// Reading one -------------------------------------------------------------------------------------
+
+// As a row kept before the table held descriptions is, which has none.
+#[given(expr = "the note was kept before descriptions were")]
+async fn kept_before_descriptions(world: &mut ManagerNotes) {
+    let standing = world.standing().await;
+    sqlx::query("update manager_notes_by_tournament set description = null")
+        .execute(&mut standing.database.connect().await)
+        .await
+        .expect("kept as it was");
+}
+
+#[when(expr = "the manager note of {string} at {string} is read")]
+async fn read(world: &mut ManagerNotes, name: String, slug: String) {
+    let tournament = world.tournament_called(&name);
+    let standing = world.standing().await;
+    let read_model = Arc::clone(&standing.read_model);
+    let read = standing
+        .unit_of_work
+        .in_transaction(|| async { read_model.read(&tournament, &slug).await })
+        .await
+        .map_err(|failure| failure.to_string());
+    world.read = Some(read);
+}
+
+fn the_read(world: &ManagerNotes) -> &ManagerNoteRead {
+    world
+        .read
+        .as_ref()
+        .expect("Nothing has been read.")
+        .as_ref()
+        .unwrap_or_else(|failure| panic!("It was refused: {failure}"))
+        .as_ref()
+        .expect("No note was read.")
+}
+
+#[then(expr = "no note is read")]
+fn none_read(world: &mut ManagerNotes) {
+    assert_eq!(world.read, Some(Ok(None)));
+}
+
+#[then(expr = "the note is refused as not kept yet")]
+fn refused_as_not_kept(world: &mut ManagerNotes) {
+    let Some(Err(failure)) = &world.read else {
+        panic!("It was not refused: {:?}", world.read);
+    };
+    assert!(failure.contains("not kept yet"), "{failure}");
+}
+
+#[then(expr = "the note read is {string}")]
+fn read_titled(world: &mut ManagerNotes, title: String) {
+    assert_eq!(the_read(world).title, title);
+}
+
+#[then(expr = "the note read is the one added as {string}")]
+fn read_is_added(world: &mut ManagerNotes, title: String) {
+    let (_, id, _) = world
+        .added
+        .iter()
+        .find(|(added, _, _)| *added == title)
+        .unwrap_or_else(|| panic!("No note was added called {title}."));
+    assert_eq!(the_read(world).id, id.value());
+}
+
+#[then(expr = "the note read is at {string}")]
+fn read_at(world: &mut ManagerNotes, slug: String) {
+    assert_eq!(the_read(world).slug, slug);
+}
+
+#[then(expr = "the note read says {string}")]
+fn read_says(world: &mut ManagerNotes, said: String) {
+    assert_eq!(the_read(world).description, said);
+}
+
+#[then(expr = "the note read was written at {string}")]
+fn read_written_at(world: &mut ManagerNotes, moment: String) {
+    assert_eq!(the_read(world).written_at.to_iso_string(), moment);
+}
+
+#[then(expr = "the note read was never edited")]
+fn read_never_edited(world: &mut ManagerNotes) {
+    assert_eq!(the_read(world).last_edited_at, None);
+}
+
+#[then(expr = "the note read was last edited at {string}")]
+fn read_edited_at(world: &mut ManagerNotes, moment: String) {
+    assert_eq!(
+        the_read(world).last_edited_at.map(|at| at.to_iso_string()),
+        Some(moment)
+    );
+}
+
+#[then(expr = "the note read last changed at {string}")]
+fn read_changed_at(world: &mut ManagerNotes, moment: String) {
+    assert_eq!(the_read(world).changed_at.to_iso_string(), moment);
 }
