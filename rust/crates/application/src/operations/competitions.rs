@@ -9,6 +9,7 @@ pub mod correct_game;
 pub mod enter_player;
 pub mod enter_players;
 pub mod move_competition_player;
+pub mod move_game;
 pub mod players_of_competition;
 pub mod players_of_test;
 pub mod remove_player;
