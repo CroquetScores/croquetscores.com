@@ -17,6 +17,8 @@ use jsonwebtoken::{Algorithm, DecodingKey, Validation};
 use serde_json::Value;
 use tokio::sync::Mutex;
 
+use crate::outside_answer::read_at_most;
+
 /// Where Google answers. Google's own, unless a scenario stands one in.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct GoogleEndpoints {
@@ -115,6 +117,10 @@ const WAIT: Duration = Duration::from_secs(5);
 // The most of an answer that is read. A token and a set of keys are a few kilobytes each; an
 // answer that runs on past this is neither, and is not read to its end to find out.
 const MOST_READ: usize = 256 * 1024;
+
+async fn read(response: &mut reqwest::Response) -> Option<Vec<u8>> {
+    read_at_most(response, MOST_READ).await
+}
 
 fn unreachable(message: impl Into<String>) -> Refused {
     Refused::new("Google.Unreachable", message)
@@ -361,18 +367,4 @@ fn signs_tokens(key: &Jwk) -> bool {
             None | Some(PublicKeyUse::Signature)
         )
         && matches!(key.common.key_algorithm, None | Some(KeyAlgorithm::RS256))
-}
-
-// The whole of an answer, or nothing where it could not be read or ran on past the most that is
-// read. Read a piece at a time and stopped at the most, rather than trusting what the answer says
-// of its own length, which it need not say at all.
-async fn read(response: &mut reqwest::Response) -> Option<Vec<u8>> {
-    let mut read = Vec::new();
-    while let Some(piece) = response.chunk().await.ok()? {
-        read.extend_from_slice(&piece);
-        if read.len() > MOST_READ {
-            return None;
-        }
-    }
-    Some(read)
 }

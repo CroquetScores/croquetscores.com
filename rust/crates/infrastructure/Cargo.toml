@@ -150,6 +150,11 @@ path = "../../../specs/rust/infrastructure/postgres_server_log.steps.rs"
 harness = false
 
 [[test]]
+name = "recaptcha_reader_check"
+path = "../../../specs/rust/infrastructure/recaptcha_reader_check.steps.rs"
+harness = false
+
+[[test]]
 name = "read_only_transaction_behaviour"
 path = "../../../specs/rust/infrastructure/read_only_transaction_behaviour.steps.rs"
 harness = false
@@ -688,7 +693,8 @@ hex = "0.4"
 jsonwebtoken = { version = "12", default-features = false, features = ["aws_lc_rs"] }
 # The mark of the site's key the account keys were kept with.
 hmac = "0.13"
-# Asking Have I Been Pwned and Google, over TLS. `form` is how Google is sent a code to exchange.
+# Asking Have I Been Pwned and Google, over TLS. `form` is how Google is sent a code to exchange
+# and a reCAPTCHA token to judge.
 reqwest = { version = "0.13", default-features = false, features = ["form", "rustls"] }
 serde_json = { version = "1", features = ["arbitrary_precision"] }
 # Asynchronous, as what waits on the database has to be, and on tokio, which is what a web server
