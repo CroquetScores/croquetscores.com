@@ -175,6 +175,7 @@ use croquetscores_application::operations::tournaments::edit_manager_note::{
     EditManagerNoteHandler, EditManagerNoteValidator,
 };
 use croquetscores_application::operations::tournaments::events_of_tournament::EventsOfTournamentHandler;
+use croquetscores_application::operations::tournaments::games_of_tournament::GamesOfTournamentHandler;
 use croquetscores_application::operations::tournaments::manager_note_operations::{
     ManagerNoteHeading, ManagerNoteRead, TournamentManagerNotes,
 };
@@ -1773,6 +1774,17 @@ async fn the_applications_tournaments(world: &mut Accounts) {
         .expect("registered");
     mediator
         .handle_query(PublicKnockoutOfTournamentHandler::new(
+            Arc::clone(&with.addresses),
+            Arc::new(TournamentPages::new(Arc::clone(
+                &postgres.kept.unit_of_work,
+            ))),
+            Arc::clone(&postgres.kept.competition_games) as _,
+            Arc::clone(&headings) as _,
+            Arc::clone(&listed) as _,
+        ))
+        .expect("registered");
+    mediator
+        .handle_query(GamesOfTournamentHandler::new(
             Arc::clone(&with.addresses),
             Arc::new(TournamentPages::new(Arc::clone(
                 &postgres.kept.unit_of_work,
