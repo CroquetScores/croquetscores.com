@@ -9,6 +9,7 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 use croquetscores_application::operations::tournaments::competition_games::GamesKept;
+use croquetscores_application::operations::tournaments::competition_standings::StandingsKept;
 use croquetscores_application::operations::tournaments::games_to_tell::WhoPlayed;
 
 use croquetscores_application::operations::tournaments::tournament_contents::{
@@ -255,6 +256,8 @@ pub struct KeptGames {
     pub games: Vec<(String, GameId)>,
     // What the last reading back of a competition's games answered.
     pub kept: Option<GamesKept>,
+    // What the last reading back of a competition's standings answered.
+    pub standings: Option<StandingsKept>,
     // Who the games read back are said to be played by, where a scenario says so in place of the
     // players the competition keeps.
     pub who: Option<HashMap<String, WhoPlayed>>,
@@ -1052,6 +1055,12 @@ async fn rebuilt(world: &mut HeldTournaments) {
         .unit_of_work
         .in_transaction(|| async {
             read_model.clear().await?;
+            // Emptied before any stream is handed to anything, as a rebuild empties every read
+            // model first: emptying the games forgets the standings noted to be made, which the
+            // contents note as well.
+            if keeping_games {
+                games.clear().await?;
+            }
             for (stream, events) in &made {
                 read_model.rebuild_from_stream(stream, events).await?;
             }
@@ -1068,10 +1077,17 @@ async fn rebuilt(world: &mut HeldTournaments) {
                 }
             }
             if keeping_games {
-                games.clear().await?;
                 for (stream, events) in &made {
                     games.rebuild_from_stream(stream, events).await?;
                 }
+            }
+            // What is left once every stream is handed over: the standings the contents and the
+            // games each noted, made once by whichever is finished first.
+            if keeping_contents {
+                contents.finish_rebuild().await?;
+            }
+            if keeping_games {
+                games.finish_rebuild().await?;
             }
             if keeping_parts {
                 by_account.clear().await?;

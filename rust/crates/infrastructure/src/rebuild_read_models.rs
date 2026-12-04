@@ -99,27 +99,39 @@ rebuildable!(
     TournamentsByAddress,
     TournamentsByAccount,
     SearchByWebsite,
-    TournamentContents,
     ManagerNotesByTournament,
     CommentariesByTournament,
 );
 
-// The one read model with something left to do once every stream is handed over: the standings it
-// set aside when it was emptied, put back.
-#[async_trait]
-impl RebuildableReadModel for CompetitionGames {
-    async fn clear(&self) -> Result<(), Failure> {
-        CompetitionGames::clear(self).await
-    }
+// The two read models with something left to do once every stream is handed over: the standings
+// each noted were to be made, made once from the whole (`competition_standings.rs`). Whichever is
+// finished first makes them all, and the other finds nothing left noted.
+macro_rules! rebuildable_and_finished {
+    ($($read_model:ty),+ $(,)?) => {
+        $(
+            #[async_trait]
+            impl RebuildableReadModel for $read_model {
+                async fn clear(&self) -> Result<(), Failure> {
+                    <$read_model>::clear(self).await
+                }
 
-    async fn rebuild_from_stream(&self, stream: &str, events: &[Event]) -> Result<(), Failure> {
-        CompetitionGames::rebuild_from_stream(self, stream, events).await
-    }
+                async fn rebuild_from_stream(
+                    &self,
+                    stream: &str,
+                    events: &[Event],
+                ) -> Result<(), Failure> {
+                    <$read_model>::rebuild_from_stream(self, stream, events).await
+                }
 
-    async fn finish_rebuild(&self) -> Result<(), Failure> {
-        CompetitionGames::finish_rebuild(self).await
-    }
+                async fn finish_rebuild(&self) -> Result<(), Failure> {
+                    <$read_model>::finish_rebuild(self).await
+                }
+            }
+        )+
+    };
 }
+
+rebuildable_and_finished!(TournamentContents, CompetitionGames);
 
 // A few streams are read at a time and each handed to every read model in turn, so that how far it
 // has got is a thing that can be said, and so that the whole of the event store is never held at

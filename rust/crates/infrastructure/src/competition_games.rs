@@ -4,8 +4,8 @@
 //! Written event by event from a competition's own stream, which says what its players and games
 //! are and not which tournament it is in, so no stream has to come before another when the read
 //! models are made again. Each event is written so that writing it twice leaves what writing it
-//! once did. What the TypeScript site works out of them besides, a block's and a Swiss's
-//! standings, comes with the pages that read it.
+//! once did. A block's and a Swiss's standings are worked out of them and kept besides
+//! (`competition_standings.rs`), after the events of a competition that can change them.
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -21,6 +21,7 @@ use croquetscores_domain::tournaments::competition::value_objects::score::Score;
 use croquetscores_domain::tournaments::orders::ORDER_STEP;
 use croquetscores_domain::validation::Code;
 
+use crate::competition_standings::{StandingsToMake, stand_competition};
 use crate::unit_of_work::UnitOfWork;
 
 /// The read model.
@@ -82,75 +83,54 @@ impl CompetitionGames {
         Self { unit_of_work }
     }
 
-    /// Empties its tables, so that every stream can be handed to it again, and sets the standings
-    /// aside, for `finish_rebuild` to put back once every stream has been.
-    ///
-    /// The standings are a block's and a Swiss's, which the TypeScript site works out from the
-    /// games and keeps, and the Rust site does not make yet. The two sites share one database, so
-    /// emptying them here would leave the TypeScript site's pages with no standings until it was
-    /// rebuilt itself. So they are left as they are until the standings are ported. A line of the
-    /// standings goes with its entry, by the key, so the entries cannot be emptied with the lines
-    /// left where they are: the lines are set aside for the transaction instead, and those whose
-    /// entry is made again are put back. Whether a competition's standings are kept is not tied to
-    /// an entry, and is not touched at all.
+    /// Empties its tables, the standings worked out of them among them, so that every stream can be
+    /// handed to it again.
     ///
     /// # Errors
     ///
     /// The database's own failure.
     pub async fn clear(&self) -> Result<(), Failure> {
-        let mut connection = self.unit_of_work.connection()?;
-        // Set aside once, should it be emptied twice in a transaction, since the second time there
-        // would be nothing left to set aside.
-        sqlx::query(
-            "create temporary table if not exists standings_set_aside
-               (like competition_standings) on commit drop",
-        )
-        .execute(connection.get())
-        .await?;
-        sqlx::query("insert into standings_set_aside select * from competition_standings")
-            .execute(connection.get())
-            .await?;
+        StandingsToMake::forget(&self.unit_of_work).await?;
         sqlx::query(
             "truncate competition_entries, competition_byes, competition_games,
-                      competition_standings",
+                      competition_standings, competition_standings_kept",
         )
-        .execute(connection.get())
+        .execute(self.unit_of_work.connection()?.get())
         .await?;
         Ok(())
     }
 
-    /// Puts back the lines of the standings `clear` set aside, for the entries made again: a line
-    /// whose entry the events no longer make goes, as it would have with the entry.
+    /// Makes the standings every stream said were to be made, once they are all handed over
+    /// (`StandingsToMake`).
     ///
     /// # Errors
     ///
-    /// The database's own failure, and where nothing was set aside in this transaction.
+    /// The database's own failure, or a competition that cannot be stood.
     pub async fn finish_rebuild(&self) -> Result<(), Failure> {
-        let mut connection = self.unit_of_work.connection()?;
-        sqlx::query(
-            "insert into competition_standings
-             select s.* from standings_set_aside s
-              where exists (select 1 from competition_entries e where e.entry_id = s.entry_id)",
-        )
-        .execute(connection.get())
-        .await?;
-        sqlx::query("drop table standings_set_aside")
-            .execute(connection.get())
-            .await?;
-        Ok(())
+        StandingsToMake::make_all(&self.unit_of_work).await
     }
 
     /// Writes what the events of `stream` say, where it is a competition's, as a rebuild hands
-    /// them over: a whole stream at a time, in any order.
+    /// them over: a whole stream at a time, in any order. Its standings are noted, to be made by
+    /// `finish_rebuild`.
     ///
     /// # Errors
     ///
-    /// The database's own failure, or an event that cannot be kept.
+    /// The database's own failure, or an event that cannot be kept, and where it was not emptied
+    /// first in this transaction.
     pub async fn rebuild_from_stream(&self, stream: &str, events: &[Event]) -> Result<(), Failure> {
-        self.project_events(stream, events).await
+        self.project_events(stream, events, true).await
     }
 
-    async fn project_events(&self, stream: &str, events: &[Event]) -> Result<(), Failure> {
+    // What the events of a competition say, and then its standings, once for all of them rather
+    // than after each, since working them out reads every game and every player. Left alone where
+    // none of the events can change them.
+    async fn project_events(
+        &self,
+        stream: &str,
+        events: &[Event],
+        rebuilding: bool,
+    ) -> Result<(), Failure> {
         if !stream.starts_with("competition/") {
             return Ok(());
         }
@@ -170,7 +150,15 @@ impl CompetitionGames {
                 .await?;
             }
         }
-        Ok(())
+        let Some(last) = events.iter().rfind(|event| changes_standings(event)) else {
+            return Ok(());
+        };
+        let at = millis_of(&occurred_at(last))?;
+        if rebuilding {
+            StandingsToMake::note(&self.unit_of_work, stream, at).await
+        } else {
+            stand_competition(&self.unit_of_work, stream, at).await
+        }
     }
 
     #[allow(clippy::too_many_lines)]
@@ -465,6 +453,18 @@ fn game_of(event: &Event) -> Option<&str> {
     }
 }
 
+// Whether an event of a competition can change its standings: a bye is not a player and has no
+// games, so entering, moving and removing one cannot.
+fn changes_standings(event: &Event) -> bool {
+    match event {
+        Event::CompetitionByeMoved(_) | Event::CompetitionByeRemoved(_) => false,
+        Event::CompetitionPlayerEntered(entered) => {
+            entered.player_id != CompetitionPlayerId::bye().value()
+        }
+        _ => true,
+    }
+}
+
 // When an event happened, which every event says.
 fn occurred_at(event: &Event) -> String {
     event
@@ -482,7 +482,7 @@ impl Projection<Event> for CompetitionGames {
         _first_event: u64,
         events: &[Event],
     ) -> Result<(), Failure> {
-        self.project_events(stream, events).await
+        self.project_events(stream, events, false).await
     }
 }
 
