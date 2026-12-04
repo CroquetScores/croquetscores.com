@@ -20,9 +20,10 @@ use crate::aggregate_root::{AggregateRoot, State};
 use crate::events::{
     CompetitionByeMoved, CompetitionByeRemoved, CompetitionGameAdded, CompetitionGameArchived,
     CompetitionGameCorrected, CompetitionGameMoved, CompetitionGameRestored,
-    CompetitionGameWithdrawn, CompetitionPlayerCarryForwardChanged, CompetitionPlayerEntered,
-    CompetitionPlayerMoved, CompetitionPlayerRemoved, CompetitionPlayerWithdrawalReversed,
-    CompetitionPlayerWithdrawn, CompetitionPlayersSpacedOut, Event, Number,
+    CompetitionGameWithdrawalReversed, CompetitionGameWithdrawn,
+    CompetitionPlayerCarryForwardChanged, CompetitionPlayerEntered, CompetitionPlayerMoved,
+    CompetitionPlayerRemoved, CompetitionPlayerWithdrawalReversed, CompetitionPlayerWithdrawn,
+    CompetitionPlayersSpacedOut, Event, Number,
 };
 use crate::id::IdError;
 use crate::read_only_date::ReadOnlyDate;
@@ -600,6 +601,13 @@ impl State for CompetitionState {
                 let id = written_game(&withdrawn.game_id)?;
                 if let Some(game) = self.game_mut(&id) {
                     let changed = game.withdraw();
+                    *game = changed;
+                }
+            }
+            Event::CompetitionGameWithdrawalReversed(reversed) => {
+                let id = written_game(&reversed.game_id)?;
+                if let Some(game) = self.game_mut(&id) {
+                    let changed = game.reverse_withdrawal();
                     *game = changed;
                 }
             }
@@ -1831,5 +1839,45 @@ impl Competition {
             occurred_at: at.to_iso_string(),
             game_id: id.to_string(),
         }))
+    }
+
+    /// That the withdrawn game `id` counts again, where it could be added now: refused as adding it
+    /// would be, as restoring an archived game is. Reversing the withdrawal of one that is not
+    /// withdrawn records nothing.
+    ///
+    /// # Errors
+    ///
+    /// `Competition.NoSuchGame`, `Competition.NotABlockOrSwiss` for a knockout's or a test's game,
+    /// `Game.Archived` for an archived one, `Competition.NoSuchPlayer` and
+    /// `CompetitionPlayer.Withdrawn` where either of its players is not playing, and
+    /// `Competition.MatchDecided` where its match has been decided without it since.
+    pub fn reverse_game_withdrawal(
+        &mut self,
+        id: &GameId,
+        told: &CompetitionType,
+        by: &AccountId,
+        at: ReadOnlyDate,
+    ) -> Result<(), CompetitionError> {
+        let game = self.game_found(id)?;
+        if !told.is_block_or_swiss() {
+            return Err(CompetitionError::NotABlockOrSwiss);
+        }
+        if game.archived() {
+            return Err(CompetitionError::GameArchived);
+        }
+        if !game.withdrawn() {
+            return Ok(());
+        }
+        let (winner, loser) = (game.winner().clone(), game.loser().clone());
+        self.ensure_both_playing(&winner, &loser, told)?;
+        // The game is withdrawn, so it is not among those its match is decided by.
+        self.ensure_item_counts(&winner, &loser, told, None)?;
+        self.record(Event::CompetitionGameWithdrawalReversed(
+            CompetitionGameWithdrawalReversed {
+                created_by: by.to_string(),
+                occurred_at: at.to_iso_string(),
+                game_id: id.to_string(),
+            },
+        ))
     }
 }

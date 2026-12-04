@@ -143,6 +143,15 @@ impl Game {
         }
     }
 
+    /// The game, no longer withdrawn.
+    #[must_use]
+    pub fn reverse_withdrawal(&self) -> Self {
+        Self {
+            withdrawn: false,
+            ..self.clone()
+        }
+    }
+
     /// Whether the player `id` won or lost the game.
     #[must_use]
     pub fn involves(&self, id: &CompetitionPlayerId) -> bool {

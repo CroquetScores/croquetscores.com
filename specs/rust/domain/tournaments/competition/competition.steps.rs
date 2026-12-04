@@ -980,6 +980,43 @@ fn the_game_is_withdrawn(
     world.ask(|competition, by, at| competition.withdraw_game(&game, &told, by, at));
 }
 
+#[given(
+    regex = r#"^the withdrawal of the game of "([^"]*)" beating "([^"]*)" (\S+) to (\S+) was reversed$"#
+)]
+fn the_games_withdrawal_was_reversed(
+    world: &mut Competitions,
+    winner: String,
+    loser: String,
+    _won: String,
+    _lost: String,
+) {
+    let game = world.game_id(&winner, &loser);
+    let told = world.told();
+    world.happened(|competition, by, at| competition.reverse_game_withdrawal(&game, &told, by, at));
+}
+
+#[when(
+    regex = r#"^the withdrawal of the game of "([^"]*)" beating "([^"]*)" (\S+) to (\S+) is reversed$"#
+)]
+fn the_games_withdrawal_is_reversed(
+    world: &mut Competitions,
+    winner: String,
+    loser: String,
+    _won: String,
+    _lost: String,
+) {
+    let game = world.game_id(&winner, &loser);
+    let told = world.told();
+    world.ask(|competition, by, at| competition.reverse_game_withdrawal(&game, &told, by, at));
+}
+
+#[when(regex = r#"^the withdrawal of the game "([^"]*)" is reversed by its id$"#)]
+fn the_games_withdrawal_is_reversed_by_its_id(world: &mut Competitions, written: String) {
+    let game = GameId::read(&written).expect("a game id");
+    let told = world.told();
+    world.ask(|competition, by, at| competition.reverse_game_withdrawal(&game, &told, by, at));
+}
+
 // The standalone players ----------------------------------------------------------------------
 
 #[given(regex = r#"^the tournament player "([^"]*)"$"#)]
@@ -1243,6 +1280,14 @@ fn the_first_thing_is_a_players_withdrawal_being_reversed(world: &mut Competitio
     assert!(matches!(
         world.competition().recorded().first(),
         Some(Event::CompetitionPlayerWithdrawalReversed(_))
+    ));
+}
+
+#[then("the first thing it recorded is a game's withdrawal being reversed")]
+fn the_first_thing_is_a_games_withdrawal_being_reversed(world: &mut Competitions) {
+    assert!(matches!(
+        world.competition().recorded().first(),
+        Some(Event::CompetitionGameWithdrawalReversed(_))
     ));
 }
 
