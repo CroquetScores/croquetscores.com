@@ -56,8 +56,8 @@ Feature: One of a tournament's manager's notes, for anybody to read
     Scenario: The note at the slug asked for is answered, and not another
       Given the moment "2026-09-26T11:00:00Z"
       And "organiser@example.com" has added the manager note "Play starts at 9:30" to "Spring Open"
-      When the public manager note "lunch" of the tournament at "2026/ac/spring-open" is asked for
-      Then the manager note answered is called "Lunch"
+      When the public manager note "play-starts-at-9-30" of the tournament at "2026/ac/spring-open" is asked for
+      Then the manager note answered is called "Play starts at 9:30"
 
     Scenario: The note is answered with the id it was added with
       When the public manager note "lunch" of the tournament at "2026/ac/spring-open" is asked for

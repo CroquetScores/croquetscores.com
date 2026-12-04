@@ -127,7 +127,8 @@ impl QueryHandler for PublicManagerNoteOfTournamentHandler {
                 address: format!("{}/notes/{}", tournament.address, note.slug),
                 id: note.id,
                 title: note.title,
-                // Nothing where it says nothing, as the note itself answers.
+                // Nothing where it says nothing, as the TypeScript site answers. The site keeps
+                // descriptions trimmed, so one of spaces alone is not looked for.
                 description: Some(note.description).filter(|said| !said.is_empty()),
                 written_at: note.written_at,
                 last_edited_at: note.last_edited_at,

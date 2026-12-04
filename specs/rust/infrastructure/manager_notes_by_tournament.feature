@@ -243,8 +243,8 @@ Feature: Finding a tournament's notes without reading what they say
     Scenario: The note at the slug asked for is read, and not another
       Given the moment "2026-09-26T11:00:00.000Z"
       And the manager note "Tea is at four" is added to the tournament "Spring Open"
-      When the manager note of "Spring Open" at "lunch-is-at-noon" is read
-      Then the note read is "Lunch is at noon"
+      When the manager note of "Spring Open" at "tea-is-at-four" is read
+      Then the note read is "Tea is at four"
 
     Scenario: No note is read at a slug no note has
       When the manager note of "Spring Open" at "tea" is read
