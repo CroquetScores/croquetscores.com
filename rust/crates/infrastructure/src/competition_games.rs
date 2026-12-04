@@ -11,7 +11,7 @@ use std::sync::Arc;
 use async_trait::async_trait;
 use croquetscores_application::failure::Failure;
 use croquetscores_application::operations::tournaments::competition_games::{
-    Carried, CompetitionGames as Asked, EntryKept, GameKept, GamesKept,
+    Carried, CompetitionGames as Asked, DrawKept, EntryKept, GameKept, GamesKept,
 };
 use croquetscores_application::projection::Projection;
 use croquetscores_domain::events::{Event, Number};
@@ -493,6 +493,24 @@ impl Asked for CompetitionGames {
         .bind(competition)
         .fetch_all(connection.get())
         .await?;
+        let shape: Option<(Option<i32>, Option<Vec<i32>>, Option<bool>)> = sqlx::query_as(
+            "select draw_places, draw_rounds, placed_by_order
+               from competitions where competition_id = $1",
+        )
+        .bind(competition)
+        .fetch_optional(connection.get())
+        .await?;
+        // A count kept is a whole number no smaller than nothing, which the draw is made of.
+        let whole =
+            |count: i32| u32::try_from(count).map_err(|failure| -> Failure { failure.into() });
+        let draw = match shape {
+            Some((Some(places), Some(rounds), placed_by_order)) => Some(DrawKept {
+                places: whole(places)?,
+                rounds: rounds.into_iter().map(whole).collect::<Result<_, _>>()?,
+                placed_by_order: placed_by_order == Some(true),
+            }),
+            _ => None,
+        };
         let moment = |millis: i64| -> Result<ReadOnlyDate, Failure> {
             Ok(ReadOnlyDate::from_millis(millis).map_err(|failure| failure.code())?)
         };
@@ -558,6 +576,7 @@ impl Asked for CompetitionGames {
                 )
                 .collect(),
             byes: byes.into_iter().map(|(order,)| i64::from(order)).collect(),
+            draw,
         })
     }
 }

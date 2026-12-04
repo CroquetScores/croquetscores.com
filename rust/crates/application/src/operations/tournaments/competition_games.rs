@@ -76,6 +76,19 @@ pub struct GamesKept {
     pub entries: Vec<EntryKept>,
     /// The place of each bye of a knockout in its order, lowest first.
     pub byes: Vec<i64>,
+    /// A knockout's draw, and nothing for any other competition.
+    pub draw: Option<DrawKept>,
+}
+
+/// A knockout's draw, as it is kept.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct DrawKept {
+    /// How many places its first round has.
+    pub places: u32,
+    /// What each round's matches are the best of, the first round first.
+    pub rounds: Vec<u32>,
+    /// Whether its places are filled by the players' orders, as a losers knockout's are.
+    pub placed_by_order: bool,
 }
 
 /// The games of each competition, kept in step with every append.
