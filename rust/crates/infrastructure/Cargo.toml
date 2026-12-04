@@ -670,6 +670,11 @@ path = "../../../specs/rust/infrastructure/migrate.steps.rs"
 harness = false
 
 [[test]]
+name = "pg_dump"
+path = "../../../specs/rust/infrastructure/pg_dump.steps.rs"
+harness = false
+
+[[test]]
 name = "pool"
 path = "../../../specs/rust/infrastructure/pool.steps.rs"
 harness = false
@@ -721,6 +726,9 @@ hex = "0.4"
 jsonwebtoken = { version = "12", default-features = false, features = ["aws_lc_rs"] }
 # The mark of the site's key the account keys were kept with.
 hmac = "0.13"
+# Undoing the escapes an address spells a name or a password with, before a Postgres program is
+# handed it.
+percent-encoding = "2"
 # Asking Have I Been Pwned and Google, over TLS. `form` is how Google is sent a code to exchange
 # and a reCAPTCHA token to judge.
 reqwest = { version = "0.13", default-features = false, features = ["form", "rustls"] }
