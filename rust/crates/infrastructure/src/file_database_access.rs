@@ -7,8 +7,9 @@
 //! a file of its own and then moved into place, so that a site reading it while it is written reads
 //! the old one or the new one and never half of either.
 //!
-//! The file is written and read as the TypeScript site writes and reads it, so that a switch
-//! thrown by either site's script is seen by either site.
+//! The file is written as the TypeScript site writes it, so that a switch thrown by either site's
+//! script is seen by either site. A moment typed into it by hand in another form, as a date with no
+//! time, is a fault here where the TypeScript site may read it: neither script writes one.
 
 use std::future::Future;
 use std::io::ErrorKind;
@@ -45,7 +46,9 @@ pub type ReadFile = Arc<
 pub struct FileDatabaseAccessOptions {
     /// Where the switch is kept.
     pub path: PathBuf,
+    /// The moment it is now, which is what the file is read by the second of.
     pub now: Clock,
+    /// Where a fault in the file is said.
     pub log: FaultLog,
     /// How the file is read. The file system, with none; given so that the scenarios can count
     /// the readings and hold one part of the way through.
@@ -54,7 +57,7 @@ pub struct FileDatabaseAccessOptions {
 
 // A whole number of minutes from 1 to the most, said as the code of the rule it broke.
 fn ensure_minutes(minutes: f64) -> Result<i64, DatabaseAccessRefused> {
-    if minutes.fract() != 0.0 || !minutes.is_finite() {
+    if !minutes.is_finite() || minutes.fract() != 0.0 {
         return Err(DatabaseAccessRefused::new(
             DatabaseAccessCode::MinutesNotWhole,
             "The minutes must be a whole number.",
@@ -72,13 +75,13 @@ fn ensure_minutes(minutes: f64) -> Result<i64, DatabaseAccessRefused> {
 }
 
 // Words that are not too long, and none where they are only spaces, which would leave a reader a
-// page with a blank where the sentence was. Counted in characters, where the TypeScript site counts
-// the units its strings are made of: the same for every letter but the rarest.
+// page with a blank where the sentence was. Counted in the units the TypeScript site's strings are
+// made of, so that what either site lets is what the other lets.
 fn ensure_words(words: Option<&str>) -> Result<Option<String>, DatabaseAccessRefused> {
     let Some(trimmed) = words.map(trim) else {
         return Ok(None);
     };
-    if trimmed.chars().count() > MOST_WORDS {
+    if trimmed.encode_utf16().count() > MOST_WORDS {
         return Err(DatabaseAccessRefused::new(
             DatabaseAccessCode::WordsTooLong,
             format!("The words must be no more than {MOST_WORDS} characters."),
@@ -178,12 +181,13 @@ pub struct FileDatabaseAccess {
     options: FileDatabaseAccessOptions,
     remembered: Mutex<Remembered>,
     // Held while the file is read for `current`, so that what asks at the same moment waits for
-    // that reading rather than making another.
+    // that reading rather than making another. What asks after a change still waits for a reading begun
+    // before it, and then reads again: a file that cannot be read in good time stalls every request
+    // whether or not the wait is skipped, since the reading after it is held as well.
     reading: tokio::sync::Mutex<()>,
 }
 
-// Said by the file it keeps, since what it is made with besides is what it does and not what it
-// holds.
+// Only the path: the rest is closures, which have nothing to show.
 impl std::fmt::Debug for FileDatabaseAccess {
     fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         formatter

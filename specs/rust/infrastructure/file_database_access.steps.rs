@@ -6,7 +6,6 @@
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
-use std::time::Duration;
 
 use croquetscores_application::database_access::{
     DatabaseAccess, DatabaseAccessRefused, DatabaseAccessState,
@@ -23,9 +22,9 @@ use tokio::task::JoinHandle;
 // The moment a scenario starts at, where it names none.
 const STARTS_AT: &str = "2026-10-13T10:00:00.000Z";
 
-// A reading of the file the scenario holds part of the way through: the reader waits on it after
-// it has read the file and before it says what it read.
-type Gate = Arc<Mutex<Option<oneshot::Receiver<()>>>>;
+// A reading of the file the scenario holds part of the way through: once the reader has read the
+// file it says so on the first, and then waits on the second before it says what it read.
+type Gate = Arc<Mutex<Option<(oneshot::Sender<()>, oneshot::Receiver<()>)>>>;
 
 #[derive(Debug, Default, World)]
 struct Access {
@@ -61,12 +60,17 @@ fn refusal_of(failure: &Failure) -> String {
     )
 }
 
+// The moment the scenario has named, or the one it starts at.
+fn now_of(moment: &Mutex<Option<ReadOnlyDate>>) -> ReadOnlyDate {
+    moment
+        .lock()
+        .expect("the moment")
+        .unwrap_or_else(|| ReadOnlyDate::from_iso_string(STARTS_AT).expect("a moment"))
+}
+
 impl Access {
     fn now(&self) -> ReadOnlyDate {
-        self.moment
-            .lock()
-            .expect("the moment")
-            .unwrap_or_else(|| ReadOnlyDate::from_iso_string(STARTS_AT).expect("a moment"))
+        now_of(&self.moment)
     }
 
     fn path(&self) -> PathBuf {
@@ -110,17 +114,22 @@ impl Access {
 
 #[given(expr = "a database access file that does not exist")]
 fn a_file_that_does_not_exist(world: &mut Access) {
+    switches_over_a_file(world);
+    let _ = std::fs::remove_file(world.path());
+}
+
+// The folder and the two switches, made once for the scenario: a step that names the file again
+// is of the same file, and a second folder would be left behind.
+fn switches_over_a_file(world: &mut Access) {
+    if world.path.is_some() {
+        return;
+    }
     let folder = std::env::temp_dir().join(format!("database-access-{}", uuid::Uuid::new_v4()));
     std::fs::create_dir_all(&folder).expect("a folder");
     let path = folder.join(".database-access");
     let now = {
         let moment = Arc::clone(&world.moment);
-        Arc::new(move || {
-            moment
-                .lock()
-                .expect("the moment")
-                .unwrap_or_else(|| ReadOnlyDate::from_iso_string(STARTS_AT).expect("a moment"))
-        })
+        Arc::new(move || now_of(&moment))
     };
     let faults = Arc::clone(&world.faults);
     let log = Arc::new(move |said: &str| faults.lock().expect("the faults").push(said.to_owned()));
@@ -141,8 +150,9 @@ fn a_file_that_does_not_exist(world: &mut Access) {
                     // What the file said, or why it could not be read, either of which is held the
                     // same way: the reading is waiting to say it.
                     let read = tokio::fs::read_to_string(from).await;
-                    let waits = gate.lock().expect("the gate").take();
-                    if let Some(waits) = waits {
+                    let held = gate.lock().expect("the gate").take();
+                    if let Some((has_read, waits)) = held {
+                        let _ = has_read.send(());
                         let _ = waits.await;
                     }
                     read
@@ -158,19 +168,19 @@ fn a_file_that_does_not_exist(world: &mut Access) {
 
 #[given(expr = "a database access file holding {string}")]
 fn a_file_holding(world: &mut Access, text: String) {
-    a_file_that_does_not_exist(world);
+    switches_over_a_file(world);
     world.holding(&text);
 }
 
 #[given(expr = "a database access file holding no minutes")]
 fn a_file_holding_no_minutes(world: &mut Access) {
-    a_file_that_does_not_exist(world);
+    switches_over_a_file(world);
     world.holding(r#"{"turnedOffAt":"2026-10-13T10:00:00.000Z"}"#);
 }
 
 #[given(expr = "a database access file holding words that are not text")]
 fn a_file_holding_words_that_are_not_text(world: &mut Access) {
-    a_file_that_does_not_exist(world);
+    switches_over_a_file(world);
     world.holding(
         r#"{"turnedOffAt":"2026-10-13T10:00:00.000Z","expectedBackAt":"2026-10-13T10:30:00.000Z","words":7}"#,
     );
@@ -277,14 +287,15 @@ async fn turned_on(world: &mut Access) {
 #[given(expr = "a reading of the file is held after it has read it")]
 async fn a_reading_is_held(world: &mut Access) {
     let (open, waits) = oneshot::channel();
-    *world.gate.lock().expect("the gate") = Some(waits);
+    let (has_read, read) = oneshot::channel();
+    *world.gate.lock().expect("the gate") = Some((has_read, waits));
     world.open = Some(open);
     let reader = world.reader();
     // Begun and not waited for: it is in flight, and is the reading the scenario then makes a
     // change under.
     world.held = Some(tokio::spawn(async move { reader.current().await }));
-    // Long enough for it to have read the file, and no longer.
-    tokio::time::sleep(Duration::from_millis(50)).await;
+    // Until it has read the file, so that the change is made after that and not before.
+    read.await.expect("The reading did not read the file.");
 }
 
 #[when(expr = "database access is turned on through the switch that is reading")]

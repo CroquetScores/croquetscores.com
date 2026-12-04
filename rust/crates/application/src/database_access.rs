@@ -68,6 +68,12 @@ impl DatabaseAccessRefused {
     pub fn code(&self) -> DatabaseAccessCode {
         self.code
     }
+
+    /// The sentence it was refused with.
+    #[must_use]
+    pub fn message(&self) -> &str {
+        &self.message
+    }
 }
 
 impl fmt::Display for DatabaseAccessRefused {

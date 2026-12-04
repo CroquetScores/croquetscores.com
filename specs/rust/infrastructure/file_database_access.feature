@@ -140,6 +140,13 @@ Feature: Database access is switched in a file the site can read without the dat
       And database access is read
       Then access is expected back at "2026-10-13T10:30:00Z"
 
+    Scenario: A file that cannot be read is replaced
+      Given the moment "2026-10-13T10:00:00Z"
+      And a database access file holding "not what it should be"
+      When database access is turned off for 30 minutes unless it is off already
+      And database access is read
+      Then access is expected back at "2026-10-13T10:30:00Z"
+
     Scenario: Two that begin at once are not both let
       When database access is turned off for 30 and for 90 minutes at once unless it is off already
       Then one of the two is refused with "DatabaseAccess.AlreadyOff"
