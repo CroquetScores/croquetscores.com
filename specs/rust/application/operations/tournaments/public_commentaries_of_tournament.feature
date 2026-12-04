@@ -41,10 +41,9 @@ Feature: The commentaries on a tournament, for anybody to read
   A tournament with no subtitle is answered with none.
 
   So are its manager's notes, each by its id with when it last changed
-  (`PublicManagerNotesOfTournament.feature` of the TypeScript site), since
-  every page of a tournament marks its Notes section while a reader has a
-  note there they have not read as it is now (`notes.feature` of the
-  TypeScript site).
+  (`public_manager_notes_of_tournament.feature`), since every page of a
+  tournament marks its Notes section while a reader has a note there they
+  have not read as it is now (`notes.feature` of the TypeScript site).
 
   So are its commentaries, each by its id with when it last changed
   (`commentaries_by_tournament.feature`), since every page of a tournament
