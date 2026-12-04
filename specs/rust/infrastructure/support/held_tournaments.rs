@@ -152,6 +152,9 @@ pub struct HeldRow {
 pub struct CompetitionMade {
     pub name: String,
     pub tournament: String,
+    // What the tournament was called when the competition was added to it, which is what a
+    // scenario goes on calling it by however the tournament is renamed afterwards.
+    pub added_to: String,
     pub id: String,
     // What it is now, as an update says it, where a step of this file added it. Nothing where the
     // tournament itself did (support/in_tournaments.rs), which is asked what it is instead.
@@ -475,6 +478,7 @@ impl HeldTournaments {
         self.competitions_made.push(CompetitionMade {
             name: name.to_owned(),
             tournament: called.to_owned(),
+            added_to: called.to_owned(),
             id: id.value().to_owned(),
             now: Value::Null,
         });
@@ -549,6 +553,7 @@ impl HeldTournaments {
         self.competitions_made.push(CompetitionMade {
             name: name.to_owned(),
             tournament: called.to_owned(),
+            added_to: called.to_owned(),
             id,
             now,
         });
@@ -593,6 +598,14 @@ impl HeldTournaments {
             .await;
     }
 
+    // The competition `name` as it was added to the tournament then called `tournament`.
+    pub fn the_competition_added(&self, name: &str, tournament: &str) -> &CompetitionMade {
+        self.competitions_made
+            .iter()
+            .rfind(|made| made.name == name && made.added_to == tournament)
+            .unwrap_or_else(|| panic!("No {name} was added to {tournament}."))
+    }
+
     fn held_competition(&self, name: &str) -> &HeldCompetition {
         let made = self
             .competitions_made
@@ -616,6 +629,20 @@ impl HeldTournaments {
 #[given(expr = "the tournaments read model")]
 async fn the_read_model(world: &mut HeldTournaments) {
     world.standing().await;
+}
+
+// Said again whole, with its new name, by the update of its own kind.
+#[given(expr = "the competition {string} of {string} is renamed {string} at {string}")]
+async fn competition_renamed_at(
+    world: &mut HeldTournaments,
+    name: String,
+    called: String,
+    renamed: String,
+    at: String,
+) {
+    world
+        .competition_updated(&called, &name, &at, |now| now["name"] = json!(renamed))
+        .await;
 }
 
 // What a tournament is to be -------------------------------------------------------------------
@@ -772,6 +799,7 @@ async fn is_updated_to_be_for(world: &mut HeldTournaments, name: String, sport: 
 }
 
 #[given(expr = "{string} is updated to be national")]
+#[when(expr = "{string} is updated to be national")]
 async fn is_updated_to_be_national(world: &mut HeldTournaments, name: String) {
     world
         .updated(&name, AT, |to_be| {
@@ -781,6 +809,7 @@ async fn is_updated_to_be_national(world: &mut HeldTournaments, name: String) {
 }
 
 #[given(expr = "{string} is updated to be international")]
+#[when(expr = "{string} is updated to be international")]
 async fn is_updated_to_be_international(world: &mut HeldTournaments, name: String) {
     world
         .updated(&name, AT, |to_be| {
@@ -938,6 +967,11 @@ fn rebuilt_without_failing(world: &mut HeldTournaments) {
 
 // Its competitions --------------------------------------------------------------------------------
 
+#[given(expr = "the block {string} is added to {string}")]
+async fn the_block_is_added(world: &mut HeldTournaments, name: String, called: String) {
+    world.block_added(&called, &name, false).await;
+}
+
 #[given(expr = "{string} has a competition {string} that counts towards the world rankings")]
 async fn has_a_competition_that_counts(world: &mut HeldTournaments, called: String, name: String) {
     world.block_added(&called, &name, true).await;
@@ -1043,6 +1077,18 @@ fn so_many_competitions_found(world: &mut HeldTournaments, count: usize) {
     );
 }
 
+#[then(expr = "the competition {string} of {string} is held as last changed at {string}")]
+async fn competition_held_last_changed_at(
+    world: &mut HeldTournaments,
+    name: String,
+    tournament: String,
+    moment: String,
+) {
+    let id = world.the_competition_added(&name, &tournament).id.clone();
+    let held = changed_at_held(world, "competitions", "competition_id", &id).await;
+    assert_eq!(held, millis_of(&moment));
+}
+
 #[then(expr = "the competition {string} is held as in {string}")]
 fn competition_held_as_in(world: &mut HeldTournaments, name: String, tournament: String) {
     assert_eq!(world.held_competition(&name).tournament, tournament);
@@ -1141,7 +1187,11 @@ async fn read_back(world: &mut HeldTournaments) {
 
 #[then(regex = r"^(\d+) tournaments? (?:is|are) found$")]
 fn so_many_are_found(world: &mut HeldTournaments, count: usize) {
-    assert_eq!(world.held.len(), count, "{:?}", world.held);
+    if world.looked_for_a_list {
+        assert_eq!(world.listed.len(), count, "{:?}", world.listed);
+    } else {
+        assert_eq!(world.held.len(), count, "{:?}", world.held);
+    }
 }
 
 #[then(expr = "{string} is found")]
@@ -1205,24 +1255,59 @@ fn held_on_the_website(world: &mut HeldTournaments, name: String, website: Strin
     assert_eq!(world.held(&name).website, website);
 }
 
+// What is held of a tournament, as the tables were last read back, or as the list last looked for
+// found it, whichever the scenario last did.
+fn held_or_listed<T>(
+    world: &HeldTournaments,
+    name: &str,
+    of_row: impl Fn(&HeldRow) -> T,
+    of_found: impl Fn(&TournamentOfWebsite) -> T,
+) -> T {
+    if world.looked_for_a_list {
+        of_found(listed(world, name))
+    } else {
+        of_row(world.held(name))
+    }
+}
+
 #[then(expr = "{string} is held as national")]
 fn held_as_national(world: &mut HeldTournaments, name: String) {
-    assert!(world.held(&name).national);
+    assert!(held_or_listed(
+        world,
+        &name,
+        |row| row.national,
+        |found| found.national
+    ));
 }
 
 #[then(expr = "{string} is not held as national")]
 fn not_held_as_national(world: &mut HeldTournaments, name: String) {
-    assert!(!world.held(&name).national);
+    assert!(!held_or_listed(
+        world,
+        &name,
+        |row| row.national,
+        |found| found.national
+    ));
 }
 
 #[then(expr = "{string} is held as international")]
 fn held_as_international(world: &mut HeldTournaments, name: String) {
-    assert!(world.held(&name).international);
+    assert!(held_or_listed(
+        world,
+        &name,
+        |row| row.international,
+        |found| found.international
+    ));
 }
 
 #[then(expr = "{string} is not held as international")]
 fn not_held_as_international(world: &mut HeldTournaments, name: String) {
-    assert!(!world.held(&name).international);
+    assert!(!held_or_listed(
+        world,
+        &name,
+        |row| row.international,
+        |found| found.international
+    ));
 }
 
 #[then(expr = "the tournament {string} is held as archived")]
@@ -1246,10 +1331,49 @@ fn held_archived_at_no_moment(world: &mut HeldTournaments, name: String) {
     assert_eq!(world.held(&name).archived_at, None);
 }
 
+// Read from the table, since the read models of a website's tournaments answer no question about
+// when a row changed, and a competition's and a game's are read the same way.
 #[then(expr = "the tournament {string} is held as last changed at {string}")]
-fn held_last_changed_at(world: &mut HeldTournaments, name: String, moment: String) {
-    let at = ReadOnlyDate::from_iso_string(&moment.replace('Z', ".000Z")).expect("a moment");
-    assert_eq!(world.held(&name).changed_at, at.to_millis());
+async fn held_last_changed_at(world: &mut HeldTournaments, name: String, moment: String) {
+    let (_, id, _) = world
+        .made
+        .iter()
+        .find(|(each, _, _)| *each == name)
+        .unwrap_or_else(|| panic!("No tournament called {name} was created."));
+    let id = id.value().to_owned();
+    let held = changed_at_held(world, "tournaments", "tournament_id", &id).await;
+    assert_eq!(held, millis_of(&moment));
+}
+
+// A moment as a scenario writes it, to the second or to the millisecond, in milliseconds.
+pub fn millis_of(moment: &str) -> i64 {
+    let written = if moment.contains('.') {
+        moment.to_owned()
+    } else {
+        moment.replace('Z', ".000Z")
+    };
+    ReadOnlyDate::from_iso_string(&written)
+        .expect("a moment")
+        .to_millis()
+}
+
+// When the row of `table` whose `column` is `id` last changed, in milliseconds.
+pub async fn changed_at_held(
+    world: &mut HeldTournaments,
+    table: &str,
+    column: &str,
+    id: &str,
+) -> i64 {
+    let standing = world.standing().await;
+    let held: Option<i64> = sqlx::query_scalar(sqlx::AssertSqlSafe(format!(
+        "select round(extract(epoch from changed_at) * 1000)::bigint
+           from {table} where {column} = $1"
+    )))
+    .bind(id)
+    .fetch_optional(&mut standing.database.connect().await)
+    .await
+    .expect("a read");
+    held.unwrap_or_else(|| panic!("Nothing of {id} is held in {table}."))
 }
 
 #[then(expr = "the tournament {string} is held as last changed no later than now")]
@@ -1357,6 +1481,73 @@ async fn starting_on_looked_for(
     last: String,
 ) {
     starting_looked_for(world, &website, &first, &last).await;
+}
+
+#[when(
+    expr = "the tournaments under way or starting from {string} to {string}, started from {string}, are looked for"
+)]
+async fn underway_or_starting_looked_for(
+    world: &mut HeldTournaments,
+    first: String,
+    last: String,
+    started_from: String,
+) {
+    let website = Website::from("croquetscores.com").expect("a website");
+    let filter = filter_for(website, &world.filter_chosen, "NoSuchCountry").expect("a filter");
+    let standing = world.standing().await;
+    let by_website = Arc::clone(&standing.by_website);
+    let listed = standing
+        .unit_of_work
+        .in_transaction(|| async {
+            by_website
+                .underway_or_starting_between(website, &first, &last, &started_from, &filter)
+                .await
+        })
+        .await
+        .expect("looked for");
+    world.looked_for_a_list = true;
+    world.listed = listed;
+}
+
+// Those of croquetscores.com with a game changed at `since` or after, narrowed by the filter the
+// scenario chose, made as the application makes it.
+async fn played_since(world: &mut HeldTournaments, since: i64) -> Vec<TournamentOfWebsite> {
+    let website = Website::from("croquetscores.com").expect("a website");
+    let filter = filter_for(website, &world.filter_chosen, "NoSuchCountry").expect("a filter");
+    let since = ReadOnlyDate::from_millis(since).expect("a moment");
+    let standing = world.standing().await;
+    let by_website = Arc::clone(&standing.by_website);
+    standing
+        .unit_of_work
+        .in_transaction(|| async { by_website.played_since(website, since, &filter).await })
+        .await
+        .expect("looked for")
+}
+
+#[when(expr = "the tournaments played since {string} are looked for")]
+async fn played_since_looked_for(world: &mut HeldTournaments, since: String) {
+    let listed = played_since(world, millis_of(&since)).await;
+    world.looked_for_a_list = true;
+    world.listed = listed;
+}
+
+// Found among those played since the moment, and not among those played since a millisecond after
+// it, which is what being last played then is: the list answers which were played since a moment,
+// and says nothing of when each was.
+#[then(expr = "{string} is held as last played at {string}")]
+async fn held_as_last_played_at(world: &mut HeldTournaments, name: String, moment: String) {
+    listed(world, &name);
+    let at = millis_of(&moment);
+    let since_then = played_since(world, at).await;
+    assert!(
+        since_then.iter().any(|found| found.name == name),
+        "{name} was not played since {moment}: {since_then:?}"
+    );
+    let since_after = played_since(world, at + 1).await;
+    assert!(
+        since_after.iter().all(|found| found.name != name),
+        "{name} was played after {moment}: {since_after:?}"
+    );
 }
 
 #[then(expr = "{string} is found as starting on {string}")]

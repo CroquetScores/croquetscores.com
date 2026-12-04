@@ -2,7 +2,8 @@
 // answers, over the world of the tournaments the read models hold, in
 // support/held_tournaments.rs. Each is entered, added and changed by the competition itself, as
 // its tournament tells it of itself, so that what the read model is given is what the application
-// would give it. Included by the steps of the feature about the games of a competition.
+// would give it. Included by the steps of the features about the games of a competition and about
+// the tournaments of each website, which finds a tournament by when its games last changed.
 use std::collections::HashMap;
 use std::sync::Arc;
 
@@ -37,7 +38,7 @@ use croquetscores_domain::tournaments::value_objects::rounds::Rounds;
 use cucumber::{given, then, when};
 use serde_json::json;
 
-use crate::held_tournaments::{HeldTournaments, quoted};
+use crate::held_tournaments::{HeldTournaments, changed_at_held, millis_of, quoted};
 
 // What a scenario calls the one test of a tournament.
 const THE_TEST: &str = "the test";
@@ -132,6 +133,18 @@ impl HeldTournaments {
         tournament: &str,
         doing: impl FnOnce(&mut Competition, &Doing<'_>) -> Result<(), CompetitionError>,
     ) {
+        self.done_to_competition_at(competition, tournament, Self::moment(), doing)
+            .await;
+    }
+
+    // The same, done at `at`, where when it was done is what a scenario is about.
+    async fn done_to_competition_at(
+        &mut self,
+        competition: &str,
+        tournament: &str,
+        at: ReadOnlyDate,
+        doing: impl FnOnce(&mut Competition, &Doing<'_>) -> Result<(), CompetitionError>,
+    ) {
         let id = self.the_competition_id(competition, tournament);
         let events = self
             .games
@@ -148,7 +161,7 @@ impl HeldTournaments {
         let with = Doing {
             told: &told,
             by: &by,
-            at: Self::moment(),
+            at,
             tournament: &of,
             id: &id,
         };
@@ -546,6 +559,214 @@ async fn game_withdrawal_reversed(
     let event =
         Event::from_stored("competition-game-withdrawal-reversed", &reversed).expect("an event");
     world.append_to_competition(id.value(), vec![event]).await;
+}
+
+// A game known by when it was added ---------------------------------------------------------------
+
+// What a game added at `moment` is called among the games made, with its competition and
+// tournament, the moment written to the millisecond so that it is the same however it is said.
+fn added_at(moment: &str, competition: &str, tournament: &str) -> String {
+    let at = ReadOnlyDate::from_millis(millis_of(moment)).expect("a moment");
+    format!(
+        "the game added at {} in {competition} of {tournament}",
+        at.to_iso_string()
+    )
+}
+
+impl HeldTournaments {
+    fn the_game_added(&self, moment: &str, competition: &str, tournament: &str) -> GameId {
+        found(
+            &self.games.games,
+            &added_at(moment, competition, tournament),
+        )
+        .clone()
+    }
+
+    // The game added to `competition` of `tournament` at `moment` changed by `doing`, at `at`.
+    async fn game_added_changed(
+        &mut self,
+        (competition, tournament, moment): (&str, &str, &str),
+        at: ReadOnlyDate,
+        doing: impl FnOnce(&mut Competition, &GameId, &Doing<'_>) -> Result<(), CompetitionError>,
+    ) {
+        let game = self.the_game_added(moment, competition, tournament);
+        self.done_to_competition_at(competition, tournament, at, |each, with| {
+            doing(each, &game, with)
+        })
+        .await;
+    }
+}
+
+// Between two players made for the game and entered in the competition when it is added, so that
+// no game is ever refused for a match already decided. Who won, and by how much, is not what these
+// scenarios are about. The players are entered at the usual moment and only the game at `at`, so
+// that the game is what says when the competition last changed.
+#[given(expr = "a game is added to {string} of {string} at {string}")]
+async fn a_game_added_at(
+    world: &mut HeldTournaments,
+    competition: String,
+    tournament: String,
+    moment: String,
+) {
+    let players = [TournamentPlayerId::mint(), TournamentPlayerId::mint()];
+    let first = world.games.players.len() + 1;
+    let names = [first, first + 1].map(|each| format!("Player {each}"));
+    for (id, name) in players.iter().zip(&names) {
+        world
+            .games
+            .players
+            .push((format!("{name} of {tournament}"), id.clone()));
+    }
+    world
+        .done_to(&tournament, |each, by, at| {
+            for (id, name) in players.iter().zip(&names) {
+                let details = TournamentPlayerDetails {
+                    name,
+                    representing: None,
+                    handicap: None,
+                    flag: None,
+                    world_ranking_name: None,
+                };
+                each.add_player(id.clone(), &details, by, at)?;
+            }
+            Ok(())
+        })
+        .await;
+    let entries = [CompetitionPlayerId::mint(), CompetitionPlayerId::mint()];
+    let game = GameId::mint();
+    world
+        .games
+        .games
+        .push((added_at(&moment, &competition, &tournament), game.clone()));
+    let at = ReadOnlyDate::from_millis(millis_of(&moment)).expect("a moment");
+    world
+        .done_to_competition_at(&competition, &tournament, at, |each, with| {
+            for (entry, player) in entries.iter().zip(&players) {
+                let order = with
+                    .tournament
+                    .players()
+                    .into_iter()
+                    .find(|one| one.id() == player)
+                    .expect("just added")
+                    .order();
+                each.enter_player(
+                    entry,
+                    player,
+                    order as f64,
+                    with.told,
+                    with.by,
+                    HeldTournaments::moment(),
+                )?;
+            }
+            let website = with.tournament.website();
+            let scores = (
+                Score::read("26", website).expect("a score"),
+                Score::read("17", website).expect("a score"),
+            );
+            each.add_game(
+                &game,
+                &entries[0],
+                &entries[1],
+                scores,
+                with.told,
+                draws_allowed_in(with.tournament, with.id),
+                with.by,
+                with.at,
+            )
+        })
+        .await;
+}
+
+#[given(expr = "the game added to {string} of {string} at {string} is corrected at {string}")]
+async fn game_added_corrected(
+    world: &mut HeldTournaments,
+    competition: String,
+    tournament: String,
+    moment: String,
+    corrected: String,
+) {
+    let at = ReadOnlyDate::from_millis(millis_of(&corrected)).expect("a moment");
+    world
+        .game_added_changed(
+            (&competition, &tournament, &moment),
+            at,
+            |each, game, with| {
+                let website = with.tournament.website();
+                let scores = (
+                    Score::read("26", website).expect("a score"),
+                    Score::read("20", website).expect("a score"),
+                );
+                each.correct_game(
+                    game,
+                    scores,
+                    None,
+                    with.told,
+                    draws_allowed_in(with.tournament, with.id),
+                    with.by,
+                    with.at,
+                )
+            },
+        )
+        .await;
+}
+
+#[given(expr = "the game added to {string} of {string} at {string} is archived")]
+async fn game_added_archived(
+    world: &mut HeldTournaments,
+    competition: String,
+    tournament: String,
+    moment: String,
+) {
+    world
+        .game_added_changed(
+            (&competition, &tournament, &moment),
+            HeldTournaments::moment(),
+            |each, game, with| each.archive_game(game, with.told, with.by, with.at),
+        )
+        .await;
+}
+
+#[given(expr = "the game added to {string} of {string} at {string} is restored at {string}")]
+async fn game_added_restored(
+    world: &mut HeldTournaments,
+    competition: String,
+    tournament: String,
+    moment: String,
+    restored: String,
+) {
+    let at = ReadOnlyDate::from_millis(millis_of(&restored)).expect("a moment");
+    world
+        .game_added_changed(
+            (&competition, &tournament, &moment),
+            at,
+            |each, game, with| each.restore_game(game, with.told, with.by, with.at),
+        )
+        .await;
+}
+
+// Every event of the competition's own stream, from its first, as rebuilding would give them.
+#[when(expr = "the events of {string} of {string} are projected again")]
+async fn added_projected_again(
+    world: &mut HeldTournaments,
+    competition: String,
+    tournament: String,
+) {
+    projected_again(world, competition, tournament).await;
+}
+
+#[then(
+    expr = "the game added to {string} of {string} at {string} is held as last changed at {string}"
+)]
+async fn game_added_held_last_changed_at(
+    world: &mut HeldTournaments,
+    competition: String,
+    tournament: String,
+    moment: String,
+    changed: String,
+) {
+    let game = world.the_game_added(&moment, &competition, &tournament);
+    let held = changed_at_held(world, "competition_games", "game_id", game.value()).await;
+    assert_eq!(held, millis_of(&changed));
 }
 
 // A test and its games ----------------------------------------------------------------------------
