@@ -41,6 +41,7 @@ pub mod postgres_tournament_events;
 pub mod postgres_world_ranking_players;
 pub mod read_only_transaction_behaviour;
 pub mod recaptcha_reader_check;
+pub mod restore_cli;
 pub mod search_by_website;
 pub mod signed_links;
 pub mod site_events;
