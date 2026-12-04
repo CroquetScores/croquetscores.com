@@ -38,8 +38,9 @@ Feature: A script turns database access on and off
   site, does not touch the database, and so works whether the database is
   there or not. The site notices within a second and is down for maintenance
   from then until access is turned on (the TypeScript site's
-  `maintenance.feature`). The switch is the file either site reads, so the
-  script of either turns either site's access off.
+  `maintenance.feature`). The switch is the file either site reads, so what
+  this script does is seen by either site. The Rust site's script is its
+  function until it is given a command of its own.
 
   It says what it did, in a line of words an administrator can read, and
   exits with success; or says what was wrong with what it was given, and
@@ -107,8 +108,11 @@ Feature: A script turns database access on and off
         | 1e1     | 10   |
         | 0x1E    | 30   |
         | +30     | 30   |
+        | 0X1E    | 30   |
+        | 0o36    | 30   |
+        | 0b11110 | 30   |
 
-    Scenario Outline: What the TypeScript site reads as no number is refused
+    Scenario Outline: Minutes the TypeScript site reads as no whole number are refused
       When the script is run with "off --minutes <minutes>"
       Then the script says the minutes must be a whole number
 
@@ -118,6 +122,8 @@ Feature: A script turns database access on and off
         | inf      |
         | Infinity |
         | -0x1E    |
+        | +0x1E    |
+        | 0x       |
         | 1_0      |
         | e1       |
 

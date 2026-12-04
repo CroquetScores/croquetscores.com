@@ -86,8 +86,10 @@ fn minutes_of(text: &str) -> f64 {
 }
 
 // A number as the TypeScript site reads one from text that is not blank: a whole number in
-// hexadecimal, octal or binary after 0x, 0o or 0b with no sign, Infinity with or without one, or a
-// decimal with a sign, a point and an exponent where it has them. Anything else is no number.
+// hexadecimal, octal or binary after 0x, 0o or 0b with no sign, or a decimal with a sign, a point
+// and an exponent where it has them. What Rust's own reading takes besides, as "inf" and "nan", is
+// infinite or no number, which the switch refuses as not whole just as it does what the TypeScript
+// site reads as no number, so it is not looked for.
 fn number_of(text: &str) -> f64 {
     let lowered = text.get(..2).map(str::to_ascii_lowercase);
     let radix = match lowered.as_deref() {
@@ -101,8 +103,8 @@ fn number_of(text: &str) -> f64 {
         if digits.is_empty() {
             return f64::NAN;
         }
-        // Added up as the number the computer holds, which is what the TypeScript site does, so
-        // that a number too long for a whole one is the same in both.
+        // Added up as the number the computer holds. Past 2^53 that can come out a little
+        // differently from the TypeScript site's, which is refused as more than a day either way.
         return digits
             .chars()
             .try_fold(0.0_f64, |sum, each| {
@@ -111,34 +113,23 @@ fn number_of(text: &str) -> f64 {
             })
             .unwrap_or(f64::NAN);
     }
-    let unsigned = text.strip_prefix(['+', '-']).unwrap_or(text);
-    if unsigned == "Infinity" {
-        return if text.starts_with('-') {
-            f64::NEG_INFINITY
-        } else {
-            f64::INFINITY
-        };
-    }
-    // Only what a decimal is written with, since Rust's own reading also takes "inf" and "nan",
-    // which the TypeScript site does not.
-    if !unsigned
-        .chars()
-        .all(|each| each.is_ascii_digit() || matches!(each, '.' | 'e' | 'E' | '+' | '-'))
-    {
-        return f64::NAN;
-    }
     text.parse().unwrap_or(f64::NAN)
 }
 
-/// What is said to an administrator of what the switch refused, but that access is not off.
+/// What is said to an administrator of what the switch refused. Each code by name, so that a new
+/// one is not said as another.
 #[must_use]
 pub fn refusal_said(code: DatabaseAccessCode) -> String {
     match code {
         DatabaseAccessCode::MinutesNotWhole => "The minutes must be a whole number.".to_owned(),
+        DatabaseAccessCode::MinutesOutOfRange => {
+            format!("The minutes must be from 1 to {MOST_MINUTES_OFF}.")
+        }
         DatabaseAccessCode::WordsTooLong => {
             format!("The words must be no more than {MOST_WORDS} characters.")
         }
-        _ => format!("The minutes must be from 1 to {MOST_MINUTES_OFF}."),
+        DatabaseAccessCode::NotOff => "Database access is not off.".to_owned(),
+        DatabaseAccessCode::AlreadyOff => "Database access is off already.".to_owned(),
     }
 }
 
@@ -197,11 +188,7 @@ pub async fn run_database_access(
         let Some(refused) = failure.downcast_ref::<DatabaseAccessRefused>() else {
             return Err(failure);
         };
-        return Ok(failed(if refused.code() == DatabaseAccessCode::NotOff {
-            "Database access is not off.".to_owned()
-        } else {
-            refusal_said(refused.code())
-        }));
+        return Ok(failed(refusal_said(refused.code())));
     }
     // Whole and from 1 to the most, or the switch would have refused it, so it is said as the
     // whole number it is, as the TypeScript site says it.

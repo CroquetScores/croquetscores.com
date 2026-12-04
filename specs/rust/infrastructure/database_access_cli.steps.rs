@@ -145,7 +145,9 @@ fn the_moment(world: &mut Script, written: String) {
 
 // The script is given nothing that reaches a database, and reads no setting that names one, so
 // there is nothing for the scenario to take away: the step says what the scenario is about, and
-// the run that follows is the proof, since it is made with the switch alone.
+// the scenarios hold because of what the script's function is given, not because of the run.
+// Pointing the database's setting at nothing, as the TypeScript site's steps do, would change the
+// environment of every scenario cucumber runs at the same time, and is not done.
 #[given(expr = "the database is not there")]
 fn the_database_is_not_there(_world: &mut Script) {}
 
@@ -166,9 +168,9 @@ async fn turned_off(world: &mut Script, minutes: u32) {
 // alike. The words are split where the command line would split them.
 #[given(expr = "the script is run with {string}")]
 #[when(expr = "the script is run with {string}")]
-async fn the_script_is_run_with(world: &mut Script, said: String) {
+async fn the_script_is_run_with(world: &mut Script, given: String) {
     world
-        .run(said.split_whitespace().map(str::to_owned).collect())
+        .run(given.split_whitespace().map(str::to_owned).collect())
         .await;
 }
 
