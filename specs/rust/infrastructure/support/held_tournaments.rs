@@ -42,6 +42,7 @@ use croquetscores_infrastructure::tournament_contents::TournamentContents;
 use croquetscores_infrastructure::tournament_pages::TournamentPages;
 use croquetscores_infrastructure::tournaments::Tournaments;
 use croquetscores_infrastructure::tournaments_by_account::TournamentsByAccount;
+use croquetscores_infrastructure::tournaments_by_address::TournamentsByAddress;
 use croquetscores_infrastructure::tournaments_by_website::TournamentsByWebsite;
 use croquetscores_infrastructure::unit_of_work::UnitOfWork;
 use cucumber::{World, given, then, when};
@@ -61,6 +62,7 @@ pub struct Standing {
     pub pages: Arc<TournamentPages>,
     pub games: Arc<CompetitionGames>,
     pub by_account: Arc<TournamentsByAccount>,
+    pub by_address: Arc<TournamentsByAddress>,
 }
 
 // Whoever manages, where nothing turns on it.
@@ -97,7 +99,7 @@ pub struct ToBe {
 
 impl ToBe {
     // The address a tournament is found at: the year it starts in, its sport and its name as a slug.
-    fn address(&self) -> String {
+    pub fn address(&self) -> String {
         format!(
             "{}/{}/{}",
             &self.starts[..4],
@@ -307,6 +309,10 @@ pub struct HeldTournaments {
     pub keeping_contents: bool,
     // Whether the names a search finds are kept too, which only the features about them stand up.
     pub keeping_search: bool,
+    // Whether the addresses each tournament has had, and its years, are kept too, which only the
+    // feature about when every read model's rows changed stands up here: the feature about them
+    // has a world of its own (support/by_address.rs).
+    pub keeping_addresses: bool,
     // What each player the scenario names is to be when they are added, as an event says it. Read
     // only by the steps of what is in a tournament, in support/kept_contents.rs, as are the two
     // below.
@@ -373,6 +379,7 @@ impl HeldTournaments {
                 pages: Arc::new(TournamentPages::new(Arc::clone(&unit_of_work))),
                 games: Arc::new(CompetitionGames::new(Arc::clone(&unit_of_work))),
                 by_account: Arc::new(TournamentsByAccount::new(Arc::clone(&unit_of_work))),
+                by_address: Arc::new(TournamentsByAddress::new(Arc::clone(&unit_of_work))),
                 unit_of_work,
                 database,
             });
@@ -397,18 +404,23 @@ impl HeldTournaments {
         let keeping_search = self.keeping_search;
         let keeping_games = self.games.keeping;
         let keeping_parts = self.of_accounts.keeping;
+        let keeping_addresses = self.keeping_addresses;
         let standing = self.standing().await;
         let read_model = Arc::clone(&standing.read_model);
         let contents = Arc::clone(&standing.contents);
         let search = Arc::clone(&standing.search);
         let games = Arc::clone(&standing.games);
         let by_account = Arc::clone(&standing.by_account);
+        let by_address = Arc::clone(&standing.by_address);
         standing
             .unit_of_work
             .in_transaction(|| async {
                 read_model.project(&stream, first, &events).await?;
                 if keeping_parts {
                     by_account.project(&stream, first, &events).await?;
+                }
+                if keeping_addresses {
+                    by_address.project(&stream, first, &events).await?;
                 }
                 if keeping_contents {
                     contents.project(&stream, first, &events).await?;
@@ -502,9 +514,20 @@ impl HeldTournaments {
         called: &str,
         change: impl FnOnce(&mut Tournament, &Asker, ReadOnlyDate) -> Result<(), TournamentError>,
     ) {
+        self.done_to_at(called, Self::moment(), change).await;
+    }
+
+    // The same, done at `at`, where when it was done is what a scenario is about.
+    #[allow(dead_code)]
+    pub async fn done_to_at(
+        &mut self,
+        called: &str,
+        at: ReadOnlyDate,
+        change: impl FnOnce(&mut Tournament, &Asker, ReadOnlyDate) -> Result<(), TournamentError>,
+    ) {
         let mut tournament = self.the_tournament(called);
         let by = Asker::Account(self.creator_of(called));
-        change(&mut tournament, &by, Self::moment())
+        change(&mut tournament, &by, at)
             .unwrap_or_else(|failure| panic!("{called} refused it: {}", failure.code()));
         for event in tournament.hand_over() {
             self.append_event_to(called, event).await;
@@ -532,8 +555,13 @@ impl HeldTournaments {
         self.project(stream, first, vec![event]).await;
     }
 
-    // The tournament `called` updated to be as `change` leaves what it is to be, at `at`.
+    // The tournament `called` updated to be as `change` leaves what it is to be, at `at`, which is
+    // written to the millisecond, as events keep a moment, whether or not the scenario wrote it so.
     pub async fn updated(&mut self, called: &str, at: &str, change: impl FnOnce(&mut ToBe)) {
+        let at = ReadOnlyDate::from_millis(millis_of(at))
+            .expect("a moment")
+            .to_iso_string();
+        let at = at.as_str();
         let mut now = self.the_to_be_of(called).clone();
         change(&mut now);
         // What it is now is what it is to be from here on, under the name it has.
@@ -837,7 +865,7 @@ async fn is_created(world: &mut HeldTournaments, name: String, address: String) 
 #[given(expr = "{string} is renamed {string}")]
 #[when(expr = "{string} is renamed {string}")]
 async fn is_renamed(world: &mut HeldTournaments, name: String, renamed: String) {
-    renamed_at(world, name, renamed, AT.replace(".000Z", "Z")).await;
+    renamed_at(world, name, renamed, AT.to_owned()).await;
 }
 
 #[given(expr = "{string} is renamed {string} at {string}")]
@@ -846,8 +874,6 @@ async fn is_renamed_at(world: &mut HeldTournaments, name: String, renamed: Strin
 }
 
 async fn renamed_at(world: &mut HeldTournaments, name: String, renamed: String, at: String) {
-    // A moment is written to the millisecond, as events keep one.
-    let at = at.replace('Z', ".000Z");
     world
         .updated(&name, &at, |to_be| to_be.name.clone_from(&renamed))
         .await;
@@ -877,9 +903,23 @@ async fn renamed_at(world: &mut HeldTournaments, name: String, renamed: String, 
 #[given(expr = "{string} is updated to start on {string}")]
 #[when(expr = "{string} is updated to start on {string}")]
 async fn is_updated_to_start_on(world: &mut HeldTournaments, name: String, day: String) {
+    updated_to_start_on(world, &name, &day, AT).await;
+}
+
+#[given(expr = "{string} is updated to start on {string} at {string}")]
+async fn is_updated_to_start_on_at(
+    world: &mut HeldTournaments,
+    name: String,
+    day: String,
+    at: String,
+) {
+    updated_to_start_on(world, &name, &day, &at).await;
+}
+
+async fn updated_to_start_on(world: &mut HeldTournaments, name: &str, day: &str, at: &str) {
     let starts = format!("{day}T00:00:00.000Z");
     world
-        .updated(&name, AT, |to_be| {
+        .updated(name, at, |to_be| {
             if to_be.finishes < starts {
                 to_be.finishes.clone_from(&starts);
             }
@@ -1000,12 +1040,14 @@ async fn rebuilt(world: &mut HeldTournaments) {
     let (keeping_contents, keeping_search) = (world.keeping_contents, world.keeping_search);
     let keeping_games = world.games.keeping;
     let keeping_parts = world.of_accounts.keeping;
+    let keeping_addresses = world.keeping_addresses;
     let standing = world.standing().await;
     let read_model = Arc::clone(&standing.read_model);
     let contents = Arc::clone(&standing.contents);
     let search = Arc::clone(&standing.search);
     let games = Arc::clone(&standing.games);
     let by_account = Arc::clone(&standing.by_account);
+    let by_address = Arc::clone(&standing.by_address);
     let outcome = standing
         .unit_of_work
         .in_transaction(|| async {
@@ -1035,6 +1077,12 @@ async fn rebuilt(world: &mut HeldTournaments) {
                 by_account.clear().await?;
                 for (stream, events) in &made {
                     by_account.rebuild_from_stream(stream, events).await?;
+                }
+            }
+            if keeping_addresses {
+                by_address.clear().await?;
+                for (stream, events) in &made {
+                    by_address.rebuild_from_stream(stream, events).await?;
                 }
             }
             Ok(())
