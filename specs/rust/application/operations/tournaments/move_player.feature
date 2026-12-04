@@ -54,9 +54,13 @@ Feature: Moving a tournament's player up or down
       When the reader signed in to the account for "organiser@example.com" moves the player "Alex Another" up
       Then the last thing the tournament recorded was caused by the account for "organiser@example.com"
 
+    Scenario: Moving the player is recorded as happening when it was asked for
+      When the reader signed in to the account for "organiser@example.com" moves the player "Alex Another" up
+      Then the last thing the tournament recorded happened at "2026-09-26T10:00:00.000Z"
+
     Scenario: A player moved up passes over an archived player
-      Given "organiser@example.com" has added the player "Chris Third"
-      And "organiser@example.com" has archived the player "Alex Another"
+      Given "organiser@example.com" has archived the player "Alex Another"
+      And "organiser@example.com" has added the player "Chris Third"
       When the reader signed in to the account for "organiser@example.com" moves the player "Chris Third" up
       Then the tournament's first player is "Chris Third"
 
@@ -66,7 +70,7 @@ Feature: Moving a tournament's player up or down
       When the reader signed in to the account for "organiser@example.com" moves the player "Chris Third" up
       Then the tournament's first player is "Chris Third"
 
-    Scenario: A player others are moved past twice is kept last
+    Scenario: A player moved down twice is kept last
       Given "organiser@example.com" has added the player "Chris Third"
       And "organiser@example.com" has moved the player "Sam Someone" down
       When the reader signed in to the account for "organiser@example.com" moves the player "Sam Someone" down
@@ -80,17 +84,19 @@ Feature: Moving a tournament's player up or down
       When the reader signed in to the account for "organiser@example.com" moves the player "Sam Someone" up
       Then nothing more is recorded of the tournament
 
+    Scenario: Moving the last player down is not refused
+      When the reader signed in to the account for "organiser@example.com" moves the player "Alex Another" down
+      Then it is not refused
+
     Scenario: Moving the last player down records nothing
       When the reader signed in to the account for "organiser@example.com" moves the player "Alex Another" down
       Then nothing more is recorded of the tournament
 
   Rule: A player moved in the tournament keeps their place in a competition they are in
 
-    Background:
-      Given "organiser@example.com" has added the block "Block A"
-
     Scenario: A player moved in the tournament is not moved in a competition
-      Given "organiser@example.com" has entered the player "Sam Someone" in "Block A"
+      Given "organiser@example.com" has added the block "Block A"
+      And "organiser@example.com" has entered the player "Sam Someone" in "Block A"
       And "organiser@example.com" has entered the player "Alex Another" in "Block A"
       When the reader signed in to the account for "organiser@example.com" moves the player "Alex Another" up
       Then the first player of "Block A" is "Sam Someone"
@@ -135,9 +141,9 @@ Feature: Moving a tournament's player up or down
     Scenario: A player the tournament refuses to move is left where they were
       Given the tournament has been archived
       When the reader signed in to the account for "organiser@example.com" moves the player "Alex Another" up
-      Then the tournament's first player is "Sam Someone"
+      Then the tournament's second player is "Alex Another"
 
-  Rule: Only a player in a tournament there is can be moved
+  Rule: Only a player named by their id, in a tournament there is, can be moved
 
     Scenario: Moving a player in a tournament there is not is refused
       Given the tournament asked about is one there is not
@@ -159,10 +165,6 @@ Feature: Moving a tournament's player up or down
       When the reader signed in to the account for "organiser@example.com" moves the player "Alex Another" up
       Then it is refused with "Id.WrongKind"
 
-    Scenario: An account written as no account's id is refused
-      When the reader signed in to the account written as "account/nothing" moves the player "Alex Another" up
-      Then it is refused with "Id.Malformed"
-
   Rule: Only a manager of the tournament can ask for this
 
     Scenario: A reader who does not manage the tournament is refused
@@ -175,6 +177,10 @@ Feature: Moving a tournament's player up or down
       And "scorer@example.com" has been made a scorer of the tournament
       When the reader signed in to the account for "scorer@example.com" moves the player "Alex Another" up
       Then it is refused with "Tournament.NotAManager"
+
+    Scenario: An account written as no account's id is refused
+      When the reader signed in to the account written as "account/nothing" moves the player "Alex Another" up
+      Then it is refused with "Id.Malformed"
 
   Rule: A forgotten account moves nobody
 
