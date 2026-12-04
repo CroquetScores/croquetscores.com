@@ -86,6 +86,11 @@ use croquetscores_application::operations::competitions::enter_player::EnterPlay
 use croquetscores_application::operations::competitions::enter_players::{
     EnterPlayersHandler, EnterPlayersValidator,
 };
+use croquetscores_application::operations::competitions::move_competition_player::{
+    MoveCompetitionPlayerHandler, MoveCompetitionPlayerValidator,
+};
+use croquetscores_application::operations::competitions::reverse_withdrawal::ReverseWithdrawalHandler;
+use croquetscores_application::operations::competitions::withdraw_player::WithdrawPlayerHandler;
 use croquetscores_application::operations::emergency::ask_for_emergency_access::AskForEmergencyAccessHandler;
 use croquetscores_application::operations::emergency::when_emergency_access_may_be_asked_again::WhenEmergencyAccessMayBeAskedAgainHandler;
 use croquetscores_application::operations::logs::log_entries::LogEntriesHandler;
@@ -1505,6 +1510,27 @@ async fn the_applications_tournaments(world: &mut Accounts) {
         ))
         .expect("registered");
     mediator
+        .handle_command(MoveCompetitionPlayerHandler::new(
+            Arc::clone(&with.tournaments),
+            Arc::clone(&with.accounts),
+            PostgresAccounts::competitions(postgres.projecting()),
+        ))
+        .expect("registered");
+    mediator
+        .handle_command(WithdrawPlayerHandler::new(
+            Arc::clone(&with.tournaments),
+            Arc::clone(&with.accounts),
+            PostgresAccounts::competitions(postgres.projecting()),
+        ))
+        .expect("registered");
+    mediator
+        .handle_command(ReverseWithdrawalHandler::new(
+            Arc::clone(&with.tournaments),
+            Arc::clone(&with.accounts),
+            PostgresAccounts::competitions(postgres.projecting()),
+        ))
+        .expect("registered");
+    mediator
         .handle_command(AddLosersKnockoutHandler::new(
             Arc::clone(&with.tournaments),
             Arc::clone(&with.accounts),
@@ -1888,6 +1914,9 @@ async fn the_applications_tournaments(world: &mut Accounts) {
         .expect("registered");
     validating
         .register_command(EnterPlayersValidator)
+        .expect("registered");
+    validating
+        .register_command(MoveCompetitionPlayerValidator)
         .expect("registered");
     validating
         .register_command(MoveTeamValidator)
