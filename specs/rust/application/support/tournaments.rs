@@ -405,7 +405,11 @@ fn the_subtitle_is_long(world: &mut Accounts, length: usize) {
 // As the scenario has said the next tournament is to be, on the website its requests come to, and
 // not refused: a scenario that says it was done is not about whether it could be.
 #[given(expr = "{string} has created the tournament {string}")]
-async fn has_created_the_tournament(world: &mut Accounts, address: String, name: String) {
+pub(crate) async fn has_created_the_tournament(
+    world: &mut Accounts,
+    address: String,
+    name: String,
+) {
     let account = world.account_id_for(&address);
     let request = TournamentRequest {
         name: name.clone(),

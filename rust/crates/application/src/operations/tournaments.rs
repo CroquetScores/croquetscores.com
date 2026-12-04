@@ -57,6 +57,8 @@ pub mod restore_team;
 pub mod restore_team_player;
 pub mod restore_tournament;
 pub mod scorers_of_tournament;
+pub mod search;
+pub mod searching;
 pub mod standings_of_block;
 pub mod standings_of_swiss;
 pub mod start_commentary;

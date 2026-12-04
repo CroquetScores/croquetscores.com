@@ -194,6 +194,7 @@ use croquetscores_application::operations::tournaments::restore_team::RestoreTea
 use croquetscores_application::operations::tournaments::restore_team_player::RestoreTeamPlayerHandler;
 use croquetscores_application::operations::tournaments::restore_tournament::RestoreTournamentHandler;
 use croquetscores_application::operations::tournaments::scorers_of_tournament::ScorersOfTournamentHandler;
+use croquetscores_application::operations::tournaments::search::SearchHandler;
 use croquetscores_application::operations::tournaments::start_commentary::{
     StartCommentaryHandler, StartCommentaryValidator,
 };
@@ -1849,6 +1850,11 @@ async fn the_applications_tournaments(world: &mut Accounts) {
         .handle_query(RecentResultsHandler::new(Arc::new(
             TournamentsByWebsite::new(Arc::clone(&postgres.kept.unit_of_work)),
         )))
+        .expect("registered");
+    mediator
+        .handle_query(SearchHandler::new(
+            Arc::clone(&postgres.kept.search_by_website) as _,
+        ))
         .expect("registered");
     mediator
         .handle_query(UpcomingTournamentsHandler::new(Arc::new(

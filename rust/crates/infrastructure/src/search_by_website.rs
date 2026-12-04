@@ -1,14 +1,16 @@
 //! The names a search of a website finds, kept in step with every append, so that a search finds
 //! them without replaying every tournament there is (`search_by_website.feature`).
 //!
-//! Only the players are kept here so far: each with their name as a search looks in it, and the
-//! person they are, which tells one person's places in many tournaments from another's. The rest
-//! of each player is the tournament's (`every_player`, over `tournament_contents.rs`). The names of
-//! the tournaments and the competitions, which the TypeScript site keeps beside them, come with the
-//! searches that find them.
+//! A player is kept with their name as a search looks in it, and the person they are, which tells
+//! one person's places in many tournaments from another's. The rest of each player is the
+//! tournament's (`every_player`, over `tournament_contents.rs`). A tournament and a competition
+//! are each kept with their name as a search looks in it and nothing else: the tournament itself
+//! is held once for every read model (`tournaments.rs`), and so is which tournament a competition
+//! is in and whether it is archived. A test is not searched for, so none is kept.
 //!
-//! It also answers what players represent, as the player dialog offers it
-//! (`representing_matching.feature`), from these players joined to the tournament's.
+//! It answers a search of a website (`search.feature`) from these joined to what the tournaments
+//! hold, and what players represent, as the player dialog offers it
+//! (`representing_matching.feature`).
 //!
 //! Each event is written so that writing it twice leaves what writing it once did.
 
@@ -16,12 +18,17 @@ use std::sync::Arc;
 
 use async_trait::async_trait;
 use croquetscores_application::failure::Failure;
+use croquetscores_application::operations::tournaments::searching::{
+    CompetitionFound, Limited, PlayerFound, SearchByWebsite as Asked, TournamentFound,
+    TournamentFoundByName,
+};
 use croquetscores_application::players_representing::PlayersRepresenting;
 use croquetscores_application::projection::Projection;
 use croquetscores_domain::events::Event;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::text::{Slug, SlugError, folded_for_search, trim};
 use croquetscores_domain::tournaments::value_objects::pair_name::pair_members;
+use croquetscores_domain::tournaments::value_objects::website::Website;
 
 use crate::postgres_world_ranking_players::literally;
 use crate::unit_of_work::UnitOfWork;
@@ -86,6 +93,48 @@ fn person_of(world_ranking_name: &str, name: &str) -> Result<String, Failure> {
     slug_of(known)?.ok_or_else(|| format!("No address can be made of the player {name:?}.").into())
 }
 
+// Each word as a pattern that finds it anywhere in a name. A folded word is only letters and
+// digits, so nothing in it is a wildcard.
+fn patterns(words: &[String]) -> Vec<String> {
+    words.iter().map(|word| format!("%{word}%")).collect()
+}
+
+// The words as they were typed, folded and one space apart, which a name that is a reader's first
+// choice begins with. What orders the names that are found before the limit is applied, so that
+// one is never cut for being late in the alphabet when it is the one asked for.
+fn beginning(words: &[String]) -> String {
+    words.join(" ")
+}
+
+// One more than is wanted is asked for, which is how it is known there were more: the one over is
+// not answered.
+fn one_over(most: usize) -> i64 {
+    i64::try_from(most).map_or(i64::MAX, |most| most.saturating_add(1))
+}
+
+fn limited<T>(mut found: Vec<T>, most: usize) -> Limited<T> {
+    let more = found.len() > most;
+    found.truncate(most);
+    Limited { found, more }
+}
+
+const TOURNAMENT_NAME_KEPT: &str = "insert into search_by_website_tournament_names
+       (tournament_id, folded_name, changed_at)
+     values ($1, $2, least(to_timestamp($3 / 1000.0), now()))
+     on conflict (tournament_id) do update
+       set folded_name = excluded.folded_name, changed_at = excluded.changed_at";
+const TOURNAMENT_RENAMED: &str = "update search_by_website_tournament_names
+        set folded_name = $2, changed_at = least(to_timestamp($3 / 1000.0), now())
+      where tournament_id = $1";
+const COMPETITION_NAME_KEPT: &str = "insert into search_by_website_competitions
+       (competition_id, folded_name, changed_at)
+     values ($1, $2, least(to_timestamp($3 / 1000.0), now()))
+     on conflict (competition_id) do update
+       set folded_name = excluded.folded_name, changed_at = excluded.changed_at";
+const COMPETITION_RENAMED: &str = "update search_by_website_competitions
+        set folded_name = $2, changed_at = least(to_timestamp($3 / 1000.0), now())
+      where competition_id = $1";
+
 impl SearchByWebsite {
     /// The read model over `unit_of_work`.
     #[must_use]
@@ -99,9 +148,12 @@ impl SearchByWebsite {
     ///
     /// The database's own failure.
     pub async fn clear(&self) -> Result<(), Failure> {
-        sqlx::query("truncate search_by_website_players")
-            .execute(self.unit_of_work.connection()?.get())
-            .await?;
+        sqlx::query(
+            "truncate search_by_website_tournament_names, search_by_website_competitions,
+                      search_by_website_players",
+        )
+        .execute(self.unit_of_work.connection()?.get())
+        .await?;
         Ok(())
     }
 
@@ -111,17 +163,101 @@ impl SearchByWebsite {
     /// # Errors
     ///
     /// As projecting them does.
-    pub async fn rebuild_from_stream(
-        &self,
-        _stream: &str,
-        events: &[Event],
-    ) -> Result<(), Failure> {
-        self.project_events(events).await
+    pub async fn rebuild_from_stream(&self, stream: &str, events: &[Event]) -> Result<(), Failure> {
+        self.project_events(stream, events).await
     }
 
-    async fn project_events(&self, events: &[Event]) -> Result<(), Failure> {
+    #[allow(clippy::too_many_lines)]
+    async fn project_events(&self, stream: &str, events: &[Event]) -> Result<(), Failure> {
         for event in events {
             match event {
+                // A tournament's stream is the tournament, so its events need not say which it is.
+                Event::TournamentCreated(created) => {
+                    self.name_kept(
+                        TOURNAMENT_NAME_KEPT,
+                        stream,
+                        &created.name,
+                        &created.occurred_at,
+                    )
+                    .await?;
+                }
+                Event::TournamentUpdated(updated) => {
+                    self.name_kept(
+                        TOURNAMENT_RENAMED,
+                        stream,
+                        &updated.name,
+                        &updated.occurred_at,
+                    )
+                    .await?;
+                }
+                Event::BlockAdded(added) => {
+                    self.name_kept(
+                        COMPETITION_NAME_KEPT,
+                        &added.competition_id,
+                        &added.name,
+                        &added.occurred_at,
+                    )
+                    .await?;
+                }
+                Event::KnockoutAdded(added) => {
+                    self.name_kept(
+                        COMPETITION_NAME_KEPT,
+                        &added.competition_id,
+                        &added.name,
+                        &added.occurred_at,
+                    )
+                    .await?;
+                }
+                Event::SwissAdded(added) => {
+                    self.name_kept(
+                        COMPETITION_NAME_KEPT,
+                        &added.competition_id,
+                        &added.name,
+                        &added.occurred_at,
+                    )
+                    .await?;
+                }
+                Event::BlockUpdated(updated) => {
+                    self.name_kept(
+                        COMPETITION_RENAMED,
+                        &updated.competition_id,
+                        &updated.name,
+                        &updated.occurred_at,
+                    )
+                    .await?;
+                }
+                Event::KnockoutUpdated(updated) => {
+                    self.name_kept(
+                        COMPETITION_RENAMED,
+                        &updated.competition_id,
+                        &updated.name,
+                        &updated.occurred_at,
+                    )
+                    .await?;
+                }
+                Event::SwissUpdated(updated) => {
+                    self.name_kept(
+                        COMPETITION_RENAMED,
+                        &updated.competition_id,
+                        &updated.name,
+                        &updated.occurred_at,
+                    )
+                    .await?;
+                }
+                // Archiving renames the competition so that its name can be used again, and it
+                // keeps the new name when it is restored. Not found while it is archived, but
+                // found by this name after. A test is renamed so too and has no row to rename.
+                Event::CompetitionArchived(archived) => {
+                    if let Some(name) = &archived.name {
+                        self.name_kept(
+                            COMPETITION_RENAMED,
+                            &archived.competition_id,
+                            name,
+                            &archived.occurred_at,
+                        )
+                        .await?;
+                    }
+                }
                 Event::TournamentPlayerAdded(added) => {
                     self.player_kept(
                         &added.player_id,
@@ -182,6 +318,23 @@ impl SearchByWebsite {
         Ok(())
     }
 
+    // The name of the tournament or the competition `id`, folded, written by `statement`.
+    async fn name_kept(
+        &self,
+        statement: &'static str,
+        id: &str,
+        name: &str,
+        occurred_at: &str,
+    ) -> Result<(), Failure> {
+        sqlx::query(statement)
+            .bind(id)
+            .bind(folded_for_search(name))
+            .bind(millis_of(occurred_at)?)
+            .execute(self.unit_of_work.connection()?.get())
+            .await?;
+        Ok(())
+    }
+
     // Added and updated are one upsert, so that projecting either twice leaves what projecting it
     // once did. No moment is later than now, as a read model's moments never are, since an event can
     // say anything.
@@ -231,11 +384,165 @@ impl SearchByWebsite {
 impl Projection<Event> for SearchByWebsite {
     async fn project(
         &self,
-        _stream: &str,
+        stream: &str,
         _first_event: u64,
         events: &[Event],
     ) -> Result<(), Failure> {
-        self.project_events(events).await
+        self.project_events(stream, events).await
+    }
+}
+
+type TournamentRow = (String, String, String, String, String, String, bool, bool);
+type CompetitionRow = (
+    String,
+    String,
+    String,
+    String,
+    String,
+    String,
+    String,
+    String,
+);
+
+#[async_trait]
+impl Asked for SearchByWebsite {
+    async fn tournaments(
+        &self,
+        website: Website,
+        words: &[String],
+        most: usize,
+    ) -> Result<Limited<TournamentFoundByName>, Failure> {
+        let rows: Vec<TournamentRow> = sqlx::query_as(
+            "select t.name, t.address, to_char(t.starts, 'YYYY-MM-DD'),
+                    to_char(t.finishes, 'YYYY-MM-DD'), t.sport, t.country,
+                    t.national, t.international
+               from tournaments t
+               join search_by_website_tournament_names n
+                 on n.tournament_id = t.tournament_id
+              where t.website = $1 and not t.archived
+                and n.folded_name like all($2)
+              order by starts_with(n.folded_name, $4) desc, n.folded_name, t.name,
+                       t.tournament_id
+              limit $3",
+        )
+        .bind(website.host())
+        .bind(patterns(words))
+        .bind(one_over(most))
+        .bind(beginning(words))
+        .fetch_all(self.unit_of_work.connection()?.get())
+        .await?;
+        let found = rows
+            .into_iter()
+            .map(
+                |(name, address, starts, finishes, sport, country, national, international)| {
+                    TournamentFoundByName {
+                        tournament: TournamentFound {
+                            name,
+                            address,
+                            starts,
+                            finishes,
+                            sport,
+                            country,
+                        },
+                        national,
+                        international,
+                    }
+                },
+            )
+            .collect();
+        Ok(limited(found, most))
+    }
+
+    // Each person is the spelling of the tournament that started most recently, chosen before the
+    // words are looked for in it, so that the name shown is the same whatever was typed.
+    async fn players(
+        &self,
+        website: Website,
+        words: &[String],
+        most: usize,
+    ) -> Result<Limited<PlayerFound>, Failure> {
+        let rows: Vec<(String, String)> = sqlx::query_as(
+            "with shown as (
+               select distinct on (p.person)
+                      p.person, e.world_ranking_name as name, p.folded_name
+                 from search_by_website_players p
+                 join every_player e on e.player_id = p.player_id
+                 join tournaments t on t.tournament_id = e.tournament_id
+                 left join tournament_teams team on team.team_id = e.team_id
+                where t.website = $1 and not t.archived and not e.archived
+                  and not coalesce(team.archived, false)
+                  -- Only the people with some spelling that has the words, which is no more
+                  -- than the people the latest spelling can have them for, so that the one
+                  -- pass is over them and not over everybody.
+                  and p.person in (select person from search_by_website_players
+                                    where folded_name like all($2))
+                order by p.person, t.starts desc, t.tournament_id desc, p.player_id desc)
+             select name, person
+               from shown
+              where folded_name like all($2)
+              order by starts_with(folded_name, $4) desc, folded_name, name, person
+              limit $3",
+        )
+        .bind(website.host())
+        .bind(patterns(words))
+        .bind(one_over(most))
+        .bind(beginning(words))
+        .fetch_all(self.unit_of_work.connection()?.get())
+        .await?;
+        let found = rows
+            .into_iter()
+            .map(|(name, person)| PlayerFound {
+                name,
+                address: format!("players/{person}"),
+            })
+            .collect();
+        Ok(limited(found, most))
+    }
+
+    async fn competitions(
+        &self,
+        website: Website,
+        words: &[String],
+        most: usize,
+    ) -> Result<Limited<CompetitionFound>, Failure> {
+        let rows: Vec<CompetitionRow> = sqlx::query_as(
+            "select k.name, k.slug, t.name, t.address, to_char(t.starts, 'YYYY-MM-DD'),
+                    to_char(t.finishes, 'YYYY-MM-DD'), t.sport, t.country
+               from search_by_website_competitions c
+               join competitions k on k.competition_id = c.competition_id
+               join tournaments t on t.tournament_id = k.tournament_id
+              where t.website = $1 and not t.archived and not k.archived
+                and c.folded_name like all($2)
+              order by starts_with(c.folded_name, $4) desc, c.folded_name, k.name,
+                       c.competition_id
+              limit $3",
+        )
+        .bind(website.host())
+        .bind(patterns(words))
+        .bind(one_over(most))
+        .bind(beginning(words))
+        .fetch_all(self.unit_of_work.connection()?.get())
+        .await?;
+        let found = rows
+            .into_iter()
+            .map(
+                |(name, slug, tournament, address, starts, finishes, sport, country)| {
+                    CompetitionFound {
+                        name,
+                        address: format!("{address}/competitions/{slug}"),
+                        tournament: TournamentFound {
+                            name: tournament,
+                            address,
+                            starts,
+                            finishes,
+                            sport,
+                            country,
+                        },
+                    }
+                },
+            )
+            .collect();
+        Ok(limited(found, most))
     }
 }
 
