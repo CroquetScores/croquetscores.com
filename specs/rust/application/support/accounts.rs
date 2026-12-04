@@ -472,6 +472,11 @@ pub struct Tournaments {
     // change, where the scenario said, and the player the last update was not refused for.
     pub team_player_update: TeamPlayerSaid,
     pub team_player_updated: Option<croquetscores_domain::tournaments::team_player::TeamPlayerId>,
+    // Listing a tournament's players', in support/listing_players.rs: what the last listing
+    // answered.
+    pub players_listed: Option<
+        Vec<croquetscores_application::operations::tournaments::players_of_tournament::ListedPlayer>,
+    >,
     // Listing team players', in support/listing_team_players.rs: what the last listing answered.
     pub team_players_listed: Option<
         Vec<croquetscores_application::operations::tournaments::players_of_team::ListedTeamPlayer>,
