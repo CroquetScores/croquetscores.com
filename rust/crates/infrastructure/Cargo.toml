@@ -600,6 +600,11 @@ path = "../../../specs/rust/application/operations/competitions/restore_game.ste
 harness = false
 
 [[test]]
+name = "withdraw_game"
+path = "../../../specs/rust/application/operations/competitions/withdraw_game.steps.rs"
+harness = false
+
+[[test]]
 name = "teams_of_tournament"
 path = "../../../specs/rust/application/operations/tournaments/teams_of_tournament.steps.rs"
 harness = false
