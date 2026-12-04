@@ -17,6 +17,17 @@ use croquetscores_domain::tournaments::tournament::TournamentId;
 
 use crate::unit_of_work::UnitOfWork;
 
+// A commentary's row as a rebuild works it out from its stream, before it is written, its moments
+// in milliseconds.
+struct Row {
+    tournament_id: String,
+    title: String,
+    slug: String,
+    writer_id: String,
+    started_at: i64,
+    changed_at: i64,
+}
+
 /// The read model.
 pub struct CommentariesByTournament {
     unit_of_work: Arc<UnitOfWork>,
@@ -41,6 +52,89 @@ impl CommentariesByTournament {
     #[must_use]
     pub fn new(unit_of_work: Arc<UnitOfWork>) -> Self {
         Self { unit_of_work }
+    }
+
+    /// Empties the read model, to be rebuilt from the events.
+    ///
+    /// # Errors
+    ///
+    /// The database's own failure.
+    pub async fn clear(&self) -> Result<(), Failure> {
+        sqlx::query("truncate commentaries_by_tournament, commentary_comments")
+            .execute(self.unit_of_work.connection()?.get())
+            .await?;
+        Ok(())
+    }
+
+    /// Makes the rows of the commentary `stream` again from `events`, its events in the order they
+    /// were kept. The streams can come in any order, since the store keeps none between them.
+    ///
+    /// The commentary's row is worked out from its whole stream and written once, rather than
+    /// written event by event as projecting does. A title can pass from one commentary to another,
+    /// and no two hold it at once; but written event by event, a stream taken before another could
+    /// give a title to the second while the first still held it, which the table refuses. Written
+    /// as its whole stream leaves it, no two commentaries hold one title at once.
+    ///
+    /// # Errors
+    ///
+    /// The database's own failure, or an event whose moment cannot be read.
+    pub async fn rebuild_from_stream(&self, stream: &str, events: &[Event]) -> Result<(), Failure> {
+        let mut row: Option<Row> = None;
+        for event in events {
+            match event {
+                // A stream the domain keeps is started once. Were one started again, the second
+                // would change nothing, as it changes nothing when projected.
+                Event::CommentaryStarted(started) if row.is_none() => {
+                    let at = millis_of(&started.occurred_at)?;
+                    row = Some(Row {
+                        tournament_id: started.tournament_id.clone(),
+                        title: started.title.clone(),
+                        slug: started.slug.clone(),
+                        writer_id: started.writer.clone(),
+                        started_at: at,
+                        changed_at: at,
+                    });
+                }
+                Event::CommentaryTitleChanged(changed) => {
+                    if let Some(row) = row.as_mut() {
+                        row.title.clone_from(&changed.title);
+                    }
+                }
+                // As projecting counts them: a comment added or edited, the latest moment kept.
+                Event::CommentaryCommentAdded(added) => {
+                    if let Some(row) = row.as_mut() {
+                        row.changed_at = row.changed_at.max(millis_of(&added.occurred_at)?);
+                    }
+                }
+                Event::CommentaryCommentEdited(edited) => {
+                    if let Some(row) = row.as_mut() {
+                        row.changed_at = row.changed_at.max(millis_of(&edited.occurred_at)?);
+                    }
+                }
+                _ => {}
+            }
+            // A comment's row is its own, so it can be written as its event comes.
+            self.project_comment(stream, event).await?;
+        }
+        let Some(row) = row else { return Ok(()) };
+        // Never later than now, as projecting keeps them.
+        sqlx::query(
+            "insert into commentaries_by_tournament
+                    (commentary_id, tournament_id, title, slug, writer_id, started_at, changed_at)
+             values ($1, $2, $3, $4, $5,
+                     least(to_timestamp($6 / 1000.0), now()),
+                     least(to_timestamp($7 / 1000.0), now()))",
+        )
+        .bind(stream)
+        .bind(&row.tournament_id)
+        .bind(&row.title)
+        .bind(&row.slug)
+        .bind(&row.writer_id)
+        .bind(row.started_at)
+        .bind(row.changed_at)
+        .execute(self.unit_of_work.connection()?.get())
+        .await?;
+        Ok(())
     }
 
     // A comment kept as its events say, in the place it was first kept in, its moments never later

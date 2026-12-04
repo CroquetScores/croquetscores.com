@@ -35,10 +35,17 @@ pub struct Commentaries {
     now: Option<String>,
     // The tournaments the scenario has named, by name.
     tournaments: Vec<(String, TournamentId)>,
-    // Every commentary started, and its events, in the order they were started.
+    // Every commentary started, and its events, in the order they were started. A step names the
+    // latest started with a title, as a commentary started again with a title another gave up is
+    // the one that has it.
     started: Vec<(String, CommentaryId, Vec<Event>)>,
     // Every comment added, by what it first said.
     comments: Vec<(String, CommentId)>,
+    // Whether a rebuild takes the commentaries' streams the latest started first.
+    latest_first: bool,
+    // What the last rebuild failed with, kept for the step that asks, since a scenario can be
+    // about whether it failed.
+    rebuild_failed: Option<String>,
     // What the last looking for answered.
     found: Vec<CommentaryListed>,
     taken: Option<CommentariesTaken>,
@@ -53,6 +60,7 @@ impl std::fmt::Debug for Commentaries {
             .field("found", &self.found)
             .field("taken", &self.taken)
             .field("read", &self.read)
+            .field("rebuild_failed", &self.rebuild_failed)
             .finish_non_exhaustive()
     }
 }
@@ -85,6 +93,12 @@ impl Commentaries {
         id
     }
 
+    // Nothing is asked of a read model whose rebuild failed, since what it answers would be what
+    // was there before, and a scenario would pass on it.
+    fn assert_not_failed_rebuild(&self) {
+        assert_eq!(self.rebuild_failed, None, "The rebuild failed.");
+    }
+
     async fn project(&mut self, stream: String, first: u64, events: Vec<Event>) {
         let standing = self.standing().await;
         let read_model = Arc::clone(&standing.read_model);
@@ -97,6 +111,14 @@ impl Commentaries {
 }
 
 impl Commentaries {
+    // Where in `started` the commentary a step names by `title` is.
+    fn started_called(&self, title: &str) -> usize {
+        self.started
+            .iter()
+            .rposition(|(started, _, _)| started == title)
+            .unwrap_or_else(|| panic!("No commentary was started called {title}."))
+    }
+
     fn comment_said(&self, text: &str) -> CommentId {
         self.comments
             .iter()
@@ -106,20 +128,19 @@ impl Commentaries {
     }
 
     // Appends an event of `name` to the commentary started with `title`, at the scenario's moment,
-    // as its writer.
-    async fn append_to(&mut self, title: &str, name: &str, more: serde_json::Value) {
+    // as its writer, and projects it. Where it is not `kept`, it is projected and left out of the
+    // stream, as if the read model held what no stream does.
+    async fn append_to(&mut self, title: &str, name: &str, more: serde_json::Value, kept: bool) {
         let mut data = json!({"createdBy": WRITER, "occurredAt": self.moment()});
         data.as_object_mut()
             .expect("an object")
             .extend(more.as_object().expect("an object").clone());
         let event = Event::from_stored(name, &data).expect("an event");
-        let at = self
-            .started
-            .iter()
-            .position(|(started, _, _)| started == title)
-            .unwrap_or_else(|| panic!("No commentary was started called {title}."));
+        let at = self.started_called(title);
         let (_, id, events) = &mut self.started[at];
-        events.push(event.clone());
+        if kept {
+            events.push(event.clone());
+        }
         let (stream, first) = (
             id.value().to_owned(),
             u64::try_from(events.len()).expect("a count"),
@@ -142,22 +163,53 @@ fn the_moment(world: &mut Commentaries, moment: String) {
 
 #[given(expr = "the commentary {string} is started on the tournament {string}")]
 async fn started(world: &mut Commentaries, title: String, name: String) {
-    let tournament = world.tournament_called(&name);
-    let event = Event::from_stored(
-        "commentary-started",
-        &json!({
-            "createdBy": WRITER,
-            "occurredAt": world.moment(),
-            "tournamentId": tournament.value(),
-            "title": title,
-            "slug": slug_of(&title),
-            "writer": WRITER,
-        }),
-    )
-    .expect("an event");
-    let id = CommentaryId::mint();
-    world.started.push((title, id.clone(), vec![event.clone()]));
-    world.project(id.value().to_owned(), 1, vec![event]).await;
+    let slug = slug_of(&title);
+    world.start(title, &name, slug, true).await;
+}
+
+// A second commentary with a title another had, found at a slug of its own, since the first keeps
+// the slug it was found at when its title changes.
+#[given(
+    expr = "the commentary {string} is started again on the tournament {string}, found at {string}"
+)]
+async fn started_again(world: &mut Commentaries, title: String, name: String, slug: String) {
+    world.start(title, &name, slug, true).await;
+}
+
+// What a read model can hold that no stream does, as one left over from before, which a rebuild
+// must not keep.
+#[given(
+    expr = "the read model holds the commentary {string} on the tournament {string} that no stream has"
+)]
+async fn held_by_no_stream(world: &mut Commentaries, title: String, name: String) {
+    let slug = slug_of(&title);
+    world.start(title, &name, slug, false).await;
+}
+
+impl Commentaries {
+    // Starts the commentary `title` on the tournament `name`, found at `slug`; steps after it name it
+    // by `title`. Where it is not `kept`, it is projected and in no stream, as if the read model
+    // held what no stream does.
+    async fn start(&mut self, title: String, name: &str, slug: String, kept: bool) {
+        let tournament = self.tournament_called(name);
+        let event = Event::from_stored(
+            "commentary-started",
+            &json!({
+                "createdBy": WRITER,
+                "occurredAt": self.moment(),
+                "tournamentId": tournament.value(),
+                "title": title,
+                "slug": slug,
+                "writer": WRITER,
+            }),
+        )
+        .expect("an event");
+        let id = CommentaryId::mint();
+        if kept {
+            self.started.push((title, id.clone(), vec![event.clone()]));
+        }
+        self.project(id.value().to_owned(), 1, vec![event]).await;
+    }
 }
 
 // Named by the title it was started with, as a scenario goes on naming it.
@@ -172,11 +224,7 @@ async fn title_changed(world: &mut Commentaries, title: String, to: String) {
         }),
     )
     .expect("an event");
-    let at = world
-        .started
-        .iter()
-        .position(|(started, _, _)| *started == title)
-        .unwrap_or_else(|| panic!("No commentary was started called {title}."));
+    let at = world.started_called(&title);
     let (_, id, events) = &mut world.started[at];
     events.push(event.clone());
     let (stream, first) = (
@@ -193,7 +241,7 @@ async fn comment_added(world: &mut Commentaries, text: String, title: String) {
     world.comments.push((text.clone(), id.clone()));
     let data = json!({"commentId": id.value(), "text": text});
     world
-        .append_to(&title, "commentary-comment-added", data)
+        .append_to(&title, "commentary-comment-added", data, true)
         .await;
 }
 
@@ -204,7 +252,19 @@ async fn comment_added_with_the_same_id(world: &mut Commentaries, text: String, 
     let id = world.comment_said(&text);
     let data = json!({"commentId": id.value(), "text": text});
     world
-        .append_to(&title, "commentary-comment-added", data)
+        .append_to(&title, "commentary-comment-added", data, true)
+        .await;
+}
+
+// What a read model can hold of a commentary that its stream does not, which a rebuild must not
+// keep.
+#[given(expr = "the read model holds the comment {string} in {string} that its stream does not")]
+async fn comment_held_by_no_stream(world: &mut Commentaries, text: String, title: String) {
+    let id = CommentId::mint();
+    world.comments.push((text.clone(), id.clone()));
+    let data = json!({"commentId": id.value(), "text": text});
+    world
+        .append_to(&title, "commentary-comment-added", data, false)
         .await;
 }
 
@@ -213,7 +273,7 @@ async fn comment_edited(world: &mut Commentaries, text: String, title: String, t
     let id = world.comment_said(&text);
     let data = json!({"commentId": id.value(), "text": to});
     world
-        .append_to(&title, "commentary-comment-edited", data)
+        .append_to(&title, "commentary-comment-edited", data, true)
         .await;
 }
 
@@ -222,7 +282,7 @@ async fn comment_deleted(world: &mut Commentaries, text: String, title: String) 
     let id = world.comment_said(&text);
     let data = json!({"commentId": id.value()});
     world
-        .append_to(&title, "commentary-comment-deleted", data)
+        .append_to(&title, "commentary-comment-deleted", data, true)
         .await;
 }
 
@@ -233,10 +293,47 @@ async fn projected_again(world: &mut Commentaries) {
     }
 }
 
+#[given(expr = "the commentaries' streams are to be rebuilt the latest started first")]
+fn latest_first(world: &mut Commentaries) {
+    world.latest_first = true;
+}
+
+// Emptied, then each stream in turn, as rebuilding the read models does, in one transaction.
+#[when(expr = "the read model is rebuilt from the events")]
+async fn rebuilt(world: &mut Commentaries) {
+    let mut streams: Vec<(CommentaryId, Vec<Event>)> = world
+        .started
+        .iter()
+        .map(|(_, id, events)| (id.clone(), events.clone()))
+        .collect();
+    if world.latest_first {
+        streams.reverse();
+    }
+    let standing = world.standing().await;
+    let read_model = Arc::clone(&standing.read_model);
+    let outcome = standing
+        .unit_of_work
+        .in_transaction(|| async {
+            read_model.clear().await?;
+            for (id, events) in &streams {
+                read_model.rebuild_from_stream(id.value(), events).await?;
+            }
+            Ok(())
+        })
+        .await;
+    world.rebuild_failed = outcome.err().map(|failure| failure.to_string());
+}
+
+#[then(expr = "it is rebuilt without failing")]
+fn rebuilt_without_failing(world: &mut Commentaries) {
+    world.assert_not_failed_rebuild();
+}
+
 // What it answers -------------------------------------------------------------------------------
 
 #[when(expr = "the commentaries of {string} are looked for")]
 async fn looked_for(world: &mut Commentaries, name: String) {
+    world.assert_not_failed_rebuild();
     let tournament = world.tournament_called(&name);
     let standing = world.standing().await;
     let read_model = Arc::clone(&standing.read_model);
@@ -257,17 +354,13 @@ async fn taken_looked_for(world: &mut Commentaries, name: String) {
     expr = "the titles and slugs taken by the commentaries of {string} other than {string} are looked for"
 )]
 async fn taken_looked_for_by(world: &mut Commentaries, name: String, title: String) {
-    let asking = world
-        .started
-        .iter()
-        .find(|(started, _, _)| *started == title)
-        .map(|(_, id, _)| id.clone())
-        .unwrap_or_else(|| panic!("No commentary was started called {title}."));
+    let asking = world.started[world.started_called(&title)].1.clone();
     world.look_for_taken(&name, Some(asking)).await;
 }
 
 impl Commentaries {
     async fn look_for_taken(&mut self, name: &str, except: Option<CommentaryId>) {
+        self.assert_not_failed_rebuild();
         let tournament = self.tournament_called(name);
         let standing = self.standing().await;
         let read_model = Arc::clone(&standing.read_model);
@@ -397,6 +490,7 @@ fn nothing_taken(world: &mut Commentaries) {
 
 #[when(expr = "the commentary of {string} at {string} is read")]
 async fn read(world: &mut Commentaries, name: String, slug: String) {
+    world.assert_not_failed_rebuild();
     let tournament = world.tournament_called(&name);
     let standing = world.standing().await;
     let read_model = Arc::clone(&standing.read_model);
@@ -460,11 +554,7 @@ fn read_written_by(world: &mut Commentaries, writer: String) {
 
 #[then(expr = "the commentary read is the one started as {string}")]
 fn read_is_started(world: &mut Commentaries, title: String) {
-    let (_, id, _) = world
-        .started
-        .iter()
-        .find(|(started, _, _)| *started == title)
-        .unwrap_or_else(|| panic!("No commentary was started called {title}."));
+    let (_, id, _) = &world.started[world.started_called(&title)];
     assert_eq!(the_read(world).id, id.value());
 }
 
