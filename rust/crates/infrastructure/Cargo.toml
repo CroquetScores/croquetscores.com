@@ -765,6 +765,16 @@ path = "../../../specs/rust/infrastructure/database_access_cli.steps.rs"
 harness = false
 
 [[test]]
+name = "rebuild_read_models_cli"
+path = "../../../specs/rust/infrastructure/rebuild_read_models_cli.steps.rs"
+harness = false
+
+[[test]]
+name = "rebuild_read_models"
+path = "../../../specs/rust/infrastructure/rebuild_read_models.steps.rs"
+harness = false
+
+[[test]]
 name = "summarise_log_cli"
 path = "../../../specs/rust/infrastructure/summarise_log_cli.steps.rs"
 harness = false
