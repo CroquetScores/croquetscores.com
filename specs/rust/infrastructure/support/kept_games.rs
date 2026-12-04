@@ -347,6 +347,27 @@ async fn competition_made(
         .await;
 }
 
+// A block of one round, each match the best of 1, added at `moment`, where when it was added is
+// what a scenario is about.
+#[given(expr = "a block named {string} is made in {string} at {string}")]
+async fn block_made_at(
+    world: &mut HeldTournaments,
+    name: String,
+    tournament: String,
+    moment: String,
+) {
+    let at = ReadOnlyDate::from_millis(millis_of(&moment)).expect("a moment");
+    let id = world.competition_remembered(&name, &tournament);
+    world
+        .done_to_at(&tournament, at, |each, by, at| {
+            let called = CompetitionName::from(&name).expect("a name");
+            let one = BestOf::from(1.0).expect("a best of");
+            let rounds = Rounds::from(1.0).expect("rounds");
+            each.add_block(&id, &called, one, rounds, None, None, by, at)
+        })
+        .await;
+}
+
 #[given(expr = "the player {string} is made in {string}")]
 async fn player_made(world: &mut HeldTournaments, name: String, tournament: String) {
     let id = TournamentPlayerId::mint();
@@ -422,6 +443,45 @@ async fn player_changed(
                 "withdrawn" => each.withdraw_player(&id, with.told, with.by, with.at),
                 _ => each.remove_player(&id, with.told, with.by, with.at),
             }
+        })
+        .await;
+}
+
+// At `moment`, where when it was done is what a scenario is about.
+#[given(expr = "the player {string} in {string} of {string} is withdrawn at {string}")]
+#[when(expr = "the player {string} in {string} of {string} is withdrawn at {string}")]
+async fn player_withdrawn_at(
+    world: &mut HeldTournaments,
+    player: String,
+    competition: String,
+    tournament: String,
+    moment: String,
+) {
+    let at = ReadOnlyDate::from_millis(millis_of(&moment)).expect("a moment");
+    let id = world.the_entry(&player, &competition, &tournament);
+    world
+        .done_to_competition_at(&competition, &tournament, at, |each, with| {
+            each.withdraw_player(&id, with.told, with.by, with.at)
+        })
+        .await;
+}
+
+// At `moment`, where when it was done is what a scenario is about. Said to have played no games,
+// whatever games they have played: whether they have is not the tournament's to know, and a player
+// who has is refused, which is not what these scenarios are about.
+#[given(expr = "the player {string} of {string} is archived at {string}")]
+#[when(expr = "the player {string} of {string} is archived at {string}")]
+async fn player_archived_at(
+    world: &mut HeldTournaments,
+    player: String,
+    tournament: String,
+    moment: String,
+) {
+    let at = ReadOnlyDate::from_millis(millis_of(&moment)).expect("a moment");
+    let id = found(&world.games.players, &format!("{player} of {tournament}")).clone();
+    world
+        .done_to_at(&tournament, at, |each, by, at| {
+            each.archive_player(&id, false, by, at)
         })
         .await;
 }

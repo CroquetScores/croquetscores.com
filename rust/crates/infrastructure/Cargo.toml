@@ -100,6 +100,11 @@ path = "../../../specs/rust/infrastructure/tournaments_by_website.steps.rs"
 harness = false
 
 [[test]]
+name = "tournament_read_models_changed_at"
+path = "../../../specs/rust/infrastructure/tournament_read_models_changed_at.steps.rs"
+harness = false
+
+[[test]]
 name = "postgres_world_ranking_players"
 path = "../../../specs/rust/infrastructure/postgres_world_ranking_players.steps.rs"
 harness = false
