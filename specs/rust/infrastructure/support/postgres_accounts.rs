@@ -188,6 +188,9 @@ use croquetscores_application::operations::tournaments::managers_of_tournament::
 use croquetscores_application::operations::tournaments::move_competition::{
     MoveCompetitionHandler, MoveCompetitionValidator,
 };
+use croquetscores_application::operations::tournaments::move_player::{
+    MovePlayerHandler, MovePlayerValidator,
+};
 use croquetscores_application::operations::tournaments::move_team::{
     MoveTeamHandler, MoveTeamValidator,
 };
@@ -1522,6 +1525,12 @@ async fn the_applications_tournaments(world: &mut Accounts) {
         ))
         .expect("registered");
     mediator
+        .handle_command(MovePlayerHandler::new(
+            Arc::clone(&with.tournaments),
+            Arc::clone(&with.accounts),
+        ))
+        .expect("registered");
+    mediator
         .handle_command(UpdatePlayerHandler::new(
             Arc::clone(&with.tournaments),
             Arc::clone(&with.accounts),
@@ -2181,6 +2190,9 @@ async fn the_applications_tournaments(world: &mut Accounts) {
         .expect("registered");
     validating
         .register_command(AddPairValidator)
+        .expect("registered");
+    validating
+        .register_command(MovePlayerValidator)
         .expect("registered");
     validating
         .register_command(UpdatePlayerValidator)
