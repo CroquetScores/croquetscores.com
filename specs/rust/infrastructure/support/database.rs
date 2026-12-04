@@ -150,19 +150,27 @@ pub struct ScenarioDatabase {
 
 impl ScenarioDatabase {
     pub async fn create() -> Self {
-        let template = template().await;
+        Self::made_from(Some(template().await)).await
+    }
+
+    /// A database with no tables in it, for what is said of the migrations themselves.
+    pub async fn create_empty() -> Self {
+        Self::made_from(None).await
+    }
+
+    async fn made_from(template: Option<&str>) -> Self {
         let name = format!(
             "{PREFIX}{}_{}",
             std::process::id(),
             MADE.fetch_add(1, Ordering::Relaxed)
         );
+        let copied =
+            template.map_or_else(String::new, |template| format!(" template \"{template}\""));
         let mut maintenance = connect(&server_url()).await;
-        sqlx::raw_sql(AssertSqlSafe(format!(
-            "create database \"{name}\" template \"{template}\""
-        )))
-        .execute(&mut maintenance)
-        .await
-        .expect("the scenario's database");
+        sqlx::raw_sql(AssertSqlSafe(format!("create database \"{name}\"{copied}")))
+            .execute(&mut maintenance)
+            .await
+            .expect("the scenario's database");
         // Two, since a request holds one for its transaction and a scenario looks at the result
         // from another.
         // Lazy, so that no connection is opened before a scenario has said how the database is set:
