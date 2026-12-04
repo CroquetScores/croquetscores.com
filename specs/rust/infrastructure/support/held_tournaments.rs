@@ -599,7 +599,6 @@ impl HeldTournaments {
     }
 
     // The competition `name` as it was added to the tournament then called `tournament`.
-    #[allow(dead_code)]
     pub fn the_competition_added(&self, name: &str, tournament: &str) -> &CompetitionMade {
         self.competitions_made
             .iter()
@@ -630,6 +629,20 @@ impl HeldTournaments {
 #[given(expr = "the tournaments read model")]
 async fn the_read_model(world: &mut HeldTournaments) {
     world.standing().await;
+}
+
+// Said again whole, with its new name, by the update of its own kind.
+#[given(expr = "the competition {string} of {string} is renamed {string} at {string}")]
+async fn competition_renamed_at(
+    world: &mut HeldTournaments,
+    name: String,
+    called: String,
+    renamed: String,
+    at: String,
+) {
+    world
+        .competition_updated(&called, &name, &at, |now| now["name"] = json!(renamed))
+        .await;
 }
 
 // What a tournament is to be -------------------------------------------------------------------
@@ -1318,8 +1331,8 @@ fn held_archived_at_no_moment(world: &mut HeldTournaments, name: String) {
     assert_eq!(world.held(&name).archived_at, None);
 }
 
-// Read from the table itself rather than from what was last read back, since a competition's and
-// a game's are read the same way and no question the read model answers is about any of them.
+// Read from the table, since the read models of a website's tournaments answer no question about
+// when a row changed, and a competition's and a game's are read the same way.
 #[then(expr = "the tournament {string} is held as last changed at {string}")]
 async fn held_last_changed_at(world: &mut HeldTournaments, name: String, moment: String) {
     let (_, id, _) = world
@@ -1332,9 +1345,14 @@ async fn held_last_changed_at(world: &mut HeldTournaments, name: String, moment:
     assert_eq!(held, millis_of(&moment));
 }
 
-// A moment as a scenario writes it, to the second, in milliseconds.
+// A moment as a scenario writes it, to the second or to the millisecond, in milliseconds.
 pub fn millis_of(moment: &str) -> i64 {
-    ReadOnlyDate::from_iso_string(&moment.replace('Z', ".000Z"))
+    let written = if moment.contains('.') {
+        moment.to_owned()
+    } else {
+        moment.replace('Z', ".000Z")
+    };
+    ReadOnlyDate::from_iso_string(&written)
         .expect("a moment")
         .to_millis()
 }

@@ -23,8 +23,9 @@ Feature: The tournaments of every website, asked across the sites
   way on a day or starting after it (`upcoming_tournaments.feature`), so the
   read model answers them too. It lists the tournaments a game has been added
   to lately as well (`recent_results.feature`): they are asked of it here only
-  to say what projecting a game again or rebuilding leaves, and which are
-  found comes with its own rules.
+  to say what projecting a game again or rebuilding leaves. Which tournaments
+  are found as played lately is not asked here yet: those rules come with a
+  change of their own.
 
   The tournaments are held once for every list of them
   (`tournaments.feature`), and are put together when asked.
@@ -44,7 +45,7 @@ Feature: The tournaments of every website, asked across the sites
   is for the sport "ac", is played in the region "vic" of the country "au".
 
   Background:
-    Given the tournaments read model
+    Given the tournaments by website read model
 
   Rule: Every website's tournaments can be listed with their sport
 
@@ -662,6 +663,13 @@ Feature: The tournaments of every website, asked across the sites
       And a game is added to "Block A" of "Spring Open" at "2026-09-30T10:00:00Z"
       And "Spring Open" is renamed "Autumn Open" at "2026-10-05T10:00:00Z"
       Then the game added to "Block A" of "Spring Open" at "2026-09-30T10:00:00Z" is held as last changed at "2026-09-30T10:00:00Z"
+
+    Scenario: A competition changed by its tournament is held as last changed when it was changed
+      Given a tournament "Spring Open" to start on "2026-09-28"
+      And "Spring Open" is created by the account for "organiser@example.com"
+      And the block "Block A" is added to "Spring Open"
+      And the competition "Block A" of "Spring Open" is renamed "Block Z" at "2026-10-05T10:00:00.000Z"
+      Then the competition "Block A" of "Spring Open" is held as last changed at "2026-10-05T10:00:00Z"
 
   Rule: Projecting the same events again changes nothing
 

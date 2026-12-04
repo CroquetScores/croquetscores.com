@@ -599,7 +599,8 @@ impl HeldTournaments {
 
 // Between two players made for the game and entered in the competition when it is added, so that
 // no game is ever refused for a match already decided. Who won, and by how much, is not what these
-// scenarios are about.
+// scenarios are about. The players are entered at the usual moment and only the game at `at`, so
+// that the game is what says when the competition last changed.
 #[given(expr = "a game is added to {string} of {string} at {string}")]
 async fn a_game_added_at(
     world: &mut HeldTournaments,

@@ -10,8 +10,16 @@ mod held_tournaments;
 #[path = "support/kept_games.rs"]
 mod kept_games;
 
-use cucumber::World;
+use cucumber::{World, given};
 use held_tournaments::HeldTournaments;
+
+// The read model asked, with the games of each competition kept beside it, since which tournaments
+// were played lately is asked of them.
+#[given(expr = "the tournaments by website read model")]
+async fn the_read_model(world: &mut HeldTournaments) {
+    world.games.keeping = true;
+    world.standing().await;
+}
 
 #[tokio::main]
 async fn main() {
@@ -22,13 +30,6 @@ async fn main() {
     let writer = HeldTournaments::cucumber()
         .fail_on_skipped()
         .max_concurrent_scenarios(4)
-        // The games of each competition are kept in every scenario, since which tournaments were
-        // played lately is asked of them, and the feature names only the read model asked.
-        .before(|_, _, _, world| {
-            Box::pin(async move {
-                world.games.keeping = true;
-            })
-        })
         .after(|_, _, _, _, world| {
             Box::pin(async move {
                 if let Some(database) = world

@@ -119,20 +119,6 @@ async fn has_a_competition(
     world.competition_added(&called, &name, &kind, true).await;
 }
 
-// Said again whole, with its new name, by the update of its own kind.
-#[given(expr = "the competition {string} of {string} is renamed {string} at {string}")]
-async fn competition_renamed_at(
-    world: &mut HeldTournaments,
-    name: String,
-    called: String,
-    renamed: String,
-    at: String,
-) {
-    world
-        .competition_updated(&called, &name, &at, |now| now["name"] = json!(renamed))
-        .await;
-}
-
 #[given(expr = "{string} has its competition {string} archived as {string}")]
 async fn competition_archived_as(
     world: &mut HeldTournaments,
