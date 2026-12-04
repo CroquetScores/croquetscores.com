@@ -113,6 +113,11 @@ pub struct CompetitionInUse {
     pub first_team: Option<String>,
     /// A test's second team, the same way.
     pub second_team: Option<String>,
+    /// What each of a test's matches is the best of, as its teams are stood by it, and nothing for
+    /// any other competition.
+    pub best_of: Option<u32>,
+    /// How many matches a test is expected to have, and nothing for any other competition.
+    pub expected_matches: Option<u32>,
 }
 
 /// A competition as its own page knows it, and as it is played.

@@ -95,6 +95,15 @@ type CompetitionPageRow = (
     bool,
 );
 
+type CompetitionInUseRow = (
+    String,
+    String,
+    Option<String>,
+    Option<String>,
+    Option<i32>,
+    Option<i32>,
+);
+
 type EntryPageRow = (
     String,
     String,
@@ -284,8 +293,9 @@ impl Asked for TournamentPages {
         tournament: &str,
     ) -> Result<Vec<CompetitionInUse>, Failure> {
         let mut connection = self.unit_of_work.connection()?;
-        let found: Vec<(String, String, Option<String>, Option<String>)> = sqlx::query_as(
-            "select competition_id, kind, first_team_id, second_team_id
+        let found: Vec<CompetitionInUseRow> = sqlx::query_as(
+            "select competition_id, kind, first_team_id, second_team_id, best_of,
+                    expected_matches
                from competitions
               where tournament_id = $1 and not archived and kind is not null
               order by position",
@@ -293,15 +303,25 @@ impl Asked for TournamentPages {
         .bind(tournament)
         .fetch_all(&mut *connection.get())
         .await?;
-        Ok(found
+        let whole = |count: Option<i32>| count.map(u32::try_from).transpose();
+        found
             .into_iter()
-            .map(|(id, kind, first_team, second_team)| CompetitionInUse {
-                id,
-                kind,
-                first_team,
-                second_team,
-            })
-            .collect())
+            .map(
+                |(id, kind, first_team, second_team, best_of, expected_matches)| {
+                    // Only a test's teams are stood by these, and a block's best-of is its
+                    // page's to say.
+                    let test = kind == "test";
+                    Ok(CompetitionInUse {
+                        id,
+                        kind,
+                        first_team,
+                        second_team,
+                        best_of: if test { whole(best_of)? } else { None },
+                        expected_matches: if test { whole(expected_matches)? } else { None },
+                    })
+                },
+            )
+            .collect()
     }
 
     async fn competition(

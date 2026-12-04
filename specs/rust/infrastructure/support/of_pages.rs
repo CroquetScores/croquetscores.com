@@ -310,6 +310,24 @@ fn competition_in_use_has_no_teams(world: &mut HeldTournaments, name: String) {
     assert_eq!((found.first_team, found.second_team), (None, None));
 }
 
+#[then(expr = "the competition in use {string} is expected to have {int} matches")]
+fn competition_in_use_expected(world: &mut HeldTournaments, name: String, matches: u32) {
+    assert_eq!(
+        world.the_competition_in_use(&name).expected_matches,
+        Some(matches)
+    );
+}
+
+#[then(expr = "the competition in use {string} has matches the best of {int}")]
+fn competition_in_use_best_of(world: &mut HeldTournaments, name: String, games: u32) {
+    assert_eq!(world.the_competition_in_use(&name).best_of, Some(games));
+}
+
+#[then(expr = "the competition in use {string} has no best-of of a test")]
+fn competition_in_use_no_best_of(world: &mut HeldTournaments, name: String) {
+    assert_eq!(world.the_competition_in_use(&name).best_of, None);
+}
+
 // Each team by the id the tournament keeps it by, found by the name it was added with.
 #[then(
     expr = "the competition in use {string} is between the teams {string} and {string} of {string}"
