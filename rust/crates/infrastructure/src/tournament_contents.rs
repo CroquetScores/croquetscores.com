@@ -647,7 +647,7 @@ impl TournamentContents {
     // What a competition is played as: the most hoops a game is played to, and Advantage Golf
     // Croquet, which every competition says; what each match is the best of, which a block and a
     // test say, as the TypeScript keeps it; a block's rounds and tie break, which its placings are
-    // worked out by; and how many matches a test is expected to have.
+    // worked out by; a knockout's draw; and how many matches a test is expected to have.
     async fn project_rules(&self, event: &Event) -> Result<(), Failure> {
         let (rules, best_of) = match event {
             Event::BlockAdded(added) => {
@@ -674,22 +674,40 @@ impl TournamentContents {
                     Some(&updated.best_of),
                 )
             }
-            Event::KnockoutAdded(added) => (
-                Rules {
-                    competition: &added.competition_id,
-                    maximum_hoops: &added.maximum_hoops,
-                    advantage: added.advantage,
-                },
-                None,
-            ),
-            Event::KnockoutUpdated(updated) => (
-                Rules {
-                    competition: &updated.competition_id,
-                    maximum_hoops: &updated.maximum_hoops,
-                    advantage: updated.advantage,
-                },
-                None,
-            ),
+            Event::KnockoutAdded(added) => {
+                self.draw_kept(
+                    &added.competition_id,
+                    &added.places,
+                    &added.rounds,
+                    Some(added.losers_of_competition_id.is_some()),
+                )
+                .await?;
+                (
+                    Rules {
+                        competition: &added.competition_id,
+                        maximum_hoops: &added.maximum_hoops,
+                        advantage: added.advantage,
+                    },
+                    None,
+                )
+            }
+            Event::KnockoutUpdated(updated) => {
+                self.draw_kept(
+                    &updated.competition_id,
+                    &updated.places,
+                    &updated.rounds,
+                    None,
+                )
+                .await?;
+                (
+                    Rules {
+                        competition: &updated.competition_id,
+                        maximum_hoops: &updated.maximum_hoops,
+                        advantage: updated.advantage,
+                    },
+                    None,
+                )
+            }
             Event::SwissAdded(added) => (
                 Rules {
                     competition: &added.competition_id,
@@ -768,6 +786,35 @@ impl TournamentContents {
             .bind(competition)
             .bind(count(rounds)?)
             .bind(tie_break),
+        )
+        .await
+    }
+
+    // A knockout's draw, which its matches are played out against: its places and what each round
+    // is the best of, and, when it is added, whether its places are filled by order, as a losers
+    // knockout's are, which an update does not change.
+    async fn draw_kept(
+        &self,
+        competition: &str,
+        places: &Number,
+        rounds: &[Number],
+        placed_by_order: Option<bool>,
+    ) -> Result<(), Failure> {
+        let rounds = rounds
+            .iter()
+            .map(count)
+            .collect::<Result<Vec<i32>, Failure>>()?;
+        self.competition_written(
+            sqlx::query(
+                "update competitions
+                    set draw_places = $2, draw_rounds = $3,
+                        placed_by_order = coalesce($4, placed_by_order)
+                  where competition_id = $1",
+            )
+            .bind(competition)
+            .bind(count(places)?)
+            .bind(rounds)
+            .bind(placed_by_order),
         )
         .await
     }
