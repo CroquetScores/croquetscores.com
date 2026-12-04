@@ -96,24 +96,7 @@ impl Accounts {
                 .await
                 .len();
         }
-        let text = |typed: &str| Some(typed.to_owned());
-        let hoops = |typed: &str| Some(Typed::Text(typed.to_owned()));
-        let scores = match typing {
-            Typing::Scores(winner, loser) => ScoresAsked {
-                winner_score: text(winner),
-                loser_score: text(loser),
-                ..ScoresAsked::default()
-            },
-            Typing::Advantage([winner_hoops, winner_target, loser_hoops, loser_target]) => {
-                ScoresAsked {
-                    winner_hoops: hoops(winner_hoops),
-                    winner_target: hoops(winner_target),
-                    loser_hoops: hoops(loser_hoops),
-                    loser_target: hoops(loser_target),
-                    ..ScoresAsked::default()
-                }
-            }
-        };
+        let scores = scores_typed(typing);
         let mut game = GameRequest {
             winner: Some(winner),
             loser: Some(loser),
@@ -130,7 +113,7 @@ impl Accounts {
 
     // The game in use in the competition `competition` in which `winner` beat `loser`, as it is
     // kept.
-    async fn game_kept(&self, competition: &str, winner: &str, loser: &str) -> Game {
+    pub(crate) async fn game_kept(&self, competition: &str, winner: &str, loser: &str) -> Game {
         let winner_id = self.game_player_called(competition, winner).await;
         let loser_id = self.game_player_called(competition, loser).await;
         self.competition_as_kept(competition)
@@ -143,7 +126,7 @@ impl Accounts {
     }
 
     // Both ways a scenario says a game's scores are read alike, since what is kept is the same.
-    async fn game_kept_scored(
+    pub(crate) async fn game_kept_scored(
         &self,
         competition: &str,
         winner: &str,
@@ -162,6 +145,28 @@ impl Accounts {
     }
 }
 
+// What a scenario typed, as a request for a game says it.
+pub(crate) fn scores_typed(typing: Typing<'_>) -> ScoresAsked {
+    let text = |typed: &str| Some(typed.to_owned());
+    let hoops = |typed: &str| Some(Typed::Text(typed.to_owned()));
+    match typing {
+        Typing::Scores(winner, loser) => ScoresAsked {
+            winner_score: text(winner),
+            loser_score: text(loser),
+            ..ScoresAsked::default()
+        },
+        Typing::Advantage([winner_hoops, winner_target, loser_hoops, loser_target]) => {
+            ScoresAsked {
+                winner_hoops: hoops(winner_hoops),
+                winner_target: hoops(winner_target),
+                loser_hoops: hoops(loser_hoops),
+                loser_target: hoops(loser_target),
+                ..ScoresAsked::default()
+            }
+        }
+    }
+}
+
 // The field a part of a game is read from, by the words a scenario says it in.
 fn field_of(part: &str) -> &'static str {
     match part {
@@ -177,7 +182,7 @@ fn field_of(part: &str) -> &'static str {
     }
 }
 
-fn leave_out(game: &mut GameRequest, part: &str) {
+pub(crate) fn leave_out(game: &mut GameRequest, part: &str) {
     let scores = &mut game.scores;
     match field_of(part) {
         "winner" => game.winner = None,
@@ -222,6 +227,34 @@ async fn has_added(
             &competition,
             (Side::Named(&winner), Side::Named(&loser)),
             Typing::Scores(&winner_score, &loser_score),
+        )
+        .await;
+    assert_eq!(world.failure, None, "Adding the game was refused.");
+}
+
+// Not refused, as adding a game by its scores is not.
+#[given(
+    regex = r#"^"([^"]*)" has added the Advantage game of "([^"]*)" beating "([^"]*)" (\S+) of (\S+) to (\S+) of (\S+) in "([^"]*)"$"#
+)]
+#[allow(clippy::too_many_arguments)]
+async fn has_added_advantage(
+    world: &mut Accounts,
+    address: String,
+    winner: String,
+    loser: String,
+    winner_hoops: String,
+    winner_target: String,
+    loser_hoops: String,
+    loser_target: String,
+    competition: String,
+) {
+    let account = world.account_id_for(&address);
+    world
+        .add_the_game(
+            account.value(),
+            &competition,
+            (Side::Named(&winner), Side::Named(&loser)),
+            Typing::Advantage([&winner_hoops, &winner_target, &loser_hoops, &loser_target]),
         )
         .await;
     assert_eq!(world.failure, None, "Adding the game was refused.");

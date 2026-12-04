@@ -4,6 +4,7 @@ pub mod add_game;
 pub mod advantage_scores;
 pub mod change_carry_forward;
 pub mod competition_operations;
+pub mod correct_game;
 pub mod enter_player;
 pub mod enter_players;
 pub mod move_competition_player;
