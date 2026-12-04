@@ -35,6 +35,11 @@ path = "../../../specs/rust/infrastructure/accounts_by_role.steps.rs"
 harness = false
 
 [[test]]
+name = "accounts_changed_at"
+path = "../../../specs/rust/infrastructure/accounts_changed_at.steps.rs"
+harness = false
+
+[[test]]
 name = "import_world_ranking_players"
 path = "../../../specs/rust/application/operations/world_rankings/import_world_ranking_players.steps.rs"
 harness = false
