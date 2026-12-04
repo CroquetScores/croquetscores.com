@@ -45,6 +45,7 @@ pub mod public_commentaries_of_tournament;
 pub mod public_commentary_of_tournament;
 pub mod public_group_of_tournament;
 pub mod public_knockout_of_tournament;
+pub mod public_manager_note_of_tournament;
 pub mod public_manager_notes_of_tournament;
 pub mod public_player_of_tournament;
 pub mod public_players_of_tournament;

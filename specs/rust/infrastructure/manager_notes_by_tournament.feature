@@ -12,10 +12,14 @@ Feature: Finding a tournament's notes without reading what they say
   its slug, when it was written and when it last changed.
 
   It holds what a note says too, written by the same projection, so that a
-  note's own page can be read of it and not of the note's stream. A list does
-  not ask for it, and nothing of the Rust port reads it back yet: reading one
-  note with its description belongs to the public pages. It is kept here all
-  the same, since a row without one is refused by those pages as not kept yet.
+  note's own page can be read of it and not of the note's stream
+  (`public_manager_note_of_tournament.feature`). A list does not ask for it:
+  only reading one note, found at its slug, does, and it answers the note's
+  id, title, slug, description, when it was written, when it was last edited
+  where it has been, and when it last changed. A deleted note is not read. A
+  row kept before descriptions were has none, and is refused as not kept yet
+  rather than read as a note that says nothing, until the read model is made
+  again.
 
   When a note last changed is when it was last edited, or when it was written
   if it never has been. An edit changes its title, what it says and when it
@@ -140,7 +144,7 @@ Feature: Finding a tournament's notes without reading what they say
       When the manager notes of "Spring Open" are looked for
       Then the first manager note found is found at "lunch-is-at-noon"
 
-  Rule: What a note says is kept with it, though nothing of the Rust port reads it back
+  Rule: What a note says is kept with it
 
     Scenario: A note is kept with what it was added saying
       Given the manager note "Lunch is at noon" is to say "In the marquee"
@@ -166,6 +170,110 @@ Feature: Finding a tournament's notes without reading what they say
       And the manager note "Lunch is at noon" is to say "In the shed"
       And the manager note "Lunch is at noon" is edited to "Lunch is at one"
       Then the description kept for the manager note "Lunch is at noon" is "In the shed"
+
+  Rule: A note is read with what it says
+
+    Background:
+      Given the manager note "Lunch is at noon" is to say "In the marquee"
+      And the manager note "Lunch is at noon" is added to the tournament "Spring Open"
+
+    Scenario: A note is read with its title
+      When the manager note of "Spring Open" at "lunch-is-at-noon" is read
+      Then the note read is "Lunch is at noon"
+
+    Scenario: A note is read with the id it was added with
+      When the manager note of "Spring Open" at "lunch-is-at-noon" is read
+      Then the note read is the one added as "Lunch is at noon"
+
+    Scenario: A note is read with its slug
+      When the manager note of "Spring Open" at "lunch-is-at-noon" is read
+      Then the note read is at "lunch-is-at-noon"
+
+    Scenario: A note is read with its description
+      When the manager note of "Spring Open" at "lunch-is-at-noon" is read
+      Then the note read says "In the marquee"
+
+    Scenario: A note is read with when it was written
+      When the manager note of "Spring Open" at "lunch-is-at-noon" is read
+      Then the note read was written at "2026-09-26T10:00:00.000Z"
+
+    Scenario: A note never edited is read as never edited
+      When the manager note of "Spring Open" at "lunch-is-at-noon" is read
+      Then the note read was never edited
+
+    Scenario: A note never edited is read as last changed when it was written
+      When the manager note of "Spring Open" at "lunch-is-at-noon" is read
+      Then the note read last changed at "2026-09-26T10:00:00.000Z"
+
+    Scenario: A note edited is read with the title it was edited to
+      Given the manager note "Lunch is at noon" is edited to "Lunch is at one"
+      When the manager note of "Spring Open" at "lunch-is-at-noon" is read
+      Then the note read is "Lunch is at one"
+
+    Scenario: A note edited is read with the description it was edited to
+      Given the moment "2026-09-26T11:00:00.000Z"
+      And the manager note "Lunch is at noon" is to say "By the pool"
+      And the manager note "Lunch is at noon" is edited to "Lunch is at one"
+      When the manager note of "Spring Open" at "lunch-is-at-noon" is read
+      Then the note read says "By the pool"
+
+    Scenario: A note edited is read with when it was edited
+      Given the moment "2026-09-26T11:00:00.000Z"
+      And the manager note "Lunch is at noon" is edited to "Lunch is at one"
+      When the manager note of "Spring Open" at "lunch-is-at-noon" is read
+      Then the note read was last edited at "2026-09-26T11:00:00.000Z"
+
+    Scenario: A note edited keeps when it was written
+      Given the moment "2026-09-26T11:00:00.000Z"
+      And the manager note "Lunch is at noon" is edited to "Lunch is at one"
+      When the manager note of "Spring Open" at "lunch-is-at-noon" is read
+      Then the note read was written at "2026-09-26T10:00:00.000Z"
+
+    Scenario: A note edited is read as last changed when it was edited
+      Given the moment "2026-09-26T11:00:00.000Z"
+      And the manager note "Lunch is at noon" is edited to "Lunch is at one"
+      When the manager note of "Spring Open" at "lunch-is-at-noon" is read
+      Then the note read last changed at "2026-09-26T11:00:00.000Z"
+
+    Scenario: A note with no description is read with none
+      Given the manager note "Tea is at four" is added to the tournament "Spring Open"
+      When the manager note of "Spring Open" at "tea-is-at-four" is read
+      Then the note read says ""
+
+    Scenario: The note at the slug asked for is read, and not another
+      Given the moment "2026-09-26T11:00:00.000Z"
+      And the manager note "Tea is at four" is added to the tournament "Spring Open"
+      When the manager note of "Spring Open" at "tea-is-at-four" is read
+      Then the note read is "Tea is at four"
+
+    Scenario: No note is read at a slug no note has
+      When the manager note of "Spring Open" at "tea" is read
+      Then no note is read
+
+    Scenario: Another tournament's note is not read at its slug
+      When the manager note of "Autumn Open" at "lunch-is-at-noon" is read
+      Then no note is read
+
+    Scenario: A deleted note is not read
+      Given the manager note "Lunch is at noon" is deleted
+      When the manager note of "Spring Open" at "lunch-is-at-noon" is read
+      Then no note is read
+
+  Rule: A note kept before descriptions were is not read
+
+    Scenario: A note kept before descriptions were is refused until the read model is made again
+      Given the manager note "Lunch is at noon" is added to the tournament "Spring Open"
+      And the note was kept before descriptions were
+      When the manager note of "Spring Open" at "lunch-is-at-noon" is read
+      Then the note is refused as not kept yet
+
+    Scenario: A note kept before descriptions were is read once the read model is made again
+      Given the manager note "Lunch is at noon" is to say "In the marquee"
+      And the manager note "Lunch is at noon" is added to the tournament "Spring Open"
+      And the note was kept before descriptions were
+      When the read model is rebuilt from the events
+      And the manager note of "Spring Open" at "lunch-is-at-noon" is read
+      Then the note read says "In the marquee"
 
   Rule: A note deleted is not found
 

@@ -6,7 +6,7 @@ use std::sync::Arc;
 use async_trait::async_trait;
 use croquetscores_application::failure::Failure;
 use croquetscores_application::operations::tournaments::manager_note_operations::{
-    ManagerNoteHeading, TournamentManagerNotes,
+    ManagerNoteHeading, ManagerNoteRead, TournamentManagerNotes,
 };
 use croquetscores_application::projection::Projection;
 use croquetscores_domain::events::Event;
@@ -181,5 +181,51 @@ impl TournamentManagerNotes for ManagerNotesByTournament {
         .fetch_all(connection.get())
         .await?;
         Ok(slugs)
+    }
+
+    async fn read(
+        &self,
+        tournament: &TournamentId,
+        slug: &str,
+    ) -> Result<Option<ManagerNoteRead>, Failure> {
+        let found: Option<(String, String, String, Option<String>, i64, i64)> = sqlx::query_as(
+            "select note_id, title, slug, description,
+                    round(extract(epoch from created_at) * 1000)::bigint,
+                    round(extract(epoch from changed_at) * 1000)::bigint
+               from manager_notes_by_tournament
+              where tournament_id = $1 and slug = $2 and not deleted",
+        )
+        .bind(tournament.value())
+        .bind(slug)
+        .fetch_optional(self.unit_of_work.connection()?.get())
+        .await?;
+        let Some((id, title, slug, description, created_at, changed_at)) = found else {
+            return Ok(None);
+        };
+        // Kept before descriptions were: one left out would look like a note that says nothing,
+        // so the page is refused instead until the read model is made again.
+        let Some(description) = description else {
+            return Err(
+                "The notes' descriptions are not kept yet: the read models are to be made again."
+                    .into(),
+            );
+        };
+        let at = |millis| ReadOnlyDate::from_millis(millis).map_err(|failure| failure.code());
+        Ok(Some(ManagerNoteRead {
+            id,
+            title,
+            slug,
+            description,
+            written_at: at(created_at)?,
+            // A note changes only by being edited, so one that has changed since it was made was
+            // edited then. One edited at the very moment it was made reads as never edited, which
+            // a clock that moves does not let happen.
+            last_edited_at: if changed_at > created_at {
+                Some(at(changed_at)?)
+            } else {
+                None
+            },
+            changed_at: at(changed_at)?,
+        }))
     }
 }

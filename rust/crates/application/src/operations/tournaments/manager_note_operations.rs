@@ -53,6 +53,25 @@ pub struct ManagerNoteHeading {
     pub changed_at: ReadOnlyDate,
 }
 
+/// A note as its own page reads it: its heading and what it says.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ManagerNoteRead {
+    /// Its id, as "manager-note/0d1e2f3a-…".
+    pub id: String,
+    /// What it is called.
+    pub title: String,
+    /// Where it is found among its tournament's notes, as "lunch-is-at-noon".
+    pub slug: String,
+    /// What it says beneath its title, in Markdown, which is empty where it says nothing.
+    pub description: String,
+    /// When it was written.
+    pub written_at: ReadOnlyDate,
+    /// When it was last edited, or nothing where it never has been.
+    pub last_edited_at: Option<ReadOnlyDate>,
+    /// When it was last edited, or when it was written if it never has been.
+    pub changed_at: ReadOnlyDate,
+}
+
 /// The notes of each tournament, kept in step with every append, and listed without their
 /// descriptions, which a list has no use for and which may be 750,000 characters long.
 #[async_trait]
@@ -73,6 +92,20 @@ pub trait TournamentManagerNotes: Send + Sync + 'static {
     ///
     /// The read model's own failure.
     async fn slugs_taken_in(&self, tournament: &TournamentId) -> Result<Vec<String>, Failure>;
+
+    /// The note of `tournament` found at `slug`, with what it says, or nothing where no note of it
+    /// not deleted has the slug. The one thing asked of it that reads a description, since only a
+    /// note's own page shows one.
+    ///
+    /// # Errors
+    ///
+    /// The read model's own failure, and a note kept before descriptions were, whose description
+    /// is not known until the read model is made again.
+    async fn read(
+        &self,
+        tournament: &TournamentId,
+        slug: &str,
+    ) -> Result<Option<ManagerNoteRead>, Failure>;
 }
 
 /// The note `written` of `tournament`, or refused as `no_such_manager_note`, the operation's own
