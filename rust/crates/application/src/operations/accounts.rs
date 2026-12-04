@@ -1,5 +1,6 @@
 //! What is done to accounts.
 
+pub mod account_names;
 pub mod account_profile;
 pub mod accounts_by_address;
 pub mod accounts_with_role;

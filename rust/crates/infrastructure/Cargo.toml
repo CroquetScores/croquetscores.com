@@ -20,6 +20,11 @@ path = "../../../specs/rust/infrastructure/account_keys.steps.rs"
 harness = false
 
 [[test]]
+name = "account_names"
+path = "../../../specs/rust/infrastructure/account_names.steps.rs"
+harness = false
+
+[[test]]
 name = "accounts_by_api_key"
 path = "../../../specs/rust/infrastructure/accounts_by_api_key.steps.rs"
 harness = false
@@ -412,6 +417,11 @@ harness = false
 [[test]]
 name = "public_block_of_tournament"
 path = "../../../specs/rust/application/operations/tournaments/public_block_of_tournament.steps.rs"
+harness = false
+
+[[test]]
+name = "public_commentaries_of_tournament"
+path = "../../../specs/rust/application/operations/tournaments/public_commentaries_of_tournament.steps.rs"
 harness = false
 
 [[test]]

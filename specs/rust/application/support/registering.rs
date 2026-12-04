@@ -75,9 +75,15 @@ impl Accounts {
 // What is there already -----------------------------------------------------------------
 
 async fn has_an_account(world: &mut Accounts, address: &str, confirmed: bool) {
+    has_an_account_called(world, address, confirmed.then_some("Sam Someone")).await;
+}
+
+// One step for both, so that an account confirmed without a name given is called "Sam Someone"
+// as it always was, and the steps that name it are confirmed the same way.
+async fn has_an_account_called(world: &mut Accounts, address: &str, called: Option<&str>) {
     world.register(address, AccountId::mint()).await;
-    if confirmed {
-        let name = PersonName::from("Sam Someone").expect("a name");
+    if let Some(called) = called {
+        let name = PersonName::from(called).expect("a name");
         world
             .change(|account, at| {
                 account
@@ -91,6 +97,11 @@ async fn has_an_account(world: &mut Accounts, address: &str, confirmed: bool) {
 #[given(expr = "{string} has an account, confirmed")]
 async fn has_an_account_confirmed(world: &mut Accounts, address: String) {
     has_an_account(world, &address, true).await;
+}
+
+#[given(expr = "{string} has an account, confirmed, called {string}")]
+async fn has_an_account_confirmed_called(world: &mut Accounts, address: String, name: String) {
+    has_an_account_called(world, &address, Some(&name)).await;
 }
 
 #[given(expr = "{string} has an account, not confirmed")]

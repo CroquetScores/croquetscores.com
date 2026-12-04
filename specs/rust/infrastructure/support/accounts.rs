@@ -115,6 +115,11 @@ pub struct Accounts {
     pub keys_made: KeysMade,
     // The accounts found holding a role, where they were looked for.
     pub held_by_role: Option<Vec<AccountId>>,
+    // The name found of an account, where it was looked for, and the rows of the table of names
+    // noted, in support/names.rs.
+    pub name_found: Option<Option<String>>,
+    pub names_found: usize,
+    pub names_noted: Vec<String>,
     pub noted: Vec<(i32, String, Value)>,
     pub encryptions: Vec<String>,
     // The check of the kinds of account event.
