@@ -470,6 +470,11 @@ pub struct Tournaments {
     // the competition asked about, as its id is written, where it said.
     pub competition_update: CompetitionUpdateSaid,
     pub competition_written_as: Option<String>,
+    // Entering lists of players', in support/entering_lists_of_players.rs: the list to be
+    // entered, each as their id is written, and what the last entering answered.
+    pub players_to_be_entered: Vec<String>,
+    pub players_entered:
+        Option<croquetscores_application::operations::competitions::enter_players::EnterPlayersAnswer>,
     // Entering players', in support/entering_players.rs: the id the last entering answered with.
     pub competition_player_entered: Option<croquetscores_domain::tournaments::competition::CompetitionPlayerId>,
     // Listing competitions', in support/listing_competitions.rs: what the last listing answered.

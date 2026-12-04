@@ -115,6 +115,11 @@ path = "../../../specs/rust/infrastructure/crypto_api_keys.steps.rs"
 harness = false
 
 [[test]]
+name = "google_open_id_connect"
+path = "../../../specs/rust/infrastructure/google_open_id_connect.steps.rs"
+harness = false
+
+[[test]]
 name = "have_i_been_pwned_passwords"
 path = "../../../specs/rust/infrastructure/have_i_been_pwned_passwords.steps.rs"
 harness = false
@@ -445,6 +450,11 @@ path = "../../../specs/rust/application/operations/competitions/enter_player.ste
 harness = false
 
 [[test]]
+name = "enter_players"
+path = "../../../specs/rust/application/operations/competitions/enter_players.steps.rs"
+harness = false
+
+[[test]]
 name = "teams_of_tournament"
 path = "../../../specs/rust/application/operations/tournaments/teams_of_tournament.steps.rs"
 harness = false
@@ -635,6 +645,11 @@ path = "../../../specs/rust/application/event_store.steps.rs"
 harness = false
 
 [[test]]
+name = "pool"
+path = "../../../specs/rust/infrastructure/pool.steps.rs"
+harness = false
+
+[[test]]
 name = "postgres_email_queue"
 path = "../../../specs/rust/infrastructure/postgres_email_queue.steps.rs"
 harness = false
@@ -672,10 +687,14 @@ croquetscores-domain = { path = "../domain" }
 # Random keys for accounts, and nonces.
 getrandom = "0.4"
 hex = "0.4"
+# Checking the ID token Google signs: its signature against the keys Google publishes, and who it
+# says issued it, to whom, and until when. On aws-lc-rs, which reqwest's TLS already stands on, so
+# that no second library of cryptography is built.
+jsonwebtoken = { version = "12", default-features = false, features = ["aws_lc_rs"] }
 # The mark of the site's key the account keys were kept with.
 hmac = "0.13"
-# Asking Have I Been Pwned, over TLS.
-reqwest = { version = "0.13", default-features = false, features = ["rustls"] }
+# Asking Have I Been Pwned and Google, over TLS. `form` is how Google is sent a code to exchange.
+reqwest = { version = "0.13", default-features = false, features = ["form", "rustls"] }
 serde_json = { version = "1", features = ["arbitrary_precision"] }
 # Asynchronous, as what waits on the database has to be, and on tokio, which is what a web server
 # will be run by. No TLS yet: the database is reached on the machine it runs on until something
@@ -692,8 +711,12 @@ tokio = { version = "1", features = ["rt", "sync"] }
 uuid = { version = "1", features = ["v4"] }
 # A password taken as its reader meant it, however its accents were typed.
 unicode-normalization = "0.1"
+# Reading a database's address for its host, as the TypeScript site reads it.
+url = "2"
 
 [dev-dependencies]
+# Making the key the scenarios' fake of Google signs its tokens with, afresh for each run.
+aws-lc-rs = { version = "1", features = ["ring-io"] }
 cucumber = "0.23.0"
 # Sending many requests at once, as the scenarios about registrations sent together do.
 futures = "0.3.34"

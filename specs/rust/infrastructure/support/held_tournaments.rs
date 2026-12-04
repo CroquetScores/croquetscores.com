@@ -1,7 +1,9 @@
 // The world of the tournaments the read models hold, and its steps: a tournament's events made as a
 // feature says it is to be, projected into the read model on a database of the scenario's own, each
 // append in a request of its own, as the projecting store makes one; and what the tables hold read
-// back. Included by the steps of the features about the tournaments read models.
+// back. Its competitions are added and changed the same way, and the read models the scenario keeps
+// are made again from the events it made. Included by the steps of the features about the
+// tournaments read models.
 use std::sync::Arc;
 
 use croquetscores_application::operations::tournaments::tournaments_of_website::{
@@ -10,6 +12,8 @@ use croquetscores_application::operations::tournaments::tournaments_of_website::
 use croquetscores_application::projection::Projection;
 use croquetscores_domain::events::Event;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
+use croquetscores_domain::tournaments::competition::CompetitionId;
+use croquetscores_domain::tournaments::orders::ORDER_STEP;
 use croquetscores_domain::tournaments::tournament::TournamentId;
 use croquetscores_domain::tournaments::value_objects::sport::Sport;
 use croquetscores_domain::tournaments::value_objects::website::Website;
@@ -105,6 +109,26 @@ pub struct HeldRow {
     changed_at: i64,
 }
 
+// A competition the scenario added, by the name it gave it, which a scenario keeps different from
+// every other's.
+#[derive(Debug, Clone)]
+pub struct CompetitionMade {
+    pub name: String,
+    pub tournament: String,
+    pub id: String,
+    // What it is now, as an update says it.
+    pub now: Value,
+}
+
+// A row of the competitions table, with the name of the tournament it is in.
+#[derive(Debug, Clone)]
+struct HeldCompetition {
+    id: String,
+    tournament: String,
+    world_rankings: bool,
+    archived: bool,
+}
+
 #[derive(Default, World)]
 pub struct HeldTournaments {
     pub standing: Option<Standing>,
@@ -142,6 +166,13 @@ pub struct HeldTournaments {
     // A stream that is not a tournament's, where a scenario wrote to one.
     #[allow(dead_code)]
     pub other_stream: Option<String>,
+    // Each competition added, in the order the scenario added them.
+    pub competitions_made: Vec<CompetitionMade>,
+    // What the last reading back found in the competitions table.
+    competitions_held: Vec<HeldCompetition>,
+    // How the last rebuild went, kept and not thrown so that a scenario can say it did not fail:
+    // one that fails is rolled back and leaves the tables as they were.
+    rebuilt: Option<Result<(), String>>,
 }
 
 impl std::fmt::Debug for HeldTournaments {
@@ -232,6 +263,82 @@ impl HeldTournaments {
         *self.the_to_be_of(called) = now.clone();
         self.append_to(called, "tournament-updated", &now.says(at))
             .await;
+    }
+
+    pub fn the_competition_made(&mut self, name: &str, tournament: &str) -> &mut CompetitionMade {
+        self.competitions_made
+            .iter_mut()
+            .find(|made| made.name == name && made.tournament == tournament)
+            .unwrap_or_else(|| panic!("{tournament} has no {name}."))
+    }
+
+    // The order after every competition the scenario gave the tournament `called`, as the tournament
+    // gives one to a competition added or archived.
+    pub fn next_competition_order(&self, called: &str) -> i64 {
+        let before = self
+            .competitions_made
+            .iter()
+            .filter(|made| made.tournament == called)
+            .count();
+        (i64::try_from(before).expect("a count") + 1) * ORDER_STEP
+    }
+
+    // A block of one round called `name` added to the tournament `called`, after those it has.
+    async fn block_added(&mut self, called: &str, name: &str, world_rankings: bool) {
+        // What is held of a competition is found by its name alone.
+        assert!(
+            self.competitions_made.iter().all(|made| made.name != name),
+            "The scenario already has a competition called {name}."
+        );
+        let id = CompetitionId::mint().value().to_owned();
+        let order = self.next_competition_order(called);
+        let now = json!({
+            "competitionId": id,
+            "name": name,
+            "bestOf": 1,
+            "rounds": 1,
+            "handicap": false,
+            "drawsAllowed": false,
+            "worldRankings": world_rankings,
+            "tieBreak": "net-games-net-hoops-who-beat-who",
+        });
+        let mut said = now.clone();
+        said["createdBy"] = json!(MANAGER);
+        said["occurredAt"] = json!(AT);
+        said["slug"] = json!(name.to_lowercase().replace(' ', "-"));
+        said["order"] = json!(order);
+        self.competitions_made.push(CompetitionMade {
+            name: name.to_owned(),
+            tournament: called.to_owned(),
+            id,
+            now,
+        });
+        self.append_to(called, "tournament-block-added", &said)
+            .await;
+    }
+
+    // The block `name` of the tournament `called` said again as `change` leaves it, as an update
+    // says the whole of what it is.
+    async fn block_updated(&mut self, called: &str, name: &str, change: impl FnOnce(&mut Value)) {
+        let made = self.the_competition_made(name, called);
+        change(&mut made.now);
+        let mut said = made.now.clone();
+        said["createdBy"] = json!(MANAGER);
+        said["occurredAt"] = json!(AT);
+        self.append_to(called, "tournament-block-updated", &said)
+            .await;
+    }
+
+    fn held_competition(&self, name: &str) -> &HeldCompetition {
+        let made = self
+            .competitions_made
+            .iter()
+            .find(|made| made.name == name)
+            .unwrap_or_else(|| panic!("No competition called {name} was added."));
+        self.competitions_held
+            .iter()
+            .find(|held| held.id == made.id)
+            .unwrap_or_else(|| panic!("{name} is not held: {:?}", self.competitions_held))
     }
 
     fn held(&self, name: &str) -> &HeldRow {
@@ -361,7 +468,13 @@ async fn renamed_at(world: &mut HeldTournaments, name: String, renamed: String, 
         .iter_mut()
         .find(|(called, _)| *called == name)
         .expect("to be");
-    to_be.0 = renamed;
+    to_be.0.clone_from(&renamed);
+    // Its competitions are the renamed tournament's from here on too.
+    for made in &mut world.competitions_made {
+        if made.tournament == name {
+            made.tournament.clone_from(&renamed);
+        }
+    }
 }
 
 // Its finish moved along with it where the new start is after it, since a tournament cannot finish
@@ -438,6 +551,187 @@ async fn projected_again(world: &mut HeldTournaments) {
         .cloned()
         .expect("No tournament was made.");
     world.project(id.value().to_owned(), 1, events).await;
+}
+
+// A row no event of the scenario's made, as one left by a fault or by an event since refused would
+// be, which is what a rebuild is run to be rid of.
+#[given(expr = "a tournament is held that no event says")]
+async fn held_that_no_event_says(world: &mut HeldTournaments) {
+    let standing = world.standing().await;
+    sqlx::query(
+        "insert into tournaments
+           (tournament_id, website, name, starts, finishes, address, country, sport, changed_at)
+         values ($1, 'croquetscores.com', 'Said By Nothing', '2026-10-03', '2026-10-03',
+                 '2026/ac/said-by-nothing', 'au', 'ac', now())",
+    )
+    .bind(TournamentId::mint().value())
+    .execute(&standing.database.pool())
+    .await
+    .expect("held");
+}
+
+// Every tournament's stream handed over again to each read model the scenario keeps, after its
+// tables are emptied, in one transaction as a rebuild runs: the tournaments first, since what is in
+// a tournament and what a search finds are written against them. The streams are the events the
+// scenario made and nothing else, which is what is meant by the events alone.
+#[when(expr = "the read model is rebuilt from the events")]
+async fn rebuilt(world: &mut HeldTournaments) {
+    let made = world.made.clone();
+    let (keeping_contents, keeping_search) = (world.keeping_contents, world.keeping_search);
+    let standing = world.standing().await;
+    let read_model = Arc::clone(&standing.read_model);
+    let contents = Arc::clone(&standing.contents);
+    let search = Arc::clone(&standing.search);
+    let outcome = standing
+        .unit_of_work
+        .in_transaction(|| async {
+            read_model.clear().await?;
+            for (_, id, events) in &made {
+                read_model.rebuild_from_stream(id.value(), events).await?;
+            }
+            if keeping_contents {
+                contents.clear().await?;
+                for (_, id, events) in &made {
+                    contents.rebuild_from_stream(id.value(), events).await?;
+                }
+            }
+            if keeping_search {
+                search.clear().await?;
+                for (_, id, events) in &made {
+                    search.rebuild_from_stream(id.value(), events).await?;
+                }
+            }
+            Ok(())
+        })
+        .await;
+    world.rebuilt = Some(outcome.map_err(|failure| failure.to_string()));
+}
+
+#[then(expr = "it is rebuilt without failing")]
+fn rebuilt_without_failing(world: &mut HeldTournaments) {
+    assert_eq!(world.rebuilt, Some(Ok(())));
+}
+
+// Its competitions --------------------------------------------------------------------------------
+
+#[given(expr = "{string} has a competition {string} that counts towards the world rankings")]
+async fn has_a_competition_that_counts(world: &mut HeldTournaments, called: String, name: String) {
+    world.block_added(&called, &name, true).await;
+}
+
+#[given(
+    expr = "{string} has a competition {string} that does not count towards the world rankings"
+)]
+async fn has_a_competition_that_does_not_count(
+    world: &mut HeldTournaments,
+    called: String,
+    name: String,
+) {
+    world.block_added(&called, &name, false).await;
+}
+
+#[given(
+    expr = "the competition {string} of {string} is changed to count towards the world rankings"
+)]
+async fn changed_to_count(world: &mut HeldTournaments, name: String, called: String) {
+    world
+        .block_updated(&called, &name, |now| now["worldRankings"] = json!(true))
+        .await;
+}
+
+#[given(
+    expr = "the competition {string} of {string} is changed not to count towards the world rankings"
+)]
+async fn changed_not_to_count(world: &mut HeldTournaments, name: String, called: String) {
+    world
+        .block_updated(&called, &name, |now| now["worldRankings"] = json!(false))
+        .await;
+}
+
+// Archived, a competition goes after the rest, as the tournament puts it.
+#[given(expr = "{string} has its competition {string} archived")]
+async fn has_its_competition_archived(world: &mut HeldTournaments, called: String, name: String) {
+    let id = world.the_competition_made(&name, &called).id.clone();
+    let order = world.next_competition_order(&called);
+    let data = json!({
+        "createdBy": MANAGER,
+        "occurredAt": AT,
+        "competitionId": id,
+        "order": order,
+    });
+    world
+        .append_to(&called, "tournament-competition-archived", &data)
+        .await;
+}
+
+#[given(expr = "{string} has its competition {string} restored")]
+async fn has_its_competition_restored(world: &mut HeldTournaments, called: String, name: String) {
+    let id = world.the_competition_made(&name, &called).id.clone();
+    let data = json!({"createdBy": MANAGER, "occurredAt": AT, "competitionId": id});
+    world
+        .append_to(&called, "tournament-competition-restored", &data)
+        .await;
+}
+
+// Each with the name of the tournament it is in, so a competition in none is not read back.
+#[when(expr = "the competitions are read back")]
+async fn competitions_read_back(world: &mut HeldTournaments) {
+    let standing = world.standing().await;
+    let rows: Vec<(String, String, bool, bool)> = sqlx::query_as(
+        "select c.competition_id, t.name, c.world_rankings, c.archived
+           from competitions c
+           join tournaments t using (tournament_id)
+          order by c.competition_id",
+    )
+    .fetch_all(&mut standing.database.connect().await)
+    .await
+    .expect("a read");
+    world.competitions_held = rows
+        .into_iter()
+        .map(
+            |(id, tournament, world_rankings, archived)| HeldCompetition {
+                id,
+                tournament,
+                world_rankings,
+                archived,
+            },
+        )
+        .collect();
+}
+
+#[then(regex = r"^(\d+) competitions? (?:is|are) found$")]
+fn so_many_competitions_found(world: &mut HeldTournaments, count: usize) {
+    assert_eq!(
+        world.competitions_held.len(),
+        count,
+        "{:?}",
+        world.competitions_held
+    );
+}
+
+#[then(expr = "the competition {string} is held as in {string}")]
+fn competition_held_as_in(world: &mut HeldTournaments, name: String, tournament: String) {
+    assert_eq!(world.held_competition(&name).tournament, tournament);
+}
+
+#[then(expr = "the competition {string} is held as archived")]
+fn competition_held_as_archived(world: &mut HeldTournaments, name: String) {
+    assert!(world.held_competition(&name).archived);
+}
+
+#[then(expr = "the competition {string} is held as not archived")]
+fn competition_held_as_not_archived(world: &mut HeldTournaments, name: String) {
+    assert!(!world.held_competition(&name).archived);
+}
+
+#[then(expr = "the competition {string} is held as counting towards the world rankings")]
+fn competition_held_as_counting(world: &mut HeldTournaments, name: String) {
+    assert!(world.held_competition(&name).world_rankings);
+}
+
+#[then(expr = "the competition {string} is held as not counting towards the world rankings")]
+fn competition_held_as_not_counting(world: &mut HeldTournaments, name: String) {
+    assert!(!world.held_competition(&name).world_rankings);
 }
 
 // What is held ------------------------------------------------------------------------------------
