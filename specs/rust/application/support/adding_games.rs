@@ -232,6 +232,32 @@ async fn has_added(
     assert_eq!(world.failure, None, "Adding the game was refused.");
 }
 
+// Not refused, as adding a game by its scores is not. Each score is quoted, so that it can be one
+// a scorer typed with spaces in it.
+#[given(
+    expr = "{string} has added the game of {string} beating {string} typed as {string} to {string} in {string}"
+)]
+async fn has_added_typed_as(
+    world: &mut Accounts,
+    address: String,
+    winner: String,
+    loser: String,
+    winner_score: String,
+    loser_score: String,
+    competition: String,
+) {
+    has_added(
+        world,
+        address,
+        winner,
+        loser,
+        winner_score,
+        loser_score,
+        competition,
+    )
+    .await;
+}
+
 // Not refused, as adding a game by its scores is not.
 #[given(
     regex = r#"^"([^"]*)" has added the Advantage game of "([^"]*)" beating "([^"]*)" (\S+) of (\S+) to (\S+) of (\S+) in "([^"]*)"$"#

@@ -1599,6 +1599,20 @@ impl Competition {
         }))
     }
 
+    /// Whether the game `id` could be archived now: not held by the play after it in a knockout,
+    /// as archiving it would say, and not archived already, since archiving it again would do
+    /// nothing. For a list that offers to archive a score, so that it offers it only where
+    /// archiving would be done. Not so of a game the competition does not have.
+    #[must_use]
+    pub fn can_be_archived(&self, id: &GameId, told: &CompetitionType) -> bool {
+        self.game_found(id).is_ok_and(|game| {
+            !game.archived()
+                && !told
+                    .draw()
+                    .is_some_and(|draw| self.held_by_playing_on(id, draw, told.is_losers()))
+        })
+    }
+
     // Whether the game `id` is held by the play after it: its match's winner has played on in a later
     // round, or setting it aside would leave another game counted by nobody.
     fn held_by_playing_on(&self, id: &GameId, draw: &KnockoutDraw, losers: bool) -> bool {
@@ -1802,6 +1816,26 @@ impl Competition {
         }))
     }
 
+    /// Whether the game `id` could be withdrawn now, as withdrawing it would say: a block's or a
+    /// Swiss's game, not archived, not withdrawn, and neither of whose players has withdrawn. Not so
+    /// of a game the competition does not have.
+    #[must_use]
+    pub fn can_be_withdrawn(&self, id: &GameId, told: &CompetitionType) -> bool {
+        told.is_block_or_swiss()
+            && self.game_found(id).is_ok_and(|game| {
+                !game.archived()
+                    && !game.withdrawn()
+                    && !self.has_withdrawn(game.winner())
+                    && !self.has_withdrawn(game.loser())
+            })
+    }
+
+    // Whether the player `id` has withdrawn: not so of one the competition does not have, such as
+    // a game's player since removed, who has withdrawn from nothing.
+    fn has_withdrawn(&self, id: &CompetitionPlayerId) -> bool {
+        self.player(id).is_some_and(CompetitionPlayer::withdrawn)
+    }
+
     /// That the game `id` is withdrawn, so that it counts for nothing, as a block's or a Swiss's.
     ///
     /// # Errors
@@ -1826,13 +1860,8 @@ impl Competition {
         if game.withdrawn() {
             return Ok(());
         }
-        for player in [game.winner(), game.loser()] {
-            if self
-                .player(player)
-                .is_some_and(CompetitionPlayer::withdrawn)
-            {
-                return Err(CompetitionError::Player(CompetitionPlayerError::Withdrawn));
-            }
+        if self.has_withdrawn(game.winner()) || self.has_withdrawn(game.loser()) {
+            return Err(CompetitionError::Player(CompetitionPlayerError::Withdrawn));
         }
         self.record(Event::CompetitionGameWithdrawn(CompetitionGameWithdrawn {
             created_by: by.to_string(),
