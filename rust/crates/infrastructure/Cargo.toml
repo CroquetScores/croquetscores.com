@@ -435,6 +435,11 @@ path = "../../../specs/rust/application/operations/tournaments/public_players_of
 harness = false
 
 [[test]]
+name = "public_rankings_of_tournament"
+path = "../../../specs/rust/application/operations/tournaments/public_rankings_of_tournament.steps.rs"
+harness = false
+
+[[test]]
 name = "public_swiss_of_tournament"
 path = "../../../specs/rust/application/operations/tournaments/public_swiss_of_tournament.steps.rs"
 harness = false

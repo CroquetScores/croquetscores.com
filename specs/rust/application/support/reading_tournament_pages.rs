@@ -13,10 +13,10 @@ use cucumber::then;
 
 use crate::accounts::{Accounts, moment};
 
-// A page as it was answered: what every page says of the tournament, and the page itself, as
-// whichever page it was.
+// A page as it was answered: what every page says of the tournament, where it has the heading of
+// the tournament's pages, and the page itself, as whichever page it was.
 pub struct PageRead {
-    pub heading: TournamentHeading,
+    pub heading: Option<TournamentHeading>,
     pub page: Box<dyn Any + Send + Sync>,
 }
 
@@ -27,6 +27,20 @@ impl Accounts {
         &mut self,
         outcome: Result<P, Failure>,
         heading: impl FnOnce(&P) -> TournamentHeading,
+    ) {
+        self.keep_page(outcome, |page| Some(heading(page)));
+    }
+
+    // Keeps what reading a page answered as `page_answered` does, for a page with no heading of the
+    // tournament's pages above it, as the rankings file has none.
+    pub fn page_answered_alone<P: Any + Send + Sync>(&mut self, outcome: Result<P, Failure>) {
+        self.keep_page(outcome, |_| None);
+    }
+
+    fn keep_page<P: Any + Send + Sync>(
+        &mut self,
+        outcome: Result<P, Failure>,
+        heading: impl FnOnce(&P) -> Option<TournamentHeading>,
     ) {
         self.tournaments.page_read.0 = None;
         if let Some(page) = self.answered_or_refused(outcome) {
@@ -68,7 +82,10 @@ impl Accounts {
     }
 
     fn heading_answered(&self) -> &TournamentHeading {
-        &self.page_read().heading
+        self.page_read()
+            .heading
+            .as_ref()
+            .expect("The page read has no heading of the tournament's pages.")
     }
 }
 

@@ -26,6 +26,7 @@ pub mod team_name;
 pub mod team_short_name;
 pub mod test_group;
 pub mod tie_break;
+pub mod time_zones;
 pub mod tournament_address;
 pub mod tournament_filter;
 pub mod tournament_format;
