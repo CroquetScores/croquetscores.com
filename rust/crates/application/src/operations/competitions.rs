@@ -14,4 +14,5 @@ pub mod players_of_test;
 pub mod remove_player;
 pub mod restore_game;
 pub mod reverse_withdrawal;
+pub mod withdraw_game;
 pub mod withdraw_player;
