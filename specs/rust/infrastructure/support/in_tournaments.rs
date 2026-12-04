@@ -24,15 +24,10 @@ use croquetscores_domain::tournaments::value_objects::rounds::Rounds;
 use cucumber::{given, then, when};
 use serde_json::{Value, json};
 
-use crate::held_tournaments::{HeldTournaments, TeamMade, TeamPlayerMade};
+use crate::held_tournaments::{HeldTournaments, TeamMade, TeamPlayerMade, quoted};
 
 // The website every tournament is on, where a scenario names none.
 const ITS_WEBSITE: &str = "croquetscores.com";
-
-// The names a step says, each in quotes, in the order it says them.
-fn quoted(said: &str) -> Vec<&str> {
-    said.split('"').skip(1).step_by(2).collect()
-}
 
 fn one() -> BestOf {
     BestOf::from(1.0).expect("a best of")
@@ -43,7 +38,7 @@ fn named(name: &str) -> CompetitionName {
 }
 
 impl HeldTournaments {
-    fn the_id_of(&self, called: &str) -> String {
+    pub(crate) fn the_id_of(&self, called: &str) -> String {
         self.made
             .iter()
             .find(|(each, _, _)| each == called)
@@ -115,7 +110,7 @@ impl HeldTournaments {
             .unwrap_or_else(|| panic!("{name} was not read."))
     }
 
-    fn people_read(&self) -> &PeopleOfTournament {
+    pub(crate) fn people_read(&self) -> &PeopleOfTournament {
         self.in_it
             .people
             .as_ref()

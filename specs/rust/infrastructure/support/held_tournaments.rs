@@ -13,7 +13,9 @@ use croquetscores_application::operations::tournaments::games_to_tell::WhoPlayed
 use croquetscores_application::operations::tournaments::tournament_contents::{
     CompetitionOfApps, TournamentForAppsRead,
 };
-use croquetscores_application::operations::tournaments::tournament_pages::PeopleOfTournament;
+use croquetscores_application::operations::tournaments::tournament_pages::{
+    CompetitionInUse, PeopleOfTournament, TournamentOfPage,
+};
 use croquetscores_application::operations::tournaments::tournaments_of_website::{
     FilterChosen, TournamentOfWebsite, TournamentsByWebsite as _, filter_for,
 };
@@ -62,19 +64,29 @@ const MANAGER: &str = "account/123e4567-e89b-42d3-a456-426614174000";
 // these scenarios are about.
 const AT: &str = "2026-09-26T10:00:00.000Z";
 
+// The names a step says, each in quotes, in the order it says them.
+#[allow(dead_code)]
+pub fn quoted(said: &str) -> Vec<&str> {
+    said.split('"').skip(1).step_by(2).collect()
+}
+
 // What a tournament is to be, as an update says everything it is.
 #[derive(Debug, Clone)]
 pub struct ToBe {
     name: String,
     starts: String,
     finishes: String,
-    format: String,
+    pub format: String,
     sport: String,
     country: String,
     region: Option<String>,
     website: String,
     national: bool,
     international: bool,
+    // Set only by the steps of what the pages show, in support/of_pages.rs, as is the one below.
+    pub subtitle: Option<String>,
+    // Whether a test level on matches is drawn, which an event leaves out unless it is.
+    pub level_tests_drawn: bool,
 }
 
 impl ToBe {
@@ -105,6 +117,12 @@ impl ToBe {
         });
         if let Some(region) = &self.region {
             said["region"] = json!(region);
+        }
+        if let Some(subtitle) = &self.subtitle {
+            said["subtitle"] = json!(subtitle);
+        }
+        if self.level_tests_drawn {
+            said["levelTestsDrawn"] = json!(true);
         }
         said
     }
@@ -213,6 +231,16 @@ pub struct KeptGames {
     pub who: Option<HashMap<String, WhoPlayed>>,
 }
 
+// What the steps of what the pages show were told, in support/of_pages.rs.
+#[derive(Debug, Default)]
+#[allow(dead_code)]
+pub struct OfPages {
+    // What the last reading of a tournament's page answered, where one was read.
+    pub page: Option<Option<TournamentOfPage>>,
+    // What the last reading of a tournament's competitions in use answered.
+    pub in_use: Option<Vec<CompetitionInUse>>,
+}
+
 #[derive(Default, World)]
 pub struct HeldTournaments {
     pub standing: Option<Standing>,
@@ -261,6 +289,8 @@ pub struct HeldTournaments {
     pub in_it: InTournaments,
     #[allow(dead_code)]
     pub games: KeptGames,
+    #[allow(dead_code)]
+    pub of_pages: OfPages,
     // Whether a rebuild is to be given every competition's stream before any tournament's.
     competitions_first: bool,
 }
@@ -558,6 +588,8 @@ fn a_tournament_to_start_on(world: &mut HeldTournaments, name: String, day: Stri
             website: "croquetscores.com".to_owned(),
             national: false,
             international: false,
+            subtitle: None,
+            level_tests_drawn: false,
         },
     ));
 }
