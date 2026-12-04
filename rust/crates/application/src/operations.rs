@@ -4,6 +4,7 @@ pub mod accounts;
 pub mod commentaries;
 pub mod competitions;
 pub mod emergency;
+pub mod help;
 pub mod logs;
 pub mod tournaments;
 pub mod world_rankings;

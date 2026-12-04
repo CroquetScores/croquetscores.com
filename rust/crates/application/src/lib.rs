@@ -21,6 +21,7 @@ pub mod event_store;
 pub mod failure;
 pub mod games;
 pub mod handled_requests;
+pub mod help_search_index;
 pub mod links;
 pub mod mediator;
 pub mod moments;
