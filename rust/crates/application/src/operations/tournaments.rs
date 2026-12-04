@@ -42,6 +42,7 @@ pub mod placings_of_block;
 pub mod players_of_team;
 pub mod public_block_of_tournament;
 pub mod public_commentaries_of_tournament;
+pub mod public_commentary_of_tournament;
 pub mod public_group_of_tournament;
 pub mod public_knockout_of_tournament;
 pub mod public_player_of_tournament;

@@ -8,6 +8,7 @@ use std::sync::Arc;
 
 use croquetscores_application::operations::commentaries::add_comment::AddComment;
 use croquetscores_application::operations::commentaries::delete_comment::DeleteComment;
+use croquetscores_application::operations::commentaries::edit_comment::EditComment;
 use croquetscores_application::operations::tournaments::start_commentary::StartCommentary;
 use croquetscores_application::operations::tournaments::tournament_for_readers::CommentaryListed;
 use croquetscores_domain::tournaments::commentary::{CommentId, Commentary, CommentaryId};
@@ -69,7 +70,8 @@ impl Accounts {
 }
 
 impl Accounts {
-    // That the comment `id` says, or said, `text`.
+    // That the comment `id` says `text`, which finds it until another comment says the same or an
+    // edit finds it by what it says instead.
     pub fn remember_comment(&mut self, text: &str, id: CommentId) {
         let comments = &mut self.commentaries.comments;
         comments.retain(|(said, _)| said != text);
@@ -139,6 +141,36 @@ async fn has_added_the_comment(
     .expect("an adding");
     let id = world.mediator().send(command).await.expect("added");
     world.remember_comment(&text, id);
+}
+
+// Sent as the scenario's own requests are, and not refused, and found afterwards by what it says
+// now. A scenario cannot write a line break inside a step's quotes, so it writes "\n", which is
+// sent as the line break it stands for.
+#[given(expr = "{string} has edited the comment {string} in {string} of {string} to {string}")]
+async fn has_edited_the_comment(
+    world: &mut Accounts,
+    address: String,
+    text: String,
+    title: String,
+    name: String,
+    to: String,
+) {
+    let account = world.account_id_for(&address);
+    let tournament = world.tournament_named(&name);
+    let commentary = world.commentary_in(&tournament, &title).await;
+    let comment = world.comment_saying(&text);
+    let command = EditComment::new(
+        account.value(),
+        tournament.value(),
+        commentary.value(),
+        comment.value(),
+        &to.replace("\\n", "\n"),
+        Some(world.moment()),
+    )
+    .expect("an editing");
+    world.mediator().send(command).await.expect("edited");
+    world.commentaries.comments.retain(|(_, id)| *id != comment);
+    world.remember_comment(&to, comment);
 }
 
 // Sent as the scenario's own requests are, and not refused.
