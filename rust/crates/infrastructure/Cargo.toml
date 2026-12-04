@@ -415,6 +415,11 @@ path = "../../../specs/rust/application/operations/tournaments/public_block_of_t
 harness = false
 
 [[test]]
+name = "public_group_of_tournament"
+path = "../../../specs/rust/application/operations/tournaments/public_group_of_tournament.steps.rs"
+harness = false
+
+[[test]]
 name = "public_knockout_of_tournament"
 path = "../../../specs/rust/application/operations/tournaments/public_knockout_of_tournament.steps.rs"
 harness = false
