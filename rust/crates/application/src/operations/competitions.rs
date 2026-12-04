@@ -1,5 +1,7 @@
 //! What is done to a tournament's competitions: their players and their games.
 
+pub mod add_game;
+pub mod advantage_scores;
 pub mod change_carry_forward;
 pub mod competition_operations;
 pub mod enter_player;

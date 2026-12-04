@@ -15,7 +15,9 @@ use croquetscores_domain::tournaments::tournament::{
 use crate::aggregate_repository::AggregateRepository;
 use crate::event_store::EventStore;
 use crate::failure::Failure;
-use crate::operations::tournaments::tournament_operations::{asked_by, tournament_for};
+use crate::operations::tournaments::tournament_operations::{
+    asked_by, refuse_unless_managed_or_scored_by, tournament_for,
+};
 use crate::query::Query;
 use crate::query_handler::QueryHandler;
 
@@ -97,12 +99,7 @@ impl<E: EventStore<Event = Event>> QueryHandler for PlayersOfTestHandler<E> {
         )
         .await?;
         // A scorer enters a test's scores as a manager does.
-        if !tournament.may_manage(&by) && !tournament.scores(by.account()) {
-            return Err(Box::new(Refused::new(
-                "Tournament.NotAManagerOrScorer",
-                "Only a manager or a scorer of the tournament can ask for this.",
-            )));
-        }
+        refuse_unless_managed_or_scored_by(&tournament, &by)?;
         if tournament.archived() {
             return Err(TournamentError::Archived.code().into());
         }
