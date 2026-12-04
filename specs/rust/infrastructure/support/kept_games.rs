@@ -1,0 +1,836 @@
+// The steps of a competition's players and games, and of what the read model that keeps them
+// answers, over the world of the tournaments the read models hold, in
+// support/held_tournaments.rs. Each is entered, added and changed by the competition itself, as
+// its tournament tells it of itself, so that what the read model is given is what the application
+// would give it. Included by the steps of the feature about the games of a competition.
+use std::collections::HashMap;
+use std::sync::Arc;
+
+use croquetscores_application::operations::tournaments::competition_games::{
+    CompetitionGames as _, EntryKept, GameKept, GamesKept,
+};
+use croquetscores_application::operations::tournaments::games_to_tell::{
+    GameToTell, WhoPlayed, games_to_tell,
+};
+use croquetscores_domain::accounts::account::AccountId;
+use croquetscores_domain::events::Event;
+use croquetscores_domain::read_only_date::ReadOnlyDate;
+use croquetscores_domain::tournaments::competition::value_objects::score::Score;
+use croquetscores_domain::tournaments::competition::{
+    Competition, CompetitionError, CompetitionId, CompetitionPlayerId, CompetitionType, GameId,
+    TestPlayer,
+};
+use croquetscores_domain::tournaments::orders::Direction;
+use croquetscores_domain::tournaments::team::{TeamDetails, TeamId};
+use croquetscores_domain::tournaments::team_player::{TeamPlayerDetails, TeamPlayerId};
+use croquetscores_domain::tournaments::tournament::{
+    CompetitionRulesSaid, CompetitionShape, TestDetails, Tournament,
+};
+use croquetscores_domain::tournaments::tournament_player::{
+    TournamentPlayerDetails, TournamentPlayerId,
+};
+use croquetscores_domain::tournaments::value_objects::best_of::BestOf;
+use croquetscores_domain::tournaments::value_objects::competition_name::CompetitionName;
+use croquetscores_domain::tournaments::value_objects::expected_matches::ExpectedMatches;
+use croquetscores_domain::tournaments::value_objects::knockout_draw::KnockoutDraw;
+use croquetscores_domain::tournaments::value_objects::rounds::Rounds;
+use cucumber::{given, then, when};
+use serde_json::json;
+
+use crate::held_tournaments::HeldTournaments;
+
+// What a scenario calls the one test of a tournament.
+const THE_TEST: &str = "the test";
+
+// The names a step says, each in quotes, in the order it says them.
+fn quoted(said: &str) -> Vec<&str> {
+    said.split('"').skip(1).step_by(2).collect()
+}
+
+fn found<'a, T>(made: &'a [(String, T)], key: &str) -> &'a T {
+    made.iter()
+        .find(|(each, _)| each == key)
+        .map(|(_, one)| one)
+        .unwrap_or_else(|| panic!("Nothing was made called {key}."))
+}
+
+// What `id` is called, among the things `made` by their names and where they are: the name alone.
+fn called<T>(made: &[(String, T)], id: &str, value: impl Fn(&T) -> &str) -> String {
+    made.iter()
+        .find(|(_, each)| value(each) == id)
+        .map(|(key, _)| key[..key.find(" in ").unwrap_or(key.len())].to_owned())
+        .unwrap_or_else(|| id.to_owned())
+}
+
+// What the tournament tells its competition `id` of itself, as an operation on the competition
+// would: what kind it is, with a knockout's draw, and a test's teams' players.
+fn told_of(tournament: &Tournament, id: &CompetitionId) -> CompetitionType {
+    let found = tournament
+        .competitions()
+        .into_iter()
+        .find(|each| each.reference.id() == id)
+        .expect("The tournament has no such competition.");
+    match &found.shape {
+        CompetitionShape::Block {
+            best_of, rounds, ..
+        } => CompetitionType::Block {
+            best_of: best_of.count(),
+            rounds: rounds.count(),
+        },
+        CompetitionShape::Swiss { .. } => CompetitionType::Swiss,
+        CompetitionShape::Knockout { draw, losers_of } => CompetitionType::Knockout {
+            draw: draw.clone(),
+            losers: losers_of.is_some(),
+        },
+        CompetitionShape::Test {
+            first_team,
+            second_team,
+            best_of,
+            expected_matches,
+            ..
+        } => CompetitionType::Test {
+            first_team: first_team.clone(),
+            second_team: second_team.clone(),
+            best_of: best_of.count(),
+            expected_matches: expected_matches.count(),
+            players: tournament
+                .teams()
+                .into_iter()
+                .flat_map(|team| {
+                    team.players().into_iter().map(|player| TestPlayer {
+                        id: CompetitionPlayerId::from(player.id()),
+                        team: team.id().clone(),
+                        archived: player.archived(),
+                    })
+                })
+                .collect(),
+        },
+    }
+}
+
+// Whether a game of the competition `id` of `tournament` can be drawn, as its rules say.
+fn draws_allowed_in(tournament: &Tournament, id: &CompetitionId) -> bool {
+    tournament
+        .competitions()
+        .into_iter()
+        .find(|each| each.reference.id() == id)
+        .is_some_and(|each| each.rules.draws_allowed)
+}
+
+// What is done to a competition is handed the competition, what its tournament tells it of
+// itself, who does it, when, and the tournament.
+struct Doing<'a> {
+    told: &'a CompetitionType,
+    by: &'a AccountId,
+    at: ReadOnlyDate,
+    tournament: &'a Tournament,
+    id: &'a CompetitionId,
+}
+
+impl HeldTournaments {
+    // `doing` done to the competition `competition` of `tournament` by whoever manages the
+    // tournament, as the tournament tells it of itself now, and what it records appended to the
+    // competition's own stream.
+    async fn done_to_competition(
+        &mut self,
+        competition: &str,
+        tournament: &str,
+        doing: impl FnOnce(&mut Competition, &Doing<'_>) -> Result<(), CompetitionError>,
+    ) {
+        let id = self.the_competition_id(competition, tournament);
+        let events = self
+            .games
+            .streams
+            .iter()
+            .find(|(each, _)| each == id.value())
+            .map(|(_, events)| events.clone())
+            .unwrap_or_default();
+        let mut kept = Competition::from_stream(id.clone(), &events)
+            .unwrap_or_else(|failure| panic!("{competition} cannot be read: {}", failure.code()));
+        let of = self.the_tournament(tournament);
+        let told = told_of(&of, &id);
+        let by = Self::manager();
+        let with = Doing {
+            told: &told,
+            by: &by,
+            at: Self::moment(),
+            tournament: &of,
+            id: &id,
+        };
+        doing(&mut kept, &with)
+            .unwrap_or_else(|failure| panic!("{competition} refused it: {}", failure.code()));
+        self.append_to_competition(id.value(), kept.hand_over())
+            .await;
+    }
+
+    fn the_entry(&self, player: &str, competition: &str, tournament: &str) -> CompetitionPlayerId {
+        found(
+            &self.games.entries,
+            &format!("{player} in {competition} of {tournament}"),
+        )
+        .clone()
+    }
+
+    fn the_game(&self, label: &str, competition: &str, tournament: &str) -> GameId {
+        found(
+            &self.games.games,
+            &format!("{label} in {competition} of {tournament}"),
+        )
+        .clone()
+    }
+
+    async fn game_added(
+        &mut self,
+        (winner, loser): (&str, &str),
+        (winner_score, loser_score): (&str, &str),
+        competition: &str,
+        tournament: &str,
+        label: &str,
+    ) {
+        let game = GameId::mint();
+        self.games.games.push((
+            format!("{label} in {competition} of {tournament}"),
+            game.clone(),
+        ));
+        let winner = self.the_entry(winner, competition, tournament);
+        let loser = self.the_entry(loser, competition, tournament);
+        self.done_to_competition(competition, tournament, |each, with| {
+            let website = with.tournament.website();
+            let scores = (
+                Score::read(winner_score, website).expect("a score"),
+                Score::read(loser_score, website).expect("a score"),
+            );
+            each.add_game(
+                &game,
+                &winner,
+                &loser,
+                scores,
+                with.told,
+                draws_allowed_in(with.tournament, with.id),
+                with.by,
+                with.at,
+            )
+        })
+        .await;
+    }
+
+    async fn game_moved(&mut self, label: &str, tournament: &str, direction: Direction) {
+        let game = self.the_game(label, THE_TEST, tournament);
+        self.done_to_competition(THE_TEST, tournament, |each, with| {
+            each.move_game(&game, direction, with.told, with.by, with.at)
+        })
+        .await;
+    }
+
+    async fn games_read_back(&mut self, competition: &str, tournament: &str) {
+        let id = self.the_competition_id(competition, tournament);
+        let standing = self.standing().await;
+        let games = Arc::clone(&standing.games);
+        let kept = standing
+            .unit_of_work
+            .in_transaction(|| async { games.games_kept(id.value()).await })
+            .await
+            .expect("read back");
+        self.games.kept = Some(kept);
+    }
+
+    fn kept(&self) -> &GamesKept {
+        self.games.kept.as_ref().expect("Nothing was read back.")
+    }
+
+    fn label_of(&self, game: &str) -> String {
+        called(&self.games.games, game, GameId::value)
+    }
+
+    fn name_of(&self, player: &str) -> String {
+        called(&self.games.entries, player, CompetitionPlayerId::value)
+    }
+
+    fn game_kept(&self, label: &str) -> &GameKept {
+        self.kept()
+            .games
+            .iter()
+            .find(|each| self.label_of(&each.id) == label)
+            .unwrap_or_else(|| panic!("{label} is not kept."))
+    }
+
+    fn entry_kept(&self, player: &str) -> &EntryKept {
+        self.kept()
+            .entries
+            .iter()
+            .find(|each| self.name_of(&each.id) == player)
+            .unwrap_or_else(|| panic!("{player} is not kept."))
+    }
+
+    // What is told of the games read back, as a block's are. The tournament's read model is what
+    // says who each player is, and is not what these scenarios are about, so they are said here:
+    // each player the competition keeps, by the name the scenario calls them, unless the scenario
+    // said who played.
+    fn told(&self) -> Result<Vec<GameToTell>, String> {
+        let kept = self.kept();
+        let who = self.games.who.clone().unwrap_or_else(|| {
+            kept.entries
+                .iter()
+                .map(|entry| {
+                    let who = WhoPlayed {
+                        player_id: entry.tournament_player_id.clone(),
+                        name: self.name_of(&entry.id),
+                    };
+                    (entry.id.clone(), who)
+                })
+                .collect()
+        });
+        games_to_tell("block", kept, &who).map_err(|failure| failure.to_string())
+    }
+
+    fn game_told(&self, label: &str) -> GameToTell {
+        self.told()
+            .expect("told")
+            .into_iter()
+            .find(|each| self.label_of(&each.id) == label)
+            .unwrap_or_else(|| panic!("{label} is not told."))
+    }
+}
+
+#[given(expr = "the competition games read model")]
+async fn the_read_model(world: &mut HeldTournaments) {
+    world.games.keeping = true;
+    world.standing().await;
+}
+
+// Its competitions and their players --------------------------------------------------------------
+
+// A block of one round and a knockout of four places, each match the best of 1.
+#[given(
+    regex = r#"^an? (block|knockout) named "([^"]*)"( that allows drawn results)? is made in "([^"]*)"$"#
+)]
+async fn competition_made(
+    world: &mut HeldTournaments,
+    kind: String,
+    name: String,
+    draws: String,
+    tournament: String,
+) {
+    let id = world.competition_remembered(&name, &tournament);
+    world
+        .done_to(&tournament, |each, by, at| {
+            let called = CompetitionName::from(&name).expect("a name");
+            let one = BestOf::from(1.0).expect("a best of");
+            if kind == "block" {
+                let rules = CompetitionRulesSaid {
+                    draws_allowed: Some(true),
+                    ..CompetitionRulesSaid::default()
+                };
+                each.add_block(
+                    &id,
+                    &called,
+                    one,
+                    Rounds::from(1.0).expect("rounds"),
+                    (!draws.is_empty()).then_some(&rules),
+                    None,
+                    by,
+                    at,
+                )
+            } else {
+                let draw = KnockoutDraw::from(4.0, &[1.0, 1.0]).expect("a draw");
+                each.add_knockout(&id, &called, &draw, None, by, at)
+            }
+        })
+        .await;
+}
+
+#[given(expr = "the player {string} is made in {string}")]
+async fn player_made(world: &mut HeldTournaments, name: String, tournament: String) {
+    let id = TournamentPlayerId::mint();
+    world
+        .games
+        .players
+        .push((format!("{name} of {tournament}"), id.clone()));
+    world
+        .done_to(&tournament, |each, by, at| {
+            let details = TournamentPlayerDetails {
+                name: &name,
+                representing: None,
+                handicap: None,
+                flag: None,
+                world_ranking_name: None,
+            };
+            each.add_player(id, &details, by, at)
+        })
+        .await;
+}
+
+#[given(expr = "the player {string} is entered in {string} of {string}")]
+async fn player_entered(
+    world: &mut HeldTournaments,
+    player: String,
+    competition: String,
+    tournament: String,
+) {
+    let of = found(&world.games.players, &format!("{player} of {tournament}")).clone();
+    let id = CompetitionPlayerId::mint();
+    world.games.entries.push((
+        format!("{player} in {competition} of {tournament}"),
+        id.clone(),
+    ));
+    world
+        .done_to_competition(&competition, &tournament, |each, with| {
+            let order = with
+                .tournament
+                .players()
+                .into_iter()
+                .find(|one| *one.id() == of)
+                .unwrap_or_else(|| panic!("{player} is not in {tournament}."))
+                .order();
+            each.enter_player(&id, &of, order as f64, with.told, with.by, with.at)
+        })
+        .await;
+}
+
+#[given(expr = "a bye is entered in {string} of {string}")]
+async fn bye_entered(world: &mut HeldTournaments, competition: String, tournament: String) {
+    world
+        .done_to_competition(&competition, &tournament, |each, with| {
+            each.enter_bye(with.told, with.by, with.at)
+        })
+        .await;
+}
+
+#[given(
+    regex = r#"^the player "([^"]*)" in "([^"]*)" of "([^"]*)" is (moved down|withdrawn|removed)$"#
+)]
+async fn player_changed(
+    world: &mut HeldTournaments,
+    player: String,
+    competition: String,
+    tournament: String,
+    what: String,
+) {
+    let id = world.the_entry(&player, &competition, &tournament);
+    world
+        .done_to_competition(&competition, &tournament, |each, with| {
+            match what.as_str() {
+                "moved down" => each.move_player(&id, Direction::Down, with.told, with.by, with.at),
+                "withdrawn" => each.withdraw_player(&id, with.told, with.by, with.at),
+                _ => each.remove_player(&id, with.told, with.by, with.at),
+            }
+        })
+        .await;
+}
+
+#[given(expr = "the withdrawal of the player {string} in {string} of {string} is reversed")]
+async fn player_withdrawal_reversed(
+    world: &mut HeldTournaments,
+    player: String,
+    competition: String,
+    tournament: String,
+) {
+    let id = world.the_entry(&player, &competition, &tournament);
+    world
+        .done_to_competition(&competition, &tournament, |each, with| {
+            each.reverse_withdrawal(&id, with.told, with.by, with.at)
+        })
+        .await;
+}
+
+#[given(regex = r#"^the bye of "([^"]*)" of "([^"]*)" is (moved up|removed)$"#)]
+async fn bye_changed(
+    world: &mut HeldTournaments,
+    competition: String,
+    tournament: String,
+    what: String,
+) {
+    world
+        .done_to_competition(&competition, &tournament, |each, with| {
+            let order = *each.bye_orders().first().expect("There is no bye.");
+            if what == "moved up" {
+                each.move_bye(order, Direction::Up, with.told, with.by, with.at)
+            } else {
+                each.remove_bye(order, with.told, with.by, with.at)
+            }
+        })
+        .await;
+}
+
+// Its games ---------------------------------------------------------------------------------------
+
+#[given(
+    regex = r#"^"([^"]*)" beat "([^"]*)" (\S+) to (\S+) in "([^"]*)" of "([^"]*)" as "([^"]*)"$"#
+)]
+#[allow(clippy::too_many_arguments)]
+async fn beat(
+    world: &mut HeldTournaments,
+    winner: String,
+    loser: String,
+    winner_score: String,
+    loser_score: String,
+    competition: String,
+    tournament: String,
+    label: String,
+) {
+    world
+        .game_added(
+            (&winner, &loser),
+            (&winner_score, &loser_score),
+            &competition,
+            &tournament,
+            &label,
+        )
+        .await;
+}
+
+#[given(expr = "the game {string} in {string} of {string} is corrected to {int} to {int}")]
+async fn game_corrected(
+    world: &mut HeldTournaments,
+    label: String,
+    competition: String,
+    tournament: String,
+    winner_score: u32,
+    loser_score: u32,
+) {
+    let id = world.the_game(&label, &competition, &tournament);
+    world
+        .done_to_competition(&competition, &tournament, |each, with| {
+            let website = with.tournament.website();
+            let scores = (
+                Score::read(&winner_score.to_string(), website).expect("a score"),
+                Score::read(&loser_score.to_string(), website).expect("a score"),
+            );
+            each.correct_game(
+                &id,
+                scores,
+                None,
+                with.told,
+                draws_allowed_in(with.tournament, with.id),
+                with.by,
+                with.at,
+            )
+        })
+        .await;
+}
+
+#[given(
+    regex = r#"^the game "([^"]*)" in "([^"]*)" of "([^"]*)" is (archived|restored|withdrawn)$"#
+)]
+async fn game_changed(
+    world: &mut HeldTournaments,
+    label: String,
+    competition: String,
+    tournament: String,
+    what: String,
+) {
+    let id = world.the_game(&label, &competition, &tournament);
+    world
+        .done_to_competition(&competition, &tournament, |each, with| {
+            match what.as_str() {
+                "archived" => each.archive_game(&id, with.told, with.by, with.at),
+                "restored" => each.restore_game(&id, with.told, with.by, with.at),
+                _ => each.withdraw_game(&id, with.told, with.by, with.at),
+            }
+        })
+        .await;
+}
+
+// Said by an event made here, as the old site's events say it: the competition of the Rust port
+// does not reverse a game's withdrawal until the operation that asks it to is converted, and the
+// read model keeps what the event says whoever made it.
+#[given(expr = "the withdrawal of the game {string} in {string} of {string} is reversed")]
+async fn game_withdrawal_reversed(
+    world: &mut HeldTournaments,
+    label: String,
+    competition: String,
+    tournament: String,
+) {
+    let game = world.the_game(&label, &competition, &tournament);
+    let id = world.the_competition_id(&competition, &tournament);
+    let reversed = json!({
+        "createdBy": HeldTournaments::manager().value(),
+        "occurredAt": HeldTournaments::moment().to_iso_string(),
+        "gameId": game.value(),
+    });
+    let event =
+        Event::from_stored("competition-game-withdrawal-reversed", &reversed).expect("an event");
+    world.append_to_competition(id.value(), vec![event]).await;
+}
+
+// A test and its games ----------------------------------------------------------------------------
+
+// Each team known by the first three letters of its name, and the test expected to have 10
+// matches, each the best of 1, played on the tournament's days.
+#[given(expr = "a test between {string} and {string} is made in {string}")]
+async fn test_made(world: &mut HeldTournaments, first: String, second: String, tournament: String) {
+    let id = world.competition_remembered(THE_TEST, &tournament);
+    let teams = [TeamId::mint(), TeamId::mint()];
+    world
+        .done_to(&tournament, |each, by, at| {
+            for (team, name) in teams.iter().zip([&first, &second]) {
+                let short_name: String = name.chars().take(3).collect();
+                let details = TeamDetails {
+                    name,
+                    short_name: &short_name,
+                    flag: None,
+                };
+                each.add_team(team, &details, by, at)?;
+            }
+            let details = TestDetails {
+                first_team: &teams[0],
+                second_team: &teams[1],
+                starts: each.starts(),
+                finishes: each.finishes(),
+                expected_matches: ExpectedMatches::from(10.0).expect("matches"),
+                best_of: BestOf::from(1.0).expect("a best of"),
+                group: None,
+                rules: None,
+            };
+            each.add_test(&id, &details, by, at)
+        })
+        .await;
+}
+
+// The first for the first team of the tournament and the second for its second. A test's games
+// name a team's player by their own id, since nobody is entered in a test.
+#[given(expr = "the team players {string} and {string} play in the test of {string}")]
+async fn team_players_play(
+    world: &mut HeldTournaments,
+    first: String,
+    second: String,
+    tournament: String,
+) {
+    let players = [TeamPlayerId::mint(), TeamPlayerId::mint()];
+    for (id, name) in players.iter().zip([&first, &second]) {
+        world.games.entries.push((
+            format!("{name} in {THE_TEST} of {tournament}"),
+            CompetitionPlayerId::from(id),
+        ));
+    }
+    world
+        .done_to(&tournament, |each, by, at| {
+            let teams: Vec<TeamId> = each
+                .teams()
+                .into_iter()
+                .map(|team| team.id().clone())
+                .collect();
+            for ((team, id), name) in teams.iter().zip(&players).zip([&first, &second]) {
+                let details = TeamPlayerDetails {
+                    name,
+                    world_ranking_name: None,
+                };
+                each.add_team_player(team, id, &details, by, at)?;
+            }
+            Ok(())
+        })
+        .await;
+}
+
+#[given(
+    regex = r#"^"([^"]*)" beat "([^"]*)" (\S+) to (\S+) in the test of "([^"]*)" as "([^"]*)"$"#
+)]
+async fn beat_in_the_test(
+    world: &mut HeldTournaments,
+    winner: String,
+    loser: String,
+    winner_score: String,
+    loser_score: String,
+    tournament: String,
+    label: String,
+) {
+    world
+        .game_added(
+            (&winner, &loser),
+            (&winner_score, &loser_score),
+            THE_TEST,
+            &tournament,
+            &label,
+        )
+        .await;
+}
+
+#[given(expr = "the game {string} in the test of {string} is moved up")]
+async fn game_moved_up(world: &mut HeldTournaments, label: String, tournament: String) {
+    world.game_moved(&label, &tournament, Direction::Up).await;
+}
+
+#[given(expr = "the game {string} in the test of {string} is moved down")]
+async fn game_moved_down(world: &mut HeldTournaments, label: String, tournament: String) {
+    world.game_moved(&label, &tournament, Direction::Down).await;
+}
+
+// What is read back -------------------------------------------------------------------------------
+
+#[when(regex = r#"^the (?:games|players|byes) of "([^"]*)" of "([^"]*)" are read back$"#)]
+async fn read_back(world: &mut HeldTournaments, competition: String, tournament: String) {
+    world.games_read_back(&competition, &tournament).await;
+}
+
+#[when(expr = "the games of the test of {string} are read back")]
+async fn test_read_back(world: &mut HeldTournaments, tournament: String) {
+    world.games_read_back(THE_TEST, &tournament).await;
+}
+
+// As the read models answer where the tournament's has not been made again: the games, and nobody
+// they name.
+#[when(expr = "the games of {string} of {string} are read back without who played them")]
+async fn read_back_without_who(
+    world: &mut HeldTournaments,
+    competition: String,
+    tournament: String,
+) {
+    world.games_read_back(&competition, &tournament).await;
+    world.games.who = Some(HashMap::new());
+}
+
+// Every event of the competition's own stream, from its first, as rebuilding would give them.
+#[when(expr = "the events of the competition {string} of {string} are projected again")]
+async fn projected_again(world: &mut HeldTournaments, competition: String, tournament: String) {
+    let id = world.the_competition_id(&competition, &tournament);
+    let (stream, events) = world
+        .games
+        .streams
+        .iter()
+        .find(|(each, _)| each == id.value())
+        .cloned()
+        .expect("The competition has no events.");
+    world.project(stream, 1, events).await;
+}
+
+#[then(regex = r"^the games kept are (.+)$")]
+fn the_games_kept_are(world: &mut HeldTournaments, said: String) {
+    let kept: Vec<String> = world
+        .kept()
+        .games
+        .iter()
+        .map(|each| world.label_of(&each.id))
+        .collect();
+    assert_eq!(kept, quoted(&said));
+}
+
+#[then(expr = "no games are kept")]
+fn no_games_are_kept(world: &mut HeldTournaments) {
+    assert_eq!(world.kept().games, Vec::new());
+}
+
+#[then(expr = "the game {string} is kept as won by {string}")]
+fn kept_as_won_by(world: &mut HeldTournaments, label: String, player: String) {
+    assert_eq!(world.name_of(&world.game_kept(&label).winner), player);
+}
+
+#[then(expr = "the game {string} is kept as lost by {string}")]
+fn kept_as_lost_by(world: &mut HeldTournaments, label: String, player: String) {
+    assert_eq!(world.name_of(&world.game_kept(&label).loser), player);
+}
+
+#[then(expr = "the game {string} is kept with the scores {string} and {string}")]
+fn kept_with_the_scores(world: &mut HeldTournaments, label: String, winner: String, loser: String) {
+    let game = world.game_kept(&label);
+    assert_eq!(
+        (game.winner_score.as_str(), game.loser_score.as_str()),
+        (winner.as_str(), loser.as_str())
+    );
+}
+
+#[then(expr = "the game {string} is kept as drawn")]
+fn kept_as_drawn(world: &mut HeldTournaments, label: String) {
+    assert!(world.game_kept(&label).drawn);
+}
+
+#[then(expr = "the game {string} is kept as not drawn")]
+fn kept_as_not_drawn(world: &mut HeldTournaments, label: String) {
+    assert!(!world.game_kept(&label).drawn);
+}
+
+#[then(expr = "the game {string} is kept as archived")]
+fn kept_as_archived(world: &mut HeldTournaments, label: String) {
+    assert!(world.game_kept(&label).archived);
+}
+
+#[then(expr = "the game {string} is kept as not archived")]
+fn kept_as_not_archived(world: &mut HeldTournaments, label: String) {
+    assert!(!world.game_kept(&label).archived);
+}
+
+#[then(expr = "the game {string} is kept as withdrawn")]
+fn kept_as_withdrawn(world: &mut HeldTournaments, label: String) {
+    assert!(world.game_kept(&label).withdrawn);
+}
+
+#[then(expr = "the game {string} is kept as not withdrawn")]
+fn kept_as_not_withdrawn(world: &mut HeldTournaments, label: String) {
+    assert!(!world.game_kept(&label).withdrawn);
+}
+
+#[then(expr = "telling them is refused")]
+fn telling_is_refused(world: &mut HeldTournaments) {
+    let refused = world.told().expect_err("They were told.");
+    assert!(refused.contains("names a player it lacks"), "{refused}");
+}
+
+#[then(expr = "the game {string} is told as withdrawn")]
+fn told_as_withdrawn(world: &mut HeldTournaments, label: String) {
+    assert!(world.game_told(&label).withdrawn);
+}
+
+#[then(expr = "the game {string} is told as not withdrawn")]
+fn told_as_not_withdrawn(world: &mut HeldTournaments, label: String) {
+    assert!(!world.game_told(&label).withdrawn);
+}
+
+#[then(regex = r"^the players kept are (.+)$")]
+fn the_players_kept_are(world: &mut HeldTournaments, said: String) {
+    let kept: Vec<String> = world
+        .kept()
+        .entries
+        .iter()
+        .map(|each| world.name_of(&each.id))
+        .collect();
+    assert_eq!(kept, quoted(&said));
+}
+
+#[then(expr = "the player {string} is kept as withdrawn")]
+fn player_kept_as_withdrawn(world: &mut HeldTournaments, player: String) {
+    assert!(world.entry_kept(&player).withdrawn);
+}
+
+#[then(expr = "the player {string} is kept as not withdrawn")]
+fn player_kept_as_not_withdrawn(world: &mut HeldTournaments, player: String) {
+    assert!(!world.entry_kept(&player).withdrawn);
+}
+
+#[then(regex = r"^the players withdrawn kept are (.+)$")]
+fn the_players_withdrawn_kept_are(world: &mut HeldTournaments, said: String) {
+    let kept: Vec<String> = world
+        .kept()
+        .entries
+        .iter()
+        .filter(|each| each.withdrawn)
+        .map(|each| world.name_of(&each.id))
+        .collect();
+    assert_eq!(kept, quoted(&said));
+}
+
+#[then(regex = r"^(\d+) byes? (?:is|are) kept$")]
+fn so_many_byes_kept(world: &mut HeldTournaments, count: usize) {
+    assert_eq!(world.kept().byes.len(), count);
+}
+
+#[then(expr = "no byes are kept")]
+fn no_byes_are_kept(world: &mut HeldTournaments) {
+    assert_eq!(world.kept().byes, Vec::<i64>::new());
+}
+
+#[then(expr = "1 bye is kept before the player {string} of {string} of {string}")]
+fn bye_kept_before(
+    world: &mut HeldTournaments,
+    player: String,
+    competition: String,
+    tournament: String,
+) {
+    let id = world.the_entry(&player, &competition, &tournament);
+    let kept = world.kept();
+    let entry = kept
+        .entries
+        .iter()
+        .find(|each| each.id == id.value())
+        .unwrap_or_else(|| panic!("{player} is not kept."));
+    assert_eq!(kept.byes.len(), 1);
+    assert!(kept.byes[0] < entry.order);
+}

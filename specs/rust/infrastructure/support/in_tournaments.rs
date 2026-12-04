@@ -12,7 +12,6 @@ use croquetscores_application::operations::tournaments::tournament_contents::{
 use croquetscores_application::operations::tournaments::tournament_pages::{
     PeopleOfTournament, PlayerOfTournamentPage, TeamPlayerOfTournamentPage, TournamentPages as _,
 };
-use croquetscores_domain::tournaments::competition::CompetitionId;
 use croquetscores_domain::tournaments::orders::Direction;
 use croquetscores_domain::tournaments::team::{TeamDetails, TeamId};
 use croquetscores_domain::tournaments::team_player::{TeamPlayerDetails, TeamPlayerId};
@@ -25,7 +24,7 @@ use croquetscores_domain::tournaments::value_objects::rounds::Rounds;
 use cucumber::{given, then, when};
 use serde_json::{Value, json};
 
-use crate::held_tournaments::{CompetitionMade, HeldTournaments, TeamMade, TeamPlayerMade};
+use crate::held_tournaments::{HeldTournaments, TeamMade, TeamPlayerMade};
 
 // The website every tournament is on, where a scenario names none.
 const ITS_WEBSITE: &str = "croquetscores.com";
@@ -69,10 +68,6 @@ impl HeldTournaments {
             .unwrap_or_else(|| panic!("{team} of {tournament} has no player called {name}."))
     }
 
-    fn the_competition_id(&mut self, name: &str, tournament: &str) -> CompetitionId {
-        CompetitionId::read(&self.the_competition_made(name, tournament).id).expect("an id")
-    }
-
     // The team said again as it is now, since an update says everything it is.
     async fn team_updated(&mut self, name: &str, tournament: &str) {
         let team = self.the_team_made(name, tournament).clone();
@@ -85,19 +80,6 @@ impl HeldTournaments {
             each.update_team(&team.id, &details, by, at)
         })
         .await;
-    }
-
-    // A competition of the tournament `called` remembered by `name`, which is what a scenario goes
-    // on calling it whatever it is renamed.
-    fn competition_remembered(&mut self, name: &str, called: &str) -> CompetitionId {
-        let id = CompetitionId::mint();
-        self.competitions_made.push(CompetitionMade {
-            name: name.to_owned(),
-            tournament: called.to_owned(),
-            id: id.value().to_owned(),
-            now: Value::Null,
-        });
-        id
     }
 
     fn read_for_an_app(&self) -> &TournamentForAppsRead {
@@ -462,11 +444,6 @@ async fn competition_moved_up(world: &mut HeldTournaments, name: String, tournam
             each.move_competition(&id, Direction::Up, by, at)
         })
         .await;
-}
-
-#[given(expr = "the competitions' streams are to be rebuilt before the tournament's")]
-fn competitions_first(world: &mut HeldTournaments) {
-    world.in_it.competitions_first = true;
 }
 
 // What an app is told -----------------------------------------------------------------------------

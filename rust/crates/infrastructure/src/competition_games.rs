@@ -98,6 +98,16 @@ impl CompetitionGames {
         Ok(())
     }
 
+    /// Writes what the events of `stream` say, where it is a competition's, as a rebuild hands
+    /// them over: a whole stream at a time, in any order.
+    ///
+    /// # Errors
+    ///
+    /// The database's own failure, or an event that cannot be kept.
+    pub async fn rebuild_from_stream(&self, stream: &str, events: &[Event]) -> Result<(), Failure> {
+        self.project_events(stream, events).await
+    }
+
     async fn project_events(&self, stream: &str, events: &[Event]) -> Result<(), Failure> {
         if !stream.starts_with("competition/") {
             return Ok(());
@@ -477,6 +487,12 @@ impl Asked for CompetitionGames {
         .bind(competition)
         .fetch_all(connection.get())
         .await?;
+        let byes: Vec<(i32,)> = sqlx::query_as(
+            "select position from competition_byes where competition_id = $1 order by position",
+        )
+        .bind(competition)
+        .fetch_all(connection.get())
+        .await?;
         let moment = |millis: i64| -> Result<ReadOnlyDate, Failure> {
             Ok(ReadOnlyDate::from_millis(millis).map_err(|failure| failure.code())?)
         };
@@ -541,6 +557,7 @@ impl Asked for CompetitionGames {
                     },
                 )
                 .collect(),
+            byes: byes.into_iter().map(|(order,)| i64::from(order)).collect(),
         })
     }
 }

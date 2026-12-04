@@ -28,6 +28,7 @@ pub mod delete_tournament;
 pub mod edit_manager_note;
 pub mod events_of_tournament;
 pub mod games_that_count;
+pub mod games_to_tell;
 pub mod manager_note_operations;
 pub mod manager_note_to_edit;
 pub mod manager_notes_of_tournament;
