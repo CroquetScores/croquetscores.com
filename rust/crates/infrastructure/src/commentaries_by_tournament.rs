@@ -72,8 +72,8 @@ impl CommentariesByTournament {
     /// The commentary's row is worked out from its whole stream and written once, rather than
     /// written event by event as projecting does. A title can pass from one commentary to another,
     /// and no two hold it at once; but written event by event, a stream taken before another could
-    /// give a title to the second while the first still held it, which the table refuses. Each as
-    /// its stream leaves it, no two hold one title.
+    /// give a title to the second while the first still held it, which the table refuses. Written
+    /// as its whole stream leaves it, no two commentaries hold one title at once.
     ///
     /// # Errors
     ///
@@ -82,7 +82,8 @@ impl CommentariesByTournament {
         let mut row: Option<Row> = None;
         for event in events {
             match event {
-                // A second start of the same stream changes nothing, as projecting it does not.
+                // A stream the domain keeps is started once. Were one started again, the second
+                // would change nothing, as it changes nothing when projected.
                 Event::CommentaryStarted(started) if row.is_none() => {
                     let at = millis_of(&started.occurred_at)?;
                     row = Some(Row {

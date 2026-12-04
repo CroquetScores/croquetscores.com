@@ -36,13 +36,16 @@ Feature: Finding a tournament's commentaries without reading them
   that every link to it still finds it. It is taken as it is now, and the
   commentary whose title is being changed can ask for the others' alone.
 
-  A rebuild takes the streams in no order but each stream's own, since the
-  store keeps no order between them. A title can pass from one commentary to
+  A rebuild may take the streams in any order, each stream's own events in
+  the order they were kept, since the store keeps no order between streams. A title can pass from one commentary to
   another, given up by the first and taken by the second, and no two hold it
   at once; so a rebuild sets each commentary as its whole stream leaves it,
   rather than as each event comes, which could give the title to the second
   while the first still held it. Rebuilt, every commentary and comment is as
-  projecting left it.
+  projecting left it, and nothing is left of what was there before.
+
+  The rules of rebuilding are the TypeScript site's, with more scenarios than
+  it has, so that every part of what a rebuild writes is looked at.
 
   The commentaries a writer's forgetting hides are not found here yet: it is
   not asked of the Rust port so far.
@@ -432,6 +435,8 @@ Feature: Finding a tournament's commentaries without reading them
       Given the commentary "Day one" is started on the tournament "Spring Open"
       And the moment "2026-09-27T10:00:00.000Z"
       And the commentary "Day two" is started on the tournament "Spring Open"
+      And the moment "2026-09-28T10:00:00.000Z"
+      And the comment "Sam is two hoops up" is added to "Day one"
       When the read model is rebuilt from the events
       And the commentaries of "Spring Open" are looked for
       Then the first commentary found is "Day two"
@@ -442,3 +447,47 @@ Feature: Finding a tournament's commentaries without reading them
       And the comment "Sam is two hoops up" is added to "Day one"
       When the read model is rebuilt from the events
       Then it is rebuilt without failing
+
+    Scenario: A comment edited at an earlier moment does not take the commentary's last change back once the read model is rebuilt
+      Given the commentary "Day one" is started on the tournament "Spring Open"
+      And the moment "2026-09-26T12:00:00.000Z"
+      And the comment "Sam is two hoops up" is added to "Day one"
+      And the moment "2026-09-26T11:00:00.000Z"
+      And the comment "Sam is two hoops up" in "Day one" is edited to "Sam is three hoops up"
+      When the read model is rebuilt from the events
+      And the commentaries of "Spring Open" are looked for
+      Then the commentary "Day one" found last changed at "2026-09-26T12:00:00.000Z"
+
+    Scenario: A commentary started at a moment yet to come last changed no later than now once the read model is rebuilt
+      Given the moment "2999-01-01T00:00:00.000Z"
+      And the commentary "Day one" is started on the tournament "Spring Open"
+      When the read model is rebuilt from the events
+      And the commentaries of "Spring Open" are looked for
+      Then the commentary "Day one" found last changed no later than now
+
+    Scenario: A comment added at a moment yet to come last changed the commentary no later than now once the read model is rebuilt
+      Given the commentary "Day one" is started on the tournament "Spring Open"
+      And the moment "2999-01-01T00:00:00.000Z"
+      And the comment "Sam is two hoops up" is added to "Day one"
+      When the read model is rebuilt from the events
+      And the commentaries of "Spring Open" are looked for
+      Then the commentary "Day one" found last changed no later than now
+
+    Scenario: A commentary is found with its writer once the read model is rebuilt
+      Given the commentary "Day one" is started on the tournament "Spring Open"
+      When the read model is rebuilt from the events
+      And the commentaries of "Spring Open" are looked for
+      Then the commentary "Day one" found is written by "account/123e4567-e89b-42d3-a456-426614174000"
+
+    Scenario: A commentary no stream has is not kept once the read model is rebuilt
+      Given the read model holds the commentary "Day zero" on the tournament "Spring Open" that no stream has
+      When the read model is rebuilt from the events
+      And the commentaries of "Spring Open" are looked for
+      Then no commentaries are found
+
+    Scenario: A comment no stream has is not kept once the read model is rebuilt
+      Given the commentary "Day one" is started on the tournament "Spring Open"
+      And the read model holds the comment "Sam is two hoops up" in "Day one" that its stream does not
+      When the read model is rebuilt from the events
+      And the commentary of "Spring Open" at "day-one" is read
+      Then no comments are read
