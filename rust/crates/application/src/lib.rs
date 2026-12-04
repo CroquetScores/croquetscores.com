@@ -10,6 +10,7 @@ pub mod broken_rule;
 pub mod command;
 pub mod command_handler;
 pub mod command_validator;
+pub mod database_access;
 pub mod email_address_hasher;
 pub mod email_queue;
 pub mod email_sender;

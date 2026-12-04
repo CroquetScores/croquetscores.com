@@ -55,6 +55,11 @@ path = "../../../specs/rust/application/operations/world_rankings/world_ranking_
 harness = false
 
 [[test]]
+name = "file_database_access"
+path = "../../../specs/rust/infrastructure/file_database_access.steps.rs"
+harness = false
+
+[[test]]
 name = "file_email_sender"
 path = "../../../specs/rust/infrastructure/file_email_sender.steps.rs"
 harness = false
