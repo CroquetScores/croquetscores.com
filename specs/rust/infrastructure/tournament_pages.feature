@@ -10,7 +10,7 @@ Feature: What the public pages of a tournament show, asked of the read models
 
   A tournament is kept with its subtitle in Markdown, or none, its format, and
   whether a test level on matches is drawn. A team is known to a page by its
-  names, and a competition in use by what kind it is and, for a test, its two
+  names and its flag, and a competition in use by what kind it is and, for a test, its two
   teams.
 
   A competition as its own page asks for it, the players entered in it and
@@ -108,7 +108,8 @@ Feature: What the public pages of a tournament show, asked of the read models
 
   Rule: The people of a tournament played by teams are kept as its pages name them
 
-    A team is known to a page by its names, and each of its players as
+    A team is known to a page by its names and the flag it flies, which its
+    players fly in a test, and each of its players as
     playing for it, archived or not: an archived team is not shown, but a game
     that was played still names it.
 
@@ -136,6 +137,15 @@ Feature: What the public pages of a tournament show, asked of the read models
     Scenario: A team is kept with its short name
       When the people of "Spring Tests" are read back for its pages
       Then the team "Australia" of the pages is known for short as "Aus"
+
+    Scenario: A team is kept with the flag it flies
+      Given the team "New Zealand" is added to "Spring Tests" with the short name "NZL", flying the flag "nz"
+      When the people of "Spring Tests" are read back for its pages
+      Then the team "New Zealand" of the pages flies the flag "nz"
+
+    Scenario: A team that flies no flag is kept with none
+      When the people of "Spring Tests" are read back for its pages
+      Then the team "Australia" of the pages flies no flag
 
     Scenario: A team player is kept as playing for their team
       When the people of "Spring Tests" are read back for its pages

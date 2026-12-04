@@ -205,8 +205,8 @@ impl Asked for TournamentPages {
         .bind(tournament)
         .fetch_all(&mut *connection.get())
         .await?;
-        let teams: Vec<(String, String, String, bool)> = sqlx::query_as(
-            "select team_id, name, short_name, archived
+        let teams: Vec<(String, String, String, Option<String>, bool)> = sqlx::query_as(
+            "select team_id, name, short_name, flag, archived
                from tournament_teams where tournament_id = $1
               order by position",
         )
@@ -252,7 +252,7 @@ impl Asked for TournamentPages {
             .collect::<Result<Vec<_>, Failure>>()?;
         let teams = teams
             .into_iter()
-            .map(|(id, name, short_name, archived)| {
+            .map(|(id, name, short_name, flag, archived)| {
                 let players = team_players
                     .iter()
                     .filter(|player| player.1 == id)
@@ -270,6 +270,7 @@ impl Asked for TournamentPages {
                     id,
                     name,
                     short_name,
+                    flag,
                     archived,
                     players,
                 })

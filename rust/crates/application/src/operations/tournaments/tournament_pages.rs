@@ -85,6 +85,8 @@ pub struct TeamOfTournamentPage {
     pub name: String,
     /// As "ENG", which is how a game of a test names the team.
     pub short_name: String,
+    /// The name of the flag it flies, which its players fly in a test, or nothing.
+    pub flag: Option<String>,
     /// Whether it is archived.
     pub archived: bool,
     /// Its players, archived ones among them, in the team's order.

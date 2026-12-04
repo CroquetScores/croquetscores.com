@@ -180,6 +180,7 @@ use croquetscores_application::operations::tournaments::public_knockout_of_tourn
 use croquetscores_application::operations::tournaments::public_player_of_tournament::PublicPlayerOfTournamentHandler;
 use croquetscores_application::operations::tournaments::public_players_of_tournament::PublicPlayersOfTournamentHandler;
 use croquetscores_application::operations::tournaments::public_swiss_of_tournament::PublicSwissOfTournamentHandler;
+use croquetscores_application::operations::tournaments::public_test_of_tournament::PublicTestOfTournamentHandler;
 use croquetscores_application::operations::tournaments::remove_manager::RemoveManagerHandler;
 use croquetscores_application::operations::tournaments::remove_notable_status::RemoveNotableStatusHandler;
 use croquetscores_application::operations::tournaments::remove_scorer::RemoveScorerHandler;
@@ -1635,6 +1636,17 @@ async fn the_applications_tournaments(world: &mut Accounts) {
         .expect("registered");
     mediator
         .handle_query(PublicSwissOfTournamentHandler::new(
+            Arc::clone(&with.addresses),
+            Arc::new(TournamentPages::new(Arc::clone(
+                &postgres.kept.unit_of_work,
+            ))),
+            Arc::clone(&postgres.kept.competition_games) as _,
+            Arc::clone(&headings) as _,
+            Arc::clone(&listed) as _,
+        ))
+        .expect("registered");
+    mediator
+        .handle_query(PublicTestOfTournamentHandler::new(
             Arc::clone(&with.addresses),
             Arc::new(TournamentPages::new(Arc::clone(
                 &postgres.kept.unit_of_work,

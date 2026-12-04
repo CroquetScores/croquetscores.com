@@ -236,6 +236,16 @@ fn team_of_the_pages_known_for_short(world: &mut HeldTournaments, name: String, 
     assert_eq!(world.team_of_the_pages(&name).short_name, short);
 }
 
+#[then(expr = "the team {string} of the pages flies the flag {string}")]
+fn team_of_the_pages_flies(world: &mut HeldTournaments, name: String, flag: String) {
+    assert_eq!(world.team_of_the_pages(&name).flag, Some(flag));
+}
+
+#[then(expr = "the team {string} of the pages flies no flag")]
+fn team_of_the_pages_flies_no_flag(world: &mut HeldTournaments, name: String) {
+    assert_eq!(world.team_of_the_pages(&name).flag, None);
+}
+
 #[then(regex = r#"^the team "([^"]*)" of the pages has the players (.+)$"#)]
 fn team_of_the_pages_has_the_players(world: &mut HeldTournaments, name: String, said: String) {
     let read: Vec<&str> = world
