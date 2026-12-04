@@ -1,0 +1,558 @@
+// The steps of backup_cli.feature: the backup script, run as its own function over a folder of the
+// scenario's own. pg_dump is the scenario's, so that what was asked of it is read and it can be
+// made to write a file or to fail; the mail sender is the scenario's for the same reason, and the
+// clock is the moment the scenario gives. Not a harness of cargo's: cucumber reads the feature and
+// calls them, and there are no tests besides (AI.md section 1).
+use std::path::PathBuf;
+use std::sync::Mutex;
+use std::sync::atomic::{AtomicU32, Ordering};
+
+use async_trait::async_trait;
+use croquetscores_application::failure::Failure;
+use croquetscores_domain::read_only_date::ReadOnlyDate;
+use croquetscores_infrastructure::backup_cli::{
+    BackupSettings, BackupWorld, DumpAsked, EmailToSend, run_backup,
+};
+use croquetscores_infrastructure::maintenance::Exit;
+use cucumber::{World, given, then, when};
+
+// On the tunnel's port, which is the only place the script will dump from.
+const WEBSITES_ADDRESS: &str = "postgres://backup:secret-word@127.0.0.1:55432/croquetscores";
+
+// The folders the scenarios of this run have made, counted so that no two have one name.
+static FOLDERS: AtomicU32 = AtomicU32::new(0);
+
+// What pg_dump does when it is asked, as the scenario said it would.
+struct Dump {
+    writes: String,
+    fails: bool,
+    fails_part_way: bool,
+    failure_words: String,
+    takes_seconds: i64,
+    // A file another run makes in the folder while this one's pg_dump runs: its name, and what
+    // it holds.
+    meanwhile: Option<(String, String)>,
+}
+
+// The world the script is given: the scenario's pg_dump, mail sender, clock and screen.
+struct Script {
+    moment: Mutex<Option<ReadOnlyDate>>,
+    dump: Mutex<Dump>,
+    dumps: Mutex<Vec<DumpAsked>>,
+    // What the mail sender says where it is down.
+    email_fails: Mutex<Option<String>>,
+    emails: Mutex<Vec<EmailToSend>>,
+    said: Mutex<Vec<String>>,
+}
+
+#[async_trait]
+impl BackupWorld for Script {
+    async fn dump(&self, asked: &DumpAsked) -> Result<(), Failure> {
+        self.dumps.lock().expect("the dumps").push(asked.clone());
+        let dump = self.dump.lock().expect("what pg_dump does");
+        if dump.fails {
+            if dump.fails_part_way {
+                std::fs::write(&asked.file, "half of a du")?;
+            }
+            // Where the website's address is wanted in a failure's own words, as pg_dump says
+            // where it could not reach.
+            return Err(dump
+                .failure_words
+                .replace("the website's address", WEBSITES_ADDRESS)
+                .into());
+        }
+        std::fs::write(&asked.file, &dump.writes)?;
+        if let Some((name, content)) = &dump.meanwhile {
+            let folder = std::path::Path::new(&asked.file)
+                .parent()
+                .expect("the folder the dump is written to");
+            std::fs::write(folder.join(name), content)?;
+        }
+        let mut moment = self.moment.lock().expect("the moment");
+        let now = moment.expect("No moment was given.");
+        *moment = Some(
+            ReadOnlyDate::from_millis(now.to_millis() + dump.takes_seconds * 1000)
+                .expect("a moment"),
+        );
+        Ok(())
+    }
+
+    async fn send(&self, email: &EmailToSend) -> Result<(), Failure> {
+        let fails = self.email_fails.lock().expect("whether email fails");
+        if let Some(why) = fails.as_ref() {
+            return Err(why.clone().into());
+        }
+        self.emails.lock().expect("the emails").push(email.clone());
+        Ok(())
+    }
+
+    fn now(&self) -> ReadOnlyDate {
+        self.moment
+            .lock()
+            .expect("the moment")
+            .expect("No moment was given.")
+    }
+
+    fn say(&self, line: &str) {
+        self.said
+            .lock()
+            .expect("what was said")
+            .push(line.to_owned());
+    }
+}
+
+#[derive(World)]
+struct Backup {
+    // The folder made for the scenario, where it made one.
+    folder: Option<PathBuf>,
+    folder_is_named: bool,
+    website_named: bool,
+    website_address: String,
+    program: Option<String>,
+    administrator: String,
+    script: Script,
+    exit: Option<Exit>,
+}
+
+impl Default for Backup {
+    fn default() -> Self {
+        Self {
+            folder: None,
+            folder_is_named: true,
+            website_named: true,
+            website_address: WEBSITES_ADDRESS.to_owned(),
+            program: None,
+            administrator: String::new(),
+            script: Script {
+                moment: Mutex::new(None),
+                dump: Mutex::new(Dump {
+                    writes: "a dump".to_owned(),
+                    fails: false,
+                    fails_part_way: false,
+                    failure_words: "pg_dump ended with 1".to_owned(),
+                    takes_seconds: 0,
+                    meanwhile: None,
+                }),
+                dumps: Mutex::new(Vec::new()),
+                email_fails: Mutex::new(None),
+                emails: Mutex::new(Vec::new()),
+                said: Mutex::new(Vec::new()),
+            },
+            exit: None,
+        }
+    }
+}
+
+impl std::fmt::Debug for Backup {
+    // Not the address, which holds a password.
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter.write_str("Backup")
+    }
+}
+
+// The folder made for the scenario is its own and goes with it, whether it passed or not.
+impl Drop for Backup {
+    fn drop(&mut self) {
+        if let Some(folder) = &self.folder {
+            let _ = std::fs::remove_dir_all(folder);
+        }
+    }
+}
+
+impl Backup {
+    fn folder(&self) -> &PathBuf {
+        self.folder
+            .as_ref()
+            .expect("No folder was made for the backups.")
+    }
+
+    fn files(&self) -> Vec<String> {
+        std::fs::read_dir(self.folder())
+            .expect("the folder")
+            .map(|each| {
+                each.expect("a file of the folder")
+                    .file_name()
+                    .to_string_lossy()
+                    .into_owned()
+            })
+            .collect()
+    }
+
+    fn dump(&self) -> std::sync::MutexGuard<'_, Dump> {
+        self.script.dump.lock().expect("what pg_dump does")
+    }
+
+    // The one dump that was asked for.
+    fn dumped(&self) -> DumpAsked {
+        let dumps = self.script.dumps.lock().expect("the dumps");
+        assert_eq!(dumps.len(), 1, "pg_dump was not asked once.");
+        dumps[0].clone()
+    }
+
+    fn last_email(&self) -> EmailToSend {
+        self.script
+            .emails
+            .lock()
+            .expect("the emails")
+            .last()
+            .cloned()
+            .expect("No email was sent.")
+    }
+
+    fn email_text(&self) -> String {
+        let email = self.last_email();
+        format!("{}\n{}", email.subject, email.body)
+    }
+
+    fn email_fails_saying(&self, why: String) {
+        *self.script.email_fails.lock().expect("whether email fails") = Some(why);
+    }
+
+    fn said(&self) -> String {
+        self.script.said.lock().expect("what was said").join("\n")
+    }
+
+    fn exit(&self) -> Exit {
+        self.exit.expect("The backup was never run.")
+    }
+
+    async fn run(&mut self, args: &[String]) {
+        let settings = BackupSettings {
+            administrator: self.administrator.clone(),
+            website_database: self.website_named.then(|| self.website_address.clone()),
+            folder: self
+                .folder_is_named
+                .then(|| self.folder().to_string_lossy().into_owned()),
+            program: self.program.clone(),
+        };
+        self.exit = Some(run_backup(args, &settings, &self.script).await);
+    }
+}
+
+// The folder, the database and the people
+
+#[given(expr = "a folder for the backups")]
+fn a_folder_for_the_backups(world: &mut Backup) {
+    let folder = std::env::temp_dir().join(format!(
+        "zzz_delete_me_rust_backups_{}_{}",
+        std::process::id(),
+        FOLDERS.fetch_add(1, Ordering::Relaxed)
+    ));
+    std::fs::create_dir_all(&folder).expect("a folder for the backups");
+    world.folder = Some(folder);
+}
+
+#[given(expr = "the website's database is named")]
+fn the_websites_database_is_named(world: &mut Backup) {
+    world.website_named = true;
+}
+
+#[given(expr = "the website's database is not named")]
+fn the_websites_database_is_not_named(world: &mut Backup) {
+    world.website_named = false;
+}
+
+#[given(expr = "the website's database is at {string}")]
+fn the_websites_database_is_at(world: &mut Backup, address: String) {
+    world.website_address = address;
+}
+
+#[given(expr = "the administrator is {string}")]
+fn the_administrator_is(world: &mut Backup, address: String) {
+    world.administrator = address;
+}
+
+#[given(expr = "the moment {string}")]
+fn the_moment(world: &mut Backup, written: String) {
+    let moment = ReadOnlyDate::from_iso_string(&written.replace('Z', ".000Z")).expect("a moment");
+    *world.script.moment.lock().expect("the moment") = Some(moment);
+}
+
+#[given(expr = "no folder is named")]
+fn no_folder_is_named(world: &mut Backup) {
+    world.folder_is_named = false;
+}
+
+#[given(expr = "the folder is not there")]
+fn the_folder_is_not_there(world: &mut Backup) {
+    std::fs::remove_dir_all(world.folder()).expect("the folder removed");
+}
+
+// What is between the quotation marks is taken as it is written, backslashes included.
+#[given(regex = r#"^the settings name the program "(.*)"$"#)]
+fn the_settings_name_the_program(world: &mut Backup, program: String) {
+    world.program = Some(program);
+}
+
+#[given(expr = "email cannot be sent")]
+fn email_cannot_be_sent(world: &mut Backup) {
+    world.email_fails_saying("The mail sender is down.".to_owned());
+}
+
+#[given(expr = "email cannot be sent, for a reason that names the website's address")]
+fn email_cannot_be_sent_naming_the_address(world: &mut Backup) {
+    world.email_fails_saying(format!(
+        "The mail sender could not reach {WEBSITES_ADDRESS}."
+    ));
+}
+
+// What pg_dump does
+
+#[given(expr = "pg_dump makes {string}")]
+fn pg_dump_makes(world: &mut Backup, content: String) {
+    world.dump().writes = content;
+}
+
+#[given(expr = "pg_dump fails")]
+fn pg_dump_fails(world: &mut Backup) {
+    world.dump().fails = true;
+}
+
+#[given(expr = "pg_dump fails part way")]
+fn pg_dump_fails_part_way(world: &mut Backup) {
+    let mut dump = world.dump();
+    dump.fails = true;
+    dump.fails_part_way = true;
+}
+
+#[given(expr = "pg_dump fails saying {string}")]
+fn pg_dump_fails_saying(world: &mut Backup, words: String) {
+    let mut dump = world.dump();
+    dump.fails = true;
+    dump.failure_words = words;
+}
+
+#[given(expr = "the dump takes {int} seconds")]
+fn the_dump_takes(world: &mut Backup, seconds: i64) {
+    world.dump().takes_seconds = seconds;
+}
+
+#[given(expr = "the folder has the file {string} holding {string}")]
+fn the_folder_has_the_file_holding(world: &mut Backup, name: String, content: String) {
+    std::fs::write(world.folder().join(name), content).expect("the file written");
+}
+
+#[given(expr = "another run makes the file {string} holding {string} while pg_dump runs")]
+fn another_run_makes_the_file(world: &mut Backup, name: String, content: String) {
+    world.dump().meanwhile = Some((name, content));
+}
+
+// Running it
+
+#[given(expr = "the backup is run")]
+#[when(expr = "the backup is run")]
+async fn the_backup_is_run(world: &mut Backup) {
+    world.run(&[]).await;
+}
+
+#[when(expr = "the backup is run with {string}")]
+async fn the_backup_is_run_with(world: &mut Backup, argument: String) {
+    world.run(&[argument]).await;
+}
+
+// What was made
+
+#[then(regex = r"^the folder has (\d+) files?$")]
+fn the_folder_has_so_many_files(world: &mut Backup, count: usize) {
+    let files = world.files();
+    assert_eq!(files.len(), count, "It has {files:?}.");
+}
+
+#[then(expr = "the folder has the file {string}")]
+fn the_folder_has_the_file(world: &mut Backup, name: String) {
+    assert!(
+        world.folder().join(&name).is_file(),
+        "The folder does not have {name}."
+    );
+}
+
+#[then(expr = "the folder is still not there")]
+fn the_folder_is_still_not_there(world: &mut Backup) {
+    assert!(!world.folder().exists());
+}
+
+#[then(expr = "the file {string} holds {string}")]
+fn the_file_holds(world: &mut Backup, name: String, content: String) {
+    let held = std::fs::read_to_string(world.folder().join(name)).expect("the file read");
+    assert_eq!(held, content);
+}
+
+#[then(expr = "the dump was of the website's database")]
+fn the_dump_was_of_the_websites_database(world: &mut Backup) {
+    assert!(world.dumped().database == WEBSITES_ADDRESS);
+}
+
+#[then(expr = "the dump was of the table {string}")]
+fn the_dump_was_of_the_table(world: &mut Backup, table: String) {
+    assert!(world.dumped().tables.contains(&table));
+}
+
+#[then(expr = "the dump was of {int} tables")]
+fn the_dump_was_of_so_many_tables(world: &mut Backup, count: usize) {
+    assert_eq!(world.dumped().tables.len(), count);
+}
+
+#[then(expr = "the dump was written to a name that is not the file's")]
+fn the_dump_was_written_to_a_name_of_its_own(world: &mut Backup) {
+    let file = world.dumped().file;
+    assert!(file.ends_with(".dump.partial"), "It was written to {file}.");
+}
+
+#[then(regex = r#"^the dump was made by "(.*)"$"#)]
+fn the_dump_was_made_by(world: &mut Backup, program: String) {
+    // The script is told the program by its settings, which name none where pg_dump of the
+    // computer's own is to be used.
+    let named = world.dumped().program;
+    assert_eq!(named.as_deref().unwrap_or("pg_dump"), program);
+}
+
+#[then(expr = "pg_dump was not run")]
+fn pg_dump_was_not_run(world: &mut Backup) {
+    // Made sure of first, that the backup was run at all.
+    let _ = world.exit();
+    assert!(world.script.dumps.lock().expect("the dumps").is_empty());
+}
+
+// How it went
+
+#[then(expr = "the backup exits with failure")]
+fn the_backup_exits_with_failure(world: &mut Backup) {
+    assert_eq!(world.exit(), Exit::Failure);
+}
+
+#[then(expr = "the backup exits with success")]
+fn the_backup_exits_with_success(world: &mut Backup) {
+    assert_eq!(world.exit(), Exit::Success);
+}
+
+#[then(expr = "an email was sent to {string}")]
+fn an_email_was_sent_to(world: &mut Backup, to: String) {
+    assert_eq!(world.last_email().to, to);
+}
+
+#[then(expr = "the email subject is {string}")]
+fn the_email_subject_is(world: &mut Backup, subject: String) {
+    assert_eq!(world.last_email().subject, subject);
+}
+
+#[then(expr = "the email body has {string}")]
+fn the_email_body_has(world: &mut Backup, text: String) {
+    let body = world.last_email().body;
+    assert!(body.contains(&text), "It is: {body}");
+}
+
+fn the_email_says(world: &Backup, words: &str) {
+    let text = world.email_text();
+    assert!(text.contains(words), "It says: {text}");
+}
+
+#[then(expr = "the email says why: {string}")]
+fn the_email_says_why(world: &mut Backup, why: String) {
+    the_email_says(world, &format!("Why: {why}"));
+}
+
+#[then(expr = "the email says the backup worked")]
+fn the_email_says_the_backup_worked(world: &mut Backup) {
+    the_email_says(world, "The backup worked.");
+}
+
+#[then(expr = "the email says the backup failed")]
+fn the_email_says_the_backup_failed(world: &mut Backup) {
+    the_email_says(world, "The backup failed.");
+}
+
+#[then(expr = "the email says the file is called {string}")]
+fn the_email_says_the_file_is_called(world: &mut Backup, name: String) {
+    the_email_says(world, &format!("The file is called {name}."));
+}
+
+#[then(expr = "the email says the file is {int} bytes")]
+fn the_email_says_the_file_is_so_big(world: &mut Backup, bytes: u64) {
+    the_email_says(world, &format!("The file is {bytes} bytes."));
+}
+
+// How long is taken as it is written, "1.5", "2" or "less than 0.1", so that what is said is
+// what the scenario says to the digit.
+#[then(regex = r"^the email says it took (.+) minutes$")]
+fn the_email_says_it_took(world: &mut Backup, took: String) {
+    the_email_says(world, &format!("It took {took} minutes."));
+}
+
+#[then(expr = "the email says the failure was making the dump")]
+fn the_email_says_the_failure_was_making_the_dump(world: &mut Backup) {
+    the_email_says(world, "The failure was making the dump");
+}
+
+#[then(regex = r"^the email says the failure was (that .+)$")]
+fn the_email_says_the_failure_was(world: &mut Backup, what: String) {
+    the_email_says(world, &format!("The failure was {what}."));
+}
+
+#[then(expr = "the email says a file of that name was already there")]
+fn the_email_says_a_file_was_already_there(world: &mut Backup) {
+    the_email_says(world, "a file of that name was already there");
+}
+
+#[then(expr = "the email does not say the website's address")]
+fn the_email_does_not_say_the_address(world: &mut Backup) {
+    let text = world.email_text();
+    for each in ["website.example", "127.0.0.1", WEBSITES_ADDRESS] {
+        assert!(!text.contains(each), "It says: {text}");
+    }
+}
+
+#[then(expr = "the email does not say the website's password")]
+fn the_email_does_not_say_the_password(world: &mut Backup) {
+    let text = world.email_text();
+    assert!(!text.contains("secret-word"), "It says: {text}");
+}
+
+// What it says on the screen
+
+#[then(expr = "the backup says it failed")]
+fn the_backup_says_it_failed(world: &mut Backup) {
+    assert!(world.said().contains("The backup failed."));
+}
+
+#[then(expr = "the backup says the file is called {string}")]
+fn the_backup_says_the_file_is_called(world: &mut Backup, name: String) {
+    assert!(
+        world
+            .said()
+            .contains(&format!("The file is called {name}."))
+    );
+}
+
+#[then(expr = "the backup says the file is {int} bytes")]
+fn the_backup_says_the_file_is_so_big(world: &mut Backup, bytes: u64) {
+    assert!(
+        world
+            .said()
+            .contains(&format!("The file is {bytes} bytes."))
+    );
+}
+
+#[then(expr = "the backup says the administrator could not be told")]
+fn the_backup_says_the_administrator_could_not_be_told(world: &mut Backup) {
+    assert!(world.said().contains("The administrator could not be told"));
+}
+
+#[then(expr = "the backup does not say the website's password")]
+fn the_backup_does_not_say_the_password(world: &mut Backup) {
+    let said = world.said();
+    assert!(!said.contains("secret-word"), "It says: {said}");
+}
+
+#[then(expr = "the backup says how it is run")]
+fn the_backup_says_how_it_is_run(world: &mut Backup) {
+    assert!(world.said().contains("Usage:"));
+}
+
+fn main() {
+    // Run to the end and say what happened, and fail when a step has no definition, since a
+    // scenario that quietly did nothing would read as one that passed.
+    futures::executor::block_on(Backup::cucumber().fail_on_skipped().run_and_exit(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../../specs/rust/infrastructure/backup_cli.feature"
+    )));
+}

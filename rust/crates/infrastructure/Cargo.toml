@@ -705,6 +705,11 @@ path = "../../../specs/rust/application/event_store.steps.rs"
 harness = false
 
 [[test]]
+name = "backup_cli"
+path = "../../../specs/rust/infrastructure/backup_cli.steps.rs"
+harness = false
+
+[[test]]
 name = "batching_connection"
 path = "../../../specs/rust/infrastructure/batching_connection.steps.rs"
 harness = false
