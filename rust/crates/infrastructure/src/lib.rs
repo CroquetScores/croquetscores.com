@@ -50,6 +50,7 @@ pub mod recaptcha_reader_check;
 pub mod restore_cli;
 pub mod search_by_website;
 pub mod server_log_stream;
+pub mod sha256_help_fingerprinter;
 pub mod signed_links;
 pub mod site_events;
 pub mod ssh_cli;

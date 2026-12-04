@@ -2,7 +2,8 @@
 Feature: Keeping the help searchable in Postgres
 
   Everything the application wants of searching the help is specified with
-  the searching (the TypeScript site's), and this is held to those scenarios. What is here is what
+  the TypeScript site's searching, which the Rust port does not have yet. What
+  is here is what
   keeping the index in Postgres adds: how a page is weighed, how the index is
   made again, and what it does when nothing was built.
 
@@ -135,8 +136,8 @@ Feature: Keeping the help searchable in Postgres
       And a help that cannot be read
       When the index is made
       Then the index is made with the error "HelpSearchIndex.Unreadable"
-      And "player" is searched for in english
-      And the first result is the page "a"
+      When "player" is searched for in english
+      Then the first result is the page "a"
 
     Scenario: Making it again when nothing changed changes nothing
       Given an index of the help
@@ -184,8 +185,10 @@ Feature: Keeping the help searchable in Postgres
       Given an index of the help
       And the english page "a" titled "Players" with the heading "Adding a player" saying 'Add a player — née "Smith".'
       And the english page "B" titled "Scores" saying "Add a score."
+      And the english page "～" titled "Waves" saying "Add a wave."
+      And the english page "😀" titled "Smiles" saying "A back\slash 😀."
       When the index is made
-      Then the index's fingerprint is "a8ac15f0c7949e0b4cb2d2a30b6f4b6fea32b9159ea570bfadca413491cc7122"
+      Then the index's fingerprint is "a4ca4a87850dcb8a177cd62ae6fa097285a45296ff3e81652a721526d7fe16fa"
 
   Rule: A help that was never built is searched without failing
 

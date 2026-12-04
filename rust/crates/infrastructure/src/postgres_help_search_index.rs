@@ -14,8 +14,9 @@ use sqlx::Row;
 
 use crate::unit_of_work::UnitOfWork;
 
-// Held while the index is replaced, so that two replacings take turns. The TypeScript site's
-// number, so that a replacing by either site waits for the other's.
+// Held while the index is replaced, so that two replacings take turns. A number as unlikely to be
+// anybody else's as the migrations' lock is, since advisory locks share one namespace; the
+// TypeScript site's, so that a replacing by either site waits for the other's.
 const REPLACING_LOCK: i64 = 8_246_114;
 
 /// The index, on the connection of the request being served.
@@ -48,7 +49,8 @@ impl HelpSearchIndex for PostgresHelpSearchIndex {
     // The caller's transaction is what makes this whole: a reader searching meanwhile finds all of
     // the old pages until it commits, and all of the new ones after.
     async fn replace(&self, pages: &[HelpPageToSearch], fingerprint: &str) -> Result<(), Failure> {
-        let column = |of: fn(&HelpPageToSearch) -> String| pages.iter().map(of).collect::<Vec<_>>();
+        let column = |of: fn(&HelpPageToSearch) -> &str| pages.iter().map(of).collect::<Vec<_>>();
+        let headings: Vec<String> = pages.iter().map(|page| page.headings.join("\n")).collect();
         sqlx::query("select pg_advisory_xact_lock($1)")
             .bind(REPLACING_LOCK)
             .execute(self.unit_of_work.connection()?.get())
@@ -62,13 +64,13 @@ impl HelpSearchIndex for PostgresHelpSearchIndex {
                from unnest($1::text[], $2::text[], $3::text[], $4::text[], $5::text[], $6::text[])
                  as given (tag, name, title, headings, body, rules)",
         )
-        .bind(column(|page| page.tag.clone()))
-        .bind(column(|page| page.name.clone()))
-        .bind(column(|page| page.title.clone()))
+        .bind(column(|page| &page.tag))
+        .bind(column(|page| &page.name))
+        .bind(column(|page| &page.title))
         // One line to a heading, which is as good as any separator to a search that reads words.
-        .bind(column(|page| page.headings.join("\n")))
-        .bind(column(|page| page.text.clone()))
-        .bind(column(|page| page.rules.clone()))
+        .bind(&headings)
+        .bind(column(|page| &page.text))
+        .bind(column(|page| &page.rules))
         .execute(self.unit_of_work.connection()?.get())
         .await?;
         sqlx::query(
@@ -98,6 +100,8 @@ impl HelpSearchIndex for PostgresHelpSearchIndex {
         // by the weights of the document, so that a title outranks a heading and a heading a
         // paragraph. Ranked and cut to the most first, and only then given a snippet: making one is
         // the dear part, and a broad question matches many pages of which only the best are shown.
+        // The score is a real in Postgres and read as a double, which only Rust's reading takes; it
+        // differs from the TypeScript site's in its last digits, and nothing compares across them.
         let rows = sqlx::query(
             "with asked as (select to_tsquery($2::regconfig, $3) as query),
                   best as (

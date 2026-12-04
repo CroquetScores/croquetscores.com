@@ -76,6 +76,14 @@ pub trait HelpSearchIndex: Send + Sync + 'static {
     ) -> Result<Vec<HelpSearchResult>, Failure>;
 }
 
+/// What the help is fingerprinted with: a hash of what it says, so that the same help is seen to be
+/// the same. The application says what is hashed, since that is what has to be written exactly as
+/// the TypeScript site writes it; the hashing is the infrastructure's, as every hash is.
+pub trait HelpFingerprinter: Send + Sync {
+    /// The fingerprint of `written`, as the TypeScript site makes it: SHA-256, in lower case hex.
+    fn fingerprint_of(&self, written: &str) -> String;
+}
+
 /// The pages of the built help, for the index to be made from.
 #[async_trait]
 pub trait HelpPagesToSearch: Send + Sync {

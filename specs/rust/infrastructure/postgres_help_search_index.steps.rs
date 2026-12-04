@@ -17,6 +17,7 @@ use croquetscores_application::help_search_index::{
 use croquetscores_application::operations::help::make_help_search_index::make_help_search_index;
 use croquetscores_domain::refused::Refused;
 use croquetscores_infrastructure::postgres_help_search_index::PostgresHelpSearchIndex;
+use croquetscores_infrastructure::sha256_help_fingerprinter::Sha256HelpFingerprinter;
 use croquetscores_infrastructure::unit_of_work::UnitOfWork;
 use cucumber::{World, given, then, when};
 
@@ -202,33 +203,41 @@ fn a_help_with_no_pages(world: &mut Help) {
 
 // Making it -------------------------------------------------------------------
 
-// A failure is kept for the step that names it, rather than failing the step, so that a scenario
-// can be about what the failure left behind. Made as a request being served makes it, in a
-// transaction.
+impl Help {
+    // Made as a request being served makes it, in a transaction.
+    async fn make(&self) -> Result<bool, Failure> {
+        let mut pages = self.pages.clone();
+        if self.backwards {
+            pages.reverse();
+        }
+        let built = Built((!self.unreadable).then_some(pages));
+        let index = self.index();
+        self.unit_of_work()
+            .in_transaction(|| async {
+                make_help_search_index(&built, &index, &Sha256HelpFingerprinter).await
+            })
+            .await
+    }
+}
+
+// The scene the scenario is about, which is to have been made.
 #[given(expr = "the index is made")]
+async fn the_index_has_been_made(world: &mut Help) {
+    world.make().await.expect("The index was not made.");
+}
+
+// A failure is kept for the step that names it, rather than failing the step, so that a scenario
+// can be about what the failure left behind. Nothing of an earlier making is kept, so that a step
+// about this one is not answered by that one.
 #[when(expr = "the index is made")]
 async fn the_index_is_made(world: &mut Help) {
-    let mut pages = world.pages.clone();
-    if world.backwards {
-        pages.reverse();
-    }
-    let built = Built((!world.unreadable).then_some(pages));
-    let index = world.index();
-    let made = world
-        .unit_of_work()
-        .in_transaction(|| async { make_help_search_index(&built, &index).await })
-        .await;
-    world.failure = None;
-    match made {
-        Ok(made_again) => world.made_again = Some(made_again),
-        Err(failure) => {
-            world.failure = Some(
-                failure
-                    .downcast_ref::<Refused>()
-                    .map_or_else(|| failure.to_string(), |refused| refused.code().to_owned()),
-            );
-        }
-    }
+    let made = world.make().await;
+    world.made_again = made.as_ref().ok().copied();
+    world.failure = made.err().map(|failure| {
+        failure
+            .downcast_ref::<Refused>()
+            .map_or_else(|| failure.to_string(), |refused| refused.code().to_owned())
+    });
 }
 
 #[then(expr = "the index is made with the error {string}")]
@@ -259,11 +268,8 @@ async fn the_fingerprint_is(world: &mut Help, fingerprint: String) {
 
 // Searching -------------------------------------------------------------------
 
-// Quoted as the site's synonyms quote what it searches for. A Then as well, where a scenario
-// searches after saying what the failure was.
-#[given(expr = "{string} is searched for in {word}")]
+// Quoted as the site's synonyms quote what it searches for.
 #[when(expr = "{string} is searched for in {word}")]
-#[then(expr = "{string} is searched for in {word}")]
 async fn searched_for(world: &mut Help, word: String, folder: String) {
     let (tag, rules) = language_of(&folder);
     let index = world.index();
