@@ -529,6 +529,9 @@ pub struct Tournaments {
     pub listed_of_website: Option<
         Vec<croquetscores_application::operations::tournaments::tournaments_of_website::TournamentOfWebsite>,
     >,
+    // Searching a website's, in support/searching.rs: what the last search found.
+    pub search_found:
+        Option<croquetscores_application::operations::tournaments::searching::SearchFound>,
     // Asking for the tournaments at some addresses', in
     // support/listing_tournaments_at_addresses.rs: the addresses the scenario said are asked about.
     pub addresses_asked_about: Vec<String>,

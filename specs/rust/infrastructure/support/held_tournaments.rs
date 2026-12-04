@@ -275,6 +275,10 @@ pub struct HeldTournaments {
     // What the last reading back of a tournament's players found in the table, a row to each.
     #[allow(dead_code)]
     pub players_held: Vec<Value>,
+    // What the last reading back of the names a search looks in found, a row to each: whether it is
+    // a tournament's or a competition's, the name as it is kept, and when it last changed.
+    #[allow(dead_code)]
+    pub search_names_held: Vec<(String, String, i64)>,
     // A stream that is not a tournament's, where a scenario wrote to one.
     #[allow(dead_code)]
     pub other_stream: Option<String>,
@@ -495,6 +499,21 @@ impl HeldTournaments {
 
     // A block of one round called `name` added to the tournament `called`, after those it has.
     async fn block_added(&mut self, called: &str, name: &str, world_rankings: bool) {
+        self.competition_added(called, name, "block", world_rankings)
+            .await;
+    }
+
+    // A competition of `kind`, a block, a knockout or a Swiss, called `name`, added to the
+    // tournament `called` after those it has: a block of one round, a knockout of two places and a
+    // Swiss, each played the best of 1.
+    #[allow(dead_code)]
+    pub async fn competition_added(
+        &mut self,
+        called: &str,
+        name: &str,
+        kind: &str,
+        world_rankings: bool,
+    ) {
         // What is held of a competition is found by its name alone.
         assert!(
             self.competitions_made.iter().all(|made| made.name != name),
@@ -502,16 +521,26 @@ impl HeldTournaments {
         );
         let id = CompetitionId::mint().value().to_owned();
         let order = self.next_competition_order(called);
-        let now = json!({
+        let mut now = json!({
             "competitionId": id,
             "name": name,
-            "bestOf": 1,
-            "rounds": 1,
             "handicap": false,
             "drawsAllowed": false,
             "worldRankings": world_rankings,
-            "tieBreak": "net-games-net-hoops-who-beat-who",
         });
+        match kind {
+            "block" => {
+                now["bestOf"] = json!(1);
+                now["rounds"] = json!(1);
+                now["tieBreak"] = json!("net-games-net-hoops-who-beat-who");
+            }
+            "knockout" => {
+                now["places"] = json!(2);
+                now["rounds"] = json!([1]);
+            }
+            "swiss" => now["bestOf"] = json!(1),
+            other => panic!("{other} is no kind of competition a search keeps."),
+        }
         let mut said = now.clone();
         said["createdBy"] = json!(MANAGER);
         said["occurredAt"] = json!(AT);
@@ -523,23 +552,44 @@ impl HeldTournaments {
             id,
             now,
         });
-        self.append_to(called, "tournament-block-added", &said)
+        self.append_to(called, &format!("tournament-{kind}-added"), &said)
             .await;
     }
 
     // The block `name` of the tournament `called` said again as `change` leaves it, as an update
     // says the whole of what it is.
     async fn block_updated(&mut self, called: &str, name: &str, change: impl FnOnce(&mut Value)) {
+        self.competition_updated(called, name, AT, change).await;
+    }
+
+    // The competition `name` of the tournament `called` said again at `at` as `change` leaves it,
+    // by the update of its own kind, which is told by what it says it is: only a knockout has
+    // places, and only a block a tie break.
+    #[allow(dead_code)]
+    pub async fn competition_updated(
+        &mut self,
+        called: &str,
+        name: &str,
+        at: &str,
+        change: impl FnOnce(&mut Value),
+    ) {
         let made = self.the_competition_made(name, called);
         assert!(
             !made.now.is_null(),
             "{name} was added by the tournament itself, and is changed by it."
         );
         change(&mut made.now);
+        let kind = if made.now.get("places").is_some() {
+            "knockout"
+        } else if made.now.get("tieBreak").is_some() {
+            "block"
+        } else {
+            "swiss"
+        };
         let mut said = made.now.clone();
         said["createdBy"] = json!(MANAGER);
-        said["occurredAt"] = json!(AT);
-        self.append_to(called, "tournament-block-updated", &said)
+        said["occurredAt"] = json!(at);
+        self.append_to(called, &format!("tournament-{kind}-updated"), &said)
             .await;
     }
 
@@ -922,20 +972,30 @@ async fn changed_not_to_count(world: &mut HeldTournaments, name: String, called:
         .await;
 }
 
-// Archived, a competition goes after the rest, as the tournament puts it.
+impl HeldTournaments {
+    // Archived, a competition goes after the rest, as the tournament puts it, and is renamed
+    // `renamed` where it is given, as the tournament renames one whose name is to be used again.
+    #[allow(dead_code)]
+    pub async fn competition_archived(&mut self, called: &str, name: &str, renamed: Option<&str>) {
+        let id = self.the_competition_made(name, called).id.clone();
+        let order = self.next_competition_order(called);
+        let mut data = json!({
+            "createdBy": MANAGER,
+            "occurredAt": AT,
+            "competitionId": id,
+            "order": order,
+        });
+        if let Some(renamed) = renamed {
+            data["name"] = json!(renamed);
+        }
+        self.append_to(called, "tournament-competition-archived", &data)
+            .await;
+    }
+}
+
 #[given(expr = "{string} has its competition {string} archived")]
 async fn has_its_competition_archived(world: &mut HeldTournaments, called: String, name: String) {
-    let id = world.the_competition_made(&name, &called).id.clone();
-    let order = world.next_competition_order(&called);
-    let data = json!({
-        "createdBy": MANAGER,
-        "occurredAt": AT,
-        "competitionId": id,
-        "order": order,
-    });
-    world
-        .append_to(&called, "tournament-competition-archived", &data)
-        .await;
+    world.competition_archived(&called, &name, None).await;
 }
 
 #[given(expr = "{string} has its competition {string} restored")]

@@ -1,11 +1,11 @@
 @postgres
-Feature: The players a search finds, kept for it
+Feature: The names a search finds, kept for it
 
-  A search of a website finds its players by their names
-  (`SearchPlayersOfWebsite.feature` in the TypeScript site), and the player
-  dialog offers what players have represented as a manager types
-  (`RepresentingMatching.feature`). Neither replays every tournament there is,
-  so a read model keeps what a search looks in.
+  A search of a website finds its tournaments, its players and its
+  competitions by their names (`search.feature`), and the player dialog
+  offers what players have represented as a manager types
+  (`representing_matching.feature`). Neither replays every tournament there
+  is, so a read model keeps what a search looks in.
 
   A player is kept with the name the world rankings know them by, as a search
   looks in it: with its accents off, in lower case, and with whatever separates
@@ -16,13 +16,18 @@ Feature: The players a search finds, kept for it
   whichever of its two players is written first. Whether a player is archived,
   and everything else about them, is the tournament's to keep
   (`tournament_contents.feature`), and is not kept here: an archiving only
-  says when the player last changed. Only the players are kept so far: the
-  names of the tournaments and the competitions, which the TypeScript site
-  keeps beside them, come with the searches that find them.
+  says when the player last changed.
 
-  It is kept event by event, as the events say the player is, and a player of
-  a team is kept as a player of a tournament is. The projection is safe to
-  run twice, as rebuilding the read model does.
+  A tournament and a competition, a block, a knockout or a Swiss, are each kept
+  with their name as a search looks in it, and with nothing else: the tournament
+  itself is held once for every read model (`tournaments.feature`), and so is
+  which tournament a competition is in and whether it is archived. Archiving a
+  competition can rename it, so that its name can be used again, and it is kept
+  by the name it is given then.
+
+  It is kept event by event, as the events say each is, and a player of a
+  team is kept as a player of a tournament is. The projection is safe to run
+  twice, as rebuilding the read model does.
 
   Background:
     Given the search read model
@@ -177,6 +182,99 @@ Feature: The players a search finds, kept for it
       When the players a search finds are read back
       Then the player "Samuel Someone" is held as last changed no later than now
 
+  Rule: A tournament is kept with its name as a search looks in it
+
+    Scenario: A tournament created is kept
+      When the names a search finds are read back
+      Then a tournament is held as found by "spring open"
+
+    Scenario: A tournament's name is kept with its accents off
+      Given a tournament "Copa José Núñez" to start on "2026-10-03"
+      And "Copa José Núñez" is created by the account for "organiser@example.com"
+      When the names a search finds are read back
+      Then a tournament is held as found by "copa jose nunez"
+
+    Scenario: A tournament renamed is kept by the new name
+      Given "Spring Open" is renamed "Autumn Classic"
+      When the names a search finds are read back
+      Then a tournament is held as found by "autumn classic"
+
+    Scenario: A tournament renamed is not kept by the name it had
+      Given "Spring Open" is renamed "Autumn Classic"
+      When the names a search finds are read back
+      Then no tournament is held as found by "spring open"
+
+    Scenario: When a tournament was renamed is kept
+      Given "Spring Open" is renamed "Autumn Classic" at "2026-09-27T08:30:00Z"
+      When the names a search finds are read back
+      Then the tournament found by "autumn classic" is held as last changed at "2026-09-27T08:30:00.000Z"
+
+    Scenario: A tournament's moment yet to come is kept as now
+      Given "Spring Open" is renamed "Autumn Classic" at "2999-01-01T00:00:00Z"
+      When the names a search finds are read back
+      Then the tournament found by "autumn classic" is held as last changed no later than now
+
+  Rule: A competition is kept with its name as a search looks in it
+
+    Background:
+      Given "Spring Open" has a competition "Block A" that counts towards the world rankings
+
+    Scenario: A competition added is kept
+      When the names a search finds are read back
+      Then a competition is held as found by "block a"
+
+    Scenario: A competition renamed is kept by the new name
+      Given the competition "Block A" of "Spring Open" is renamed "Pool One" at "2026-09-27T08:30:00.000Z"
+      When the names a search finds are read back
+      Then a competition is held as found by "pool one"
+
+    Scenario: A competition renamed is not kept by the name it had
+      Given the competition "Block A" of "Spring Open" is renamed "Pool One" at "2026-09-27T08:30:00.000Z"
+      When the names a search finds are read back
+      Then no competition is held as found by "block a"
+
+    Scenario: When a competition was renamed is kept
+      Given the competition "Block A" of "Spring Open" is renamed "Pool One" at "2026-09-27T08:30:00.000Z"
+      When the names a search finds are read back
+      Then the competition found by "pool one" is held as last changed at "2026-09-27T08:30:00.000Z"
+
+    Scenario: A competition's moment yet to come is kept as now
+      Given the competition "Block A" of "Spring Open" is renamed "Pool One" at "2999-01-01T00:00:00.000Z"
+      When the names a search finds are read back
+      Then the competition found by "pool one" is held as last changed no later than now
+
+    Scenario: A knockout added is kept
+      Given "Spring Open" has a knockout "Finals"
+      When the names a search finds are read back
+      Then a competition is held as found by "finals"
+
+    Scenario: A Swiss added is kept
+      Given "Spring Open" has a swiss "Swiss Rounds"
+      When the names a search finds are read back
+      Then a competition is held as found by "swiss rounds"
+
+    Scenario: A knockout renamed is kept by the new name
+      Given "Spring Open" has a knockout "Finals"
+      And the competition "Finals" of "Spring Open" is renamed "Playoffs" at "2026-09-27T08:30:00.000Z"
+      When the names a search finds are read back
+      Then a competition is held as found by "playoffs"
+
+    Scenario: A Swiss renamed is kept by the new name
+      Given "Spring Open" has a swiss "Swiss Rounds"
+      And the competition "Swiss Rounds" of "Spring Open" is renamed "Swiss Ladder" at "2026-09-27T08:30:00.000Z"
+      When the names a search finds are read back
+      Then a competition is held as found by "swiss ladder"
+
+    Scenario: A competition archived under another name is kept by it
+      Given "Spring Open" has its competition "Block A" archived as "Block A (1)"
+      When the names a search finds are read back
+      Then a competition is held as found by "block a 1"
+
+    Scenario: A competition archived under its own name keeps it
+      Given "Spring Open" has its competition "Block A" archived
+      When the names a search finds are read back
+      Then a competition is held as found by "block a"
+
   Rule: Projecting the same events again changes nothing
 
     Scenario: A player projected twice is one player
@@ -184,6 +282,17 @@ Feature: The players a search finds, kept for it
       When its events are projected again
       And the players a search finds are read back
       Then 1 player is held
+
+    Scenario: A tournament projected twice is one tournament
+      When its events are projected again
+      And the names a search finds are read back
+      Then 1 tournament is held to be found
+
+    Scenario: A competition projected twice is one competition
+      Given "Spring Open" has a competition "Block A" that counts towards the world rankings
+      When its events are projected again
+      And the names a search finds are read back
+      Then 1 competition is held to be found
 
   Rule: The read model is rebuilt from the events alone
 
@@ -204,3 +313,28 @@ Feature: The players a search finds, kept for it
       And the players a search finds are read back
       Then it is rebuilt without failing
       And 1 player is held
+
+    Scenario: The tournaments rebuilt are kept as they were
+      Given "Spring Open" is renamed "Autumn Classic"
+      When the read model is rebuilt from the events
+      And the names a search finds are read back
+      Then a tournament is held as found by "autumn classic"
+
+    Scenario: The competitions rebuilt are kept as they were
+      Given "Spring Open" has a competition "Block A" that counts towards the world rankings
+      And "Spring Open" has its competition "Block A" archived as "Block A (1)"
+      When the read model is rebuilt from the events
+      And the names a search finds are read back
+      Then a competition is held as found by "block a 1"
+
+    Scenario: A rebuild forgets the tournaments the events do not say
+      Given a tournament is kept for a search that no event says
+      When the read model is rebuilt from the events
+      And the names a search finds are read back
+      Then 1 tournament is held to be found
+
+    Scenario: A rebuild forgets the competitions the events do not say
+      Given a competition is kept for a search that no event says
+      When the read model is rebuilt from the events
+      And the names a search finds are read back
+      Then 0 competitions are held to be found

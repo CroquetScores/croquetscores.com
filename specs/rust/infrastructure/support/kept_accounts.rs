@@ -222,7 +222,7 @@ impl Projection<Event> for SharedGames {
     }
 }
 
-// The players a search finds, shared the same way.
+// The names a search finds, shared the same way.
 struct SharedSearch(Arc<SearchByWebsite>);
 
 #[async_trait]
