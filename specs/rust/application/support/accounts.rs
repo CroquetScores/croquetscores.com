@@ -412,6 +412,10 @@ pub struct Tournaments {
     pub player_said: croquetscores_application::operations::tournaments::add_player::PlayerRequest,
     pub player_name_said: Option<String>,
     pub player_added: Option<croquetscores_domain::tournaments::tournament_player::TournamentPlayerId>,
+    // Pairing players', in support/pairing_players.rs: the name the last pairing answered with.
+    // The id it answered with is kept as an adding's is, in `player_added`, since a pair is a
+    // player.
+    pub pair_named: Option<String>,
     // Adding a list of players', in support/adding_lists_of_players.rs: the list as the scenario
     // wrote it, and the ids the last adding answered with.
     pub list_fields: Vec<String>,
