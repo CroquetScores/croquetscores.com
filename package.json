@@ -98,7 +98,7 @@
     "vite": "^8.4.0"
   },
   "overrides": {
-    "minimatch": "^11.0.5"
+    "minimatch": "^11.0.10"
   },
   "allowScripts": {
     "core-js-pure@3.50.0": true,
