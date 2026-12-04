@@ -354,6 +354,18 @@ pub struct TeamPlayerSaid {
     pub world_ranking_name: Option<Option<String>>,
 }
 
+// What the next update of a tournament's player is to say of them, where the scenario said: their
+// name, what they represent, their handicap and the flag they fly, as typed, and their world
+// ranking name, as typed or none at all.
+#[derive(Debug, Default)]
+pub struct PlayerSaid {
+    pub name: Option<String>,
+    pub representing: Option<String>,
+    pub handicap: Option<String>,
+    pub flag: Option<String>,
+    pub world_ranking_name: Option<Option<String>>,
+}
+
 // Tournaments', in support/tournaments.rs and beside it.
 #[derive(Debug, Default)]
 pub struct Tournaments {
@@ -411,6 +423,11 @@ pub struct Tournaments {
     // written, where it said, which entering a player, in support/entering_players.rs, reads too.
     pub world_ranking_name_said: Option<String>,
     pub player_written_as: Option<String>,
+    // Updating players', in support/updating_players.rs: what the next update is to change, where
+    // the scenario said, and the player the last update was not refused for.
+    pub player_update: PlayerSaid,
+    pub player_updated:
+        Option<croquetscores_domain::tournaments::tournament_player::TournamentPlayerId>,
     // Finding what players represent, in support/finding_what_players_represent.rs: how many
     // players the scenario has added, which names the next, the tournament and the id of the last,
     // which "that player" is, and what the last finding answered.
