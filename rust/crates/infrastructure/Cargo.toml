@@ -525,6 +525,11 @@ path = "../../../specs/rust/application/operations/competitions/remove_player.st
 harness = false
 
 [[test]]
+name = "change_carry_forward"
+path = "../../../specs/rust/application/operations/competitions/change_carry_forward.steps.rs"
+harness = false
+
+[[test]]
 name = "teams_of_tournament"
 path = "../../../specs/rust/application/operations/tournaments/teams_of_tournament.steps.rs"
 harness = false
