@@ -1,0 +1,566 @@
+// The steps of restore_cli.feature: the restore script, run as its own function over the
+// scenario's own Postgres. The databases it makes are named by the scenario, after the scenario's
+// own database, and dropped by it. pg_restore is the scenario's, so that what it was asked is
+// read and it can be made to fail. Not a harness of cargo's: cucumber reads the feature and calls
+// them, and there are no tests besides (AI.md section 1).
+#[path = "../infrastructure/support/database.rs"]
+#[allow(dead_code)]
+mod database;
+
+use std::path::PathBuf;
+use std::sync::Mutex;
+use std::sync::atomic::{AtomicU32, Ordering};
+
+use async_trait::async_trait;
+use croquetscores_application::failure::Failure;
+use croquetscores_infrastructure::maintenance::Exit;
+use croquetscores_infrastructure::restore_cli::{
+    RestoreAsked, RestoreSettings, RestoreWorld, run_restore,
+};
+use cucumber::{World, given, then, when};
+use database::ScenarioDatabase;
+use sqlx::{AssertSqlSafe, Connection, PgConnection, Row};
+use url::Url;
+
+// The folders the scenarios of this run have made, counted so that no two have one name.
+static FOLDERS: AtomicU32 = AtomicU32::new(0);
+
+const WEBSITES_TABLES: [&str; 3] = ["account_keys", "events", "schema_migrations"];
+
+// The world the script is given: the scenario's pg_restore and screen.
+struct Script {
+    // What pg_restore says where it fails.
+    fails: Mutex<Option<String>>,
+    calls: Mutex<Vec<RestoreAsked>>,
+    // What had been said when pg_restore was asked to begin.
+    said_when_restored: Mutex<Option<Vec<String>>>,
+    said: Mutex<Vec<String>>,
+}
+
+#[async_trait]
+impl RestoreWorld for Script {
+    async fn restore(&self, asked: &RestoreAsked) -> Result<(), Failure> {
+        self.calls.lock().expect("the calls").push(asked.clone());
+        *self.said_when_restored.lock().expect("what was said") =
+            Some(self.said.lock().expect("what was said").clone());
+        match self.fails.lock().expect("whether it fails").as_ref() {
+            Some(words) => Err(words.clone().into()),
+            None => Ok(()),
+        }
+    }
+
+    fn say(&self, line: &str) {
+        self.said
+            .lock()
+            .expect("what was said")
+            .push(line.to_owned());
+    }
+}
+
+#[derive(World)]
+#[world(init = Self::new)]
+struct Restore {
+    // The scenario's own database, which stands for the one DATABASE_URL names: the script is
+    // asked to make another on the same server, and this one is asked what the server has.
+    database: Option<ScenarioDatabase>,
+    // The name given, or nothing where none was.
+    name: Option<String>,
+    // The names of the databases that may have been made, to drop.
+    made: Vec<String>,
+    folder: Option<PathBuf>,
+    file: Option<PathBuf>,
+    file_is_given: bool,
+    pg_dump: Option<String>,
+    // What the server is named as, where it is not the scenario's own: nothing is no name at all.
+    server: Option<Option<String>>,
+    script: Script,
+    exit: Option<Exit>,
+}
+
+impl std::fmt::Debug for Restore {
+    // Not the address, which holds a password.
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter.write_str("Restore")
+    }
+}
+
+impl Restore {
+    async fn new() -> Self {
+        Self {
+            database: Some(ScenarioDatabase::create_empty().await),
+            name: None,
+            made: Vec::new(),
+            folder: None,
+            file: None,
+            file_is_given: true,
+            pg_dump: None,
+            server: None,
+            script: Script {
+                fails: Mutex::new(None),
+                calls: Mutex::new(Vec::new()),
+                said_when_restored: Mutex::new(None),
+                said: Mutex::new(Vec::new()),
+            },
+            exit: None,
+        }
+    }
+
+    fn database(&self) -> &ScenarioDatabase {
+        self.database.as_ref().expect("the scenario's database")
+    }
+
+    // Named after the scenario's own database, which is named as the harness names them, so that
+    // one left behind by a run that was stopped is dropped by a later run as the harness's are
+    // (support/database.rs), and so that no name here is one of a database that was not made
+    // here.
+    fn a_name_of_its_own(&mut self) -> String {
+        let name = format!("{}_restored", self.database().name());
+        if !self.made.contains(&name) {
+            self.made.push(name.clone());
+        }
+        name
+    }
+
+    fn name(&self) -> &str {
+        self.name.as_deref().expect("No database name was given.")
+    }
+
+    // The scenario's own server, at another database.
+    fn address_of(&self, database: &str) -> String {
+        let mut url = Url::parse(&self.database().url()).expect("the scenario's address");
+        url.set_path(&format!("/{database}"));
+        url.into()
+    }
+
+    // Whether the name given is a database of the server, asked as the scenario's own.
+    async fn is_there(&self) -> bool {
+        sqlx::query("select 1 from pg_database where datname = $1")
+            .bind(self.name())
+            .fetch_optional(&self.database().pool())
+            .await
+            .expect("the databases")
+            .is_some()
+    }
+
+    // The website's tables that the database of the name given has, asked from a connection of
+    // its own.
+    async fn tables(&self) -> Vec<String> {
+        let mut connection = PgConnection::connect(&self.address_of(self.name()))
+            .await
+            .expect("a connection to the database");
+        let found = sqlx::query(
+            "select table_name::text from information_schema.tables
+             where table_schema = 'public' and table_name = any($1)",
+        )
+        .bind(WEBSITES_TABLES.map(str::to_owned).to_vec())
+        .fetch_all(&mut connection)
+        .await
+        .expect("the tables");
+        connection.close().await.expect("the connection closed");
+        found.iter().map(|row| row.get("table_name")).collect()
+    }
+
+    fn called(&self) -> RestoreAsked {
+        let calls = self.script.calls.lock().expect("the calls");
+        assert_eq!(calls.len(), 1, "pg_restore was not asked once.");
+        calls[0].clone()
+    }
+
+    fn said(&self) -> String {
+        self.script.said.lock().expect("what was said").join("\n")
+    }
+
+    fn said_when_restored(&self) -> Vec<String> {
+        self.script
+            .said_when_restored
+            .lock()
+            .expect("what was said")
+            .clone()
+            .expect("pg_restore was never asked.")
+    }
+
+    fn exit(&self) -> Exit {
+        self.exit.expect("The restore was never run.")
+    }
+
+    fn says(&self, words: &str) {
+        let said = self.said();
+        assert!(said.contains(words), "It said: {said}");
+    }
+
+    async fn run(&mut self, third: bool) {
+        let mut args = Vec::new();
+        if let Some(name) = &self.name {
+            args.push(name.clone());
+        }
+        if let (true, Some(file)) = (self.file_is_given, &self.file) {
+            args.push(file.to_string_lossy().into_owned());
+        }
+        if third {
+            args.push("a third thing".to_owned());
+        }
+        let settings = RestoreSettings {
+            database_url: self
+                .server
+                .clone()
+                .unwrap_or_else(|| Some(self.database().url())),
+            pg_dump_path: self.pg_dump.clone(),
+        };
+        self.exit = Some(run_restore(&args, &settings, &self.script).await);
+    }
+}
+
+// The names and the file
+
+#[given(expr = "the name of a database that is not there")]
+fn the_name_of_a_database_that_is_not_there(world: &mut Restore) {
+    world.name = Some(world.a_name_of_its_own());
+}
+
+#[given(expr = "the name of a database that is not there, of {int} letters")]
+fn the_name_of_a_database_of_so_many_letters(world: &mut Restore, letters: usize) {
+    let name = format!("{:x<letters$}", world.a_name_of_its_own());
+    assert_eq!(name.len(), letters, "The name is longer already.");
+    world.made.push(name.clone());
+    world.name = Some(name);
+}
+
+#[given(expr = "the name of a database that is not there, with a hyphen in it")]
+fn the_name_of_a_database_with_a_hyphen(world: &mut Restore) {
+    let name = format!("{}-too", world.a_name_of_its_own());
+    world.made.push(name.clone());
+    world.name = Some(name);
+}
+
+#[given(expr = "the name of a database that is there")]
+async fn the_name_of_a_database_that_is_there(world: &mut Restore) {
+    let name = world.a_name_of_its_own();
+    // The name is vouched for to sqlx: it is the harness's own, with a word after it.
+    sqlx::raw_sql(AssertSqlSafe(format!("create database \"{name}\"")))
+        .execute(&world.database().pool())
+        .await
+        .expect("the database made");
+    world.name = Some(name);
+}
+
+#[given(expr = "no database name is given")]
+fn no_database_name_is_given(world: &mut Restore) {
+    world.name = None;
+}
+
+// What is between the quotation marks is taken as it is written, backslashes included. Never
+// added to the databases to drop: a name a scenario writes out is one the script refuses.
+#[given(regex = r#"^the database name "(.*)"$"#)]
+fn the_database_name(world: &mut Restore, name: String) {
+    world.name = Some(name);
+}
+
+#[given(expr = "a dump file")]
+fn a_dump_file(world: &mut Restore) {
+    let folder = std::env::temp_dir().join(format!(
+        "zzz_delete_me_rust_restore_{}_{}",
+        std::process::id(),
+        FOLDERS.fetch_add(1, Ordering::Relaxed)
+    ));
+    std::fs::create_dir_all(&folder).expect("a folder for the file");
+    let file = folder.join("2026-10-13-10-00-00.dump");
+    std::fs::write(&file, "a dump").expect("the file written");
+    world.folder = Some(folder);
+    world.file = Some(file);
+}
+
+#[given(expr = "no dump file is given")]
+fn no_dump_file_is_given(world: &mut Restore) {
+    world.file_is_given = false;
+}
+
+#[given(expr = "the dump file is not there")]
+fn the_dump_file_is_not_there(world: &mut Restore) {
+    let file = world.file.as_ref().expect("No dump file was made.");
+    std::fs::remove_file(file).expect("the file removed");
+}
+
+#[given(regex = r#"^the settings name pg_dump as "(.*)"$"#)]
+fn the_settings_name_pg_dump_as(world: &mut Restore, program: String) {
+    world.pg_dump = Some(program);
+}
+
+#[given(expr = "no server is named")]
+fn no_server_is_named(world: &mut Restore) {
+    world.server = Some(None);
+}
+
+#[given(expr = "the server is named {string}")]
+fn the_server_is_named(world: &mut Restore, address: String) {
+    world.server = Some(Some(address));
+}
+
+// Port 1 of this computer, which nothing listens on, so that the connection is refused at once.
+#[given(expr = "the server is one that is not there")]
+fn the_server_is_not_there(world: &mut Restore) {
+    let mut url = Url::parse(&world.database().url()).expect("the scenario's address");
+    url.set_host(Some("127.0.0.1")).expect("a host");
+    url.set_port(Some(1)).expect("a port");
+    world.server = Some(Some(url.into()));
+}
+
+// The scenario's own server, by the name of a database nobody made: the script asks the server
+// from the server's own database, whatever the address names.
+#[given(expr = "the server is named by a database that is not there")]
+fn the_server_is_named_by_a_database_that_is_not_there(world: &mut Restore) {
+    let nowhere = format!("{}_never_made", world.database().name());
+    world.server = Some(Some(world.address_of(&nowhere)));
+}
+
+// What pg_restore does
+
+fn fails_saying(world: &Restore, words: Option<String>) {
+    *world.script.fails.lock().expect("whether it fails") = words;
+}
+
+#[given(expr = "pg_restore fails")]
+fn pg_restore_fails(world: &mut Restore) {
+    fails_saying(world, Some("pg_restore ended with 1".to_owned()));
+}
+
+#[given(expr = "pg_restore fails saying {string}")]
+fn pg_restore_fails_saying(world: &mut Restore, words: String) {
+    fails_saying(world, Some(words));
+}
+
+#[given(expr = "pg_restore fails saying where the server is")]
+fn pg_restore_fails_saying_where_the_server_is(world: &mut Restore) {
+    let words = format!("could not connect to {}", world.database().url());
+    fails_saying(world, Some(words));
+}
+
+#[given(expr = "pg_restore works")]
+fn pg_restore_works(world: &mut Restore) {
+    fails_saying(world, None);
+}
+
+// Running it
+
+#[given(expr = "the restore is run")]
+#[when(expr = "the restore is run")]
+async fn the_restore_is_run(world: &mut Restore) {
+    world.run(false).await;
+}
+
+#[when(expr = "the restore is run with a third argument")]
+async fn the_restore_is_run_with_a_third_argument(world: &mut Restore) {
+    world.run(true).await;
+}
+
+// What was made
+
+#[then(expr = "the restored database is there")]
+async fn the_restored_database_is_there(world: &mut Restore) {
+    assert!(world.is_there().await);
+}
+
+#[then(expr = "the restored database is not there")]
+async fn the_restored_database_is_not_there(world: &mut Restore) {
+    // Made sure of first, that the restore was run at all.
+    let _ = world.exit();
+    assert!(!world.is_there().await);
+}
+
+#[then(expr = "the database has none of the website's tables")]
+async fn the_database_has_none_of_the_websites_tables(world: &mut Restore) {
+    assert_eq!(world.tables().await, Vec::<String>::new());
+}
+
+#[then(expr = "the file was restored into the database")]
+fn the_file_was_restored_into_the_database(world: &mut Restore) {
+    let called = world.called();
+    let file = world.file.as_ref().expect("No dump file was made.");
+    assert_eq!(called.file, file.to_string_lossy());
+    assert!(called.address == world.address_of(world.name()));
+}
+
+#[then(regex = r#"^the file was restored by "(.*)"$"#)]
+fn the_file_was_restored_by(world: &mut Restore, program: String) {
+    // The settings name pg_dump, and where pg_restore is follows from that; none named leaves it
+    // to the computer to find pg_restore by its name.
+    let named = world.called().program;
+    assert_eq!(named.as_deref().unwrap_or("pg_restore"), program);
+}
+
+#[then(expr = "pg_restore was not run")]
+fn pg_restore_was_not_run(world: &mut Restore) {
+    let _ = world.exit();
+    assert!(world.script.calls.lock().expect("the calls").is_empty());
+}
+
+// How it went
+
+#[then(expr = "the restore exits with success")]
+fn the_restore_exits_with_success(world: &mut Restore) {
+    assert_eq!(world.exit(), Exit::Success, "It said: {}", world.said());
+}
+
+#[then(expr = "the restore exits with failure")]
+fn the_restore_exits_with_failure(world: &mut Restore) {
+    assert_eq!(world.exit(), Exit::Failure);
+}
+
+#[then(expr = "the restore says the database was made")]
+fn the_restore_says_the_database_was_made(world: &mut Restore) {
+    world.says("was made, and the file was restored into it");
+}
+
+#[then(expr = "the restore says the read models are still to be made")]
+fn the_restore_says_the_read_models_are_still_to_be_made(world: &mut Restore) {
+    world.says("The read models are still to be made");
+}
+
+#[then(expr = "the restore says the database is already there")]
+fn the_restore_says_the_database_is_already_there(world: &mut Restore) {
+    world.says("is already there");
+}
+
+#[then(expr = "the restore says {string}")]
+fn the_restore_says(world: &mut Restore, words: String) {
+    world.says(&words);
+}
+
+#[then(expr = "the restore does not say {string}")]
+fn the_restore_does_not_say(world: &mut Restore, words: String) {
+    let (_, said) = (world.exit(), world.said());
+    assert!(!said.contains(&words), "It said: {said}");
+}
+
+#[then(expr = "the restore says the database it made was dropped")]
+fn the_restore_says_the_database_was_dropped(world: &mut Restore) {
+    world.says("it made was dropped");
+}
+
+#[then(expr = "the restore says how it is run")]
+fn the_restore_says_how_it_is_run(world: &mut Restore) {
+    world.says("Usage: db:restore");
+}
+
+#[then(expr = "the restore says the file is not there")]
+fn the_restore_says_the_file_is_not_there(world: &mut Restore) {
+    world.says("The file is not there");
+}
+
+#[then(expr = "the restore says the name is not one it will make")]
+fn the_restore_says_the_name_is_not_one(world: &mut Restore) {
+    world.says("The name is not one it will make");
+}
+
+#[then(expr = "the restore says the server is not named")]
+fn the_restore_says_the_server_is_not_named(world: &mut Restore) {
+    world.says("The database server is not named");
+}
+
+#[then(expr = "the restore does not say where the server is")]
+fn the_restore_does_not_say_where_the_server_is(world: &mut Restore) {
+    let (said, address) = (world.said(), world.database().url());
+    let host = Url::parse(&address).expect("the scenario's address");
+    let host = host.host_str().expect("the server's host");
+    assert!(!said.contains(&address) && !said.contains(host));
+}
+
+#[then(expr = "the restore does not say it waited for a connection")]
+fn the_restore_does_not_say_it_waited(world: &mut Restore) {
+    let said = world.said();
+    assert!(
+        said.contains("Why: ") && !said.contains("timed out"),
+        "It said: {said}"
+    );
+}
+
+// What it says as it goes
+
+fn created(name: &str) -> String {
+    format!("Database '{name}' was created")
+}
+
+#[then(expr = "the restore says the database was created")]
+fn the_restore_says_the_database_was_created(world: &mut Restore) {
+    world.says(&created(world.name()));
+}
+
+#[then(expr = "the restore does not say the database was created")]
+fn the_restore_does_not_say_the_database_was_created(world: &mut Restore) {
+    let _ = world.exit();
+    assert!(!world.said().contains("was created"));
+}
+
+#[then(expr = "the restore says it is importing {string}")]
+fn the_restore_says_it_is_importing(world: &mut Restore, name: String) {
+    world.says(&format!("Importing '{name}'..."));
+}
+
+#[then(expr = "the restore does not say it is importing a file")]
+fn the_restore_does_not_say_it_is_importing(world: &mut Restore) {
+    let _ = world.exit();
+    assert!(!world.said().contains("Importing"));
+}
+
+#[then(expr = "the restore does not say the folder the file is in")]
+fn the_restore_does_not_say_the_folder(world: &mut Restore) {
+    let _ = world.exit();
+    let folder = world.folder.as_ref().expect("No folder was made.");
+    let said = world.said();
+    assert!(
+        !said.contains(&*folder.to_string_lossy()),
+        "It said: {said}"
+    );
+}
+
+#[then(expr = "the database was said to be created before pg_restore was asked")]
+fn the_database_was_said_to_be_created_first(world: &mut Restore) {
+    let said = world.said_when_restored();
+    assert!(said.contains(&created(world.name())));
+}
+
+#[then(expr = "the file was said to be imported before pg_restore was asked")]
+fn the_file_was_said_to_be_imported_first(world: &mut Restore) {
+    let said = world.said_when_restored();
+    assert!(said.iter().any(|line| line.starts_with("Importing '")));
+}
+
+#[tokio::main]
+async fn main() {
+    // Run to the end and say what happened, and fail when a step has no definition, since a
+    // scenario that quietly did nothing would read as one that passed. Four at a time, as making
+    // and dropping databases is mostly waiting on the disk. The databases a scenario may have
+    // made, its own, and its folder are removed once it is over, whether it passed or not.
+    let writer = Restore::cucumber()
+        .fail_on_skipped()
+        .max_concurrent_scenarios(4)
+        .after(|_, _, _, _, world| {
+            Box::pin(async move {
+                let Some(world) = world else { return };
+                if let Some(folder) = world.folder.take() {
+                    let _ = std::fs::remove_dir_all(folder);
+                }
+                let Some(database) = world.database.take() else {
+                    return;
+                };
+                // Only names made here from the scenario's own database's, which no database
+                // that was not made here has.
+                for name in &world.made {
+                    let _ = sqlx::raw_sql(AssertSqlSafe(format!(
+                        "drop database if exists \"{name}\" with (force)"
+                    )))
+                    .execute(&database.pool())
+                    .await;
+                }
+                database.discard().await;
+            })
+        })
+        .run(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../../specs/rust/infrastructure/restore_cli.feature"
+        ))
+        .await;
+    database::finish().await;
+    if cucumber::writer::Stats::execution_has_failed(&writer) {
+        std::process::exit(1);
+    }
+}

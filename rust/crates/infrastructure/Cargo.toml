@@ -475,6 +475,11 @@ path = "../../../specs/rust/application/operations/tournaments/archive_competiti
 harness = false
 
 [[test]]
+name = "restore_cli"
+path = "../../../specs/rust/infrastructure/restore_cli.steps.rs"
+harness = false
+
+[[test]]
 name = "restore_competition"
 path = "../../../specs/rust/application/operations/tournaments/restore_competition.steps.rs"
 harness = false
