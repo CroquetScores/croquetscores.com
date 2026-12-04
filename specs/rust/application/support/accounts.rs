@@ -487,6 +487,10 @@ pub struct Tournaments {
     // the competition asked about, as its id is written, where it said.
     pub competition_update: CompetitionUpdateSaid,
     pub competition_written_as: Option<String>,
+    // Changing carry forwards', in support/changing_carry_forwards.rs: the counts the next
+    // changing is to give.
+    pub carry_forward_said:
+        croquetscores_domain::tournaments::competition::value_objects::carry_forward::CarryForwardCounts,
     // Entering lists of players', in support/entering_lists_of_players.rs: the list to be
     // entered, each as their id is written, and what the last entering answered.
     pub players_to_be_entered: Vec<String>,

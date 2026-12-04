@@ -82,6 +82,9 @@ use croquetscores_application::operations::commentaries::delete_comment::DeleteC
 use croquetscores_application::operations::commentaries::edit_comment::{
     EditCommentHandler, EditCommentValidator,
 };
+use croquetscores_application::operations::competitions::change_carry_forward::{
+    ChangeCarryForwardHandler, ChangeCarryForwardValidator,
+};
 use croquetscores_application::operations::competitions::enter_player::EnterPlayerHandler;
 use croquetscores_application::operations::competitions::enter_players::{
     EnterPlayersHandler, EnterPlayersValidator,
@@ -1555,6 +1558,13 @@ async fn the_applications_tournaments(world: &mut Accounts) {
         ))
         .expect("registered");
     mediator
+        .handle_command(ChangeCarryForwardHandler::new(
+            Arc::clone(&with.tournaments),
+            Arc::clone(&with.accounts),
+            PostgresAccounts::competitions(postgres.projecting()),
+        ))
+        .expect("registered");
+    mediator
         .handle_command(AddLosersKnockoutHandler::new(
             Arc::clone(&with.tournaments),
             Arc::clone(&with.accounts),
@@ -1941,6 +1951,9 @@ async fn the_applications_tournaments(world: &mut Accounts) {
         .expect("registered");
     validating
         .register_command(EnterPlayersValidator)
+        .expect("registered");
+    validating
+        .register_command(ChangeCarryForwardValidator)
         .expect("registered");
     validating
         .register_command(MoveCompetitionPlayerValidator)
