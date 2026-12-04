@@ -135,6 +135,11 @@ path = "../../../specs/rust/infrastructure/competition_games.steps.rs"
 harness = false
 
 [[test]]
+name = "config"
+path = "../../../specs/rust/infrastructure/config.steps.rs"
+harness = false
+
+[[test]]
 name = "crypto_api_keys"
 path = "../../../specs/rust/infrastructure/crypto_api_keys.steps.rs"
 harness = false
