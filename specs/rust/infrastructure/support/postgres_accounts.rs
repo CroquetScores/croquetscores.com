@@ -180,6 +180,7 @@ use croquetscores_application::operations::tournaments::public_knockout_of_tourn
 use croquetscores_application::operations::tournaments::public_player_of_tournament::PublicPlayerOfTournamentHandler;
 use croquetscores_application::operations::tournaments::public_players_of_tournament::PublicPlayersOfTournamentHandler;
 use croquetscores_application::operations::tournaments::public_swiss_of_tournament::PublicSwissOfTournamentHandler;
+use croquetscores_application::operations::tournaments::recent_results::RecentResultsHandler;
 use croquetscores_application::operations::tournaments::remove_manager::RemoveManagerHandler;
 use croquetscores_application::operations::tournaments::remove_notable_status::RemoveNotableStatusHandler;
 use croquetscores_application::operations::tournaments::remove_scorer::RemoveScorerHandler;
@@ -1814,6 +1815,11 @@ async fn the_applications_tournaments(world: &mut Accounts) {
         .expect("registered");
     mediator
         .handle_query(TournamentsAtAddressesHandler::new(Arc::new(
+            TournamentsByWebsite::new(Arc::clone(&postgres.kept.unit_of_work)),
+        )))
+        .expect("registered");
+    mediator
+        .handle_query(RecentResultsHandler::new(Arc::new(
             TournamentsByWebsite::new(Arc::clone(&postgres.kept.unit_of_work)),
         )))
         .expect("registered");
