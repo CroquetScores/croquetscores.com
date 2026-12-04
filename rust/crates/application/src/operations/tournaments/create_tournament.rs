@@ -116,7 +116,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for CreateTournamentHandler<E>
                 "A tournament was asked for from no website of the site's.",
             )
         })?;
-        let taken = taken_for(self.with.addresses.as_ref(), &given, &id).await?;
+        let taken = taken_for(self.with.addresses.as_ref(), &given.details(), &id).await?;
         let at = command.stamp().requested_at();
         let mut tournament = Tournament::create(
             id.clone(),

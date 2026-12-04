@@ -103,7 +103,12 @@ impl<E: EventStore<Event = Event>> CommandHandler for UpdateTournamentHandler<E>
         )
         .await?;
         let given = DetailsGiven::from(&command.details)?;
-        let taken = taken_for(self.with.addresses.as_ref(), &given, tournament.id()).await?;
+        let taken = taken_for(
+            self.with.addresses.as_ref(),
+            &given.details(),
+            tournament.id(),
+        )
+        .await?;
         let at = command.stamp().requested_at();
         tournament
             .update(

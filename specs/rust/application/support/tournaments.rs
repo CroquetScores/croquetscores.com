@@ -478,6 +478,17 @@ async fn made_national(world: &mut Accounts) {
     world.update_as_its_manager(&changed).await;
 }
 
+// Never both, as the form never lets a reader tick both.
+#[given(expr = "the tournament has been made international")]
+async fn made_international(world: &mut Accounts) {
+    let changed = TournamentSaid {
+        national: Some(false),
+        international: Some(true),
+        ..TournamentSaid::default()
+    };
+    world.update_as_its_manager(&changed).await;
+}
+
 // Sent as its first manager asks, so it needs what making a manager needs: an address with an
 // account in use, and the tournament not archived, or it is refused and the scenario stops.
 #[given(expr = "{string} has been made a manager of the tournament")]
@@ -628,6 +639,17 @@ async fn is_on_the_website(world: &mut Accounts, website: String) {
 async fn manages(world: &mut Accounts, address: String) {
     let account = world.account_id_for(&address);
     assert!(world.the_tournament().await.manages(&account));
+}
+
+#[then(regex = r"^the tournament is (not )?(national|international)$")]
+async fn is_notable(world: &mut Accounts, not: String, level: String) {
+    let tournament = world.the_tournament().await;
+    let is = if level == "national" {
+        tournament.national()
+    } else {
+        tournament.international()
+    };
+    assert_eq!(is, not.is_empty());
 }
 
 #[then(expr = "the tournament is archived")]
