@@ -25,6 +25,7 @@ use croquetscores_domain::events::Event;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_infrastructure::account_event_sealing::AccountEventSealing;
 use croquetscores_infrastructure::account_keys::AccountKeys;
+use croquetscores_infrastructure::account_names::AccountNames;
 use croquetscores_infrastructure::accounts_by_api_key::AccountsByApiKey;
 use croquetscores_infrastructure::accounts_by_email_address::AccountsByEmailAddress;
 use croquetscores_infrastructure::accounts_by_google_account::AccountsByGoogleAccount;
@@ -122,6 +123,21 @@ struct SharedGoogle(Arc<AccountsByGoogleAccount>);
 
 #[async_trait]
 impl Projection<Event> for SharedGoogle {
+    async fn project(
+        &self,
+        stream: &str,
+        first_event: u64,
+        events: &[Event],
+    ) -> Result<(), Failure> {
+        self.0.project(stream, first_event, events).await
+    }
+}
+
+// What the accounts are called, shared the same way.
+struct SharedNames(Arc<AccountNames>);
+
+#[async_trait]
+impl Projection<Event> for SharedNames {
     async fn project(
         &self,
         stream: &str,
@@ -312,6 +328,7 @@ pub struct KeptAccounts {
     pub by_address: Arc<AccountsByEmailAddress>,
     pub by_google: Arc<AccountsByGoogleAccount>,
     pub by_role: Arc<AccountsByRole>,
+    pub names: Arc<AccountNames>,
     pub by_api_key: Arc<AccountsByApiKey>,
     pub tournament_addresses: Arc<TournamentsByAddress>,
     pub commentaries: Arc<CommentariesByTournament>,
@@ -345,6 +362,7 @@ impl KeptAccounts {
             Arc::clone(&hasher) as Arc<dyn EmailAddressHasher>,
         ));
         let by_role = Arc::new(AccountsByRole::new(Arc::clone(&unit_of_work)));
+        let names = Arc::new(AccountNames::new(Arc::clone(&unit_of_work)));
         let by_api_key = Arc::new(AccountsByApiKey::new(Arc::clone(&unit_of_work)));
         let tournament_addresses = Arc::new(TournamentsByAddress::new(Arc::clone(&unit_of_work)));
         let commentaries = Arc::new(CommentariesByTournament::new(Arc::clone(&unit_of_work)));
@@ -361,6 +379,7 @@ impl KeptAccounts {
                 &by_address,
                 &by_google,
                 &by_role,
+                &names,
                 &by_api_key,
                 TournamentModels {
                     addresses: &tournament_addresses,
@@ -383,6 +402,7 @@ impl KeptAccounts {
             by_address,
             by_google,
             by_role,
+            names,
             by_api_key,
             tournament_addresses,
             commentaries,
@@ -408,6 +428,7 @@ impl KeptAccounts {
                 &self.by_address,
                 &self.by_google,
                 &self.by_role,
+                &self.names,
                 &self.by_api_key,
                 TournamentModels {
                     addresses: &self.tournament_addresses,
@@ -430,6 +451,7 @@ impl KeptAccounts {
         by_address: &Arc<AccountsByEmailAddress>,
         by_google: &Arc<AccountsByGoogleAccount>,
         by_role: &Arc<AccountsByRole>,
+        names: &Arc<AccountNames>,
         by_api_key: &Arc<AccountsByApiKey>,
         tournament_models: TournamentModels<'_>,
     ) -> Vec<Box<dyn Projection<Event>>> {
@@ -437,6 +459,7 @@ impl KeptAccounts {
             Box::new(Shared(Arc::clone(by_address))),
             Box::new(SharedGoogle(Arc::clone(by_google))),
             Box::new(SharedRoles(Arc::clone(by_role))),
+            Box::new(SharedNames(Arc::clone(names))),
             Box::new(SharedKeys(Arc::clone(by_api_key))),
             Box::new(SharedTournamentAddresses(Arc::clone(
                 tournament_models.addresses,

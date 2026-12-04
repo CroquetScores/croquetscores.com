@@ -56,6 +56,14 @@ fn the_new_name(world: &mut Accounts, name: String) {
     world.new_name = Some(name);
 }
 
+// Not refused: a scenario that says it was done is not about whether it could be.
+#[given(expr = "the reader signed in to the account for {string} has changed its name")]
+async fn has_changed_its_name(world: &mut Accounts, address: String) {
+    let account = world.the_account_at(&address).await.id().value().to_owned();
+    world.change_name(account).await;
+    assert_eq!(world.failure, None, "Changing it was refused.");
+}
+
 #[when(expr = "the reader signed in to the account for {string} changes its name")]
 async fn changes_its_name(world: &mut Accounts, address: String) {
     let account = world.the_account_at(&address).await.id().value().to_owned();

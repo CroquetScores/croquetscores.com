@@ -1,0 +1,135 @@
+// The steps of what the accounts are called: the read model the world's accounts are projected
+// into, looked in, projected into again and rebuilt. Included by the steps of the read model's
+// feature.
+use std::sync::Arc;
+
+use croquetscores_application::event_store::EventStore;
+use croquetscores_application::operations::accounts::account_names::AccountNames as _;
+use croquetscores_application::projection::Projection;
+use croquetscores_domain::accounts::account::AccountId;
+use croquetscores_infrastructure::account_names::AccountNames;
+use cucumber::{given, then, when};
+
+use crate::accounts::{Accounts, code_of};
+
+impl Accounts {
+    fn names(&self) -> Arc<AccountNames> {
+        Arc::clone(&self.postgres().names)
+    }
+
+    fn account_registered_for(&self, address: &str) -> AccountId {
+        self.registered_for(address)
+            .last()
+            .cloned()
+            .unwrap_or_else(|| panic!("No account was registered for {address}."))
+    }
+
+    async fn rows_of_names(&self) -> Vec<String> {
+        self.rows(
+            "select account_id || ' ' || name || ' ' || changed_at::text from account_names
+              order by account_id",
+        )
+        .await
+    }
+}
+
+#[when(expr = "the name of the account for {string} is looked for")]
+async fn looked_for(world: &mut Accounts, address: String) {
+    let id = world.account_registered_for(&address);
+    let names = world.names();
+    let found = world
+        .request(|| async { names.of(&[id.value().to_owned()]).await })
+        .await
+        .expect("looked");
+    world.name_found = Some(found.get(id.value()).cloned());
+}
+
+// The account's own events projected again, as appending them again would, from its first.
+#[when(expr = "its names are projected again")]
+async fn projected_again(world: &mut Accounts) {
+    let id = world
+        .account
+        .as_ref()
+        .expect("No account is being changed.")
+        .id()
+        .clone();
+    let store = Arc::clone(&world.keeping().store);
+    let names = world.names();
+    world
+        .request(|| async {
+            let events = store.get_events(id.value()).await?;
+            names.project(id.value(), 1, &events).await
+        })
+        .await
+        .expect("projected");
+}
+
+#[when(expr = "the name read model is rebuilt from the events")]
+async fn rebuilt(world: &mut Accounts) {
+    let streams = world.kept.clone();
+    rebuild(world, streams).await;
+}
+
+#[when(expr = "the name read model is rebuilt from the events, the newest account first")]
+async fn rebuilt_newest_first(world: &mut Accounts) {
+    let streams = world.kept.iter().rev().cloned().collect();
+    rebuild(world, streams).await;
+}
+
+#[when(expr = "the name read model is rebuilt from no events")]
+async fn rebuilt_from_none(world: &mut Accounts) {
+    rebuild(world, Vec::new()).await;
+}
+
+// Rebuilt as rebuilding the read models does: emptied, then each of `streams` in turn.
+async fn rebuild(world: &mut Accounts, streams: Vec<AccountId>) {
+    let store = Arc::clone(&world.keeping().store);
+    let names = world.names();
+    let outcome = world
+        .request(|| async {
+            names.clear().await?;
+            for stream in &streams {
+                let events = store.get_events(stream.value()).await?;
+                names.rebuild_from_stream(stream.value(), &events).await?;
+            }
+            Ok(())
+        })
+        .await;
+    world.failure = outcome.err().map(|failure| code_of(&failure));
+    assert_eq!(world.failure, None, "The rebuild failed.");
+}
+
+#[given(expr = "the rows of the table of names are noted")]
+async fn noted(world: &mut Accounts) {
+    world.names_noted = world.rows_of_names().await;
+}
+
+#[then(expr = "the rows of the table of names are as they were noted")]
+async fn as_noted(world: &mut Accounts) {
+    assert!(!world.names_noted.is_empty(), "No rows were noted.");
+    assert_eq!(world.rows_of_names().await, world.names_noted);
+}
+
+#[then(expr = "the name found is {string}")]
+fn name_found(world: &mut Accounts, name: String) {
+    assert_eq!(world.name_found, Some(Some(name)));
+}
+
+#[then(expr = "no name is found")]
+fn no_name_found(world: &mut Accounts) {
+    assert_eq!(world.name_found, Some(None));
+}
+
+#[then(expr = "the row of the name of the account for {string} was last changed at {string}")]
+async fn last_changed_at(world: &mut Accounts, address: String, at: String) {
+    let id = world.account_registered_for(&address);
+    let changed: Vec<String> = sqlx::query_scalar(
+        "select to_char(changed_at at time zone 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS\"Z\"')
+           from account_names where account_id = $1",
+    )
+    .bind(id.value())
+    .fetch_all(&mut world.postgres().database.connect().await)
+    .await
+    .expect("the row");
+    assert_eq!(changed, vec![at]);
+}
