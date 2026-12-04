@@ -12,5 +12,6 @@ pub mod move_competition_player;
 pub mod players_of_competition;
 pub mod players_of_test;
 pub mod remove_player;
+pub mod restore_game;
 pub mod reverse_withdrawal;
 pub mod withdraw_player;

@@ -199,9 +199,8 @@ fn carry_losers_on<'a, E: EventStore<Event = Event>>(
 }
 
 /// `carry_losers_on` for the knockout `source_id`, as what follows a change that is already kept.
-/// Adding a losers knockout, restoring one, and adding, correcting and archiving a game are the
-/// changes ported so far. In the TypeScript, restoring a game calls it too, and it is to call it
-/// here once it is ported. A refusal does not fail the change it follows.
+/// Adding a losers knockout, restoring one, and adding, correcting, archiving and restoring a game
+/// are the changes that call it. A refusal does not fail the change it follows.
 /// The change is kept whether the refusal is made or not, and an error told to the reader of a
 /// score that was kept would have them enter it again. What was refused is done by the next of
 /// those changes in the knockout, which looks at every match again. Anything else, as a database
