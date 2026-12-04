@@ -272,7 +272,8 @@ impl TournamentCommentaries for CommentariesByTournament {
         let comments = rows
             .into_iter()
             .map(|(id, text, created_at, changed_at)| {
-                let at = |millis| ReadOnlyDate::from_millis(millis).map_err(|failure| failure.code());
+                let at =
+                    |millis| ReadOnlyDate::from_millis(millis).map_err(|failure| failure.code());
                 Ok(CommentRead {
                     id,
                     text,

@@ -260,6 +260,7 @@ Feature: Finding a tournament's commentaries without reading them
       And the comment "Sam is two hoops up" in "Day one" is edited to "Sam is three hoops up"
       When the commentary of "Spring Open" at "day-one" is read
       Then the first comment read says "Sam is three hoops up"
+      And the second comment read says "Alex has levelled it"
 
     Scenario: A comment edited at a moment yet to come was last edited no later than now
       Given the comment "Sam is two hoops up" is added to "Day one"

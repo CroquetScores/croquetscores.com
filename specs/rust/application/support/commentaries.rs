@@ -70,7 +70,8 @@ impl Accounts {
 }
 
 impl Accounts {
-    // That the comment `id` says, or said, `text`.
+    // That the comment `id` says `text`, which finds it until another comment says the same or an
+    // edit finds it by what it says instead.
     pub fn remember_comment(&mut self, text: &str, id: CommentId) {
         let comments = &mut self.commentaries.comments;
         comments.retain(|(said, _)| said != text);
@@ -142,7 +143,9 @@ async fn has_added_the_comment(
     world.remember_comment(&text, id);
 }
 
-// Sent as the scenario's own requests are, and not refused. Found afterwards by what it says now.
+// Sent as the scenario's own requests are, and not refused, and found afterwards by what it says
+// now. A scenario cannot write a line break inside a step's quotes, so it writes "\n", which is
+// sent as the line break it stands for.
 #[given(expr = "{string} has edited the comment {string} in {string} of {string} to {string}")]
 async fn has_edited_the_comment(
     world: &mut Accounts,
@@ -161,7 +164,7 @@ async fn has_edited_the_comment(
         tournament.value(),
         commentary.value(),
         comment.value(),
-        &to,
+        &to.replace("\\n", "\n"),
         Some(world.moment()),
     )
     .expect("an editing");
