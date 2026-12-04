@@ -105,6 +105,44 @@ Feature: Asking whether games have been played
       When the games are asked whether "Sam Someone" has played
       Then they say no
 
+  Rule: The players who have played are named all at once
+
+    A list of a tournament's players says of each whether they have played,
+    so that it offers to archive only those who can be. The games name every
+    player who has played at once, so that the list reads the tournament's
+    competitions once rather than once for each player.
+
+    Scenario: Where nobody has played they name nobody
+      When the games are asked which players have played
+      Then they name nobody
+
+    Scenario: A player who won a game is named
+      Given "Sam Someone" has beaten "Alex Another" in the competition
+      When the games are asked which players have played
+      Then they name "Sam Someone"
+
+    Scenario: A player who lost a game is named
+      Given "Sam Someone" has beaten "Alex Another" in the competition
+      When the games are asked which players have played
+      Then they name "Alex Another"
+
+    Scenario: A player who has not played while others have is not named
+      Given "Sam Someone" has beaten "Alex Another" in the competition
+      When the games are asked which players have played
+      Then they do not name "Chris Third"
+
+    Scenario: A player whose only game is archived is not named
+      Given "Sam Someone" has beaten "Alex Another" in the competition
+      And the last game is archived
+      When the games are asked which players have played
+      Then they do not name "Sam Someone"
+
+    Scenario: A player who has played only in an archived competition is named
+      Given "Sam Someone" has beaten "Alex Another" in the competition
+      And the competition is archived
+      When the games are asked which players have played
+      Then they name "Sam Someone"
+
   Rule: A change to the places of a knockout that has a game in use moves a player who has played
 
     Background:

@@ -24,7 +24,8 @@ Feature: The players of a tournament, as a manager lists them
 
   Whether a player has played is not the tournament's to know. The
   application asks its games, as archiving a player does, so that a list
-  offering to archive a player offers it only where archiving would be done.
+  offering to archive a player offers it only where archiving would be done,
+  and asks once for every player, so that the competitions are read once.
   The games are those its competitions keep (`games.feature`), and an
   archived game counts for nothing.
 
@@ -106,10 +107,10 @@ Feature: The players of a tournament, as a manager lists them
     Scenario: A renamed player keeps their place
       Given "organiser@example.com" has added the player "Sam Someone"
       And "organiser@example.com" has added the player "Alex Another"
-      And the update calls the player "Aaron Another"
-      And "organiser@example.com" has updated the player "Alex Another"
+      And the update calls the player "Zed Someone"
+      And "organiser@example.com" has updated the player "Sam Someone"
       When the reader signed in to the account for "organiser@example.com" lists the tournament's players
-      Then the second player answered is "Aaron Another"
+      Then the first player answered is "Zed Someone"
 
     Scenario: An archived tournament's players are answered
       Given "organiser@example.com" has added the player "Sam Someone"
@@ -178,6 +179,13 @@ Feature: The players of a tournament, as a manager lists them
       Given "organiser@example.com" has added the player "Sam Someone"
       When the reader signed in to the account for "organiser@example.com" lists the tournament's players
       Then the player "Sam Someone" is answered as not archived
+
+    Scenario: A player is not listed with what another represents
+      Given "organiser@example.com" has added the player "Alex Another"
+      And the player is to represent "Canterbury Croquet Club"
+      And "organiser@example.com" has added the player "Sam Someone"
+      When the reader signed in to the account for "organiser@example.com" lists the tournament's players
+      Then the player "Alex Another" is answered representing nothing
 
   Rule: Each player is answered with the competitions they are in
 
@@ -278,9 +286,10 @@ Feature: The players of a tournament, as a manager lists them
 
   Rule: Only a manager, an administrator or a world ranking officer can list them
 
-    A world ranking officer may change any player's world ranking name
-    (`change_player_world_ranking_name.feature`), so it may list them too,
-    whatever part it has in the tournament.
+    A world ranking officer of the tournament's sport may change its players'
+    world ranking names (`change_player_world_ranking_name.feature`), so it
+    may list them too, whatever part it has in the tournament. An
+    administrator may manage any tournament, this one among them.
 
     Background:
       Given "organiser@example.com" has added the player "Sam Someone"

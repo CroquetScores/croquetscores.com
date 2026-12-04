@@ -119,9 +119,14 @@ impl<E: EventStore<Event = Event>> QueryHandler for PlayersOfTournamentHandler<E
             };
             entered.push((found.reference.name().to_string(), players));
         }
-        let mut listed = Vec::new();
-        for player in tournament.players() {
-            listed.push(ListedPlayer {
+        // Asked of the games, as archiving a player asks, so that a list offering to archive a
+        // player offers it only where it would be done. Asked once for the whole tournament, since
+        // each asking reads every competition.
+        let played = self.games.players_who_have_played(tournament.id()).await?;
+        Ok(tournament
+            .players()
+            .into_iter()
+            .map(|player| ListedPlayer {
                 id: player.id().to_string(),
                 name: player.name().to_string(),
                 representing: player.representing().map(ToOwned::to_owned),
@@ -129,16 +134,13 @@ impl<E: EventStore<Event = Event>> QueryHandler for PlayersOfTournamentHandler<E
                 flag: player.flag().map(ToString::to_string),
                 world_ranking_name: player.world_ranking_name().map(ToString::to_string),
                 archived: player.archived(),
-                // Asked of the games, as archiving a player asks, so that a list offering to
-                // archive a player offers it only where it would be done.
-                has_played: self.games.has_played(tournament.id(), player.id()).await?,
+                has_played: played.contains(player.id()),
                 competitions: entered
                     .iter()
                     .filter(|(_, players)| players.contains(player.id()))
                     .map(|(name, _)| name.clone())
                     .collect(),
-            });
-        }
-        Ok(listed)
+            })
+            .collect())
     }
 }

@@ -2394,6 +2394,15 @@ impl Games for GamesInARequest {
             .await
     }
 
+    async fn players_who_have_played(
+        &self,
+        tournament: &TournamentId,
+    ) -> Result<std::collections::HashSet<TournamentPlayerId>, Failure> {
+        self.unit_of_work
+            .in_transaction(|| self.games.players_who_have_played(tournament))
+            .await
+    }
+
     async fn team_players_who_have_played(
         &self,
         tournament: &TournamentId,

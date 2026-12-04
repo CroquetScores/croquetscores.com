@@ -35,6 +35,17 @@ pub trait Games: Send + Sync + 'static {
         player: &TournamentPlayerId,
     ) -> Result<bool, Failure>;
 
+    /// Every player who has played any game in use in `tournament`, asked at once, so that a list
+    /// of its players reads its competitions once rather than once for each player.
+    ///
+    /// # Errors
+    ///
+    /// The store's own failure.
+    async fn players_who_have_played(
+        &self,
+        tournament: &TournamentId,
+    ) -> Result<HashSet<TournamentPlayerId>, Failure>;
+
     /// Whether changing the knockout `competition` of `tournament` to a draw of `draw`'s shape
     /// moves a player who has played in it. Only a change to its places does.
     ///
@@ -229,6 +240,23 @@ impl<E: EventStore<Event = Event>> Games for GamesKeptByCompetitions<E> {
                         && competition.has_games_in_use(entered.id())
                 })
             }))
+    }
+
+    // Read as a single player's games are, each competition saying which of those it entered
+    // have a game in use.
+    async fn players_who_have_played(
+        &self,
+        tournament: &TournamentId,
+    ) -> Result<HashSet<TournamentPlayerId>, Failure> {
+        let mut played = HashSet::new();
+        for competition in &self.competitions_of(tournament).await? {
+            for entered in competition.players() {
+                if competition.has_games_in_use(entered.id()) {
+                    played.insert(entered.tournament_player().clone());
+                }
+            }
+        }
+        Ok(played)
     }
 
     // A knockout's places are fixed once it has a game in use, so a change to the places of one

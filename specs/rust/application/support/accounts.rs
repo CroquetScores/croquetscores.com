@@ -277,9 +277,8 @@ pub struct TournamentSaid {
 pub enum GamesSaid {
     YesOrNo(bool),
     Count(u64),
-    Players(
-        std::collections::HashSet<croquetscores_domain::tournaments::team_player::TeamPlayerId>,
-    ),
+    // The players named, a tournament's or its teams', each as their id is written.
+    Players(std::collections::HashSet<String>),
     Rounds(Vec<u64>),
 }
 
