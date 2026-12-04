@@ -670,6 +670,11 @@ path = "../../../specs/rust/infrastructure/ssh_cli.steps.rs"
 harness = false
 
 [[test]]
+name = "summarise_log_cli"
+path = "../../../specs/rust/infrastructure/summarise_log_cli.steps.rs"
+harness = false
+
+[[test]]
 name = "start_commentary"
 path = "../../../specs/rust/application/operations/tournaments/start_commentary.steps.rs"
 harness = false

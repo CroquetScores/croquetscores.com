@@ -1,0 +1,458 @@
+// The steps of summarise_log_cli.feature, carried out against the script's own function over the
+// log kept in a database of the scenario's own, with a Claude and a mail sender the scenario can
+// read and take down. What Claude was asked is what the script would have sent to the Messages
+// API, so that what it was given is read from the request and not from what the script says it
+// sent. Not a harness of cargo's: cucumber reads the feature and calls them, and
+// there are no tests besides (AI.md section 1).
+#[path = "support/database.rs"]
+#[allow(dead_code)]
+mod database;
+#[path = "support/server_log_rows.rs"]
+#[allow(dead_code)]
+mod server_log_rows;
+
+use std::sync::{Arc, Mutex};
+
+use async_trait::async_trait;
+use croquetscores_application::failure::Failure;
+use croquetscores_application::server_log::{LogEntry, LogFilter, ServerLog};
+use croquetscores_domain::read_only_date::ReadOnlyDate;
+use croquetscores_infrastructure::backup_cli::EmailToSend;
+use croquetscores_infrastructure::maintenance::Exit;
+use croquetscores_infrastructure::postgres_server_log::PostgresServerLog;
+use croquetscores_infrastructure::summarise_log_cli::{
+    MOST_ENTRIES, SummaryWorld, run_summarise_log,
+};
+use croquetscores_infrastructure::unit_of_work::UnitOfWork;
+use cucumber::{World, given, then, when};
+use serde_json::{Value, json};
+
+use database::ScenarioDatabase;
+use server_log_rows::keep_line;
+
+// What the scenario says of the world the script runs in, and what the script did in it.
+#[derive(Debug, Default)]
+struct Seen {
+    // What Claude writes, or none where it cannot be reached.
+    writes: Option<String>,
+    log_unreadable: bool,
+    email_fails: bool,
+    asked: Vec<Value>,
+    emails: Vec<EmailToSend>,
+    said: Vec<String>,
+}
+
+#[derive(Debug, Default, World)]
+struct Summary {
+    database: Option<ScenarioDatabase>,
+    unit_of_work: Option<Arc<UnitOfWork>>,
+    log: Option<Arc<PostgresServerLog>>,
+    now: Option<ReadOnlyDate>,
+    administrator: String,
+    seen: Arc<Mutex<Seen>>,
+    exit: Option<Exit>,
+}
+
+// The features write a moment as the old site's tests do, without the milliseconds.
+fn moment(written: &str) -> ReadOnlyDate {
+    ReadOnlyDate::from_iso_string(&written.replace('Z', ".000Z")).expect("a moment")
+}
+
+// The world the script is handed: the scenario's log, read as a request would read it, in a
+// transaction of its own, and a Claude and a mail sender that keep what they were given.
+struct Handed {
+    administrator: String,
+    now: ReadOnlyDate,
+    unit_of_work: Arc<UnitOfWork>,
+    log: Arc<PostgresServerLog>,
+    seen: Arc<Mutex<Seen>>,
+}
+
+impl Handed {
+    fn seen(&self) -> std::sync::MutexGuard<'_, Seen> {
+        self.seen.lock().expect("what was seen")
+    }
+}
+
+#[async_trait]
+impl SummaryWorld for Handed {
+    fn administrator(&self) -> String {
+        self.administrator.clone()
+    }
+
+    fn now(&self) -> ReadOnlyDate {
+        self.now
+    }
+
+    async fn read(&self, filter: &LogFilter) -> Result<Vec<LogEntry>, Failure> {
+        if self.seen().log_unreadable {
+            return Err("The database is away.".into());
+        }
+        let log = Arc::clone(&self.log);
+        let filter = filter.clone();
+        self.unit_of_work
+            .in_read_only_transaction(|| async move { log.read(&filter).await })
+            .await
+    }
+
+    async fn ask(&self, request: &Value) -> Result<Value, Failure> {
+        let mut seen = self.seen();
+        seen.asked.push(request.clone());
+        let Some(writes) = seen.writes.clone() else {
+            return Err("Claude cannot be reached.".into());
+        };
+        Ok(json!({ "content": [{ "type": "text", "text": writes }] }))
+    }
+
+    async fn send(&self, email: &EmailToSend) -> Result<(), Failure> {
+        let mut seen = self.seen();
+        if seen.email_fails {
+            return Err("The mail sender is down.".into());
+        }
+        seen.emails.push(email.clone());
+        Ok(())
+    }
+
+    fn say(&self, line: &str) {
+        self.seen().said.push(line.to_owned());
+    }
+}
+
+impl Summary {
+    fn database(&self) -> &ScenarioDatabase {
+        self.database.as_ref().expect("There is no database.")
+    }
+
+    fn seen(&self) -> std::sync::MutexGuard<'_, Seen> {
+        self.seen.lock().expect("what was seen")
+    }
+
+    // Everything Claude was given, the first time it was asked.
+    fn given_text(&self) -> String {
+        let seen = self.seen();
+        let request = seen.asked.first().expect("Claude was not asked.");
+        request["messages"]
+            .as_array()
+            .expect("the messages")
+            .iter()
+            .filter_map(|message| message["content"].as_str())
+            .collect::<Vec<_>>()
+            .join("\n")
+    }
+
+    fn last_email(&self) -> EmailToSend {
+        self.seen()
+            .emails
+            .last()
+            .cloned()
+            .expect("No email was sent.")
+    }
+
+    fn email_text(&self) -> String {
+        let email = self.last_email();
+        format!("{}\n{}", email.subject, email.body)
+    }
+
+    fn exit(&self) -> Exit {
+        self.exit.expect("The summary has not been run.")
+    }
+}
+
+// The scene -------------------------------------------------------------------
+
+// The harness makes every database with the site's migrations run on it already.
+#[given(expr = "a migrated database")]
+async fn a_migrated_database(world: &mut Summary) {
+    world.database = Some(ScenarioDatabase::create().await);
+}
+
+#[given(expr = "a server log kept in the database")]
+fn a_server_log(world: &mut Summary) {
+    let unit_of_work = Arc::new(UnitOfWork::new(world.database().pool()));
+    world.log = Some(Arc::new(PostgresServerLog::new(Arc::clone(&unit_of_work))));
+    world.unit_of_work = Some(unit_of_work);
+}
+
+#[given(expr = "the moment {string}")]
+fn the_moment(world: &mut Summary, written: String) {
+    world.now = Some(moment(&written));
+}
+
+#[given(expr = "the administrator is {string}")]
+fn the_administrator_is(world: &mut Summary, address: String) {
+    world.administrator = address;
+}
+
+#[given(expr = "a Claude that writes the summary {string}")]
+fn a_claude_that_writes(world: &mut Summary, text: String) {
+    world.seen().writes = Some(text);
+}
+
+#[given(expr = "a Claude that cannot be reached")]
+fn a_claude_that_cannot_be_reached(world: &mut Summary) {
+    world.seen().writes = None;
+}
+
+#[given(expr = "the log cannot be read")]
+fn the_log_cannot_be_read(world: &mut Summary) {
+    world.seen().log_unreadable = true;
+}
+
+#[given(expr = "email cannot be sent")]
+fn email_cannot_be_sent(world: &mut Summary) {
+    world.seen().email_fails = true;
+}
+
+// An entry, as the logger's stream wrote it. A part the step does not say is an empty capture.
+#[given(
+    regex = r#"^an entry written at "([^"]*)" saying "([^"]*)" at the severity (\w+)(?: with the reference "([^"]*)")?$"#
+)]
+async fn an_entry(
+    world: &mut Summary,
+    written_at: String,
+    message: String,
+    severity: String,
+    reference: String,
+) {
+    let reference = Some(reference.as_str()).filter(|written| !written.is_empty());
+    keep_line(
+        world.database(),
+        moment(&written_at),
+        &message,
+        Some(&severity),
+        reference,
+    )
+    .await;
+}
+
+// A reference that is an email address after so many letters, so that where the entry's other
+// details are cut short can fall within the address.
+#[given(
+    regex = r#"^an entry written at "([^"]*)" saying "([^"]*)" at the severity (\w+) with the reference "([^"]*)" after (\d+) letters$"#
+)]
+async fn an_entry_with_a_long_reference(
+    world: &mut Summary,
+    written_at: String,
+    message: String,
+    severity: String,
+    reference: String,
+    letters: usize,
+) {
+    let reference = format!("{} {reference}", "x".repeat(letters));
+    keep_line(
+        world.database(),
+        moment(&written_at),
+        &message,
+        Some(&severity),
+        Some(&reference),
+    )
+    .await;
+}
+
+#[given(regex = r#"^(\d+) entries written at "([^"]*)" at the severity (\w+)$"#)]
+async fn entries_written(world: &mut Summary, count: usize, written_at: String, severity: String) {
+    for each in 0..count {
+        keep_line(
+            world.database(),
+            moment(&written_at),
+            &format!("Entry {each}"),
+            Some(&severity),
+            None,
+        )
+        .await;
+    }
+}
+
+#[when(expr = "the summary is run")]
+async fn the_summary_is_run(world: &mut Summary) {
+    let handed = Handed {
+        administrator: world.administrator.clone(),
+        now: world.now.expect("No moment has been named."),
+        unit_of_work: Arc::clone(world.unit_of_work.as_ref().expect("There is no log.")),
+        log: Arc::clone(world.log.as_ref().expect("There is no log.")),
+        seen: Arc::clone(&world.seen),
+    };
+    world.exit = Some(run_summarise_log(&handed).await);
+}
+
+// What Claude was given ---------------------------------------------------------
+
+#[then(expr = "Claude was given the entry {string}")]
+fn claude_was_given_the_entry(world: &mut Summary, message: String) {
+    assert!(
+        world.given_text().contains(&message),
+        "Claude was not given it."
+    );
+}
+
+// Not asked at all is not given it.
+#[then(expr = "Claude was not given the entry {string}")]
+fn claude_was_not_given_the_entry(world: &mut Summary, message: String) {
+    if world.seen().asked.is_empty() {
+        return;
+    }
+    assert!(
+        !world.given_text().contains(&message),
+        "Claude was given it."
+    );
+}
+
+#[then(expr = "Claude was given the text {string}")]
+fn claude_was_given_the_text(world: &mut Summary, text: String) {
+    assert!(
+        world.given_text().contains(&text),
+        "Claude was not given it."
+    );
+}
+
+#[then(expr = "Claude was not given the text {string}")]
+fn claude_was_not_given_the_text(world: &mut Summary, text: String) {
+    assert!(!world.given_text().contains(&text), "Claude was given it.");
+}
+
+// An entry is given on a line of its own, as an object.
+#[then(expr = "Claude was given {int} entries")]
+fn claude_was_given_so_many(world: &mut Summary, count: usize) {
+    let given = world
+        .given_text()
+        .lines()
+        .filter(|line| line.starts_with('{'))
+        .count();
+    assert_eq!(given, count);
+}
+
+fn told_of_more(world: &Summary) -> bool {
+    world
+        .given_text()
+        .contains(&format!("more than {MOST_ENTRIES} entries"))
+}
+
+#[then(expr = "Claude was told there were more entries than it was given")]
+fn claude_was_told_of_more(world: &mut Summary) {
+    assert!(told_of_more(world), "Claude was not told.");
+}
+
+#[then(expr = "Claude was not told there were more entries than it was given")]
+fn claude_was_not_told_of_more(world: &mut Summary) {
+    assert!(!told_of_more(world), "Claude was told.");
+}
+
+#[then(expr = "Claude was given no way to act")]
+fn claude_was_given_no_way_to_act(world: &mut Summary) {
+    let seen = world.seen();
+    let request = seen.asked.first().expect("Claude was not asked.");
+    assert!(request.get("tools").is_none(), "Claude was given tools.");
+}
+
+#[then(expr = "Claude was not asked")]
+fn claude_was_not_asked(world: &mut Summary) {
+    assert!(world.seen().asked.is_empty(), "Claude was asked.");
+}
+
+// The email --------------------------------------------------------------------
+
+#[then(expr = "an email was sent to {string}")]
+fn an_email_was_sent_to(world: &mut Summary, address: String) {
+    assert_eq!(world.last_email().to, address);
+}
+
+#[then(expr = "the email says {string}")]
+fn the_email_says(world: &mut Summary, words: String) {
+    let text = world.email_text();
+    assert!(text.contains(&words), "The email says {text}");
+}
+
+#[then(expr = "the email does not contain {string}")]
+fn the_email_does_not_contain(world: &mut Summary, words: String) {
+    let text = world.email_text();
+    assert!(!text.contains(&words), "The email says {text}");
+}
+
+#[then(expr = "the email says that nothing was written at Warn or more severe")]
+fn the_email_says_nothing_was_written(world: &mut Summary) {
+    the_email_says(
+        world,
+        "Nothing was written at Warn or more severe".to_owned(),
+    );
+}
+
+#[then(expr = "the email says that the summary could not be written")]
+fn the_email_says_no_summary(world: &mut Summary) {
+    the_email_says(world, "The summary could not be written".to_owned());
+}
+
+#[then(expr = "the email says that the log could not be read")]
+fn the_email_says_no_log(world: &mut Summary) {
+    the_email_says(world, "The log could not be read".to_owned());
+}
+
+// Followed by the markup that ends its line, so that 1 is not found in 10.
+#[then(regex = r"^the email says there (?:was|were) (\d+) entr(?:y|ies) at (\w+)$")]
+fn the_email_says_so_many_at(world: &mut Summary, count: usize, severity: String) {
+    the_email_says(world, format!("{severity}: {count}<"));
+}
+
+// The count as a word of its own, so that 1 entry is not found in 11 entries, and the word after
+// it as the step says it, so that 1 entries is not taken for 1 entry.
+#[then(regex = r"^the email's subject says (\d+) (entry|entries)$")]
+fn the_subject_says_so_many(world: &mut Summary, count: usize, word: String) {
+    let subject = world.last_email().subject;
+    assert!(
+        subject.contains(&format!(" {count} {word} at")),
+        "The subject is {subject}"
+    );
+}
+
+#[then(expr = "the email's subject says {string}")]
+fn the_subject_says(world: &mut Summary, words: String) {
+    let subject = world.last_email().subject;
+    assert!(subject.contains(&words), "The subject is {subject}");
+}
+
+// How it went --------------------------------------------------------------------
+
+#[then(expr = "the summary script exits with success")]
+fn exits_with_success(world: &mut Summary) {
+    assert_eq!(world.exit(), Exit::Success, "{:?}", world.seen().said);
+}
+
+#[then(expr = "the summary script exits with failure")]
+fn exits_with_failure(world: &mut Summary) {
+    assert_eq!(world.exit(), Exit::Failure, "{:?}", world.seen().said);
+}
+
+#[then(expr = "the summary script says the administrator could not be told")]
+fn says_the_administrator_could_not_be_told(world: &mut Summary) {
+    let said = world.seen().said.clone();
+    assert!(
+        said.iter()
+            .any(|line| line == "The administrator could not be told."),
+        "{said:?}"
+    );
+}
+
+#[tokio::main]
+async fn main() {
+    // Run to the end and say what happened, and fail when a step has no definition, since a
+    // scenario that quietly did nothing would read as one that passed. Four at a time, each in its
+    // own database. A database is dropped once its scenario is over, whether it passed or not.
+    let writer = Summary::cucumber()
+        .fail_on_skipped()
+        .max_concurrent_scenarios(4)
+        .after(|_, _, _, _, world| {
+            Box::pin(async move {
+                if let Some(database) = world.and_then(|world| world.database.take()) {
+                    database.discard().await;
+                }
+            })
+        })
+        .run(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../../specs/rust/infrastructure/summarise_log_cli.feature"
+        ))
+        .await;
+    database::finish().await;
+    if cucumber::writer::Stats::execution_has_failed(&writer) {
+        std::process::exit(1);
+    }
+}
