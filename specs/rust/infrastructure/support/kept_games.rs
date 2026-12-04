@@ -710,9 +710,89 @@ impl HeldTournaments {
     }
 }
 
-// Between two players made for the game and entered in the competition when it is added, so that
-// no game is ever refused for a match already decided. Who won, and by how much, is not what these
-// scenarios are about. The players are entered at the usual moment and only the game at `at`, so
+// The kinds of competition a game can be added to besides a block, each match the best of 1. A
+// knockout has two places and a losers knockout takes the losers of the first round of a knockout
+// of four made for it, which is two places as well, so that the two players a game is between are
+// drawn to meet; either takes the one game. A test is between two teams made for it, each known
+// by the short name the test's name says, in a tournament played by teams, since no other has a
+// test.
+#[given(regex = r#"^the (knockout|losers knockout|Swiss|test) "([^"]*)" is added to "([^"]*)"$"#)]
+async fn competition_of_kind_added(
+    world: &mut HeldTournaments,
+    kind: String,
+    name: String,
+    tournament: String,
+) {
+    match kind.as_str() {
+        "knockout" => {
+            world
+                .competition_added(&tournament, &name, "knockout", false)
+                .await;
+        }
+        "Swiss" => {
+            world
+                .competition_added(&tournament, &name, "swiss", false)
+                .await;
+        }
+        "losers knockout" => {
+            let id = world.competition_remembered(&name, &tournament);
+            world
+                .done_to(&tournament, |each, by, at| {
+                    let called = |name: &str| CompetitionName::from(name).expect("a name");
+                    let source = CompetitionId::mint();
+                    let draw = KnockoutDraw::from(4.0, &[1.0, 1.0]).expect("a draw");
+                    let source_called = called(&format!("{name} source"));
+                    each.add_knockout(&source, &source_called, &draw, None, by, at)?;
+                    each.add_losers_knockout(&id, &called(&name), &source, 0.0, None, by, at)
+                })
+                .await;
+        }
+        _ => {
+            if !world.the_tournament(&tournament).format().is_team_format() {
+                world.played_by_teams(&tournament).await;
+            }
+            let short_names: Vec<&str> = name.split(" v ").collect();
+            let teams = [short_names[0], short_names[1]].map(|each| (each, each));
+            test_between(world, &name, &tournament, teams).await;
+        }
+    }
+}
+
+// How the two who play a game added come to be in its competition.
+enum Playing {
+    // Players of the tournament, entered in the competition.
+    Entered,
+    // Players of the tournament, each put in a place of a losers knockout, as the matches of the
+    // round it takes put them there.
+    Losers,
+    // A player of each of a test's teams, named by their own ids, since nobody is entered in a test.
+    Teams([TeamId; 2]),
+}
+
+fn playing_in(tournament: &Tournament, id: &CompetitionId) -> Playing {
+    let shape = tournament
+        .competitions()
+        .into_iter()
+        .find(|each| each.reference.id() == id)
+        .expect("a competition of the tournament")
+        .shape
+        .clone();
+    match shape {
+        CompetitionShape::Knockout {
+            losers_of: Some(_), ..
+        } => Playing::Losers,
+        CompetitionShape::Test {
+            first_team,
+            second_team,
+            ..
+        } => Playing::Teams([first_team, second_team]),
+        _ => Playing::Entered,
+    }
+}
+
+// Between two players made for the game and put in the competition when it is added, so that no
+// game of a block, a Swiss or a test is ever refused for a match already decided. Who won, and by how much, is not what these
+// scenarios are about. The players are put there at the usual moment and only the game at `at`, so
 // that the game is what says when the competition last changed.
 #[given(expr = "a game is added to {string} of {string} at {string}")]
 async fn a_game_added_at(
@@ -721,31 +801,55 @@ async fn a_game_added_at(
     tournament: String,
     moment: String,
 ) {
-    let players = [TournamentPlayerId::mint(), TournamentPlayerId::mint()];
-    let first = world.games.players.len() + 1;
+    let id = world.the_competition_id(&competition, &tournament);
+    let playing = playing_in(&world.the_tournament(&tournament), &id);
+    // Named by how many games were added before it, so that no two players share a name.
+    let first = world.games.games.len() * 2 + 1;
     let names = [first, first + 1].map(|each| format!("Player {each}"));
-    for (id, name) in players.iter().zip(&names) {
-        world
-            .games
-            .players
-            .push((format!("{name} of {tournament}"), id.clone()));
+    let players = [TournamentPlayerId::mint(), TournamentPlayerId::mint()];
+    let team_players = [TeamPlayerId::mint(), TeamPlayerId::mint()];
+    // Remembered where they are the tournament's own, which a test's are not.
+    if !matches!(playing, Playing::Teams(_)) {
+        for (player, name) in players.iter().zip(&names) {
+            world
+                .games
+                .players
+                .push((format!("{name} of {tournament}"), player.clone()));
+        }
     }
     world
         .done_to(&tournament, |each, by, at| {
-            for (id, name) in players.iter().zip(&names) {
-                let details = TournamentPlayerDetails {
-                    name,
-                    representing: None,
-                    handicap: None,
-                    flag: None,
-                    world_ranking_name: None,
-                };
-                each.add_player(id.clone(), &details, by, at)?;
+            for (at_place, name) in names.iter().enumerate() {
+                if let Playing::Teams(teams) = &playing {
+                    let details = TeamPlayerDetails {
+                        name,
+                        world_ranking_name: None,
+                    };
+                    each.add_team_player(
+                        &teams[at_place],
+                        &team_players[at_place],
+                        &details,
+                        by,
+                        at,
+                    )?;
+                } else {
+                    let details = TournamentPlayerDetails {
+                        name,
+                        representing: None,
+                        handicap: None,
+                        flag: None,
+                        world_ranking_name: None,
+                    };
+                    each.add_player(players[at_place].clone(), &details, by, at)?;
+                }
             }
             Ok(())
         })
         .await;
-    let entries = [CompetitionPlayerId::mint(), CompetitionPlayerId::mint()];
+    let entries = match &playing {
+        Playing::Teams(_) => [&team_players[0], &team_players[1]].map(CompetitionPlayerId::from),
+        _ => [CompetitionPlayerId::mint(), CompetitionPlayerId::mint()],
+    };
     let game = GameId::mint();
     world
         .games
@@ -754,22 +858,35 @@ async fn a_game_added_at(
     let at = ReadOnlyDate::from_millis(millis_of(&moment)).expect("a moment");
     world
         .done_to_competition_at(&competition, &tournament, at, |each, with| {
-            for (entry, player) in entries.iter().zip(&players) {
-                let order = with
-                    .tournament
-                    .players()
-                    .into_iter()
-                    .find(|one| one.id() == player)
-                    .expect("just added")
-                    .order();
-                each.enter_player(
-                    entry,
-                    player,
-                    order as f64,
-                    with.told,
-                    with.by,
-                    HeldTournaments::moment(),
-                )?;
+            for (place, (entry, player)) in entries.iter().zip(&players).enumerate() {
+                match &playing {
+                    Playing::Teams(_) => {}
+                    Playing::Losers => each.enter_loser(
+                        entry,
+                        Some(player),
+                        i64::try_from(place).expect("a place"),
+                        with.told,
+                        with.by,
+                        HeldTournaments::moment(),
+                    )?,
+                    Playing::Entered => {
+                        let order = with
+                            .tournament
+                            .players()
+                            .into_iter()
+                            .find(|one| one.id() == player)
+                            .expect("just added")
+                            .order();
+                        each.enter_player(
+                            entry,
+                            player,
+                            order as f64,
+                            with.told,
+                            with.by,
+                            HeldTournaments::moment(),
+                        )?;
+                    }
+                }
             }
             let website = with.tournament.website();
             let scores = (
@@ -888,22 +1005,37 @@ async fn game_added_held_last_changed_at(
 // matches, each the best of 1, played on the tournament's days.
 #[given(expr = "a test between {string} and {string} is made in {string}")]
 async fn test_made(world: &mut HeldTournaments, first: String, second: String, tournament: String) {
-    let id = world.competition_remembered(THE_TEST, &tournament);
-    let teams = [TeamId::mint(), TeamId::mint()];
+    let short_names = [&first, &second].map(|name| name.chars().take(3).collect::<String>());
+    let teams = [
+        (first.as_str(), short_names[0].as_str()),
+        (second.as_str(), short_names[1].as_str()),
+    ];
+    test_between(world, THE_TEST, &tournament, teams).await;
+}
+
+// A test remembered as `name`, between two teams made for it, each with its name and its short
+// name, expected to have 10 matches, each the best of 1, played on the tournament's days.
+async fn test_between(
+    world: &mut HeldTournaments,
+    name: &str,
+    tournament: &str,
+    teams: [(&str, &str); 2],
+) {
+    let id = world.competition_remembered(name, tournament);
+    let ids = [TeamId::mint(), TeamId::mint()];
     world
-        .done_to(&tournament, |each, by, at| {
-            for (team, name) in teams.iter().zip([&first, &second]) {
-                let short_name: String = name.chars().take(3).collect();
+        .done_to(tournament, |each, by, at| {
+            for (team, (name, short_name)) in ids.iter().zip(teams) {
                 let details = TeamDetails {
                     name,
-                    short_name: &short_name,
+                    short_name,
                     flag: None,
                 };
                 each.add_team(team, &details, by, at)?;
             }
             let details = TestDetails {
-                first_team: &teams[0],
-                second_team: &teams[1],
+                first_team: &ids[0],
+                second_team: &ids[1],
                 starts: each.starts(),
                 finishes: each.finishes(),
                 expected_matches: ExpectedMatches::from(10.0).expect("matches"),

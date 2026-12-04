@@ -259,6 +259,14 @@ Feature: Finding a tournament's notes without reading what they say
       When the manager note of "Spring Open" at "lunch-is-at-noon" is read
       Then no note is read
 
+    Scenario: A note edited twice is read as it was last edited
+      Given the manager note "Lunch is at noon" is to say "By the pool"
+      And the manager note "Lunch is at noon" is edited to "Lunch is at one"
+      And the manager note "Lunch is at noon" is to say "In the shed"
+      And the manager note "Lunch is at noon" is edited to "Lunch is at one"
+      When the manager note of "Spring Open" at "lunch-is-at-noon" is read
+      Then the note read says "In the shed"
+
   Rule: A note kept before descriptions were is not read
 
     Scenario: A note kept before descriptions were is refused until the read model is made again
@@ -299,6 +307,15 @@ Feature: Finding a tournament's notes without reading what they say
       When the note's events are projected again
       Then the description kept for the manager note "Lunch is at noon" is "By the pool"
 
+    Scenario: A note's editing projected twice leaves it read as edited once
+      Given the manager note "Lunch is at noon" is to say "In the marquee"
+      And the manager note "Lunch is at noon" is added to the tournament "Spring Open"
+      And the manager note "Lunch is at noon" is to say "By the pool"
+      And the manager note "Lunch is at noon" is edited to "Lunch is at one"
+      When the note's events are projected again
+      And the manager note of "Spring Open" at "lunch-is-at-noon" is read
+      Then the note read says "By the pool"
+
     Scenario: A note's deleting projected twice leaves it not found
       Given the manager note "Lunch is at noon" is added to the tournament "Spring Open"
       And the manager note "Lunch is at noon" is deleted
@@ -318,6 +335,23 @@ Feature: Finding a tournament's notes without reading what they say
       And the manager notes of "Spring Open" are looked for
       Then the first manager note found last changed at "2026-09-26T11:00:00.000Z"
       And the description kept for the manager note "Lunch is at noon" is "By the pool"
+
+    Scenario: A note edited is read with what it was edited saying once the read model is rebuilt
+      Given the manager note "Lunch is at noon" is to say "In the marquee"
+      And the manager note "Lunch is at noon" is added to the tournament "Spring Open"
+      And the manager note "Lunch is at noon" is to say "By the pool"
+      And the manager note "Lunch is at noon" is edited to "Lunch is at one"
+      When the read model is rebuilt from the events
+      And the manager note of "Spring Open" at "lunch-is-at-noon" is read
+      Then the note read says "By the pool"
+
+    Scenario: A note edited is read with when it was edited once the read model is rebuilt
+      Given the manager note "Lunch is at noon" is added to the tournament "Spring Open"
+      And the moment "2026-09-26T11:00:00.000Z"
+      And the manager note "Lunch is at noon" is edited to "Lunch is at one"
+      When the read model is rebuilt from the events
+      And the manager note of "Spring Open" at "lunch-is-at-noon" is read
+      Then the note read was last edited at "2026-09-26T11:00:00.000Z"
 
     Scenario: Two notes written at the same moment are found in the same order once the read model is rebuilt
       Given the manager note "Lunch is at noon" is added to the tournament "Spring Open" as "manager-note/123e4567-e89b-42d3-a456-426614174000"
