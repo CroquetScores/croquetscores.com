@@ -5,13 +5,15 @@
 use std::sync::Arc;
 
 use croquetscores_application::operations::tournaments::tournament_for_readers::{
-    CommentRead, CommentaryListed, CommentaryRead, TournamentCommentaries as _,
+    CommentRead, CommentaryChanged, CommentaryListed, CommentaryRead, TournamentCommentaries as _,
 };
 use croquetscores_application::projection::Projection;
 use croquetscores_domain::events::Event;
 use croquetscores_domain::tournaments::commentary::{CommentId, CommentariesTaken, CommentaryId};
 use croquetscores_domain::tournaments::tournament::TournamentId;
+use croquetscores_infrastructure::accounts_by_email_address::AccountsByEmailAddress;
 use croquetscores_infrastructure::commentaries_by_tournament::CommentariesByTournament;
+use croquetscores_infrastructure::keyed_email_address_hasher::KeyedEmailAddressHasher;
 use croquetscores_infrastructure::unit_of_work::UnitOfWork;
 use cucumber::{World, given, then, when};
 use serde_json::json;
@@ -23,6 +25,9 @@ pub struct Standing {
     pub database: ScenarioDatabase,
     unit_of_work: Arc<UnitOfWork>,
     read_model: Arc<CommentariesByTournament>,
+    // The accounts' read model beside it, since whether a writer was forgotten is asked of that
+    // and not kept by the commentaries.
+    accounts: Arc<AccountsByEmailAddress>,
 }
 
 // Whoever writes, where nothing turns on it.
@@ -46,8 +51,13 @@ pub struct Commentaries {
     // What the last rebuild failed with, kept for the step that asks, since a scenario can be
     // about whether it failed.
     rebuild_failed: Option<String>,
-    // What the last looking for answered.
+    // The accounts the scenario has forgotten, each with the events of its stream.
+    forgotten: Vec<(String, Vec<Event>)>,
+    // What the last looking for answered: the commentaries as they are listed, whoever wrote
+    // them, and as a reader is shown them, no forgotten writer's among them.
     found: Vec<CommentaryListed>,
+    shown: Vec<CommentaryChanged>,
+    // What the last looking for the titles and slugs taken answered.
     taken: Option<CommentariesTaken>,
     // What the last reading of one commentary answered, once one has been read.
     read: Option<Option<CommentaryRead>>,
@@ -58,6 +68,7 @@ impl std::fmt::Debug for Commentaries {
         formatter
             .debug_struct("Commentaries")
             .field("found", &self.found)
+            .field("shown", &self.shown)
             .field("taken", &self.taken)
             .field("read", &self.read)
             .field("rebuild_failed", &self.rebuild_failed)
@@ -71,10 +82,16 @@ impl Commentaries {
             let database = ScenarioDatabase::create().await;
             let unit_of_work = Arc::new(UnitOfWork::new(database.pool()));
             let read_model = Arc::new(CommentariesByTournament::new(Arc::clone(&unit_of_work)));
+            // Its hasher is never asked for a hash here, since an event says its own.
+            let accounts = Arc::new(AccountsByEmailAddress::new(
+                Arc::clone(&unit_of_work),
+                Arc::new(KeyedEmailAddressHasher::new("a key no scenario turns on")),
+            ));
             self.standing = Some(Standing {
                 database,
                 unit_of_work,
                 read_model,
+                accounts,
             });
         }
         self.standing.as_ref().expect("stood up")
@@ -164,7 +181,56 @@ fn the_moment(world: &mut Commentaries, moment: String) {
 #[given(expr = "the commentary {string} is started on the tournament {string}")]
 async fn started(world: &mut Commentaries, title: String, name: String) {
     let slug = slug_of(&title);
-    world.start(title, &name, slug, true).await;
+    world.start(title, &name, slug, WRITER, true).await;
+}
+
+#[given(expr = "the commentary {string} is started on the tournament {string} by {string}")]
+async fn started_by(world: &mut Commentaries, title: String, name: String, writer: String) {
+    let slug = slug_of(&title);
+    world.start(title, &name, slug, &writer, true).await;
+}
+
+// The account's events projected into the accounts' read model, as the projecting store does on
+// an append: registered first where the scenario has not, since the read model can only say an
+// account it has heard of was forgotten.
+#[given(expr = "the account {string} is forgotten")]
+async fn account_forgotten(world: &mut Commentaries, account: String) {
+    let said = |name: &str, more: serde_json::Value| {
+        let mut data = json!({"createdBy": account, "occurredAt": world.moment()});
+        data.as_object_mut()
+            .expect("an object")
+            .extend(more.as_object().expect("an object").clone());
+        Event::from_stored(name, &data).expect("an event")
+    };
+    let mut events = Vec::new();
+    let known = world
+        .forgotten
+        .iter()
+        .position(|(known, _)| *known == account);
+    if known.is_none() {
+        events.push(said(
+            "account-registered",
+            json!({
+                "emailAddress": format!("{account}@example.com"),
+                "emailAddressHash": format!("the hash of {account}"),
+            }),
+        ));
+    }
+    events.push(said("account-forgotten", json!({})));
+    let at = known.unwrap_or_else(|| {
+        world.forgotten.push((account.clone(), Vec::new()));
+        world.forgotten.len() - 1
+    });
+    let stream = &mut world.forgotten[at].1;
+    let first = u64::try_from(stream.len()).expect("a count") + 1;
+    stream.extend(events.iter().cloned());
+    let standing = world.standing().await;
+    let accounts = Arc::clone(&standing.accounts);
+    standing
+        .unit_of_work
+        .in_transaction(|| async { accounts.project(&account, first, &events).await })
+        .await
+        .expect("projected");
 }
 
 // A second commentary with a title another had, found at a slug of its own, since the first keeps
@@ -173,7 +239,7 @@ async fn started(world: &mut Commentaries, title: String, name: String) {
     expr = "the commentary {string} is started again on the tournament {string}, found at {string}"
 )]
 async fn started_again(world: &mut Commentaries, title: String, name: String, slug: String) {
-    world.start(title, &name, slug, true).await;
+    world.start(title, &name, slug, WRITER, true).await;
 }
 
 // What a read model can hold that no stream does, as one left over from before, which a rebuild
@@ -183,24 +249,24 @@ async fn started_again(world: &mut Commentaries, title: String, name: String, sl
 )]
 async fn held_by_no_stream(world: &mut Commentaries, title: String, name: String) {
     let slug = slug_of(&title);
-    world.start(title, &name, slug, false).await;
+    world.start(title, &name, slug, WRITER, false).await;
 }
 
 impl Commentaries {
-    // Starts the commentary `title` on the tournament `name`, found at `slug`; steps after it name it
-    // by `title`. Where it is not `kept`, it is projected and in no stream, as if the read model
-    // held what no stream does.
-    async fn start(&mut self, title: String, name: &str, slug: String, kept: bool) {
+    // Starts the commentary `title` on the tournament `name`, found at `slug`, written by `writer`;
+    // steps after it name it by `title`. Where it is not `kept`, it is projected and in no stream,
+    // as if the read model held what no stream does.
+    async fn start(&mut self, title: String, name: &str, slug: String, writer: &str, kept: bool) {
         let tournament = self.tournament_called(name);
         let event = Event::from_stored(
             "commentary-started",
             &json!({
-                "createdBy": WRITER,
+                "createdBy": writer,
                 "occurredAt": self.moment(),
                 "tournamentId": tournament.value(),
                 "title": title,
                 "slug": slug,
-                "writer": WRITER,
+                "writer": writer,
             }),
         )
         .expect("an event");
@@ -298,17 +364,20 @@ fn latest_first(world: &mut Commentaries) {
     world.latest_first = true;
 }
 
-// Emptied, then each stream in turn, as rebuilding the read models does, in one transaction.
+// Emptied, then each stream in turn, as rebuilding the read models does, in one transaction. An
+// account's stream is handed over with the commentaries', as a rebuild hands a read model every
+// stream there is, and the accounts' own read model is left as it was.
 #[when(expr = "the read model is rebuilt from the events")]
 async fn rebuilt(world: &mut Commentaries) {
-    let mut streams: Vec<(CommentaryId, Vec<Event>)> = world
+    let mut streams: Vec<(String, Vec<Event>)> = world
         .started
         .iter()
-        .map(|(_, id, events)| (id.clone(), events.clone()))
+        .map(|(_, id, events)| (id.value().to_owned(), events.clone()))
         .collect();
     if world.latest_first {
         streams.reverse();
     }
+    streams.extend(world.forgotten.iter().cloned());
     let standing = world.standing().await;
     let read_model = Arc::clone(&standing.read_model);
     let outcome = standing
@@ -316,7 +385,7 @@ async fn rebuilt(world: &mut Commentaries) {
         .in_transaction(|| async {
             read_model.clear().await?;
             for (id, events) in &streams {
-                read_model.rebuild_from_stream(id.value(), events).await?;
+                read_model.rebuild_from_stream(id, events).await?;
             }
             Ok(())
         })
@@ -337,11 +406,18 @@ async fn looked_for(world: &mut Commentaries, name: String) {
     let tournament = world.tournament_called(&name);
     let standing = world.standing().await;
     let read_model = Arc::clone(&standing.read_model);
-    world.found = standing
+    let found = standing
         .unit_of_work
         .in_transaction(|| async { read_model.listed(&tournament).await })
         .await
         .expect("looked for");
+    let shown = standing
+        .unit_of_work
+        .in_transaction(|| async { read_model.of(&tournament).await })
+        .await
+        .expect("looked for");
+    world.found = found;
+    world.shown = shown;
 }
 
 #[when(expr = "the titles and slugs taken by the commentaries of {string} are looked for")]
@@ -382,9 +458,15 @@ fn found<'a>(world: &'a Commentaries, title: &str) -> &'a CommentaryListed {
         .unwrap_or_else(|| panic!("{title} is not found: {:?}", world.found))
 }
 
+// Listed, and among those a reader is shown, which a forgotten writer's is not.
 #[then(expr = "the commentary {string} is found")]
 fn is_found(world: &mut Commentaries, title: String) {
-    found(world, &title);
+    let id = &found(world, &title).id;
+    assert!(
+        world.shown.iter().any(|shown| shown.id == *id),
+        "{title} is not shown: {:?}",
+        world.shown
+    );
 }
 
 #[then(expr = "the first commentary found is {string}")]
@@ -405,12 +487,25 @@ fn second_found(world: &mut Commentaries, title: String) {
 
 #[then(expr = "no commentaries are found")]
 fn none_found(world: &mut Commentaries) {
-    assert!(world.found.is_empty(), "{:?}", world.found);
+    assert!(world.shown.is_empty(), "{:?}", world.shown);
+    // Nor is any listed, but a forgotten writer's, whose title and slug it still holds.
+    let listed_of_others: Vec<&CommentaryListed> = world
+        .found
+        .iter()
+        .filter(|listed| {
+            !world
+                .forgotten
+                .iter()
+                .any(|(account, _)| *account == listed.writer)
+        })
+        .collect();
+    assert!(listed_of_others.is_empty(), "{listed_of_others:?}");
 }
 
 #[then(expr = "{int} commentary is found")]
 fn count_found(world: &mut Commentaries, count: usize) {
     assert_eq!(world.found.len(), count, "{:?}", world.found);
+    assert_eq!(world.shown.len(), count, "{:?}", world.shown);
 }
 
 #[then(expr = "the commentary {string} found is at {string}")]
@@ -425,7 +520,16 @@ fn found_written_by(world: &mut Commentaries, title: String, writer: String) {
 
 #[then(expr = "the commentary {string} found last changed at {string}")]
 fn found_last_changed(world: &mut Commentaries, title: String, moment: String) {
-    assert_eq!(found(world, &title).changed_at.to_iso_string(), moment);
+    let listed = found(world, &title);
+    assert_eq!(listed.changed_at.to_iso_string(), moment);
+    // As a reader is shown it as well, which every page of the tournament marks its commentaries by.
+    let shown = world.shown.iter().find(|shown| shown.id == listed.id);
+    assert_eq!(
+        shown.map(|shown| shown.changed_at.to_iso_string()),
+        Some(moment),
+        "{:?}",
+        world.shown
+    );
 }
 
 #[then(expr = "the first commentary found last changed at {string}")]
