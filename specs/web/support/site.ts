@@ -179,6 +179,10 @@ const start = async (): Promise<RunningSite> => {
     // Said at information, which a site is not by default, because scenarios
     // read what the log says of each request and of a refusal.
     LOG_LEVEL: "info",
+    // Every scenario on a worker asks its one site for pages from 127.0.0.1,
+    // so the allowance a reader is given would run out within a minute of
+    // scenarios, and the rest would be refused.
+    PAGE_REQUESTS_A_MINUTE: "1000000000",
     ADMINISTRATOR_EMAIL_ADDRESS: "administrator@example.com",
     ADMINISTRATOR_EMAIL_FROM_NAME: "The administrator",
     SESSION_COOKIE_SECRET: secret(),
