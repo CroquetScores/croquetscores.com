@@ -1,9 +1,9 @@
-// The steps of who has a part in each tournament, over the world of the tournaments the read models
-// hold, in support/held_tournaments.rs: accounts given a part and taken off one, by events made as a
-// tournament keeps them, projected into the read model beside the tournaments read model it is
-// asked with; the lists of an account's tournaments and their years, and the part an account has in
-// one tournament, as the read model answers them; and the rows it keeps read back. Included by the
-// steps of tournaments_by_account.feature.
+// The steps of who has a part in each tournament, over the world of the tournaments the read
+// models hold, in support/held_tournaments.rs: accounts given a part and taken off one, by events
+// made as a tournament keeps them, projected into the read model beside the tournaments read model
+// it is asked with; the lists of an account's tournaments and their years, and the part an
+// account has in one tournament, as the read model answers them; and the rows it keeps read back.
+// Included by the steps of tournaments_by_account.feature.
 use std::sync::Arc;
 
 use croquetscores_application::operations::tournaments::tournaments_of_account::{
@@ -11,7 +11,6 @@ use croquetscores_application::operations::tournaments::tournaments_of_account::
 };
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::tournaments::tournament::TournamentId;
-use croquetscores_domain::tournaments::value_objects::sport::Sport;
 use croquetscores_domain::tournaments::value_objects::website::Website;
 use cucumber::{given, then, when};
 use serde_json::json;
@@ -21,8 +20,8 @@ use crate::held_tournaments::{HeldRow, HeldTournaments};
 // Every change is made at the same moment, unless a scenario says when.
 const AT: &str = "2026-09-26T10:00:00.000Z";
 
-// The two sports with world rankings, which a world ranking officer of association and golf croquet
-// looks after.
+// The codes of the two sports with world rankings, which a world ranking officer of association and
+// golf croquet looks after, as the officer holds them.
 const RANKED: [&str; 2] = ["ac", "gc"];
 
 impl HeldTournaments {
@@ -115,17 +114,11 @@ fn website(host: &str) -> Website {
     Website::from(host).expect("a website")
 }
 
-fn ranked() -> Vec<Sport> {
-    RANKED
-        .iter()
-        .map(|code| Sport::from(code).expect("a sport"))
-        .collect()
+fn ranked() -> Vec<String> {
+    RANKED.iter().map(|code| (*code).to_owned()).collect()
 }
 
-// What was done ----------------------------------------------------------------------------------
-
-// A step that is defined as a When as well as a Given is the same step, read as either, since what
-// one scenario sets up is what another does.
+// What was done -----------------------------------------------------------------------------------
 
 #[given(expr = "the tournaments by account read model")]
 async fn the_read_model(world: &mut HeldTournaments) {
@@ -188,7 +181,7 @@ async fn held_with_no_event(world: &mut HeldTournaments, address: String, called
     .expect("held");
 }
 
-// Its competitions ---------------------------------------------------------------------------------
+// Its competitions --------------------------------------------------------------------------------
 
 #[given(expr = "{string} has a block {string} that counts towards the world rankings")]
 async fn has_a_block_that_counts(world: &mut HeldTournaments, called: String, block: String) {
@@ -228,7 +221,7 @@ async fn block_restored(world: &mut HeldTournaments, block: String, called: Stri
     world.competition_restored(&called, &block).await;
 }
 
-// Looking ------------------------------------------------------------------------------------------
+// Looking -----------------------------------------------------------------------------------------
 
 async fn tournaments_looked_for(world: &mut HeldTournaments, address: &str, host: &str, year: i32) {
     let account = world.account_for(address);
@@ -370,7 +363,7 @@ async fn part_looked_for_in_written(world: &mut HeldTournaments, address: String
     world.part_looked_for(&written, &address).await;
 }
 
-// What was found -----------------------------------------------------------------------------------
+// What was found ----------------------------------------------------------------------------------
 
 #[then(expr = "{string} is held as one it manages")]
 fn held_as_managed(world: &mut HeldTournaments, name: String) {
@@ -427,7 +420,7 @@ fn part_found_not_archived(world: &mut HeldTournaments) {
     assert!(!world.the_part_found().archived);
 }
 
-// What it keeps ----------------------------------------------------------------------------------
+// What it keeps -----------------------------------------------------------------------------------
 
 #[then(expr = "the row of the account for {string} in {string} last changed at {string}")]
 async fn last_changed_at(

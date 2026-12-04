@@ -20,7 +20,6 @@ use croquetscores_application::projection::Projection;
 use croquetscores_domain::accounts::account::AccountId;
 use croquetscores_domain::events::Event;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
-use croquetscores_domain::tournaments::value_objects::sport::Sport;
 use croquetscores_domain::tournaments::value_objects::website::Website;
 use sqlx::AssertSqlSafe;
 
@@ -46,87 +45,72 @@ fn millis_of(occurred_at: &str) -> Result<i64, Failure> {
         .to_millis())
 }
 
-type Row = (
-    String,
-    String,
-    String,
-    String,
-    String,
-    bool,
-    String,
-    Option<String>,
-    bool,
-    bool,
-    bool,
-    Option<String>,
-);
+// A tournament as a list selects it, by the names `COLUMNS` gives its columns.
+#[derive(sqlx::FromRow)]
+struct Row {
+    tournament_id: String,
+    name: String,
+    starts: String,
+    finishes: String,
+    address: String,
+    archived: bool,
+    country: String,
+    region: Option<String>,
+    world_rankings: bool,
+    national: bool,
+    international: bool,
+    part: Option<String>,
+}
 
-// What each list selects of a tournament, from the tournaments read model as `d` and the account's
-// own row as `a`, where the query has one: the days as text, since a day is what is kept, and
-// whether a competition of it in use counts, asked of its competitions as it is listed, since each
+// What each list selects of a tournament, from the tournaments read model as `d`, with the
+// account's part as `part`: the days as text, since a day is what is kept, and whether a
+// competition of it in use counts, asked of its competitions as it is listed, since each
 // competition says for itself. The statements that name them are built with `AssertSqlSafe`, from
 // these columns and conditions written here, and bind every value.
 const COLUMNS: &str = "d.tournament_id, d.name,
-       to_char(d.starts, 'YYYY-MM-DD'), to_char(d.finishes, 'YYYY-MM-DD'),
+       to_char(d.starts, 'YYYY-MM-DD') as starts,
+       to_char(d.finishes, 'YYYY-MM-DD') as finishes,
        d.address, d.archived, d.country, d.region,
        exists (select 1 from competitions c
                 where c.tournament_id = d.tournament_id
-                  and c.world_rankings and not c.archived),
+                  and c.world_rankings and not c.archived) as world_rankings,
        d.national, d.international";
 
 // Archived ones after the rest, the newest first, and those starting on the same day by name.
 const ORDER: &str = "order by d.archived, d.starts desc, d.name";
 
-// A tournament the account has no part in is one whose rankings it looks after, where it is asked
-// at all: only a world ranking officer's list holds one.
-fn listed(rows: Vec<Row>) -> Result<Vec<TournamentOfAccount>, Failure> {
+// Each as the part its row says, or as `otherwise` where it says none: every tournament is one an
+// administrator's list holds as managed, and one an account has no part in is one whose rankings a
+// world ranking officer looks after.
+fn listed(rows: Vec<Row>, otherwise: PartInList) -> Result<Vec<TournamentOfAccount>, Failure> {
     rows.into_iter()
-        .map(
-            |(
-                id,
-                name,
-                starts,
-                finishes,
-                address,
-                archived,
-                country,
-                region,
-                world_rankings,
-                national,
-                international,
+        .map(|row| {
+            let part = match row.part.as_deref() {
+                None => otherwise,
+                Some("manager") => PartInList::Manager,
+                Some("scorer") => PartInList::Scorer,
+                Some(other) => {
+                    return Err(Failure::from(format!(
+                        "The part {other} is not one an account has in a tournament."
+                    )));
+                }
+            };
+            Ok(TournamentOfAccount {
+                id: row.tournament_id,
+                name: row.name,
+                starts: row.starts,
+                finishes: row.finishes,
+                address: row.address,
+                archived: row.archived,
+                country: row.country,
+                region: row.region,
+                world_rankings: row.world_rankings,
+                national: row.national,
+                international: row.international,
                 part,
-            )| {
-                let part = match part.as_deref() {
-                    None => PartInList::RankingOfficer,
-                    Some("manager") => PartInList::Manager,
-                    Some("scorer") => PartInList::Scorer,
-                    Some(other) => {
-                        return Err(Failure::from(format!(
-                            "The part {other} is not one an account has in a tournament."
-                        )));
-                    }
-                };
-                Ok(TournamentOfAccount {
-                    id,
-                    name,
-                    starts,
-                    finishes,
-                    address,
-                    archived,
-                    country,
-                    region,
-                    world_rankings,
-                    national,
-                    international,
-                    part,
-                })
-            },
-        )
+            })
+        })
         .collect()
-}
-
-fn codes(sports: &[Sport]) -> Vec<&'static str> {
-    sports.iter().map(|sport| sport.code()).collect()
 }
 
 // What an event of a tournament says of who has a part in it: the account given a part, with the
@@ -308,7 +292,7 @@ impl Asked for TournamentsByAccount {
                from tournaments_by_account a
                join tournaments d using (tournament_id)
               where a.account_id = $1 and d.website = $2
-                and extract(year from d.starts)::int = $3
+                and extract(year from d.starts) = $3
               {ORDER}"
         );
         let rows: Vec<Row> = sqlx::query_as(AssertSqlSafe(sql))
@@ -317,7 +301,8 @@ impl Asked for TournamentsByAccount {
             .bind(year)
             .fetch_all(self.unit_of_work.connection()?.get())
             .await?;
-        listed(rows)
+        // Every row here is one of the account's own, with a part, so nothing stands in for none.
+        listed(rows, PartInList::Manager)
     }
 
     async fn years_of(&self, account: &AccountId, website: Website) -> Result<Vec<i32>, Failure> {
@@ -342,9 +327,9 @@ impl Asked for TournamentsByAccount {
         year: i32,
     ) -> Result<Vec<TournamentOfAccount>, Failure> {
         let sql = format!(
-            "select {COLUMNS}, 'manager'
+            "select {COLUMNS}, null::text as part
                from tournaments d
-              where d.website = $1 and extract(year from d.starts)::int = $2
+              where d.website = $1 and extract(year from d.starts) = $2
               {ORDER}"
         );
         let rows: Vec<Row> = sqlx::query_as(AssertSqlSafe(sql))
@@ -352,7 +337,7 @@ impl Asked for TournamentsByAccount {
             .bind(year)
             .fetch_all(self.unit_of_work.connection()?.get())
             .await?;
-        listed(rows)
+        listed(rows, PartInList::Manager)
     }
 
     async fn every_year(&self, website: Website) -> Result<Vec<i32>, Failure> {
@@ -375,14 +360,14 @@ impl Asked for TournamentsByAccount {
         account: &AccountId,
         website: Website,
         year: i32,
-        sports: &[Sport],
+        sports: &[String],
     ) -> Result<Vec<TournamentOfAccount>, Failure> {
         let sql = format!(
             "select {COLUMNS}, a.part
                from tournaments d
                left join tournaments_by_account a
                  on a.tournament_id = d.tournament_id and a.account_id = $1
-              where d.website = $2 and extract(year from d.starts)::int = $3
+              where d.website = $2 and extract(year from d.starts) = $3
                 and (a.part is not null or split_part(d.address, '/', 2) = any($4))
               {ORDER}"
         );
@@ -390,17 +375,17 @@ impl Asked for TournamentsByAccount {
             .bind(account.value())
             .bind(website.host())
             .bind(year)
-            .bind(codes(sports))
+            .bind(sports)
             .fetch_all(self.unit_of_work.connection()?.get())
             .await?;
-        listed(rows)
+        listed(rows, PartInList::RankingOfficer)
     }
 
     async fn years_of_ranking_officer(
         &self,
         account: &AccountId,
         website: Website,
-        sports: &[Sport],
+        sports: &[String],
     ) -> Result<Vec<i32>, Failure> {
         Ok(sqlx::query_scalar(
             "select distinct extract(year from d.starts)::int as year
@@ -413,7 +398,7 @@ impl Asked for TournamentsByAccount {
         )
         .bind(account.value())
         .bind(website.host())
-        .bind(codes(sports))
+        .bind(sports)
         .fetch_all(self.unit_of_work.connection()?.get())
         .await?)
     }

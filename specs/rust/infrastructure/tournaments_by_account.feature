@@ -291,6 +291,27 @@ Feature: Finding the tournaments an account has a part in
       And the tournaments of the account for "organiser@example.com" in 2026 are looked for
       Then "Spring Open" is held as not archived
 
+    Scenario: A national tournament is held as national
+      Given a tournament "Spring Open" to start on "2026-10-03"
+      And "Spring Open" to be national
+      And "Spring Open" is created by the account for "organiser@example.com"
+      When the tournaments of the account for "organiser@example.com" in 2026 are looked for
+      Then "Spring Open" is held as national
+
+    Scenario: A national tournament is not held as international
+      Given a tournament "Spring Open" to start on "2026-10-03"
+      And "Spring Open" to be national
+      And "Spring Open" is created by the account for "organiser@example.com"
+      When the tournaments of the account for "organiser@example.com" in 2026 are looked for
+      Then "Spring Open" is not held as international
+
+    Scenario: An international tournament is held as international
+      Given a tournament "Spring Open" to start on "2026-10-03"
+      And "Spring Open" to be international
+      And "Spring Open" is created by the account for "organiser@example.com"
+      When the tournaments of the account for "organiser@example.com" in 2026 are looked for
+      Then "Spring Open" is held as international
+
   Rule: The country, the region and the sport of a tournament are held, for the admin to narrow its list by
 
     The admin narrows a reader's list by country, region and sport, and
@@ -438,7 +459,6 @@ Feature: Finding the tournaments an account has a part in
       Given a tournament "Spring Open" to start on "2026-10-03"
       And "Spring Open" is created by the account for "organiser@example.com"
       And a tournament "Autumn Open" to start on "2026-03-06"
-      And a tournament "Autumn Open" to start on "2026-10-03"
       And "Autumn Open" is created by the account for "other@example.com"
       When every tournament on "croquetscores.com" in 2026 is looked for
       Then 2 tournaments are found
@@ -480,7 +500,6 @@ Feature: Finding the tournaments an account has a part in
       Given a tournament "Spring Open" to start on "2024-10-03"
       And "Spring Open" is created by the account for "organiser@example.com"
       And a tournament "Autumn Open" to start on "2027-03-06"
-      And a tournament "Autumn Open" to start on "2026-10-03"
       And "Autumn Open" is created by the account for "other@example.com"
       When the years of every tournament on "croquetscores.com" are looked for
       Then the first year is 2027
@@ -633,6 +652,58 @@ Feature: Finding the tournaments an account has a part in
       And the tournaments of the account for "organiser@example.com" in 2026 are looked for
       Then it is rebuilt without failing
       And "Spring Open" is held as counting towards the world rankings
+
+  Rule: An account's tournaments are listed newest first, by name on the same day, and archived ones last
+
+    Each scenario makes the tournaments in an order other than the one they
+    are to be listed in, so that a list in the order they were made does not
+    pass it.
+
+    Scenario: The newest is listed first
+      Given a tournament "Spring Open" to start on "2026-03-07"
+      And "Spring Open" is created by the account for "organiser@example.com"
+      And a tournament "Autumn Open" to start on "2026-10-03"
+      And "Autumn Open" is created by the account for "organiser@example.com"
+      When the tournaments of the account for "organiser@example.com" in 2026 are looked for
+      Then the first tournament found is "Autumn Open"
+      And the second tournament found is "Spring Open"
+
+    Scenario: Those starting on the same day are listed by name
+      Given a tournament "Spring Open" to start on "2026-10-03"
+      And "Spring Open" is created by the account for "organiser@example.com"
+      And a tournament "Autumn Open" to start on "2026-10-03"
+      And "Autumn Open" is created by the account for "organiser@example.com"
+      When the tournaments of the account for "organiser@example.com" in 2026 are looked for
+      Then the first tournament found is "Autumn Open"
+      And the second tournament found is "Spring Open"
+
+    Scenario: An archived tournament is listed after the rest
+      Given a tournament "Autumn Open" to start on "2026-10-03"
+      And "Autumn Open" is created by the account for "organiser@example.com"
+      And "Autumn Open" is archived
+      And a tournament "Spring Open" to start on "2026-03-07"
+      And "Spring Open" is created by the account for "organiser@example.com"
+      When the tournaments of the account for "organiser@example.com" in 2026 are looked for
+      Then the first tournament found is "Spring Open"
+      And the second tournament found is "Autumn Open"
+
+    Scenario: Every tournament on a website is listed newest first
+      Given a tournament "Spring Open" to start on "2026-03-07"
+      And "Spring Open" is created by the account for "organiser@example.com"
+      And a tournament "Autumn Open" to start on "2026-10-03"
+      And "Autumn Open" is created by the account for "other@example.com"
+      When every tournament on "croquetscores.com" in 2026 is looked for
+      Then the first tournament found is "Autumn Open"
+      And the second tournament found is "Spring Open"
+
+    Scenario: A world ranking officer's list is newest first
+      Given a tournament "Spring Open" to start on "2026-03-07"
+      And "Spring Open" is created by the account for "organiser@example.com"
+      And a tournament "Autumn Open" to start on "2026-10-03"
+      And "Autumn Open" is created by the account for "ranker@example.com"
+      When the tournaments of the account for "ranker@example.com" as a world ranking officer of association and golf croquet in 2026 are looked for
+      Then the first tournament found is "Autumn Open"
+      And the second tournament found is "Spring Open"
 
   Rule: The part an account has in a tournament is found by the tournament's id
 

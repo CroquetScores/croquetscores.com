@@ -492,9 +492,10 @@ impl HeldTournaments {
     }
 
     // `change` made to the tournament the scenario calls `called` by the tournament itself, as
-    // whoever created it at the moment every change is made, so that what the read models are given is what
-    // the application would give them: the order a thing is moved to, the number an archived
-    // competition's name is given, the slug a test is found by. Each event it records is appended.
+    // whoever created it at the moment every change is made, so that what the read models are given
+    // is what the application would give them: the order a thing is moved to, the number an
+    // archived competition's name is given, the slug a test is found by. Each event it records is
+    // appended.
     #[allow(dead_code)]
     pub async fn done_to(
         &mut self,
@@ -626,7 +627,7 @@ impl HeldTournaments {
             other => panic!("{other} is no kind of competition a search keeps."),
         }
         let mut said = now.clone();
-        said["createdBy"] = json!(MANAGER);
+        said["createdBy"] = json!(self.creator_of(called).value());
         said["occurredAt"] = json!(AT);
         said["slug"] = json!(name.to_lowercase().replace(' ', "-"));
         said["order"] = json!(order);
@@ -677,7 +678,7 @@ impl HeldTournaments {
             "swiss"
         };
         let mut said = made.now.clone();
-        said["createdBy"] = json!(MANAGER);
+        said["createdBy"] = json!(self.creator_of(called).value());
         said["occurredAt"] = json!(at);
         self.append_to(called, &format!("tournament-{kind}-updated"), &said)
             .await;
@@ -736,6 +737,12 @@ async fn competition_renamed_at(
 // region "vic" of the country "au".
 #[given(expr = "a tournament {string} to start on {string}")]
 fn a_tournament_to_start_on(world: &mut HeldTournaments, name: String, day: String) {
+    // A second would be one nothing asks, since what a tournament is to be is found by its name,
+    // and a scenario saying it twice would pass on whichever came first.
+    assert!(
+        world.to_be.iter().all(|(called, _)| *called != name),
+        "{name} is already to be."
+    );
     let starts = format!("{day}T00:00:00.000Z");
     world.to_be.push((
         name.clone(),
@@ -812,7 +819,8 @@ fn to_be_international(world: &mut HeldTournaments, name: String) {
 // A step that is defined as a When as well as a Given is the same step, read as either, since what
 // one scenario sets up is what another does.
 
-// At the moment the scenario said, where it said one.
+// By the account for the address named, so that whoever a scenario says created a tournament
+// manages it; at the moment the scenario said, where it said one.
 #[given(expr = "{string} is created by the account for {string}")]
 #[when(expr = "{string} is created by the account for {string}")]
 async fn is_created(world: &mut HeldTournaments, name: String, address: String) {
@@ -930,14 +938,14 @@ async fn is_played_by_teams(world: &mut HeldTournaments, name: String) {
 #[given(expr = "{string} is archived")]
 #[when(expr = "{string} is archived")]
 async fn is_archived(world: &mut HeldTournaments, name: String) {
-    let data = json!({"createdBy": MANAGER, "occurredAt": AT});
+    let data = json!({"createdBy": world.creator_of(&name).value(), "occurredAt": AT});
     world.append_to(&name, "tournament-archived", &data).await;
 }
 
 #[given(expr = "{string} is restored")]
 #[when(expr = "{string} is restored")]
 async fn is_restored(world: &mut HeldTournaments, name: String) {
-    let data = json!({"createdBy": MANAGER, "occurredAt": AT});
+    let data = json!({"createdBy": world.creator_of(&name).value(), "occurredAt": AT});
     world.append_to(&name, "tournament-restored", &data).await;
 }
 
@@ -1119,7 +1127,7 @@ impl HeldTournaments {
         let id = self.the_competition_made(name, called).id.clone();
         let order = self.next_competition_order(called);
         let mut data = json!({
-            "createdBy": MANAGER,
+            "createdBy": self.creator_of(called).value(),
             "occurredAt": AT,
             "competitionId": id,
             "order": order,
@@ -1141,7 +1149,11 @@ impl HeldTournaments {
     #[allow(dead_code)]
     pub async fn competition_restored(&mut self, called: &str, name: &str) {
         let id = self.the_competition_made(name, called).id.clone();
-        let data = json!({"createdBy": MANAGER, "occurredAt": AT, "competitionId": id});
+        let data = json!({
+            "createdBy": self.creator_of(called).value(),
+            "occurredAt": AT,
+            "competitionId": id,
+        });
         self.append_to(called, "tournament-competition-restored", &data)
             .await;
     }
@@ -1365,7 +1377,10 @@ fn held_for_the_sport(world: &mut HeldTournaments, name: String, sport: String) 
 
 #[then(expr = "{string} is held as on the website {string}")]
 fn held_on_the_website(world: &mut HeldTournaments, name: String, website: String) {
-    assert_eq!(world.held(&name).website, website);
+    let held = world.held(&name);
+    // A list says nothing of a tournament's website, only the one it was asked of.
+    assert!(held.moments.is_some(), "A list says no website of {name}.");
+    assert_eq!(held.website, website);
 }
 
 // What is held of a tournament, as the tables were last read back, or as the list last looked for
@@ -1537,14 +1552,20 @@ fn nothing_is_found(world: &mut HeldTournaments) {
 }
 
 #[then(regex = r#"^the (first|second) tournament found is "(.*)"$"#)]
+// In the order it was found in, whichever was last looked for: a list of tournaments, or the
+// rows an account's list held.
 fn the_place_found_is(world: &mut HeldTournaments, place: String, name: String) {
     let at = usize::from(place == "second");
-    assert_eq!(
-        world.listed.get(at).map(|found| found.name.as_str()),
-        Some(name.as_str()),
-        "{:?}",
-        world.listed
-    );
+    let found: Vec<&str> = if world.looked_for_a_list {
+        world
+            .listed
+            .iter()
+            .map(|found| found.name.as_str())
+            .collect()
+    } else {
+        world.held.iter().map(|held| held.name.as_str()).collect()
+    };
+    assert_eq!(found.get(at), Some(&name.as_str()), "{found:?}");
 }
 
 // A website's tournaments starting -----------------------------------------------------------------

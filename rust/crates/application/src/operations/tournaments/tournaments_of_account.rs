@@ -5,7 +5,6 @@
 
 use async_trait::async_trait;
 use croquetscores_domain::accounts::account::AccountId;
-use croquetscores_domain::tournaments::value_objects::sport::Sport;
 use croquetscores_domain::tournaments::value_objects::website::Website;
 
 use crate::failure::Failure;
@@ -156,8 +155,9 @@ pub trait TournamentsByAccount: Send + Sync + 'static {
     async fn every_year(&self, website: Website) -> Result<Vec<i32>, Failure>;
 
     /// For a world ranking officer: those on `website` starting in `year` that `account` manages
-    /// or scores, as `tournaments_of` answers them, and every one of a sport among `sports`
-    /// besides, as one whose rankings it looks after, in the order `tournaments_of` keeps.
+    /// or scores, as `tournaments_of` answers them, and every one of a sport whose code is among
+    /// `sports`, as a world ranking officer holds them, besides, as one whose rankings it looks
+    /// after, in the order `tournaments_of` keeps.
     ///
     /// # Errors
     ///
@@ -167,7 +167,7 @@ pub trait TournamentsByAccount: Send + Sync + 'static {
         account: &AccountId,
         website: Website,
         year: i32,
-        sports: &[Sport],
+        sports: &[String],
     ) -> Result<Vec<TournamentOfAccount>, Failure>;
 
     /// The years of the tournaments `tournaments_of_ranking_officer` answers, the newest first,
@@ -180,6 +180,6 @@ pub trait TournamentsByAccount: Send + Sync + 'static {
         &self,
         account: &AccountId,
         website: Website,
-        sports: &[Sport],
+        sports: &[String],
     ) -> Result<Vec<i32>, Failure>;
 }
