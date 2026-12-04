@@ -685,6 +685,11 @@ path = "../../../specs/rust/infrastructure/ssh_cli.steps.rs"
 harness = false
 
 [[test]]
+name = "postgres_help_search_index"
+path = "../../../specs/rust/infrastructure/postgres_help_search_index.steps.rs"
+harness = false
+
+[[test]]
 name = "summarise_log_cli"
 path = "../../../specs/rust/infrastructure/summarise_log_cli.steps.rs"
 harness = false

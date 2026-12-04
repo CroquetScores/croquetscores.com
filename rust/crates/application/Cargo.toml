@@ -63,6 +63,10 @@ workspace = true
 # on, and the projections in front of it are held as a list of them.
 async-trait = "0.1"
 croquetscores-domain = { path = "../domain" }
+# What the index of the help is fingerprinted with, so that the same help is seen to be the same
+# and the TypeScript site, which keeps the same index, makes the same fingerprint of it.
+hex = "0.4"
+sha2 = "0.11"
 # What an entry of the server's log carries besides what it says: whatever the logger put in the line.
 serde_json = { version = "1", features = ["arbitrary_precision"] }
 
