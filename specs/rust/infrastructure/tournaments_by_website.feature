@@ -22,10 +22,10 @@ Feature: The tournaments of every website, asked across the sites
   The home page lists the tournaments about to start, which are those under
   way on a day or starting after it (`upcoming_tournaments.feature`), so the
   read model answers them too. It lists the tournaments a game has been added
-  to lately as well (`recent_results.feature`): they are asked of it here only
-  to say what projecting a game again or rebuilding leaves. Which tournaments
-  are found as played lately is not asked here yet: those rules come with a
-  change of their own.
+  to lately as well (`recent_results.feature`): each is found as played since
+  the moment its last game in use was added, restored or corrected, the most
+  lately played first and those played at the same moment by name. A game
+  archived, or in a competition that is, does not count.
 
   The tournaments are held once for every list of them
   (`tournaments.feature`), and are put together when asked.
@@ -108,6 +108,170 @@ Feature: The tournaments of every website, asked across the sites
       When the tournaments of every website are looked for
       Then the first tournament found is "Spring Open"
       And the second tournament found is "Spring Plate"
+
+  Rule: A tournament is found as played since a game was added to it
+
+    Scenario: A tournament with a game added since the moment is found
+      Given a tournament "Spring Open" to start on "2026-09-28"
+      And "Spring Open" is created by the account for "organiser@example.com"
+      And the block "Block A" is added to "Spring Open"
+      And a game is added to "Block A" of "Spring Open" at "2026-09-30T10:00:00Z"
+      When the tournaments played since "2026-09-25T10:00:00Z" are looked for
+      Then "Spring Open" is found
+
+    Scenario: A tournament whose last game was added before the moment is not found
+      Given a tournament "Spring Open" to start on "2026-09-14"
+      And "Spring Open" is created by the account for "organiser@example.com"
+      And the block "Block A" is added to "Spring Open"
+      And a game is added to "Block A" of "Spring Open" at "2026-09-15T10:00:00Z"
+      When the tournaments played since "2026-09-25T10:00:00Z" are looked for
+      Then "Spring Open" is not found
+
+    Scenario: A tournament with a game added at the moment itself is found
+      Given a tournament "Spring Open" to start on "2026-09-24"
+      And "Spring Open" is created by the account for "organiser@example.com"
+      And the block "Block A" is added to "Spring Open"
+      And a game is added to "Block A" of "Spring Open" at "2026-09-25T10:00:00Z"
+      When the tournaments played since "2026-09-25T10:00:00Z" are looked for
+      Then "Spring Open" is found
+
+    Scenario: A tournament with no games is not found as played
+      Given a tournament "Spring Open" to start on "2026-09-28"
+      And "Spring Open" is created by the account for "organiser@example.com"
+      And the block "Block A" is added to "Spring Open"
+      When the tournaments played since "2026-09-25T10:00:00Z" are looked for
+      Then "Spring Open" is not found
+
+    Scenario: When the last game was added is held
+      Given a tournament "Spring Open" to start on "2026-09-28"
+      And "Spring Open" is created by the account for "organiser@example.com"
+      And the block "Block A" is added to "Spring Open"
+      And a game is added to "Block A" of "Spring Open" at "2026-09-29T10:00:00Z"
+      And a game is added to "Block A" of "Spring Open" at "2026-09-30T15:00:00Z"
+      When the tournaments played since "2026-09-25T10:00:00Z" are looked for
+      Then "Spring Open" is held as last played at "2026-09-30T15:00:00Z"
+
+    Scenario: A tournament is found once however many games are added to it
+      Given a tournament "Spring Open" to start on "2026-09-28"
+      And "Spring Open" is created by the account for "organiser@example.com"
+      And the block "Block A" is added to "Spring Open"
+      And a game is added to "Block A" of "Spring Open" at "2026-09-29T10:00:00Z"
+      And a game is added to "Block A" of "Spring Open" at "2026-09-30T15:00:00Z"
+      When the tournaments played since "2026-09-25T10:00:00Z" are looked for
+      Then 1 tournament is found
+
+    Scenario Outline: A game in any kind of competition counts
+      Given a tournament "Spring Open" to start on "2026-09-28"
+      And "Spring Open" is created by the account for "organiser@example.com"
+      And the <kind> "<competition>" is added to "Spring Open"
+      And a game is added to "<competition>" of "Spring Open" at "2026-09-30T10:00:00Z"
+      When the tournaments played since "2026-09-25T10:00:00Z" are looked for
+      Then "Spring Open" is found
+
+      Examples:
+        | kind     | competition |
+        | block    | Block A     |
+        | knockout | Main Event  |
+        | losers knockout | Plate |
+        | Swiss    | Swiss Event |
+        | test     | AUS v ENG   |
+
+  Rule: Only games in use count
+
+    Scenario: A tournament whose only recent game is archived is not found
+      Given a tournament "Spring Open" to start on "2026-09-28"
+      And "Spring Open" is created by the account for "organiser@example.com"
+      And the block "Block A" is added to "Spring Open"
+      And a game is added to "Block A" of "Spring Open" at "2026-09-30T10:00:00Z"
+      And the game added to "Block A" of "Spring Open" at "2026-09-30T10:00:00Z" is archived
+      When the tournaments played since "2026-09-25T10:00:00Z" are looked for
+      Then "Spring Open" is not found
+
+    Scenario: An archived game is not when the last game was added
+      Given a tournament "Spring Open" to start on "2026-09-28"
+      And "Spring Open" is created by the account for "organiser@example.com"
+      And the block "Block A" is added to "Spring Open"
+      And a game is added to "Block A" of "Spring Open" at "2026-09-29T10:00:00Z"
+      And a game is added to "Block A" of "Spring Open" at "2026-09-30T15:00:00Z"
+      And the game added to "Block A" of "Spring Open" at "2026-09-30T15:00:00Z" is archived
+      When the tournaments played since "2026-09-25T10:00:00Z" are looked for
+      Then "Spring Open" is held as last played at "2026-09-29T10:00:00Z"
+
+    Scenario: A game restored counts from when it was restored
+      Given a tournament "Spring Open" to start on "2026-09-28"
+      And "Spring Open" is created by the account for "organiser@example.com"
+      And the block "Block A" is added to "Spring Open"
+      And a game is added to "Block A" of "Spring Open" at "2026-09-30T10:00:00Z"
+      And the game added to "Block A" of "Spring Open" at "2026-09-30T10:00:00Z" is archived
+      And the game added to "Block A" of "Spring Open" at "2026-09-30T10:00:00Z" is restored at "2026-10-01T10:00:00Z"
+      When the tournaments played since "2026-09-25T10:00:00Z" are looked for
+      Then "Spring Open" is held as last played at "2026-10-01T10:00:00Z"
+
+    Scenario: A game corrected counts from when it was corrected
+      Given a tournament "Spring Open" to start on "2026-09-28"
+      And "Spring Open" is created by the account for "organiser@example.com"
+      And the block "Block A" is added to "Spring Open"
+      And a game is added to "Block A" of "Spring Open" at "2026-09-30T10:00:00Z"
+      And the game added to "Block A" of "Spring Open" at "2026-09-30T10:00:00Z" is corrected at "2026-10-01T10:00:00Z"
+      When the tournaments played since "2026-09-25T10:00:00Z" are looked for
+      Then "Spring Open" is held as last played at "2026-10-01T10:00:00Z"
+
+    Scenario: The games of an archived competition do not count
+      Given a tournament "Spring Open" to start on "2026-09-28"
+      And "Spring Open" is created by the account for "organiser@example.com"
+      And the block "Block A" is added to "Spring Open"
+      And a game is added to "Block A" of "Spring Open" at "2026-09-30T10:00:00Z"
+      And the competition "Block A" of "Spring Open" is archived
+      When the tournaments played since "2026-09-25T10:00:00Z" are looked for
+      Then "Spring Open" is not found
+
+    Scenario: The games of a competition restored count again
+      Given a tournament "Spring Open" to start on "2026-09-28"
+      And "Spring Open" is created by the account for "organiser@example.com"
+      And the block "Block A" is added to "Spring Open"
+      And a game is added to "Block A" of "Spring Open" at "2026-09-30T10:00:00Z"
+      And the competition "Block A" of "Spring Open" is archived
+      And the competition "Block A" of "Spring Open" is restored
+      When the tournaments played since "2026-09-25T10:00:00Z" are looked for
+      Then "Spring Open" is found
+
+    Scenario: A game in another tournament does not count
+      Given a tournament "Spring Open" to start on "2026-09-28"
+      And "Spring Open" is created by the account for "organiser@example.com"
+      And a tournament "Autumn Open" to start on "2026-09-28"
+      And "Autumn Open" is created by the account for "organiser@example.com"
+      And the block "Block A" is added to "Autumn Open"
+      And a game is added to "Block A" of "Autumn Open" at "2026-09-30T10:00:00Z"
+      When the tournaments played since "2026-09-25T10:00:00Z" are looked for
+      Then "Spring Open" is not found
+
+  Rule: The tournament played most lately comes first
+
+    Scenario: The tournament with the latest game is first
+      Given a tournament "Spring Open" to start on "2026-09-28"
+      And "Spring Open" is created by the account for "organiser@example.com"
+      And the block "Block A" is added to "Spring Open"
+      And a game is added to "Block A" of "Spring Open" at "2026-09-30T15:00:00Z"
+      And a tournament "Autumn Open" to start on "2026-09-26"
+      And "Autumn Open" is created by the account for "organiser@example.com"
+      And the block "Block B" is added to "Autumn Open"
+      And a game is added to "Block B" of "Autumn Open" at "2026-09-30T10:00:00Z"
+      When the tournaments played since "2026-09-25T10:00:00Z" are looked for
+      Then the first tournament found is "Spring Open"
+      And the second tournament found is "Autumn Open"
+
+    Scenario: Tournaments last played at the same moment are found by name
+      Given a tournament "Spring Open" to start on "2026-09-28"
+      And "Spring Open" is created by the account for "organiser@example.com"
+      And the block "Block A" is added to "Spring Open"
+      And a game is added to "Block A" of "Spring Open" at "2026-09-30T10:00:00Z"
+      And a tournament "Autumn Open" to start on "2026-09-26"
+      And "Autumn Open" is created by the account for "organiser@example.com"
+      And the block "Block B" is added to "Autumn Open"
+      And a game is added to "Block B" of "Autumn Open" at "2026-09-30T10:00:00Z"
+      When the tournaments played since "2026-09-25T10:00:00Z" are looked for
+      Then the first tournament found is "Autumn Open"
+      And the second tournament found is "Spring Open"
 
   Rule: A tournament is found as starting on the day it starts
 
@@ -236,7 +400,27 @@ Feature: The tournaments of every website, asked across the sites
       Then the first tournament found is "Autumn Open"
       And the second tournament found is "Spring Open"
 
-  Rule: A tournament is found starting on its own website
+  Rule: A tournament is found on its own website
+
+    Scenario: A tournament played on its own website is found
+      Given a tournament "Spring Open" to start on "2026-09-28"
+      And "Spring Open" to be on the website "gateballscores.com"
+      And "Spring Open" to be for the sport "gb"
+      And "Spring Open" is created by the account for "organiser@example.com"
+      And the block "Block A" is added to "Spring Open"
+      And a game is added to "Block A" of "Spring Open" at "2026-09-30T10:00:00Z"
+      When the tournaments played on "gateballscores.com" since "2026-09-25T10:00:00Z" are looked for
+      Then "Spring Open" is found
+
+    Scenario: A tournament played on another website is not found
+      Given a tournament "Spring Open" to start on "2026-09-28"
+      And "Spring Open" to be on the website "gateballscores.com"
+      And "Spring Open" to be for the sport "gb"
+      And "Spring Open" is created by the account for "organiser@example.com"
+      And the block "Block A" is added to "Spring Open"
+      And a game is added to "Block A" of "Spring Open" at "2026-09-30T10:00:00Z"
+      When the tournaments played on "croquetscores.com" since "2026-09-25T10:00:00Z" are looked for
+      Then "Spring Open" is not found
 
     Scenario: A tournament starting on its own website is found
       Given a tournament "Spring Open" to start on "2026-10-10"
@@ -254,7 +438,26 @@ Feature: The tournaments of every website, asked across the sites
       When the tournaments starting on "croquetscores.com" from "2026-10-02" to "2026-12-01" are looked for
       Then "Spring Open" is not found
 
-  Rule: An archived tournament is not found as starting until it is restored
+  Rule: An archived tournament is not found until it is restored
+
+    Scenario: An archived tournament is not found as played
+      Given a tournament "Spring Open" to start on "2026-09-28"
+      And "Spring Open" is created by the account for "organiser@example.com"
+      And the block "Block A" is added to "Spring Open"
+      And a game is added to "Block A" of "Spring Open" at "2026-09-30T10:00:00Z"
+      And "Spring Open" is archived
+      When the tournaments played since "2026-09-25T10:00:00Z" are looked for
+      Then "Spring Open" is not found
+
+    Scenario: A tournament restored is found as played
+      Given a tournament "Spring Open" to start on "2026-09-28"
+      And "Spring Open" is created by the account for "organiser@example.com"
+      And the block "Block A" is added to "Spring Open"
+      And a game is added to "Block A" of "Spring Open" at "2026-09-30T10:00:00Z"
+      And "Spring Open" is archived
+      And "Spring Open" is restored
+      When the tournaments played since "2026-09-25T10:00:00Z" are looked for
+      Then "Spring Open" is found
 
     Scenario: An archived tournament is not found as starting
       Given a tournament "Spring Open" to start on "2026-10-10"
@@ -337,6 +540,16 @@ Feature: The tournaments of every website, asked across the sites
       When the tournaments starting from "2026-10-02" to "2026-12-01" are looked for
       Then "Spring Open" is not found
 
+    Scenario: A tournament played lately is narrowed by the filter as well
+      Given a tournament "Spring Open" to start on "2026-09-28"
+      And "Spring Open" to be for the sport "ac"
+      And "Spring Open" is created by the account for "organiser@example.com"
+      And the block "Block A" is added to "Spring Open"
+      And a game is added to "Block A" of "Spring Open" at "2026-09-30T10:00:00Z"
+      And a filter of the sport "gc"
+      When the tournaments played since "2026-09-25T10:00:00Z" are looked for
+      Then "Spring Open" is not found
+
     Scenario: A tournament moved to another country is found in it
       Given a tournament "Spring Open" to start on "2026-10-10"
       And "Spring Open" to be played in the country "nz"
@@ -401,6 +614,15 @@ Feature: The tournaments of every website, asked across the sites
       And "Spring Open" is updated to start on "2026-11-07"
       When the tournaments starting from "2026-10-02" to "2026-12-01" are looked for
       Then "Spring Open" is found at the address "2026/ac/spring-open"
+
+    Scenario: A tournament renamed after a game is still held as played
+      Given a tournament "Spring Open" to start on "2026-09-28"
+      And "Spring Open" is created by the account for "organiser@example.com"
+      And the block "Block A" is added to "Spring Open"
+      And a game is added to "Block A" of "Spring Open" at "2026-09-30T10:00:00Z"
+      When "Spring Open" is renamed "Autumn Open"
+      And the tournaments played since "2026-09-25T10:00:00Z" are looked for
+      Then "Autumn Open" is held as last played at "2026-09-30T10:00:00Z"
 
   Rule: Whether a tournament is national or international is held
 
