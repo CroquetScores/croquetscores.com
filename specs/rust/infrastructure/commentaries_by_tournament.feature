@@ -458,6 +458,16 @@ Feature: Finding a tournament's commentaries without reading them
       And the commentaries of "Spring Open" are looked for
       Then the commentary "Day one" found last changed at "2026-09-26T12:00:00.000Z"
 
+    Scenario: A comment added at an earlier moment does not take the commentary's last change back once the read model is rebuilt
+      Given the commentary "Day one" is started on the tournament "Spring Open"
+      And the moment "2026-09-26T12:00:00.000Z"
+      And the comment "Sam is two hoops up" is added to "Day one"
+      And the moment "2026-09-26T11:00:00.000Z"
+      And the comment "Alex has levelled it" is added to "Day one"
+      When the read model is rebuilt from the events
+      And the commentaries of "Spring Open" are looked for
+      Then the commentary "Day one" found last changed at "2026-09-26T12:00:00.000Z"
+
     Scenario: A commentary started at a moment yet to come last changed no later than now once the read model is rebuilt
       Given the moment "2999-01-01T00:00:00.000Z"
       And the commentary "Day one" is started on the tournament "Spring Open"
