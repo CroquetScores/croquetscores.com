@@ -11,7 +11,8 @@ Feature: What the public pages of a tournament show, asked of the read models
   A tournament is kept with its subtitle in Markdown, or none, its format, and
   whether a test level on matches is drawn. A team is known to a page by its
   names and its flag, and a competition in use by what kind it is and, for a
-  test, its two teams.
+  test, its two teams, how many matches it is expected to have and what each
+  is the best of, which its teams are stood by.
 
   A competition as its own page asks for it, the players entered in it and
   the teams as they are stood are asked by the pages that show them, and are
@@ -202,6 +203,26 @@ Feature: What the public pages of a tournament show, asked of the read models
       And a test between "Australia" and "England" is made in "Spring Tests"
       When the competitions in use of "Spring Tests" are read back
       Then the competition in use "the test" is between the teams "Australia" and "England" of "Spring Tests"
+
+    Scenario: A test in use is kept with the matches it is expected to have
+      Given a tournament "Spring Tests" to start on "2026-10-03"
+      And "Spring Tests" is to be played by teams
+      And "Spring Tests" is created by the account for "organiser@example.com"
+      And a test between "Australia" and "England" is made in "Spring Tests"
+      When the competitions in use of "Spring Tests" are read back
+      Then the competition in use "the test" is expected to have 10 matches
+
+    Scenario: A test in use is kept with what its matches are the best of
+      Given a tournament "Spring Tests" to start on "2026-10-03"
+      And "Spring Tests" is to be played by teams
+      And "Spring Tests" is created by the account for "organiser@example.com"
+      And a test between "Australia" and "England" is made in "Spring Tests"
+      When the competitions in use of "Spring Tests" are read back
+      Then the competition in use "the test" has matches the best of 1
+
+    Scenario: A block in use is kept with no best-of for its teams to be stood by
+      When the competitions in use of "Spring Open" are read back
+      Then the competition in use "Block A" has no best-of of a test
 
     Scenario: A competition of another tournament is not in use in this one
       Given a tournament "Autumn Open" to start on "2026-11-03"
