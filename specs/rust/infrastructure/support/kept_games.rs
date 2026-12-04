@@ -37,15 +37,10 @@ use croquetscores_domain::tournaments::value_objects::rounds::Rounds;
 use cucumber::{given, then, when};
 use serde_json::json;
 
-use crate::held_tournaments::HeldTournaments;
+use crate::held_tournaments::{HeldTournaments, quoted};
 
 // What a scenario calls the one test of a tournament.
 const THE_TEST: &str = "the test";
-
-// The names a step says, each in quotes, in the order it says them.
-fn quoted(said: &str) -> Vec<&str> {
-    said.split('"').skip(1).step_by(2).collect()
-}
 
 fn found<'a, T>(made: &'a [(String, T)], key: &str) -> &'a T {
     made.iter()
