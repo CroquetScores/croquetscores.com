@@ -219,7 +219,8 @@ async fn does_not_have_the_player(world: &mut Accounts, competition: String, nam
             .await
             .players()
             .iter()
-            .all(|each| each.tournament_player() != &player)
+            .all(|each| each.tournament_player() != &player),
+        "{name} is in {competition}."
     );
 }
 

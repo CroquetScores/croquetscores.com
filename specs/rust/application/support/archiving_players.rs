@@ -1,7 +1,8 @@
 // The steps of archiving a tournament's player, over the world of the application's features about
 // accounts and tournaments: archivings sent through the mediator the application's tournaments are
 // stood up in, of the player the scenario names in the tournament it looks at, and whether the
-// player is archived and is in a competition, read back from where each is kept. Included by the
+// player is archived, read back from where it is kept. Whether the player is in a competition is
+// asked by the steps of entering players, which each feature here includes too. Included by the
 // steps of each feature that archives a tournament's player, or asks whether one is.
 use croquetscores_application::operations::tournaments::archive_player::ArchivePlayer;
 use cucumber::{given, then, when};
@@ -73,19 +74,5 @@ async fn is_not_archived(world: &mut Accounts, name: String) {
     assert!(
         !world.player_is_archived(&name).await,
         "{name} is archived."
-    );
-}
-
-#[then(expr = "the competition {string} does not have the player {string}")]
-async fn does_not_have_the_player(world: &mut Accounts, competition: String, name: String) {
-    let player = world.tournament_player_called(&name).await;
-    assert!(
-        world
-            .competition_as_kept(&competition)
-            .await
-            .players()
-            .iter()
-            .all(|each| each.tournament_player() != &player),
-        "{name} is in {competition}."
     );
 }
