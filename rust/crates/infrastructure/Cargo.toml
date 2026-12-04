@@ -710,6 +710,11 @@ path = "../../../specs/rust/infrastructure/pg_dump.steps.rs"
 harness = false
 
 [[test]]
+name = "pg_restore"
+path = "../../../specs/rust/infrastructure/pg_restore.steps.rs"
+harness = false
+
+[[test]]
 name = "pool"
 path = "../../../specs/rust/infrastructure/pool.steps.rs"
 harness = false
