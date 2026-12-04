@@ -67,8 +67,8 @@ impl Command for MoveTeam {
 }
 
 // The way `written` says, where it says one: up or down, as written, and nothing else. Moving a
-// team's player, moving a competition, moving a competition's player, and moving a test's game
-// read it the same.
+// team's player, moving a tournament's player, moving a competition, moving a competition's player,
+// and moving a test's game read it the same.
 pub(crate) fn direction_of(written: &str) -> Option<Direction> {
     match written {
         "up" => Some(Direction::Up),
