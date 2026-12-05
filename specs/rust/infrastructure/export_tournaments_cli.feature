@@ -1107,14 +1107,34 @@ Feature: Exporting the tournaments of croquet and gateball to a folder of files
 
     Scenario: It says how many were already as they should be where there were more than one
       Given "organiser@example.com" has created the tournament "Autumn Open"
-      Given the export script has been run with "--folder export"
+      And the export script has been run with "--folder export"
       When the export script is run with "--folder export"
       Then the export script says 2 tournaments were already as they should be
 
     Scenario: It says how many it removed where there were more than one
       Given "organiser@example.com" has created the tournament "Autumn Open"
-      Given the export script has been run with "--folder export"
+      And the export script has been run with "--folder export"
       And "organiser@example.com" has archived the tournament "Spring Open"
       And "organiser@example.com" has archived the tournament "Autumn Open"
       When the export script is run with "--folder export"
       Then the export script says 2 files were removed
+
+    Scenario: A tournament already as it should be is not said to be written
+      Given the export script has been run with "--folder export"
+      When the export script is run with "--folder export"
+      Then the export script says 0 tournaments were written
+
+    Scenario: A tournament written is not said to be already as it should be
+      When the export script is run with "--folder export"
+      Then the export script says 0 tournaments were already as they should be
+
+    Scenario: A file kept is not said to be removed
+      When the export script is run with "--folder export"
+      Then the export script says 0 files were removed
+
+    Scenario: Only the file taken away is said to be removed
+      Given "organiser@example.com" has created the tournament "Autumn Open"
+      And the export script has been run with "--folder export"
+      And "organiser@example.com" has archived the tournament "Autumn Open"
+      When the export script is run with "--folder export"
+      Then the export script says 1 file was removed

@@ -4,10 +4,11 @@
 //! So far it checks what it is told and the folder it is given, and writes a file for each public
 //! tournament of the two websites, at its address, saying what the tournament is, who played in it
 //! and what was played. A file is written only where it has changed, and whole or not at all, and
-//! the file of a tournament no longer public is removed; then it says how many of each there were.
-//! Each of the following is still to come, with the rule of the feature that asks for it: the
-//! teams of a tournament played by teams and its tests; refusing two tournaments at one address;
-//! publishing the files; emailing the administrator of a failure; and `--test` and `--all`.
+//! the file of a tournament no longer public is removed; then it says how many it wrote, left as
+//! they were and removed. Each of the following is still to come, with the rule of the feature
+//! that asks for it: the teams of a tournament played by teams and its tests; refusing two
+//! tournaments at one address; publishing the files; emailing the administrator of a failure; and
+//! `--test` and `--all`.
 
 use std::path::{Path, PathBuf};
 
@@ -519,7 +520,9 @@ fn remove_files_not_wanted(folder: &Path, wanted: &[(String, String)]) -> std::i
     Ok(removed)
 }
 
-// What a count is said as: "1 tournament was", "2 tournaments were".
+// A count said as a person would say it, "1 tournament was" and "2 tournaments were", since the
+// lines are read by whoever ran the script. The TypeScript site groups thousands with commas; no
+// run has had a thousand of anything to say.
 fn counted(count: usize, one: &str, many: &str) -> String {
     if count == 1 {
         format!("1 {one} was")
