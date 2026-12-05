@@ -96,7 +96,11 @@ impl Believed {
         let ranges = senders_believed(trusted)?
             .iter()
             .map(|named| {
-                let (address, bits) = named.split_once('/').map_or((named.as_str(), None), |(address, bits)| (address, Some(bits)));
+                let (address, bits) = named
+                    .split_once('/')
+                    .map_or((named.as_str(), None), |(address, bits)| {
+                        (address, Some(bits))
+                    });
                 let network: IpAddr = address
                     .parse()
                     .unwrap_or_else(|_| panic!("{named} is not an IP address or a range."));
@@ -133,13 +137,17 @@ impl Range {
             (IpAddr::V4(network), IpAddr::V4(address)) => {
                 fixed(u32::from(network).into(), u32::from(address).into(), 32)
             }
-            (IpAddr::V4(network), IpAddr::V6(address)) => address
-                .to_ipv4_mapped()
-                .is_some_and(|address| fixed(u32::from(network).into(), u32::from(address).into(), 32)),
+            (IpAddr::V4(network), IpAddr::V6(address)) => {
+                address.to_ipv4_mapped().is_some_and(|address| {
+                    fixed(u32::from(network).into(), u32::from(address).into(), 32)
+                })
+            }
             (IpAddr::V6(network), IpAddr::V4(address)) => {
                 fixed(network.into(), address.to_ipv6_mapped().into(), 128)
             }
-            (IpAddr::V6(network), IpAddr::V6(address)) => fixed(network.into(), address.into(), 128),
+            (IpAddr::V6(network), IpAddr::V6(address)) => {
+                fixed(network.into(), address.into(), 128)
+            }
         }
     }
 }
@@ -177,7 +185,12 @@ pub fn counted_from(
         let Some(sent_for) = forwarded.next() else {
             break;
         };
-        chain.push(sent_for.to_owned());
+        // Written the one way each address has, so that a reader is counted once however a
+        // proxy writes them. What is not an address is kept as written, and ends the walk.
+        chain.push(sent_for.parse::<IpAddr>().map_or_else(
+            |_| sent_for.to_owned(),
+            |address| address.to_canonical().to_string(),
+        ));
     }
     let followed_to = chain.last().map_or("", String::as_str);
     ip_address_of(followed_to, Some(chain.as_slice())).to_owned()

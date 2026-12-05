@@ -5,7 +5,7 @@
 
 use std::collections::{BTreeMap, HashMap, VecDeque};
 use std::io;
-use std::net::{IpAddr, Ipv6Addr, SocketAddr};
+use std::net::SocketAddr;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::{Duration, Instant, SystemTime};
@@ -125,7 +125,7 @@ pub fn read_assets(root: &Path) -> io::Result<Assets> {
         let public_name = with_code(&name, &code_of(&path)?);
         let content_type = CONTENT_TYPES
             .iter()
-            .find(|(extension, _)| name.ends_with(extension))
+            .find(|(extension, _)| has_extension(&name, extension))
             .map_or("application/octet-stream", |(_, content_type)| content_type);
         by_name.insert(
             name,
@@ -163,6 +163,13 @@ fn files_under(folder: &Path, prefix: &str, found: &mut Vec<(String, PathBuf)>) 
         }
     }
     Ok(())
+}
+
+/// Whether the file `name` ends in `extension`, which begins with a dot. A dot that begins a
+/// file's name begins no extension, as for [`with_code`], so ".js" is not a script.
+fn has_extension(name: &str, extension: &str) -> bool {
+    let file = &name[name.rfind('/').map_or(0, |slash| slash + 1)..];
+    file.len() > extension.len() && file.ends_with(extension)
 }
 
 /// The name with the code put before its extension, so that what the file is can still be told
@@ -279,10 +286,12 @@ pub const ASSET_REQUESTS_A_MINUTE: u32 = 3000;
 /// How long an address's count is kept before it begins again.
 const A_MINUTE: Duration = Duration::from_secs(60);
 
-/// How many addresses are counted at once. Enough that a run of requests from many addresses,
-/// which a range of IPv6 addresses makes cheap, does not push an address out and so begin its
-/// count again, as the five thousand of the TypeScript site's rate limiter would by default. An
-/// address costs a few dozen bytes.
+/// How many addresses are counted at once. The five thousand of the TypeScript site's rate
+/// limiter by default is few enough that a run of requests from many addresses, which a range of
+/// IPv6 addresses makes cheap, pushes an address out and so begins its count again; this many
+/// takes twenty times the run. It is no defence against one who has the range, each address of
+/// which is counted by itself, as it is in the TypeScript site. An address costs a few dozen
+/// bytes.
 const ADDRESSES_COUNTED: usize = 100_000;
 
 /// The router given, with the files under [`ASSETS_PATH`] served from it, and each address's
@@ -317,16 +326,17 @@ where
         most: requests_a_minute,
         counts: Mutex::new(Counts::default()),
     });
-    let files = Router::new()
-        .route(
-            &format!("{ASSETS_PATH}{{*name}}"),
-            get(move |Named(requested): Named<String>| async move {
-                serve(&assets, &requested).await
-            }),
-        )
-        // A route layer, so that what is counted is what is under ASSETS_PATH and nothing
-        // else: the router's fallback, which answers a page that is not there, is not one.
-        .route_layer(from_fn_with_state(limit, limited));
+    let files =
+        Router::new()
+            .route(
+                &format!("{ASSETS_PATH}{{*name}}"),
+                get(move |Named(requested): Named<String>| async move {
+                    serve(&assets, &requested).await
+                }),
+            )
+            // A route layer, so that what is counted is what is under ASSETS_PATH and nothing
+            // else: the router's fallback, which answers a page that is not there, is not one.
+            .route_layer(from_fn_with_state(limit, limited));
     router.merge(files)
 }
 
@@ -367,15 +377,15 @@ struct Limit {
 }
 
 async fn limited(State(limit): State<Arc<Limit>>, request: Request, next: Next) -> Response {
-    // The address of the connection is put on every request by whatever serves the site. One
-    // without it is counted with every other one without it, as though all came through one
-    // proxy nobody was told of, which is the way that is merely useless.
-    let connection = request
-        .extensions()
-        .get::<ConnectInfo<SocketAddr>>()
-        .map_or(IpAddr::V6(Ipv6Addr::UNSPECIFIED), |ConnectInfo(address)| {
-            address.ip()
-        });
+    // The address of the connection is put on every request by the server that listens for the
+    // site, where it is told to. A request without it is a server put together wrongly, and is
+    // refused, so that it is noticed the first time a page is drawn: counted as though from one
+    // address, every reader would share one reader's allowance, and nobody would know why.
+    let Some(ConnectInfo(connection)) = request.extensions().get::<ConnectInfo<SocketAddr>>()
+    else {
+        return StatusCode::INTERNAL_SERVER_ERROR.into_response();
+    };
+    let connection = connection.ip();
     let forwarded: Vec<&str> = request
         .headers()
         .get_all("x-forwarded-for")
