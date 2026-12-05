@@ -45,22 +45,28 @@ use example_requests::{
     ExampleRange, SharedTrace,
 };
 use regex::Regex;
-use serde_json::{Value, json};
+use serde_json::Value;
 
 // The API answers anything under /api/ as JSON, and anything else as a page, so which of the two a
 // route is decides only where it is mounted.
 const API_ROUTE: &str = "/api/example";
 const PAGE_ROUTE: &str = "/example";
 
-// A range as a caller sends it: whatever the scenario gave, and nothing for what it did not, or
-// for what is not a whole number.
+// A range as a caller sends it, as a form's fields: whatever the scenario gave, and nothing for
+// what it did not, or for what is not a whole number. Read field by field rather than handed to a
+// deserializer, since nothing here needs more than three numbers out of it.
 fn range_from(body: &Bytes) -> ExampleRange {
-    let sent: Value = serde_json::from_slice(body).unwrap_or(Value::Null);
-    ExampleRange {
-        start: sent["start"].as_i64(),
-        end: sent["end"].as_i64(),
-        step: sent["step"].as_i64(),
+    let mut range = ExampleRange::default();
+    for (name, value) in url::form_urlencoded::parse(body) {
+        let number = value.parse().ok();
+        match name.as_ref() {
+            "start" => range.start = number,
+            "end" => range.end = number,
+            "step" => range.step = number,
+            _ => {}
+        }
     }
+    range
 }
 
 // A route that sends the example command for the range it is given, as any route sends a command:
@@ -316,12 +322,22 @@ fn an_api_route_that_chooses_its_status(world: &mut Errors) {
 async fn the_range_is_sent(world: &mut Errors) {
     let (method, address) = world.route.clone().expect("There is no example route.");
     let range = *world.range();
-    let sent = json!({ "start": range.start, "end": range.end, "step": range.step });
+    let sent: String = url::form_urlencoded::Serializer::new(String::new())
+        .extend_pairs(
+            [
+                ("start", range.start),
+                ("end", range.end),
+                ("step", range.step),
+            ]
+            .into_iter()
+            .filter_map(|(name, value)| Some((name, value?.to_string()))),
+        )
+        .finish();
     let request = Request::builder()
         .method(method)
         .uri(address)
-        .header(CONTENT_TYPE, "application/json")
-        .body(Body::from(sent.to_string()))
+        .header(CONTENT_TYPE, "application/x-www-form-urlencoded")
+        .body(Body::from(sent))
         .expect("The request could not be made.");
     world.ask(request).await;
 }
