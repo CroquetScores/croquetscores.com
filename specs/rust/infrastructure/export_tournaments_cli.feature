@@ -193,9 +193,9 @@ Feature: Exporting the tournaments of croquet and gateball to a folder of files
   tournament is no longer public is removed, and the run says how many it
   wrote, left as they were and removed. Two tournaments at one address are not
   refused. The folder is pulled from its remote before anything is written,
-  and what the run changed is committed and pushed after. Nobody is told of a
-  failure: the administrator is named and nobody is asked to send to them; and
-  `--test` and `--all` are flags it does not know. The rest of what is said
+  and what the run changed is committed and pushed after. A failure is
+  emailed to the administrator. `--test` and `--all` are flags it does not
+  know. The rest of what is said
   above comes with the rules that ask for it, as the TypeScript site's feature
   has them.
 
@@ -1205,6 +1205,120 @@ Feature: Exporting the tournaments of croquet and gateball to a folder of files
       Given the folder is not on a branch
       When the export script is run with "--folder export"
       Then the export script says the folder could not be pulled
+
+  Rule: An error is emailed to the administrator
+
+    Scenario: A folder that is not there is emailed
+      Given the folder for the export is not there
+      When the export script is run with "--folder export"
+      Then an email was sent to "administrator@example.com"
+
+    Scenario: A folder that is not there is said in the email
+      Given the folder for the export is not there
+      When the export script is run with "--folder export"
+      Then the email says the folder is not there
+
+    Scenario: A folder that is not a repository is emailed
+      Given the folder for the export is not a Git repository
+      When the export script is run with "--folder export"
+      Then an email was sent to "administrator@example.com"
+
+    Scenario: A repository with no remote is emailed
+      Given the folder has no remote
+      When the export script is run with "--folder export"
+      Then an email was sent to "administrator@example.com"
+
+    Scenario: A pull that failed is emailed
+      Given the remote cannot be pulled from
+      When the export script is run with "--folder export"
+      Then an email was sent to "administrator@example.com"
+
+    Scenario: A pull that failed is said in the email
+      Given the remote cannot be pulled from
+      When the export script is run with "--folder export"
+      Then the email says the failure was pulling the folder
+
+    Scenario: A folder that has gone its own way is emailed
+      Given the folder has a commit that the remote does not
+      And the remote has a commit that the folder does not
+      When the export script is run with "--folder export"
+      Then an email was sent to "administrator@example.com"
+
+    Scenario: A file that could not be written is emailed
+      Given writing a file fails
+      When the export script is run with "--folder export"
+      Then an email was sent to "administrator@example.com"
+
+    Scenario: A file that could not be written is said in the email
+      Given writing a file fails
+      When the export script is run with "--folder export"
+      Then the email says the failure was writing a file
+
+    Scenario: A push that failed is emailed
+      Given pushing to the remote fails
+      When the export script is run with "--folder export"
+      Then an email was sent to "administrator@example.com"
+
+    Scenario: A push that failed is said in the email
+      Given pushing to the remote fails
+      When the export script is run with "--folder export"
+      Then the email says the failure was pushing the folder
+
+    Scenario: The email says why
+      Given pushing to the remote fails because "the remote rejected it"
+      When the export script is run with "--folder export"
+      Then the email says why: "the remote rejected it"
+
+    Scenario: The email subject warns
+      Given writing a file fails
+      When the export script is run with "--folder export"
+      Then the email subject is "WARNING: Croquet Scores tournament export FAILED"
+
+    Scenario: The email names no account
+      Given writing a file fails
+      When the export script is run with "--folder export"
+      Then the email does not contain "organiser@example.com"
+
+    Scenario: The email does not say the remote's address
+      Given the remote's address holds the password "s3cret"
+      And pushing to the remote fails
+      When the export script is run with "--folder export"
+      Then the email does not contain "s3cret"
+
+    Scenario: A run that worked sends no email
+      When the export script is run with "--folder export"
+      Then no email was sent
+
+    Scenario: A run that changed nothing sends no email
+      Given the export script has been run with "--folder export"
+      When the export script is run with "--folder export"
+      Then no email was sent
+
+    Scenario: A flag that is missing is not emailed
+      When the export script is run with ""
+      Then no email was sent
+
+    Scenario: A flag that is not known is not emailed
+      When the export script is run with "--folder export --force"
+      Then no email was sent
+
+    Scenario: An email that cannot be sent is a failure
+      Given writing a file fails
+      And email cannot be sent
+      When the export script is run with "--folder export"
+      Then the export script exits with failure
+
+    Scenario: An email that cannot be sent is said on the screen
+      Given writing a file fails
+      And email cannot be sent
+      When the export script is run with "--folder export"
+      Then the export script says the administrator could not be told
+
+    Scenario: An email that cannot be sent does not undo the run
+      Given pushing to the remote fails
+      And email cannot be sent
+      When the export script is run with "--folder export"
+      Then the folder has 1 commit
 
   Rule: What a run changed is staged, committed and pushed
 

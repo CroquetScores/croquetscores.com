@@ -125,7 +125,9 @@ use std::sync::atomic::{AtomicU32, Ordering};
 
 use accounts::Accounts;
 use async_trait::async_trait;
+use croquetscores_application::failure::Failure;
 use croquetscores_application::mediator::Mediator;
+use croquetscores_infrastructure::backup_cli::EmailToSend;
 use croquetscores_infrastructure::export_tournaments_cli::{
     ExportSettings, ExportWorld, GitEnded, run_export_tournaments,
 };
@@ -180,7 +182,7 @@ enum Happened {
 }
 
 // What the script's world keeps from one run to the next: the scenario's screen, each Git command
-// it ran and each file it wrote, and whether writing is to fail.
+// it ran, each file it wrote and each email it sent, and whether writing or sending is to fail.
 #[derive(Default)]
 struct Script {
     said: Mutex<Vec<String>>,
@@ -191,8 +193,17 @@ struct Script {
     // Git refusing as it would where the remote will not take the commit, or the folder's own
     // repository cannot be written.
     push_fails: bool,
+    // What the remote says as it refuses, where the scenario says.
+    push_fails_because: Option<String>,
     commit_fails: bool,
+    emails: Mutex<Vec<EmailToSend>>,
+    email_fails: bool,
+    // The address the remote is said to have, where the scenario gives it one with a password in.
+    remotes_address_holds: Option<String>,
 }
+
+// An address with a password in it, as a remote that is pushed to over HTTPS may have.
+const PASSWORD_ADDRESS: &str = "https://deploy:{password}@git.example.com/data.git";
 
 // The world the script is given for a run: the computer's Git and files, the application the
 // scenario stood up, and the scenario's screen.
@@ -220,8 +231,34 @@ impl ExportWorld for Run<'_> {
             said: String::new(),
             complaint: format!("fatal: {what}"),
         };
+        // Said as a remote with a password in its address would say it, which the scenario's
+        // remote, a folder, cannot.
+        if let Some(address) = &self.script.remotes_address_holds
+            && named.starts_with(&["remote".to_owned(), "get-url".to_owned()])
+        {
+            return Ok(GitEnded {
+                code: 0,
+                said: format!("{address}\n"),
+                complaint: String::new(),
+            });
+        }
         if self.script.push_fails && named.iter().any(|arg| arg == "push") {
-            return Ok(refused("The remote is not taking pushes."));
+            let because = self.script.push_fails_because.as_deref();
+            return Ok(match &self.script.remotes_address_holds {
+                Some(address) => refused(&format!(
+                    "unable to access '{address}': {}",
+                    because.unwrap_or("The remote is not taking pushes.")
+                )),
+                // In the remote's own words, where the scenario gives them.
+                None => because.map_or_else(
+                    || refused("The remote is not taking pushes."),
+                    |because| GitEnded {
+                        code: 1,
+                        said: String::new(),
+                        complaint: because.to_owned(),
+                    },
+                ),
+            });
         }
         if self.script.commit_fails && named.iter().any(|arg| arg == "commit") {
             return Ok(refused("The repository cannot be written."));
@@ -248,6 +285,18 @@ impl ExportWorld for Run<'_> {
         std::fs::write(path, text)
     }
 
+    async fn send(&self, email: &EmailToSend) -> Result<(), Failure> {
+        if self.script.email_fails {
+            return Err("The mail sender is down.".into());
+        }
+        self.script
+            .emails
+            .lock()
+            .expect("the emails")
+            .push(email.clone());
+        Ok(())
+    }
+
     fn say(&self, line: &str) {
         self.script
             .said
@@ -262,7 +311,7 @@ struct Export {
     // The folder made for the scenario, which holds the folder for the export, called "export",
     // and its remote beside it.
     root: PathBuf,
-    // Who would be told of a failure, kept for the rule that asks whether they were.
+    // Who is told of a failure.
     administrator_email_address: String,
     script: Script,
     exit: Option<Exit>,
@@ -484,6 +533,24 @@ fn pushing_fails(world: &mut Accounts) {
     export_mut(world).script.push_fails = true;
 }
 
+#[given(expr = "pushing to the remote fails because {string}")]
+fn pushing_fails_because(world: &mut Accounts, because: String) {
+    let script = &mut export_mut(world).script;
+    script.push_fails = true;
+    script.push_fails_because = Some(because);
+}
+
+#[given(expr = "the remote's address holds the password {string}")]
+fn the_address_holds_a_password(world: &mut Accounts, password: String) {
+    export_mut(world).script.remotes_address_holds =
+        Some(PASSWORD_ADDRESS.replace("{password}", &password));
+}
+
+#[given(expr = "email cannot be sent")]
+fn email_cannot_be_sent(world: &mut Accounts) {
+    export_mut(world).script.email_fails = true;
+}
+
 #[given(expr = "pushing to the remote works")]
 fn pushing_works(world: &mut Accounts) {
     export_mut(world).script.push_fails = false;
@@ -541,6 +608,7 @@ async fn the_script_is_run(world: &mut Accounts, arguments: String) {
         .collect();
     let made = export(world);
     let settings = ExportSettings {
+        administrator: made.administrator_email_address.clone(),
         working_folder: made.root.clone(),
     };
     let run = Run {
@@ -659,6 +727,87 @@ fn says_not_a_repository(world: &mut Accounts) {
 #[then(expr = "the export script says the folder has no remote")]
 fn says_no_remote(world: &mut Accounts) {
     says(world, "the folder has no remote");
+}
+
+#[then(expr = "the export script says the administrator could not be told")]
+fn says_not_told(world: &mut Accounts) {
+    says(world, "The administrator could not be told");
+}
+
+// The email -------------------------------------------------------------------------------------
+
+impl Export {
+    fn last_email(&self) -> EmailToSend {
+        self.script
+            .emails
+            .lock()
+            .expect("the emails")
+            .last()
+            .cloned()
+            .expect("No email was sent.")
+    }
+
+    fn email_text(&self) -> String {
+        let email = self.last_email();
+        format!("{}\n{}", email.subject, email.body)
+    }
+}
+
+fn the_email_says(world: &Accounts, words: &str) {
+    let text = export(world).email_text();
+    assert!(text.contains(words), "The email says {text}");
+}
+
+#[then(expr = "an email was sent to {string}")]
+fn an_email_was_sent_to(world: &mut Accounts, to: String) {
+    assert_eq!(export(world).last_email().to, to);
+}
+
+#[then(expr = "the email says the folder is not there")]
+fn the_email_says_not_there(world: &mut Accounts) {
+    the_email_says(world, "the folder is not there");
+}
+
+#[then(expr = "the email says the failure was pulling the folder")]
+fn the_email_says_not_pulled(world: &mut Accounts) {
+    the_email_says(world, "The failure was pulling the folder.");
+}
+
+#[then(expr = "the email says the failure was writing a file")]
+fn the_email_says_writing_failed(world: &mut Accounts) {
+    the_email_says(world, "The failure was writing a file.");
+}
+
+#[then(expr = "the email says the failure was pushing the folder")]
+fn the_email_says_pushing_failed(world: &mut Accounts) {
+    the_email_says(world, "The failure was pushing the folder.");
+}
+
+#[then(expr = "the email says why: {string}")]
+fn the_email_says_why(world: &mut Accounts, why: String) {
+    the_email_says(world, &format!("Why: {why}"));
+}
+
+#[then(expr = "the email subject is {string}")]
+fn the_email_subject_is(world: &mut Accounts, subject: String) {
+    assert_eq!(export(world).last_email().subject, subject);
+}
+
+#[then(expr = "the email does not contain {string}")]
+fn the_email_does_not_contain(world: &mut Accounts, text: String) {
+    let said = export(world).email_text();
+    assert!(!said.contains(&text), "The email says {said}");
+}
+
+#[then(expr = "no email was sent")]
+fn no_email_was_sent(world: &mut Accounts) {
+    let emails = export(world)
+        .script
+        .emails
+        .lock()
+        .expect("the emails")
+        .len();
+    assert_eq!(emails, 0);
 }
 
 // What the folder holds -------------------------------------------------------------------------

@@ -6,10 +6,10 @@
 //! and what was played. A file is written only where it has changed, and whole or not at all, and
 //! the file of a tournament no longer public is removed; then it says how many it wrote, left as
 //! they were and removed. The folder is pulled from its remote, only forward, before anything is
-//! written, and what the run changed is committed and pushed after. Each of the following is still
-//! to come, with the rule of the feature that asks for it: the teams of a tournament played by
-//! teams and its tests; refusing two tournaments at one address; emailing the administrator of a
-//! failure; and `--test` and `--all`.
+//! written, and what the run changed is committed and pushed after. A failure is emailed to the
+//! administrator. Each of the following is still to come, with the rule of the feature that asks
+//! for it: the teams of a tournament played by teams and its tests; refusing two tournaments at one
+//! address; and `--test` and `--all`.
 
 use std::path::{Path, PathBuf};
 
@@ -32,7 +32,9 @@ use croquetscores_application::operations::tournaments::tournaments_of_website::
 };
 
 use croquetscores_domain::refused::Refused;
+use url::Url;
 
+use crate::backup_cli::{EmailToSend, escaped};
 use crate::maintenance::Exit;
 
 /// The websites whose tournaments are exported, and no other: a try website is left out because
@@ -46,6 +48,8 @@ pub const LAYOUT: u32 = 2;
 /// What the script is told, as its settings give it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ExportSettings {
+    /// Who is told of a failure.
+    pub administrator: String,
     /// Where `--folder` is read from where it is not a whole path.
     pub working_folder: PathBuf,
 }
@@ -87,6 +91,13 @@ pub trait ExportWorld: Send + Sync {
     ///
     /// Where it cannot be written.
     fn write(&self, path: &Path, text: &str) -> std::io::Result<()>;
+
+    /// Sends the email.
+    ///
+    /// # Errors
+    ///
+    /// Where it cannot.
+    async fn send(&self, email: &EmailToSend) -> Result<(), Failure>;
 
     fn say(&self, line: &str);
 }
@@ -752,15 +763,130 @@ fn told_by(args: &[String]) -> Told<'_> {
     folder.map_or(Told::NoFolder, Told::Folder)
 }
 
-// Says that the run failed, at which step and why. The administrator is not emailed yet: that
-// comes with the rule of the feature that asks for it.
-fn failed(world: &dyn ExportWorld, step: &str, why: Option<&str>) -> Exit {
-    world.say("The export failed.");
-    world.say(&format!("The failure was {step}."));
-    if let Some(why) = why {
-        world.say(&format!("Why: {why}"));
+// What stands in for an address Git said in a failure, whether it was the remote's or not.
+const THE_REMOTE: &str = "(the remote)";
+
+// Each place in `text` where `found` finds what is to be hidden, given the rest of the text from
+// there, is replaced by what it answers with; it answers with how much it took as well.
+fn hidden_where(text: &str, found: impl Fn(&[char]) -> Option<(usize, &'static str)>) -> String {
+    let chars: Vec<char> = text.chars().collect();
+    let mut said = String::new();
+    let mut at = 0;
+    while at < chars.len() {
+        if let Some((taken, instead)) = found(&chars[at..]) {
+            said.push_str(instead);
+            at += taken;
+        } else {
+            said.push(chars[at]);
+            at += 1;
+        }
     }
-    Exit::Failure
+    said
+}
+
+// How many of `chars`, from the first, are none of `not`, and not a space.
+fn none_of(chars: &[char], not: &[char]) -> usize {
+    chars
+        .iter()
+        .take_while(|each| !each.is_whitespace() && !not.contains(each))
+        .count()
+}
+
+// `text` with the remote's address, and any password in any address, left out: Git says where it
+// could not reach, and an address may hold a password. The password and the host are hidden on
+// their own as well as the whole address, the longest first, since a failure may say the host
+// without the rest. The name before the password is not, since one such as "git" is a word Git's
+// own failures say. What is hidden after that is whatever an address said that this was not told
+// of: who is signed in, after "//" and before "@", and an address written as "who@host:".
+fn without_remote(text: &str, address: Option<&str>) -> String {
+    let mut said = text.to_owned();
+    if let Some(address) = address.filter(|address| !address.is_empty()) {
+        let mut hidden = vec![address.to_owned()];
+        // Not an address of the kind with parts where it cannot be read as one, and so hidden whole.
+        if let Ok(url) = Url::parse(address) {
+            let hostname = url.host_str().unwrap_or_default();
+            let host = url
+                .port()
+                .map_or_else(|| hostname.to_owned(), |port| format!("{hostname}:{port}"));
+            for part in [url.password().unwrap_or_default(), &host] {
+                // As it was written and as an address spells it, since a failure may say either.
+                let decoded = percent_encoding::percent_decode_str(part)
+                    .decode_utf8_lossy()
+                    .into_owned();
+                for each in [decoded, part.to_owned()] {
+                    if !each.is_empty() && !hidden.contains(&each) {
+                        hidden.push(each);
+                    }
+                }
+            }
+        }
+        hidden.sort_by_key(|part| std::cmp::Reverse(part.len()));
+        for part in &hidden {
+            said = said.replace(part.as_str(), THE_REMOTE);
+        }
+    }
+    let said = hidden_where(&said, |rest| {
+        let who = none_of(rest.get(2..)?, &['/', '@']);
+        (rest.starts_with(&['/', '/']) && rest.get(2 + who) == Some(&'@'))
+            .then_some((2 + who + 1, "//(hidden)@"))
+    });
+    hidden_where(&said, |rest| {
+        let who = none_of(rest, &['@', '/', ':', '\'']);
+        let host_at = who + 1;
+        let host = none_of(rest.get(host_at..)?, &[':', '/', '\'']);
+        (who > 0
+            && rest.get(who) == Some(&'@')
+            && host > 0
+            && rest.get(host_at + host) == Some(&':'))
+        .then_some((host_at + host + 1, "(hidden):"))
+    })
+}
+
+// What a failure is said with, and who it is emailed to: the remote's address, once it is known,
+// is what is hidden from both.
+struct Failing<'a> {
+    world: &'a dyn ExportWorld,
+    administrator: &'a str,
+    remote_address: Option<String>,
+}
+
+impl Failing<'_> {
+    fn safe(&self, text: &str) -> String {
+        without_remote(text, self.remote_address.as_deref())
+    }
+
+    // Says that the run failed, at which step and why, and emails the administrator the same,
+    // since the script is run by a scheduler that nobody is watching.
+    async fn failed(&self, step: &str, why: Option<&str>) -> Exit {
+        let mut paragraphs = vec![
+            "The export failed.".to_owned(),
+            format!("The failure was {step}."),
+        ];
+        if let Some(why) = why {
+            paragraphs.push(format!("Why: {}", self.safe(why)));
+        }
+        for each in &paragraphs {
+            self.world.say(each);
+        }
+        let email = EmailToSend {
+            to: self.administrator.to_owned(),
+            // WARNING first, so that it stands out in an inbox.
+            subject: "WARNING: Croquet Scores tournament export FAILED".to_owned(),
+            body: paragraphs
+                .iter()
+                .map(|each| format!("<p>{}</p>", escaped(each)))
+                .collect::<Vec<_>>()
+                .join("\n"),
+        };
+        if let Err(failure) = self.world.send(&email).await {
+            self.world.say(&format!(
+                "The administrator could not be told: {}",
+                self.safe(&failure.to_string())
+            ));
+        }
+        // A failure, whether or not the administrator could be told of it.
+        Exit::Failure
+    }
 }
 
 /// The script's work, with the arguments as the command line gives them: checks that the folder it
@@ -768,7 +894,8 @@ fn failed(world: &dyn ExportWorld, step: &str, why: Option<&str>) -> Exit {
 /// folder from its remote, only forward; then writes each public tournament of the websites
 /// exported to a file of the folder where it has changed, and removes the file of each that is no
 /// longer public; then says how many it wrote, left as they were and removed; and commits what it
-/// changed, and pushes it.
+/// changed, and pushes it. A failure is said, and emailed to the administrator, but not a mistake
+/// in what the script is told, which is said only to whoever typed it.
 pub async fn run_export_tournaments(
     args: &[String],
     settings: &ExportSettings,
@@ -787,23 +914,31 @@ pub async fn run_export_tournaments(
         }
         Told::Folder(folder) => settings.working_folder.join(folder),
     };
+    let mut failing = Failing {
+        world,
+        administrator: &settings.administrator,
+        remote_address: None,
+    };
 
     // Not made where it is not there: files written to a folder made for a mistyped name would be
     // a second place they were quietly kept.
     if !folder.is_dir() {
-        return failed(world, "that the folder is not there", None);
+        return failing.failed("that the folder is not there", None).await;
     }
     if !folder.join(".git").exists() {
-        return failed(world, "that the folder is not a Git repository", None);
+        return failing
+            .failed("that the folder is not a Git repository", None)
+            .await;
     }
     let remotes = match world.git(&folder, &["remote"], None).await {
         Ok(remotes) => remotes,
         Err(failure) => {
-            return failed(
-                world,
-                "asking the folder for its remote",
-                Some(&failure.to_string()),
-            );
+            return failing
+                .failed(
+                    "asking the folder for its remote",
+                    Some(&failure.to_string()),
+                )
+                .await;
         }
     };
     let names: Vec<&str> = remotes
@@ -820,14 +955,21 @@ pub async fn run_export_tournaments(
         .or(names.first())
     {
         Some(remote) if remotes.code == 0 => (*remote).to_owned(),
-        _ => return failed(world, "that the folder has no remote", None),
+        _ => return failing.failed("that the folder has no remote", None).await,
     };
+    // Where Git cannot say it, a failure is hidden by what an address looks like instead.
+    failing.remote_address = world
+        .git(&folder, &["remote", "get-url", &remote], None)
+        .await
+        .ok()
+        .filter(|address| address.code == 0)
+        .map(|address| address.said.trim().to_owned());
 
     // Pulled before anything is written, so that what is written is laid over what is published;
     // and only forward, since a merge made with nobody looking is somebody's files quietly changed.
     let pulled = match pull(world, &folder, &remote).await {
         Ok(pulled) => pulled,
-        Err(why) => return failed(world, "pulling the folder", Some(&why)),
+        Err(why) => return failing.failed("pulling the folder", Some(&why)).await,
     };
 
     // Read before anything is written, so that a tournament that cannot be read fails the run with
@@ -835,7 +977,9 @@ pub async fn run_export_tournaments(
     let wanted = match files_wanted(world).await {
         Ok(wanted) => wanted,
         Err(failure) => {
-            return failed(world, "reading the tournaments", Some(&failure.to_string()));
+            return failing
+                .failed("reading the tournaments", Some(&failure.to_string()))
+                .await;
         }
     };
     let mut written = Vec::new();
@@ -843,14 +987,22 @@ pub async fn run_export_tournaments(
         match write_file(world, &folder.join(name), text) {
             Ok(true) => written.push(name.clone()),
             Ok(false) => {}
-            Err(failure) => return failed(world, "writing a file", Some(&failure.to_string())),
+            Err(failure) => {
+                return failing
+                    .failed("writing a file", Some(&failure.to_string()))
+                    .await;
+            }
         }
     }
     // Taken away only once every file has been written: a file taken away cannot be told from one
     // whose tournament was archived, and so waits for a run that finished.
     let removed = match remove_files_not_wanted(&folder, &wanted) {
         Ok(removed) => removed,
-        Err(failure) => return failed(world, "removing a file", Some(&failure.to_string())),
+        Err(failure) => {
+            return failing
+                .failed("removing a file", Some(&failure.to_string()))
+                .await;
+        }
     };
 
     let already = wanted.len() - written.len();
@@ -867,7 +1019,7 @@ pub async fn run_export_tournaments(
 
     let to_commit = match to_commit(world, &folder, &wanted, &written).await {
         Ok(to_commit) => to_commit,
-        Err(why) => return failed(world, "committing the folder", Some(&why)),
+        Err(why) => return failing.failed("committing the folder", Some(&why)).await,
     };
     let message = format!(
         "Export the tournaments that are public now\n\n{written_count} written, {already}, and {removed} \
@@ -876,7 +1028,7 @@ pub async fn run_export_tournaments(
     );
     let committed = match commit(world, &folder, &to_commit, &message).await {
         Ok(committed) => committed,
-        Err(why) => return failed(world, "committing the folder", Some(&why)),
+        Err(why) => return failing.failed("committing the folder", Some(&why)).await,
     };
     if committed > 0 {
         world.say(&format!("Committed {committed} files."));
@@ -901,8 +1053,16 @@ pub async fn run_export_tournaments(
         .await
     {
         Ok(pushed) if pushed.code == 0 => {}
-        Ok(pushed) => return failed(world, "pushing the folder", Some(&why_of(&pushed))),
-        Err(failure) => return failed(world, "pushing the folder", Some(&failure.to_string())),
+        Ok(pushed) => {
+            return failing
+                .failed("pushing the folder", Some(&why_of(&pushed)))
+                .await;
+        }
+        Err(failure) => {
+            return failing
+                .failed("pushing the folder", Some(&failure.to_string()))
+                .await;
+        }
     }
     world.say("The files were pushed.");
     Exit::Success
