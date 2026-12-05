@@ -185,11 +185,16 @@ Feature: Exporting the tournaments of croquet and gateball to a folder of files
 
   The Rust port has the script one rule at a time. The rules below are those
   it has so far: it checks what it is told and the folder it is given, says
-  where they are wrong, and reads and writes nothing yet. It emails nobody
-  yet, `--test` and `--all` are flags it does not know, and the scenarios have
-  the one website and a mail sender that is not asked. The rest of what is
-  said above comes with the rules that ask for it, as the TypeScript site's
-  feature has them.
+  where they are wrong, and writes each public tournament of the two websites
+  to a file at its address that says what the tournament is. A file does not
+  yet say who played or what was played, and is written every run whether or
+  not it has changed. Nothing is pulled, committed or pushed, nobody is
+  emailed, `--test` and `--all` are flags it does not know, and the scenarios
+  have a mail sender that is not asked. The rest of what is said above comes
+  with the rules that ask for it, as the TypeScript site's feature has them.
+
+  A scenario's tournament is created on the website its request came to,
+  which is "croquetscores.com" where it says no other.
 
   Where a scenario says nothing else, the tournament "Spring Open" is for the
   sport "ac" and starts and finishes on 3 October 2026, and has a block
@@ -210,6 +215,7 @@ Feature: Exporting the tournaments of croquet and gateball to a folder of files
     And the administrator is "administrator@example.com"
     And "organiser@example.com" has an account, confirmed
     And the tournament is to start at "2026-10-03T00:00:00Z"
+    And the tournament is to finish at "2026-10-03T00:00:00Z"
     And "organiser@example.com" has created the tournament "Spring Open"
     And "organiser@example.com" has added the player "Sam Someone"
     And "organiser@example.com" has added the player "Alex Another"
@@ -284,3 +290,150 @@ Feature: Exporting the tournaments of croquet and gateball to a folder of files
     Scenario: A website is not asked for
       When the export script is run with "--website croquetscores.com --folder export"
       Then the export script exits with failure
+
+  Rule: Both websites are exported, and a try website is not
+
+    Scenario: A croquet tournament is exported
+      When the export script is run with "--folder export"
+      Then the folder has the file "2026/ac/spring-open.json"
+
+    Scenario: A gateball tournament is exported
+      Given the request came to "gateballscores.com"
+      And the sport "gb"
+      And "organiser@example.com" has created the tournament "Gate Open"
+      When the export script is run with "--folder export"
+      Then the folder has the file "2026/gb/gate-open.json"
+
+    Scenario: A gateball tournament is exported beside a croquet one
+      Given the request came to "gateballscores.com"
+      And the sport "gb"
+      And "organiser@example.com" has created the tournament "Gate Open"
+      When the export script is run with "--folder export"
+      Then the folder has the file "2026/ac/spring-open.json"
+
+    Scenario: A tournament of a try website is not exported
+      Given the request came to "try.croquetscores.com"
+      And "organiser@example.com" has created the tournament "Try Open"
+      When the export script is run with "--folder export"
+      Then the folder does not have the file "2026/ac/try-open.json"
+
+    Scenario: A try website is not a failure
+      Given the request came to "try.croquetscores.com"
+      And "organiser@example.com" has created the tournament "Try Open"
+      When the export script is run with "--folder export"
+      Then the export script exits with success
+
+  Rule: A tournament is a file at its address
+
+    Scenario: The file is at the tournament's year, sport and name
+      When the export script is run with "--folder export"
+      Then the folder has the file "2026/ac/spring-open.json"
+
+    Scenario: A tournament of another sport is under that sport
+      Given the sport "gc"
+      And "organiser@example.com" has created the tournament "Winter Cup"
+      When the export script is run with "--folder export"
+      Then the folder has the file "2026/gc/winter-cup.json"
+
+    Scenario: A tournament of another year is under that year
+      Given the tournament is to start at "2027-02-01T00:00:00Z"
+      And the tournament is to finish at "2027-02-01T00:00:00Z"
+      And "organiser@example.com" has created the tournament "Autumn Open"
+      When the export script is run with "--folder export"
+      Then the folder has the file "2027/ac/autumn-open.json"
+
+    Scenario: A tournament that has moved is at the address it has now
+      Given the tournament has been moved to the sport "gc"
+      When the export script is run with "--folder export"
+      Then the folder has the file "2026/gc/spring-open.json"
+
+    Scenario: A tournament that has moved is not also at the address it left
+      Given the tournament has been moved to the sport "gc"
+      When the export script is run with "--folder export"
+      Then the folder does not have the file "2026/ac/spring-open.json"
+
+  Rule: A file says what the tournament is
+
+    Scenario: The file says the tournament's name
+      When the export script is run with "--folder export"
+      And the file "2026/ac/spring-open.json" is read
+      Then the file says the tournament's name is "Spring Open"
+
+    Scenario: The file says the sport
+      When the export script is run with "--folder export"
+      And the file "2026/ac/spring-open.json" is read
+      Then the file says the sport is "ac"
+
+    Scenario: The file says the day the tournament started
+      When the export script is run with "--folder export"
+      And the file "2026/ac/spring-open.json" is read
+      Then the file says the first day is "2026-10-03"
+
+    Scenario: The file says the day the tournament finished
+      When the export script is run with "--folder export"
+      And the file "2026/ac/spring-open.json" is read
+      Then the file says the last day is "2026-10-03"
+
+    Scenario: The file says where it was played
+      Given the tournament is to be played in the country "au"
+      And the tournament is to be played in the region "vic"
+      And "organiser@example.com" has created the tournament "Autumn Open"
+      When the export script is run with "--folder export"
+      And the file "2026/ac/autumn-open.json" is read
+      Then the file says the country is "au"
+
+    Scenario: The file says the region
+      Given the tournament is to be played in the country "au"
+      And the tournament is to be played in the region "vic"
+      And "organiser@example.com" has created the tournament "Autumn Open"
+      When the export script is run with "--folder export"
+      And the file "2026/ac/autumn-open.json" is read
+      Then the file says the region is "vic"
+
+    Scenario: The file says which version of the layout it is
+      When the export script is run with "--folder export"
+      And the file "2026/ac/spring-open.json" is read
+      Then the file says the layout is version 2
+
+    Scenario: The file says which tournament it is
+      When the export script is run with "--folder export"
+      And the file "2026/ac/spring-open.json" is read
+      Then the file says the tournament's id is the one the site keeps "Spring Open" by
+
+    Scenario: The file says the tournament is national
+      Given the tournament has been made national
+      When the export script is run with "--folder export"
+      And the file "2026/ac/spring-open.json" is read
+      Then the file says the tournament is national
+
+    Scenario: A national tournament is not said to be international
+      Given the tournament has been made national
+      When the export script is run with "--folder export"
+      And the file "2026/ac/spring-open.json" is read
+      Then the file says the tournament is not international
+
+    Scenario: The file says the tournament is international
+      Given the tournament has been made international
+      When the export script is run with "--folder export"
+      And the file "2026/ac/spring-open.json" is read
+      Then the file says the tournament is international
+
+    Scenario: An international tournament is not said to be national
+      Given the tournament has been made international
+      When the export script is run with "--folder export"
+      And the file "2026/ac/spring-open.json" is read
+      Then the file says the tournament is not national
+
+    Scenario: A tournament that is neither is not said to be national
+      When the export script is run with "--folder export"
+      And the file "2026/ac/spring-open.json" is read
+      Then the file says the tournament is not national
+
+    Scenario: A tournament that is neither is not said to be international
+      When the export script is run with "--folder export"
+      And the file "2026/ac/spring-open.json" is read
+      Then the file says the tournament is not international
+
+    Scenario: The file is JSON
+      When the export script is run with "--folder export"
+      Then the file "2026/ac/spring-open.json" is JSON
