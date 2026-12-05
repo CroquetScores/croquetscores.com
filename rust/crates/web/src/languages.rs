@@ -10,4 +10,5 @@ pub mod english;
 pub mod german;
 pub mod greek;
 pub mod help_synonyms;
+pub mod latvian;
 pub mod written_in_english_only;
