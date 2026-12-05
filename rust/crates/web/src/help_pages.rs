@@ -11,9 +11,9 @@
 //! page of what's new says it was released, which `helpPages.ts` also gives, are for the build
 //! of the help and for what's new, and wait for those.
 
-use std::ops::Range;
+use pulldown_cmark::{CowStr, Event, LinkType, Tag, TagEnd};
 
-use pulldown_cmark::{CowStr, Event, LinkType, Options, Parser, Tag, TagEnd};
+use crate::markdown::{as_markdown_it_reads, read_as_markdown_it};
 
 /// Where the help is read from.
 pub const HELP_PATH: &str = "/help";
@@ -119,21 +119,6 @@ fn is_elsewhere(address: &str) -> bool {
     address.starts_with('/') || address.starts_with('#') || scheme_of(address).is_some()
 }
 
-/// Whether an address would run something, or read a file of the reader's, when followed.
-/// markdown-it refuses these for the TypeScript site and this reader refuses nothing, so they
-/// are refused here, by markdown-it's own test: nothing a translator writes should be able to
-/// run on the site. A picture held in its own address is the one thing of the kind let
-/// through, as it is there.
-fn is_dangerous(address: &str) -> bool {
-    let address = address.trim().to_lowercase();
-    let refused = ["vbscript:", "javascript:", "file:", "data:"];
-    let pictures = ["gif", "png", "jpeg", "webp"];
-    let is_picture = pictures
-        .iter()
-        .any(|kind| address.starts_with(&format!("data:image/{kind};")));
-    refused.iter().any(|scheme| address.starts_with(scheme)) && !is_picture
-}
-
 /// Where a link written in a page in `folder` leads on the site.
 fn page_address(folder: &str, written: &str) -> String {
     let mut pieces = written.split('#');
@@ -166,134 +151,26 @@ fn bookmarked(words: &str) -> Option<(&str, &str)> {
     is_bookmark.then(|| (heading.trim_end(), bookmark))
 }
 
-/// Tables and struck through words, which markdown-it reads as it is set for the TypeScript
-/// site. Not the reader's own bookmarks for headings: it takes any words in braces for one, and
-/// the feature shows those that are not a bookmark as written.
-const OPTIONS: Options = Options::ENABLE_TABLES.union(Options::ENABLE_STRIKETHROUGH);
-
-/// The page with a backslash written where this reader would read it otherwise than markdown-it
-/// reads it for the TypeScript site: before each tag, and before each definition of a link
-/// whose address is refused.
-///
-/// Markup written in a page is shown as the characters it is, since nothing a translator writes
-/// should be able to run on the site. markdown-it can be told so, and then reads a tag as words
-/// and what is in it as Markdown like any other. This reader cannot. It takes a tag among words
-/// as one piece, with nothing in it read as Markdown, and a line that begins with one as the
-/// beginning of a block of markup, which runs on to a blank line or to the end of the page. A
-/// tag escaped is not one, so it and what follows it are read as markdown-it reads them.
-///
-/// A link may be written with its address defined on a line of its own, `[a]: players.md`.
-/// markdown-it does not take a line defining an address it refuses (is_dangerous) for a
-/// definition, and shows it as words; this reader takes it, and refuses only the links that use
-/// it. Escaped, the line is words here too.
-///
-/// One is escaped at a time and the page read again, since what follows may be read differently
-/// once what came before it is words: a backtick within a tag, once the tag is words, can begin
-/// code that a later tag is then inside, and a backslash written there would be shown. A page
-/// with many tags is read many times over, which the help, with none, never asks for.
-fn as_markdown_it_reads(source: &str) -> String {
-    let mut source = source.to_owned();
-    loop {
-        let mut read = Parser::new_ext(&source, OPTIONS).into_offset_iter();
-        let tag = read.by_ref().find_map(|(event, range)| {
-            matches!(event, Event::Start(Tag::HtmlBlock) | Event::InlineHtml(_)).then_some(range)
-        });
-        let at = match tag {
-            Some(tag) => tag.start + source[tag].find('<').expect("Markup begins with a tag."),
-            None => {
-                let refused = read
-                    .reference_definitions()
-                    .iter()
-                    .filter(|(_, definition)| is_dangerous(&definition.dest))
-                    .map(|(_, definition)| definition.span.clone())
-                    .min_by_key(|span| span.start);
-                let Some(definition) = refused else {
-                    return source;
-                };
-                definition.start
-                    + source[definition]
-                        .find('[')
-                        .expect("A definition of a link begins with its label.")
-            }
-        };
-        source.insert(at, '\\');
-    }
-}
-
-/// What is written in a page, each with where in the page it was written, and each run of words
-/// as one, since the reader may hand a run over in pieces and a bookmark has to be found at the
-/// end of the last.
-fn written(source: &str) -> Vec<(Event<'_>, Range<usize>)> {
-    let mut written: Vec<(Event<'_>, Range<usize>)> = Vec::new();
-    for (event, range) in Parser::new_ext(source, OPTIONS).into_offset_iter() {
-        if let (Event::Text(words), Some((Event::Text(before), before_range))) =
-            (&event, written.last_mut())
-        {
-            *before = format!("{before}{words}").into();
-            before_range.end = range.end;
-            continue;
-        }
-        written.push((event, range));
-    }
-    written
-}
-
 /// The page as the run of things written in it, with each tag shown as written, each link and
 /// picture turned into where it is found, and each bookmark taken out of its heading's words.
 fn read<'page>(source: &'page str, folder: &str) -> Vec<Event<'page>> {
     let mut events: Vec<Event<'page>> = Vec::new();
-    // Each link and picture still open, and for one that was refused, how far into the page
-    // what it is called has been read, so that what was written after that can be shown at its
-    // end as it was written.
-    let mut open: Vec<Option<usize>> = Vec::new();
     let mut heading: Option<usize> = None;
     // The last run of words, as it was written.
     let mut last_words = "";
 
-    for (event, range) in written(source) {
-        let as_written = &source[range.clone()];
+    for (event, range) in read_as_markdown_it(source) {
+        let as_written = &source[range];
         if matches!(event, Event::Text(_)) {
             last_words = as_written;
         }
-        if !matches!(event, Event::End(TagEnd::Link | TagEnd::Image)) {
-            for read_to in open.iter_mut().flatten() {
-                *read_to = (*read_to).max(range.end);
-            }
-        }
         match event {
-            // No markup is left to come here (as_markdown_it_reads). Were any to, it is shown
-            // as words, which are escaped as they are written out.
-            Event::Html(markup) | Event::InlineHtml(markup) => events.push(Event::Text(markup)),
-
-            // Shown as it was written, as markdown-it shows a link it refuses: neither a link
-            // nor a picture, and no address to follow, but what it is called is still read as
-            // Markdown, between the brackets as they were written.
-            Event::Start(Tag::Link { dest_url, .. } | Tag::Image { dest_url, .. })
-                if is_dangerous(&dest_url) =>
-            {
-                // A picture, a link, or an address written between angle brackets.
-                let opening = ["![", "[", "<"]
-                    .into_iter()
-                    .find(|opening| as_written.starts_with(opening))
-                    .unwrap_or_default();
-                events.push(Event::Text(opening.into()));
-                open.push(Some(range.start + opening.len()));
-            }
-            Event::End(TagEnd::Link | TagEnd::Image) => match open.pop() {
-                Some(Some(read_to)) => {
-                    events.push(Event::Text(
-                        source[read_to.max(range.start)..range.end].into(),
-                    ));
-                }
-                _ => events.push(event),
-            },
             Event::Start(Tag::Link {
                 link_type,
                 dest_url,
                 title,
                 id,
             }) => {
-                open.push(None);
                 // An email address written as a link is told by its kind and has no scheme
                 // of its own to be told by.
                 let stays = link_type == LinkType::Email || is_elsewhere(&dest_url);
@@ -314,7 +191,6 @@ fn read<'page>(source: &'page str, folder: &str) -> Vec<Event<'page>> {
                 title,
                 id,
             }) => {
-                open.push(None);
                 events.push(Event::Start(Tag::Image {
                     link_type,
                     dest_url: if is_elsewhere(&dest_url) {
@@ -326,14 +202,6 @@ fn read<'page>(source: &'page str, folder: &str) -> Vec<Event<'page>> {
                     title,
                     id,
                 }));
-            }
-
-            // markdown-it strikes words through between two tildes and no fewer, and this
-            // reader between one as well, so one alone is put back as it was written.
-            Event::Start(Tag::Strikethrough) | Event::End(TagEnd::Strikethrough)
-                if !as_written.starts_with("~~") =>
-            {
-                events.push(Event::Text("~".into()));
             }
 
             Event::Start(Tag::Heading { .. }) => {
