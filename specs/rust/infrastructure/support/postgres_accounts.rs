@@ -230,6 +230,7 @@ use croquetscores_application::operations::tournaments::start_commentary::{
     StartCommentaryHandler, StartCommentaryValidator,
 };
 use croquetscores_application::operations::tournaments::teams_of_tournament::TeamsOfTournamentHandler;
+use croquetscores_application::operations::tournaments::tournament_fingerprints::TournamentFingerprintsHandler;
 use croquetscores_application::operations::tournaments::tournament_for_readers::{
     CommentaryChanged, CommentaryListed, CommentaryRead, TournamentCommentaries,
 };
@@ -2044,6 +2045,11 @@ async fn the_applications_tournaments(world: &mut Accounts) {
             Arc::clone(&with.tournaments),
             Arc::clone(&with.accounts),
         ))
+        .expect("registered");
+    mediator
+        .handle_query(TournamentFingerprintsHandler::new(Arc::new(
+            TournamentsByWebsite::new(Arc::clone(&postgres.kept.unit_of_work)),
+        )))
         .expect("registered");
     mediator
         .handle_query(TournamentYearsHandler::new(Arc::new(
