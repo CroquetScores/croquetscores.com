@@ -509,8 +509,10 @@ dependencies = [
 name = "croquetscores-web"
 version = "0.0.0"
 dependencies = [
+ "croquetscores-domain",
  "cucumber",
  "futures",
+ "url",
 ]
 
 [[package]]

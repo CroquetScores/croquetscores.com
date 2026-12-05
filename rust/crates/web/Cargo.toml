@@ -16,6 +16,11 @@ path = "../../../specs/rust/web-units/address_to_log.steps.rs"
 harness = false
 
 [[test]]
+name = "cross_site"
+path = "../../../specs/rust/web-units/cross_site.steps.rs"
+harness = false
+
+[[test]]
 name = "handicap_shown"
 path = "../../../specs/rust/web-units/handicap_shown.steps.rs"
 harness = false
@@ -23,9 +28,14 @@ harness = false
 [lints]
 workspace = true
 
-# No dependency on the layers beneath yet, since nothing here asks anything of them: each is
-# added when something first needs it, the application for what a page asks and sends, and the
-# infrastructure for the one place that puts the site together.
+# The layers beneath are each added when something here first needs them. The domain is, for
+# the website a request is addressed to (cross_site.rs). The application is not yet, which is
+# for what a page asks and sends, and neither is the infrastructure, which is for the one place
+# that puts the site together.
+[dependencies]
+croquetscores-domain = { path = "../domain" }
+# Reading an origin for its host, as the TypeScript site reads it (cross_site.rs).
+url = "2"
 
 [dev-dependencies]
 cucumber = "0.23.0"
