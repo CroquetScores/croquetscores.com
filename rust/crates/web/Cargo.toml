@@ -133,6 +133,13 @@ name = "latvian"
 path = "../../../specs/rust/web-units/languages/latvian.steps.rs"
 harness = false
 
+# The switch for maintenance, laid over the application as the composition root builds it, with the
+# site's own events, so that a reader's account can be looked up as a session's is.
+[[test]]
+name = "maintenance"
+path = "../../../specs/rust/web-units/maintenance.steps.rs"
+harness = false
+
 # Apart from the layout, since what writers write in Markdown is drawn for more than the
 # layout's subtitle: a commentary's comments are drawn the same way.
 [[test]]
@@ -193,6 +200,11 @@ harness = false
 [[test]]
 name = "swedish"
 path = "../../../specs/rust/web-units/languages/swedish.steps.rs"
+harness = false
+
+[[test]]
+name = "test_control"
+path = "../../../specs/rust/web-units/test_control.steps.rs"
 harness = false
 
 [[test]]
@@ -277,7 +289,8 @@ uuid = { version = "1", features = ["v4"] }
 # which the writer has no way to add, so it is written out by markdown.rs with the same escaping.
 # Already in the workspace, by way of pulldown-cmark.
 pulldown-cmark-escape = "0.11"
-# The reader of JSON, which the build of the help writes each page as.
+# The reader of JSON, which the build of the help writes each page as, and its writer, which a
+# program is told the site is down for maintenance in (maintenance.rs).
 serde_json = "1"
 # What a question to the help is composed into before it is cut into words (help_synonyms.rs), so
 # that a letter typed with its mark beside it is the letter a page has. Rust has no composing of
@@ -292,6 +305,11 @@ unicode-properties = { version = "0.1", default-features = false, features = ["g
 # on how much of it is right. Already in the workspace, by way of the TLS the infrastructure
 # asks outside services over (rustls).
 subtle = "2"
+# What hands a call that carried the token to the test control's own routes (test_control.rs), as
+# a router is asked as a service. Already in the workspace, by way of axum. The steps drive a
+# router in process with it too, as `inject` drives Fastify in the TypeScript specs, so that no
+# socket is opened (security_headers.steps.rs).
+tower = { version = "0.5", default-features = false, features = ["util"] }
 # SHA-256, which the code in a file's name is made from the file's contents with.
 sha2 = "0.11"
 # For the pool of connections the application shares, which the composition root holds
@@ -321,9 +339,6 @@ futures = "0.3.34"
 scraper = "0.29"
 # For what a catalogue's entry fills in, which the steps the languages share find in its words.
 regex = "1"
-# What drives a router in process, as `inject` drives Fastify in the TypeScript specs, so that
-# no socket is opened (security_headers.steps.rs).
-tower = { version = "0.5", default-features = false, features = ["util"] }
 # The runtime the steps are run on: those of assets.feature, since what serves a file reads it
 # with tokio's own reading, which needs one, and those over Postgres, which wait on the database
 # as the infrastructure's do (server.steps.rs). Its watch and its timeouts, for the stand-in sender

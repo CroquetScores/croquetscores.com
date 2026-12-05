@@ -9,16 +9,22 @@
 //! What `server.ts` puts together and the Rust site does not yet have is left out until the item
 //! that brings it, rather than stood in for: the routes and pages, and the handlers they send to,
 //! since a handler registered with nothing to send it is wiring no scenario holds; the log's copy
-//! in the database, the sessions, the email queue, the switch for maintenance, the limit on pages,
-//! what reports a failure, the help and its search, the world rankings and the test control. Each
-//! is added here by its own item, as a part applied to the router in turn, the way the security
-//! headers are.
+//! in the database, the sessions, the email queue, the limit on pages, what reports a failure, the
+//! help and its search, and the world rankings. Each is added here by its own item, as a part
+//! applied to the router in turn, the way the security headers are. The test control is laid over
+//! the router that way too, on a site given a token and on no other, and has so far only the parts
+//! its feature's rules have brought.
 //!
 //! The errors are applied (errors.rs), and with them what an error page is drawn from: the website
 //! a request is for, the language it is spoken to in, its theme and its reader. What tells the
 //! administrator of a failure, and who the reader is, are handed in by whatever serves the site
 //! ([`Serving`]), since what they stand on is not in Rust yet: the sessions, and what reports a
 //! failure.
+//!
+//! The switch for maintenance is in Rust (maintenance.rs) and is not applied here yet: it is laid
+//! beneath the placing of a request, its language and its theme, and over what knows the reader,
+//! which are all laid here. Whatever first serves the site lays it there, and keeps the switch
+//! where the TypeScript site keeps it (file_database_access.rs), with a setting for where that is.
 //!
 //! The assets are in Rust (assets.rs) and are not applied here yet either: they count the reader
 //! by the address of the connection, which a router has only when it is served from a socket with
@@ -72,6 +78,7 @@ use crate::reader::{Reader, know_the_reader};
 use crate::requested_at::{Clock, machine_clock, stamp_requests};
 use crate::security_headers::register_security_headers;
 use crate::site::place_requests;
+use crate::test_control::{TestControl, register_test_control};
 use crate::test_control_event_store::{ReadsRefusable, Work};
 use crate::theme::read_themes;
 
@@ -95,6 +102,19 @@ pub struct Application<R: EventRegistry = SiteEvents> {
     pub event_store: Arc<ApplicationEventStore<R>>,
     /// Where the time comes from. The machine's clock, unless a scenario sets one.
     pub clock: Clock,
+}
+
+impl<R: EventRegistry> Application<R> {
+    /// The test control, where the site's settings gave it a token, and nothing where they gave
+    /// none, so that a site that was not given one has no control to answer for. It tells the
+    /// time by the application's clock, as it is when this is asked.
+    #[must_use]
+    pub fn test_control(&self) -> Option<TestControl> {
+        self.config
+            .test_control_token
+            .as_deref()
+            .map(|token| TestControl::new(token, Arc::clone(&self.clock)))
+    }
 }
 
 impl<R: EventRegistry> std::fmt::Debug for Application<R> {
@@ -229,6 +249,8 @@ pub struct Serving {
     pub trusted_proxies: Vec<String>,
     /// What a failure is drawn with and told of.
     pub errors: ErrorMapping,
+    /// The test control, on a site given a token, and nothing on any other (test_control.rs).
+    pub test_control: Option<TestControl>,
 }
 
 /// The site as it is served: `routes`, each able to reach the mediator as the state of the router
@@ -238,6 +260,12 @@ pub struct Serving {
 /// (language.rs), read for its theme (theme.rs) and its reader (reader.rs); every failure is
 /// answered as errors.rs says, over all of those, since an error page is drawn with them; and the
 /// security headers are laid last over the whole of it (security_headers.rs).
+///
+/// The test control, where the site has one, is beneath the stamping and over the placing, as the
+/// TypeScript site's hook runs after the one that stamps and before the one that places: so that
+/// a call to it is stamped as any request is, and what the control sends the application, as it
+/// will when it is given tournaments and accounts, is sent with the moment its call arrived, as a
+/// page's is. Its failures are answered as any other's.
 pub fn router(serving: Serving, routes: Router<Arc<Mediator>>) -> Router {
     // An address asked in a way nothing there answers is not there, as it is to Fastify: a
     // method an address does not take says nothing to a reader that "not found" does not.
@@ -250,7 +278,11 @@ pub fn router(serving: Serving, routes: Router<Arc<Mediator>>) -> Router {
         speak_to_requests(read, serving.languages),
         &serving.trusted_proxies,
     );
-    let mapped = map_errors(placed, serving.errors);
+    let controlled = match &serving.test_control {
+        Some(control) => register_test_control(placed, control),
+        None => placed,
+    };
+    let mapped = map_errors(controlled, serving.errors);
     register_security_headers(stamp_requests(mapped, serving.clock))
 }
 

@@ -1,0 +1,138 @@
+// The steps of test_control.feature, carried out against the site's test control
+// (rust/crates/web/src/test_control.rs) on the application as the composition root builds it
+// (rust/crates/web/src/server.rs), over Postgres. Not a harness of cargo's: cucumber reads the
+// feature and calls these, and there are no tests besides (AI.md section 1).
+//
+// The site is asked in process, as a reader would ask it, so that no socket is opened.
+#[path = "support/application.rs"]
+#[allow(dead_code)]
+mod application;
+// The files of the steps beneath are included under names those steps never use themselves,
+// since the check that nothing beneath names the web tier (layers.feature) counts every module a
+// runner of the web tier's has as the web tier's, wherever its file is.
+#[path = "../infrastructure/support/database.rs"]
+#[allow(dead_code)]
+mod scenario_database;
+// The server's clock, which the application's harness gives the application, under the name the
+// harness knows it by. Nothing in this feature sets it.
+#[path = "support/clock.rs"]
+#[allow(dead_code)]
+mod scenario_clock;
+
+use application::Built;
+use axum::body::{Body, Bytes, to_bytes};
+use axum::http::{HeaderMap, Method, Request, StatusCode};
+use croquetscores_web::test_control::TEST_CONTROL_HEADER;
+use cucumber::{World, given, then, when};
+
+// The control's address for the time the site believes it is, which is what this feature asks.
+const THE_CLOCK: &str = "/__test/clock";
+
+// More than any answer here could be.
+const BODY_LIMIT: usize = 1024 * 1024;
+
+// An answer, read whole, so that two can be held to each other.
+#[derive(Debug, PartialEq, Eq)]
+struct Answer {
+    status: StatusCode,
+    headers: HeaderMap,
+    body: Bytes,
+}
+
+#[derive(Debug, Default, World)]
+struct TestControlSite {
+    built: Option<Built>,
+    answer: Option<Answer>,
+    // The address the answer was to.
+    asked: Option<&'static str>,
+}
+
+impl TestControlSite {
+    fn built(&mut self) -> &mut Built {
+        self.built.as_mut().expect("The site was not started.")
+    }
+
+    fn answer(&self) -> &Answer {
+        self.answer
+            .as_ref()
+            .expect("Nothing was asked of the site.")
+    }
+
+    async fn ask(&mut self, method: Method, path: &str, token: Option<&str>) -> Answer {
+        let mut request = Request::builder().method(method).uri(path);
+        if let Some(token) = token {
+            request = request.header(TEST_CONTROL_HEADER, token);
+        }
+        let response = self
+            .built()
+            .ask(request.body(Body::empty()).expect("a request"))
+            .await;
+        let (parts, body) = response.into_parts();
+        Answer {
+            status: parts.status,
+            headers: parts.headers,
+            body: to_bytes(body, BODY_LIMIT).await.expect("the answer's body"),
+        }
+    }
+}
+
+#[given("a site given no token")]
+async fn a_site_given_no_token(world: &mut TestControlSite) {
+    world.built = Some(Built::stand_up().await);
+}
+
+#[given(expr = "a site given the token {string}")]
+async fn a_site_given_the_token(world: &mut TestControlSite, token: String) {
+    world.built = Some(Built::stand_up_given_the_token(&token).await);
+}
+
+#[when(expr = "the clock is asked for with the token {string}")]
+async fn the_clock_is_asked_for_with_the_token(world: &mut TestControlSite, token: String) {
+    world.answer = Some(world.ask(Method::GET, THE_CLOCK, Some(&token)).await);
+    world.asked = Some(THE_CLOCK);
+}
+
+// Answered as an address the site has nothing at is answered, the same in all it says, so that
+// nothing in the answer tells whoever asked that the control is there. What the site answers for
+// the same address asked with no token, which no site hands to its control, is asked here, of the
+// same site, as what the answer is held to. The same address, since the page for an address that
+// is not there says which address it was (errors.rs).
+#[then("the site answers that there is no such page")]
+async fn the_site_answers_that_there_is_no_such_page(world: &mut TestControlSite) {
+    let asked = world.asked.expect("Nothing was asked of the site.");
+    let not_there = world.ask(Method::GET, asked, None).await;
+    assert_eq!(not_there.status, StatusCode::NOT_FOUND, "{not_there:?}");
+    assert_eq!(world.answer(), &not_there);
+}
+
+#[then("the site answers that it is fine")]
+async fn the_site_answers_that_it_is_fine(world: &mut TestControlSite) {
+    let answer = world.answer();
+    assert_eq!(answer.status, StatusCode::OK, "{answer:?}");
+}
+
+#[tokio::main]
+async fn main() {
+    // Run to the end and say what happened, and fail when a step has no definition, since a
+    // scenario that quietly did nothing would read as one that passed. Four at a time, each in its
+    // own database, which is dropped once its scenario is over, whether it passed or not.
+    let writer = TestControlSite::cucumber()
+        .fail_on_skipped()
+        .max_concurrent_scenarios(4)
+        .after(|_, _, _, _, world| {
+            Box::pin(async move {
+                if let Some(built) = world.and_then(|world| world.built.take()) {
+                    built.discard().await;
+                }
+            })
+        })
+        .run(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../../specs/rust/web-units/test_control.feature"
+        ))
+        .await;
+    scenario_database::finish().await;
+    if cucumber::writer::Stats::execution_has_failed(&writer) {
+        std::process::exit(1);
+    }
+}
