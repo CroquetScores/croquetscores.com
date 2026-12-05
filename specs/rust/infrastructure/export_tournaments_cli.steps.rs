@@ -1290,26 +1290,25 @@ fn says_no_handicap(world: &mut Accounts, name: String) {
 
 // What was played -------------------------------------------------------------------------------
 
-// The competition the file last read calls `name`.
-fn competition_said(world: &Accounts, name: &str) -> serde_json::Value {
+// The competition the file last read calls `name`, where it names one.
+fn competition_found(world: &Accounts, name: &str) -> Option<serde_json::Value> {
     said_of(world, "competitions")
         .as_array()
         .expect("The competitions are not a list.")
         .iter()
         .find(|competition| competition["name"] == name)
         .cloned()
+}
+
+// The competition the file last read calls `name`.
+fn competition_said(world: &Accounts, name: &str) -> serde_json::Value {
+    competition_found(world, name)
         .unwrap_or_else(|| panic!("The file does not name the competition {name}."))
 }
 
 #[then(expr = "the file does not name the competition {string}")]
 fn does_not_name_the_competition(world: &mut Accounts, name: String) {
-    let competitions = said_of(world, "competitions");
-    let names = competitions
-        .as_array()
-        .expect("The competitions are not a list.")
-        .iter()
-        .any(|competition| competition["name"] == name);
-    assert!(!names, "The file names {name}: {competitions}");
+    assert_eq!(competition_found(world, &name), None);
 }
 
 // The one of `things` under `of` that `place` says, as "first".
