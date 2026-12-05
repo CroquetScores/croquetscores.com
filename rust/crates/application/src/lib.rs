@@ -11,6 +11,7 @@ pub mod command;
 pub mod command_handler;
 pub mod command_validator;
 pub mod database_access;
+pub mod database_unreachable;
 pub mod email_address_hasher;
 pub mod email_queue;
 pub mod email_sender;
