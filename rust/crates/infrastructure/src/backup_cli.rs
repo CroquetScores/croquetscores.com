@@ -128,7 +128,7 @@ pub fn dump_name_of(moment: ReadOnlyDate) -> String {
 
 // Text in an element needs only what would be read as markup escaped: a quotation mark or an
 // apostrophe is not one there.
-fn escaped(text: &str) -> String {
+pub(crate) fn escaped(text: &str) -> String {
     text.replace('&', "&amp;")
         .replace('<', "&lt;")
         .replace('>', "&gt;")
