@@ -3,9 +3,10 @@
 //!
 //! The settings are named and read as the TypeScript site names and reads them, so that one
 //! environment starts either. Only those config.feature holds are here, the ones no site starts
-//! without, and the proxies the site believes (the web tier's `trusted_proxy.feature`): any other
-//! setting whose checking is specified where it is used, the mail server among them, comes with
-//! the feature that holds it.
+//! without, the proxies the site believes (the web tier's `trusted_proxy.feature`) and whether
+//! Advantage Golf Croquet is offered (its `advantage_golf_croquet.feature`): any other setting
+//! whose checking is specified where it is used, the mail server among them, comes with the
+//! feature that holds it.
 //!
 //! What is read is handed in rather than taken from the environment here, so that the scenarios
 //! say what a site is told without changing what this process is told.
@@ -90,6 +91,11 @@ pub struct Config {
     /// came from is believed, each an address or a range, as it was written. Empty on a machine
     /// nothing sits in front of, which is development.
     pub trusted_proxies: Vec<String>,
+    /// Whether croquetscores.com offers Advantage Golf Croquet. False unless the setting says so,
+    /// since it is a major change to how a competition is scored and ranked, and is first tried
+    /// where anything entered may be removed. A try website and development offer it whatever
+    /// this says, and Gateball Scores never does (the web tier's `advantage_golf_croquet.feature`).
+    pub advantage_golf_croquet: bool,
     /// Where the world rankings keep each sport's list: their own site unless told.
     pub world_ranking_addresses: WorldRankingAddresses,
     /// How long a list is waited for.
@@ -277,6 +283,30 @@ fn read_trusted_proxies(
         ));
     }
     named.into_iter().map(str::to_owned).collect()
+}
+
+// Yes or no and nothing else, however it is capitalised: a misspelling left to mean one of them
+// would have to mean the one that offers a major change before it was meant to be, or else one
+// that was meant to be offered would quietly never be.
+fn read_advantage_golf_croquet(
+    settings: &HashMap<String, String>,
+    problems: &mut Vec<String>,
+) -> bool {
+    let key = "ADVANTAGE_GOLF_CROQUET";
+    let Some(written) = said(settings, key) else {
+        return false;
+    };
+    match written.to_lowercase().as_str() {
+        "true" => true,
+        "false" => false,
+        _ => {
+            problems.push(format!(
+                "{key} must be true or false, not {}.",
+                quoted(written)
+            ));
+            false
+        }
+    }
 }
 
 fn is_web_address(written: &str) -> bool {
@@ -544,6 +574,7 @@ pub fn load_config(settings: &HashMap<String, String>) -> Result<Config, ConfigE
     let database_url = written("DATABASE_URL");
 
     let trusted_proxies = read_trusted_proxies(settings, &mut problems);
+    let advantage_golf_croquet = read_advantage_golf_croquet(settings, &mut problems);
     let emergency_contact_email_addresses = read_emergency_contacts(settings, &mut problems);
     let world_ranking_addresses = read_world_ranking_addresses(settings, &mut problems);
     let world_ranking_wait = read_world_ranking_wait(settings, &mut problems);
@@ -625,6 +656,7 @@ pub fn load_config(settings: &HashMap<String, String>) -> Result<Config, ConfigE
         test_email_folder,
         test_requests_a_day_with_no_key,
         trusted_proxies,
+        advantage_golf_croquet,
         world_ranking_addresses,
         world_ranking_wait,
         google_endpoints,

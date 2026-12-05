@@ -3,6 +3,7 @@
 //! anything here.
 
 pub mod address_to_log;
+pub mod advantage_golf_croquet;
 pub mod assets;
 pub mod country_order;
 pub mod cross_site;
