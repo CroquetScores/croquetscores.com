@@ -1,5 +1,6 @@
-// "npm run db:backup". Has pg_dump write the events and the accounts' keys of
-// the website's database (WEBSITE_DATABASE_URL, which is only read) to a file
+// "npm run db:backup". Has pg_dump write the events, the accounts' keys and
+// the world ranking players of the website's database (WEBSITE_DATABASE_URL,
+// which is only read) to a file
 // of DATABASE_BACKUP_FOLDER, named for the moment it began, and emails
 // ADMINISTRATOR_EMAIL_ADDRESS how it went (backupCli.feature). Run from a
 // scheduled task on the administrator's own computer. Run under tsx, as the
