@@ -2,6 +2,7 @@
 //! The outermost layer, so nothing of the domain, the application or the infrastructure names
 //! anything here.
 
+pub mod account_menu;
 pub mod address_to_log;
 pub mod advantage_golf_croquet;
 pub mod assets;
@@ -16,12 +17,16 @@ pub mod help_search_configurations;
 pub mod help_synonyms;
 pub mod language;
 pub mod languages;
+pub mod layout;
+pub mod markdown;
 pub mod reader;
 pub mod requested_at;
 pub mod security_headers;
 pub mod server;
 pub mod site;
 pub mod sitemap;
+pub mod text_size_script;
 pub mod theme;
 pub mod trusted_proxy;
+pub mod web_app_manifest;
 pub mod whats_new;

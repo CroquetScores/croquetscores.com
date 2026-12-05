@@ -60,6 +60,17 @@ pub fn direction_attribute(language: &Language) -> &'static str {
     }
 }
 
+/// The `dir` attribute for the name of `language` where it is set among the names of others,
+/// with its leading space. Said whichever way it is written, unlike a page's, since a name is set
+/// in a list whose own direction is the page's, and may be the other.
+#[must_use]
+pub fn name_direction_attribute(language: &Language) -> &'static str {
+    match language.direction {
+        Direction::LeftToRight => r#" dir="ltr""#,
+        Direction::RightToLeft => r#" dir="rtl""#,
+    }
+}
+
 /// What it takes to say things in a language: the language, and every language the site offers,
 /// the first being the one it falls back to.
 #[derive(Debug, Clone, Copy)]
