@@ -4,5 +4,6 @@
 
 pub mod address_to_log;
 pub mod assets;
+pub mod country_order;
 pub mod handicap_shown;
 pub mod theme;

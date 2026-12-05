@@ -21,6 +21,11 @@ path = "../../../specs/rust/web-units/asset_names.steps.rs"
 harness = false
 
 [[test]]
+name = "country_order"
+path = "../../../specs/rust/web-units/country_order.steps.rs"
+harness = false
+
+[[test]]
 name = "handicap_shown"
 path = "../../../specs/rust/web-units/handicap_shown.steps.rs"
 harness = false
@@ -45,5 +50,8 @@ sha2 = "0.11"
 url = "2"
 
 [dev-dependencies]
+# The order a language puts names in, which the steps of country_order.feature hand to the
+# groups as a page will.
+croquetscores-domain = { path = "../domain" }
 cucumber = "0.23.0"
 futures = "0.3.34"
