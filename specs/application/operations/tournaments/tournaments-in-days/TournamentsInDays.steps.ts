@@ -76,6 +76,13 @@ When(
 );
 
 When(
+  "the tournaments are asked for to {string} only",
+  async function (this: SpecWorld, last: string) {
+    await ask(this, undefined, last, 1);
+  },
+);
+
+When(
   "the tournaments from {string} to {string} are asked for",
   async function (this: SpecWorld, first: string, last: string) {
     await ask(this, first, last, 1);

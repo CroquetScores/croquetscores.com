@@ -604,6 +604,7 @@ export const greek: Language = {
     "tournamentList.filter.from": "Από",
     "tournamentList.filter.to": "Έως",
     "tournamentsInDays.heading": "Τουρνουά από {from} έως {to}",
+    "tournamentsInDays.headingFrom": "Τουρνουά από {from}",
     "tournamentsInDays.headingAll": "Τουρνουά",
     "tournamentsInDays.none": "Δεν ξεκινούν τουρνουά αυτές τις ημέρες.",
     "tournamentsInDays.previous": "Προηγούμενη",

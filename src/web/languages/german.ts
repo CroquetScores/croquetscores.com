@@ -593,6 +593,7 @@ export const german: Language = {
     "tournamentList.filter.from": "Von",
     "tournamentList.filter.to": "Bis",
     "tournamentsInDays.heading": "Turniere von {from} bis {to}",
+    "tournamentsInDays.headingFrom": "Turniere ab {from}",
     "tournamentsInDays.headingAll": "Turniere",
     "tournamentsInDays.none": "An diesen Tagen beginnen keine Turniere.",
     "tournamentsInDays.previous": "Zurück",

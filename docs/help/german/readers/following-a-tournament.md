@@ -12,7 +12,7 @@ Die Lupe in der Kopfzeile sucht nach Turnieren, Wettbewerben und Spielern. Jede 
 
 ## Eine Liste eingrenzen und sortieren
 
-Die Listen **Land**, **Region** und **Sportart** sowie die Tage **Von** und **Bis** grenzen eine Liste von Turnieren ein, und **Filtern** wendet sie an. Geben Sie beide Tage an oder keinen; ein Turnier liegt in dem Zeitraum durch den Tag, an dem es beginnt. Ein Zeitraum von Tagen wird zu hundert auf einer Seite aufgelistet, mit **Zurück** und **Weiter**. Sie können auch eine Flagge drücken, um die Liste auf ihr Land einzugrenzen.
+Die Listen **Land**, **Region** und **Sportart** sowie die Tage **Von** und **Bis** grenzen eine Liste von Turnieren ein, und **Filtern** wendet sie an. Geben Sie beide Tage an, nur den ersten Tag für alle Turniere ab diesem Tag, oder keinen; ein Turnier liegt in dem Zeitraum durch den Tag, an dem es beginnt. Ein Zeitraum von Tagen wird zu hundert auf einer Seite aufgelistet, mit **Zurück** und **Weiter**. Sie können auch eine Flagge drücken, um die Liste auf ihr Land einzugrenzen.
 
 Drücken Sie eine Überschrift, um eine Liste danach zu sortieren, und noch einmal, um die Reihenfolge umzudrehen. Die Sortierung jeder Liste sowie das Land, die Region und die Sportart, die Sie gewählt haben, werden auf Ihrem Handy oder Computer gemerkt, sodass eine Liste so beginnt, wie Sie sie verlassen haben. **Zurück zur üblichen Reihenfolge** vergisst eine Sortierung.
 

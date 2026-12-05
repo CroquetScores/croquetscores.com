@@ -12,7 +12,7 @@ La lupa de la cabecera busca torneos, competiciones y jugadores. Cada lista de l
 
 ## Acotar y ordenar una lista
 
-Las listas **País**, **Región** y **Deporte**, y los días **Desde** y **Hasta**, acotan una lista de torneos, y **Filtrar** los aplica. Da los dos días o ninguno; un torneo está en el intervalo por el día en que empieza. Un intervalo de días se lista a cien por página, con **Anterior** y **Siguiente**. También puedes pulsar una bandera para acotar la lista a su país.
+Las listas **País**, **Región** y **Deporte**, y los días **Desde** y **Hasta**, acotan una lista de torneos, y **Filtrar** los aplica. Da los dos días, solo el primero para todos los torneos desde ese día, o ninguno; un torneo está en el intervalo por el día en que empieza. Un intervalo de días se lista a cien por página, con **Anterior** y **Siguiente**. También puedes pulsar una bandera para acotar la lista a su país.
 
 Pulsa un encabezado para ordenar una lista por él, y otra vez para darle la vuelta. El orden de cada lista, y el país, la región y el deporte que elegiste, se recuerdan en tu móvil o en tu ordenador, así que una lista empieza como la dejaste. **Volver al orden habitual** olvida un orden.
 

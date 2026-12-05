@@ -569,6 +569,7 @@ export const portuguese: Language = {
     "tournamentList.filter.from": "De",
     "tournamentList.filter.to": "Até",
     "tournamentsInDays.heading": "Torneios de {from} a {to}",
+    "tournamentsInDays.headingFrom": "Torneios a partir de {from}",
     "tournamentsInDays.headingAll": "Torneios",
     "tournamentsInDays.none": "Nenhum torneio começa nestes dias.",
     "tournamentsInDays.previous": "Anterior",

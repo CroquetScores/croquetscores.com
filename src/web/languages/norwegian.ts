@@ -568,6 +568,7 @@ export const norwegian: Language = {
     "tournamentList.filter.from": "Fra",
     "tournamentList.filter.to": "Til",
     "tournamentsInDays.heading": "Turneringer fra {from} til {to}",
+    "tournamentsInDays.headingFrom": "Turneringer fra {from}",
     "tournamentsInDays.headingAll": "Turneringer",
     "tournamentsInDays.none": "Ingen turneringer starter i disse dagene.",
     "tournamentsInDays.previous": "Forrige",

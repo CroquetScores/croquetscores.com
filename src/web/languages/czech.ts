@@ -564,6 +564,7 @@ export const czech: Language = {
     "tournamentList.filter.from": "Od",
     "tournamentList.filter.to": "Do",
     "tournamentsInDays.heading": "Turnaje od {from} do {to}",
+    "tournamentsInDays.headingFrom": "Turnaje od {from}",
     "tournamentsInDays.headingAll": "Turnaje",
     "tournamentsInDays.none": "V těchto dnech nezačíná žádný turnaj.",
     "tournamentsInDays.previous": "Předchozí",

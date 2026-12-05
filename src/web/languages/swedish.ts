@@ -569,6 +569,7 @@ export const swedish: Language = {
     "tournamentList.filter.from": "Från",
     "tournamentList.filter.to": "Till",
     "tournamentsInDays.heading": "Turneringar från {from} till {to}",
+    "tournamentsInDays.headingFrom": "Turneringar från {from}",
     "tournamentsInDays.headingAll": "Turneringar",
     "tournamentsInDays.none": "Inga turneringar startar under dessa dagar.",
     "tournamentsInDays.previous": "Föregående",

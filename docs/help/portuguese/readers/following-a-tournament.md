@@ -12,7 +12,7 @@ A lupa no cabeçalho pesquisa torneios, competições e jogadores. Cada lista do
 
 ## Restringindo e ordenando uma lista
 
-As listas **País**, **Região** e **Esporte**, e os dias **De** e **Até**, restringem uma lista de torneios, e **Filtrar** os aplica. Informe os dois dias ou nenhum; um torneio está no período pelo dia em que começa. Um período de dias é listado com cem por página, com **Anterior** e **Seguinte**. Você também pode apertar uma bandeira para restringir a lista ao país dela.
+As listas **País**, **Região** e **Esporte**, e os dias **De** e **Até**, restringem uma lista de torneios, e **Filtrar** os aplica. Informe os dois dias, só o primeiro para todos os torneios a partir dele, ou nenhum; um torneio está no período pelo dia em que começa. Um período de dias é listado com cem por página, com **Anterior** e **Seguinte**. Você também pode apertar uma bandeira para restringir a lista ao país dela.
 
 Aperte um título para ordenar uma lista por ele, e aperte de novo para inverter a ordem. A ordem de cada lista, e o país, a região e o esporte que você escolheu, ficam lembrados no seu celular ou computador, então a lista começa como você a deixou. **Voltar à ordem habitual** esquece uma ordenação.
 
