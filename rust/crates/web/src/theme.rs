@@ -1,8 +1,22 @@
 //! Which theme a reader has asked for, and where they are sent back to once they have chosen
-//! one. The public pages have no JavaScript, so the choice is made by posting a form, and the
-//! form says which page it was posted from.
+//! one. The public pages have no JavaScript, so the choice is made by posting a form, kept in a
+//! cookie that the server reads on the way back out, and the form says which page it was posted
+//! from.
+//!
+//! The cookie is read once, as a request arrives (language_and_theme.feature), by a layer that
+//! keeps what it read in the request's extensions, and the answer's, where [`theme_of`] reads it,
+//! so that what answers a failure, which sees only the answer, draws its page in the same theme
+//! as the page would have been. The TypeScript site reads the cookie wherever it is asked, since
+//! its error handler is handed the request.
 
+use axum::Router;
+use axum::extract::Request;
+use axum::http::Extensions;
+use axum::middleware::{Next, from_fn};
+use axum::response::Response;
 use url::Url;
+
+use crate::cookies::cookie_of;
 
 /// A theme a reader can ask for. System leaves it to what the reader's machine prefers, which
 /// is also what a reader who has asked for nothing has.
@@ -27,6 +41,47 @@ impl Theme {
             Self::System => "system",
         }
     }
+}
+
+/// The name of the cookie a reader's choice of theme is kept in.
+pub const THEME_COOKIE: &str = "theme";
+
+/// What a request's extensions, and its answer's, keep of the theme it is answered in.
+#[derive(Debug, Clone, Copy)]
+struct Chosen(Theme);
+
+/// The router given, with every request it answers read for the theme its reader chose. A route,
+/// a fallback or a router merged or nested after this is not covered, so it is laid once the
+/// pages are on the router.
+pub fn read_themes<S>(router: Router<S>) -> Router<S>
+where
+    S: Clone + Send + Sync + 'static,
+{
+    router.layer(from_fn(read_the_theme))
+}
+
+async fn read_the_theme(mut request: Request, next: Next) -> Response {
+    // System where nothing has been chosen, which is also what a cookie nobody can make sense of
+    // means: a preference nobody can read is not a preference.
+    let chosen = cookie_of(request.headers(), THEME_COOKIE)
+        .and_then(|name| THEMES.into_iter().find(|theme| theme.name() == name))
+        .map_or(Chosen(Theme::System), Chosen);
+    request.extensions_mut().insert(chosen);
+    let mut response = next.run(request).await;
+    // Kept on the answer as well, for whatever is laid outside this layer, which sees the answer
+    // and not the request this layer handed on.
+    response.extensions_mut().insert(chosen);
+    response
+}
+
+/// The theme the request, or the answer, with `extensions` is drawn in. System where it was
+/// never read, as it is where nothing was chosen: unlike a language, the theme has a default
+/// that needs nothing the layer is given, and it is what the reader's own machine would show.
+#[must_use]
+pub fn theme_of(extensions: &Extensions) -> Theme {
+    extensions
+        .get::<Chosen>()
+        .map_or(Theme::System, |Chosen(theme)| *theme)
 }
 
 /// An origin that belongs to nobody, for a return to be resolved against.

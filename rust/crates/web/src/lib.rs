@@ -6,6 +6,7 @@ pub mod account_menu;
 pub mod address_to_log;
 pub mod advantage_golf_croquet;
 pub mod assets;
+mod cookies;
 pub mod country_order;
 pub mod cross_site;
 pub mod database_outage;
