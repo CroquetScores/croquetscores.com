@@ -13,6 +13,15 @@ use croquetscores_domain::tournaments::value_objects::website::Website;
 
 use crate::failure::Failure;
 
+/// A tournament, and the mark that says whether anything was kept of it since the mark was last
+/// read.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TournamentFingerprint {
+    /// The tournament's id, as it is written.
+    pub id: String,
+    pub fingerprint: String,
+}
+
 /// A tournament as a row of a list shows it and leads to it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TournamentOfWebsite {
@@ -117,6 +126,17 @@ pub trait TournamentsByWebsite: Send + Sync + 'static {
     ///
     /// The store's own failure.
     async fn years_of(&self, website: Website, sport: Option<Sport>) -> Result<Vec<i32>, Failure>;
+
+    /// A mark for each tournament of `website`, none archived, that changes whenever anything is
+    /// kept of the tournament or of any of its competitions, and not otherwise.
+    ///
+    /// # Errors
+    ///
+    /// The store's own failure.
+    async fn fingerprints_of(
+        &self,
+        website: Website,
+    ) -> Result<Vec<TournamentFingerprint>, Failure>;
 }
 
 /// What a reader chose to narrow the tournaments by, each by its code, as the request names it.

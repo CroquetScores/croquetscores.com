@@ -7,10 +7,13 @@
 //! the file of a tournament no longer public is removed; then it says how many it wrote, left as
 //! they were and removed. The folder is pulled from its remote, only forward, before anything is
 //! written, and what the run changed is committed and pushed after. A failure is emailed to the
-//! administrator. `--test` writes the files and calls no Git command. Each of the following is
-//! still to come, with the rule of the feature that asks for it: the teams of a tournament played
-//! by teams and its tests; refusing two tournaments at one address; and `--all`.
+//! administrator. `--test` writes the files and calls no Git command. Only a tournament that has
+//! changed since the last run is read, as a record kept in the folder's own Git directory tells,
+//! unless `--all` says every one is. Each of the following is still to come, with the rule of the
+//! feature that asks for it: the teams of a tournament played by teams and its tests; and refusing
+//! two tournaments at one address.
 
+use std::collections::{BTreeMap, HashMap};
 use std::path::{Path, PathBuf};
 
 use async_trait::async_trait;
@@ -24,6 +27,7 @@ use croquetscores_application::operations::tournaments::public_players_of_tourna
 use croquetscores_application::operations::tournaments::public_swiss_of_tournament::{
     PlayerInGame, PublicSwissOfTournament,
 };
+use croquetscores_application::operations::tournaments::tournament_fingerprints::TournamentFingerprints;
 use croquetscores_application::operations::tournaments::tournament_for_readers::CompetitionOfTournament;
 use croquetscores_application::operations::tournaments::tournament_years::TournamentYears;
 use croquetscores_application::operations::tournaments::tournaments_in_year::TournamentsInYear;
@@ -417,10 +421,102 @@ async fn file_of(
     Ok(text)
 }
 
-// Every public tournament of the websites exported, each with the name of its file from the
-// folder, which is its address, so that the file is found by whoever knows the page.
-async fn files_wanted(world: &dyn ExportWorld) -> Result<Vec<(String, String)>, Failure> {
-    let mut wanted = Vec::new();
+// What was exported of a tournament, as the last run left it: where its file is, and the mark it
+// had when it was read.
+struct Recorded {
+    address: String,
+    fingerprint: String,
+}
+
+// Kept inside the folder's own Git directory, which is never committed, so that it goes with the
+// clone it is true of: a folder that is cloned again, or has its files put back by hand, has no
+// record, and so is exported whole rather than believed.
+fn record_file(folder: &Path) -> PathBuf {
+    folder.join(".git").join("export-record.json")
+}
+
+// Nothing where there is no record, or one that cannot be read, or one of another layout, which
+// says nothing of what a file would say now: each of those is a reason to read every tournament.
+fn recorded_in(folder: &Path) -> HashMap<String, Recorded> {
+    let Ok(text) = std::fs::read_to_string(record_file(folder)) else {
+        return HashMap::new();
+    };
+    let Ok(record) = serde_json::from_str::<serde_json::Value>(&text) else {
+        return HashMap::new();
+    };
+    if record["layout"] != LAYOUT {
+        return HashMap::new();
+    }
+    let Some(tournaments) = record["tournaments"].as_object() else {
+        return HashMap::new();
+    };
+    tournaments
+        .iter()
+        .filter_map(|(id, recorded)| {
+            Some((
+                id.clone(),
+                Recorded {
+                    address: recorded["address"].as_str()?.to_owned(),
+                    fingerprint: recorded["fingerprint"].as_str()?.to_owned(),
+                },
+            ))
+        })
+        .collect()
+}
+
+fn record_in(folder: &Path, tournaments: &BTreeMap<String, Recorded>) -> std::io::Result<()> {
+    let tournaments: serde_json::Map<String, serde_json::Value> = tournaments
+        .iter()
+        .map(|(id, recorded)| {
+            (
+                id.clone(),
+                serde_json::json!({
+                    "address": recorded.address,
+                    "fingerprint": recorded.fingerprint,
+                }),
+            )
+        })
+        .collect();
+    let text = serde_json::json!({ "layout": LAYOUT, "tournaments": tournaments }).to_string();
+    // A name of its own until it is whole, as the files are.
+    let file = record_file(folder);
+    let mut partial = file.as_os_str().to_owned();
+    partial.push(".partial");
+    std::fs::write(&partial, text)?;
+    std::fs::rename(&partial, &file)
+}
+
+// What a run read: each public tournament's file by its name from the folder, which is its
+// address, so that the file is found by whoever knows the page, with what it is to say, or nothing
+// where the record says it is as it should be and it was not read again; what is to be recorded of
+// each; and how many were read.
+struct Reading {
+    wanted: Vec<(String, Option<String>)>,
+    to_record: BTreeMap<String, Recorded>,
+    read: usize,
+}
+
+// Every public tournament of the websites exported, each read unless the record says it is as it
+// was.
+async fn files_wanted(
+    world: &dyn ExportWorld,
+    folder: &Path,
+    recorded: &HashMap<String, Recorded>,
+) -> Result<Reading, Failure> {
+    // What marks each tournament is read before anything of the tournaments is, so that whatever
+    // is kept while they are read is newer than the mark and shows as a change the next time. Read
+    // after, the mark could be of a change the file was made without, and that change would be
+    // missed.
+    let mut marks = HashMap::new();
+    for website in WEBSITES_EXPORTED {
+        let asked = TournamentFingerprints {
+            website: website.to_owned(),
+        };
+        for each in world.mediator().query(asked).await? {
+            marks.insert(each.id, each.fingerprint);
+        }
+    }
+    let mut listings = Vec::new();
     for website in WEBSITES_EXPORTED {
         let years = TournamentYears {
             website: website.to_owned(),
@@ -434,12 +530,64 @@ async fn files_wanted(world: &dyn ExportWorld) -> Result<Vec<(String, String)>, 
                 month: None,
             };
             for listed in world.mediator().query(in_year).await? {
-                let text = file_of(world, website, &listed).await?;
-                wanted.push((format!("{}.json", listed.address), text));
+                listings.push((website, listed));
             }
         }
     }
-    Ok(wanted)
+
+    // Read unless the record says it is as it was: the same mark and the same address, and a file
+    // there. Anything that cannot be shown to be unchanged is read, so that a doubt is never
+    // settled by leaving it.
+    let mut to_record = BTreeMap::new();
+    let mut to_read = Vec::new();
+    for (website, listed) in &listings {
+        let mark = marks.get(&listed.id);
+        let unchanged = mark.is_some_and(|mark| {
+            recorded.get(&listed.id).is_some_and(|before| {
+                before.fingerprint == *mark
+                    && before.address == listed.address
+                    && folder.join(format!("{}.json", listed.address)).exists()
+            })
+        });
+        if let Some(mark) = mark {
+            to_record.insert(
+                listed.id.clone(),
+                Recorded {
+                    address: listed.address.clone(),
+                    fingerprint: mark.clone(),
+                },
+            );
+        }
+        to_read.push((!unchanged).then_some((*website, listed)));
+    }
+    let reading = to_read.iter().flatten().count();
+    let public = if listings.len() == 1 {
+        "1 tournament is".to_owned()
+    } else {
+        format!("{} tournaments are", listings.len())
+    };
+    world.say(&format!("{public} public, and {reading} to read."));
+
+    let mut wanted = Vec::new();
+    let mut read = 0;
+    for ((_, listed), reading_it) in listings.iter().zip(&to_read) {
+        let name = format!("{}.json", listed.address);
+        let Some((website, listed)) = reading_it else {
+            wanted.push((name, None));
+            continue;
+        };
+        wanted.push((name, Some(file_of(world, website, listed).await?)));
+        read += 1;
+        // Said as it goes, so that a long read is seen to be going.
+        if read % 25 == 0 || read == reading {
+            world.say(&format!("Read {read} of {reading}."));
+        }
+    }
+    Ok(Reading {
+        wanted,
+        to_record,
+        read,
+    })
 }
 
 // Written only where it would say something other than it does, so that a file whose tournament
@@ -514,7 +662,10 @@ fn is_ours(path: &Path) -> bool {
 // Takes away the file of each tournament no longer public, and the sport's and the year's folders
 // it leaves empty, which would otherwise be left behind as folders of nothing. Answers how many
 // were taken away, for the run to say.
-fn remove_files_not_wanted(folder: &Path, wanted: &[(String, String)]) -> std::io::Result<usize> {
+fn remove_files_not_wanted(
+    folder: &Path,
+    wanted: &[(String, Option<String>)],
+) -> std::io::Result<usize> {
     let mut removed = 0;
     for name in tournament_files_in(folder)? {
         let path = folder.join(&name);
@@ -632,7 +783,7 @@ struct ToCommit {
 async fn to_commit(
     world: &dyn ExportWorld,
     folder: &Path,
-    wanted: &[(String, String)],
+    wanted: &[(String, Option<String>)],
     written: &[String],
 ) -> Result<ToCommit, String> {
     // Without renames, so that each entry is one name: a rename is two, the second with no code
@@ -738,12 +889,17 @@ async fn commit(
     Ok(every.len())
 }
 
-const USAGE: &str = "Usage: export:tournaments --folder <folder> [--test]";
+const USAGE: &str = "Usage: export:tournaments --folder <folder> [--test] [--all]";
 
-// What the command line said: the folder and whether Git is left alone, so that the files are
-// written and no more; or what was wrong with what it said.
+// What the command line said: the folder, whether Git is left alone, so that the files are written
+// and no more, and whether every tournament is read and not only those that have changed; or what
+// was wrong with what it said.
 enum Told<'a> {
-    Folder { folder: &'a str, test: bool },
+    Folder {
+        folder: &'a str,
+        test: bool,
+        all: bool,
+    },
     NoFolder,
     Mistake(String),
 }
@@ -751,10 +907,12 @@ enum Told<'a> {
 fn told_by(args: &[String]) -> Told<'_> {
     let mut folder = None;
     let mut test = false;
+    let mut all = false;
     let mut at = 0;
     while let Some(arg) = args.get(at) {
-        if arg == "--test" {
-            test = true;
+        if arg == "--test" || arg == "--all" {
+            test |= arg == "--test";
+            all |= arg == "--all";
             at += 1;
             continue;
         }
@@ -767,7 +925,7 @@ fn told_by(args: &[String]) -> Told<'_> {
         }
         at += 2;
     }
-    folder.map_or(Told::NoFolder, |folder| Told::Folder { folder, test })
+    folder.map_or(Told::NoFolder, |folder| Told::Folder { folder, test, all })
 }
 
 // What stands in for an address Git said in a failure, whether it was the remote's or not.
@@ -909,18 +1067,19 @@ impl Failing<'_> {
 /// The script's work, with the arguments as the command line gives them: checks that the folder it
 /// is told is there, is a Git repository and has a remote, and says where it is not; pulls the
 /// folder from its remote, only forward; then writes each public tournament of the websites
-/// exported to a file of the folder where it has changed, and removes the file of each that is no
-/// longer public; then says how many it wrote, left as they were and removed; and commits what it
-/// changed, and pushes it. With `--test` it does all of that but what is Git's, which is the
-/// repository, its remote, the pull, the commit and the push, and says it was a test. A failure is
-/// said, and emailed to the administrator, but not a mistake in what the script is told, which is
-/// said only to whoever typed it.
+/// exported that has changed since the last run, or every one with `--all`, to a file of the folder
+/// where it has changed, and removes the file of each that is no longer public; then says how many
+/// it wrote, left as they were and removed; and commits what it changed, and pushes it. With
+/// `--test` it does all of that but what is Git's, which is the repository, its remote, the pull,
+/// the commit and the push, and keeps no record, and says it was a test. A failure is said, and
+/// emailed to the administrator, but not a mistake in what the script is told, which is said only
+/// to whoever typed it.
 pub async fn run_export_tournaments(
     args: &[String],
     settings: &ExportSettings,
     world: &dyn ExportWorld,
 ) -> Exit {
-    let (folder, test) = match told_by(args) {
+    let (folder, test, all) = match told_by(args) {
         Told::Mistake(mistake) => {
             world.say(&mistake);
             world.say(USAGE);
@@ -931,7 +1090,7 @@ pub async fn run_export_tournaments(
             world.say(USAGE);
             return Exit::Failure;
         }
-        Told::Folder { folder, test } => (settings.working_folder.join(folder), test),
+        Told::Folder { folder, test, all } => (settings.working_folder.join(folder), test, all),
     };
     let mut failing = Failing {
         world,
@@ -1001,17 +1160,28 @@ pub async fn run_export_tournaments(
     }
 
     // Read before anything is written, so that a tournament that cannot be read fails the run with
-    // nothing changed.
-    let wanted = match files_wanted(world).await {
-        Ok(wanted) => wanted,
+    // nothing changed. A test leaves the folder's Git directory alone with the rest of Git, and so
+    // keeps no record and reads every tournament.
+    let recorded = if test || all {
+        HashMap::new()
+    } else {
+        recorded_in(&folder)
+    };
+    let reading = match files_wanted(world, &folder, &recorded).await {
+        Ok(reading) => reading,
         Err(failure) => {
             return failing
                 .failed("reading the tournaments", Some(&failure.to_string()))
                 .await;
         }
     };
+    let wanted = &reading.wanted;
     let mut written = Vec::new();
-    for (name, text) in &wanted {
+    for (name, text) in wanted {
+        // Not read, since the record says it is as it should be.
+        let Some(text) = text else {
+            continue;
+        };
         match write_file(world, &folder.join(name), text) {
             Ok(true) => written.push(name.clone()),
             Ok(false) => {}
@@ -1024,7 +1194,7 @@ pub async fn run_export_tournaments(
     }
     // Taken away only once every file has been written: a file taken away cannot be told from one
     // whose tournament was archived, and so waits for a run that finished.
-    let removed = match remove_files_not_wanted(&folder, &wanted) {
+    let removed = match remove_files_not_wanted(&folder, wanted) {
         Ok(removed) => removed,
         Err(failure) => {
             return failing
@@ -1032,6 +1202,14 @@ pub async fn run_export_tournaments(
                 .await;
         }
     };
+
+    // Recorded once every file is as it should be, and not before: a run that stopped part way has
+    // recorded nothing, and so the next reads what this one did not reach. Only the files are what
+    // is believed, so a record that cannot be kept costs a longer next run and never a missed
+    // change.
+    if !test && let Err(failure) = record_in(&folder, &reading.to_record) {
+        world.say(&format!("The record could not be kept: {failure}"));
+    }
 
     let already = wanted.len() - written.len();
     let written_count = counted(written.len(), "tournament", "tournaments");
@@ -1041,6 +1219,10 @@ pub async fn run_export_tournaments(
         counted(already, "tournament", "tournaments")
     );
     let removed = counted(removed, "file", "files");
+    world.say(&format!(
+        "{} read.",
+        counted(reading.read, "tournament", "tournaments")
+    ));
     world.say(&format!("{written_count} written."));
     world.say(&format!("{already}."));
     world.say(&format!("{removed} removed."));
@@ -1049,7 +1231,7 @@ pub async fn run_export_tournaments(
         return Exit::Success;
     };
 
-    let to_commit = match to_commit(world, &folder, &wanted, &written).await {
+    let to_commit = match to_commit(world, &folder, wanted, &written).await {
         Ok(to_commit) => to_commit,
         Err(why) => return failing.failed("committing the folder", Some(&why)).await,
     };

@@ -126,10 +126,11 @@ use std::process::{Command, Stdio};
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicU32, Ordering};
 
-use accounts::Accounts;
+use accounts::{Accounts, TournamentSaid};
 use async_trait::async_trait;
 use croquetscores_application::failure::Failure;
 use croquetscores_application::mediator::Mediator;
+use croquetscores_application::operations::tournaments::update_tournament::UpdateTournament;
 use croquetscores_infrastructure::backup_cli::EmailToSend;
 use croquetscores_infrastructure::export_tournaments_cli::{
     ExportSettings, ExportWorld, GitEnded, run_export_tournaments,
@@ -203,6 +204,9 @@ struct Script {
     email_fails: bool,
     // The address the remote is said to have, where the scenario gives it one with a password in.
     remotes_address_holds: Option<String>,
+    // A change to send as the tournaments begin to be read: once the marks have been read and
+    // before anything of a tournament has, which the run says it is about to do.
+    change_while_reading: Mutex<Option<UpdateTournament>>,
 }
 
 // An address with a password in it, as a remote that is pushed to over HTTPS may have.
@@ -301,6 +305,23 @@ impl ExportWorld for Run<'_> {
     }
 
     fn say(&self, line: &str) {
+        if line.ends_with(" to read.") {
+            let change = self
+                .script
+                .change_while_reading
+                .lock()
+                .expect("the change")
+                .take();
+            if let Some(change) = change {
+                // Sent here, while the run waits on what it said, since nothing else of the run is
+                // the scenario's between the marks and the reading; the runtime has threads to
+                // spare, so waiting on it here holds none of them up.
+                tokio::task::block_in_place(|| {
+                    tokio::runtime::Handle::current().block_on(self.mediator.send(change))
+                })
+                .expect("The tournament was changed.");
+            }
+        }
         self.script
             .said
             .lock()
@@ -445,6 +466,55 @@ fn the_folder_has_the_file_containing(world: &mut Accounts, name: String, text: 
 #[given(expr = "writing a file fails")]
 fn writing_fails(world: &mut Accounts) {
     export_mut(world).script.write_fails = true;
+}
+
+#[given(expr = "writing a file works")]
+fn writing_works(world: &mut Accounts) {
+    let script = &mut export_mut(world).script;
+    script.write_fails = false;
+    script.write_fails_partway = false;
+}
+
+#[given(expr = "the file {string} is deleted")]
+fn the_file_is_deleted(world: &mut Accounts, name: String) {
+    std::fs::remove_file(export(world).folder().join(name)).expect("the file deleted");
+}
+
+#[given(expr = "the folder's record of what was exported is deleted")]
+fn the_record_is_deleted(world: &mut Accounts) {
+    let record = export(world)
+        .folder()
+        .join(".git")
+        .join("export-record.json");
+    std::fs::remove_file(record).expect("the record deleted");
+}
+
+// By the tournament's first manager, who created it, as a change made on the website would be.
+#[given(expr = "the tournament is renamed {string} while it is being read")]
+async fn renamed_while_read(world: &mut Accounts, name: String) {
+    let tournament = world.the_tournament().await;
+    let changed = TournamentSaid {
+        name: Some(name),
+        ..TournamentSaid::default()
+    };
+    let request = world.update_of(&tournament, &changed, false);
+    let manager = tournament
+        .managers()
+        .first()
+        .cloned()
+        .expect("a tournament has a manager");
+    let change = UpdateTournament::new(
+        manager.value(),
+        tournament.id().value(),
+        request,
+        Some(world.moment()),
+    )
+    .expect("an update");
+    *export(world)
+        .script
+        .change_while_reading
+        .lock()
+        .expect("the change") = Some(change);
 }
 
 #[given(expr = "writing a file fails partway")]
@@ -649,6 +719,21 @@ fn says_the_line(world: &Accounts, line: &str) {
     let made = export(world);
     let said = made.script.said.lock().expect("what was said");
     assert!(said.iter().any(|each| each == line), "It said: {said:?}");
+}
+
+#[then(expr = "the export script says {string}")]
+fn says_the_words(world: &mut Accounts, line: String) {
+    says_the_line(world, &line);
+}
+
+#[then(expr = "the export script says {int} tournament was read")]
+fn says_one_read(world: &mut Accounts, count: u32) {
+    says_the_line(world, &format!("{count} tournament was read."));
+}
+
+#[then(expr = "the export script says {int} tournaments were read")]
+fn says_read(world: &mut Accounts, count: u32) {
+    says_the_line(world, &format!("{count} tournaments were read."));
 }
 
 #[then(expr = "the export script says {int} tournament was written")]

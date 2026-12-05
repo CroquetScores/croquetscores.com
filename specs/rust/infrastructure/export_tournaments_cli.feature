@@ -195,11 +195,12 @@ Feature: Exporting the tournaments of croquet and gateball to a folder of files
   refused. A competition that is archived is left out, as the pages leave it
   out. The folder is pulled from its remote before anything is written, and
   what the run changed is committed and pushed after. A failure is emailed to
-  the administrator. A test run writes the files and calls no Git command.
-  `--all` is a flag it does not know. The rest of what is said above comes
-  with the rules that ask for it, as the TypeScript site's feature has them.
-  The email's words being escaped, the remote's host left out of it, and a
-  test run told it is one before the folder or failing, are scenarios the
+  the administrator. A test run writes the files and calls no Git command. A
+  run reads only the tournaments that have changed since the last run exported
+  them, unless it is told `--all`. The rest of what is said above comes with
+  the rules that ask for it, as the TypeScript site's feature has them. The
+  email's words being escaped, the remote's host left out of it, and a test
+  run told it is one before the folder or failing, are scenarios the
   TypeScript site's feature does not have.
 
   A scenario's tournament is created on the website its request came to,
@@ -1539,3 +1540,104 @@ Feature: Exporting the tournaments of croquet and gateball to a folder of files
       Given writing a file fails
       When the export script is run with "--folder export --test"
       Then an email was sent to "administrator@example.com"
+
+  Rule: Only a tournament that has changed since the last export is read
+
+    Scenario: The first run reads every tournament
+      When the export script is run with "--folder export"
+      Then the export script says 1 tournament was read
+
+    Scenario: The export script says how many tournaments are public and how many it will read
+      When the export script is run with "--folder export"
+      Then the export script says "1 tournament is public, and 1 to read."
+
+    Scenario: A tournament that has not changed is not read again
+      Given the export script has been run with "--folder export"
+      When the export script is run with "--folder export"
+      Then the export script says 0 tournaments were read
+
+    Scenario: A game that was added is read again
+      Given the export script has been run with "--folder export"
+      And "Sam Someone" has beaten "Alex Another" 26 to 17 in the competition
+      When the export script is run with "--folder export"
+      Then the export script says 1 tournament was read
+
+    Scenario: A game that was added is in the file
+      Given the export script has been run with "--folder export"
+      And "Sam Someone" has beaten "Alex Another" 26 to 17 in the competition
+      When the export script is run with "--folder export"
+      And the file "2026/ac/spring-open.json" is read
+      Then "Block A" has 1 game
+
+    Scenario: A change to the tournament itself is read again
+      Given the export script has been run with "--folder export"
+      And the tournament has been renamed "Spring Classic"
+      When the export script is run with "--folder export"
+      And the file "2026/ac/spring-open.json" is read
+      Then the file says the tournament's name is "Spring Classic"
+
+    Scenario: Only the tournament that changed is read
+      Given "organiser@example.com" has created the tournament "Autumn Open"
+      And the export script has been run with "--folder export"
+      And the tournament has been renamed "Autumn Classic"
+      When the export script is run with "--folder export"
+      Then the export script says 1 tournament was read
+
+    Scenario: A tournament that was not read is still counted as it should be
+      Given "organiser@example.com" has created the tournament "Autumn Open"
+      And the export script has been run with "--folder export"
+      And the tournament has been renamed "Autumn Classic"
+      When the export script is run with "--folder export"
+      Then the export script says 1 tournament was already as it should be
+
+    Scenario: A file that is not there is read again
+      Given the export script has been run with "--folder export"
+      And the file "2026/ac/spring-open.json" is deleted
+      When the export script is run with "--folder export"
+      Then the folder has the file "2026/ac/spring-open.json"
+
+    Scenario: A tournament that moved is read again
+      Given the export script has been run with "--folder export"
+      And the tournament has been moved to the sport "gc"
+      When the export script is run with "--folder export"
+      Then the folder has the file "2026/gc/spring-open.json"
+
+    Scenario: Every tournament is read when it is asked
+      Given the export script has been run with "--folder export"
+      When the export script is run with "--folder export --all"
+      Then the export script says 1 tournament was read
+
+    Scenario: A run that stopped part way has recorded nothing
+      Given writing a file fails
+      And the export script has been run with "--folder export"
+      And writing a file works
+      When the export script is run with "--folder export"
+      Then the export script says 1 tournament was read
+
+    Scenario: A test run records nothing
+      Given the export script has been run with "--folder export --test"
+      When the export script is run with "--folder export"
+      Then the export script says 1 tournament was read
+
+    Scenario: A folder that has its record taken away is read whole
+      Given the export script has been run with "--folder export"
+      And the folder's record of what was exported is deleted
+      When the export script is run with "--folder export"
+      Then the export script says 1 tournament was read
+
+    Scenario: A change made while the tournaments are being read is read next time
+      Given the tournament is renamed "Spring Classic" while it is being read
+      And the export script has been run with "--folder export"
+      When the export script is run with "--folder export"
+      Then the export script says 1 tournament was read
+
+    Scenario: A change made while the tournaments are being read is in the file next time
+      Given the tournament is renamed "Spring Classic" while it is being read
+      And the export script has been run with "--folder export"
+      When the export script is run with "--folder export"
+      And the file "2026/ac/spring-open.json" is read
+      Then the file says the tournament's name is "Spring Classic"
+
+    Scenario: The record is not committed
+      When the export script is run with "--folder export"
+      Then the folder's last commit does not have the file ".git/export-record.json"

@@ -3,15 +3,15 @@
 //! It keeps nothing of its own: the tournaments are held once for every list of them
 //! (`tournaments`), and are put together when asked. The administrator's list of tournaments in
 //! unlisted countries, the years of a website, the tournaments starting in some days, those at
-//! some addresses, those about to start and those played lately are asked here so far; the rest
-//! come with their own.
+//! some addresses, those about to start and those played lately, and a mark of each that says
+//! whether it has changed, are asked here so far; the rest come with their own.
 
 use std::sync::Arc;
 
 use async_trait::async_trait;
 use croquetscores_application::failure::Failure;
 use croquetscores_application::operations::tournaments::tournaments_of_website::{
-    TournamentOfWebsite, TournamentsByWebsite as Asked,
+    TournamentFingerprint, TournamentOfWebsite, TournamentsByWebsite as Asked,
 };
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::tournaments::value_objects::sport::Sport;
@@ -267,5 +267,44 @@ impl Asked for TournamentsByWebsite {
         .bind(sport.map(Sport::code))
         .fetch_all(self.unit_of_work.connection()?.get())
         .await?)
+    }
+
+    // The newest version kept of the tournament and of each of its competitions, all made into one,
+    // so that anything kept of any of them changes the mark; read from the events themselves and
+    // not from a moment, so that something kept late, or at the same moment as another, still
+    // changes it.
+    async fn fingerprints_of(
+        &self,
+        website: Website,
+    ) -> Result<Vec<TournamentFingerprint>, Failure> {
+        let rows: Vec<(String, String)> = sqlx::query_as(
+            "with streams as (
+               select t.tournament_id, t.tournament_id as stream_id
+                 from tournaments t
+                where t.website = $1 and not t.archived
+               union all
+               select c.tournament_id, c.competition_id
+                 from competitions c
+                 join tournaments t on t.tournament_id = c.tournament_id
+                where t.website = $1 and not t.archived
+             )
+             select s.tournament_id,
+                    md5(string_agg(s.stream_id || ':' || coalesce(v.version, 0),
+                                   ',' order by s.stream_id)) as fingerprint
+               from streams s
+               left join lateral (
+                 select max(e.version) as version from events e
+                  where e.stream_id = s.stream_id
+               ) v on true
+              group by s.tournament_id
+              order by s.tournament_id",
+        )
+        .bind(website.host())
+        .fetch_all(self.unit_of_work.connection()?.get())
+        .await?;
+        Ok(rows
+            .into_iter()
+            .map(|(id, fingerprint)| TournamentFingerprint { id, fingerprint })
+            .collect())
     }
 }
