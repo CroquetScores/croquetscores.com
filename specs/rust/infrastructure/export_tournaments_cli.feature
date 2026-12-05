@@ -195,8 +195,8 @@ Feature: Exporting the tournaments of croquet and gateball to a folder of files
   refused. A competition that is archived is left out, as the pages leave it
   out. The folder is pulled from its remote before anything is written,
   and what the run changed is committed and pushed after. A failure is
-  emailed to the administrator. `--test` and `--all` are flags it does not
-  know. The rest of what is said above comes with the rules that ask for it,
+  emailed to the administrator. A test run writes the files and calls no Git
+  command. `--all` is a flag it does not know. The rest of what is said above comes with the rules that ask for it,
   as the TypeScript site's feature has them. The email's words being escaped,
   and the remote's host left out of it, are scenarios the TypeScript site's
   feature does not have.
@@ -1477,3 +1477,55 @@ Feature: Exporting the tournaments of croquet and gateball to a folder of files
       When the export script is run with "--folder export"
       And the file "2026/ac/spring-open.json" is read
       Then the file does not name the competition "Block A"
+
+  Rule: A test run calls no Git command
+
+    Scenario: A test run writes the files
+      When the export script is run with "--folder export --test"
+      Then the folder has the file "2026/ac/spring-open.json"
+
+    Scenario: A test run calls no Git command
+      When the export script is run with "--folder export --test"
+      Then no Git command was run
+
+    Scenario: A test run makes no commit
+      When the export script is run with "--folder export --test"
+      Then the folder has no commits
+
+    Scenario: A test run pushes nothing
+      When the export script is run with "--folder export --test"
+      Then the remote has no commits
+
+    Scenario: A test run needs no repository
+      Given the folder for the export is not a Git repository
+      When the export script is run with "--folder export --test"
+      Then the folder has the file "2026/ac/spring-open.json"
+
+    Scenario: A test run needs no remote
+      Given the folder has no remote
+      When the export script is run with "--folder export --test"
+      Then the export script exits with success
+
+    Scenario: A test run removes the file of a tournament that is no longer public
+      Given the export script has been run with "--folder export --test"
+      And "organiser@example.com" has archived the tournament "Spring Open"
+      When the export script is run with "--folder export --test"
+      Then the folder does not have the file "2026/ac/spring-open.json"
+
+    Scenario: A test run says it was a test
+      When the export script is run with "--folder export --test"
+      Then the export script says it was a test run
+
+    Scenario: A test run says how many it wrote
+      When the export script is run with "--folder export --test"
+      Then the export script says 1 tournament was written
+
+    Scenario: A test run of a folder that is not there is refused
+      Given the folder for the export is not there
+      When the export script is run with "--folder export --test"
+      Then the export script exits with failure
+
+    Scenario: A test run that fails is emailed
+      Given writing a file fails
+      When the export script is run with "--folder export --test"
+      Then an email was sent to "administrator@example.com"

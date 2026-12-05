@@ -7,9 +7,9 @@
 //! the file of a tournament no longer public is removed; then it says how many it wrote, left as
 //! they were and removed. The folder is pulled from its remote, only forward, before anything is
 //! written, and what the run changed is committed and pushed after. A failure is emailed to the
-//! administrator. Each of the following is still to come, with the rule of the feature that asks
-//! for it: the teams of a tournament played by teams and its tests; refusing two tournaments at one
-//! address; and `--test` and `--all`.
+//! administrator. `--test` writes the files and calls no Git command. Each of the following is
+//! still to come, with the rule of the feature that asks for it: the teams of a tournament played
+//! by teams and its tests; refusing two tournaments at one address; and `--all`.
 
 use std::path::{Path, PathBuf};
 
@@ -738,19 +738,26 @@ async fn commit(
     Ok(every.len())
 }
 
-const USAGE: &str = "Usage: export:tournaments --folder <folder>";
+const USAGE: &str = "Usage: export:tournaments --folder <folder> [--test]";
 
-// What the command line said: the folder, or what was wrong with what it said.
+// What the command line said: the folder and whether Git is left alone, so that the files are
+// written and no more; or what was wrong with what it said.
 enum Told<'a> {
-    Folder(&'a str),
+    Folder { folder: &'a str, test: bool },
     NoFolder,
     Mistake(String),
 }
 
 fn told_by(args: &[String]) -> Told<'_> {
     let mut folder = None;
+    let mut test = false;
     let mut at = 0;
     while let Some(arg) = args.get(at) {
+        if arg == "--test" {
+            test = true;
+            at += 1;
+            continue;
+        }
         if arg != "--folder" {
             return Told::Mistake(format!("{arg} is not known."));
         }
@@ -760,7 +767,7 @@ fn told_by(args: &[String]) -> Told<'_> {
         }
         at += 2;
     }
-    folder.map_or(Told::NoFolder, Told::Folder)
+    folder.map_or(Told::NoFolder, |folder| Told::Folder { folder, test })
 }
 
 // What stands in for an address Git said in a failure, whether it was the remote's or not.
@@ -904,14 +911,15 @@ impl Failing<'_> {
 /// folder from its remote, only forward; then writes each public tournament of the websites
 /// exported to a file of the folder where it has changed, and removes the file of each that is no
 /// longer public; then says how many it wrote, left as they were and removed; and commits what it
-/// changed, and pushes it. A failure is said, and emailed to the administrator, but not a mistake
-/// in what the script is told, which is said only to whoever typed it.
+/// changed, and pushes it. With `--test` it does all of that but what asks Git, and says it was a
+/// test. A failure is said, and emailed to the administrator, but not a mistake in what the script
+/// is told, which is said only to whoever typed it.
 pub async fn run_export_tournaments(
     args: &[String],
     settings: &ExportSettings,
     world: &dyn ExportWorld,
 ) -> Exit {
-    let folder = match told_by(args) {
+    let (folder, test) = match told_by(args) {
         Told::Mistake(mistake) => {
             world.say(&mistake);
             world.say(USAGE);
@@ -922,7 +930,7 @@ pub async fn run_export_tournaments(
             world.say(USAGE);
             return Exit::Failure;
         }
-        Told::Folder(folder) => settings.working_folder.join(folder),
+        Told::Folder { folder, test } => (settings.working_folder.join(folder), test),
     };
     let mut failing = Failing {
         world,
@@ -935,52 +943,61 @@ pub async fn run_export_tournaments(
     if !folder.is_dir() {
         return failing.failed("that the folder is not there", None).await;
     }
-    if !folder.join(".git").exists() {
-        return failing
-            .failed("that the folder is not a Git repository", None)
-            .await;
-    }
-    let remotes = match world.git(&folder, &["remote"], None).await {
-        Ok(remotes) => remotes,
-        Err(failure) => {
+    // Said once and in one place what a test leaves alone: every call of Git, which is the
+    // repository, its remote, the pull, and the staging, the commit and the push, so that the files
+    // can be looked at without publishing them.
+    let mut published = None;
+    if !test {
+        if !folder.join(".git").exists() {
             return failing
-                .failed(
-                    "asking the folder for its remote",
-                    Some(&failure.to_string()),
-                )
+                .failed("that the folder is not a Git repository", None)
                 .await;
         }
-    };
-    let names: Vec<&str> = remotes
-        .said
-        .lines()
-        .map(str::trim)
-        .filter(|line| !line.is_empty())
-        .collect();
-    // Origin where there is one, since that is what Git calls the remote a folder was cloned from
-    // and pushes to unless told otherwise; Git lists the others by name, not by which matters.
-    let remote = match names
-        .iter()
-        .find(|name| **name == "origin")
-        .or(names.first())
-    {
-        Some(remote) if remotes.code == 0 => (*remote).to_owned(),
-        _ => return failing.failed("that the folder has no remote", None).await,
-    };
-    // Where Git cannot say it, a failure is hidden by what an address looks like instead.
-    failing.remote_address = world
-        .git(&folder, &["remote", "get-url", &remote], None)
-        .await
-        .ok()
-        .filter(|address| address.code == 0)
-        .map(|address| address.said.trim().to_owned());
+        let remotes = match world.git(&folder, &["remote"], None).await {
+            Ok(remotes) => remotes,
+            Err(failure) => {
+                return failing
+                    .failed(
+                        "asking the folder for its remote",
+                        Some(&failure.to_string()),
+                    )
+                    .await;
+            }
+        };
+        let names: Vec<&str> = remotes
+            .said
+            .lines()
+            .map(str::trim)
+            .filter(|line| !line.is_empty())
+            .collect();
+        // Origin where there is one, since that is what Git calls the remote a folder was cloned
+        // from and pushes to unless told otherwise; Git lists the others by name, not by which
+        // matters.
+        let remote = match names
+            .iter()
+            .find(|name| **name == "origin")
+            .or(names.first())
+        {
+            Some(remote) if remotes.code == 0 => (*remote).to_owned(),
+            _ => return failing.failed("that the folder has no remote", None).await,
+        };
+        // Where Git cannot say it, a failure is hidden by what an address looks like instead.
+        failing.remote_address = world
+            .git(&folder, &["remote", "get-url", &remote], None)
+            .await
+            .ok()
+            .filter(|address| address.code == 0)
+            .map(|address| address.said.trim().to_owned());
 
-    // Pulled before anything is written, so that what is written is laid over what is published;
-    // and only forward, since a merge made with nobody looking is somebody's files quietly changed.
-    let pulled = match pull(world, &folder, &remote).await {
-        Ok(pulled) => pulled,
-        Err(why) => return failing.failed("pulling the folder", Some(&why)).await,
-    };
+        // Pulled before anything is written, so that what is written is laid over what is
+        // published; and only forward, since a merge made with nobody looking is somebody's files
+        // quietly changed.
+        let pulled = match pull(world, &folder, &remote).await {
+            Ok(pulled) => pulled,
+            Err(why) => return failing.failed("pulling the folder", Some(&why)).await,
+        };
+        published = Some((remote, pulled));
+    }
 
     // Read before anything is written, so that a tournament that cannot be read fails the run with
     // nothing changed.
@@ -1026,6 +1043,10 @@ pub async fn run_export_tournaments(
     world.say(&format!("{written_count} written."));
     world.say(&format!("{already}."));
     world.say(&format!("{removed} removed."));
+    let Some((remote, pulled)) = published else {
+        world.say("This was a test run: no Git command was run.");
+        return Exit::Success;
+    };
 
     let to_commit = match to_commit(world, &folder, &wanted, &written).await {
         Ok(to_commit) => to_commit,

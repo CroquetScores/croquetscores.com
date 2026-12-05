@@ -732,6 +732,21 @@ fn says_no_remote(world: &mut Accounts) {
     says(world, "the folder has no remote");
 }
 
+#[then(expr = "the export script says it was a test run")]
+fn says_it_was_a_test(world: &mut Accounts) {
+    says_the_line(world, "This was a test run: no Git command was run.");
+}
+
+#[then(expr = "no Git command was run")]
+fn no_git_command_was_run(world: &mut Accounts) {
+    let happened = export(world).script.happened.lock().expect("what happened");
+    let ran: Vec<&Happened> = happened
+        .iter()
+        .filter(|each| matches!(each, Happened::Git(_)))
+        .collect();
+    assert!(ran.is_empty(), "Git was run: {ran:?}");
+}
+
 #[then(expr = "the export script says the administrator could not be told")]
 fn says_not_told(world: &mut Accounts) {
     says(world, "The administrator could not be told");
