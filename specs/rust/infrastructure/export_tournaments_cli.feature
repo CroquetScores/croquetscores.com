@@ -940,7 +940,7 @@ Feature: Exporting the tournaments of croquet and gateball to a folder of files
 
     Scenario: A note is not exported
       Given the manager note is to say "Bring a hat"
-      And "organiser@example.com" has added the manager note "Hats" to "Spring Open"
+      And "organiser@example.com" has added the manager note "Bring a hat" to "Spring Open"
       When the export script is run with "--folder export"
       Then the file "2026/ac/spring-open.json" does not contain "Bring a hat"
 
