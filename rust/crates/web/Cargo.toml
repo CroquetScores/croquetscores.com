@@ -120,6 +120,11 @@ name = "trusted_proxy"
 path = "../../../specs/rust/web-units/trusted_proxy.steps.rs"
 harness = false
 
+[[test]]
+name = "welsh"
+path = "../../../specs/rust/web-units/languages/welsh.steps.rs"
+harness = false
+
 [lints]
 workspace = true
 
