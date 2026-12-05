@@ -1,8 +1,8 @@
 // The steps of export_tournaments_cli.feature: the export script, run as its own function over a
 // folder of the scenario's own, which is a Git repository with a remote that is a repository on
 // the same machine. Git is the computer's own, run for real, since what the script asks of it is
-// what the scenarios are about; the screen is the scenario's, so that what was said is read, and a
-// file is written as the computer writes one. The tournaments are the application's over Postgres, stood up by
+// what the scenarios are about; the screen is the scenario's, so that what was said is read. The
+// tournaments are the application's over Postgres, stood up by
 // infrastructure/support/postgres_accounts.rs behind the application's steps in
 // application/support/, as the features of the public pages have them, since the script reads
 // what those pages read. Not a harness of cargo's: cucumber reads the feature and calls them, and
@@ -188,10 +188,6 @@ impl ExportWorld for Run<'_> {
 
     fn mediator(&self) -> &Mediator {
         self.mediator
-    }
-
-    async fn write(&self, path: &Path, text: &str) -> std::io::Result<()> {
-        std::fs::write(path, text)
     }
 
     fn say(&self, line: &str) {
@@ -435,6 +431,17 @@ fn the_file_is_json(world: &mut Accounts, name: String) {
     let text = text_of(world, &name);
     serde_json::from_str::<serde_json::Value>(&text)
         .unwrap_or_else(|failure| panic!("{name}: {failure}"));
+}
+
+// The whole of the file, to the letter, since a folder is the same whichever site wrote it: the
+// names in their order, two spaces a step in, and a new line at its end. The id is the site's own
+// and new each scenario, so the text given says "the id" where it goes.
+#[then(expr = "the file {string} is, with the id the site keeps {string} by:")]
+fn the_file_is(world: &mut Accounts, name: String, called: String, step: &cucumber::gherkin::Step) {
+    let given = step.docstring.as_ref().expect("the text of the file");
+    let id = world.tournament_named(&called);
+    let expected = format!("{}\n", given.trim().replace("the id", id.value()));
+    assert_eq!(text_of(world, &name), expected);
 }
 
 // What the file last read says under `name`.

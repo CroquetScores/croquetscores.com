@@ -2,9 +2,11 @@
 //! is a Git repository of its own (export_tournaments_cli.feature).
 //!
 //! So far it checks what it is told and the folder it is given, and writes a file for each public
-//! tournament of the two websites, at its address, saying what the tournament is. Who played and
-//! what was played, publishing the files, emailing the administrator of a failure, and `--test`
-//! and `--all` come with the rules of the feature that ask for them.
+//! tournament of the two websites, at its address, saying what the tournament is. Each of these
+//! comes with the rule of the feature that asks for it: who played and what was played; leaving a
+//! file that has not changed alone, removing one whose tournament is no longer public, and a file
+//! being whole or not there; refusing two tournaments at one address; saying what was done;
+//! publishing the files; emailing the administrator of a failure; and `--test` and `--all`.
 
 use std::path::{Path, PathBuf};
 
@@ -61,23 +63,17 @@ pub trait ExportWorld: Send + Sync {
     ) -> std::io::Result<GitEnded>;
 
     /// The application, which is asked what the public pages ask, so that a file says what a
-    /// reader of those pages can see and no more.
+    /// reader of those pages can see and no more. Only queries are asked of it.
     fn mediator(&self) -> &Mediator;
-
-    /// Writes `text` to `path`, which is a name of the file's own.
-    ///
-    /// # Errors
-    ///
-    /// Where it cannot.
-    async fn write(&self, path: &Path, text: &str) -> std::io::Result<()>;
 
     fn say(&self, line: &str);
 }
 
 // What a file says, in the order it says it: a file is laid out the same way each run, with the
 // same things in the same order, so that it changes only where what it says has changed. Written
-// out here, since the JSON the rest of the site makes puts the names of an object in the order of
-// the alphabet.
+// out here and not by a library, since the JSON values this crate makes elsewhere put an object's
+// names in the order of the alphabet, and the way round that is a dependency the crate does not
+// otherwise need.
 enum Said {
     Nothing,
     Flag(bool),
@@ -92,14 +88,13 @@ impl Said {
     }
 
     // Two spaces for each step in, and a line to each thing, as the TypeScript site writes it, so
-    // that a folder either has written is the same folder.
+    // that a folder written by either site is the same, byte for byte.
     fn written(&self, depth: usize, into: &mut String) {
         match self {
             Self::Nothing => into.push_str("null"),
             Self::Flag(flag) => into.push_str(if *flag { "true" } else { "false" }),
             Self::Number(number) => into.push_str(&number.to_string()),
             Self::Text(text) => into.push_str(&serde_json::Value::from(text.as_str()).to_string()),
-            Self::Thing(said) if said.is_empty() => into.push_str("{}"),
             Self::Thing(said) => {
                 into.push('{');
                 for (at, (name, each)) in said.iter().enumerate() {
@@ -116,7 +111,8 @@ impl Said {
     }
 }
 
-// What the file of the tournament `listed` says.
+// The name is the listing's for now, which is the tournament's own; it is read with the players,
+// as the TypeScript site reads it, once the file says who played.
 fn file_of(listed: &TournamentOfWebsite) -> String {
     let said = Said::Thing(vec![
         ("layout", Said::Number(LAYOUT)),
@@ -163,23 +159,13 @@ async fn files_wanted(world: &dyn ExportWorld) -> Result<Vec<(String, String)>, 
     Ok(wanted)
 }
 
-// A name of its own until it is whole, so that the folder never holds half a file under the name
-// of a whole one.
-async fn write_whole(world: &dyn ExportWorld, path: &Path, text: &str) -> std::io::Result<()> {
+// Written straight to its name for now: a name of its own until the file is whole comes with the
+// rule that asks for it.
+fn write_file(path: &Path, text: &str) -> std::io::Result<()> {
     if let Some(folder) = path.parent() {
         std::fs::create_dir_all(folder)?;
     }
-    let mut partial = path.as_os_str().to_owned();
-    partial.push(".partial");
-    let partial = PathBuf::from(partial);
-    let written = match world.write(&partial, text).await {
-        Ok(()) => std::fs::rename(&partial, path),
-        Err(failure) => Err(failure),
-    };
-    if written.is_err() {
-        let _ = std::fs::remove_file(&partial);
-    }
-    written
+    std::fs::write(path, text)
 }
 
 const USAGE: &str = "Usage: export:tournaments --folder <folder>";
@@ -272,7 +258,7 @@ pub async fn run_export_tournaments(
         }
     };
     for (name, text) in &wanted {
-        if let Err(failure) = write_whole(world, &folder.join(name), text).await {
+        if let Err(failure) = write_file(&folder.join(name), text) {
             return failed(world, "writing a file", Some(&failure.to_string()));
         }
     }

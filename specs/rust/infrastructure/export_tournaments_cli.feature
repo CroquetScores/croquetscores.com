@@ -187,14 +187,18 @@ Feature: Exporting the tournaments of croquet and gateball to a folder of files
   it has so far: it checks what it is told and the folder it is given, says
   where they are wrong, and writes each public tournament of the two websites
   to a file at its address that says what the tournament is. A file does not
-  yet say who played or what was played, and is written every run whether or
-  not it has changed. Nothing is pulled, committed or pushed, nobody is
-  emailed, `--test` and `--all` are flags it does not know, and the scenarios
-  have a mail sender that is not asked. The rest of what is said above comes
-  with the rules that ask for it, as the TypeScript site's feature has them.
+  yet say who played or what was played. It is written every run whether or
+  not it has changed, straight to its name, and one whose tournament is no
+  longer public is not removed. Two tournaments at one address are not
+  refused, and the run does not say what it did. Nothing is pulled, committed
+  or pushed, the administrator is named and nobody is asked to send to them,
+  and `--test` and `--all` are flags it does not know. The rest of what is
+  said above comes with the rules that ask for it, as the TypeScript site's
+  feature has them.
 
   A scenario's tournament is created on the website its request came to,
-  which is "croquetscores.com" where it says no other.
+  which is "croquetscores.com" where it says no other, and is played in the
+  region "vic" of the country "au" where it says no other.
 
   Where a scenario says nothing else, the tournament "Spring Open" is for the
   sport "ac" and starts and finishes on 3 October 2026, and has a block
@@ -375,20 +379,20 @@ Feature: Exporting the tournaments of croquet and gateball to a folder of files
       Then the file says the last day is "2026-10-03"
 
     Scenario: The file says where it was played
-      Given the tournament is to be played in the country "au"
-      And the tournament is to be played in the region "vic"
+      Given the tournament is to be played in the country "nz"
+      And the tournament is to be played in the region "can"
       And "organiser@example.com" has created the tournament "Autumn Open"
       When the export script is run with "--folder export"
       And the file "2026/ac/autumn-open.json" is read
-      Then the file says the country is "au"
+      Then the file says the country is "nz"
 
     Scenario: The file says the region
-      Given the tournament is to be played in the country "au"
-      And the tournament is to be played in the region "vic"
+      Given the tournament is to be played in the country "nz"
+      And the tournament is to be played in the region "can"
       And "organiser@example.com" has created the tournament "Autumn Open"
       When the export script is run with "--folder export"
       And the file "2026/ac/autumn-open.json" is read
-      Then the file says the region is "vic"
+      Then the file says the region is "can"
 
     Scenario: The file says which version of the layout it is
       When the export script is run with "--folder export"
@@ -433,6 +437,24 @@ Feature: Exporting the tournaments of croquet and gateball to a folder of files
       When the export script is run with "--folder export"
       And the file "2026/ac/spring-open.json" is read
       Then the file says the tournament is not international
+
+    Scenario: The file is laid out as the TypeScript site lays it out
+      When the export script is run with "--folder export"
+      Then the file "2026/ac/spring-open.json" is, with the id the site keeps "Spring Open" by:
+        """
+        {
+          "layout": 2,
+          "tournamentId": "the id",
+          "name": "Spring Open",
+          "sport": "ac",
+          "firstDay": "2026-10-03",
+          "lastDay": "2026-10-03",
+          "country": "au",
+          "region": "vic",
+          "national": false,
+          "international": false
+        }
+        """
 
     Scenario: The file is JSON
       When the export script is run with "--folder export"
