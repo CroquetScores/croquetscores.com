@@ -28,7 +28,7 @@ This document specifies the **setup**. It does not specify behaviour: behaviour 
 **Two decisions confirmed, and recorded here so they are not reopened by accident:**
 
 1. "Static pages for the public side" means _not a SPA_: HTML rendered on the server, cacheable and indexable, rather than a build-time export of files to a CDN. Should an export ever be wanted, only `src/web/public/` changes how it delivers; the page modules stay as they are.
-2. HTTP itself is not rolled. Fastify handles parsing, routing and cookies. Rolling a mediator is a modelling decision about this application; rolling an HTTP stack is not, and it buys nothing. Fastify is confined to `src/web/`.
+2. HTTP itself is not rolled. Fastify handles parsing, routing and cookies. Rolling a mediator is a modelling decision about this application; rolling an HTTP stack is not, and it buys nothing. Fastify is confined to `src/web/`. The Rust port's framework is axum, confined in the same way to `rust/crates/web`: no other crate depends on it. The port already runs on tokio (sqlx, reqwest), and axum is tokio's own framework, so there is no second runtime; what the TypeScript site does with a Fastify hook is a tower layer over the router, which can be specified alone; and a router is driven in process with `tower::ServiceExt::oneshot`, as the TypeScript specs drive Fastify with `inject`, so no socket is opened. actix-web brings a runtime of its own, Rocket shapes the code with its macros, and the smaller frameworks have smaller communities. Had it gone another way, only the web crate would change.
 
 ---
 

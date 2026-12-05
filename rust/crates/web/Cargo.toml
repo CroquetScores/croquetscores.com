@@ -116,6 +116,11 @@ path = "../../../specs/rust/web-units/search_engines.steps.rs"
 harness = false
 
 [[test]]
+name = "security_headers"
+path = "../../../specs/rust/web-units/security_headers.steps.rs"
+harness = false
+
+[[test]]
 name = "spanish"
 path = "../../../specs/rust/web-units/languages/spanish.steps.rs"
 harness = false
@@ -154,6 +159,12 @@ workspace = true
 # For what the application asks of the web tier that it answers by waiting, as the pages of
 # the built help are listed.
 async-trait = "0.1"
+# The web framework, confined to this crate as Fastify is to src/web/ (SETUP.md section 1). What
+# the TypeScript site does with a Fastify hook is a layer over the router here
+# (security_headers.rs). Only the router and its middleware are asked for: the server that
+# listens on a socket, the extractors of forms and queries and the rest come with the items that
+# use them.
+axum = { version = "0.8", default-features = false }
 croquetscores-application = { path = "../application" }
 croquetscores-domain = { path = "../domain" }
 # The reader of Markdown, which the help is written in (help_pages.rs). It hands a page over as
@@ -200,3 +211,6 @@ cucumber = "0.23.0"
 futures = "0.3.34"
 # For what a catalogue's entry fills in, which the steps the languages share find in its words.
 regex = "1"
+# What drives a router in process, as `inject` drives Fastify in the TypeScript specs, so that
+# no socket is opened (security_headers.steps.rs).
+tower = { version = "0.5", default-features = false, features = ["util"] }
