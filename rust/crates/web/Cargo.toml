@@ -56,6 +56,11 @@ path = "../../../specs/rust/web-units/languages/egyptian.steps.rs"
 harness = false
 
 [[test]]
+name = "database_outage"
+path = "../../../specs/rust/web-units/database_outage.steps.rs"
+harness = false
+
+[[test]]
 name = "email_queue_sending"
 path = "../../../specs/rust/web-units/email_queue_sending.steps.rs"
 harness = false
@@ -105,9 +110,23 @@ name = "languages"
 path = "../../../specs/rust/web-units/languages.steps.rs"
 harness = false
 
+# The layout, with the account menu, the text size script and the offer to install the site,
+# which are drawn only as parts of it.
+[[test]]
+name = "layout"
+path = "../../../specs/rust/web-units/layout.steps.rs"
+harness = false
+
 [[test]]
 name = "latvian"
 path = "../../../specs/rust/web-units/languages/latvian.steps.rs"
+harness = false
+
+# Apart from the layout, since what writers write in Markdown is drawn for more than the
+# layout's subtitle: a commentary's comments are drawn the same way.
+[[test]]
+name = "markdown"
+path = "../../../specs/rust/web-units/markdown.steps.rs"
 harness = false
 
 [[test]]
@@ -230,8 +249,15 @@ jiff = { version = "0.2", default-features = false, features = ["std", "tz-syste
 # are left only in what no page is written with, such as words struck through being written as
 # `del` where markdown-it writes `s`, which a browser shows alike, or a picture's description
 # being searched by its words without the asterisks of its emphasis. Only the writer of HTML is
-# asked for, and not the command line that comes with it by default.
+# asked for, and not the command line that comes with it by default. What it reads as
+# markdown-it does is in markdown.rs, which the help and what writers write share, and a
+# tournament's subtitle is drawn by it too.
 pulldown-cmark = { version = "0.13.6", default-features = false, features = ["html"] }
+# The escaping pulldown-cmark's writer writes a link's address and title with, which it does not
+# hand on: a link drawn from what a writer wrote is marked as one the site does not vouch for,
+# which the writer has no way to add, so it is written out by markdown.rs with the same escaping.
+# Already in the workspace, by way of pulldown-cmark.
+pulldown-cmark-escape = "0.11"
 # The reader of JSON, which the build of the help writes each page as.
 serde_json = "1"
 # What a question to the help is composed into before it is cut into words (help_synonyms.rs), so
@@ -250,8 +276,10 @@ sha2 = "0.11"
 sqlx = { version = "0.9", default-features = false, features = ["postgres"] }
 # What a file the site serves is read from disk with (assets.rs) without holding up the thread
 # that other requests are answered on. The runtime axum stands on, and already in the workspace.
-# Its time, its tasks and what one tells another are what the email queue's rounds are counted,
-# run beside the site and stopped with (email_queue_sending.rs).
+# Its tasks, too, for an email to the administrator that is sent while the reader is answered,
+# and what counts those still being sent for whatever waits on them (database_outage.rs). Its time,
+# and its choosing between what comes first, are what the email queue's rounds are counted and
+# stopped with (email_queue_sending.rs).
 tokio = { version = "1", features = ["fs", "macros", "rt", "sync", "time"] }
 # The server's logger, which the infrastructure writes to: what is written when a round of the
 # email queue fails. Only the macros a line is logged with.
@@ -263,6 +291,10 @@ url = "2"
 [dev-dependencies]
 cucumber = "0.23.0"
 futures = "0.3.34"
+# For what a page drawn in the shell holds, which the steps of layout.feature and markdown.feature
+# find in it by the markup's own structure, as a browser would, rather than by matching the text
+# of the markup, which would hold the steps to where a space or an attribute falls.
+scraper = "0.29"
 # For what a catalogue's entry fills in, which the steps the languages share find in its words.
 regex = "1"
 # What drives a router in process, as `inject` drives Fastify in the TypeScript specs, so that
@@ -270,6 +302,8 @@ regex = "1"
 tower = { version = "0.5", default-features = false, features = ["util"] }
 # The runtime the steps are run on: those of assets.feature, since what serves a file reads it
 # with tokio's own reading, which needs one, and those over Postgres, which wait on the database
-# as the infrastructure's do (server.steps.rs). With time that stands still until it is moved
-# on, which the email queue's rounds are counted in (email_queue_sending.steps.rs).
-tokio = { version = "1", features = ["macros", "rt", "rt-multi-thread", "test-util"] }
+# as the infrastructure's do (server.steps.rs). Its watch and its timeouts, for the stand-in sender
+# that holds an email up and the waits that are given only so long (database_outage.steps.rs).
+# With time that stands still until it is moved on, which the email queue's rounds are counted in
+# (email_queue_sending.steps.rs).
+tokio = { version = "1", features = ["macros", "rt", "rt-multi-thread", "sync", "test-util", "time"] }
