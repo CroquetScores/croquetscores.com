@@ -9,8 +9,8 @@
 //! What `server.ts` puts together and the Rust site does not yet have is left out until the item
 //! that brings it, rather than stood in for: the routes and pages, and the handlers they send to,
 //! since a handler registered with nothing to send it is wiring no scenario holds; the log's copy
-//! in the database, the sessions, the email queue, the limit on pages, the help and its search,
-//! and the world rankings. Each is added here by its own item, as a part applied to the router in
+//! in the database, the sessions, the email queue, the help and its search, and the world
+//! rankings. Each is added here by its own item, as a part applied to the router in
 //! turn, the way the security headers are. The test control is laid over the router that way too,
 //! on a site given a token and on no other, and has so far only the parts its feature's rules have
 //! brought.
@@ -34,6 +34,13 @@
 //! by the address of the connection, which a router has only when it is served from a socket with
 //! `into_make_service_with_connect_info::<SocketAddr>()`, and nothing here listens on one yet.
 //! Whatever first serves the site applies them and serves it that way.
+//!
+//! The limit on pages is in Rust (page_limit.rs) and is not applied here either, for the same
+//! reason: it counts by the address of the connection, as the assets do. Whatever first serves the
+//! site from a socket lays it over the routes and their fallback, so that an address nothing
+//! answers is counted as a page is, and beneath what knows the reader, since a reader who is signed
+//! in is not counted, with the allowance the settings give (`page_requests_a_minute`), the proxies they
+//! believe and the application's clock; until then `page_rate_limit.steps.rs` lays it there.
 //!
 //! The sending of the email queue is in Rust (email_queue_sending.rs) and is not started here
 //! either: it is started once the site is listening, and stopped as it stops, and nothing here
