@@ -5,6 +5,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use croquetscores_web::languages::afrikaans::AFRIKAANS;
+use croquetscores_web::languages::czech::CZECH;
 use croquetscores_web::languages::egyptian::EGYPTIAN;
 use croquetscores_web::languages::english::ENGLISH;
 
@@ -43,6 +44,7 @@ pub fn tag_of(folder: &str) -> String {
     match folder {
         "english" => return ENGLISH.tag.to_owned(),
         "afrikaans" => return AFRIKAANS.tag.to_owned(),
+        "czech" => return CZECH.tag.to_owned(),
         "egyptian" => return EGYPTIAN.tag.to_owned(),
         _ => {}
     }
