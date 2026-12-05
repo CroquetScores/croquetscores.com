@@ -11,6 +11,11 @@ publish.workspace = true
 doctest = false
 
 [[test]]
+name = "address_to_log"
+path = "../../../specs/rust/web-units/address_to_log.steps.rs"
+harness = false
+
+[[test]]
 name = "handicap_shown"
 path = "../../../specs/rust/web-units/handicap_shown.steps.rs"
 harness = false
