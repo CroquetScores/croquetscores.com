@@ -41,6 +41,11 @@ path = "../../../specs/rust/web-units/cross_site.steps.rs"
 harness = false
 
 [[test]]
+name = "czech"
+path = "../../../specs/rust/web-units/languages/czech.steps.rs"
+harness = false
+
+[[test]]
 name = "handicap_shown"
 path = "../../../specs/rust/web-units/handicap_shown.steps.rs"
 harness = false
