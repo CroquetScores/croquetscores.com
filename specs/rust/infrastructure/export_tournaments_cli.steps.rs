@@ -442,10 +442,41 @@ fn the_file_is_json(world: &mut Accounts, name: String) {
         .unwrap_or_else(|failure| panic!("{name}: {failure}"));
 }
 
+// What the text given says with each id put in where the text names it: the ids are the site's
+// own and new each scenario, so the text says "the id" where the tournament's goes, and "the id
+// of" a player or a competition, by its name, or "the id of the last game", where theirs go.
+async fn with_the_ids(world: &Accounts, given: &str, called: &str) -> String {
+    let id = world.tournament_named(called);
+    let tournament = world
+        .tournaments_keeping()
+        .tournament(&id)
+        .await
+        .unwrap_or_else(|| panic!("Nothing is kept of {called}."));
+    let mut ids: Vec<(String, String)> = tournament
+        .players()
+        .into_iter()
+        .map(|player| (player.name().to_string(), player.id().to_string()))
+        .collect();
+    for competition in tournament.competitions() {
+        let reference = &competition.reference;
+        ids.push((reference.name().to_string(), reference.id().to_string()));
+    }
+    if let Some(game) = &world.tournaments.last_game {
+        ids.push(("the last game".to_owned(), game.to_string()));
+    }
+    // The longest name first, so that a name that starts another does not take its place; and
+    // each of them before the tournament, since the words for their ids end with the words for
+    // the tournament's.
+    ids.sort_by_key(|(name, _)| std::cmp::Reverse(name.len()));
+    let mut text = given.to_owned();
+    for (name, id) in ids {
+        text = text.replace(&format!("the id of {name}"), &id);
+    }
+    text.replace("the id", id.value())
+}
+
 // The whole of the file, to the letter, since a folder is the same whichever site wrote it: the
-// names in their order, two spaces a step in, and a new line at its end. The ids are the site's
-// own and new each scenario, so the text given says "the id" where the tournament's goes and "the
-// id of" a player, by their name, where theirs goes.
+// names in their order, two spaces a step in, and a new line at its end.
 #[then(expr = "the file {string} is, with the id the site keeps {string} by:")]
 async fn the_file_is(
     world: &mut Accounts,
@@ -454,24 +485,28 @@ async fn the_file_is(
     step: &cucumber::gherkin::Step,
 ) {
     let given = step.docstring.as_ref().expect("the text of the file");
-    let id = world.tournament_named(&called);
-    let tournament = world
-        .tournaments_keeping()
-        .tournament(&id)
-        .await
-        .unwrap_or_else(|| panic!("Nothing is kept of {called}."));
-    // The longest name first, so that a player whose name starts another's does not take their
-    // place; and every player before the tournament, since the words for a player's id end with
-    // the words for the tournament's.
-    let mut players = tournament.players();
-    players.sort_by_key(|player| std::cmp::Reverse(player.name().as_str().len()));
-    let mut expected = given.trim().to_owned();
-    for player in players {
-        let words = format!("the id of {}", player.name().as_str());
-        expected = expected.replace(&words, &player.id().to_string());
-    }
-    let expected = format!("{}\n", expected.replace("the id", id.value()));
-    assert_eq!(text_of(world, &name), expected);
+    let expected = with_the_ids(world, given.trim(), &called).await;
+    assert_eq!(text_of(world, &name), format!("{expected}\n"));
+}
+
+// The end of the file, to the letter, from where its competitions start: the lines are given as
+// the file has them, two spaces in, which the feature's own layout takes off the first of them.
+#[then(
+    expr = "the file {string} says of its competitions, with the ids the site keeps {string} by:"
+)]
+async fn says_of_its_competitions(
+    world: &mut Accounts,
+    name: String,
+    called: String,
+    step: &cucumber::gherkin::Step,
+) {
+    let given = step.docstring.as_ref().expect("the end of the file");
+    let expected = with_the_ids(world, given.trim(), &called).await;
+    let text = text_of(world, &name);
+    let from = text
+        .find("\"competitions\"")
+        .unwrap_or_else(|| panic!("{name} says nothing of its competitions: {text}"));
+    assert_eq!(text[from..], format!("{expected}\n"));
 }
 
 // What the file last read says under `name`.
@@ -538,7 +573,11 @@ fn writes_its_players_as(world: &mut Accounts, name: String, written: String) {
         .lines()
         .find(|line| line.starts_with("  \"players\": "))
         .unwrap_or_else(|| panic!("{name} does not say who played: {text}"));
-    assert_eq!(line, format!("  \"players\": {written}"));
+    // Without the comma that says more follows, which is not what the scenario is about.
+    assert_eq!(
+        line.trim_end_matches(','),
+        format!("  \"players\": {written}")
+    );
 }
 
 // The player the file last read calls `name`, or nothing where it names none.
@@ -602,6 +641,199 @@ fn says_the_handicap(world: &mut Accounts, name: String, handicap: String) {
 #[then(expr = "the file says {string} has no handicap")]
 fn says_no_handicap(world: &mut Accounts, name: String) {
     assert!(said_of_player(world, &name, "handicap").is_null());
+}
+
+// What was played -------------------------------------------------------------------------------
+
+// The competition the file last read calls `name`.
+fn competition_said(world: &Accounts, name: &str) -> serde_json::Value {
+    said_of(world, "competitions")
+        .as_array()
+        .expect("The competitions are not a list.")
+        .iter()
+        .find(|competition| competition["name"] == name)
+        .cloned()
+        .unwrap_or_else(|| panic!("The file does not name the competition {name}."))
+}
+
+// The one of `things` under `of` that `place` says, as "first".
+fn placed(thing: &serde_json::Value, of: &str, place: &str) -> serde_json::Value {
+    let things = thing[of]
+        .as_array()
+        .unwrap_or_else(|| panic!("There is no list of {of}: {thing}"));
+    things
+        .get(adding_competitions::round_index(place))
+        .cloned()
+        .unwrap_or_else(|| panic!("There is no {place} of {of}: {thing}"))
+}
+
+fn game_said(world: &Accounts, place: &str, competition: &str) -> serde_json::Value {
+    placed(&competition_said(world, competition), "games", place)
+}
+
+fn match_said(world: &Accounts, place: &str, competition: &str) -> serde_json::Value {
+    placed(&competition_said(world, competition), "matches", place)
+}
+
+// The names of the two a game or a match is between, in the order it has them.
+fn between(thing: &serde_json::Value) -> Vec<serde_json::Value> {
+    let players = thing["players"].as_array().expect("its players");
+    players.iter().map(|each| each["name"].clone()).collect()
+}
+
+// What `game` says under `of` of the player it calls `name`.
+fn said_of_side(game: &serde_json::Value, name: &str, of: &str) -> serde_json::Value {
+    let players = game["players"].as_array().expect("its players");
+    let player = players
+        .iter()
+        .find(|each| each["name"] == name)
+        .unwrap_or_else(|| panic!("{name} did not play: {game}"));
+    player[of].clone()
+}
+
+fn last_game(world: &Accounts) -> String {
+    let game = world.tournaments.last_game.as_ref();
+    game.expect("The scenario has no game.").to_string()
+}
+
+#[then(expr = "the file names the competition {string}")]
+fn names_the_competition(world: &mut Accounts, name: String) {
+    competition_said(world, &name);
+}
+
+#[then(
+    expr = "the file says the id of the competition {string} is the one the tournament keeps it by"
+)]
+async fn says_the_competitions_id(world: &mut Accounts, name: String) {
+    let kept = world.competition_called(&name).await;
+    assert_eq!(
+        competition_said(world, &name)["competitionId"],
+        kept.reference.id().to_string()
+    );
+}
+
+#[then(expr = "the ids of the competitions {string} and {string} differ")]
+fn competition_ids_differ(world: &mut Accounts, first: String, second: String) {
+    assert_ne!(
+        competition_said(world, &first)["competitionId"],
+        competition_said(world, &second)["competitionId"]
+    );
+}
+
+#[then(regex = r#"^the file says "([^"]*)" is a (block|knockout|Swiss)$"#)]
+fn says_the_kind(world: &mut Accounts, name: String, kind: String) {
+    assert_eq!(competition_said(world, &name)["kind"], kind.to_lowercase());
+}
+
+#[then(expr = "the {word} game of {string} is between {string} and {string}")]
+fn game_is_between(
+    world: &mut Accounts,
+    place: String,
+    competition: String,
+    first: String,
+    second: String,
+) {
+    assert_eq!(
+        between(&game_said(world, &place, &competition)),
+        [first, second]
+    );
+}
+
+#[then(expr = "the first game of {string} has the id the competition keeps its last game by")]
+fn game_has_the_id(world: &mut Accounts, competition: String) {
+    assert_eq!(
+        game_said(world, "first", &competition)["gameId"],
+        last_game(world)
+    );
+}
+
+#[then(expr = "the ids of the first and second games of {string} differ")]
+fn game_ids_differ(world: &mut Accounts, competition: String) {
+    assert_ne!(
+        game_said(world, "first", &competition)["gameId"],
+        game_said(world, "second", &competition)["gameId"]
+    );
+}
+
+#[then(
+    expr = "in the first game of {string} the id of {string} is the one the tournament keeps them by"
+)]
+async fn game_says_the_players_id(world: &mut Accounts, competition: String, name: String) {
+    let kept = world.tournament_player_called(&name).await;
+    let game = game_said(world, "first", &competition);
+    assert_eq!(said_of_side(&game, &name, "playerId"), kept.to_string());
+}
+
+#[then(expr = "in the first game of {string} {string} scored {int}")]
+fn game_says_the_score(world: &mut Accounts, competition: String, name: String, score: u32) {
+    let game = game_said(world, "first", &competition);
+    assert_eq!(said_of_side(&game, &name, "score"), score.to_string());
+}
+
+#[then(regex = r#"^the first game of "([^"]*)" is (not )?(withdrawn|drawn)$"#)]
+fn game_is(world: &mut Accounts, competition: String, not: String, which: String) {
+    assert_eq!(
+        game_said(world, "first", &competition)[which.as_str()],
+        not.is_empty()
+    );
+}
+
+#[then(expr = "{string} has {int} game")]
+fn has_games(world: &mut Accounts, competition: String, count: usize) {
+    let said = competition_said(world, &competition);
+    assert_eq!(said["games"].as_array().expect("its games").len(), count);
+}
+
+#[then(expr = "the {word} match of {string} is between {string} and {string}")]
+fn match_is_between(
+    world: &mut Accounts,
+    place: String,
+    competition: String,
+    first: String,
+    second: String,
+) {
+    assert_eq!(
+        between(&match_said(world, &place, &competition)),
+        [first, second]
+    );
+}
+
+#[then(expr = "the second game of the first match of {string} is between {string} and {string}")]
+fn game_of_match_is_between(
+    world: &mut Accounts,
+    competition: String,
+    first: String,
+    second: String,
+) {
+    let game = placed(&match_said(world, "first", &competition), "games", "second");
+    assert_eq!(between(&game), [first, second]);
+}
+
+#[then(
+    expr = "the first game of the first match of {string} has the id the competition keeps its last game by"
+)]
+fn game_of_match_has_the_id(world: &mut Accounts, competition: String) {
+    let game = placed(&match_said(world, "first", &competition), "games", "first");
+    assert_eq!(game["gameId"], last_game(world));
+}
+
+#[then(
+    expr = "in the first game of the first match of {string} the id of {string} is the one the tournament keeps them by"
+)]
+async fn game_of_match_says_the_players_id(
+    world: &mut Accounts,
+    competition: String,
+    name: String,
+) {
+    let kept = world.tournament_player_called(&name).await;
+    let game = placed(&match_said(world, "first", &competition), "games", "first");
+    assert_eq!(said_of_side(&game, &name, "playerId"), kept.to_string());
+}
+
+#[then(expr = "the first match of {string} has {int} games")]
+fn match_has_games(world: &mut Accounts, competition: String, count: usize) {
+    let said = match_said(world, "first", &competition);
+    assert_eq!(said["games"].as_array().expect("its games").len(), count);
 }
 
 #[tokio::main]

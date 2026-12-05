@@ -3,8 +3,8 @@ Feature: The settings the site is started with
   Settings are read once, at startup, and a site whose settings are unusable
   does not start: it says which, and every one at once, rather than being found
   out on the first request that needs one. Most of what is checked is specified
-  where the setting is used (the TypeScript site's `trustedProxy.feature` for
-  the proxies it believes); this is what belongs to no one place.
+  where the setting is used (the web tier's `trusted_proxy.feature` for the
+  proxies it believes); this is what belongs to no one place.
 
   The administrator is who the site's emails are sent from, and who is told
   when something the site needs cannot be reached

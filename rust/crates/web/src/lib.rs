@@ -3,9 +3,11 @@
 //! anything here.
 
 pub mod address_to_log;
+pub mod assets;
 pub mod country_order;
 pub mod cross_site;
 pub mod handicap_shown;
 pub mod language;
 pub mod languages;
 pub mod theme;
+pub mod trusted_proxy;

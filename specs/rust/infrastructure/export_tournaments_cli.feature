@@ -186,9 +186,9 @@ Feature: Exporting the tournaments of croquet and gateball to a folder of files
   The Rust port has the script one rule at a time. The rules below are those
   it has so far: it checks what it is told and the folder it is given, says
   where they are wrong, and writes each public tournament of the two websites
-  to a file at its address that says what the tournament is and who played in
-  it. A file does not yet say what was played, nor name the teams of a
-  tournament played by teams or their players. It is written every run
+  to a file at its address that says what the tournament is, who played in it
+  and what was played. A file does not yet name the teams of a tournament
+  played by teams, their players or its tests. It is written every run
   whether or not it has changed, straight to its name, and one whose
   tournament is no longer public is not removed. Two tournaments at one address are not
   refused, and the run does not say what it did. Nothing is pulled, committed
@@ -469,6 +469,15 @@ Feature: Exporting the tournaments of croquet and gateball to a folder of files
               "handicap": null,
               "representing": null
             }
+          ],
+          "competitions": [
+            {
+              "competitionId": "the id of Block A",
+              "name": "Block A",
+              "kind": "block",
+              "games": [],
+              "bestOf": 1
+            }
           ]
         }
         """
@@ -540,3 +549,379 @@ Feature: Exporting the tournaments of croquet and gateball to a folder of files
       When the export script is run with "--folder export"
       And the file "2026/ac/spring-open.json" is read
       Then the file does not name the player "Alex Another"
+
+  Rule: A file says what was played
+
+    Scenario: A competition is named
+      When the export script is run with "--folder export"
+      And the file "2026/ac/spring-open.json" is read
+      Then the file names the competition "Block A"
+
+    Scenario: A competition says which it is
+      When the export script is run with "--folder export"
+      And the file "2026/ac/spring-open.json" is read
+      Then the file says the id of the competition "Block A" is the one the tournament keeps it by
+
+    Scenario: Two competitions are not given one id
+      Given "organiser@example.com" has added the knockout "Finals"
+      When the export script is run with "--folder export"
+      And the file "2026/ac/spring-open.json" is read
+      Then the ids of the competitions "Block A" and "Finals" differ
+
+    Scenario: A competition says it is a block
+      When the export script is run with "--folder export"
+      And the file "2026/ac/spring-open.json" is read
+      Then the file says "Block A" is a block
+
+    Scenario: A competition says it is a knockout
+      Given "organiser@example.com" has added the knockout "Finals"
+      When the export script is run with "--folder export"
+      And the file "2026/ac/spring-open.json" is read
+      Then the file says "Finals" is a knockout
+
+    Scenario: A competition says it is a Swiss
+      Given "organiser@example.com" has added the Swiss "Open Swiss"
+      When the export script is run with "--folder export"
+      And the file "2026/ac/spring-open.json" is read
+      Then the file says "Open Swiss" is a Swiss
+
+    Scenario: A game says who won
+      Given "Sam Someone" has beaten "Alex Another" 26 to 17 in the competition
+      When the export script is run with "--folder export"
+      And the file "2026/ac/spring-open.json" is read
+      Then the first game of "Block A" is between "Sam Someone" and "Alex Another"
+
+    Scenario: A game says which it is
+      Given "Sam Someone" has beaten "Alex Another" 26 to 17 in the competition
+      When the export script is run with "--folder export"
+      And the file "2026/ac/spring-open.json" is read
+      Then the first game of "Block A" has the id the competition keeps its last game by
+
+    Scenario: The games of a competition do not share an id
+      Given "organiser@example.com" has added the player "Chris Third"
+      And "Chris Third" is entered in the competition
+      And "Sam Someone" has beaten "Alex Another" 26 to 17 in the competition
+      And "Alex Another" has beaten "Chris Third" 26 to 3 in the competition
+      When the export script is run with "--folder export"
+      And the file "2026/ac/spring-open.json" is read
+      Then the ids of the first and second games of "Block A" differ
+
+    Scenario: A block's second game entered is its second
+      Given "organiser@example.com" has added the player "Chris Third"
+      And "Chris Third" is entered in the competition
+      And "Sam Someone" has beaten "Alex Another" 26 to 17 in the competition
+      And "Alex Another" has beaten "Chris Third" 26 to 3 in the competition
+      And "Chris Third" has beaten "Sam Someone" 26 to 9 in the competition
+      When the export script is run with "--folder export"
+      And the file "2026/ac/spring-open.json" is read
+      Then the second game of "Block A" is between "Alex Another" and "Chris Third"
+
+    Scenario: A block's third game entered is its third
+      Given "organiser@example.com" has added the player "Chris Third"
+      And "Chris Third" is entered in the competition
+      And "Sam Someone" has beaten "Alex Another" 26 to 17 in the competition
+      And "Alex Another" has beaten "Chris Third" 26 to 3 in the competition
+      And "Chris Third" has beaten "Sam Someone" 26 to 9 in the competition
+      When the export script is run with "--folder export"
+      And the file "2026/ac/spring-open.json" is read
+      Then the third game of "Block A" is between "Chris Third" and "Sam Someone"
+
+    Scenario: A Swiss's second game entered is its second
+      Given "organiser@example.com" has added the player "Chris Third"
+      And "organiser@example.com" has added the Swiss "Open Swiss"
+      And the competition looked at is "Open Swiss"
+      And "Sam Someone" is entered in the competition
+      And "Alex Another" is entered in the competition
+      And "Chris Third" is entered in the competition
+      And "Sam Someone" has beaten "Alex Another" 26 to 17 in the competition
+      And "Chris Third" has beaten "Sam Someone" 26 to 9 in the competition
+      And "Alex Another" has beaten "Chris Third" 26 to 3 in the competition
+      When the export script is run with "--folder export"
+      And the file "2026/ac/spring-open.json" is read
+      Then the second game of "Open Swiss" is between "Chris Third" and "Sam Someone"
+
+    Scenario: A game says which player won
+      Given "Sam Someone" has beaten "Alex Another" 26 to 17 in the competition
+      When the export script is run with "--folder export"
+      And the file "2026/ac/spring-open.json" is read
+      Then in the first game of "Block A" the id of "Sam Someone" is the one the tournament keeps them by
+
+    Scenario: A game says which player lost
+      Given "Sam Someone" has beaten "Alex Another" 26 to 17 in the competition
+      When the export script is run with "--folder export"
+      And the file "2026/ac/spring-open.json" is read
+      Then in the first game of "Block A" the id of "Alex Another" is the one the tournament keeps them by
+
+    Scenario: A game says what the first player scored
+      Given "Sam Someone" has beaten "Alex Another" 26 to 17 in the competition
+      When the export script is run with "--folder export"
+      And the file "2026/ac/spring-open.json" is read
+      Then in the first game of "Block A" "Sam Someone" scored 26
+
+    Scenario: A game says what the second player scored
+      Given "Sam Someone" has beaten "Alex Another" 26 to 17 in the competition
+      When the export script is run with "--folder export"
+      And the file "2026/ac/spring-open.json" is read
+      Then in the first game of "Block A" "Alex Another" scored 17
+
+    Scenario: A game is not said to be withdrawn
+      Given "Sam Someone" has beaten "Alex Another" 26 to 17 in the competition
+      When the export script is run with "--folder export"
+      And the file "2026/ac/spring-open.json" is read
+      Then the first game of "Block A" is not withdrawn
+
+    Scenario: A withdrawn game is kept
+      Given "Sam Someone" has beaten "Alex Another" 26 to 17 in the competition
+      And the score of "Sam Someone" beating "Alex Another" has been withdrawn
+      When the export script is run with "--folder export"
+      And the file "2026/ac/spring-open.json" is read
+      Then "Block A" has 1 game
+
+    Scenario: A withdrawn game is said to be withdrawn
+      Given "Sam Someone" has beaten "Alex Another" 26 to 17 in the competition
+      And the score of "Sam Someone" beating "Alex Another" has been withdrawn
+      When the export script is run with "--folder export"
+      And the file "2026/ac/spring-open.json" is read
+      Then the first game of "Block A" is withdrawn
+
+    Scenario: A game is laid out as the TypeScript site lays it out
+      Given "Sam Someone" has beaten "Alex Another" 26 to 17 in the competition
+      When the export script is run with "--folder export"
+      Then the file "2026/ac/spring-open.json" says of its competitions, with the ids the site keeps "Spring Open" by:
+        """
+          "competitions": [
+            {
+              "competitionId": "the id of Block A",
+              "name": "Block A",
+              "kind": "block",
+              "games": [
+                {
+                  "gameId": "the id of the last game",
+                  "players": [
+                    {
+                      "playerId": "the id of Sam Someone",
+                      "name": "Sam Someone",
+                      "score": "26"
+                    },
+                    {
+                      "playerId": "the id of Alex Another",
+                      "name": "Alex Another",
+                      "score": "17"
+                    }
+                  ],
+                  "drawn": false,
+                  "withdrawn": false
+                }
+              ],
+              "bestOf": 1
+            }
+          ]
+        }
+        """
+
+    Scenario: A knockout's match is its games under the two who met
+      Given the knockout is to have a draw of 2 places
+      And its first round is to be the best of 3
+      And "organiser@example.com" has added the knockout "Finals"
+      And the competition looked at is "Finals"
+      And "Sam Someone" is entered in the competition
+      And "Alex Another" is entered in the competition
+      And "Sam Someone" has beaten "Alex Another" 26 to 17 in the competition
+      And "Alex Another" has beaten "Sam Someone" 26 to 20 in the competition
+      When the export script is run with "--folder export"
+      And the file "2026/ac/spring-open.json" is read
+      Then the first match of "Finals" is between "Sam Someone" and "Alex Another"
+
+    Scenario: A game of a knockout says which it is
+      Given the knockout is to have a draw of 2 places
+      And its first round is to be the best of 3
+      And "organiser@example.com" has added the knockout "Finals"
+      And the competition looked at is "Finals"
+      And "Sam Someone" is entered in the competition
+      And "Alex Another" is entered in the competition
+      And "Sam Someone" has beaten "Alex Another" 26 to 17 in the competition
+      When the export script is run with "--folder export"
+      And the file "2026/ac/spring-open.json" is read
+      Then the first game of the first match of "Finals" has the id the competition keeps its last game by
+
+    Scenario: A game of a knockout says which player won
+      Given the knockout is to have a draw of 2 places
+      And its first round is to be the best of 3
+      And "organiser@example.com" has added the knockout "Finals"
+      And the competition looked at is "Finals"
+      And "Sam Someone" is entered in the competition
+      And "Alex Another" is entered in the competition
+      And "Sam Someone" has beaten "Alex Another" 26 to 17 in the competition
+      When the export script is run with "--folder export"
+      And the file "2026/ac/spring-open.json" is read
+      Then in the first game of the first match of "Finals" the id of "Sam Someone" is the one the tournament keeps them by
+
+    Scenario: A knockout's match has each game it was played in
+      Given the knockout is to have a draw of 2 places
+      And its first round is to be the best of 3
+      And "organiser@example.com" has added the knockout "Finals"
+      And the competition looked at is "Finals"
+      And "Sam Someone" is entered in the competition
+      And "Alex Another" is entered in the competition
+      And "Sam Someone" has beaten "Alex Another" 26 to 17 in the competition
+      And "Alex Another" has beaten "Sam Someone" 26 to 20 in the competition
+      When the export script is run with "--folder export"
+      And the file "2026/ac/spring-open.json" is read
+      Then the first match of "Finals" has 2 games
+
+    Scenario: A knockout's games are in the order they were played
+      Given the knockout is to have a draw of 2 places
+      And its first round is to be the best of 3
+      And "organiser@example.com" has added the knockout "Finals"
+      And the competition looked at is "Finals"
+      And "Sam Someone" is entered in the competition
+      And "Alex Another" is entered in the competition
+      And "Sam Someone" has beaten "Alex Another" 26 to 17 in the competition
+      And "Alex Another" has beaten "Sam Someone" 26 to 20 in the competition
+      When the export script is run with "--folder export"
+      And the file "2026/ac/spring-open.json" is read
+      Then the second game of the first match of "Finals" is between "Alex Another" and "Sam Someone"
+
+    Scenario: Two others who met in a knockout are another match
+      Given "organiser@example.com" has added the player "Chris Third"
+      And "organiser@example.com" has added the player "Dana Fourth"
+      And the tournament has the knockout "Plate"
+      And "Sam Someone" is entered in the competition
+      And "Alex Another" is entered in the competition
+      And "Chris Third" is entered in the competition
+      And "Dana Fourth" is entered in the competition
+      And "Sam Someone" has beaten "Alex Another" 26 to 17 in the competition
+      And "Chris Third" has beaten "Dana Fourth" 26 to 3 in the competition
+      When the export script is run with "--folder export"
+      And the file "2026/ac/spring-open.json" is read
+      Then the second match of "Plate" is between "Chris Third" and "Dana Fourth"
+
+    Scenario: A knockout is laid out as the TypeScript site lays it out
+      Given the knockout is to have a draw of 2 places
+      And its first round is to be the best of 3
+      And "organiser@example.com" has added the knockout "Finals"
+      And the competition looked at is "Finals"
+      And "Sam Someone" is entered in the competition
+      And "Alex Another" is entered in the competition
+      And "Sam Someone" has beaten "Alex Another" 26 to 17 in the competition
+      When the export script is run with "--folder export"
+      Then the file "2026/ac/spring-open.json" says of its competitions, with the ids the site keeps "Spring Open" by:
+        """
+          "competitions": [
+            {
+              "competitionId": "the id of Block A",
+              "name": "Block A",
+              "kind": "block",
+              "games": [],
+              "bestOf": 1
+            },
+            {
+              "competitionId": "the id of Finals",
+              "name": "Finals",
+              "kind": "knockout",
+              "matches": [
+                {
+                  "players": [
+                    {
+                      "playerId": "the id of Sam Someone",
+                      "name": "Sam Someone"
+                    },
+                    {
+                      "playerId": "the id of Alex Another",
+                      "name": "Alex Another"
+                    }
+                  ],
+                  "games": [
+                    {
+                      "gameId": "the id of the last game",
+                      "players": [
+                        {
+                          "playerId": "the id of Sam Someone",
+                          "name": "Sam Someone",
+                          "score": "26"
+                        },
+                        {
+                          "playerId": "the id of Alex Another",
+                          "name": "Alex Another",
+                          "score": "17"
+                        }
+                      ],
+                      "drawn": false,
+                      "withdrawn": false
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+        """
+
+    Scenario: A Swiss's first game entered is its first
+      Given "organiser@example.com" has added the Swiss "Open Swiss"
+      And the competition looked at is "Open Swiss"
+      And "Sam Someone" is entered in the competition
+      And "Alex Another" is entered in the competition
+      And "Sam Someone" has beaten "Alex Another" 26 to 17 in the competition
+      And "Alex Another" has beaten "Sam Someone" 26 to 9 in the competition
+      When the export script is run with "--folder export"
+      And the file "2026/ac/spring-open.json" is read
+      Then the first game of "Open Swiss" is between "Sam Someone" and "Alex Another"
+
+    Scenario: A Swiss with a withdrawn game is laid out as the TypeScript site lays it out
+      Given "organiser@example.com" has added the Swiss "Open Swiss"
+      And the competition looked at is "Open Swiss"
+      And "Sam Someone" is entered in the competition
+      And "Alex Another" is entered in the competition
+      And "Sam Someone" has beaten "Alex Another" 26 to 17 in the competition
+      And the score of "Sam Someone" beating "Alex Another" has been withdrawn
+      When the export script is run with "--folder export"
+      Then the file "2026/ac/spring-open.json" says of its competitions, with the ids the site keeps "Spring Open" by:
+        """
+          "competitions": [
+            {
+              "competitionId": "the id of Block A",
+              "name": "Block A",
+              "kind": "block",
+              "games": [],
+              "bestOf": 1
+            },
+            {
+              "competitionId": "the id of Open Swiss",
+              "name": "Open Swiss",
+              "kind": "swiss",
+              "games": [
+                {
+                  "gameId": "the id of the last game",
+                  "players": [
+                    {
+                      "playerId": "the id of Sam Someone",
+                      "name": "Sam Someone",
+                      "score": "26"
+                    },
+                    {
+                      "playerId": "the id of Alex Another",
+                      "name": "Alex Another",
+                      "score": "17"
+                    }
+                  ],
+                  "drawn": false,
+                  "withdrawn": true
+                }
+              ]
+            }
+          ]
+        }
+        """
+
+    Scenario: A drawn game is said to be drawn
+      Given "Sam Someone" has beaten "Alex Another" 13 to 13 in the competition
+      When the export script is run with "--folder export"
+      And the file "2026/ac/spring-open.json" is read
+      Then the first game of "Block A" is drawn
+
+    Scenario: A game that was won is not said to be drawn
+      Given "Sam Someone" has beaten "Alex Another" 26 to 17 in the competition
+      When the export script is run with "--folder export"
+      And the file "2026/ac/spring-open.json" is read
+      Then the first game of "Block A" is not drawn

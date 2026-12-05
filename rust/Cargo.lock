@@ -510,9 +510,11 @@ name = "croquetscores-web"
 version = "0.0.0"
 dependencies = [
  "croquetscores-domain",
+ "croquetscores-infrastructure",
  "cucumber",
  "futures",
  "regex",
+ "sha2",
  "url",
 ]
 

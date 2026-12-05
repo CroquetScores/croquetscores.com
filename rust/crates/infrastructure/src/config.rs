@@ -2,15 +2,17 @@
 //! whose settings are unusable does not start, and is told every one at fault at once.
 //!
 //! The settings are named and read as the TypeScript site names and reads them, so that one
-//! environment starts either. Only those config.feature holds are here, and the ones no site starts
-//! without: a setting whose checking is specified where it is used, the proxies the site believes
-//! and the mail server among them, comes with the feature that holds it.
+//! environment starts either. Only those config.feature holds are here, the ones no site starts
+//! without, and the proxies the site believes (the web tier's `trusted_proxy.feature`): any other
+//! setting whose checking is specified where it is used, the mail server among them, comes with
+//! the feature that holds it.
 //!
 //! What is read is handed in rather than taken from the environment here, so that the scenarios
 //! say what a site is told without changing what this process is told.
 
 use std::collections::HashMap;
 use std::fmt;
+use std::net::IpAddr;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
@@ -84,6 +86,10 @@ pub struct Config {
     /// What a caller with no key may ask of the apps' API in a day, where the site has the test
     /// control. Left out, it is the usual allowance.
     pub test_requests_a_day_with_no_key: Option<u64>,
+    /// What forwards requests to the site, if anything: the proxies whose word for where a request
+    /// came from is believed, each an address or a range, as it was written. Empty on a machine
+    /// nothing sits in front of, which is development.
+    pub trusted_proxies: Vec<String>,
     /// Where the world rankings keep each sport's list: their own site unless told.
     pub world_ranking_addresses: WorldRankingAddresses,
     /// How long a list is waited for.
@@ -207,6 +213,70 @@ fn read_emergency_contacts(
         .iter()
         .map(|address| address.as_str().to_owned())
         .collect()
+}
+
+// An address, or a range written as an address and how many of its leading bits are fixed:
+// 10.0.0.0/8, 2001:db8::/32. The names some libraries take for well-known ranges, loopback and
+// linklocal, are not accepted, because a deployment's proxy has an address and a name would only
+// ever be a way of trusting more than was meant.
+//
+// A range has to fix at least one bit. /0 is every address there is, which is the answer this
+// setting exists to make impossible: it would believe a forwarded address from whatever could
+// reach the site, and so from everybody.
+//
+// An IPv6 address that names the interface it is reached by, after a percent sign, is no address
+// here, where the TypeScript site takes one: a proxy is named by where it is, and the forwarded
+// addresses it is looked for among never say an interface.
+fn is_address_or_range(named: &str) -> bool {
+    let mut parts = named.split('/');
+    let (Some(address), bits, None) = (parts.next(), parts.next(), parts.next()) else {
+        return false;
+    };
+    let Ok(address) = address.parse::<IpAddr>() else {
+        return false;
+    };
+    let Some(bits) = bits else {
+        return true;
+    };
+    let most = if address.is_ipv4() { 32 } else { 128 };
+    // No more than three digits, as the TypeScript site reads it, so that what one site refuses
+    // the other does.
+    bits.len() <= 3 && whole_number(bits).is_some_and(|bits| (1..=most).contains(&bits))
+}
+
+// Blank is a site with nothing in front of it, which believes nobody. Anything else has to name
+// proxies: a misspelling left to mean nothing would leave a deployment counting every reader as
+// its proxy, and the first anybody would know of it is readers told to try again later for
+// something none of them had done.
+fn read_trusted_proxies(
+    settings: &HashMap<String, String>,
+    problems: &mut Vec<String>,
+) -> Vec<String> {
+    let key = "TRUSTED_PROXY";
+    let Some(written) = said(settings, key) else {
+        return Vec::new();
+    };
+    let named: Vec<&str> = written
+        .split(',')
+        .map(trim)
+        .filter(|one| !one.is_empty())
+        .collect();
+    if named.is_empty() {
+        problems.push(format!("{key} names no proxy."));
+        return Vec::new();
+    }
+    let wrong: Vec<String> = named
+        .iter()
+        .filter(|one| !is_address_or_range(one))
+        .map(|one| quoted(one))
+        .collect();
+    if !wrong.is_empty() {
+        problems.push(format!(
+            "{key} must be IP addresses or ranges such as \"10.0.0.0/8\", separated by commas, not {}.",
+            wrong.join(", ")
+        ));
+    }
+    named.into_iter().map(str::to_owned).collect()
 }
 
 fn is_web_address(written: &str) -> bool {
@@ -473,6 +543,7 @@ pub fn load_config(settings: &HashMap<String, String>) -> Result<Config, ConfigE
     let written = |key: &str| settings.get(key).cloned().unwrap_or_default();
     let database_url = written("DATABASE_URL");
 
+    let trusted_proxies = read_trusted_proxies(settings, &mut problems);
     let emergency_contact_email_addresses = read_emergency_contacts(settings, &mut problems);
     let world_ranking_addresses = read_world_ranking_addresses(settings, &mut problems);
     let world_ranking_wait = read_world_ranking_wait(settings, &mut problems);
@@ -553,6 +624,7 @@ pub fn load_config(settings: &HashMap<String, String>) -> Result<Config, ConfigE
         test_help_directory,
         test_email_folder,
         test_requests_a_day_with_no_key,
+        trusted_proxies,
         world_ranking_addresses,
         world_ranking_wait,
         google_endpoints,

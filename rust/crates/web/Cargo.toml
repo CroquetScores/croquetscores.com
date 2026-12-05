@@ -16,6 +16,11 @@ path = "../../../specs/rust/web-units/address_to_log.steps.rs"
 harness = false
 
 [[test]]
+name = "asset_names"
+path = "../../../specs/rust/web-units/asset_names.steps.rs"
+harness = false
+
+[[test]]
 name = "country_order"
 path = "../../../specs/rust/web-units/country_order.steps.rs"
 harness = false
@@ -40,6 +45,11 @@ name = "theme"
 path = "../../../specs/rust/web-units/theme.steps.rs"
 harness = false
 
+[[test]]
+name = "trusted_proxy"
+path = "../../../specs/rust/web-units/trusted_proxy.steps.rs"
+harness = false
+
 [lints]
 workspace = true
 
@@ -51,11 +61,16 @@ workspace = true
 # is the infrastructure, which is for the one place that puts the site together.
 [dependencies]
 croquetscores-domain = { path = "../domain" }
+# SHA-256, which the code in a file's name is made from the file's contents with.
+sha2 = "0.11"
 # The parser a browser's own follows, so that an address a form sends is read as the reader's
 # browser would read it, and an origin for its host as the TypeScript site reads it.
 url = "2"
 
 [dev-dependencies]
+# The loader of the site's settings, which the steps of trusted_proxy.feature start a site by,
+# since a setting that names no proxy is refused there.
+croquetscores-infrastructure = { path = "../infrastructure" }
 cucumber = "0.23.0"
 futures = "0.3.34"
 # For what a catalogue's entry fills in, which the steps the languages share find in its words.
