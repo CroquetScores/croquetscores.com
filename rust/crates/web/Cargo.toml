@@ -70,16 +70,22 @@ name = "email_writer"
 path = "../../../specs/rust/web-units/email_writer.steps.rs"
 harness = false
 
-# The first of the features that open a page in a browser, with the support they share in
-# specs/rust/web-units/support/browser.rs.
+# The error report, as the site the composition root serves tells it of its failures.
 [[test]]
-name = "form"
-path = "../../../specs/rust/web-units/form.steps.rs"
+name = "error_report"
+path = "../../../specs/rust/web-units/error_report.steps.rs"
 harness = false
 
 [[test]]
 name = "errors"
 path = "../../../specs/rust/web-units/errors.steps.rs"
+harness = false
+
+# The first of the features that open a page in a browser, with the support they share in
+# specs/rust/web-units/support/browser.rs.
+[[test]]
+name = "form"
+path = "../../../specs/rust/web-units/form.steps.rs"
 harness = false
 
 [[test]]
@@ -162,6 +168,13 @@ harness = false
 [[test]]
 name = "portuguese"
 path = "../../../specs/rust/web-units/languages/portuguese.steps.rs"
+harness = false
+
+# The limit on pages, laid over the application as the composition root builds it, with the
+# site's own events, as the maintenance switch is.
+[[test]]
+name = "page_rate_limit"
+path = "../../../specs/rust/web-units/page_rate_limit.steps.rs"
 harness = false
 
 [[test]]

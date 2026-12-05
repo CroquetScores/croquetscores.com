@@ -19,16 +19,21 @@ mod scenario_database;
 #[allow(dead_code)]
 mod scenario_clock;
 
-use application::Built;
+use application::{Built, start_over};
 use axum::body::{Body, Bytes, to_bytes};
-use axum::http::header::CONTENT_LENGTH;
+use axum::http::header::{CONTENT_LENGTH, CONTENT_TYPE};
 use axum::http::{HeaderMap, HeaderValue, Method, Request, StatusCode};
 use croquetscores_web::escape::escape;
 use croquetscores_web::test_control::TEST_CONTROL_HEADER;
 use cucumber::{World, given, then, when};
+use jiff::{SignedDuration, Timestamp};
+use serde_json::{Value, json};
 
 // The control's address for the time the site believes it is, which is what this feature asks.
 const THE_CLOCK: &str = "/__test/clock";
+
+// The control's address for forgetting what the site kept.
+const THE_RESET: &str = "/__test/reset";
 
 // An address the site has nothing at, to hold what the control's refusal is like to.
 const NOT_THERE: &str = "/there-is-no-page-here";
@@ -50,6 +55,12 @@ struct TestControlSite {
     answer: Option<Answer>,
     // The address the answer was to.
     asked: Option<&'static str>,
+    // Kept apart from `built`, since a site refused its token is never built, and these are all
+    // a scenario of the refusal has of it. The token is kept for a site given one, too, which is
+    // what a call that sets up the site carries.
+    token: Option<String>,
+    database_url: Option<String>,
+    refusal: Option<String>,
 }
 
 impl TestControlSite {
@@ -63,14 +74,37 @@ impl TestControlSite {
             .expect("Nothing was asked of the site.")
     }
 
+    // The token the site was given, which a call that sets it up carries.
+    fn token(&self) -> String {
+        self.token.clone().expect("The site was given no token.")
+    }
+
     async fn ask(&mut self, method: Method, path: &str, token: Option<&str>) -> Answer {
+        self.send(method, path, token, None).await
+    }
+
+    // Asked as `ask` is, with `body` sent as JSON where there is one.
+    async fn send(
+        &mut self,
+        method: Method,
+        path: &str,
+        token: Option<&str>,
+        body: Option<Value>,
+    ) -> Answer {
         let mut request = Request::builder().method(method).uri(path);
         if let Some(token) = token {
             request = request.header(TEST_CONTROL_HEADER, token);
         }
+        let body = match body {
+            Some(body) => {
+                request = request.header(CONTENT_TYPE, "application/json");
+                Body::from(body.to_string())
+            }
+            None => Body::empty(),
+        };
         let response = self
             .built()
-            .ask(request.body(Body::empty()).expect("a request"))
+            .ask(request.body(body).expect("a request"))
             .await;
         let (parts, body) = response.into_parts();
         Answer {
@@ -89,6 +123,34 @@ async fn a_site_given_no_token(world: &mut TestControlSite) {
 #[given(expr = "a site given the token {string}")]
 async fn a_site_given_the_token(world: &mut TestControlSite, token: String) {
     world.built = Some(Built::stand_up_given_the_token(&token).await);
+    world.token = Some(token);
+}
+
+#[given(expr = "a token {string}")]
+fn a_token(world: &mut TestControlSite, token: String) {
+    world.token = Some(token);
+}
+
+// Named, and on a server nobody runs, since what the site is to refuse is the name, before it
+// connects to anything. The name is written into the address as it is, so it has to be a plain
+// one: a slash, a question mark or a hash in it would make the address name another database.
+#[given(expr = "a database called {string}")]
+fn a_database_called(world: &mut TestControlSite, name: String) {
+    assert!(
+        name.chars().all(|c| c.is_ascii_alphanumeric() || c == '_'),
+        "A database called {name:?} cannot be written into an address as it is."
+    );
+    world.database_url = Some(format!("postgres://nobody@localhost:5432/{name}"));
+}
+
+#[when("the site is started over that database")]
+fn the_site_is_started_over_that_database(world: &mut TestControlSite) {
+    let database_url = world
+        .database_url
+        .as_deref()
+        .expect("No database was called anything.");
+    let token = world.token.as_deref().expect("No token was given.");
+    world.refusal = start_over(database_url, token).err();
 }
 
 #[when(expr = "the clock is asked for with the token {string}")]
@@ -101,6 +163,103 @@ async fn the_clock_is_asked_for_with_the_token(world: &mut TestControlSite, toke
 async fn the_clock_is_asked_for_with_no_token(world: &mut TestControlSite) {
     world.answer = Some(world.ask(Method::GET, THE_CLOCK, None).await);
     world.asked = Some(THE_CLOCK);
+}
+
+// Where the time is part of what a scenario starts from, it is seen to have been set, since a
+// scenario that went on from a clock that was never set would say nothing of it: one that has it
+// put back would pass whether or not it was.
+#[given(expr = "the clock is set to {string}")]
+async fn the_clock_has_been_set_to(world: &mut TestControlSite, moment: String) {
+    the_clock_is_set_to(world, moment).await;
+    let answer = world.answer();
+    assert_eq!(answer.status, StatusCode::NO_CONTENT, "{answer:?}");
+}
+
+// Not asserted here, since what the site answers a time it cannot set is for a scenario's own Then.
+#[when(expr = "the clock is set to {string}")]
+async fn the_clock_is_set_to(world: &mut TestControlSite, moment: String) {
+    let token = world.token();
+    let body = json!({ "now": moment });
+    world.answer = Some(
+        world
+            .send(Method::POST, THE_CLOCK, Some(&token), Some(body))
+            .await,
+    );
+    world.asked = Some(THE_CLOCK);
+}
+
+// Written straight into the site's database, as the TypeScript step writes it, since what is said
+// is that it is forgotten, and not how it came to be kept.
+#[given("the site has kept a failed sign in")]
+async fn the_site_has_kept_a_failed_sign_in(world: &mut TestControlSite) {
+    sqlx::query(
+        "insert into failed_sign_ins (email_address, ip_address, failed_at) \
+         values ('a@example.com', '127.0.0.1', now())",
+    )
+    .execute(&world.built().application().pool)
+    .await
+    .expect("a failed sign in kept");
+}
+
+// The help's search index is said to be made by its state having a row, as the TypeScript step
+// says it, since the pages it was made from are what a scenario of the help itself is about.
+#[given("the site has made the help searchable")]
+async fn the_site_has_made_the_help_searchable(world: &mut TestControlSite) {
+    sqlx::query(
+        "insert into help_search_state (fingerprint, page_count) \
+         values ('made by the scenario', 1) on conflict do nothing",
+    )
+    .execute(&world.built().application().pool)
+    .await
+    .expect("the help made searchable");
+}
+
+// Asserted here, as the TypeScript step asserts it, since a scenario of it goes on to ask what is
+// left, and a reset that did not happen would leave it asking about nothing.
+#[when("the site is told to forget what it kept")]
+async fn the_site_is_told_to_forget_what_it_kept(world: &mut TestControlSite) {
+    let token = world.token();
+    let answer = world.ask(Method::POST, THE_RESET, Some(&token)).await;
+    assert_eq!(answer.status, StatusCode::NO_CONTENT, "{answer:?}");
+    world.answer = Some(answer);
+    world.asked = Some(THE_RESET);
+}
+
+// How many rows the table `table`, one of those named in these steps, holds.
+async fn kept_in(world: &mut TestControlSite, table: &str) -> i64 {
+    sqlx::query_scalar(sqlx::AssertSqlSafe(format!("select count(*) from {table}")))
+        .fetch_one(&world.built().application().pool)
+        .await
+        .expect("the rows counted")
+}
+
+#[then("the site has kept no failed sign in")]
+async fn the_site_has_kept_no_failed_sign_in(world: &mut TestControlSite) {
+    assert_eq!(kept_in(world, "failed_sign_ins").await, 0);
+}
+
+#[then("the help is still searchable")]
+async fn the_help_is_still_searchable(world: &mut TestControlSite) {
+    assert_eq!(kept_in(world, "help_search_state").await, 1);
+}
+
+// Within some seconds, since the clock goes on while the scenario runs; and of now as the machine
+// tells it, since a clock put back is the machine's.
+#[then(expr = "the clock reads a time within {int} seconds of now")]
+async fn the_clock_reads_a_time_within_seconds_of_now(world: &mut TestControlSite, seconds: i64) {
+    let answer = world.answer();
+    assert_eq!(answer.status, StatusCode::OK, "{answer:?}");
+    let said: Value = serde_json::from_slice(&answer.body).expect("the clock's answer is JSON");
+    let told: Timestamp = said["now"]
+        .as_str()
+        .expect("the clock's answer says what time it is")
+        .parse()
+        .expect("the clock's answer is a moment");
+    let now = Timestamp::now();
+    assert!(
+        told.duration_since(now).abs() <= SignedDuration::from_secs(seconds),
+        "The clock reads {told}, not within {seconds} seconds of {now}."
+    );
 }
 
 // Answered as an address the site has nothing at is answered, the same in all it says, so that
@@ -139,6 +298,19 @@ async fn the_site_answers_that_there_is_no_such_page(world: &mut TestControlSite
 async fn the_site_answers_that_it_is_fine(world: &mut TestControlSite) {
     let answer = world.answer();
     assert_eq!(answer.status, StatusCode::OK, "{answer:?}");
+}
+
+#[then("the site refuses to start")]
+fn the_site_refuses_to_start(world: &mut TestControlSite) {
+    assert!(world.refusal.is_some(), "The site started.");
+}
+
+// By the setting's name, as the TypeScript site's refusal is held to it: the refusal is read by
+// whoever left the token in the settings, and it is the setting they have to find.
+#[then("the refusal names the token")]
+fn the_refusal_names_the_token(world: &mut TestControlSite) {
+    let refusal = world.refusal.as_deref().expect("The site started.");
+    assert!(refusal.contains("TEST_CONTROL_TOKEN"), "{refusal}");
 }
 
 #[tokio::main]

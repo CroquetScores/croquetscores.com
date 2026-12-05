@@ -9,17 +9,21 @@
 //! What `server.ts` puts together and the Rust site does not yet have is left out until the item
 //! that brings it, rather than stood in for: the routes and pages, and the handlers they send to,
 //! since a handler registered with nothing to send it is wiring no scenario holds; the log's copy
-//! in the database, the sessions, the email queue, the limit on pages, what reports a failure, the
-//! help and its search, and the world rankings. Each is added here by its own item, as a part
-//! applied to the router in turn, the way the security headers are. The test control is laid over
-//! the router that way too, on a site given a token and on no other, and has so far only the parts
-//! its feature's rules have brought.
+//! in the database, the sessions, the email queue, the help and its search, and the world
+//! rankings. Each is added here by its own item, as a part applied to the router in
+//! turn, the way the security headers are. The test control is laid over the router that way too,
+//! on a site given a token and on no other, and has so far only the parts its feature's rules have
+//! brought.
 //!
 //! The errors are applied (errors.rs), and with them what an error page is drawn from: the website
-//! a request is for, the language it is spoken to in, its theme and its reader. What tells the
-//! administrator of a failure, and who the reader is, are handed in by whatever serves the site
-//! ([`Serving`]), since what they stand on is not in Rust yet: the sessions, and what reports a
-//! failure.
+//! a request is for, the language it is spoken to in, its theme and its reader. Who the reader is
+//! is handed in by whatever serves the site ([`Serving`]), since what it stands on is not in Rust
+//! yet: the sessions. So is what tells the administrator of a failure, as [`ErrorMapping`] takes
+//! it, since what sends email is chosen with the rest of what the site is served with and nothing
+//! here serves it yet: the error report, made here from the settings ([`report_failures`]), and
+//! the database outage (database_outage.rs), whose interval has no setting in Rust yet. Each tells
+//! the administrator the settings name, from that address, in an email written by the site's
+//! email writer and handed straight to whatever sends email, without the queue.
 //!
 //! The switch for maintenance is in Rust (maintenance.rs) and is not applied here yet: it is laid
 //! beneath the placing of a request, its language and its theme, and over what knows the reader,
@@ -31,6 +35,13 @@
 //! `into_make_service_with_connect_info::<SocketAddr>()`, and nothing here listens on one yet.
 //! Whatever first serves the site applies them and serves it that way.
 //!
+//! The limit on pages is in Rust (page_limit.rs) and is not applied here either, for the same
+//! reason: it counts by the address of the connection, as the assets do. Whatever first serves the
+//! site from a socket lays it over the routes and their fallback, so that an address nothing
+//! answers is counted as a page is, and beneath what knows the reader, since a reader who is signed
+//! in is not counted, with the allowance the settings give (`page_requests_a_minute`), the proxies they
+//! believe and the application's clock; until then `page_rate_limit.steps.rs` lays it there.
+//!
 //! The sending of the email queue is in Rust (email_queue_sending.rs) and is not started here
 //! either: it is started once the site is listening, and stopped as it stops, and nothing here
 //! listens yet. Whatever first serves the site has the Postgres queue answer what the sending asks
@@ -39,6 +50,8 @@
 use std::sync::Arc;
 
 use axum::Router;
+use croquetscores_application::email_sender::EmailSender;
+use croquetscores_application::email_writer::EmailWriter;
 use croquetscores_application::failure::Failure;
 use croquetscores_application::mediator::Mediator;
 use croquetscores_application::projecting_event_store::ProjectingEventStore;
@@ -72,13 +85,14 @@ use croquetscores_infrastructure::transaction_behaviour::TransactionBehaviour;
 use croquetscores_infrastructure::unit_of_work::UnitOfWork;
 use sqlx::PgPool;
 
+use crate::error_report::{EmailedErrorReport, TellingOfFailures};
 use crate::errors::{ErrorMapping, map_errors, not_there};
 use crate::language::{Language, speak_to_requests};
 use crate::reader::{Reader, know_the_reader};
 use crate::requested_at::{Clock, machine_clock, stamp_requests};
 use crate::security_headers::register_security_headers;
 use crate::site::place_requests;
-use crate::test_control::{TestControl, register_test_control};
+use crate::test_control::{SettableClock, TestControl, register_test_control};
 use crate::test_control_event_store::{ReadsRefusable, Work};
 use crate::theme::read_themes;
 
@@ -100,20 +114,20 @@ pub struct Application<R: EventRegistry = SiteEvents> {
     pub unit_of_work: Arc<UnitOfWork>,
     /// Where every event is kept, with every read model kept in step as it is.
     pub event_store: Arc<ApplicationEventStore<R>>,
-    /// Where the time comes from. The machine's clock, unless a scenario sets one.
+    /// Where the time comes from. The machine's clock, unless a scenario sets one; on a site given
+    /// a token, the machine's as its test control has set it.
     pub clock: Clock,
+    // The test control, made with the clock it sets, on a site given a token and on no other.
+    test_control: Option<TestControl>,
 }
 
 impl<R: EventRegistry> Application<R> {
     /// The test control, where the site's settings gave it a token, and nothing where they gave
-    /// none, so that a site that was not given one has no control to answer for. It tells the
-    /// time by the application's clock, as it is when this is asked.
+    /// none, so that a site that was not given one has no control to answer for. It sets the clock
+    /// the application was built with, and forgets what is kept in the application's database.
     #[must_use]
     pub fn test_control(&self) -> Option<TestControl> {
-        self.config
-            .test_control_token
-            .as_deref()
-            .map(|token| TestControl::new(token, Arc::clone(&self.clock)))
+        self.test_control.clone()
     }
 }
 
@@ -177,6 +191,16 @@ pub fn build_application_with<R: EventRegistry>(
     // control's own item puts them in front of it, on a site given the token and no other.
     let event_store = Arc::new(ProjectingEventStore::new(kept, projections(&unit_of_work)));
 
+    // A clock anything can move is made only for a site that has the control, as server.ts makes
+    // its settable clock, so that no other site has one; and that site is served with it.
+    let test_control = config
+        .test_control_token
+        .as_deref()
+        .map(|token| TestControl::new(token, SettableClock::over(machine_clock()), pool.clone()));
+    let clock = test_control
+        .as_ref()
+        .map_or_else(machine_clock, TestControl::clock);
+
     Ok(Application {
         pool,
         config,
@@ -184,7 +208,8 @@ pub fn build_application_with<R: EventRegistry>(
         validation,
         unit_of_work,
         event_store,
-        clock: machine_clock(),
+        clock,
+        test_control,
     })
 }
 
@@ -233,6 +258,25 @@ fn read_models(unit_of_work: &Arc<UnitOfWork>, hash_key: &str) -> Vec<Box<dyn Pr
         Box::new(ManagerNotesByTournament::new(on())),
         Box::new(CommentariesByTournament::new(on())),
     ]
+}
+
+/// What tells the administrator of a failure of the server's own (error_report.rs), as `server.ts`
+/// makes it: the administrator the settings name is told, from that same address, as the database
+/// outage tells them, in an email written by `writer` and handed straight to `sender`, which is
+/// whatever sends the site's email, without the queue. What serves the site hands it to the error
+/// mapping ([`ErrorMapping`]) with the rest of what a failure is answered with.
+#[must_use]
+pub fn report_failures(
+    config: &Config,
+    writer: Arc<dyn EmailWriter>,
+    sender: Arc<dyn EmailSender>,
+) -> EmailedErrorReport {
+    EmailedErrorReport::new(TellingOfFailures {
+        administrator: config.administrator_email_address.clone(),
+        from: config.administrator_email_address.clone(),
+        writer,
+        sender,
+    })
 }
 
 /// What the site is served with, besides its routes.
