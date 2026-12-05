@@ -78,7 +78,8 @@ pub trait ExportWorld: Send + Sync {
     /// reader of those pages can see and no more. Only queries are asked of it.
     fn mediator(&self) -> &Mediator;
 
-    /// Writes `text` to `path`, which is a name of the file's own until it is whole.
+    /// Writes `text` to `path`, which is a name of the file's own until it is whole. Asked of the
+    /// world, and not done here, so that what happens when writing fails can be seen.
     ///
     /// # Errors
     ///
@@ -432,9 +433,9 @@ async fn files_wanted(world: &dyn ExportWorld) -> Result<Vec<(String, String)>, 
 // has not changed is left as it is, and a commit is of what changed. A name of its own until it is
 // whole, so that the folder never holds half a file under the name of a whole one; what was begun
 // is taken away where it could not be finished.
-fn write_file(world: &dyn ExportWorld, path: &Path, text: &str) -> std::io::Result<bool> {
+fn write_file(world: &dyn ExportWorld, path: &Path, text: &str) -> std::io::Result<()> {
     if std::fs::read_to_string(path).is_ok_and(|before| before == text) {
-        return Ok(false);
+        return Ok(());
     }
     if let Some(folder) = path.parent() {
         std::fs::create_dir_all(folder)?;
@@ -448,11 +449,12 @@ fn write_file(world: &dyn ExportWorld, path: &Path, text: &str) -> std::io::Resu
     if written.is_err() {
         let _ = std::fs::remove_file(&partial);
     }
-    written.map(|()| true)
+    written
 }
 
-// Every file of the folder named as a tournament's is, by its name from the folder: a year, a
-// sport and a name, which is what a reader's page is found at.
+// The files the folder could hold of a tournament, by their names from the folder: under a year
+// of four digits, then a sport, as a tournament's address is, since only there is a file the
+// script wrote. Whether it did is asked of each file before it is taken away.
 fn tournament_files_in(folder: &Path) -> std::io::Result<Vec<String>> {
     fn folders_in(folder: &Path) -> std::io::Result<Vec<(String, PathBuf)>> {
         let mut found = Vec::new();
@@ -474,7 +476,9 @@ fn tournament_files_in(folder: &Path) -> std::io::Result<Vec<String>> {
             for entry in std::fs::read_dir(sport_folder)? {
                 let entry = entry?;
                 let name = entry.file_name().to_string_lossy().into_owned();
-                if entry.file_type()?.is_file() && name.ends_with(".json") {
+                // Anything but a folder, as the TypeScript site has it, so that a link to a file is
+                // taken away as the file would be.
+                if !entry.file_type()?.is_dir() && name.ends_with(".json") {
                     found.push(format!("{year}/{sport}/{name}"));
                 }
             }

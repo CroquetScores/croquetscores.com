@@ -213,7 +213,7 @@ impl ExportWorld for Run<'_> {
             .push(path.to_owned());
         if self.script.write_fails {
             if self.script.write_fails_partway {
-                std::fs::write(path, &text[..text.len() / 2])?;
+                std::fs::write(path, &text.as_bytes()[..text.len() / 2])?;
             }
             return Err(std::io::Error::other("The disk is full."));
         }
@@ -466,7 +466,12 @@ fn the_folder_does_not_have_the_file(world: &mut Accounts, name: String) {
 
 #[then(expr = "the folder does not have the folder {string}")]
 fn the_folder_does_not_have_the_folder(world: &mut Accounts, name: String) {
-    assert!(!export(world).folder().join(name).exists());
+    let made = export(world);
+    assert!(
+        !made.folder().join(name).exists(),
+        "The folder has {:?}.",
+        made.files()
+    );
 }
 
 #[then(expr = "the file {string} is as it was")]
@@ -498,7 +503,8 @@ fn written_twice(world: &mut Accounts, name: String) {
     assert_eq!(writes_of(world, &name), 2);
 }
 
-// Written under a name that begins with its own and is not it, and then found under its own.
+// Written under a name that begins with its own, and then under its own name and no longer the
+// other, which only a rename does: a copy would leave the other, and writing twice would show.
 #[then(expr = "{string} was written to another name and then renamed")]
 fn written_and_renamed(world: &mut Accounts, name: String) {
     let made = export(world);
@@ -512,6 +518,12 @@ fn written_and_renamed(world: &mut Accounts, name: String) {
         "It wrote {wrote:?}."
     );
     assert!(path.is_file(), "{name} is not there.");
+    let mut partial = path.into_os_string();
+    partial.push(".partial");
+    assert!(
+        !PathBuf::from(partial).exists(),
+        "{name}.partial is still there."
+    );
 }
 
 #[then(expr = "the folder is still not there")]

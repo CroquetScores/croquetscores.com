@@ -1031,6 +1031,11 @@ Feature: Exporting the tournaments of croquet and gateball to a folder of files
       When the export script is run with "--folder export"
       Then the file "2026/ac/scores-by-hand.json" is as it was
 
+    Scenario: A file under a year that is not JSON is left alone
+      Given the folder has the file "2026/ac/kept-by-hand.json" containing "Kept by hand"
+      When the export script is run with "--folder export"
+      Then the file "2026/ac/kept-by-hand.json" is as it was
+
   Rule: A file is whole or not there
 
     Scenario: A file is written to a name of its own first
