@@ -7,6 +7,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use croquetscores_web::help_search_configurations::{HelpSearchRules, help_search_rules_of};
+use croquetscores_web::languages::afrikaans::AFRIKAANS;
 use croquetscores_web::languages::english::ENGLISH;
 use cucumber::{World, given, then, when};
 
@@ -40,8 +41,10 @@ fn root() -> PathBuf {
 // read from TypeScript, so that its Rust tag cannot differ unseen from the one held here. The
 // TypeScript half goes when the last of them has been converted.
 fn tag_of(folder: &str) -> String {
-    if folder == "english" {
-        return ENGLISH.tag.to_owned();
+    match folder {
+        "english" => return ENGLISH.tag.to_owned(),
+        "afrikaans" => return AFRIKAANS.tag.to_owned(),
+        _ => {}
     }
     let converted = [
         format!("rust/crates/web/src/languages/{folder}.rs"),
