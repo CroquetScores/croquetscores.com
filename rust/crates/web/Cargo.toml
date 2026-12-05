@@ -36,6 +36,11 @@ path = "../../../specs/rust/web-units/handicap_shown.steps.rs"
 harness = false
 
 [[test]]
+name = "help_pages"
+path = "../../../specs/rust/web-units/help_pages.steps.rs"
+harness = false
+
+[[test]]
 name = "theme"
 path = "../../../specs/rust/web-units/theme.steps.rs"
 harness = false
@@ -55,6 +60,23 @@ workspace = true
 # infrastructure, which is for the one place that puts the site together.
 [dependencies]
 croquetscores-domain = { path = "../domain" }
+# The reader of Markdown, which the help is written in (help_pages.rs). It hands a page over as
+# the run of things written in it, a heading opening, a link, some words, a picture, so that a
+# link, a picture and a heading's bookmark can each be changed before the page is written out,
+# and the words can be taken from what was written and not from the HTML made of it, which is
+# what help_pages.feature asks. It reads CommonMark as markdown-it does for the TypeScript
+# site, is the reader rustdoc itself stands on, and brings three small crates and no more.
+# It was chosen over the port of markdown-it to Rust, which reads as the TypeScript site does
+# to the letter and has had no release since 2024, and over comrak and markdown, which build a
+# whole tree where a run is enough. Where it reads differently from markdown-it as the site
+# sets it, help_pages.rs makes it read the same: it has no setting that shows a tag as written,
+# no refusal of an address that would run a script, and it strikes through between single
+# tildes. Every page of docs/help was converted by both and came out the same. Differences
+# are left only in what no page is written with, such as words struck through being written as
+# `del` where markdown-it writes `s`, which a browser shows alike, or a picture's description
+# being searched by its words without the asterisks of its emphasis. Only the writer of HTML is
+# asked for, and not the command line that comes with it by default.
+pulldown-cmark = { version = "0.13.6", default-features = false, features = ["html"] }
 # SHA-256, which the code in a file's name is made from the file's contents with.
 sha2 = "0.11"
 # The parser a browser's own follows, so that an address a form sends is read as the reader's

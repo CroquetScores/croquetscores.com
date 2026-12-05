@@ -1,0 +1,181 @@
+// The steps of help_pages.feature, carried out against rust/crates/web/src/help_pages.rs.
+// Not a harness of cargo's: cucumber reads the feature and calls these, and there are no tests
+// besides (AI.md section 1).
+use croquetscores_web::help_pages::{ConvertedHelpPage, convert_help_page};
+use cucumber::{World, given, then, when};
+
+#[derive(Debug, Default, World)]
+struct Help {
+    written: Option<Written>,
+    converted: Option<ConvertedHelpPage>,
+}
+
+#[derive(Debug)]
+struct Written {
+    source: String,
+    at: String,
+}
+
+impl Help {
+    fn converted(&self) -> &ConvertedHelpPage {
+        self.converted
+            .as_ref()
+            .expect("No help page was converted.")
+    }
+
+    /// Every heading of the page as it is written out, each as what is said of it where it
+    /// opens, which is its bookmark or nothing, and the words it shows.
+    fn headings_shown(&self) -> Vec<(&str, &str)> {
+        let mut headings = Vec::new();
+        let mut rest = self.converted().html.as_str();
+        while let Some(opening) = rest.find("<h") {
+            rest = &rest[opening + "<h".len()..];
+            let Some(level) = rest.chars().next().filter(char::is_ascii_digit) else {
+                continue;
+            };
+            let Some((said, after)) = rest[level.len_utf8()..].split_once('>') else {
+                break;
+            };
+            let Some((words, after)) = after.split_once(&format!("</h{level}>")) else {
+                break;
+            };
+            headings.push((said, words));
+            rest = after;
+        }
+        headings
+    }
+
+    /// What is said of the heading showing `words` where it opens.
+    fn said_of_heading(&self, words: &str) -> &str {
+        self.headings_shown()
+            .into_iter()
+            .find(|(_, shown)| *shown == words)
+            .unwrap_or_else(|| {
+                panic!(
+                    "The page has no heading {words:?}: {}",
+                    self.converted().html
+                )
+            })
+            .0
+    }
+}
+
+// A page written with nothing said of where it is among the files is the first page of a
+// language, whose links are then read from the top.
+const FIRST_PAGE: &str = "index.md";
+
+#[given(expr = "help page {string}")]
+fn help_page(world: &mut Help, source: String) {
+    world.written = Some(Written {
+        source,
+        at: FIRST_PAGE.to_owned(),
+    });
+}
+
+#[given(expr = "help page {string} followed by {string}")]
+fn help_page_followed_by(world: &mut Help, first: String, second: String) {
+    world.written = Some(Written {
+        source: format!("{first}\n\n{second}"),
+        at: FIRST_PAGE.to_owned(),
+    });
+}
+
+#[given(expr = "help page {string} at {string}")]
+fn help_page_at(world: &mut Help, source: String, at: String) {
+    world.written = Some(Written { source, at });
+}
+
+#[when(expr = "the help page is converted")]
+fn the_help_page_is_converted(world: &mut Help) {
+    let page = world.written.as_ref().expect("No help page was written.");
+    world.converted = Some(convert_help_page(&page.source, &page.at));
+}
+
+#[then(expr = "the page has the heading {string}")]
+fn the_page_has_the_heading(world: &mut Help, heading: String) {
+    world.said_of_heading(&heading);
+}
+
+#[then(expr = "the heading {string} has the bookmark {string}")]
+fn the_heading_has_the_bookmark(world: &mut Help, heading: String, bookmark: String) {
+    assert_eq!(
+        world.said_of_heading(&heading),
+        format!(" id=\"{bookmark}\"")
+    );
+}
+
+#[then(expr = "the heading {string} has no bookmark")]
+fn the_heading_has_no_bookmark(world: &mut Help, heading: String) {
+    assert_eq!(world.said_of_heading(&heading), "");
+}
+
+#[then(expr = "the title of the page is {string}")]
+fn the_title_of_the_page_is(world: &mut Help, title: String) {
+    assert_eq!(world.converted().title, title);
+}
+
+#[then(expr = "the page has no script")]
+fn the_page_has_no_script(world: &mut Help) {
+    let html = &world.converted().html;
+    assert!(!html.contains("<script"), "{html}");
+}
+
+#[then(expr = "the page links to {string}")]
+fn the_page_links_to(world: &mut Help, to: String) {
+    let html = &world.converted().html;
+    assert!(
+        html.contains(&format!("href=\"{to}\"")),
+        "The page does not link to {to}: {html}"
+    );
+}
+
+#[then(expr = "the page shows the picture {string}")]
+fn the_page_shows_the_picture(world: &mut Help, picture: String) {
+    let html = &world.converted().html;
+    assert!(
+        html.contains(&format!("src=\"{picture}\"")),
+        "The page does not show {picture}: {html}"
+    );
+}
+
+// Headings and words ---------------------------------------------------------------------------
+
+fn heading_listed(world: &Help, at: usize) -> Option<&str> {
+    world.converted().headings.get(at).map(String::as_str)
+}
+
+#[then(expr = "the first heading listed is {string}")]
+fn the_first_heading_listed_is(world: &mut Help, heading: String) {
+    assert_eq!(heading_listed(world, 0), Some(heading.as_str()));
+}
+
+#[then(expr = "the second heading listed is {string}")]
+fn the_second_heading_listed_is(world: &mut Help, heading: String) {
+    assert_eq!(heading_listed(world, 1), Some(heading.as_str()));
+}
+
+#[then(expr = "the text of the page is {string}")]
+fn the_text_of_the_page_is(world: &mut Help, text: String) {
+    assert_eq!(world.converted().text, text);
+}
+
+#[then(expr = "the text of the page says {string}")]
+fn the_text_of_the_page_says(world: &mut Help, words: String) {
+    let text = &world.converted().text;
+    assert!(text.contains(&words), "{text}");
+}
+
+#[then(expr = "the text of the page does not say {string}")]
+fn the_text_of_the_page_does_not_say(world: &mut Help, words: String) {
+    let text = &world.converted().text;
+    assert!(!text.contains(&words), "{text}");
+}
+
+fn main() {
+    // Run to the end and say what happened, and fail when a step has no definition, since a
+    // scenario that quietly did nothing would read as one that passed.
+    futures::executor::block_on(Help::cucumber().fail_on_skipped().run_and_exit(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../../specs/rust/web-units/help_pages.feature"
+    )));
+}
