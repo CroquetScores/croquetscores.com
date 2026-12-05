@@ -275,8 +275,9 @@ export const daysPath = "/tournaments";
  * `sport`, which a sport's page has as its own. A form can only be sent to one
  * place, so the page it is sent to decides where the reader goes, and it works
  * with no scripting. Nothing is sent where no day was chosen, and the page goes
- * on to be drawn. One day alone is sent too, for the page it leads to to refuse
- * as the filter refuses it, rather than this page saying it in its own words.
+ * on to be drawn. A From alone is sent as both days. A To alone is sent as it
+ * is, for the page it leads to to refuse as the filter refuses it, rather than
+ * this page saying it in its own words.
  */
 export const sendToDaysChosen = (
   request: FastifyRequest,
@@ -293,7 +294,11 @@ export const sendToDaysChosen = (
   };
   const carried: Record<string, string> = {};
   if (from !== undefined) carried.from = from;
-  if (to !== undefined) carried.to = to;
+  // A From with no To is taken as that one day, since the day the reader chose
+  // is the best guess at the last one. A To with no From is left for the page
+  // to refuse: it says nothing of where to begin.
+  const last = to ?? from;
+  if (last !== undefined) carried.to = last;
   return reply.redirect(addressOf(daysPath, chose, {}, carried), 303);
 };
 
@@ -691,6 +696,34 @@ const regionsFollowCountry = (label: string, anyRegion: string): string => `
             })();
           </script>`;
 
+// Tells the browser that To may not be before From, so that it stops the form
+// where the reader is and says so beside To, in its own words and the reader's
+// language. Without it the form is sent and the page of the days refuses it
+// (TournamentFilter.FirstDayAfterLastDay), so that much is only a shortcut.
+// The earliest To is set as either day is changed, and not written into the
+// page or set as it opens: days nobody has touched are the ones the page was
+// opened with, which were let through already, and a From that an address said
+// and that is not a day would be an earliest day that is not one.
+const toFollowsFrom = `
+          <script>
+            (function () {
+              var from = document.getElementById("filter-from");
+              var to = document.getElementById("filter-to");
+              if (!from || !to) return;
+              from.form.addEventListener("input", function () {
+                to.min = from.value;
+              });
+              // A From with no To is that one day. The pages whose lists are
+              // of something else say so themselves as they send the reader on
+              // (sendToDaysChosen); the page of the days is sent its own form
+              // and cannot tell it from an address, which it refuses, so there
+              // only this can.
+              from.form.addEventListener("submit", function () {
+                if (from.value && !to.value) to.value = from.value;
+              });
+            })();
+          </script>`;
+
 // Tournaments were given regions from November 2026, so a region chosen
 // leaves out every earlier one. Below this many shown, the reader is more
 // likely to be missing tournaments than to have found the few there are.
@@ -800,7 +833,7 @@ ${[
           </form>${regionsFollowCountry(
             say("tournamentList.filter.region"),
             say("tournamentList.filter.anyRegion"),
-          )}${
+          )}${toFollowsFrom}${
             asked.chose.region !== undefined && shown < FEW_TO_SHOW
               ? `
           <p class="notice tournament-filter-notice">${escape(say("tournamentList.filter.noRegionsBefore"))}</p>`
