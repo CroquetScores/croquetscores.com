@@ -21,12 +21,17 @@ mod scenario_clock;
 
 use application::Built;
 use axum::body::{Body, Bytes, to_bytes};
-use axum::http::{HeaderMap, Method, Request, StatusCode};
+use axum::http::header::CONTENT_LENGTH;
+use axum::http::{HeaderMap, HeaderValue, Method, Request, StatusCode};
+use croquetscores_web::escape::escape;
 use croquetscores_web::test_control::TEST_CONTROL_HEADER;
 use cucumber::{World, given, then, when};
 
 // The control's address for the time the site believes it is, which is what this feature asks.
 const THE_CLOCK: &str = "/__test/clock";
+
+// An address the site has nothing at, to hold what the control's refusal is like to.
+const NOT_THERE: &str = "/there-is-no-page-here";
 
 // More than any answer here could be.
 const BODY_LIMIT: usize = 1024 * 1024;
@@ -95,19 +100,39 @@ async fn the_clock_is_asked_for_with_the_token(world: &mut TestControlSite, toke
 #[when("the clock is asked for with no token")]
 async fn the_clock_is_asked_for_with_no_token(world: &mut TestControlSite) {
     world.answer = Some(world.ask(Method::GET, THE_CLOCK, None).await);
+    world.asked = Some(THE_CLOCK);
 }
 
 // Answered as an address the site has nothing at is answered, the same in all it says, so that
 // nothing in the answer tells whoever asked that the control is there. What the site answers for
-// the same address asked with no token, which no site hands to its control, is asked here, of the
-// same site, as what the answer is held to. The same address, since the page for an address that
-// is not there says which address it was (errors.rs).
+// such an address is asked here, of the same site, as what the answer is held to.
+//
+// The page for an address that is not there says which address it was, as the address its forms
+// for the theme and the language return to (errors.rs, layout.rs), so the one difference allowed
+// is that: the address the scenario asked where the page names the one it was held to, and the
+// length of the body that follows from it. Every other byte, every other header and the status are
+// the same, or the answer is not that of a page that is not there.
 #[then("the site answers that there is no such page")]
 async fn the_site_answers_that_there_is_no_such_page(world: &mut TestControlSite) {
     let asked = world.asked.expect("Nothing was asked of the site.");
-    let not_there = world.ask(Method::GET, asked, None).await;
+    let not_there = world.ask(Method::GET, NOT_THERE, None).await;
     assert_eq!(not_there.status, StatusCode::NOT_FOUND, "{not_there:?}");
-    assert_eq!(world.answer(), &not_there);
+    let page = String::from_utf8(not_there.body.to_vec()).expect("the page is text");
+    assert!(
+        page.contains(&escape(NOT_THERE)),
+        "The page for {NOT_THERE} does not name it, so what it is held to has changed: {page}"
+    );
+    let body = Bytes::from(page.replace(&escape(NOT_THERE), &escape(asked)));
+    let mut headers = not_there.headers;
+    if headers.contains_key(CONTENT_LENGTH) {
+        headers.insert(CONTENT_LENGTH, HeaderValue::from(body.len()));
+    }
+    let expected = Answer {
+        status: not_there.status,
+        headers,
+        body,
+    };
+    assert_eq!(world.answer(), &expected);
 }
 
 #[then("the site answers that it is fine")]
