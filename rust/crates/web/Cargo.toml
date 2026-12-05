@@ -126,6 +126,11 @@ path = "../../../specs/rust/web-units/security_headers.steps.rs"
 harness = false
 
 [[test]]
+name = "server"
+path = "../../../specs/rust/web-units/server.steps.rs"
+harness = false
+
+[[test]]
 name = "spanish"
 path = "../../../specs/rust/web-units/languages/spanish.steps.rs"
 harness = false
@@ -159,7 +164,9 @@ workspace = true
 # will, and the English catalogue takes from it what the sports, the formats and the countries
 # are called. The application is, for what the web tier hands it: the pages of the built help,
 # which the index of the help is made from (help_pages_to_search.rs). The infrastructure is
-# not yet, which is for the one place that puts the site together.
+# named by the one place that puts the site together (server.rs), and by nothing else here. The
+# steps of trusted_proxy.feature, advantage_golf_croquet.feature and search_engines.feature read
+# their settings by its loader, since a setting is refused there.
 [dependencies]
 # For what the application asks of the web tier that it answers by waiting, as the pages of
 # the built help are listed.
@@ -174,6 +181,7 @@ async-trait = "0.1"
 axum = { version = "0.8", default-features = false, features = ["tokio"] }
 croquetscores-application = { path = "../application" }
 croquetscores-domain = { path = "../domain" }
+croquetscores-infrastructure = { path = "../infrastructure" }
 # The reader of Markdown, which the help is written in (help_pages.rs). It hands a page over as
 # the run of things written in it, a heading opening, a link, some words, a picture, so that a
 # link, a picture and a heading's bookmark can each be changed before the page is written out,
@@ -204,6 +212,9 @@ unicode-normalization = "0.1"
 unicode-properties = { version = "0.1", default-features = false, features = ["general-category"] }
 # SHA-256, which the code in a file's name is made from the file's contents with.
 sha2 = "0.11"
+# For the pool of connections the application shares, which the composition root holds
+# (server.rs). Already in the workspace, by way of the infrastructure, with what it is built with.
+sqlx = { version = "0.9", default-features = false, features = ["postgres"] }
 # What a file the site serves is read from disk with (assets.rs) without holding up the thread
 # that other requests are answered on. The runtime axum stands on, and already in the workspace.
 tokio = { version = "1", features = ["fs"] }
@@ -212,11 +223,6 @@ tokio = { version = "1", features = ["fs"] }
 url = "2"
 
 [dev-dependencies]
-# The loader of the site's settings, which the steps of trusted_proxy.feature start a site by,
-# since a setting that names no proxy is refused there, and the steps of
-# advantage_golf_croquet.feature and search_engines.feature read their settings by, for the same
-# reason.
-croquetscores-infrastructure = { path = "../infrastructure" }
 cucumber = "0.23.0"
 futures = "0.3.34"
 # For what a catalogue's entry fills in, which the steps the languages share find in its words.
@@ -224,6 +230,7 @@ regex = "1"
 # What drives a router in process, as `inject` drives Fastify in the TypeScript specs, so that
 # no socket is opened (security_headers.steps.rs).
 tower = { version = "0.5", default-features = false, features = ["util"] }
-# The runtime the steps of assets.feature are run on, since what serves a file reads it with
-# tokio's own reading, which needs one.
-tokio = { version = "1", features = ["rt"] }
+# The runtime the steps are run on: those of assets.feature, since what serves a file reads it
+# with tokio's own reading, which needs one, and those over Postgres, which wait on the database
+# as the infrastructure's do (server.steps.rs).
+tokio = { version = "1", features = ["macros", "rt", "rt-multi-thread"] }
