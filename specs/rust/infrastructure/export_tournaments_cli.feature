@@ -193,10 +193,11 @@ Feature: Exporting the tournaments of croquet and gateball to a folder of files
   tournament is no longer public is removed, and the run says how many it
   wrote, left as they were and removed. Two tournaments at one address are not
   refused. The folder is pulled from its remote before anything is written,
-  but nothing is committed or pushed, the administrator is named and nobody is
-  asked to send to them, and `--test` and `--all` are flags it does not know.
-  The rest of what is said above comes with the rules that ask for it, as the
-  TypeScript site's feature has them.
+  and what the run changed is committed and pushed after. Nobody is told of a
+  failure: the administrator is named and nobody is asked to send to them; and
+  `--test` and `--all` are flags it does not know. The rest of what is said
+  above comes with the rules that ask for it, as the TypeScript site's feature
+  has them.
 
   A scenario's tournament is created on the website its request came to,
   which is "croquetscores.com" where it says no other, and is played in the
@@ -1147,6 +1148,11 @@ Feature: Exporting the tournaments of croquet and gateball to a folder of files
       When the export script is run with "--folder export"
       Then the folder has the file "NOTES.md"
 
+    Scenario: What the remote has is kept in the push
+      Given the remote has the file "NOTES.md" that the folder does not
+      When the export script is run with "--folder export"
+      Then the remote has the file "NOTES.md"
+
     Scenario: The pull is made before the first file is written
       Given the remote has the file "NOTES.md" that the folder does not
       When the export script is run with "--folder export"
@@ -1199,3 +1205,126 @@ Feature: Exporting the tournaments of croquet and gateball to a folder of files
       Given the folder is not on a branch
       When the export script is run with "--folder export"
       Then the export script says the folder could not be pulled
+
+  Rule: What a run changed is staged, committed and pushed
+
+    Scenario: The files written are committed
+      When the export script is run with "--folder export"
+      Then the folder's last commit has the file "2026/ac/spring-open.json"
+
+    Scenario: The commit is pushed
+      When the export script is run with "--folder export"
+      Then the remote has the file "2026/ac/spring-open.json"
+
+    Scenario: A gateball file is pushed with a croquet one
+      Given the request came to "gateballscores.com"
+      And the sport "gb"
+      And "organiser@example.com" has created the tournament "Gate Open"
+      When the export script is run with "--folder export"
+      Then the remote has the file "2026/gb/gate-open.json"
+
+    Scenario: The commit is of both sports in one
+      Given the request came to "gateballscores.com"
+      And the sport "gb"
+      And "organiser@example.com" has created the tournament "Gate Open"
+      When the export script is run with "--folder export"
+      Then the folder has 1 commit
+
+    Scenario: The commit says how many tournaments were written
+      When the export script is run with "--folder export"
+      Then the folder's last commit message says 1 tournament was written
+
+    Scenario: A file removed is committed as removed
+      Given the export script has been run with "--folder export"
+      And "organiser@example.com" has archived the tournament "Spring Open"
+      When the export script is run with "--folder export"
+      Then the folder's last commit has removed the file "2026/ac/spring-open.json"
+
+    Scenario: A file removed is removed from the remote
+      Given the export script has been run with "--folder export"
+      And "organiser@example.com" has archived the tournament "Spring Open"
+      When the export script is run with "--folder export"
+      Then the remote does not have the file "2026/ac/spring-open.json"
+
+    Scenario: A run that changed nothing makes no commit
+      Given the export script has been run with "--folder export"
+      When the export script is run with "--folder export"
+      Then the folder has 1 commit
+
+    Scenario: A run that changed nothing says so
+      Given the export script has been run with "--folder export"
+      When the export script is run with "--folder export"
+      Then the export script says there was nothing to commit
+
+    Scenario: A run that changed nothing is not a failure
+      Given the export script has been run with "--folder export"
+      When the export script is run with "--folder export"
+      Then the export script exits with success
+
+    Scenario: A file that is not a tournament's is not committed
+      Given the folder has the file "README.md" containing "About this data"
+      When the export script is run with "--folder export"
+      Then the folder's last commit does not have the file "README.md"
+
+    Scenario: A file that is not a tournament's is left unstaged
+      Given the folder has the file "README.md" containing "About this data"
+      When the export script is run with "--folder export"
+      Then the file "README.md" is not staged
+
+    Scenario: Another change that was staged is not committed
+      Given the folder has the file "README.md" containing "About this data"
+      And the file "README.md" is staged
+      When the export script is run with "--folder export"
+      Then the folder's last commit does not have the file "README.md"
+
+    Scenario: A run that failed commits nothing
+      Given writing a file fails
+      When the export script is run with "--folder export"
+      Then the folder has no commits
+
+    Scenario: A run that failed pushes nothing
+      Given writing a file fails
+      When the export script is run with "--folder export"
+      Then the remote has no commits
+
+    Scenario: A commit that cannot be pushed is kept
+      Given pushing to the remote fails
+      When the export script is run with "--folder export"
+      Then the folder has 1 commit
+
+    Scenario: A push that failed is said
+      Given pushing to the remote fails
+      When the export script is run with "--folder export"
+      Then the export script says pushing failed
+
+    Scenario: A push that failed exits with failure
+      Given pushing to the remote fails
+      When the export script is run with "--folder export"
+      Then the export script exits with failure
+
+    Scenario: A commit that was not pushed is pushed by the next run
+      Given pushing to the remote fails
+      And the export script has been run with "--folder export"
+      And pushing to the remote works
+      When the export script is run with "--folder export"
+      Then the remote has the file "2026/ac/spring-open.json"
+
+    Scenario: It says it pushed
+      When the export script is run with "--folder export"
+      Then the export script says the files were pushed
+
+    Scenario: A file a run wrote and could not commit is committed by the next
+      Given committing fails
+      And the export script has been run with "--folder export"
+      And committing works
+      When the export script is run with "--folder export"
+      Then the folder's last commit has the file "2026/ac/spring-open.json"
+
+    Scenario: A file a run removed and could not commit is committed as removed by the next
+      Given the export script has been run with "--folder export"
+      And "organiser@example.com" has archived the tournament "Spring Open"
+      And committing fails
+      And the export script has been run with "--folder export"
+      And committing works
+      When the export script is run with "--folder export"
+      Then the folder's last commit has removed the file "2026/ac/spring-open.json"

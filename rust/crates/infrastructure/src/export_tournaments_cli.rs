@@ -6,10 +6,10 @@
 //! and what was played. A file is written only where it has changed, and whole or not at all, and
 //! the file of a tournament no longer public is removed; then it says how many it wrote, left as
 //! they were and removed. The folder is pulled from its remote, only forward, before anything is
-//! written. Each of the following is still to come, with the rule of the feature that asks for it:
-//! the teams of a tournament played by teams and its tests; refusing two tournaments at one
-//! address; committing and pushing the files; emailing the administrator of a failure; and
-//! `--test` and `--all`.
+//! written, and what the run changed is committed and pushed after. Each of the following is still
+//! to come, with the rule of the feature that asks for it: the teams of a tournament played by
+//! teams and its tests; refusing two tournaments at one address; emailing the administrator of a
+//! failure; and `--test` and `--all`.
 
 use std::path::{Path, PathBuf};
 
@@ -543,10 +543,17 @@ fn why_of(ended: &GitEnded) -> String {
     }
 }
 
+// The branch the folder is on, and the commit the remote's branch of that name is at, or nothing
+// where the remote does not have it yet: what is pushed to, and whether there is anything to push.
+struct Pulled {
+    branch: String,
+    remote_head: String,
+}
+
 // Brings the folder's branch up to the remote's, where the remote has the branch: a remote that
 // has nothing yet, as one does before the first push, has nothing to pull. Answers why where it
 // could not.
-async fn pull(world: &dyn ExportWorld, folder: &Path, remote: &str) -> Result<(), String> {
+async fn pull(world: &dyn ExportWorld, folder: &Path, remote: &str) -> Result<Pulled, String> {
     let git = |args: &'static [&'static str]| world.git(folder, args, None);
     let branch = git(&["symbolic-ref", "--short", "HEAD"])
         .await
@@ -563,22 +570,141 @@ async fn pull(world: &dyn ExportWorld, folder: &Path, remote: &str) -> Result<()
     if there.code != 0 {
         return Err(why_of(&there));
     }
-    if there.said.trim().is_empty() {
-        return Ok(());
+    let remote_head = there
+        .said
+        .split_whitespace()
+        .next()
+        .unwrap_or_default()
+        .to_owned();
+    let pulled = Pulled {
+        branch: on.to_owned(),
+        remote_head,
+    };
+    if pulled.remote_head.is_empty() {
+        return Ok(pulled);
     }
-    let pulled = world
+    let ended = world
         .git(folder, &["pull", "--ff-only", remote, on], None)
         .await
         .map_err(|failure| failure.to_string())?;
-    if pulled.code != 0 {
-        let why = why_of(&pulled);
+    if ended.code != 0 {
+        let why = why_of(&ended);
         return Err(if why.is_empty() {
             "The folder and its remote have each gone their own way.".to_owned()
         } else {
             why
         });
     }
-    Ok(())
+    Ok(pulled)
+}
+
+// Whether `name` is where a tournament's file would be: a year of four digits, a sport, and a
+// name of JSON.
+fn is_a_tournaments_name(name: &str) -> bool {
+    let parts: Vec<&str> = name.split('/').collect();
+    matches!(parts.as_slice(), [year, sport, file]
+        if year.len() == 4
+            && year.bytes().all(|byte| byte.is_ascii_digit())
+            && !sport.is_empty()
+            && file.len() > ".json".len()
+            && file.ends_with(".json"))
+}
+
+// The files the run is to commit, by their names from the folder: what it wrote, and what an
+// earlier run wrote or removed and was stopped before committing, since both are the run's. Nothing
+// else in the folder is, so somebody else's change is left as it was.
+struct ToCommit {
+    staged: Vec<String>,
+    removed: Vec<String>,
+}
+
+async fn to_commit(
+    world: &dyn ExportWorld,
+    folder: &Path,
+    wanted: &[(String, String)],
+) -> Result<ToCommit, String> {
+    let status = world
+        .git(
+            folder,
+            &["status", "--porcelain", "-z", "--untracked-files=all"],
+            None,
+        )
+        .await
+        .map_err(|failure| failure.to_string())?;
+    if status.code != 0 {
+        return Err(why_of(&status));
+    }
+    let is_wanted = |name: &str| wanted.iter().any(|(each, _)| each == name);
+    let mut to_commit = ToCommit {
+        staged: Vec::new(),
+        removed: Vec::new(),
+    };
+    for entry in status.said.split('\0').filter(|entry| entry.len() > 3) {
+        let (code, name) = (&entry[..2], &entry[3..]);
+        if is_wanted(name) {
+            to_commit.staged.push(name.to_owned());
+        } else if code.contains('D') && is_a_tournaments_name(name) {
+            to_commit.removed.push(name.to_owned());
+        }
+    }
+    Ok(to_commit)
+}
+
+// Each name followed by a nought, as Git reads a list of paths from its input: a name may hold any
+// other character. Paths read literally, so that a name is never read as a pattern.
+fn listed(names: &[String]) -> String {
+    names.iter().map(|name| format!("{name}\0")).collect()
+}
+
+const FROM_INPUT: [&str; 3] = [
+    "--literal-pathspecs",
+    "--pathspec-from-file=-",
+    "--pathspec-file-nul",
+];
+
+// Stages what the run is to commit, and commits only that, so that what somebody else had staged
+// is not swept in. Answers how many files the commit was of, or nothing where there were none.
+async fn commit(
+    world: &dyn ExportWorld,
+    folder: &Path,
+    to_commit: &ToCommit,
+    message: &str,
+) -> Result<usize, String> {
+    let ToCommit { staged, removed } = to_commit;
+    let ran = |ended: std::io::Result<GitEnded>| -> Result<(), String> {
+        let ended = ended.map_err(|failure| failure.to_string())?;
+        if ended.code == 0 {
+            Ok(())
+        } else {
+            Err(why_of(&ended))
+        }
+    };
+    if !staged.is_empty() {
+        let [literal, from, nul] = FROM_INPUT;
+        let args = [literal, "add", from, nul];
+        ran(world.git(folder, &args, Some(&listed(staged))).await)?;
+    }
+    if !removed.is_empty() {
+        let [literal, from, nul] = FROM_INPUT;
+        let args = [
+            literal,
+            "rm",
+            "--cached",
+            "--ignore-unmatch",
+            "-q",
+            from,
+            nul,
+        ];
+        ran(world.git(folder, &args, Some(&listed(removed))).await)?;
+    }
+    let every: Vec<String> = staged.iter().chain(removed).cloned().collect();
+    if every.is_empty() {
+        return Ok(0);
+    }
+    let [literal, from, nul] = FROM_INPUT;
+    let args = [literal, "commit", "--only", "-m", message, from, nul];
+    ran(world.git(folder, &args, Some(&listed(&every))).await)?;
+    Ok(every.len())
 }
 
 const USAGE: &str = "Usage: export:tournaments --folder <folder>";
@@ -621,7 +747,8 @@ fn failed(world: &dyn ExportWorld, step: &str, why: Option<&str>) -> Exit {
 /// is told is there, is a Git repository and has a remote, and says where it is not; pulls the
 /// folder from its remote, only forward; then writes each public tournament of the websites
 /// exported to a file of the folder where it has changed, and removes the file of each that is no
-/// longer public; then says how many it wrote, left as they were and removed.
+/// longer public; then says how many it wrote, left as they were and removed; and commits what it
+/// changed, and pushes it.
 pub async fn run_export_tournaments(
     args: &[String],
     settings: &ExportSettings,
@@ -678,9 +805,10 @@ pub async fn run_export_tournaments(
 
     // Pulled before anything is written, so that what is written is laid over what is published;
     // and only forward, since a merge made with nobody looking is somebody's files quietly changed.
-    if let Err(why) = pull(world, &folder, &remote).await {
-        return failed(world, "pulling the folder", Some(&why));
-    }
+    let pulled = match pull(world, &folder, &remote).await {
+        Ok(pulled) => pulled,
+        Err(why) => return failed(world, "pulling the folder", Some(&why)),
+    };
 
     // Read before anything is written, so that a tournament that cannot be read fails the run with
     // nothing changed.
@@ -706,15 +834,56 @@ pub async fn run_export_tournaments(
     };
 
     let already = wanted.len() - written;
-    world.say(&format!(
-        "{} written.",
-        counted(written, "tournament", "tournaments")
-    ));
+    let written = counted(written, "tournament", "tournaments");
     let it = if already == 1 { "it" } else { "they" };
-    world.say(&format!(
-        "{} already as {it} should be.",
+    let already = format!(
+        "{} already as {it} should be",
         counted(already, "tournament", "tournaments")
-    ));
-    world.say(&format!("{} removed.", counted(removed, "file", "files")));
+    );
+    let removed = counted(removed, "file", "files");
+    world.say(&format!("{written} written."));
+    world.say(&format!("{already}."));
+    world.say(&format!("{removed} removed."));
+
+    let to_commit = match to_commit(world, &folder, &wanted).await {
+        Ok(to_commit) => to_commit,
+        Err(why) => return failed(world, "committing the folder", Some(&why)),
+    };
+    let message = format!(
+        "Export the tournaments that are public now\n\n{written} written, {already}, and {removed} \
+         removed, because the tournaments are no longer public.\n\nMade by the script that exports \
+         the tournaments of both websites, from what their public pages show, and not by hand."
+    );
+    let committed = match commit(world, &folder, &to_commit, &message).await {
+        Ok(committed) => committed,
+        Err(why) => return failed(world, "committing the folder", Some(&why)),
+    };
+    if committed > 0 {
+        world.say(&format!("Committed {committed} files."));
+    }
+
+    // Pushed where the folder has a commit the remote does not, which is one an earlier run made
+    // and could not push as much as this run's own.
+    let head = world
+        .git(&folder, &["rev-parse", "--verify", "-q", "HEAD"], None)
+        .await
+        .ok()
+        .filter(|ended| ended.code == 0)
+        .map(|ended| ended.said.trim().to_owned());
+    if head.is_none_or(|head| head == pulled.remote_head) {
+        if committed == 0 {
+            world.say("There was nothing to commit.");
+        }
+        return Exit::Success;
+    }
+    match world
+        .git(&folder, &["push", &remote, &pulled.branch], None)
+        .await
+    {
+        Ok(pushed) if pushed.code == 0 => {}
+        Ok(pushed) => return failed(world, "pushing the folder", Some(&why_of(&pushed))),
+        Err(failure) => return failed(world, "pushing the folder", Some(&failure.to_string())),
+    }
+    world.say("The files were pushed.");
     Exit::Success
 }
