@@ -9,10 +9,10 @@
 //! What `server.ts` puts together and the Rust site does not yet have is left out until the item
 //! that brings it, rather than stood in for: the routes and pages, and the handlers they send to,
 //! since a handler registered with nothing to send it is wiring no scenario holds; the log and its
-//! copy in the database, the sessions, the email queue and its sending, the limit on pages, the
-//! errors and what reports them, the help and its search, the world rankings and the test control.
-//! Each is added here by its own item, as a part applied to the router in turn, the way the
-//! security headers are.
+//! copy in the database, the sessions, the email queue, the limit on pages, the errors and what
+//! reports them, the help and its search, the world rankings and the test control. Each is added
+//! here by its own item, as a part applied to the router in turn, the way the security headers
+//! are.
 //!
 //! The switch for maintenance is in Rust (maintenance.rs) and is not applied here yet: it is laid
 //! beneath the placing of a request, its language and its theme, and over what knows the reader,
@@ -24,6 +24,11 @@
 //! by the address of the connection, which a router has only when it is served from a socket with
 //! `into_make_service_with_connect_info::<SocketAddr>()`, and nothing here listens on one yet.
 //! Whatever first serves the site applies them and serves it that way.
+//!
+//! The sending of the email queue is in Rust (email_queue_sending.rs) and is not started here
+//! either: it is started once the site is listening, and stopped as it stops, and nothing here
+//! listens yet. Whatever first serves the site has the Postgres queue answer what the sending asks
+//! of it, and starts it.
 
 use std::sync::Arc;
 
