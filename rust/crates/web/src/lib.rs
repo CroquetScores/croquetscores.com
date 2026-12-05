@@ -3,3 +3,4 @@
 //! anything here.
 
 pub mod handicap_shown;
+pub mod theme;
