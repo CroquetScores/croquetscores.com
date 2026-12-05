@@ -10,6 +10,7 @@ use croquetscores_web::help_search_configurations::{HelpSearchRules, help_search
 use croquetscores_web::languages::afrikaans::AFRIKAANS;
 use croquetscores_web::languages::egyptian::EGYPTIAN;
 use croquetscores_web::languages::english::ENGLISH;
+use croquetscores_web::languages::german::GERMAN;
 use cucumber::{World, given, then, when};
 
 #[derive(Debug, Default, World)]
@@ -46,6 +47,7 @@ fn tag_of(folder: &str) -> String {
         "english" => return ENGLISH.tag.to_owned(),
         "afrikaans" => return AFRIKAANS.tag.to_owned(),
         "egyptian" => return EGYPTIAN.tag.to_owned(),
+        "german" => return GERMAN.tag.to_owned(),
         _ => {}
     }
     let converted = [
