@@ -8,3 +8,4 @@ pub mod country_order;
 pub mod cross_site;
 pub mod handicap_shown;
 pub mod theme;
+pub mod trusted_proxy;

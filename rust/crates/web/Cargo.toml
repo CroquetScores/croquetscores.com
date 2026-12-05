@@ -40,6 +40,11 @@ name = "theme"
 path = "../../../specs/rust/web-units/theme.steps.rs"
 harness = false
 
+[[test]]
+name = "trusted_proxy"
+path = "../../../specs/rust/web-units/trusted_proxy.steps.rs"
+harness = false
+
 [lints]
 workspace = true
 
@@ -57,5 +62,8 @@ sha2 = "0.11"
 url = "2"
 
 [dev-dependencies]
+# The loader of the site's settings, which the steps of trusted_proxy.feature start a site by,
+# since a setting that names no proxy is refused there.
+croquetscores-infrastructure = { path = "../infrastructure" }
 cucumber = "0.23.0"
 futures = "0.3.34"
