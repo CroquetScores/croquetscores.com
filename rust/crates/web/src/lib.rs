@@ -24,6 +24,7 @@ pub mod languages;
 pub mod layout;
 pub mod maintenance;
 pub mod markdown;
+pub mod page_limit;
 pub mod reader;
 pub mod requested_at;
 pub mod security_headers;
