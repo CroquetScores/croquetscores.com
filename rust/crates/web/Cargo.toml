@@ -20,12 +20,22 @@ name = "handicap_shown"
 path = "../../../specs/rust/web-units/handicap_shown.steps.rs"
 harness = false
 
+[[test]]
+name = "theme"
+path = "../../../specs/rust/web-units/theme.steps.rs"
+harness = false
+
 [lints]
 workspace = true
 
 # No dependency on the layers beneath yet, since nothing here asks anything of them: each is
 # added when something first needs it, the application for what a page asks and sends, and the
 # infrastructure for the one place that puts the site together.
+
+[dependencies]
+# The parser a browser's own follows, so that an address a form sends is read as the reader's
+# browser would read it.
+url = "2"
 
 [dev-dependencies]
 cucumber = "0.23.0"

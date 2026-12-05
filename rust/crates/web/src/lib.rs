@@ -4,3 +4,4 @@
 
 pub mod address_to_log;
 pub mod handicap_shown;
+pub mod theme;
