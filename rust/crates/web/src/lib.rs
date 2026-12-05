@@ -21,6 +21,7 @@ pub mod help_synonyms;
 pub mod language;
 pub mod languages;
 pub mod layout;
+pub mod maintenance;
 pub mod markdown;
 pub mod reader;
 pub mod requested_at;
