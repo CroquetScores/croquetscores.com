@@ -56,6 +56,11 @@ path = "../../../specs/rust/web-units/languages/egyptian.steps.rs"
 harness = false
 
 [[test]]
+name = "database_outage"
+path = "../../../specs/rust/web-units/database_outage.steps.rs"
+harness = false
+
+[[test]]
 name = "email_writer"
 path = "../../../specs/rust/web-units/email_writer.steps.rs"
 harness = false
@@ -237,7 +242,9 @@ sha2 = "0.11"
 sqlx = { version = "0.9", default-features = false, features = ["postgres"] }
 # What a file the site serves is read from disk with (assets.rs) without holding up the thread
 # that other requests are answered on. The runtime axum stands on, and already in the workspace.
-tokio = { version = "1", features = ["fs"] }
+# Its tasks, too, for an email to the administrator that is sent while the reader is answered,
+# and what counts those still being sent for whatever waits on them (database_outage.rs).
+tokio = { version = "1", features = ["fs", "rt", "sync"] }
 # The parser a browser's own follows, so that an address a form sends is read as the reader's
 # browser would read it, and an origin for its host as the TypeScript site reads it.
 url = "2"
@@ -252,5 +259,6 @@ regex = "1"
 tower = { version = "0.5", default-features = false, features = ["util"] }
 # The runtime the steps are run on: those of assets.feature, since what serves a file reads it
 # with tokio's own reading, which needs one, and those over Postgres, which wait on the database
-# as the infrastructure's do (server.steps.rs).
-tokio = { version = "1", features = ["macros", "rt", "rt-multi-thread"] }
+# as the infrastructure's do (server.steps.rs). Its watch and its timeouts, for the stand-in sender
+# that holds an email up and the waits that are given only so long (database_outage.steps.rs).
+tokio = { version = "1", features = ["macros", "rt", "rt-multi-thread", "sync", "time"] }
