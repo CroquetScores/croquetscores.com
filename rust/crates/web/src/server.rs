@@ -85,7 +85,7 @@ use crate::reader::{Reader, know_the_reader};
 use crate::requested_at::{Clock, machine_clock, stamp_requests};
 use crate::security_headers::register_security_headers;
 use crate::site::place_requests;
-use crate::test_control::{TestControl, register_test_control};
+use crate::test_control::{SettableClock, TestControl, register_test_control};
 use crate::test_control_event_store::{ReadsRefusable, Work};
 use crate::theme::read_themes;
 
@@ -107,20 +107,20 @@ pub struct Application<R: EventRegistry = SiteEvents> {
     pub unit_of_work: Arc<UnitOfWork>,
     /// Where every event is kept, with every read model kept in step as it is.
     pub event_store: Arc<ApplicationEventStore<R>>,
-    /// Where the time comes from. The machine's clock, unless a scenario sets one.
+    /// Where the time comes from. The machine's clock, unless a scenario sets one; on a site given
+    /// a token, the machine's as its test control has set it.
     pub clock: Clock,
+    // The test control, made with the clock it sets, on a site given a token and on no other.
+    test_control: Option<TestControl>,
 }
 
 impl<R: EventRegistry> Application<R> {
     /// The test control, where the site's settings gave it a token, and nothing where they gave
-    /// none, so that a site that was not given one has no control to answer for. It tells the
-    /// time by the application's clock, as it is when this is asked.
+    /// none, so that a site that was not given one has no control to answer for. It sets the clock
+    /// the application was built with, and forgets what is kept in the application's database.
     #[must_use]
     pub fn test_control(&self) -> Option<TestControl> {
-        self.config
-            .test_control_token
-            .as_deref()
-            .map(|token| TestControl::new(token, Arc::clone(&self.clock)))
+        self.test_control.clone()
     }
 }
 
@@ -184,6 +184,16 @@ pub fn build_application_with<R: EventRegistry>(
     // control's own item puts them in front of it, on a site given the token and no other.
     let event_store = Arc::new(ProjectingEventStore::new(kept, projections(&unit_of_work)));
 
+    // A clock anything can move is made only for a site that has the control, as server.ts makes
+    // its settable clock, so that no other site has one; and that site is served with it.
+    let test_control = config
+        .test_control_token
+        .as_deref()
+        .map(|token| TestControl::new(token, SettableClock::over(machine_clock()), pool.clone()));
+    let clock = test_control
+        .as_ref()
+        .map_or_else(machine_clock, TestControl::clock);
+
     Ok(Application {
         pool,
         config,
@@ -191,7 +201,8 @@ pub fn build_application_with<R: EventRegistry>(
         validation,
         unit_of_work,
         event_store,
-        clock: machine_clock(),
+        clock,
+        test_control,
     })
 }
 
