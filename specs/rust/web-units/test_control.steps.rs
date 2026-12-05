@@ -92,6 +92,11 @@ async fn the_clock_is_asked_for_with_the_token(world: &mut TestControlSite, toke
     world.answer = Some(world.ask(Method::GET, THE_CLOCK, Some(&token)).await);
 }
 
+#[when("the clock is asked for with no token")]
+async fn the_clock_is_asked_for_with_no_token(world: &mut TestControlSite) {
+    world.answer = Some(world.ask(Method::GET, THE_CLOCK, None).await);
+}
+
 // Answered as an address the site has nothing at is answered, the same in all it says, so that
 // nothing in the answer tells whoever asked that the control is there. What the site answers for
 // such an address is asked here, of the same site, as what the answer is held to.
