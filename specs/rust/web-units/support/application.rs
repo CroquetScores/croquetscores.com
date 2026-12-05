@@ -1,8 +1,9 @@
 // The application as the composition root builds it (rust/crates/web/src/server.rs), for the
 // scenarios about what the web tier puts together, and what they need of it: a database of the
-// scenario's own, the projections it adds once the application is built, the routes it mounts,
-// the server's clock and the zone it is in, and a way to ask the site as a reader would. What a
-// later feature needs beyond these, settings of its own or the site started again, comes with that
+// scenario's own, the settings it is told besides what every scenario's is, the projections it
+// adds once the application is built, the routes it mounts, the server's clock and the zone it is
+// in, and a way to ask the site as a reader would. What a later feature needs beyond these, such
+// as the site started again, comes with that
 // feature and the scenarios that hold it.
 //
 // Included by the steps of every feature that builds the application. It defines no steps: a step
@@ -83,7 +84,9 @@ impl Projection<String> for TheScenarios {
 // What the site is told, among everything the loader insists on before it will answer at all,
 // rather than what the .env of whoever runs the scenarios says: what a scenario finds should not
 // depend on whose computer it ran on.
-fn the_settings(database: &ScenarioDatabase) -> HashMap<String, String> {
+// A scenario's own settings are laid over these, for what a feature is about, such as whether
+// search engines are welcome.
+fn the_settings(database: &ScenarioDatabase, own: &[(&str, &str)]) -> HashMap<String, String> {
     [
         ("DATABASE_URL", database.url().as_str()),
         ("SESSION_COOKIE_SECRET", "not a secret"),
@@ -94,6 +97,7 @@ fn the_settings(database: &ScenarioDatabase) -> HashMap<String, String> {
         ("ADMINISTRATOR_EMAIL_FROM_NAME", "The administrator"),
     ]
     .into_iter()
+    .chain(own.iter().copied())
     .map(|(name, value)| (name.to_owned(), value.to_owned()))
     .collect()
 }
@@ -129,9 +133,15 @@ impl std::fmt::Debug for Built {
 
 impl Built {
     pub async fn stand_up() -> Self {
+        Self::stand_up_with(&[]).await
+    }
+
+    /// The application, told `settings` besides what every scenario's is told.
+    pub async fn stand_up_with(settings: &[(&str, &str)]) -> Self {
         let database = ScenarioDatabase::create().await;
         let projections = Projections::default();
-        let (mut application, projected_on) = build(&the_settings(&database), &projections);
+        let (mut application, projected_on) =
+            build(&the_settings(&database, settings), &projections);
         let clock = ScenarioClock::default();
         application.clock = clock.clock();
         Self {

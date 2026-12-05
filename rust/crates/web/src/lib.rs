@@ -21,6 +21,7 @@ pub mod requested_at;
 pub mod security_headers;
 pub mod server;
 pub mod site;
+pub mod sitemap;
 pub mod test_control;
 pub mod test_control_event_store;
 pub mod theme;
