@@ -36,3 +36,12 @@ Feature: A site over a database the specs made can be controlled by a token
       Given a site given the token "open sesame"
       When the clock is asked for with the token "close sesame"
       Then the site answers that there is no such page
+
+  Rule: A site refuses a token unless its database is one the specs made
+
+    Scenario: A token over a database the specs did not make stops the site starting
+      Given a token "open sesame"
+      And a database called "croquet_scores"
+      When the site is started over that database
+      Then the site refuses to start
+      And the refusal names the token

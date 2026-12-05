@@ -12,6 +12,7 @@ pub mod cross_site;
 pub mod database_outage;
 pub mod email_queue_sending;
 pub mod email_writer;
+pub mod error_report;
 pub mod errors;
 pub mod escape;
 pub mod handicap_shown;

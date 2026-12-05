@@ -8,9 +8,9 @@
 // hold it.
 //
 // The site is served as the composition root serves it, errors and all, in English, to a reader
-// nobody has signed in as, and with what tells the administrator of a failure standing in for
-// what the site will have: nobody to tell of the database being out of reach, and an error report
-// that tells nobody, which is the error report's own feature to say more of.
+// nobody has signed in as. The administrator is told of a failure, and of the database being out
+// of reach, as the site tells them, by the site's own email writer, and the emails are handed to
+// a stand-in sender that keeps them for the scenario to ask of, and fails when it is told to.
 //
 // Included by the steps of every feature that builds the application. It defines no steps: a step
 // belongs to one world, and each feature has its own, so a feature's steps keep a `Built` in their
@@ -20,6 +20,7 @@
 use std::collections::HashMap;
 use std::num::NonZeroU32;
 use std::path::Path;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, LazyLock, Mutex};
 
 use async_trait::async_trait;
@@ -29,7 +30,7 @@ use axum::http::header::HOST;
 use axum::http::{HeaderValue, Request};
 use axum::response::Response;
 use croquetscores_application::email_sender::{EmailSender, OutgoingEmail};
-use croquetscores_application::email_writer::{EmailToWrite, EmailWriter, WrittenEmail};
+use croquetscores_application::email_writer::EmailWriter;
 use croquetscores_application::failure::Failure;
 use croquetscores_application::mediator::Mediator;
 use croquetscores_application::projection::Projection;
@@ -41,12 +42,14 @@ use croquetscores_infrastructure::event_registry::{EventRegistry, KeptEvent};
 use croquetscores_infrastructure::site_events::SiteEvents;
 use croquetscores_infrastructure::unit_of_work::UnitOfWork;
 use croquetscores_web::assets::{Assets, read_assets};
-use croquetscores_web::database_outage::{DatabaseOutage, Log, TellingTheAdministrator};
-use croquetscores_web::errors::{ErrorMapping, ErrorReport, FailedRequest, Logger};
+use croquetscores_web::database_outage::{DatabaseOutage, TellingTheAdministrator};
+use croquetscores_web::email_writer::{SendingEmails, WebEmailWriter};
+use croquetscores_web::error_report::EmailedErrorReport;
+use croquetscores_web::errors::{ErrorMapping, Logger};
 use croquetscores_web::languages::english::ENGLISH;
 use croquetscores_web::reader::NobodySignedIn;
 use croquetscores_web::server::{
-    Application, Serving, build_application, build_application_with, router,
+    Application, Serving, build_application, build_application_with, report_failures, router,
 };
 use serde_json::{Value, json};
 use tower::ServiceExt;
@@ -108,8 +111,14 @@ impl Projection<String> for TheScenarios {
 // A scenario's own settings are laid over these, for what a feature is about, such as whether
 // search engines are welcome.
 fn the_settings(database: &ScenarioDatabase, own: &[(&str, &str)]) -> HashMap<String, String> {
+    the_settings_over(&database.url(), own)
+}
+
+// Apart from `the_settings`, for a site started over a database the scenario did not make, which
+// is named and never made.
+fn the_settings_over(database_url: &str, own: &[(&str, &str)]) -> HashMap<String, String> {
     [
-        ("DATABASE_URL", database.url().as_str()),
+        ("DATABASE_URL", database_url),
         ("SESSION_COOKIE_SECRET", "not a secret"),
         ("TOKEN_SIGNING_KEY", "not a key"),
         ("ACCOUNT_ENCRYPTION_KEY", "not a key"),
@@ -155,29 +164,30 @@ impl Logger for Kept {
     }
 }
 
-// What would write and send the email telling the administrator the database cannot be reached,
-// which is never asked here, since there is nobody to tell.
-struct NothingSent;
-
-impl EmailWriter for NothingSent {
-    fn write(&self, _email: &EmailToWrite) -> Result<WrittenEmail, Failure> {
-        Err("Nothing is written to the administrator here.".into())
-    }
+// Sends nothing anywhere: it keeps what it is handed, as the site's sender would have sent it,
+// and fails while a scenario says emails cannot be sent.
+#[derive(Default)]
+struct KeptEmails {
+    sent: Mutex<Vec<OutgoingEmail>>,
+    failing: AtomicBool,
 }
 
 #[async_trait]
-impl EmailSender for NothingSent {
-    async fn send(&self, _email: OutgoingEmail, _at: ReadOnlyDate) -> Result<(), Failure> {
-        Err("Nothing is sent to the administrator here.".into())
+impl EmailSender for KeptEmails {
+    async fn send(&self, email: OutgoingEmail, _at: ReadOnlyDate) -> Result<(), Failure> {
+        if self.failing.load(Ordering::SeqCst) {
+            return Err("The stand-in sender was told to fail.".into());
+        }
+        self.sent.lock().expect("the emails").push(email);
+        Ok(())
     }
 }
 
-// The error report, standing in for what tells the administrator of a failure of the server's
-// own, which is the error report's to do and to say.
-struct TellsNobody;
-
-impl ErrorReport for TellsNobody {
-    fn tell(&self, _failed: &FailedRequest<'_>, _reference: &str, _log: Arc<dyn Log>) {}
+// What tells the administrator, as the site was put together with it, which is what a scenario
+// waits on before it asks what was sent.
+struct Telling {
+    failures: Arc<EmailedErrorReport>,
+    outage: Arc<DatabaseOutage>,
 }
 
 /// The application as a scenario built it, over a database of the scenario's own, with the example
@@ -202,10 +212,14 @@ pub struct Built<R: EventRegistry = ExampleEvents> {
     // every feature that builds the application sets it.
     #[allow(dead_code)]
     clock: ScenarioClock,
-    // Who administers the site, which the site is served as being told.
-    administrator: String,
     // What the site has logged.
     log: Kept,
+    // What the site has sent the administrator.
+    emails: Arc<KeptEmails>,
+    // What tells the administrator, each time the site has been put together. Made again with the
+    // site, as the TypeScript site's is when it is started again, so what one counted goes with it;
+    // and every one kept, since what an earlier one told may still be on its way.
+    telling: Vec<Telling>,
 }
 
 impl<R: EventRegistry> std::fmt::Debug for Built<R> {
@@ -249,6 +263,24 @@ impl Built {
     }
 }
 
+/// Starts the site over the database at `database_url`, given the test control's token `token`
+/// among its settings, as a site is given it, and built as the site is built, and answers what its
+/// settings were refused with if it would not start. Nothing is connected to, so the database need
+/// not be there: what is said of it is what it is called. What is started is let go at once, since
+/// a scenario that asks this is about whether the site starts and not about what it then answers.
+///
+/// # Panics
+///
+/// When the settings are taken and the site still cannot be built, since that is not the refusal
+/// a scenario is asking about, and would otherwise pass for it.
+#[allow(dead_code)]
+pub fn start_over(database_url: &str, token: &str) -> Result<(), String> {
+    let settings = the_settings_over(database_url, &[("TEST_CONTROL_TOKEN", token)]);
+    let config = load_config(&settings).map_err(|refused| refused.to_string())?;
+    build_application(config).expect("The application could not be built");
+    Ok(())
+}
+
 impl Built<SiteEvents> {
     /// The application as the site runs it, with the site's own events and every read model, for
     /// a scenario that keeps what the site keeps, such as an account. It has no projections of
@@ -265,7 +297,8 @@ impl Built<SiteEvents> {
     /// The site started again over the same database, told `settings` besides what every
     /// scenario's is told, as a deployment is started again with a setting changed. What was
     /// mounted and registered goes with the application it was mounted on, the site is
-    /// administered by whoever the settings say, and the clock and the log are kept. Not every
+    /// administered by whoever the settings say, and the clock, the log and what was sent are
+    /// kept. Not every
     /// feature that builds the application as the site starts it again.
     #[allow(dead_code)]
     pub async fn restart_with(&mut self, settings: &[(&str, &str)]) {
@@ -273,7 +306,6 @@ impl Built<SiteEvents> {
         let mut application = build_as_the_site(&self.database, settings);
         application.clock = self.clock.clock();
         self.projected_on = Arc::clone(&application.unit_of_work);
-        self.administrator = application.config.administrator_email_address.clone();
         self.application = application;
         self.served = None;
         self.routes = Router::new();
@@ -296,7 +328,6 @@ impl<R: EventRegistry> Built<R> {
     ) -> Self {
         let clock = ScenarioClock::default();
         application.clock = clock.clock();
-        let administrator = application.config.administrator_email_address.clone();
         Self {
             database,
             projections,
@@ -306,8 +337,9 @@ impl<R: EventRegistry> Built<R> {
             routes: Router::new(),
             site: None,
             clock,
-            administrator,
             log: Kept::default(),
+            emails: Arc::default(),
+            telling: Vec::new(),
         }
     }
 
@@ -353,7 +385,8 @@ impl<R: EventRegistry> Built<R> {
     /// Serves the site as administered by whoever has `email_address`.
     #[allow(dead_code)]
     pub fn administered_by(&mut self, email_address: &str) {
-        email_address.clone_into(&mut self.administrator);
+        // Told as the site is told it, by its settings, so that whatever reads them reads it.
+        email_address.clone_into(&mut self.application.config.administrator_email_address);
         self.site = None;
     }
 
@@ -361,6 +394,29 @@ impl<R: EventRegistry> Built<R> {
     #[allow(dead_code)]
     pub fn logged(&self) -> Vec<Logged> {
         self.log.0.lock().expect("the log").clone()
+    }
+
+    /// Every email the site has sent, once everything it has told the administrator so far has
+    /// been sent or has failed, since a reader's answer does not wait for it.
+    #[allow(dead_code)]
+    pub async fn sent(&self) -> Vec<OutgoingEmail> {
+        self.administrator_told().await;
+        self.emails.sent.lock().expect("the emails").clone()
+    }
+
+    /// Ends once everything the site has told the administrator so far has been sent or has failed.
+    #[allow(dead_code)]
+    pub async fn administrator_told(&self) {
+        for telling in &self.telling {
+            telling.failures.settled().await;
+            telling.outage.settled().await;
+        }
+    }
+
+    /// Has the emails the site sends fail, or be sent again.
+    #[allow(dead_code)]
+    pub fn emails_fail(&self, failing: bool) {
+        self.emails.failing.store(failing, Ordering::SeqCst);
     }
 
     /// What the site answers `request` with, asked in process, so that no socket is opened. A
@@ -387,15 +443,32 @@ impl<R: EventRegistry> Built<R> {
     // What the site is served with besides its routes.
     fn serving(&mut self) -> Serving {
         let config = &self.application.config;
-        let telling = TellingTheAdministrator {
-            administrator: None,
-            from: config.administrator_email_address.clone(),
-            interval_minutes: NonZeroU32::MIN,
-            writer: Arc::new(NothingSent),
-            sender: Arc::new(NothingSent),
+        let administrator = config.administrator_email_address.clone();
+        let writer: Arc<dyn EmailWriter> = Arc::new(WebEmailWriter::new(
+            vec![ENGLISH.clone()],
+            SendingEmails {
+                from_name: config.administrator_email_from_name.clone(),
+            },
+        ));
+        let sender = Arc::clone(&self.emails) as Arc<dyn EmailSender>;
+        // The database outage as server.ts makes it, waiting the least it can between emails,
+        // since the Rust site has no setting for it yet.
+        let telling = Telling {
+            failures: Arc::new(report_failures(
+                config,
+                Arc::clone(&writer),
+                Arc::clone(&sender),
+            )),
+            outage: Arc::new(DatabaseOutage::new(TellingTheAdministrator {
+                administrator: Some(administrator.clone()),
+                from: administrator.clone(),
+                interval_minutes: NonZeroU32::MIN,
+                writer,
+                sender,
+            })),
         };
         let trusted_proxies = config.trusted_proxies.clone();
-        Serving {
+        let serving = Serving {
             mediator: self.mediator(),
             clock: Arc::clone(&self.application.clock),
             languages: vec![ENGLISH.clone()],
@@ -403,14 +476,16 @@ impl<R: EventRegistry> Built<R> {
             trusted_proxies,
             errors: ErrorMapping {
                 assets: Arc::clone(&ASSETS),
-                database_outage: Arc::new(DatabaseOutage::new(telling)),
-                error_report: Arc::new(TellsNobody),
-                administrator: self.administrator.clone(),
+                database_outage: Arc::clone(&telling.outage),
+                error_report: Arc::clone(&telling.failures) as _,
+                administrator,
                 version: None,
                 logger: Arc::new(self.log.clone()),
             },
             test_control: self.application.test_control(),
-        }
+        };
+        self.telling.push(telling);
+        serving
     }
 
     pub async fn discard(self) {
@@ -425,7 +500,8 @@ impl<R: EventRegistry> Built<R> {
 // takes one only over a database named as the specs' scratch databases are, and a scenario's
 // database is named otherwise (database.rs), so that the TypeScript harness, which drops whatever
 // under that name is not shaped as its own, leaves it be. That the loader refuses a token over a
-// database the specs did not make is said where the settings are read (config.feature). So what
+// database the specs did not make is said where the settings are read (config.feature), and of a
+// site started over one in test_control.feature, through start_over above. So what
 // the loader reads only for a site with a token, such as the help folders and the version, is left
 // as it is for a site without one, and a feature that needs one of them sets it here as the token
 // is set.
