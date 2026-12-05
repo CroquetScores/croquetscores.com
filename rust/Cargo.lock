@@ -513,6 +513,7 @@ dependencies = [
  "croquetscores-infrastructure",
  "cucumber",
  "futures",
+ "regex",
  "sha2",
  "url",
 ]
