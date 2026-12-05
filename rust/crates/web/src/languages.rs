@@ -2,5 +2,6 @@
 //! `specs/rust/web-units/languages.feature` says which there are, and each language's own
 //! feature, in `specs/rust/web-units/languages/`, holds its catalogue to English's.
 
+pub mod afrikaans;
 pub mod english;
 pub mod written_in_english_only;

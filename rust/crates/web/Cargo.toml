@@ -21,6 +21,11 @@ path = "../../../specs/rust/web-units/advantage_golf_croquet.steps.rs"
 harness = false
 
 [[test]]
+name = "afrikaans"
+path = "../../../specs/rust/web-units/languages/afrikaans.steps.rs"
+harness = false
+
+[[test]]
 name = "asset_names"
 path = "../../../specs/rust/web-units/asset_names.steps.rs"
 harness = false
