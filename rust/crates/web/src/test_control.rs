@@ -22,7 +22,7 @@ use std::convert::Infallible;
 use std::sync::{Arc, Mutex};
 
 use axum::Router;
-use axum::body::Bytes;
+use axum::body::to_bytes;
 use axum::extract::Request;
 use axum::http::header::CONTENT_TYPE;
 use axum::http::{HeaderMap, StatusCode};
@@ -185,7 +185,7 @@ impl TestControl {
             .route(
                 &format!("{PREFIX}/clock"),
                 get(move || now(told.clock()))
-                    .post(move |body: Bytes| set_the_clock(set.clone(), body)),
+                    .post(move |request: Request| set_the_clock(set.clone(), request)),
             )
             .route(
                 &format!("{PREFIX}/reset"),
@@ -222,17 +222,31 @@ async fn now(clock: Clock) -> Response {
         .into_response()
 }
 
+// More than a moment could ever be written in. The TypeScript site's limit on a body, which is
+// Fastify's, as the event store's control has it (test_control_event_store.rs).
+const BODY_LIMIT: usize = 1024 * 1024;
+
 // Sets the time to the moment the body names, as `{"now": "2031-03-04T05:06:07Z"}`.
 //
 // A body that names no moment, or that is not one the site can read, is refused as having none,
-// as the TypeScript site refuses a body that has no `now` written as text. What is taken as a
-// moment is an instant written with its offset, which every moment the specs set is. The
-// TypeScript site takes whatever JavaScript's `Date` makes something of, which is more than that;
-// what a time that is not one is, is for the clock's own rule to say. So is what its body is said
-// to be: the TypeScript site refuses one not said to be JSON before it is read, and this reads it
-// whatever it is said to be, which every call the specs make says.
-async fn set_the_clock(clock: SettableClock, body: Bytes) -> Response {
-    let said: Option<Value> = serde_json::from_slice(&body).ok();
+// as the TypeScript site refuses a body that has no `now` written as text. So is a body not said to
+// be JSON, or too large to be read, which the TypeScript site answers with a failure of Fastify's
+// own: either way the call is refused and the clock is not moved. What is taken as a moment is an
+// instant written with its offset, which every moment the specs set is. The TypeScript site takes
+// whatever JavaScript's `Date` makes something of, which is more than that; what a time that is
+// not one is, is for the clock's own rule to say.
+async fn set_the_clock(clock: SettableClock, request: Request) -> Response {
+    let json = request
+        .headers()
+        .get(CONTENT_TYPE)
+        .and_then(|kind| kind.to_str().ok())
+        .is_some_and(|kind| kind.starts_with("application/json"));
+    let read = if json {
+        to_bytes(request.into_body(), BODY_LIMIT).await.ok()
+    } else {
+        None
+    };
+    let said = read.and_then(|bytes| serde_json::from_slice::<Value>(&bytes).ok());
     let Some(Value::String(moment)) = said.as_ref().and_then(|said| said.get("now")) else {
         return refused("TestControl.NowMissing");
     };
