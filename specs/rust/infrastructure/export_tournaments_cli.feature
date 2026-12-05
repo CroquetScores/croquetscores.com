@@ -188,14 +188,14 @@ Feature: Exporting the tournaments of croquet and gateball to a folder of files
   where they are wrong, and writes each public tournament of the two websites
   to a file at its address that says what the tournament is, who played in it
   and what was played. A file does not yet name the teams of a tournament
-  played by teams, their players or its tests. It is written every run
-  whether or not it has changed, straight to its name, and one whose
-  tournament is no longer public is not removed. Two tournaments at one address are not
-  refused, and the run does not say what it did. Nothing is pulled, committed
-  or pushed, the administrator is named and nobody is asked to send to them,
-  and `--test` and `--all` are flags it does not know. The rest of what is
-  said above comes with the rules that ask for it, as the TypeScript site's
-  feature has them.
+  played by teams, their players or its tests. A file is written only where it
+  has changed, under a name of its own until it is whole, and one whose
+  tournament is no longer public is removed. Two tournaments at one address
+  are not refused, and the run does not say what it did. Nothing is pulled,
+  committed or pushed, the administrator is named and nobody is asked to send
+  to them, and `--test` and `--all` are flags it does not know. The rest of
+  what is said above comes with the rules that ask for it, as the TypeScript
+  site's feature has them.
 
   A scenario's tournament is created on the website its request came to,
   which is "croquetscores.com" where it says no other, and is played in the
@@ -962,3 +962,99 @@ Feature: Exporting the tournaments of croquet and gateball to a folder of files
       And "organiser@example.com" has archived the tournament "Gate Open"
       When the export script is run with "--folder export"
       Then the folder does not have the file "2026/gb/gate-open.json"
+
+  Rule: The files are the same each run unless the tournament has changed
+
+    Scenario: A file is the same when the tournament has not changed
+      Given the export script has been run with "--folder export"
+      When the export script is run again with "--folder export"
+      Then the file "2026/ac/spring-open.json" is as it was
+
+    Scenario: A file does not say when it was written
+      Given the moment "2026-10-04T10:00:00Z"
+      When the export script is run with "--folder export"
+      Then the file "2026/ac/spring-open.json" does not contain "2026-10-04"
+
+    Scenario: A file that would say the same is not written again
+      Given the export script has been run with "--folder export"
+      When the export script is run again with "--folder export"
+      Then the file "2026/ac/spring-open.json" was written once
+
+    Scenario: A file is written again when the tournament has changed
+      Given the export script has been run with "--folder export"
+      And "Sam Someone" has beaten "Alex Another" 26 to 17 in the competition
+      When the export script is run again with "--folder export"
+      Then the file "2026/ac/spring-open.json" was written twice
+
+    Scenario: The players come in alphabetical order each run
+      Given "organiser@example.com" has added the player "Chris Third"
+      When the export script is run with "--folder export"
+      And the file "2026/ac/spring-open.json" is read
+      Then the first player named is "Alex Another"
+
+    Scenario: A file that is not a tournament's is left alone
+      Given the folder has the file "README.md" containing "About this data"
+      When the export script is run with "--folder export"
+      Then the file "README.md" is as it was
+
+  Rule: A file of a tournament that is no longer public is removed
+
+    Scenario: An archived tournament's file is removed
+      Given the export script has been run with "--folder export"
+      And "organiser@example.com" has archived the tournament "Spring Open"
+      When the export script is run with "--folder export"
+      Then the folder does not have the file "2026/ac/spring-open.json"
+
+    Scenario: A tournament that is still public keeps its file
+      Given "organiser@example.com" has created the tournament "Autumn Open"
+      And the export script has been run with "--folder export"
+      And "organiser@example.com" has archived the tournament "Autumn Open"
+      When the export script is run with "--folder export"
+      Then the folder has the file "2026/ac/spring-open.json"
+
+    Scenario: A folder left empty by it is not left behind
+      Given the export script has been run with "--folder export"
+      And "organiser@example.com" has archived the tournament "Spring Open"
+      When the export script is run with "--folder export"
+      Then the folder does not have the folder "2026"
+
+    Scenario: A run that fails removes nothing
+      Given the export script has been run with "--folder export"
+      And "organiser@example.com" has archived the tournament "Spring Open"
+      And "organiser@example.com" has created the tournament "Autumn Open"
+      And writing a file fails
+      When the export script is run with "--folder export"
+      Then the folder has the file "2026/ac/spring-open.json"
+
+    Scenario: A file under a year that is not a tournament's is left alone
+      Given the folder has the file "2026/ac/scores-by-hand.json" containing "[1, 2, 3]"
+      When the export script is run with "--folder export"
+      Then the file "2026/ac/scores-by-hand.json" is as it was
+
+    Scenario: A file under a year that is not JSON is left alone
+      Given the folder has the file "2026/ac/kept-by-hand.json" containing "Kept by hand"
+      When the export script is run with "--folder export"
+      Then the file "2026/ac/kept-by-hand.json" is as it was
+
+  Rule: A file is whole or not there
+
+    Scenario: A file is written to a name of its own first
+      When the export script is run with "--folder export"
+      Then "2026/ac/spring-open.json" was written to another name and then renamed
+
+    Scenario: Half a file is never under the name of a whole one
+      Given writing a file fails partway
+      When the export script is run with "--folder export"
+      Then the folder does not have the file "2026/ac/spring-open.json"
+
+    Scenario: What was begun of a file is taken away
+      Given writing a file fails partway
+      When the export script is run with "--folder export"
+      Then the folder does not have the file "2026/ac/spring-open.json.partial"
+
+    Scenario: A file that failed to be written leaves the one before it
+      Given the export script has been run with "--folder export"
+      And "Sam Someone" has beaten "Alex Another" 26 to 17 in the competition
+      And writing a file fails partway
+      When the export script is run with "--folder export"
+      Then the file "2026/ac/spring-open.json" is as it was
