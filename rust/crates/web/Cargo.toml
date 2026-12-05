@@ -71,6 +71,11 @@ path = "../../../specs/rust/web-units/help_search_configurations.steps.rs"
 harness = false
 
 [[test]]
+name = "help_synonyms"
+path = "../../../specs/rust/web-units/help_synonyms.steps.rs"
+harness = false
+
+[[test]]
 name = "languages"
 path = "../../../specs/rust/web-units/languages.steps.rs"
 harness = false
@@ -118,6 +123,15 @@ croquetscores-domain = { path = "../domain" }
 # being searched by its words without the asterisks of its emphasis. Only the writer of HTML is
 # asked for, and not the command line that comes with it by default.
 pulldown-cmark = { version = "0.13.6", default-features = false, features = ["html"] }
+# What a question to the help is composed into before it is cut into words (help_synonyms.rs), so
+# that a letter typed with its mark beside it is the letter a page has. Rust has no composing of
+# its own, and this is the crate the domain and the infrastructure compose with already.
+unicode-normalization = "0.1"
+# Which of letters, marks and digits a character is, which is what a word of a question to the
+# help is made of (help_synonyms.rs). Rust's own tests of a character count only some marks as
+# letters, and a script whose vowels are marks would be cut in pieces by them. Already in the
+# workspace, by way of what the infrastructure signs in to Postgres with (stringprep).
+unicode-properties = { version = "0.1", default-features = false, features = ["general-category"] }
 # SHA-256, which the code in a file's name is made from the file's contents with.
 sha2 = "0.11"
 # The parser a browser's own follows, so that an address a form sends is read as the reader's
