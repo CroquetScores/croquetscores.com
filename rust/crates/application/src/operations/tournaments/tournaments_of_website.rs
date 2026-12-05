@@ -19,6 +19,7 @@ use crate::failure::Failure;
 pub struct TournamentFingerprint {
     /// The tournament's id, as it is written.
     pub id: String,
+    /// What the mark is, which means nothing but that it is the same as before or is not.
     pub fingerprint: String,
 }
 

@@ -486,10 +486,9 @@ fn record_in(folder: &Path, tournaments: &BTreeMap<String, Recorded>) -> std::io
     std::fs::rename(&partial, &file)
 }
 
-// What a run read: each public tournament's file by its name from the folder, which is its
-// address, so that the file is found by whoever knows the page, with what it is to say, or nothing
-// where the record says it is as it should be and it was not read again; what is to be recorded of
-// each; and how many were read.
+// Each file is named from the folder by its tournament's address, so that it is found by whoever
+// knows the page; and is nothing where the record says it is as it should be, and so was not read
+// again.
 struct Reading {
     wanted: Vec<(String, Option<String>)>,
     to_record: BTreeMap<String, Recorded>,
@@ -560,27 +559,27 @@ async fn files_wanted(
         }
         to_read.push((!unchanged).then_some((*website, listed)));
     }
-    let reading = to_read.iter().flatten().count();
+    let to_read_count = to_read.iter().flatten().count();
     let public = if listings.len() == 1 {
         "1 tournament is".to_owned()
     } else {
         format!("{} tournaments are", listings.len())
     };
-    world.say(&format!("{public} public, and {reading} to read."));
+    world.say(&format!("{public} public, and {to_read_count} to read."));
 
     let mut wanted = Vec::new();
     let mut read = 0;
-    for ((_, listed), reading_it) in listings.iter().zip(&to_read) {
+    for ((_, listed), to_read_here) in listings.iter().zip(&to_read) {
         let name = format!("{}.json", listed.address);
-        let Some((website, listed)) = reading_it else {
+        let Some((website, listed)) = to_read_here else {
             wanted.push((name, None));
             continue;
         };
         wanted.push((name, Some(file_of(world, website, listed).await?)));
         read += 1;
         // Said as it goes, so that a long read is seen to be going.
-        if read % 25 == 0 || read == reading {
-            world.say(&format!("Read {read} of {reading}."));
+        if read % 25 == 0 || read == to_read_count {
+            world.say(&format!("Read {read} of {to_read_count}."));
         }
     }
     Ok(Reading {
@@ -1167,15 +1166,15 @@ pub async fn run_export_tournaments(
     } else {
         recorded_in(&folder)
     };
-    let reading = match files_wanted(world, &folder, &recorded).await {
-        Ok(reading) => reading,
+    let read_result = match files_wanted(world, &folder, &recorded).await {
+        Ok(read_result) => read_result,
         Err(failure) => {
             return failing
                 .failed("reading the tournaments", Some(&failure.to_string()))
                 .await;
         }
     };
-    let wanted = &reading.wanted;
+    let wanted = &read_result.wanted;
     let mut written = Vec::new();
     for (name, text) in wanted {
         // Not read, since the record says it is as it should be.
@@ -1207,7 +1206,7 @@ pub async fn run_export_tournaments(
     // recorded nothing, and so the next reads what this one did not reach. Only the files are what
     // is believed, so a record that cannot be kept costs a longer next run and never a missed
     // change.
-    if !test && let Err(failure) = record_in(&folder, &reading.to_record) {
+    if !test && let Err(failure) = record_in(&folder, &read_result.to_record) {
         world.say(&format!("The record could not be kept: {failure}"));
     }
 
@@ -1221,7 +1220,7 @@ pub async fn run_export_tournaments(
     let removed = counted(removed, "file", "files");
     world.say(&format!(
         "{} read.",
-        counted(reading.read, "tournament", "tournaments")
+        counted(read_result.read, "tournament", "tournaments")
     ));
     world.say(&format!("{written_count} written."));
     world.say(&format!("{already}."));

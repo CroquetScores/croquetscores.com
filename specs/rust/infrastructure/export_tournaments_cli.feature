@@ -197,11 +197,16 @@ Feature: Exporting the tournaments of croquet and gateball to a folder of files
   what the run changed is committed and pushed after. A failure is emailed to
   the administrator. A test run writes the files and calls no Git command. A
   run reads only the tournaments that have changed since the last run exported
-  them, unless it is told `--all`. The rest of what is said above comes with
-  the rules that ask for it, as the TypeScript site's feature has them. The
-  email's words being escaped, the remote's host left out of it, and a test
-  run told it is one before the folder or failing, are scenarios the
-  TypeScript site's feature does not have.
+  them, unless it is told `--all`, and says how many are public, how many it
+  will read, how the reading goes and how many it read; a test run keeps no
+  record. The rest of what is said above comes with the rules that ask for it,
+  as the TypeScript site's feature has them. The email's words being escaped,
+  the remote's host left out of it, and a test run told it is one before the
+  folder or failing, are scenarios the TypeScript site's feature does not
+  have, as are a run of every tournament keeping a record and one of another
+  layout being read whole. The change made while the tournaments are read is
+  made once the first has been read, where the TypeScript site's feature makes
+  it before.
 
   A scenario's tournament is created on the website its request came to,
   which is "croquetscores.com" where it says no other, and is played in the
@@ -1614,6 +1619,17 @@ Feature: Exporting the tournaments of croquet and gateball to a folder of files
       When the export script is run with "--folder export"
       Then the export script says 1 tournament was read
 
+    Scenario: A run of every tournament records what it read
+      Given the export script has been run with "--folder export --all"
+      When the export script is run with "--folder export"
+      Then the export script says 0 tournaments were read
+
+    Scenario: A record of another layout is read whole
+      Given the export script has been run with "--folder export"
+      And the folder's record of what was exported is of another layout
+      When the export script is run with "--folder export"
+      Then the export script says 1 tournament was read
+
     Scenario: A test run records nothing
       Given the export script has been run with "--folder export --test"
       When the export script is run with "--folder export"
@@ -1625,12 +1641,14 @@ Feature: Exporting the tournaments of croquet and gateball to a folder of files
       When the export script is run with "--folder export"
       Then the export script says 1 tournament was read
 
+    @serial
     Scenario: A change made while the tournaments are being read is read next time
       Given the tournament is renamed "Spring Classic" while it is being read
       And the export script has been run with "--folder export"
       When the export script is run with "--folder export"
       Then the export script says 1 tournament was read
 
+    @serial
     Scenario: A change made while the tournaments are being read is in the file next time
       Given the tournament is renamed "Spring Classic" while it is being read
       And the export script has been run with "--folder export"

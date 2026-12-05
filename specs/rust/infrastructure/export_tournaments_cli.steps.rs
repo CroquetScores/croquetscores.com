@@ -204,8 +204,8 @@ struct Script {
     email_fails: bool,
     // The address the remote is said to have, where the scenario gives it one with a password in.
     remotes_address_holds: Option<String>,
-    // A change to send as the tournaments begin to be read: once the marks have been read and
-    // before anything of a tournament has, which the run says it is about to do.
+    // A change to send while the tournaments are read: once the first has been read, after the
+    // marks were, which the run says as it goes.
     change_while_reading: Mutex<Option<UpdateTournament>>,
 }
 
@@ -305,7 +305,7 @@ impl ExportWorld for Run<'_> {
     }
 
     fn say(&self, line: &str) {
-        if line.ends_with(" to read.") {
+        if line.starts_with("Read 1 of ") {
             let change = self
                 .script
                 .change_while_reading
@@ -314,8 +314,11 @@ impl ExportWorld for Run<'_> {
                 .take();
             if let Some(change) = change {
                 // Sent here, while the run waits on what it said, since nothing else of the run is
-                // the scenario's between the marks and the reading; the runtime has threads to
-                // spare, so waiting on it here holds none of them up.
+                // the scenario's while the tournaments are read. Waiting on it blocks the thread
+                // the scenarios are run on, which needs a runtime of more than one thread, and
+                // holds up every other scenario running beside it, which is why the scenarios that
+                // ask for it are run alone (@serial). The mediator keeps its own unit of work for
+                // the change, as it does for each request.
                 tokio::task::block_in_place(|| {
                     tokio::runtime::Handle::current().block_on(self.mediator.send(change))
                 })
@@ -478,6 +481,19 @@ fn writing_works(world: &mut Accounts) {
 #[given(expr = "the file {string} is deleted")]
 fn the_file_is_deleted(world: &mut Accounts, name: String) {
     std::fs::remove_file(export(world).folder().join(name)).expect("the file deleted");
+}
+
+// Of the layout before this one, as a record left by an older script would be.
+#[given(expr = "the folder's record of what was exported is of another layout")]
+fn the_record_is_of_another_layout(world: &mut Accounts) {
+    let record = export(world)
+        .folder()
+        .join(".git")
+        .join("export-record.json");
+    let text = std::fs::read_to_string(&record).expect("the record");
+    let mut kept: serde_json::Value = serde_json::from_str(&text).expect("a record");
+    kept["layout"] = serde_json::json!(1);
+    std::fs::write(record, kept.to_string()).expect("the record written");
 }
 
 #[given(expr = "the folder's record of what was exported is deleted")]
@@ -671,6 +687,7 @@ fn the_folder_has_no_remote(world: &mut Accounts) {
 async fn the_script_is_run(world: &mut Accounts, arguments: String) {
     let args: Vec<String> = arguments.split_whitespace().map(str::to_owned).collect();
     let made = export_mut(world);
+    made.script.said.lock().expect("what was said").clear();
     made.before = made
         .files()
         .into_iter()
