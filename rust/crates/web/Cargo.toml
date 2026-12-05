@@ -71,6 +71,11 @@ path = "../../../specs/rust/web-units/email_writer.steps.rs"
 harness = false
 
 [[test]]
+name = "errors"
+path = "../../../specs/rust/web-units/errors.steps.rs"
+harness = false
+
+[[test]]
 name = "german"
 path = "../../../specs/rust/web-units/languages/german.steps.rs"
 harness = false
@@ -276,6 +281,9 @@ jiff = { version = "0.2", default-features = false, features = ["std", "tz-syste
 # markdown-it does is in markdown.rs, which the help and what writers write share, and a
 # tournament's subtitle is drawn by it too.
 pulldown-cmark = { version = "0.13.6", default-features = false, features = ["html"] }
+# What a failure of the server's own is given as its reference (errors.rs), made afresh for each,
+# as the TypeScript site's are. Already in the workspace, by way of the infrastructure.
+uuid = { version = "1", features = ["v4"] }
 # The escaping pulldown-cmark's writer writes a link's address and title with, which it does not
 # hand on: a link drawn from what a writer wrote is marked as one the site does not vouch for,
 # which the writer has no way to add, so it is written out by markdown.rs with the same escaping.
@@ -315,7 +323,8 @@ sqlx = { version = "0.9", default-features = false, features = ["postgres"] }
 # stopped with (email_queue_sending.rs).
 tokio = { version = "1", features = ["fs", "macros", "rt", "sync", "time"] }
 # The server's logger, which the infrastructure writes to: what is written when a round of the
-# email queue fails. Only the macros a line is logged with.
+# email queue fails, and what the web tier says of a request it answers (errors.rs). Only the
+# macros a line is logged with.
 tracing = { version = "0.1", default-features = false, features = ["std"] }
 # The parser a browser's own follows, so that an address a form sends is read as the reader's
 # browser would read it, and an origin for its host as the TypeScript site reads it.

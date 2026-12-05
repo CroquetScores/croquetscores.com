@@ -24,15 +24,16 @@ use std::sync::Arc;
 
 use axum::Router;
 use axum::extract::{Path, State};
+use axum::http::HeaderValue;
 use axum::http::header::{CACHE_CONTROL, CONTENT_TYPE, VARY};
 use axum::http::request::Parts;
-use axum::http::{HeaderValue, StatusCode};
 use axum::response::{IntoResponse, Response};
 use axum::routing::get;
 use croquetscores_application::mediator::Mediator;
 use croquetscores_application::operations::tournaments::addresses_of_website::AddressesOfWebsite;
 use croquetscores_domain::tournaments::value_objects::website::Website;
 
+use crate::errors::{Failed, not_there};
 use crate::escape::escape;
 use crate::site::{served_as_of, website_of};
 
@@ -167,16 +168,9 @@ async fn pages_asked(mediator: &Mediator, parts: &Parts) -> Result<Vec<String>, 
             website: website.host().to_owned(),
         })
         .await
-        // There is no page of the site's own for a failure yet: that comes with the errors, which
-        // will answer this in its place.
-        .map_err(|_| Box::new(StatusCode::INTERNAL_SERVER_ERROR.into_response()))?;
+        // Answered as the errors answer any failure (errors.rs).
+        .map_err(|failure| Box::new(Failed(failure).into_response()))?;
     Ok(pages_of(&addresses))
-}
-
-// The site's own page for what is not there comes with the errors; until then it is the status
-// alone, which is what that page will be answered with.
-fn not_there() -> Response {
-    StatusCode::NOT_FOUND.into_response()
 }
 
 fn send(body: String) -> Response {
