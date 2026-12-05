@@ -516,6 +516,8 @@ dependencies = [
  "pulldown-cmark",
  "regex",
  "sha2",
+ "unicode-normalization",
+ "unicode-properties",
  "url",
 ]
 
