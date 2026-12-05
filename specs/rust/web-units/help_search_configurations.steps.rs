@@ -3,16 +3,14 @@
 // Not a harness of cargo's: cucumber reads the feature and calls these, and there are no tests
 // besides (AI.md section 1).
 use std::collections::BTreeMap;
-use std::fs;
-use std::path::{Path, PathBuf};
 
 use croquetscores_web::help_search_configurations::{HelpSearchRules, help_search_rules_of};
-use croquetscores_web::languages::afrikaans::AFRIKAANS;
-use croquetscores_web::languages::czech::CZECH;
-use croquetscores_web::languages::egyptian::EGYPTIAN;
-use croquetscores_web::languages::english::ENGLISH;
-use croquetscores_web::languages::greek::GREEK;
 use cucumber::{World, given, then, when};
+
+#[path = "support/help_folders.rs"]
+mod help_folders;
+
+use help_folders::{help_folders, tag_of};
 
 #[derive(Debug, Default, World)]
 struct Searching {
@@ -26,51 +24,6 @@ impl Searching {
     fn chosen(&self) -> Option<HelpSearchRules> {
         self.chosen.expect("No way to search was chosen.")
     }
-}
-
-fn root() -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..")
-}
-
-// The tag of the language a folder of the help is written in. A language is named for its
-// folder, and its catalogue's file by the same name, as the build of the help reads it.
-//
-// The catalogues are converted to Rust one language at a time (issue #1176). A converted
-// language's tag is the one its Rust catalogue is built with, and until a language's own is
-// converted, the TypeScript catalogue it will be converted from is read for its tag, so that a
-// language need not be in Rust for the way it is searched to be said. A language counts as
-// converted once it has a Rust catalogue or a feature of its own, the second being how
-// languages.steps.rs counts it, and one that is and is not named below fails rather than being
-// read from TypeScript, so that its Rust tag cannot differ unseen from the one held here. The
-// TypeScript half goes when the last of them has been converted.
-fn tag_of(folder: &str) -> String {
-    match folder {
-        "english" => return ENGLISH.tag.to_owned(),
-        "afrikaans" => return AFRIKAANS.tag.to_owned(),
-        "czech" => return CZECH.tag.to_owned(),
-        "egyptian" => return EGYPTIAN.tag.to_owned(),
-        "greek" => return GREEK.tag.to_owned(),
-        _ => {}
-    }
-    let converted = [
-        format!("rust/crates/web/src/languages/{folder}.rs"),
-        format!("specs/rust/web-units/languages/{folder}.feature"),
-    ];
-    assert!(
-        !converted.iter().any(|file| root().join(file).is_file()),
-        "{folder} has been converted, so its tag is to be read from its Rust catalogue here."
-    );
-    let catalogue = root().join(format!("src/web/languages/{folder}.ts"));
-    let written = fs::read_to_string(&catalogue)
-        .unwrap_or_else(|error| panic!("There is no language called {folder}: {error}"));
-    // The tag is the line that is the field `tag` and nothing else, so that neither a comment
-    // nor another field that ends in "tag" is taken for it.
-    written
-        .lines()
-        .find_map(|line| line.trim_start().strip_prefix("tag: \""))
-        .and_then(|after| after.split_once('"'))
-        .map(|(tag, _)| tag.to_owned())
-        .unwrap_or_else(|| panic!("{} says no tag.", catalogue.display()))
 }
 
 #[given(expr = "the help language {string}")]
@@ -99,18 +52,7 @@ fn the_help_is_searched_by_words_as_they_are_written(world: &mut Searching) {
 
 #[given(expr = "the folders of the help")]
 fn the_folders_of_the_help(world: &mut Searching) {
-    let help = root().join("docs/help");
-    world.folders = fs::read_dir(&help)
-        .unwrap_or_else(|error| panic!("{} could not be read: {error}", help.display()))
-        .map(|entry| entry.expect("An entry of the help could be read."))
-        .filter(|entry| entry.file_type().is_ok_and(|kind| kind.is_dir()))
-        .map(|entry| {
-            entry
-                .file_name()
-                .into_string()
-                .expect("A folder of the help is named in Unicode.")
-        })
-        .collect();
+    world.folders = help_folders();
 }
 
 #[when(expr = "the way to search each is chosen")]

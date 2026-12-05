@@ -188,6 +188,10 @@ struct Script {
     write_fails: bool,
     // Leaving half the file behind as it fails, as a full disk would.
     write_fails_partway: bool,
+    // Git refusing as it would where the remote will not take the commit, or the folder's own
+    // repository cannot be written.
+    push_fails: bool,
+    commit_fails: bool,
 }
 
 // The world the script is given for a run: the computer's Git and files, the application the
@@ -205,12 +209,23 @@ impl ExportWorld for Run<'_> {
         args: &[&str],
         input: Option<&str>,
     ) -> std::io::Result<GitEnded> {
-        let named = args.iter().map(|arg| (*arg).to_owned()).collect();
+        let named: Vec<String> = args.iter().map(|arg| (*arg).to_owned()).collect();
         self.script
             .happened
             .lock()
             .expect("what happened")
-            .push(Happened::Git(named));
+            .push(Happened::Git(named.clone()));
+        let refused = |what: &str| GitEnded {
+            code: 1,
+            said: String::new(),
+            complaint: format!("fatal: {what}"),
+        };
+        if self.script.push_fails && named.iter().any(|arg| arg == "push") {
+            return Ok(refused("The remote is not taking pushes."));
+        }
+        if self.script.commit_fails && named.iter().any(|arg| arg == "commit") {
+            return Ok(refused("The repository cannot be written."));
+        }
         run_git(folder, args, input)
     }
 
@@ -464,6 +479,43 @@ fn not_on_a_branch(world: &mut Accounts) {
     git(&folder, &["checkout", "-q", "--detach"]);
 }
 
+#[given(expr = "pushing to the remote fails")]
+fn pushing_fails(world: &mut Accounts) {
+    export_mut(world).script.push_fails = true;
+}
+
+#[given(expr = "pushing to the remote works")]
+fn pushing_works(world: &mut Accounts) {
+    export_mut(world).script.push_fails = false;
+}
+
+#[given(expr = "committing fails")]
+fn committing_fails(world: &mut Accounts) {
+    export_mut(world).script.commit_fails = true;
+}
+
+#[given(expr = "committing works")]
+fn committing_works(world: &mut Accounts) {
+    export_mut(world).script.commit_fails = false;
+}
+
+// In the repository's own list, which is not a file of the folder, so that nothing else changes.
+#[given(expr = "the folder's Git is told to ignore {string}")]
+fn told_to_ignore(world: &mut Accounts, pattern: String) {
+    let exclude = export(world)
+        .folder()
+        .join(".git")
+        .join("info")
+        .join("exclude");
+    std::fs::create_dir_all(exclude.parent().expect("its folder")).expect("its folder made");
+    std::fs::write(exclude, format!("{pattern}\n")).expect("the list written");
+}
+
+#[given(expr = "the file {string} is staged")]
+fn the_file_is_staged(world: &mut Accounts, name: String) {
+    git(&export(world).folder(), &["add", "--", &name]);
+}
+
 #[given(expr = "the folder has no remote")]
 fn the_folder_has_no_remote(world: &mut Accounts) {
     git(&export(world).folder(), &["remote", "remove", "origin"]);
@@ -567,6 +619,26 @@ fn says_removed(world: &mut Accounts, count: u32) {
 #[then(expr = "the export script says the folder could not be pulled")]
 fn says_not_pulled(world: &mut Accounts) {
     says(world, "The failure was pulling the folder.");
+}
+
+#[then(expr = "the export script says committing failed")]
+fn says_committing_failed(world: &mut Accounts) {
+    says(world, "The failure was committing the folder.");
+}
+
+#[then(expr = "the export script says pushing failed")]
+fn says_pushing_failed(world: &mut Accounts) {
+    says(world, "The failure was pushing the folder.");
+}
+
+#[then(expr = "the export script says there was nothing to commit")]
+fn says_nothing_to_commit(world: &mut Accounts) {
+    says_the_line(world, "There was nothing to commit.");
+}
+
+#[then(expr = "the export script says the files were pushed")]
+fn says_pushed(world: &mut Accounts) {
+    says_the_line(world, "The files were pushed.");
 }
 
 #[then(expr = "the export script says writing a file failed")]
@@ -725,6 +797,101 @@ fn the_folder_has_no_merge(world: &mut Accounts) {
         &["rev-list", "--merges", "--count", "HEAD"],
     );
     assert_eq!(merges.trim(), "0");
+}
+
+// The lines Git answers with, each a name.
+fn names_in(folder: &Path, args: &[&str]) -> Vec<String> {
+    git(folder, args).lines().map(str::to_owned).collect()
+}
+
+fn in_the_last_commit(world: &Accounts) -> Vec<String> {
+    names_in(
+        &export(world).folder(),
+        &["show", "--name-only", "--format=", "HEAD"],
+    )
+}
+
+fn on_the_remote(world: &Accounts) -> Vec<String> {
+    names_in(
+        &export(world).remote(),
+        &["ls-tree", "-r", "--name-only", "main"],
+    )
+}
+
+fn commits_in(folder: &Path) -> String {
+    git(folder, &["rev-list", "--count", "--all"])
+        .trim()
+        .to_owned()
+}
+
+// Added or changed by it, and not taken away, which a name alone would not tell.
+#[then(expr = "the folder's last commit has the file {string}")]
+fn last_commit_has(world: &mut Accounts, name: String) {
+    let held = changed_by_the_last_commit(world);
+    let has = [format!("A\t{name}"), format!("M\t{name}")];
+    assert!(
+        held.iter().any(|line| has.contains(line)),
+        "The commit has {held:?}."
+    );
+}
+
+// Each file the last commit changed, by how and its name, with no rename read into it.
+fn changed_by_the_last_commit(world: &Accounts) -> Vec<String> {
+    names_in(
+        &export(world).folder(),
+        &["show", "--name-status", "--no-renames", "--format=", "HEAD"],
+    )
+}
+
+#[then(expr = "the folder's last commit does not have the file {string}")]
+fn last_commit_does_not_have(world: &mut Accounts, name: String) {
+    let held = in_the_last_commit(world);
+    assert!(!held.contains(&name), "The commit has {held:?}.");
+}
+
+#[then(expr = "the folder's last commit has removed the file {string}")]
+fn last_commit_removed(world: &mut Accounts, name: String) {
+    let held = changed_by_the_last_commit(world);
+    let removed = format!("D\t{name}");
+    assert!(held.contains(&removed), "The commit has {held:?}.");
+}
+
+#[then(expr = "the folder's last commit message says {int} tournament was written")]
+fn last_commit_message_says(world: &mut Accounts, count: u32) {
+    let message = git(&export(world).folder(), &["log", "-1", "--format=%B"]);
+    let words = format!("{count} tournament was written");
+    assert!(message.contains(&words), "The message is {message}");
+}
+
+#[then(expr = "the file {string} is not staged")]
+fn is_not_staged(world: &mut Accounts, name: String) {
+    let staged = names_in(
+        &export(world).folder(),
+        &["diff", "--cached", "--name-only"],
+    );
+    assert!(!staged.contains(&name), "{name} is staged.");
+}
+
+#[then(expr = "the remote has the file {string}")]
+fn the_remote_has(world: &mut Accounts, name: String) {
+    let held = on_the_remote(world);
+    assert!(held.contains(&name), "The remote has {held:?}.");
+}
+
+#[then(expr = "the remote does not have the file {string}")]
+fn the_remote_does_not_have(world: &mut Accounts, name: String) {
+    let held = on_the_remote(world);
+    assert!(!held.contains(&name), "The remote has {held:?}.");
+}
+
+#[then(expr = "the remote has no commits")]
+fn the_remote_has_no_commits(world: &mut Accounts) {
+    assert_eq!(commits_in(&export(world).remote()), "0");
+}
+
+#[then(expr = "the folder has 1 commit")]
+fn the_folder_has_one_commit(world: &mut Accounts) {
+    assert_eq!(commits_in(&export(world).folder()), "1");
 }
 
 #[then(expr = "the folder has no commits")]
