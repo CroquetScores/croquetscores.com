@@ -1,7 +1,7 @@
 //! The script that exports the tournaments of croquet and of gateball to a folder of files, which
 //! is a Git repository of its own (export_tournaments_cli.feature).
 //!
-//! So far it checks what it is told and the folder it is given, and writes a file for each public
+//! It checks what it is told and the folder it is given, and writes a file for each public
 //! tournament of the two websites, at its address, saying what the tournament is, who played in it
 //! and what was played. A file is written only where it has changed, and whole or not at all, and
 //! the file of a tournament no longer public is removed; then it says how many it wrote, left as
@@ -317,7 +317,7 @@ async fn test_of(
                 id: game.id.clone(),
                 sides: [side(0, &game.scores[0]), side(1, &game.scores[1])],
                 drawn: game.winner.is_none(),
-                // A test's game cannot be withdrawn either.
+                // A test's game cannot be withdrawn, and so none is said to be.
                 withdrawn: false,
             })
             .collect();
@@ -461,8 +461,7 @@ async fn competition_of(
 
 // What the file of the tournament `listed` says, read by what its public pages are read by, so
 // that nothing is published that a reader of those pages could not already see. A tournament
-// played by teams does not yet say who played or what was: its teams and its tests come with the
-// rule that asks for them.
+// played by teams has its teams and its tests in place of players and competitions.
 async fn file_of(
     world: &dyn ExportWorld,
     website: &str,

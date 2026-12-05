@@ -124,6 +124,9 @@ mod tournaments;
 #[path = "../application/support/updating_competitions.rs"]
 #[allow(dead_code)]
 mod updating_competitions;
+#[path = "../application/support/updating_teams.rs"]
+#[allow(dead_code)]
+mod updating_teams;
 #[path = "../application/support/updating_tests.rs"]
 #[allow(dead_code)]
 mod updating_tests;
@@ -1781,6 +1784,13 @@ async fn test_game_says_the_players_id(world: &mut Accounts, name: String, team:
 }
 
 #[then(
+    expr = "the first game of the first match of the first test is between {string} and {string}"
+)]
+fn test_game_is_between(world: &mut Accounts, first: String, second: String) {
+    assert_eq!(between(&first_game_of_test(world)), [first, second]);
+}
+
+#[then(
     expr = "the first game of the first match of the first test has the id the competition keeps its last game by"
 )]
 fn test_game_has_the_id(world: &mut Accounts) {
@@ -1819,6 +1829,23 @@ fn does_not_say_how_the_teams_stand(world: &mut Accounts) {
     for word in ["standing", "ranked", "testsWon", "matchesWon"] {
         assert!(!text.contains(word), "The file says {word}.");
     }
+}
+
+// Looked for under every key of the file, as a flag could be said of a team, of a team's player or
+// of a player in a game.
+#[then(expr = "the file says no flag")]
+fn says_no_flag(world: &mut Accounts) {
+    fn has_flag(said: &serde_json::Value) -> bool {
+        match said {
+            serde_json::Value::Object(keys) => keys
+                .iter()
+                .any(|(key, value)| key == "flag" || has_flag(value)),
+            serde_json::Value::Array(items) => items.iter().any(has_flag),
+            _ => false,
+        }
+    }
+    let read = export(world).read.as_ref().expect("No file has been read.");
+    assert!(!has_flag(read), "The file says a flag: {read}");
 }
 
 #[tokio::main]

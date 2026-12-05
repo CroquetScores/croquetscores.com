@@ -183,8 +183,8 @@ Feature: Exporting the tournaments of croquet and gateball to a folder of files
   the same machine, and websites of the scenario's own, a mail sender the
   scenario can read and take down, and a clock the scenario sets.
 
-  The Rust port has the script one rule at a time. The rules below are those
-  it has so far: it checks what it is told and the folder it is given, says
+  The Rust port has the script one rule at a time. It has every rule of
+  the TypeScript site's feature: it checks what it is told and the folder it is given, says
   where they are wrong, and writes each public tournament of the two websites
   to a file at its address that says what the tournament is, who played in it
   and what was played. A file of a tournament played by teams says its teams,
@@ -192,23 +192,23 @@ Feature: Exporting the tournaments of croquet and gateball to a folder of files
   written only where it has changed, under a name of its own until it is
   whole, and one whose tournament is no longer public is removed, and the run
   says how many it wrote, left as they were and removed. Two tournaments at
-  one address are not refused. A competition that is archived is left out, as
+  one address are not refused,
+  as the TypeScript site's feature has no rule that asks for it. A competition that is archived is left out, as
   the pages leave it out. The folder is pulled from its remote before anything
   is written, and what the run changed is committed and pushed after. A
   failure is emailed to the administrator. A test run writes the files and
   calls no Git command. A run reads only the tournaments that have changed
   since the last run exported them, unless it is told `--all`, and says how
   many are public, how many it will read, how the reading goes and how many it
-  read; a test run keeps no record. The rest of what is said above comes with
-  the rules that ask for it, as the TypeScript site's feature has them. The
-  email's words being escaped, the remote's host left out of it, and a test
+  read; a test run keeps no record. The email's words being escaped, the remote's host left out of it, and a test
   run told it is one before the folder or failing, are scenarios the
   TypeScript site's feature does not have, as are a run of every tournament
   keeping a record and one of another layout being read whole. The scenarios
   of a tournament played by teams set it up in the steps the public pages'
   features use, which name the team and the test looked at and not the
-  tournament; a player of a test's game is named with their team, and a flag
-  is that of a team added flying one. The change made while the tournaments
+  tournament, and a player of a test's game is named with their team. That no
+  flag is in the file is said of a flag a team flies, since the TypeScript
+  site's feature looks for a picture of one that no page's reading has. The change made while the tournaments
   are read is made once the first has been read, where the TypeScript site's
   feature makes it before.
 
@@ -1811,6 +1811,12 @@ Feature: Exporting the tournaments of croquet and gateball to a folder of files
       And the file "2026/ac/spring-tests.json" is read
       Then in the first game of the first match of the first test the id of "Kim Keeper" of the team "England" is the one the tournament keeps them by
 
+    Scenario: A game of a test says the first team's player first
+      Given "Kim Keeper" has beaten "Pat Player" 26 to 17 in the competition
+      When the export script is run with "--folder export"
+      And the file "2026/ac/spring-tests.json" is read
+      Then the first game of the first match of the first test is between "Pat Player" and "Kim Keeper"
+
     Scenario: A game of a test says which it is
       Given "Kim Keeper" has beaten "Pat Player" 26 to 17 in the competition
       When the export script is run with "--folder export"
@@ -1850,12 +1856,12 @@ Feature: Exporting the tournaments of croquet and gateball to a folder of files
       Then the file does not say how the teams stand
 
     Scenario: No flag is in the file
-      Given the team's name is to be "Wales"
-      And the team is to be known for short as "WAL"
-      And the team is to fly the flag "au"
-      And "organiser@example.com" has added the team described
+      Given the update has the team fly the flag "au"
+      And "organiser@example.com" has updated the team "Australia"
+      And "Kim Keeper" has beaten "Pat Player" 26 to 17 in the competition
       When the export script is run with "--folder export"
-      Then the file "2026/ac/spring-tests.json" does not contain "au.svg"
+      And the file "2026/ac/spring-tests.json" is read
+      Then the file says no flag
 
     Scenario: No email address is in the file
       When the export script is run with "--folder export"
