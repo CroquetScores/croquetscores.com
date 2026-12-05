@@ -1,15 +1,25 @@
-//! The names the site's own files are served under. Each carries a code made from the file's
-//! contents, so that "keep this for a year and never ask again" is true rather than a hope: a
-//! file that changes changes its name, and a name that has not changed cannot have changed its
-//! file.
+//! The site's own files: the names they are served under (`asset_names.feature`), and the
+//! serving of them (`assets.feature`). Each name carries a code made from the file's contents,
+//! so that "keep this for a year and never ask again" is true rather than a hope: a file that
+//! changes changes its name, and a name that has not changed cannot have changed its file.
 
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, HashMap, VecDeque};
 use std::io;
+use std::net::{IpAddr, Ipv6Addr, SocketAddr};
 use std::path::{Path, PathBuf};
-use std::sync::{Mutex, PoisonError};
-use std::time::SystemTime;
+use std::sync::{Arc, Mutex, PoisonError};
+use std::time::{Duration, Instant, SystemTime};
 
+use axum::Router;
+use axum::extract::{ConnectInfo, Path as Named, Request, State};
+use axum::http::header::{CACHE_CONTROL, CONTENT_TYPE, RETRY_AFTER};
+use axum::http::{HeaderValue, StatusCode};
+use axum::middleware::{Next, from_fn_with_state};
+use axum::response::{IntoResponse, Response};
+use axum::routing::get;
 use sha2::{Digest, Sha256};
+
+use crate::trusted_proxy::{Believed, counted_from};
 
 /// Where the site's own files are served from. Named here, where the addresses are made, rather
 /// than spelled again wherever something has to know whether a request is for one.
@@ -20,11 +30,49 @@ pub const ASSETS_PATH: &str = "/assets/";
 /// share it.
 const CODE_BYTES: usize = 4;
 
+/// What a file is, by the end of its name, as a browser is told it. Anything else is served as
+/// bytes of no kind in particular, which a browser told not to guess (`security_headers.rs`)
+/// will not run or show as a page.
+const CONTENT_TYPES: [(&str, &str); 13] = [
+    (".css", "text/css; charset=utf-8"),
+    (".js", "text/javascript; charset=utf-8"),
+    (".json", "application/json; charset=utf-8"),
+    (".svg", "image/svg+xml"),
+    (".png", "image/png"),
+    (".jpg", "image/jpeg"),
+    (".jpeg", "image/jpeg"),
+    (".webp", "image/webp"),
+    (".avif", "image/avif"),
+    (".gif", "image/gif"),
+    (".ico", "image/x-icon"),
+    (".woff2", "font/woff2"),
+    (".txt", "text/plain; charset=utf-8"),
+];
+
+/// One of the site's files.
+#[derive(Debug)]
+pub struct Asset {
+    /// Where the file is on disk.
+    pub path: PathBuf,
+    pub content_type: &'static str,
+    /// The name it is published under, carrying its code.
+    pub public_name: String,
+}
+
+/// A file as a reader asked for it.
+#[derive(Debug)]
+pub struct Resolved<'assets> {
+    pub asset: &'assets Asset,
+    /// False where the reader asked by a name whose code is not the current one, or that carries
+    /// none.
+    pub current: bool,
+}
+
 /// The site's files, each by the name a page asks for it by.
 #[derive(Debug)]
 pub struct Assets {
-    /// The name each file is published under, carrying its code, by the name it has on disk.
-    public_names: HashMap<String, String>,
+    /// Each file by the name it has on disk.
+    by_name: HashMap<String, Asset>,
 }
 
 impl Assets {
@@ -37,10 +85,26 @@ impl Assets {
     /// is no address to give it that would not leave the page quietly unstyled.
     #[must_use]
     pub fn url(&self, name: &str) -> String {
-        let Some(public_name) = self.public_names.get(name) else {
+        let Some(asset) = self.by_name.get(name) else {
             panic!("There is no asset named {name}.");
         };
-        format!("{ASSETS_PATH}{public_name}")
+        format!("{ASSETS_PATH}{}", asset.public_name)
+    }
+
+    /// The file a reader asked for by `requested`, the part of the address after
+    /// [`ASSETS_PATH`], or none where there is no such file. A name may arrive carrying any
+    /// code, one from a deploy ago among them, or none at all: the file it means is the same
+    /// either way.
+    #[must_use]
+    pub fn resolve(&self, requested: &str) -> Option<Resolved<'_>> {
+        without_code(requested)
+            .into_iter()
+            .chain([requested.to_owned()])
+            .find_map(|name| self.by_name.get(&name))
+            .map(|asset| Resolved {
+                asset,
+                current: requested == asset.public_name,
+            })
     }
 }
 
@@ -56,12 +120,23 @@ pub fn read_assets(root: &Path) -> io::Result<Assets> {
     let mut files = Vec::new();
     files_under(root, "", &mut files)?;
 
-    let mut public_names = HashMap::new();
+    let mut by_name = HashMap::new();
     for (name, path) in files {
         let public_name = with_code(&name, &code_of(&path)?);
-        public_names.insert(name, public_name);
+        let content_type = CONTENT_TYPES
+            .iter()
+            .find(|(extension, _)| name.ends_with(extension))
+            .map_or("application/octet-stream", |(_, content_type)| content_type);
+        by_name.insert(
+            name,
+            Asset {
+                path,
+                content_type,
+                public_name,
+            },
+        );
     }
-    Ok(Assets { public_names })
+    Ok(Assets { by_name })
 }
 
 fn files_under(folder: &Path, prefix: &str, found: &mut Vec<(String, PathBuf)>) -> io::Result<()> {
@@ -102,6 +177,34 @@ fn with_code(name: &str, code: &str) -> String {
         }
         _ => format!("{name}.{code}"),
     }
+}
+
+/// The names a requested one may be with what [`with_code`] put in it taken out again, in the
+/// order they are tried: "site.1a2b3c4d.css" may be "site.css", and "LICENCE.1a2b3c4d" may be
+/// "LICENCE". A file whose own name looks like one of these is found by that name only where
+/// none of these is a file.
+fn without_code(name: &str) -> Vec<String> {
+    let is_code = |written: &str| {
+        written.len() == CODE_BYTES * 2
+            && written
+                .chars()
+                .all(|character| matches!(character, '0'..='9' | 'a'..='f'))
+    };
+    let file = name.rfind('/').map_or(0, |slash| slash + 1);
+    let mut names = Vec::new();
+    if let Some((before, extension)) = name[file..].rsplit_once('.')
+        && let Some((stem, code)) = before.rsplit_once('.')
+        && !stem.is_empty()
+        && is_code(code)
+    {
+        names.push(format!("{}{stem}.{extension}", &name[..file]));
+    }
+    if let Some((stem, code)) = name[file..].rsplit_once('.')
+        && is_code(code)
+    {
+        names.push(format!("{}{stem}", &name[..file]));
+    }
+    names
 }
 
 /// What a file was last found to hold, and what the machine said of it then.
@@ -155,4 +258,208 @@ fn code_of(path: &Path) -> io::Result<String> {
         },
     );
     Ok(code)
+}
+
+/// What a file asked for by its current name is served with: it cannot come to mean a different
+/// file, so it may be kept for as long as anyone likes, which is a year, in seconds.
+const KEPT_FOR_A_YEAR: &str = "public, max-age=31536000, immutable";
+
+/// What a file asked for by any other name is served with. An old code from a deploy ago, or
+/// none at all, still serves the file, so that a page held in a browser's cache is not left
+/// unstyled, but it is not promised to stay put.
+const KEPT_FOR_A_MINUTE: &str = "public, max-age=60";
+
+/// How many files one address may ask for in a minute. A cold page is drawn with a dozen at
+/// most, and a browser keeps them for a year, so this is several hundred pages' worth: a club's
+/// members share one address and a meeting's worth of them open the site together. It is there
+/// to stop a program asking for files in thousands, and is meant to be out of sight of everyone
+/// else; one that is reached by readers is too low.
+pub const ASSET_REQUESTS_A_MINUTE: u32 = 3000;
+
+/// How long an address's count is kept before it begins again.
+const A_MINUTE: Duration = Duration::from_secs(60);
+
+/// How many addresses are counted at once. Enough that a run of requests from many addresses,
+/// which a range of IPv6 addresses makes cheap, does not push an address out and so begin its
+/// count again, as the five thousand of the TypeScript site's rate limiter would by default. An
+/// address costs a few dozen bytes.
+const ADDRESSES_COUNTED: usize = 100_000;
+
+/// The router given, with the files under [`ASSETS_PATH`] served from it, and each address's
+/// requests for them counted. The count is on these routes alone, so that a page is never turned
+/// away because of the files a reader has been asking for, and one asked for too often is told
+/// to wait rather than read from disk again.
+///
+/// A name with no file is counted as a file is, since asking for names at random is how a
+/// program would find which there are. The count is by the address `trusted_proxies` say a
+/// request is to be read as coming from (`trusted_proxy.rs`), so that behind a load balancer it
+/// is the reader's and not the balancer's.
+///
+/// The count is kept in this process. A second one would count for itself, and a reader could
+/// have as many as there are, which is the cost of not keeping it in the database, where every
+/// file read would be a write.
+///
+/// # Panics
+///
+/// Where one of `trusted_proxies` is neither an address nor a range, which the loader of the
+/// site's settings refuses before anything is built.
+pub fn register_assets<S>(
+    router: Router<S>,
+    assets: Arc<Assets>,
+    trusted_proxies: &[String],
+    requests_a_minute: u32,
+) -> Router<S>
+where
+    S: Clone + Send + Sync + 'static,
+{
+    let limit = Arc::new(Limit {
+        believed: Believed::of(trusted_proxies),
+        most: requests_a_minute,
+        counts: Mutex::new(Counts::default()),
+    });
+    let files = Router::new()
+        .route(
+            &format!("{ASSETS_PATH}{{*name}}"),
+            get(move |Named(requested): Named<String>| async move {
+                serve(&assets, &requested).await
+            }),
+        )
+        // A route layer, so that what is counted is what is under ASSETS_PATH and nothing
+        // else: the router's fallback, which answers a page that is not there, is not one.
+        .route_layer(from_fn_with_state(limit, limited));
+    router.merge(files)
+}
+
+async fn serve(assets: &Assets, requested: &str) -> Response {
+    // An empty answer for now. What a reader is shown for something that is not there is
+    // decided over the whole site by the errors (`errors.feature`), which is to come.
+    let Some(Resolved { asset, current }) = assets.resolve(requested) else {
+        return StatusCode::NOT_FOUND.into_response();
+    };
+    // Read whole rather than streamed: the files are a page's stylesheet, scripts and pictures,
+    // and none is so large that holding it while it is sent is worth the machinery of a stream.
+    // A file that has gone since the site started is a fault of the deploy, not of the reader.
+    let Ok(contents) = tokio::fs::read(&asset.path).await else {
+        return StatusCode::INTERNAL_SERVER_ERROR.into_response();
+    };
+    (
+        [
+            (CONTENT_TYPE, asset.content_type),
+            (
+                CACHE_CONTROL,
+                if current {
+                    KEPT_FOR_A_YEAR
+                } else {
+                    KEPT_FOR_A_MINUTE
+                },
+            ),
+        ],
+        contents,
+    )
+        .into_response()
+}
+
+/// How often the files may be asked for, and how often each address has.
+struct Limit {
+    believed: Option<Believed>,
+    most: u32,
+    counts: Mutex<Counts>,
+}
+
+async fn limited(State(limit): State<Arc<Limit>>, request: Request, next: Next) -> Response {
+    // The address of the connection is put on every request by whatever serves the site. One
+    // without it is counted with every other one without it, as though all came through one
+    // proxy nobody was told of, which is the way that is merely useless.
+    let connection = request
+        .extensions()
+        .get::<ConnectInfo<SocketAddr>>()
+        .map_or(IpAddr::V6(Ipv6Addr::UNSPECIFIED), |ConnectInfo(address)| {
+            address.ip()
+        });
+    let forwarded: Vec<&str> = request
+        .headers()
+        .get_all("x-forwarded-for")
+        .iter()
+        .filter_map(|written| written.to_str().ok())
+        .collect();
+    let address = counted_from(connection, &forwarded, limit.believed.as_ref());
+
+    let wait = limit
+        .counts
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .ask(address, Instant::now(), limit.most);
+    match wait {
+        None => next.run(request).await,
+        Some(wait) => told_to_wait(wait),
+    }
+}
+
+// The answer that says to wait is for the one who asked, now. The files are served to be kept
+// for a year, so a cache that took this for the answer at that address would hand it to
+// everyone after.
+fn told_to_wait(wait: Duration) -> Response {
+    // In whole seconds, rounded up, so that a reader who waits as long as they are told is let
+    // through.
+    let seconds = wait.as_secs() + u64::from(wait.subsec_nanos() > 0);
+    (
+        StatusCode::TOO_MANY_REQUESTS,
+        [
+            (RETRY_AFTER, HeaderValue::from(seconds)),
+            (CACHE_CONTROL, HeaderValue::from_static("no-store")),
+        ],
+    )
+        .into_response()
+}
+
+/// Each address's count, which begins with the address's first request and is forgotten a minute
+/// after, as the TypeScript site's rate limiter counts.
+#[derive(Default)]
+struct Counts {
+    by_address: HashMap<String, Count>,
+    /// When each count still kept began, and whose it is, oldest first, so that the counts that
+    /// are over are found at the front without looking at the rest.
+    begun: VecDeque<(Instant, String)>,
+}
+
+struct Count {
+    began: Instant,
+    asked: u32,
+}
+
+impl Counts {
+    /// Counts one request from `address`, and says how long it has to wait where it has asked
+    /// more than `most` times this minute.
+    fn ask(&mut self, address: String, now: Instant, most: u32) -> Option<Duration> {
+        while self
+            .begun
+            .front()
+            .is_some_and(|(began, _)| now.duration_since(*began) >= A_MINUTE)
+        {
+            self.forget_oldest();
+        }
+        if !self.by_address.contains_key(&address) {
+            // The oldest count is the one pushed out, since it is the nearest to being over.
+            while self.by_address.len() >= ADDRESSES_COUNTED {
+                self.forget_oldest();
+            }
+            self.begun.push_back((now, address.clone()));
+            self.by_address.insert(
+                address.clone(),
+                Count {
+                    began: now,
+                    asked: 0,
+                },
+            );
+        }
+        let count = self.by_address.get_mut(&address)?;
+        count.asked = count.asked.saturating_add(1);
+        (count.asked > most).then(|| A_MINUTE.saturating_sub(now.duration_since(count.began)))
+    }
+
+    fn forget_oldest(&mut self) {
+        if let Some((_, address)) = self.begun.pop_front() {
+            self.by_address.remove(&address);
+        }
+    }
 }

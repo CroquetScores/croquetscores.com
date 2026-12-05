@@ -15,10 +15,11 @@
 //! all, which is noticed by nobody.
 //!
 //! What may be written in the setting, and what happens to one that is neither an address nor a
-//! range, is the config loader's, and is all the feature holds here. Nothing here follows the
-//! forwarded addresses back through the proxies believed: that is done by whatever serves the
-//! site, which has not been chosen, and is held by the scenarios that ask the running site
-//! (`specs/web/common/trusted-proxy`), as these two functions are.
+//! range, is the config loader's, and is all `trusted_proxy.feature` holds. Following the
+//! forwarded addresses back through the proxies believed is done here, as Fastify does it for
+//! the TypeScript site: the first limit to count by it is the one on the site's files, so it is
+//! held by `assets.feature`, and by the scenarios that ask the running site
+//! (`specs/web/common/trusted-proxy`).
 
 use std::net::IpAddr;
 
@@ -65,4 +66,119 @@ pub fn ip_address_of<'request>(
         .take_while(|ip_address| ip_address.parse::<IpAddr>().is_ok())
         .last()
         .map_or(followed_to, String::as_str)
+}
+
+/// The proxies a forwarded address is believed from, read from the setting once rather than for
+/// each request.
+#[derive(Debug)]
+pub struct Believed {
+    ranges: Vec<Range>,
+}
+
+/// An address and how many of its leading bits are fixed: all of them where the setting named an
+/// address alone.
+#[derive(Debug)]
+struct Range {
+    network: IpAddr,
+    bits: u32,
+}
+
+impl Believed {
+    /// The proxies `trusted` names, or none where it names none, as [`senders_believed`] says.
+    ///
+    /// # Panics
+    ///
+    /// Where one of `trusted` is neither an address nor a range. The loader of the site's
+    /// settings refuses those before anything is built, so one here is a mistake in the code and
+    /// not in a setting, and believing less than the site was told would hide it.
+    #[must_use]
+    pub fn of(trusted: &[String]) -> Option<Self> {
+        let ranges = senders_believed(trusted)?
+            .iter()
+            .map(|named| {
+                let (address, bits) = named.split_once('/').map_or((named.as_str(), None), |(address, bits)| (address, Some(bits)));
+                let network: IpAddr = address
+                    .parse()
+                    .unwrap_or_else(|_| panic!("{named} is not an IP address or a range."));
+                let most = if network.is_ipv4() { 32 } else { 128 };
+                let bits = bits.map_or(most, |bits| {
+                    bits.parse()
+                        .ok()
+                        .filter(|bits| *bits <= most)
+                        .unwrap_or_else(|| panic!("{named} is not an IP address or a range."))
+                });
+                Range { network, bits }
+            })
+            .collect();
+        Some(Self { ranges })
+    }
+
+    fn believes(&self, ip_address: IpAddr) -> bool {
+        self.ranges.iter().any(|range| range.holds(ip_address))
+    }
+}
+
+impl Range {
+    // An IPv4 address may arrive written as IPv6, as it does to a server listening for both, and
+    // is the same address either way; as the TypeScript site's proxy-addr does, it is held to a
+    // range in whichever way the range is written.
+    fn holds(&self, ip_address: IpAddr) -> bool {
+        let fixed = |network: u128, address: u128, width: u32| {
+            // Shifting by the whole width is no shift at all to Rust, so a range that fixes no
+            // bits, which the loader refuses, is said here to hold everything, as it would.
+            let shift = width - self.bits;
+            network.checked_shr(shift).unwrap_or(0) == address.checked_shr(shift).unwrap_or(0)
+        };
+        match (self.network, ip_address) {
+            (IpAddr::V4(network), IpAddr::V4(address)) => {
+                fixed(u32::from(network).into(), u32::from(address).into(), 32)
+            }
+            (IpAddr::V4(network), IpAddr::V6(address)) => address
+                .to_ipv4_mapped()
+                .is_some_and(|address| fixed(u32::from(network).into(), u32::from(address).into(), 32)),
+            (IpAddr::V6(network), IpAddr::V4(address)) => {
+                fixed(network.into(), address.to_ipv6_mapped().into(), 128)
+            }
+            (IpAddr::V6(network), IpAddr::V6(address)) => fixed(network.into(), address.into(), 128),
+        }
+    }
+}
+
+/// The IP address a request is counted as coming from, given the address its connection came in
+/// on and what it says it was forwarded for, each header in the order it arrived.
+///
+/// Followed back from the connection, one forwarded address at a time, for as long as each is
+/// one of the proxies believed: the last one written is where the nearest proxy says it was
+/// sent from, and the one before it is what that sender says, which is believed only if the
+/// sender is a proxy too. A forwarded address from anything that is not is never read.
+#[must_use]
+pub fn counted_from(
+    connection: IpAddr,
+    forwarded_for: &[&str],
+    believed: Option<&Believed>,
+) -> String {
+    // An IPv4 reader reaching a server that listens for both is counted by the address it has,
+    // and not by the IPv6 way of writing it.
+    let connection = connection.to_canonical().to_string();
+    let Some(believed) = believed else {
+        return connection;
+    };
+    let mut forwarded = forwarded_for
+        .iter()
+        .flat_map(|written| written.split(','))
+        .map(str::trim)
+        .rev();
+    let mut chain = vec![connection];
+    while chain
+        .last()
+        .and_then(|sender| sender.parse::<IpAddr>().ok())
+        .is_some_and(|sender| believed.believes(sender))
+    {
+        let Some(sent_for) = forwarded.next() else {
+            break;
+        };
+        chain.push(sent_for.to_owned());
+    }
+    let followed_to = chain.last().map_or("", String::as_str);
+    ip_address_of(followed_to, Some(chain.as_slice())).to_owned()
 }
