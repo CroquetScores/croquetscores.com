@@ -16,6 +16,7 @@ pub mod help_search_configurations;
 pub mod help_synonyms;
 pub mod language;
 pub mod languages;
+pub mod security_headers;
 pub mod site;
 pub mod theme;
 pub mod trusted_proxy;
