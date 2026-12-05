@@ -5,9 +5,10 @@
 //! tournament of the two websites, at its address, saying what the tournament is, who played in it
 //! and what was played. A file is written only where it has changed, and whole or not at all, and
 //! the file of a tournament no longer public is removed; then it says how many it wrote, left as
-//! they were and removed. Each of the following is still to come, with the rule of the feature
-//! that asks for it: the teams of a tournament played by teams and its tests; refusing two
-//! tournaments at one address; publishing the files; emailing the administrator of a failure; and
+//! they were and removed. The folder is pulled from its remote, only forward, before anything is
+//! written. Each of the following is still to come, with the rule of the feature that asks for it:
+//! the teams of a tournament played by teams and its tests; refusing two tournaments at one
+//! address; committing and pushing the files; emailing the administrator of a failure; and
 //! `--test` and `--all`.
 
 use std::path::{Path, PathBuf};
@@ -531,6 +532,54 @@ fn counted(count: usize, one: &str, many: &str) -> String {
     }
 }
 
+// Why Git failed, as it said it: its complaint, or where it made none, its answer.
+fn why_of(ended: &GitEnded) -> String {
+    let complaint = ended.complaint.trim();
+    if complaint.is_empty() {
+        ended.said.trim().to_owned()
+    } else {
+        complaint.to_owned()
+    }
+}
+
+// Brings the folder's branch up to the remote's, where the remote has the branch: a remote that
+// has nothing yet, as one does before the first push, has nothing to pull. Answers why where it
+// could not.
+async fn pull(world: &dyn ExportWorld, folder: &Path, remote: &str) -> Result<(), String> {
+    let git = |args: &'static [&'static str]| world.git(folder, args, None);
+    let branch = git(&["symbolic-ref", "--short", "HEAD"])
+        .await
+        .map_err(|failure| failure.to_string())?;
+    if branch.code != 0 {
+        return Err("The folder is not on a branch.".to_owned());
+    }
+    let on = branch.said.trim();
+    let heads = format!("refs/heads/{on}");
+    let there = world
+        .git(folder, &["ls-remote", "--heads", remote, &heads], None)
+        .await
+        .map_err(|failure| failure.to_string())?;
+    if there.code != 0 {
+        return Err(why_of(&there));
+    }
+    if there.said.trim().is_empty() {
+        return Ok(());
+    }
+    let pulled = world
+        .git(folder, &["pull", "--ff-only", remote, on], None)
+        .await
+        .map_err(|failure| failure.to_string())?;
+    if pulled.code != 0 {
+        let why = why_of(&pulled);
+        return Err(if why.is_empty() {
+            "The folder and its remote have each gone their own way.".to_owned()
+        } else {
+            why
+        });
+    }
+    Ok(())
+}
+
 const USAGE: &str = "Usage: export:tournaments --folder <folder>";
 
 // What the command line said: the folder, or what was wrong with what it said.
@@ -568,7 +617,8 @@ fn failed(world: &dyn ExportWorld, step: &str, why: Option<&str>) -> Exit {
 }
 
 /// The script's work, with the arguments as the command line gives them: checks that the folder it
-/// is told is there, is a Git repository and has a remote, and says where it is not; then writes
+/// is told is there, is a Git repository and has a remote, and says where it is not; pulls the
+/// folder from its remote, only forward; then writes
 /// each public tournament of the websites exported to a file of the folder where it has changed,
 /// and removes the file of each that is no longer public; then says how many it wrote, left as they
 /// were and removed.
@@ -609,9 +659,25 @@ pub async fn run_export_tournaments(
             );
         }
     };
-    let has_a_remote = remotes.said.lines().any(|line| !line.trim().is_empty());
-    if remotes.code != 0 || !has_a_remote {
-        return failed(world, "that the folder has no remote", None);
+    let names: Vec<&str> = remotes
+        .said
+        .lines()
+        .map(str::trim)
+        .filter(|line| !line.is_empty())
+        .collect();
+    let remote = match names
+        .iter()
+        .find(|name| **name == "origin")
+        .or(names.first())
+    {
+        Some(remote) if remotes.code == 0 => (*remote).to_owned(),
+        _ => return failed(world, "that the folder has no remote", None),
+    };
+
+    // Pulled before anything is written, so that what is written is laid over what is published;
+    // and only forward, since a merge made with nobody looking is somebody's files quietly changed.
+    if let Err(why) = pull(world, &folder, &remote).await {
+        return failed(world, "pulling the folder", Some(&why));
     }
 
     // Read before anything is written, so that a tournament that cannot be read fails the run with

@@ -192,10 +192,11 @@ Feature: Exporting the tournaments of croquet and gateball to a folder of files
   has changed, under a name of its own until it is whole, and one whose
   tournament is no longer public is removed, and the run says how many it
   wrote, left as they were and removed. Two tournaments at one address are not
-  refused. Nothing is pulled, committed or pushed, the administrator is named
-  and nobody is asked to send to them, and `--test` and `--all` are flags it
-  does not know. The rest of what is said above comes with the rules that ask
-  for it, as the TypeScript site's feature has them.
+  refused. The folder is pulled from its remote before anything is written,
+  but nothing is committed or pushed, the administrator is named and nobody is
+  asked to send to them, and `--test` and `--all` are flags it does not know.
+  The rest of what is said above comes with the rules that ask for it, as the
+  TypeScript site's feature has them.
 
   A scenario's tournament is created on the website its request came to,
   which is "croquetscores.com" where it says no other, and is played in the
@@ -1138,3 +1139,52 @@ Feature: Exporting the tournaments of croquet and gateball to a folder of files
       And "organiser@example.com" has archived the tournament "Autumn Open"
       When the export script is run with "--folder export"
       Then the export script says 1 file was removed
+
+  Rule: The folder is pulled before the run
+
+    Scenario: What the remote has is there to be written over
+      Given the remote has the file "NOTES.md" that the folder does not
+      When the export script is run with "--folder export"
+      Then the folder has the file "NOTES.md"
+
+    Scenario: The pull is made before the first file is written
+      Given the remote has the file "NOTES.md" that the folder does not
+      When the export script is run with "--folder export"
+      Then the folder was pulled before "2026/ac/spring-open.json" was written
+
+    Scenario: A remote that cannot be pulled from is refused
+      Given the remote cannot be pulled from
+      When the export script is run with "--folder export"
+      Then the export script exits with failure
+
+    Scenario: A remote that cannot be pulled from says so
+      Given the remote cannot be pulled from
+      When the export script is run with "--folder export"
+      Then the export script says the folder could not be pulled
+
+    Scenario: A remote that cannot be pulled from is written nothing
+      Given the remote cannot be pulled from
+      When the export script is run with "--folder export"
+      Then the folder has no files in it
+
+    Scenario: A folder and a remote that have each gone their own way are refused
+      Given the folder has a commit that the remote does not
+      And the remote has a commit that the folder does not
+      When the export script is run with "--folder export"
+      Then the export script exits with failure
+
+    Scenario: A folder and a remote that have each gone their own way are not merged
+      Given the folder has a commit that the remote does not
+      And the remote has a commit that the folder does not
+      When the export script is run with "--folder export"
+      Then the folder has no merge
+
+    Scenario: A folder and a remote that have each gone their own way are written nothing
+      Given the folder has a commit that the remote does not
+      And the remote has a commit that the folder does not
+      When the export script is run with "--folder export"
+      Then the folder does not have the file "2026/ac/spring-open.json"
+
+    Scenario: A remote with nothing on it yet is not pulled from
+      When the export script is run with "--folder export"
+      Then the export script exits with success

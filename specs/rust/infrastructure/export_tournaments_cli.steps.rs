@@ -172,12 +172,19 @@ fn git(folder: &Path, args: &[&str]) -> String {
     ended.said
 }
 
-// What the script's world keeps from one run to the next: the scenario's screen, each file it
-// wrote, and whether writing is to fail.
+// What the script did, in the order it did it, so that a scenario can ask what came first.
+#[derive(Clone, Debug, PartialEq, Eq)]
+enum Happened {
+    Git(Vec<String>),
+    Write(PathBuf),
+}
+
+// What the script's world keeps from one run to the next: the scenario's screen, each Git command
+// it ran and each file it wrote, and whether writing is to fail.
 #[derive(Default)]
 struct Script {
     said: Mutex<Vec<String>>,
-    wrote: Mutex<Vec<PathBuf>>,
+    happened: Mutex<Vec<Happened>>,
     write_fails: bool,
     // Leaving half the file behind as it fails, as a full disk would.
     write_fails_partway: bool,
@@ -198,6 +205,12 @@ impl ExportWorld for Run<'_> {
         args: &[&str],
         input: Option<&str>,
     ) -> std::io::Result<GitEnded> {
+        let named = args.iter().map(|arg| (*arg).to_owned()).collect();
+        self.script
+            .happened
+            .lock()
+            .expect("what happened")
+            .push(Happened::Git(named));
         run_git(folder, args, input)
     }
 
@@ -207,10 +220,10 @@ impl ExportWorld for Run<'_> {
 
     fn write(&self, path: &Path, text: &str) -> std::io::Result<()> {
         self.script
-            .wrote
+            .happened
             .lock()
-            .expect("what was written")
-            .push(path.to_owned());
+            .expect("what happened")
+            .push(Happened::Write(path.to_owned()));
         if self.script.write_fails {
             if self.script.write_fails_partway {
                 std::fs::write(path, &text.as_bytes()[..text.len() / 2])?;
@@ -374,6 +387,61 @@ fn writing_fails_partway(world: &mut Accounts) {
     script.write_fails_partway = true;
 }
 
+// Committed and pushed from a folder of somebody else's, as another writer of the remote would.
+fn committed_to_the_remote(world: &Accounts, name: &str, text: &str) {
+    let made = export(world);
+    let elsewhere = made.root.join("elsewhere");
+    let _ = std::fs::remove_dir_all(&elsewhere);
+    std::fs::create_dir_all(&elsewhere).expect("the other folder");
+    git(&elsewhere, &["init", "-q", "-b", "main"]);
+    git(&elsewhere, &["config", "user.name", "Somebody Else"]);
+    git(
+        &elsewhere,
+        &["config", "user.email", "somebody@example.com"],
+    );
+    git(&elsewhere, &["config", "core.autocrlf", "false"]);
+    git(&elsewhere, &["config", "commit.gpgsign", "false"]);
+    let remote = made.remote();
+    let remote = remote.to_str().expect("a path that can be written");
+    git(&elsewhere, &["remote", "add", "origin", remote]);
+    let fetched = run_git(&elsewhere, &["fetch", "-q", "origin"], None).expect("Git run");
+    let has = run_git(&elsewhere, &["rev-parse", "origin/main"], None).expect("Git run");
+    if fetched.code == 0 && has.code == 0 {
+        git(&elsewhere, &["reset", "-q", "--hard", "origin/main"]);
+    }
+    std::fs::write(elsewhere.join(name), text).expect("the file written");
+    git(&elsewhere, &["add", "--", name]);
+    git(&elsewhere, &["commit", "-q", "-m", &format!("Add {name}")]);
+    git(&elsewhere, &["push", "-q", "origin", "main"]);
+}
+
+#[given(expr = "the remote has the file {string} that the folder does not")]
+fn the_remote_has_the_file(world: &mut Accounts, name: String) {
+    committed_to_the_remote(world, &name, "Notes somebody else wrote");
+}
+
+#[given(expr = "the remote has a commit that the folder does not")]
+fn the_remote_has_a_commit(world: &mut Accounts) {
+    committed_to_the_remote(world, "THEIRS.md", "The remote's own");
+}
+
+#[given(expr = "the folder has a commit that the remote does not")]
+fn the_folder_has_a_commit(world: &mut Accounts) {
+    let folder = export(world).folder();
+    std::fs::write(folder.join("OURS.md"), "The folder's own").expect("the file written");
+    git(&folder, &["add", "--", "OURS.md"]);
+    git(&folder, &["commit", "-q", "-m", "Add OURS.md"]);
+}
+
+// Pointed at a remote that is not there, as one whose address was mistyped would be.
+#[given(expr = "the remote cannot be pulled from")]
+fn the_remote_cannot_be_pulled_from(world: &mut Accounts) {
+    let made = export(world);
+    let nowhere = made.root.join("nowhere.git");
+    let nowhere = nowhere.to_str().expect("a path that can be written");
+    git(&made.folder(), &["remote", "set-url", "origin", nowhere]);
+}
+
 #[given(expr = "the folder has no remote")]
 fn the_folder_has_no_remote(world: &mut Accounts) {
     git(&export(world).folder(), &["remote", "remove", "origin"]);
@@ -474,6 +542,11 @@ fn says_removed(world: &mut Accounts, count: u32) {
     says_the_line(world, &format!("{count} files were removed."));
 }
 
+#[then(expr = "the export script says the folder could not be pulled")]
+fn says_not_pulled(world: &mut Accounts) {
+    says(world, "The failure was pulling the folder.");
+}
+
 #[then(expr = "the export script says writing a file failed")]
 fn says_writing_failed(world: &mut Accounts) {
     says(world, "The failure was writing a file.");
@@ -530,13 +603,24 @@ fn is_as_it_was(world: &mut Accounts, name: String) {
     assert_eq!(text_of(world, &name), was);
 }
 
+// Each file the script wrote, by the name it wrote it under, in the order it wrote them.
+fn wrote(world: &Accounts) -> Vec<PathBuf> {
+    let happened = export(world).script.happened.lock().expect("what happened");
+    happened
+        .iter()
+        .filter_map(|each| match each {
+            Happened::Write(path) => Some(path.clone()),
+            Happened::Git(_) => None,
+        })
+        .collect()
+}
+
 // Each time the file was written, under its own name or under the one it has until it is whole.
 fn writes_of(world: &Accounts, name: &str) -> usize {
     let made = export(world);
-    let wrote = made.script.wrote.lock().expect("what was written");
     let path = made.folder().join(name);
     let partial = made.folder().join(format!("{name}.partial"));
-    wrote
+    wrote(world)
         .iter()
         .filter(|each| **each == path || **each == partial)
         .count()
@@ -558,7 +642,7 @@ fn written_twice(world: &mut Accounts, name: String) {
 fn written_and_renamed(world: &mut Accounts, name: String) {
     let made = export(world);
     let path = made.folder().join(&name);
-    let wrote = made.script.wrote.lock().expect("what was written").clone();
+    let wrote = wrote(world);
     assert!(
         wrote
             .iter()
@@ -578,6 +662,31 @@ fn written_and_renamed(world: &mut Accounts, name: String) {
 #[then(expr = "the folder is still not there")]
 fn the_folder_is_still_not_there(world: &mut Accounts) {
     assert!(!export(world).folder().exists());
+}
+
+#[then(expr = "the folder was pulled before {string} was written")]
+fn pulled_before_written(world: &mut Accounts, name: String) {
+    let made = export(world);
+    let path = made.folder().join(&name);
+    let happened = made.script.happened.lock().expect("what happened").clone();
+    let pulled = happened.iter().position(
+        |each| matches!(each, Happened::Git(args) if args.first().is_some_and(|arg| arg == "pull")),
+    );
+    let written = happened.iter().position(|each| {
+        matches!(each, Happened::Write(wrote) if wrote.to_string_lossy().starts_with(&*path.to_string_lossy()))
+    });
+    let pulled = pulled.expect("The folder was not pulled.");
+    let written = written.unwrap_or_else(|| panic!("{name} was not written."));
+    assert!(pulled < written, "It was written before the pull.");
+}
+
+#[then(expr = "the folder has no merge")]
+fn the_folder_has_no_merge(world: &mut Accounts) {
+    let merges = git(
+        &export(world).folder(),
+        &["rev-list", "--merges", "--count", "HEAD"],
+    );
+    assert_eq!(merges.trim(), "0");
 }
 
 #[then(expr = "the folder has no commits")]
