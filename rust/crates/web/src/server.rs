@@ -8,8 +8,8 @@
 //!
 //! What `server.ts` puts together and the Rust site does not yet have is left out until the item
 //! that brings it, rather than stood in for: the routes and pages, and the handlers they send to,
-//! since a handler registered with nothing to send it is wiring no scenario holds; the clock, the
-//! log and its copy in the database, the sessions, the email queue and its sending, the switch for
+//! since a handler registered with nothing to send it is wiring no scenario holds; the log and its
+//! copy in the database, the sessions, the email queue and its sending, the switch for
 //! maintenance, the limit on pages, the errors and what reports them, the help and its search, the
 //! world rankings and the test control. Each is added here by its own item, as a part applied to
 //! the router in turn, the way the security headers are.
@@ -54,6 +54,7 @@ use croquetscores_infrastructure::transaction_behaviour::TransactionBehaviour;
 use croquetscores_infrastructure::unit_of_work::UnitOfWork;
 use sqlx::PgPool;
 
+use crate::requested_at::{Clock, machine_clock, stamp_requests};
 use crate::security_headers::register_security_headers;
 
 /// Where every event is kept, with every projection given each as it is appended.
@@ -74,6 +75,8 @@ pub struct Application<R: EventRegistry = SiteEvents> {
     pub unit_of_work: Arc<UnitOfWork>,
     /// Where every event is kept, with every read model kept in step as it is.
     pub event_store: Arc<ApplicationEventStore<R>>,
+    /// Where the time comes from. The machine's clock, unless a scenario sets one.
+    pub clock: Clock,
 }
 
 impl<R: EventRegistry> std::fmt::Debug for Application<R> {
@@ -141,6 +144,7 @@ pub fn build_application_with<R: EventRegistry>(
         validation,
         unit_of_work,
         event_store,
+        clock: machine_clock(),
     })
 }
 
@@ -192,8 +196,9 @@ fn read_models(unit_of_work: &Arc<UnitOfWork>, hash_key: &str) -> Vec<Box<dyn Pr
 }
 
 /// The site as it is served: `routes`, each able to reach `mediator` as the state of the router
-/// it is on, and nothing else of the application, with the security headers laid last over the
-/// whole of it (security_headers.rs).
-pub fn router(mediator: Arc<Mediator>, routes: Router<Arc<Mediator>>) -> Router {
-    register_security_headers(routes.with_state(mediator))
+/// it is on, and nothing else of the application, with every request stamped with the moment
+/// `clock` read as it arrived (requested_at.rs), and the security headers laid last over the whole
+/// of it (security_headers.rs).
+pub fn router(mediator: Arc<Mediator>, clock: Clock, routes: Router<Arc<Mediator>>) -> Router {
+    register_security_headers(stamp_requests(routes.with_state(mediator), clock))
 }

@@ -116,6 +116,11 @@ path = "../../../specs/rust/web-units/languages/portuguese.steps.rs"
 harness = false
 
 [[test]]
+name = "requested_at"
+path = "../../../specs/rust/web-units/requested_at.steps.rs"
+harness = false
+
+[[test]]
 name = "search_engines"
 path = "../../../specs/rust/web-units/search_engines.steps.rs"
 harness = false
@@ -182,6 +187,11 @@ axum = { version = "0.8", default-features = false, features = ["tokio"] }
 croquetscores-application = { path = "../application" }
 croquetscores-domain = { path = "../domain" }
 croquetscores-infrastructure = { path = "../infrastructure" }
+# What the server's clock answers with (requested_at.rs): the moment it is now, in the zone the
+# server is in, as the domain's days are worked out with. With the machine's zone read from the
+# machine, which is what the machine's clock is read in, and the zone database bundled, as the
+# domain has it.
+jiff = { version = "0.2", default-features = false, features = ["std", "tz-system", "tzdb-bundle-always"] }
 # The reader of Markdown, which the help is written in (help_pages.rs). It hands a page over as
 # the run of things written in it, a heading opening, a link, some words, a picture, so that a
 # link, a picture and a heading's bookmark can each be changed before the page is written out,
