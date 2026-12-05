@@ -911,9 +911,10 @@ impl Failing<'_> {
 /// folder from its remote, only forward; then writes each public tournament of the websites
 /// exported to a file of the folder where it has changed, and removes the file of each that is no
 /// longer public; then says how many it wrote, left as they were and removed; and commits what it
-/// changed, and pushes it. With `--test` it does all of that but what asks Git, and says it was a
-/// test. A failure is said, and emailed to the administrator, but not a mistake in what the script
-/// is told, which is said only to whoever typed it.
+/// changed, and pushes it. With `--test` it does all of that but what is Git's, which is the
+/// repository, its remote, the pull, the commit and the push, and says it was a test. A failure is
+/// said, and emailed to the administrator, but not a mistake in what the script is told, which is
+/// said only to whoever typed it.
 pub async fn run_export_tournaments(
     args: &[String],
     settings: &ExportSettings,

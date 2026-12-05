@@ -193,13 +193,14 @@ Feature: Exporting the tournaments of croquet and gateball to a folder of files
   tournament is no longer public is removed, and the run says how many it
   wrote, left as they were and removed. Two tournaments at one address are not
   refused. A competition that is archived is left out, as the pages leave it
-  out. The folder is pulled from its remote before anything is written,
-  and what the run changed is committed and pushed after. A failure is
-  emailed to the administrator. A test run writes the files and calls no Git
-  command. `--all` is a flag it does not know. The rest of what is said above comes with the rules that ask for it,
-  as the TypeScript site's feature has them. The email's words being escaped,
-  and the remote's host left out of it, are scenarios the TypeScript site's
-  feature does not have.
+  out. The folder is pulled from its remote before anything is written, and
+  what the run changed is committed and pushed after. A failure is emailed to
+  the administrator. A test run writes the files and calls no Git command.
+  `--all` is a flag it does not know. The rest of what is said above comes
+  with the rules that ask for it, as the TypeScript site's feature has them.
+  The email's words being escaped, the remote's host left out of it, and a
+  test run told it is one before the folder or failing, are scenarios the
+  TypeScript site's feature does not have.
 
   A scenario's tournament is created on the website its request came to,
   which is "croquetscores.com" where it says no other, and is played in the
@@ -1511,6 +1512,15 @@ Feature: Exporting the tournaments of croquet and gateball to a folder of files
       And "organiser@example.com" has archived the tournament "Spring Open"
       When the export script is run with "--folder export --test"
       Then the folder does not have the file "2026/ac/spring-open.json"
+
+    Scenario: A test run may be told it is one before the folder
+      When the export script is run with "--test --folder export"
+      Then the export script says it was a test run
+
+    Scenario: A test run that fails calls no Git command
+      Given writing a file fails
+      When the export script is run with "--folder export --test"
+      Then no Git command was run
 
     Scenario: A test run says it was a test
       When the export script is run with "--folder export --test"
