@@ -292,6 +292,7 @@ url = "2"
 
 [dev-dependencies]
 cucumber = "0.23.0"
+playwright-rs = { version = "0.21.1", default-features = false, features = ["ring"] }
 futures = "0.3.34"
 # For what a page drawn in the shell holds, which the steps of layout.feature and markdown.feature
 # find in it by the markup's own structure, as a browser would, rather than by matching the text
