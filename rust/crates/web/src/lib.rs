@@ -3,5 +3,6 @@
 //! anything here.
 
 pub mod address_to_log;
+pub mod country_order;
 pub mod handicap_shown;
 pub mod theme;
