@@ -81,6 +81,13 @@ name = "errors"
 path = "../../../specs/rust/web-units/errors.steps.rs"
 harness = false
 
+# The first of the features that open a page in a browser, with the support they share in
+# specs/rust/web-units/support/browser.rs.
+[[test]]
+name = "form"
+path = "../../../specs/rust/web-units/form.steps.rs"
+harness = false
+
 [[test]]
 name = "german"
 path = "../../../specs/rust/web-units/languages/german.steps.rs"
@@ -344,7 +351,18 @@ tracing = { version = "0.1", default-features = false, features = ["std"] }
 url = "2"
 
 [dev-dependencies]
+# The server that listens on a socket, which the steps serve a site with for a browser to open
+# (specs/rust/web-units/support/browser.rs). Only the steps listen yet, so it is asked for here and
+# not by the crate itself.
+axum = { version = "0.8", default-features = false, features = ["http1", "tokio"] }
 cucumber = "0.23.0"
+# What drives a browser from the steps (SETUP.md sections 1 and 8.2): Playwright's own driver, run
+# by the crate, so that a step of the TypeScript specs is written here with the same locators and
+# the same waiting. Its default features bring OpenSSL by way of native-tls, so they are off, and
+# ring is asked for as the TLS its build script downloads the driver with.
+playwright-rs = { version = "0.21.1", default-features = false, features = ["ring"] }
+# What a page in a browser answers a step with is read into the step's own types.
+serde = { version = "1", features = ["derive"] }
 futures = "0.3.34"
 # For what a page drawn in the shell holds, which the steps of layout.feature and markdown.feature
 # find in it by the markup's own structure, as a browser would, rather than by matching the text
@@ -358,4 +376,5 @@ regex = "1"
 # that holds an email up and the waits that are given only so long (database_outage.steps.rs).
 # With time that stands still until it is moved on, which the email queue's rounds are counted in
 # (email_queue_sending.steps.rs).
-tokio = { version = "1", features = ["macros", "rt", "rt-multi-thread", "sync", "test-util", "time"] }
+# Its sockets, for the site a browser opens (browser.rs).
+tokio = { version = "1", features = ["macros", "net", "rt", "rt-multi-thread", "sync", "test-util", "time"] }
