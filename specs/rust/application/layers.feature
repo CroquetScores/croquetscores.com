@@ -1,4 +1,4 @@
-Feature: The application's specs name nothing of the infrastructure
+Feature: The specs of a layer name nothing of the layers outside it
 
   A spec obeys the import rule of the layer it describes, and the application
   may not name the infrastructure. So the application's steps are written for
@@ -26,6 +26,12 @@ Feature: The application's specs name nothing of the infrastructure
   Cargo cannot hold this, as it holds the crates' layers: a runner in the
   infrastructure's crate may name everything that crate may, and so may every
   file it includes. These scenarios hold it instead.
+
+  The web tier is outside them all: its crate, croquetscores_web, and its
+  steps, under specs/rust/web-units/. Nothing beneath it may name it, and
+  Cargo cannot hold that for the steps either, since a runner in the web
+  tier's crate may include a file of the steps beneath it, and that file
+  could then name everything the web tier's crate may.
 
   Rule: A file of the application's steps names nothing of the infrastructure
 
@@ -214,3 +220,110 @@ Feature: The application's specs name nothing of the infrastructure
     Scenario: No runner of the application's does more than put the infrastructure behind its feature
       When every runner of the application's is checked
       Then none of them is named
+
+  Rule: A file of the steps beneath the web tier names nothing of the web tier
+
+    Scenario: A file that uses the web tier's crate is named
+      Given a file of the application's steps saying "use croquetscores_web::handicap_shown::handicap_shown;"
+      When it is checked for the web tier
+      Then it is named
+
+    Scenario: A file that brings in the web tier's crate is named
+      Given a file of the application's steps saying "extern crate croquetscores_web;"
+      When it is checked for the web tier
+      Then it is named
+
+    Scenario: A file that includes a file of the web tier's steps is named
+      Given a file of the application's steps holding
+        """
+        #[path = "../../web-units/support/site.rs"]
+        mod site;
+        """
+      When it is checked for the web tier
+      Then it is named
+
+    Scenario: A file that brings a file of the web tier's steps into itself whole is named
+      Given a file of the application's steps holding
+        """
+        include!("../../web-units/support/site.rs");
+        """
+      When it is checked for the web tier
+      Then it is named
+
+    Scenario: A file that brings a file of the web tier's steps into itself by a path put together is named
+      Given a file of the application's steps holding
+        """
+        include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../specs/rust/web-units/support/site.rs"));
+        """
+      When it is checked for the web tier
+      Then it is named
+
+    Scenario: A file that uses the web tier's crate by a name a runner gives it is named
+      Given a runner of the web tier's saying "extern crate croquetscores_web as web;"
+      And a file of the application's steps saying "use crate::web::handicap_shown::handicap_shown;"
+      When it is checked for the web tier
+      Then it is named
+
+    Scenario: A file that uses what a runner brings in from the web tier's crate is named
+      Given a runner of the web tier's saying "use croquetscores_web::handicap_shown::handicap_shown;"
+      And a file of the application's steps saying "let shown = crate::handicap_shown(written);"
+      When it is checked for the web tier
+      Then it is named
+
+    Scenario: A file that uses a file of the web tier's steps a runner includes is named
+      Given a runner of the web tier's holding
+        """
+        #[path = "support/site.rs"]
+        mod site;
+        """
+      And a file of the application's steps saying "use super::site::Site;"
+      When it is checked for the web tier
+      Then it is named
+
+    Scenario Outline: A file that uses what a runner of the web tier's has beside it is named
+      Given a runner of the web tier's saying "<the runner says>"
+      And a file of the application's steps saying "<the file says>"
+      When it is checked for the web tier
+      Then it is named
+
+      Examples:
+        | the runner says                                         | the file says                                  |
+        | use ::croquetscores_web::handicap_shown::handicap_shown; | let shown = crate::handicap_shown(written);    |
+        | use croquetscores_web::handicap_shown::{self};          | use crate::handicap_shown::handicap_shown;     |
+        | use croquetscores_web::handicap_shown as shown;         | use super::shown::handicap_shown;              |
+        | mod site;                                               | use crate::site::Site;                         |
+        | mod site;                                               | use super::{opaque::Opaque, site::Site};       |
+        | mod site;                                               | use super::*; fn a(site: site::Site) {}        |
+
+    Scenario: A file that uses everything beside it and says nothing of the web tier's is not named
+      Given a runner of the web tier's saying "mod site;"
+      And a file of the application's steps saying "use super::*; fn a(opaque: Opaque) {}"
+      When it is checked for the web tier
+      Then it is not named
+
+    Scenario: A file that uses something of its own by a name the web tier has too is not named
+      Given a runner of the web tier's saying "use croquetscores_web::settings::Settings;"
+      And a file of the application's steps saying "use croquetscores_application::settings::Settings;"
+      When it is checked for the web tier
+      Then it is not named
+
+    Scenario: A file that only says where the web tier is is not named
+      Given a file of the application's steps holding
+        """
+        // What a page makes of it is for specs/rust/web-units/ to say, which was
+        // once `use croquetscores_web::handicap_shown::handicap_shown;` here.
+        panic!("croquetscores_web::handicap_shown is the web tier's");
+        use crate::opaque::Opaque;
+        """
+      When it is checked for the web tier
+      Then it is not named
+
+    Scenario Outline: No file of the steps of a layer beneath the web tier names the web tier
+      When every file of the <layer>'s steps is checked for the web tier
+      Then none of them is named
+
+      Examples:
+        | layer          |
+        | domain         |
+        | application    |
+        | infrastructure |
