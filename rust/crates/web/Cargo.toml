@@ -41,6 +41,11 @@ path = "../../../specs/rust/web-units/handicap_shown.steps.rs"
 harness = false
 
 [[test]]
+name = "search_engines"
+path = "../../../specs/rust/web-units/search_engines.steps.rs"
+harness = false
+
+[[test]]
 name = "theme"
 path = "../../../specs/rust/web-units/theme.steps.rs"
 harness = false
@@ -69,7 +74,8 @@ url = "2"
 [dev-dependencies]
 # The loader of the site's settings, which the steps of trusted_proxy.feature start a site by,
 # since a setting that names no proxy is refused there, and the steps of
-# advantage_golf_croquet.feature read their setting by, for the same reason.
+# advantage_golf_croquet.feature and search_engines.feature read their settings by, for the same
+# reason.
 croquetscores-infrastructure = { path = "../infrastructure" }
 cucumber = "0.23.0"
 futures = "0.3.34"
