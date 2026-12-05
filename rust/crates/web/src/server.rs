@@ -44,6 +44,7 @@ use croquetscores_infrastructure::commentaries_by_tournament::CommentariesByTour
 use croquetscores_infrastructure::competition_games::CompetitionGames;
 use croquetscores_infrastructure::config::Config;
 use croquetscores_infrastructure::event_registry::EventRegistry;
+use croquetscores_infrastructure::event_store_with_refusable_reads::EventStoreWithRefusableReads;
 use croquetscores_infrastructure::keyed_email_address_hasher::KeyedEmailAddressHasher;
 use croquetscores_infrastructure::manager_notes_by_tournament::ManagerNotesByTournament;
 use croquetscores_infrastructure::pool::{PoolSettings, create_pool};
@@ -61,6 +62,7 @@ use sqlx::PgPool;
 
 use crate::requested_at::{Clock, machine_clock, stamp_requests};
 use crate::security_headers::register_security_headers;
+use crate::test_control_event_store::{ReadsRefusable, Work};
 
 /// Where every event is kept, with every projection given each as it is appended.
 pub type ApplicationEventStore<R> = ProjectingEventStore<PostgresEventStore<R>>;
@@ -139,7 +141,9 @@ pub fn build_application_with<R: EventRegistry>(
     let sealing = AccountEventSealing::new(Arc::new(keys), Arc::clone(&unit_of_work));
     let kept = PostgresEventStore::sealed(Arc::clone(&unit_of_work), events, Arc::new(sealing));
     // server.ts puts the store behind one whose reads the test control can refuse, on a site with
-    // the control. There is no test control in Rust yet, so every site is handed the store itself.
+    // the control. That store and what tells it are in Rust (below), but the control they are part
+    // of is not, nor a router that serves it, so every site is handed the store itself until the
+    // control's own item puts them in front of it, on a site given the token and no other.
     let event_store = Arc::new(ProjectingEventStore::new(kept, projections(&unit_of_work)));
 
     Ok(Application {
@@ -206,4 +210,17 @@ fn read_models(unit_of_work: &Arc<UnitOfWork>, hash_key: &str) -> Vec<Box<dyn Pr
 /// of it (security_headers.rs).
 pub fn router(mediator: Arc<Mediator>, clock: Clock, routes: Router<Arc<Mediator>>) -> Router {
     register_security_headers(stamp_requests(routes.with_state(mediator), clock))
+}
+
+// The store whose reads the test control can refuse, as the web tier asks it of one
+// (test_control_event_store.rs). Here, since this is the one place outside the infrastructure that
+// names the store.
+impl<S: Send + Sync + 'static> ReadsRefusable for EventStoreWithRefusableReads<S> {
+    fn refuse(&self, refused: bool) {
+        Self::refuse(self, refused);
+    }
+
+    fn marked(&self, work: Work) -> Work {
+        Box::pin(Self::marked(self, work))
+    }
 }
