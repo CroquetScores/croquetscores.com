@@ -3,8 +3,9 @@
 // the site's own, a database of the scenario's own, the settings it is told besides what every
 // scenario's is, the test control's token where it is given one, the projections it adds once the
 // application is built, the routes it mounts, the server's clock and the zone it is in, what the
-// site logged, and a way to ask the site as a reader would. What a later feature needs beyond
-// these, such as the site started again, comes with that feature and the scenarios that hold it.
+// site logged, the site started again with a setting changed, and a way to ask the site as a reader
+// would. What a later feature needs beyond these comes with that feature and the scenarios that
+// hold it.
 //
 // The site is served as the composition root serves it, errors and all, in English, to a reader
 // nobody has signed in as. The administrator is told of a failure, and of the database being out
@@ -224,8 +225,8 @@ pub struct Built<R: EventRegistry = ExampleEvents> {
     // is mounted, so that a scenario asks one site as a reader does, and not one made again for
     // each request: what is decided as the site is put together is decided once.
     site: Option<Router>,
-    // What the server's clock reads, and where, which the application is given as its clock. Not
-    // every feature that builds the application sets it.
+    // What the server's clock reads, and where, which the application is given as its clock, unless
+    // it was given the token. Not every feature that builds the application sets it.
     #[allow(dead_code)]
     clock: ScenarioClock,
     // What the site has logged.
@@ -342,12 +343,34 @@ impl Built<SiteEvents> {
     #[allow(dead_code)]
     pub async fn stand_up_as_the_site() -> Self {
         let database = ScenarioDatabase::create().await;
-        let config = load_config(&the_settings(&database, &[]))
-            .expect("The scenario's settings are refused");
-        let application = build_application(config).expect("The application could not be built");
+        let application = build_as_the_site(&database, &[]);
         let projected_on = Arc::clone(&application.unit_of_work);
         Self::around(database, Projections::default(), projected_on, application)
     }
+
+    /// The site started again over the same database, told `settings` besides what every
+    /// scenario's is told, as a deployment is started again with a setting changed. What was
+    /// mounted and registered goes with the application it was mounted on, the site is
+    /// administered by whoever the settings say, and the clock, the log and what was sent are
+    /// kept. Not every
+    /// feature that builds the application as the site starts it again.
+    #[allow(dead_code)]
+    pub async fn restart_with(&mut self, settings: &[(&str, &str)]) {
+        self.application.pool.close().await;
+        let mut application = build_as_the_site(&self.database, settings);
+        application.clock = self.clock.clock();
+        self.projected_on = Arc::clone(&application.unit_of_work);
+        self.application = application;
+        self.served = None;
+        self.routes = Router::new();
+        self.site = None;
+    }
+}
+
+fn build_as_the_site(database: &ScenarioDatabase, settings: &[(&str, &str)]) -> Application {
+    let config = load_config(&the_settings(database, settings))
+        .expect("The scenario's settings are refused");
+    build_application(config).expect("The application could not be built")
 }
 
 impl<R: EventRegistry> Built<R> {
@@ -358,7 +381,12 @@ impl<R: EventRegistry> Built<R> {
         mut application: Application<R>,
     ) -> Self {
         let clock = ScenarioClock::default();
-        application.clock = clock.clock();
+        // A site given the token keeps the clock its control sets, over the machine's, as the
+        // TypeScript steps give such a site no clock of their own: a scenario of it sets the time
+        // through the control, and has it put back to the machine's.
+        if application.test_control().is_none() {
+            application.clock = clock.clock();
+        }
         Self {
             database,
             projections,
@@ -404,8 +432,17 @@ impl<R: EventRegistry> Built<R> {
     }
 
     /// The server's clock, to set or move on, whether the site has been served or not.
+    ///
+    /// # Panics
+    ///
+    /// On a site given the token, which does not read it but the clock its control sets (above),
+    /// so that a scenario cannot set a clock the site ignores and pass or fail for that.
     #[allow(dead_code)]
     pub fn clock(&self) -> &ScenarioClock {
+        assert!(
+            self.application.test_control().is_none(),
+            "A site given the token tells the time by its control, which is where it is set."
+        );
         &self.clock
     }
 

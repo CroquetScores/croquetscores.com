@@ -4,8 +4,9 @@
 //! The settings are named and read as the TypeScript site names and reads them, so that one
 //! environment starts either. Only those config.feature holds are here, the ones no site starts
 //! without, the proxies the site believes (the web tier's `trusted_proxy.feature`), whether search
-//! engines are welcome (its `search_engines.feature`) and whether Advantage Golf Croquet is offered
-//! (its `advantage_golf_croquet.feature`): any other setting whose checking is specified where it
+//! engines are welcome (its `search_engines.feature`), whether Advantage Golf Croquet is offered
+//! (its `advantage_golf_croquet.feature`) and how many pages an address may ask for in a minute
+//! (its `page_rate_limit.feature`): any other setting whose checking is specified where it
 //! is used, the mail server among them, comes with the feature that holds it.
 //!
 //! What is read is handed in rather than taken from the environment here, so that the scenarios
@@ -108,6 +109,10 @@ pub struct Config {
     /// where anything entered may be removed. A try website and development offer it whatever
     /// this says, and Gateball Scores never does (the web tier's `advantage_golf_croquet.feature`).
     pub advantage_golf_croquet: bool,
+    /// How many pages one address may ask for in a minute before it is refused, unless its reader
+    /// is signed in: 120 unless told, two a second, which is quicker than anybody reads and
+    /// slower than a program that is scanning (the web tier's `page_rate_limit.feature`).
+    pub page_requests_a_minute: u32,
     /// Where the world rankings keep each sport's list: their own site unless told.
     pub world_ranking_addresses: WorldRankingAddresses,
     /// How long a list is waited for.
@@ -347,6 +352,35 @@ fn read_advantage_golf_croquet(
 
 fn is_web_address(written: &str) -> bool {
     Url::parse(written).is_ok_and(|url| matches!(url.scheme(), "http" | "https"))
+}
+
+// Two a second unless told, which is quicker than anybody reads and slower than a program that is
+// scanning.
+const DEFAULT_PAGE_REQUESTS_A_MINUTE: u32 = 120;
+
+// A whole number of pages, one or more, and nothing else: nought would turn every reader who is not
+// signed in away, and anything that is not a whole number was meant as something else. More than
+// four thousand million is refused with what is not a number, as the connection limit is, where
+// the TypeScript site would take it, since an allowance so large is no allowance and whoever
+// wrote it meant something else.
+fn read_page_requests_a_minute(
+    settings: &HashMap<String, String>,
+    problems: &mut Vec<String>,
+) -> u32 {
+    let key = "PAGE_REQUESTS_A_MINUTE";
+    let Some(written) = said(settings, key) else {
+        return DEFAULT_PAGE_REQUESTS_A_MINUTE;
+    };
+    match whole_number(written).and_then(|allowance| u32::try_from(allowance).ok()) {
+        Some(allowance) if allowance >= 1 => allowance,
+        _ => {
+            problems.push(format!(
+                "{key} must be a whole number of pages, one or more, not {}.",
+                quoted(written)
+            ));
+            DEFAULT_PAGE_REQUESTS_A_MINUTE
+        }
+    }
 }
 
 // Where the lists are, which a deployment is told only where it must not ask the rankings' own
@@ -643,6 +677,7 @@ pub fn load_config(settings: &HashMap<String, String>) -> Result<Config, ConfigE
     let trusted_proxies = read_trusted_proxies(settings, &mut problems);
     let search_engines_welcome = read_search_engines_welcome(settings, &mut problems);
     let advantage_golf_croquet = read_advantage_golf_croquet(settings, &mut problems);
+    let page_requests_a_minute = read_page_requests_a_minute(settings, &mut problems);
     let emergency_contact_email_addresses = read_emergency_contacts(settings, &mut problems);
     let world_ranking_addresses = read_world_ranking_addresses(settings, &mut problems);
     let world_ranking_wait = read_world_ranking_wait(settings, &mut problems);
@@ -729,6 +764,7 @@ pub fn load_config(settings: &HashMap<String, String>) -> Result<Config, ConfigE
         trusted_proxies,
         search_engines_welcome,
         advantage_golf_croquet,
+        page_requests_a_minute,
         world_ranking_addresses,
         world_ranking_wait,
         google_endpoints,
