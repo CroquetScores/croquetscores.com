@@ -538,6 +538,9 @@ pub struct Tournaments {
     >,
     // Listing the years', in support/listing_tournament_years.rs: what the last asking answered.
     pub years: Option<Vec<i32>>,
+    // Asking for the addresses of a website's tournaments', in
+    // support/listing_addresses_of_website.rs: what the last asking answered.
+    pub addresses_answered: Option<Vec<String>>,
     // Every list of a website's tournaments', in support/listing_tournaments_of_website.rs: what
     // the scenario chose to narrow them by, and what the last list answered.
     pub filter_chosen:
