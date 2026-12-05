@@ -925,3 +925,40 @@ Feature: Exporting the tournaments of croquet and gateball to a folder of files
       When the export script is run with "--folder export"
       And the file "2026/ac/spring-open.json" is read
       Then the first game of "Block A" is not drawn
+
+  Rule: A file says nothing that a reader of the pages could not see
+
+    Scenario: No email address is in the file
+      When the export script is run with "--folder export"
+      Then the file "2026/ac/spring-open.json" does not contain "organiser@example.com"
+
+    Scenario: The manager is not named
+      Given "olive@example.com" has an account, confirmed, called "Olive Organiser"
+      And "olive@example.com" has created the tournament "Autumn Open"
+      When the export script is run with "--folder export"
+      Then the file "2026/ac/autumn-open.json" does not contain "Olive Organiser"
+
+    Scenario: A note is not exported
+      Given the manager note is to say "Bring a hat"
+      And "organiser@example.com" has added the manager note "Bring a hat" to "Spring Open"
+      When the export script is run with "--folder export"
+      Then the file "2026/ac/spring-open.json" does not contain "Bring a hat"
+
+    Scenario: A comment is not exported
+      Given "organiser@example.com" has started the commentary "Finals day" on "Spring Open"
+      And "organiser@example.com" has added the comment "What a hoop" to "Finals day" of "Spring Open"
+      When the export script is run with "--folder export"
+      Then the file "2026/ac/spring-open.json" does not contain "What a hoop"
+
+    Scenario: An archived tournament is not exported
+      Given "organiser@example.com" has archived the tournament "Spring Open"
+      When the export script is run with "--folder export"
+      Then the folder does not have the file "2026/ac/spring-open.json"
+
+    Scenario: An archived gateball tournament is not exported
+      Given the request came to "gateballscores.com"
+      And the sport "gb"
+      And "organiser@example.com" has created the tournament "Gate Open"
+      And "organiser@example.com" has archived the tournament "Gate Open"
+      When the export script is run with "--folder export"
+      Then the folder does not have the file "2026/gb/gate-open.json"

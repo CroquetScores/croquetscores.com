@@ -428,6 +428,14 @@ fn text_of(world: &Accounts, name: &str) -> String {
         .unwrap_or_else(|failure| panic!("{name} could not be read: {failure}"))
 }
 
+// The text itself, and not what it says read as JSON, so that nothing is missed for being under a
+// name the scenario did not think to look at.
+#[then(expr = "the file {string} does not contain {string}")]
+fn does_not_contain(world: &mut Accounts, name: String, words: String) {
+    let text = text_of(world, &name);
+    assert!(!text.contains(&words), "{name} says {words}: {text}");
+}
+
 #[when(expr = "the file {string} is read")]
 fn the_file_is_read(world: &mut Accounts, name: String) {
     let text = text_of(world, &name);
