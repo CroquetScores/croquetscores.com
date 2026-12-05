@@ -116,6 +116,11 @@ path = "../../../specs/rust/web-units/languages/portuguese.steps.rs"
 harness = false
 
 [[test]]
+name = "reader"
+path = "../../../specs/rust/web-units/reader.steps.rs"
+harness = false
+
+[[test]]
 name = "requested_at"
 path = "../../../specs/rust/web-units/requested_at.steps.rs"
 harness = false
@@ -133,6 +138,11 @@ harness = false
 [[test]]
 name = "server"
 path = "../../../specs/rust/web-units/server.steps.rs"
+harness = false
+
+[[test]]
+name = "site"
+path = "../../../specs/rust/web-units/site.steps.rs"
 harness = false
 
 [[test]]
