@@ -3,6 +3,7 @@
 //! feature, in `specs/rust/web-units/languages/`, holds its catalogue to English's.
 
 pub mod afrikaans;
+pub mod czech;
 pub mod egyptian;
 pub mod english;
 pub mod written_in_english_only;
