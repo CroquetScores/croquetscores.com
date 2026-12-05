@@ -1,6 +1,6 @@
 // The application as the composition root builds it (rust/crates/web/src/server.rs), for the
-// scenarios about what the web tier puts together, and what they need of it: a database of the
-// scenario's own, the settings it is told besides what every scenario's is, the test control's
+// scenarios about what the web tier puts together, and what they need of it: the example events or
+// the site's own, a database of the scenario's own, the settings it is told besides what every scenario's is, the test control's
 // token where it is given one, the projections it adds once the application is built, the routes
 // it mounts, the server's clock and the zone it is in, and a way to ask the site as a reader
 // would. What a later feature needs beyond these, such as the site started again, comes with that
@@ -25,8 +25,9 @@ use croquetscores_application::projection::Projection;
 use croquetscores_domain::refused::Refused;
 use croquetscores_infrastructure::config::load_config;
 use croquetscores_infrastructure::event_registry::{EventRegistry, KeptEvent};
+use croquetscores_infrastructure::site_events::SiteEvents;
 use croquetscores_infrastructure::unit_of_work::UnitOfWork;
-use croquetscores_web::server::{Application, build_application_with, router};
+use croquetscores_web::server::{Application, build_application, build_application_with, router};
 use serde_json::json;
 use tower::ServiceExt;
 
@@ -102,14 +103,15 @@ fn the_settings(database: &ScenarioDatabase, own: &[(&str, &str)]) -> HashMap<St
     .collect()
 }
 
-/// The application as a scenario built it, over a database of the scenario's own.
-pub struct Built {
+/// The application as a scenario built it, over a database of the scenario's own, with the example
+/// events unless the scenario asked for the site's own.
+pub struct Built<R: EventRegistry = ExampleEvents> {
     database: ScenarioDatabase,
     projections: Projections,
     // The unit of work the application handed its projections, which a scenario's projection is
     // made over: so that one handed another would fail to find the append's transaction.
     projected_on: Arc<UnitOfWork>,
-    application: Application<ExampleEvents>,
+    application: Application<R>,
     // The mediator once the site has been served and it is shared with the routes, after which
     // nothing more can be registered with it.
     served: Option<Arc<Mediator>>,
@@ -125,7 +127,7 @@ pub struct Built {
     clock: ScenarioClock,
 }
 
-impl std::fmt::Debug for Built {
+impl<R: EventRegistry> std::fmt::Debug for Built<R> {
     fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         formatter.debug_struct("Built").finish_non_exhaustive()
     }
@@ -150,8 +152,45 @@ impl Built {
     async fn standing_up(settings: &[(&str, &str)], token: Option<&str>) -> Self {
         let database = ScenarioDatabase::create().await;
         let projections = Projections::default();
-        let (mut application, projected_on) =
+        let (application, projected_on) =
             build(&the_settings(&database, settings), token, &projections);
+        Self::around(database, projections, projected_on, application)
+    }
+
+    /// Adds a projection the application's store hands every append to, made over the unit of
+    /// work the application handed its projections.
+    pub fn project_with<P: Projection<String>>(&self, made: impl FnOnce(Arc<UnitOfWork>) -> P) {
+        let projection = made(Arc::clone(&self.projected_on));
+        self.projections
+            .lock()
+            .expect("the projections")
+            .push(Arc::new(projection));
+    }
+}
+
+impl Built<SiteEvents> {
+    /// The application as the site runs it, with the site's own events and every read model, for
+    /// a scenario that keeps what the site keeps, such as an account. It has no projections of
+    /// the scenario's, since the site's read models are the ones it is about. Not every feature
+    /// that builds the application builds it as the site.
+    #[allow(dead_code)]
+    pub async fn stand_up_as_the_site() -> Self {
+        let database = ScenarioDatabase::create().await;
+        let config = load_config(&the_settings(&database, &[]))
+            .expect("The scenario's settings are refused");
+        let application = build_application(config).expect("The application could not be built");
+        let projected_on = Arc::clone(&application.unit_of_work);
+        Self::around(database, Projections::default(), projected_on, application)
+    }
+}
+
+impl<R: EventRegistry> Built<R> {
+    fn around(
+        database: ScenarioDatabase,
+        projections: Projections,
+        projected_on: Arc<UnitOfWork>,
+        mut application: Application<R>,
+    ) -> Self {
         let clock = ScenarioClock::default();
         application.clock = clock.clock();
         Self {
@@ -166,7 +205,7 @@ impl Built {
         }
     }
 
-    pub fn application(&self) -> &Application<ExampleEvents> {
+    pub fn application(&self) -> &Application<R> {
         &self.application
     }
 
@@ -197,16 +236,6 @@ impl Built {
             self.served
                 .get_or_insert_with(|| Arc::new(std::mem::take(&mut application.mediator))),
         )
-    }
-
-    /// Adds a projection the application's store hands every append to, made over the unit of
-    /// work the application handed its projections.
-    pub fn project_with<P: Projection<String>>(&self, made: impl FnOnce(Arc<UnitOfWork>) -> P) {
-        let projection = made(Arc::clone(&self.projected_on));
-        self.projections
-            .lock()
-            .expect("the projections")
-            .push(Arc::new(projection));
     }
 
     /// Mounts `routes` on the site, beside whatever was mounted before.
