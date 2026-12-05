@@ -766,8 +766,10 @@ fn told_by(args: &[String]) -> Told<'_> {
 // What stands in for an address Git said in a failure, whether it was the remote's or not.
 const THE_REMOTE: &str = "(the remote)";
 
-// Each place in `text` where `found` finds what is to be hidden, given the rest of the text from
-// there, is replaced by what it answers with; it answers with how much it took as well.
+// Each place in `text` where `found` finds what is to be hidden is replaced by what it answers
+// with, trying each place in turn as a pattern replaced throughout would. Written out here, and not
+// as patterns as the TypeScript site has them, since a library of patterns is a dependency this
+// crate does not otherwise need for two of them.
 fn hidden_where(text: &str, found: impl Fn(&[char]) -> Option<(usize, &'static str)>) -> String {
     let chars: Vec<char> = text.chars().collect();
     let mut said = String::new();
@@ -784,19 +786,27 @@ fn hidden_where(text: &str, found: impl Fn(&[char]) -> Option<(usize, &'static s
     said
 }
 
+// What the TypeScript site's patterns count as a space, which is not quite what Rust counts as
+// whitespace, so that the two hide the same text.
+fn is_a_space(each: char) -> bool {
+    each == '\u{feff}' || (each.is_whitespace() && each != '\u{85}')
+}
+
 // How many of `chars`, from the first, are none of `not`, and not a space.
 fn none_of(chars: &[char], not: &[char]) -> usize {
     chars
         .iter()
-        .take_while(|each| !each.is_whitespace() && !not.contains(each))
+        .take_while(|each| !is_a_space(**each) && !not.contains(each))
         .count()
 }
 
 // `text` with the remote's address, and any password in any address, left out: Git says where it
-// could not reach, and an address may hold a password. The password and the host are hidden on
-// their own as well as the whole address, the longest first, since a failure may say the host
-// without the rest. The name before the password is not, since one such as "git" is a word Git's
-// own failures say. What is hidden after that is whatever an address said that this was not told
+// could not reach, and an address may hold a password. The password and the host, with its port
+// and without, are hidden on their own as well as the whole address, the longest first, since a
+// failure may say the host without the rest. That is a little more than the TypeScript site hides,
+// which leaves a host without its port said. The name before the password is not hidden, since one
+// such as "git" is a word Git's own failures say; and so this is not `without_address`, which hides
+// it. What is hidden after that is whatever an address said that this was not told
 // of: who is signed in, after "//" and before "@", and an address written as "who@host:".
 fn without_remote(text: &str, address: Option<&str>) -> String {
     let mut said = text.to_owned();
@@ -808,7 +818,7 @@ fn without_remote(text: &str, address: Option<&str>) -> String {
             let host = url
                 .port()
                 .map_or_else(|| hostname.to_owned(), |port| format!("{hostname}:{port}"));
-            for part in [url.password().unwrap_or_default(), &host] {
+            for part in [url.password().unwrap_or_default(), &host, hostname] {
                 // As it was written and as an address spells it, since a failure may say either.
                 let decoded = percent_encoding::percent_decode_str(part)
                     .decode_utf8_lossy()

@@ -195,9 +195,10 @@ Feature: Exporting the tournaments of croquet and gateball to a folder of files
   refused. The folder is pulled from its remote before anything is written,
   and what the run changed is committed and pushed after. A failure is
   emailed to the administrator. `--test` and `--all` are flags it does not
-  know. The rest of what is said
-  above comes with the rules that ask for it, as the TypeScript site's feature
-  has them.
+  know. The rest of what is said above comes with the rules that ask for it,
+  as the TypeScript site's feature has them. The email's words being escaped,
+  and the remote's host left out of it, are scenarios the TypeScript site's
+  feature does not have.
 
   A scenario's tournament is created on the website its request came to,
   which is "croquetscores.com" where it says no other, and is played in the
@@ -1284,6 +1285,17 @@ Feature: Exporting the tournaments of croquet and gateball to a folder of files
       And pushing to the remote fails
       When the export script is run with "--folder export"
       Then the email does not contain "s3cret"
+
+    Scenario: The email does not say the remote's host
+      Given the remote's address holds the password "s3cret"
+      And pushing to the remote fails
+      When the export script is run with "--folder export"
+      Then the email does not contain "git.example.com"
+
+    Scenario: The email's words are not read as markup
+      Given pushing to the remote fails because "the remote said <no> & stopped"
+      When the export script is run with "--folder export"
+      Then the email says why: "the remote said &lt;no&gt; &amp; stopped"
 
     Scenario: A run that worked sends no email
       When the export script is run with "--folder export"
