@@ -81,6 +81,7 @@ pub mod teams_of_tournament;
 pub mod telling_the_administrator;
 pub mod test_operations;
 pub mod tournament_contents;
+pub mod tournament_fingerprints;
 pub mod tournament_for_readers;
 pub mod tournament_of_page;
 pub mod tournament_operations;
