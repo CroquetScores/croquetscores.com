@@ -7,5 +7,6 @@ pub mod afrikaans;
 pub mod czech;
 pub mod egyptian;
 pub mod english;
+pub mod german;
 pub mod help_synonyms;
 pub mod written_in_english_only;
