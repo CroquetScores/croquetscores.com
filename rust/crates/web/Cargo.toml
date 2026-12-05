@@ -66,6 +66,11 @@ path = "../../../specs/rust/web-units/help_pages.steps.rs"
 harness = false
 
 [[test]]
+name = "help_pages_to_search"
+path = "../../../specs/rust/web-units/help_pages_to_search.steps.rs"
+harness = false
+
+[[test]]
 name = "help_search_configurations"
 path = "../../../specs/rust/web-units/help_search_configurations.steps.rs"
 harness = false
@@ -102,9 +107,14 @@ workspace = true
 # the website a request is addressed to (cross_site.rs), and the steps of country_order.feature
 # take from it the order a language puts names in, which they hand to the groups as a page
 # will, and the English catalogue takes from it what the sports, the formats and the countries
-# are called. The application is not yet, which is for what a page asks and sends, and neither
-# is the infrastructure, which is for the one place that puts the site together.
+# are called. The application is, for what the web tier hands it: the pages of the built help,
+# which the index of the help is made from (help_pages_to_search.rs). The infrastructure is
+# not yet, which is for the one place that puts the site together.
 [dependencies]
+# For what the application asks of the web tier that it answers by waiting, as the pages of
+# the built help are listed.
+async-trait = "0.1"
+croquetscores-application = { path = "../application" }
 croquetscores-domain = { path = "../domain" }
 # The reader of Markdown, which the help is written in (help_pages.rs). It hands a page over as
 # the run of things written in it, a heading opening, a link, some words, a picture, so that a
@@ -123,6 +133,8 @@ croquetscores-domain = { path = "../domain" }
 # being searched by its words without the asterisks of its emphasis. Only the writer of HTML is
 # asked for, and not the command line that comes with it by default.
 pulldown-cmark = { version = "0.13.6", default-features = false, features = ["html"] }
+# The reader of JSON, which the build of the help writes each page as.
+serde_json = "1"
 # What a question to the help is composed into before it is cut into words (help_synonyms.rs), so
 # that a letter typed with its mark beside it is the letter a page has. Rust has no composing of
 # its own, and this is the crate the domain and the infrastructure compose with already.
