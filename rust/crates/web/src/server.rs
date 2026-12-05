@@ -10,9 +10,10 @@
 //! that brings it, rather than stood in for: the routes and pages, and the handlers they send to,
 //! since a handler registered with nothing to send it is wiring no scenario holds; the log and its
 //! copy in the database, the sessions, the email queue, the limit on pages, the errors and what
-//! reports them, the help and its search, the world rankings and the test control. Each is added
-//! here by its own item, as a part applied to the router in turn, the way the security headers
-//! are.
+//! reports them, the help and its search, and the world rankings. Each is added here by its own
+//! item, as a part applied to the router in turn, the way the security headers are. The test
+//! control is laid over the router that way too, on a site given a token and on no other, and has
+//! so far only the parts its feature's rules have brought.
 //!
 //! The switch for maintenance is in Rust (maintenance.rs) and is not applied here yet: it is laid
 //! beneath the placing of a request, its language and its theme, and over what knows the reader,
@@ -68,6 +69,7 @@ use sqlx::PgPool;
 
 use crate::requested_at::{Clock, machine_clock, stamp_requests};
 use crate::security_headers::register_security_headers;
+use crate::test_control::{TestControl, register_test_control};
 use crate::test_control_event_store::{ReadsRefusable, Work};
 
 /// Where every event is kept, with every projection given each as it is appended.
@@ -90,6 +92,19 @@ pub struct Application<R: EventRegistry = SiteEvents> {
     pub event_store: Arc<ApplicationEventStore<R>>,
     /// Where the time comes from. The machine's clock, unless a scenario sets one.
     pub clock: Clock,
+}
+
+impl<R: EventRegistry> Application<R> {
+    /// The test control, where the site's settings gave it a token, and nothing where they gave
+    /// none, so that a site that was not given one has no control to answer for. It tells the
+    /// time by the application's clock, as it is when this is asked.
+    #[must_use]
+    pub fn test_control(&self) -> Option<TestControl> {
+        self.config
+            .test_control_token
+            .as_deref()
+            .map(|token| TestControl::new(token, Arc::clone(&self.clock)))
+    }
 }
 
 impl<R: EventRegistry> std::fmt::Debug for Application<R> {
@@ -211,11 +226,27 @@ fn read_models(unit_of_work: &Arc<UnitOfWork>, hash_key: &str) -> Vec<Box<dyn Pr
 }
 
 /// The site as it is served: `routes`, each able to reach `mediator` as the state of the router
-/// it is on, and nothing else of the application, with every request stamped with the moment
-/// `clock` read as it arrived (requested_at.rs), and the security headers laid last over the whole
-/// of it (security_headers.rs).
-pub fn router(mediator: Arc<Mediator>, clock: Clock, routes: Router<Arc<Mediator>>) -> Router {
-    register_security_headers(stamp_requests(routes.with_state(mediator), clock))
+/// it is on, and nothing else of the application, with `test_control` laid over them where the
+/// site has one (test_control.rs), every request stamped with the moment `clock` read as it
+/// arrived (requested_at.rs), and the security headers laid last over the whole of it
+/// (security_headers.rs).
+///
+/// The control is beneath the stamping, as the TypeScript site's hook runs after the one that
+/// stamps, so that a call to it is stamped as any request is: what the control sends the
+/// application, as it will when it is given tournaments and accounts, is sent with the moment its
+/// call arrived, as a page's is.
+pub fn router(
+    mediator: Arc<Mediator>,
+    clock: Clock,
+    routes: Router<Arc<Mediator>>,
+    test_control: Option<&TestControl>,
+) -> Router {
+    let site = routes.with_state(mediator);
+    let site = match test_control {
+        Some(control) => register_test_control(site, control),
+        None => site,
+    };
+    register_security_headers(stamp_requests(site, clock))
 }
 
 // The store whose reads the test control can refuse, as the web tier asks it of one
