@@ -14,4 +14,5 @@ pub mod latvian;
 pub mod norwegian;
 pub mod portuguese;
 pub mod spanish;
+pub mod swedish;
 pub mod written_in_english_only;
