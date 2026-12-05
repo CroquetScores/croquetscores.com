@@ -101,6 +101,11 @@ path = "../../../specs/rust/web-units/languages/norwegian.steps.rs"
 harness = false
 
 [[test]]
+name = "portuguese"
+path = "../../../specs/rust/web-units/languages/portuguese.steps.rs"
+harness = false
+
+[[test]]
 name = "search_engines"
 path = "../../../specs/rust/web-units/search_engines.steps.rs"
 harness = false
