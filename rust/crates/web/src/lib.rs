@@ -24,6 +24,7 @@ pub mod requested_at;
 pub mod security_headers;
 pub mod server;
 pub mod site;
+pub mod sitemap;
 pub mod text_size_script;
 pub mod theme;
 pub mod trusted_proxy;
