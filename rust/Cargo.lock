@@ -512,6 +512,7 @@ dependencies = [
  "croquetscores-domain",
  "cucumber",
  "futures",
+ "sha2",
  "url",
 ]
 
