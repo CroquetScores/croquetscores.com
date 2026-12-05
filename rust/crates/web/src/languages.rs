@@ -9,4 +9,5 @@ pub mod egyptian;
 pub mod english;
 pub mod german;
 pub mod help_synonyms;
+pub mod norwegian;
 pub mod written_in_english_only;
