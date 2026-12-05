@@ -509,12 +509,15 @@ dependencies = [
 name = "croquetscores-web"
 version = "0.0.0"
 dependencies = [
+ "async-trait",
+ "croquetscores-application",
  "croquetscores-domain",
  "croquetscores-infrastructure",
  "cucumber",
  "futures",
  "pulldown-cmark",
  "regex",
+ "serde_json",
  "sha2",
  "url",
 ]

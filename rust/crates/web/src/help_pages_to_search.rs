@@ -24,7 +24,8 @@ use crate::whats_new::alert_kind_of_page;
 ///
 /// A language the build wrote nothing for has no pages. A help that was never built is not a help
 /// with none: it cannot be read, and is said to be, so that the index made from the last help that
-/// could be read is not replaced by an empty one (`make_help_search_index.rs` in the application).
+/// could be read is not replaced by an empty one (`operations/help/make_help_search_index.rs` in
+/// the application).
 pub fn help_pages_to_search_in<Tags>(directory: PathBuf, tags: Tags) -> HelpPagesToSearchIn<Tags>
 where
     Tags: Fn() -> Vec<String> + Send + Sync,
@@ -71,8 +72,11 @@ where
                     continue;
                 }
                 let path = language.join(&file);
-                let written = fs::read_to_string(&path).map_err(|error| unreadable(&path, &error))?;
-                let page: Value = serde_json::from_str(&written)
+                // A byte that is not UTF-8 is read as the character that stands for one that
+                // cannot be read, as the TypeScript site reads it, so that one stray byte spoils
+                // a word of one page and not the search of the whole help.
+                let written = fs::read(&path).map_err(|error| unreadable(&path, &error))?;
+                let page: Value = serde_json::from_str(&String::from_utf8_lossy(&written))
                     .map_err(|error| format!("{} is not JSON: {error}", path.display()))?;
                 // Not a page of the help: nothing else is written among the pages, but one file
                 // that is not should not stop the others being searched.
