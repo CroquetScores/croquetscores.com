@@ -25,6 +25,11 @@ name = "handicap_shown"
 path = "../../../specs/rust/web-units/handicap_shown.steps.rs"
 harness = false
 
+[[test]]
+name = "theme"
+path = "../../../specs/rust/web-units/theme.steps.rs"
+harness = false
+
 [lints]
 workspace = true
 
@@ -35,6 +40,11 @@ workspace = true
 [dependencies]
 croquetscores-domain = { path = "../domain" }
 # Reading an origin for its host, as the TypeScript site reads it (cross_site.rs).
+url = "2"
+
+[dependencies]
+# The parser a browser's own follows, so that an address a form sends is read as the reader's
+# browser would read it.
 url = "2"
 
 [dev-dependencies]

@@ -1,6 +1,7 @@
 import { stat } from "node:fs/promises";
 import type { Pool } from "pg";
 
+import { migrate } from "../database/migrate.js";
 import { createPool } from "../database/pool.js";
 import { pgRestoreProgramFor } from "./pgRestore.js";
 import { withoutAddress } from "./withoutAddress.js";
@@ -27,7 +28,12 @@ export interface RestoreSettings {
 export interface RestoreWorld {
   readonly settings: RestoreSettings;
   /**
-   * Puts the tables and data of `file` into the empty database at `address`.
+   * Makes the website's tables in the empty database at `address`. Throws
+   * where it could not.
+   */
+  readonly makeTables: (address: string) => Promise<void>;
+  /**
+   * Puts the data of `file` into the tables of the database at `address`.
    * Throws, with what went wrong as its message, where it could not
    * (pgRestore.feature).
    */
@@ -63,10 +69,33 @@ const withDatabase = (address: string, database: string): string => {
 };
 
 /**
+ * Makes the website's tables at `address` as every database of its is made
+ * them: by the migrations.
+ */
+export const makeTablesByMigrating = async (address: string): Promise<void> => {
+  const pool = createPool(address);
+  try {
+    await migrate(pool);
+  } finally {
+    await pool.end().catch(() => undefined);
+  }
+};
+
+// What went wrong, with what it was caused by where that is said apart: a
+// migration that fails says only which it was, and Postgres's reason is its
+// cause, without which nobody could put it right.
+const whyOf = (failure: unknown): string => {
+  if (!(failure instanceof Error)) return String(failure);
+  return failure.cause === undefined
+    ? failure.message
+    : `${failure.message} ${whyOf(failure.cause)}`;
+};
+
+/**
  * The script's work, with the arguments as the command line gives them
- * (restoreCli.feature): makes a database of the name and puts the file into
- * it. Never into a database that was there, and where it fails the one it
- * made is dropped.
+ * (restoreCli.feature): makes a database of the name, makes the website's
+ * tables in it, and puts the file's data into them. Never into a database
+ * that was there, and where it fails the one it made is dropped.
  */
 export const runRestore = async (
   args: readonly string[],
@@ -117,8 +146,14 @@ export const runRestore = async (
     say(`Database '${name}' was created`);
     const address = withDatabase(databaseUrl, name);
 
-    // No tables are made here: pg_restore makes the file's two, and a schema
-    // made here as well could only disagree with the one the file carries.
+    // The tables are the migrations' and not the file's: the first migration
+    // refuses a database that already has the world ranking players' tables,
+    // so one given them by the file could never be migrated. Restoring only
+    // the events and the keys from the file first was tried and rejected:
+    // pg_restore, asked for a table by name, leaves out its keys and indexes.
+    await world.makeTables(address);
+    say("The website's tables were made");
+
     // Said before it begins, since the import is the part that takes a while,
     // and a script that is silent that long cannot be told from one that has
     // stopped. By the file's own name, and not the whole of where it is.
@@ -135,9 +170,7 @@ export const runRestore = async (
     return { exitCode: 0 };
   } catch (failure) {
     say("The restore failed.");
-    say(
-      `Why: ${withoutAddress(failure instanceof Error ? failure.message : String(failure), databaseUrl)}`,
-    );
+    say(`Why: ${withoutAddress(whyOf(failure), databaseUrl)}`);
     if (created && server !== undefined) {
       try {
         // Only the one it made, which it knows it did since it found none of

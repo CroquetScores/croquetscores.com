@@ -115,6 +115,7 @@ use std::sync::atomic::{AtomicU32, Ordering};
 
 use accounts::Accounts;
 use async_trait::async_trait;
+use croquetscores_application::mediator::Mediator;
 use croquetscores_infrastructure::export_tournaments_cli::{
     ExportSettings, ExportWorld, GitEnded, run_export_tournaments,
 };
@@ -161,14 +162,21 @@ fn git(folder: &Path, args: &[&str]) -> String {
     ended.said
 }
 
-// The world the script is given: the computer's Git, and the scenario's screen.
+// What the script's world keeps from one run to the next: the scenario's screen.
 #[derive(Default)]
 struct Script {
     said: Mutex<Vec<String>>,
 }
 
+// The world the script is given for a run: the computer's Git and files, the application the
+// scenario stood up, and the scenario's screen.
+struct Run<'a> {
+    script: &'a Script,
+    mediator: &'a Mediator,
+}
+
 #[async_trait]
-impl ExportWorld for Script {
+impl ExportWorld for Run<'_> {
     async fn git(
         &self,
         folder: &Path,
@@ -178,8 +186,13 @@ impl ExportWorld for Script {
         run_git(folder, args, input)
     }
 
+    fn mediator(&self) -> &Mediator {
+        self.mediator
+    }
+
     fn say(&self, line: &str) {
-        self.said
+        self.script
+            .said
             .lock()
             .expect("what was said")
             .push(line.to_owned());
@@ -195,6 +208,8 @@ struct Export {
     administrator_email_address: String,
     script: Script,
     exit: Option<Exit>,
+    // What the file last read says, once one has been read.
+    read: Option<serde_json::Value>,
 }
 
 // The folder made for the scenario is its own and goes with it, whether it passed or not.
@@ -267,6 +282,7 @@ fn a_folder_for_the_export(world: &mut Accounts) {
         administrator_email_address: String::new(),
         script: Script::default(),
         exit: None,
+        read: None,
     };
     std::fs::create_dir_all(made.remote()).expect("the remote's folder");
     std::fs::create_dir_all(made.folder()).expect("the folder");
@@ -318,12 +334,16 @@ fn the_folder_has_no_remote(world: &mut Accounts) {
 #[when(expr = "the export script is run with {string}")]
 async fn the_script_is_run(world: &mut Accounts, arguments: String) {
     let args: Vec<String> = arguments.split_whitespace().map(str::to_owned).collect();
-    let made = export_mut(world);
+    let made = export(world);
     let settings = ExportSettings {
         working_folder: made.root.clone(),
     };
-    let exit = run_export_tournaments(&args, &settings, &made.script).await;
-    made.exit = Some(exit);
+    let run = Run {
+        script: &made.script,
+        mediator: world.mediator(),
+    };
+    let exit = run_export_tournaments(&args, &settings, &run).await;
+    export_mut(world).exit = Some(exit);
 }
 
 // How it ended and what it said -----------------------------------------------------------------
@@ -335,6 +355,11 @@ fn exit(world: &Accounts) -> Exit {
 #[then(expr = "the export script exits with failure")]
 fn exits_with_failure(world: &mut Accounts) {
     assert_eq!(exit(world), Exit::Failure, "{}", export(world).said());
+}
+
+#[then(expr = "the export script exits with success")]
+fn exits_with_success(world: &mut Accounts) {
+    assert_eq!(exit(world), Exit::Success, "{}", export(world).said());
 }
 
 fn says(world: &Accounts, words: &str) {
@@ -364,6 +389,18 @@ fn the_folder_has_no_files(world: &mut Accounts) {
     assert_eq!(export(world).files(), Vec::<String>::new());
 }
 
+#[then(expr = "the folder has the file {string}")]
+fn the_folder_has_the_file(world: &mut Accounts, name: String) {
+    let files = export(world).files();
+    assert!(files.contains(&name), "The folder has {files:?}.");
+}
+
+#[then(expr = "the folder does not have the file {string}")]
+fn the_folder_does_not_have_the_file(world: &mut Accounts, name: String) {
+    let files = export(world).files();
+    assert!(!files.contains(&name), "The folder has {files:?}.");
+}
+
 #[then(expr = "the folder is still not there")]
 fn the_folder_is_still_not_there(world: &mut Accounts) {
     assert!(!export(world).folder().exists());
@@ -373,6 +410,92 @@ fn the_folder_is_still_not_there(world: &mut Accounts) {
 fn the_folder_has_no_commits(world: &mut Accounts) {
     let commits = git(&export(world).folder(), &["rev-list", "--count", "--all"]);
     assert_eq!(commits.trim(), "0");
+}
+
+// What a file says -------------------------------------------------------------------------------
+
+fn text_of(world: &Accounts, name: &str) -> String {
+    std::fs::read_to_string(export(world).folder().join(name))
+        .unwrap_or_else(|failure| panic!("{name} could not be read: {failure}"))
+}
+
+#[when(expr = "the file {string} is read")]
+fn the_file_is_read(world: &mut Accounts, name: String) {
+    let text = text_of(world, &name);
+    let said = serde_json::from_str(&text).unwrap_or_else(|failure| panic!("{name}: {failure}"));
+    export_mut(world).read = Some(said);
+}
+
+#[then(expr = "the file {string} is JSON")]
+fn the_file_is_json(world: &mut Accounts, name: String) {
+    let text = text_of(world, &name);
+    serde_json::from_str::<serde_json::Value>(&text)
+        .unwrap_or_else(|failure| panic!("{name}: {failure}"));
+}
+
+// The whole of the file, to the letter, since a folder is the same whichever site wrote it: the
+// names in their order, two spaces a step in, and a new line at its end. The id is the site's own
+// and new each scenario, so the text given says "the id" where it goes.
+#[then(expr = "the file {string} is, with the id the site keeps {string} by:")]
+fn the_file_is(world: &mut Accounts, name: String, called: String, step: &cucumber::gherkin::Step) {
+    let given = step.docstring.as_ref().expect("the text of the file");
+    let id = world.tournament_named(&called);
+    let expected = format!("{}\n", given.trim().replace("the id", id.value()));
+    assert_eq!(text_of(world, &name), expected);
+}
+
+// What the file last read says under `name`.
+fn said_of(world: &Accounts, name: &str) -> serde_json::Value {
+    let read = export(world).read.as_ref().expect("No file has been read.");
+    read.get(name)
+        .cloned()
+        .unwrap_or_else(|| panic!("The file says nothing of {name}: {read}"))
+}
+
+#[then(expr = "the file says the tournament's name is {string}")]
+fn says_the_name(world: &mut Accounts, name: String) {
+    assert_eq!(said_of(world, "name"), name);
+}
+
+#[then(expr = "the file says the sport is {string}")]
+fn says_the_sport(world: &mut Accounts, sport: String) {
+    assert_eq!(said_of(world, "sport"), sport);
+}
+
+#[then(expr = "the file says the first day is {string}")]
+fn says_the_first_day(world: &mut Accounts, day: String) {
+    assert_eq!(said_of(world, "firstDay"), day);
+}
+
+#[then(expr = "the file says the last day is {string}")]
+fn says_the_last_day(world: &mut Accounts, day: String) {
+    assert_eq!(said_of(world, "lastDay"), day);
+}
+
+#[then(expr = "the file says the country is {string}")]
+fn says_the_country(world: &mut Accounts, country: String) {
+    assert_eq!(said_of(world, "country"), country);
+}
+
+#[then(expr = "the file says the region is {string}")]
+fn says_the_region(world: &mut Accounts, region: String) {
+    assert_eq!(said_of(world, "region"), region);
+}
+
+#[then(expr = "the file says the layout is version {int}")]
+fn says_the_layout(world: &mut Accounts, layout: u32) {
+    assert_eq!(said_of(world, "layout"), layout);
+}
+
+#[then(expr = "the file says the tournament's id is the one the site keeps {string} by")]
+fn says_the_id(world: &mut Accounts, name: String) {
+    let id = world.tournament_named(&name);
+    assert_eq!(said_of(world, "tournamentId"), id.value());
+}
+
+#[then(regex = r"^the file says the tournament is (not )?(national|international)$")]
+fn says_whether(world: &mut Accounts, not: String, level: String) {
+    assert_eq!(said_of(world, &level), not.is_empty());
 }
 
 #[tokio::main]

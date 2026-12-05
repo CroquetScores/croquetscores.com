@@ -1,0 +1,34 @@
+// The steps of theme.feature, carried out against rust/crates/web/src/theme.rs.
+// Not a harness of cargo's: cucumber reads the feature and calls these, and there are no tests
+// besides (AI.md section 1).
+use croquetscores_web::theme::safe_return_path;
+use cucumber::{World, then, when};
+
+#[derive(Debug, Default, World)]
+struct Returns {
+    sent: Option<String>,
+}
+
+#[when(expr = "a return to {string} is asked for")]
+fn a_return_is_asked_for(world: &mut Returns, asked: String) {
+    world.sent = Some(safe_return_path(Some(&asked)));
+}
+
+#[when(expr = "no return is asked for")]
+fn no_return_is_asked_for(world: &mut Returns) {
+    world.sent = Some(safe_return_path(None));
+}
+
+#[then(expr = "the reader is sent to {string}")]
+fn the_reader_is_sent_to(world: &mut Returns, sent: String) {
+    assert_eq!(world.sent, Some(sent));
+}
+
+fn main() {
+    // Run to the end and say what happened, and fail when a step has no definition, since a
+    // scenario that quietly did nothing would read as one that passed.
+    futures::executor::block_on(Returns::cucumber().fail_on_skipped().run_and_exit(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../../specs/rust/web-units/theme.feature"
+    )));
+}

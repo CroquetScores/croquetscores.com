@@ -1,12 +1,22 @@
-Feature: Backing up the website's events and accounts' keys to a file
+Feature: Backing up the website's events, accounts' keys and world ranking players to a file
 
   The events are everything the website knows: every read model is made from
   them, and nothing else is kept that cannot be made again. The personal parts
   of an event are sealed with a key of the account's own, which is kept in a
   table of its own and not in the events (`AccountKeys.feature`), so a copy of
-  the events is of no use without those keys. So the backup is of two tables,
-  `events` and `account_keys`, and of nothing else: not a read model, nor a
-  session, nor an email waiting to be sent, which can all be made again or
+  the events is of no use without those keys.
+
+  The players the world rankings know are not made from the events either.
+  Their names can be read from the rankings again, but each is kept by an id
+  the site gave it when it first met it, which the tournaments' players are
+  kept with and which an app follows a player by. An id read again from the
+  rankings would be a new one, and every app following the old would have
+  lost its player. So the two tables of them, association croquet's
+  `ac_world_ranking_players` and golf croquet's `gc_world_ranking_players`,
+  are copied too.
+
+  So the backup is of four tables, and of nothing else: not a read model, nor
+  a session, nor an email waiting to be sent, which can all be made again or
   are not worth keeping.
 
   The backup is run by "npm run db:backup" on the administrator's own
@@ -16,9 +26,10 @@ Feature: Backing up the website's events and accounts' keys to a file
   (`DATABASE_BACKUP_FOLDER`), and who is to hear how it went
   (`ADMINISTRATOR_EMAIL_ADDRESS`).
 
-  Each run writes one file to the folder: those two tables as pg_dump makes
-  them (`pgDump.feature`), in the form pg_restore reads. pg_dump reads both
-  at one moment, so the keys in a copy are the keys of the events in it.
+  Each run writes one file to the folder: those four tables as pg_dump makes
+  them (`pgDump.feature`), in the form pg_restore reads. pg_dump reads them
+  all at one moment, so the keys in a copy are the keys of the events in it,
+  and the world ranking players are the ones its events name.
   The file is named for the moment the run began, as
   2026-10-13-10-00-00.dump: the year, month, day, hour, minute and second,
   each of the last five with two digits. The moment is written in UTC, so
@@ -64,7 +75,7 @@ Feature: Backing up the website's events and accounts' keys to a file
     And the administrator is "administrator@example.com"
     And the moment "2026-10-13T10:00:00Z"
 
-  Rule: A dump of the events and the accounts' keys is written to the folder
+  Rule: A dump of the events, the accounts' keys and the world ranking players is written to the folder
 
     Scenario: The dump is written to the folder
       When the backup is run
@@ -101,9 +112,17 @@ Feature: Backing up the website's events and accounts' keys to a file
       When the backup is run
       Then the dump was of the table "account_keys"
 
+    Scenario: Association croquet's world ranking players are dumped
+      When the backup is run
+      Then the dump was of the table "ac_world_ranking_players"
+
+    Scenario: Golf croquet's world ranking players are dumped
+      When the backup is run
+      Then the dump was of the table "gc_world_ranking_players"
+
     Scenario: Nothing else is dumped
       When the backup is run
-      Then the dump was of 2 tables
+      Then the dump was of 4 tables
 
     Scenario: The dump is written to a file of its own while it is made
       When the backup is run
