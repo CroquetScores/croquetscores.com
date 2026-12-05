@@ -21,6 +21,11 @@ path = "../../../specs/rust/web-units/country_order.steps.rs"
 harness = false
 
 [[test]]
+name = "cross_site"
+path = "../../../specs/rust/web-units/cross_site.steps.rs"
+harness = false
+
+[[test]]
 name = "handicap_shown"
 path = "../../../specs/rust/web-units/handicap_shown.steps.rs"
 harness = false
@@ -38,19 +43,18 @@ harness = false
 [lints]
 workspace = true
 
-# No dependency on the layers beneath yet, since nothing here asks anything of them: each is
-# added when something first needs it, the application for what a page asks and sends, and the
-# infrastructure for the one place that puts the site together.
-
+# The layers beneath are each added when something here first needs them. The domain is, for
+# the website a request is addressed to (cross_site.rs), and the steps of country_order.feature
+# take from it the order a language puts names in, which they hand to the groups as a page
+# will. The application is not yet, which is for what a page asks and sends, and neither is the
+# infrastructure, which is for the one place that puts the site together.
 [dependencies]
+croquetscores-domain = { path = "../domain" }
 # The parser a browser's own follows, so that an address a form sends is read as the reader's
-# browser would read it.
+# browser would read it, and an origin for its host as the TypeScript site reads it.
 url = "2"
 
 [dev-dependencies]
-# The order a language puts names in, which the steps of country_order.feature hand to the
-# groups as a page will.
-croquetscores-domain = { path = "../domain" }
 # The loader of the site's settings, which the steps of trusted_proxy.feature start a site by,
 # since a setting that names no proxy is refused there.
 croquetscores-infrastructure = { path = "../infrastructure" }

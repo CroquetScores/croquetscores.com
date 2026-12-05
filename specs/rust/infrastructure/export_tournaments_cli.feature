@@ -186,10 +186,11 @@ Feature: Exporting the tournaments of croquet and gateball to a folder of files
   The Rust port has the script one rule at a time. The rules below are those
   it has so far: it checks what it is told and the folder it is given, says
   where they are wrong, and writes each public tournament of the two websites
-  to a file at its address that says what the tournament is. A file does not
-  yet say who played or what was played. It is written every run whether or
-  not it has changed, straight to its name, and one whose tournament is no
-  longer public is not removed. Two tournaments at one address are not
+  to a file at its address that says what the tournament is and who played in
+  it. A file does not yet say what was played, nor name the teams of a
+  tournament played by teams or their players. It is written every run
+  whether or not it has changed, straight to its name, and one whose
+  tournament is no longer public is not removed. Two tournaments at one address are not
   refused, and the run does not say what it did. Nothing is pulled, committed
   or pushed, the administrator is named and nobody is asked to send to them,
   and `--test` and `--all` are flags it does not know. The rest of what is
@@ -452,10 +453,90 @@ Feature: Exporting the tournaments of croquet and gateball to a folder of files
           "country": "au",
           "region": "vic",
           "national": false,
-          "international": false
+          "international": false,
+          "players": [
+            {
+              "playerId": "the id of Alex Another",
+              "name": "Alex Another",
+              "worldRankingName": "Alex Another",
+              "handicap": null,
+              "representing": null
+            },
+            {
+              "playerId": "the id of Sam Someone",
+              "name": "Sam Someone",
+              "worldRankingName": "Sam Someone",
+              "handicap": null,
+              "representing": null
+            }
+          ]
         }
         """
 
     Scenario: The file is JSON
       When the export script is run with "--folder export"
       Then the file "2026/ac/spring-open.json" is JSON
+
+  Rule: A file says who played and what they represent
+
+    Scenario: A player is named
+      When the export script is run with "--folder export"
+      And the file "2026/ac/spring-open.json" is read
+      Then the file names the player "Sam Someone"
+
+    Scenario: Every player is named
+      When the export script is run with "--folder export"
+      And the file "2026/ac/spring-open.json" is read
+      Then the file names the player "Alex Another"
+
+    Scenario: A player says which they are
+      When the export script is run with "--folder export"
+      And the file "2026/ac/spring-open.json" is read
+      Then the file says the id of the player "Sam Someone" is the one the tournament keeps them by
+
+    Scenario: A player says what they represent
+      Given the player is to represent "Melbourne"
+      And "organiser@example.com" has added the player "Pat Player"
+      When the export script is run with "--folder export"
+      And the file "2026/ac/spring-open.json" is read
+      Then the file says "Pat Player" represents "Melbourne"
+
+    Scenario: A player who represents nothing says nothing
+      When the export script is run with "--folder export"
+      And the file "2026/ac/spring-open.json" is read
+      Then the file says "Sam Someone" represents nothing
+
+    Scenario: A player says what the world rankings know them by
+      Given the player is to have the world ranking name "Patricia Rankings"
+      And "organiser@example.com" has added the player "Pat Player"
+      When the export script is run with "--folder export"
+      And the file "2026/ac/spring-open.json" is read
+      Then the file says the world rankings know "Pat Player" as "Patricia Rankings"
+
+    Scenario: A player the world rankings were told nothing of is known by their name
+      When the export script is run with "--folder export"
+      And the file "2026/ac/spring-open.json" is read
+      Then the file says the world rankings know "Sam Someone" as "Sam Someone"
+
+    Scenario: A player says what their handicap is
+      Given the player is to have the handicap "5"
+      And "organiser@example.com" has added the player "Pat Player"
+      When the export script is run with "--folder export"
+      And the file "2026/ac/spring-open.json" is read
+      Then the file says "Pat Player" has the handicap "5"
+
+    Scenario: A player who has no handicap says none
+      When the export script is run with "--folder export"
+      And the file "2026/ac/spring-open.json" is read
+      Then the file says "Sam Someone" has no handicap
+
+    Scenario: A tournament nobody has been added to names no players
+      Given "organiser@example.com" has created the tournament "Autumn Open"
+      When the export script is run with "--folder export"
+      Then the file "2026/ac/autumn-open.json" writes its players as "[]"
+
+    Scenario: A player who is archived is left out
+      Given "organiser@example.com" has archived the player "Alex Another"
+      When the export script is run with "--folder export"
+      And the file "2026/ac/spring-open.json" is read
+      Then the file does not name the player "Alex Another"
