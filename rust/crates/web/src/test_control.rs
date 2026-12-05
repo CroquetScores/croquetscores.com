@@ -16,7 +16,8 @@
 //! answer, and could be told from it the moment the two differed.
 //!
 //! What the control can do comes with the rule of its feature that says it. So far it can be asked
-//! the time the site believes it is, have that time set, and be made to forget what the site kept.
+//! the time the site believes it is, have that time set, be made to forget what the site kept, and
+//! be told of sign ins that failed and asked how many there were.
 
 use std::convert::Infallible;
 use std::sync::{Arc, Mutex};
@@ -30,6 +31,8 @@ use axum::middleware::{Next, from_fn};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
 use croquetscores_application::failure::Failure;
+use croquetscores_domain::accounts::value_objects::email_address::EmailAddress;
+use croquetscores_domain::validation::Code;
 use jiff::{SignedDuration, Timestamp};
 use serde_json::Value;
 use sqlx::{AssertSqlSafe, PgPool};
@@ -180,7 +183,8 @@ impl TestControl {
     // is set on the routes as they are, and a router nested inside another keeps its own.
     fn routes(&self) -> Router {
         let (told, set, reset) = (self.clock.clone(), self.clock.clone(), self.clock.clone());
-        let pool = self.pool.clone();
+        let failed_at = self.clock.clone();
+        let (pool, written, counted) = (self.pool.clone(), self.pool.clone(), self.pool.clone());
         Router::new()
             .route(
                 &format!("{PREFIX}/clock"),
@@ -190,6 +194,14 @@ impl TestControl {
             .route(
                 &format!("{PREFIX}/reset"),
                 post(move || forget(pool.clone(), reset.clone())),
+            )
+            .route(
+                &format!("{PREFIX}/signins/failed"),
+                get(move |request: Request| count_failed_sign_ins(counted.clone(), request)).post(
+                    move |request: Request| {
+                        write_failed_sign_ins(written.clone(), failed_at.clock(), request)
+                    },
+                ),
             )
             .method_not_allowed_fallback(hand_on)
             .fallback(hand_on)
@@ -236,17 +248,7 @@ const BODY_LIMIT: usize = 1024 * 1024;
 // whatever JavaScript's `Date` makes something of, which is more than that; what a time that is
 // not one is, is for the clock's own rule to say.
 async fn set_the_clock(clock: SettableClock, request: Request) -> Response {
-    let json = request
-        .headers()
-        .get(CONTENT_TYPE)
-        .and_then(|kind| kind.to_str().ok())
-        .is_some_and(|kind| kind.starts_with("application/json"));
-    let read = if json {
-        to_bytes(request.into_body(), BODY_LIMIT).await.ok()
-    } else {
-        None
-    };
-    let said = read.and_then(|bytes| serde_json::from_slice::<Value>(&bytes).ok());
+    let said = body_of(request).await;
     let Some(Value::String(moment)) = said.as_ref().and_then(|said| said.get("now")) else {
         return refused("TestControl.NowMissing");
     };
@@ -257,12 +259,132 @@ async fn set_the_clock(clock: SettableClock, request: Request) -> Response {
     StatusCode::NO_CONTENT.into_response()
 }
 
+// What a call to the control says in its body: read only when it is sent as JSON, as the
+// TypeScript site reads it, and up to that site's limit. A body that is not JSON, or is too large,
+// says nothing.
+async fn body_of(request: Request) -> Option<Value> {
+    let json = request
+        .headers()
+        .get(CONTENT_TYPE)
+        .and_then(|kind| kind.to_str().ok())
+        .is_some_and(|kind| kind.starts_with("application/json"));
+    if !json {
+        return None;
+    }
+    let bytes = to_bytes(request.into_body(), BODY_LIMIT).await.ok()?;
+    serde_json::from_slice(&bytes).ok()
+}
+
 // A call refused for what it asked, answered with the code alone, as the TypeScript site answers.
 fn refused(code: &str) -> Response {
     (
         StatusCode::BAD_REQUEST,
         [(CONTENT_TYPE, "application/json; charset=utf-8")],
         serde_json::json!({ "code": code }).to_string(),
+    )
+        .into_response()
+}
+
+// Sign ins that failed, said to have happened, which the site counts against its limits on signing
+// in: `{"emailAddress": "…", "times": 2, "minutesAgo": 5}` writes that many, that many minutes
+// before the time the site believes it is, so that a scenario about a limit need not fail to sign
+// in that many times first. They are written as the TypeScript site writes them, straight into the
+// table the limits read. A failure is counted against an account's address, in the form it is
+// compared in, or against the address of the reader it came from (`"ipAddress"`), which the specs
+// of the website alone say of the reader they are; whichever is not said is written as nothing.
+//
+// A call that does not say how many, how long ago, or against what, is refused as one nothing can
+// be written of, as the TypeScript site refuses it. How many and how long ago are whole numbers,
+// and how many is not below none, where the TypeScript site takes any number and writes none for
+// one below one.
+async fn write_failed_sign_ins(pool: PgPool, clock: Clock, request: Request) -> Response {
+    let said = body_of(request).await.unwrap_or(Value::Null);
+    let text = |name: &str| said.get(name).and_then(Value::as_str);
+    let (email_address, ip_address) = (text("emailAddress"), text("ipAddress"));
+    let (Some(times), Some(minutes_ago)) = (
+        said.get("times").and_then(Value::as_u64),
+        said.get("minutesAgo").and_then(Value::as_i64),
+    ) else {
+        return refused("TestControl.NotWritable");
+    };
+    if email_address.is_none() && ip_address.is_none() {
+        return refused("TestControl.NotWritable");
+    }
+    let comparable = match email_address.map(EmailAddress::from).transpose() {
+        Ok(address) => address
+            .map(|address| address.comparable())
+            .unwrap_or_default(),
+        Err(broken) => return not_an_address(broken.code().as_str()),
+    };
+    let Ok(times) = i64::try_from(times) else {
+        return refused("TestControl.NotWritable");
+    };
+    let Some(at) = minutes_ago.checked_mul(-60).and_then(|seconds| {
+        clock()
+            .timestamp()
+            .checked_add(SignedDuration::from_secs(seconds))
+            .ok()
+    }) else {
+        return refused("TestControl.NotWritable");
+    };
+    // One statement for however many, so that a scenario that says many is not as many round trips.
+    // The moment is handed over as text for Postgres to read, since sqlx is built here without the
+    // types it would bind a moment as (Cargo.toml).
+    let written = sqlx::query(
+        "insert into failed_sign_ins (email_address, ip_address, failed_at) \
+         select $1, $2, $3::timestamptz from generate_series(1, $4)",
+    )
+    .bind(comparable)
+    .bind(ip_address.unwrap_or_default())
+    .bind(at.to_string())
+    .bind(times)
+    .execute(&pool)
+    .await;
+    match written {
+        Ok(_) => StatusCode::OK.into_response(),
+        Err(failure) => Failed(failure.into()).into_response(),
+    }
+}
+
+// How many sign ins have failed against the address `?emailAddress=…` names, as `{"count": 2}`,
+// however long ago, as the TypeScript site counts them.
+async fn count_failed_sign_ins(pool: PgPool, request: Request) -> Response {
+    let named = request
+        .uri()
+        .query()
+        .and_then(|query| {
+            url::form_urlencoded::parse(query.as_bytes())
+                .find(|(name, _)| name == "emailAddress")
+                .map(|(_, address)| address.into_owned())
+        })
+        .unwrap_or_default();
+    let address = match EmailAddress::from(&named) {
+        Ok(address) => address,
+        Err(broken) => return not_an_address(broken.code().as_str()),
+    };
+    let counted: Result<i64, sqlx::Error> =
+        sqlx::query_scalar("select count(*) from failed_sign_ins where email_address = $1")
+            .bind(address.comparable())
+            .fetch_one(&pool)
+            .await;
+    match counted {
+        Ok(count) => (
+            [(CONTENT_TYPE, "application/json; charset=utf-8")],
+            serde_json::json!({ "count": count }).to_string(),
+        )
+            .into_response(),
+        Err(failure) => Failed(failure.into()).into_response(),
+    }
+}
+
+// An address a scenario wrote wrongly, or did not write, which is the scenario's mistake and not
+// a fault of the site's: answered as the request being wrong, with the rule it broke said beside,
+// as the TypeScript site's control answers any value it cannot make.
+fn not_an_address(broken: &str) -> Response {
+    (
+        StatusCode::BAD_REQUEST,
+        [(CONTENT_TYPE, "application/json; charset=utf-8")],
+        serde_json::json!({ "code": "TestControl.NotWritable", "message": broken }).to_string(),
     )
         .into_response()
 }

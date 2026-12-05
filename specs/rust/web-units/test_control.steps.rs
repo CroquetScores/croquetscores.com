@@ -35,6 +35,9 @@ const THE_CLOCK: &str = "/__test/clock";
 // The control's address for forgetting what the site kept.
 const THE_RESET: &str = "/__test/reset";
 
+// The control's address for the sign ins that failed.
+const FAILED_SIGN_INS: &str = "/__test/signins/failed";
+
 // An address the site has nothing at, to hold what the control's refusal is like to.
 const NOT_THERE: &str = "/there-is-no-page-here";
 
@@ -53,8 +56,8 @@ struct Answer {
 struct TestControlSite {
     built: Option<Built>,
     answer: Option<Answer>,
-    // The address the answer was to.
-    asked: Option<&'static str>,
+    // The address the answer was to, with its query where it had one.
+    asked: Option<String>,
     // Kept apart from `built`, since a site refused its token is never built, and these are all
     // a scenario of the refusal has of it. The token is kept for a site given one, too, which is
     // what a call that sets up the site carries.
@@ -156,13 +159,13 @@ fn the_site_is_started_over_that_database(world: &mut TestControlSite) {
 #[when(expr = "the clock is asked for with the token {string}")]
 async fn the_clock_is_asked_for_with_the_token(world: &mut TestControlSite, token: String) {
     world.answer = Some(world.ask(Method::GET, THE_CLOCK, Some(&token)).await);
-    world.asked = Some(THE_CLOCK);
+    world.asked = Some(THE_CLOCK.to_owned());
 }
 
 #[when("the clock is asked for with no token")]
 async fn the_clock_is_asked_for_with_no_token(world: &mut TestControlSite) {
     world.answer = Some(world.ask(Method::GET, THE_CLOCK, None).await);
-    world.asked = Some(THE_CLOCK);
+    world.asked = Some(THE_CLOCK.to_owned());
 }
 
 // Where the time is part of what a scenario starts from, it is seen to have been set, since a
@@ -185,7 +188,7 @@ async fn the_clock_is_set_to(world: &mut TestControlSite, moment: String) {
             .send(Method::POST, THE_CLOCK, Some(&token), Some(body))
             .await,
     );
-    world.asked = Some(THE_CLOCK);
+    world.asked = Some(THE_CLOCK.to_owned());
 }
 
 // Written straight into the site's database, as the TypeScript step writes it, since what is said
@@ -222,7 +225,7 @@ async fn the_site_is_told_to_forget_what_it_kept(world: &mut TestControlSite) {
     let answer = world.ask(Method::POST, THE_RESET, Some(&token)).await;
     assert_eq!(answer.status, StatusCode::NO_CONTENT, "{answer:?}");
     world.answer = Some(answer);
-    world.asked = Some(THE_RESET);
+    world.asked = Some(THE_RESET.to_owned());
 }
 
 // How many rows the table `table`, one of those named in these steps, holds.
@@ -231,6 +234,46 @@ async fn kept_in(world: &mut TestControlSite, table: &str) -> i64 {
         .fetch_one(&world.built().application().pool)
         .await
         .expect("the rows counted")
+}
+
+// Not asserted here, where the TypeScript step asserts it, since a When only acts (AI.md section 2),
+// and a saying that was refused leaves the count that follows it short.
+#[when(expr = "{int} failures to sign in as {string} are said to have happened {int} minutes ago")]
+async fn failures_to_sign_in_are_said_to_have_happened(
+    world: &mut TestControlSite,
+    times: u32,
+    address: String,
+    minutes: i64,
+) {
+    let token = world.token();
+    let body = json!({ "emailAddress": address, "times": times, "minutesAgo": minutes });
+    world.answer = Some(
+        world
+            .send(Method::POST, FAILED_SIGN_INS, Some(&token), Some(body))
+            .await,
+    );
+    world.asked = Some(FAILED_SIGN_INS.to_owned());
+}
+
+// With the token of a site given one, and with none where the site was given none, since a site
+// given none is asked as any reader would ask it. The address is written into the query as a
+// form's field is.
+#[when(expr = "the failures to sign in as {string} are counted")]
+async fn the_failures_to_sign_in_are_counted(world: &mut TestControlSite, address: String) {
+    let token = world.token.clone();
+    let query: String = url::form_urlencoded::Serializer::new(String::new())
+        .append_pair("emailAddress", &address)
+        .finish();
+    let path = format!("{FAILED_SIGN_INS}?{query}");
+    world.answer = Some(world.ask(Method::GET, &path, token.as_deref()).await);
+    world.asked = Some(path);
+}
+
+#[then(regex = r"^(\d+) failures? (?:is|are) counted$")]
+fn failures_are_counted(world: &mut TestControlSite, count: i64) {
+    let answer = world.answer();
+    let said: Value = serde_json::from_slice(&answer.body).expect("the answer is a count");
+    assert_eq!(said["count"].as_i64(), Some(count), "{said}");
 }
 
 #[then("the site has kept no failed sign in")]
@@ -273,7 +316,7 @@ async fn the_clock_reads_a_time_within_seconds_of_now(world: &mut TestControlSit
 // the same, or the answer is not that of a page that is not there.
 #[then("the site answers that there is no such page")]
 async fn the_site_answers_that_there_is_no_such_page(world: &mut TestControlSite) {
-    let asked = world.asked.expect("Nothing was asked of the site.");
+    let asked = world.asked.clone().expect("Nothing was asked of the site.");
     let not_there = world.ask(Method::GET, NOT_THERE, None).await;
     assert_eq!(not_there.status, StatusCode::NOT_FOUND, "{not_there:?}");
     let page = String::from_utf8(not_there.body.to_vec()).expect("the page is text");
@@ -281,7 +324,7 @@ async fn the_site_answers_that_there_is_no_such_page(world: &mut TestControlSite
         page.contains(&escape(NOT_THERE)),
         "The page for {NOT_THERE} does not name it, so what it is held to has changed: {page}"
     );
-    let body = Bytes::from(page.replace(&escape(NOT_THERE), &escape(asked)));
+    let body = Bytes::from(page.replace(&escape(NOT_THERE), &escape(&asked)));
     let mut headers = not_there.headers;
     if headers.contains_key(CONTENT_LENGTH) {
         headers.insert(CONTENT_LENGTH, HeaderValue::from(body.len()));
