@@ -499,9 +499,7 @@ const WRITTEN: &[(&str, &str)] = &[
     ("tournamentList.filter.from", "Od"),
     ("tournamentList.filter.to", "Do"),
     ("tournamentsInDays.heading", "Turnaje od {from} do {to}"),
-    // czech.ts has "tournamentsInDays.headingFrom" here, "Turnaje od {from}".
-    // It is left out until the port's English catalogue has the entry, since
-    // the Czech catalogue may have none that English does not.
+    ("tournamentsInDays.headingFrom", "Turnaje od {from}"),
     ("tournamentsInDays.headingAll", "Turnaje"),
     ("tournamentsInDays.none", "V těchto dnech nezačíná žádný turnaj."),
     ("tournamentsInDays.previous", "Předchozí"),
