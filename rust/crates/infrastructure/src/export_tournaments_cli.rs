@@ -4,10 +4,10 @@
 //! So far it checks what it is told and the folder it is given, and writes a file for each public
 //! tournament of the two websites, at its address, saying what the tournament is, who played in it
 //! and what was played. A file is written only where it has changed, and whole or not at all, and
-//! the file of a tournament no longer public is removed. Each of the following is still to come,
-//! with the rule of the feature that asks for it: the teams of a tournament played by teams and
-//! its tests; refusing two tournaments at one address; saying what was done; publishing the files;
-//! emailing the administrator of a failure; and `--test` and `--all`.
+//! the file of a tournament no longer public is removed; then it says how many of each there were.
+//! Each of the following is still to come, with the rule of the feature that asks for it: the
+//! teams of a tournament played by teams and its tests; refusing two tournaments at one address;
+//! publishing the files; emailing the administrator of a failure; and `--test` and `--all`.
 
 use std::path::{Path, PathBuf};
 
@@ -432,10 +432,11 @@ async fn files_wanted(world: &dyn ExportWorld) -> Result<Vec<(String, String)>, 
 // Written only where it would say something other than it does, so that a file whose tournament
 // has not changed is left as it is, and a commit is of what changed. A name of its own until it is
 // whole, so that the folder never holds half a file under the name of a whole one; what was begun
-// is taken away where it could not be finished.
-fn write_file(world: &dyn ExportWorld, path: &Path, text: &str) -> std::io::Result<()> {
+// is taken away where it could not be finished. Answers whether it was written, for the run to say
+// how many were.
+fn write_file(world: &dyn ExportWorld, path: &Path, text: &str) -> std::io::Result<bool> {
     if std::fs::read_to_string(path).is_ok_and(|before| before == text) {
-        return Ok(());
+        return Ok(false);
     }
     if let Some(folder) = path.parent() {
         std::fs::create_dir_all(folder)?;
@@ -449,7 +450,7 @@ fn write_file(world: &dyn ExportWorld, path: &Path, text: &str) -> std::io::Resu
     if written.is_err() {
         let _ = std::fs::remove_file(&partial);
     }
-    written
+    written.map(|()| true)
 }
 
 // The files the folder could hold of a tournament, by their names from the folder: under a year
@@ -498,21 +499,33 @@ fn is_ours(path: &Path) -> bool {
 }
 
 // Takes away the file of each tournament no longer public, and the sport's and the year's folders
-// it leaves empty, which would otherwise be left behind as folders of nothing.
-fn remove_files_not_wanted(folder: &Path, wanted: &[(String, String)]) -> std::io::Result<()> {
+// it leaves empty, which would otherwise be left behind as folders of nothing. Answers how many
+// were taken away, for the run to say.
+fn remove_files_not_wanted(folder: &Path, wanted: &[(String, String)]) -> std::io::Result<usize> {
+    let mut removed = 0;
     for name in tournament_files_in(folder)? {
         let path = folder.join(&name);
         if wanted.iter().any(|(each, _)| *each == name) || !is_ours(&path) {
             continue;
         }
         std::fs::remove_file(&path)?;
+        removed += 1;
         for empty in path.ancestors().skip(1).take(2) {
             if std::fs::read_dir(empty)?.next().is_none() {
                 std::fs::remove_dir(empty)?;
             }
         }
     }
-    Ok(())
+    Ok(removed)
+}
+
+// What a count is said as: "1 tournament was", "2 tournaments were".
+fn counted(count: usize, one: &str, many: &str) -> String {
+    if count == 1 {
+        format!("1 {one} was")
+    } else {
+        format!("{count} {many} were")
+    }
 }
 
 const USAGE: &str = "Usage: export:tournaments --folder <folder>";
@@ -554,7 +567,8 @@ fn failed(world: &dyn ExportWorld, step: &str, why: Option<&str>) -> Exit {
 /// The script's work, with the arguments as the command line gives them: checks that the folder it
 /// is told is there, is a Git repository and has a remote, and says where it is not; then writes
 /// each public tournament of the websites exported to a file of the folder where it has changed,
-/// and removes the file of each that is no longer public.
+/// and removes the file of each that is no longer public; then says how many it wrote, left as they
+/// were and removed.
 pub async fn run_export_tournaments(
     args: &[String],
     settings: &ExportSettings,
@@ -605,15 +619,31 @@ pub async fn run_export_tournaments(
             return failed(world, "reading the tournaments", Some(&failure.to_string()));
         }
     };
+    let mut written = 0;
     for (name, text) in &wanted {
-        if let Err(failure) = write_file(world, &folder.join(name), text) {
-            return failed(world, "writing a file", Some(&failure.to_string()));
+        match write_file(world, &folder.join(name), text) {
+            Ok(true) => written += 1,
+            Ok(false) => {}
+            Err(failure) => return failed(world, "writing a file", Some(&failure.to_string())),
         }
     }
     // Taken away only once every file has been written: a file taken away cannot be told from one
     // whose tournament was archived, and so waits for a run that finished.
-    if let Err(failure) = remove_files_not_wanted(&folder, &wanted) {
-        return failed(world, "removing a file", Some(&failure.to_string()));
-    }
+    let removed = match remove_files_not_wanted(&folder, &wanted) {
+        Ok(removed) => removed,
+        Err(failure) => return failed(world, "removing a file", Some(&failure.to_string())),
+    };
+
+    let already = wanted.len() - written;
+    world.say(&format!(
+        "{} written.",
+        counted(written, "tournament", "tournaments")
+    ));
+    let it = if already == 1 { "it" } else { "they" };
+    world.say(&format!(
+        "{} already as {it} should be.",
+        counted(already, "tournament", "tournaments")
+    ));
+    world.say(&format!("{} removed.", counted(removed, "file", "files")));
     Exit::Success
 }

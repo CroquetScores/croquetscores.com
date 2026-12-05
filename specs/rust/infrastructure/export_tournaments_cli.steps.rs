@@ -430,6 +430,28 @@ fn says(world: &Accounts, words: &str) {
     assert!(said.contains(words), "It said: {said}");
 }
 
+#[then(regex = r"^the export script says (\d+) (tournament was|tournaments were) written$")]
+fn says_written(world: &mut Accounts, count: String, was: String) {
+    says(world, &format!("{count} {was} written."));
+}
+
+#[then(
+    regex = r"^the export script says (\d+) (tournament was|tournaments were) already as (it|they) should be$"
+)]
+fn says_already(world: &mut Accounts, count: String, was: String, it: String) {
+    says(world, &format!("{count} {was} already as {it} should be."));
+}
+
+#[then(regex = r"^the export script says (\d+) (file was|files were) removed$")]
+fn says_removed(world: &mut Accounts, count: String, was: String) {
+    says(world, &format!("{count} {was} removed."));
+}
+
+#[then(expr = "the export script says writing a file failed")]
+fn says_writing_failed(world: &mut Accounts) {
+    says(world, "The failure was writing a file.");
+}
+
 #[then(expr = "the export script says the folder is needed")]
 fn says_the_folder_is_needed(world: &mut Accounts) {
     says(world, "The folder is needed");
