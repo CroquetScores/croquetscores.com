@@ -12,7 +12,7 @@ Förstoringsglaset i sidhuvudet söker efter turneringar, tävlingar och spelare
 
 ## Begränsa och sortera en lista
 
-Listorna **Land**, **Region** och **Sport**, och dagarna **Från** och **Till**, begränsar en lista över turneringar, och **Filtrera** tillämpar dem. Ange båda dagarna eller ingen; en turnering ligger inom intervallet efter den dag den börjar. Ett intervall av dagar listas hundra på varje sida, med **Föregående** och **Nästa**. Du kan också trycka på en flagga för att begränsa listan till dess land.
+Listorna **Land**, **Region** och **Sport**, och dagarna **Från** och **Till**, begränsar en lista över turneringar, och **Filtrera** tillämpar dem. Ange båda dagarna, bara den första för alla turneringar från den dagen, eller ingen; en turnering ligger inom intervallet efter den dag den börjar. Ett intervall av dagar listas hundra på varje sida, med **Föregående** och **Nästa**. Du kan också trycka på en flagga för att begränsa listan till dess land.
 
 Tryck på en rubrik för att sortera en lista efter den, och igen för att vända på den. Sorteringen av varje lista, och landet, regionen och sporten du valde, kommer ihåg på din mobil eller dator, så en lista börjar som du lämnade den. **Tillbaka till den vanliga ordningen** glömmer en sortering.
 

@@ -552,6 +552,7 @@ export const welsh: Language = {
     "tournamentList.filter.from": "O",
     "tournamentList.filter.to": "I",
     "tournamentsInDays.heading": "Twrnameintiau o {from} i {to}",
+    "tournamentsInDays.headingFrom": "Twrnameintiau o {from}",
     "tournamentsInDays.headingAll": "Twrnameintiau",
     "tournamentsInDays.none": "Nid oes twrnamaint yn dechrau yn y dyddiau hyn.",
     "tournamentsInDays.previous": "Blaenorol",

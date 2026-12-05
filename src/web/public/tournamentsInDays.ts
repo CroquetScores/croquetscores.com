@@ -120,13 +120,18 @@ export const registerTournamentsInDaysPage = (
     const years = await mediator.query(new TournamentYears(website.host));
     // Said only now that the days are known to be days, which formatting a
     // string that is not one would throw on.
+    const written = (day: string): string =>
+      `${dayWritten(day, language)} ${day.slice(0, 4)}`;
+    // A From alone has no last day to say, and a To alone was refused above.
     const heading =
-      from !== undefined && to !== undefined
-        ? say("tournamentsInDays.heading", {
-            from: `${dayWritten(from, language)} ${from.slice(0, 4)}`,
-            to: `${dayWritten(to, language)} ${to.slice(0, 4)}`,
-          })
-        : say("tournamentsInDays.headingAll");
+      from === undefined
+        ? say("tournamentsInDays.headingAll")
+        : to === undefined
+          ? say("tournamentsInDays.headingFrom", { from: written(from) })
+          : say("tournamentsInDays.heading", {
+              from: written(from),
+              to: written(to),
+            });
 
     // The arrows point the way the page turns, and are left out of what a
     // screen reader says, since "Previous" says it already.

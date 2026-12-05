@@ -55,17 +55,16 @@ Feature: A page lists the tournaments starting from one day to another
   first page is always the soonest hundred.
 
   As everywhere on the public pages, nothing here has to have scripting, and
-  what was asked is in the address (`navigation.feature`). Both days are asked
-  for or neither: opening the page with one is the reader's mistake, and so are
-  days that are not days or a first after the last, each refused as the filter
-  refuses them (`errors.feature`). Opening the page with neither lists every
-  tournament, a hundred to a page.
+  what was asked is in the address (`navigation.feature`). Opening the page
+  with neither day lists every tournament, a hundred to a page, and opening it
+  with a From alone lists every tournament starting on that day or after it. A
+  To alone is the reader's mistake, and so are days that are not days or a
+  first after the last, each refused as the filter refuses them
+  (`errors.feature`).
 
-  The form is kinder than the address about two slips. A To before From is
-  stopped by the browser before it is sent, where there is scripting. A From
-  with no To is taken as that one day: by the pages whose lists are of
-  something else with or without scripting, and by this page's own form where
-  there is scripting. Without it either slip is sent and refused as above.
+  The form is kinder than the address about one slip. A To before From is
+  stopped by the browser before it is sent, where there is scripting. Without
+  it the slip is sent and refused as above.
 
   Background:
     Given a viewport 1200 pixels wide
@@ -174,49 +173,59 @@ Feature: A page lists the tournaments starting from one day to another
       When "Filter" is pressed
       Then the content has the heading "Tournaments from 10 Mar 2026 to 31 Mar 2026"
 
-  Rule: A From chosen with no To is that one day
+  Rule: A From chosen with no To is every tournament starting from it
 
-    A reader who chooses a From and leaves To empty is after the tournaments
-    starting on that day, or has not thought of To at all, and either way the
-    day they chose is the best guess at the last one. So the form takes To to
-    be the same day as From and opens the page of that one day, rather than
-    sending the reader to be refused. It needs no scripting on the pages whose
-    lists are of something else, which send the reader on themselves. This
-    page's own form is sent to this page, which cannot tell a form from an
-    address, so there it is the form that fills To in, where there is
-    scripting. An address that says a first day alone is still refused, as
-    below, and so is a To with no From, which says nothing of where to begin.
+    A reader who chooses a From and leaves To empty has said where to begin and
+    nothing of where to end, so the page lists every tournament starting on
+    that day or after it. To was once filled in with the same day as From, as a
+    guess at what the reader meant, which listed one day's tournaments to a
+    reader who had asked for all of them from there. Nothing is guessed now: To
+    stays empty, the heading says the first day and no last, and it is the same
+    from a form as from an address, with or without scripting. A To with no
+    From is still refused, since it says nothing of where to begin.
 
-    Scenario: A From alone on the home page opens the tournaments of that day
+    Scenario: A From alone on the home page opens the tournaments from that day
       Given the home page is open
       And "2026-03-01" is chosen as From
       When "Filter" is pressed
-      Then the content has the heading "Tournaments from 01 Mar 2026 to 01 Mar 2026"
+      Then the content has the heading "Tournaments from 01 Mar 2026"
 
-    Scenario: A From alone on the home page is To as well
+    Scenario: A From alone on the home page leaves To empty
       Given the home page is open
       And "2026-03-01" is chosen as From
       When "Filter" is pressed
-      Then "2026-03-01" is To
+      Then To is left empty
 
-    Scenario: A From alone on a year's page opens the tournaments of that day
+    Scenario: A From alone on the home page is still From
+      Given the home page is open
+      And "2026-03-01" is chosen as From
+      When "Filter" is pressed
+      Then "2026-03-01" is From
+
+    Scenario: A From alone on a year's page opens the tournaments from that day
       Given the page for 2026 is open
       And "2026-03-01" is chosen as From
       When "Filter" is pressed
-      Then the content has the heading "Tournaments from 01 Mar 2026 to 01 Mar 2026"
+      Then the content has the heading "Tournaments from 01 Mar 2026"
 
-    Scenario: A From alone on a sport's page opens the tournaments of that day
+    Scenario: A From alone on a sport's page opens the tournaments from that day
       Given the page for "gc" in 2026 is open
       And "2026-03-01" is chosen as From
       When "Filter" is pressed
-      Then the content has the heading "Tournaments from 01 Mar 2026 to 01 Mar 2026"
+      Then the content has the heading "Tournaments from 01 Mar 2026"
 
-    Scenario: A From alone on this page opens the tournaments of that day
+    Scenario: A From alone on this page opens the tournaments from that day
+      Given the tournaments are open
+      And "2026-03-01" is chosen as From
+      When "Filter" is pressed
+      Then the content has the heading "Tournaments from 01 Mar 2026"
+
+    Scenario: A From alone on this page leaves To empty where there is scripting
       Given scripting is switched on
       And the tournaments are open
       And "2026-03-01" is chosen as From
       When "Filter" is pressed
-      Then the content has the heading "Tournaments from 01 Mar 2026 to 01 Mar 2026"
+      Then To is left empty
 
     Scenario: A To alone is still refused
       Given the home page is open
@@ -250,6 +259,18 @@ Feature: A page lists the tournaments starting from one day to another
     Scenario: Neither day chosen lists every tournament
       When the tournaments are opened
       Then "Spring Open" is in the days' tournaments
+
+    Scenario: A tournament starting after a From alone is listed
+      When the tournaments are opened from "2026-03-01" only
+      Then "Spring Open" is in the days' tournaments
+
+    Scenario: A tournament starting on a From alone is listed
+      When the tournaments are opened from "2026-03-10" only
+      Then "Spring Open" is in the days' tournaments
+
+    Scenario: A tournament starting before a From alone is not listed
+      When the tournaments are opened from "2026-03-11" only
+      Then "Spring Open" is not in the days' tournaments
 
   Rule: Each row's dates say their year
 
@@ -379,10 +400,6 @@ Feature: A page lists the tournaments starting from one day to another
       Then the column "Name" of the days' tournaments is marked as sorted from the smallest
 
   Rule: A filter that cannot be is the reader's mistake
-
-    Scenario: A first day without a last is refused
-      When the tournaments are opened from "2026-03-01" only
-      Then the page is refused with "TournamentFilter.FirstDayWithoutLastDay"
 
     Scenario: A last day without a first is refused
       When the tournaments are opened to "2026-03-31" only

@@ -12,7 +12,7 @@ The magnifying glass in the header searches for tournaments, competitions and pl
 
 ## Narrowing and sorting a list
 
-The **Country**, **Region** and **Sport** lists, and the **From** and **To** days, narrow a list of tournaments, and **Filter** applies them. Give both days or neither; a tournament is in the range by the day it starts. A range of days is listed a hundred to a page, with **Previous** and **Next**. You can also press a flag to narrow the list to its country.
+The **Country**, **Region** and **Sport** lists, and the **From** and **To** days, narrow a list of tournaments, and **Filter** applies them. Give both days, or a first day alone for every tournament from it on, or neither; a tournament is in the range by the day it starts. A range of days is listed a hundred to a page, with **Previous** and **Next**. You can also press a flag to narrow the list to its country.
 
 Press a heading to sort a list by it, and again to turn it round. The sort of each list, and the country, region and sport you chose, are remembered on your phone or computer, so a list begins as you left it. **Back to the usual order** forgets a sorting.
 

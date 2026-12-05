@@ -275,9 +275,10 @@ export const daysPath = "/tournaments";
  * `sport`, which a sport's page has as its own. A form can only be sent to one
  * place, so the page it is sent to decides where the reader goes, and it works
  * with no scripting. Nothing is sent where no day was chosen, and the page goes
- * on to be drawn. A From alone is sent as both days. A To alone is sent as it
- * is, for the page it leads to to refuse as the filter refuses it, rather than
- * this page saying it in its own words.
+ * on to be drawn. A From alone is sent as it is, and is every tournament
+ * starting from it. A To alone is sent as it is too, for the page it leads to
+ * to refuse as the filter refuses it, rather than this page saying it in its
+ * own words.
  */
 export const sendToDaysChosen = (
   request: FastifyRequest,
@@ -294,11 +295,7 @@ export const sendToDaysChosen = (
   };
   const carried: Record<string, string> = {};
   if (from !== undefined) carried.from = from;
-  // A From with no To is taken as that one day, since the day the reader chose
-  // is the best guess at the last one. A To with no From is left for the page
-  // to refuse: it says nothing of where to begin.
-  const last = to ?? from;
-  if (last !== undefined) carried.to = last;
+  if (to !== undefined) carried.to = to;
   return reply.redirect(addressOf(daysPath, chose, {}, carried), 303);
 };
 
@@ -712,14 +709,6 @@ const toFollowsFrom = `
               if (!from || !to) return;
               from.form.addEventListener("input", function () {
                 to.min = from.value;
-              });
-              // A From with no To is that one day. The pages whose lists are
-              // of something else say so themselves as they send the reader on
-              // (sendToDaysChosen); the page of the days is sent its own form
-              // and cannot tell it from an address, which it refuses, so there
-              // only this can.
-              from.form.addEventListener("submit", function () {
-                if (from.value && !to.value) to.value = from.value;
               });
             })();
           </script>`;

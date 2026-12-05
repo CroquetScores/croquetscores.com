@@ -529,6 +529,7 @@ export const egyptian: Language = {
     "tournamentList.filter.from": "من",
     "tournamentList.filter.to": "إلى",
     "tournamentsInDays.heading": "البطولات من {from} إلى {to}",
+    "tournamentsInDays.headingFrom": "البطولات من {from}",
     "tournamentsInDays.headingAll": "البطولات",
     "tournamentsInDays.none": "مفيش بطولات بتبدأ في الأيام دي.",
     "tournamentsInDays.previous": "السابق",

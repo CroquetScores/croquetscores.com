@@ -12,7 +12,7 @@ Forstørrelsesglasset i toppen søker etter turneringer, konkurranser og spiller
 
 ## Avgrense og sortere en liste
 
-Listene **Land**, **Region** og **Idrett**, og dagene **Fra** og **Til**, avgrenser en liste med turneringer, og **Filtrer** tar dem i bruk. Oppgi begge dagene eller ingen av dem; en turnering ligger i perioden etter dagen den starter. En periode vises med hundre turneringer på hver side, med **Forrige** og **Neste**. Du kan også trykke på et flagg for å avgrense listen til landet.
+Listene **Land**, **Region** og **Idrett**, og dagene **Fra** og **Til**, avgrenser en liste med turneringer, og **Filtrer** tar dem i bruk. Oppgi begge dagene, bare den første for alle turneringer fra den dagen, eller ingen av dem; en turnering ligger i perioden etter dagen den starter. En periode vises med hundre turneringer på hver side, med **Forrige** og **Neste**. Du kan også trykke på et flagg for å avgrense listen til landet.
 
 Trykk på en overskrift for å sortere en liste etter den, og trykk igjen for å snu den. Sorteringen av hver liste, og landet, regionen og idretten du valgte, huskes på telefonen eller datamaskinen din, så en liste begynner slik du forlot den. **Tilbake til vanlig rekkefølge** glemmer en sortering.
 

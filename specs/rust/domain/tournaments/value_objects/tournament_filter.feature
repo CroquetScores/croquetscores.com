@@ -17,12 +17,18 @@ Feature: Which tournaments a reader asks to see
   to refuse. The filter is given the country itself.
 
   A reader can also ask for the tournaments starting from one day to another.
-  Both days are asked for together or neither is: a range with one end open is
-  not what the From and To fields on the pages offer, and a half-filled pair is
-  more likely a reader's slip than what they meant. Both days are included,
-  since a reader who writes "from 1 March to 31 March" means the whole of
-  March, and it is a tournament's start that is compared, not its finish, so
-  that a tournament is in exactly one month's list rather than two.
+  Both days are included, since a reader who writes "from 1 March to 31 March"
+  means the whole of March, and it is a tournament's start that is compared,
+  not its finish, so that a tournament is in exactly one month's list rather
+  than two.
+
+  A first day alone is every tournament starting on that day or after it, with
+  no last day to stop at: a reader who says where to begin and nothing of where
+  to end has asked for all there is from there. It was once refused, and then
+  taken by the pages as that one day, and neither was what a reader who left To
+  empty meant. A last day alone is still refused, since every tournament there
+  has ever been up to a day is not something a reader is likely to be after,
+  and a To with no From is more likely a From they forgot.
 
   Where a scenario names no website, the filter is made on croquetscores.com.
 
@@ -133,7 +139,7 @@ Feature: Which tournaments a reader asks to see
       When the filter is made
       Then it is refused for breaking "Sport.Unknown"
 
-  Rule: Days are chosen together or not at all
+  Rule: A last day is chosen only with a first
 
     Scenario: A filter of nothing filters by no first day
       When the filter is made
@@ -150,10 +156,15 @@ Feature: Which tournaments a reader asks to see
       Then it filters by the first day "2026-03-01"
       And it filters by the last day "2026-03-31"
 
-    Scenario: A first day without a last day is refused
+    Scenario: A first day alone is filtered by
       Given the first day "2026-03-01"
       When the filter is made
-      Then it is refused for breaking "TournamentFilter.FirstDayWithoutLastDay"
+      Then it filters by the first day "2026-03-01"
+
+    Scenario: A first day alone filters by no last day
+      Given the first day "2026-03-01"
+      When the filter is made
+      Then it filters by no last day
 
     Scenario: A last day without a first day is refused
       Given the last day "2026-03-31"
@@ -183,6 +194,11 @@ Feature: Which tournaments a reader asks to see
     Scenario: A day that is not a day is refused
       Given the first day "2026-02-30"
       And the last day "2026-03-31"
+      When the filter is made
+      Then it is refused for breaking "TournamentFilter.DayNotADay"
+
+    Scenario: A first day alone that is not a day is refused
+      Given the first day "2026-02-30"
       When the filter is made
       Then it is refused for breaking "TournamentFilter.DayNotADay"
 

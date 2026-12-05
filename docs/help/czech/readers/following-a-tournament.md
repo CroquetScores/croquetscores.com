@@ -12,7 +12,7 @@ Lupa v záhlaví hledá turnaje, soutěže a hráče. Každý seznam ve výsledc
 
 ## Zužování a řazení seznamu
 
-Seznamy **Země**, **Region** a **Sport** a dny **Od** a **Do** zužují seznam turnajů a **Filtrovat** je použije. Zadejte oba dny, nebo žádný; turnaj je v rozsahu podle dne, kdy začíná. Rozsah dnů se uvádí po sto na stránku, s **Předchozí** a **Další**. Můžete také stisknout vlajku a seznam se zúží na její zemi.
+Seznamy **Země**, **Region** a **Sport** a dny **Od** a **Do** zužují seznam turnajů a **Filtrovat** je použije. Zadejte oba dny, nebo jen první den pro všechny turnaje od něj dál, nebo žádný; turnaj je v rozsahu podle dne, kdy začíná. Rozsah dnů se uvádí po sto na stránku, s **Předchozí** a **Další**. Můžete také stisknout vlajku a seznam se zúží na její zemi.
 
 Stiskem záhlaví seznam podle něj seřadíte a dalším stiskem pořadí obrátíte. Řazení každého seznamu a země, region a sport, které jste zvolili, se pamatují na vašem telefonu nebo počítači, takže seznam začíná tak, jak jste ho nechali. **Zpět na obvyklé pořadí** řazení zapomene.
 

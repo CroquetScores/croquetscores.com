@@ -10,7 +10,6 @@ export type TournamentFilterErrorCode =
   | "TournamentFilter.RegionWithoutCountry"
   | "TournamentFilter.RegionNotInCountry"
   | "TournamentFilter.SportNotOffered"
-  | "TournamentFilter.FirstDayWithoutLastDay"
   | "TournamentFilter.LastDayWithoutFirstDay"
   | "TournamentFilter.FirstDayAfterLastDay"
   | "TournamentFilter.DayNotADay"
@@ -23,7 +22,7 @@ export interface Chosen {
   readonly region?: string | undefined;
   /** The sport's code, exactly as it is written. */
   readonly sport?: string | undefined;
-  /** The first day, written `2026-03-01`. Chosen only with the last. */
+  /** The first day, written `2026-03-01`. Alone, every day from it on. */
   readonly firstDay?: string | undefined;
   /** The last day, written `2026-03-31`. Chosen only with the first. */
   readonly lastDay?: string | undefined;
@@ -106,10 +105,10 @@ export class TournamentFilter {
         refuse("TournamentFilter.SportNotOffered");
       sport = named;
     }
-    // Together or not at all: a half-filled pair is more likely a slip than a
-    // range with one end open, which the pages' fields do not offer.
-    if (chosen.firstDay !== undefined && chosen.lastDay === undefined)
-      refuse("TournamentFilter.FirstDayWithoutLastDay");
+    // A first day alone is every day from it on, since a reader who says
+    // where to begin and not where to end has asked for all there is from
+    // there. A last day alone is refused: it is more likely a From forgotten
+    // than a wish for every tournament there has ever been up to a day.
     if (chosen.lastDay !== undefined && chosen.firstDay === undefined)
       refuse("TournamentFilter.LastDayWithoutFirstDay");
     const firstDay =
@@ -142,7 +141,10 @@ export class TournamentFilter {
     return this.#firstDay;
   }
 
-  /** The last day filtered by, or nothing where no days were chosen. */
+  /**
+   * The last day filtered by, or nothing where none was chosen, which with a
+   * first day is every day from it on.
+   */
   get lastDay(): string | undefined {
     return this.#lastDay;
   }

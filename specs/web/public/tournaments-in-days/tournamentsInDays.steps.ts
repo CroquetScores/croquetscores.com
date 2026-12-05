@@ -101,6 +101,15 @@ Then(
   },
 );
 
+Then("To is left empty", async function (this: WebWorld) {
+  assert.equal(
+    await this.browserPage
+      .locator('form.tournament-filter input[name="to"]')
+      .inputValue(),
+    "",
+  );
+});
+
 // What the browser holds against To, and not the words it says it in, which
 // are the browser's own and in the reader's language. The field is described
 // here, since the specs are not compiled to know a page's fields.
