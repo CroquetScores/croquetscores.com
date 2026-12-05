@@ -1,0 +1,858 @@
+//! Errors map in one place (errors.feature), so that no route decides for itself what a failure
+//! looks like to a caller.
+//!
+//! A route that fails answers with the failure and nothing else ([`Failed`]), and one that finds
+//! nothing at its address with [`not_there`]: each a bare status, carrying among the answer's
+//! extensions what went wrong, for the layer here to turn into what the caller is shown. Fastify
+//! hands a thrown error to the one handler registered for it; a route here answers rather than
+//! throws, so the mapping is a layer laid outside the routes, which sees every answer and says
+//! the ones that carry a failure. A failure a layer meets is answered the same way, as the reader's
+//! is (`ReaderNotFound`, reader.rs).
+//!
+//! It is laid outside what decides the reader's language and theme, who they are and which
+//! website they asked, since an error page is a page of the site like any other and is drawn with
+//! all of them. Each of those keeps what it decided on the answer as well as the request, which is
+//! what this reads them from: the request has gone by the time the answer comes back.
+//!
+//! What `apiError.ts` holds, the one shape of the public API's errors, is here too, as
+//! [`api_error`]: the API's routes and this both say it, and neither stands on the other.
+
+use std::collections::HashMap;
+use std::fmt;
+use std::fmt::Write as _;
+use std::sync::Arc;
+use std::sync::atomic::{AtomicU64, Ordering};
+
+use axum::Router;
+use axum::body::Body;
+use axum::extract::Request;
+use axum::http::header::{CACHE_CONTROL, CONTENT_LENGTH, CONTENT_TYPE, RETRY_AFTER, VARY};
+use axum::http::response::Parts;
+use axum::http::{Extensions, HeaderValue, Method, StatusCode};
+use axum::middleware::{Next, from_fn};
+use axum::response::{IntoResponse, Response};
+use croquetscores_application::database_busy::DATABASE_BUSY;
+use croquetscores_application::database_unreachable::DATABASE_UNREACHABLE;
+use croquetscores_application::failure::Failure;
+use croquetscores_application::server_log::Severity;
+use croquetscores_application::validation_behaviour::broken_by;
+use croquetscores_domain::refused::Refused;
+use serde_json::{Map, Value, json};
+use uuid::Uuid;
+
+use crate::assets::Assets;
+use crate::database_outage::{DatabaseOutage, Log};
+use crate::escape::escape;
+use crate::language::speaking_of;
+use crate::layout::{Frame, Shell, render};
+use crate::reader::{ReaderNotFound, has_password, reader_known, signed_in};
+use crate::requested_at::RequestedAt;
+use crate::site::{Placed, site_name_of, website_of};
+use crate::theme::theme_of;
+
+/// The body of an error of the public API, in its one shape: the code, which is the contract, the
+/// message, for whoever reads it, and the field of the request that was wrong, where one was.
+#[must_use]
+pub fn api_error(code: &str, message: &str, field: Option<&str>) -> Value {
+    let mut body = json!({ "code": code, "message": message });
+    if let Some(field) = field {
+        body["field"] = Value::from(field);
+    }
+    body
+}
+
+/// What a route answers with when what it was asked failed: the failure, for the mapping to say.
+/// Its status is the one the failure chose ([`WithStatus`]), or the server's own failure.
+#[derive(Debug)]
+pub struct Failed(pub Failure);
+
+impl From<Failure> for Failed {
+    fn from(failure: Failure) -> Self {
+        Self(failure)
+    }
+}
+
+// What an answer carries for the mapping: the failure that has to be said. Shared, since an
+// extension has to be cloneable and a failure is not.
+#[derive(Clone)]
+struct Unanswered(Arc<Failure>);
+
+// What an answer carries for the mapping where there was nothing at the address asked.
+#[derive(Clone, Copy)]
+struct NothingThere;
+
+impl IntoResponse for Failed {
+    fn into_response(self) -> Response {
+        // The status alone, so that a router the mapping is not laid over still answers with what
+        // the failure was; and nothing of what went wrong, which is not for the caller.
+        let status = self
+            .0
+            .downcast_ref::<WithStatus>()
+            .map_or(StatusCode::INTERNAL_SERVER_ERROR, |chosen| chosen.status);
+        let mut response = status.into_response();
+        response
+            .extensions_mut()
+            .insert(Unanswered(Arc::new(self.0)));
+        response
+    }
+}
+
+/// What a route, or the site, answers with where there is nothing at the address asked: the
+/// status alone, for the mapping to say.
+#[must_use]
+pub fn not_there() -> Response {
+    let mut response = StatusCode::NOT_FOUND.into_response();
+    response.extensions_mut().insert(NothingThere);
+    response
+}
+
+/// A failure whose status was chosen by whatever failed, which knew what it was, with a message
+/// written to be read by a program. The API passes both on.
+#[derive(Debug)]
+pub struct WithStatus {
+    status: StatusCode,
+    code: Option<&'static str>,
+    message: String,
+    logged_as_information: bool,
+}
+
+impl WithStatus {
+    /// A failure answered with `status`, saying `message`.
+    #[must_use]
+    pub fn new(status: StatusCode, message: impl Into<String>) -> Self {
+        Self {
+            status,
+            code: None,
+            message: message.into(),
+            logged_as_information: false,
+        }
+    }
+
+    /// The same, with a code for the API to name it by.
+    #[must_use]
+    pub fn coded(mut self, code: &'static str) -> Self {
+        self.code = Some(code);
+        self
+    }
+
+    /// The same, logged as information and not as a warning: for a route that knows the failure
+    /// is usually a program scanning the site and nothing to look at, as Google's way back with
+    /// no cookie is. The marker `loggedAsInformation` is in the TypeScript site.
+    #[must_use]
+    pub fn logged_as_information(mut self) -> Self {
+        self.logged_as_information = true;
+        self
+    }
+}
+
+impl fmt::Display for WithStatus {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str(&self.message)
+    }
+}
+
+impl std::error::Error for WithStatus {}
+
+/// The request the site failed on, as the administrator is told of it.
+#[derive(Debug, Clone, Copy)]
+pub struct FailedRequest<'a> {
+    /// How it asked.
+    pub method: &'a Method,
+    /// The address it asked, without its query, which may hold what a reader typed.
+    pub path: &'a str,
+    /// The moment it arrived ([`RequestedAt`]) and the website it was served as ([`Placed`]),
+    /// where each is known.
+    pub extensions: &'a Extensions,
+}
+
+/// What tells the administrator of a request the site failed on. Its telling is the error
+/// report's own (`errorReport.feature`); what the mapping asks of it is only this.
+pub trait ErrorReport: Send + Sync + 'static {
+    /// Tells the administrator that the site failed on `failed`, under `reference`, logging to
+    /// `log` whatever goes wrong. Does not wait, so that a slow mail provider cannot hold up the
+    /// answer the reader is owed.
+    fn tell(&self, failed: &FailedRequest<'_>, reference: &str, log: Arc<dyn Log>);
+}
+
+/// Where the web tier writes what it says of the requests it answers: the server's logger, which
+/// writes a line for each ([`ServerLogger`]), unless a scenario keeps them.
+pub trait Logger: Send + Sync + 'static {
+    /// Writes `message` at `severity`, with `details` for whoever reads the log to look into it by.
+    fn write(&self, severity: Severity, message: &str, details: Value);
+}
+
+/// The server's logger, which is `tracing`, and which writes each line as the TypeScript site's
+/// writes one (`log_lines.rs`). The details are carried whole under `details`, since a field of
+/// a line is named when it is written, and what a failure carries is known only when it fails.
+#[derive(Debug, Clone, Copy, Default)]
+pub struct ServerLogger;
+
+impl Logger for ServerLogger {
+    fn write(&self, severity: Severity, message: &str, details: Value) {
+        let details = details.to_string();
+        match severity {
+            Severity::Trace => tracing::trace!(details = %details, "{message}"),
+            Severity::Debug => tracing::debug!(details = %details, "{message}"),
+            Severity::Info => tracing::info!(details = %details, "{message}"),
+            Severity::Warn => tracing::warn!(details = %details, "{message}"),
+            // `tracing` has nothing above Error.
+            Severity::Error | Severity::Fatal => tracing::error!(details = %details, "{message}"),
+        }
+    }
+}
+
+/// The log of one request: every line says which request it was about, as Fastify's logger of a
+/// request does, so that what one request logged can be found among the rest.
+#[derive(Clone)]
+pub struct RequestLog {
+    logger: Arc<dyn Logger>,
+    request: String,
+}
+
+impl RequestLog {
+    fn write(&self, severity: Severity, message: &str, mut details: Map<String, Value>) {
+        details.insert("reqId".to_owned(), Value::from(self.request.as_str()));
+        self.logger.write(severity, message, Value::Object(details));
+    }
+}
+
+impl Log for RequestLog {
+    fn error(&self, failure: &Failure, message: &str) {
+        self.write(
+            Severity::Error,
+            message,
+            details([("err", written(failure))]),
+        );
+    }
+}
+
+fn details<const N: usize>(fields: [(&str, Value); N]) -> Map<String, Value> {
+    fields
+        .into_iter()
+        .map(|(name, value)| (name.to_owned(), value))
+        .collect()
+}
+
+// A failure as the log writes it: what it says, and what each failure that caused it says, since
+// a refusal's message alone seldom says what the driver beneath it failed with.
+fn written(failure: &Failure) -> Value {
+    let mut causes = Vec::new();
+    let mut cause = failure.source();
+    while let Some(each) = cause {
+        causes.push(Value::from(each.to_string()));
+        cause = each.source();
+    }
+    json!({ "message": failure.to_string(), "causes": causes })
+}
+
+/// What the mapping draws a failure with and tells of it.
+pub struct ErrorMapping {
+    /// The site's files, which an error page names its stylesheet from.
+    pub assets: Arc<Assets>,
+    /// What tells the administrator the database cannot be reached.
+    pub database_outage: Arc<DatabaseOutage>,
+    /// What tells the administrator of a failure of the server's own.
+    pub error_report: Arc<dyn ErrorReport>,
+    /// Who administers the site: whom a reader is offered a message to, and whom the shell's
+    /// footer reports a bug to.
+    pub administrator: String,
+    /// Which version of the website this is, where it is known, for the shell's footer.
+    pub version: Option<u64>,
+    /// Where what is logged is written.
+    pub logger: Arc<dyn Logger>,
+}
+
+struct Mapping {
+    given: ErrorMapping,
+    // How many requests have been answered, which a request's log names it by.
+    requests: AtomicU64,
+}
+
+/// The router given, with every failure it answers with said as errors.feature says: a refusal as
+/// the caller's mistake, the database unavailable as that, a route that is not there as not
+/// found, and anything else as the server's own failure, with a reference to find it by.
+///
+/// It reads what the layers beneath it decided of the request, so it is laid over the reader, the
+/// language, the theme and the placing on a website; and over the routes and the fallback, which
+/// a layer covers only once they are on the router. The moment a request arrived is read from the
+/// request, so it is laid under the stamping.
+pub fn map_errors<S>(router: Router<S>, mapping: ErrorMapping) -> Router<S>
+where
+    S: Clone + Send + Sync + 'static,
+{
+    let mapping = Arc::new(Mapping {
+        given: mapping,
+        requests: AtomicU64::new(0),
+    });
+    router.layer(from_fn(move |request: Request, next: Next| {
+        let mapping = Arc::clone(&mapping);
+        async move { mapping.mapped(request, next).await }
+    }))
+}
+
+// What the mapping needs of the request once it has gone on: how it asked, the address it asked,
+// and the moment it arrived.
+struct Asked {
+    method: Method,
+    // The path, and the query where there was one, as Fastify's `request.url` is.
+    url: String,
+    path: String,
+    requested_at: Option<RequestedAt>,
+}
+
+impl Asked {
+    // The API answers JSON and the public pages answer HTML, including when they fail. A browser
+    // should not be handed a JSON body for a page it asked for.
+    fn wants_json(&self) -> bool {
+        self.path.starts_with("/api/")
+    }
+
+    // The public API's errors have one shape, whatever failed, where the website's own interface
+    // keeps the one it has. Said in one place so that no failure is shaped by the route that
+    // happened to meet it.
+    fn public_api(&self) -> bool {
+        self.path == "/api/v1" || self.path.starts_with("/api/v1/")
+    }
+}
+
+// A failure as it is said to a program: its code, its message, and the field it is about.
+struct Said<'a> {
+    code: &'a str,
+    message: &'a str,
+    field: Option<&'a str>,
+}
+
+// How long a program is told to wait before asking again. A guess at how long it takes a database
+// to come back from a restart, said in seconds as Retry-After wants it; nothing waits on it being
+// right.
+const RETRY_AFTER_SECONDS: &str = "30";
+
+const UNAVAILABLE: &str = "The site cannot answer just now. Try again shortly.";
+
+// The kinds of refusal the API passes on as the caller's to hear, by the part of the code before
+// its full stop: a tournament's, a competition's and a note's, and the refusals of the operations
+// that give, take or list a role, change an API key's limits, ask for emergency access, turn
+// database access off, find world ranking players and read the log. Named kind by kind rather
+// than as any refusal, because most refusals are not the caller's: the mediator's, the event
+// store's and the database's are the server failing, and must reach the log as that.
+//
+// The TypeScript site names them by their classes. Every refusal in the Rust port is the one
+// `Refused`, and some of the application's are handed back as their bare code, so they are named
+// by their codes here, which is all either says. A rule a value broke once what it needed of the
+// tournament was known, which the TypeScript site's `ValidationError` carries whatever its code,
+// is a type of its own for each kind of value here, and is added as the routes that meet one are.
+const THE_CALLERS_KINDS: &[&str] = &[
+    "Tournament",
+    "Team",
+    "AddManager",
+    "AddScorer",
+    "CreateTournament",
+    "DeleteTournament",
+    "PlayerOfWebsite",
+    "PublicBlockOfTournament",
+    "PublicCommentaryOfTournament",
+    "PublicGroupOfTournament",
+    "PublicKnockoutOfTournament",
+    "PublicPlayerOfTournament",
+    "PublicSwissOfTournament",
+    "PublicTeamSummaryOfTournament",
+    "PublicTestOfTournament",
+    "RecentResults",
+    "StandingsForApps",
+    "TournamentYears",
+    "TournamentsInDays",
+    "TournamentsInYear",
+    "UpcomingTournaments",
+    "UpdateTournament",
+    "AccountsWithRole",
+    "AddRole",
+    "RemoveRole",
+    "ChangeApiKeyLimits",
+    "EmergencyAccess",
+    "DatabaseAccess",
+    "WorldRankingPlayersMatching",
+    "LogEntries",
+    "Competition",
+    "CompetitionPlayer",
+    "Game",
+    "TeamPlayer",
+    "ManagerNote",
+];
+
+// A refusal named by its whole code, where the rest of its kind is not the caller's.
+const THE_CALLERS_CODES: &[&str] = &["Account.NotAnAdministrator"];
+
+// The code of a refusal the caller is owed, and what it says, where `failure` is one.
+fn the_callers(failure: &Failure) -> Option<(String, String)> {
+    let (code, message) = match failure.downcast_ref::<Refused>() {
+        Some(refused) => (refused.code().to_owned(), refused.message().to_owned()),
+        // A failure that chose its own status is answered with it, whatever its message reads
+        // like.
+        None if failure.is::<WithStatus>() => return None,
+        // A bare code: words with a full stop between and nothing else.
+        None => {
+            let text = failure.to_string();
+            (text.clone(), text)
+        }
+    };
+    let (kind, rest) = code.split_once('.')?;
+    let a_code = |part: &str| !part.is_empty() && part.chars().all(|c| c.is_ascii_alphanumeric());
+    let named = a_code(kind)
+        && a_code(rest)
+        && (THE_CALLERS_KINDS.contains(&kind) || THE_CALLERS_CODES.contains(&code.as_str()));
+    named.then_some((code, message))
+}
+
+fn code_of(failure: &Failure) -> Option<&'static str> {
+    failure.downcast_ref::<Refused>().map(Refused::code)
+}
+
+impl Mapping {
+    async fn mapped(&self, request: Request, next: Next) -> Response {
+        let asked = Asked {
+            method: request.method().clone(),
+            url: request.uri().path_and_query().map_or_else(
+                || request.uri().path().to_owned(),
+                |url| url.as_str().to_owned(),
+            ),
+            path: request.uri().path().to_owned(),
+            requested_at: request.extensions().get::<RequestedAt>().copied(),
+        };
+        let number = self.requests.fetch_add(1, Ordering::Relaxed) + 1;
+        let log = RequestLog {
+            logger: Arc::clone(&self.given.logger),
+            request: format!("req-{number}"),
+        };
+        let (parts, body) = next.run(request).await.into_parts();
+        let failure = parts
+            .extensions
+            .get::<Unanswered>()
+            .map(|Unanswered(failure)| Arc::clone(failure))
+            .or_else(|| {
+                parts
+                    .extensions
+                    .get::<ReaderNotFound>()
+                    .map(|ReaderNotFound(failure)| Arc::clone(failure))
+            });
+        if let Some(failure) = failure {
+            return self.failed(&asked, &failure, parts, &log);
+        }
+        if parts.extensions.get::<NothingThere>().is_some() {
+            return self.nothing_there(&asked, parts);
+        }
+        Response::from_parts(parts, body)
+    }
+
+    fn nothing_there(&self, asked: &Asked, parts: Parts) -> Response {
+        if asked.wants_json() {
+            let said = Said {
+                code: "Route.NotFound",
+                message: "There is nothing at that address.",
+                field: None,
+            };
+            let body = said_to(asked, &said, json!({ "error": "NotFound" }), Map::new());
+            return json_answer(parts, StatusCode::NOT_FOUND, &body);
+        }
+        let page = self.page(&parts.extensions, asked, "errors.notFound", None, "");
+        page_answer(parts, StatusCode::NOT_FOUND, page)
+    }
+
+    fn failed(&self, asked: &Asked, failure: &Failure, parts: Parts, log: &RequestLog) -> Response {
+        // Every connection busy is the site being asked for more than it holds connections for,
+        // and the database is there. A warning, and no email to the administrator: it is for
+        // whoever reads the log to see whether the limit is too low or something is holding them.
+        // The TypeScript site logs how the pool stood as well; nothing refuses with this in the
+        // Rust port yet, and what does will say it.
+        if code_of(failure) == Some(DATABASE_BUSY) {
+            log.write(
+                Severity::Warn,
+                "Every connection to the database was in use.",
+                details([("code", Value::from(DATABASE_BUSY))]),
+            );
+            return self.unavailable(asked, DATABASE_BUSY, parts);
+        }
+        // The database being out of reach is the site being unable to answer, and is said as
+        // that: not the caller's mistake, and not the server having been built wrongly, which is
+        // what falling through would say. It is answered the same for a page and for the API,
+        // with what to do about it, and without where the database is, which is for the log.
+        if code_of(failure) == Some(DATABASE_UNREACHABLE) {
+            log.write(
+                Severity::Error,
+                "The database could not be reached.",
+                details([
+                    ("err", written(failure)),
+                    ("code", Value::from(DATABASE_UNREACHABLE)),
+                ]),
+            );
+            self.given
+                .database_outage
+                .tell(&told(asked, &parts.extensions), Arc::new(log.clone()));
+            return self.unavailable(asked, DATABASE_UNREACHABLE, parts);
+        }
+
+        // A request that broke its rules is the caller's mistake, not the server's, and is
+        // neither answered nor logged as the server failing. The caller is owed every rule it
+        // broke, by code, so that it can say so to whoever typed it. A form does not get here: it
+        // shows itself again. What gets here is the API, and a page that has no form to show.
+        //
+        // The mediator's other refusals, a request nobody handles, one through the wrong door,
+        // are mistakes in how the application was put together, which the caller could have done
+        // nothing about, so they fall through to be the server's own failure below.
+        if let Some(rules) = broken_by(failure) {
+            let broken: Vec<Value> = rules
+                .iter()
+                .map(|rule| json!({ "code": rule.code, "fields": rule.fields }))
+                .collect();
+            log.write(
+                Severity::Info,
+                "Request refused",
+                details([("broken", Value::from(broken.clone()))]),
+            );
+            if asked.wants_json() {
+                let first = rules.first();
+                let said = Said {
+                    code: first.map_or("Request.Invalid", |rule| rule.code),
+                    message: "The request broke a rule.",
+                    field: first
+                        .and_then(|rule| rule.fields.first())
+                        .map(|field| &**field),
+                };
+                let body = said_to(
+                    asked,
+                    &said,
+                    json!({ "error": "Request.Invalid", "broken": broken }),
+                    details([("broken", Value::from(broken.clone()))]),
+                );
+                return json_answer(parts, StatusCode::UNPROCESSABLE_ENTITY, &body);
+            }
+            let page = self.page(
+                &parts.extensions,
+                asked,
+                "errors.refused",
+                Some(("errors.refusedDetail", &HashMap::new())),
+                "",
+            );
+            return page_answer(parts, StatusCode::UNPROCESSABLE_ENTITY, page);
+        }
+
+        // A tournament's refusal is as much the caller's to hear as a broken rule: a tournament
+        // that finishes before it starts, a reader who no longer manages it. The API passes on its
+        // code, which is the contract, for the caller to say in its own words. A page has no form
+        // here to show again, so it falls through to what it did before.
+        if asked.wants_json()
+            && let Some((code, message)) = the_callers(failure)
+        {
+            log.write(
+                Severity::Info,
+                "Request refused",
+                details([("code", Value::from(code.as_str()))]),
+            );
+            let said = Said {
+                code: &code,
+                message: &message,
+                field: None,
+            };
+            let body = said_to(asked, &said, json!({ "error": code }), Map::new());
+            return json_answer(parts, StatusCode::UNPROCESSABLE_ENTITY, &body);
+        }
+
+        // A status on the failure means something chose it, and its message was written to be
+        // read, by a program. The API passes it on. A page does not: the message is in English
+        // whatever the reader's language, so a page says the catalogue's words for a request that
+        // could not be dealt with instead.
+        if let Some(chosen) = failure.downcast_ref::<WithStatus>() {
+            // The whole failure is still written either way, so that its code is there for
+            // whoever goes looking.
+            let severity = if chosen.logged_as_information {
+                Severity::Info
+            } else {
+                Severity::Warn
+            };
+            log.write(
+                severity,
+                "Request failed",
+                details([("err", written(failure))]),
+            );
+            if asked.wants_json() {
+                let code = chosen.code.unwrap_or("Error");
+                let said = Said {
+                    code,
+                    message: &chosen.message,
+                    field: None,
+                };
+                let body = said_to(
+                    asked,
+                    &said,
+                    json!({ "error": code, "message": chosen.message }),
+                    Map::new(),
+                );
+                return json_answer(parts, chosen.status, &body);
+            }
+            let page = self.page(
+                &parts.extensions,
+                asked,
+                "errors.sorry",
+                Some(("errors.sorryDetail", &HashMap::new())),
+                "",
+            );
+            return page_answer(parts, chosen.status, page);
+        }
+
+        self.the_servers_own(asked, failure, parts, log)
+    }
+
+    // Everything else is ours and stays ours. The reference goes to the log with the cause, and
+    // to the caller without it.
+    fn the_servers_own(
+        &self,
+        asked: &Asked,
+        failure: &Failure,
+        parts: Parts,
+        log: &RequestLog,
+    ) -> Response {
+        let reference = Uuid::new_v4().to_string();
+        log.write(
+            Severity::Error,
+            "Unhandled error",
+            details([
+                ("err", written(failure)),
+                ("correlationId", Value::from(reference.as_str())),
+            ]),
+        );
+        let told = told(asked, &parts.extensions);
+        let failed = FailedRequest {
+            method: &asked.method,
+            path: &asked.path,
+            extensions: &told,
+        };
+        self.given
+            .error_report
+            .tell(&failed, &reference, Arc::new(log.clone()));
+        if asked.wants_json() {
+            let body = if asked.public_api() {
+                let mut body = api_error(
+                    "Internal",
+                    "The site failed. Give the reference to its administrator.",
+                    None,
+                );
+                body["correlationId"] = Value::from(reference.as_str());
+                body
+            } else {
+                json!({ "error": "Internal", "correlationId": reference })
+            };
+            return json_answer(parts, StatusCode::INTERNAL_SERVER_ERROR, &body);
+        }
+        // The administrator has been told and the log has the cause. What the reader can add is
+        // what neither can hold: what they were doing. The message is a link and not a form
+        // because the site has nowhere to keep a reply and the reader's own mail program already
+        // knows who they are.
+        let speaking = speaking_of(&parts.extensions);
+        let site_name = site_name_of(&parts.extensions);
+        let subject = speaking.say(
+            "errors.messageSubject",
+            &HashMap::from([("reference", reference.as_str()), ("siteName", site_name)]),
+        );
+        let body = speaking.say("errors.messageBody", &HashMap::new());
+        let message = format!(
+            "mailto:{}?subject={}&body={}",
+            self.given.administrator,
+            encode_uri_component(&subject),
+            encode_uri_component(&body)
+        );
+        let more = format!(
+            r#"
+          <p>{}</p>
+          <p><a href="{}">{}</a></p>"#,
+            escape(&speaking.say("errors.recorded", &HashMap::new())),
+            escape(&message),
+            escape(&speaking.say("errors.message", &HashMap::new())),
+        );
+        let page = self.page(
+            &parts.extensions,
+            asked,
+            "errors.failed",
+            Some((
+                "errors.reference",
+                &HashMap::from([("reference", reference.as_str())]),
+            )),
+            &more,
+        );
+        page_answer(parts, StatusCode::INTERNAL_SERVER_ERROR, page)
+    }
+
+    // The site unable to answer just now, for `code`: the same for a page and for the API, with
+    // how long to wait before asking again.
+    fn unavailable(&self, asked: &Asked, code: &str, parts: Parts) -> Response {
+        let mut response = if asked.wants_json() {
+            let said = Said {
+                code,
+                message: UNAVAILABLE,
+                field: None,
+            };
+            let body = said_to(asked, &said, json!({ "error": code }), Map::new());
+            json_answer(parts, StatusCode::SERVICE_UNAVAILABLE, &body)
+        } else {
+            let page = self.page(
+                &parts.extensions,
+                asked,
+                "errors.unavailable",
+                Some(("errors.unavailableDetail", &HashMap::new())),
+                "",
+            );
+            page_answer(parts, StatusCode::SERVICE_UNAVAILABLE, page)
+        };
+        response
+            .headers_mut()
+            .insert(RETRY_AFTER, HeaderValue::from_static(RETRY_AFTER_SECONDS));
+        response
+    }
+
+    // An error page is still a page of this site, so it wears the same shell and speaks the
+    // reader's language. Its words are named by what they are for, and said here, so nothing
+    // outside the catalogue reaches the reader.
+    fn page(
+        &self,
+        extensions: &Extensions,
+        asked: &Asked,
+        heading: &str,
+        detail: Option<(&str, &HashMap<&str, &str>)>,
+        more: &str,
+    ) -> String {
+        let speaking = speaking_of(extensions);
+        let site_name = site_name_of(extensions);
+        let title = speaking.say(heading, &HashMap::new());
+        let mut body = format!("          <h1>{}</h1>", escape(&title));
+        if let Some((detail, fill)) = detail {
+            let _ = write!(
+                body,
+                "\n          <p>{}</p>",
+                escape(&speaking.say(detail, fill))
+            );
+        }
+        let _ = write!(
+            body,
+            "{more}\n          <p><a href=\"/\">{}</a></p>",
+            escape(&speaking.say("errors.backHome", &HashMap::from([("siteName", site_name)])))
+        );
+        render(
+            &self.given.assets,
+            &Shell {
+                title: &title,
+                description: None,
+                header_title: None,
+                tournament: None,
+                sections: None,
+                current_section: None,
+                secondary: None,
+                styles: None,
+                current_path: None,
+                theme: theme_of(extensions),
+                page_name: None,
+                search_text: None,
+                signed_in: signed_in(extensions),
+                has_password: has_password(extensions),
+                reader_known: reader_known(extensions),
+                speaking,
+                site_name,
+                try_website: website_of(extensions).is_try(),
+                path: &asked.url,
+                frame: Frame::Panel,
+                body: &body,
+                without_scripting: None,
+                administrator_email_address: &self.given.administrator,
+                version: self.given.version,
+            },
+        )
+    }
+}
+
+// What the administrator is told of a request by: the moment it arrived, from the request, and
+// the website it was served as, from the answer, which is where the placing leaves it for
+// whatever is laid outside it.
+fn told(asked: &Asked, answered: &Extensions) -> Extensions {
+    let mut told = Extensions::new();
+    if let Some(requested_at) = asked.requested_at {
+        told.insert(requested_at);
+    }
+    if let Some(placed) = answered.get::<Placed>() {
+        told.insert(*placed);
+    }
+    told
+}
+
+// A failure said as the request asked for it said: in the public API's shape where it is that
+// API's, and otherwise as the website's interface says it, `site`. `also` is what the public API
+// says as well, where it has more to say than its one shape holds: every rule a request broke, as
+// the website's pages need to say each beside its field, and as an app wants to show all at once.
+fn said_to(asked: &Asked, said: &Said<'_>, site: Value, also: Map<String, Value>) -> Value {
+    if !asked.public_api() {
+        return site;
+    }
+    let mut body = api_error(said.code, said.message, said.field);
+    if let Value::Object(fields) = &mut body {
+        fields.extend(also);
+    }
+    body
+}
+
+// The answer, made of what the failed one carried, so that what was said back on the way, a
+// renewed session's cookie among it, is still sent, as Fastify sends what a hook said before the
+// failure was met.
+fn answer(
+    mut parts: Parts,
+    status: StatusCode,
+    content_type: &'static str,
+    body: String,
+) -> Response {
+    parts.status = status;
+    parts.headers.remove(CONTENT_LENGTH);
+    parts
+        .headers
+        .insert(CONTENT_TYPE, HeaderValue::from_static(content_type));
+    Response::from_parts(parts, Body::from(body))
+}
+
+// An error page is drawn from the reader's cookies and the languages their browser asks for,
+// exactly as every other page is, and the shell it wears carries whether the reader is signed in.
+// So it is sent with what every other page is sent with: a cache between the site and its readers
+// that kept one would hand the next reader a page saying they are somebody.
+fn page_answer(parts: Parts, status: StatusCode, page: String) -> Response {
+    let mut response = answer(parts, status, "text/html; charset=utf-8", page);
+    let headers = response.headers_mut();
+    headers.insert(CACHE_CONTROL, HeaderValue::from_static("private, no-cache"));
+    headers.insert(VARY, HeaderValue::from_static("Cookie, Accept-Language"));
+    response
+}
+
+// An API failure is kept by nobody, the caller included. The API answers to a bearer token or the
+// session cookie, so a failure can be about whoever asked, and unlike a page there is no going
+// back to it: a program that wants to know again asks again. So there is nothing to keep it for,
+// which is why this is no-store rather than the pages' private, no-cache and a vary to go with it.
+fn json_answer(parts: Parts, status: StatusCode, body: &Value) -> Response {
+    let mut response = answer(
+        parts,
+        status,
+        "application/json; charset=utf-8",
+        body.to_string(),
+    );
+    response
+        .headers_mut()
+        .insert(CACHE_CONTROL, HeaderValue::from_static("no-store"));
+    response
+}
+
+// `text` as JavaScript's encodeURIComponent writes it, which is how the TypeScript site writes the
+// subject and body of the message it offers: every byte of what is not a letter, a digit or one of
+// the marks left as they are written as a percent and its two hexadecimal digits.
+fn encode_uri_component(text: &str) -> String {
+    const LEFT_AS_THEY_ARE: &[u8] = b"-_.!~*'()";
+    let mut encoded = String::with_capacity(text.len());
+    for byte in text.bytes() {
+        if byte.is_ascii_alphanumeric() || LEFT_AS_THEY_ARE.contains(&byte) {
+            encoded.push(char::from(byte));
+        } else {
+            let _ = write!(encoded, "%{byte:02X}");
+        }
+    }
+    encoded
+}

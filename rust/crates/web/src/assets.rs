@@ -17,8 +17,10 @@ use axum::http::{HeaderValue, StatusCode};
 use axum::middleware::{Next, from_fn_with_state};
 use axum::response::{IntoResponse, Response};
 use axum::routing::get;
+use croquetscores_application::failure::Failure;
 use sha2::{Digest, Sha256};
 
+use crate::errors::{Failed, not_there};
 use crate::trusted_proxy::{Believed, counted_from};
 
 /// Where the site's own files are served from. Named here, where the addresses are made, rather
@@ -341,16 +343,17 @@ where
 }
 
 async fn serve(assets: &Assets, requested: &str) -> Response {
-    // An empty answer for now. What a reader is shown for something that is not there is
-    // decided over the whole site by the errors (`errors.feature`), which is to come.
+    // What a reader is shown for something that is not there is decided over the whole site by
+    // the errors (`errors.feature`).
     let Some(Resolved { asset, current }) = assets.resolve(requested) else {
-        return StatusCode::NOT_FOUND.into_response();
+        return not_there();
     };
     // Read whole rather than streamed: the files are a page's stylesheet, scripts and pictures,
     // and none is so large that holding it while it is sent is worth the machinery of a stream.
     // A file that has gone since the site started is a fault of the deploy, not of the reader.
-    let Ok(contents) = tokio::fs::read(&asset.path).await else {
-        return StatusCode::INTERNAL_SERVER_ERROR.into_response();
+    let contents = match tokio::fs::read(&asset.path).await {
+        Ok(contents) => contents,
+        Err(failure) => return Failed(Box::new(failure)).into_response(),
     };
     (
         [
@@ -383,7 +386,10 @@ async fn limited(State(limit): State<Arc<Limit>>, request: Request, next: Next) 
     // address, every reader would share one reader's allowance, and nobody would know why.
     let Some(ConnectInfo(connection)) = request.extensions().get::<ConnectInfo<SocketAddr>>()
     else {
-        return StatusCode::INTERNAL_SERVER_ERROR.into_response();
+        return Failed(Failure::from(
+            "The site's files were asked for over a connection with no address.",
+        ))
+        .into_response();
     };
     let connection = connection.ip();
     let forwarded: Vec<&str> = request
