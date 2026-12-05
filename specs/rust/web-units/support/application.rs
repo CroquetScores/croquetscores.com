@@ -88,8 +88,14 @@ impl Projection<String> for TheScenarios {
 // A scenario's own settings are laid over these, for what a feature is about, such as whether
 // search engines are welcome.
 fn the_settings(database: &ScenarioDatabase, own: &[(&str, &str)]) -> HashMap<String, String> {
+    the_settings_over(&database.url(), own)
+}
+
+// Apart from `the_settings`, for a site started over a database the scenario did not make, which
+// is named and never made.
+fn the_settings_over(database_url: &str, own: &[(&str, &str)]) -> HashMap<String, String> {
     [
-        ("DATABASE_URL", database.url().as_str()),
+        ("DATABASE_URL", database_url),
         ("SESSION_COOKIE_SECRET", "not a secret"),
         ("TOKEN_SIGNING_KEY", "not a key"),
         ("ACCOUNT_ENCRYPTION_KEY", "not a key"),
@@ -166,6 +172,24 @@ impl Built {
             .expect("the projections")
             .push(Arc::new(projection));
     }
+}
+
+/// Starts the site over the database at `database_url`, given the test control's token `token`
+/// among its settings, as a site is given it, and built as the site is built, and answers what its
+/// settings were refused with if it would not start. Nothing is connected to, so the database need
+/// not be there: what is said of it is what it is called. What is started is let go at once, since
+/// a scenario that asks this is about whether the site starts and not about what it then answers.
+///
+/// # Panics
+///
+/// When the settings are taken and the site still cannot be built, since that is not the refusal
+/// a scenario is asking about, and would otherwise pass for it.
+#[allow(dead_code)]
+pub fn start_over(database_url: &str, token: &str) -> Result<(), String> {
+    let settings = the_settings_over(database_url, &[("TEST_CONTROL_TOKEN", token)]);
+    let config = load_config(&settings).map_err(|refused| refused.to_string())?;
+    build_application(config).expect("The application could not be built");
+    Ok(())
 }
 
 impl Built<SiteEvents> {
@@ -277,7 +301,8 @@ impl<R: EventRegistry> Built<R> {
 // takes one only over a database named as the specs' scratch databases are, and a scenario's
 // database is named otherwise (database.rs), so that the TypeScript harness, which drops whatever
 // under that name is not shaped as its own, leaves it be. That the loader refuses a token over a
-// database the specs did not make is said where the settings are read (config.feature). So what
+// database the specs did not make is said where the settings are read (config.feature), and of a
+// site started over one in test_control.feature, through start_over above. So what
 // the loader reads only for a site with a token, such as the help folders and the version, is left
 // as it is for a site without one, and a feature that needs one of them sets it here as the token
 // is set.

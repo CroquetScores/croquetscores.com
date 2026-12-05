@@ -19,7 +19,7 @@ mod scenario_database;
 #[allow(dead_code)]
 mod scenario_clock;
 
-use application::Built;
+use application::{Built, start_over};
 use axum::body::{Body, Bytes, to_bytes};
 use axum::http::{HeaderMap, Method, Request, StatusCode};
 use croquetscores_web::test_control::TEST_CONTROL_HEADER;
@@ -46,6 +46,11 @@ struct Answer {
 struct TestControlSite {
     built: Option<Built>,
     answer: Option<Answer>,
+    // Kept apart from `built`, since a site refused its token is never built, and these are all
+    // a scenario of the refusal has of it.
+    token: Option<String>,
+    database_url: Option<String>,
+    refusal: Option<String>,
 }
 
 impl TestControlSite {
@@ -87,6 +92,33 @@ async fn a_site_given_the_token(world: &mut TestControlSite, token: String) {
     world.built = Some(Built::stand_up_given_the_token(&token).await);
 }
 
+#[given(expr = "a token {string}")]
+fn a_token(world: &mut TestControlSite, token: String) {
+    world.token = Some(token);
+}
+
+// Named, and on a server nobody runs, since what the site is to refuse is the name, before it
+// connects to anything. The name is written into the address as it is, so it has to be a plain
+// one: a slash, a question mark or a hash in it would make the address name another database.
+#[given(expr = "a database called {string}")]
+fn a_database_called(world: &mut TestControlSite, name: String) {
+    assert!(
+        name.chars().all(|c| c.is_ascii_alphanumeric() || c == '_'),
+        "A database called {name:?} cannot be written into an address as it is."
+    );
+    world.database_url = Some(format!("postgres://nobody@localhost:5432/{name}"));
+}
+
+#[when("the site is started over that database")]
+fn the_site_is_started_over_that_database(world: &mut TestControlSite) {
+    let database_url = world
+        .database_url
+        .as_deref()
+        .expect("No database was called anything.");
+    let token = world.token.as_deref().expect("No token was given.");
+    world.refusal = start_over(database_url, token).err();
+}
+
 #[when(expr = "the clock is asked for with the token {string}")]
 async fn the_clock_is_asked_for_with_the_token(world: &mut TestControlSite, token: String) {
     world.answer = Some(world.ask(Method::GET, THE_CLOCK, Some(&token)).await);
@@ -110,6 +142,19 @@ async fn the_site_answers_that_there_is_no_such_page(world: &mut TestControlSite
 async fn the_site_answers_that_it_is_fine(world: &mut TestControlSite) {
     let answer = world.answer();
     assert_eq!(answer.status, StatusCode::OK, "{answer:?}");
+}
+
+#[then("the site refuses to start")]
+fn the_site_refuses_to_start(world: &mut TestControlSite) {
+    assert!(world.refusal.is_some(), "The site started.");
+}
+
+// By the setting's name, as the TypeScript site's refusal is held to it: the refusal is read by
+// whoever left the token in the settings, and it is the setting they have to find.
+#[then("the refusal names the token")]
+fn the_refusal_names_the_token(world: &mut TestControlSite) {
+    let refusal = world.refusal.as_deref().expect("The site started.");
+    assert!(refusal.contains("TEST_CONTROL_TOKEN"), "{refusal}");
 }
 
 #[tokio::main]
