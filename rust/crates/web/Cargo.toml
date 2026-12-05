@@ -39,12 +39,8 @@ workspace = true
 # that puts the site together.
 [dependencies]
 croquetscores-domain = { path = "../domain" }
-# Reading an origin for its host, as the TypeScript site reads it (cross_site.rs).
-url = "2"
-
-[dependencies]
 # The parser a browser's own follows, so that an address a form sends is read as the reader's
-# browser would read it.
+# browser would read it, and an origin for its host as the TypeScript site reads it.
 url = "2"
 
 [dev-dependencies]
