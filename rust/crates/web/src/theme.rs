@@ -17,6 +17,12 @@ const NOWHERE: &str = "http://return.invalid";
 /// resolving catches both. It also normalises "/../etc", and the URL parser strips the carriage
 /// returns and line feeds that would otherwise let a value smuggle a second header into the
 /// Location.
+///
+/// Resolving alone does not catch every spelling, though. Taking the dots out of "/.//host"
+/// leaves the path "//host" with the origin untouched, and it is the path that is sent, which a
+/// browser then reads as another host. So what was resolved is judged as well as where it
+/// landed. Only two slashes need looking for: under http the parser has already made every
+/// backslash in a path a slash.
 pub fn safe_return_path(value: Option<&str>) -> String {
     let home = || "/".to_owned();
     let Some(value) = value else {
@@ -28,6 +34,9 @@ pub fn safe_return_path(value: Option<&str>) -> String {
         return home();
     };
     if resolved.origin() != nowhere.origin() {
+        return home();
+    }
+    if resolved.path().starts_with("//") {
         return home();
     }
 

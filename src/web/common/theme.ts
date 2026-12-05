@@ -59,10 +59,17 @@ export const rememberTheme = (reply: FastifyReply, theme: Theme): void => {
 // The value is not inspected for bad spellings. It is resolved the way a
 // browser would resolve it, against an origin that belongs to nobody, and kept
 // only if that origin survives. A check that recognises "//host" misses
-// "/\host", which a browser also reads as another host; resolving catches both,
-// and the spellings nobody has thought of yet. It also normalises "/../etc",
-// and the URL parser strips the carriage returns and line feeds that would
-// otherwise let a value smuggle a second header into the Location.
+// "/\host", which a browser also reads as another host; resolving catches
+// both. It also normalises "/../etc", and the URL parser strips the carriage
+// returns and line feeds that would otherwise let a value smuggle a second
+// header into the Location.
+//
+// Resolving alone does not catch every spelling, though. Taking the dots out
+// of "/.//host" leaves the path "//host" with the origin untouched, and it is
+// the path that is sent, which a browser then reads as another host. So what
+// was resolved is judged as well as where it landed. Only two slashes need
+// looking for: under http the parser has already made every backslash in a
+// path a slash.
 const nowhere = "http://return.invalid";
 
 export const safeReturnPath = (value: unknown): string => {
@@ -76,5 +83,6 @@ export const safeReturnPath = (value: unknown): string => {
   }
 
   if (resolved.origin !== nowhere) return "/";
+  if (resolved.pathname.startsWith("//")) return "/";
   return `${resolved.pathname}${resolved.search}${resolved.hash}`;
 };
