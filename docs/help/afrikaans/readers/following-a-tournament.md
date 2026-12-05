@@ -12,7 +12,7 @@ Die vergrootglas in die kopstuk soek na toernooie, kompetisies en spelers. Elke 
 
 ## 'n Lys vernou en sorteer
 
-Die **Land**-, **Streek**- en **Sport**-lyste, en die dae **Van** en **Tot**, vernou 'n lys toernooie, en **Filtreer** pas dit toe. Gee albei dae of geeneen nie; 'n toernooi is in die reeks volgens die dag waarop dit begin. 'n Reeks dae word honderd op 'n bladsy gelys, met **Vorige** en **Volgende**. Jy kan ook op 'n vlag druk om die lys tot sy land te vernou.
+Die **Land**-, **Streek**- en **Sport**-lyste, en die dae **Van** en **Tot**, vernou 'n lys toernooie, en **Filtreer** pas dit toe. Gee albei dae, of net 'n eerste dag vir elke toernooi van dan af, of geeneen nie; 'n toernooi is in die reeks volgens die dag waarop dit begin. 'n Reeks dae word honderd op 'n bladsy gelys, met **Vorige** en **Volgende**. Jy kan ook op 'n vlag druk om die lys tot sy land te vernou.
 
 Druk op 'n opskrif om 'n lys daarvolgens te sorteer, en weer om dit om te draai. Die sortering van elke lys, en die land, streek en sport wat jy gekies het, word op jou foon of rekenaar onthou, sodat 'n lys begin soos jy dit gelaat het. **Terug na die gewone volgorde** vergeet 'n sortering.
 

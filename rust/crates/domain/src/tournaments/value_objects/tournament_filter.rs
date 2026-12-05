@@ -22,8 +22,6 @@ pub enum TournamentFilterCode {
     RegionNotInCountry,
     /// The website does not offer the sport.
     SportNotOffered,
-    /// A first day was chosen without a last.
-    FirstDayWithoutLastDay,
     /// A last day was chosen without a first.
     LastDayWithoutFirstDay,
     /// The first day is after the last.
@@ -40,7 +38,6 @@ impl Code for TournamentFilterCode {
             Self::RegionWithoutCountry => "TournamentFilter.RegionWithoutCountry",
             Self::RegionNotInCountry => "TournamentFilter.RegionNotInCountry",
             Self::SportNotOffered => "TournamentFilter.SportNotOffered",
-            Self::FirstDayWithoutLastDay => "TournamentFilter.FirstDayWithoutLastDay",
             Self::LastDayWithoutFirstDay => "TournamentFilter.LastDayWithoutFirstDay",
             Self::FirstDayAfterLastDay => "TournamentFilter.FirstDayAfterLastDay",
             Self::DayNotADay => "TournamentFilter.DayNotADay",
@@ -78,7 +75,7 @@ pub struct Chosen<'a> {
     pub region: Option<&'a str>,
     /// The sport's code, exactly as it is written.
     pub sport: Option<&'a str>,
-    /// The first day, written `2026-03-01`. Chosen only with the last.
+    /// The first day, written `2026-03-01`. Alone, every day from it on.
     pub first_day: Option<&'a str>,
     /// The last day, written `2026-03-31`. Chosen only with the first.
     pub last_day: Option<&'a str>,
@@ -155,11 +152,10 @@ impl TournamentFilter {
             }
             sport = Some(named);
         }
-        // Together or not at all: a half-filled pair is more likely a slip than a range
-        // with one end open, which the pages' fields do not offer.
-        if chosen.first_day.is_some() && chosen.last_day.is_none() {
-            return Err(refuse(TournamentFilterCode::FirstDayWithoutLastDay));
-        }
+        // A first day alone is every day from it on, since a reader who says where to
+        // begin and not where to end has asked for all there is from there. A last day
+        // alone is refused: it is more likely a From forgotten than a wish for every
+        // tournament there has ever been up to a day.
         if chosen.last_day.is_some() && chosen.first_day.is_none() {
             return Err(refuse(TournamentFilterCode::LastDayWithoutFirstDay));
         }
@@ -204,7 +200,8 @@ impl TournamentFilter {
         self.first_day.as_deref()
     }
 
-    /// The last day filtered by, or nothing where no days were chosen.
+    /// The last day filtered by, or nothing where none was chosen, which with a first
+    /// day is every day from it on.
     #[must_use]
     pub fn last_day(&self) -> Option<&str> {
         self.last_day.as_deref()

@@ -33,8 +33,10 @@ Feature: The tournaments starting from one day to another, a page at a time
   least one is refused as `TournamentsInDays.NoSuchPage`.
 
   Asked for neither day, every tournament is answered, a hundred to a page, since a
-  reader who has chosen no days has not narrowed by them. One day alone is
-  refused by the filter (`TournamentFilter.feature`).
+  reader who has chosen no days has not narrowed by them. Asked for a first day
+  alone, every tournament starting on that day or after it is answered, however
+  far off, since no last day was chosen to stop at. A last day alone is refused
+  by the filter (`TournamentFilter.feature`).
 
   An archived tournament is not answered, and the list is of the website asked
   about (`TournamentsByWebsite.feature`).
@@ -96,9 +98,29 @@ Feature: The tournaments starting from one day to another, a page at a time
       When the tournaments are asked for
       Then "Spring Open" is answered
 
-    Scenario: One day alone is refused
+  Rule: A first day alone is every tournament starting from it
+
+    Scenario: A tournament starting on the first day is answered where no last day is asked for
+      Given the tournament is to start at "2026-03-01T00:00:00Z"
+      And "organiser@example.com" has created the tournament "Spring Open"
       When the tournaments are asked for from "2026-03-01" only
-      Then it is refused with "TournamentFilter.FirstDayWithoutLastDay"
+      Then "Spring Open" is answered
+
+    Scenario: A tournament starting the day before the first day is not answered where no last day is asked for
+      Given the tournament is to start at "2026-02-28T00:00:00Z"
+      And "organiser@example.com" has created the tournament "Spring Open"
+      When the tournaments are asked for from "2026-03-01" only
+      Then "Spring Open" is not answered
+
+    Scenario: A tournament starting at the end of the next year is answered
+      Given the tournament is to start at "2027-12-31T00:00:00Z"
+      And "organiser@example.com" has created the tournament "Spring Open"
+      When the tournaments are asked for from "2026-03-01" only
+      Then "Spring Open" is answered
+
+    Scenario: A last day alone is refused
+      When the tournaments are asked for to "2026-03-31" only
+      Then it is refused with "TournamentFilter.LastDayWithoutFirstDay"
 
   Rule: A hundred tournaments are answered to a page
 

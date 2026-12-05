@@ -570,6 +570,7 @@ export const latvian: Language = {
     "tournamentList.filter.from": "No",
     "tournamentList.filter.to": "Līdz",
     "tournamentsInDays.heading": "Turnīri no {from} līdz {to}",
+    "tournamentsInDays.headingFrom": "Turnīri no {from}",
     "tournamentsInDays.headingAll": "Turnīri",
     "tournamentsInDays.none": "Šajās dienās nesākas neviens turnīrs.",
     "tournamentsInDays.previous": "Iepriekšējā",

@@ -41,6 +41,11 @@ path = "../../../specs/rust/web-units/handicap_shown.steps.rs"
 harness = false
 
 [[test]]
+name = "languages"
+path = "../../../specs/rust/web-units/languages.steps.rs"
+harness = false
+
+[[test]]
 name = "search_engines"
 path = "../../../specs/rust/web-units/search_engines.steps.rs"
 harness = false
@@ -61,8 +66,9 @@ workspace = true
 # The layers beneath are each added when something here first needs them. The domain is, for
 # the website a request is addressed to (cross_site.rs), and the steps of country_order.feature
 # take from it the order a language puts names in, which they hand to the groups as a page
-# will. The application is not yet, which is for what a page asks and sends, and neither is the
-# infrastructure, which is for the one place that puts the site together.
+# will, and the English catalogue takes from it what the sports, the formats and the countries
+# are called. The application is not yet, which is for what a page asks and sends, and neither
+# is the infrastructure, which is for the one place that puts the site together.
 [dependencies]
 croquetscores-domain = { path = "../domain" }
 # SHA-256, which the code in a file's name is made from the file's contents with.
@@ -79,3 +85,5 @@ url = "2"
 croquetscores-infrastructure = { path = "../infrastructure" }
 cucumber = "0.23.0"
 futures = "0.3.34"
+# For what a catalogue's entry fills in, which the steps the languages share find in its words.
+regex = "1"

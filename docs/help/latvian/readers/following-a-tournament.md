@@ -12,7 +12,7 @@ Palielināmais stikls galvenē meklē turnīrus, sacensības un spēlētājus. K
 
 ## Saraksta sašaurināšana un kārtošana
 
-Saraksti **Valsts**, **Reģions** un **Sporta veids** un dienas **No** un **Līdz** sašaurina turnīru sarakstu, un **Filtrēt** tos pielieto. Norādiet abas dienas vai nevienu; turnīrs ir diapazonā pēc dienas, kad tas sākas. Dienu diapazons tiek rādīts pa simts vienā lapā, ar **Iepriekšējā** un **Nākamā**. Varat arī nospiest karogu, lai sarakstu sašaurinātu līdz tā valstij.
+Saraksti **Valsts**, **Reģions** un **Sporta veids** un dienas **No** un **Līdz** sašaurina turnīru sarakstu, un **Filtrēt** tos pielieto. Norādiet abas dienas, tikai pirmo dienu visiem turnīriem no tās, vai nevienu; turnīrs ir diapazonā pēc dienas, kad tas sākas. Dienu diapazons tiek rādīts pa simts vienā lapā, ar **Iepriekšējā** un **Nākamā**. Varat arī nospiest karogu, lai sarakstu sašaurinātu līdz tā valstij.
 
 Nospiediet virsrakstu, lai sarakstu pēc tā sakārtotu, un vēlreiz, lai pagrieztu apgriezti. Katra saraksta kārtojums un jūsu izvēlētā valsts, reģions un sporta veids tiek atcerēti jūsu tālrunī vai datorā, tāpēc saraksts sākas tā, kā to atstājāt. **Atpakaļ uz parasto kārtību** aizmirst kārtojumu.
 

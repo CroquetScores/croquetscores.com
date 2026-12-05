@@ -85,6 +85,11 @@ async fn asked_for_from_only(world: &mut Accounts, first: String) {
     world.ask_for_the_tournaments_from(Some(first), None).await;
 }
 
+#[when(expr = "the tournaments are asked for to {string} only")]
+async fn asked_for_to_only(world: &mut Accounts, last: String) {
+    world.ask_for_the_tournaments_from(None, Some(last)).await;
+}
+
 #[when(expr = "the tournaments from {string} to {string} are asked for")]
 async fn asked_for_from_to(world: &mut Accounts, first: String, last: String) {
     world
