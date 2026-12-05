@@ -8,6 +8,7 @@ pub mod advantage_golf_croquet;
 pub mod assets;
 pub mod country_order;
 pub mod cross_site;
+pub mod database_outage;
 pub mod email_writer;
 pub mod escape;
 pub mod handicap_shown;
