@@ -192,7 +192,8 @@ Feature: Exporting the tournaments of croquet and gateball to a folder of files
   has changed, under a name of its own until it is whole, and one whose
   tournament is no longer public is removed, and the run says how many it
   wrote, left as they were and removed. Two tournaments at one address are not
-  refused. The folder is pulled from its remote before anything is written,
+  refused. A competition that is archived is left out, as the pages leave it
+  out. The folder is pulled from its remote before anything is written,
   and what the run changed is committed and pushed after. A failure is
   emailed to the administrator. `--test` and `--all` are flags it does not
   know. The rest of what is said above comes with the rules that ask for it,
@@ -1468,3 +1469,11 @@ Feature: Exporting the tournaments of croquet and gateball to a folder of files
       Given the folder's Git is told to ignore "2026/"
       When the export script is run with "--folder export"
       Then the export script says committing failed
+
+  Rule: A competition that is archived is left out
+
+    Scenario: An archived competition is not in the file
+      Given "organiser@example.com" has archived the competition "Block A"
+      When the export script is run with "--folder export"
+      And the file "2026/ac/spring-open.json" is read
+      Then the file does not name the competition "Block A"
