@@ -126,6 +126,11 @@ path = "../../../specs/rust/web-units/security_headers.steps.rs"
 harness = false
 
 [[test]]
+name = "site"
+path = "../../../specs/rust/web-units/site.steps.rs"
+harness = false
+
+[[test]]
 name = "spanish"
 path = "../../../specs/rust/web-units/languages/spanish.steps.rs"
 harness = false

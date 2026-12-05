@@ -117,7 +117,9 @@ impl Believed {
         Some(Self { ranges })
     }
 
-    fn believes(&self, ip_address: IpAddr) -> bool {
+    /// Whether `ip_address` is one of the proxies believed.
+    #[must_use]
+    pub fn believes(&self, ip_address: IpAddr) -> bool {
         self.ranges.iter().any(|range| range.holds(ip_address))
     }
 }
