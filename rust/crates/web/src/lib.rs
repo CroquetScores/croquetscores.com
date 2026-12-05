@@ -9,6 +9,7 @@ pub mod country_order;
 pub mod cross_site;
 pub mod handicap_shown;
 pub mod help_pages;
+pub mod help_search_configurations;
 pub mod language;
 pub mod languages;
 pub mod theme;

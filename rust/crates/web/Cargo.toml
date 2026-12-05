@@ -46,6 +46,11 @@ path = "../../../specs/rust/web-units/help_pages.steps.rs"
 harness = false
 
 [[test]]
+name = "help_search_configurations"
+path = "../../../specs/rust/web-units/help_search_configurations.steps.rs"
+harness = false
+
+[[test]]
 name = "languages"
 path = "../../../specs/rust/web-units/languages.steps.rs"
 harness = false
