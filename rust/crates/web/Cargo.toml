@@ -180,6 +180,11 @@ path = "../../../specs/rust/web-units/languages/swedish.steps.rs"
 harness = false
 
 [[test]]
+name = "test_control_event_store"
+path = "../../../specs/rust/web-units/test_control_event_store.steps.rs"
+harness = false
+
+[[test]]
 name = "theme"
 path = "../../../specs/rust/web-units/theme.steps.rs"
 harness = false
@@ -261,6 +266,10 @@ unicode-normalization = "0.1"
 # letters, and a script whose vowels are marks would be cut in pieces by them. Already in the
 # workspace, by way of what the infrastructure signs in to Postgres with (stringprep).
 unicode-properties = { version = "0.1", default-features = false, features = ["general-category"] }
+# What the test control's token is compared with (test_control.rs), in a time that does not depend
+# on how much of it is right. Already in the workspace, by way of the TLS the infrastructure
+# asks outside services over (rustls).
+subtle = "2"
 # SHA-256, which the code in a file's name is made from the file's contents with.
 sha2 = "0.11"
 # For the pool of connections the application shares, which the composition root holds
