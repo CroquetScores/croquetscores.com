@@ -225,9 +225,14 @@ Feature: Signing in with Google
       Then the admin is shown
 
       Examples:
-        | where                      |
-        | https://elsewhere.example/ |
-        | //elsewhere.example/       |
+        | where                         |
+        | https://elsewhere.example/    |
+        | //elsewhere.example/          |
+        | /.//elsewhere.example/        |
+        | /..//elsewhere.example/       |
+        | /%2e//elsewhere.example/      |
+        | /x/..//elsewhere.example/path |
+        | /./\\elsewhere.example/       |
 
   Rule: Signing in with Google is not held by the sign in limits, and does not count toward them
 

@@ -67,9 +67,10 @@ export const mostAnHour: MostAnHour = { byEmailAddress: 10, byIpAddress: 30 };
  * own accord came to use the site, and the admin is where that is done.
  *
  * Judged by the one guard the site has for this, which resolves the value the
- * way a browser would and keeps it only if it lands back on nowhere — so
- * //elsewhere and /\elsewhere, which browsers read as another host, are
- * refused. The guard answers a refusal with the home page, which is right for
+ * way a browser would and keeps it only if it lands back on nowhere with a
+ * path that does not itself begin with two slashes — so //elsewhere and
+ * /\elsewhere, which browsers read as another host, are refused, and so is
+ * /.//elsewhere, which is one once its dot is taken out. The guard answers a refusal with the home page, which is right for
  * the pages that share it and wrong here, so an answer of the home page for
  * anything but the home page itself is taken as the refusal it is, and goes to
  * the admin with every other value that names no page.
