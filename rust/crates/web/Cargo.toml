@@ -51,6 +51,11 @@ path = "../../../specs/rust/web-units/languages/egyptian.steps.rs"
 harness = false
 
 [[test]]
+name = "email_writer"
+path = "../../../specs/rust/web-units/email_writer.steps.rs"
+harness = false
+
+[[test]]
 name = "german"
 path = "../../../specs/rust/web-units/languages/german.steps.rs"
 harness = false
