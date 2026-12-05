@@ -514,6 +514,7 @@ dependencies = [
  "cucumber",
  "futures",
  "pulldown-cmark",
+ "regex",
  "sha2",
  "url",
 ]
