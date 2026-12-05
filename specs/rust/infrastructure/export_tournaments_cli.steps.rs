@@ -770,10 +770,10 @@ fn game_says_the_score(world: &mut Accounts, competition: String, name: String, 
     assert_eq!(said_of_side(&game, &name, "score"), score.to_string());
 }
 
-#[then(regex = r#"^the first game of "([^"]*)" is (not )?withdrawn$"#)]
-fn game_is_withdrawn(world: &mut Accounts, competition: String, not: String) {
+#[then(regex = r#"^the first game of "([^"]*)" is (not )?(withdrawn|drawn)$"#)]
+fn game_is(world: &mut Accounts, competition: String, not: String, which: String) {
     assert_eq!(
-        game_said(world, "first", &competition)["withdrawn"],
+        game_said(world, "first", &competition)[which.as_str()],
         not.is_empty()
     );
 }
@@ -784,12 +784,29 @@ fn has_games(world: &mut Accounts, competition: String, count: usize) {
     assert_eq!(said["games"].as_array().expect("its games").len(), count);
 }
 
-#[then(expr = "the first match of {string} is between {string} and {string}")]
-fn match_is_between(world: &mut Accounts, competition: String, first: String, second: String) {
+#[then(expr = "the {word} match of {string} is between {string} and {string}")]
+fn match_is_between(
+    world: &mut Accounts,
+    place: String,
+    competition: String,
+    first: String,
+    second: String,
+) {
     assert_eq!(
-        between(&match_said(world, "first", &competition)),
+        between(&match_said(world, &place, &competition)),
         [first, second]
     );
+}
+
+#[then(expr = "the second game of the first match of {string} is between {string} and {string}")]
+fn game_of_match_is_between(
+    world: &mut Accounts,
+    competition: String,
+    first: String,
+    second: String,
+) {
+    let game = placed(&match_said(world, "first", &competition), "games", "second");
+    assert_eq!(between(&game), [first, second]);
 }
 
 #[then(

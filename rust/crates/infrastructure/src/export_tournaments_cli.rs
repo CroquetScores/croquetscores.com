@@ -2,12 +2,12 @@
 //! is a Git repository of its own (export_tournaments_cli.feature).
 //!
 //! So far it checks what it is told and the folder it is given, and writes a file for each public
-//! tournament of the two websites, at its address, saying what the tournament is, who played in
-//! it and what was played. Each of these comes with the rule of the feature that asks for it: the
-//! teams of a tournament played by teams and its tests; leaving a file that has not changed alone,
-//! removing one whose tournament is no longer public, and a file being whole or not there;
-//! refusing two tournaments at one address; saying what was done; publishing the files; emailing
-//! the administrator of a failure; and `--test` and `--all`.
+//! tournament of the two websites, at its address, saying what the tournament is, who played in it
+//! and what was played. Each of the following is still to come, with the rule of the feature that
+//! asks for it: the teams of a tournament played by teams and its tests; leaving a file that has
+//! not changed alone, removing one whose tournament is no longer public, and a file being whole or
+//! not there; refusing two tournaments at one address; saying what was done; publishing the files;
+//! emailing the administrator of a failure; and `--test` and `--all`.
 
 use std::path::{Path, PathBuf};
 
@@ -243,19 +243,19 @@ fn is_not_of_kind(failure: &Failure, code: &str) -> bool {
         .is_some_and(|refused| refused.code() == code)
 }
 
-// What the file says of one competition of the tournament found at `address`: which it is, what
-// it is called, its kind, and its games.
+// A competition is asked for as each kind in turn, as the TypeScript site asks, and any refusal
+// but that it is of another kind fails the run: a competition left out of a file would be lost
+// from the folder's history without anyone being told.
 async fn competition_of(
     world: &dyn ExportWorld,
     website: &str,
     address: &str,
     competition: &CompetitionOfTournament,
 ) -> Result<Said, Failure> {
-    let slug = competition
-        .address
-        .rsplit('/')
-        .next()
-        .unwrap_or_default()
+    let found_at = competition.address.as_str();
+    let slug = found_at
+        .rsplit_once('/')
+        .map_or(found_at, |(_, last)| last)
         .to_owned();
     let mut said = vec![
         ("competitionId", Said::text(&competition.id)),
