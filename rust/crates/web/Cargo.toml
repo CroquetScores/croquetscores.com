@@ -30,6 +30,11 @@ name = "theme"
 path = "../../../specs/rust/web-units/theme.steps.rs"
 harness = false
 
+[[test]]
+name = "trusted_proxy"
+path = "../../../specs/rust/web-units/trusted_proxy.steps.rs"
+harness = false
+
 [lints]
 workspace = true
 
@@ -46,5 +51,8 @@ url = "2"
 # The order a language puts names in, which the steps of country_order.feature hand to the
 # groups as a page will.
 croquetscores-domain = { path = "../domain" }
+# The loader of the site's settings, which the steps of trusted_proxy.feature start a site by,
+# since a setting that names no proxy is refused there.
+croquetscores-infrastructure = { path = "../infrastructure" }
 cucumber = "0.23.0"
 futures = "0.3.34"
