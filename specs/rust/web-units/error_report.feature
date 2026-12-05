@@ -44,10 +44,9 @@ Feature: The administrator is emailed when the site fails, but not more than fou
   nothing a scenario is served with queues, so the queue would be empty
   whatever the telling did: a scenario that could not fail is left out.
 
-  These scenarios use the same example routes as `errors.feature`. The
-  database is not taken away from them: what finds it gone is the database
-  unavailable's to say (`databaseUnavailable.feature`), so the example page
-  here fails as a page that found it gone does.
+  These scenarios use the same example routes as `errors.feature`, and take
+  the scenario's own database away where they need it gone, as
+  `database_unavailable.feature` does.
 
   Background:
     Given the application is built
@@ -119,7 +118,8 @@ Feature: The administrator is emailed when the site fails, but not more than fou
       Then no email is sent
 
     Scenario: The database being out of reach is emailed about in its own words, not as a failure
-      Given an example page that finds the database cannot be reached
+      Given the database cannot be reached
+      And an example page that reads from the database
       When the example page is asked for
       Then the email sent to "administrator@example.com" says the database cannot be reached
       And the email sent to "administrator@example.com" does not say the site failed

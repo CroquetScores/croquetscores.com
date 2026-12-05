@@ -20,22 +20,33 @@
 //! read-only one, by the read-only transaction behaviour, which joins a command already underway.
 //! A command that runs its own transactions is given neither, and begins them through the
 //! application's transactions, which this is too.
+//!
+//! Every request reaches the database through this, so it is the one place that sees them all, and
+//! it is where a database that cannot be reached is said as that (database_unavailable.feature),
+//! rather than left to be recognised by whatever a page happens to catch: refused with
+//! `Database.Unreachable`, or with `Database.Busy` where it is there but every connection is in use.
 
 use std::future::Future;
 use std::ops::DerefMut;
 use std::sync::Arc;
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::atomic::{AtomicU32, AtomicU64, Ordering};
+use std::time::{Duration, Instant};
 
 use async_trait::async_trait;
+use croquetscores_application::database_busy::{DATABASE_BUSY, PoolStanding};
+use croquetscores_application::database_unreachable::DATABASE_UNREACHABLE;
 use croquetscores_application::failure::Failure;
 use croquetscores_application::transactions::{Transactions, Work};
 use croquetscores_domain::refused::Refused;
-use sqlx::{AssertSqlSafe, PgConnection, PgPool, Postgres, Transaction};
+use sqlx::{
+    AssertSqlSafe, ConnectOptions, Connection as _, PgConnection, PgPool, Postgres, Transaction,
+};
 use tokio::sync::{Mutex, OwnedMutexGuard};
 
 use crate::batching_connection::{
     BatchingConnection, FailureOf, Value, is_kept_back, with_values_written,
 };
+use crate::unreachable::is_unreachable;
 
 type Underway = Transaction<'static, Postgres>;
 
@@ -63,6 +74,45 @@ static NEXT: AtomicU64 = AtomicU64::new(0);
 pub struct UnitOfWork {
     pool: PgPool,
     id: u64,
+    // How many requests are waiting for a connection, which the pool does not say of itself and
+    // whoever reads the log of a busy site is owed. Those waiting to begin a transaction here, which
+    // is how every request reaches the database; what takes a connection straight from the pool
+    // is not counted.
+    waiting: AtomicU32,
+    // What the database said when it was last asked whether it was there, and when.
+    checked: tokio::sync::Mutex<Option<(Instant, Checked)>>,
+}
+
+// How long the database is given to say it is there, once a request has given up waiting for a
+// connection.
+const CHECK_WAIT: Duration = Duration::from_secs(2);
+
+// What the database said when it was asked whether it was there: that it was, that it could not be
+// reached, or something else, in its own words. Kept as words, since it is handed to every request
+// that gave up before it was asked, and a failure is had once.
+#[derive(Debug, Clone)]
+enum Checked {
+    There,
+    Gone(String),
+    Failed(String),
+}
+
+// A request counted among those waiting for a connection for as long as it is held, and no longer:
+// a request dropped while it waits, its reader gone or its time up, is no longer waiting, and a
+// count taken back only once the wait was over would keep it for good.
+struct Waiting<'a>(&'a AtomicU32);
+
+impl<'a> Waiting<'a> {
+    fn on(waiting: &'a AtomicU32) -> Self {
+        waiting.fetch_add(1, Ordering::SeqCst);
+        Self(waiting)
+    }
+}
+
+impl Drop for Waiting<'_> {
+    fn drop(&mut self) {
+        self.0.fetch_sub(1, Ordering::SeqCst);
+    }
 }
 
 /// The connection of the request being served, held until it is let go.
@@ -100,6 +150,38 @@ fn refused(code: &'static str, message: &str) -> Failure {
     Box::new(Refused::new(code, message))
 }
 
+// A failure kept as the cause of the refusal that says what it was, so that the log can say both.
+// A failure is boxed, and a box of one is not itself a failure a refusal can be caused by.
+#[derive(Debug)]
+struct CausedBy(Failure);
+
+impl std::fmt::Display for CausedBy {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        self.0.fmt(formatter)
+    }
+}
+
+impl std::error::Error for CausedBy {
+    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
+        self.0.source()
+    }
+}
+
+// `failure` said as the database being out of reach, unless it already says so.
+fn unreachable(failure: Failure) -> Failure {
+    if failure
+        .downcast_ref::<Refused>()
+        .is_some_and(|refused| refused.code() == DATABASE_UNREACHABLE)
+    {
+        return failure;
+    }
+    Box::new(Refused::because(
+        DATABASE_UNREACHABLE,
+        "The database could not be reached.",
+        CausedBy(failure),
+    ))
+}
+
 impl UnitOfWork {
     /// A unit of work that takes its connections from `pool`.
     #[must_use]
@@ -107,6 +189,120 @@ impl UnitOfWork {
         Self {
             pool,
             id: NEXT.fetch_add(1, Ordering::Relaxed),
+            waiting: AtomicU32::new(0),
+            checked: tokio::sync::Mutex::new(None),
+        }
+    }
+
+    // A transaction begun by `begin`, or as the pool begins one where there is none, from a
+    // connection the pool gives out.
+    async fn begun(&self, begin: Option<&'static str>) -> Result<Underway, Failure> {
+        let begun = {
+            let _waiting = Waiting::on(&self.waiting);
+            match begin {
+                Some(statement) => self.pool.begin_with(statement).await,
+                None => self.pool.begin().await,
+            }
+        };
+        // Once this request has stopped waiting, so that what is said waiting is the others.
+        match begun {
+            Ok(begun) => Ok(begun),
+            Err(failure) => Err(self.connection_failed(failure).await),
+        }
+    }
+
+    // A connection that could not be had, or a transaction that could not be begun on one. It is
+    // the database being out of reach unless the pool simply had none free: a pool whose every
+    // connection is in use gives up waiting for one exactly as one that cannot connect does, and is
+    // the site being busy, not the database being gone. It is said as that, with how the pool
+    // stood, rather than left to be logged as a fault in the site: a program that scans the public
+    // pages made a hundred of them look like one, on the TypeScript site.
+    //
+    // The TypeScript site tells the two apart by whether the pool held as many connections as it
+    // may. That count is not enough here: a pool counts the connections it is still trying to open
+    // among those it holds, so one that looks full may be one whose every connection is a try at a
+    // database that is not there, and an outage under load would be called a busy site and never
+    // told to the administrator; and a pool can let one go between the giving up and the counting.
+    // So the database itself is asked whether it is there.
+    async fn connection_failed(&self, failure: sqlx::Error) -> Failure {
+        if !matches!(failure, sqlx::Error::PoolTimedOut) {
+            let failure: Failure = Box::new(failure);
+            return if is_unreachable(&*failure) {
+                unreachable(failure)
+            } else {
+                failure
+            };
+        }
+        // How the pool stood when the request gave up, before anything else is asked of it.
+        let gave_up = Instant::now();
+        let standing = PoolStanding {
+            connections: self.pool.size(),
+            free: u32::try_from(self.pool.num_idle()).unwrap_or(u32::MAX),
+            waiting: self.waiting.load(Ordering::SeqCst),
+        };
+        let checked = self.database_checked(gave_up).await;
+        match &checked {
+            Checked::There => Box::new(Refused::because(
+                DATABASE_BUSY,
+                "Every connection to the database was in use.",
+                standing,
+            )),
+            Checked::Gone(said) | Checked::Failed(said) => {
+                let failure: Failure = format!(
+                    "No connection to the database was free, and the database, asked whether it was there, said: {said}"
+                )
+                .into();
+                if matches!(checked, Checked::Gone(_)) {
+                    unreachable(failure)
+                } else {
+                    failure
+                }
+            }
+        }
+    }
+
+    // Whether the database is there, asked once for every request that gave up at `gave_up` or
+    // before: the requests that give up together are a hundred where the site is busy, and a
+    // hundred connections of their own would be the load made worse, or refused for being too
+    // many. Whichever comes first asks, and the rest wait for its answer and take it.
+    async fn database_checked(&self, gave_up: Instant) -> Checked {
+        let mut last = self.checked.lock().await;
+        if let Some((at, checked)) = &*last
+            && *at >= gave_up
+        {
+            return checked.clone();
+        }
+        let checked = self.check_the_database().await;
+        *last = Some((Instant::now(), checked.clone()));
+        checked
+    }
+
+    // Asked on a connection of its own, outside the pool and so not waiting behind what the pool
+    // holds, and let go of at once. Given a little time and no more, for the connecting and the
+    // letting go alike, since every request that gave up waits on the answer, the request has
+    // already waited as long as the pool lets it, and a database that will not answer in that
+    // little is not one a request can use.
+    async fn check_the_database(&self) -> Checked {
+        let options = self.pool.connect_options();
+        let wait = CHECK_WAIT.min(self.pool.options().get_acquire_timeout());
+        let checked = tokio::time::timeout(wait, async {
+            let connection = options.connect().await?;
+            let _ = connection.close().await;
+            Ok::<(), sqlx::Error>(())
+        })
+        .await;
+        let failure = match checked {
+            Ok(Ok(())) => return Checked::There,
+            Ok(Err(failure)) => failure,
+            Err(_) => return Checked::Gone("The database did not answer in time.".to_owned()),
+        };
+        // Only what is the database being out of reach is said as that. Anything else, a password
+        // it no longer takes, is a fault in how the site is set up, and trying again will not mend
+        // it.
+        if is_unreachable(&failure) {
+            Checked::Gone(failure.to_string())
+        } else {
+            Checked::Failed(failure.to_string())
         }
     }
 
@@ -360,10 +556,7 @@ impl UnitOfWork {
         Serve: FnOnce() -> Serving,
         Serving: Future<Output = Result<T, Failure>>,
     {
-        let begun = match begin {
-            Some(statement) => self.pool.begin_with(statement).await?,
-            None => self.pool.begin().await?,
-        };
+        let begun = self.begun(begin).await?;
         let slot: Slot = Arc::new(Mutex::new(Served {
             transaction: Some(begun),
             batching: None,
@@ -389,13 +582,24 @@ impl UnitOfWork {
             .expect("the transaction of the request being served");
         drop(held);
         match outcome {
-            Ok(answer) => {
-                transaction.commit().await?;
-                Ok(answer)
-            }
+            Ok(answer) => match transaction.commit().await {
+                Ok(()) => Ok(answer),
+                // A commit that could not reach the database is the database being out of reach.
+                // Whether it was kept cannot be known: the database may have committed it and been
+                // lost before it said so. Nothing is left to roll back either way.
+                Err(failure) if is_unreachable(&failure) => Err(unreachable(Box::new(failure))),
+                Err(failure) => Err(failure.into()),
+            },
             Err(failure) => {
                 // A failed rollback says nothing about what went wrong, and must not replace it.
-                let _ = transaction.rollback().await;
+                // But only a failure that says the database was lost, on a connection that cannot
+                // even roll back, is the database being unreachable. One that merely looks like it,
+                // an outside service timing out while the request holds its connection, leaves the
+                // connection able to roll back, and is that failure and not the database's.
+                let rolled_back = transaction.rollback().await.is_ok();
+                if !rolled_back && is_unreachable(&*failure) {
+                    return Err(unreachable(failure));
+                }
                 Err(failure)
             }
         }
