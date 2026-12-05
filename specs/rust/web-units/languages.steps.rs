@@ -2,13 +2,6 @@
 // rust/crates/web/src/languages as they are on disk, and the help beside them in docs/help.
 // Not a harness of cargo's: cucumber reads the feature and calls these, and there are no tests
 // besides (AI.md section 1).
-// The steps every language's own feature shares, brought in here and not used, so that cargo
-// builds them and clippy reads them while no language's feature calls them yet. Each language's
-// steps bring them in to run them.
-#[path = "support/catalogue.rs"]
-#[allow(dead_code)]
-mod catalogue;
-
 use std::collections::BTreeSet;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -54,14 +47,9 @@ fn language_files() -> BTreeSet<String> {
     // Only for a language still waiting, though: English came with this feature, and a language
     // with a feature of its own in the port has been converted, so each of those is counted by
     // its Rust catalogue or not at all. This goes when the last of them has been converted.
-    // The folder of their features is made by the first of them, so until then there is none.
-    let converted = if root().join("specs/rust/web-units/languages").is_dir() {
-        named("specs/rust/web-units/languages", |entry| {
-            catalogue_named(entry, ".feature")
-        })
-    } else {
-        BTreeSet::new()
-    };
+    let converted = named("specs/rust/web-units/languages", |entry| {
+        catalogue_named(entry, ".feature")
+    });
     written.extend(
         named("src/web/languages", |entry| catalogue_named(entry, ".ts"))
             .into_iter()
