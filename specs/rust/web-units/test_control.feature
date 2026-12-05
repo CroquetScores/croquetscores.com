@@ -24,3 +24,15 @@ Feature: A site over a database the specs made can be controlled by a token
       Given a site given the token "open sesame"
       When the clock is asked for with the token "open sesame"
       Then the site answers that it is fine
+
+  Rule: A call must carry the token
+
+    Scenario: A call with no token is answered as a page that is not there
+      Given a site given the token "open sesame"
+      When the clock is asked for with no token
+      Then the site answers that there is no such page
+
+    Scenario: A call with the wrong token is answered as a page that is not there
+      Given a site given the token "open sesame"
+      When the clock is asked for with the token "close sesame"
+      Then the site answers that there is no such page

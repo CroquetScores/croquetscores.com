@@ -1,10 +1,15 @@
 // The application as the composition root builds it (rust/crates/web/src/server.rs), for the
-// scenarios about what the web tier puts together, and what they need of it: a database of the
-// scenario's own, the settings it is told besides what every scenario's is, the test control's
-// token where it is given one, the projections it adds once the application is built, the routes
-// it mounts, the server's clock and the zone it is in, and a way to ask the site as a reader
-// would. What a later feature needs beyond these, such as the site started again, comes with that
-// feature and the scenarios that hold it.
+// scenarios about what the web tier puts together, and what they need of it: the example events or
+// the site's own, a database of the scenario's own, the settings it is told besides what every
+// scenario's is, the test control's token where it is given one, the projections it adds once the
+// application is built, the routes it mounts, the server's clock and the zone it is in, what the
+// site logged, and a way to ask the site as a reader would. What a later feature needs beyond
+// these, such as the site started again, comes with that feature and the scenarios that hold it.
+//
+// The site is served as the composition root serves it, errors and all, in English, to a reader
+// nobody has signed in as, and with what tells the administrator of a failure standing in for
+// what the site will have: nobody to tell of the database being out of reach, and an error report
+// that tells nobody, which is the error report's own feature to say more of.
 //
 // Included by the steps of every feature that builds the application. It defines no steps: a step
 // belongs to one world, and each feature has its own, so a feature's steps keep a `Built` in their
@@ -12,22 +17,37 @@
 // includes the infrastructure's database.rs as `scenario_database` beside it, and clock.rs as
 // `scenario_clock`.
 use std::collections::HashMap;
-use std::sync::{Arc, Mutex};
+use std::num::NonZeroU32;
+use std::path::Path;
+use std::sync::{Arc, LazyLock, Mutex};
 
 use async_trait::async_trait;
 use axum::Router;
 use axum::body::Body;
-use axum::http::Request;
+use axum::http::header::HOST;
+use axum::http::{HeaderValue, Request};
 use axum::response::Response;
+use croquetscores_application::email_sender::{EmailSender, OutgoingEmail};
+use croquetscores_application::email_writer::{EmailToWrite, EmailWriter, WrittenEmail};
 use croquetscores_application::failure::Failure;
 use croquetscores_application::mediator::Mediator;
 use croquetscores_application::projection::Projection;
+use croquetscores_application::server_log::Severity;
+use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::refused::Refused;
 use croquetscores_infrastructure::config::load_config;
 use croquetscores_infrastructure::event_registry::{EventRegistry, KeptEvent};
+use croquetscores_infrastructure::site_events::SiteEvents;
 use croquetscores_infrastructure::unit_of_work::UnitOfWork;
-use croquetscores_web::server::{Application, build_application_with, router};
-use serde_json::json;
+use croquetscores_web::assets::{Assets, read_assets};
+use croquetscores_web::database_outage::{DatabaseOutage, Log, TellingTheAdministrator};
+use croquetscores_web::errors::{ErrorMapping, ErrorReport, FailedRequest, Logger};
+use croquetscores_web::languages::english::ENGLISH;
+use croquetscores_web::reader::NobodySignedIn;
+use croquetscores_web::server::{
+    Application, Serving, build_application, build_application_with, router,
+};
+use serde_json::{Value, json};
 use tower::ServiceExt;
 
 use crate::scenario_clock::ScenarioClock;
@@ -102,14 +122,72 @@ fn the_settings(database: &ScenarioDatabase, own: &[(&str, &str)]) -> HashMap<St
     .collect()
 }
 
-/// The application as a scenario built it, over a database of the scenario's own.
-pub struct Built {
+// The site's own files, read once for every scenario, since they are the same for each and are
+// only read.
+static ASSETS: LazyLock<Arc<Assets>> = LazyLock::new(|| {
+    let folder = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../assets");
+    Arc::new(read_assets(&folder).expect("the site's files read"))
+});
+
+/// A line the site logged: how severe it was, what it said, and what it carried. Not every
+/// feature that builds the application asks what was logged, nor all of what a line holds.
+#[derive(Debug, Clone)]
+#[allow(dead_code)]
+pub struct Logged {
+    pub severity: Severity,
+    pub message: String,
+    pub details: Value,
+}
+
+// What the site logs, kept for the scenario to ask of, rather than written where the server's
+// logger writes.
+#[derive(Clone, Default)]
+struct Kept(Arc<Mutex<Vec<Logged>>>);
+
+impl Logger for Kept {
+    fn write(&self, severity: Severity, message: &str, details: Value) {
+        self.0.lock().expect("the log").push(Logged {
+            severity,
+            message: message.to_owned(),
+            details,
+        });
+    }
+}
+
+// What would write and send the email telling the administrator the database cannot be reached,
+// which is never asked here, since there is nobody to tell.
+struct NothingSent;
+
+impl EmailWriter for NothingSent {
+    fn write(&self, _email: &EmailToWrite) -> Result<WrittenEmail, Failure> {
+        Err("Nothing is written to the administrator here.".into())
+    }
+}
+
+#[async_trait]
+impl EmailSender for NothingSent {
+    async fn send(&self, _email: OutgoingEmail, _at: ReadOnlyDate) -> Result<(), Failure> {
+        Err("Nothing is sent to the administrator here.".into())
+    }
+}
+
+// The error report, standing in for what tells the administrator of a failure of the server's
+// own, which is the error report's to do and to say.
+struct TellsNobody;
+
+impl ErrorReport for TellsNobody {
+    fn tell(&self, _failed: &FailedRequest<'_>, _reference: &str, _log: Arc<dyn Log>) {}
+}
+
+/// The application as a scenario built it, over a database of the scenario's own, with the example
+/// events unless the scenario asked for the site's own.
+pub struct Built<R: EventRegistry = ExampleEvents> {
     database: ScenarioDatabase,
     projections: Projections,
     // The unit of work the application handed its projections, which a scenario's projection is
     // made over: so that one handed another would fail to find the append's transaction.
     projected_on: Arc<UnitOfWork>,
-    application: Application<ExampleEvents>,
+    application: Application<R>,
     // The mediator once the site has been served and it is shared with the routes, after which
     // nothing more can be registered with it.
     served: Option<Arc<Mediator>>,
@@ -123,9 +201,13 @@ pub struct Built {
     // every feature that builds the application sets it.
     #[allow(dead_code)]
     clock: ScenarioClock,
+    // Who administers the site, which the site is served as being told.
+    administrator: String,
+    // What the site has logged.
+    log: Kept,
 }
 
-impl std::fmt::Debug for Built {
+impl<R: EventRegistry> std::fmt::Debug for Built<R> {
     fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         formatter.debug_struct("Built").finish_non_exhaustive()
     }
@@ -150,10 +232,48 @@ impl Built {
     async fn standing_up(settings: &[(&str, &str)], token: Option<&str>) -> Self {
         let database = ScenarioDatabase::create().await;
         let projections = Projections::default();
-        let (mut application, projected_on) =
+        let (application, projected_on) =
             build(&the_settings(&database, settings), token, &projections);
+        Self::around(database, projections, projected_on, application)
+    }
+
+    /// Adds a projection the application's store hands every append to, made over the unit of
+    /// work the application handed its projections.
+    pub fn project_with<P: Projection<String>>(&self, made: impl FnOnce(Arc<UnitOfWork>) -> P) {
+        let projection = made(Arc::clone(&self.projected_on));
+        self.projections
+            .lock()
+            .expect("the projections")
+            .push(Arc::new(projection));
+    }
+}
+
+impl Built<SiteEvents> {
+    /// The application as the site runs it, with the site's own events and every read model, for
+    /// a scenario that keeps what the site keeps, such as an account. It has no projections of
+    /// the scenario's, since the site's read models are the ones it is about. Not every feature
+    /// that builds the application builds it as the site.
+    #[allow(dead_code)]
+    pub async fn stand_up_as_the_site() -> Self {
+        let database = ScenarioDatabase::create().await;
+        let config = load_config(&the_settings(&database, &[]))
+            .expect("The scenario's settings are refused");
+        let application = build_application(config).expect("The application could not be built");
+        let projected_on = Arc::clone(&application.unit_of_work);
+        Self::around(database, Projections::default(), projected_on, application)
+    }
+}
+
+impl<R: EventRegistry> Built<R> {
+    fn around(
+        database: ScenarioDatabase,
+        projections: Projections,
+        projected_on: Arc<UnitOfWork>,
+        mut application: Application<R>,
+    ) -> Self {
         let clock = ScenarioClock::default();
         application.clock = clock.clock();
+        let administrator = application.config.administrator_email_address.clone();
         Self {
             database,
             projections,
@@ -163,10 +283,12 @@ impl Built {
             routes: Router::new(),
             site: None,
             clock,
+            administrator,
+            log: Kept::default(),
         }
     }
 
-    pub fn application(&self) -> &Application<ExampleEvents> {
+    pub fn application(&self) -> &Application<R> {
         &self.application
     }
 
@@ -199,41 +321,73 @@ impl Built {
         )
     }
 
-    /// Adds a projection the application's store hands every append to, made over the unit of
-    /// work the application handed its projections.
-    pub fn project_with<P: Projection<String>>(&self, made: impl FnOnce(Arc<UnitOfWork>) -> P) {
-        let projection = made(Arc::clone(&self.projected_on));
-        self.projections
-            .lock()
-            .expect("the projections")
-            .push(Arc::new(projection));
-    }
-
     /// Mounts `routes` on the site, beside whatever was mounted before.
     pub fn mount(&mut self, routes: Router<Arc<Mediator>>) {
         self.routes = std::mem::take(&mut self.routes).merge(routes);
         self.site = None;
     }
 
-    /// What the site answers `request` with, asked in process, so that no socket is opened.
-    pub async fn ask(&mut self, request: Request<Body>) -> Response {
+    /// Serves the site as administered by whoever has `email_address`.
+    #[allow(dead_code)]
+    pub fn administered_by(&mut self, email_address: &str) {
+        email_address.clone_into(&mut self.administrator);
+        self.site = None;
+    }
+
+    /// Everything the site has logged so far.
+    #[allow(dead_code)]
+    pub fn logged(&self) -> Vec<Logged> {
+        self.log.0.lock().expect("the log").clone()
+    }
+
+    /// What the site answers `request` with, asked in process, so that no socket is opened. A
+    /// request that says no host it was sent to is sent to the site as it is developed, since the
+    /// site answers only a host that is one of its websites', and what a scenario asks of it is
+    /// seldom which website it was.
+    pub async fn ask(&mut self, mut request: Request<Body>) -> Response {
         if self.site.is_none() {
-            let mediator = self.mediator();
-            let clock = Arc::clone(&self.application.clock);
-            let test_control = self.application.test_control();
-            self.site = Some(router(
-                mediator,
-                clock,
-                self.routes.clone(),
-                test_control.as_ref(),
-            ));
+            let serving = self.serving();
+            self.site = Some(router(serving, self.routes.clone()));
         }
+        request
+            .headers_mut()
+            .entry(HOST)
+            .or_insert(HeaderValue::from_static("localhost"));
         self.site
             .clone()
             .expect("The site was put together above.")
             .oneshot(request)
             .await
             .expect("A router does not fail to answer.")
+    }
+
+    // What the site is served with besides its routes.
+    fn serving(&mut self) -> Serving {
+        let config = &self.application.config;
+        let telling = TellingTheAdministrator {
+            administrator: None,
+            from: config.administrator_email_address.clone(),
+            interval_minutes: NonZeroU32::MIN,
+            writer: Arc::new(NothingSent),
+            sender: Arc::new(NothingSent),
+        };
+        let trusted_proxies = config.trusted_proxies.clone();
+        Serving {
+            mediator: self.mediator(),
+            clock: Arc::clone(&self.application.clock),
+            languages: vec![ENGLISH.clone()],
+            reader: Arc::new(NobodySignedIn),
+            trusted_proxies,
+            errors: ErrorMapping {
+                assets: Arc::clone(&ASSETS),
+                database_outage: Arc::new(DatabaseOutage::new(telling)),
+                error_report: Arc::new(TellsNobody),
+                administrator: self.administrator.clone(),
+                version: None,
+                logger: Arc::new(self.log.clone()),
+            },
+            test_control: self.application.test_control(),
+        }
     }
 
     pub async fn discard(self) {

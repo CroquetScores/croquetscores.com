@@ -26,11 +26,14 @@ use std::sync::Arc;
 
 use axum::Router;
 use axum::extract::{FromRequestParts, Request};
-use axum::http::StatusCode;
 use axum::http::request::Parts;
 use axum::middleware::map_request;
+use axum::response::{IntoResponse, Response};
+use croquetscores_application::failure::Failure;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use jiff::Zoned;
+
+use crate::errors::Failed;
 
 /// What the server reads the time from: the moment it is now, in the zone the server is in. The
 /// machine's own, unless a scenario says otherwise.
@@ -86,19 +89,21 @@ pub(crate) fn moment_of(reading: &Zoned) -> ReadOnlyDate {
 
 /// A route given a request the layer never stamped is a mistake in how the site was put together,
 /// and not something the reader did, so it is refused as the server's fault rather than handed a
-/// moment made up on the spot. With nothing said of why, since how the site is put together is
-/// nothing the reader needs to be told.
+/// moment made up on the spot: answered as any other failure of the server's own (errors.rs),
+/// which says nothing of why, since how the site is put together is nothing the reader needs to
+/// be told, and logs it for whoever does.
 impl<S> FromRequestParts<S> for RequestedAt
 where
     S: Send + Sync,
 {
-    type Rejection = StatusCode;
+    type Rejection = Response;
 
     async fn from_request_parts(parts: &mut Parts, _state: &S) -> Result<Self, Self::Rejection> {
-        parts
-            .extensions
-            .get::<Self>()
-            .copied()
-            .ok_or(StatusCode::INTERNAL_SERVER_ERROR)
+        parts.extensions.get::<Self>().copied().ok_or_else(|| {
+            Failed(Failure::from(
+                "A route was given a request never stamped with the moment it arrived.",
+            ))
+            .into_response()
+        })
     }
 }
