@@ -7,10 +7,17 @@ export interface BackupOutcome {
 }
 
 /**
- * The tables the backup is of, and no other: the events, and the keys of the
- * accounts that their personal parts are sealed with (backupCli.feature).
+ * The tables the backup is of, and no other: the events, the keys of the
+ * accounts that their personal parts are sealed with, and the world ranking
+ * players of each sport, whose ids are the site's own and could not be read
+ * from the rankings again (backupCli.feature).
  */
-export const TABLES_BACKED_UP: readonly string[] = ["events", "account_keys"];
+export const TABLES_BACKED_UP: readonly string[] = [
+  "events",
+  "account_keys",
+  "ac_world_ranking_players",
+  "gc_world_ranking_players",
+];
 
 /** What the script is told, as its settings give it (Config.ts). */
 export interface BackupSettings {
@@ -130,9 +137,9 @@ const isAFolder = async (path: string): Promise<boolean> => {
 
 /**
  * The script's work, with the arguments as the command line gives them
- * (backupCli.feature): has the events and the accounts' keys of the website's
- * database dumped to a file of the folder, named for the moment it began, and
- * tells the administrator how it went.
+ * (backupCli.feature): has the events, the accounts' keys and the world
+ * ranking players of the website's database dumped to a file of the folder,
+ * named for the moment it began, and tells the administrator how it went.
  */
 export const runBackup = async (
   args: readonly string[],

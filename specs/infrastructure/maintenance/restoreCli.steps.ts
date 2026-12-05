@@ -7,6 +7,7 @@ import { join } from "node:path";
 import pg from "pg";
 
 import {
+  makeTablesByMigrating,
   type RestoreOutcome,
   runRestore,
 } from "../../../src/infrastructure/maintenance/restoreCli.js";
@@ -14,8 +15,9 @@ import type { SpecWorld } from "../../support/world.js";
 
 // The restore script, run as its own function (`restoreCli.feature`) over the
 // scenario's own Postgres. The databases it makes are named by the scenario
-// and dropped by it. pg_restore is the scenario's, so that what it was asked
-// is read, and it can be made to fail.
+// and dropped by it. The tables are made by the website's own migrations,
+// unless the scenario has them fail. pg_restore is the scenario's, so that
+// what it was asked is read, and it can be made to fail.
 
 interface Restore {
   /** The name given, or nothing where none was. */
@@ -27,12 +29,17 @@ interface Restore {
   fileIsGiven: boolean;
   pgDump: string | undefined;
   serverIsNamed: boolean;
+  tablesCannotBeMade: boolean;
+  /** What Postgres said of the migration that failed. */
+  whyTablesCannotBeMade: string;
   restoreFails: boolean;
   failureWords: string;
   extraArgument: boolean;
   calls: { address: string; file: string; program: string | undefined }[];
   /** What had been said when pg_restore was asked to begin. */
   saidWhenRestored: string[] | undefined;
+  /** The website's tables the database had when pg_restore was asked. */
+  tablesWhenRestored: string[] | undefined;
   readonly said: string[];
   exitCode: 0 | 1 | undefined;
 }
@@ -50,11 +57,14 @@ const restoreOf = (world: SpecWorld): Restore => {
       fileIsGiven: true,
       pgDump: undefined,
       serverIsNamed: true,
+      tablesCannotBeMade: false,
+      whyTablesCannotBeMade: "relation already exists",
       restoreFails: false,
       failureWords: "pg_restore ended with 1",
       extraArgument: false,
       calls: [],
       saidWhenRestored: undefined,
+      tablesWhenRestored: undefined,
       said: [],
       exitCode: undefined,
     };
@@ -141,7 +151,14 @@ const tablesOf = async (
   }
 };
 
-const WEBSITES_TABLES = ["account_keys", "events", "schema_migrations"];
+// The four the backup is of, and the migrations' own, which says they ran.
+const WEBSITES_TABLES = [
+  "ac_world_ranking_players",
+  "account_keys",
+  "events",
+  "gc_world_ranking_players",
+  "schema_migrations",
+];
 
 // The names and the file ---------------------------------------------------
 
@@ -199,6 +216,21 @@ Given("no server is named", function (this: SpecWorld) {
   restoreOf(this).serverIsNamed = false;
 });
 
+// What the migrations do ---------------------------------------------------
+
+Given("the tables cannot be made", function (this: SpecWorld) {
+  restoreOf(this).tablesCannotBeMade = true;
+});
+
+Given(
+  "the tables cannot be made because {string}",
+  function (this: SpecWorld, why: string) {
+    const restore = restoreOf(this);
+    restore.tablesCannotBeMade = true;
+    restore.whyTablesCannotBeMade = why;
+  },
+);
+
 // What pg_restore does -----------------------------------------------------
 
 Given("pg_restore fails", function (this: SpecWorld) {
@@ -234,13 +266,25 @@ const run = async (world: SpecWorld): Promise<RestoreOutcome> => {
       databaseUrl: restore.serverIsNamed ? serverUrlOf(world) : undefined,
       pgDumpPath: restore.pgDump,
     },
-    restore: (request) => {
+    makeTables: (address) =>
+      restore.tablesCannotBeMade
+        ? Promise.reject(
+            // As the migrations fail: which it was, and Postgres's reason as
+            // what caused it (migrate.ts).
+            new Error("Migration 0001-initial.sql failed.", {
+              cause: new Error(restore.whyTablesCannotBeMade),
+            }),
+          )
+        : makeTablesByMigrating(address),
+    restore: async (request) => {
       restore.calls.push(request);
       restore.saidWhenRestored = [...restore.said];
-      if (restore.restoreFails) {
-        return Promise.reject(new Error(restore.failureWords));
-      }
-      return Promise.resolve();
+      restore.tablesWhenRestored = await tablesOf(
+        world,
+        nameOf(world),
+        WEBSITES_TABLES,
+      );
+      if (restore.restoreFails) throw new Error(restore.failureWords);
     },
     say: (line) => {
       restore.said.push(line);
@@ -292,6 +336,20 @@ Then(
   "the database has none of the website's tables",
   async function (this: SpecWorld) {
     assert.deepEqual(await tablesOf(this, nameOf(this), WEBSITES_TABLES), []);
+  },
+);
+
+Then("the database has the website's tables", async function (this: SpecWorld) {
+  assert.deepEqual(
+    await tablesOf(this, nameOf(this), WEBSITES_TABLES),
+    WEBSITES_TABLES,
+  );
+});
+
+Then(
+  "the database had the website's tables when pg_restore was asked",
+  function (this: SpecWorld) {
+    assert.deepEqual(restoreOf(this).tablesWhenRestored, WEBSITES_TABLES);
   },
 );
 
@@ -393,6 +451,10 @@ Then(
   },
 );
 
+Then("the restore says the tables were made", function (this: SpecWorld) {
+  assert.match(saidOf(this), /The website's tables were made/);
+});
+
 Then(
   "the restore says it is importing {string}",
   function (this: SpecWorld, name: string) {
@@ -425,6 +487,15 @@ Then(
     const said = restoreOf(this).saidWhenRestored;
     assert.ok(said !== undefined, "pg_restore was never asked.");
     assert.ok(said.some((line) => /Database '.+' was created/.test(line)));
+  },
+);
+
+Then(
+  "the tables were said to be made before pg_restore was asked",
+  function (this: SpecWorld) {
+    const said = restoreOf(this).saidWhenRestored;
+    assert.ok(said !== undefined, "pg_restore was never asked.");
+    assert.ok(said.includes("The website's tables were made"));
   },
 );
 

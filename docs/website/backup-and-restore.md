@@ -14,6 +14,7 @@ Copied:
 
 - Every event (`events`).
 - Each account's own key (`account_keys`), sealed, as the website has it.
+- The players the world rankings know, of each sport (`ac_world_ranking_players` and `gc_world_ranking_players`).
 
 Not copied, and what that costs:
 
@@ -24,11 +25,13 @@ Not copied, and what that costs:
 
 The events hold names and email addresses sealed with a key of each account's own, and those keys are not in the events, so the keys are copied with them or the copy could not read anybody's name.
 
+The world ranking players are not made from the events either. Their names could be read from the rankings again, but each is kept by an id the website gave it, which the tournaments' players are kept with and which an app follows a player by. Read again, every player would be given a new id, so they are copied.
+
 ## 2. What each run does
 
 `npm run db:backup`, from the folder of this repository on Tim's computer:
 
-1. Runs `pg_dump` against the website's database, asking for the two tables above and no other. It never changes the database, and does not turn the website off. pg_dump reads both tables at one moment, so the keys in a copy are the keys of the events in it.
+1. Runs `pg_dump` against the website's database, asking for the four tables above and no other. It never changes the database, and does not turn the website off. pg_dump reads them all at one moment, so the keys in a copy are the keys of the events in it.
 2. Writes the result to a file of its own in `DATABASE_BACKUP_FOLDER`, named for the moment the run began, in UTC: `2026-10-13-10-00-00.dump` is the 13th of October 2026 at ten o'clock UTC, year, month, day, hour, minute and second.
 3. Emails `ADMINISTRATOR_EMAIL_ADDRESS` how it went: that it worked, what the file is called, how big it is and how long it took, or which step failed and why.
 
@@ -155,7 +158,7 @@ LastPass is a copy, and a copy goes out of date. **Update the note whenever the 
 
 - **Each run's email** says it worked, and what the file is called and how big it is. Files that are very much smaller than the one before are something to look at. A subject that begins `WARNING:` means it failed (§6).
 - **No email at all** is a failure: the task did not run, the computer was off, or the email could not be sent. Look at the scheduler's last result, and at the newest file's name in the folder.
-- **Once a month**, read one back: `pg_restore --list <file>` names what is in it, and should list the tables `events` and `account_keys` and their data. A backup that has not been read back is a hope.
+- **Once a month**, read one back: `pg_restore --list <file>` names what is in it, and should list the tables `events`, `account_keys`, `ac_world_ranking_players` and `gc_world_ranking_players` and their data. A file made before the world ranking players were copied lists only the first two, and is still restored. A backup that has not been read back is a hope.
 - **Removing old files is yours to do**, and is also a decision: an account that is forgotten on the website has its name, email address and Google account rewritten in the events there, for good, but **a file made before then still has them, and the account stays readable in it** for as long as the file is kept. So how long files are kept is how long a forgotten account lasts. Keep fewer than you would like to, and none of the ones from before an account was forgotten past what you have told that person.
 
 ## 6. When a run fails
@@ -194,15 +197,16 @@ What you need: a file of the folder (the newest, unless it is the newest that is
    for example `npm run db:restore -- croquetscores-restore C:\DatabaseBackups\CroquetScores.Postgres\2026-10-15-21-40-20.dump`. It
 
    - makes the database on the Postgres `DATABASE_URL` names, as the user and with the password that gives, and **refuses, and does nothing, if a database of that name is already there**: it only ever makes one;
-   - makes no tables of its own and runs no migrations: the database comes to hold the two tables in the file, `events` and `account_keys`, and nothing else;
-   - has `pg_restore` put those tables and their data into it, finding it beside the `pg_dump` that `PG_DUMP_PATH` names, or by the name `pg_restore` where that is blank;
+   - makes the website's tables in it by running the migrations, so `npm run db:migrate` is not run by hand, and the read models' tables are there and empty;
+   - has `pg_restore` put the file's data into those tables, and not the file's own tables, which the migrations would refuse, finding it beside the `pg_dump` that `PG_DUMP_PATH` names, or by the name `pg_restore` where that is blank;
+   - puts the data in as the file has it, into tables as this checkout's migrations make them. So **restore a file with the code the website was running when the file was made**, where a migration since then changed `events`, `account_keys` or a world ranking players table by more than adding to it: such a migration is run here on empty tables, and never sees the file's rows;
    - and if any of that fails, **drops the database it made** and says why, so that the same name can be tried again. It never drops one it did not make.
 
    `DATABASE_URL` is only where the Postgres is: the database it names is not touched.
 
-3. **Watch what it says.** It says each thing as it is done: `Database '<name>' was created`, then `Importing '<file>'...`, which is the part that takes a while, and at the end that the file was restored into it and that the read models are still to be made (step 5).
+3. **Watch what it says.** It says each thing as it is done: `Database '<name>' was created`, then `The website's tables were made`, then `Importing '<file>'...`, which is the part that takes a while, and at the end that the file was restored into it and that the read models are still to be made (step 5).
 4. **Settings of the new website.** In its `.env` or environment: `DATABASE_URL` the database step 2 made, and `ACCOUNT_ENCRYPTION_KEY` and `ACCOUNT_EMAIL_ADDRESS_HASH_KEY` the same as the lost website's, as kept in §4. The others as the deployment needs.
-5. **Make the read models**, which a restore has to do, since the file has none:
+5. **Make the read models**, which a restore has to do, since the file has none. If the file was made before the world ranking players were copied (§5), import the world ranking players first, as on a new website: the read models keep each tournament player with a world ranking player's id, and find none in an empty table.
 
    ```bash
    npm run db:rebuild-read-models -- --minutes 30
@@ -256,7 +260,7 @@ The steps above are for any new website. This is the same restore done on the se
    sudo -u postgres psql -c 'alter database croquetscores_restored rename to croquetscores;'
    ```
 
-6. **Make the read models,** which a restore never carries. The number is the minutes visitors are told the site is down, so give more than you expect:
+6. **Make the read models,** which a restore never carries. Import the world ranking players first if the file has none (§7, step 5). The number is the minutes visitors are told the site is down, so give more than you expect:
 
    ```bash
    withsettings npm run db:rebuild-read-models -- --minutes 30
@@ -286,7 +290,7 @@ Everyone is signed out afterwards, and emails that were waiting in the queue whe
 ## 8. What this does not do
 
 - **It is not a replacement for the website's host's own backups,** if the host has them. It is a second copy, somewhere else, that the host's failure does not take.
-- **It does not copy anything but the events and the keys.** What the host keeps beside the database (uploaded files, if there ever are any) is the host's to back up.
+- **It does not copy anything but the events, the keys and the world ranking players.** What the host keeps beside the database (uploaded files, if there ever are any) is the host's to back up.
 - **It does not remove its own files.** The folder grows until somebody removes from it, and a forgotten account stays readable in the files made before it was forgotten (§5).
 - **It does not stop somebody who can reach the website's database from changing events.** Events are never changed by the site, but a file only says what the tables held at the moment it was made, and nothing here compares one with another.
 - **It is a copy of one moment each time, and not a history of changes.** Each file is the whole of the tables as they were, so the website as of any file can be read from that file alone.

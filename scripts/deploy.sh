@@ -202,7 +202,7 @@ if [ "$skip_database_update" = no ]; then
   rm -f "$copies"/*.partial
   copy=$copies/$(date -u +%Y-%m-%d-%H-%M-%S).dump
   say "Copying the data to $copy."
-  nolock withsettings bash -c 'pg_dump --format=custom --no-password --table=events --table=account_keys --file "$1.partial" "$DATABASE_URL"' _ "$copy"
+  nolock withsettings bash -c 'pg_dump --format=custom --no-password --table=events --table=account_keys --table=ac_world_ranking_players --table=gc_world_ranking_players --file "$1.partial" "$DATABASE_URL"' _ "$copy"
   mv "$copy.partial" "$copy"
   # Only the last few are kept: each is the size of the whole of the events.
   ls -1t "$copies"/*.dump | tail -n +6 | xargs -r rm --
