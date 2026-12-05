@@ -190,12 +190,12 @@ Feature: Exporting the tournaments of croquet and gateball to a folder of files
   and what was played. A file does not yet name the teams of a tournament
   played by teams, their players or its tests. A file is written only where it
   has changed, under a name of its own until it is whole, and one whose
-  tournament is no longer public is removed. Two tournaments at one address
-  are not refused, and the run does not say what it did. Nothing is pulled,
-  committed or pushed, the administrator is named and nobody is asked to send
-  to them, and `--test` and `--all` are flags it does not know. The rest of
-  what is said above comes with the rules that ask for it, as the TypeScript
-  site's feature has them.
+  tournament is no longer public is removed, and the run says how many it
+  wrote, left as they were and removed. Two tournaments at one address are not
+  refused. Nothing is pulled, committed or pushed, the administrator is named
+  and nobody is asked to send to them, and `--test` and `--all` are flags it
+  does not know. The rest of what is said above comes with the rules that ask
+  for it, as the TypeScript site's feature has them.
 
   A scenario's tournament is created on the website its request came to,
   which is "croquetscores.com" where it says no other, and is played in the
@@ -1058,3 +1058,83 @@ Feature: Exporting the tournaments of croquet and gateball to a folder of files
       And writing a file fails partway
       When the export script is run with "--folder export"
       Then the file "2026/ac/spring-open.json" is as it was
+
+  Rule: It says what it did
+
+    Scenario: It says how many it wrote
+      When the export script is run with "--folder export"
+      Then the export script says 1 tournament was written
+
+    Scenario: It says how many were already as they should be
+      Given the export script has been run with "--folder export"
+      When the export script is run with "--folder export"
+      Then the export script says 1 tournament was already as it should be
+
+    Scenario: It says how many it removed
+      Given the export script has been run with "--folder export"
+      And "organiser@example.com" has archived the tournament "Spring Open"
+      When the export script is run with "--folder export"
+      Then the export script says 1 file was removed
+
+    Scenario: It exits with success
+      When the export script is run with "--folder export"
+      Then the export script exits with success
+
+    Scenario: A website with no tournaments writes nothing and says so
+      Given "organiser@example.com" has archived the tournament "Spring Open"
+      When the export script is run with "--folder export"
+      Then the export script says 0 tournaments were written
+
+    Scenario: A website with no tournaments is not a failure
+      Given "organiser@example.com" has archived the tournament "Spring Open"
+      When the export script is run with "--folder export"
+      Then the export script exits with success
+
+    Scenario: A failure is said, and exits with failure
+      Given writing a file fails
+      When the export script is run with "--folder export"
+      Then the export script says writing a file failed
+
+    Scenario: A failed run exits with failure
+      Given writing a file fails
+      When the export script is run with "--folder export"
+      Then the export script exits with failure
+
+    Scenario: It says how many it wrote where there were more than one
+      Given "organiser@example.com" has created the tournament "Autumn Open"
+      When the export script is run with "--folder export"
+      Then the export script says 2 tournaments were written
+
+    Scenario: It says how many were already as they should be where there were more than one
+      Given "organiser@example.com" has created the tournament "Autumn Open"
+      And the export script has been run with "--folder export"
+      When the export script is run with "--folder export"
+      Then the export script says 2 tournaments were already as they should be
+
+    Scenario: It says how many it removed where there were more than one
+      Given "organiser@example.com" has created the tournament "Autumn Open"
+      And the export script has been run with "--folder export"
+      And "organiser@example.com" has archived the tournament "Spring Open"
+      And "organiser@example.com" has archived the tournament "Autumn Open"
+      When the export script is run with "--folder export"
+      Then the export script says 2 files were removed
+
+    Scenario: A tournament already as it should be is not said to be written
+      Given the export script has been run with "--folder export"
+      When the export script is run with "--folder export"
+      Then the export script says 0 tournaments were written
+
+    Scenario: A tournament written is not said to be already as it should be
+      When the export script is run with "--folder export"
+      Then the export script says 0 tournaments were already as they should be
+
+    Scenario: A file kept is not said to be removed
+      When the export script is run with "--folder export"
+      Then the export script says 0 files were removed
+
+    Scenario: Only the file taken away is said to be removed
+      Given "organiser@example.com" has created the tournament "Autumn Open"
+      And the export script has been run with "--folder export"
+      And "organiser@example.com" has archived the tournament "Autumn Open"
+      When the export script is run with "--folder export"
+      Then the export script says 1 file was removed

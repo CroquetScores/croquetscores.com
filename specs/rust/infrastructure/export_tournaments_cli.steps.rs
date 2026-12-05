@@ -430,6 +430,55 @@ fn says(world: &Accounts, words: &str) {
     assert!(said.contains(words), "It said: {said}");
 }
 
+// A line of its own, and not words within one, so that "0 tournaments were written." is not found
+// in "10 tournaments were written.".
+fn says_the_line(world: &Accounts, line: &str) {
+    let made = export(world);
+    let said = made.script.said.lock().expect("what was said");
+    assert!(said.iter().any(|each| each == line), "It said: {said:?}");
+}
+
+#[then(expr = "the export script says {int} tournament was written")]
+fn says_one_written(world: &mut Accounts, count: u32) {
+    says_the_line(world, &format!("{count} tournament was written."));
+}
+
+#[then(expr = "the export script says {int} tournaments were written")]
+fn says_written(world: &mut Accounts, count: u32) {
+    says_the_line(world, &format!("{count} tournaments were written."));
+}
+
+#[then(expr = "the export script says {int} tournament was already as it should be")]
+fn says_one_already(world: &mut Accounts, count: u32) {
+    says_the_line(
+        world,
+        &format!("{count} tournament was already as it should be."),
+    );
+}
+
+#[then(expr = "the export script says {int} tournaments were already as they should be")]
+fn says_already(world: &mut Accounts, count: u32) {
+    says_the_line(
+        world,
+        &format!("{count} tournaments were already as they should be."),
+    );
+}
+
+#[then(expr = "the export script says {int} file was removed")]
+fn says_one_removed(world: &mut Accounts, count: u32) {
+    says_the_line(world, &format!("{count} file was removed."));
+}
+
+#[then(expr = "the export script says {int} files were removed")]
+fn says_removed(world: &mut Accounts, count: u32) {
+    says_the_line(world, &format!("{count} files were removed."));
+}
+
+#[then(expr = "the export script says writing a file failed")]
+fn says_writing_failed(world: &mut Accounts) {
+    says(world, "The failure was writing a file.");
+}
+
 #[then(expr = "the export script says the folder is needed")]
 fn says_the_folder_is_needed(world: &mut Accounts) {
     says(world, "The folder is needed");
