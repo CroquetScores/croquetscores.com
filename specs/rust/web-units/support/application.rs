@@ -208,8 +208,8 @@ pub struct Built<R: EventRegistry = ExampleEvents> {
     // is mounted, so that a scenario asks one site as a reader does, and not one made again for
     // each request: what is decided as the site is put together is decided once.
     site: Option<Router>,
-    // What the server's clock reads, and where, which the application is given as its clock. Not
-    // every feature that builds the application sets it.
+    // What the server's clock reads, and where, which the application is given as its clock, unless
+    // it was given the token. Not every feature that builds the application sets it.
     #[allow(dead_code)]
     clock: ScenarioClock,
     // What the site has logged.
@@ -327,7 +327,12 @@ impl<R: EventRegistry> Built<R> {
         mut application: Application<R>,
     ) -> Self {
         let clock = ScenarioClock::default();
-        application.clock = clock.clock();
+        // A site given the token keeps the clock its control sets, over the machine's, as the
+        // TypeScript steps give such a site no clock of their own: a scenario of it sets the time
+        // through the control, and has it put back to the machine's.
+        if application.test_control().is_none() {
+            application.clock = clock.clock();
+        }
         Self {
             database,
             projections,
@@ -352,8 +357,17 @@ impl<R: EventRegistry> Built<R> {
     }
 
     /// The server's clock, to set or move on, whether the site has been served or not.
+    ///
+    /// # Panics
+    ///
+    /// On a site given the token, which does not read it but the clock its control sets (above),
+    /// so that a scenario cannot set a clock the site ignores and pass or fail for that.
     #[allow(dead_code)]
     pub fn clock(&self) -> &ScenarioClock {
+        assert!(
+            self.application.test_control().is_none(),
+            "A site given the token tells the time by its control, which is where it is set."
+        );
         &self.clock
     }
 

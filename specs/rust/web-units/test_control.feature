@@ -45,3 +45,29 @@ Feature: A site over a database the specs made can be controlled by a token
       When the site is started over that database
       Then the site refuses to start
       And the refusal names the token
+
+  Rule: The site can be made to forget what it kept
+
+    A site is started once for many scenarios, since starting one takes longer
+    than most scenarios do, so each scenario begins by having the site forget
+    what the last one left. What the site keeps of the help is not what a
+    scenario leaves, and is a copy of files, so it stays.
+
+    Scenario: What the site kept is forgotten
+      Given a site given the token "open sesame"
+      And the site has kept a failed sign in
+      When the site is told to forget what it kept
+      Then the site has kept no failed sign in
+
+    Scenario: The help the site made searchable is kept
+      Given a site given the token "open sesame"
+      And the site has made the help searchable
+      When the site is told to forget what it kept
+      Then the help is still searchable
+
+    Scenario: The clock is put back by forgetting
+      Given a site given the token "open sesame"
+      And the clock is set to "2031-03-04T05:06:07Z"
+      When the site is told to forget what it kept
+      And the clock is asked for with the token "open sesame"
+      Then the clock reads a time within 5 seconds of now
