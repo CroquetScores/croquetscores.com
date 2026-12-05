@@ -26,6 +26,11 @@ path = "../../../specs/rust/web-units/languages/afrikaans.steps.rs"
 harness = false
 
 [[test]]
+name = "assets"
+path = "../../../specs/rust/web-units/assets.steps.rs"
+harness = false
+
+[[test]]
 name = "asset_names"
 path = "../../../specs/rust/web-units/asset_names.steps.rs"
 harness = false
@@ -168,8 +173,10 @@ async-trait = "0.1"
 # the TypeScript site does with a Fastify hook is a layer over the router here
 # (security_headers.rs). Only the router and its middleware are asked for: the server that
 # listens on a socket, the extractors of forms and queries and the rest come with the items that
-# use them.
-axum = { version = "0.8", default-features = false }
+# use them. Its tokio feature is for the address a connection came in on, which the limit on the
+# site's files counts by (assets.rs), and which is put on a request by the server that will
+# listen for the site.
+axum = { version = "0.8", default-features = false, features = ["tokio"] }
 croquetscores-application = { path = "../application" }
 croquetscores-domain = { path = "../domain" }
 # The reader of Markdown, which the help is written in (help_pages.rs). It hands a page over as
@@ -202,6 +209,9 @@ unicode-normalization = "0.1"
 unicode-properties = { version = "0.1", default-features = false, features = ["general-category"] }
 # SHA-256, which the code in a file's name is made from the file's contents with.
 sha2 = "0.11"
+# What a file the site serves is read from disk with (assets.rs) without holding up the thread
+# that other requests are answered on. The runtime axum stands on, and already in the workspace.
+tokio = { version = "1", features = ["fs"] }
 # The parser a browser's own follows, so that an address a form sends is read as the reader's
 # browser would read it, and an origin for its host as the TypeScript site reads it.
 url = "2"
@@ -219,3 +229,6 @@ regex = "1"
 # What drives a router in process, as `inject` drives Fastify in the TypeScript specs, so that
 # no socket is opened (security_headers.steps.rs).
 tower = { version = "0.5", default-features = false, features = ["util"] }
+# The runtime the steps of assets.feature are run on, since what serves a file reads it with
+# tokio's own reading, which needs one.
+tokio = { version = "1", features = ["rt"] }
