@@ -565,6 +565,14 @@ fn says_whether(world: &mut Accounts, not: String, level: String) {
 
 // Who played ------------------------------------------------------------------------------------
 
+// The text itself, and not what it says read as JSON, so that nothing is missed for being under a
+// name the scenario did not think to look at.
+#[then(expr = "the file {string} does not contain {string}")]
+fn does_not_contain(world: &mut Accounts, name: String, words: String) {
+    let text = text_of(world, &name);
+    assert!(!text.contains(&words), "{name} says {words}: {text}");
+}
+
 // The text itself, since a list of nothing read as JSON is the same however it was written.
 #[then(expr = "the file {string} writes its players as {string}")]
 fn writes_its_players_as(world: &mut Accounts, name: String, written: String) {
