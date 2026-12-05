@@ -9,6 +9,7 @@ use croquetscores_web::languages::czech::CZECH;
 use croquetscores_web::languages::egyptian::EGYPTIAN;
 use croquetscores_web::languages::english::ENGLISH;
 use croquetscores_web::languages::german::GERMAN;
+use croquetscores_web::languages::greek::GREEK;
 
 fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..")
@@ -48,6 +49,7 @@ pub fn tag_of(folder: &str) -> String {
         "czech" => return CZECH.tag.to_owned(),
         "egyptian" => return EGYPTIAN.tag.to_owned(),
         "german" => return GERMAN.tag.to_owned(),
+        "greek" => return GREEK.tag.to_owned(),
         _ => {}
     }
     let converted = [
