@@ -19,6 +19,40 @@ const FILE: &str = "C:\\backups\\one.dump.partial";
 
 static FOLDERS: AtomicU32 = AtomicU32::new(0);
 
+#[cfg(unix)]
+const PROGRAM_NAME: &str = "stands-in-for-pg_dump";
+// Windows runs a file as a batch file by its extension, and has no other way to be told.
+#[cfg(not(unix))]
+const PROGRAM_NAME: &str = "stands-in-for-pg_dump.cmd";
+
+#[cfg(unix)]
+fn program_text(lines: &[&str], code: u8) -> String {
+    let said: String = lines
+        .iter()
+        .map(|line| {
+            format!(
+                "echo \"{}\" >&2\n",
+                line.replace("PGPASSWORD", "$PGPASSWORD")
+            )
+        })
+        .collect();
+    format!("#!/bin/sh\n{said}exit {code}\n")
+}
+
+#[cfg(not(unix))]
+fn program_text(lines: &[&str], code: u8) -> String {
+    let said: String = lines
+        .iter()
+        .map(|line| {
+            format!(
+                "echo {} 1>&2\r\n",
+                line.replace("PGPASSWORD", "%PGPASSWORD%")
+            )
+        })
+        .collect();
+    format!("@echo off\r\n{said}exit /b {code}\r\n")
+}
+
 #[derive(World)]
 struct Dumping {
     address: String,
@@ -82,29 +116,25 @@ impl Dumping {
             .expect_err("Nothing was refused.")
     }
 
-    // A program of the scenario's own, written to a folder of its own, which says what it was
-    // given in its environment and ends as the scenario says. A shell script, so the scenarios
-    // that run one are run where there is a shell, as the scenarios are in CI and under WSL.
-    #[cfg(not(unix))]
-    fn write_program(&mut self, _script: &str) {
-        panic!(
-            "A program of the scenario's own is a shell script, which this computer does not run."
-        );
-    }
-
-    #[cfg(unix)]
-    fn write_program(&mut self, script: &str) {
-        use std::os::unix::fs::PermissionsExt;
+    // A program of the scenario's own, written to a folder of its own, which says `lines` on its
+    // standard error, with PGPASSWORD for what it was given as the password, and ends in `code`.
+    // Written in what the computer runs, a shell script or a batch file, so that the scenarios
+    // that run one are run on Windows as well as in CI and under WSL.
+    fn write_program(&mut self, lines: &[&str], code: u8) {
         let folder = std::env::temp_dir().join(format!(
             "zzz_delete_me_rust_programs_{}_{}",
             std::process::id(),
             FOLDERS.fetch_add(1, Ordering::Relaxed)
         ));
         std::fs::create_dir_all(&folder).expect("a folder for the program");
-        let program = folder.join("stands-in-for-pg_dump");
-        std::fs::write(&program, script).expect("the program");
-        std::fs::set_permissions(&program, std::fs::Permissions::from_mode(0o700))
-            .expect("a program that may be run");
+        let program = folder.join(PROGRAM_NAME);
+        std::fs::write(&program, program_text(lines, code)).expect("the program");
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            std::fs::set_permissions(&program, std::fs::Permissions::from_mode(0o700))
+                .expect("a program that may be run");
+        }
         self.program = Some(program.to_str().expect("a path that is text").to_owned());
         self.folder = Some(folder);
     }
@@ -139,13 +169,17 @@ fn a_program_that_is_not_there(world: &mut Dumping) {
 #[given(expr = "the program to run is one of the scenario's own that fails")]
 fn a_program_that_fails(world: &mut Dumping) {
     world.write_program(
-        "#!/bin/sh\necho \"the scenario's program failed\" >&2\necho \"the password was $PGPASSWORD\" >&2\nexit 3\n",
+        &[
+            "the scenario's program failed",
+            "the password was PGPASSWORD",
+        ],
+        3,
     );
 }
 
 #[given(expr = "the program to run is one of the scenario's own that succeeds")]
 fn a_program_that_succeeds(world: &mut Dumping) {
-    world.write_program("#!/bin/sh\nexit 0\n");
+    world.write_program(&[], 0);
 }
 
 #[given(expr = "pg_dump ends in success")]
