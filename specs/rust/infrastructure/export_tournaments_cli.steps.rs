@@ -52,6 +52,12 @@ mod archiving_tournaments;
 #[path = "../application/support/asking_games.rs"]
 #[allow(dead_code)]
 mod asking_games;
+#[path = "../application/support/changing_team_player_world_ranking_names.rs"]
+#[allow(dead_code)]
+mod changing_team_player_world_ranking_names;
+#[path = "../application/support/changing_world_ranking_names.rs"]
+#[allow(dead_code)]
+mod changing_world_ranking_names;
 #[path = "../application/support/commentaries.rs"]
 #[allow(dead_code)]
 mod commentaries;
@@ -118,6 +124,9 @@ mod tournaments;
 #[path = "../application/support/updating_competitions.rs"]
 #[allow(dead_code)]
 mod updating_competitions;
+#[path = "../application/support/updating_tests.rs"]
+#[allow(dead_code)]
+mod updating_tests;
 
 use std::collections::BTreeMap;
 use std::io::Write as _;
@@ -1611,6 +1620,205 @@ async fn game_of_match_says_the_players_id(
 fn match_has_games(world: &mut Accounts, competition: String, count: usize) {
     let said = match_said(world, "first", &competition);
     assert_eq!(said["games"].as_array().expect("its games").len(), count);
+}
+
+// The teams and the tests -----------------------------------------------------------------------
+
+// The team the file last read calls `name`, where it names one.
+fn team_found(world: &Accounts, name: &str) -> Option<serde_json::Value> {
+    said_of(world, "teams")
+        .as_array()
+        .expect("The teams are not a list.")
+        .iter()
+        .find(|team| team["name"] == name)
+        .cloned()
+}
+
+fn team_said(world: &Accounts, name: &str) -> serde_json::Value {
+    team_found(world, name).unwrap_or_else(|| panic!("The file does not name the team {name}."))
+}
+
+// The player of the team `team` the file calls `name`, where it names one.
+fn team_player_found(world: &Accounts, team: &str, name: &str) -> Option<serde_json::Value> {
+    team_said(world, team)["players"]
+        .as_array()
+        .expect("The team's players are not a list.")
+        .iter()
+        .find(|player| player["name"] == name)
+        .cloned()
+}
+
+fn team_player_said(world: &Accounts, team: &str, name: &str) -> serde_json::Value {
+    team_player_found(world, team, name)
+        .unwrap_or_else(|| panic!("The file does not name {name} of the team {team}."))
+}
+
+// What the tournament keeps the player of the team `team` called `name` by.
+async fn team_player_kept(world: &Accounts, team: &str, name: &str) -> String {
+    let kept = world
+        .team_called(team)
+        .await
+        .unwrap_or_else(|| panic!("The tournament has no team called {team}."));
+    kept.players()
+        .into_iter()
+        .find(|player| player.name().as_str() == name)
+        .unwrap_or_else(|| panic!("The team {team} has no player called {name}."))
+        .id()
+        .to_string()
+}
+
+fn test_said(world: &Accounts, place: &str) -> serde_json::Value {
+    let read = export(world).read.clone().expect("No file has been read.");
+    placed(&read, "tests", place)
+}
+
+fn match_of_test(world: &Accounts, place: &str) -> serde_json::Value {
+    placed(&test_said(world, "first"), "matches", place)
+}
+
+fn first_game_of_test(world: &Accounts) -> serde_json::Value {
+    placed(&match_of_test(world, "first"), "games", "first")
+}
+
+#[then(expr = "the file names the team {string}")]
+fn names_the_team(world: &mut Accounts, name: String) {
+    team_said(world, &name);
+}
+
+#[then(expr = "the file does not name the team {string}")]
+fn does_not_name_the_team(world: &mut Accounts, name: String) {
+    assert_eq!(team_found(world, &name), None);
+}
+
+#[then(expr = "the file says the team {string} is known for short as {string}")]
+fn team_known_for_short(world: &mut Accounts, name: String, short: String) {
+    assert_eq!(team_said(world, &name)["shortName"], short);
+}
+
+#[then(expr = "the file says the team {string} has the player {string}")]
+fn team_has_the_player(world: &mut Accounts, team: String, name: String) {
+    team_player_said(world, &team, &name);
+}
+
+#[then(expr = "the file says the team {string} does not have the player {string}")]
+fn team_does_not_have_the_player(world: &mut Accounts, team: String, name: String) {
+    assert_eq!(team_player_found(world, &team, &name), None);
+}
+
+#[then(expr = "the file says the world rankings know {string} of the team {string} as {string}")]
+fn team_player_known_as(world: &mut Accounts, name: String, team: String, known_as: String) {
+    assert_eq!(
+        team_player_said(world, &team, &name)["worldRankingName"],
+        known_as
+    );
+}
+
+#[then(expr = "the file does not name a player outside a team")]
+fn no_player_outside_a_team(world: &mut Accounts) {
+    let read = export(world).read.as_ref().expect("No file has been read.");
+    assert_eq!(read.get("players"), None);
+}
+
+#[then(
+    expr = "the file says the id of the player {string} of the team {string} is the one the tournament keeps them by"
+)]
+async fn says_the_team_players_id(world: &mut Accounts, name: String, team: String) {
+    let kept = team_player_kept(world, &team, &name).await;
+    assert_eq!(team_player_said(world, &team, &name)["playerId"], kept);
+}
+
+#[then(expr = "the {word} test is between {string} and {string}")]
+fn test_is_between(world: &mut Accounts, place: String, first: String, second: String) {
+    assert_eq!(
+        test_said(world, &place)["teams"],
+        serde_json::json!([first, second])
+    );
+}
+
+#[then(expr = "the first team of the first test is {string}")]
+fn first_team_of_the_test(world: &mut Accounts, name: String) {
+    assert_eq!(test_said(world, "first")["teams"][0], name);
+}
+
+#[then(expr = "the first test says each match is the best of {int}")]
+fn test_is_the_best_of(world: &mut Accounts, best_of: u32) {
+    assert_eq!(test_said(world, "first")["bestOf"], best_of);
+}
+
+#[then(expr = "the {word} match of the first test is between {string} and {string}")]
+fn match_of_test_is_between(world: &mut Accounts, place: String, first: String, second: String) {
+    assert_eq!(between(&match_of_test(world, &place)), [first, second]);
+}
+
+#[then(expr = "the first match of the first test has {int} game(s)")]
+fn match_of_test_has_games(world: &mut Accounts, count: usize) {
+    let games = match_of_test(world, "first")["games"].clone();
+    assert_eq!(games.as_array().expect("its games").len(), count);
+}
+
+#[then(expr = "in the first game of the first match of the first test {string} scored {int}")]
+fn scored_in_test(world: &mut Accounts, name: String, score: u32) {
+    let game = first_game_of_test(world);
+    assert_eq!(said_of_side(&game, &name, "score"), score.to_string());
+}
+
+#[then(expr = "the file says the id of the first test is the one the tournament keeps {string} by")]
+async fn says_the_tests_id(world: &mut Accounts, name: String) {
+    let kept = world.competition_called(&name).await;
+    assert_eq!(
+        test_said(world, "first")["competitionId"],
+        kept.reference.id().to_string()
+    );
+}
+
+#[then(
+    expr = "in the first game of the first match of the first test the id of {string} of the team {string} is the one the tournament keeps them by"
+)]
+async fn test_game_says_the_players_id(world: &mut Accounts, name: String, team: String) {
+    let kept = team_player_kept(world, &team, &name).await;
+    let game = first_game_of_test(world);
+    assert_eq!(said_of_side(&game, &name, "playerId"), kept);
+}
+
+#[then(
+    expr = "the first game of the first match of the first test has the id the competition keeps its last game by"
+)]
+fn test_game_has_the_id(world: &mut Accounts) {
+    assert_eq!(first_game_of_test(world)["gameId"], last_game(world));
+}
+
+#[then(expr = "the first game of the first match of the first test is not withdrawn")]
+fn test_game_not_withdrawn(world: &mut Accounts) {
+    assert_eq!(first_game_of_test(world)["withdrawn"], false);
+}
+
+#[then(expr = "the {word} test is in the group {string}")]
+fn test_in_the_group(world: &mut Accounts, place: String, group: String) {
+    assert_eq!(test_said(world, &place)["group"], group);
+}
+
+#[then(expr = "the {word} test is in no group")]
+fn test_in_no_group(world: &mut Accounts, place: String) {
+    assert!(test_said(world, &place)["group"].is_null());
+}
+
+#[then(expr = "the file has {int} tests")]
+fn has_tests(world: &mut Accounts, count: usize) {
+    let tests = said_of(world, "tests");
+    assert_eq!(
+        tests.as_array().expect("The tests are not a list.").len(),
+        count
+    );
+}
+
+// Not in any of the words the summary of the teams says it in, wherever in the file.
+#[then(expr = "the file does not say how the teams stand")]
+fn does_not_say_how_the_teams_stand(world: &mut Accounts) {
+    let read = export(world).read.as_ref().expect("No file has been read.");
+    let text = read.to_string();
+    for word in ["standing", "ranked", "testsWon", "matchesWon"] {
+        assert!(!text.contains(word), "The file says {word}.");
+    }
 }
 
 #[tokio::main]

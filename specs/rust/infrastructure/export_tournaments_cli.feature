@@ -187,26 +187,30 @@ Feature: Exporting the tournaments of croquet and gateball to a folder of files
   it has so far: it checks what it is told and the folder it is given, says
   where they are wrong, and writes each public tournament of the two websites
   to a file at its address that says what the tournament is, who played in it
-  and what was played. A file does not yet name the teams of a tournament
-  played by teams, their players or its tests. A file is written only where it
-  has changed, under a name of its own until it is whole, and one whose
-  tournament is no longer public is removed, and the run says how many it
-  wrote, left as they were and removed. Two tournaments at one address are not
-  refused. A competition that is archived is left out, as the pages leave it
-  out. The folder is pulled from its remote before anything is written, and
-  what the run changed is committed and pushed after. A failure is emailed to
-  the administrator. A test run writes the files and calls no Git command. A
-  run reads only the tournaments that have changed since the last run exported
-  them, unless it is told `--all`, and says how many are public, how many it
-  will read, how the reading goes and how many it read; a test run keeps no
-  record. The rest of what is said above comes with the rules that ask for it,
-  as the TypeScript site's feature has them. The email's words being escaped,
-  the remote's host left out of it, and a test run told it is one before the
-  folder or failing, are scenarios the TypeScript site's feature does not
-  have, as are a run of every tournament keeping a record and one of another
-  layout being read whole. The change made while the tournaments are read is
-  made once the first has been read, where the TypeScript site's feature makes
-  it before.
+  and what was played. A file of a tournament played by teams says its teams,
+  their players and its tests in place of players and competitions. A file is
+  written only where it has changed, under a name of its own until it is
+  whole, and one whose tournament is no longer public is removed, and the run
+  says how many it wrote, left as they were and removed. Two tournaments at
+  one address are not refused. A competition that is archived is left out, as
+  the pages leave it out. The folder is pulled from its remote before anything
+  is written, and what the run changed is committed and pushed after. A
+  failure is emailed to the administrator. A test run writes the files and
+  calls no Git command. A run reads only the tournaments that have changed
+  since the last run exported them, unless it is told `--all`, and says how
+  many are public, how many it will read, how the reading goes and how many it
+  read; a test run keeps no record. The rest of what is said above comes with
+  the rules that ask for it, as the TypeScript site's feature has them. The
+  email's words being escaped, the remote's host left out of it, and a test
+  run told it is one before the folder or failing, are scenarios the
+  TypeScript site's feature does not have, as are a run of every tournament
+  keeping a record and one of another layout being read whole. The scenarios
+  of a tournament played by teams set it up in the steps the public pages'
+  features use, which name the team and the test looked at and not the
+  tournament; a player of a test's game is named with their team, and a flag
+  is that of a team added flying one. The change made while the tournaments
+  are read is made once the first has been read, where the TypeScript site's
+  feature makes it before.
 
   A scenario's tournament is created on the website its request came to,
   which is "croquetscores.com" where it says no other, and is played in the
@@ -1659,3 +1663,209 @@ Feature: Exporting the tournaments of croquet and gateball to a folder of files
     Scenario: The record is not committed
       When the export script is run with "--folder export"
       Then the folder's last commit does not have the file ".git/export-record.json"
+
+  Rule: A tournament played by teams has its teams and its tests
+
+    Background:
+      Given the tournament is to be played as "Teams"
+      And "organiser@example.com" has created the tournament "Spring Tests"
+      And the team's name is to be "Australia"
+      And the team is to be known for short as "AUS"
+      And "organiser@example.com" has added the team described
+      And "organiser@example.com" has added the player "Pat Player" to the team
+      And "organiser@example.com" has added the player "Pam Partner" to the team
+      And the team's name is to be "England"
+      And the team is to be known for short as "ENG"
+      And "organiser@example.com" has added the team described
+      And "organiser@example.com" has added the player "Kim Keeper" to the team
+      And "organiser@example.com" has added the player "Ken Kicker" to the team
+      And the test's first team is to be "Australia"
+      And the test's second team is to be "England"
+      And the test is to be expected to have 2 matches
+      And "organiser@example.com" has added the test
+      And the competition looked at is "AUS v ENG"
+
+    Scenario: The tournament has a file at its address
+      When the export script is run with "--folder export"
+      Then the folder has the file "2026/ac/spring-tests.json"
+
+    Scenario: The file says the tournament's name
+      When the export script is run with "--folder export"
+      And the file "2026/ac/spring-tests.json" is read
+      Then the file says the tournament's name is "Spring Tests"
+
+    Scenario: A team is named
+      When the export script is run with "--folder export"
+      And the file "2026/ac/spring-tests.json" is read
+      Then the file names the team "Australia"
+
+    Scenario: A team says its short name
+      When the export script is run with "--folder export"
+      And the file "2026/ac/spring-tests.json" is read
+      Then the file says the team "Australia" is known for short as "AUS"
+
+    Scenario: A team's players are named
+      When the export script is run with "--folder export"
+      And the file "2026/ac/spring-tests.json" is read
+      Then the file says the team "Australia" has the player "Pat Player"
+
+    Scenario: A team's player says what the world rankings know them by
+      Given the team looked at is "Australia"
+      And the world ranking name is to be "Patrick Rankings"
+      And "organiser@example.com" has changed the world ranking name of the team's player "Pat Player"
+      When the export script is run with "--folder export"
+      And the file "2026/ac/spring-tests.json" is read
+      Then the file says the world rankings know "Pat Player" of the team "Australia" as "Patrick Rankings"
+
+    Scenario: A team's player the world rankings were told nothing of is known by their name
+      When the export script is run with "--folder export"
+      And the file "2026/ac/spring-tests.json" is read
+      Then the file says the world rankings know "Pat Player" of the team "Australia" as "Pat Player"
+
+    Scenario: A player is under their own team and no other
+      When the export script is run with "--folder export"
+      And the file "2026/ac/spring-tests.json" is read
+      Then the file says the team "England" does not have the player "Pat Player"
+
+    Scenario: The tournament has no players of its own
+      When the export script is run with "--folder export"
+      And the file "2026/ac/spring-tests.json" is read
+      Then the file does not name a player outside a team
+
+    Scenario: A team that is archived is left out
+      Given "organiser@example.com" has archived the competition "AUS v ENG"
+      And "organiser@example.com" has archived the team "England"
+      When the export script is run with "--folder export"
+      And the file "2026/ac/spring-tests.json" is read
+      Then the file does not name the team "England"
+
+    Scenario: A player of a team who is archived is left out
+      Given the team looked at is "England"
+      And "organiser@example.com" has archived the team's player "Ken Kicker"
+      When the export script is run with "--folder export"
+      And the file "2026/ac/spring-tests.json" is read
+      Then the file says the team "England" does not have the player "Ken Kicker"
+
+    Scenario: A test says which teams met
+      When the export script is run with "--folder export"
+      And the file "2026/ac/spring-tests.json" is read
+      Then the first test is between "Australia" and "England"
+
+    Scenario: A test names the first team first
+      When the export script is run with "--folder export"
+      And the file "2026/ac/spring-tests.json" is read
+      Then the first team of the first test is "Australia"
+
+    Scenario: A test says what each match is the best of
+      Given the update makes the competition the best of 3
+      And "organiser@example.com" has updated the test "AUS v ENG"
+      When the export script is run with "--folder export"
+      And the file "2026/ac/spring-tests.json" is read
+      Then the first test says each match is the best of 3
+
+    Scenario: A match says who played, the first team's player first
+      Given "Kim Keeper" has beaten "Pat Player" 26 to 17 in the competition
+      When the export script is run with "--folder export"
+      And the file "2026/ac/spring-tests.json" is read
+      Then the first match of the first test is between "Pat Player" and "Kim Keeper"
+
+    Scenario: A match has its game
+      Given "Kim Keeper" has beaten "Pat Player" 26 to 17 in the competition
+      When the export script is run with "--folder export"
+      And the file "2026/ac/spring-tests.json" is read
+      Then the first match of the first test has 1 game
+
+    Scenario: A game says what the first team's player scored
+      Given "Kim Keeper" has beaten "Pat Player" 26 to 17 in the competition
+      When the export script is run with "--folder export"
+      And the file "2026/ac/spring-tests.json" is read
+      Then in the first game of the first match of the first test "Pat Player" scored 17
+
+    Scenario: A game says what the second team's player scored
+      Given "Kim Keeper" has beaten "Pat Player" 26 to 17 in the competition
+      When the export script is run with "--folder export"
+      And the file "2026/ac/spring-tests.json" is read
+      Then in the first game of the first match of the first test "Kim Keeper" scored 26
+
+    Scenario: The matches are in the order they began
+      Given "Ken Kicker" has beaten "Pam Partner" 26 to 17 in the competition
+      And "Pat Player" has beaten "Kim Keeper" 26 to 17 in the competition
+      When the export script is run with "--folder export"
+      And the file "2026/ac/spring-tests.json" is read
+      Then the first match of the first test is between "Pam Partner" and "Ken Kicker"
+      And the second match of the first test is between "Pat Player" and "Kim Keeper"
+
+    Scenario: A test says which it is
+      When the export script is run with "--folder export"
+      And the file "2026/ac/spring-tests.json" is read
+      Then the file says the id of the first test is the one the tournament keeps "AUS v ENG" by
+
+    Scenario: A team's player says which they are
+      When the export script is run with "--folder export"
+      And the file "2026/ac/spring-tests.json" is read
+      Then the file says the id of the player "Pat Player" of the team "Australia" is the one the tournament keeps them by
+
+    Scenario: A game of a test says which player played
+      Given "Kim Keeper" has beaten "Pat Player" 26 to 17 in the competition
+      When the export script is run with "--folder export"
+      And the file "2026/ac/spring-tests.json" is read
+      Then in the first game of the first match of the first test the id of "Kim Keeper" of the team "England" is the one the tournament keeps them by
+
+    Scenario: A game of a test says which it is
+      Given "Kim Keeper" has beaten "Pat Player" 26 to 17 in the competition
+      When the export script is run with "--folder export"
+      And the file "2026/ac/spring-tests.json" is read
+      Then the first game of the first match of the first test has the id the competition keeps its last game by
+
+    Scenario: A game of a test is not said to be withdrawn
+      Given "Kim Keeper" has beaten "Pat Player" 26 to 17 in the competition
+      When the export script is run with "--folder export"
+      And the file "2026/ac/spring-tests.json" is read
+      Then the first game of the first match of the first test is not withdrawn
+
+    Scenario: A test in a group says which
+      Given the test's first team is to be "England"
+      And the test's second team is to be "Australia"
+      And the test is to be in the group "Block A"
+      And "organiser@example.com" has added the test
+      When the export script is run with "--folder export"
+      And the file "2026/ac/spring-tests.json" is read
+      Then the second test is in the group "Block A"
+
+    Scenario: A test in no group says nothing of one
+      When the export script is run with "--folder export"
+      And the file "2026/ac/spring-tests.json" is read
+      Then the first test is in no group
+
+    Scenario: A test that is archived is left out
+      Given "organiser@example.com" has archived the competition "AUS v ENG"
+      When the export script is run with "--folder export"
+      And the file "2026/ac/spring-tests.json" is read
+      Then the file has 0 tests
+
+    Scenario: How the teams stand is not in the file
+      Given "Kim Keeper" has beaten "Pat Player" 26 to 17 in the competition
+      When the export script is run with "--folder export"
+      And the file "2026/ac/spring-tests.json" is read
+      Then the file does not say how the teams stand
+
+    Scenario: No flag is in the file
+      Given the team's name is to be "Wales"
+      And the team is to be known for short as "WAL"
+      And the team is to fly the flag "au"
+      And "organiser@example.com" has added the team described
+      When the export script is run with "--folder export"
+      Then the file "2026/ac/spring-tests.json" does not contain "au.svg"
+
+    Scenario: No email address is in the file
+      When the export script is run with "--folder export"
+      Then the file "2026/ac/spring-tests.json" does not contain "organiser@example.com"
+
+    Scenario: It counts it with the tournament the feature began with
+      When the export script is run with "--folder export"
+      Then the export script says 2 tournaments were written
+
+    Scenario: An archived tournament played by teams is not exported
+      Given "organiser@example.com" has archived the tournament "Spring Tests"
+      When the export script is run with "--folder export"
+      Then the folder does not have the file "2026/ac/spring-tests.json"

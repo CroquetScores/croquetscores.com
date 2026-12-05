@@ -9,9 +9,9 @@
 //! written, and what the run changed is committed and pushed after. A failure is emailed to the
 //! administrator. `--test` writes the files and calls no Git command. Only a tournament that has
 //! changed since the last run is read, as a record kept in the folder's own Git directory tells,
-//! unless `--all` says every one is. Each of the following is still to come, with the rule of the
-//! feature that asks for it: the teams of a tournament played by teams and its tests; and refusing
-//! two tournaments at one address.
+//! unless `--all` says every one is. A tournament played by teams has its teams and its tests in
+//! place of players and competitions. Refusing two tournaments at one address is not done, since
+//! the feature has no rule that asks for it.
 
 use std::collections::{BTreeMap, HashMap};
 use std::path::{Path, PathBuf};
@@ -22,11 +22,13 @@ use croquetscores_application::mediator::Mediator;
 use croquetscores_application::operations::tournaments::public_block_of_tournament::PublicBlockOfTournament;
 use croquetscores_application::operations::tournaments::public_knockout_of_tournament::PublicKnockoutOfTournament;
 use croquetscores_application::operations::tournaments::public_players_of_tournament::{
-    PlayerOfPlayers, PublicPlayersOfTournament,
+    PlayerOfPlayers, PublicPlayersOfTournament, TeamOfPlayers,
 };
 use croquetscores_application::operations::tournaments::public_swiss_of_tournament::{
     PlayerInGame, PublicSwissOfTournament,
 };
+use croquetscores_application::operations::tournaments::public_team_summary_of_tournament::PublicTeamSummaryOfTournament;
+use croquetscores_application::operations::tournaments::public_test_of_tournament::PublicTestOfTournament;
 use croquetscores_application::operations::tournaments::tournament_fingerprints::TournamentFingerprints;
 use croquetscores_application::operations::tournaments::tournament_for_readers::CompetitionOfTournament;
 use croquetscores_application::operations::tournaments::tournament_years::TournamentYears;
@@ -260,6 +262,89 @@ fn matches_said(games: Vec<PlayedGame>) -> Said {
     Said::List(said.collect())
 }
 
+// The last part of a competition's address, which is what its page is asked for by.
+fn slug_of(competition: &CompetitionOfTournament) -> String {
+    let found_at = competition.address.as_str();
+    found_at
+        .rsplit_once('/')
+        .map_or(found_at, |(_, last)| last)
+        .to_owned()
+}
+
+// A team as a file says it: its name, its short name, which the summary of the teams knows and the
+// list of players does not, and its players, who have no handicap to say, since a team's player is
+// not given one.
+fn team_of(team: &TeamOfPlayers, short_name: Option<&str>) -> Said {
+    let players = team.players.iter().map(|player| {
+        Said::Thing(vec![
+            ("playerId", Said::text(&player.player_id)),
+            ("name", Said::text(&player.name)),
+            ("worldRankingName", Said::text(&player.world_ranking_name)),
+        ])
+    });
+    Said::Thing(vec![
+        ("name", Said::text(&team.name)),
+        ("shortName", Said::text_or_nothing(short_name)),
+        ("players", Said::List(players.collect())),
+    ])
+}
+
+// A test as a file says it: the two teams that met, the first team's first, the group it is in,
+// what each match is the best of, and each match, the first team's player first, with its games.
+// How the teams stand is left out, being worked out from the tests by whoever reads them.
+async fn test_of(
+    world: &dyn ExportWorld,
+    website: &str,
+    address: &str,
+    competition: &CompetitionOfTournament,
+) -> Result<Said, Failure> {
+    let asked = PublicTestOfTournament {
+        website: website.to_owned(),
+        address: address.to_owned(),
+        slug: slug_of(competition),
+    };
+    let read = world.mediator().query(asked).await?;
+    let matches = read.matches.iter().map(|played| {
+        let side = |at: usize, score: &str| SideOfGame {
+            player_id: played.player_ids[at].clone(),
+            name: played.sides[at].clone(),
+            score: score.to_owned(),
+        };
+        let games: Vec<PlayedGame> = played
+            .games
+            .iter()
+            .map(|game| PlayedGame {
+                id: game.id.clone(),
+                sides: [side(0, &game.scores[0]), side(1, &game.scores[1])],
+                drawn: game.winner.is_none(),
+                // A test's game cannot be withdrawn either.
+                withdrawn: false,
+            })
+            .collect();
+        let who = (0..2).map(|at| {
+            Said::Thing(vec![
+                ("playerId", Said::text(&played.player_ids[at])),
+                ("name", Said::text(&played.sides[at])),
+            ])
+        });
+        Said::Thing(vec![
+            ("players", Said::List(who.collect())),
+            ("games", games_said(&games)),
+        ])
+    });
+    let teams = read.test.teams.iter().map(|team| Said::text(&team.name));
+    Ok(Said::Thing(vec![
+        ("competitionId", Said::text(&competition.id)),
+        ("teams", Said::List(teams.collect())),
+        (
+            "group",
+            Said::text_or_nothing(competition.group.as_ref().map(|group| group.name.as_str())),
+        ),
+        ("bestOf", Said::Number(read.test.best_of)),
+        ("matches", Said::List(matches.collect())),
+    ]))
+}
+
 // Whether a competition was refused as being of another kind than the one asked for, which is how
 // its kind is found: the tournament's list of them does not say it.
 fn is_not_of_kind(failure: &Failure, code: &str) -> bool {
@@ -277,11 +362,7 @@ async fn competition_of(
     address: &str,
     competition: &CompetitionOfTournament,
 ) -> Result<Said, Failure> {
-    let found_at = competition.address.as_str();
-    let slug = found_at
-        .rsplit_once('/')
-        .map_or(found_at, |(_, last)| last)
-        .to_owned();
+    let slug = slug_of(competition);
     let mut said = vec![
         ("competitionId", Said::text(&competition.id)),
         ("name", Said::text(&competition.name)),
@@ -404,7 +485,34 @@ async fn file_of(
         ("national", Said::Flag(listed.national)),
         ("international", Said::Flag(listed.international)),
     ];
-    if !read.played_by_teams {
+    if read.played_by_teams {
+        let asked = PublicTeamSummaryOfTournament {
+            website: website.to_owned(),
+            address: listed.address.clone(),
+        };
+        let summary = world.mediator().query(asked).await?;
+        let short_name_of = |name: &str| {
+            summary
+                .teams
+                .iter()
+                .find(|each| each.name == name)
+                .map(|each| each.short_name.as_str())
+        };
+        said.push((
+            "teams",
+            Said::List(
+                read.teams
+                    .iter()
+                    .map(|team| team_of(team, short_name_of(&team.name)))
+                    .collect(),
+            ),
+        ));
+        let mut tests = Vec::new();
+        for competition in &read.tournament.competitions {
+            tests.push(test_of(world, website, &listed.address, competition).await?);
+        }
+        said.push(("tests", Said::List(tests)));
+    } else {
         said.push((
             "players",
             Said::List(read.players.iter().map(player_of).collect()),
