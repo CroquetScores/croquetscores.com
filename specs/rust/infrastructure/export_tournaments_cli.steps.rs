@@ -34,6 +34,9 @@ mod adding_teams;
 #[path = "../application/support/adding_tests.rs"]
 #[allow(dead_code)]
 mod adding_tests;
+#[path = "../application/support/archiving_competitions.rs"]
+#[allow(dead_code)]
+mod archiving_competitions;
 #[path = "../application/support/archiving_players.rs"]
 #[allow(dead_code)]
 mod archiving_players;
@@ -1296,6 +1299,17 @@ fn competition_said(world: &Accounts, name: &str) -> serde_json::Value {
         .find(|competition| competition["name"] == name)
         .cloned()
         .unwrap_or_else(|| panic!("The file does not name the competition {name}."))
+}
+
+#[then(expr = "the file does not name the competition {string}")]
+fn does_not_name_the_competition(world: &mut Accounts, name: String) {
+    let competitions = said_of(world, "competitions");
+    let names = competitions
+        .as_array()
+        .expect("The competitions are not a list.")
+        .iter()
+        .any(|competition| competition["name"] == name);
+    assert!(!names, "The file names {name}: {competitions}");
 }
 
 // The one of `things` under `of` that `place` says, as "first".
