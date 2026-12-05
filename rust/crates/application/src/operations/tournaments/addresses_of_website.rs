@@ -1,0 +1,49 @@
+//! Where each tournament of a website is found, for the sitemap to list
+//! (`addresses_of_website.feature`).
+
+use std::sync::Arc;
+
+use async_trait::async_trait;
+use croquetscores_domain::tournaments::value_objects::website::{Website, WebsiteError};
+
+use crate::failure::Failure;
+use crate::operations::tournaments::tournaments_of_website::TournamentsByWebsite;
+use crate::query::Query;
+use crate::query_handler::QueryHandler;
+
+/// Where each tournament of the website being read is found, as `2026/ac/spring-open`: the
+/// address it has now, once each, none archived, since a reader is not sent to one. For anybody,
+/// so it names nobody.
+#[derive(Debug)]
+pub struct AddressesOfWebsite {
+    /// The website being read, by its host.
+    pub website: String,
+}
+
+impl Query for AddressesOfWebsite {
+    type Answer = Vec<String>;
+}
+
+/// What asking for the addresses of a website's tournaments is done by, as the read model keeps
+/// them.
+pub struct AddressesOfWebsiteHandler {
+    by_website: Arc<dyn TournamentsByWebsite>,
+}
+
+impl AddressesOfWebsiteHandler {
+    /// Asking `by_website` for the addresses.
+    #[must_use]
+    pub fn new(by_website: Arc<dyn TournamentsByWebsite>) -> Self {
+        Self { by_website }
+    }
+}
+
+#[async_trait]
+impl QueryHandler for AddressesOfWebsiteHandler {
+    type Query = AddressesOfWebsite;
+
+    async fn handle(&self, query: &AddressesOfWebsite) -> Result<Vec<String>, Failure> {
+        let website = Website::from(&query.website).map_err(WebsiteError::code)?;
+        self.by_website.addresses_of(website).await
+    }
+}

@@ -120,6 +120,15 @@ pub trait TournamentsByWebsite: Send + Sync + 'static {
         addresses: &[String],
     ) -> Result<Vec<TournamentOfWebsite>, Failure>;
 
+    /// Where each tournament of `website`, none archived, is found now, each written as
+    /// `2026/ac/spring-open`, in the order of the addresses. Only the address a tournament has now,
+    /// so each tournament is answered once.
+    ///
+    /// # Errors
+    ///
+    /// The store's own failure.
+    async fn addresses_of(&self, website: Website) -> Result<Vec<String>, Failure>;
+
     /// The years `website` has a tournament starting in, of `sport` where one is given, the newest
     /// first, each once.
     ///
