@@ -1,8 +1,33 @@
-//! Where a reader is sent back to once they have chosen a theme. The public pages have no
-//! JavaScript, so the choice is made by posting a form, and the form says which page it was
-//! posted from.
+//! Which theme a reader has asked for, and where they are sent back to once they have chosen
+//! one. The public pages have no JavaScript, so the choice is made by posting a form, and the
+//! form says which page it was posted from.
 
 use url::Url;
+
+/// A theme a reader can ask for. System leaves it to what the reader's machine prefers, which
+/// is also what a reader who has asked for nothing has.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum Theme {
+    Light,
+    Dark,
+    #[default]
+    System,
+}
+
+/// Every theme, in the order they are offered.
+pub const THEMES: [Theme; 3] = [Theme::Light, Theme::Dark, Theme::System];
+
+impl Theme {
+    /// What the theme is called where it is written down: in a form, in a cookie, and on a page.
+    #[must_use]
+    pub const fn name(self) -> &'static str {
+        match self {
+            Self::Light => "light",
+            Self::Dark => "dark",
+            Self::System => "system",
+        }
+    }
+}
 
 /// An origin that belongs to nobody, for a return to be resolved against.
 const NOWHERE: &str = "http://return.invalid";
