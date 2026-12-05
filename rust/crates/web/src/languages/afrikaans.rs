@@ -498,6 +498,7 @@ const WRITTEN: &[(&str, &str)] = &[
     ("tournamentList.filter.from", "Van"),
     ("tournamentList.filter.to", "Tot"),
     ("tournamentsInDays.heading", "Toernooie van {from} tot {to}"),
+    ("tournamentsInDays.headingFrom", "Toernooie vanaf {from}"),
     ("tournamentsInDays.headingAll", "Toernooie"),
     ("tournamentsInDays.none", "Geen toernooie begin op hierdie dae nie."),
     ("tournamentsInDays.previous", "Vorige"),

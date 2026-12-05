@@ -4,6 +4,7 @@
 //! readers use that the help does not are kept beside them, in `help_synonyms`.
 
 pub mod afrikaans;
+pub mod egyptian;
 pub mod english;
 pub mod help_synonyms;
 pub mod written_in_english_only;
