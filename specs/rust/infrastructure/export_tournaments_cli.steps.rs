@@ -1,0 +1,410 @@
+// The steps of export_tournaments_cli.feature: the export script, run as its own function over a
+// folder of the scenario's own, which is a Git repository with a remote that is a repository on
+// the same machine. Git is the computer's own, run for real, since what the script asks of it is
+// what the scenarios are about; the screen is the scenario's, so that what was said is read. The
+// tournaments are the application's over Postgres, stood up by
+// infrastructure/support/postgres_accounts.rs behind the application's steps in
+// application/support/, as the features of the public pages have them, since the script reads
+// what those pages read. Not a harness of cargo's: cucumber reads the feature and calls them, and
+// there are no tests besides (AI.md section 1).
+#[path = "../application/support/accounts.rs"]
+#[allow(dead_code)]
+mod accounts;
+#[path = "../application/support/adding_blocks.rs"]
+#[allow(dead_code)]
+mod adding_blocks;
+#[path = "../application/support/adding_competitions.rs"]
+#[allow(dead_code)]
+mod adding_competitions;
+#[path = "../application/support/adding_knockouts.rs"]
+#[allow(dead_code)]
+mod adding_knockouts;
+#[path = "../application/support/adding_players.rs"]
+#[allow(dead_code)]
+mod adding_players;
+#[path = "../application/support/adding_swisses.rs"]
+#[allow(dead_code)]
+mod adding_swisses;
+#[path = "../application/support/adding_team_players.rs"]
+#[allow(dead_code)]
+mod adding_team_players;
+#[path = "../application/support/adding_teams.rs"]
+#[allow(dead_code)]
+mod adding_teams;
+#[path = "../application/support/adding_tests.rs"]
+#[allow(dead_code)]
+mod adding_tests;
+#[path = "../application/support/archiving_team_players.rs"]
+#[allow(dead_code)]
+mod archiving_team_players;
+#[path = "../application/support/archiving_teams.rs"]
+#[allow(dead_code)]
+mod archiving_teams;
+#[path = "../application/support/archiving_tournaments.rs"]
+#[allow(dead_code)]
+mod archiving_tournaments;
+#[path = "../application/support/asking_games.rs"]
+#[allow(dead_code)]
+mod asking_games;
+#[path = "../application/support/commentaries.rs"]
+#[allow(dead_code)]
+mod commentaries;
+#[path = "../application/support/confirming.rs"]
+#[allow(dead_code)]
+mod confirming;
+#[path = "support/database.rs"]
+#[allow(dead_code)]
+mod database;
+#[path = "../application/support/identifying_api_keys.rs"]
+#[allow(dead_code)]
+mod identifying_api_keys;
+#[path = "support/kept_accounts.rs"]
+#[allow(dead_code)]
+mod kept_accounts;
+#[path = "../application/support/making_api_keys.rs"]
+#[allow(dead_code)]
+mod making_api_keys;
+#[path = "../application/support/manager_notes.rs"]
+#[allow(dead_code)]
+mod manager_notes;
+#[path = "support/old_site.rs"]
+#[allow(dead_code)]
+mod old_site;
+#[path = "../application/support/opaque.rs"]
+#[allow(dead_code)]
+mod opaque;
+#[path = "support/postgres_accounts.rs"]
+#[allow(dead_code)]
+mod postgres_accounts;
+#[path = "../application/support/reading_public_block.rs"]
+#[allow(dead_code)]
+mod reading_public_block;
+#[path = "../application/support/reading_tournament_pages.rs"]
+#[allow(dead_code)]
+mod reading_tournament_pages;
+#[path = "../application/support/registering.rs"]
+#[allow(dead_code)]
+mod registering;
+#[path = "../application/support/resetting.rs"]
+#[allow(dead_code)]
+mod resetting;
+#[path = "../application/support/sending_again.rs"]
+#[allow(dead_code)]
+mod sending_again;
+#[path = "../application/support/signing_in.rs"]
+#[allow(dead_code)]
+mod signing_in;
+#[path = "../application/support/signing_in_with_google.rs"]
+#[allow(dead_code)]
+mod signing_in_with_google;
+#[path = "../application/support/team_player_requests.rs"]
+#[allow(dead_code)]
+mod team_player_requests;
+#[path = "../application/support/team_requests.rs"]
+#[allow(dead_code)]
+mod team_requests;
+#[path = "../application/support/tournaments.rs"]
+#[allow(dead_code)]
+mod tournaments;
+
+use std::io::Write as _;
+use std::path::{Path, PathBuf};
+use std::process::{Command, Stdio};
+use std::sync::Mutex;
+use std::sync::atomic::{AtomicU32, Ordering};
+
+use accounts::Accounts;
+use async_trait::async_trait;
+use croquetscores_infrastructure::export_tournaments_cli::{
+    ExportSettings, ExportWorld, GitEnded, run_export_tournaments,
+};
+use croquetscores_infrastructure::maintenance::Exit;
+use cucumber::{World, given, then, when};
+
+// The folders the scenarios of this run have made, counted so that no two have one name.
+static FOLDERS: AtomicU32 = AtomicU32::new(0);
+
+// Git run in `folder`, as the script's world runs it and as the scenario sets its folder up.
+fn run_git(folder: &Path, args: &[&str], input: Option<&str>) -> std::io::Result<GitEnded> {
+    let mut child = Command::new("git")
+        .args(args)
+        .current_dir(folder)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()?;
+    // Written beside the reading of what Git says, since Git may say more than a pipe holds
+    // before it has read what it was given, and each would wait on the other.
+    let input = input.unwrap_or_default().to_owned();
+    let writing = child.stdin.take().map(|mut stdin| {
+        std::thread::spawn(move || {
+            // Git may end before it has read what it was given, which is not a failure of ours:
+            // its own exit says how it went.
+            let _ = stdin.write_all(input.as_bytes());
+        })
+    });
+    let ended = child.wait_with_output()?;
+    if let Some(writing) = writing {
+        let _ = writing.join();
+    }
+    Ok(GitEnded {
+        code: ended.status.code().unwrap_or(1),
+        said: String::from_utf8_lossy(&ended.stdout).into_owned(),
+        complaint: String::from_utf8_lossy(&ended.stderr).into_owned(),
+    })
+}
+
+// Git as the scenario sets it up, which has to work.
+fn git(folder: &Path, args: &[&str]) -> String {
+    let ended = run_git(folder, args, None).expect("Git could not be run.");
+    assert_eq!(ended.code, 0, "git {args:?} failed: {}", ended.complaint);
+    ended.said
+}
+
+// The world the script is given: the computer's Git, and the scenario's screen.
+#[derive(Default)]
+struct Script {
+    said: Mutex<Vec<String>>,
+}
+
+#[async_trait]
+impl ExportWorld for Script {
+    async fn git(
+        &self,
+        folder: &Path,
+        args: &[&str],
+        input: Option<&str>,
+    ) -> std::io::Result<GitEnded> {
+        run_git(folder, args, input)
+    }
+
+    fn say(&self, line: &str) {
+        self.said
+            .lock()
+            .expect("what was said")
+            .push(line.to_owned());
+    }
+}
+
+// What a scenario keeps of the script and its run, behind the application's world.
+struct Export {
+    // The folder made for the scenario, which holds the folder for the export, called "export",
+    // and its remote beside it.
+    root: PathBuf,
+    // Who would be told of a failure, kept for the rule that asks whether they were.
+    administrator_email_address: String,
+    script: Script,
+    exit: Option<Exit>,
+}
+
+// The folder made for the scenario is its own and goes with it, whether it passed or not.
+impl Drop for Export {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.root);
+    }
+}
+
+impl Export {
+    fn folder(&self) -> PathBuf {
+        self.root.join("export")
+    }
+
+    fn remote(&self) -> PathBuf {
+        self.root.join("remote.git")
+    }
+
+    fn said(&self) -> String {
+        self.script.said.lock().expect("what was said").join("\n")
+    }
+
+    // Every file the folder holds, by its name from the folder, leaving out what Git keeps of its
+    // own. Nothing where the folder is not there.
+    fn files(&self) -> Vec<String> {
+        fn held(folder: &Path, from: &Path, files: &mut Vec<String>) {
+            let Ok(entries) = std::fs::read_dir(folder) else {
+                return;
+            };
+            for entry in entries {
+                let path = entry.expect("a file of the folder").path();
+                if path.is_dir() {
+                    if path.file_name().is_some_and(|name| name != ".git") {
+                        held(&path, from, files);
+                    }
+                } else {
+                    let name = path.strip_prefix(from).expect("under the folder");
+                    files.push(name.to_string_lossy().into_owned());
+                }
+            }
+        }
+        let mut files = Vec::new();
+        held(&self.folder(), &self.folder(), &mut files);
+        files.sort();
+        files
+    }
+}
+
+fn export(world: &Accounts) -> &Export {
+    world.script.get::<Export>()
+}
+
+fn export_mut(world: &mut Accounts) -> &mut Export {
+    world.script.get_mut::<Export>()
+}
+
+// The folder and what it is told ----------------------------------------------------------------
+
+#[given(expr = "a folder for the export that is a Git repository, there and empty")]
+fn a_folder_for_the_export(world: &mut Accounts) {
+    let root = std::env::temp_dir().join(format!(
+        "zzz_delete_me_rust_export_{}_{}",
+        std::process::id(),
+        FOLDERS.fetch_add(1, Ordering::Relaxed)
+    ));
+    // One of the name left by a run that was stopped would already have a remote.
+    let _ = std::fs::remove_dir_all(&root);
+    let made = Export {
+        root,
+        administrator_email_address: String::new(),
+        script: Script::default(),
+        exit: None,
+    };
+    std::fs::create_dir_all(made.remote()).expect("the remote's folder");
+    std::fs::create_dir_all(made.folder()).expect("the folder");
+    git(&made.remote(), &["init", "--bare", "-q", "-b", "main"]);
+    let folder = made.folder();
+    git(&folder, &["init", "-q", "-b", "main"]);
+    // Its own, so that what the computer's settings say does not decide a scenario: who made a
+    // commit, how lines end, and whether it is signed.
+    git(&folder, &["config", "user.name", "Exporter"]);
+    git(&folder, &["config", "user.email", "exporter@example.com"]);
+    git(&folder, &["config", "core.autocrlf", "false"]);
+    git(&folder, &["config", "commit.gpgsign", "false"]);
+    world.script.put(made);
+}
+
+#[given(expr = "the folder has a remote of its own")]
+fn the_folder_has_a_remote(world: &mut Accounts) {
+    let made = export(world);
+    let remote = made.remote();
+    let remote = remote.to_str().expect("a path that can be written");
+    git(&made.folder(), &["remote", "add", "origin", remote]);
+}
+
+#[given(expr = "the administrator is {string}")]
+fn the_administrator_is(world: &mut Accounts, address: String) {
+    export_mut(world).administrator_email_address = address;
+}
+
+#[given(expr = "the folder for the export is not there")]
+fn the_folder_is_not_there(world: &mut Accounts) {
+    std::fs::remove_dir_all(export(world).folder()).expect("the folder removed");
+}
+
+#[given(expr = "the folder for the export is not a Git repository")]
+fn the_folder_is_not_a_repository(world: &mut Accounts) {
+    std::fs::remove_dir_all(export(world).folder().join(".git"))
+        .expect("its Git directory removed");
+}
+
+#[given(expr = "the folder has no remote")]
+fn the_folder_has_no_remote(world: &mut Accounts) {
+    git(&export(world).folder(), &["remote", "remove", "origin"]);
+}
+
+// The run ---------------------------------------------------------------------------------------
+
+// Told what the command line would give it, each word an argument, from the folder made for the
+// scenario, so that "export" names the folder for the export.
+#[when(expr = "the export script is run with {string}")]
+async fn the_script_is_run(world: &mut Accounts, arguments: String) {
+    let args: Vec<String> = arguments.split_whitespace().map(str::to_owned).collect();
+    let made = export_mut(world);
+    let settings = ExportSettings {
+        working_folder: made.root.clone(),
+    };
+    let exit = run_export_tournaments(&args, &settings, &made.script).await;
+    made.exit = Some(exit);
+}
+
+// How it ended and what it said -----------------------------------------------------------------
+
+fn exit(world: &Accounts) -> Exit {
+    export(world).exit.expect("The script has not been run.")
+}
+
+#[then(expr = "the export script exits with failure")]
+fn exits_with_failure(world: &mut Accounts) {
+    assert_eq!(exit(world), Exit::Failure, "{}", export(world).said());
+}
+
+fn says(world: &Accounts, words: &str) {
+    let said = export(world).said();
+    assert!(said.contains(words), "It said: {said}");
+}
+
+#[then(expr = "the export script says the folder is needed")]
+fn says_the_folder_is_needed(world: &mut Accounts) {
+    says(world, "The folder is needed");
+}
+
+#[then(expr = "the export script says the folder is not a Git repository")]
+fn says_not_a_repository(world: &mut Accounts) {
+    says(world, "the folder is not a Git repository");
+}
+
+#[then(expr = "the export script says the folder has no remote")]
+fn says_no_remote(world: &mut Accounts) {
+    says(world, "the folder has no remote");
+}
+
+// What the folder holds -------------------------------------------------------------------------
+
+#[then(expr = "the folder has no files in it")]
+fn the_folder_has_no_files(world: &mut Accounts) {
+    assert_eq!(export(world).files(), Vec::<String>::new());
+}
+
+#[then(expr = "the folder is still not there")]
+fn the_folder_is_still_not_there(world: &mut Accounts) {
+    assert!(!export(world).folder().exists());
+}
+
+#[then(expr = "the folder has no commits")]
+fn the_folder_has_no_commits(world: &mut Accounts) {
+    let commits = git(&export(world).folder(), &["rev-list", "--count", "--all"]);
+    assert_eq!(commits.trim(), "0");
+}
+
+#[tokio::main]
+async fn main() {
+    // Run to the end and say what happened, and fail when a step has no definition, since a
+    // scenario that quietly did nothing would read as one that passed. Four at a time, each in its
+    // own database, as making and dropping them is mostly waiting on the disk. A database is
+    // dropped once its scenario is over, whether it passed or not.
+    let writer = Accounts::cucumber()
+        .fail_on_skipped()
+        .max_concurrent_scenarios(4)
+        .after(|_, _, _, _, world| {
+            Box::pin(async move {
+                if let Some(database) = world.and_then(|world| {
+                    world
+                        .behind
+                        .0
+                        .as_ref()?
+                        .downcast_ref::<std::sync::Arc<postgres_accounts::PostgresAccounts>>()
+                        .map(|postgres| postgres.database())
+                }) {
+                    database.discard().await;
+                }
+            })
+        })
+        .run(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../../specs/rust/infrastructure/export_tournaments_cli.feature"
+        ))
+        .await;
+    database::finish().await;
+    if cucumber::writer::Stats::execution_has_failed(&writer) {
+        std::process::exit(1);
+    }
+}

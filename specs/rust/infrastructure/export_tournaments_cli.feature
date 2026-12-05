@@ -1,0 +1,286 @@
+@postgres
+Feature: Exporting the tournaments of croquet and gateball to a folder of files
+
+  The tournaments of the croquet website and of the gateball website are
+  written to one folder as files, one for each tournament, so that anybody can
+  read the results, or build something from them, without the websites being
+  asked for them. The folder is a Git repository of its own, which is how the
+  files are published and how a correction shows as a change with a date on
+  it. The script writes the files and then stages, commits and pushes them,
+  so that a run is the whole of publishing and nothing is left for somebody to
+  remember to do. Staging, committing and pushing are the script's here
+  because the author has asked for them to be, once and for this script; they
+  are not the agent's, which stays as `AI.md` has it.
+
+      npm run export:tournaments -- --folder ../croquet-scores-data
+
+  `--folder` is where the files are written, and it is the only thing the
+  script is told. Both websites are exported to it, "croquetscores.com" and
+  "gateballscores.com", and the sport in each file's address is what keeps
+  them apart. A folder that is not there is refused and not made: one made for
+  a mistyped name would be a second place the files were quietly kept, and the
+  one that was meant would go on being out of date. A folder that is not a Git
+  repository, or that has no remote to push to, is refused for the same
+  reason, before anything is written.
+
+  The folder is pulled before anything is written, so that what the run
+  writes is laid over what is published and not over what was last seen,
+  which is what lets a push be a push and not a refusal for being behind.
+  The pull may only move the folder forward. A merge made by a script, with
+  nobody looking, is somebody's files quietly changed, so where the folder and
+  its remote have each gone their own way the run is refused, and writes
+  nothing, for somebody to put right.
+
+  A file is read from the same queries the tournament's public pages are
+  drawn from, and says what a reader of those pages can see and no more, so
+  that nothing is published that was not already public. A tournament that is
+  archived is not public, and is not exported. A try website is not exported
+  (`website.feature`), since everything entered on it may be removed at any
+  time, and a folder of files about it would be files about things that may
+  not have happened.
+
+  Each tournament is written to a file named by its address on its website, as
+  "2026/ac/spring-open.json" for "/2026/ac/spring-open", so that the file is
+  found by whoever knows the page, and the page by whoever has the file. The
+  file is JSON, laid out the same way each run, with the same things in the
+  same order, so that the only reason a file changes between runs is that
+  what it says has changed.
+
+  A file says the tournament's name, its sport, the days it was played, where
+  it was played, who played in it and what each represents, what the world
+  rankings know each by and each one's handicap, and each of its
+  competitions (a tournament played by teams has teams and tests in place of
+  these, below): its name, whether it is a block, a knockout or a Swiss, and
+  every game played in it, with who played, what each scored, and whether it
+  was withdrawn. A withdrawn game is kept, as it is on the pages, since it was
+  played, and is said to be withdrawn so that nobody counts it. A knockout's
+  match is its games, in the order they were played, under the two players
+  who met. A file also says which version of this layout it is, which is 2,
+  so that a reader of the files is told when the layout changes and does not
+  have to notice. A player gaining a thing to say does not change it, since a
+  reader who does not know of the thing reads the file as it always did; the
+  layout is changed where something a reader relied on is taken away or means
+  something else. A player who has no handicap says so, rather than leaving it
+  out, as one who represents nothing does. A player of a team has no handicap
+  to say, since a team's player is not given one.
+
+  Each thing a reader may want to follow from one run to the next, or to
+  another file, carries the id the website keeps it by: the tournament's
+  `tournamentId`, each competition's `competitionId` and each game's `gameId`, and each player's `playerId`, in the list of players
+  and in the games they played.
+  A name or an address can change, and the id does not, so it is what says
+  that this is the same tournament, competition or game as the last time.
+  The file also says whether its organiser ticked the tournament as national
+  or as international, as the home page does, and never both. A competition's
+  games are in the order they were entered, the first entered first, and not
+  in the order of their players' names or scores, so that a reader who wants
+  to know what was played when has it. A knockout's matches, and a test's, are
+  in the order their first games were entered, and the games of each in the
+  order they were entered.
+
+  What is left out is as much of the decision as what is put in. No account
+  is named: not who manages a tournament, not who added a player or a game,
+  and no email address or Google account at all. The tournament's notes and
+  its commentary are not exported, being what a person wrote rather than what
+  happened, and what a person wrote may be theirs to take back. A player who is
+  archived is left out, with the games they were in, as the pages leave them
+  out, and so is a competition that is archived.
+
+  The files are the tournaments as they are now and not a log of what has
+  happened to them. A tournament's file is written again only where what it
+  would say has changed, so that the file's date in a folder, and the changes
+  Git shows, are those of the tournament and not of the run. A file whose
+  tournament is no longer public, because it was archived or has moved to
+  another address, is removed, so that the folder says what the website says.
+  Git keeps the file as it was, and that has a cost, which is why it is said
+  here: a name that was once exported is in the folder's history for as long
+  as the folder is kept, whatever the website has done since, so a person who
+  asks to be taken out can be taken out of what is exported next and not out
+  of what was.
+
+  A file is written to a name of its own and given its name only once it is
+  whole, so that a folder never holds half a file under the name of a whole
+  one. A run that fails writes what it had written and removes nothing: a
+  file taken away is one that cannot be told from a tournament that was
+  archived, so removal waits until every file has been written and is not done
+  by a run that could not finish.
+
+  Only what the run changed is staged: the files it wrote and the files it
+  removed, by name, and never everything in the folder, so that a README or
+  anything else somebody has put there and not finished with is not swept into
+  a commit, and what somebody else had already staged is not committed with
+  them. The commit says what changed and why it was made, in words, with how
+  many tournaments were written and removed. A run that changed nothing makes
+  no commit, since an empty commit is a change with nothing in it, and pushes
+  only what an earlier run committed and could not push. A run that failed commits and pushes nothing, so that what
+  is published is only ever what a whole run wrote. Where the commit is made
+  and the push fails, the commit is kept and the failure is said, so that the
+  next run pushes it with its own.
+
+  It says what it did, in words an administrator can read, and exits with
+  success where everything worked, the push included, and with failure where
+  anything did not.
+
+  An error is emailed to the administrator (`ADMINISTRATOR_EMAIL_ADDRESS`), as
+  the backup's is (`backup_cli.feature`), because the script is meant to be run
+  by a scheduler that nobody is watching, and an export that stopped is
+  otherwise only found out when somebody notices the files are old. Every
+  failure once the run has begun is emailed: a folder that is not there or is
+  not a repository, a remote that cannot be pulled from or has gone its own
+  way, a file that could not be written, and a push that failed. It says which
+  step failed and why. A run that worked sends nothing, since a message every
+  run is one that stops being read. A mistake in what the script is told, which
+  is a flag missing or not known, is said on the screen to whoever typed it and
+  not emailed, since it is theirs to see and not the administrator's. The email
+  names no account and no address of the folder's remote, which may hold a
+  password. An email that cannot be sent does not undo what was done, and is
+  said on the screen and makes the run a failure.
+
+  A tournament played by teams is exported as well, to a file of its own at
+  the same kind of address. It has no players of its own, only its teams', so
+  its file says each team, by its name and its short name, and the players it
+  has; and, in place of competitions, each test: the two teams that met, the
+  first team's first, the group the test is in where it is in one, and each
+  match played, the first team's player and the second team's, with the games
+  between them, each said not to be withdrawn, since a test's game cannot be
+  (`withdraw_game.feature`). How the teams stand is not in the file. It is worked out from the
+  tests by whoever reads them, and a standing written beside the tests that
+  make it is a second thing that could disagree with them, as well as one more
+  decision about how teams are ranked, which an organisation is free to make
+  as it sees fit (`team_summary.feature`). An archived team or a player of a
+  team who is archived is left out, with the games they were in, and so is an
+  archived test, as the pages leave them out.
+
+  A run reads only the tournaments that have changed since the last run
+  exported them, since reading them all takes long and nearly none of them has
+  changed. What changed is told by a mark of each tournament, made of the
+  newest version kept of the tournament and of each of its competitions, and
+  not by when anything was kept: a moment is no proof of what came before it,
+  as two things kept at once, or one kept late by a slow transaction after one
+  kept earlier, would leave a change that a moment missed. The marks are read
+  before any tournament is, so that what is kept while the tournaments are
+  read is newer than the mark and is read again next time. What is exported is
+  recorded in the folder's own Git directory, which is never committed, once
+  every file is as it should be and not before, so that a run that stopped
+  part way has recorded nothing. Where there is doubt the tournament is read:
+  with no record, with a record of another layout, with a file that is not
+  there, or at another address. `--all` reads every tournament whatever the
+  record says, for where the script itself has changed what it would write.
+
+  `--test` does everything but call Git: the folder is checked to be there,
+  the tournaments are read and the files are written and removed, and nothing
+  more, and keeps no record, so that it reads every tournament. The folder
+  need not be a repository, or have a remote, since Git is
+  not asked, and nothing is pulled, staged, committed or pushed, so that the
+  files can be looked at before anything is published. It says that it was a
+  test.
+
+  Flags are not exported. A flag is a picture the pages draw, and nothing in
+  a file would say what the picture was.
+
+  These scenarios run the script's own function, over a folder of the
+  scenario's own, with a remote of the scenario's own that is a repository on
+  the same machine, and websites of the scenario's own, a mail sender the
+  scenario can read and take down, and a clock the scenario sets.
+
+  The Rust port has the script one rule at a time. The rules below are those
+  it has so far: it checks what it is told and the folder it is given, says
+  where they are wrong, and reads and writes nothing yet. It emails nobody
+  yet, `--test` and `--all` are flags it does not know, and the scenarios have
+  the one website and a mail sender that is not asked. The rest of what is
+  said above comes with the rules that ask for it, as the TypeScript site's
+  feature has them.
+
+  Where a scenario says nothing else, the tournament "Spring Open" is for the
+  sport "ac" and starts and finishes on 3 October 2026, and has a block
+  "Block A", the best of 1, with "Sam Someone" and "Alex Another" entered in
+  it, and the folder is a Git repository that is there, has a remote, and has
+  nothing in it. Where a scenario is of a
+  tournament played by teams, it is "Spring Tests", with its teams
+  "Australia", "AUS", with "Pat Player" and "Pam Partner", and "England",
+  "ENG", with "Kim Keeper" and "Ken Kicker", and its test between them is
+  expected to have 2 matches, each the best of 1, as the pages' features have
+  it.
+
+  Background:
+    Given the application's tournaments
+    And the moment "2026-10-03T10:00:00Z"
+    And a folder for the export that is a Git repository, there and empty
+    And the folder has a remote of its own
+    And the administrator is "administrator@example.com"
+    And "organiser@example.com" has an account, confirmed
+    And the tournament is to start at "2026-10-03T00:00:00Z"
+    And "organiser@example.com" has created the tournament "Spring Open"
+    And "organiser@example.com" has added the player "Sam Someone"
+    And "organiser@example.com" has added the player "Alex Another"
+    And the block is to be the best of 1
+    And "organiser@example.com" has added the block "Block A"
+    And the competition looked at is "Block A"
+    And "Sam Someone" is entered in the competition
+    And "Alex Another" is entered in the competition
+
+  Rule: The folder is needed and is a repository
+
+    Scenario: Without the folder the script is refused
+      When the export script is run with ""
+      Then the export script exits with failure
+
+    Scenario: Without the folder it says it is needed
+      When the export script is run with ""
+      Then the export script says the folder is needed
+
+    Scenario: A refused run writes nothing
+      When the export script is run with ""
+      Then the folder has no files in it
+
+    Scenario: A refused run commits nothing
+      When the export script is run with ""
+      Then the folder has no commits
+
+    Scenario: A folder that is not there is refused
+      Given the folder for the export is not there
+      When the export script is run with "--folder export"
+      Then the export script exits with failure
+
+    Scenario: A folder that is not there is not made
+      Given the folder for the export is not there
+      When the export script is run with "--folder export"
+      Then the folder is still not there
+
+    Scenario: A folder that is not a repository is refused
+      Given the folder for the export is not a Git repository
+      When the export script is run with "--folder export"
+      Then the export script exits with failure
+
+    Scenario: A folder that is not a repository says why
+      Given the folder for the export is not a Git repository
+      When the export script is run with "--folder export"
+      Then the export script says the folder is not a Git repository
+
+    Scenario: A folder that is not a repository is written nothing
+      Given the folder for the export is not a Git repository
+      When the export script is run with "--folder export"
+      Then the folder has no files in it
+
+    Scenario: A repository with no remote is refused
+      Given the folder has no remote
+      When the export script is run with "--folder export"
+      Then the export script exits with failure
+
+    Scenario: A repository with no remote says why
+      Given the folder has no remote
+      When the export script is run with "--folder export"
+      Then the export script says the folder has no remote
+
+    Scenario: A repository with no remote is written nothing
+      Given the folder has no remote
+      When the export script is run with "--folder export"
+      Then the folder has no files in it
+
+    Scenario: An unknown flag is refused
+      When the export script is run with "--folder export --force"
+      Then the export script exits with failure
+
+    Scenario: A website is not asked for
+      When the export script is run with "--website croquetscores.com --folder export"
+      Then the export script exits with failure
