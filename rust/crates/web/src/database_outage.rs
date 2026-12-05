@@ -78,11 +78,12 @@ pub struct DatabaseOutage {
 }
 
 // One email being written or sent, counted for as long as this is held. Let go of however the
-// task ends, so that one that panicked is not waited on for ever.
-struct Sending(Arc<watch::Sender<usize>>);
+// task ends, so that one that panicked is not waited on for ever. Shared with the error report
+// (error_report.rs), which waits on what it sends the same way.
+pub(crate) struct Sending(Arc<watch::Sender<usize>>);
 
 impl Sending {
-    fn begun(count: &Arc<watch::Sender<usize>>) -> Self {
+    pub(crate) fn begun(count: &Arc<watch::Sender<usize>>) -> Self {
         count.send_modify(|count| *count += 1);
         Self(Arc::clone(count))
     }

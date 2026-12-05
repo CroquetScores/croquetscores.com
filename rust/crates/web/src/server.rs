@@ -9,17 +9,21 @@
 //! What `server.ts` puts together and the Rust site does not yet have is left out until the item
 //! that brings it, rather than stood in for: the routes and pages, and the handlers they send to,
 //! since a handler registered with nothing to send it is wiring no scenario holds; the log's copy
-//! in the database, the sessions, the email queue, the limit on pages, what reports a failure, the
-//! help and its search, and the world rankings. Each is added here by its own item, as a part
-//! applied to the router in turn, the way the security headers are. The test control is laid over
-//! the router that way too, on a site given a token and on no other, and has so far only the parts
-//! its feature's rules have brought.
+//! in the database, the sessions, the email queue, the limit on pages, the help and its search,
+//! and the world rankings. Each is added here by its own item, as a part applied to the router in
+//! turn, the way the security headers are. The test control is laid over the router that way too,
+//! on a site given a token and on no other, and has so far only the parts its feature's rules have
+//! brought.
 //!
 //! The errors are applied (errors.rs), and with them what an error page is drawn from: the website
-//! a request is for, the language it is spoken to in, its theme and its reader. What tells the
-//! administrator of a failure, and who the reader is, are handed in by whatever serves the site
-//! ([`Serving`]), since what they stand on is not in Rust yet: the sessions, and what reports a
-//! failure.
+//! a request is for, the language it is spoken to in, its theme and its reader. Who the reader is
+//! is handed in by whatever serves the site ([`Serving`]), since what it stands on is not in Rust
+//! yet: the sessions. So is what tells the administrator of a failure, as [`ErrorMapping`] takes
+//! it, since what sends email is chosen with the rest of what the site is served with and nothing
+//! here serves it yet: the error report, made here from the settings ([`report_failures`]), and
+//! the database outage (database_outage.rs), whose interval has no setting in Rust yet. Each tells
+//! the administrator the settings name, from that address, in an email written by the site's
+//! email writer and handed straight to whatever sends email, without the queue.
 //!
 //! The switch for maintenance is in Rust (maintenance.rs) and is not applied here yet: it is laid
 //! beneath the placing of a request, its language and its theme, and over what knows the reader,
@@ -39,6 +43,8 @@
 use std::sync::Arc;
 
 use axum::Router;
+use croquetscores_application::email_sender::EmailSender;
+use croquetscores_application::email_writer::EmailWriter;
 use croquetscores_application::failure::Failure;
 use croquetscores_application::mediator::Mediator;
 use croquetscores_application::projecting_event_store::ProjectingEventStore;
@@ -72,6 +78,7 @@ use croquetscores_infrastructure::transaction_behaviour::TransactionBehaviour;
 use croquetscores_infrastructure::unit_of_work::UnitOfWork;
 use sqlx::PgPool;
 
+use crate::error_report::{EmailedErrorReport, TellingOfFailures};
 use crate::errors::{ErrorMapping, map_errors, not_there};
 use crate::language::{Language, speak_to_requests};
 use crate::reader::{Reader, know_the_reader};
@@ -233,6 +240,25 @@ fn read_models(unit_of_work: &Arc<UnitOfWork>, hash_key: &str) -> Vec<Box<dyn Pr
         Box::new(ManagerNotesByTournament::new(on())),
         Box::new(CommentariesByTournament::new(on())),
     ]
+}
+
+/// What tells the administrator of a failure of the server's own (error_report.rs), as `server.ts`
+/// makes it: the administrator the settings name is told, from that same address, as the database
+/// outage tells them, in an email written by `writer` and handed straight to `sender`, which is
+/// whatever sends the site's email, without the queue. What serves the site hands it to the error
+/// mapping ([`ErrorMapping`]) with the rest of what a failure is answered with.
+#[must_use]
+pub fn report_failures(
+    config: &Config,
+    writer: Arc<dyn EmailWriter>,
+    sender: Arc<dyn EmailSender>,
+) -> EmailedErrorReport {
+    EmailedErrorReport::new(TellingOfFailures {
+        administrator: config.administrator_email_address.clone(),
+        from: config.administrator_email_address.clone(),
+        writer,
+        sender,
+    })
 }
 
 /// What the site is served with, besides its routes.
