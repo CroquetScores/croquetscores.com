@@ -141,6 +141,11 @@ path = "../../../specs/rust/web-units/site.steps.rs"
 harness = false
 
 [[test]]
+name = "sitemap"
+path = "../../../specs/rust/web-units/sitemap.steps.rs"
+harness = false
+
+[[test]]
 name = "spanish"
 path = "../../../specs/rust/web-units/languages/spanish.steps.rs"
 harness = false

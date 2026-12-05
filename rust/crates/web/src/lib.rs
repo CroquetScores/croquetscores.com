@@ -20,6 +20,7 @@ pub mod reader;
 pub mod security_headers;
 pub mod server;
 pub mod site;
+pub mod sitemap;
 pub mod theme;
 pub mod trusted_proxy;
 pub mod whats_new;
