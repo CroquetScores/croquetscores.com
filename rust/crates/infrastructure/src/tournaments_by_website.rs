@@ -255,6 +255,19 @@ impl Asked for TournamentsByWebsite {
         Ok(listed(rows))
     }
 
+    // Read from the tournaments and not from `tournaments_by_address`, which keeps every address a
+    // tournament has ever had: the tournaments hold only the one it has now, so each is read once.
+    async fn addresses_of(&self, website: Website) -> Result<Vec<String>, Failure> {
+        Ok(sqlx::query_scalar(
+            "select address from tournaments
+              where website = $1 and not archived
+              order by address",
+        )
+        .bind(website.host())
+        .fetch_all(self.unit_of_work.connection()?.get())
+        .await?)
+    }
+
     async fn years_of(&self, website: Website, sport: Option<Sport>) -> Result<Vec<i32>, Failure> {
         Ok(sqlx::query_scalar(
             "select distinct extract(year from starts)::int as year
