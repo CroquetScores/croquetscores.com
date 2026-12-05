@@ -572,9 +572,11 @@ dependencies = [
  "subtle",
  "tokio",
  "tower",
+ "tracing",
  "unicode-normalization",
  "unicode-properties",
  "url",
+ "uuid",
 ]
 
 [[package]]

@@ -8,11 +8,17 @@
 //!
 //! What `server.ts` puts together and the Rust site does not yet have is left out until the item
 //! that brings it, rather than stood in for: the routes and pages, and the handlers they send to,
-//! since a handler registered with nothing to send it is wiring no scenario holds; the log and its
-//! copy in the database, the sessions, the email queue and its sending, the switch for
-//! maintenance, the limit on pages, the errors and what reports them, the help and its search, the
-//! world rankings and the test control. Each is added here by its own item, as a part applied to
-//! the router in turn, the way the security headers are.
+//! since a handler registered with nothing to send it is wiring no scenario holds; the log's copy
+//! in the database, the sessions, the email queue and its sending, the switch for maintenance, the
+//! limit on pages, what reports a failure, the help and its search, the world rankings and the
+//! test control. Each is added here by its own item, as a part applied to the router in turn, the
+//! way the security headers are.
+//!
+//! The errors are applied (errors.rs), and with them what an error page is drawn from: the website
+//! a request is for, the language it is spoken to in, its theme and its reader. What tells the
+//! administrator of a failure, and who the reader is, are handed in by whatever serves the site
+//! ([`Serving`]), since what they stand on is not in Rust yet: the sessions, and what reports a
+//! failure.
 //!
 //! The assets are in Rust (assets.rs) and are not applied here yet either: they count the reader
 //! by the address of the connection, which a router has only when it is served from a socket with
@@ -55,9 +61,14 @@ use croquetscores_infrastructure::transaction_behaviour::TransactionBehaviour;
 use croquetscores_infrastructure::unit_of_work::UnitOfWork;
 use sqlx::PgPool;
 
+use crate::errors::{ErrorMapping, map_errors, not_there};
+use crate::language::{Language, speak_to_requests};
+use crate::reader::{Reader, know_the_reader};
 use crate::requested_at::{Clock, machine_clock, stamp_requests};
 use crate::security_headers::register_security_headers;
+use crate::site::place_requests;
 use crate::test_control_event_store::{ReadsRefusable, Work};
+use crate::theme::read_themes;
 
 /// Where every event is kept, with every projection given each as it is appended.
 pub type ApplicationEventStore<R> = ProjectingEventStore<PostgresEventStore<R>>;
@@ -199,12 +210,43 @@ fn read_models(unit_of_work: &Arc<UnitOfWork>, hash_key: &str) -> Vec<Box<dyn Pr
     ]
 }
 
-/// The site as it is served: `routes`, each able to reach `mediator` as the state of the router
-/// it is on, and nothing else of the application, with every request stamped with the moment
-/// `clock` read as it arrived (requested_at.rs), and the security headers laid last over the whole
-/// of it (security_headers.rs).
-pub fn router(mediator: Arc<Mediator>, clock: Clock, routes: Router<Arc<Mediator>>) -> Router {
-    register_security_headers(stamp_requests(routes.with_state(mediator), clock))
+/// What the site is served with, besides its routes.
+pub struct Serving {
+    /// The one mediator, which each route reaches as the state of the router it is on.
+    pub mediator: Arc<Mediator>,
+    /// What every request is stamped from.
+    pub clock: Clock,
+    /// The languages the site offers, the first being the one it falls back to.
+    pub languages: Vec<Language>,
+    /// Who the reader of a request is.
+    pub reader: Arc<dyn Reader>,
+    /// The proxies whose word is taken for the host a request was sent to (trusted_proxy.rs).
+    pub trusted_proxies: Vec<String>,
+    /// What a failure is drawn with and told of.
+    pub errors: ErrorMapping,
+}
+
+/// The site as it is served: `routes`, each able to reach the mediator as the state of the router
+/// it is on, and nothing else of the application, with an address nothing answers answered as not
+/// there. Every request is stamped with the moment the clock read as it arrived
+/// (requested_at.rs), placed on the website it was sent to (site.rs), spoken to in its language
+/// (language.rs), read for its theme (theme.rs) and its reader (reader.rs); every failure is
+/// answered as errors.rs says, over all of those, since an error page is drawn with them; and the
+/// security headers are laid last over the whole of it (security_headers.rs).
+pub fn router(serving: Serving, routes: Router<Arc<Mediator>>) -> Router {
+    // An address asked in a way nothing there answers is not there, as it is to Fastify: a
+    // method an address does not take says nothing to a reader that "not found" does not.
+    let routes = routes
+        .fallback(|| async { not_there() })
+        .method_not_allowed_fallback(|| async { not_there() })
+        .with_state(serving.mediator);
+    let read = read_themes(know_the_reader(routes, serving.reader));
+    let placed = place_requests(
+        speak_to_requests(read, serving.languages),
+        &serving.trusted_proxies,
+    );
+    let mapped = map_errors(placed, serving.errors);
+    register_security_headers(stamp_requests(mapped, serving.clock))
 }
 
 // The store whose reads the test control can refuse, as the web tier asks it of one

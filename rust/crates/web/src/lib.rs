@@ -11,6 +11,7 @@ pub mod country_order;
 pub mod cross_site;
 pub mod database_outage;
 pub mod email_writer;
+pub mod errors;
 pub mod escape;
 pub mod handicap_shown;
 pub mod help_pages;

@@ -88,7 +88,7 @@ async fn sends_the_example_command(
     for _ in 0..times {
         let arrived = match RequestedAt::from_request_parts(request, &()).await {
             Ok(arrived) => arrived,
-            Err(refused) => return (refused, "The request was not stamped.".to_owned()),
+            Err(refused) => return (refused.status(), "The request was not stamped.".to_owned()),
         };
         let sent = match sent_with(arrived) {
             Ok(command) => mediator.send(command).await,
