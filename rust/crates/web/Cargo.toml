@@ -163,6 +163,13 @@ name = "portuguese"
 path = "../../../specs/rust/web-units/languages/portuguese.steps.rs"
 harness = false
 
+# The limit on pages, laid over the application as the composition root builds it, with the
+# site's own events, as the maintenance switch is.
+[[test]]
+name = "page_rate_limit"
+path = "../../../specs/rust/web-units/page_rate_limit.steps.rs"
+harness = false
+
 [[test]]
 name = "reader"
 path = "../../../specs/rust/web-units/reader.steps.rs"
