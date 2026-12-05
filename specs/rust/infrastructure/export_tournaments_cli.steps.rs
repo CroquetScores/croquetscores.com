@@ -116,6 +116,7 @@ mod tournaments;
 #[allow(dead_code)]
 mod updating_competitions;
 
+use std::collections::BTreeMap;
 use std::io::Write as _;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
@@ -171,10 +172,15 @@ fn git(folder: &Path, args: &[&str]) -> String {
     ended.said
 }
 
-// What the script's world keeps from one run to the next: the scenario's screen.
+// What the script's world keeps from one run to the next: the scenario's screen, each file it
+// wrote, and whether writing is to fail.
 #[derive(Default)]
 struct Script {
     said: Mutex<Vec<String>>,
+    wrote: Mutex<Vec<PathBuf>>,
+    write_fails: bool,
+    // Leaving half the file behind as it fails, as a full disk would.
+    write_fails_partway: bool,
 }
 
 // The world the script is given for a run: the computer's Git and files, the application the
@@ -199,6 +205,21 @@ impl ExportWorld for Run<'_> {
         self.mediator
     }
 
+    fn write(&self, path: &Path, text: &str) -> std::io::Result<()> {
+        self.script
+            .wrote
+            .lock()
+            .expect("what was written")
+            .push(path.to_owned());
+        if self.script.write_fails {
+            if self.script.write_fails_partway {
+                std::fs::write(path, &text[..text.len() / 2])?;
+            }
+            return Err(std::io::Error::other("The disk is full."));
+        }
+        std::fs::write(path, text)
+    }
+
     fn say(&self, line: &str) {
         self.script
             .said
@@ -219,6 +240,8 @@ struct Export {
     exit: Option<Exit>,
     // What the file last read says, once one has been read.
     read: Option<serde_json::Value>,
+    // What each file of the folder said as the last run began, by its name from the folder.
+    before: BTreeMap<String, String>,
 }
 
 // The folder made for the scenario is its own and goes with it, whether it passed or not.
@@ -292,6 +315,7 @@ fn a_folder_for_the_export(world: &mut Accounts) {
         script: Script::default(),
         exit: None,
         read: None,
+        before: BTreeMap::new(),
     };
     std::fs::create_dir_all(made.remote()).expect("the remote's folder");
     std::fs::create_dir_all(made.folder()).expect("the folder");
@@ -331,6 +355,25 @@ fn the_folder_is_not_a_repository(world: &mut Accounts) {
         .expect("its Git directory removed");
 }
 
+#[given(expr = "the folder has the file {string} containing {string}")]
+fn the_folder_has_the_file_containing(world: &mut Accounts, name: String, text: String) {
+    let path = export(world).folder().join(name);
+    std::fs::create_dir_all(path.parent().expect("a folder")).expect("its folder");
+    std::fs::write(path, text).expect("the file written");
+}
+
+#[given(expr = "writing a file fails")]
+fn writing_fails(world: &mut Accounts) {
+    export_mut(world).script.write_fails = true;
+}
+
+#[given(expr = "writing a file fails partway")]
+fn writing_fails_partway(world: &mut Accounts) {
+    let script = &mut export_mut(world).script;
+    script.write_fails = true;
+    script.write_fails_partway = true;
+}
+
 #[given(expr = "the folder has no remote")]
 fn the_folder_has_no_remote(world: &mut Accounts) {
     git(&export(world).folder(), &["remote", "remove", "origin"]);
@@ -341,8 +384,19 @@ fn the_folder_has_no_remote(world: &mut Accounts) {
 // Told what the command line would give it, each word an argument, from the folder made for the
 // scenario, so that "export" names the folder for the export.
 #[when(expr = "the export script is run with {string}")]
+#[when(expr = "the export script is run again with {string}")]
+#[given(expr = "the export script has been run with {string}")]
 async fn the_script_is_run(world: &mut Accounts, arguments: String) {
     let args: Vec<String> = arguments.split_whitespace().map(str::to_owned).collect();
+    let made = export_mut(world);
+    made.before = made
+        .files()
+        .into_iter()
+        .map(|name| {
+            let text = std::fs::read_to_string(made.folder().join(&name)).expect("a file's text");
+            (name, text)
+        })
+        .collect();
     let made = export(world);
     let settings = ExportSettings {
         working_folder: made.root.clone(),
@@ -408,6 +462,56 @@ fn the_folder_has_the_file(world: &mut Accounts, name: String) {
 fn the_folder_does_not_have_the_file(world: &mut Accounts, name: String) {
     let files = export(world).files();
     assert!(!files.contains(&name), "The folder has {files:?}.");
+}
+
+#[then(expr = "the folder does not have the folder {string}")]
+fn the_folder_does_not_have_the_folder(world: &mut Accounts, name: String) {
+    assert!(!export(world).folder().join(name).exists());
+}
+
+#[then(expr = "the file {string} is as it was")]
+fn is_as_it_was(world: &mut Accounts, name: String) {
+    let was = export(world).before.get(&name).cloned();
+    let was = was.unwrap_or_else(|| panic!("The folder did not have {name} before."));
+    assert_eq!(text_of(world, &name), was);
+}
+
+// Each time the file was written, under its own name or under the one it has until it is whole.
+fn writes_of(world: &Accounts, name: &str) -> usize {
+    let made = export(world);
+    let wrote = made.script.wrote.lock().expect("what was written");
+    let path = made.folder().join(name);
+    let partial = made.folder().join(format!("{name}.partial"));
+    wrote
+        .iter()
+        .filter(|each| **each == path || **each == partial)
+        .count()
+}
+
+#[then(expr = "the file {string} was written once")]
+fn written_once(world: &mut Accounts, name: String) {
+    assert_eq!(writes_of(world, &name), 1);
+}
+
+#[then(expr = "the file {string} was written twice")]
+fn written_twice(world: &mut Accounts, name: String) {
+    assert_eq!(writes_of(world, &name), 2);
+}
+
+// Written under a name that begins with its own and is not it, and then found under its own.
+#[then(expr = "{string} was written to another name and then renamed")]
+fn written_and_renamed(world: &mut Accounts, name: String) {
+    let made = export(world);
+    let path = made.folder().join(&name);
+    let wrote = made.script.wrote.lock().expect("what was written").clone();
+    assert!(
+        wrote
+            .iter()
+            .any(|each| *each != path
+                && each.to_string_lossy().starts_with(&*path.to_string_lossy())),
+        "It wrote {wrote:?}."
+    );
+    assert!(path.is_file(), "{name} is not there.");
 }
 
 #[then(expr = "the folder is still not there")]
@@ -606,6 +710,12 @@ fn said_of_player(world: &Accounts, name: &str, of: &str) -> serde_json::Value {
         .get(of)
         .cloned()
         .unwrap_or_else(|| panic!("The file says nothing of {of} for {name}: {player}"))
+}
+
+#[then(expr = "the first player named is {string}")]
+fn first_player_named(world: &mut Accounts, name: String) {
+    let players = said_of(world, "players");
+    assert_eq!(players[0]["name"], name);
 }
 
 #[then(expr = "the file names the player {string}")]

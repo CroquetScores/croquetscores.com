@@ -3,10 +3,10 @@
 //!
 //! So far it checks what it is told and the folder it is given, and writes a file for each public
 //! tournament of the two websites, at its address, saying what the tournament is, who played in it
-//! and what was played. Each of the following is still to come, with the rule of the feature that
-//! asks for it: the teams of a tournament played by teams and its tests; leaving a file that has
-//! not changed alone, removing one whose tournament is no longer public, and a file being whole or
-//! not there; refusing two tournaments at one address; saying what was done; publishing the files;
+//! and what was played. A file is written only where it has changed, and whole or not at all, and
+//! the file of a tournament no longer public is removed. Each of the following is still to come,
+//! with the rule of the feature that asks for it: the teams of a tournament played by teams and
+//! its tests; refusing two tournaments at one address; saying what was done; publishing the files;
 //! emailing the administrator of a failure; and `--test` and `--all`.
 
 use std::path::{Path, PathBuf};
@@ -77,6 +77,13 @@ pub trait ExportWorld: Send + Sync {
     /// The application, which is asked what the public pages ask, so that a file says what a
     /// reader of those pages can see and no more. Only queries are asked of it.
     fn mediator(&self) -> &Mediator;
+
+    /// Writes `text` to `path`, which is a name of the file's own until it is whole.
+    ///
+    /// # Errors
+    ///
+    /// Where it cannot be written.
+    fn write(&self, path: &Path, text: &str) -> std::io::Result<()>;
 
     fn say(&self, line: &str);
 }
@@ -421,13 +428,87 @@ async fn files_wanted(world: &dyn ExportWorld) -> Result<Vec<(String, String)>, 
     Ok(wanted)
 }
 
-// Written straight to its name for now: a name of its own until the file is whole comes with the
-// rule that asks for it.
-fn write_file(path: &Path, text: &str) -> std::io::Result<()> {
+// Written only where it would say something other than it does, so that a file whose tournament
+// has not changed is left as it is, and a commit is of what changed. A name of its own until it is
+// whole, so that the folder never holds half a file under the name of a whole one; what was begun
+// is taken away where it could not be finished.
+fn write_file(world: &dyn ExportWorld, path: &Path, text: &str) -> std::io::Result<bool> {
+    if std::fs::read_to_string(path).is_ok_and(|before| before == text) {
+        return Ok(false);
+    }
     if let Some(folder) = path.parent() {
         std::fs::create_dir_all(folder)?;
     }
-    std::fs::write(path, text)
+    let mut partial = path.as_os_str().to_owned();
+    partial.push(".partial");
+    let partial = PathBuf::from(partial);
+    let written = world
+        .write(&partial, text)
+        .and_then(|()| std::fs::rename(&partial, path));
+    if written.is_err() {
+        let _ = std::fs::remove_file(&partial);
+    }
+    written.map(|()| true)
+}
+
+// Every file of the folder named as a tournament's is, by its name from the folder: a year, a
+// sport and a name, which is what a reader's page is found at.
+fn tournament_files_in(folder: &Path) -> std::io::Result<Vec<String>> {
+    fn folders_in(folder: &Path) -> std::io::Result<Vec<(String, PathBuf)>> {
+        let mut found = Vec::new();
+        for entry in std::fs::read_dir(folder)? {
+            let entry = entry?;
+            if entry.file_type()?.is_dir() {
+                let name = entry.file_name().to_string_lossy().into_owned();
+                found.push((name, entry.path()));
+            }
+        }
+        Ok(found)
+    }
+    let mut found = Vec::new();
+    for (year, year_folder) in folders_in(folder)? {
+        if year.len() != 4 || !year.bytes().all(|byte| byte.is_ascii_digit()) {
+            continue;
+        }
+        for (sport, sport_folder) in folders_in(&year_folder)? {
+            for entry in std::fs::read_dir(sport_folder)? {
+                let entry = entry?;
+                let name = entry.file_name().to_string_lossy().into_owned();
+                if entry.file_type()?.is_file() && name.ends_with(".json") {
+                    found.push(format!("{year}/{sport}/{name}"));
+                }
+            }
+        }
+    }
+    found.sort();
+    Ok(found)
+}
+
+// Only a file that says it is of a tournament's layout is a tournament's to remove: one somebody
+// else put under a year is theirs.
+fn is_ours(path: &Path) -> bool {
+    std::fs::read_to_string(path)
+        .ok()
+        .and_then(|text| serde_json::from_str::<serde_json::Value>(&text).ok())
+        .is_some_and(|said| said.get("layout").is_some_and(serde_json::Value::is_number))
+}
+
+// Takes away the file of each tournament no longer public, and the sport's and the year's folders
+// it leaves empty, which would otherwise be left behind as folders of nothing.
+fn remove_files_not_wanted(folder: &Path, wanted: &[(String, String)]) -> std::io::Result<()> {
+    for name in tournament_files_in(folder)? {
+        let path = folder.join(&name);
+        if wanted.iter().any(|(each, _)| *each == name) || !is_ours(&path) {
+            continue;
+        }
+        std::fs::remove_file(&path)?;
+        for empty in path.ancestors().skip(1).take(2) {
+            if std::fs::read_dir(empty)?.next().is_none() {
+                std::fs::remove_dir(empty)?;
+            }
+        }
+    }
+    Ok(())
 }
 
 const USAGE: &str = "Usage: export:tournaments --folder <folder>";
@@ -468,7 +549,8 @@ fn failed(world: &dyn ExportWorld, step: &str, why: Option<&str>) -> Exit {
 
 /// The script's work, with the arguments as the command line gives them: checks that the folder it
 /// is told is there, is a Git repository and has a remote, and says where it is not; then writes
-/// each public tournament of the websites exported to a file of the folder.
+/// each public tournament of the websites exported to a file of the folder where it has changed,
+/// and removes the file of each that is no longer public.
 pub async fn run_export_tournaments(
     args: &[String],
     settings: &ExportSettings,
@@ -520,9 +602,14 @@ pub async fn run_export_tournaments(
         }
     };
     for (name, text) in &wanted {
-        if let Err(failure) = write_file(&folder.join(name), text) {
+        if let Err(failure) = write_file(world, &folder.join(name), text) {
             return failed(world, "writing a file", Some(&failure.to_string()));
         }
+    }
+    // Taken away only once every file has been written: a file taken away cannot be told from one
+    // whose tournament was archived, and so waits for a run that finished.
+    if let Err(failure) = remove_files_not_wanted(&folder, &wanted) {
+        return failed(world, "removing a file", Some(&failure.to_string()));
     }
     Exit::Success
 }
