@@ -54,12 +54,18 @@ Feature: A page lists the tournaments starting from one day to another
   reader's language and so cannot order names as the reader's page does. The
   first page is always the soonest hundred.
 
-  As everywhere on the public pages, nothing here needs scripting, and what was
-  asked is in the address (`navigation.feature`). Both days are asked for or
-  neither: opening the page with one is the reader's mistake, and so are days
-  that are not days or a first after the last, each refused as the filter
+  As everywhere on the public pages, nothing here has to have scripting, and
+  what was asked is in the address (`navigation.feature`). Both days are asked
+  for or neither: opening the page with one is the reader's mistake, and so are
+  days that are not days or a first after the last, each refused as the filter
   refuses them (`errors.feature`). Opening the page with neither lists every
   tournament, a hundred to a page.
+
+  The form is kinder than the address about two slips. A To before From is
+  stopped by the browser before it is sent, where there is scripting. A From
+  with no To is taken as that one day: by the pages whose lists are of
+  something else with or without scripting, and by this page's own form where
+  there is scripting. Without it either slip is sent and refused as above.
 
   Background:
     Given a viewport 1200 pixels wide
@@ -96,6 +102,127 @@ Feature: A page lists the tournaments starting from one day to another
       And "New Zealand" is chosen as the country
       When "Filter" is pressed
       Then the content has the heading "Recent Results"
+
+  Rule: A To before From is not sent
+
+    A reader who chooses a To earlier than the From has made a slip, and the
+    page of the tournaments in the days would only refuse it
+    (`TournamentFilter.FirstDayAfterLastDay`), on a page of its own that the
+    reader has to come back from. So the browser is told that To may not be
+    before From, as From is chosen, and it stops the form where the reader is
+    and says so beside To, in its own words and the reader's language, as it
+    does for any field that cannot be sent. The same day as From may be sent,
+    since one day is a range too. This is a shortcut that needs scripting, and
+    nothing depends on it: without it the form is sent and refused as before.
+
+    Background:
+      Given scripting is switched on
+
+    Scenario: A To before From on the home page leaves the reader on it
+      Given the home page is open
+      And "2026-03-31" is chosen as From
+      And "2026-03-01" is chosen as To
+      When "Filter" is pressed
+      Then the content has the heading "Recent Results"
+
+    Scenario: A To before From on the home page is said to be too early
+      Given the home page is open
+      And "2026-03-31" is chosen as From
+      And "2026-03-01" is chosen as To
+      When "Filter" is pressed
+      Then the filter's To is said to be too early
+
+    Scenario: A To before From on a year's page leaves the reader on it
+      Given the page for 2026 is open
+      And "2026-03-31" is chosen as From
+      And "2026-03-01" is chosen as To
+      When "Filter" is pressed
+      Then the content has the heading "Tournaments in 2026"
+
+    Scenario: A To before From on a year's page is said to be too early
+      Given the page for 2026 is open
+      And "2026-03-31" is chosen as From
+      And "2026-03-01" is chosen as To
+      When "Filter" is pressed
+      Then the filter's To is said to be too early
+
+    Scenario: A To chosen first and a From after it is not sent either
+      Given the home page is open
+      And "2026-03-01" is chosen as To
+      And "2026-03-31" is chosen as From
+      When "Filter" is pressed
+      Then the content has the heading "Recent Results"
+
+    Scenario: A To on the same day as From is sent
+      Given the home page is open
+      And "2026-03-01" is chosen as From
+      And "2026-03-01" is chosen as To
+      When "Filter" is pressed
+      Then the content has the heading "Tournaments from 01 Mar 2026 to 01 Mar 2026"
+
+    Scenario: A From put right is sent
+      Given the home page is open
+      And "2026-03-31" is chosen as From
+      And "2026-03-15" is chosen as To
+      And "2026-03-01" is chosen as From
+      When "Filter" is pressed
+      Then the content has the heading "Tournaments from 01 Mar 2026 to 15 Mar 2026"
+
+    Scenario: A To before the From the page was opened with is not sent
+      Given the tournaments from "2026-03-10" to "2026-03-31" are open
+      And "2026-03-01" is chosen as To
+      When "Filter" is pressed
+      Then the content has the heading "Tournaments from 10 Mar 2026 to 31 Mar 2026"
+
+  Rule: A From chosen with no To is that one day
+
+    A reader who chooses a From and leaves To empty is after the tournaments
+    starting on that day, or has not thought of To at all, and either way the
+    day they chose is the best guess at the last one. So the form takes To to
+    be the same day as From and opens the page of that one day, rather than
+    sending the reader to be refused. It needs no scripting on the pages whose
+    lists are of something else, which send the reader on themselves. This
+    page's own form is sent to this page, which cannot tell a form from an
+    address, so there it is the form that fills To in, where there is
+    scripting. An address that says a first day alone is still refused, as
+    below, and so is a To with no From, which says nothing of where to begin.
+
+    Scenario: A From alone on the home page opens the tournaments of that day
+      Given the home page is open
+      And "2026-03-01" is chosen as From
+      When "Filter" is pressed
+      Then the content has the heading "Tournaments from 01 Mar 2026 to 01 Mar 2026"
+
+    Scenario: A From alone on the home page is To as well
+      Given the home page is open
+      And "2026-03-01" is chosen as From
+      When "Filter" is pressed
+      Then "2026-03-01" is To
+
+    Scenario: A From alone on a year's page opens the tournaments of that day
+      Given the page for 2026 is open
+      And "2026-03-01" is chosen as From
+      When "Filter" is pressed
+      Then the content has the heading "Tournaments from 01 Mar 2026 to 01 Mar 2026"
+
+    Scenario: A From alone on a sport's page opens the tournaments of that day
+      Given the page for "gc" in 2026 is open
+      And "2026-03-01" is chosen as From
+      When "Filter" is pressed
+      Then the content has the heading "Tournaments from 01 Mar 2026 to 01 Mar 2026"
+
+    Scenario: A From alone on this page opens the tournaments of that day
+      Given scripting is switched on
+      And the tournaments are open
+      And "2026-03-01" is chosen as From
+      When "Filter" is pressed
+      Then the content has the heading "Tournaments from 01 Mar 2026 to 01 Mar 2026"
+
+    Scenario: A To alone is still refused
+      Given the home page is open
+      And "2026-03-31" is chosen as To
+      When "Filter" is pressed
+      Then the page is refused with "TournamentFilter.LastDayWithoutFirstDay"
 
   Rule: The days chosen on a sport's page keep its sport
 

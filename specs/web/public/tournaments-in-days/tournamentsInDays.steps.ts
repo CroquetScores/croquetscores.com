@@ -101,6 +101,25 @@ Then(
   },
 );
 
+// What the browser holds against To, and not the words it says it in, which
+// are the browser's own and in the reader's language. The field is described
+// here, since the specs are not compiled to know a page's fields.
+Then(
+  "the filter's To is said to be too early",
+  async function (this: WebWorld) {
+    assert.equal(
+      await this.browserPage
+        .locator('form.tournament-filter input[name="to"]')
+        .evaluate(
+          (to: unknown) =>
+            (to as { validity: { rangeUnderflow: boolean } }).validity
+              .rangeUnderflow,
+        ),
+      true,
+    );
+  },
+);
+
 Then(
   /^"(.*)" is the (country|region|sport) chosen$/,
   async function (this: WebWorld, words: string, field: string) {
