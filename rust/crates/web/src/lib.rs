@@ -17,6 +17,7 @@ pub mod help_synonyms;
 pub mod language;
 pub mod languages;
 pub mod security_headers;
+pub mod server;
 pub mod site;
 pub mod theme;
 pub mod trusted_proxy;

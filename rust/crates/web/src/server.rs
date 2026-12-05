@@ -1,0 +1,194 @@
+//! The composition root (server.feature): where the application is put together, once, and the
+//! only file outside the infrastructure that names a concrete implementation, as `server.ts` is
+//! for the TypeScript site (SETUP.md section 7.8).
+//!
+//! A route knows nothing of the application but the mediator. So the mediator's behaviours, the
+//! transactions and the event store are chosen here and nowhere else, and a route is handed the
+//! mediator through the router it is put on.
+//!
+//! What `server.ts` puts together and the Rust site does not yet have is left out until the item
+//! that brings it, rather than stood in for: the routes and pages, and the handlers they send to,
+//! since a handler registered with nothing to send it is wiring no scenario holds; the clock, the
+//! log and its copy in the database, the sessions, the email queue and its sending, the switch for
+//! maintenance, the limit on pages, the errors and what reports them, the assets, the help and its
+//! search, the world rankings and the test control. Each is added here by its own item, as a part
+//! applied to the router in turn, the way the security headers are.
+
+use std::sync::Arc;
+
+use axum::Router;
+use croquetscores_application::failure::Failure;
+use croquetscores_application::mediator::Mediator;
+use croquetscores_application::projecting_event_store::ProjectingEventStore;
+use croquetscores_application::projection::Projection;
+use croquetscores_application::validation_behaviour::ValidationBehaviour;
+use croquetscores_domain::events::Event;
+use croquetscores_infrastructure::account_event_sealing::AccountEventSealing;
+use croquetscores_infrastructure::account_keys::AccountKeys;
+use croquetscores_infrastructure::account_names::AccountNames;
+use croquetscores_infrastructure::accounts_by_api_key::AccountsByApiKey;
+use croquetscores_infrastructure::accounts_by_email_address::AccountsByEmailAddress;
+use croquetscores_infrastructure::accounts_by_google_account::AccountsByGoogleAccount;
+use croquetscores_infrastructure::accounts_by_role::AccountsByRole;
+use croquetscores_infrastructure::commentaries_by_tournament::CommentariesByTournament;
+use croquetscores_infrastructure::competition_games::CompetitionGames;
+use croquetscores_infrastructure::config::Config;
+use croquetscores_infrastructure::event_registry::EventRegistry;
+use croquetscores_infrastructure::keyed_email_address_hasher::KeyedEmailAddressHasher;
+use croquetscores_infrastructure::manager_notes_by_tournament::ManagerNotesByTournament;
+use croquetscores_infrastructure::pool::{PoolSettings, create_pool};
+use croquetscores_infrastructure::postgres_event_store::PostgresEventStore;
+use croquetscores_infrastructure::read_only_transaction_behaviour::ReadOnlyTransactionBehaviour;
+use croquetscores_infrastructure::search_by_website::SearchByWebsite;
+use croquetscores_infrastructure::site_events::SiteEvents;
+use croquetscores_infrastructure::tournament_contents::TournamentContents;
+use croquetscores_infrastructure::tournaments::Tournaments;
+use croquetscores_infrastructure::tournaments_by_account::TournamentsByAccount;
+use croquetscores_infrastructure::tournaments_by_address::TournamentsByAddress;
+use croquetscores_infrastructure::transaction_behaviour::TransactionBehaviour;
+use croquetscores_infrastructure::unit_of_work::UnitOfWork;
+use sqlx::PgPool;
+
+use crate::security_headers::register_security_headers;
+
+/// Where every event is kept, with every projection given each as it is appended.
+pub type ApplicationEventStore<R> = ProjectingEventStore<PostgresEventStore<R>>;
+
+/// The application, put together. Its events are the site's own unless a scenario gives
+/// examples in their place.
+pub struct Application<R: EventRegistry = SiteEvents> {
+    /// The connections everything here shares. Opened only as they are asked for.
+    pub pool: PgPool,
+    pub config: Config,
+    /// The one mediator. Left open to registering until the site is served, which is when it is
+    /// shared with the routes and no more can be registered with it.
+    pub mediator: Mediator,
+    /// Where a request's validator is registered, alongside its handler.
+    pub validation: ValidationBehaviour,
+    /// What a repository, the event store or a projection asks for its connection.
+    pub unit_of_work: Arc<UnitOfWork>,
+    /// Where every event is kept, with every read model kept in step as it is.
+    pub event_store: Arc<ApplicationEventStore<R>>,
+}
+
+impl<R: EventRegistry> std::fmt::Debug for Application<R> {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("Application")
+            .finish_non_exhaustive()
+    }
+}
+
+/// The application as the site runs it: the site's own events, and every read model the Rust
+/// site has projected from them.
+///
+/// # Errors
+///
+/// When the database's address cannot be read, or there is no site's key to keep account keys
+/// with. Nothing is connected to yet.
+pub fn build_application(config: Config) -> Result<Application, Failure> {
+    let hash_key = config.account_email_address_hash_key.clone();
+    build_application_with(config, SiteEvents, |unit_of_work| {
+        read_models(unit_of_work, &hash_key)
+    })
+}
+
+/// The application with the kinds of event `events` knows and the projections `projections`
+/// makes over its unit of work, in place of the site's own: for a scenario that appends
+/// examples, which mean nothing to the site's read models.
+///
+/// # Errors
+///
+/// As [`build_application`].
+pub fn build_application_with<R: EventRegistry>(
+    config: Config,
+    events: R,
+    projections: impl FnOnce(&Arc<UnitOfWork>) -> Vec<Box<dyn Projection<R::Event>>>,
+) -> Result<Application<R>, Failure> {
+    let pool = create_pool(
+        &config.database_url,
+        PoolSettings {
+            connection_limit: config.database_connection_limit,
+            ..PoolSettings::default()
+        },
+    )?;
+    let unit_of_work = Arc::new(UnitOfWork::new(pool.clone()));
+    let (mediator, validation) = put_together(&unit_of_work);
+
+    // On the unit of work the mediator's transactions use, so that what a command's handler
+    // appends, and what every projection writes of it, is kept in the command's transaction or
+    // not at all. What is personal in an account's events is sealed with the account's own key
+    // as they are kept, whatever kinds of event the store is given, as server.ts seals them.
+    let keys = AccountKeys::new(
+        Arc::clone(&unit_of_work),
+        Some(&config.account_encryption_key),
+    )?;
+    let sealing = AccountEventSealing::new(Arc::new(keys), Arc::clone(&unit_of_work));
+    let kept = PostgresEventStore::sealed(Arc::clone(&unit_of_work), events, Arc::new(sealing));
+    // server.ts puts the store behind one whose reads the test control can refuse, on a site with
+    // the control. There is no test control in Rust yet, so every site is handed the store itself.
+    let event_store = Arc::new(ProjectingEventStore::new(kept, projections(&unit_of_work)));
+
+    Ok(Application {
+        pool,
+        config,
+        mediator,
+        validation,
+        unit_of_work,
+        event_store,
+    })
+}
+
+// The one mediator, and the order its behaviours run in. Validation stands first in both lines and
+// is the same behaviour in each, so that a request that was never going to be carried out is
+// refused before it costs a connection, and a validator is registered once whichever side its
+// request comes in on. Behind it a command gets a transaction it can write in, and a query one it
+// cannot, except for the few commands that say they run their own, which the transaction
+// behaviour gives none.
+fn put_together(unit_of_work: &Arc<UnitOfWork>) -> (Mediator, ValidationBehaviour) {
+    let mut mediator = Mediator::default();
+    let validation = ValidationBehaviour::default();
+
+    mediator.add_command_behaviour(validation.clone());
+    mediator.add_command_behaviour(TransactionBehaviour::new(Arc::clone(unit_of_work)));
+
+    mediator.add_query_behaviour(validation.clone());
+    mediator.add_query_behaviour(ReadOnlyTransactionBehaviour::new(Arc::clone(unit_of_work)));
+
+    (mediator, validation)
+}
+
+// Every read model, each given every event as it is appended. The same list the rebuild makes
+// again (rebuild_read_models.rs), written out twice because the rebuild's is of what it can make
+// again and this is of what is projected, and the two traits are not one. server.ts keeps them in
+// one list so that a read model is never projected and left out of a rebuild; here nothing holds
+// that yet, so a read model added to either is added to both. The rebuild through the site
+// (rebuildingReadModels.feature, still to be converted) is where it will be held.
+fn read_models(unit_of_work: &Arc<UnitOfWork>, hash_key: &str) -> Vec<Box<dyn Projection<Event>>> {
+    let on = || Arc::clone(unit_of_work);
+    vec![
+        Box::new(AccountsByEmailAddress::new(
+            on(),
+            Arc::new(KeyedEmailAddressHasher::new(hash_key)),
+        )),
+        Box::new(AccountsByGoogleAccount::new(on(), hash_key)),
+        Box::new(AccountsByRole::new(on())),
+        Box::new(AccountsByApiKey::new(on())),
+        Box::new(AccountNames::new(on())),
+        Box::new(TournamentsByAddress::new(on())),
+        Box::new(Tournaments::new(on())),
+        Box::new(TournamentsByAccount::new(on())),
+        Box::new(TournamentContents::new(on())),
+        Box::new(CompetitionGames::new(on())),
+        Box::new(SearchByWebsite::new(on())),
+        Box::new(ManagerNotesByTournament::new(on())),
+        Box::new(CommentariesByTournament::new(on())),
+    ]
+}
+
+/// The site as it is served: `routes`, each able to reach `mediator` as the state of the router
+/// it is on, and nothing else of the application, with the security headers laid last over the
+/// whole of it (security_headers.rs).
+pub fn router(mediator: Arc<Mediator>, routes: Router<Arc<Mediator>>) -> Router {
+    register_security_headers(routes.with_state(mediator))
+}
