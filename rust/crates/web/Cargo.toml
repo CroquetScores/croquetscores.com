@@ -123,6 +123,13 @@ name = "latvian"
 path = "../../../specs/rust/web-units/languages/latvian.steps.rs"
 harness = false
 
+# The switch for maintenance, laid over the application as the composition root builds it, with the
+# site's own events, so that a reader's account can be looked up as a session's is.
+[[test]]
+name = "maintenance"
+path = "../../../specs/rust/web-units/maintenance.steps.rs"
+harness = false
+
 # Apart from the layout, since what writers write in Markdown is drawn for more than the
 # layout's subtitle: a commentary's comments are drawn the same way.
 [[test]]
@@ -261,7 +268,8 @@ pulldown-cmark = { version = "0.13.6", default-features = false, features = ["ht
 # which the writer has no way to add, so it is written out by markdown.rs with the same escaping.
 # Already in the workspace, by way of pulldown-cmark.
 pulldown-cmark-escape = "0.11"
-# The reader of JSON, which the build of the help writes each page as.
+# The reader of JSON, which the build of the help writes each page as, and its writer, which a
+# program is told the site is down for maintenance in (maintenance.rs).
 serde_json = "1"
 # What a question to the help is composed into before it is cut into words (help_synonyms.rs), so
 # that a letter typed with its mark beside it is the letter a page has. Rust has no composing of

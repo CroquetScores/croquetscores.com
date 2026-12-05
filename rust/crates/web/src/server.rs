@@ -9,10 +9,16 @@
 //! What `server.ts` puts together and the Rust site does not yet have is left out until the item
 //! that brings it, rather than stood in for: the routes and pages, and the handlers they send to,
 //! since a handler registered with nothing to send it is wiring no scenario holds; the log and its
-//! copy in the database, the sessions, the email queue and its sending, the switch for
-//! maintenance, the limit on pages, the errors and what reports them, the help and its search, the
-//! world rankings and the test control. Each is added here by its own item, as a part applied to
-//! the router in turn, the way the security headers are.
+//! copy in the database, the sessions, the email queue and its sending, the limit on pages, the
+//! errors and what reports them, the help and its search, the world rankings and the test control.
+//! Each is added here by its own item, as a part applied to the router in turn, the way the
+//! security headers are.
+//!
+//! The switch for maintenance is in Rust (maintenance.rs) and is not applied here yet: it is laid
+//! beneath the placing of a request, its language and its theme, and over what knows the reader,
+//! and none of those is laid here yet either. Whatever first serves the site lays them all, and
+//! the switch is kept where the TypeScript site keeps it (file_database_access.rs), with a setting
+//! for where that is.
 //!
 //! The assets are in Rust (assets.rs) and are not applied here yet either: they count the reader
 //! by the address of the connection, which a router has only when it is served from a socket with
