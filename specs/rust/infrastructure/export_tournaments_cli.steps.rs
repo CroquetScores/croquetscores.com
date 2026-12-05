@@ -34,6 +34,9 @@ mod adding_teams;
 #[path = "../application/support/adding_tests.rs"]
 #[allow(dead_code)]
 mod adding_tests;
+#[path = "../application/support/archiving_players.rs"]
+#[allow(dead_code)]
+mod archiving_players;
 #[path = "../application/support/archiving_team_players.rs"]
 #[allow(dead_code)]
 mod archiving_team_players;
@@ -55,6 +58,9 @@ mod confirming;
 #[path = "support/database.rs"]
 #[allow(dead_code)]
 mod database;
+#[path = "../application/support/entering_players.rs"]
+#[allow(dead_code)]
+mod entering_players;
 #[path = "../application/support/identifying_api_keys.rs"]
 #[allow(dead_code)]
 mod identifying_api_keys;
@@ -106,6 +112,9 @@ mod team_requests;
 #[path = "../application/support/tournaments.rs"]
 #[allow(dead_code)]
 mod tournaments;
+#[path = "../application/support/updating_competitions.rs"]
+#[allow(dead_code)]
+mod updating_competitions;
 
 use std::io::Write as _;
 use std::path::{Path, PathBuf};
@@ -434,13 +443,34 @@ fn the_file_is_json(world: &mut Accounts, name: String) {
 }
 
 // The whole of the file, to the letter, since a folder is the same whichever site wrote it: the
-// names in their order, two spaces a step in, and a new line at its end. The id is the site's own
-// and new each scenario, so the text given says "the id" where it goes.
+// names in their order, two spaces a step in, and a new line at its end. The ids are the site's
+// own and new each scenario, so the text given says "the id" where the tournament's goes and "the
+// id of" a player, by their name, where theirs goes.
 #[then(expr = "the file {string} is, with the id the site keeps {string} by:")]
-fn the_file_is(world: &mut Accounts, name: String, called: String, step: &cucumber::gherkin::Step) {
+async fn the_file_is(
+    world: &mut Accounts,
+    name: String,
+    called: String,
+    step: &cucumber::gherkin::Step,
+) {
     let given = step.docstring.as_ref().expect("the text of the file");
     let id = world.tournament_named(&called);
-    let expected = format!("{}\n", given.trim().replace("the id", id.value()));
+    let tournament = world
+        .tournaments_keeping()
+        .tournament(&id)
+        .await
+        .unwrap_or_else(|| panic!("Nothing is kept of {called}."));
+    // The longest name first, so that a player whose name starts another's does not take their
+    // place; and every player before the tournament, since the words for a player's id end with
+    // the words for the tournament's.
+    let mut players = tournament.players();
+    players.sort_by_key(|player| std::cmp::Reverse(player.name().as_str().len()));
+    let mut expected = given.trim().to_owned();
+    for player in players {
+        let words = format!("the id of {}", player.name().as_str());
+        expected = expected.replace(&words, &player.id().to_string());
+    }
+    let expected = format!("{}\n", expected.replace("the id", id.value()));
     assert_eq!(text_of(world, &name), expected);
 }
 
@@ -496,6 +526,82 @@ fn says_the_id(world: &mut Accounts, name: String) {
 #[then(regex = r"^the file says the tournament is (not )?(national|international)$")]
 fn says_whether(world: &mut Accounts, not: String, level: String) {
     assert_eq!(said_of(world, &level), not.is_empty());
+}
+
+// Who played ------------------------------------------------------------------------------------
+
+// The text itself, since a list of nothing read as JSON is the same however it was written.
+#[then(expr = "the file {string} writes its players as {string}")]
+fn writes_its_players_as(world: &mut Accounts, name: String, written: String) {
+    let text = text_of(world, &name);
+    let line = text
+        .lines()
+        .find(|line| line.starts_with("  \"players\": "))
+        .unwrap_or_else(|| panic!("{name} does not say who played: {text}"));
+    assert_eq!(line, format!("  \"players\": {written}"));
+}
+
+// The player the file last read calls `name`, or nothing where it names none.
+fn player_said(world: &Accounts, name: &str) -> Option<serde_json::Value> {
+    said_of(world, "players")
+        .as_array()
+        .expect("The players are not a list.")
+        .iter()
+        .find(|player| player["name"] == name)
+        .cloned()
+}
+
+// What the file last read says under `of` of the player it calls `name`.
+fn said_of_player(world: &Accounts, name: &str, of: &str) -> serde_json::Value {
+    let player = player_said(world, name)
+        .unwrap_or_else(|| panic!("The file does not name the player {name}."));
+    player
+        .get(of)
+        .cloned()
+        .unwrap_or_else(|| panic!("The file says nothing of {of} for {name}: {player}"))
+}
+
+#[then(expr = "the file names the player {string}")]
+fn names_the_player(world: &mut Accounts, name: String) {
+    assert!(player_said(world, &name).is_some());
+}
+
+#[then(expr = "the file does not name the player {string}")]
+fn does_not_name_the_player(world: &mut Accounts, name: String) {
+    assert_eq!(player_said(world, &name), None);
+}
+
+#[then(
+    expr = "the file says the id of the player {string} is the one the tournament keeps them by"
+)]
+async fn says_the_players_id(world: &mut Accounts, name: String) {
+    let kept = world.tournament_player_called(&name).await;
+    assert_eq!(said_of_player(world, &name, "playerId"), kept.to_string());
+}
+
+#[then(expr = "the file says {string} represents {string}")]
+fn says_represents(world: &mut Accounts, name: String, representing: String) {
+    assert_eq!(said_of_player(world, &name, "representing"), representing);
+}
+
+#[then(expr = "the file says {string} represents nothing")]
+fn says_represents_nothing(world: &mut Accounts, name: String) {
+    assert!(said_of_player(world, &name, "representing").is_null());
+}
+
+#[then(expr = "the file says the world rankings know {string} as {string}")]
+fn says_the_world_rankings_know(world: &mut Accounts, name: String, known_as: String) {
+    assert_eq!(said_of_player(world, &name, "worldRankingName"), known_as);
+}
+
+#[then(expr = "the file says {string} has the handicap {string}")]
+fn says_the_handicap(world: &mut Accounts, name: String, handicap: String) {
+    assert_eq!(said_of_player(world, &name, "handicap"), handicap);
+}
+
+#[then(expr = "the file says {string} has no handicap")]
+fn says_no_handicap(world: &mut Accounts, name: String) {
+    assert!(said_of_player(world, &name, "handicap").is_null());
 }
 
 #[tokio::main]

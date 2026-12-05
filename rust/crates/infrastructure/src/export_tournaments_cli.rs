@@ -2,17 +2,21 @@
 //! is a Git repository of its own (export_tournaments_cli.feature).
 //!
 //! So far it checks what it is told and the folder it is given, and writes a file for each public
-//! tournament of the two websites, at its address, saying what the tournament is. Each of these
-//! comes with the rule of the feature that asks for it: who played and what was played; leaving a
-//! file that has not changed alone, removing one whose tournament is no longer public, and a file
-//! being whole or not there; refusing two tournaments at one address; saying what was done;
-//! publishing the files; emailing the administrator of a failure; and `--test` and `--all`.
+//! tournament of the two websites, at its address, saying what the tournament is and who played
+//! in it. Each of these comes with the rule of the feature that asks for it: the teams of a
+//! tournament played by teams, and what was played; leaving a file that has not changed alone,
+//! removing one whose tournament is no longer public, and a file being whole or not there;
+//! refusing two tournaments at one address; saying what was done; publishing the files; emailing
+//! the administrator of a failure; and `--test` and `--all`.
 
 use std::path::{Path, PathBuf};
 
 use async_trait::async_trait;
 use croquetscores_application::failure::Failure;
 use croquetscores_application::mediator::Mediator;
+use croquetscores_application::operations::tournaments::public_players_of_tournament::{
+    PlayerOfPlayers, PublicPlayersOfTournament,
+};
 use croquetscores_application::operations::tournaments::tournament_years::TournamentYears;
 use croquetscores_application::operations::tournaments::tournaments_in_year::TournamentsInYear;
 use croquetscores_application::operations::tournaments::tournaments_of_website::{
@@ -79,12 +83,17 @@ enum Said {
     Flag(bool),
     Number(u32),
     Text(String),
+    List(Vec<Said>),
     Thing(Vec<(&'static str, Said)>),
 }
 
 impl Said {
     fn text(text: &str) -> Self {
         Self::Text(text.to_owned())
+    }
+
+    fn text_or_nothing(text: Option<&str>) -> Self {
+        text.map_or(Self::Nothing, Self::text)
     }
 
     // Two spaces for each step in, and a line to each thing, as the TypeScript site writes it, so
@@ -95,6 +104,19 @@ impl Said {
             Self::Flag(flag) => into.push_str(if *flag { "true" } else { "false" }),
             Self::Number(number) => into.push_str(&number.to_string()),
             Self::Text(text) => into.push_str(&serde_json::Value::from(text.as_str()).to_string()),
+            // A list of nothing is closed on the line it opens, as the TypeScript site writes it.
+            Self::List(said) if said.is_empty() => into.push_str("[]"),
+            Self::List(said) => {
+                into.push('[');
+                for (at, each) in said.iter().enumerate() {
+                    into.push_str(if at == 0 { "\n" } else { ",\n" });
+                    into.push_str(&"  ".repeat(depth + 1));
+                    each.written(depth + 1, into);
+                }
+                into.push('\n');
+                into.push_str(&"  ".repeat(depth));
+                into.push(']');
+            }
             Self::Thing(said) => {
                 into.push('{');
                 for (at, (name, each)) in said.iter().enumerate() {
@@ -111,28 +133,57 @@ impl Said {
     }
 }
 
-// The name is the listing's for now, which is the tournament's own; it is read with the players,
-// as the TypeScript site reads it, once the file says who played.
-fn file_of(listed: &TournamentOfWebsite) -> String {
-    let said = Said::Thing(vec![
+fn player_of(player: &PlayerOfPlayers) -> Said {
+    Said::Thing(vec![
+        ("playerId", Said::text(&player.player_id)),
+        ("name", Said::text(&player.name)),
+        ("worldRankingName", Said::text(&player.world_ranking_name)),
+        (
+            "handicap",
+            Said::text_or_nothing(player.handicap.as_deref()),
+        ),
+        (
+            "representing",
+            Said::text_or_nothing(player.representing.as_deref()),
+        ),
+    ])
+}
+
+// What the file of the tournament `listed` says, read by what its public pages are read by, so
+// that nothing is published that a reader of those pages could not already see. A tournament
+// played by teams does not yet say who played: its teams come with the rule that asks for them.
+async fn file_of(
+    world: &dyn ExportWorld,
+    website: &str,
+    listed: &TournamentOfWebsite,
+) -> Result<String, Failure> {
+    let asked = PublicPlayersOfTournament {
+        website: website.to_owned(),
+        address: listed.address.clone(),
+    };
+    let read = world.mediator().query(asked).await?;
+    let mut said = vec![
         ("layout", Said::Number(LAYOUT)),
         ("tournamentId", Said::text(&listed.id)),
-        ("name", Said::text(&listed.name)),
+        ("name", Said::text(&read.tournament.name)),
         ("sport", Said::text(&listed.sport)),
         ("firstDay", Said::text(&listed.starts)),
         ("lastDay", Said::text(&listed.finishes)),
         ("country", Said::text(&listed.country)),
-        (
-            "region",
-            listed.region.as_deref().map_or(Said::Nothing, Said::text),
-        ),
+        ("region", Said::text_or_nothing(listed.region.as_deref())),
         ("national", Said::Flag(listed.national)),
         ("international", Said::Flag(listed.international)),
-    ]);
+    ];
+    if !read.played_by_teams {
+        said.push((
+            "players",
+            Said::List(read.players.iter().map(player_of).collect()),
+        ));
+    }
     let mut text = String::new();
-    said.written(0, &mut text);
+    Said::Thing(said).written(0, &mut text);
     text.push('\n');
-    text
+    Ok(text)
 }
 
 // Every public tournament of the websites exported, each with the name of its file from the
@@ -152,7 +203,8 @@ async fn files_wanted(world: &dyn ExportWorld) -> Result<Vec<(String, String)>, 
                 month: None,
             };
             for listed in world.mediator().query(in_year).await? {
-                wanted.push((format!("{}.json", listed.address), file_of(&listed)));
+                let text = file_of(world, website, &listed).await?;
+                wanted.push((format!("{}.json", listed.address), text));
             }
         }
     }
