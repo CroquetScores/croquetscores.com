@@ -345,7 +345,8 @@ impl Export {
     }
 
     // Every file the folder holds, by its name from the folder, leaving out what Git keeps of its
-    // own. Nothing where the folder is not there.
+    // own. Nothing where the folder is not there. Named with "/" whatever the computer separates
+    // folders with, as the features name them, so that they read the same on Windows.
     fn files(&self) -> Vec<String> {
         fn held(folder: &Path, from: &Path, files: &mut Vec<String>) {
             let Ok(entries) = std::fs::read_dir(folder) else {
@@ -359,7 +360,11 @@ impl Export {
                     }
                 } else {
                     let name = path.strip_prefix(from).expect("under the folder");
-                    files.push(name.to_string_lossy().into_owned());
+                    let parts: Vec<_> = name
+                        .components()
+                        .map(|part| part.as_os_str().to_string_lossy().into_owned())
+                        .collect();
+                    files.push(parts.join("/"));
                 }
             }
         }

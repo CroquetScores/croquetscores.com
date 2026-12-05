@@ -1,0 +1,10 @@
+# Windows gives a program's main thread a stack of 1 MB, where Linux gives 8 MB. The step
+# definitions run every scenario on the main thread, and unoptimised, which a feature with many
+# steps outgrows on Windows: the test binary stops with "has overflowed its stack" before its
+# first scenario. Every binary built for Windows is given Linux's 8 MB instead, so that a run of
+# the scenarios on Windows is the run CI makes on Linux.
+#
+# Here and not in rust/, because Cargo reads its settings from the folder it is run in and the
+# ones above it, and `npm run test:rust` runs it from here.
+[target.'cfg(all(windows, target_env = "msvc"))']
+rustflags = ["-C", "link-arg=/STACK:8388608"]
