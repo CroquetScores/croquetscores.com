@@ -8,6 +8,7 @@ use std::path::{Path, PathBuf};
 
 use croquetscores_web::help_search_configurations::{HelpSearchRules, help_search_rules_of};
 use croquetscores_web::languages::afrikaans::AFRIKAANS;
+use croquetscores_web::languages::czech::CZECH;
 use croquetscores_web::languages::english::ENGLISH;
 use cucumber::{World, given, then, when};
 
@@ -44,6 +45,7 @@ fn tag_of(folder: &str) -> String {
     match folder {
         "english" => return ENGLISH.tag.to_owned(),
         "afrikaans" => return AFRIKAANS.tag.to_owned(),
+        "czech" => return CZECH.tag.to_owned(),
         _ => {}
     }
     let converted = [
