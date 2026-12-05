@@ -2,4 +2,5 @@
 //! The outermost layer, so nothing of the domain, the application or the infrastructure names
 //! anything here.
 
+pub mod country_order;
 pub mod handicap_shown;
