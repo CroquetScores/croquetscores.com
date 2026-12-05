@@ -1,9 +1,9 @@
 // The application as the composition root builds it (rust/crates/web/src/server.rs), for the
 // scenarios about what the web tier puts together, and what they need of it: a database of the
-// scenario's own, the settings it is told besides what every scenario's is, the projections it
-// adds once the application is built, the routes it mounts, the server's clock and the zone it is
-// in, and a way to ask the site as a reader would. What a later feature needs beyond these, such
-// as the site started again, comes with that
+// scenario's own, the settings it is told besides what every scenario's is, the test control's
+// token where it is given one, the projections it adds once the application is built, the routes
+// it mounts, the server's clock and the zone it is in, and a way to ask the site as a reader
+// would. What a later feature needs beyond these, such as the site started again, comes with that
 // feature and the scenarios that hold it.
 //
 // Included by the steps of every feature that builds the application. It defines no steps: a step
@@ -138,10 +138,20 @@ impl Built {
 
     /// The application, told `settings` besides what every scenario's is told.
     pub async fn stand_up_with(settings: &[(&str, &str)]) -> Self {
+        Self::standing_up(settings, None).await
+    }
+
+    /// The application given the test control's token `token`.
+    #[allow(dead_code)]
+    pub async fn stand_up_given_the_token(token: &str) -> Self {
+        Self::standing_up(&[], Some(token)).await
+    }
+
+    async fn standing_up(settings: &[(&str, &str)], token: Option<&str>) -> Self {
         let database = ScenarioDatabase::create().await;
         let projections = Projections::default();
         let (mut application, projected_on) =
-            build(&the_settings(&database, settings), &projections);
+            build(&the_settings(&database, settings), token, &projections);
         let clock = ScenarioClock::default();
         application.clock = clock.clock();
         Self {
@@ -210,7 +220,13 @@ impl Built {
         if self.site.is_none() {
             let mediator = self.mediator();
             let clock = Arc::clone(&self.application.clock);
-            self.site = Some(router(mediator, clock, self.routes.clone()));
+            let test_control = self.application.test_control();
+            self.site = Some(router(
+                mediator,
+                clock,
+                self.routes.clone(),
+                test_control.as_ref(),
+            ));
         }
         self.site
             .clone()
@@ -227,11 +243,24 @@ impl Built {
 }
 
 // The application, and the unit of work it handed its projections.
+//
+// A token is given to the settings once they are read, and not written among them: the loader
+// takes one only over a database named as the specs' scratch databases are, and a scenario's
+// database is named otherwise (database.rs), so that the TypeScript harness, which drops whatever
+// under that name is not shaped as its own, leaves it be. That the loader refuses a token over a
+// database the specs did not make is said where the settings are read (config.feature). So what
+// the loader reads only for a site with a token, such as the help folders and the version, is left
+// as it is for a site without one, and a feature that needs one of them sets it here as the token
+// is set.
 fn build(
     settings: &HashMap<String, String>,
+    token: Option<&str>,
     projections: &Projections,
 ) -> (Application<ExampleEvents>, Arc<UnitOfWork>) {
-    let config = load_config(settings).expect("The scenario's settings are refused");
+    let mut config = load_config(settings).expect("The scenario's settings are refused");
+    if let Some(token) = token {
+        config.test_control_token = Some(token.to_owned());
+    }
     let given = Arc::clone(projections);
     let mut handed = None;
     let application = build_application_with(config, ExampleEvents, |unit_of_work| {
