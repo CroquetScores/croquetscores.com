@@ -610,9 +610,9 @@ fn is_a_tournaments_name(name: &str) -> bool {
             && file.ends_with(".json"))
 }
 
-// The files the run is to commit, by their names from the folder: what it wrote, and what an
-// earlier run wrote or removed and was stopped before committing, since both are the run's. Nothing
-// else in the folder is, so somebody else's change is left as it was.
+// The files the run is to commit, by their names from the folder, each once: what it wrote and
+// removed, and what an earlier run wrote or removed and was stopped before committing, since both
+// are the run's. Nothing else in the folder is, so somebody else's change is left as it was.
 struct ToCommit {
     staged: Vec<String>,
     removed: Vec<String>,
@@ -622,11 +622,20 @@ async fn to_commit(
     world: &dyn ExportWorld,
     folder: &Path,
     wanted: &[(String, String)],
+    written: &[String],
 ) -> Result<ToCommit, String> {
+    // Without renames, so that each entry is one name: a rename is two, the second with no code
+    // before it, and a file removed and another written that look alike would be read as one.
     let status = world
         .git(
             folder,
-            &["status", "--porcelain", "-z", "--untracked-files=all"],
+            &[
+                "status",
+                "--porcelain",
+                "-z",
+                "--untracked-files=all",
+                "--no-renames",
+            ],
             None,
         )
         .await
@@ -635,27 +644,38 @@ async fn to_commit(
         return Err(why_of(&status));
     }
     let is_wanted = |name: &str| wanted.iter().any(|(each, _)| each == name);
+    // Each written by name as well, so that one Git will not stage, as one it is told to ignore
+    // is, fails the run rather than being left out unsaid.
     let mut to_commit = ToCommit {
-        staged: Vec::new(),
+        staged: written.to_vec(),
         removed: Vec::new(),
     };
-    for entry in status.said.split('\0').filter(|entry| entry.len() > 3) {
-        let (code, name) = (&entry[..2], &entry[3..]);
-        if is_wanted(name) {
-            to_commit.staged.push(name.to_owned());
+    for entry in status.said.split('\0') {
+        let (Some(code), Some(name)) = (entry.get(..2), entry.get(3..)) else {
+            continue;
+        };
+        let into = if is_wanted(name) {
+            &mut to_commit.staged
         } else if code.contains('D') && is_a_tournaments_name(name) {
-            to_commit.removed.push(name.to_owned());
+            &mut to_commit.removed
+        } else {
+            continue;
+        };
+        // A name can be in the status twice, removed and staged and then written again.
+        if !into.iter().any(|each| each == name) {
+            into.push(name.to_owned());
         }
     }
     Ok(to_commit)
 }
 
-// Each name followed by a nought, as Git reads a list of paths from its input: a name may hold any
-// other character. Paths read literally, so that a name is never read as a pattern.
+// Ended by a nought, since a name may hold any other character, a new line among them.
 fn listed(names: &[String]) -> String {
     names.iter().map(|name| format!("{name}\0")).collect()
 }
 
+// The paths from the input, read literally, so that a name holding a character Git would read as
+// a pattern is never taken for others; the TypeScript site's Git is told the same by its world.
 const FROM_INPUT: [&str; 3] = [
     "--literal-pathspecs",
     "--pathspec-from-file=-",
@@ -818,10 +838,10 @@ pub async fn run_export_tournaments(
             return failed(world, "reading the tournaments", Some(&failure.to_string()));
         }
     };
-    let mut written = 0;
+    let mut written = Vec::new();
     for (name, text) in &wanted {
         match write_file(world, &folder.join(name), text) {
-            Ok(true) => written += 1,
+            Ok(true) => written.push(name.clone()),
             Ok(false) => {}
             Err(failure) => return failed(world, "writing a file", Some(&failure.to_string())),
         }
@@ -833,24 +853,24 @@ pub async fn run_export_tournaments(
         Err(failure) => return failed(world, "removing a file", Some(&failure.to_string())),
     };
 
-    let already = wanted.len() - written;
-    let written = counted(written, "tournament", "tournaments");
+    let already = wanted.len() - written.len();
+    let written_count = counted(written.len(), "tournament", "tournaments");
     let it = if already == 1 { "it" } else { "they" };
     let already = format!(
         "{} already as {it} should be",
         counted(already, "tournament", "tournaments")
     );
     let removed = counted(removed, "file", "files");
-    world.say(&format!("{written} written."));
+    world.say(&format!("{written_count} written."));
     world.say(&format!("{already}."));
     world.say(&format!("{removed} removed."));
 
-    let to_commit = match to_commit(world, &folder, &wanted).await {
+    let to_commit = match to_commit(world, &folder, &wanted, &written).await {
         Ok(to_commit) => to_commit,
         Err(why) => return failed(world, "committing the folder", Some(&why)),
     };
     let message = format!(
-        "Export the tournaments that are public now\n\n{written} written, {already}, and {removed} \
+        "Export the tournaments that are public now\n\n{written_count} written, {already}, and {removed} \
          removed, because the tournaments are no longer public.\n\nMade by the script that exports \
          the tournaments of both websites, from what their public pages show, and not by hand."
     );

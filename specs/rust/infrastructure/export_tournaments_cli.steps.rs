@@ -499,6 +499,18 @@ fn committing_works(world: &mut Accounts) {
     export_mut(world).script.commit_fails = false;
 }
 
+// In the repository's own list, which is not a file of the folder, so that nothing else changes.
+#[given(expr = "the folder's Git is told to ignore {string}")]
+fn told_to_ignore(world: &mut Accounts, pattern: String) {
+    let exclude = export(world)
+        .folder()
+        .join(".git")
+        .join("info")
+        .join("exclude");
+    std::fs::create_dir_all(exclude.parent().expect("its folder")).expect("its folder made");
+    std::fs::write(exclude, format!("{pattern}\n")).expect("the list written");
+}
+
 #[given(expr = "the file {string} is staged")]
 fn the_file_is_staged(world: &mut Accounts, name: String) {
     git(&export(world).folder(), &["add", "--", &name]);
@@ -607,6 +619,11 @@ fn says_removed(world: &mut Accounts, count: u32) {
 #[then(expr = "the export script says the folder could not be pulled")]
 fn says_not_pulled(world: &mut Accounts) {
     says(world, "The failure was pulling the folder.");
+}
+
+#[then(expr = "the export script says committing failed")]
+fn says_committing_failed(world: &mut Accounts) {
+    says(world, "The failure was committing the folder.");
 }
 
 #[then(expr = "the export script says pushing failed")]
@@ -807,10 +824,23 @@ fn commits_in(folder: &Path) -> String {
         .to_owned()
 }
 
+// Added or changed by it, and not taken away, which a name alone would not tell.
 #[then(expr = "the folder's last commit has the file {string}")]
 fn last_commit_has(world: &mut Accounts, name: String) {
-    let held = in_the_last_commit(world);
-    assert!(held.contains(&name), "The commit has {held:?}.");
+    let held = changed_by_the_last_commit(world);
+    let has = [format!("A\t{name}"), format!("M\t{name}")];
+    assert!(
+        held.iter().any(|line| has.contains(line)),
+        "The commit has {held:?}."
+    );
+}
+
+// Each file the last commit changed, by how and its name, with no rename read into it.
+fn changed_by_the_last_commit(world: &Accounts) -> Vec<String> {
+    names_in(
+        &export(world).folder(),
+        &["show", "--name-status", "--no-renames", "--format=", "HEAD"],
+    )
 }
 
 #[then(expr = "the folder's last commit does not have the file {string}")]
@@ -821,10 +851,7 @@ fn last_commit_does_not_have(world: &mut Accounts, name: String) {
 
 #[then(expr = "the folder's last commit has removed the file {string}")]
 fn last_commit_removed(world: &mut Accounts, name: String) {
-    let held = names_in(
-        &export(world).folder(),
-        &["show", "--name-status", "--format=", "HEAD"],
-    );
+    let held = changed_by_the_last_commit(world);
     let removed = format!("D\t{name}");
     assert!(held.contains(&removed), "The commit has {held:?}.");
 }

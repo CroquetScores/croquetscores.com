@@ -1328,3 +1328,17 @@ Feature: Exporting the tournaments of croquet and gateball to a folder of files
       And committing works
       When the export script is run with "--folder export"
       Then the folder's last commit has removed the file "2026/ac/spring-open.json"
+
+    Scenario: A file moved by a run that could not commit is committed as moved by the next
+      Given the export script has been run with "--folder export"
+      And the tournament has been moved to the sport "gc"
+      And committing fails
+      And the export script has been run with "--folder export"
+      And committing works
+      When the export script is run with "--folder export"
+      Then the folder's last commit has removed the file "2026/ac/spring-open.json"
+
+    Scenario: A file written that Git is told to ignore fails the run
+      Given the folder's Git is told to ignore "2026/"
+      When the export script is run with "--folder export"
+      Then the export script says committing failed
