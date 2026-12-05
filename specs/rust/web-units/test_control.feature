@@ -71,3 +71,36 @@ Feature: A site over a database the specs made can be controlled by a token
       When the site is told to forget what it kept
       And the clock is asked for with the token "open sesame"
       Then the clock reads a time within 5 seconds of now
+
+  # Rules 5 to 13 of the TypeScript feature come here, in its order, and are not
+  # yet in Rust, since what each stands on is not:
+  # - "A site with the control offers the test locale": the home page.
+  # - "A site with the control can be given accounts and readers": the profile page,
+  #   and the sessions.
+  # - "A site with the control can be given tournaments": a tournament's page.
+  # - "A site with the control can be given competitions, players and games":
+  #   tournaments made through the control, and a tournament's page.
+  # - "A site with the control can be given commentaries and comments": accounts
+  #   and tournaments made through the control.
+  # - "A site with the control can be told an account has been forgotten":
+  #   accounts made through the control, and the sessions.
+  # - "A site with the control can be asked whether an account is there": accounts
+  #   made through the control.
+  # - "A site with the control can be asked what an account is called": accounts
+  #   made through the control.
+  # - "A site with the control can be given an account brought over from the old
+  #   site": accounts made through the control, and a password checked through it.
+
+  Rule: A site with the control can be told who has failed to sign in, and asked how many have
+
+    Scenario: Failures a few minutes ago are said to have happened, and counted
+      Given a site given the token "open sesame"
+      When 2 failures to sign in as "someone@example.com" are said to have happened 5 minutes ago
+      And the failures to sign in as "someone@example.com" are counted
+      Then 2 failures are counted
+
+    Scenario: A site given no token keeps no count of failures
+      Given a site given no token
+      When the failures to sign in as "someone@example.com" are counted
+      Then the site answers that there is no such page
+
