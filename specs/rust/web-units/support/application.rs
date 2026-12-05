@@ -1,14 +1,16 @@
 // The application as the composition root builds it (rust/crates/web/src/server.rs), for the
 // scenarios about what the web tier puts together, and what they need of it: a database of the
 // scenario's own, the settings it is told besides what every scenario's is, the projections it
-// adds once the application is built, the routes it mounts, and a way to ask the site as a reader
-// would. What a later feature needs beyond these, such as the site started again, comes with that
+// adds once the application is built, the routes it mounts, the server's clock and the zone it is
+// in, and a way to ask the site as a reader would. What a later feature needs beyond these, such
+// as the site started again, comes with that
 // feature and the scenarios that hold it.
 //
 // Included by the steps of every feature that builds the application. It defines no steps: a step
 // belongs to one world, and each feature has its own, so a feature's steps keep a `Built` in their
 // world and say "the application is built" by standing one up here. The runner that includes this
-// includes the infrastructure's database.rs as `scenario_database` beside it.
+// includes the infrastructure's database.rs as `scenario_database` beside it, and clock.rs as
+// `scenario_clock`.
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 
@@ -28,6 +30,7 @@ use croquetscores_web::server::{Application, build_application_with, router};
 use serde_json::json;
 use tower::ServiceExt;
 
+use crate::scenario_clock::ScenarioClock;
 use crate::scenario_database::ScenarioDatabase;
 
 /// The example events the application is built with: one kind, kept under a name no event of the
@@ -110,8 +113,16 @@ pub struct Built {
     // The mediator once the site has been served and it is shared with the routes, after which
     // nothing more can be registered with it.
     served: Option<Arc<Mediator>>,
-    // What the scenario has mounted, which the site is served with each time it is asked.
+    // What the scenario has mounted, which the site is served with.
     routes: Router<Arc<Mediator>>,
+    // The site as it is served, put together when it is first asked and kept until something more
+    // is mounted, so that a scenario asks one site as a reader does, and not one made again for
+    // each request: what is decided as the site is put together is decided once.
+    site: Option<Router>,
+    // What the server's clock reads, and where, which the application is given as its clock. Not
+    // every feature that builds the application sets it.
+    #[allow(dead_code)]
+    clock: ScenarioClock,
 }
 
 impl std::fmt::Debug for Built {
@@ -129,7 +140,10 @@ impl Built {
     pub async fn stand_up_with(settings: &[(&str, &str)]) -> Self {
         let database = ScenarioDatabase::create().await;
         let projections = Projections::default();
-        let (application, projected_on) = build(&the_settings(&database, settings), &projections);
+        let (mut application, projected_on) =
+            build(&the_settings(&database, settings), &projections);
+        let clock = ScenarioClock::default();
+        application.clock = clock.clock();
         Self {
             database,
             projections,
@@ -137,6 +151,8 @@ impl Built {
             application,
             served: None,
             routes: Router::new(),
+            site: None,
+            clock,
         }
     }
 
@@ -146,6 +162,12 @@ impl Built {
 
     pub fn database(&self) -> &ScenarioDatabase {
         &self.database
+    }
+
+    /// The server's clock, to set or move on, whether the site has been served or not.
+    #[allow(dead_code)]
+    pub fn clock(&self) -> &ScenarioClock {
+        &self.clock
     }
 
     /// The mediator, to register a handler with before the site is served.
@@ -180,11 +202,19 @@ impl Built {
     /// Mounts `routes` on the site, beside whatever was mounted before.
     pub fn mount(&mut self, routes: Router<Arc<Mediator>>) {
         self.routes = std::mem::take(&mut self.routes).merge(routes);
+        self.site = None;
     }
 
     /// What the site answers `request` with, asked in process, so that no socket is opened.
     pub async fn ask(&mut self, request: Request<Body>) -> Response {
-        router(self.mediator(), self.routes.clone())
+        if self.site.is_none() {
+            let mediator = self.mediator();
+            let clock = Arc::clone(&self.application.clock);
+            self.site = Some(router(mediator, clock, self.routes.clone()));
+        }
+        self.site
+            .clone()
+            .expect("The site was put together above.")
             .oneshot(request)
             .await
             .expect("A router does not fail to answer.")

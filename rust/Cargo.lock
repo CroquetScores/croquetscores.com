@@ -561,6 +561,7 @@ dependencies = [
  "croquetscores-infrastructure",
  "cucumber",
  "futures",
+ "jiff",
  "pulldown-cmark",
  "regex",
  "serde_json",
@@ -1490,6 +1491,7 @@ dependencies = [
  "portable-atomic",
  "portable-atomic-util",
  "serde_core",
+ "windows-link",
 ]
 
 [[package]]

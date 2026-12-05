@@ -17,6 +17,10 @@ mod application;
 #[path = "../infrastructure/support/database.rs"]
 #[allow(dead_code)]
 mod scenario_database;
+// The clock the application is built with, which the sitemap does not read.
+#[path = "support/clock.rs"]
+#[allow(dead_code)]
+mod scenario_clock;
 
 use std::sync::Arc;
 
