@@ -425,9 +425,14 @@ fn the_remote_has_a_commit(world: &mut Accounts) {
     committed_to_the_remote(world, "THEIRS.md", "The remote's own");
 }
 
+// After one both have, so that the two have gone their own way from a commit they share, as a
+// folder and its remote do; two histories with nothing in common Git refuses to pull whether or
+// not it is told to go only forward.
 #[given(expr = "the folder has a commit that the remote does not")]
 fn the_folder_has_a_commit(world: &mut Accounts) {
+    committed_to_the_remote(world, "BOTH.md", "What both have");
     let folder = export(world).folder();
+    git(&folder, &["pull", "-q", "origin", "main"]);
     std::fs::write(folder.join("OURS.md"), "The folder's own").expect("the file written");
     git(&folder, &["add", "--", "OURS.md"]);
     git(&folder, &["commit", "-q", "-m", "Add OURS.md"]);
@@ -440,6 +445,23 @@ fn the_remote_cannot_be_pulled_from(world: &mut Accounts) {
     let nowhere = made.root.join("nowhere.git");
     let nowhere = nowhere.to_str().expect("a path that can be written");
     git(&made.folder(), &["remote", "set-url", "origin", nowhere]);
+}
+
+#[given(expr = "the folder also has the remote {string}, which is not there")]
+fn also_has_a_remote_not_there(world: &mut Accounts, name: String) {
+    let made = export(world);
+    let nowhere = made.root.join("nowhere.git");
+    let nowhere = nowhere.to_str().expect("a path that can be written");
+    git(&made.folder(), &["remote", "add", &name, nowhere]);
+}
+
+#[given(expr = "the folder is not on a branch")]
+fn not_on_a_branch(world: &mut Accounts) {
+    let folder = export(world).folder();
+    std::fs::write(folder.join("OURS.md"), "The folder's own").expect("the file written");
+    git(&folder, &["add", "--", "OURS.md"]);
+    git(&folder, &["commit", "-q", "-m", "Add OURS.md"]);
+    git(&folder, &["checkout", "-q", "--detach"]);
 }
 
 #[given(expr = "the folder has no remote")]
@@ -664,20 +686,36 @@ fn the_folder_is_still_not_there(world: &mut Accounts) {
     assert!(!export(world).folder().exists());
 }
 
+fn was_pulled(happened: &[Happened]) -> Option<usize> {
+    happened.iter().position(
+        |each| matches!(each, Happened::Git(args) if args.first().is_some_and(|arg| arg == "pull")),
+    )
+}
+
+// Written under its own name or the one it has until it is whole, whichever came first.
 #[then(expr = "the folder was pulled before {string} was written")]
 fn pulled_before_written(world: &mut Accounts, name: String) {
     let made = export(world);
     let path = made.folder().join(&name);
+    let partial = made.folder().join(format!("{name}.partial"));
     let happened = made.script.happened.lock().expect("what happened").clone();
-    let pulled = happened.iter().position(
-        |each| matches!(each, Happened::Git(args) if args.first().is_some_and(|arg| arg == "pull")),
+    let written = happened.iter().position(
+        |each| matches!(each, Happened::Write(wrote) if *wrote == path || *wrote == partial),
     );
-    let written = happened.iter().position(|each| {
-        matches!(each, Happened::Write(wrote) if wrote.to_string_lossy().starts_with(&*path.to_string_lossy()))
-    });
-    let pulled = pulled.expect("The folder was not pulled.");
+    let pulled = was_pulled(&happened).expect("The folder was not pulled.");
     let written = written.unwrap_or_else(|| panic!("{name} was not written."));
     assert!(pulled < written, "It was written before the pull.");
+}
+
+#[then(expr = "the folder was not pulled")]
+fn not_pulled(world: &mut Accounts) {
+    let happened = export(world)
+        .script
+        .happened
+        .lock()
+        .expect("what happened")
+        .clone();
+    assert_eq!(was_pulled(&happened), None, "It did: {happened:?}");
 }
 
 #[then(expr = "the folder has no merge")]

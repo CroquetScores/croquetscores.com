@@ -1187,4 +1187,15 @@ Feature: Exporting the tournaments of croquet and gateball to a folder of files
 
     Scenario: A remote with nothing on it yet is not pulled from
       When the export script is run with "--folder export"
-      Then the export script exits with success
+      Then the folder was not pulled
+
+    Scenario: The remote called origin is the one pulled from
+      Given the remote has the file "NOTES.md" that the folder does not
+      And the folder also has the remote "backup", which is not there
+      When the export script is run with "--folder export"
+      Then the folder has the file "NOTES.md"
+
+    Scenario: A folder that is not on a branch is refused
+      Given the folder is not on a branch
+      When the export script is run with "--folder export"
+      Then the export script says the folder could not be pulled

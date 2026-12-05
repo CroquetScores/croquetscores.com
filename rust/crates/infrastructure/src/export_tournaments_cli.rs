@@ -532,7 +532,8 @@ fn counted(count: usize, one: &str, many: &str) -> String {
     }
 }
 
-// Why Git failed, as it said it: its complaint, or where it made none, its answer.
+// Why Git failed, for whoever reads the failure to act on: Git puts its reasons in its complaint,
+// but some commands give them as their answer instead.
 fn why_of(ended: &GitEnded) -> String {
     let complaint = ended.complaint.trim();
     if complaint.is_empty() {
@@ -618,10 +619,9 @@ fn failed(world: &dyn ExportWorld, step: &str, why: Option<&str>) -> Exit {
 
 /// The script's work, with the arguments as the command line gives them: checks that the folder it
 /// is told is there, is a Git repository and has a remote, and says where it is not; pulls the
-/// folder from its remote, only forward; then writes
-/// each public tournament of the websites exported to a file of the folder where it has changed,
-/// and removes the file of each that is no longer public; then says how many it wrote, left as they
-/// were and removed.
+/// folder from its remote, only forward; then writes each public tournament of the websites
+/// exported to a file of the folder where it has changed, and removes the file of each that is no
+/// longer public; then says how many it wrote, left as they were and removed.
 pub async fn run_export_tournaments(
     args: &[String],
     settings: &ExportSettings,
@@ -665,6 +665,8 @@ pub async fn run_export_tournaments(
         .map(str::trim)
         .filter(|line| !line.is_empty())
         .collect();
+    // Origin where there is one, since that is what Git calls the remote a folder was cloned from
+    // and pushes to unless told otherwise; Git lists the others by name, not by which matters.
     let remote = match names
         .iter()
         .find(|name| **name == "origin")
