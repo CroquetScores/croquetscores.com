@@ -70,6 +70,12 @@ name = "email_writer"
 path = "../../../specs/rust/web-units/email_writer.steps.rs"
 harness = false
 
+# The error report, as the site the composition root serves tells it of its failures.
+[[test]]
+name = "error_report"
+path = "../../../specs/rust/web-units/error_report.steps.rs"
+harness = false
+
 [[test]]
 name = "errors"
 path = "../../../specs/rust/web-units/errors.steps.rs"
