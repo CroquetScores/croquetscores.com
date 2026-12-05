@@ -15,6 +15,7 @@
 use std::collections::HashMap;
 use std::fmt;
 use std::net::IpAddr;
+use std::num::NonZeroU32;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
@@ -52,6 +53,10 @@ pub struct Config {
     /// How many connections the site may hold to its database at once. What is enough depends on
     /// how many the database accepts, which only whoever set the site up knows.
     pub database_connection_limit: u32,
+    /// The least time between two emails to the administrator saying the database cannot be
+    /// reached (database_outage.rs), in minutes. Counted in the running site's memory, since the
+    /// database is what cannot be reached.
+    pub database_unreachable_email_interval_minutes: NonZeroU32,
     /// What the session's cookie is signed with.
     pub session_cookie_secret: String,
     /// What the links the site emails are signed with.
@@ -466,6 +471,37 @@ fn read_database_connection_limit(
     }
 }
 
+/// How long the site waits between emails saying the database cannot be reached, where nobody has
+/// said otherwise: long enough that an outage of an afternoon is a handful of emails, and short
+/// enough that one which begins again soon after it ended is told of.
+pub const DEFAULT_DATABASE_UNREACHABLE_EMAIL_INTERVAL_MINUTES: NonZeroU32 =
+    NonZeroU32::new(30).expect("thirty is more than none");
+
+// A whole number of minutes, one or more, and refused otherwise: a fraction, a unit after it or a
+// word would be read by somebody as something, and the site would wait for what nobody meant.
+fn read_database_unreachable_email_interval(
+    settings: &HashMap<String, String>,
+    problems: &mut Vec<String>,
+) -> NonZeroU32 {
+    let key = "DATABASE_UNREACHABLE_EMAIL_INTERVAL_MINUTES";
+    let Some(written) = said(settings, key) else {
+        return DEFAULT_DATABASE_UNREACHABLE_EMAIL_INTERVAL_MINUTES;
+    };
+    match whole_number(written)
+        .and_then(|minutes| u32::try_from(minutes).ok())
+        .and_then(NonZeroU32::new)
+    {
+        Some(minutes) => minutes,
+        None => {
+            problems.push(format!(
+                "{key} must be a whole number of minutes, one or more, not {}.",
+                quoted(written)
+            ));
+            DEFAULT_DATABASE_UNREACHABLE_EMAIL_INTERVAL_MINUTES
+        }
+    }
+}
+
 // Warnings and what is worse unless told, since the log is read for what went wrong and a line for
 // every request buried it. Capitals are let through, since a level is written either way, and
 // anything that is not one is refused and not read as the nearest, because a site left logging
@@ -646,6 +682,8 @@ pub fn load_config(settings: &HashMap<String, String>) -> Result<Config, ConfigE
     let world_ranking_addresses = read_world_ranking_addresses(settings, &mut problems);
     let world_ranking_wait = read_world_ranking_wait(settings, &mut problems);
     let database_connection_limit = read_database_connection_limit(settings, &mut problems);
+    let database_unreachable_email_interval_minutes =
+        read_database_unreachable_email_interval(settings, &mut problems);
     let log_level = read_log_level(settings, &mut problems);
 
     // Refused rather than ignored: a token left in the settings of a real site would otherwise be
@@ -708,6 +746,7 @@ pub fn load_config(settings: &HashMap<String, String>) -> Result<Config, ConfigE
     Ok(Config {
         database_url,
         database_connection_limit,
+        database_unreachable_email_interval_minutes,
         session_cookie_secret: written("SESSION_COOKIE_SECRET"),
         token_signing_key: written("TOKEN_SIGNING_KEY"),
         account_encryption_key: written("ACCOUNT_ENCRYPTION_KEY"),

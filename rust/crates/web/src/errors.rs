@@ -31,7 +31,7 @@ use axum::http::response::Parts;
 use axum::http::{Extensions, HeaderValue, Method, StatusCode};
 use axum::middleware::{Next, from_fn};
 use axum::response::{IntoResponse, Response};
-use croquetscores_application::database_busy::DATABASE_BUSY;
+use croquetscores_application::database_busy::{DATABASE_BUSY, PoolStanding};
 use croquetscores_application::database_unreachable::DATABASE_UNREACHABLE;
 use croquetscores_application::failure::Failure;
 use croquetscores_application::server_log::Severity;
@@ -407,6 +407,15 @@ fn code_of(failure: &Failure) -> Option<&'static str> {
     failure.downcast_ref::<Refused>().map(Refused::code)
 }
 
+// How the pool stood, which a refusal for every connection being in use carries as its cause.
+fn standing_of(failure: &Failure) -> Option<PoolStanding> {
+    failure
+        .downcast_ref::<Refused>()
+        .and_then(std::error::Error::source)
+        .and_then(|cause| cause.downcast_ref::<PoolStanding>())
+        .copied()
+}
+
 impl Mapping {
     async fn mapped(&self, request: Request, next: Next) -> Response {
         let asked = Asked {
@@ -460,14 +469,23 @@ impl Mapping {
     fn failed(&self, asked: &Asked, failure: &Failure, parts: Parts, log: &RequestLog) -> Response {
         // Every connection busy is the site being asked for more than it holds connections for,
         // and the database is there. A warning, and no email to the administrator: it is for
-        // whoever reads the log to see whether the limit is too low or something is holding them.
-        // The TypeScript site logs how the pool stood as well; nothing refuses with this in the
-        // Rust port yet, and what does will say it.
+        // whoever reads the log to see whether the limit is too low or something is holding them,
+        // which is what how the pool stood tells them, where the refusal says it.
         if code_of(failure) == Some(DATABASE_BUSY) {
+            let mut said = details([("code", Value::from(DATABASE_BUSY))]);
+            if let Some(standing) = standing_of(failure) {
+                for (name, count) in [
+                    ("connections", standing.connections),
+                    ("free", standing.free),
+                    ("waiting", standing.waiting),
+                ] {
+                    said.insert(name.to_owned(), Value::from(count));
+                }
+            }
             log.write(
                 Severity::Warn,
                 "Every connection to the database was in use.",
-                details([("code", Value::from(DATABASE_BUSY))]),
+                said,
             );
             return self.unavailable(asked, DATABASE_BUSY, parts);
         }

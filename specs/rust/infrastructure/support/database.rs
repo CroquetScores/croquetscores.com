@@ -24,9 +24,10 @@ const PREFIX: &str = "zzz_delete_me_rust_";
 static TEMPLATE: OnceCell<String> = OnceCell::const_new();
 static MADE: AtomicU32 = AtomicU32::new(0);
 
-// Where to look: the environment's DATABASE_URL, or the one in the repository's own .env, which is
-// where the TypeScript harness reads it from. Never printed, since it holds the password.
-fn server_url() -> String {
+/// Where to look: the environment's DATABASE_URL, or the one in the repository's own .env, which is
+/// where the TypeScript harness reads it from. Never printed, since it holds the password. For what
+/// is asked of the server rather than of a scenario's database, such as closing one to connections.
+pub fn server_url() -> String {
     if let Ok(url) = std::env::var("DATABASE_URL") {
         return url;
     }

@@ -21,7 +21,7 @@
 //! yet: the sessions. So is what tells the administrator of a failure, as [`ErrorMapping`] takes
 //! it, since what sends email is chosen with the rest of what the site is served with and nothing
 //! here serves it yet: the error report, made here from the settings ([`report_failures`]), and
-//! the database outage (database_outage.rs), whose interval has no setting in Rust yet. Each tells
+//! the database outage, made here from them too ([`tell_of_outages`]). Each tells
 //! the administrator the settings name, from that address, in an email written by the site's
 //! email writer and handed straight to whatever sends email, without the queue.
 //!
@@ -85,6 +85,7 @@ use croquetscores_infrastructure::transaction_behaviour::TransactionBehaviour;
 use croquetscores_infrastructure::unit_of_work::UnitOfWork;
 use sqlx::PgPool;
 
+use crate::database_outage::{DatabaseOutage, TellingTheAdministrator};
 use crate::error_report::{EmailedErrorReport, TellingOfFailures};
 use crate::errors::{ErrorMapping, map_errors, not_there};
 use crate::language::{Language, speak_to_requests};
@@ -274,6 +275,26 @@ pub fn report_failures(
     EmailedErrorReport::new(TellingOfFailures {
         administrator: config.administrator_email_address.clone(),
         from: config.administrator_email_address.clone(),
+        writer,
+        sender,
+    })
+}
+
+/// What tells the administrator that the database cannot be reached (database_outage.rs), as
+/// `server.ts` makes it: the administrator the settings name is told, from that same address, at
+/// most once in each interval the settings say, in an email written by `writer` and handed
+/// straight to `sender`, without the queue, which is in the database and so is down with it. What
+/// serves the site hands it to the error mapping ([`ErrorMapping`]) beside the error report.
+#[must_use]
+pub fn tell_of_outages(
+    config: &Config,
+    writer: Arc<dyn EmailWriter>,
+    sender: Arc<dyn EmailSender>,
+) -> DatabaseOutage {
+    DatabaseOutage::new(TellingTheAdministrator {
+        administrator: Some(config.administrator_email_address.clone()),
+        from: config.administrator_email_address.clone(),
+        interval_minutes: config.database_unreachable_email_interval_minutes,
         writer,
         sender,
     })

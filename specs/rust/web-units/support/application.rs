@@ -10,7 +10,15 @@
 // The site is served as the composition root serves it, errors and all, in English, to a reader
 // nobody has signed in as. The administrator is told of a failure, and of the database being out
 // of reach, as the site tells them, by the site's own email writer, and the emails are handed to
-// a stand-in sender that keeps them for the scenario to ask of, and fails when it is told to.
+// a stand-in sender that keeps them for the scenario to ask of, and fails or holds on when it is
+// told to.
+//
+// The scenario's database can be taken away and given back, the way a database is lost: it stops
+// accepting connections, and the ones it has are ended. It is done to the real database rather
+// than to a stand-in for it, as specs/web-units/support/databaseOutage.ts does it, so that the site
+// is held to what Postgres actually says when it is down, and not to what a stand-in was made to
+// say. Only ever to the scenario's own database, which the harness named and made
+// (database.rs), so taking it away is nobody else's loss, and never by stopping the server.
 //
 // Included by the steps of every feature that builds the application. It defines no steps: a step
 // belongs to one world, and each feature has its own, so a feature's steps keep a `Built` in their
@@ -18,7 +26,7 @@
 // includes the infrastructure's database.rs as `scenario_database` beside it, and clock.rs as
 // `scenario_clock`.
 use std::collections::HashMap;
-use std::num::NonZeroU32;
+use std::future::pending;
 use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, LazyLock, Mutex};
@@ -37,12 +45,12 @@ use croquetscores_application::projection::Projection;
 use croquetscores_application::server_log::Severity;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::refused::Refused;
-use croquetscores_infrastructure::config::load_config;
+use croquetscores_infrastructure::config::{Config, ConfigError, load_config};
 use croquetscores_infrastructure::event_registry::{EventRegistry, KeptEvent};
 use croquetscores_infrastructure::site_events::SiteEvents;
 use croquetscores_infrastructure::unit_of_work::UnitOfWork;
 use croquetscores_web::assets::{Assets, read_assets};
-use croquetscores_web::database_outage::{DatabaseOutage, TellingTheAdministrator};
+use croquetscores_web::database_outage::DatabaseOutage;
 use croquetscores_web::email_writer::{SendingEmails, WebEmailWriter};
 use croquetscores_web::error_report::EmailedErrorReport;
 use croquetscores_web::errors::{ErrorMapping, Logger};
@@ -50,8 +58,10 @@ use croquetscores_web::languages::english::ENGLISH;
 use croquetscores_web::reader::NobodySignedIn;
 use croquetscores_web::server::{
     Application, Serving, build_application, build_application_with, report_failures, router,
+    tell_of_outages,
 };
 use serde_json::{Value, json};
+use sqlx::{AssertSqlSafe, Connection, PgConnection};
 use tower::ServiceExt;
 
 use crate::scenario_clock::ScenarioClock;
@@ -165,16 +175,23 @@ impl Logger for Kept {
 }
 
 // Sends nothing anywhere: it keeps what it is handed, as the site's sender would have sent it,
-// and fails while a scenario says emails cannot be sent.
+// fails while a scenario says emails cannot be sent, and never finishes while it says they are
+// held up.
 #[derive(Default)]
 struct KeptEmails {
     sent: Mutex<Vec<OutgoingEmail>>,
     failing: AtomicBool,
+    held: AtomicBool,
 }
 
 #[async_trait]
 impl EmailSender for KeptEmails {
     async fn send(&self, email: OutgoingEmail, _at: ReadOnlyDate) -> Result<(), Failure> {
+        // Held for good: what is held is a mail provider that does not answer, and a scenario
+        // about it is about the reader being answered all the same, so nothing waits for it.
+        if self.held.load(Ordering::SeqCst) {
+            pending::<()>().await;
+        }
         if self.failing.load(Ordering::SeqCst) {
             return Err("The stand-in sender was told to fail.".into());
         }
@@ -261,6 +278,43 @@ impl Built {
             .expect("the projections")
             .push(Arc::new(projection));
     }
+}
+
+// Asked of the server rather than of the scenario's database, which is the one being taken away:
+// a database that has stopped accepting connections would not take the connection to say so. At
+// the database the harness makes and drops every scenario's from.
+async fn through_the_server(sql: &str) {
+    let mut connection = PgConnection::connect(&crate::scenario_database::server_url())
+        .await
+        .expect("the server reached");
+    // The name in it is the harness's own making, never anything a scenario says.
+    sqlx::raw_sql(AssertSqlSafe(sql.to_owned()))
+        .execute(&mut connection)
+        .await
+        .unwrap_or_else(|failure| panic!("The server would not do {sql:?}: {failure}"));
+    let _ = connection.close().await;
+}
+
+/// Has `database` refuse connections, and ends the ones it has. A connection the application's
+/// pool held is found ended when it is next given out, and one opened in its place is refused, as
+/// after an outage that has gone on for a while.
+pub async fn take_away(database: &ScenarioDatabase) {
+    let name = database.name();
+    through_the_server(&format!(
+        "alter database \"{name}\" with allow_connections false; \
+             select pg_terminate_backend(pid) from pg_stat_activity \
+              where datname = '{name}' and pid <> pg_backend_pid()"
+    ))
+    .await;
+}
+
+/// Has `database` take connections again.
+pub async fn give_back(database: &ScenarioDatabase) {
+    let name = database.name();
+    through_the_server(&format!(
+        "alter database \"{name}\" with allow_connections true"
+    ))
+    .await;
 }
 
 /// Starts the site over the database at `database_url`, given the test control's token `token`
@@ -356,6 +410,27 @@ impl<R: EventRegistry> Built<R> {
         &self.database
     }
 
+    /// Has the scenario's database refuse connections, and ends the ones it has.
+    #[allow(dead_code)]
+    pub async fn take_the_database_away(&self) {
+        take_away(&self.database).await;
+    }
+
+    /// Has the scenario's database take connections again.
+    #[allow(dead_code)]
+    pub async fn give_the_database_back(&self) {
+        give_back(&self.database).await;
+    }
+
+    /// What every scenario's settings are read as, over the scenario's database, told `own`
+    /// besides, or what they are refused with. Not what the application was built with, where a
+    /// scenario told it more, such as a token or an administrator. Nothing is built from them:
+    /// whether they are taken is the question.
+    #[allow(dead_code)]
+    pub fn settings_told(&self, own: &[(&str, &str)]) -> Result<Config, ConfigError> {
+        load_config(&the_settings(&self.database, own))
+    }
+
     /// The server's clock, to set or move on, whether the site has been served or not.
     ///
     /// # Panics
@@ -433,6 +508,13 @@ impl<R: EventRegistry> Built<R> {
         self.emails.failing.store(failing, Ordering::SeqCst);
     }
 
+    /// Has every email the site sends from now on held up for good. Nothing that waits for what
+    /// was told, `sent` or `administrator_told`, is to be asked after, since it would wait for ever.
+    #[allow(dead_code)]
+    pub fn emails_held_up(&self) {
+        self.emails.held.store(true, Ordering::SeqCst);
+    }
+
     /// What the site answers `request` with, asked in process, so that no socket is opened. A
     /// request that says no host it was sent to is sent to the site as it is developed, since the
     /// site answers only a host that is one of its websites', and what a scenario asks of it is
@@ -465,21 +547,13 @@ impl<R: EventRegistry> Built<R> {
             },
         ));
         let sender = Arc::clone(&self.emails) as Arc<dyn EmailSender>;
-        // The database outage as server.ts makes it, waiting the least it can between emails,
-        // since the Rust site has no setting for it yet.
         let telling = Telling {
             failures: Arc::new(report_failures(
                 config,
                 Arc::clone(&writer),
                 Arc::clone(&sender),
             )),
-            outage: Arc::new(DatabaseOutage::new(TellingTheAdministrator {
-                administrator: Some(administrator.clone()),
-                from: administrator.clone(),
-                interval_minutes: NonZeroU32::MIN,
-                writer,
-                sender,
-            })),
+            outage: Arc::new(tell_of_outages(config, writer, sender)),
         };
         let trusted_proxies = config.trusted_proxies.clone();
         let serving = Serving {

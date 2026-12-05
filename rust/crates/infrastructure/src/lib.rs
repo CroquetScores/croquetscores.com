@@ -71,6 +71,7 @@ pub mod tournaments_by_address;
 pub mod tournaments_by_website;
 pub mod transaction_behaviour;
 pub mod unit_of_work;
+pub mod unreachable;
 pub mod without_address;
 pub mod world_ranking_ids;
 pub mod world_ranking_website;

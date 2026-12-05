@@ -60,6 +60,13 @@ name = "database_outage"
 path = "../../../specs/rust/web-units/database_outage.steps.rs"
 harness = false
 
+# What the site answers when its database cannot be reached, or every connection to it is in use,
+# laid over the application as the composition root builds it, with the site's own events.
+[[test]]
+name = "database_unavailable"
+path = "../../../specs/rust/web-units/database_unavailable.steps.rs"
+harness = false
+
 [[test]]
 name = "email_queue_sending"
 path = "../../../specs/rust/web-units/email_queue_sending.steps.rs"

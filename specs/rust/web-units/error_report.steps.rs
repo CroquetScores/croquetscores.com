@@ -32,10 +32,8 @@ use axum::http::header::CONTENT_TYPE;
 use axum::http::{Method, Request, StatusCode};
 use axum::routing::{get, post};
 use croquetscores_application::command::Stamp;
-use croquetscores_application::database_unreachable::DATABASE_UNREACHABLE;
 use croquetscores_application::email_sender::OutgoingEmail;
 use croquetscores_application::mediator::Mediator;
-use croquetscores_domain::refused::Refused;
 use croquetscores_web::errors::Failed;
 use croquetscores_web::languages::english::ENGLISH;
 use croquetscores_web::requested_at::RequestedAt;
@@ -257,17 +255,31 @@ fn an_api_route_that_fails(world: &mut ErrorReports) {
     world.mount(Method::GET, API_ROUTE, routes);
 }
 
-// As a page that reads from the database fails when it is gone: with the code the infrastructure
-// refuses with, which is what the error mapping tells apart.
-#[given(expr = "an example page that finds the database cannot be reached")]
-fn a_page_that_finds_the_database_gone(world: &mut ErrorReports) {
+#[given(expr = "the database cannot be reached")]
+async fn the_database_cannot_be_reached(world: &mut ErrorReports) {
+    world.built().take_the_database_away().await;
+}
+
+// A page that reads from the database through the application's unit of work, as a query's
+// handler does.
+#[given(expr = "an example page that reads from the database")]
+fn a_page_that_reads(world: &mut ErrorReports) {
+    let unit_of_work = Arc::clone(&world.built().application().unit_of_work);
     let routes = Router::new().route(
         PAGE_ROUTE,
-        get(|| async {
-            Err::<String, Failed>(Failed(Box::new(Refused::new(
-                DATABASE_UNREACHABLE,
-                "The example page could not reach the database.",
-            ))))
+        get(move || {
+            let unit_of_work = Arc::clone(&unit_of_work);
+            async move {
+                let on = Arc::clone(&unit_of_work);
+                unit_of_work
+                    .in_read_only_transaction(|| async move {
+                        let mut connection = on.connection()?;
+                        sqlx::query("select 1").execute(connection.get()).await?;
+                        Ok(())
+                    })
+                    .await?;
+                Ok::<_, Failed>("The example page.")
+            }
         }),
     );
     world.mount(Method::GET, PAGE_ROUTE, routes);
