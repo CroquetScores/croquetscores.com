@@ -10,6 +10,7 @@ use croquetscores_web::languages::egyptian::EGYPTIAN;
 use croquetscores_web::languages::english::ENGLISH;
 use croquetscores_web::languages::german::GERMAN;
 use croquetscores_web::languages::greek::GREEK;
+use croquetscores_web::languages::latvian::LATVIAN;
 use croquetscores_web::languages::portuguese::PORTUGUESE;
 
 fn root() -> PathBuf {
@@ -51,6 +52,7 @@ pub fn tag_of(folder: &str) -> String {
         "egyptian" => return EGYPTIAN.tag.to_owned(),
         "german" => return GERMAN.tag.to_owned(),
         "greek" => return GREEK.tag.to_owned(),
+        "latvian" => return LATVIAN.tag.to_owned(),
         "portuguese" => return PORTUGUESE.tag.to_owned(),
         _ => {}
     }
