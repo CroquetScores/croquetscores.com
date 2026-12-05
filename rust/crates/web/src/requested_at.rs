@@ -78,8 +78,9 @@ where
     }))
 }
 
-// The instant the reading is, whatever zone it was read in.
-fn moment_of(reading: &Zoned) -> ReadOnlyDate {
+// The instant the reading is, whatever zone it was read in. Also what the email queue is sent
+// what is due by (email_queue_sending.rs), which reads the same clock.
+pub(crate) fn moment_of(reading: &Zoned) -> ReadOnlyDate {
     // Every moment jiff can read is a moment of the site's: its years run from -9999 to 9999, and
     // a moment of the site's may be some 270,000 years either side of 1970.
     ReadOnlyDate::from_millis(reading.timestamp().as_millisecond())

@@ -561,6 +561,7 @@ dependencies = [
  "croquetscores-infrastructure",
  "cucumber",
  "futures",
+ "futures-util",
  "jiff",
  "pulldown-cmark",
  "pulldown-cmark-escape",
