@@ -23,6 +23,7 @@ pub mod crypto_api_keys;
 pub mod database_access_cli;
 pub mod deploy_cli;
 pub mod event_registry;
+pub mod event_store_with_refusable_reads;
 pub mod export_tournaments_cli;
 pub mod file_database_access;
 pub mod file_email_sender;
