@@ -10,9 +10,14 @@
 //! that brings it, rather than stood in for: the routes and pages, and the handlers they send to,
 //! since a handler registered with nothing to send it is wiring no scenario holds; the clock, the
 //! log and its copy in the database, the sessions, the email queue and its sending, the switch for
-//! maintenance, the limit on pages, the errors and what reports them, the assets, the help and its
-//! search, the world rankings and the test control. Each is added here by its own item, as a part
-//! applied to the router in turn, the way the security headers are.
+//! maintenance, the limit on pages, the errors and what reports them, the help and its search, the
+//! world rankings and the test control. Each is added here by its own item, as a part applied to
+//! the router in turn, the way the security headers are.
+//!
+//! The assets are in Rust (assets.rs) and are not applied here yet either: they count the reader
+//! by the address of the connection, which a router has only when it is served from a socket with
+//! `into_make_service_with_connect_info::<SocketAddr>()`, and nothing here listens on one yet.
+//! Whatever first serves the site applies them and serves it that way.
 
 use std::sync::Arc;
 
