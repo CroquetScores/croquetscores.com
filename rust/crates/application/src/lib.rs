@@ -20,6 +20,7 @@ pub mod email_writer;
 pub mod emails_written;
 pub mod error_log;
 pub mod event_store;
+pub mod failed_sign_ins;
 pub mod failure;
 pub mod games;
 pub mod handled_requests;

@@ -60,6 +60,7 @@ import type {
 import type { Id } from "../../src/domain/common/Id.js";
 import type { ReadOnlyDate } from "../../src/domain/common/ReadOnlyDate.js";
 import type { ExampleThing, ExampleThingId } from "./exampleThing.js";
+import type { FailedSignIns } from "../../src/application/services/FailedSignIns.js";
 import type { HandledRequests } from "../../src/application/services/HandledRequests.js";
 import type { PasswordResetAskings } from "../../src/application/services/PasswordResetAskings.js";
 import type { BrokenRule } from "../../src/domain/common/validation/Validator.js";
@@ -409,6 +410,11 @@ export class SpecWorld extends World {
   // says here what it is.
   public handledRequestsRecord: HandledRequests | undefined;
   public claims: boolean[] = [];
+
+  // Where a scenario's attempts at signing in are counted, when one stands a
+  // record of failed sign ins up: its feature cannot name the place they are
+  // kept, so whatever puts one there says here what it is.
+  public failedSignIns: FailedSignIns | undefined;
 
   // Where a scenario's sessions are kept, when one stands a store of sessions
   // up. The store's feature cannot name the place they are kept, so whatever
