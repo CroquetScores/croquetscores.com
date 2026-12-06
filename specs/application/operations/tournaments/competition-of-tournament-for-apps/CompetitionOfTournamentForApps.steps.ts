@@ -83,12 +83,9 @@ Given("the competition asked about is not text", function (this: SpecWorld) {
   askedOf(this).competition = 42;
 });
 
-Given(
-  "the request came to a website that is not text",
-  function (this: SpecWorld) {
-    askedOf(this).website = 42;
-  },
-);
+Given("the website asked about is not text", function (this: SpecWorld) {
+  askedOf(this).website = 42;
+});
 
 // Asked with nobody signed in. The query is made inside the asking, since
 // what is not text is refused as it is made.
