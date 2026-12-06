@@ -212,67 +212,6 @@ pub fn refuse_unless_managed_or_scored_by(
     Ok(())
 }
 
-/// The account `written` as it asks, for a page that is shown rather than a change that is made:
-/// not refused for being forgotten or for having no events, as `asked_by` refuses, since a page
-/// refuses by what the tournament says of whoever reads it, and an account that holds nothing asks
-/// as nothing more than its id.
-///
-/// # Errors
-///
-/// One written as no account's id is a mistake in whatever asked, and is refused with the id's own
-/// code.
-pub async fn reader_as<E: EventStore<Event = Event>>(
-    accounts: &AggregateRepository<AccountState, E>,
-    written: &str,
-) -> Result<Asker, Failure> {
-    let id = AccountId::read(written).map_err(|failure| {
-        Refused::new(failure.code(), "The account asking is not an account's id.")
-    })?;
-    Ok(accounts
-        .load(&id)
-        .await?
-        .map_or(Asker::Account(id), |account| account.asker()))
-}
-
-/// The tournament found at `address`, written as "2026/ac/spring-open", now or before. The pages a
-/// manager or a scorer reads are asked for by the address they are read at, and one that has moved
-/// on still leads to its tournament.
-///
-/// # Errors
-///
-/// `UpdateTournament.NoSuchTournament` where no tournament has been found there, as changing one
-/// that is not there is refused.
-pub async fn tournament_at_address<E: EventStore<Event = Event>>(
-    tournaments: &AggregateRepository<TournamentState, E>,
-    addresses: &dyn TournamentAddresses,
-    address: &str,
-) -> Result<Tournament, Failure> {
-    let found = match addresses.tournament_at(address).await? {
-        Some(id) => tournaments.load(&id).await?,
-        None => None,
-    };
-    found.ok_or_else(|| {
-        Box::new(Refused::new(
-            "UpdateTournament.NoSuchTournament",
-            "No tournament has been found at that address.",
-        )) as Failure
-    })
-}
-
-/// Refuses `tournament` where it is archived, since the only thing to be done to one is to restore
-/// it. The pages ask it after who may see them, so that is the first refusal a reader who may not
-/// is given.
-///
-/// # Errors
-///
-/// `Tournament.Archived`.
-pub fn unless_archived(tournament: &Tournament) -> Result<(), Failure> {
-    if tournament.archived() {
-        return Err(TournamentError::Archived.code().into());
-    }
-    Ok(())
-}
-
 /// The tournament `written`, once `account` is known to be asking and to manage it,
 /// as one of its managers or an administrator does: refused as the tournament refuses whoever may
 /// not. An archived tournament is answered all the same, since reading what it was is not changing

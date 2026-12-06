@@ -396,6 +396,10 @@ pub struct Tournaments {
     // The account named, as its id is written, to take off a tournament's managers or scorers,
     // where the scenario said.
     pub account_named: Option<String>,
+    // What the last asking for a tournament to change answered.
+    pub to_change: Option<
+        croquetscores_application::operations::tournaments::tournament_to_change::ChangingTournament,
+    >,
     // What the last listing of a tournament's managers answered.
     pub managers_listed: Option<
         croquetscores_application::operations::tournaments::managers_of_tournament::ManagersListed,
