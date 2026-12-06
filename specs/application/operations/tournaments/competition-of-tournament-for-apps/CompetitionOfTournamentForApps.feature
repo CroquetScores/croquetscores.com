@@ -186,7 +186,7 @@ Feature: A competition of a tournament, as an app is told of it
       And the competition asked about is "Block A" of "Spring Open"
 
     Scenario: A website that is not text is refused
-      Given the request came to a website that is not text
+      Given the website asked about is not text
       When the competition is asked for
       Then it is refused with "CompetitionOfTournamentForApps.NotText"
 
