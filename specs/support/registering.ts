@@ -11,6 +11,8 @@ import type { AccountId } from "../../src/domain/aggregates/accounts/AccountId.j
 import type { AskToForgetAccount } from "../../src/application/operations/accounts/AskToForgetAccount.js";
 import type { AskToSetPassword } from "../../src/application/operations/accounts/AskToSetPassword.js";
 import type { ForgetAccount } from "../../src/application/operations/accounts/ForgetAccount.js";
+import type { WhatAForgettingLinkIsWorth } from "../../src/application/operations/accounts/WhatAForgettingLinkIsWorth.js";
+import type { ForgettingLinkWorth } from "../../src/application/operations/accounts/forgettingLinks.js";
 import type {
   ApiKeyShown,
   ApiKeysOfAccount,
@@ -118,6 +120,11 @@ export interface Registering {
 
   /** Forgets an account with its link. Answers with it, or throws. */
   forgetWithLink(command: ForgetAccount): Promise<AccountId>;
+
+  /** What a link to confirm forgetting is worth, without forgetting anything. Throws what the mediator throws. */
+  worthOfForgettingLink(
+    query: WhatAForgettingLinkIsWorth,
+  ): Promise<ForgettingLinkWorth>;
 
   /** Changes an account's name. Answers with the account, or throws. */
   changeName(command: ChangeName): Promise<AccountId>;
