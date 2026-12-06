@@ -109,8 +109,7 @@ export const registerHomePage = (
           "public",
           await releaseOf(help, server.languages[0]?.tag, "public"),
           request.url,
-        )}
-${filter(request, asked, speaking, recent.length + upcoming.length)}${
+        )}${
           visited.length === 0
             ? ""
             : `
@@ -131,8 +130,10 @@ ${table(
   speaking,
   assets,
 )}
+            <p class="home-visited-note">Filter does not apply to Your Recent Tournaments</p>
           </div>`
         }
+${filter(request, asked, speaking, recent.length + upcoming.length)}
           <div class="home-lists">
 ${table(
   {
