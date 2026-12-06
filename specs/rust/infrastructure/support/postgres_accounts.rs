@@ -232,6 +232,7 @@ use croquetscores_application::operations::tournaments::start_commentary::{
 };
 use croquetscores_application::operations::tournaments::teams_of_tournament::TeamsOfTournamentHandler;
 use croquetscores_application::operations::tournaments::tournament_fingerprints::TournamentFingerprintsHandler;
+use croquetscores_application::operations::tournaments::tournament_for_apps::TournamentForAppsHandler;
 use croquetscores_application::operations::tournaments::tournament_for_readers::{
     CommentaryChanged, CommentaryListed, CommentaryRead, TournamentCommentaries,
 };
@@ -2074,6 +2075,11 @@ async fn the_applications_tournaments(world: &mut Accounts) {
         .handle_query(AddressesOfWebsiteHandler::new(Arc::new(
             TournamentsByWebsite::new(Arc::clone(&postgres.kept.unit_of_work)),
         )))
+        .expect("registered");
+    mediator
+        .handle_query(TournamentForAppsHandler::new(
+            Arc::clone(&postgres.kept.tournament_contents) as _,
+        ))
         .expect("registered");
     mediator
         .handle_query(RecentResultsHandler::new(Arc::new(
