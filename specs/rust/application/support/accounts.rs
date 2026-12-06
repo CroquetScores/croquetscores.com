@@ -589,6 +589,14 @@ pub struct Tournaments {
     pub page_answered: Option<
         croquetscores_application::operations::tournaments::tournaments_in_days::TournamentsPage,
     >,
+    // Asking for a year's tournaments for an app', in support/listing_tournaments_for_apps.rs: the
+    // moment the scenario said only those changed since are asked for, the size of a page it said
+    // is asked for, and the last page answered.
+    pub changed_since_asked: Option<croquetscores_domain::read_only_date::ReadOnlyDate>,
+    pub page_size_asked: Option<f64>,
+    pub page_for_apps: Option<
+        croquetscores_application::operations::tournaments::tournaments_for_apps::TournamentsForAppsPage,
+    >,
     // Asking what tournaments are called', in support/naming_tournaments.rs: the ids the scenario
     // said are asked about, and what the last asking answered.
     pub ids_asked_about: Vec<String>,
