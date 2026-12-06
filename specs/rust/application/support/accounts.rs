@@ -480,6 +480,10 @@ pub struct Tournaments {
     pub team_players_listed: Option<
         Vec<croquetscores_application::operations::tournaments::players_of_team::ListedTeamPlayer>,
     >,
+    // Asking for a team's page, in support/asking_for_team_pages.rs: what the last asking
+    // answered.
+    pub team_page:
+        Option<croquetscores_application::operations::tournaments::team_page::TeamAsPaged>,
     // Adding competitions': what the next competition is to be, where the scenario said, its
     // rules in support/adding_competitions.rs and what a block, a Swiss or a knockout is besides
     // in support/adding_blocks.rs, support/adding_swisses.rs and support/adding_knockouts.rs; and
@@ -541,6 +545,9 @@ pub struct Tournaments {
     // Asking for the addresses of a website's tournaments', in
     // support/listing_addresses_of_website.rs: what the last asking answered.
     pub addresses_answered: Option<Vec<String>>,
+    // Asking for the names of a website's tournaments', in
+    // support/listing_tournament_names_of_website.rs: what the last asking answered.
+    pub names_answered: Option<Vec<String>>,
     // Every list of a website's tournaments', in support/listing_tournaments_of_website.rs: what
     // the scenario chose to narrow them by, and what the last list answered.
     pub filter_chosen:
@@ -558,9 +565,19 @@ pub struct Tournaments {
     pub player_of_website: Option<
         croquetscores_application::operations::tournaments::searching::PlayerOfWebsiteFound,
     >,
+    // Asking for a tournament for an app's, in support/asking_for_tournaments_for_apps.rs: the
+    // tournament last answered.
+    pub for_apps: Option<
+        croquetscores_application::operations::tournaments::tournament_contents::TournamentForAppsRead,
+    >,
     // Asking for the tournaments at some addresses', in
     // support/listing_tournaments_at_addresses.rs: the addresses the scenario said are asked about.
     pub addresses_asked_about: Vec<String>,
+    // Asking for a competition as an app is told of it, in
+    // support/asking_for_competitions_for_apps.rs: what the last asking answered.
+    pub competition_for_apps: Option<
+        croquetscores_application::operations::tournaments::competition_of_tournament_for_apps::CompetitionToTell,
+    >,
     // Asking for the tournaments in some days', in support/listing_tournaments_in_days.rs: the
     // language the scenario said the reader reads, the sorting and page it said are asked for, and
     // the last page answered.
@@ -583,6 +600,10 @@ pub struct Tournaments {
     pub events_read: Option<
         croquetscores_application::operations::tournaments::events_of_tournament::EventsOfTournamentAnswered,
     >,
+    // Asking for a tournament's page, in support/asking_for_tournament_pages.rs: what the last
+    // asking answered.
+    pub page_asked_for:
+        Option<croquetscores_application::operations::tournaments::tournament_page::TournamentAsPaged>,
     // The application's games, in support/asking_games.rs: what is asked of them, each asking a
     // request of its own; the competition, the team and the game the scenario last added or looked
     // at, a team added through the application among them; what the next test is to be; and what
@@ -852,7 +873,8 @@ pub struct Building {
 
 // Confirming's, in support/confirming.rs: the address whose emails "that email" means, the link the
 // scenario has hold of, the confirmation it is building, how each submission was answered, and
-// what each asking what a link is worth answered.
+// what each asking what a link is worth answered, a link to confirm and a link to set a new
+// password apart.
 #[derive(Debug, Default)]
 pub struct Confirmations {
     pub address_in_hand: Option<String>,
@@ -861,6 +883,9 @@ pub struct Confirmations {
     pub built: Vec<Building>,
     pub outcomes: Vec<Option<String>>,
     pub worths: Vec<String>,
+    // What asking what a link to set a new password is worth answered, as codes, kept apart from
+    // confirming's so that a scenario asking both cannot compare one with the other.
+    pub set_new_password_worths: Vec<String>,
     // The askings', in support/sending_again.rs and beside it: the account taken hold of before it
     // was forgotten, since it is no longer found by its address after; the website an asking is
     // from; and the last asking, its request id and what it asked about, an account or an
