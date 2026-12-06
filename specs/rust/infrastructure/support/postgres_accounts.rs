@@ -76,6 +76,7 @@ use croquetscores_application::operations::accounts::sign_in_with_google::{
 use croquetscores_application::operations::accounts::what_a_confirmation_link_is_worth::WhatAConfirmationLinkIsWorthHandler;
 use croquetscores_application::operations::accounts::what_a_forgetting_link_is_worth::WhatAForgettingLinkIsWorthHandler;
 use croquetscores_application::operations::accounts::what_a_moving_link_is_worth::WhatAMovingLinkIsWorthHandler;
+use croquetscores_application::operations::accounts::what_a_set_new_password_link_is_worth::WhatASetNewPasswordLinkIsWorthHandler;
 use croquetscores_application::operations::commentaries::add_comment::{
     AddCommentHandler, AddCommentValidator,
 };
@@ -1100,12 +1101,18 @@ async fn the_applications_asking_for_a_way_back_in(world: &mut Accounts) {
         .expect("registered");
 }
 
-// Put in the mediator asking for a way back in, or asking to set a password, stood up, over the
-// same accounts and links, with the application's password hasher.
+// Setting, and asking what a link to set a new password is worth, are put in the mediator asking
+// for a way back in, or asking to set a password, stood up, over the same accounts, links and
+// record of requests carried out, with the application's password hasher.
 #[given(expr = "the application's setting of new passwords")]
 async fn the_applications_setting(world: &mut Accounts) {
     let postgres = stood_up(world).await;
     let passwords = the_application_hasher(world).await;
+    let worth = WhatASetNewPasswordLinkIsWorthHandler::new(
+        PostgresAccounts::accounts(postgres.projecting()),
+        world.links(),
+        postgres.handled(),
+    );
     let handler = SetNewPasswordHandler::new(SettingWith {
         // Its loads taken in pairs once the scenario says so, so that two settings sent at once
         // have both read the account before either goes on, in the reading and in the writing.
@@ -1122,9 +1129,13 @@ async fn the_applications_setting(world: &mut Accounts) {
     validation(world, "setting a new password")
         .register_command(SetNewPasswordValidator)
         .expect("registered");
-    mediator(world, "setting a new password")
-        .handle_command(handler)
-        .expect("registered");
+    let mediator = mediator(world, "setting a new password");
+    mediator.handle_command(handler).expect("registered");
+    // Asked in a read-only transaction, as every query is.
+    mediator.add_query_behaviour(ReadOnlyTransactionBehaviour::new(Arc::clone(
+        &postgres.kept.unit_of_work,
+    )));
+    mediator.handle_query(worth).expect("registered");
 }
 
 // Put in the mediator asking for a way back in stood up, over the same accounts, with the

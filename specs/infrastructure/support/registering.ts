@@ -116,6 +116,8 @@ import type { SignInWithGoogle } from "../../../src/application/operations/accou
 import type { SignIn } from "../../../src/application/operations/accounts/SignIn.js";
 import type { SendConfirmationLinkAgain } from "../../../src/application/operations/accounts/SendConfirmationLinkAgain.js";
 import { WhatASetNewPasswordLinkIsWorthHandler } from "../../../src/application/operations/accounts/WhatASetNewPasswordLinkIsWorthHandler.js";
+import type { WhatASetNewPasswordLinkIsWorth } from "../../../src/application/operations/accounts/WhatASetNewPasswordLinkIsWorth.js";
+import type { SetNewPasswordLinkWorth } from "../../../src/application/operations/accounts/setNewPasswordLinks.js";
 import { WhatAConfirmationLinkIsWorthHandler } from "../../../src/application/operations/accounts/WhatAConfirmationLinkIsWorthHandler.js";
 import type { WhatAConfirmationLinkIsWorth } from "../../../src/application/operations/accounts/WhatAConfirmationLinkIsWorth.js";
 import type { ConfirmationLinkWorth } from "../../../src/application/operations/accounts/confirmationLinks.js";
@@ -779,6 +781,13 @@ export const standUpRegistering = (world: SpecWorld): Registering => {
     async setNewPassword(command: SetNewPassword): Promise<AccountId> {
       await settle();
       return mediator.send(command);
+    },
+
+    async worthOfSetNewPasswordLink(
+      query: WhatASetNewPasswordLinkIsWorth,
+    ): Promise<SetNewPasswordLinkWorth> {
+      await settle();
+      return mediator.query(query);
     },
 
     async resetPassword(command: ResetPassword): Promise<void> {
