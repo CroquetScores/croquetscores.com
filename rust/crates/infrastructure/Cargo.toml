@@ -270,6 +270,11 @@ path = "../../../specs/rust/application/operations/accounts/set_new_password.ste
 harness = false
 
 [[test]]
+name = "what_a_set_new_password_link_is_worth"
+path = "../../../specs/rust/application/operations/accounts/what_a_set_new_password_link_is_worth.steps.rs"
+harness = false
+
+[[test]]
 name = "change_password"
 path = "../../../specs/rust/application/operations/accounts/change_password.steps.rs"
 harness = false
@@ -322,6 +327,11 @@ harness = false
 [[test]]
 name = "forget_account"
 path = "../../../specs/rust/application/operations/accounts/forget_account.steps.rs"
+harness = false
+
+[[test]]
+name = "what_a_forgetting_link_is_worth"
+path = "../../../specs/rust/application/operations/accounts/what_a_forgetting_link_is_worth.steps.rs"
 harness = false
 
 [[test]]

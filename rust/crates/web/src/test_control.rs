@@ -16,12 +16,14 @@
 //! answer, and could be told from it the moment the two differed.
 //!
 //! What the control can do comes with the rule of its feature that says it. So far it can be asked
-//! the time the site believes it is, have that time set, be made to forget what the site kept, and
-//! be told of sign ins that failed and asked how many there were.
+//! the time the site believes it is, have that time set, be made to forget what the site kept, be
+//! told of sign ins that failed and asked how many there were, and be asked whether an account is
+//! there, with the making of an account that asking stands on.
 
 use std::convert::Infallible;
 use std::sync::{Arc, Mutex};
 
+use async_trait::async_trait;
 use axum::Router;
 use axum::body::to_bytes;
 use axum::extract::Request;
@@ -30,8 +32,15 @@ use axum::http::{HeaderMap, StatusCode};
 use axum::middleware::{Next, from_fn};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
+use croquetscores_application::breached_passwords::BreachedPasswords;
 use croquetscores_application::failure::Failure;
+use croquetscores_application::mediator::Mediator;
+use croquetscores_application::operations::accounts::confirm_email_address::ConfirmEmailAddress;
+use croquetscores_application::operations::accounts::register_account::RegisterAccount;
+use croquetscores_domain::accounts::account::AccountId;
 use croquetscores_domain::accounts::value_objects::email_address::EmailAddress;
+use croquetscores_domain::read_only_date::ReadOnlyDate;
+use croquetscores_domain::refused::Refused;
 use croquetscores_domain::validation::Code;
 use jiff::{SignedDuration, Timestamp};
 use serde_json::Value;
@@ -149,6 +158,8 @@ pub struct TestControl {
     token: Arc<str>,
     clock: SettableClock,
     pool: PgPool,
+    // What accounts are found and made with, where the site has been given it (server.rs).
+    accounts: Option<Arc<dyn AccountsToControl>>,
 }
 
 // The token is left out, so that nothing that writes down the control writes it down.
@@ -169,7 +180,16 @@ impl TestControl {
             token: Arc::from(token),
             clock,
             pool,
+            accounts: None,
         }
+    }
+
+    /// The control, able from now on to make an account and to say whether one is there, finding
+    /// what it needs to by `accounts`. An account is made by the commands the site makes one with,
+    /// sent to the mediator the control is laid over the site with ([`register_test_control`]),
+    /// which the composition root registers their handlers with (server.rs).
+    pub fn find_accounts_with(&mut self, accounts: Arc<dyn AccountsToControl>) {
+        self.accounts = Some(accounts);
     }
 
     /// The clock the control sets, which the site with it is served with.
@@ -181,11 +201,11 @@ impl TestControl {
     // What the control answers, beneath its prefix. Asked only by a call that carried the token.
     // Each route is written out whole rather than nested under the prefix, since what is handed on
     // is set on the routes as they are, and a router nested inside another keeps its own.
-    fn routes(&self) -> Router {
+    fn routes(&self, mediator: &Arc<Mediator>) -> Router {
         let (told, set, reset) = (self.clock.clone(), self.clock.clone(), self.clock.clone());
         let failed_at = self.clock.clone();
         let (pool, written, counted) = (self.pool.clone(), self.pool.clone(), self.pool.clone());
-        Router::new()
+        let routes = Router::new()
             .route(
                 &format!("{PREFIX}/clock"),
                 get(move || now(told.clock()))
@@ -202,7 +222,28 @@ impl TestControl {
                         write_failed_sign_ins(written.clone(), failed_at.clock(), request)
                     },
                 ),
-            )
+            );
+        // Only where the site has been given what accounts are found with, so that a site that was
+        // not has no addresses for them, and a call to one is handed on as any other is.
+        let routes = match &self.accounts {
+            Some(accounts) => {
+                let (making, made_by) = (Arc::clone(accounts), Arc::clone(mediator));
+                let counting = Arc::clone(accounts);
+                routes
+                    .route(
+                        &format!("{PREFIX}/accounts"),
+                        post(move |request: Request| {
+                            make_an_account(Arc::clone(&made_by), Arc::clone(&making), request)
+                        }),
+                    )
+                    .route(
+                        &format!("{PREFIX}/accounts/count"),
+                        get(move |request: Request| count_accounts(Arc::clone(&counting), request)),
+                    )
+            }
+            None => routes,
+        };
+        routes
             .method_not_allowed_fallback(hand_on)
             .fallback(hand_on)
     }
@@ -349,15 +390,7 @@ async fn write_failed_sign_ins(pool: PgPool, clock: Clock, request: Request) -> 
 // How many sign ins have failed against the address `?emailAddress=…` names, as `{"count": 2}`,
 // however long ago, as the TypeScript site counts them.
 async fn count_failed_sign_ins(pool: PgPool, request: Request) -> Response {
-    let named = request
-        .uri()
-        .query()
-        .and_then(|query| {
-            url::form_urlencoded::parse(query.as_bytes())
-                .find(|(name, _)| name == "emailAddress")
-                .map(|(_, address)| address.into_owned())
-        })
-        .unwrap_or_default();
+    let named = address_asked(&request);
     let address = match EmailAddress::from(&named) {
         Ok(address) => address,
         Err(broken) => return not_an_address(broken.code().as_str()),
@@ -377,6 +410,19 @@ async fn count_failed_sign_ins(pool: PgPool, request: Request) -> Response {
     }
 }
 
+// The address `?emailAddress=…` names, as a form's field is written, or nothing where it names none.
+fn address_asked(request: &Request) -> String {
+    request
+        .uri()
+        .query()
+        .and_then(|query| {
+            url::form_urlencoded::parse(query.as_bytes())
+                .find(|(name, _)| name == "emailAddress")
+                .map(|(_, address)| address.into_owned())
+        })
+        .unwrap_or_default()
+}
+
 // An address a scenario wrote wrongly, or did not write, which is the scenario's mistake and not
 // a fault of the site's: answered as the request being wrong, with the rule it broke said beside,
 // as the TypeScript site's control answers any value it cannot make.
@@ -387,6 +433,163 @@ fn not_an_address(broken: &str) -> Response {
         serde_json::json!({ "code": "TestControl.NotWritable", "message": broken }).to_string(),
     )
         .into_response()
+}
+
+/// What the test control finds of accounts, which the composition root answers from what the site
+/// keeps (server.rs), so that nothing here names where that is.
+#[async_trait]
+pub trait AccountsToControl: Send + Sync + 'static {
+    /// The account `address` belongs to, where it has one.
+    ///
+    /// # Errors
+    ///
+    /// The failure of whatever keeps the accounts.
+    async fn account_at(&self, address: &EmailAddress) -> Result<Option<AccountId>, Failure>;
+
+    /// The link in the newest email waiting to be sent to `address`, where one carries a link and
+    /// has not been given up.
+    ///
+    /// # Errors
+    ///
+    /// The failure of whatever keeps the emails.
+    async fn newest_link_to(&self, address: &EmailAddress) -> Result<Option<String>, Failure>;
+}
+
+/// What a site with the test control asks whether a password has been breached: nothing is, as the
+/// TypeScript site's stand-in answers (`testControlReaderCheck.ts`), since a spec run that asked
+/// Have I Been Pwned would send a password across the internet and be answered by whatever the
+/// service knows that day. A scenario that takes the service down, or says a password was
+/// breached, comes with the rule that says it.
+#[derive(Debug, Default, Clone, Copy)]
+pub struct NothingBreached;
+
+#[async_trait]
+impl BreachedPasswords for NothingBreached {
+    async fn is_breached(&self, _password: &str) -> Result<bool, Failure> {
+        Ok(false)
+    }
+}
+
+// What an account is called, and the password it has, where the scenario has not said: the
+// TypeScript control's, the password being one that passes the site's rules for one.
+const CALLED: &str = "Sam Someone";
+const PASSWORD: &str = "correct horse battery staple";
+
+// The language and the website an account is made from, as the TypeScript control makes it.
+const LANGUAGE: &str = "en";
+const WEBSITE: &str = "croquetscores.com";
+
+// An account, made as the site makes one: registered, and confirmed by the link the registering
+// queued for it, with a name and a password, as `{"emailAddress": "…"}` says. Sent as the site's
+// own pages send the commands, to its mediator, so that the account is one the site could have: its
+// events kept through the store, and what is personal in them sealed with the account's own key.
+//
+// What else the TypeScript control's body can say of an account (its name, its password, that it is
+// not to be confirmed, that it has no password or came from the old site, the roles it holds) comes
+// with the rules that say it. An account the site refuses to make is refused with the reason, as the
+// TypeScript control refuses it, since a scenario that asked for one wrongly is told why. A fault of
+// the site's, such as its database out of reach, is answered as one, where the TypeScript control
+// answers it as a refusal too, so that it is not read as the scenario's mistake, as the counting of
+// accounts answers a fault.
+async fn make_an_account(
+    mediator: Arc<Mediator>,
+    accounts: Arc<dyn AccountsToControl>,
+    request: Request,
+) -> Response {
+    let said = body_of(request).await.unwrap_or(Value::Null);
+    let address = said
+        .get("emailAddress")
+        .and_then(Value::as_str)
+        .filter(|address| !address.trim().is_empty());
+    let Some(address) = address else {
+        return not_made("An email address is needed.");
+    };
+    match make(&mediator, accounts.as_ref(), address).await {
+        Ok(()) => StatusCode::CREATED.into_response(),
+        Err(failure) => match failure.downcast_ref::<Refused>() {
+            Some(refusal) => not_made(&refusal.to_string()),
+            None => Failed(failure).into_response(),
+        },
+    }
+}
+
+async fn make(
+    mediator: &Mediator,
+    accounts: &dyn AccountsToControl,
+    address: &str,
+) -> Result<(), Failure> {
+    mediator
+        .send(RegisterAccount::new(
+            &request_id(),
+            address,
+            LANGUAGE,
+            WEBSITE,
+            Some(by_the_machine()?),
+        )?)
+        .await?;
+    let link = accounts
+        .newest_link_to(&EmailAddress::from(address)?)
+        .await?
+        .ok_or_else(|| {
+            Refused::new(
+                "TestControl.NoLinkQueued",
+                format!("No email carrying a link is queued for {address}."),
+            )
+        })?;
+    mediator
+        .send(ConfirmEmailAddress::new(
+            &request_id(),
+            &link,
+            CALLED,
+            PASSWORD,
+            PASSWORD,
+            Some(by_the_machine()?),
+        )?)
+        .await
+}
+
+// A request of the control's own, sent once.
+fn request_id() -> String {
+    uuid::Uuid::new_v4().to_string()
+}
+
+// By the machine's clock and not the site's, as the TypeScript control makes an account: the link
+// it is confirmed by is good for a time from when it was made, and a scenario that has set the
+// site's clock into the past must not find it already stale.
+fn by_the_machine() -> Result<ReadOnlyDate, Failure> {
+    Ok(ReadOnlyDate::from_millis(
+        Timestamp::now().as_millisecond(),
+    )?)
+}
+
+// An account the control could not make, answered as the request being wrong, with the reason.
+fn not_made(reason: &str) -> Response {
+    (
+        StatusCode::BAD_REQUEST,
+        [(CONTENT_TYPE, "application/json; charset=utf-8")],
+        serde_json::json!({ "message": reason }).to_string(),
+    )
+        .into_response()
+}
+
+// Whether the site has an account for the address `?emailAddress=…` names, as `{"count": 1}` or
+// `{"count": 0}`. An address that breaks the rules for one never had an account, and is counted as
+// none, as the TypeScript control counts it. A failure to read the accounts is a failure, where the
+// TypeScript control counts that as none too: a fault answered as nothing being there would let a
+// scenario that asks whether an account is gone pass on a site that could not tell.
+async fn count_accounts(accounts: Arc<dyn AccountsToControl>, request: Request) -> Response {
+    let found = match EmailAddress::from(&address_asked(&request)) {
+        Ok(address) => accounts.account_at(&address).await,
+        Err(_) => Ok(None),
+    };
+    match found {
+        Ok(found) => (
+            [(CONTENT_TYPE, "application/json; charset=utf-8")],
+            serde_json::json!({ "count": usize::from(found.is_some()) }).to_string(),
+        )
+            .into_response(),
+        Err(failure) => Failed(failure).into_response(),
+    }
 }
 
 // Forgets what the site kept, then puts the clock back, in that order, as the TypeScript site
@@ -459,9 +662,16 @@ async fn forget_everything(pool: &PgPool) -> Result<(), Failure> {
 /// reached whichever order the two are laid in. That covers a call to one of its addresses in a
 /// way it does not answer, which the router alone would answer as one it does not allow, and the
 /// TypeScript site answers as an address that is not there.
-pub fn register_test_control(router: Router, control: &TestControl) -> Router {
+///
+/// What the control makes is sent to `mediator`, the one the site's routes send to, so that it is
+/// made as a page of the site would make it.
+pub fn register_test_control(
+    router: Router,
+    control: &TestControl,
+    mediator: &Arc<Mediator>,
+) -> Router {
     let token = Arc::clone(&control.token);
-    let routes = control.routes();
+    let routes = control.routes(mediator);
     router.layer(from_fn(move |mut request: Request, next: Next| {
         let token = Arc::clone(&token);
         let routes = routes.clone();

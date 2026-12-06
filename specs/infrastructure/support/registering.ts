@@ -92,6 +92,9 @@ import { WhatAMovingLinkIsWorthHandler } from "../../../src/application/operatio
 import { ChangePasswordValidator } from "../../../src/application/operations/accounts/ChangePasswordValidator.js";
 import { ChangeNameValidator } from "../../../src/application/operations/accounts/ChangeNameValidator.js";
 import type { ForgetAccount } from "../../../src/application/operations/accounts/ForgetAccount.js";
+import type { WhatAForgettingLinkIsWorth } from "../../../src/application/operations/accounts/WhatAForgettingLinkIsWorth.js";
+import { WhatAForgettingLinkIsWorthHandler } from "../../../src/application/operations/accounts/WhatAForgettingLinkIsWorthHandler.js";
+import type { ForgettingLinkWorth } from "../../../src/application/operations/accounts/forgettingLinks.js";
 import { ReportUnreachableServiceHandler } from "../../../src/application/operations/accounts/ReportUnreachableServiceHandler.js";
 import type { ReportUnreachableService } from "../../../src/application/operations/accounts/ReportUnreachableService.js";
 import { WhenEmergencyAccessMayBeAskedAgainHandler } from "../../../src/application/operations/emergency/WhenEmergencyAccessMayBeAskedAgainHandler.js";
@@ -113,6 +116,8 @@ import type { SignInWithGoogle } from "../../../src/application/operations/accou
 import type { SignIn } from "../../../src/application/operations/accounts/SignIn.js";
 import type { SendConfirmationLinkAgain } from "../../../src/application/operations/accounts/SendConfirmationLinkAgain.js";
 import { WhatASetNewPasswordLinkIsWorthHandler } from "../../../src/application/operations/accounts/WhatASetNewPasswordLinkIsWorthHandler.js";
+import type { WhatASetNewPasswordLinkIsWorth } from "../../../src/application/operations/accounts/WhatASetNewPasswordLinkIsWorth.js";
+import type { SetNewPasswordLinkWorth } from "../../../src/application/operations/accounts/setNewPasswordLinks.js";
 import { WhatAConfirmationLinkIsWorthHandler } from "../../../src/application/operations/accounts/WhatAConfirmationLinkIsWorthHandler.js";
 import type { WhatAConfirmationLinkIsWorth } from "../../../src/application/operations/accounts/WhatAConfirmationLinkIsWorth.js";
 import type { ConfirmationLinkWorth } from "../../../src/application/operations/accounts/confirmationLinks.js";
@@ -358,6 +363,9 @@ export const standUpRegistering = (world: SpecWorld): Registering => {
       links,
       heldAfter(world, accounts.byRole, "holdEvery"),
     ),
+  );
+  mediator.handleQuery(
+    new WhatAForgettingLinkIsWorthHandler(repository, links, accounts.byRole),
   );
   validation.register(new ChangeNameValidator());
   mediator.handleCommand(new ChangeNameHandler(repository));
@@ -682,6 +690,13 @@ export const standUpRegistering = (world: SpecWorld): Registering => {
       return mediator.send(command);
     },
 
+    async worthOfForgettingLink(
+      query: WhatAForgettingLinkIsWorth,
+    ): Promise<ForgettingLinkWorth> {
+      await settle();
+      return mediator.query(query);
+    },
+
     // Registered when the scenario says who the administrator is, since that
     // is what the handler is made with, as the site's is made with its config.
     importsWorldRankingPlayersTelling(address) {
@@ -766,6 +781,13 @@ export const standUpRegistering = (world: SpecWorld): Registering => {
     async setNewPassword(command: SetNewPassword): Promise<AccountId> {
       await settle();
       return mediator.send(command);
+    },
+
+    async worthOfSetNewPasswordLink(
+      query: WhatASetNewPasswordLinkIsWorth,
+    ): Promise<SetNewPasswordLinkWorth> {
+      await settle();
+      return mediator.query(query);
     },
 
     async resetPassword(command: ResetPassword): Promise<void> {

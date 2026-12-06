@@ -57,8 +57,8 @@ use croquetscores_web::errors::{ErrorMapping, Logger};
 use croquetscores_web::languages::english::ENGLISH;
 use croquetscores_web::reader::NobodySignedIn;
 use croquetscores_web::server::{
-    Application, Serving, build_application, build_application_with, report_failures, router,
-    tell_of_outages,
+    Application, Serving, build_application, build_application_with, give_the_control_accounts,
+    report_failures, router, tell_of_outages,
 };
 use serde_json::{Value, json};
 use sqlx::{AssertSqlSafe, Connection, PgConnection};
@@ -348,6 +348,26 @@ impl Built<SiteEvents> {
         Self::around(database, Projections::default(), projected_on, application)
     }
 
+    /// The application as the site runs it, given the test control's token `token`, with the
+    /// control given what it makes accounts with (server.rs), which write as the site writes and
+    /// would send to the stand-in sender the administrator's emails go to. The token is given as
+    /// `build` gives it, once the settings are read.
+    #[allow(dead_code)]
+    pub async fn stand_up_as_the_site_given_the_token(token: &str) -> Self {
+        let database = ScenarioDatabase::create().await;
+        let mut config = load_config(&the_settings(&database, &[]))
+            .expect("The scenario's settings are refused");
+        config.test_control_token = Some(token.to_owned());
+        let application = build_application(config).expect("The application could not be built");
+        let projected_on = Arc::clone(&application.unit_of_work);
+        let mut built = Self::around(database, Projections::default(), projected_on, application);
+        let writer = built.writer();
+        let sender = Arc::clone(&built.emails) as Arc<dyn EmailSender>;
+        give_the_control_accounts(&mut built.application, writer, sender)
+            .expect("The control could not be given accounts");
+        built
+    }
+
     /// The site started again over the same database, told `settings` besides what every
     /// scenario's is told, as a deployment is started again with a setting changed. What was
     /// mounted and registered goes with the application it was mounted on, the site is
@@ -536,16 +556,25 @@ impl<R: EventRegistry> Built<R> {
             .expect("A router does not fail to answer.")
     }
 
-    // What the site is served with besides its routes.
-    fn serving(&mut self) -> Serving {
-        let config = &self.application.config;
-        let administrator = config.administrator_email_address.clone();
-        let writer: Arc<dyn EmailWriter> = Arc::new(WebEmailWriter::new(
+    // What the site writes its emails with: in English, from the name its settings give.
+    fn writer(&self) -> Arc<dyn EmailWriter> {
+        Arc::new(WebEmailWriter::new(
             vec![ENGLISH.clone()],
             SendingEmails {
-                from_name: config.administrator_email_from_name.clone(),
+                from_name: self
+                    .application
+                    .config
+                    .administrator_email_from_name
+                    .clone(),
             },
-        ));
+        ))
+    }
+
+    // What the site is served with besides its routes.
+    fn serving(&mut self) -> Serving {
+        let administrator = self.application.config.administrator_email_address.clone();
+        let writer = self.writer();
+        let config = &self.application.config;
         let sender = Arc::clone(&self.emails) as Arc<dyn EmailSender>;
         let telling = Telling {
             failures: Arc::new(report_failures(
