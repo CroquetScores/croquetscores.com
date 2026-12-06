@@ -37,6 +37,7 @@ pub mod query;
 pub mod query_handler;
 pub mod query_validator;
 pub mod server_log;
+pub mod sessions;
 pub mod transactions;
 pub mod validation_behaviour;
 pub mod world_ranking_countries;

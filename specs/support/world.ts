@@ -23,6 +23,7 @@ import type {
   PasswordHasher,
 } from "../../src/application/services/PasswordHasher.js";
 import type { BreachedPasswords } from "../../src/application/services/BreachedPasswords.js";
+import type { Sessions } from "../../src/application/services/Sessions.js";
 import type { WorldRankingLists } from "../../src/application/services/WorldRankingLists.js";
 import type { Account } from "../../src/domain/aggregates/accounts/Account.js";
 import type { AccountId } from "../../src/domain/aggregates/accounts/AccountId.js";
@@ -408,6 +409,11 @@ export class SpecWorld extends World {
   // says here what it is.
   public handledRequestsRecord: HandledRequests | undefined;
   public claims: boolean[] = [];
+
+  // Where a scenario's sessions are kept, when one stands a store of sessions
+  // up. The store's feature cannot name the place they are kept, so whatever
+  // puts one there says here what it is.
+  public sessionsKept: Sessions | undefined;
 
   // Where a scenario's askings for a way back in are counted, when one stands
   // a record of them up, and what each asking was answered, in order. As with
