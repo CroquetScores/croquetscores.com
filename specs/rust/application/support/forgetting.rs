@@ -1,9 +1,11 @@
-// The steps of forgetting an account, over the world of the application's features about accounts:
-// askings and forgettings sent through the mediator forgetting is stood up in, the link read out of
-// the email the queue holds, as confirming reads one. Included by the steps of forgetting.
+// The steps of forgetting an account, and of asking what a link to confirm forgetting is worth, over
+// the world of the application's features about accounts: askings and forgettings sent through the
+// mediator forgetting is stood up in, the link read out of the email the queue holds, as confirming
+// reads one. Included by the steps of forgetting and of asking.
 use croquetscores_application::failure::Failure;
 use croquetscores_application::operations::accounts::ask_to_forget_account::AskToForgetAccount;
 use croquetscores_application::operations::accounts::forget_account::ForgetAccount;
+use croquetscores_application::operations::accounts::what_a_forgetting_link_is_worth::WhatAForgettingLinkIsWorth;
 use croquetscores_domain::accounts::account::AccountId;
 use cucumber::{given, then, when};
 
@@ -53,6 +55,25 @@ impl Accounts {
         let outcome = self.mediator().send(command).await;
         let answered = self.answered_or_refused(outcome);
         self.answers.push(answered);
+    }
+
+    // An answer goes among the worths asking what a link to confirm an address is worth answers
+    // with, so that "the link is worth" and "both askings answer the same" read either. A refusal
+    // is kept rather than thrown, since one scenario is about how the asking is refused.
+    async fn ask_what_that_link_is_worth(&mut self, reader: &str) {
+        let query = WhatAForgettingLinkIsWorth {
+            link: self
+                .confirmations
+                .link_in_hand
+                .clone()
+                .expect("The scenario has hold of no link."),
+            reader: reader.to_owned(),
+            followed_at: self.moment(),
+        };
+        let outcome = self.mediator().query(query).await;
+        if let Some(worth) = self.answered_or_refused(outcome) {
+            self.confirmations.worths.push(worth.code().to_owned());
+        }
     }
 }
 
@@ -109,6 +130,35 @@ async fn that_account_has_forgotten_it(world: &mut Accounts) {
 #[when(expr = "the reader signed in to the account written as {string} forgets it with that link")]
 async fn written_as_forgets_it(world: &mut Accounts, reader: String) {
     world.forget_with_that_link(&reader).await;
+}
+
+// Asking what a link is worth ---------------------------------------------------------------------
+
+#[when(expr = "the reader signed in to the account for {string} asks what that link is worth")]
+async fn asks_what_it_is_worth(world: &mut Accounts, address: String) {
+    let reader = world.id_at(&address).await;
+    world.ask_what_that_link_is_worth(&reader).await;
+}
+
+#[given(
+    expr = "the reader signed in to the account for {string} has asked what that link is worth"
+)]
+async fn has_asked_what_it_is_worth(world: &mut Accounts, address: String) {
+    asks_what_it_is_worth(world, address).await;
+    assert_eq!(world.failure, None, "Asking was refused.");
+}
+
+#[when(expr = "the reader signed in to that account asks what that link is worth")]
+async fn that_account_asks_what_it_is_worth(world: &mut Accounts) {
+    let reader = world.held_id();
+    world.ask_what_that_link_is_worth(&reader).await;
+}
+
+#[when(
+    expr = "the reader signed in to the account written as {string} asks what that link is worth"
+)]
+async fn written_as_asks_what_it_is_worth(world: &mut Accounts, reader: String) {
+    world.ask_what_that_link_is_worth(&reader).await;
 }
 
 // Asked for, its link taken out of the email, and made ready to send with the others waiting.

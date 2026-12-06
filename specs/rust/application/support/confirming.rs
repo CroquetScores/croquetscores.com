@@ -189,6 +189,18 @@ async fn the_link_is_altered(world: &mut Accounts) {
     world.confirmations.link_in_hand = Some(altered(&link));
 }
 
+// The link the scenario already has hold of, altered as the one in an email is above: for a link
+// that was not taken out of the email "that email" means.
+#[given(expr = "that link is altered")]
+fn that_link_is_altered(world: &mut Accounts) {
+    let link = world
+        .confirmations
+        .link_in_hand
+        .clone()
+        .expect("The scenario has hold of no link.");
+    world.confirmations.link_in_hand = Some(altered(&link));
+}
+
 // A day, like the link registering sends: how long it works is not what the scenario using it is
 // about, only what it is for.
 #[given(expr = "a link to confirm forgetting the account for {string}")]
