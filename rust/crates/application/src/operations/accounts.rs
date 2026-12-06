@@ -37,3 +37,4 @@ pub mod sign_in_with_google;
 pub mod unless_breached;
 pub mod what_a_confirmation_link_is_worth;
 pub mod what_a_moving_link_is_worth;
+pub mod what_a_set_new_password_link_is_worth;

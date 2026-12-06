@@ -50,6 +50,8 @@ import type { ResetPassword } from "../../src/application/operations/accounts/Re
 import type { SendConfirmationLinkAgain } from "../../src/application/operations/accounts/SendConfirmationLinkAgain.js";
 import type { WhatAConfirmationLinkIsWorth } from "../../src/application/operations/accounts/WhatAConfirmationLinkIsWorth.js";
 import type { ConfirmationLinkWorth } from "../../src/application/operations/accounts/confirmationLinks.js";
+import type { WhatASetNewPasswordLinkIsWorth } from "../../src/application/operations/accounts/WhatASetNewPasswordLinkIsWorth.js";
+import type { SetNewPasswordLinkWorth } from "../../src/application/operations/accounts/setNewPasswordLinks.js";
 import type { RegisterAccount } from "../../src/application/operations/accounts/RegisterAccount.js";
 import type { AddRole } from "../../src/application/operations/accounts/AddRole.js";
 import type { RemoveRole } from "../../src/application/operations/accounts/RemoveRole.js";
@@ -209,6 +211,11 @@ export interface Registering {
 
   /** Reports a service unreachable. Throws what the mediator throws. */
   report(command: ReportUnreachableService): Promise<void>;
+
+  /** What a link to set a new password is worth, without setting one. */
+  worthOfSetNewPasswordLink(
+    query: WhatASetNewPasswordLinkIsWorth,
+  ): Promise<SetNewPasswordLinkWorth>;
 
   /** Sets a new password. Answers with the account, or throws. */
   setNewPassword(command: SetNewPassword): Promise<AccountId>;
