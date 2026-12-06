@@ -35,6 +35,14 @@ name = "asset_names"
 path = "../../../specs/rust/web-units/asset_names.steps.rs"
 harness = false
 
+# The site's key changed by the composition root, built with the site's own events over Postgres.
+# Tagged @browser in TypeScript for the harness it shares, and opens no page, so no browser is
+# started.
+[[test]]
+name = "changing_the_site_key"
+path = "../../../specs/rust/web-units/changing_the_site_key.steps.rs"
+harness = false
+
 [[test]]
 name = "country_order"
 path = "../../../specs/rust/web-units/country_order.steps.rs"
