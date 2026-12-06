@@ -184,6 +184,7 @@ import { TournamentsByAccount } from "../../../src/infrastructure/read-models/To
 import { ManagerNotesByTournament } from "../../../src/infrastructure/read-models/ManagerNotesByTournament.js";
 import { CommentariesByTournament } from "../../../src/infrastructure/read-models/CommentariesByTournament.js";
 import { ManagerNoteToEditHandler } from "../../../src/application/operations/tournaments/ManagerNoteToEditHandler.js";
+import { TournamentToChangeHandler } from "../../../src/application/operations/tournaments/TournamentToChangeHandler.js";
 import type { TournamentsInHand } from "../../support/tournaments.js";
 import type { SpecWorld } from "../../support/world.js";
 import { accountsOf } from "./accounts.js";
@@ -431,6 +432,9 @@ const standUpTheTournaments = function (this: SpecWorld): void {
   );
   mediator.handleQuery(new ScorersOfTournamentHandler(...both));
   mediator.handleQuery(new ManagerNoteToEditHandler(...both, managerNotes));
+  mediator.handleQuery(
+    new TournamentToChangeHandler(tournaments, byAddress, accountRepository),
+  );
   mediator.handleQuery(new ManagerNotesOfTournamentHandler(...both, byNotes));
   mediator.handleQuery(
     new PublicManagerNotesOfTournamentHandler(
