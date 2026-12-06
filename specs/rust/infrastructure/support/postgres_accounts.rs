@@ -242,8 +242,8 @@ use croquetscores_application::operations::tournaments::tournament_for_readers::
 };
 use croquetscores_application::operations::tournaments::tournament_names_of_website::TournamentNamesOfWebsiteHandler;
 use croquetscores_application::operations::tournaments::tournament_operations::TournamentsWith;
-use croquetscores_application::operations::tournaments::tournament_to_change::TournamentToChangeHandler;
 use croquetscores_application::operations::tournaments::tournament_page::TournamentPageHandler;
+use croquetscores_application::operations::tournaments::tournament_to_change::TournamentToChangeHandler;
 use croquetscores_application::operations::tournaments::tournament_years::TournamentYearsHandler;
 use croquetscores_application::operations::tournaments::tournaments_at_addresses::TournamentsAtAddressesHandler;
 use croquetscores_application::operations::tournaments::tournaments_in_days::TournamentsInDaysHandler;
