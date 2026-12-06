@@ -72,7 +72,7 @@ Feature: A site over a database the specs made can be controlled by a token
       And the clock is asked for with the token "open sesame"
       Then the clock reads a time within 5 seconds of now
 
-  # Rules 5 to 13 of the TypeScript feature come here, in its order, and are not
+  # Rules 5 to 10 of the TypeScript feature come here, in its order, and are not
   # yet in Rust, since what each stands on is not:
   # - "A site with the control offers the test locale": the home page.
   # - "A site with the control can be given accounts and readers": the profile page,
@@ -80,16 +80,36 @@ Feature: A site over a database the specs made can be controlled by a token
   # - "A site with the control can be given tournaments": a tournament's page.
   # - "A site with the control can be given competitions, players and games":
   #   tournaments made through the control, and a tournament's page.
-  # - "A site with the control can be given commentaries and comments": accounts
-  #   and tournaments made through the control.
-  # - "A site with the control can be told an account has been forgotten":
-  #   accounts made through the control, and the sessions.
-  # - "A site with the control can be asked whether an account is there": accounts
+  # - "A site with the control can be given commentaries and comments": tournaments
   #   made through the control.
-  # - "A site with the control can be asked what an account is called": accounts
-  #   made through the control.
+  # - "A site with the control can be told an account has been forgotten": the
+  #   sessions.
+
+  Rule: A site with the control can be asked whether an account is there
+
+    Scenario: An account that was made is there
+      Given a site given the token "open sesame"
+      And an account for "someone@example.com" made through the control
+      When the accounts for "someone@example.com" are counted
+      Then one account is counted
+
+    Scenario: An address with no account has none
+      Given a site given the token "open sesame"
+      When the accounts for "nobody@example.com" are counted
+      Then no account is counted
+
+    Scenario: An address that breaks the rules for one has none
+      Given a site given the token "open sesame"
+      When the accounts for "not an address" are counted
+      Then no account is counted
+
+  # Rules 12 and 13 of the TypeScript feature come here, in its order, and are
+  # not yet in Rust:
+  # - "A site with the control can be asked what an account is called": nothing
+  #   Rust lacks, and only its turn, since one Rule is converted at a time.
   # - "A site with the control can be given an account brought over from the old
-  #   site": accounts made through the control, and a password checked through it.
+  #   site": the old site's salt for its passwords, which the Rust site's settings
+  #   do not read.
 
   Rule: A site with the control can be told who has failed to sign in, and asked how many have
 

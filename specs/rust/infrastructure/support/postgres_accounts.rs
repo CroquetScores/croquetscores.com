@@ -74,7 +74,9 @@ use croquetscores_application::operations::accounts::sign_in_with_google::{
     AccountsByGoogleAccount, SignInWithGoogleHandler, SigningInWithGoogleWith,
 };
 use croquetscores_application::operations::accounts::what_a_confirmation_link_is_worth::WhatAConfirmationLinkIsWorthHandler;
+use croquetscores_application::operations::accounts::what_a_forgetting_link_is_worth::WhatAForgettingLinkIsWorthHandler;
 use croquetscores_application::operations::accounts::what_a_moving_link_is_worth::WhatAMovingLinkIsWorthHandler;
+use croquetscores_application::operations::accounts::what_a_set_new_password_link_is_worth::WhatASetNewPasswordLinkIsWorthHandler;
 use croquetscores_application::operations::commentaries::add_comment::{
     AddCommentHandler, AddCommentValidator,
 };
@@ -169,6 +171,7 @@ use croquetscores_application::operations::tournaments::change_player_world_rank
 use croquetscores_application::operations::tournaments::change_team_player_world_ranking_name::{
     ChangeTeamPlayerWorldRankingNameHandler, ChangeTeamPlayerWorldRankingNameValidator,
 };
+use croquetscores_application::operations::tournaments::competition_of_tournament_for_apps::CompetitionOfTournamentForAppsHandler;
 use croquetscores_application::operations::tournaments::competitions_of_tournament::CompetitionsOfTournamentHandler;
 use croquetscores_application::operations::tournaments::create_tournament::{
     CreateTournamentHandler, CreateTournamentValidator,
@@ -230,13 +233,17 @@ use croquetscores_application::operations::tournaments::search_players_of_websit
 use croquetscores_application::operations::tournaments::start_commentary::{
     StartCommentaryHandler, StartCommentaryValidator,
 };
+use croquetscores_application::operations::tournaments::team_page::TeamPageHandler;
 use croquetscores_application::operations::tournaments::teams_of_tournament::TeamsOfTournamentHandler;
 use croquetscores_application::operations::tournaments::tournament_fingerprints::TournamentFingerprintsHandler;
+use croquetscores_application::operations::tournaments::tournament_for_apps::TournamentForAppsHandler;
 use croquetscores_application::operations::tournaments::tournament_for_readers::{
     CommentaryChanged, CommentaryListed, CommentaryRead, TournamentCommentaries,
 };
+use croquetscores_application::operations::tournaments::tournament_names_of_website::TournamentNamesOfWebsiteHandler;
 use croquetscores_application::operations::tournaments::tournament_operations::TournamentsWith;
 use croquetscores_application::operations::tournaments::tournament_to_change::TournamentToChangeHandler;
+use croquetscores_application::operations::tournaments::tournament_page::TournamentPageHandler;
 use croquetscores_application::operations::tournaments::tournament_years::TournamentYearsHandler;
 use croquetscores_application::operations::tournaments::tournaments_at_addresses::TournamentsAtAddressesHandler;
 use croquetscores_application::operations::tournaments::tournaments_in_days::TournamentsInDaysHandler;
@@ -1100,12 +1107,18 @@ async fn the_applications_asking_for_a_way_back_in(world: &mut Accounts) {
         .expect("registered");
 }
 
-// Put in the mediator asking for a way back in, or asking to set a password, stood up, over the
-// same accounts and links, with the application's password hasher.
+// Setting, and asking what a link to set a new password is worth, are put in the mediator asking
+// for a way back in, or asking to set a password, stood up, over the same accounts, links and
+// record of requests carried out, with the application's password hasher.
 #[given(expr = "the application's setting of new passwords")]
 async fn the_applications_setting(world: &mut Accounts) {
     let postgres = stood_up(world).await;
     let passwords = the_application_hasher(world).await;
+    let worth = WhatASetNewPasswordLinkIsWorthHandler::new(
+        PostgresAccounts::accounts(postgres.projecting()),
+        world.links(),
+        postgres.handled(),
+    );
     let handler = SetNewPasswordHandler::new(SettingWith {
         // Its loads taken in pairs once the scenario says so, so that two settings sent at once
         // have both read the account before either goes on, in the reading and in the writing.
@@ -1122,9 +1135,13 @@ async fn the_applications_setting(world: &mut Accounts) {
     validation(world, "setting a new password")
         .register_command(SetNewPasswordValidator)
         .expect("registered");
-    mediator(world, "setting a new password")
-        .handle_command(handler)
-        .expect("registered");
+    let mediator = mediator(world, "setting a new password");
+    mediator.handle_command(handler).expect("registered");
+    // Asked in a read-only transaction, as every query is.
+    mediator.add_query_behaviour(ReadOnlyTransactionBehaviour::new(Arc::clone(
+        &postgres.kept.unit_of_work,
+    )));
+    mediator.handle_query(worth).expect("registered");
 }
 
 // Put in the mediator asking for a way back in stood up, over the same accounts, with the
@@ -1349,8 +1366,8 @@ async fn the_applications_listing_of_every_accounts_api_keys(world: &mut Account
         .expect("registered");
 }
 
-// Asking to forget an account and forgetting it, over the accounts found by their roles, which say
-// who the administrators are.
+// Asking to forget an account, forgetting it, and asking what a link to confirm forgetting is worth,
+// over the accounts found by their roles, which say who the administrators are.
 #[given(expr = "the application's forgetting of accounts")]
 async fn the_applications_forgetting_of_accounts(world: &mut Accounts) {
     let postgres = stood_up(world).await;
@@ -1361,6 +1378,11 @@ async fn the_applications_forgetting_of_accounts(world: &mut Accounts) {
         world.links(),
     );
     let forgetting = ForgetAccountHandler::new(
+        Arc::clone(&accounts),
+        world.links(),
+        Arc::clone(&postgres.kept.by_role) as _,
+    );
+    let worth = WhatAForgettingLinkIsWorthHandler::new(
         accounts,
         world.links(),
         Arc::clone(&postgres.kept.by_role) as _,
@@ -1368,6 +1390,11 @@ async fn the_applications_forgetting_of_accounts(world: &mut Accounts) {
     let mediator = a_mediator(world, &postgres);
     mediator.handle_command(asking).expect("registered");
     mediator.handle_command(forgetting).expect("registered");
+    // Asked in a read-only transaction, as every query is.
+    mediator.add_query_behaviour(ReadOnlyTransactionBehaviour::new(Arc::clone(
+        &postgres.kept.unit_of_work,
+    )));
+    mediator.handle_query(worth).expect("registered");
 }
 
 // A mediator running each report in a transaction of its own, as whatever found the service down
@@ -1752,6 +1779,13 @@ async fn the_applications_tournaments(world: &mut Accounts) {
         ))
         .expect("registered");
     mediator
+        .handle_query(TeamPageHandler::new(
+            Arc::clone(&with.tournaments),
+            Arc::clone(&with.addresses),
+            Arc::clone(&with.accounts),
+        ))
+        .expect("registered");
+    mediator
         .handle_query(PublicBlockOfTournamentHandler::new(
             Arc::clone(&with.addresses),
             Arc::new(TournamentPages::new(Arc::clone(
@@ -2049,6 +2083,13 @@ async fn the_applications_tournaments(world: &mut Accounts) {
         ))
         .expect("registered");
     mediator
+        .handle_query(TournamentPageHandler::new(
+            Arc::clone(&with.tournaments),
+            Arc::clone(&with.addresses),
+            Arc::clone(&with.accounts),
+        ))
+        .expect("registered");
+    mediator
         .handle_query(TournamentFingerprintsHandler::new(Arc::new(
             TournamentsByWebsite::new(Arc::clone(&postgres.kept.unit_of_work)),
         )))
@@ -2072,9 +2113,24 @@ async fn the_applications_tournaments(world: &mut Accounts) {
         )))
         .expect("registered");
     mediator
+        .handle_query(CompetitionOfTournamentForAppsHandler::new(Arc::clone(
+            &postgres.kept.tournament_contents,
+        ) as _))
+        .expect("registered");
+    mediator
         .handle_query(AddressesOfWebsiteHandler::new(Arc::new(
             TournamentsByWebsite::new(Arc::clone(&postgres.kept.unit_of_work)),
         )))
+        .expect("registered");
+    mediator
+        .handle_query(TournamentNamesOfWebsiteHandler::new(Arc::new(
+            TournamentsByWebsite::new(Arc::clone(&postgres.kept.unit_of_work)),
+        )))
+        .expect("registered");
+    mediator
+        .handle_query(TournamentForAppsHandler::new(
+            Arc::clone(&postgres.kept.tournament_contents) as _,
+        ))
         .expect("registered");
     mediator
         .handle_query(RecentResultsHandler::new(Arc::new(

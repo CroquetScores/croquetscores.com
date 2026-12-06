@@ -230,6 +230,11 @@ path = "../../../specs/rust/application/password_hasher.steps.rs"
 harness = false
 
 [[test]]
+name = "password_reset_askings"
+path = "../../../specs/rust/application/password_reset_askings.steps.rs"
+harness = false
+
+[[test]]
 name = "confirm_email_address"
 path = "../../../specs/rust/application/operations/accounts/confirm_email_address.steps.rs"
 harness = false
@@ -267,6 +272,11 @@ harness = false
 [[test]]
 name = "set_new_password"
 path = "../../../specs/rust/application/operations/accounts/set_new_password.steps.rs"
+harness = false
+
+[[test]]
+name = "what_a_set_new_password_link_is_worth"
+path = "../../../specs/rust/application/operations/accounts/what_a_set_new_password_link_is_worth.steps.rs"
 harness = false
 
 [[test]]
@@ -322,6 +332,11 @@ harness = false
 [[test]]
 name = "forget_account"
 path = "../../../specs/rust/application/operations/accounts/forget_account.steps.rs"
+harness = false
+
+[[test]]
+name = "what_a_forgetting_link_is_worth"
+path = "../../../specs/rust/application/operations/accounts/what_a_forgetting_link_is_worth.steps.rs"
 harness = false
 
 [[test]]
@@ -442,6 +457,11 @@ harness = false
 [[test]]
 name = "players_of_team"
 path = "../../../specs/rust/application/operations/tournaments/players_of_team.steps.rs"
+harness = false
+
+[[test]]
+name = "team_page"
+path = "../../../specs/rust/application/operations/tournaments/team_page.steps.rs"
 harness = false
 
 [[test]]
@@ -760,6 +780,11 @@ path = "../../../specs/rust/application/operations/tournaments/events_of_tournam
 harness = false
 
 [[test]]
+name = "tournament_page"
+path = "../../../specs/rust/application/operations/tournaments/tournament_page.steps.rs"
+harness = false
+
+[[test]]
 name = "manager_note_to_edit"
 path = "../../../specs/rust/application/operations/tournaments/manager_note_to_edit.steps.rs"
 harness = false
@@ -845,6 +870,16 @@ path = "../../../specs/rust/application/operations/tournaments/addresses_of_webs
 harness = false
 
 [[test]]
+name = "tournament_names_of_website"
+path = "../../../specs/rust/application/operations/tournaments/tournament_names_of_website.steps.rs"
+harness = false
+
+[[test]]
+name = "tournament_for_apps"
+path = "../../../specs/rust/application/operations/tournaments/tournament_for_apps.steps.rs"
+harness = false
+
+[[test]]
 name = "tournament_to_change"
 path = "../../../specs/rust/application/operations/tournaments/tournament_to_change.steps.rs"
 harness = false
@@ -857,6 +892,11 @@ harness = false
 [[test]]
 name = "tournaments_at_addresses"
 path = "../../../specs/rust/application/operations/tournaments/tournaments_at_addresses.steps.rs"
+harness = false
+
+[[test]]
+name = "competition_of_tournament_for_apps"
+path = "../../../specs/rust/application/operations/tournaments/competition_of_tournament_for_apps.steps.rs"
 harness = false
 
 [[test]]

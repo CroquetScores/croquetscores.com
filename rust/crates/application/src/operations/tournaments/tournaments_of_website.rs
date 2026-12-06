@@ -129,6 +129,14 @@ pub trait TournamentsByWebsite: Send + Sync + 'static {
     /// The store's own failure.
     async fn addresses_of(&self, website: Website) -> Result<Vec<String>, Failure>;
 
+    /// What the tournaments of `website`, none archived, are called now, each name once, in the
+    /// order of the names.
+    ///
+    /// # Errors
+    ///
+    /// The store's own failure.
+    async fn names_of(&self, website: Website) -> Result<Vec<String>, Failure>;
+
     /// The years `website` has a tournament starting in, of `sport` where one is given, the newest
     /// first, each once.
     ///
