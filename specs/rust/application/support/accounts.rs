@@ -566,6 +566,11 @@ pub struct Tournaments {
     // Asking for the tournaments at some addresses', in
     // support/listing_tournaments_at_addresses.rs: the addresses the scenario said are asked about.
     pub addresses_asked_about: Vec<String>,
+    // Asking for a competition as an app is told of it, in
+    // support/asking_for_competitions_for_apps.rs: what the last asking answered.
+    pub competition_for_apps: Option<
+        croquetscores_application::operations::tournaments::competition_of_tournament_for_apps::CompetitionToTell,
+    >,
     // Asking for the tournaments in some days', in support/listing_tournaments_in_days.rs: the
     // language the scenario said the reader reads, the sorting and page it said are asked for, and
     // the last page answered.
