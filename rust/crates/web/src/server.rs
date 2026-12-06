@@ -13,7 +13,9 @@
 //! rankings. Each is added here by its own item, as a part applied to the router in
 //! turn, the way the security headers are. The test control is laid over the router that way too,
 //! on a site given a token and on no other, and has so far only the parts its feature's rules have
-//! brought.
+//! brought. One of those is the making of an account, so registering and confirming are registered
+//! here, with the email queue they write to, on a site with the control and no other, since the
+//! control is so far all that sends them ([`give_the_control_accounts`]).
 //!
 //! The errors are applied (errors.rs), and with them what an error page is drawn from: the website
 //! a request is for, the language it is spoken to in, its theme and its reader. Who the reader is
@@ -49,15 +51,26 @@
 
 use std::sync::Arc;
 
+use async_trait::async_trait;
 use axum::Router;
+use croquetscores_application::aggregate_repository::AggregateRepository;
 use croquetscores_application::email_sender::EmailSender;
 use croquetscores_application::email_writer::EmailWriter;
 use croquetscores_application::failure::Failure;
 use croquetscores_application::mediator::Mediator;
+use croquetscores_application::operations::accounts::confirm_email_address::{
+    ConfirmEmailAddressHandler, ConfirmEmailAddressValidator, ConfirmingWith,
+};
+use croquetscores_application::operations::accounts::register_account::{
+    RegisterAccountHandler, RegisterAccountValidator, RegisteringWith,
+};
 use croquetscores_application::projecting_event_store::ProjectingEventStore;
 use croquetscores_application::projection::Projection;
 use croquetscores_application::validation_behaviour::ValidationBehaviour;
+use croquetscores_domain::accounts::account::{Account, AccountId};
+use croquetscores_domain::accounts::value_objects::email_address::EmailAddress;
 use croquetscores_domain::events::Event;
+use croquetscores_domain::refused::Refused;
 use croquetscores_infrastructure::account_event_sealing::AccountEventSealing;
 use croquetscores_infrastructure::account_keys::AccountKeys;
 use croquetscores_infrastructure::account_names::AccountNames;
@@ -65,6 +78,8 @@ use croquetscores_infrastructure::accounts_by_api_key::AccountsByApiKey;
 use croquetscores_infrastructure::accounts_by_email_address::AccountsByEmailAddress;
 use croquetscores_infrastructure::accounts_by_google_account::AccountsByGoogleAccount;
 use croquetscores_infrastructure::accounts_by_role::AccountsByRole;
+use croquetscores_infrastructure::argon2_password_hasher::Argon2PasswordHasher;
+use croquetscores_infrastructure::argon2id::Argon2id;
 use croquetscores_infrastructure::commentaries_by_tournament::CommentariesByTournament;
 use croquetscores_infrastructure::competition_games::CompetitionGames;
 use croquetscores_infrastructure::config::Config;
@@ -73,9 +88,13 @@ use croquetscores_infrastructure::event_store_with_refusable_reads::EventStoreWi
 use croquetscores_infrastructure::keyed_email_address_hasher::KeyedEmailAddressHasher;
 use croquetscores_infrastructure::manager_notes_by_tournament::ManagerNotesByTournament;
 use croquetscores_infrastructure::pool::{PoolSettings, create_pool};
+use croquetscores_infrastructure::postgres_email_queue::PostgresEmailQueue;
+use croquetscores_infrastructure::postgres_emails_written::PostgresEmailsWritten;
 use croquetscores_infrastructure::postgres_event_store::PostgresEventStore;
+use croquetscores_infrastructure::postgres_handled_requests::PostgresHandledRequests;
 use croquetscores_infrastructure::read_only_transaction_behaviour::ReadOnlyTransactionBehaviour;
 use croquetscores_infrastructure::search_by_website::SearchByWebsite;
+use croquetscores_infrastructure::signed_links::SignedLinks;
 use croquetscores_infrastructure::site_events::SiteEvents;
 use croquetscores_infrastructure::tournament_contents::TournamentContents;
 use croquetscores_infrastructure::tournaments::Tournaments;
@@ -93,7 +112,9 @@ use crate::reader::{Reader, know_the_reader};
 use crate::requested_at::{Clock, machine_clock, stamp_requests};
 use crate::security_headers::register_security_headers;
 use crate::site::place_requests;
-use crate::test_control::{SettableClock, TestControl, register_test_control};
+use crate::test_control::{
+    AccountsToControl, NothingBreached, SettableClock, TestControl, register_test_control,
+};
 use crate::test_control_event_store::{ReadsRefusable, Work};
 use crate::theme::read_themes;
 
@@ -121,7 +142,8 @@ pub struct Application<R: EventRegistry = SiteEvents> {
     // The test control, made with the clock it sets, on a site given a token and on no other.
     test_control: Option<TestControl>,
     // The account keys, kept with the site's key the settings give, which the events are sealed
-    // with and the key is changed from: made once, so that the setting is read in one place.
+    // with, the email queue seals with, and the key is changed from: made once, so that the
+    // setting is read in one place.
     account_keys: Arc<AccountKeys>,
 }
 
@@ -242,6 +264,135 @@ pub fn build_application_with<R: EventRegistry>(
         test_control,
         account_keys,
     })
+}
+
+/// Gives the test control of a site given a token what it makes accounts with, as `server.ts` puts
+/// an account's operations together: registering and confirming, registered with the application's
+/// mediator, over its event store, the links signed with the site's token signing key, and the
+/// email queue, which seals with the accounts' keys and would write with `writer` and send with
+/// `sender`. The control makes an account by sending those two, as the site's own pages send them,
+/// and finds the link the registering queued, and whether an address has an account, through what
+/// it is handed here. Nothing is done to a site given no token, whose mediator gets no handler that
+/// nothing would send.
+///
+/// The writer and the sender are those the site is served with, which what serves it chooses, as
+/// it chooses them for the error report ([`report_failures`]). Nothing sends the queue here yet
+/// (email_queue_sending.rs), so a scenario finds what was queued in the queue. Nothing is
+/// breached, as the TypeScript site has it for a site with the control ([`NothingBreached`]).
+/// Today's hasher alone hashes the password, since a password brought over from the old site is
+/// not yet something the control makes; the hasher of those comes with the rule that does.
+///
+/// # Errors
+///
+/// When either command already has a handler or a validator, or the mediator has been shared and
+/// takes no more.
+pub fn give_the_control_accounts(
+    application: &mut Application,
+    writer: Arc<dyn EmailWriter>,
+    sender: Arc<dyn EmailSender>,
+) -> Result<(), Refused> {
+    let Some(control) = application.test_control.as_mut() else {
+        return Ok(());
+    };
+    let unit_of_work = &application.unit_of_work;
+    let config = &application.config;
+    let accounts = Arc::new(AggregateRepository::new(
+        Arc::clone(&application.event_store),
+        |id: AccountId, events: &[Event]| {
+            Account::from_stream(id, events).map_err(|failure| failure.code().into())
+        },
+    ));
+    let by_address = Arc::new(AccountsByEmailAddress::new(
+        Arc::clone(unit_of_work),
+        Arc::new(KeyedEmailAddressHasher::new(
+            &config.account_email_address_hash_key,
+        )),
+    ));
+    let queue = Arc::new(PostgresEmailQueue::new(
+        Arc::clone(unit_of_work),
+        Arc::clone(&application.account_keys),
+        writer,
+        sender,
+        &config.administrator_email_address,
+    ));
+    let links = Arc::new(SignedLinks::new(&config.token_signing_key));
+    let handled = Arc::new(PostgresHandledRequests::new(Arc::clone(unit_of_work)));
+
+    application
+        .mediator
+        .handle_command(RegisterAccountHandler::new(RegisteringWith {
+            accounts: Arc::clone(&accounts),
+            by_address: Arc::clone(&by_address) as _,
+            addresses: Arc::new(KeyedEmailAddressHasher::new(
+                &config.account_email_address_hash_key,
+            )),
+            queue: Arc::clone(&queue) as _,
+            written: Arc::new(PostgresEmailsWritten::new(Arc::clone(unit_of_work))),
+            handled: Arc::clone(&handled) as _,
+            links: Arc::clone(&links) as _,
+        }))?;
+    application
+        .validation
+        .register_command(RegisterAccountValidator)?;
+    application
+        .mediator
+        .handle_command(ConfirmEmailAddressHandler::new(ConfirmingWith {
+            accounts,
+            links,
+            passwords: Arc::new(Argon2PasswordHasher::over(Arc::new(Argon2id::default()))),
+            handled,
+            transactions: Arc::clone(unit_of_work) as _,
+            breached: Arc::new(NothingBreached),
+        }))?;
+    application
+        .validation
+        .register_command(ConfirmEmailAddressValidator)?;
+
+    control.find_accounts_with(Arc::new(KeptAccounts {
+        unit_of_work: Arc::clone(unit_of_work),
+        by_address,
+        queue,
+    }));
+    Ok(())
+}
+
+// What the test control finds of accounts, read from where the site keeps them, each in a
+// read-only transaction of its own, since the control's call is no request of the application's.
+struct KeptAccounts {
+    unit_of_work: Arc<UnitOfWork>,
+    by_address: Arc<AccountsByEmailAddress>,
+    queue: Arc<PostgresEmailQueue>,
+}
+
+#[async_trait]
+impl AccountsToControl for KeptAccounts {
+    async fn account_at(&self, address: &EmailAddress) -> Result<Option<AccountId>, Failure> {
+        self.unit_of_work
+            .in_read_only_transaction(|| self.by_address.find(address))
+            .await
+    }
+
+    // The newest email waiting for the address, as the TypeScript control reads it, and its link
+    // where it carries one: an email with none, such as word that somebody tried to register with
+    // a confirmed account, is the newest all the same, and an older link is not followed in its
+    // place. The address is compared as addresses are, since an account registered again with its
+    // address written otherwise is sent its link at the address as it was first written.
+    async fn newest_link_to(&self, address: &EmailAddress) -> Result<Option<String>, Failure> {
+        let emails = self
+            .unit_of_work
+            .in_read_only_transaction(|| self.queue.emails())
+            .await?;
+        Ok(emails
+            .into_iter()
+            .rfind(|email| {
+                !email.given_up
+                    && email
+                        .to
+                        .as_deref()
+                        .is_some_and(|to| EmailAddress::from(to).is_ok_and(|to| &to == address))
+            })
+            .and_then(|email| email.link))
+    }
 }
 
 // The one mediator, and the order its behaviours run in. Validation stands first in both lines and
@@ -367,14 +518,14 @@ pub fn router(serving: Serving, routes: Router<Arc<Mediator>>) -> Router {
     let routes = routes
         .fallback(|| async { not_there() })
         .method_not_allowed_fallback(|| async { not_there() })
-        .with_state(serving.mediator);
+        .with_state(Arc::clone(&serving.mediator));
     let read = read_themes(know_the_reader(routes, serving.reader));
     let placed = place_requests(
         speak_to_requests(read, serving.languages),
         &serving.trusted_proxies,
     );
     let controlled = match &serving.test_control {
-        Some(control) => register_test_control(placed, control),
+        Some(control) => register_test_control(placed, control, &serving.mediator),
         None => placed,
     };
     let mapped = map_errors(controlled, serving.errors);

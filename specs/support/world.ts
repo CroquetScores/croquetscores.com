@@ -23,6 +23,7 @@ import type {
   PasswordHasher,
 } from "../../src/application/services/PasswordHasher.js";
 import type { BreachedPasswords } from "../../src/application/services/BreachedPasswords.js";
+import type { Sessions } from "../../src/application/services/Sessions.js";
 import type { WorldRankingLists } from "../../src/application/services/WorldRankingLists.js";
 import type { Account } from "../../src/domain/aggregates/accounts/Account.js";
 import type { AccountId } from "../../src/domain/aggregates/accounts/AccountId.js";
@@ -61,6 +62,7 @@ import type { ReadOnlyDate } from "../../src/domain/common/ReadOnlyDate.js";
 import type { ExampleThing, ExampleThingId } from "./exampleThing.js";
 import type { FailedSignIns } from "../../src/application/services/FailedSignIns.js";
 import type { HandledRequests } from "../../src/application/services/HandledRequests.js";
+import type { PasswordResetAskings } from "../../src/application/services/PasswordResetAskings.js";
 import type { BrokenRule } from "../../src/domain/common/validation/Validator.js";
 import type { AccountsInHand } from "./accounts.js";
 import type { Registering } from "./registering.js";
@@ -413,6 +415,18 @@ export class SpecWorld extends World {
   // record of failed sign ins up: its feature cannot name the place they are
   // kept, so whatever puts one there says here what it is.
   public failedSignIns: FailedSignIns | undefined;
+
+  // Where a scenario's sessions are kept, when one stands a store of sessions
+  // up. The store's feature cannot name the place they are kept, so whatever
+  // puts one there says here what it is.
+  public sessionsKept: Sessions | undefined;
+
+  // Where a scenario's askings for a way back in are counted, when one stands
+  // a record of them up, and what each asking was answered, in order. As with
+  // the handled requests, the record's feature cannot name where they are
+  // kept, so whatever puts one there says here what it is.
+  public passwordResetAskings: PasswordResetAskings | undefined;
+  public askingsAnswered: boolean[] = [];
 
   // What a scenario registers through, when one stands registering up: the
   // application's feature cannot name what keeps accounts or queues emails, so

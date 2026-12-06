@@ -56,6 +56,7 @@ import { ArchiveTeamPlayerHandler } from "../../../src/application/operations/to
 import { UpdateTestHandler } from "../../../src/application/operations/tournaments/UpdateTestHandler.js";
 import { TeamsOfTournamentHandler } from "../../../src/application/operations/tournaments/TeamsOfTournamentHandler.js";
 import { PlayersOfTeamHandler } from "../../../src/application/operations/tournaments/PlayersOfTeamHandler.js";
+import { TeamPageHandler } from "../../../src/application/operations/tournaments/TeamPageHandler.js";
 import { PlayersOfTestHandler } from "../../../src/application/operations/competitions/PlayersOfTestHandler.js";
 import { AddPlayerValidator } from "../../../src/application/operations/tournaments/AddPlayerValidator.js";
 import { AddPlayersValidator } from "../../../src/application/operations/tournaments/AddPlayersValidator.js";
@@ -77,6 +78,7 @@ import { WhatAKeyMayDoInTournamentHandler } from "../../../src/application/opera
 import { CryptoApiKeys } from "../../../src/infrastructure/identity/CryptoApiKeys.js";
 import { TournamentsNamedHandler } from "../../../src/application/operations/tournaments/TournamentsNamedHandler.js";
 import { ManagersOfTournamentHandler } from "../../../src/application/operations/tournaments/ManagersOfTournamentHandler.js";
+import { TournamentPageHandler } from "../../../src/application/operations/tournaments/TournamentPageHandler.js";
 import { PlayersOfTournamentHandler } from "../../../src/application/operations/tournaments/PlayersOfTournamentHandler.js";
 import { RemoveScorerHandler } from "../../../src/application/operations/tournaments/RemoveScorerHandler.js";
 import { ScorersOfTournamentHandler } from "../../../src/application/operations/tournaments/ScorersOfTournamentHandler.js";
@@ -138,8 +140,12 @@ import { RepresentingMatchingHandler } from "../../../src/application/operations
 import { RecentResultsHandler } from "../../../src/application/operations/tournaments/RecentResultsHandler.js";
 import { UpcomingTournamentsHandler } from "../../../src/application/operations/tournaments/UpcomingTournamentsHandler.js";
 import { TournamentYearsHandler } from "../../../src/application/operations/tournaments/TournamentYearsHandler.js";
+import { TournamentNamesOfWebsiteHandler } from "../../../src/application/operations/tournaments/TournamentNamesOfWebsiteHandler.js";
+import { AddressesOfWebsiteHandler } from "../../../src/application/operations/tournaments/AddressesOfWebsiteHandler.js";
 import { TournamentsAtAddressesHandler } from "../../../src/application/operations/tournaments/TournamentsAtAddressesHandler.js";
+import { CompetitionOfTournamentForAppsHandler } from "../../../src/application/operations/tournaments/CompetitionOfTournamentForAppsHandler.js";
 import { TournamentsInDaysHandler } from "../../../src/application/operations/tournaments/TournamentsInDaysHandler.js";
+import { TournamentForAppsHandler } from "../../../src/application/operations/tournaments/TournamentForAppsHandler.js";
 import { TournamentsInYearHandler } from "../../../src/application/operations/tournaments/TournamentsInYearHandler.js";
 import { TournamentsInUnlistedCountriesHandler } from "../../../src/application/operations/world-rankings/TournamentsInUnlistedCountriesHandler.js";
 import type { WorldRankingCountries } from "../../../src/application/services/WorldRankingCountries.js";
@@ -417,8 +423,14 @@ const standUpTheTournaments = function (this: SpecWorld): void {
   );
   mediator.handleQuery(new TeamsOfTournamentHandler(...both));
   mediator.handleQuery(new PlayersOfTeamHandler(...both, games));
+  mediator.handleQuery(
+    new TeamPageHandler(tournaments, byAddress, accountRepository),
+  );
   mediator.handleQuery(new PlayersOfTestHandler(...both));
   mediator.handleQuery(new ManagersOfTournamentHandler(...both));
+  mediator.handleQuery(
+    new TournamentPageHandler(tournaments, byAddress, accountRepository),
+  );
   mediator.handleQuery(new TournamentsNamedHandler(tournaments));
   mediator.handleQuery(
     new WhatAKeyMayDoInTournamentHandler(
@@ -455,9 +467,13 @@ const standUpTheTournaments = function (this: SpecWorld): void {
   mediator.handleQuery(new RepresentingMatchingHandler(bySearch));
   mediator.handleQuery(new UpcomingTournamentsHandler(byWebsite));
   mediator.handleQuery(new TournamentYearsHandler(byWebsite));
+  mediator.handleQuery(new TournamentNamesOfWebsiteHandler(byWebsite));
+  mediator.handleQuery(new AddressesOfWebsiteHandler(byWebsite));
   mediator.handleQuery(new TournamentsAtAddressesHandler(byWebsite));
+  mediator.handleQuery(new CompetitionOfTournamentForAppsHandler(byContents));
   mediator.handleQuery(new TournamentsInYearHandler(byWebsite));
   mediator.handleQuery(new TournamentsInDaysHandler(byWebsite));
+  mediator.handleQuery(new TournamentForAppsHandler(byContents));
   // The lists the scenario says name countries, read as they are when asked.
   const listedCountries = { ac: new Set<string>(), gc: new Set<string>() };
   const lists: WorldRankingCountries = {
