@@ -325,6 +325,11 @@ path = "../../../specs/rust/application/operations/accounts/forget_account.steps
 harness = false
 
 [[test]]
+name = "what_a_forgetting_link_is_worth"
+path = "../../../specs/rust/application/operations/accounts/what_a_forgetting_link_is_worth.steps.rs"
+harness = false
+
+[[test]]
 name = "log_entries"
 path = "../../../specs/rust/application/operations/logs/log_entries.steps.rs"
 harness = false

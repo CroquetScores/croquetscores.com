@@ -74,6 +74,7 @@ use croquetscores_application::operations::accounts::sign_in_with_google::{
     AccountsByGoogleAccount, SignInWithGoogleHandler, SigningInWithGoogleWith,
 };
 use croquetscores_application::operations::accounts::what_a_confirmation_link_is_worth::WhatAConfirmationLinkIsWorthHandler;
+use croquetscores_application::operations::accounts::what_a_forgetting_link_is_worth::WhatAForgettingLinkIsWorthHandler;
 use croquetscores_application::operations::accounts::what_a_moving_link_is_worth::WhatAMovingLinkIsWorthHandler;
 use croquetscores_application::operations::commentaries::add_comment::{
     AddCommentHandler, AddCommentValidator,
@@ -1348,8 +1349,8 @@ async fn the_applications_listing_of_every_accounts_api_keys(world: &mut Account
         .expect("registered");
 }
 
-// Asking to forget an account and forgetting it, over the accounts found by their roles, which say
-// who the administrators are.
+// Asking to forget an account, forgetting it, and asking what a link to confirm forgetting is worth,
+// over the accounts found by their roles, which say who the administrators are.
 #[given(expr = "the application's forgetting of accounts")]
 async fn the_applications_forgetting_of_accounts(world: &mut Accounts) {
     let postgres = stood_up(world).await;
@@ -1360,6 +1361,11 @@ async fn the_applications_forgetting_of_accounts(world: &mut Accounts) {
         world.links(),
     );
     let forgetting = ForgetAccountHandler::new(
+        Arc::clone(&accounts),
+        world.links(),
+        Arc::clone(&postgres.kept.by_role) as _,
+    );
+    let worth = WhatAForgettingLinkIsWorthHandler::new(
         accounts,
         world.links(),
         Arc::clone(&postgres.kept.by_role) as _,
@@ -1367,6 +1373,11 @@ async fn the_applications_forgetting_of_accounts(world: &mut Accounts) {
     let mediator = a_mediator(world, &postgres);
     mediator.handle_command(asking).expect("registered");
     mediator.handle_command(forgetting).expect("registered");
+    // Asked in a read-only transaction, as every query is.
+    mediator.add_query_behaviour(ReadOnlyTransactionBehaviour::new(Arc::clone(
+        &postgres.kept.unit_of_work,
+    )));
+    mediator.handle_query(worth).expect("registered");
 }
 
 // A mediator running each report in a transaction of its own, as whatever found the service down
