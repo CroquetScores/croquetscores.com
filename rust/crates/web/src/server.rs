@@ -120,6 +120,9 @@ pub struct Application<R: EventRegistry = SiteEvents> {
     pub clock: Clock,
     // The test control, made with the clock it sets, on a site given a token and on no other.
     test_control: Option<TestControl>,
+    // The account keys, kept with the site's key the settings give, which the events are sealed
+    // with and the key is changed from: made once, so that the setting is read in one place.
+    account_keys: Arc<AccountKeys>,
 }
 
 impl<R: EventRegistry> Application<R> {
@@ -129,6 +132,32 @@ impl<R: EventRegistry> Application<R> {
     #[must_use]
     pub fn test_control(&self) -> Option<TestControl> {
         self.test_control.clone()
+    }
+
+    /// Keeps every account's key, and every email waiting with no account, with `new_site_key` in
+    /// place of the key the settings give, and rewrites no event (changing_the_site_key.feature).
+    /// What the maintenance script that changes the site's key runs, as `changeSiteKey` is for
+    /// the TypeScript site's (scripts/change-site-key.mjs).
+    ///
+    /// One transaction, so that a change that fails part of the way leaves every key as it was,
+    /// still read with the key the site is using. The application goes on with the key it was
+    /// built with: a site started with the old key afterwards is refused every account's key, as
+    /// another site's, so the setting is changed to the new key before it is started again.
+    ///
+    /// The site is stopped first, as the script says. Nothing here is locked, as nothing is in the
+    /// TypeScript site's: an account registered, or an email queued with no account, by a site
+    /// still serving while this runs would be kept with the old key, and refused once the site is
+    /// started with the new one.
+    ///
+    /// # Errors
+    ///
+    /// `AccountKeys.SiteKeyMissing` for a new key of nothing, `AccountKeys.WrongSiteKey` or
+    /// `AccountKeys.Tampered` for what the key the site is using cannot read, or the database's
+    /// failure. Nothing is changed for any of them.
+    pub async fn change_site_key(&self, new_site_key: &str) -> Result<(), Failure> {
+        self.unit_of_work
+            .in_transaction(|| self.account_keys.change_site_key(new_site_key))
+            .await
     }
 }
 
@@ -180,11 +209,11 @@ pub fn build_application_with<R: EventRegistry>(
     // appends, and what every projection writes of it, is kept in the command's transaction or
     // not at all. What is personal in an account's events is sealed with the account's own key
     // as they are kept, whatever kinds of event the store is given, as server.ts seals them.
-    let keys = AccountKeys::new(
+    let account_keys = Arc::new(AccountKeys::new(
         Arc::clone(&unit_of_work),
         Some(&config.account_encryption_key),
-    )?;
-    let sealing = AccountEventSealing::new(Arc::new(keys), Arc::clone(&unit_of_work));
+    )?);
+    let sealing = AccountEventSealing::new(Arc::clone(&account_keys), Arc::clone(&unit_of_work));
     let kept = PostgresEventStore::sealed(Arc::clone(&unit_of_work), events, Arc::new(sealing));
     // server.ts puts the store behind one whose reads the test control can refuse, on a site with
     // the control. That store and what tells it are in Rust (below), but the control they are part
@@ -211,6 +240,7 @@ pub fn build_application_with<R: EventRegistry>(
         event_store,
         clock,
         test_control,
+        account_keys,
     })
 }
 
