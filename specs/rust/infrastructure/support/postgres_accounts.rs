@@ -236,6 +236,7 @@ use croquetscores_application::operations::tournaments::tournament_for_readers::
     CommentaryChanged, CommentaryListed, CommentaryRead, TournamentCommentaries,
 };
 use croquetscores_application::operations::tournaments::tournament_operations::TournamentsWith;
+use croquetscores_application::operations::tournaments::tournament_page::TournamentPageHandler;
 use croquetscores_application::operations::tournaments::tournament_years::TournamentYearsHandler;
 use croquetscores_application::operations::tournaments::tournaments_at_addresses::TournamentsAtAddressesHandler;
 use croquetscores_application::operations::tournaments::tournaments_in_days::TournamentsInDaysHandler;
@@ -2044,6 +2045,13 @@ async fn the_applications_tournaments(world: &mut Accounts) {
     mediator
         .handle_query(ManagersOfTournamentHandler::new(
             Arc::clone(&with.tournaments),
+            Arc::clone(&with.accounts),
+        ))
+        .expect("registered");
+    mediator
+        .handle_query(TournamentPageHandler::new(
+            Arc::clone(&with.tournaments),
+            Arc::clone(&with.addresses),
             Arc::clone(&with.accounts),
         ))
         .expect("registered");

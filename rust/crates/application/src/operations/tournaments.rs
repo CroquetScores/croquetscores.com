@@ -86,6 +86,7 @@ pub mod tournament_fingerprints;
 pub mod tournament_for_readers;
 pub mod tournament_of_page;
 pub mod tournament_operations;
+pub mod tournament_page;
 pub mod tournament_pages;
 pub mod tournament_rankings;
 pub mod tournament_years;

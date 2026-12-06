@@ -760,6 +760,11 @@ path = "../../../specs/rust/application/operations/tournaments/events_of_tournam
 harness = false
 
 [[test]]
+name = "tournament_page"
+path = "../../../specs/rust/application/operations/tournaments/tournament_page.steps.rs"
+harness = false
+
+[[test]]
 name = "manager_note_to_edit"
 path = "../../../specs/rust/application/operations/tournaments/manager_note_to_edit.steps.rs"
 harness = false
