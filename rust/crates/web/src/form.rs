@@ -120,10 +120,16 @@ pub fn refused_form(
         field.messages = beneath.remove(field.name.as_str()).unwrap_or_default();
         field.invalid = !field.messages.is_empty();
         field.autofocus = first == Some(place);
-        // What was typed is put back, except into a password field, which has nowhere to hold it:
-        // a password is never sent back to the reader.
-        if let Kind::Text { value } = &mut field.kind {
-            *value = typed.get(&field.name).cloned();
+        // What was typed or chosen is put back, except into a password field, which has nowhere
+        // to hold it: a password is never sent back to the reader. A box that was ticked is sent,
+        // and one that was not is not, so it is ticked again where anything was sent for it.
+        match &mut field.kind {
+            Kind::Text { value, .. }
+            | Kind::EmailAddress { value, .. }
+            | Kind::Radio { value, .. }
+            | Kind::Select { value, .. } => *value = typed.get(&field.name).cloned(),
+            Kind::Checkbox { checked, .. } => *checked = typed.contains_key(&field.name),
+            Kind::Password => {}
         }
     }
     shown

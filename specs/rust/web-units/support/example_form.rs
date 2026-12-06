@@ -264,6 +264,11 @@ fn dialog_for(parts: &Parts) -> Dialog {
         messages: Vec::new(),
         invalid: false,
         autofocus: false,
+        only_when: None,
+    };
+    let text = || Kind::Text {
+        value: None,
+        suggestions: None,
     };
     let with_notice = opened_with(parts, "notice");
     Dialog {
@@ -280,12 +285,15 @@ fn dialog_for(parts: &Parts) -> Dialog {
             autofocus: false,
         }),
         fields: vec![
-            field("start", Kind::Text { value: None }),
-            field("end", Kind::Text { value: None }),
-            field("step", Kind::Text { value: None }),
+            field("start", text()),
+            field("end", text()),
+            field("step", text()),
             field("passphrase", Kind::Password),
         ],
         submit: say("example.submit"),
+        elsewhere: Vec::new(),
+        hidden: Vec::new(),
+        alternative: None,
     }
 }
 

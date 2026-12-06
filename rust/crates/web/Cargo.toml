@@ -35,6 +35,14 @@ name = "asset_names"
 path = "../../../specs/rust/web-units/asset_names.steps.rs"
 harness = false
 
+# The site's key changed by the composition root, built with the site's own events over Postgres.
+# Tagged @browser in TypeScript for the harness it shares, and opens no page, so no browser is
+# started.
+[[test]]
+name = "changing_the_site_key"
+path = "../../../specs/rust/web-units/changing_the_site_key.steps.rs"
+harness = false
+
 [[test]]
 name = "country_order"
 path = "../../../specs/rust/web-units/country_order.steps.rs"
@@ -65,6 +73,12 @@ harness = false
 [[test]]
 name = "database_unavailable"
 path = "../../../specs/rust/web-units/database_unavailable.steps.rs"
+harness = false
+
+# How a form is drawn as a dialog, opened in a browser on the example form form.feature has.
+[[test]]
+name = "dialog"
+path = "../../../specs/rust/web-units/dialog.steps.rs"
 harness = false
 
 [[test]]
