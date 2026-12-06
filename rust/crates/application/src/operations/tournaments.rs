@@ -23,6 +23,7 @@ pub mod change_commentary_title;
 pub mod change_player_world_ranking_name;
 pub mod change_team_player_world_ranking_name;
 pub mod competition_games;
+pub mod competition_names_of_website;
 pub mod competition_standings;
 pub mod competitions_of_tournament;
 pub mod create_tournament;
