@@ -19,7 +19,7 @@ use std::sync::{Arc, Mutex, OnceLock};
 
 use axum::Router;
 use cucumber::{World, given};
-use playwright_rs::protocol::{BrowserContextOptions, Viewport};
+use playwright_rs::protocol::{BrowserContextOptions, ColorScheme, EmulateMediaOptions, Viewport};
 use playwright_rs::server::driver::get_driver_executable;
 use playwright_rs::{Browser, BrowserContext, Page, Playwright, Request};
 use tokio::net::TcpListener;
@@ -260,4 +260,19 @@ async fn a_viewport_pixels_wide(browsing: &mut Browsing, width: u32) {
         .set_viewport_size(Viewport { width, height: 800 })
         .await
         .expect("the viewport set");
+}
+
+// The theme the machine asks for, which a page with no theme of its own chosen is drawn in.
+#[given(regex = r"^a machine that prefers (light|dark)$")]
+async fn a_machine_that_prefers(browsing: &mut Browsing, scheme: String) {
+    let scheme = if scheme == "dark" {
+        ColorScheme::Dark
+    } else {
+        ColorScheme::Light
+    };
+    browsing
+        .page
+        .emulate_media(EmulateMediaOptions::builder().color_scheme(scheme).build())
+        .await
+        .expect("the preference emulated");
 }
