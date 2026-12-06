@@ -235,6 +235,7 @@ use croquetscores_application::operations::tournaments::tournament_fingerprints:
 use croquetscores_application::operations::tournaments::tournament_for_readers::{
     CommentaryChanged, CommentaryListed, CommentaryRead, TournamentCommentaries,
 };
+use croquetscores_application::operations::tournaments::tournament_names_of_website::TournamentNamesOfWebsiteHandler;
 use croquetscores_application::operations::tournaments::tournament_operations::TournamentsWith;
 use croquetscores_application::operations::tournaments::tournament_years::TournamentYearsHandler;
 use croquetscores_application::operations::tournaments::tournaments_at_addresses::TournamentsAtAddressesHandler;
@@ -2072,6 +2073,11 @@ async fn the_applications_tournaments(world: &mut Accounts) {
         .expect("registered");
     mediator
         .handle_query(AddressesOfWebsiteHandler::new(Arc::new(
+            TournamentsByWebsite::new(Arc::clone(&postgres.kept.unit_of_work)),
+        )))
+        .expect("registered");
+    mediator
+        .handle_query(TournamentNamesOfWebsiteHandler::new(Arc::new(
             TournamentsByWebsite::new(Arc::clone(&postgres.kept.unit_of_work)),
         )))
         .expect("registered");
