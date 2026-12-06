@@ -56,6 +56,7 @@ import { ArchiveTeamPlayerHandler } from "../../../src/application/operations/to
 import { UpdateTestHandler } from "../../../src/application/operations/tournaments/UpdateTestHandler.js";
 import { TeamsOfTournamentHandler } from "../../../src/application/operations/tournaments/TeamsOfTournamentHandler.js";
 import { PlayersOfTeamHandler } from "../../../src/application/operations/tournaments/PlayersOfTeamHandler.js";
+import { TeamPageHandler } from "../../../src/application/operations/tournaments/TeamPageHandler.js";
 import { PlayersOfTestHandler } from "../../../src/application/operations/competitions/PlayersOfTestHandler.js";
 import { AddPlayerValidator } from "../../../src/application/operations/tournaments/AddPlayerValidator.js";
 import { AddPlayersValidator } from "../../../src/application/operations/tournaments/AddPlayersValidator.js";
@@ -417,6 +418,9 @@ const standUpTheTournaments = function (this: SpecWorld): void {
   );
   mediator.handleQuery(new TeamsOfTournamentHandler(...both));
   mediator.handleQuery(new PlayersOfTeamHandler(...both, games));
+  mediator.handleQuery(
+    new TeamPageHandler(tournaments, byAddress, accountRepository),
+  );
   mediator.handleQuery(new PlayersOfTestHandler(...both));
   mediator.handleQuery(new ManagersOfTournamentHandler(...both));
   mediator.handleQuery(new TournamentsNamedHandler(tournaments));

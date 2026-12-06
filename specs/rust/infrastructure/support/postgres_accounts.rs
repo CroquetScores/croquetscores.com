@@ -230,6 +230,7 @@ use croquetscores_application::operations::tournaments::search_players_of_websit
 use croquetscores_application::operations::tournaments::start_commentary::{
     StartCommentaryHandler, StartCommentaryValidator,
 };
+use croquetscores_application::operations::tournaments::team_page::TeamPageHandler;
 use croquetscores_application::operations::tournaments::teams_of_tournament::TeamsOfTournamentHandler;
 use croquetscores_application::operations::tournaments::tournament_fingerprints::TournamentFingerprintsHandler;
 use croquetscores_application::operations::tournaments::tournament_for_readers::{
@@ -1748,6 +1749,13 @@ async fn the_applications_tournaments(world: &mut Accounts) {
             Arc::clone(&with.tournaments),
             Arc::clone(&with.accounts),
             games,
+        ))
+        .expect("registered");
+    mediator
+        .handle_query(TeamPageHandler::new(
+            Arc::clone(&with.tournaments),
+            Arc::clone(&with.addresses),
+            Arc::clone(&with.accounts),
         ))
         .expect("registered");
     mediator

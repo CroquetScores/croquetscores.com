@@ -77,6 +77,7 @@ pub mod searching;
 pub mod standings_of_block;
 pub mod standings_of_swiss;
 pub mod start_commentary;
+pub mod team_page;
 pub mod team_standings;
 pub mod teams_of_tournament;
 pub mod telling_the_administrator;

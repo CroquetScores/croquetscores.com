@@ -480,6 +480,10 @@ pub struct Tournaments {
     pub team_players_listed: Option<
         Vec<croquetscores_application::operations::tournaments::players_of_team::ListedTeamPlayer>,
     >,
+    // Asking for a team's page, in support/asking_for_team_pages.rs: what the last asking
+    // answered.
+    pub team_page:
+        Option<croquetscores_application::operations::tournaments::team_page::TeamAsPaged>,
     // Adding competitions': what the next competition is to be, where the scenario said, its
     // rules in support/adding_competitions.rs and what a block, a Swiss or a knockout is besides
     // in support/adding_blocks.rs, support/adding_swisses.rs and support/adding_knockouts.rs; and
