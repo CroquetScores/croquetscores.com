@@ -860,7 +860,8 @@ pub struct Building {
 
 // Confirming's, in support/confirming.rs: the address whose emails "that email" means, the link the
 // scenario has hold of, the confirmation it is building, how each submission was answered, and
-// what each asking what a link is worth answered.
+// what each asking what a link is worth answered, a link to confirm and a link to set a new
+// password apart.
 #[derive(Debug, Default)]
 pub struct Confirmations {
     pub address_in_hand: Option<String>,
@@ -869,6 +870,9 @@ pub struct Confirmations {
     pub built: Vec<Building>,
     pub outcomes: Vec<Option<String>>,
     pub worths: Vec<String>,
+    // What asking what a link to set a new password is worth answered, as codes, kept apart from
+    // confirming's so that a scenario asking both cannot compare one with the other.
+    pub set_new_password_worths: Vec<String>,
     // The askings', in support/sending_again.rs and beside it: the account taken hold of before it
     // was forgotten, since it is no longer found by its address after; the website an asking is
     // from; and the last asking, its request id and what it asked about, an account or an
