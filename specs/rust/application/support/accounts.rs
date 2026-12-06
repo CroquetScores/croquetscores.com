@@ -558,6 +558,11 @@ pub struct Tournaments {
     pub player_of_website: Option<
         croquetscores_application::operations::tournaments::searching::PlayerOfWebsiteFound,
     >,
+    // Asking for a tournament for an app's, in support/asking_for_tournaments_for_apps.rs: the
+    // tournament last answered.
+    pub for_apps: Option<
+        croquetscores_application::operations::tournaments::tournament_contents::TournamentForAppsRead,
+    >,
     // Asking for the tournaments at some addresses', in
     // support/listing_tournaments_at_addresses.rs: the addresses the scenario said are asked about.
     pub addresses_asked_about: Vec<String>,
@@ -852,7 +857,8 @@ pub struct Building {
 
 // Confirming's, in support/confirming.rs: the address whose emails "that email" means, the link the
 // scenario has hold of, the confirmation it is building, how each submission was answered, and
-// what each asking what a link is worth answered.
+// what each asking what a link is worth answered, a link to confirm and a link to set a new
+// password apart.
 #[derive(Debug, Default)]
 pub struct Confirmations {
     pub address_in_hand: Option<String>,
@@ -861,6 +867,9 @@ pub struct Confirmations {
     pub built: Vec<Building>,
     pub outcomes: Vec<Option<String>>,
     pub worths: Vec<String>,
+    // What asking what a link to set a new password is worth answered, as codes, kept apart from
+    // confirming's so that a scenario asking both cannot compare one with the other.
+    pub set_new_password_worths: Vec<String>,
     // The askings', in support/sending_again.rs and beside it: the account taken hold of before it
     // was forgotten, since it is no longer found by its address after; the website an asking is
     // from; and the last asking, its request id and what it asked about, an account or an

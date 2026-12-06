@@ -230,6 +230,11 @@ path = "../../../specs/rust/application/password_hasher.steps.rs"
 harness = false
 
 [[test]]
+name = "password_reset_askings"
+path = "../../../specs/rust/application/password_reset_askings.steps.rs"
+harness = false
+
+[[test]]
 name = "confirm_email_address"
 path = "../../../specs/rust/application/operations/accounts/confirm_email_address.steps.rs"
 harness = false
@@ -267,6 +272,11 @@ harness = false
 [[test]]
 name = "set_new_password"
 path = "../../../specs/rust/application/operations/accounts/set_new_password.steps.rs"
+harness = false
+
+[[test]]
+name = "what_a_set_new_password_link_is_worth"
+path = "../../../specs/rust/application/operations/accounts/what_a_set_new_password_link_is_worth.steps.rs"
 harness = false
 
 [[test]]
@@ -322,6 +332,11 @@ harness = false
 [[test]]
 name = "forget_account"
 path = "../../../specs/rust/application/operations/accounts/forget_account.steps.rs"
+harness = false
+
+[[test]]
+name = "what_a_forgetting_link_is_worth"
+path = "../../../specs/rust/application/operations/accounts/what_a_forgetting_link_is_worth.steps.rs"
 harness = false
 
 [[test]]
@@ -842,6 +857,11 @@ harness = false
 [[test]]
 name = "addresses_of_website"
 path = "../../../specs/rust/application/operations/tournaments/addresses_of_website.steps.rs"
+harness = false
+
+[[test]]
+name = "tournament_for_apps"
+path = "../../../specs/rust/application/operations/tournaments/tournament_for_apps.steps.rs"
 harness = false
 
 [[test]]

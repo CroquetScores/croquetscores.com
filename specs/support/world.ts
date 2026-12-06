@@ -61,6 +61,7 @@ import type { Id } from "../../src/domain/common/Id.js";
 import type { ReadOnlyDate } from "../../src/domain/common/ReadOnlyDate.js";
 import type { ExampleThing, ExampleThingId } from "./exampleThing.js";
 import type { HandledRequests } from "../../src/application/services/HandledRequests.js";
+import type { PasswordResetAskings } from "../../src/application/services/PasswordResetAskings.js";
 import type { BrokenRule } from "../../src/domain/common/validation/Validator.js";
 import type { AccountsInHand } from "./accounts.js";
 import type { Registering } from "./registering.js";
@@ -413,6 +414,13 @@ export class SpecWorld extends World {
   // up. The store's feature cannot name the place they are kept, so whatever
   // puts one there says here what it is.
   public sessionsKept: Sessions | undefined;
+
+  // Where a scenario's askings for a way back in are counted, when one stands
+  // a record of them up, and what each asking was answered, in order. As with
+  // the handled requests, the record's feature cannot name where they are
+  // kept, so whatever puts one there says here what it is.
+  public passwordResetAskings: PasswordResetAskings | undefined;
+  public askingsAnswered: boolean[] = [];
 
   // What a scenario registers through, when one stands registering up: the
   // application's feature cannot name what keeps accounts or queues emails, so

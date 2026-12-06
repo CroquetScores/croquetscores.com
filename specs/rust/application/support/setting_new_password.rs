@@ -1,11 +1,13 @@
-// The steps of setting a new password with the link that was emailed, over the world of the
-// application's features about accounts: its handler, and its validator, are put in the mediator
-// asking for a way back in, or asking to set a password, is stood up in. Included by the steps of
-// setting a new password and of asking to set one.
+// The steps of setting a new password with the link that was emailed, and of asking what that link
+// is worth, over the world of the application's features about accounts: their handlers, and
+// setting's validator, are put in the mediator asking for a way back in, or asking to set a
+// password, is stood up in. Included by the steps of setting a new password, of asking to set one,
+// and of asking what a link to set one is worth.
 use croquetscores_application::failure::Failure;
 use croquetscores_application::links::LinkPurpose;
 use croquetscores_application::moments::{AN_HOUR, shifted_by};
 use croquetscores_application::operations::accounts::set_new_password::SetNewPassword;
+use croquetscores_application::operations::accounts::what_a_set_new_password_link_is_worth::WhatASetNewPasswordLinkIsWorth;
 use croquetscores_application::validation_behaviour::broken_by;
 use croquetscores_domain::tournaments::value_objects::website::Website;
 use cucumber::{given, then, when};
@@ -200,6 +202,41 @@ fn made_with_no_request_id(world: &mut Accounts) {
     )
     .err()
     .map(|refusal| refusal.code().to_owned());
+}
+
+// Asking what it is worth ------------------------------------------------------------------------
+
+#[given(expr = "what the link is worth for setting a password has been asked")]
+#[when(expr = "what the link is worth for setting a password is asked")]
+async fn what_it_is_worth(world: &mut Accounts) {
+    let query = WhatASetNewPasswordLinkIsWorth {
+        link: world.link_in_hand(),
+        followed_at: world.moment(),
+    };
+    let worth = world.mediator().query(query).await.expect("an answer");
+    world
+        .confirmations
+        .set_new_password_worths
+        .push(worth.code().to_owned());
+}
+
+#[then(expr = "the link is worth {string} for setting a password")]
+fn the_link_is_worth(world: &mut Accounts, worth: String) {
+    assert_eq!(
+        world
+            .confirmations
+            .set_new_password_worths
+            .last()
+            .map(String::as_str),
+        Some(worth.as_str())
+    );
+}
+
+#[then(expr = "both askings about setting a password answer the same")]
+fn both_answer_the_same(world: &mut Accounts) {
+    let worths = &world.confirmations.set_new_password_worths;
+    assert_eq!(worths.len(), 2, "{} answers came back.", worths.len());
+    assert_eq!(worths[0], worths[1]);
 }
 
 // What came of it --------------------------------------------------------------------------------
