@@ -67,6 +67,12 @@ name = "database_unavailable"
 path = "../../../specs/rust/web-units/database_unavailable.steps.rs"
 harness = false
 
+# How a form is drawn as a dialog, opened in a browser on the example form form.feature has.
+[[test]]
+name = "dialog"
+path = "../../../specs/rust/web-units/dialog.steps.rs"
+harness = false
+
 [[test]]
 name = "email_queue_sending"
 path = "../../../specs/rust/web-units/email_queue_sending.steps.rs"

@@ -53,6 +53,7 @@ async fn value_of(browsing: &Browsing, field: &str) -> String {
         .unwrap_or_else(|failure| panic!("The {field} field could not be read: {failure}"))
 }
 
+#[given("the dialog is submitted")]
 #[when("the dialog is submitted")]
 async fn the_dialog_is_submitted(browsing: &mut Browsing) {
     browsing
