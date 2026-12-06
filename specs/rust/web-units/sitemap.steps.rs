@@ -110,6 +110,10 @@ impl TournamentsByWebsite for MadeUp {
         Ok(self.0.clone())
     }
 
+    async fn names_of(&self, _website: Website) -> Result<Vec<String>, Failure> {
+        Err(not_asked())
+    }
+
     async fn years_of(
         &self,
         _website: Website,

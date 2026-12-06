@@ -350,6 +350,17 @@ impl Asked for TournamentsByWebsite {
         .await?)
     }
 
+    async fn names_of(&self, website: Website) -> Result<Vec<String>, Failure> {
+        Ok(sqlx::query_scalar(
+            "select distinct name from tournaments
+              where website = $1 and not archived
+              order by name",
+        )
+        .bind(website.host())
+        .fetch_all(self.unit_of_work.connection()?.get())
+        .await?)
+    }
+
     async fn years_of(&self, website: Website, sport: Option<Sport>) -> Result<Vec<i32>, Failure> {
         Ok(sqlx::query_scalar(
             "select distinct extract(year from starts)::int as year
