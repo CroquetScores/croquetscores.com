@@ -29,6 +29,7 @@ pub mod mediator;
 pub mod moments;
 pub mod operations;
 pub mod password_hasher;
+pub mod password_reset_askings;
 pub mod players_representing;
 pub mod projecting_event_store;
 pub mod projection;

@@ -47,6 +47,7 @@ pub mod postgres_emails_written;
 pub mod postgres_event_store;
 pub mod postgres_handled_requests;
 pub mod postgres_help_search_index;
+pub mod postgres_password_reset_askings;
 pub mod postgres_server_log;
 pub mod postgres_tournament_events;
 pub mod postgres_world_ranking_players;
