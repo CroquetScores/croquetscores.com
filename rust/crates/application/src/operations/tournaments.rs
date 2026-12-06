@@ -89,6 +89,7 @@ pub mod tournament_operations;
 pub mod tournament_pages;
 pub mod tournament_rankings;
 pub mod tournament_years;
+pub mod tournament_years_of_account;
 pub mod tournaments_at_addresses;
 pub mod tournaments_in_days;
 pub mod tournaments_in_year;

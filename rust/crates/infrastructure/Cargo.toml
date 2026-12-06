@@ -850,6 +850,11 @@ path = "../../../specs/rust/application/operations/tournaments/tournament_years.
 harness = false
 
 [[test]]
+name = "tournament_years_of_account"
+path = "../../../specs/rust/application/operations/tournaments/tournament_years_of_account.steps.rs"
+harness = false
+
+[[test]]
 name = "tournaments_at_addresses"
 path = "../../../specs/rust/application/operations/tournaments/tournaments_at_addresses.steps.rs"
 harness = false
