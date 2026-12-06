@@ -593,6 +593,10 @@ pub struct Tournaments {
     pub events_read: Option<
         croquetscores_application::operations::tournaments::events_of_tournament::EventsOfTournamentAnswered,
     >,
+    // Asking for a tournament's page, in support/asking_for_tournament_pages.rs: what the last
+    // asking answered.
+    pub page_asked_for:
+        Option<croquetscores_application::operations::tournaments::tournament_page::TournamentAsPaged>,
     // The application's games, in support/asking_games.rs: what is asked of them, each asking a
     // request of its own; the competition, the team and the game the scenario last added or looked
     // at, a team added through the application among them; what the next test is to be; and what
