@@ -141,6 +141,7 @@ import { TournamentYearsHandler } from "../../../src/application/operations/tour
 import { AddressesOfWebsiteHandler } from "../../../src/application/operations/tournaments/AddressesOfWebsiteHandler.js";
 import { TournamentsAtAddressesHandler } from "../../../src/application/operations/tournaments/TournamentsAtAddressesHandler.js";
 import { TournamentsInDaysHandler } from "../../../src/application/operations/tournaments/TournamentsInDaysHandler.js";
+import { TournamentForAppsHandler } from "../../../src/application/operations/tournaments/TournamentForAppsHandler.js";
 import { TournamentsInYearHandler } from "../../../src/application/operations/tournaments/TournamentsInYearHandler.js";
 import { TournamentsInUnlistedCountriesHandler } from "../../../src/application/operations/world-rankings/TournamentsInUnlistedCountriesHandler.js";
 import type { WorldRankingCountries } from "../../../src/application/services/WorldRankingCountries.js";
@@ -460,6 +461,7 @@ const standUpTheTournaments = function (this: SpecWorld): void {
   mediator.handleQuery(new TournamentsAtAddressesHandler(byWebsite));
   mediator.handleQuery(new TournamentsInYearHandler(byWebsite));
   mediator.handleQuery(new TournamentsInDaysHandler(byWebsite));
+  mediator.handleQuery(new TournamentForAppsHandler(byContents));
   // The lists the scenario says name countries, read as they are when asked.
   const listedCountries = { ac: new Set<string>(), gc: new Set<string>() };
   const lists: WorldRankingCountries = {

@@ -558,6 +558,11 @@ pub struct Tournaments {
     pub player_of_website: Option<
         croquetscores_application::operations::tournaments::searching::PlayerOfWebsiteFound,
     >,
+    // Asking for a tournament for an app's, in support/asking_for_tournaments_for_apps.rs: the
+    // tournament last answered.
+    pub for_apps: Option<
+        croquetscores_application::operations::tournaments::tournament_contents::TournamentForAppsRead,
+    >,
     // Asking for the tournaments at some addresses', in
     // support/listing_tournaments_at_addresses.rs: the addresses the scenario said are asked about.
     pub addresses_asked_about: Vec<String>,
