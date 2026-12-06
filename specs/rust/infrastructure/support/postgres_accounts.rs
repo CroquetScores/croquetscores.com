@@ -244,6 +244,7 @@ use croquetscores_application::operations::tournaments::tournament_names_of_webs
 use croquetscores_application::operations::tournaments::tournament_operations::TournamentsWith;
 use croquetscores_application::operations::tournaments::tournament_page::TournamentPageHandler;
 use croquetscores_application::operations::tournaments::tournament_years::TournamentYearsHandler;
+use croquetscores_application::operations::tournaments::tournament_years_of_account::TournamentYearsOfAccountHandler;
 use croquetscores_application::operations::tournaments::tournaments_at_addresses::TournamentsAtAddressesHandler;
 use croquetscores_application::operations::tournaments::tournaments_in_days::TournamentsInDaysHandler;
 use croquetscores_application::operations::tournaments::tournaments_in_year::TournamentsInYearHandler;
@@ -2097,6 +2098,12 @@ async fn the_applications_tournaments(world: &mut Accounts) {
         .handle_query(TournamentYearsHandler::new(Arc::new(
             TournamentsByWebsite::new(Arc::clone(&postgres.kept.unit_of_work)),
         )))
+        .expect("registered");
+    mediator
+        .handle_query(TournamentYearsOfAccountHandler::new(
+            Arc::clone(&postgres.kept.tournaments_by_account) as _,
+            Arc::clone(&with.accounts),
+        ))
         .expect("registered");
     mediator
         .handle_query(TournamentsInDaysHandler::new(Arc::new(
