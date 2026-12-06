@@ -382,6 +382,8 @@ export const afrikaans: Language = {
     "home.recentResults.none":
       "Geen wedstryde is in die afgelope sewe dae bygevoeg nie.",
     "home.visitedTournaments": "Jou onlangse toernooie",
+    "home.visitedTournaments.note":
+      "Die filter is nie van toepassing op jou onlangse toernooie nie",
     "home.upcomingTournaments": "Komende toernooie",
     "home.upcomingTournaments.none":
       "Geen toernooie begin in die volgende sestig dae nie.",
