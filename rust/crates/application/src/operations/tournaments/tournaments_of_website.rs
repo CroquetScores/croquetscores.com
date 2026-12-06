@@ -48,6 +48,15 @@ pub struct TournamentOfWebsite {
     pub international: bool,
 }
 
+/// A tournament, and when anything was last kept of it or of any of its competitions.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TournamentChanged {
+    /// The tournament as a row of a list shows it.
+    pub tournament: TournamentOfWebsite,
+    /// When anything was last kept of it or of any of its competitions.
+    pub changed_at: ReadOnlyDate,
+}
+
 /// The tournaments of each website, none of them archived: an archived tournament is not one a
 /// reader is sent to.
 #[async_trait]
@@ -88,6 +97,21 @@ pub trait TournamentsByWebsite: Send + Sync + 'static {
         last: &str,
         filter: &TournamentFilter,
     ) -> Result<Vec<TournamentOfWebsite>, Failure>;
+
+    /// As `starting_between`, each with when anything was last kept of it or of any of its
+    /// competitions, and those starting on the same day with the same name by their ids, so that
+    /// a list cut into pages cuts it in the same place each time.
+    ///
+    /// # Errors
+    ///
+    /// The store's own failure.
+    async fn starting_between_with_change(
+        &self,
+        website: Website,
+        first: &str,
+        last: &str,
+        filter: &TournamentFilter,
+    ) -> Result<Vec<TournamentChanged>, Failure>;
 
     /// Those on `website` the filter lets through that are played on some day from `first` to
     /// `last` and started no earlier than `started_from`, every day written as the year, the

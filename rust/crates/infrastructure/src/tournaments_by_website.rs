@@ -3,15 +3,16 @@
 //! It keeps nothing of its own: the tournaments are held once for every list of them
 //! (`tournaments`), and are put together when asked. The administrator's list of tournaments in
 //! unlisted countries, the years of a website, the tournaments starting in some days, those at
-//! some addresses, those about to start and those played lately, and a mark of each that says
-//! whether it has changed, are asked here so far; the rest come with their own.
+//! some addresses, those about to start and those played lately, those starting in a year with when
+//! each last changed, and a mark of each that says whether it has changed, are asked here so far;
+//! the rest come with their own.
 
 use std::sync::Arc;
 
 use async_trait::async_trait;
 use croquetscores_application::failure::Failure;
 use croquetscores_application::operations::tournaments::tournaments_of_website::{
-    TournamentFingerprint, TournamentOfWebsite, TournamentsByWebsite as Asked,
+    TournamentChanged, TournamentFingerprint, TournamentOfWebsite, TournamentsByWebsite as Asked,
 };
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::tournaments::value_objects::sport::Sport;
@@ -54,6 +55,21 @@ type Row = (
     String,
     bool,
     bool,
+);
+
+// A row of a list, and when the tournament last changed, in milliseconds.
+type ChangedRow = (
+    String,
+    String,
+    String,
+    String,
+    String,
+    Option<String>,
+    String,
+    String,
+    bool,
+    bool,
+    i64,
 );
 
 // The columns of a row of a list, the days as text, since a day is what is kept. The statements
@@ -196,6 +212,72 @@ impl Asked for TournamentsByWebsite {
             .fetch_all(self.unit_of_work.connection()?.get())
             .await?;
         Ok(listed(rows))
+    }
+
+    // When each last changed is kept in the tournaments' table, the greater of its own events and
+    // its competitions', so it is read from there and never from the events. Read as milliseconds,
+    // as a moment is held, and the microseconds Postgres keeps dropped rather than rounded, as the
+    // TypeScript site's driver drops them, so that both say the same moment to an app.
+    async fn starting_between_with_change(
+        &self,
+        website: Website,
+        first: &str,
+        last: &str,
+        filter: &TournamentFilter,
+    ) -> Result<Vec<TournamentChanged>, Failure> {
+        let (narrowed, values) = narrowed_by(filter, 4);
+        let sql = format!(
+            "select {COLUMNS}, floor(extract(epoch from t.changed_at) * 1000)::bigint
+               from tournaments t
+              where t.website = $1 and not t.archived
+                and t.starts between $2::date and $3::date
+                {narrowed}
+              order by t.starts, t.name, t.tournament_id"
+        );
+        let mut query = sqlx::query_as(AssertSqlSafe(sql))
+            .bind(website.host())
+            .bind(first)
+            .bind(last);
+        for value in values {
+            query = query.bind(value);
+        }
+        let rows: Vec<ChangedRow> = query
+            .fetch_all(self.unit_of_work.connection()?.get())
+            .await?;
+        rows.into_iter()
+            .map(
+                |(
+                    id,
+                    name,
+                    starts,
+                    finishes,
+                    country,
+                    region,
+                    sport,
+                    address,
+                    national,
+                    international,
+                    changed_at,
+                )| {
+                    Ok(TournamentChanged {
+                        tournament: TournamentOfWebsite {
+                            id,
+                            name,
+                            starts,
+                            finishes,
+                            country,
+                            region,
+                            sport,
+                            address,
+                            national,
+                            international,
+                        },
+                        changed_at: ReadOnlyDate::from_millis(changed_at)
+                            .map_err(|failure| failure.code())?,
+                    })
+                },
+            )
+            .collect()
     }
 
     // Both ends count, since a tournament is played on its start day and on its finish day.
