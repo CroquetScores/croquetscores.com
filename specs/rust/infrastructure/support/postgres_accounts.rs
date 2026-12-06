@@ -169,6 +169,7 @@ use croquetscores_application::operations::tournaments::change_player_world_rank
 use croquetscores_application::operations::tournaments::change_team_player_world_ranking_name::{
     ChangeTeamPlayerWorldRankingNameHandler, ChangeTeamPlayerWorldRankingNameValidator,
 };
+use croquetscores_application::operations::tournaments::competition_of_tournament_for_apps::CompetitionOfTournamentForAppsHandler;
 use croquetscores_application::operations::tournaments::competitions_of_tournament::CompetitionsOfTournamentHandler;
 use croquetscores_application::operations::tournaments::create_tournament::{
     CreateTournamentHandler, CreateTournamentValidator,
@@ -2069,6 +2070,11 @@ async fn the_applications_tournaments(world: &mut Accounts) {
         .handle_query(TournamentsAtAddressesHandler::new(Arc::new(
             TournamentsByWebsite::new(Arc::clone(&postgres.kept.unit_of_work)),
         )))
+        .expect("registered");
+    mediator
+        .handle_query(CompetitionOfTournamentForAppsHandler::new(Arc::clone(
+            &postgres.kept.tournament_contents,
+        ) as _))
         .expect("registered");
     mediator
         .handle_query(AddressesOfWebsiteHandler::new(Arc::new(
