@@ -184,6 +184,21 @@ pub trait SearchByWebsite: Send + Sync + 'static {
         most: usize,
     ) -> Result<Limited<CompetitionFound>, Failure>;
 
+    /// What the competitions in use on `website` are called, each name once, the one most
+    /// competitions have first and those had as often in alphabetical order, leaving out any name
+    /// the tournament whose id is `tournament` already has. Names that differ only in capitals are
+    /// one name, as the tournament takes them to be, and are answered in the capitals most of them
+    /// are written in. Not limited as a search is: the dialog matches what is typed to them itself.
+    ///
+    /// # Errors
+    ///
+    /// The store's own failure.
+    async fn competition_names_of(
+        &self,
+        website: Website,
+        tournament: &str,
+    ) -> Result<Vec<String>, Failure>;
+
     /// The person of `website` whose page is at `slug`, with each tournament that has them in
     /// use, or none where no tournament there does. Not limited as a search is: it is one
     /// person's tournaments, and a page of them has to show them all.
