@@ -181,3 +181,35 @@ Feature: A site over a database the specs made can be controlled by a token
       When forgetting is asked for "someone@example.com" through the control
       And the emails queued for "someone@example.com" are asked for
       Then an email of the kind "Email.ConfirmForgetting" is among those told
+
+  # Rule 20 of the TypeScript feature comes here, in its order, and is not yet in
+  # Rust:
+  # - "A site with the control can be asked how many sessions an account has": a
+  #   store of the sessions the site gives, which Rust has the trait of and no store
+  #   for.
+
+  Rule: A site with the control can be told what has been asked of it, and be asked to send a way back in
+
+    Scenario: Askings from an address a few minutes ago are said to have been made
+      Given a site given the token "open sesame"
+      When 3 askings for a way back in from the address "127.0.0.1" are said to have been made 5 minutes ago
+      Then the site answers that it is fine
+
+    Scenario: A way back in can be asked for, and is emailed
+      Given a site given the token "open sesame"
+      And an account for "someone@example.com" made through the control
+      When a way back in is asked for "someone@example.com" through the control
+      And the emails queued for "someone@example.com" are asked for
+      Then an email of the kind "Email.SetNewPassword" is among those told
+
+    Scenario: A password the account was made with is told to be of today's kind
+      Given a site given the token "open sesame"
+      And an account for "someone@example.com" made through the control
+      When the password "correct horse battery staple" is checked for "someone@example.com"
+      Then the password is told to match and not to need making again
+
+    Scenario: Another password is told not to match
+      Given a site given the token "open sesame"
+      And an account for "someone@example.com" made through the control
+      When the password "some other words entirely" is checked for "someone@example.com"
+      Then the password is told not to match

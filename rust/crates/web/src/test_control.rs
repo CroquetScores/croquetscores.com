@@ -17,10 +17,11 @@
 //!
 //! What the control can do comes with the rule of its feature that says it. So far it can be asked
 //! the time the site believes it is, have that time set, be made to forget what the site kept, be
-//! told of sign ins that failed and asked how many there were, be asked whether an account is
-//! there and what it is called, with the making of an account that asking stands on, give an
-//! account a role and take one away, link an account to a Google account, ask an account to forget
-//! itself, and tell what email the site has queued.
+//! told of sign ins that failed and asked how many there were, be told of askings for a way back
+//! in, be asked whether an account is there and what it is called, with the making of an account
+//! that asking stands on, give an account a role and take one away, link an account to a Google
+//! account, ask an account to forget itself, ask for a way back in to one, say whether a password
+//! is an account's, and tell what email the site has queued.
 
 use std::collections::BTreeMap;
 use std::convert::Infallible;
@@ -41,6 +42,8 @@ use croquetscores_application::mediator::Mediator;
 use croquetscores_application::operations::accounts::ask_to_forget_account::AskToForgetAccount;
 use croquetscores_application::operations::accounts::confirm_email_address::ConfirmEmailAddress;
 use croquetscores_application::operations::accounts::register_account::RegisterAccount;
+use croquetscores_application::operations::accounts::reset_password::ResetPassword;
+use croquetscores_application::password_hasher::PasswordCheck;
 use croquetscores_domain::accounts::account::AccountId;
 use croquetscores_domain::accounts::value_objects::email_address::EmailAddress;
 use croquetscores_domain::accounts::value_objects::role::Role;
@@ -191,9 +194,10 @@ impl TestControl {
 
     /// The control, able from now on to make an account, to say whether one is there and what it
     /// is called, to give one a role and take it away, to link one to a Google account, to ask one to
-    /// forget itself, and to tell what email the site has queued, finding and changing what it needs
-    /// to by `accounts`. An account is made, and asked to forget itself, by the commands the site's
-    /// own pages send, sent to the mediator the control is laid over the site with
+    /// forget itself, to ask for a way back in to one, to say whether a password is one's, and to
+    /// tell what email the site has queued, finding and changing what it needs to by `accounts`. An
+    /// account is made, asked to forget itself, and asked for a way back in to, by the commands the
+    /// site's own pages send, sent to the mediator the control is laid over the site with
     /// ([`register_test_control`]), which the composition root registers their handlers with
     /// (server.rs).
     pub fn find_accounts_with(&mut self, accounts: Arc<dyn AccountsToControl>) {
@@ -211,8 +215,9 @@ impl TestControl {
     // is set on the routes as they are, and a router nested inside another keeps its own.
     fn routes(&self, mediator: &Arc<Mediator>) -> Router {
         let (told, set, reset) = (self.clock.clone(), self.clock.clone(), self.clock.clone());
-        let failed_at = self.clock.clone();
+        let (failed_at, asked_at) = (self.clock.clone(), self.clock.clone());
         let (pool, written, counted) = (self.pool.clone(), self.pool.clone(), self.pool.clone());
+        let asked = self.pool.clone();
         let routes = Router::new()
             .route(
                 &format!("{PREFIX}/clock"),
@@ -230,6 +235,12 @@ impl TestControl {
                         write_failed_sign_ins(written.clone(), failed_at.clock(), request)
                     },
                 ),
+            )
+            .route(
+                &format!("{PREFIX}/askings"),
+                post(move |request: Request| {
+                    write_askings(asked.clone(), asked_at.clock(), request)
+                }),
             );
         // Only where the site has been given what accounts are found with, so that a site that was
         // not has no addresses for them, and a call to one is handed on as any other is.
@@ -240,6 +251,7 @@ impl TestControl {
                 let (giving, linking) = (Arc::clone(accounts), Arc::clone(accounts));
                 let (asking, asked_by) = (Arc::clone(accounts), Arc::clone(mediator));
                 let queued = Arc::clone(accounts);
+                let (checking, way_back_by) = (Arc::clone(accounts), Arc::clone(mediator));
                 routes
                     .route(
                         &format!("{PREFIX}/accounts"),
@@ -269,6 +281,18 @@ impl TestControl {
                         &format!("{PREFIX}/accounts/ask-to-forget"),
                         post(move |request: Request| {
                             ask_to_forget(Arc::clone(&asked_by), Arc::clone(&asking), request)
+                        }),
+                    )
+                    .route(
+                        &format!("{PREFIX}/accounts/way-back"),
+                        post(move |request: Request| {
+                            ask_for_a_way_back_in(Arc::clone(&way_back_by), request)
+                        }),
+                    )
+                    .route(
+                        &format!("{PREFIX}/accounts/password"),
+                        post(move |request: Request| {
+                            check_a_password(Arc::clone(&checking), request)
                         }),
                     )
                     .route(
@@ -422,6 +446,53 @@ async fn write_failed_sign_ins(pool: PgPool, clock: Clock, request: Request) -> 
     }
 }
 
+// Askings for a way back in, said to have been made, which the site counts against its limit on
+// askings from one address: `{"ipAddress": "…", "times": 3, "minutesAgo": 5}` writes that many,
+// that many minutes before the time the site believes it is, so that a scenario about the limit
+// need not ask that many times first. They are written as the TypeScript site writes them, straight
+// into the table the limit reads, as the sign ins that failed are.
+//
+// A call that does not say from where, how many, or how long ago, is refused as one nothing can be
+// written of, as the TypeScript site refuses it. How many and how long ago are whole numbers, and
+// how many is not below none, as of the sign ins that failed, where the TypeScript site takes any
+// number and writes none for one below one.
+async fn write_askings(pool: PgPool, clock: Clock, request: Request) -> Response {
+    let said = body_of(request).await.unwrap_or(Value::Null);
+    let (Some(ip_address), Some(times), Some(minutes_ago)) = (
+        said.get("ipAddress").and_then(Value::as_str),
+        said.get("times").and_then(Value::as_u64),
+        said.get("minutesAgo").and_then(Value::as_i64),
+    ) else {
+        return refused("TestControl.NotWritable");
+    };
+    let Ok(times) = i64::try_from(times) else {
+        return refused("TestControl.NotWritable");
+    };
+    let Some(at) = minutes_ago.checked_mul(-60).and_then(|seconds| {
+        clock()
+            .timestamp()
+            .checked_add(SignedDuration::from_secs(seconds))
+            .ok()
+    }) else {
+        return refused("TestControl.NotWritable");
+    };
+    // One statement for however many, and the moment handed over as text, as the sign ins that
+    // failed are written.
+    let written = sqlx::query(
+        "insert into password_reset_askings (ip_address, asked_at) \
+         select $1, $2::timestamptz from generate_series(1, $3)",
+    )
+    .bind(ip_address)
+    .bind(at.to_string())
+    .bind(times)
+    .execute(&pool)
+    .await;
+    match written {
+        Ok(_) => StatusCode::OK.into_response(),
+        Err(failure) => Failed(failure.into()).into_response(),
+    }
+}
+
 // How many sign ins have failed against the address `?emailAddress=…` names, as `{"count": 2}`,
 // however long ago, as the TypeScript site counts them.
 async fn count_failed_sign_ins(pool: PgPool, request: Request) -> Response {
@@ -526,6 +597,19 @@ pub trait AccountsToControl: Send + Sync + 'static {
         subject: &str,
         at: ReadOnlyDate,
     ) -> Result<(), Failure>;
+
+    /// Whether `password` is the one the account `address` belongs to has, and whether its hash was
+    /// made some older way, or nothing where the address has no account. An account with no
+    /// password matches none.
+    ///
+    /// # Errors
+    ///
+    /// The failure of whatever keeps the accounts, or of what checks the password.
+    async fn check_password(
+        &self,
+        address: &EmailAddress,
+        password: &str,
+    ) -> Result<Option<PasswordCheck>, Failure>;
 
     /// Every email in the site's queue, oldest first, the ones given up included.
     ///
@@ -885,6 +969,79 @@ async fn ask_to_forget(
         Ok(()) => StatusCode::OK.into_response(),
         Err(failure) => not_carried_out(failure),
     }
+}
+
+// Asks for a way back in to the account for `{"emailAddress": "…"}`, as the page for a forgotten
+// password asks for one, so that the link to set a new password is emailed, and answers with
+// nothing once it is asked. The address is sent as it was written, as the page sends what was typed,
+// so an address that breaks the rules for one is refused by the command, with the reason, as the
+// TypeScript control refuses it; and one with no account is answered as the page answers it, by an
+// email that says so, which is the command's to write. A fault of the site's is answered as one,
+// as an account is made.
+//
+// At the machine's time, as an account is made, so that the link is not stale to a scenario that
+// has set the site's clock into the past.
+async fn ask_for_a_way_back_in(mediator: Arc<Mediator>, request: Request) -> Response {
+    let said = body_of(request).await.unwrap_or(Value::Null);
+    let written = said
+        .get("emailAddress")
+        .and_then(Value::as_str)
+        .unwrap_or_default();
+    let asked = async {
+        mediator
+            .send(ResetPassword::new(
+                &request_id(),
+                written,
+                LANGUAGE,
+                WEBSITE,
+                Some(by_the_machine()?),
+            )?)
+            .await
+    };
+    match asked.await {
+        Ok(()) => StatusCode::OK.into_response(),
+        Err(failure) => not_carried_out(failure),
+    }
+}
+
+// Whether `{"password": "…"}` is the password of the account for `{"emailAddress": "…"}`, and
+// whether its hash was made some older way and is to be made again, as `{"matches": true, "remake":
+// false}`, as the TypeScript control tells it. An address with no account, or a call that names no
+// password, is answered as not found, as the TypeScript control answers both. So is an address that
+// breaks the rules for one, which has no account, where the TypeScript control fails. A failure to
+// read the account, or to check the password, is a failure.
+async fn check_a_password(accounts: Arc<dyn AccountsToControl>, request: Request) -> Response {
+    let said = body_of(request).await.unwrap_or(Value::Null);
+    let written = said
+        .get("emailAddress")
+        .and_then(Value::as_str)
+        .unwrap_or_default();
+    let (Ok(address), Some(password)) = (
+        EmailAddress::from(written),
+        said.get("password").and_then(Value::as_str),
+    ) else {
+        return no_account();
+    };
+    match accounts.check_password(&address, password).await {
+        Ok(Some(checked)) => (
+            [(CONTENT_TYPE, "application/json; charset=utf-8")],
+            serde_json::json!({ "matches": checked.matches, "remake": checked.remake }).to_string(),
+        )
+            .into_response(),
+        Ok(None) => no_account(),
+        Err(failure) => Failed(failure).into_response(),
+    }
+}
+
+// A call about an account there is none of, answered with the code alone, as the TypeScript
+// control answers it.
+fn no_account() -> Response {
+    (
+        StatusCode::NOT_FOUND,
+        [(CONTENT_TYPE, "application/json; charset=utf-8")],
+        serde_json::json!({ "code": "TestControl.NoAccount" }).to_string(),
+    )
+        .into_response()
 }
 
 // What the site has queued, oldest first, as `{"emails": [{"to": "…", "kind": "…", "link": "…",

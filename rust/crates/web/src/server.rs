@@ -65,6 +65,10 @@ use croquetscores_application::operations::accounts::confirm_email_address::{
 use croquetscores_application::operations::accounts::register_account::{
     RegisterAccountHandler, RegisterAccountValidator, RegisteringWith,
 };
+use croquetscores_application::operations::accounts::reset_password::{
+    ResetPasswordHandler, ResetPasswordValidator, ResettingWith,
+};
+use croquetscores_application::password_hasher::{PasswordCheck, PasswordHasher};
 use croquetscores_application::projecting_event_store::ProjectingEventStore;
 use croquetscores_application::projection::Projection;
 use croquetscores_application::validation_behaviour::ValidationBehaviour;
@@ -271,26 +275,28 @@ pub fn build_application_with<R: EventRegistry>(
 }
 
 /// Gives the test control of a site given a token what it makes accounts with, as `server.ts` puts
-/// an account's operations together: registering, confirming and asking to forget, registered with
-/// the application's mediator, over its event store, the links signed with the site's token signing
-/// key, and the email queue, which seals with the accounts' keys and would write with `writer` and
-/// send with `sender`. The control makes an account, and asks one to forget itself, by sending
-/// those, as the site's own pages send them, and finds the link the registering queued, what else
-/// is queued, and whether an address has an account, and gives an account a role or takes one
-/// away, through what it is handed here. Nothing is done to a site given no token, whose mediator
-/// gets no handler that nothing would send.
+/// an account's operations together: registering, confirming, asking to forget and asking for a way
+/// back in, registered with the application's mediator, over its event store, the links signed with
+/// the site's token signing key, and the email queue, which seals with the accounts' keys and would
+/// write with `writer` and send with `sender`. The control makes an account, asks one to forget
+/// itself, and asks for a way back in to one, by sending those, as the site's own pages send them,
+/// and finds the link the registering queued, what else is queued, whether an address has an
+/// account, and whether a password is an account's, and gives an account a role or takes one away,
+/// through what it is handed here. Nothing is done to a site given no token, whose mediator gets no
+/// handler that nothing would send.
 ///
 /// The writer and the sender are those the site is served with, which what serves it chooses, as
 /// it chooses them for the error report ([`report_failures`]). Nothing sends the queue here yet
 /// (email_queue_sending.rs), so a scenario finds what was queued in the queue. Nothing is
 /// breached, as the TypeScript site has it for a site with the control ([`NothingBreached`]).
-/// Today's hasher alone hashes the password, since a password brought over from the old site is
-/// not yet something the control makes; the hasher of those comes with the rule that does.
+/// Today's hasher alone hashes the password, and checks it, since a password brought over from the
+/// old site is not yet something the control makes; the hasher of those comes with the rule that
+/// does.
 ///
 /// # Errors
 ///
-/// When any of the three commands already has a handler, or registering or confirming a validator,
-/// or the mediator has been shared and takes no more.
+/// When any of the four commands already has a handler, or registering, confirming or asking for a
+/// way back in a validator, or the mediator has been shared and takes no more.
 pub fn give_the_control_accounts(
     application: &mut Application,
     writer: Arc<dyn EmailWriter>,
@@ -322,6 +328,8 @@ pub fn give_the_control_accounts(
     ));
     let links = Arc::new(SignedLinks::new(&config.token_signing_key));
     let handled = Arc::new(PostgresHandledRequests::new(Arc::clone(unit_of_work)));
+    let written = Arc::new(PostgresEmailsWritten::new(Arc::clone(unit_of_work)));
+    let passwords = Arc::new(Argon2PasswordHasher::over(Arc::new(Argon2id::default())));
 
     application
         .mediator
@@ -332,10 +340,26 @@ pub fn give_the_control_accounts(
                 &config.account_email_address_hash_key,
             )),
             queue: Arc::clone(&queue) as _,
-            written: Arc::new(PostgresEmailsWritten::new(Arc::clone(unit_of_work))),
+            written: Arc::clone(&written) as _,
             handled: Arc::clone(&handled) as _,
             links: Arc::clone(&links) as _,
         }))?;
+    application
+        .mediator
+        .handle_command(ResetPasswordHandler::new(ResettingWith {
+            accounts: Arc::clone(&accounts),
+            by_address: Arc::clone(&by_address) as _,
+            addresses: Arc::new(KeyedEmailAddressHasher::new(
+                &config.account_email_address_hash_key,
+            )),
+            queue: Arc::clone(&queue) as _,
+            written: written as _,
+            handled: Arc::clone(&handled) as _,
+            links: Arc::clone(&links) as _,
+        }))?;
+    application
+        .validation
+        .register_command(ResetPasswordValidator)?;
     // No validator, since the command has none: what it carries is read where it is handled.
     application
         .mediator
@@ -352,7 +376,7 @@ pub fn give_the_control_accounts(
         .handle_command(ConfirmEmailAddressHandler::new(ConfirmingWith {
             accounts: Arc::clone(&accounts),
             links,
-            passwords: Arc::new(Argon2PasswordHasher::over(Arc::new(Argon2id::default()))),
+            passwords: Arc::clone(&passwords) as _,
             handled,
             transactions: Arc::clone(unit_of_work) as _,
             breached: Arc::new(NothingBreached),
@@ -366,6 +390,7 @@ pub fn give_the_control_accounts(
         accounts,
         by_address,
         queue,
+        passwords,
     }));
     Ok(())
 }
@@ -378,6 +403,7 @@ struct KeptAccounts {
     accounts: Arc<AggregateRepository<AccountState, Arc<ApplicationEventStore<SiteEvents>>>>,
     by_address: Arc<AccountsByEmailAddress>,
     queue: Arc<PostgresEmailQueue>,
+    passwords: Arc<Argon2PasswordHasher>,
 }
 
 #[async_trait]
@@ -455,6 +481,32 @@ impl AccountsToControl for KeptAccounts {
             account.link_google_account(subject, at)
         })
         .await
+    }
+
+    // The hash read in a read-only transaction, and checked once it is let go, since a check takes
+    // as long as a hash is made to take and the connection is not held for it. An account the
+    // address is found for and whose events say nothing has no hash, and is checked against none,
+    // as the TypeScript control checks it.
+    async fn check_password(
+        &self,
+        address: &EmailAddress,
+        password: &str,
+    ) -> Result<Option<PasswordCheck>, Failure> {
+        let hash = self
+            .unit_of_work
+            .in_read_only_transaction(|| async {
+                let Some(id) = self.by_address.find(address).await? else {
+                    return Ok(None);
+                };
+                Ok(Some(self.accounts.load(&id).await?.and_then(|account| {
+                    account.password_hash().map(str::to_owned)
+                })))
+            })
+            .await?;
+        let Some(hash) = hash else {
+            return Ok(None);
+        };
+        Ok(Some(self.passwords.check(password, hash.as_deref()).await?))
     }
 
     async fn emails_queued(&self) -> Result<Vec<EmailAsQueued>, Failure> {
