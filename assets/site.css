@@ -2158,6 +2158,11 @@ main {
   gap: var(--space-6);
 }
 
+.home-visited-note {
+  color: var(--ink-muted);
+  font-size: 0.875rem;
+}
+
 /* A list of tournaments, on the home page or a year's. */
 .tournament-list {
   display: flex;

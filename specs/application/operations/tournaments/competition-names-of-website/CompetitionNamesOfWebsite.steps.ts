@@ -1,6 +1,4 @@
-import { Then, When } from "@cucumber/cucumber";
-import { strict as assert } from "node:assert";
-import { inspect } from "node:util";
+import { When } from "@cucumber/cucumber";
 
 import { CompetitionNamesOfWebsite } from "../../../../../src/application/operations/tournaments/CompetitionNamesOfWebsite.js";
 import type { TournamentId } from "../../../../../src/domain/aggregates/tournaments/primitives/TournamentId.js";
@@ -12,13 +10,9 @@ import {
   tournamentNamed,
 } from "../aRequest.js";
 
-const namesAnswered = (world: SpecWorld): readonly string[] => {
-  assert.ok(
-    Array.isArray(world.answer),
-    `Nothing was answered: ${inspect(world.failure)}`,
-  );
-  return world.answer as readonly string[];
-};
+// What was answered is asked about by the steps of the names of a website's
+// tournaments, in TournamentNamesOfWebsite.steps.ts, which read the answer the
+// same way.
 
 // Asked with nobody signed in, as the names are of the website's public pages,
 // of the website the request came to.
@@ -49,39 +43,3 @@ When(
     await ask(this, noTournament());
   },
 );
-
-Then("the name {string} is answered", function (this: SpecWorld, name: string) {
-  assert.ok(
-    namesAnswered(this).includes(name),
-    `The names answered are ${inspect(namesAnswered(this))}.`,
-  );
-});
-
-Then(
-  "the name {string} is not answered",
-  function (this: SpecWorld, name: string) {
-    assert.ok(
-      !namesAnswered(this).includes(name),
-      `The names answered are ${inspect(namesAnswered(this))}.`,
-    );
-  },
-);
-
-Then(
-  /^the (first|second|third) name answered is "([^"]*)"$/,
-  function (this: SpecWorld, which: string, name: string) {
-    const place = ["first", "second", "third"].indexOf(which);
-    assert.equal(namesAnswered(this)[place], name);
-  },
-);
-
-Then(
-  /^(\d+) names? (?:is|are) answered$/,
-  function (this: SpecWorld, count: string) {
-    assert.equal(namesAnswered(this).length, Number(count));
-  },
-);
-
-Then("no name is answered", function (this: SpecWorld) {
-  assert.deepEqual(namesAnswered(this), []);
-});
