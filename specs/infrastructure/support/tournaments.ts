@@ -139,6 +139,7 @@ import { RecentResultsHandler } from "../../../src/application/operations/tourna
 import { UpcomingTournamentsHandler } from "../../../src/application/operations/tournaments/UpcomingTournamentsHandler.js";
 import { TournamentYearsHandler } from "../../../src/application/operations/tournaments/TournamentYearsHandler.js";
 import { TournamentsAtAddressesHandler } from "../../../src/application/operations/tournaments/TournamentsAtAddressesHandler.js";
+import { TournamentFingerprintsHandler } from "../../../src/application/operations/tournaments/TournamentFingerprintsHandler.js";
 import { TournamentsInDaysHandler } from "../../../src/application/operations/tournaments/TournamentsInDaysHandler.js";
 import { TournamentsInYearHandler } from "../../../src/application/operations/tournaments/TournamentsInYearHandler.js";
 import { TournamentsInUnlistedCountriesHandler } from "../../../src/application/operations/world-rankings/TournamentsInUnlistedCountriesHandler.js";
@@ -456,6 +457,7 @@ const standUpTheTournaments = function (this: SpecWorld): void {
   mediator.handleQuery(new UpcomingTournamentsHandler(byWebsite));
   mediator.handleQuery(new TournamentYearsHandler(byWebsite));
   mediator.handleQuery(new TournamentsAtAddressesHandler(byWebsite));
+  mediator.handleQuery(new TournamentFingerprintsHandler(byWebsite));
   mediator.handleQuery(new TournamentsInYearHandler(byWebsite));
   mediator.handleQuery(new TournamentsInDaysHandler(byWebsite));
   // The lists the scenario says name countries, read as they are when asked.

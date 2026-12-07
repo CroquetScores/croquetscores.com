@@ -16,6 +16,7 @@ use croquetscores_application::emails_written::WrittenTo;
 use croquetscores_application::failure::Failure;
 use croquetscores_application::links::Links;
 use croquetscores_application::mediator::Mediator;
+use croquetscores_application::operations::tournaments::tournaments_of_website::TournamentFingerprint;
 use croquetscores_application::operations::world_rankings::importing_world_ranking_players::ImportReport;
 use croquetscores_application::operations::world_rankings::tournaments_in_unlisted_countries::TournamentInUnlistedCountry;
 use croquetscores_application::operations::world_rankings::world_ranking_players_matching::PlayersMatching;
@@ -541,6 +542,11 @@ pub struct Tournaments {
     // Asking for the addresses of a website's tournaments', in
     // support/listing_addresses_of_website.rs: what the last asking answered.
     pub addresses_answered: Option<Vec<String>>,
+    // Asking for the fingerprints of a website's tournaments', in
+    // support/asking_for_tournament_fingerprints.rs: what the last asking answered, and what the
+    // one before it did, to compare with.
+    pub fingerprints_answered: Option<Vec<TournamentFingerprint>>,
+    pub fingerprints_before: Option<Vec<TournamentFingerprint>>,
     // Every list of a website's tournaments', in support/listing_tournaments_of_website.rs: what
     // the scenario chose to narrow them by, and what the last list answered.
     pub filter_chosen:
