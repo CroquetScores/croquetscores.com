@@ -556,7 +556,8 @@ pub struct Tournaments {
     pub fingerprints_answered: Option<Vec<TournamentFingerprint>>,
     pub fingerprints_before: Option<Vec<TournamentFingerprint>>,
     // Asking for the names of a website's tournaments', in
-    // support/listing_tournament_names_of_website.rs: what the last asking answered.
+    // support/listing_tournament_names_of_website.rs, and of its competitions', in
+    // support/listing_competition_names_of_website.rs: what the last asking answered.
     pub names_answered: Option<Vec<String>>,
     // Every list of a website's tournaments', in support/listing_tournaments_of_website.rs: what
     // the scenario chose to narrow them by, and what the last list answered.

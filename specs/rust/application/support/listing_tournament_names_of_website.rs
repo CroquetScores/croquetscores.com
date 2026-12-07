@@ -58,9 +58,9 @@ fn is_not_answered(world: &mut Accounts, name: String) {
     );
 }
 
-#[then(regex = r#"^the (first|second) name answered is "([^"]*)"$"#)]
+#[then(regex = r#"^the (first|second|third) name answered is "([^"]*)"$"#)]
 fn the_place_answered_is(world: &mut Accounts, place: String, name: String) {
-    let at = ["first", "second"]
+    let at = ["first", "second", "third"]
         .iter()
         .position(|each| *each == place)
         .expect("a place");

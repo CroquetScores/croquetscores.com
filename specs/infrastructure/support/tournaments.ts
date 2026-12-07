@@ -136,6 +136,7 @@ import { SearchByWebsite } from "../../../src/infrastructure/read-models/SearchB
 import { SearchHandler } from "../../../src/application/operations/tournaments/SearchHandler.js";
 import { PlayerOfWebsiteHandler } from "../../../src/application/operations/tournaments/PlayerOfWebsiteHandler.js";
 import { SearchPlayersOfWebsiteHandler } from "../../../src/application/operations/tournaments/SearchPlayersOfWebsiteHandler.js";
+import { CompetitionNamesOfWebsiteHandler } from "../../../src/application/operations/tournaments/CompetitionNamesOfWebsiteHandler.js";
 import { RepresentingMatchingHandler } from "../../../src/application/operations/tournaments/RepresentingMatchingHandler.js";
 import { RecentResultsHandler } from "../../../src/application/operations/tournaments/RecentResultsHandler.js";
 import { UpcomingTournamentsHandler } from "../../../src/application/operations/tournaments/UpcomingTournamentsHandler.js";
@@ -471,6 +472,7 @@ const standUpTheTournaments = function (this: SpecWorld): void {
   mediator.handleQuery(new SearchHandler(bySearch));
   mediator.handleQuery(new PlayerOfWebsiteHandler(bySearch));
   mediator.handleQuery(new SearchPlayersOfWebsiteHandler(bySearch));
+  mediator.handleQuery(new CompetitionNamesOfWebsiteHandler(bySearch));
   mediator.handleQuery(new RepresentingMatchingHandler(bySearch));
   mediator.handleQuery(new UpcomingTournamentsHandler(byWebsite));
   mediator.handleQuery(new TournamentYearsHandler(byWebsite));
