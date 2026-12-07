@@ -473,16 +473,21 @@ async fn moved_to_finish_at(world: &mut Accounts, finishes: String) {
 
 impl Accounts {
     // The tournament `id`, updated as the account for `address` with what `changed` changes, and
-    // not refused: a scenario that says it was done is not about whether it could be.
+    // not refused: a scenario that says it was done is not about whether it could be. Sent by its
+    // own id, whatever the scenario says a request writes it as, and looked at afterwards, as the
+    // TypeScript steps look at a tournament they have updated.
     async fn updated_by(&mut self, address: &str, id: TournamentId, changed: &TournamentSaid) {
         let account = self.account_id_for(address);
-        self.tournaments.looking = Some(id);
+        self.tournaments.looking = Some(id.clone());
         let request = self.update_of(&self.the_tournament().await, changed, false);
-        self.ask_about_the_tournament(account.value(), |account, tournament, at| {
-            UpdateTournament::new(account, tournament, request, at)
-        })
-        .await;
-        assert_eq!(self.failure, None, "Updating was refused.");
+        let command = UpdateTournament::new(
+            account.value(),
+            id.value(),
+            request,
+            Some(self.moment()),
+        )
+        .expect("an update");
+        self.mediator().send(command).await.expect("updated");
     }
 }
 

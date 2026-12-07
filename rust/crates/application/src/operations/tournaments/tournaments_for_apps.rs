@@ -1,7 +1,7 @@
 //! A year's tournaments for an app, a page at a time, each with when it last changed
-//! (`tournaments_for_apps.feature`). The archived and the changed years are answered in the same
-//! terms, so the page and what it holds are public for them to answer with, and the page is cut
-//! here for all of them.
+//! (`tournaments_for_apps.feature`). The tournaments that changed year are answered in the same
+//! terms, and so are the archived when they are ported, so the page and what it holds are public
+//! for them to answer with, and the page is cut here for the year's and the changed years'.
 
 use std::sync::Arc;
 
