@@ -147,6 +147,7 @@ import { GamesOfTournamentHandler } from "../../../src/application/operations/to
 import { PublicPlayersOfTournamentHandler } from "../../../src/application/operations/tournaments/PublicPlayersOfTournamentHandler.js";
 import { PublicPlayerOfTournamentHandler } from "../../../src/application/operations/tournaments/PublicPlayerOfTournamentHandler.js";
 import { PublicBlockOfTournamentHandler } from "../../../src/application/operations/tournaments/PublicBlockOfTournamentHandler.js";
+import { GamesForAppsHandler } from "../../../src/application/operations/tournaments/GamesForAppsHandler.js";
 import { PublicKnockoutOfTournamentHandler } from "../../../src/application/operations/tournaments/PublicKnockoutOfTournamentHandler.js";
 import { PublicRankingsOfTournamentHandler } from "../../../src/application/operations/tournaments/PublicRankingsOfTournamentHandler.js";
 import { PublicSwissOfTournamentHandler } from "../../../src/application/operations/tournaments/PublicSwissOfTournamentHandler.js";
@@ -550,6 +551,7 @@ const standUpTheTournaments = function (this: SpecWorld): void {
       byCommentaries,
     ),
   );
+  mediator.handleQuery(new GamesForAppsHandler(byContents, byGames));
   mediator.handleQuery(
     new PublicTestOfTournamentHandler(
       byAddress,

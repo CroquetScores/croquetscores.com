@@ -30,6 +30,7 @@ pub mod delete_manager_note;
 pub mod delete_tournament;
 pub mod edit_manager_note;
 pub mod events_of_tournament;
+pub mod games_for_apps;
 pub mod games_of_tournament;
 pub mod games_that_count;
 pub mod games_to_tell;
