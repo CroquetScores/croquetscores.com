@@ -2,9 +2,9 @@
 // features about accounts and tournaments: askings sent through the mediator the application's
 // tournaments are stood up in, with nobody signed in, and the tournaments the page answered, found
 // by the names the scenario gave them. What the page says besides its tournaments is said in the
-// words of a year's tournaments for an app (support/listing_tournaments_for_apps.rs), which read the
-// page of a year's, so what this page says of itself is put there as well. Included by the steps of
-// asking for the archived tournaments.
+// words of a year's tournaments for an app (support/listing_tournaments_for_apps.rs), which read
+// the page of a year's, so what this page says of itself is put there as well. Included by the
+// steps of asking for the archived tournaments.
 use croquetscores_application::operations::tournaments::tournaments_archived::{
     TournamentArchived, TournamentsArchived,
 };

@@ -6,9 +6,9 @@
 // steps in application/support/asking_for_archived_tournaments.rs, and what the page says besides
 // its tournaments is said in those of a year's tournaments for an app, in
 // listing_tournaments_for_apps.rs; tournaments are archived by the steps of
-// archiving_tournaments.rs and restored by those of restoring_tournaments.rs, and those every feature
-// about tournaments shares are in tournaments.rs. Not a harness of cargo's: cucumber reads the
-// feature and calls them, and there are no tests besides (AI.md section 1).
+// archiving_tournaments.rs and restored by those of restoring_tournaments.rs, and those every
+// feature about tournaments shares are in tournaments.rs. Not a harness of cargo's: cucumber reads
+// the feature and calls them, and there are no tests besides (AI.md section 1).
 #[path = "../../support/accounts.rs"]
 #[allow(dead_code)]
 mod accounts;

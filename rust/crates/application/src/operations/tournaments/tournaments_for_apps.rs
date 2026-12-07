@@ -84,11 +84,12 @@ impl TournamentsForAppsHandler {
     }
 }
 
-fn refused(code: &'static str, message: &str) -> Failure {
+pub(crate) fn refused(code: &'static str, message: &str) -> Failure {
     Box::new(Refused::new(code, message))
 }
 
-fn is_whole(number: f64) -> bool {
+// Shared with the archived tournaments, which an app reads in the same terms.
+pub(crate) fn is_whole(number: f64) -> bool {
     number.is_finite() && number.fract() == 0.0 && number.abs() <= LARGEST_WHOLE
 }
 

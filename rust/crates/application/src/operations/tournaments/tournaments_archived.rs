@@ -6,17 +6,12 @@ use std::sync::Arc;
 
 use async_trait::async_trait;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
-use croquetscores_domain::refused::Refused;
 use croquetscores_domain::tournaments::value_objects::website::{Website, WebsiteError};
 
 use crate::failure::Failure;
-use crate::operations::tournaments::tournaments_for_apps::MOST_IN_A_PAGE;
+use crate::operations::tournaments::tournaments_for_apps::{MOST_IN_A_PAGE, is_whole, refused};
 use crate::query::Query;
 use crate::query_handler::QueryHandler;
-
-// The largest whole number a request's number counts exactly, which is as far as the TypeScript
-// site's check of a whole number goes; one beyond it is refused as not whole, as it is there.
-const LARGEST_WHOLE: f64 = 9_007_199_254_740_991.0;
 
 /// The tournaments of the website being read that are archived, and were archived after
 /// `archived_since` where that is given, page `page` of pages of `page_size`. For anybody, so it
@@ -111,14 +106,6 @@ impl TournamentsArchivedHandler {
     }
 }
 
-fn refused(code: &'static str, message: &str) -> Failure {
-    Box::new(Refused::new(code, message))
-}
-
-fn is_whole(number: f64) -> bool {
-    number.is_finite() && number.fract() == 0.0 && number.abs() <= LARGEST_WHOLE
-}
-
 // Each refused in the order the TypeScript site checks them, so that a request wrong in two ways is
 // told the same of it by both.
 fn checked(query: &TournamentsArchived) -> Result<(), Failure> {
@@ -153,11 +140,14 @@ fn checked(query: &TournamentsArchived) -> Result<(), Failure> {
 impl QueryHandler for TournamentsArchivedHandler {
     type Query = TournamentsArchived;
 
-    // The page and its size are whole, positive and no larger than `LARGEST_WHOLE` once they are
-    // past the checks, so making them integers loses nothing where a `usize` is 64 bits, as it is
-    // on every machine the site is built for.
+    // The page and its size are whole, positive and no larger than the largest whole number a
+    // request counts exactly once they are past the checks, so making them integers loses nothing
+    // where a `usize` is 64 bits, as it is on every machine the site is built for.
     #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-    async fn handle(&self, query: &TournamentsArchived) -> Result<TournamentsArchivedPage, Failure> {
+    async fn handle(
+        &self,
+        query: &TournamentsArchived,
+    ) -> Result<TournamentsArchivedPage, Failure> {
         checked(query)?;
         let website = Website::from(&query.website).map_err(WebsiteError::code)?;
         let page = query.page as usize;
