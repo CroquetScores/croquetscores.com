@@ -65,6 +65,11 @@ name = "placings_of_block"
 path = "../../../specs/rust/application/operations/tournaments/placings_of_block.steps.rs"
 harness = false
 
+[[test]]
+name = "search_help"
+path = "../../../specs/rust/application/operations/help/search_help.steps.rs"
+harness = false
+
 [lints]
 workspace = true
 
