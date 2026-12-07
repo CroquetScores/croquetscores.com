@@ -31,18 +31,18 @@ use axum::middleware::map_request;
 use axum::response::{IntoResponse, Response};
 use croquetscores_application::failure::Failure;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
-use jiff::Zoned;
+use jiff::ZonedDateTime;
 
 use crate::errors::Failed;
 
 /// What the server reads the time from: the moment it is now, in the zone the server is in. The
 /// machine's own, unless a scenario says otherwise.
-pub type Clock = Arc<dyn Fn() -> Zoned + Send + Sync>;
+pub type Clock = Arc<dyn Fn() -> ZonedDateTime + Send + Sync>;
 
 /// The machine's clock, read in the zone the machine says it is in.
 #[must_use]
 pub fn machine_clock() -> Clock {
-    Arc::new(Zoned::now)
+    Arc::new(ZonedDateTime::now)
 }
 
 /// The moment a request arrived, which a route takes as one of what it is given and hands to
@@ -80,7 +80,7 @@ where
 
 // The instant the reading is, whatever zone it was read in. Also what the email queue is sent
 // what is due by (email_queue_sending.rs), which reads the same clock.
-pub(crate) fn moment_of(reading: &Zoned) -> ReadOnlyDate {
+pub(crate) fn moment_of(reading: &ZonedDateTime) -> ReadOnlyDate {
     // Every moment jiff can read is a moment of the site's: its years run from -9999 to 9999, and
     // a moment of the site's may be some 270,000 years either side of 1970.
     ReadOnlyDate::from_millis(reading.timestamp().as_millisecond())

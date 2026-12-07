@@ -134,7 +134,7 @@ impl SettableClock {
         *self.lock() = SignedDuration::ZERO;
     }
 
-    fn beneath(&self) -> jiff::Zoned {
+    fn beneath(&self) -> jiff::ZonedDateTime {
         (self.beneath)()
     }
 
