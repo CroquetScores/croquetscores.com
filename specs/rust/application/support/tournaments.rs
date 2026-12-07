@@ -480,13 +480,9 @@ impl Accounts {
         let account = self.account_id_for(address);
         self.tournaments.looking = Some(id.clone());
         let request = self.update_of(&self.the_tournament().await, changed, false);
-        let command = UpdateTournament::new(
-            account.value(),
-            id.value(),
-            request,
-            Some(self.moment()),
-        )
-        .expect("an update");
+        let command =
+            UpdateTournament::new(account.value(), id.value(), request, Some(self.moment()))
+                .expect("an update");
         self.mediator().send(command).await.expect("updated");
     }
 }
