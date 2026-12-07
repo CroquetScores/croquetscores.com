@@ -33,7 +33,7 @@ use axum::http::header::{CONTENT_TYPE, HOST};
 use croquetscores_application::failure::Failure;
 use croquetscores_application::operations::tournaments::addresses_of_website::AddressesOfWebsiteHandler;
 use croquetscores_application::operations::tournaments::tournaments_of_website::{
-    TournamentFingerprint, TournamentOfWebsite, TournamentsByWebsite,
+    TournamentChanged, TournamentFingerprint, TournamentOfWebsite, TournamentsByWebsite,
 };
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::tournaments::value_objects::sport::Sport;
@@ -77,6 +77,16 @@ impl TournamentsByWebsite for MadeUp {
         Err(not_asked())
     }
 
+    async fn starting_between_with_change(
+        &self,
+        _website: Website,
+        _first: &str,
+        _last: &str,
+        _filter: &TournamentFilter,
+    ) -> Result<Vec<TournamentChanged>, Failure> {
+        Err(not_asked())
+    }
+
     async fn underway_or_starting_between(
         &self,
         _website: Website,
@@ -98,6 +108,10 @@ impl TournamentsByWebsite for MadeUp {
 
     async fn addresses_of(&self, _website: Website) -> Result<Vec<String>, Failure> {
         Ok(self.0.clone())
+    }
+
+    async fn names_of(&self, _website: Website) -> Result<Vec<String>, Failure> {
+        Err(not_asked())
     }
 
     async fn years_of(

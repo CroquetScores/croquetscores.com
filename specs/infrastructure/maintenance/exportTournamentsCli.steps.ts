@@ -141,7 +141,9 @@ const runGit = (
   input?: string,
 ): Promise<GitEnded> =>
   new Promise((resolve, reject) => {
-    const child = spawn("git", [...args], {
+    // Add -c safe.bareRepository=all to allow working with bare repositories
+    const gitArgs = ["-c", "safe.bareRepository=all", ...args];
+    const child = spawn("git", gitArgs, {
       cwd: folder,
       env: { ...process.env, GIT_LITERAL_PATHSPECS: "1" },
     });

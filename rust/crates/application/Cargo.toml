@@ -46,8 +46,18 @@ path = "../../../specs/rust/application/validation_behaviour.steps.rs"
 harness = false
 
 [[test]]
+name = "failed_sign_ins"
+path = "../../../specs/rust/application/failed_sign_ins.steps.rs"
+harness = false
+
+[[test]]
 name = "layers"
 path = "../../../specs/rust/application/layers.steps.rs"
+harness = false
+
+[[test]]
+name = "sessions"
+path = "../../../specs/rust/application/sessions.steps.rs"
 harness = false
 
 [[test]]

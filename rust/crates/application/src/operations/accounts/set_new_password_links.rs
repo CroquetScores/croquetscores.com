@@ -32,6 +32,32 @@ pub fn spent(link: &str) -> String {
     format!("set-new-password:{signed}")
 }
 
+/// What a link to set a new password is worth. Named by the codes setting one is refused with for
+/// its link, and one more for a link that would set one, because the page that shows the answer
+/// shows the same page for each however it came by it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SetNewPasswordLinkWorth {
+    /// It would set a password on the account it names.
+    Works,
+    /// It has stopped working, and a new one can be asked for.
+    Expired,
+    /// It was not made here, was made for something else, has been spent, or names an account
+    /// that cannot be given a password.
+    NoLongerWorks,
+}
+
+impl SetNewPasswordLinkWorth {
+    /// The code of the answer.
+    #[must_use]
+    pub fn code(self) -> &'static str {
+        match self {
+            Self::Works => "Link.Works",
+            Self::Expired => "Link.Expired",
+            Self::NoLongerWorks => "Link.NoLongerWorks",
+        }
+    }
+}
+
 /// Why a link to set a new password would not set one.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SetNewPasswordLinkRefusal {
@@ -46,9 +72,15 @@ impl SetNewPasswordLinkRefusal {
     /// The code a setting is refused with for it.
     #[must_use]
     pub fn code(self) -> &'static str {
+        self.worth().code()
+    }
+
+    /// What a link refused for this is worth.
+    #[must_use]
+    pub fn worth(self) -> SetNewPasswordLinkWorth {
         match self {
-            Self::Expired => "Link.Expired",
-            Self::NoLongerWorks => "Link.NoLongerWorks",
+            Self::Expired => SetNewPasswordLinkWorth::Expired,
+            Self::NoLongerWorks => SetNewPasswordLinkWorth::NoLongerWorks,
         }
     }
 }
@@ -62,6 +94,17 @@ pub enum SetNewPasswordLinkJudged {
     Works(Box<Account>),
     /// It would not, for the reason given.
     WorksNot(SetNewPasswordLinkRefusal),
+}
+
+impl SetNewPasswordLinkJudged {
+    /// What the link is worth.
+    #[must_use]
+    pub fn worth(&self) -> SetNewPasswordLinkWorth {
+        match self {
+            Self::Works(_) => SetNewPasswordLinkWorth::Works,
+            Self::WorksNot(refusal) => refusal.worth(),
+        }
+    }
 }
 
 /// What `link` is worth at `at`.
