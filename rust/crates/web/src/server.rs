@@ -67,7 +67,7 @@ use croquetscores_application::operations::accounts::register_account::{
 use croquetscores_application::projecting_event_store::ProjectingEventStore;
 use croquetscores_application::projection::Projection;
 use croquetscores_application::validation_behaviour::ValidationBehaviour;
-use croquetscores_domain::accounts::account::{Account, AccountId};
+use croquetscores_domain::accounts::account::{Account, AccountId, AccountState};
 use croquetscores_domain::accounts::value_objects::email_address::EmailAddress;
 use croquetscores_domain::events::Event;
 use croquetscores_domain::refused::Refused;
@@ -113,7 +113,8 @@ use crate::requested_at::{Clock, machine_clock, stamp_requests};
 use crate::security_headers::register_security_headers;
 use crate::site::place_requests;
 use crate::test_control::{
-    AccountsToControl, NothingBreached, SettableClock, TestControl, register_test_control,
+    AccountAsKept, AccountsToControl, NothingBreached, SettableClock, TestControl,
+    register_test_control,
 };
 use crate::test_control_event_store::{ReadsRefusable, Work};
 use crate::theme::read_themes;
@@ -337,7 +338,7 @@ pub fn give_the_control_accounts(
     application
         .mediator
         .handle_command(ConfirmEmailAddressHandler::new(ConfirmingWith {
-            accounts,
+            accounts: Arc::clone(&accounts),
             links,
             passwords: Arc::new(Argon2PasswordHasher::over(Arc::new(Argon2id::default()))),
             handled,
@@ -350,6 +351,7 @@ pub fn give_the_control_accounts(
 
     control.find_accounts_with(Arc::new(KeptAccounts {
         unit_of_work: Arc::clone(unit_of_work),
+        accounts,
         by_address,
         queue,
     }));
@@ -360,6 +362,7 @@ pub fn give_the_control_accounts(
 // read-only transaction of its own, since the control's call is no request of the application's.
 struct KeptAccounts {
     unit_of_work: Arc<UnitOfWork>,
+    accounts: Arc<AggregateRepository<AccountState, Arc<ApplicationEventStore<SiteEvents>>>>,
     by_address: Arc<AccountsByEmailAddress>,
     queue: Arc<PostgresEmailQueue>,
 }
@@ -392,6 +395,24 @@ impl AccountsToControl for KeptAccounts {
                         .is_some_and(|to| EmailAddress::from(to).is_ok_and(|to| &to == address))
             })
             .and_then(|email| email.link))
+    }
+
+    // Found by its address and read from its events in one transaction, as the TypeScript control
+    // reads it, so that an account forgotten between the two is not told of by an address it no
+    // longer has.
+    async fn kept_at(&self, address: &EmailAddress) -> Result<Option<AccountAsKept>, Failure> {
+        self.unit_of_work
+            .in_read_only_transaction(|| async {
+                let Some(id) = self.by_address.find(address).await? else {
+                    return Ok(None);
+                };
+                Ok(self.accounts.load(&id).await?.map(|account| AccountAsKept {
+                    id,
+                    name: account.name().map(|name| name.as_str().to_owned()),
+                    confirmed: account.confirmed(),
+                }))
+            })
+            .await
     }
 }
 
