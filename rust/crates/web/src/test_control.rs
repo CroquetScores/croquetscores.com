@@ -21,7 +21,8 @@
 //! in, be asked whether an account is there and what it is called, with the making of an account
 //! that asking stands on, give an account a role and take one away, link an account to a Google
 //! account, ask an account to forget itself, ask for a way back in to one, say whether a password
-//! is an account's, and tell what email the site has queued.
+//! is an account's, be told of emails written to an account, and tell what email the site has
+//! queued.
 
 use std::collections::BTreeMap;
 use std::convert::Infallible;
@@ -192,14 +193,14 @@ impl TestControl {
         }
     }
 
-    /// The control, able from now on to make an account, to say whether one is there and what it
-    /// is called, to give one a role and take it away, to link one to a Google account, to ask one to
-    /// forget itself, to ask for a way back in to one, to say whether a password is one's, and to
-    /// tell what email the site has queued, finding and changing what it needs to by `accounts`. An
-    /// account is made, asked to forget itself, and asked for a way back in to, by the commands the
-    /// site's own pages send, sent to the mediator the control is laid over the site with
-    /// ([`register_test_control`]), which the composition root registers their handlers with
-    /// (server.rs).
+    /// The control, able from now on to make an account, to say whether one is there and what it is
+    /// called, to give one a role and take it away, to link one to a Google account, to ask one to
+    /// forget itself, to ask for a way back in to one, to say whether a password is one's, to be
+    /// told of emails written to one, and to tell what email the site has queued, finding and
+    /// changing what it needs to by `accounts`. An account is made, asked to forget itself, and
+    /// asked for a way back in to, by the commands the site's own pages send, sent to the mediator
+    /// the control is laid over the site with ([`register_test_control`]), which the composition
+    /// root registers their handlers with (server.rs).
     pub fn find_accounts_with(&mut self, accounts: Arc<dyn AccountsToControl>) {
         self.accounts = Some(accounts);
     }
@@ -252,6 +253,7 @@ impl TestControl {
                 let (asking, asked_by) = (Arc::clone(accounts), Arc::clone(mediator));
                 let queued = Arc::clone(accounts);
                 let (checking, way_back_by) = (Arc::clone(accounts), Arc::clone(mediator));
+                let (writing, written_at) = (Arc::clone(accounts), self.clock.clone());
                 routes
                     .route(
                         &format!("{PREFIX}/accounts"),
@@ -293,6 +295,12 @@ impl TestControl {
                         &format!("{PREFIX}/accounts/password"),
                         post(move |request: Request| {
                             check_a_password(Arc::clone(&checking), request)
+                        }),
+                    )
+                    .route(
+                        &format!("{PREFIX}/emails/written"),
+                        post(move |request: Request| {
+                            write_emails(Arc::clone(&writing), written_at.clock(), request)
                         }),
                     )
                     .route(
@@ -610,6 +618,20 @@ pub trait AccountsToControl: Send + Sync + 'static {
         address: &EmailAddress,
         password: &str,
     ) -> Result<Option<PasswordCheck>, Failure>;
+
+    /// Records that `times` emails of `kind` were written to `account` at `at`, as the site records
+    /// one it writes, against its limit on how many it writes to an account in an hour.
+    ///
+    /// # Errors
+    ///
+    /// The failure of whatever keeps the record of emails written.
+    async fn write_emails(
+        &self,
+        account: &AccountId,
+        kind: &str,
+        times: u64,
+        at: ReadOnlyDate,
+    ) -> Result<(), Failure>;
 
     /// Every email in the site's queue, oldest first, the ones given up included.
     ///
@@ -1042,6 +1064,63 @@ fn no_account() -> Response {
         serde_json::json!({ "code": "TestControl.NoAccount" }).to_string(),
     )
         .into_response()
+}
+
+// Emails said to have been written to the account for `{"emailAddress": "…"}`, which the site
+// counts against its limit on how many it writes to an account in an hour: `{"kind": "…", "times":
+// 3, "minutesAgo": 5}` records that many of that kind, that many minutes before the time the site
+// believes it is, so that a scenario about the limit need not have that many written first. They
+// are recorded as the site records an email it writes to the account, by what the site keeps them
+// with, so that the limit counts them as it counts those.
+//
+// An address with no account, and a call that does not say what kind, how many, or how long ago, are
+// refused as one nothing can be written of, as the TypeScript control refuses them. So is an address
+// that breaks the rules for one, with the rule it broke beside, where the TypeScript control fails.
+// How many and how long ago are whole numbers, and how many is not below none, as of the sign ins
+// that failed, where the TypeScript control takes any number and writes none for one below one. A
+// failure to find the account, or to record the emails, is a failure.
+async fn write_emails(
+    accounts: Arc<dyn AccountsToControl>,
+    clock: Clock,
+    request: Request,
+) -> Response {
+    let said = body_of(request).await.unwrap_or(Value::Null);
+    let written = said
+        .get("emailAddress")
+        .and_then(Value::as_str)
+        .unwrap_or_default();
+    let address = match EmailAddress::from(written) {
+        Ok(address) => address,
+        Err(broken) => return not_an_address(broken.code().as_str()),
+    };
+    let (Some(kind), Some(times), Some(minutes_ago)) = (
+        said.get("kind").and_then(Value::as_str),
+        said.get("times").and_then(Value::as_u64),
+        said.get("minutesAgo").and_then(Value::as_i64),
+    ) else {
+        return refused("TestControl.NotWritable");
+    };
+    let Some(at) = minutes_ago
+        .checked_mul(-60)
+        .and_then(|seconds| {
+            clock()
+                .timestamp()
+                .checked_add(SignedDuration::from_secs(seconds))
+                .ok()
+        })
+        .and_then(|at| ReadOnlyDate::from_millis(at.as_millisecond()).ok())
+    else {
+        return refused("TestControl.NotWritable");
+    };
+    let account = match accounts.account_at(&address).await {
+        Ok(Some(account)) => account,
+        Ok(None) => return refused("TestControl.NotWritable"),
+        Err(failure) => return Failed(failure).into_response(),
+    };
+    match accounts.write_emails(&account, kind, times, at).await {
+        Ok(()) => StatusCode::OK.into_response(),
+        Err(failure) => Failed(failure).into_response(),
+    }
 }
 
 // What the site has queued, oldest first, as `{"emails": [{"to": "…", "kind": "…", "link": "…",

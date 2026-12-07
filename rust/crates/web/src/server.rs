@@ -56,6 +56,7 @@ use axum::Router;
 use croquetscores_application::aggregate_repository::AggregateRepository;
 use croquetscores_application::email_sender::EmailSender;
 use croquetscores_application::email_writer::EmailWriter;
+use croquetscores_application::emails_written::{EmailsWritten, WrittenTo};
 use croquetscores_application::failure::Failure;
 use croquetscores_application::mediator::Mediator;
 use croquetscores_application::operations::accounts::ask_to_forget_account::AskToForgetAccountHandler;
@@ -281,9 +282,9 @@ pub fn build_application_with<R: EventRegistry>(
 /// write with `writer` and send with `sender`. The control makes an account, asks one to forget
 /// itself, and asks for a way back in to one, by sending those, as the site's own pages send them,
 /// and finds the link the registering queued, what else is queued, whether an address has an
-/// account, and whether a password is an account's, and gives an account a role or takes one away,
-/// through what it is handed here. Nothing is done to a site given no token, whose mediator gets no
-/// handler that nothing would send.
+/// account, and whether a password is an account's, records emails as written to an account, and
+/// gives an account a role or takes one away, through what it is handed here. Nothing is done to a
+/// site given no token, whose mediator gets no handler that nothing would send.
 ///
 /// The writer and the sender are those the site is served with, which what serves it chooses, as
 /// it chooses them for the error report ([`report_failures`]). Nothing sends the queue here yet
@@ -353,7 +354,7 @@ pub fn give_the_control_accounts(
                 &config.account_email_address_hash_key,
             )),
             queue: Arc::clone(&queue) as _,
-            written: written as _,
+            written: Arc::clone(&written) as _,
             handled: Arc::clone(&handled) as _,
             links: Arc::clone(&links) as _,
         }))?;
@@ -391,6 +392,7 @@ pub fn give_the_control_accounts(
         by_address,
         queue,
         passwords,
+        written,
     }));
     Ok(())
 }
@@ -404,6 +406,7 @@ struct KeptAccounts {
     by_address: Arc<AccountsByEmailAddress>,
     queue: Arc<PostgresEmailQueue>,
     passwords: Arc<Argon2PasswordHasher>,
+    written: Arc<PostgresEmailsWritten>,
 }
 
 #[async_trait]
@@ -507,6 +510,26 @@ impl AccountsToControl for KeptAccounts {
             return Ok(None);
         };
         Ok(Some(self.passwords.check(password, hash.as_deref()).await?))
+    }
+
+    // Recorded one at a time, by what the site records an email it writes with, so that the record
+    // is the one the limit counts, in one transaction, so that a scenario finds them all or none.
+    async fn write_emails(
+        &self,
+        account: &AccountId,
+        kind: &str,
+        times: u64,
+        at: ReadOnlyDate,
+    ) -> Result<(), Failure> {
+        let whom = WrittenTo::Account(account.clone());
+        self.unit_of_work
+            .in_transaction(|| async {
+                for _ in 0..times {
+                    self.written.record(&whom, kind, at).await?;
+                }
+                Ok(())
+            })
+            .await
     }
 
     async fn emails_queued(&self) -> Result<Vec<EmailAsQueued>, Failure> {
