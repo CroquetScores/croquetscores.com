@@ -578,6 +578,11 @@ pub struct Tournaments {
     pub named: Option<
         Vec<croquetscores_application::operations::tournaments::tournaments_named::TournamentNamed>,
     >,
+    // Showing a competition's page', in support/showing_competition_pages.rs: what the last asking
+    // answered.
+    pub competition_paged: Option<
+        croquetscores_application::operations::tournaments::competition_page::CompetitionAsPaged,
+    >,
     // Reading a tournament's events', in support/reading_tournament_events.rs: what the last
     // reading answered.
     pub events_read: Option<

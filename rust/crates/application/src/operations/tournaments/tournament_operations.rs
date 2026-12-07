@@ -174,6 +174,71 @@ pub async fn tournament_for<E: EventStore<Event = Event>>(
     })
 }
 
+/// The account `written` as it reads a page, rather than as it makes a change: not refused for
+/// being forgotten or for having no events, as `asked_by` refuses, since a page refuses by what the
+/// tournament says of whoever reads it, and such an account asks as nothing more than its id.
+///
+/// # Errors
+///
+/// One written as no account's id is a mistake in whatever asked, and is refused with the id's own
+/// code; and where accounts are kept's own failure.
+pub async fn reader_as<E: EventStore<Event = Event>>(
+    accounts: &AggregateRepository<AccountState, E>,
+    written: &str,
+) -> Result<Asker, Failure> {
+    let id = AccountId::read(written).map_err(|failure| {
+        Refused::new(
+            failure.code(),
+            "The account reading is not an account's id.",
+        )
+    })?;
+    Ok(accounts
+        .load(&id)
+        .await?
+        .map_or(Asker::Account(id), |account| account.asker()))
+}
+
+/// The tournament found at `address`, written as "2026/ac/spring-open", now or before, since an
+/// old address still leads to its tournament.
+///
+/// # Errors
+///
+/// `UpdateTournament.NoSuchTournament` where no tournament has ever been found there, as changing
+/// one that is not there is refused; and the read model's and the store's own failures.
+pub async fn tournament_at_address<E: EventStore<Event = Event>>(
+    tournaments: &AggregateRepository<TournamentState, E>,
+    addresses: &dyn TournamentAddresses,
+    address: &str,
+) -> Result<Tournament, Failure> {
+    let found = match addresses.tournament_at(address).await? {
+        Some(id) => tournaments.load(&id).await?,
+        None => None,
+    };
+    found.ok_or_else(|| -> Failure {
+        Box::new(Refused::new(
+            "UpdateTournament.NoSuchTournament",
+            "No tournament has been found at that address.",
+        ))
+    })
+}
+
+/// Refuses `tournament` where it is archived, since the only thing to be done to one is to restore
+/// it. The pages ask it after who may see them, so that is the first refusal a reader who may not
+/// is given.
+///
+/// # Errors
+///
+/// `Tournament.Archived` where it is archived.
+pub fn unless_archived(tournament: &Tournament) -> Result<(), Failure> {
+    if tournament.archived() {
+        return Err(Box::new(Refused::new(
+            TournamentError::Archived.code(),
+            "An archived tournament can only be restored.",
+        )));
+    }
+    Ok(())
+}
+
 /// That `by` may change `tournament`, asked once the tournament is found and before anything else
 /// the operation was asked: one of its managers, or an administrator, and the tournament not
 /// archived. Refused as the tournament itself refuses, with its own codes, which it asks again of
