@@ -8,6 +8,14 @@ import { ordinal } from "../../support/ordinals.js";
 const visited = (world: WebWorld) => list(world, "visited tournaments");
 
 Then(
+  "the content has the text {string}",
+  async function (this: WebWorld, text: string) {
+    const found = await this.browserPage.locator(`text="${text}"`).count();
+    assert.ok(found > 0, `The text "${text}" was not found on the page`);
+  },
+);
+
+Then(
   "the home page has no list of visited tournaments",
   async function (this: WebWorld) {
     assert.equal(await visited(this).count(), 0);
@@ -59,15 +67,15 @@ When(
 
 // Where each is on the page, which is what a reader sees of the order.
 Then(
-  "the visited tournaments are below the filter",
+  "the visited tournaments are above the filter",
   async function (this: WebWorld) {
     const filter = await boxOf(
       this.browserPage.locator("form.tournament-filter"),
     );
     const shown = await boxOf(visited(this));
     assert.ok(
-      shown.y >= filter.y + filter.height,
-      `They start ${String(shown.y)} pixels down.`,
+      filter.y >= shown.y + shown.height,
+      `The filter starts ${String(filter.y)} pixels down.`,
     );
   },
 );
