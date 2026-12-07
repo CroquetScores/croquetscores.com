@@ -471,6 +471,67 @@ async fn moved_to_finish_at(world: &mut Accounts, finishes: String) {
     world.update_as_its_manager(&changed).await;
 }
 
+impl Accounts {
+    // The tournament `id`, updated as the account for `address` with what `changed` changes, and
+    // not refused: a scenario that says it was done is not about whether it could be. Sent by its
+    // own id, whatever the scenario says a request writes it as, and looked at afterwards, as the
+    // TypeScript steps look at a tournament they have updated.
+    async fn updated_by(&mut self, address: &str, id: TournamentId, changed: &TournamentSaid) {
+        let account = self.account_id_for(address);
+        self.tournaments.looking = Some(id.clone());
+        let request = self.update_of(&self.the_tournament().await, changed, false);
+        let command =
+            UpdateTournament::new(account.value(), id.value(), request, Some(self.moment()))
+                .expect("an update");
+        self.mediator().send(command).await.expect("updated");
+    }
+}
+
+// Called what it is called now and nothing else about it changed, since an update says everything
+// again.
+#[given(expr = "{string} has renamed the tournament {string} to {string}")]
+async fn has_renamed(world: &mut Accounts, address: String, name: String, renamed: String) {
+    let id = world.tournament_named(&name);
+    let changed = TournamentSaid {
+        name: Some(renamed),
+        ..TournamentSaid::default()
+    };
+    world.updated_by(&address, id, &changed).await;
+}
+
+#[given(
+    expr = "{string} has moved the tournament {string} to start at {string} and finish at {string}"
+)]
+async fn has_moved(
+    world: &mut Accounts,
+    address: String,
+    name: String,
+    starts: String,
+    finishes: String,
+) {
+    let id = world.tournament_named(&name);
+    let changed = TournamentSaid {
+        starts: Some(starts),
+        finishes: Some(finishes),
+        ..TournamentSaid::default()
+    };
+    world.updated_by(&address, id, &changed).await;
+}
+
+// One after another, in the order they were created, so that a list of them can be filled past the
+// end of a page.
+#[given(expr = "{string} has moved every tournament to start at {string} and finish at {string}")]
+async fn has_moved_every(world: &mut Accounts, address: String, starts: String, finishes: String) {
+    let changed = TournamentSaid {
+        starts: Some(starts),
+        finishes: Some(finishes),
+        ..TournamentSaid::default()
+    };
+    for id in world.tournaments.created.clone() {
+        world.updated_by(&address, id, &changed).await;
+    }
+}
+
 // Everything else about it said again as it is, as the form says it.
 #[given(expr = "the tournament has been given the subtitle {string}")]
 async fn given_the_subtitle(world: &mut Accounts, subtitle: String) {

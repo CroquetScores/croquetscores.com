@@ -133,6 +133,7 @@ import { ReadOnlyTransactionBehaviour } from "../../../src/infrastructure/databa
 import { TransactionBehaviour } from "../../../src/infrastructure/database/TransactionBehaviour.js";
 import { TournamentsByAddress } from "../../../src/infrastructure/read-models/TournamentsByAddress.js";
 import { TournamentsByWebsite } from "../../../src/infrastructure/read-models/TournamentsByWebsite.js";
+import { TournamentYearChanges } from "../../../src/infrastructure/read-models/TournamentYearChanges.js";
 import { SearchByWebsite } from "../../../src/infrastructure/read-models/SearchByWebsite.js";
 import { SearchHandler } from "../../../src/application/operations/tournaments/SearchHandler.js";
 import { PlayerOfWebsiteHandler } from "../../../src/application/operations/tournaments/PlayerOfWebsiteHandler.js";
@@ -149,6 +150,7 @@ import { TournamentsAtAddressesHandler } from "../../../src/application/operatio
 import { TournamentFingerprintsHandler } from "../../../src/application/operations/tournaments/TournamentFingerprintsHandler.js";
 import { CompetitionOfTournamentForAppsHandler } from "../../../src/application/operations/tournaments/CompetitionOfTournamentForAppsHandler.js";
 import { TournamentsForAppsHandler } from "../../../src/application/operations/tournaments/TournamentsForAppsHandler.js";
+import { TournamentsChangedYearHandler } from "../../../src/application/operations/tournaments/TournamentsChangedYearHandler.js";
 import { TournamentsInDaysHandler } from "../../../src/application/operations/tournaments/TournamentsInDaysHandler.js";
 import { TournamentForAppsHandler } from "../../../src/application/operations/tournaments/TournamentForAppsHandler.js";
 import { TournamentsInYearHandler } from "../../../src/application/operations/tournaments/TournamentsInYearHandler.js";
@@ -496,6 +498,9 @@ const standUpTheTournaments = function (this: SpecWorld): void {
   mediator.handleQuery(new CompetitionOfTournamentForAppsHandler(byContents));
   mediator.handleQuery(new TournamentsInYearHandler(byWebsite));
   mediator.handleQuery(new TournamentsForAppsHandler(byWebsite));
+  mediator.handleQuery(
+    new TournamentsChangedYearHandler(new TournamentYearChanges(unitOfWork)),
+  );
   mediator.handleQuery(new TournamentsInDaysHandler(byWebsite));
   mediator.handleQuery(new TournamentForAppsHandler(byContents));
   // The lists the scenario says name countries, read as they are when asked.
