@@ -62,6 +62,15 @@ const ACCOUNTS_ASKED_TO_FORGET: &str = "/__test/accounts/ask-to-forget";
 // The control's address for the emails the site has queued.
 const EMAILS: &str = "/__test/emails";
 
+// The control's address for askings for a way back in, said to have been made.
+const ASKINGS: &str = "/__test/askings";
+
+// The control's address for asking for a way back in to an account.
+const ACCOUNTS_WAY_BACK: &str = "/__test/accounts/way-back";
+
+// The control's address for whether a password is an account's.
+const ACCOUNTS_PASSWORD: &str = "/__test/accounts/password";
+
 // An address the site has nothing at, to hold what the control's refusal is like to.
 const NOT_THERE: &str = "/there-is-no-page-here";
 
@@ -464,6 +473,82 @@ async fn the_emails_queued_are_asked_for(world: &mut TestControlSite, address: S
     let path = format!("{EMAILS}?{query}");
     world.answer = Some(world.ask(Method::GET, &path, token.as_deref()).await);
     world.asked = Some(path);
+}
+
+// Not asserted, as the TypeScript steps do not assert it, since it is what the scenario's `Then` is
+// about.
+#[when(
+    expr = "{int} askings for a way back in from the address {string} are said to have been made {int} minutes ago"
+)]
+async fn askings_are_said_to_have_been_made(
+    world: &mut TestControlSite,
+    times: i64,
+    ip_address: String,
+    minutes: i64,
+) {
+    let token = world.token();
+    let body = json!({ "ipAddress": ip_address, "times": times, "minutesAgo": minutes });
+    world.asked = Some(ASKINGS.to_owned());
+    world.answer = Some(
+        world
+            .send(Method::POST, ASKINGS, Some(&token), Some(body))
+            .await,
+    );
+}
+
+// Asserted, as the TypeScript steps assert it, since the email the scenario then looks for would
+// be missing for a refusal as much as for a link not sent.
+#[when(expr = "a way back in is asked for {string} through the control")]
+async fn a_way_back_in_is_asked_for_through_the_control(
+    world: &mut TestControlSite,
+    address: String,
+) {
+    let token = world.token();
+    let body = json!({ "emailAddress": address });
+    world.asked = Some(ACCOUNTS_WAY_BACK.to_owned());
+    let answer = world
+        .send(Method::POST, ACCOUNTS_WAY_BACK, Some(&token), Some(body))
+        .await;
+    assert_eq!(answer.status, StatusCode::OK, "{answer:?}");
+    world.answer = Some(answer);
+}
+
+#[when(expr = "the password {string} is checked for {string}")]
+async fn the_password_is_checked_for(
+    world: &mut TestControlSite,
+    password: String,
+    address: String,
+) {
+    let token = world.token();
+    let body = json!({ "emailAddress": address, "password": password });
+    world.asked = Some(ACCOUNTS_PASSWORD.to_owned());
+    world.answer = Some(
+        world
+            .send(Method::POST, ACCOUNTS_PASSWORD, Some(&token), Some(body))
+            .await,
+    );
+}
+
+// What the control said of a password. Its status is asserted, where the TypeScript steps read the
+// body alone, so that an account the control did not find fails as that and not as a field missing.
+fn checked(world: &TestControlSite) -> Value {
+    let answer = world.answer();
+    assert_eq!(answer.status, StatusCode::OK, "{answer:?}");
+    serde_json::from_slice(&answer.body).expect("the answer tells of a password")
+}
+
+// Both asserted together, as the TypeScript step asserts them, since each is half of what the step
+// says.
+#[then("the password is told to match and not to need making again")]
+fn the_password_is_told_to_match_and_not_to_need_making_again(world: &mut TestControlSite) {
+    let said = checked(world);
+    assert_eq!(said, json!({ "matches": true, "remake": false }));
+}
+
+#[then("the password is told not to match")]
+fn the_password_is_told_not_to_match(world: &mut TestControlSite) {
+    let said = checked(world);
+    assert_eq!(said["matches"].as_bool(), Some(false), "{said}");
 }
 
 // The emails the control told of. Its status is asserted, where the TypeScript steps read the body
