@@ -18,8 +18,8 @@
 //! What the control can do comes with the rule of its feature that says it. So far it can be asked
 //! the time the site believes it is, have that time set, be made to forget what the site kept, be
 //! told of sign ins that failed and asked how many there were, be asked whether an account is
-//! there and what it is called, with the making of an account that asking stands on, and give an
-//! account a role and take one away.
+//! there and what it is called, with the making of an account that asking stands on, give an
+//! account a role and take one away, and link an account to a Google account.
 
 use std::convert::Infallible;
 use std::sync::{Arc, Mutex};
@@ -187,10 +187,11 @@ impl TestControl {
     }
 
     /// The control, able from now on to make an account, to say whether one is there and what it
-    /// is called, and to give one a role and take it away, finding and changing what it needs to
-    /// by `accounts`. An account is made by the commands the site makes one with,
-    /// sent to the mediator the control is laid over the site with ([`register_test_control`]),
-    /// which the composition root registers their handlers with (server.rs).
+    /// is called, to give one a role and take it away, and to link one to a Google account, finding
+    /// and changing what it needs to by `accounts`. An account is made by the commands the site
+    /// makes one with, sent to the mediator the control is laid over the site with
+    /// ([`register_test_control`]), which the composition root registers their handlers with
+    /// (server.rs).
     pub fn find_accounts_with(&mut self, accounts: Arc<dyn AccountsToControl>) {
         self.accounts = Some(accounts);
     }
@@ -232,7 +233,7 @@ impl TestControl {
             Some(accounts) => {
                 let (making, made_by) = (Arc::clone(accounts), Arc::clone(mediator));
                 let (counting, naming) = (Arc::clone(accounts), Arc::clone(accounts));
-                let giving = Arc::clone(accounts);
+                let (giving, linking) = (Arc::clone(accounts), Arc::clone(accounts));
                 routes
                     .route(
                         &format!("{PREFIX}/accounts"),
@@ -251,6 +252,12 @@ impl TestControl {
                     .route(
                         &format!("{PREFIX}/accounts/role"),
                         post(move |request: Request| change_a_role(Arc::clone(&giving), request)),
+                    )
+                    .route(
+                        &format!("{PREFIX}/accounts/google"),
+                        post(move |request: Request| {
+                            link_a_google_account(Arc::clone(&linking), request)
+                        }),
                     )
             }
             None => routes,
@@ -485,6 +492,22 @@ pub trait AccountsToControl: Send + Sync + 'static {
         address: &EmailAddress,
         role: Role,
         change: RoleChange,
+        at: ReadOnlyDate,
+    ) -> Result<(), Failure>;
+
+    /// Links the account `address` belongs to to the Google account Google knows as `subject`, at
+    /// `at`, as signing in with Google would have left it.
+    ///
+    /// # Errors
+    ///
+    /// A refusal where the address has no account, or the account refuses the link, as one that is
+    /// forgotten, not yet confirmed, or linked to another Google account already refuses it; a
+    /// refusal where the Google account is linked to another account already; and the failure of
+    /// whatever keeps the accounts.
+    async fn link_google_account(
+        &self,
+        address: &EmailAddress,
+        subject: &str,
         at: ReadOnlyDate,
     ) -> Result<(), Failure>;
 }
@@ -740,6 +763,42 @@ async fn change_a_role(accounts: Arc<dyn AccountsToControl>, request: Request) -
         Err(failure) => Err(failure),
     };
     match changed {
+        Ok(()) => StatusCode::OK.into_response(),
+        Err(failure) => not_carried_out(failure),
+    }
+}
+
+// Links the account for `{"emailAddress": "…"}` to the Google account Google knows as `"subject"`,
+// as signing in with Google would have left it, and answers with nothing once it is done. An
+// address that breaks the rules for one, one with no account, and an account that refuses the link
+// are each refused with the reason, as the TypeScript control refuses them, so that a scenario that
+// links a second Google account is told the account refused it. A subject that is not written, or
+// is blank, is read as nothing, as the TypeScript control reads it: what the control is told to
+// link is the scenario's to say.
+//
+// Through the account itself, as the TypeScript control does it, and not by the command signing in
+// with Google sends, since that command asks for what Google said of the reader, which the control
+// has none of. At the machine's time, as a role is changed.
+async fn link_a_google_account(accounts: Arc<dyn AccountsToControl>, request: Request) -> Response {
+    let said = body_of(request).await.unwrap_or(Value::Null);
+    let written = said
+        .get("emailAddress")
+        .and_then(Value::as_str)
+        .unwrap_or_default();
+    let address = match EmailAddress::from(written) {
+        Ok(address) => address,
+        Err(broken) => return wrong_request(broken.code().as_str()),
+    };
+    let subject = said
+        .get("subject")
+        .and_then(Value::as_str)
+        .filter(|subject| !subject.trim().is_empty())
+        .unwrap_or_default();
+    let linked = match by_the_machine() {
+        Ok(at) => accounts.link_google_account(&address, subject, at).await,
+        Err(failure) => Err(failure),
+    };
+    match linked {
         Ok(()) => StatusCode::OK.into_response(),
         Err(failure) => not_carried_out(failure),
     }
