@@ -390,7 +390,7 @@ pub fn day_in_time_zone(at: ReadOnlyDate, time_zone: &str) -> String {
         Timestamp::MAX
     });
     moment
-        .to_zoned(zone)
+        .to_zoned_datetime(zone)
         .date()
         .strftime("%Y-%m-%d")
         .to_string()

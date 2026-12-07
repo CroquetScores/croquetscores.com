@@ -75,7 +75,7 @@ impl ScenarioClock {
         let reading = Arc::clone(&self.0);
         Arc::new(move || {
             let reading = reading.lock().expect("the clock");
-            reading.now.to_zoned(reading.zone.clone())
+            reading.now.to_zoned_datetime(reading.zone.clone())
         })
     }
 }
