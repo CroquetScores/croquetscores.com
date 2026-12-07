@@ -7,6 +7,11 @@ Feature: The specs of a layer name nothing of the layers outside it
   behind a step is for the infrastructure's steps to say, as the infrastructure
   supplies what the application asks for on the site itself.
 
+  A file of the infrastructure's steps may share its name with a module of
+  the application's crate or the domain's, as world_ranking_players does. A
+  name reached through either of those crates is theirs, not the
+  infrastructure's, and saying it is not naming the infrastructure.
+
   Some of the application's features are carried out against Postgres, because
   what is worth knowing about a store or a transaction is whether anything was
   kept. Those are run by a runner of the infrastructure's crate, which includes
@@ -100,6 +105,21 @@ Feature: The specs of a layer name nothing of the layers outside it
       And a file of the application's steps saying "use crate::infra::unit_of_work::UnitOfWork;"
       When it is checked
       Then it is named
+
+    Scenario: A file that uses a module of the application's crate named as a file of the infrastructure's steps is not named
+      Given a file of the application's steps saying "use croquetscores_application::database::Kept;"
+      When it is checked
+      Then it is not named
+
+    Scenario: A file that uses such a module among others of the application's crate is not named
+      Given a file of the application's steps saying "use croquetscores_application::{database::Kept, opaque::Opaque};"
+      When it is checked
+      Then it is not named
+
+    Scenario: A file that uses a module of the domain's crate named as a file of the infrastructure's steps is not named
+      Given a file of the application's steps saying "use croquetscores_domain::database::Kept;"
+      When it is checked
+      Then it is not named
 
     Scenario: A file that only says where the infrastructure's steps are is not named
       Given a file of the application's steps holding

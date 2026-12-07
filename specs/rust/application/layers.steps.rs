@@ -244,13 +244,70 @@ fn names_for_the_crate(read: &[Token], the_crate: &str) -> Vec<String> {
 // Whether a file says any of `names` as something of its own: the start of a path, `name::…`; a
 // crate it is given, `extern crate name;`; or anything in a `use`, where a module is brought in
 // among others, `use crate::{name, …};`, or by itself, `use super::name;`.
+// The crates of the layers beneath the infrastructure. A module of either may share its name with a
+// file of the infrastructure's steps, as `world_ranking_players` does, and a name reached through
+// one of them is that crate's.
+const THE_CRATES_BENEATH: [&str; 2] = ["croquetscores_application", "croquetscores_domain"];
+
+// Whether the name at `at` is reached along a path that begins with one of the crates beneath, as
+// `croquetscores_application::database::Kept` or `croquetscores_application::{database, ...}` reach
+// `database`. The path is followed back a step at a time, through the braces a `use` gathers names
+// in, to the name it begins with.
+fn reached_through_a_layer_beneath(read: &[Token], at: usize) -> bool {
+    let mut start = at;
+    loop {
+        if start >= 3
+            && is_mark(read.get(start - 1), ':')
+            && is_mark(read.get(start - 2), ':')
+            && matches!(read.get(start - 3), Some(Token::Name(_)))
+        {
+            start -= 3;
+            continue;
+        }
+        if start >= 1 && (is_mark(read.get(start - 1), '{') || is_mark(read.get(start - 1), ',')) {
+            let Some(brace) = the_brace_opening(read, start - 1) else {
+                break;
+            };
+            if brace >= 3
+                && is_mark(read.get(brace - 1), ':')
+                && is_mark(read.get(brace - 2), ':')
+                && matches!(read.get(brace - 3), Some(Token::Name(_)))
+            {
+                start = brace - 3;
+                continue;
+            }
+        }
+        break;
+    }
+    matches!(read.get(start), Some(Token::Name(name)) if THE_CRATES_BENEATH.contains(&name.as_str()))
+}
+
+// The brace that opens the group the mark at `from` is in: the mark itself where it is one, or the
+// nearest before it that is not closed again first.
+fn the_brace_opening(read: &[Token], from: usize) -> Option<usize> {
+    let mut depth = 0usize;
+    for at in (0..=from).rev() {
+        if is_mark(read.get(at), '}') {
+            depth += 1;
+        } else if is_mark(read.get(at), '{') {
+            if depth == 0 {
+                return Some(at);
+            }
+            depth -= 1;
+        }
+    }
+    None
+}
+
 fn says_any_of(read: &[Token], names: &[String]) -> bool {
     let mut in_a_use = false;
     for (at, token) in read.iter().enumerate() {
         match token {
             Token::Name(name) if name == "use" => in_a_use = true,
             Token::Mark(';') => in_a_use = false,
-            Token::Name(name) if names.contains(name) => {
+            Token::Name(name)
+                if names.contains(name) && !reached_through_a_layer_beneath(read, at) =>
+            {
                 let given = at >= 2
                     && is_name(read.get(at - 1), "crate")
                     && is_name(read.get(at - 2), "extern");
