@@ -70,6 +70,7 @@ import { ArchiveTournamentHandler } from "../../../src/application/operations/to
 import { CreateTournamentHandler } from "../../../src/application/operations/tournaments/CreateTournamentHandler.js";
 import { CreateTournamentValidator } from "../../../src/application/operations/tournaments/CreateTournamentValidator.js";
 import { RemoveManagerHandler } from "../../../src/application/operations/tournaments/RemoveManagerHandler.js";
+import { CompetitionPageHandler } from "../../../src/application/operations/tournaments/CompetitionPageHandler.js";
 import { CompetitionsOfTournamentHandler } from "../../../src/application/operations/tournaments/CompetitionsOfTournamentHandler.js";
 import { EventsOfTournamentHandler } from "../../../src/application/operations/tournaments/EventsOfTournamentHandler.js";
 import { PostgresTournamentEvents } from "../../../src/infrastructure/event-store/PostgresTournamentEvents.js";
@@ -136,6 +137,7 @@ import { SearchByWebsite } from "../../../src/infrastructure/read-models/SearchB
 import { SearchHandler } from "../../../src/application/operations/tournaments/SearchHandler.js";
 import { PlayerOfWebsiteHandler } from "../../../src/application/operations/tournaments/PlayerOfWebsiteHandler.js";
 import { SearchPlayersOfWebsiteHandler } from "../../../src/application/operations/tournaments/SearchPlayersOfWebsiteHandler.js";
+import { CompetitionNamesOfWebsiteHandler } from "../../../src/application/operations/tournaments/CompetitionNamesOfWebsiteHandler.js";
 import { RepresentingMatchingHandler } from "../../../src/application/operations/tournaments/RepresentingMatchingHandler.js";
 import { RecentResultsHandler } from "../../../src/application/operations/tournaments/RecentResultsHandler.js";
 import { UpcomingTournamentsHandler } from "../../../src/application/operations/tournaments/UpcomingTournamentsHandler.js";
@@ -144,6 +146,7 @@ import { TournamentYearsOfAccountHandler } from "../../../src/application/operat
 import { TournamentNamesOfWebsiteHandler } from "../../../src/application/operations/tournaments/TournamentNamesOfWebsiteHandler.js";
 import { AddressesOfWebsiteHandler } from "../../../src/application/operations/tournaments/AddressesOfWebsiteHandler.js";
 import { TournamentsAtAddressesHandler } from "../../../src/application/operations/tournaments/TournamentsAtAddressesHandler.js";
+import { TournamentFingerprintsHandler } from "../../../src/application/operations/tournaments/TournamentFingerprintsHandler.js";
 import { CompetitionOfTournamentForAppsHandler } from "../../../src/application/operations/tournaments/CompetitionOfTournamentForAppsHandler.js";
 import { TournamentsForAppsHandler } from "../../../src/application/operations/tournaments/TournamentsForAppsHandler.js";
 import { TournamentsInDaysHandler } from "../../../src/application/operations/tournaments/TournamentsInDaysHandler.js";
@@ -417,6 +420,14 @@ const standUpTheTournaments = function (this: SpecWorld): void {
   mediator.handleQuery(new PlayersOfCompetitionHandler(...both, competitions));
   mediator.handleQuery(new CompetitionsOfTournamentHandler(...both, games));
   mediator.handleQuery(
+    new CompetitionPageHandler(
+      tournaments,
+      byAddress,
+      accountRepository,
+      games,
+    ),
+  );
+  mediator.handleQuery(
     new EventsOfTournamentHandler(
       tournaments,
       byAddress,
@@ -470,6 +481,7 @@ const standUpTheTournaments = function (this: SpecWorld): void {
   mediator.handleQuery(new SearchHandler(bySearch));
   mediator.handleQuery(new PlayerOfWebsiteHandler(bySearch));
   mediator.handleQuery(new SearchPlayersOfWebsiteHandler(bySearch));
+  mediator.handleQuery(new CompetitionNamesOfWebsiteHandler(bySearch));
   mediator.handleQuery(new RepresentingMatchingHandler(bySearch));
   mediator.handleQuery(new UpcomingTournamentsHandler(byWebsite));
   mediator.handleQuery(new TournamentYearsHandler(byWebsite));
@@ -479,6 +491,7 @@ const standUpTheTournaments = function (this: SpecWorld): void {
   mediator.handleQuery(new TournamentNamesOfWebsiteHandler(byWebsite));
   mediator.handleQuery(new AddressesOfWebsiteHandler(byWebsite));
   mediator.handleQuery(new TournamentsAtAddressesHandler(byWebsite));
+  mediator.handleQuery(new TournamentFingerprintsHandler(byWebsite));
   mediator.handleQuery(new CompetitionOfTournamentForAppsHandler(byContents));
   mediator.handleQuery(new TournamentsInYearHandler(byWebsite));
   mediator.handleQuery(new TournamentsForAppsHandler(byWebsite));

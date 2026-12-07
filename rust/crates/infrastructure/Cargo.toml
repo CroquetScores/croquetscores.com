@@ -775,6 +775,11 @@ path = "../../../specs/rust/application/operations/tournaments/delete_tournament
 harness = false
 
 [[test]]
+name = "competition_page"
+path = "../../../specs/rust/application/operations/tournaments/competition_page.steps.rs"
+harness = false
+
+[[test]]
 name = "events_of_tournament"
 path = "../../../specs/rust/application/operations/tournaments/events_of_tournament.steps.rs"
 harness = false
@@ -870,6 +875,11 @@ path = "../../../specs/rust/application/operations/tournaments/addresses_of_webs
 harness = false
 
 [[test]]
+name = "tournament_fingerprints"
+path = "../../../specs/rust/application/operations/tournaments/tournament_fingerprints.steps.rs"
+harness = false
+
+[[test]]
 name = "tournament_names_of_website"
 path = "../../../specs/rust/application/operations/tournaments/tournament_names_of_website.steps.rs"
 harness = false
@@ -932,6 +942,11 @@ harness = false
 [[test]]
 name = "search"
 path = "../../../specs/rust/application/operations/tournaments/search.steps.rs"
+harness = false
+
+[[test]]
+name = "competition_names_of_website"
+path = "../../../specs/rust/application/operations/tournaments/competition_names_of_website.steps.rs"
 harness = false
 
 [[test]]
