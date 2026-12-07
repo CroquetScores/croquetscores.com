@@ -158,3 +158,17 @@ Feature: A site over a database the specs made can be controlled by a token
       And the role "administrator" is taken away from "someone@example.com" through the control
       Then the site answers that it is fine
 
+  Rule: A site with the control can link an account to a Google account
+
+    Scenario: An account can be linked to a Google account
+      Given a site given the token "open sesame"
+      And an account for "someone@example.com" made through the control
+      When the account for "someone@example.com" is linked to the Google account "google-1" through the control
+      Then the site answers that it is fine
+
+    Scenario: An account with a Google account already is refused a second
+      Given a site given the token "open sesame"
+      And an account for "someone@example.com" made through the control
+      And the account for "someone@example.com" is linked to the Google account "google-1" through the control
+      When the account for "someone@example.com" is linked to the Google account "google-2" through the control
+      Then the site answers that the request was wrong

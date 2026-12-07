@@ -53,6 +53,9 @@ const ACCOUNTS_NAMED: &str = "/__test/accounts/name";
 // The control's address for giving an account a role, and taking one away.
 const ACCOUNTS_ROLE: &str = "/__test/accounts/role";
 
+// The control's address for linking an account to a Google account.
+const ACCOUNTS_GOOGLE: &str = "/__test/accounts/google";
+
 // An address the site has nothing at, to hold what the control's refusal is like to.
 const NOT_THERE: &str = "/there-is-no-page-here";
 
@@ -388,6 +391,43 @@ async fn with_a_role(world: &mut TestControlSite, body: Value) -> Answer {
         .await
 }
 
+// Asserted where it sets a scenario up, where the TypeScript steps do not assert it, since a second
+// Google account refused for want of a first would read as the refusal the scenario is about.
+#[given(
+    expr = "the account for {string} is linked to the Google account {string} through the control"
+)]
+async fn the_account_has_been_linked_through_the_control(
+    world: &mut TestControlSite,
+    address: String,
+    subject: String,
+) {
+    let answer = linked(world, &address, &subject).await;
+    assert_eq!(answer.status, StatusCode::OK, "{answer:?}");
+    world.answer = Some(answer);
+}
+
+#[when(
+    expr = "the account for {string} is linked to the Google account {string} through the control"
+)]
+async fn the_account_is_linked_through_the_control(
+    world: &mut TestControlSite,
+    address: String,
+    subject: String,
+) {
+    world.answer = Some(linked(world, &address, &subject).await);
+}
+
+// The control asked to link the account for `address` to the Google account `subject`, with the
+// site's token.
+async fn linked(world: &mut TestControlSite, address: &str, subject: &str) -> Answer {
+    let token = world.token();
+    let body = json!({ "emailAddress": address, "subject": subject });
+    world.asked = Some(ACCOUNTS_GOOGLE.to_owned());
+    world
+        .send(Method::POST, ACCOUNTS_GOOGLE, Some(&token), Some(body))
+        .await
+}
+
 // What the control told of an account. Its status is asserted, where the TypeScript steps read the
 // body alone, so that an account the control did not find fails as that and not as a field missing.
 fn told(world: &TestControlSite) -> Value {
@@ -493,6 +533,12 @@ async fn the_site_answers_that_there_is_no_such_page(world: &mut TestControlSite
 async fn the_site_answers_that_it_is_fine(world: &mut TestControlSite) {
     let answer = world.answer();
     assert_eq!(answer.status, StatusCode::OK, "{answer:?}");
+}
+
+#[then("the site answers that the request was wrong")]
+async fn the_site_answers_that_the_request_was_wrong(world: &mut TestControlSite) {
+    let answer = world.answer();
+    assert_eq!(answer.status, StatusCode::BAD_REQUEST, "{answer:?}");
 }
 
 #[then("the site refuses to start")]

@@ -67,7 +67,7 @@ use croquetscores_application::operations::accounts::register_account::{
 use croquetscores_application::projecting_event_store::ProjectingEventStore;
 use croquetscores_application::projection::Projection;
 use croquetscores_application::validation_behaviour::ValidationBehaviour;
-use croquetscores_domain::accounts::account::{Account, AccountId, AccountState};
+use croquetscores_domain::accounts::account::{Account, AccountError, AccountId, AccountState};
 use croquetscores_domain::accounts::value_objects::email_address::EmailAddress;
 use croquetscores_domain::accounts::value_objects::role::Role;
 use croquetscores_domain::events::Event;
@@ -362,7 +362,7 @@ pub fn give_the_control_accounts(
 
 // What the test control finds of accounts, read from where the site keeps them, each in a
 // read-only transaction of its own, since the control's call is no request of the application's,
-// and a role given or taken away in a transaction of its own that can write, for the same reason.
+// and an account changed in a transaction of its own that can write, for the same reason.
 struct KeptAccounts {
     unit_of_work: Arc<UnitOfWork>,
     accounts: Arc<AggregateRepository<AccountState, Arc<ApplicationEventStore<SiteEvents>>>>,
@@ -418,17 +418,46 @@ impl AccountsToControl for KeptAccounts {
             .await
     }
 
-    // Found, changed and saved in one transaction, as the TypeScript control changes it, so that
-    // the account changed is the one the address belongs to as it is saved. Saved through the
-    // store as every change to an account is, so that the read models are told of it. Recorded as
-    // given or taken away by an account minted for it, which no account is, as the TypeScript
-    // control records it, since the control is not an administrator of the site's.
+    // Recorded as given or taken away by an account minted for it, which no account is, as the
+    // TypeScript control records it, since the control is not an administrator of the site's.
     async fn change_role(
         &self,
         address: &EmailAddress,
         role: Role,
         change: RoleChange,
         at: ReadOnlyDate,
+    ) -> Result<(), Failure> {
+        let by = AccountId::mint();
+        self.change(address, "the change of its role", |account| match change {
+            RoleChange::Given => account.add_role(role, &by, at),
+            RoleChange::TakenAway => account.remove_role(role, &by, at),
+        })
+        .await
+    }
+
+    async fn link_google_account(
+        &self,
+        address: &EmailAddress,
+        subject: &str,
+        at: ReadOnlyDate,
+    ) -> Result<(), Failure> {
+        self.change(address, "the link to a Google account", |account| {
+            account.link_google_account(subject, at)
+        })
+        .await
+    }
+}
+
+impl KeptAccounts {
+    // Found, changed as `change` changes it, and saved, in one transaction, as the TypeScript
+    // control changes an account, so that the account changed is the one the address belongs to as
+    // it is saved. Saved through the store as every change to an account is, so that the read
+    // models are told of it. A refusal of the account's is said to be one of `what`.
+    async fn change(
+        &self,
+        address: &EmailAddress,
+        what: &str,
+        change: impl FnOnce(&mut Account) -> Result<(), AccountError>,
     ) -> Result<(), Failure> {
         self.unit_of_work
             .in_transaction(|| async {
@@ -444,20 +473,13 @@ impl AccountsToControl for KeptAccounts {
                     .await?
                     .ok_or_else(no_account)?;
                 let mut account = self.accounts.load(&id).await?.ok_or_else(no_account)?;
-                let by = AccountId::mint();
-                let changed = match change {
-                    RoleChange::Given => account.add_role(role, &by, at),
-                    RoleChange::TakenAway => account.remove_role(role, &by, at),
-                };
                 // The account's own code is said in the message too, since the control answers a
                 // refusal with its message alone, and the code is what says why.
-                changed.map_err(|refusal| -> Failure {
+                change(&mut account).map_err(|refusal| -> Failure {
                     let code = refusal.code();
                     Box::new(Refused::new(
                         code,
-                        format!(
-                            "The account for {address} refused the change of its role: {code}."
-                        ),
+                        format!("The account for {address} refused {what}: {code}."),
                     ))
                 })?;
                 self.accounts.save(&mut account).await
