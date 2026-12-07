@@ -229,3 +229,11 @@ Feature: A site over a database the specs made can be controlled by a token
       Given a site given the token "open sesame"
       When 3 emails of the kind "Email.ConfirmAddressAgain" are said to have been written to "nobody@example.com" 5 minutes ago
       Then the site answers that the request was wrong
+
+  Rule: A site with the control can be asked what an account is called and whether it is confirmed
+
+    Scenario: An account is told by its id
+      Given a site given the token "open sesame"
+      And an account for "someone@example.com" made through the control
+      When the name of the account for "someone@example.com" is asked for
+      Then an id is told

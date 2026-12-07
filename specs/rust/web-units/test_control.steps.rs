@@ -612,6 +612,13 @@ fn told(world: &TestControlSite) -> Value {
     serde_json::from_slice(&answer.body).expect("the answer tells of an account")
 }
 
+// Told as text, which an id always is, where the TypeScript step asks only that one is there.
+#[then("an id is told")]
+fn an_id_is_told(world: &mut TestControlSite) {
+    let said = told(world);
+    assert!(said["id"].as_str().is_some(), "{said}");
+}
+
 #[then(expr = "the name told is {string}")]
 fn the_name_told_is(world: &mut TestControlSite, name: String) {
     let said = told(world);
