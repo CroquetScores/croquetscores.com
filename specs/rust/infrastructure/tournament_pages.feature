@@ -362,6 +362,33 @@ Feature: What the public pages of a tournament show, asked of the read models
       When the players of "Block A" of "Spring Open" are read back for its page
       Then the players of the page cannot be read
 
+  Rule: The names of a tournament's players are kept as a line of a standing names them
+
+    A standing names a line by the id the tournament keeps its player by, and
+    asks nothing else of the player, so a player kept without a slug, or one set
+    aside, is still named.
+
+    Scenario: A player is kept with their name
+      When the names of the players of "Spring Open" are read back
+      Then the name of the player "Sam Someone" of "Spring Open" is "Sam Someone"
+
+    Scenario: A player set aside is still named
+      Given the player "Chris Third" is made in "Spring Open"
+      And the player "Chris Third" of "Spring Open" is archived at "2026-09-26T10:00:00Z"
+      When the names of the players of "Spring Open" are read back
+      Then the name of the player "Chris Third" of "Spring Open" is "Chris Third"
+
+    Scenario: A player kept without a slug is still named
+      Given the slug of the player "Sam Someone" of "Spring Open" is no longer kept
+      When the names of the players of "Spring Open" are read back
+      Then the name of the player "Sam Someone" of "Spring Open" is "Sam Someone"
+
+    Scenario: A player of another tournament is not named
+      Given a tournament "Autumn Open" to start on "2026-11-03"
+      And "Autumn Open" is created by the account for "organiser@example.com"
+      When the names of the players of "Autumn Open" are read back
+      Then the player "Sam Someone" of "Spring Open" is not named
+
   Rule: A tournament kept before its format was is still read
 
     A block or a Swiss page needs no format, so it is not refused for want of

@@ -230,6 +230,7 @@ use croquetscores_application::operations::tournaments::restore_tournament::Rest
 use croquetscores_application::operations::tournaments::scorers_of_tournament::ScorersOfTournamentHandler;
 use croquetscores_application::operations::tournaments::search::SearchHandler;
 use croquetscores_application::operations::tournaments::search_players_of_website::SearchPlayersOfWebsiteHandler;
+use croquetscores_application::operations::tournaments::standings_for_apps::StandingsForAppsHandler;
 use croquetscores_application::operations::tournaments::start_commentary::{
     StartCommentaryHandler, StartCommentaryValidator,
 };
@@ -303,6 +304,7 @@ use croquetscores_domain::tournaments::value_objects::knockout_draw::KnockoutDra
 use croquetscores_infrastructure::accounts_by_email_address::AccountsByEmailAddress;
 use croquetscores_infrastructure::argon2_password_hasher::Argon2PasswordHasher;
 use croquetscores_infrastructure::argon2id::Argon2id;
+use croquetscores_infrastructure::competition_standings::CompetitionStandings;
 use croquetscores_infrastructure::crypto_api_keys::CryptoApiKeys;
 use croquetscores_infrastructure::imported_password_hasher::{IMPORTED, ImportedPasswordHasher};
 use croquetscores_infrastructure::old_site_password_hasher::OldSitePasswordHasher;
@@ -1882,6 +1884,17 @@ async fn the_applications_tournaments(world: &mut Accounts) {
             Arc::clone(&postgres.kept.competition_games) as _,
             Arc::clone(&headings) as _,
             Arc::clone(&listed) as _,
+        ))
+        .expect("registered");
+    mediator
+        .handle_query(StandingsForAppsHandler::new(
+            Arc::clone(&postgres.kept.tournament_contents) as _,
+            Arc::new(TournamentPages::new(Arc::clone(
+                &postgres.kept.unit_of_work,
+            ))),
+            Arc::new(CompetitionStandings::new(Arc::clone(
+                &postgres.kept.unit_of_work,
+            ))),
         ))
         .expect("registered");
     mediator

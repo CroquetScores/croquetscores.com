@@ -1,6 +1,8 @@
 //! What the public pages of a tournament ask of the read models, so that a page asks the events
 //! nothing. The application names what it asks; the infrastructure keeps the answer.
 
+use std::collections::HashMap;
+
 use async_trait::async_trait;
 
 use crate::failure::Failure;
@@ -182,6 +184,15 @@ pub trait TournamentPages: Send + Sync + 'static {
     ///
     /// The read model's own failure.
     async fn people_of(&self, tournament: &str) -> Result<PeopleOfTournament, Failure>;
+
+    /// What the tournament `tournament` calls each of its own players, archived or not, by their
+    /// ids as they are written: as a line of a standing names a player, which asks nothing else of
+    /// them, so a player kept with no slug is named too.
+    ///
+    /// # Errors
+    ///
+    /// The read model's own failure.
+    async fn names_of_players(&self, tournament: &str) -> Result<HashMap<String, String>, Failure>;
 
     /// Every competition in use of the tournament `tournament`, in the tournament's order.
     ///
