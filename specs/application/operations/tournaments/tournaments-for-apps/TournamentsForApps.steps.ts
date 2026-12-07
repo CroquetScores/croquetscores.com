@@ -17,7 +17,7 @@ import { inHandOf } from "../aRequest.js";
 // tournaments shares (tournamentsOfWebsite.steps.ts); what the page says
 // besides them is said here.
 
-interface Asking {
+export interface Asking {
   changedSince: ReadOnlyDate | undefined;
   // A page of 100 where the scenario says nothing, as the feature says, and
   // not the handler's most: the feature is what the scenarios are held to.
@@ -26,7 +26,9 @@ interface Asking {
 
 const askings = new WeakMap<SpecWorld, Asking>();
 
-const askingOf = (world: SpecWorld): Asking => {
+// The tournaments that changed year are asked in the same terms, so their
+// steps read what the scenario said here (TournamentsChangedYear.steps.ts).
+export const askingOf = (world: SpecWorld): Asking => {
   let asking = askings.get(world);
   if (asking === undefined) {
     asking = { changedSince: undefined, pageSize: 100 };

@@ -66,6 +66,7 @@ pub mod summarise_log_cli;
 pub mod tournament_contents;
 pub mod tournament_pages;
 pub mod tournament_rankings;
+pub mod tournament_year_changes;
 pub mod tournaments;
 pub mod tournaments_by_account;
 pub mod tournaments_by_address;

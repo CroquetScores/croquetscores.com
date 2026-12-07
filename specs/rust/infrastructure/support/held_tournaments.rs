@@ -291,6 +291,8 @@ pub struct OfPages {
     pub competition: Option<Option<CompetitionOfPage>>,
     // What the last reading of a competition's players for its page answered, or how it failed.
     pub players: Option<Result<Vec<PlayerOfPage>, String>>,
+    // What the last reading of the names of a tournament's players answered.
+    pub names: Option<std::collections::HashMap<String, String>>,
 }
 
 #[derive(Default, World)]

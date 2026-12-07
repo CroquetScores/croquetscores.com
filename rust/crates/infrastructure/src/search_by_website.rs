@@ -549,6 +549,41 @@ impl Asked for SearchByWebsite {
         Ok(limited(found, most))
     }
 
+    // Names the tournament takes to be one name are one here, by the rule it takes them by (lower
+    // case, then composed): each is counted under that key, and shown in the capitals more
+    // competitions have it in (the one that sorts first where they have it as often). The names
+    // used most come first, and those used as often in the alphabetical order of their keys, which
+    // does not depend on the capitals that happen to win.
+    async fn competition_names_of(
+        &self,
+        website: Website,
+        tournament: &str,
+    ) -> Result<Vec<String>, Failure> {
+        let names: Vec<String> = sqlx::query_scalar(
+            "with counted as (
+               select normalize(lower(k.name), NFC) as key, k.name, count(*) as used
+                 from search_by_website_competitions c
+                 join competitions k on k.competition_id = c.competition_id
+                 join tournaments t on t.tournament_id = k.tournament_id
+                where t.website = $1 and not t.archived and not k.archived
+                  and normalize(lower(k.name), NFC) not in (
+                    select normalize(lower(k2.name), NFC)
+                      from search_by_website_competitions c2
+                      join competitions k2 on k2.competition_id = c2.competition_id
+                     where k2.tournament_id = $2 and not k2.archived)
+                group by 1, k.name)
+             select (array_agg(name order by used desc, name))[1]
+               from counted
+              group by key
+              order by sum(used) desc, key",
+        )
+        .bind(website.host())
+        .bind(tournament)
+        .fetch_all(self.unit_of_work.connection()?.get())
+        .await?;
+        Ok(names)
+    }
+
     // One row for each tournament. Where a tournament has the person twice, one of the two is
     // chosen by their ids, as a search chooses between them: always the same one, so that the page
     // does not change between two readings, though which of the two is not promised. The rows are
