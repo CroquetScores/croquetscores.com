@@ -408,7 +408,7 @@ regex = "1"
 # which is bundled rather than read from the machine, so that a page says the same day wherever
 # it is served from, as the old site's Intl did with the database it carries. A change to a
 # place's rules comes with a newer jiff-tzdb, then, and not with the machine's.
-jiff = { version = "0.2", default-features = false, features = ["std", "tzdb-bundle-always"] }
+jiff = { version = "1.1", default-features = false, features = ["std", "tzdb-bundle-always"] }
 
 [dev-dependencies]
 cucumber = "0.23.0"
