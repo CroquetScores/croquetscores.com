@@ -65,6 +65,11 @@ name = "placings_of_block"
 path = "../../../specs/rust/application/operations/tournaments/placings_of_block.steps.rs"
 harness = false
 
+[[test]]
+name = "world_ranking_player_games_for_apps"
+path = "../../../specs/rust/application/operations/world_rankings/world_ranking_player_games_for_apps.steps.rs"
+harness = false
+
 [lints]
 workspace = true
 
