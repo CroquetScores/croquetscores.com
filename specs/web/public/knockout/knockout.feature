@@ -47,7 +47,14 @@ Feature: A knockout's grid draws its draw round by round
   Since halfway down a grid of many rounds can be out of the window, the same
   arrows stand above the grid and below it as well, at either end, and above
   and below it there is nothing at all where the whole grid fits, rather than
-  room kept for them.
+  room kept for them. On a phone there are no arrows halfway down the grid's
+  edges, since the rows above and below it are arrows enough there, and a
+  third pair over the middle of so narrow a grid is too many. A browser that
+  cannot ask the grid whether it scrolls, Safari among them, is told by how
+  far the grid has been scrolled instead, so that a phone there still shows
+  the rows above and below; these scenarios are run in Chromium, which asks,
+  so that way is not run by them, and is checked by hand instead, in a
+  browser made to take it.
 
   Its sections are the tournament's, with the knockout marked.
 
@@ -318,48 +325,41 @@ Feature: A knockout's grid draws its draw round by round
       When the page at "/2026/ac/spring-open/competitions/finals" is opened
       Then the grid can be scrolled across
 
-    Scenario: On a phone an arrow says there is more of the grid to the right
+    Scenario: On a phone there is no arrow halfway down the grid
       Given a viewport 375 pixels wide
-      When the page at "/2026/ac/spring-open/competitions/finals" is opened
-      Then an arrow across the grid is shown
-
-    Scenario: Pressing the arrow brings the final into view
-      Given a viewport 375 pixels wide
-      And the page at "/2026/ac/spring-open/competitions/finals" is open
-      When the arrow across the grid is pressed
-      Then the final is in view within the grid
-
-    Scenario: Once the grid is scrolled to its end there is no arrow
-      Given a viewport 375 pixels wide
-      And the page at "/2026/ac/spring-open/competitions/finals" is open
-      When the arrow across the grid is pressed
-      Then no arrow across the grid is shown
-
-    Scenario: Where the whole grid fits there is no arrow
       When the page at "/2026/ac/spring-open/competitions/finals" is opened
       Then no arrow across the grid is shown
 
-    Scenario: At the grid's start there is no arrow back
+    Scenario: On a phone there is no arrow back halfway down the grid
+      Given a viewport 375 pixels wide
+      And the page at "/2026/ac/spring-open/competitions/finals" is open
+      When the arrow above the grid is pressed
+      Then an arrow back above the grid is shown
+      And no arrow back across the grid is shown
+
+    Scenario: On a phone at the grid's start there is no arrow back above it
       Given a viewport 375 pixels wide
       When the page at "/2026/ac/spring-open/competitions/finals" is opened
-      Then no arrow back across the grid is shown
+      Then no arrow back above the grid is shown
 
-    Scenario: Once the grid is scrolled from its start an arrow leads back
+    Scenario: On a phone pressing the arrow back above the grid brings the first round into view
       Given a viewport 375 pixels wide
       And the page at "/2026/ac/spring-open/competitions/finals" is open
-      When the arrow across the grid is pressed
-      Then an arrow back across the grid is shown
-
-    Scenario: Pressing the arrow back brings the first round into view
-      Given a viewport 375 pixels wide
-      And the page at "/2026/ac/spring-open/competitions/finals" is open
-      And the arrow across the grid is pressed
-      When the arrow back across the grid is pressed
+      And the arrow above the grid is pressed
+      When the arrow back above the grid is pressed
       Then the first round is in view within the grid
 
-    Scenario: Where the whole grid fits there is no arrow back
+    Scenario: On a phone at the grid's start there is no arrow back below it
+      Given a viewport 375 pixels wide
       When the page at "/2026/ac/spring-open/competitions/finals" is opened
-      Then no arrow back across the grid is shown
+      Then no arrow back below the grid is shown
+
+    Scenario: On a phone pressing the arrow back below the grid brings the first round into view
+      Given a viewport 375 pixels wide
+      And the page at "/2026/ac/spring-open/competitions/finals" is open
+      And the arrow below the grid is pressed
+      When the arrow back below the grid is pressed
+      Then the first round is in view within the grid
 
     Scenario: On a phone an arrow above the grid says there is more to the right
       Given a viewport 375 pixels wide
@@ -380,7 +380,7 @@ Feature: A knockout's grid draws its draw round by round
     Scenario: Once the grid is scrolled from its start an arrow back is above it
       Given a viewport 375 pixels wide
       And the page at "/2026/ac/spring-open/competitions/finals" is open
-      When the arrow across the grid is pressed
+      When the arrow above the grid is pressed
       Then an arrow back above the grid is shown
 
     Scenario: Where the whole grid fits there is no arrow above it
@@ -394,7 +394,7 @@ Feature: A knockout's grid draws its draw round by round
     Scenario: Once the grid is scrolled to its end there is no arrow on above it
       Given a viewport 375 pixels wide
       And the page at "/2026/ac/spring-open/competitions/finals" is open
-      When the arrow across the grid is pressed
+      When the arrow above the grid is pressed
       Then no arrow above the grid is shown
 
     Scenario: On a phone an arrow below the grid says there is more to the right
@@ -416,12 +416,64 @@ Feature: A knockout's grid draws its draw round by round
     Scenario: Once the grid is scrolled from its start an arrow back is below it
       Given a viewport 375 pixels wide
       And the page at "/2026/ac/spring-open/competitions/finals" is open
-      When the arrow across the grid is pressed
+      When the arrow below the grid is pressed
       Then an arrow back below the grid is shown
 
     Scenario: Where the whole grid fits no room is kept below it
       When the page at "/2026/ac/spring-open/competitions/finals" is opened
       Then no room is kept below the grid
+
+  Rule: Wider than a phone, arrows halfway down the grid's edges lead across it as well
+
+    A draw of 16 places is wider than the window here, where a draw of 4 is
+    not.
+
+    Background:
+      Given a viewport 680 pixels wide
+      And the knockout's first round is to be the best of 1
+      And the knockout's second round is to be the best of 1
+      And the knockout is to have a draw of 16 places
+      And its third round is to be the best of 1
+      And its fourth round is to be the best of 1
+      And "organiser@example.com" has added the knockout "Plate" to "Spring Open"
+      And 16 players have been entered in "Plate" of "Spring Open"
+
+    Scenario: An arrow says there is more of the grid to the right
+      When the page at "/2026/ac/spring-open/competitions/plate" is opened
+      Then an arrow across the grid is shown
+
+    Scenario: Pressing the arrow brings the final into view
+      Given the page at "/2026/ac/spring-open/competitions/plate" is open
+      When the arrow across the grid is pressed
+      Then the final is in view within the grid
+
+    Scenario: Once the grid is scrolled to its end there is no arrow
+      Given the page at "/2026/ac/spring-open/competitions/plate" is open
+      When the arrow across the grid is pressed
+      Then no arrow across the grid is shown
+
+    Scenario: At the grid's start there is no arrow back
+      When the page at "/2026/ac/spring-open/competitions/plate" is opened
+      Then no arrow back across the grid is shown
+
+    Scenario: Once the grid is scrolled from its start an arrow leads back
+      Given the page at "/2026/ac/spring-open/competitions/plate" is open
+      When the arrow across the grid is pressed
+      Then an arrow back across the grid is shown
+
+    Scenario: Pressing the arrow back brings the first round into view
+      Given the page at "/2026/ac/spring-open/competitions/plate" is open
+      And the arrow across the grid is pressed
+      When the arrow back across the grid is pressed
+      Then the first round is in view within the grid
+
+    Scenario: Where the whole grid fits there is no arrow
+      When the page at "/2026/ac/spring-open/competitions/finals" is opened
+      Then no arrow across the grid is shown
+
+    Scenario: Where the whole grid fits there is no arrow back
+      When the page at "/2026/ac/spring-open/competitions/finals" is opened
+      Then no arrow back across the grid is shown
 
     Scenario: The arrow back leads to the first round
       When the page at "/2026/ac/spring-open/competitions/finals" is opened
