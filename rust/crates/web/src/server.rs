@@ -67,9 +67,11 @@ use croquetscores_application::operations::accounts::register_account::{
 use croquetscores_application::projecting_event_store::ProjectingEventStore;
 use croquetscores_application::projection::Projection;
 use croquetscores_application::validation_behaviour::ValidationBehaviour;
-use croquetscores_domain::accounts::account::{Account, AccountId};
+use croquetscores_domain::accounts::account::{Account, AccountId, AccountState};
 use croquetscores_domain::accounts::value_objects::email_address::EmailAddress;
+use croquetscores_domain::accounts::value_objects::role::Role;
 use croquetscores_domain::events::Event;
+use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::refused::Refused;
 use croquetscores_infrastructure::account_event_sealing::AccountEventSealing;
 use croquetscores_infrastructure::account_keys::AccountKeys;
@@ -113,7 +115,8 @@ use crate::requested_at::{Clock, machine_clock, stamp_requests};
 use crate::security_headers::register_security_headers;
 use crate::site::place_requests;
 use crate::test_control::{
-    AccountsToControl, NothingBreached, SettableClock, TestControl, register_test_control,
+    AccountAsKept, AccountsToControl, NothingBreached, RoleChange, SettableClock, TestControl,
+    register_test_control,
 };
 use crate::test_control_event_store::{ReadsRefusable, Work};
 use crate::theme::read_themes;
@@ -271,8 +274,8 @@ pub fn build_application_with<R: EventRegistry>(
 /// mediator, over its event store, the links signed with the site's token signing key, and the
 /// email queue, which seals with the accounts' keys and would write with `writer` and send with
 /// `sender`. The control makes an account by sending those two, as the site's own pages send them,
-/// and finds the link the registering queued, and whether an address has an account, through what
-/// it is handed here. Nothing is done to a site given no token, whose mediator gets no handler that
+/// and finds the link the registering queued, and whether an address has an account, and gives an
+/// account a role or takes one away, through what it is handed here. Nothing is done to a site given no token, whose mediator gets no handler that
 /// nothing would send.
 ///
 /// The writer and the sender are those the site is served with, which what serves it chooses, as
@@ -337,7 +340,7 @@ pub fn give_the_control_accounts(
     application
         .mediator
         .handle_command(ConfirmEmailAddressHandler::new(ConfirmingWith {
-            accounts,
+            accounts: Arc::clone(&accounts),
             links,
             passwords: Arc::new(Argon2PasswordHasher::over(Arc::new(Argon2id::default()))),
             handled,
@@ -350,6 +353,7 @@ pub fn give_the_control_accounts(
 
     control.find_accounts_with(Arc::new(KeptAccounts {
         unit_of_work: Arc::clone(unit_of_work),
+        accounts,
         by_address,
         queue,
     }));
@@ -357,9 +361,11 @@ pub fn give_the_control_accounts(
 }
 
 // What the test control finds of accounts, read from where the site keeps them, each in a
-// read-only transaction of its own, since the control's call is no request of the application's.
+// read-only transaction of its own, since the control's call is no request of the application's,
+// and a role given or taken away in a transaction of its own that can write, for the same reason.
 struct KeptAccounts {
     unit_of_work: Arc<UnitOfWork>,
+    accounts: Arc<AggregateRepository<AccountState, Arc<ApplicationEventStore<SiteEvents>>>>,
     by_address: Arc<AccountsByEmailAddress>,
     queue: Arc<PostgresEmailQueue>,
 }
@@ -392,6 +398,71 @@ impl AccountsToControl for KeptAccounts {
                         .is_some_and(|to| EmailAddress::from(to).is_ok_and(|to| &to == address))
             })
             .and_then(|email| email.link))
+    }
+
+    // Found by its address and read from its events in one transaction, as the TypeScript control
+    // reads it, so that an account forgotten between the two is not told of by an address it no
+    // longer has.
+    async fn kept_at(&self, address: &EmailAddress) -> Result<Option<AccountAsKept>, Failure> {
+        self.unit_of_work
+            .in_read_only_transaction(|| async {
+                let Some(id) = self.by_address.find(address).await? else {
+                    return Ok(None);
+                };
+                Ok(self.accounts.load(&id).await?.map(|account| AccountAsKept {
+                    id,
+                    name: account.name().map(|name| name.as_str().to_owned()),
+                    confirmed: account.confirmed(),
+                }))
+            })
+            .await
+    }
+
+    // Found, changed and saved in one transaction, as the TypeScript control changes it, so that
+    // the account changed is the one the address belongs to as it is saved. Saved through the
+    // store as every change to an account is, so that the read models are told of it. Recorded as
+    // given or taken away by an account minted for it, which no account is, as the TypeScript
+    // control records it, since the control is not an administrator of the site's.
+    async fn change_role(
+        &self,
+        address: &EmailAddress,
+        role: Role,
+        change: RoleChange,
+        at: ReadOnlyDate,
+    ) -> Result<(), Failure> {
+        self.unit_of_work
+            .in_transaction(|| async {
+                let no_account = || -> Failure {
+                    Box::new(Refused::new(
+                        "TestControl.NoAccount",
+                        format!("No account for {address}."),
+                    ))
+                };
+                let id = self
+                    .by_address
+                    .find(address)
+                    .await?
+                    .ok_or_else(no_account)?;
+                let mut account = self.accounts.load(&id).await?.ok_or_else(no_account)?;
+                let by = AccountId::mint();
+                let changed = match change {
+                    RoleChange::Given => account.add_role(role, &by, at),
+                    RoleChange::TakenAway => account.remove_role(role, &by, at),
+                };
+                // The account's own code is said in the message too, since the control answers a
+                // refusal with its message alone, and the code is what says why.
+                changed.map_err(|refusal| -> Failure {
+                    let code = refusal.code();
+                    Box::new(Refused::new(
+                        code,
+                        format!(
+                            "The account for {address} refused the change of its role: {code}."
+                        ),
+                    ))
+                })?;
+                self.accounts.save(&mut account).await
+            })
+            .await
     }
 }
 

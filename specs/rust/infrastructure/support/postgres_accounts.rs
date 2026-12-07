@@ -171,7 +171,9 @@ use croquetscores_application::operations::tournaments::change_player_world_rank
 use croquetscores_application::operations::tournaments::change_team_player_world_ranking_name::{
     ChangeTeamPlayerWorldRankingNameHandler, ChangeTeamPlayerWorldRankingNameValidator,
 };
+use croquetscores_application::operations::tournaments::competition_names_of_website::CompetitionNamesOfWebsiteHandler;
 use croquetscores_application::operations::tournaments::competition_of_tournament_for_apps::CompetitionOfTournamentForAppsHandler;
+use croquetscores_application::operations::tournaments::competition_page::CompetitionPageHandler;
 use croquetscores_application::operations::tournaments::competitions_of_tournament::CompetitionsOfTournamentHandler;
 use croquetscores_application::operations::tournaments::create_tournament::{
     CreateTournamentHandler, CreateTournamentValidator,
@@ -182,6 +184,7 @@ use croquetscores_application::operations::tournaments::edit_manager_note::{
     EditManagerNoteHandler, EditManagerNoteValidator,
 };
 use croquetscores_application::operations::tournaments::events_of_tournament::EventsOfTournamentHandler;
+use croquetscores_application::operations::tournaments::games_for_apps::GamesForAppsHandler;
 use croquetscores_application::operations::tournaments::games_of_tournament::GamesOfTournamentHandler;
 use croquetscores_application::operations::tournaments::manager_note_operations::{
     ManagerNoteHeading, ManagerNoteRead, TournamentManagerNotes,
@@ -230,6 +233,7 @@ use croquetscores_application::operations::tournaments::restore_tournament::Rest
 use croquetscores_application::operations::tournaments::scorers_of_tournament::ScorersOfTournamentHandler;
 use croquetscores_application::operations::tournaments::search::SearchHandler;
 use croquetscores_application::operations::tournaments::search_players_of_website::SearchPlayersOfWebsiteHandler;
+use croquetscores_application::operations::tournaments::standings_for_apps::StandingsForAppsHandler;
 use croquetscores_application::operations::tournaments::start_commentary::{
     StartCommentaryHandler, StartCommentaryValidator,
 };
@@ -248,6 +252,7 @@ use croquetscores_application::operations::tournaments::tournament_years::Tourna
 use croquetscores_application::operations::tournaments::tournament_years_of_account::TournamentYearsOfAccountHandler;
 use croquetscores_application::operations::tournaments::tournaments_archived::TournamentsArchivedHandler;
 use croquetscores_application::operations::tournaments::tournaments_at_addresses::TournamentsAtAddressesHandler;
+use croquetscores_application::operations::tournaments::tournaments_changed_year::TournamentsChangedYearHandler;
 use croquetscores_application::operations::tournaments::tournaments_for_apps::TournamentsForAppsHandler;
 use croquetscores_application::operations::tournaments::tournaments_in_days::TournamentsInDaysHandler;
 use croquetscores_application::operations::tournaments::tournaments_in_year::TournamentsInYearHandler;
@@ -305,6 +310,7 @@ use croquetscores_infrastructure::accounts_by_email_address::AccountsByEmailAddr
 use croquetscores_infrastructure::archived_tournaments::ArchivedTournaments;
 use croquetscores_infrastructure::argon2_password_hasher::Argon2PasswordHasher;
 use croquetscores_infrastructure::argon2id::Argon2id;
+use croquetscores_infrastructure::competition_standings::CompetitionStandings;
 use croquetscores_infrastructure::crypto_api_keys::CryptoApiKeys;
 use croquetscores_infrastructure::imported_password_hasher::{IMPORTED, ImportedPasswordHasher};
 use croquetscores_infrastructure::old_site_password_hasher::OldSitePasswordHasher;
@@ -316,6 +322,7 @@ use croquetscores_infrastructure::read_only_transaction_behaviour::ReadOnlyTrans
 use croquetscores_infrastructure::signed_links::SignedLinks;
 use croquetscores_infrastructure::tournament_pages::TournamentPages;
 use croquetscores_infrastructure::tournament_rankings::TournamentRankings;
+use croquetscores_infrastructure::tournament_year_changes::TournamentYearChanges;
 use croquetscores_infrastructure::tournaments_by_website::TournamentsByWebsite;
 use croquetscores_infrastructure::transaction_behaviour::TransactionBehaviour;
 use croquetscores_infrastructure::unit_of_work::UnitOfWork;
@@ -1768,6 +1775,14 @@ async fn the_applications_tournaments(world: &mut Accounts) {
         ))
         .expect("registered");
     mediator
+        .handle_query(CompetitionPageHandler::new(
+            Arc::clone(&with.tournaments),
+            Arc::clone(&with.addresses),
+            Arc::clone(&with.accounts),
+            Arc::clone(&games),
+        ))
+        .expect("registered");
+    mediator
         .handle_query(PlayersOfTournamentHandler::new(
             Arc::clone(&with.tournaments),
             Arc::clone(&with.accounts),
@@ -1884,6 +1899,26 @@ async fn the_applications_tournaments(world: &mut Accounts) {
             Arc::clone(&postgres.kept.competition_games) as _,
             Arc::clone(&headings) as _,
             Arc::clone(&listed) as _,
+        ))
+        .expect("registered");
+    mediator
+        .handle_query(StandingsForAppsHandler::new(
+            Arc::clone(&postgres.kept.tournament_contents) as _,
+            Arc::new(TournamentPages::new(Arc::clone(
+                &postgres.kept.unit_of_work,
+            ))),
+            Arc::new(CompetitionStandings::new(Arc::clone(
+                &postgres.kept.unit_of_work,
+            ))),
+        ))
+        .expect("registered");
+    mediator
+        .handle_query(GamesForAppsHandler::new(
+            Arc::clone(&postgres.kept.tournament_contents) as _,
+            Arc::new(TournamentPages::new(Arc::clone(
+                &postgres.kept.unit_of_work,
+            ))),
+            Arc::clone(&postgres.kept.competition_games) as _,
         ))
         .expect("registered");
     mediator
@@ -2163,6 +2198,11 @@ async fn the_applications_tournaments(world: &mut Accounts) {
         ))
         .expect("registered");
     mediator
+        .handle_query(CompetitionNamesOfWebsiteHandler::new(Arc::clone(
+            &postgres.kept.search_by_website,
+        ) as _))
+        .expect("registered");
+    mediator
         .handle_query(UpcomingTournamentsHandler::new(Arc::new(
             TournamentsByWebsite::new(Arc::clone(&postgres.kept.unit_of_work)),
         )))
@@ -2180,6 +2220,11 @@ async fn the_applications_tournaments(world: &mut Accounts) {
     mediator
         .handle_query(TournamentsArchivedHandler::new(Arc::new(
             ArchivedTournaments::new(Arc::clone(&postgres.kept.unit_of_work)),
+        )))
+        .expect("registered");
+    mediator
+        .handle_query(TournamentsChangedYearHandler::new(Arc::new(
+            TournamentYearChanges::new(Arc::clone(&postgres.kept.unit_of_work)),
         )))
         .expect("registered");
     mediator

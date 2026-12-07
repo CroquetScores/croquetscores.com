@@ -47,6 +47,12 @@ const ACCOUNTS: &str = "/__test/accounts";
 // The control's address for whether an account is there.
 const ACCOUNTS_COUNTED: &str = "/__test/accounts/count";
 
+// The control's address for what an account is called, and whether it is confirmed.
+const ACCOUNTS_NAMED: &str = "/__test/accounts/name";
+
+// The control's address for giving an account a role, and taking one away.
+const ACCOUNTS_ROLE: &str = "/__test/accounts/role";
+
 // An address the site has nothing at, to hold what the control's refusal is like to.
 const NOT_THERE: &str = "/there-is-no-page-here";
 
@@ -275,12 +281,34 @@ async fn the_failures_to_sign_in_are_counted(world: &mut TestControlSite, addres
     world.asked = Some(path);
 }
 
-// Asserted here, as the TypeScript step asserts it, since what a scenario says of the account is
-// said of one that is there, and one the control refused to make would leave it saying nothing.
 #[given(expr = "an account for {string} made through the control")]
 async fn an_account_made_through_the_control(world: &mut TestControlSite, address: String) {
+    made_through_the_control(world, json!({ "emailAddress": address })).await;
+}
+
+#[given(expr = "an account for {string} called {string} made through the control")]
+async fn an_account_called_made_through_the_control(
+    world: &mut TestControlSite,
+    address: String,
+    name: String,
+) {
+    made_through_the_control(world, json!({ "emailAddress": address, "name": name })).await;
+}
+
+#[given(expr = "an unconfirmed account for {string} made through the control")]
+async fn an_unconfirmed_account_made_through_the_control(
+    world: &mut TestControlSite,
+    address: String,
+) {
+    let body = json!({ "emailAddress": address, "confirmed": false });
+    made_through_the_control(world, body).await;
+}
+
+// An account the control is asked to make as `body` says. Asserted here, as the TypeScript steps
+// assert it, since what a scenario says of the account is said of one that is there, and one the
+// control refused to make would leave it saying nothing.
+async fn made_through_the_control(world: &mut TestControlSite, body: Value) {
     let token = world.token();
-    let body = json!({ "emailAddress": address });
     let answer = world
         .send(Method::POST, ACCOUNTS, Some(&token), Some(body))
         .await;
@@ -315,6 +343,75 @@ fn one_account_is_counted(world: &mut TestControlSite) {
 fn no_account_is_counted(world: &mut TestControlSite) {
     let said = counted(world);
     assert_eq!(said["count"].as_i64(), Some(0), "{said}");
+}
+
+#[when(expr = "the name of the account for {string} is asked for")]
+async fn the_name_of_the_account_is_asked_for(world: &mut TestControlSite, address: String) {
+    let token = world.token.clone();
+    let path = with_the_address(ACCOUNTS_NAMED, &address);
+    world.answer = Some(world.ask(Method::GET, &path, token.as_deref()).await);
+    world.asked = Some(path);
+}
+
+// Asserted here, as the TypeScript steps assert it, since a role taken away from an account that
+// was never given it would be taken away from nothing, and the scenario would say nothing.
+#[when(expr = "the role {string} is given to {string} through the control")]
+async fn the_role_is_given_through_the_control(
+    world: &mut TestControlSite,
+    role: String,
+    address: String,
+) {
+    let body = json!({ "emailAddress": address, "role": role });
+    let answer = with_a_role(world, body).await;
+    assert_eq!(answer.status, StatusCode::OK, "{answer:?}");
+    world.answer = Some(answer);
+}
+
+// Not asserted, as the TypeScript steps do not assert it, since it is what the scenario's `Then`
+// is about.
+#[when(expr = "the role {string} is taken away from {string} through the control")]
+async fn the_role_is_taken_away_through_the_control(
+    world: &mut TestControlSite,
+    role: String,
+    address: String,
+) {
+    let body = json!({ "emailAddress": address, "role": role, "taken": true });
+    world.answer = Some(with_a_role(world, body).await);
+}
+
+// The control asked to give a role, or take one away, as `body` says, with the site's token.
+async fn with_a_role(world: &mut TestControlSite, body: Value) -> Answer {
+    let token = world.token();
+    world.asked = Some(ACCOUNTS_ROLE.to_owned());
+    world
+        .send(Method::POST, ACCOUNTS_ROLE, Some(&token), Some(body))
+        .await
+}
+
+// What the control told of an account. Its status is asserted, where the TypeScript steps read the
+// body alone, so that an account the control did not find fails as that and not as a field missing.
+fn told(world: &TestControlSite) -> Value {
+    let answer = world.answer();
+    assert_eq!(answer.status, StatusCode::OK, "{answer:?}");
+    serde_json::from_slice(&answer.body).expect("the answer tells of an account")
+}
+
+#[then(expr = "the name told is {string}")]
+fn the_name_told_is(world: &mut TestControlSite, name: String) {
+    let said = told(world);
+    assert_eq!(said["name"].as_str(), Some(name.as_str()), "{said}");
+}
+
+#[then("the account is told to be confirmed")]
+fn the_account_is_told_to_be_confirmed(world: &mut TestControlSite) {
+    let said = told(world);
+    assert_eq!(said["confirmed"].as_bool(), Some(true), "{said}");
+}
+
+#[then("the account is told not to be confirmed")]
+fn the_account_is_told_not_to_be_confirmed(world: &mut TestControlSite) {
+    let said = told(world);
+    assert_eq!(said["confirmed"].as_bool(), Some(false), "{said}");
 }
 
 // `path` asking about `address`, written into the query as a form's field is.

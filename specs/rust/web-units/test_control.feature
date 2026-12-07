@@ -103,10 +103,28 @@ Feature: A site over a database the specs made can be controlled by a token
       When the accounts for "not an address" are counted
       Then no account is counted
 
-  # Rules 12 and 13 of the TypeScript feature come here, in its order, and are
-  # not yet in Rust:
-  # - "A site with the control can be asked what an account is called": nothing
-  #   Rust lacks, and only its turn, since one Rule is converted at a time.
+  Rule: A site with the control can be asked what an account is called
+
+    Scenario: An account is called what it was made called
+      Given a site given the token "open sesame"
+      And an account for "someone@example.com" called "Sam Someone" made through the control
+      When the name of the account for "someone@example.com" is asked for
+      Then the name told is "Sam Someone"
+
+    Scenario: An account is confirmed once its address is
+      Given a site given the token "open sesame"
+      And an account for "someone@example.com" called "Sam Someone" made through the control
+      When the name of the account for "someone@example.com" is asked for
+      Then the account is told to be confirmed
+
+    Scenario: An account whose address is not confirmed is told so
+      Given a site given the token "open sesame"
+      And an unconfirmed account for "someone@example.com" made through the control
+      When the name of the account for "someone@example.com" is asked for
+      Then the account is told not to be confirmed
+
+  # Rule 13 of the TypeScript feature comes here, in its order, and is not yet in
+  # Rust:
   # - "A site with the control can be given an account brought over from the old
   #   site": the old site's salt for its passwords, which the Rust site's settings
   #   do not read.
@@ -123,4 +141,20 @@ Feature: A site over a database the specs made can be controlled by a token
       Given a site given no token
       When the failures to sign in as "someone@example.com" are counted
       Then the site answers that there is no such page
+
+  # Rules 15 and 16 of the TypeScript feature come here, in its order, and are not
+  # yet in Rust, since what each stands on is not:
+  # - "A site with the control can be asked whose session a cookie is": a store of
+  #   the sessions the site gives, which Rust has the trait of and no store for.
+  # - "A site with the control can be asked whether the sessions it keeps hold a
+  #   cookie": the same store of sessions.
+
+  Rule: A site with the control can be given and have taken away a role
+
+    Scenario: A role can be given and taken away
+      Given a site given the token "open sesame"
+      And an account for "someone@example.com" made through the control
+      When the role "administrator" is given to "someone@example.com" through the control
+      And the role "administrator" is taken away from "someone@example.com" through the control
+      Then the site answers that it is fine
 

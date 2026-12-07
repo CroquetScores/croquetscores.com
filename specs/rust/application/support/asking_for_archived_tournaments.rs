@@ -2,13 +2,12 @@
 // features about accounts and tournaments: askings sent through the mediator the application's
 // tournaments are stood up in, with nobody signed in, and the tournaments the page answered, found
 // by the names the scenario gave them. What the page says besides its tournaments is said in the
-// words of a year's tournaments for an app (support/listing_tournaments_for_apps.rs), which read
-// the page of a year's, so what this page says of itself is put there as well. Included by the
-// steps of asking for the archived tournaments.
+// steps of a year's tournaments for an app (support/listing_tournaments_for_apps.rs), since the two
+// are answered in the same terms, and the size of a page asked for here is kept where those keep
+// theirs. Included by the steps of asking for the archived tournaments.
 use croquetscores_application::operations::tournaments::tournaments_archived::{
     TournamentArchived, TournamentsArchived,
 };
-use croquetscores_application::operations::tournaments::tournaments_for_apps::TournamentsForAppsPage;
 use cucumber::{given, then, when};
 
 use crate::accounts::{Accounts, moment};
@@ -26,25 +25,19 @@ impl Accounts {
                 page_size: self.tournaments.page_size_asked.unwrap_or(100.0),
             })
             .await;
-        let answered = self.answered_or_refused(outcome);
-        // The page of a year's holds no tournaments here: those on this page are only ever read
-        // from `archived_answered`.
-        self.tournaments.page_for_apps = answered.as_ref().map(|page| TournamentsForAppsPage {
-            tournaments: Vec::new(),
-            total: page.total,
-            page: page.page,
-            page_size: page.page_size,
-            next: page.next,
-            changed_at: page.changed_at,
-        });
-        self.tournaments.archived_answered = answered.map(|page| page.tournaments);
+        self.tournaments.page_archived = self.answered_or_refused(outcome);
+        self.tournaments.page_for_apps = None;
+        self.tournaments.page_changed_year = None;
+        self.tournaments.listed_of_website = None;
     }
 
     fn the_archived_answered(&self) -> &[TournamentArchived] {
-        self.tournaments
-            .archived_answered
-            .as_deref()
+        &self
+            .tournaments
+            .page_archived
+            .as_ref()
             .unwrap_or_else(|| panic!("Nothing was answered: {:?}", self.failure))
+            .tournaments
     }
 
     fn the_archived_called(&self, name: &str) -> Vec<&TournamentArchived> {

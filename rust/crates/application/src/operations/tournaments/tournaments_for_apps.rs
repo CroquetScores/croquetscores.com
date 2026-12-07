@@ -1,6 +1,7 @@
 //! A year's tournaments for an app, a page at a time, each with when it last changed
-//! (`tournaments_for_apps.feature`). The archived and the changed years are answered in the same
-//! terms, so the page and what it holds are public for them to answer with.
+//! (`tournaments_for_apps.feature`). The tournaments that changed year and the archived are
+//! answered in the same terms, so the page and what it holds are public for them to answer with,
+//! and the page is cut here for the year's and the changed years'.
 
 use std::sync::Arc;
 
@@ -48,11 +49,13 @@ pub struct TournamentsForApps {
     pub page_size: f64,
 }
 
-/// One page of a year's tournaments, and what an app needs to ask for the next.
+/// One page of a year's tournaments, and what an app needs to ask for the next. The changed years
+/// are answered in the same terms, with what is said of each tournament there in place of
+/// `TournamentChanged`.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct TournamentsForAppsPage {
+pub struct TournamentsForAppsPage<T = TournamentChanged> {
     /// The tournaments on the page.
-    pub tournaments: Vec<TournamentChanged>,
+    pub tournaments: Vec<T>,
     /// How many there are in all, on every page.
     pub total: usize,
     /// The page it is.
@@ -88,7 +91,6 @@ pub(crate) fn refused(code: &'static str, message: &str) -> Failure {
     Box::new(Refused::new(code, message))
 }
 
-// Shared with the archived tournaments, which an app reads in the same terms.
 pub(crate) fn is_whole(number: f64) -> bool {
     number.is_finite() && number.fract() == 0.0 && number.abs() <= LARGEST_WHOLE
 }
@@ -176,21 +178,37 @@ impl QueryHandler for TournamentsForAppsHandler {
                 .filter(|each| each.changed_at > since)
                 .collect(),
         };
-        let page = query.page as usize;
-        let page_size = (query.page_size as usize).min(MOST_IN_A_PAGE);
-        // Saturating, since a page far past the last is still a page of none and not a failure.
-        let first = (page - 1).saturating_mul(page_size);
         let changed_at = matching.iter().map(|each| each.changed_at).max();
-        let total = matching.len();
-        let next = (first.saturating_add(page_size) < total).then_some(page + 1);
-        let tournaments = matching.into_iter().skip(first).take(page_size).collect();
-        Ok(TournamentsForAppsPage {
-            tournaments,
-            total,
-            page,
-            page_size,
-            next,
+        Ok(page_of(
+            matching,
+            query.page as usize,
+            query.page_size as usize,
             changed_at,
-        })
+        ))
+    }
+}
+
+/// Page `page` of `all`, in pages of `page_size` held to `MOST_IN_A_PAGE`, saying `changed_at` as
+/// when the list last changed. `page` is counted from 1, and it and `page_size` have been checked
+/// to be at least 1.
+pub(crate) fn page_of<T>(
+    all: Vec<T>,
+    page: usize,
+    page_size: usize,
+    changed_at: Option<ReadOnlyDate>,
+) -> TournamentsForAppsPage<T> {
+    let page_size = page_size.min(MOST_IN_A_PAGE);
+    // Saturating, since a page far past the last is still a page of none and not a failure.
+    let first = (page - 1).saturating_mul(page_size);
+    let total = all.len();
+    let next = (first.saturating_add(page_size) < total).then_some(page + 1);
+    let tournaments = all.into_iter().skip(first).take(page_size).collect();
+    TournamentsForAppsPage {
+        tournaments,
+        total,
+        page,
+        page_size,
+        next,
+        changed_at,
     }
 }

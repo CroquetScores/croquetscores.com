@@ -1,8 +1,10 @@
 // The steps of what the public pages of a tournament are told of it, over the world of the
 // tournaments the read models hold, in support/held_tournaments.rs: the tournament as every page
-// shows it, the teams its pages name, its competitions in use, and a competition and its players
-// as its own page asks for them, each asked as a page asks it.
+// shows it, the teams its pages name, the names of its players as a standing names them, its
+// competitions in use, and a competition and its players as its own page asks for them, each asked
+// as a page asks it.
 // Included by the steps of the feature about what the pages show.
+use std::collections::HashMap;
 use std::sync::Arc;
 
 use croquetscores_application::operations::tournaments::tournament_pages::{
@@ -279,6 +281,52 @@ fn the_pages_have_no_players(world: &mut HeldTournaments) {
     assert_eq!(world.people_read().players, Vec::new());
 }
 
+// The names of its players ----------------------------------------------------------------------
+
+#[when(expr = "the names of the players of {string} are read back")]
+async fn names_read_back(world: &mut HeldTournaments, name: String) {
+    let id = world.the_id_of(&name);
+    let standing = world.standing().await;
+    let pages = Arc::clone(&standing.pages);
+    let names = standing
+        .unit_of_work
+        .in_transaction(|| async { pages.names_of_players(&id).await })
+        .await
+        .expect("read back");
+    world.of_pages.names = Some(names);
+}
+
+impl HeldTournaments {
+    fn names_read(&self) -> &HashMap<String, String> {
+        self.of_pages
+            .names
+            .as_ref()
+            .expect("No names of players were asked for.")
+    }
+
+    // The id of the player the scenario made as `name` in `tournament`, as it is written.
+    fn player_made(&self, name: &str, tournament: &str) -> String {
+        self.games
+            .players
+            .iter()
+            .find(|(key, _)| *key == format!("{name} of {tournament}"))
+            .map(|(_, id)| id.value().to_owned())
+            .unwrap_or_else(|| panic!("No player called {name} was made in {tournament}."))
+    }
+}
+
+#[then(expr = "the name of the player {string} of {string} is {string}")]
+fn name_of_player(world: &mut HeldTournaments, player: String, tournament: String, name: String) {
+    let id = world.player_made(&player, &tournament);
+    assert_eq!(world.names_read().get(&id), Some(&name));
+}
+
+#[then(expr = "the player {string} of {string} is not named")]
+fn player_not_named(world: &mut HeldTournaments, player: String, tournament: String) {
+    let id = world.player_made(&player, &tournament);
+    assert_eq!(world.names_read().get(&id), None);
+}
+
 // Its competitions in use ---------------------------------------------------------------------------
 
 #[when(expr = "the competitions in use of {string} are read back")]
@@ -550,13 +598,7 @@ async fn player_made_with_handicap(
 // scenario's can make.
 #[given(expr = "the slug of the player {string} of {string} is no longer kept")]
 async fn player_slug_not_kept(world: &mut HeldTournaments, name: String, tournament: String) {
-    let id = world
-        .games
-        .players
-        .iter()
-        .find(|(key, _)| *key == format!("{name} of {tournament}"))
-        .map(|(_, id)| id.value().to_owned())
-        .unwrap_or_else(|| panic!("No player called {name} was made in {tournament}."));
+    let id = world.player_made(&name, &tournament);
     let standing = world.standing().await;
     sqlx::query("update tournament_players set slug = null where player_id = $1")
         .bind(id)

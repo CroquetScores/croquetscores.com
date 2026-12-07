@@ -3,8 +3,11 @@
 // tournaments are stood up in, with nobody signed in, narrowed to the sport of the filter the
 // scenario chose, since that is the one thing of it an app can narrow by, and what the page answered
 // besides its tournaments. The tournaments on the page are said in the words every list of a
-// website's tournaments shares (support/listing_tournaments_of_website.rs). Included by the steps of
-// asking for a year's tournaments for an app.
+// website's tournaments shares (support/listing_tournaments_of_website.rs). The tournaments that
+// changed year are asked in the same terms, so what the scenario says of the moment and the size of
+// a page is said here for both (support/listing_tournaments_changed_year.rs). What a page says
+// besides its tournaments is said here for those and for the archived as well
+// (support/asking_for_archived_tournaments.rs). Included by the steps of asking for any of them.
 use croquetscores_application::operations::tournaments::tournaments_for_apps::{
     TournamentsForApps, TournamentsForAppsPage,
 };
@@ -36,17 +39,40 @@ impl Accounts {
                 .collect()
         });
         self.tournaments.page_for_apps = answered;
+        self.tournaments.page_changed_year = None;
+        self.tournaments.page_archived = None;
     }
 
-    fn the_page_for_apps(&self) -> &TournamentsForAppsPage {
+    fn the_year_for_apps(&self) -> &TournamentsForAppsPage {
         self.tournaments
             .page_for_apps
             .as_ref()
             .unwrap_or_else(|| panic!("Nothing was answered: {:?}", self.failure))
     }
 
+    // What the last page answered says besides its tournaments, of whichever list was asked for.
+    fn the_page_for_apps(&self) -> TournamentsForAppsPage<()> {
+        fn said<T>(page: &TournamentsForAppsPage<T>) -> TournamentsForAppsPage<()> {
+            TournamentsForAppsPage {
+                tournaments: vec![(); page.tournaments.len()],
+                total: page.total,
+                page: page.page,
+                page_size: page.page_size,
+                next: page.next,
+                changed_at: page.changed_at,
+            }
+        }
+        if let Some(page) = &self.tournaments.page_changed_year {
+            return said(page);
+        }
+        if let Some(page) = &self.tournaments.page_archived {
+            return said(page);
+        }
+        said(self.the_year_for_apps())
+    }
+
     fn the_tournament_for_apps(&self, name: &str) -> &TournamentChanged {
-        let page = self.the_page_for_apps();
+        let page = self.the_year_for_apps();
         page.tournaments
             .iter()
             .find(|changed| changed.tournament.name == name)

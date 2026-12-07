@@ -1,6 +1,8 @@
 //! The archived tournaments of a website for an app, a page at a time, each with when it was
 //! archived (`tournaments_archived.feature`). Answered in the terms of a year's tournaments for an
-//! app (`tournaments_for_apps.rs`), so that an app reads both the same way.
+//! app (`tournaments_for_apps.rs`), so that an app reads both the same way, with when the latest
+//! was archived as when the list last changed. The page is cut by the read model and not by
+//! `page_of`, since a website can have many tournaments archived and anybody may ask.
 
 use std::sync::Arc;
 
@@ -9,7 +11,9 @@ use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::tournaments::value_objects::website::{Website, WebsiteError};
 
 use crate::failure::Failure;
-use crate::operations::tournaments::tournaments_for_apps::{MOST_IN_A_PAGE, is_whole, refused};
+use crate::operations::tournaments::tournaments_for_apps::{
+    MOST_IN_A_PAGE, TournamentsForAppsPage, is_whole, refused,
+};
 use crate::query::Query;
 use crate::query_handler::QueryHandler;
 
@@ -70,27 +74,8 @@ pub trait ArchivedTournaments: Send + Sync + 'static {
     ) -> Result<ArchivedTournamentsAnswered, Failure>;
 }
 
-/// One page of the archived tournaments, and what an app needs to ask for the next.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct TournamentsArchivedPage {
-    /// The tournaments on the page.
-    pub tournaments: Vec<TournamentArchived>,
-    /// How many there are in all, on every page.
-    pub total: usize,
-    /// The page it is.
-    pub page: usize,
-    /// What the page was held to: no more than was asked for, and no more than
-    /// `MOST_IN_A_PAGE`.
-    pub page_size: usize,
-    /// The page after this one, or nothing where this is the last.
-    pub next: Option<usize>,
-    /// When the latest of all of them was archived, on every page, so that every page says the
-    /// same of whether the list has changed. Nothing where there are none.
-    pub changed_at: Option<ReadOnlyDate>,
-}
-
 impl Query for TournamentsArchived {
-    type Answer = TournamentsArchivedPage;
+    type Answer = TournamentsForAppsPage<TournamentArchived>;
 }
 
 /// What asking for the archived tournaments is done by.
@@ -147,7 +132,7 @@ impl QueryHandler for TournamentsArchivedHandler {
     async fn handle(
         &self,
         query: &TournamentsArchived,
-    ) -> Result<TournamentsArchivedPage, Failure> {
+    ) -> Result<TournamentsForAppsPage<TournamentArchived>, Failure> {
         checked(query)?;
         let website = Website::from(&query.website).map_err(WebsiteError::code)?;
         let page = query.page as usize;
@@ -159,7 +144,7 @@ impl QueryHandler for TournamentsArchivedHandler {
             .archived_since(website, query.archived_since, first, page_size)
             .await?;
         let next = (first.saturating_add(page_size) < answered.total).then_some(page + 1);
-        Ok(TournamentsArchivedPage {
+        Ok(TournamentsForAppsPage {
             tournaments: answered.tournaments,
             total: answered.total,
             page,

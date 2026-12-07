@@ -17,8 +17,9 @@
 //!
 //! What the control can do comes with the rule of its feature that says it. So far it can be asked
 //! the time the site believes it is, have that time set, be made to forget what the site kept, be
-//! told of sign ins that failed and asked how many there were, and be asked whether an account is
-//! there, with the making of an account that asking stands on.
+//! told of sign ins that failed and asked how many there were, be asked whether an account is
+//! there and what it is called, with the making of an account that asking stands on, and give an
+//! account a role and take one away.
 
 use std::convert::Infallible;
 use std::sync::{Arc, Mutex};
@@ -39,6 +40,7 @@ use croquetscores_application::operations::accounts::confirm_email_address::Conf
 use croquetscores_application::operations::accounts::register_account::RegisterAccount;
 use croquetscores_domain::accounts::account::AccountId;
 use croquetscores_domain::accounts::value_objects::email_address::EmailAddress;
+use croquetscores_domain::accounts::value_objects::role::Role;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::refused::Refused;
 use croquetscores_domain::validation::Code;
@@ -184,8 +186,9 @@ impl TestControl {
         }
     }
 
-    /// The control, able from now on to make an account and to say whether one is there, finding
-    /// what it needs to by `accounts`. An account is made by the commands the site makes one with,
+    /// The control, able from now on to make an account, to say whether one is there and what it
+    /// is called, and to give one a role and take it away, finding and changing what it needs to
+    /// by `accounts`. An account is made by the commands the site makes one with,
     /// sent to the mediator the control is laid over the site with ([`register_test_control`]),
     /// which the composition root registers their handlers with (server.rs).
     pub fn find_accounts_with(&mut self, accounts: Arc<dyn AccountsToControl>) {
@@ -228,7 +231,8 @@ impl TestControl {
         let routes = match &self.accounts {
             Some(accounts) => {
                 let (making, made_by) = (Arc::clone(accounts), Arc::clone(mediator));
-                let counting = Arc::clone(accounts);
+                let (counting, naming) = (Arc::clone(accounts), Arc::clone(accounts));
+                let giving = Arc::clone(accounts);
                 routes
                     .route(
                         &format!("{PREFIX}/accounts"),
@@ -239,6 +243,14 @@ impl TestControl {
                     .route(
                         &format!("{PREFIX}/accounts/count"),
                         get(move |request: Request| count_accounts(Arc::clone(&counting), request)),
+                    )
+                    .route(
+                        &format!("{PREFIX}/accounts/name"),
+                        get(move |request: Request| name_an_account(Arc::clone(&naming), request)),
+                    )
+                    .route(
+                        &format!("{PREFIX}/accounts/role"),
+                        post(move |request: Request| change_a_role(Arc::clone(&giving), request)),
                     )
             }
             None => routes,
@@ -453,6 +465,45 @@ pub trait AccountsToControl: Send + Sync + 'static {
     ///
     /// The failure of whatever keeps the emails.
     async fn newest_link_to(&self, address: &EmailAddress) -> Result<Option<String>, Failure>;
+
+    /// The account `address` belongs to, as the site keeps it, where it has one.
+    ///
+    /// # Errors
+    ///
+    /// The failure of whatever keeps the accounts.
+    async fn kept_at(&self, address: &EmailAddress) -> Result<Option<AccountAsKept>, Failure>;
+
+    /// Gives the account `address` belongs to `role`, or takes it away, as `change` says, at `at`.
+    ///
+    /// # Errors
+    ///
+    /// A refusal where the address has no account, or the account refuses the change, as one
+    /// that is forgotten, or not yet confirmed, refuses a role; and the failure of whatever keeps
+    /// the accounts.
+    async fn change_role(
+        &self,
+        address: &EmailAddress,
+        role: Role,
+        change: RoleChange,
+        at: ReadOnlyDate,
+    ) -> Result<(), Failure>;
+}
+
+/// Whether a role is given to an account or taken away from it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RoleChange {
+    Given,
+    TakenAway,
+}
+
+/// What the test control tells of an account, as its events make it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AccountAsKept {
+    pub id: AccountId,
+    /// What the account is called, or nothing until it is confirmed.
+    pub name: Option<String>,
+    /// Whether its email address has been shown to be somebody's.
+    pub confirmed: bool,
 }
 
 /// What a site with the test control asks whether a password has been breached: nothing is, as the
@@ -480,17 +531,19 @@ const LANGUAGE: &str = "en";
 const WEBSITE: &str = "croquetscores.com";
 
 // An account, made as the site makes one: registered, and confirmed by the link the registering
-// queued for it, with a name and a password, as `{"emailAddress": "…"}` says. Sent as the site's
-// own pages send the commands, to its mediator, so that the account is one the site could have: its
-// events kept through the store, and what is personal in them sealed with the account's own key.
+// queued for it, with a name and a password, as `{"emailAddress": "…"}` says. It is called what
+// `"name"` says, where that is written and not blank, and is left unconfirmed where `"confirmed"`
+// is `false`, as the TypeScript control reads both. Sent as the site's own pages send the commands,
+// to its mediator, so that the account is one the site could have: its events kept through the
+// store, and what is personal in them sealed with the account's own key.
 //
-// What else the TypeScript control's body can say of an account (its name, its password, that it is
-// not to be confirmed, that it has no password or came from the old site, the roles it holds) comes
-// with the rules that say it. An account the site refuses to make is refused with the reason, as the
-// TypeScript control refuses it, since a scenario that asked for one wrongly is told why. A fault of
-// the site's, such as its database out of reach, is answered as one, where the TypeScript control
-// answers it as a refusal too, so that it is not read as the scenario's mistake, as the counting of
-// accounts answers a fault.
+// What else the TypeScript control's body can say of an account (its password, that it has no
+// password or came from the old site, the roles it holds) comes with the rules that say it. An
+// account the site refuses to make is refused with the reason, as the TypeScript control refuses
+// it, since a scenario that asked for one wrongly is told why. A fault of the site's, such as its
+// database out of reach, is answered as one, where the TypeScript control answers it as a refusal
+// too, so that it is not read as the scenario's mistake, as the counting of accounts answers a
+// fault.
 async fn make_an_account(
     mediator: Arc<Mediator>,
     accounts: Arc<dyn AccountsToControl>,
@@ -502,22 +555,36 @@ async fn make_an_account(
         .and_then(Value::as_str)
         .filter(|address| !address.trim().is_empty());
     let Some(address) = address else {
-        return not_made("An email address is needed.");
+        return wrong_request("An email address is needed.");
     };
-    match make(&mediator, accounts.as_ref(), address).await {
+    let to_make = AccountToMake {
+        address,
+        name: said
+            .get("name")
+            .and_then(Value::as_str)
+            .filter(|name| !name.trim().is_empty())
+            .unwrap_or(CALLED),
+        confirmed: said.get("confirmed").and_then(Value::as_bool) != Some(false),
+    };
+    match make(&mediator, accounts.as_ref(), &to_make).await {
         Ok(()) => StatusCode::CREATED.into_response(),
-        Err(failure) => match failure.downcast_ref::<Refused>() {
-            Some(refusal) => not_made(&refusal.to_string()),
-            None => Failed(failure).into_response(),
-        },
+        Err(failure) => not_carried_out(failure),
     }
+}
+
+// What an account a scenario says is there is made as, of what the rules converted so far say.
+struct AccountToMake<'a> {
+    address: &'a str,
+    name: &'a str,
+    confirmed: bool,
 }
 
 async fn make(
     mediator: &Mediator,
     accounts: &dyn AccountsToControl,
-    address: &str,
+    to_make: &AccountToMake<'_>,
 ) -> Result<(), Failure> {
+    let address = to_make.address;
     mediator
         .send(RegisterAccount::new(
             &request_id(),
@@ -527,6 +594,9 @@ async fn make(
             Some(by_the_machine()?),
         )?)
         .await?;
+    if !to_make.confirmed {
+        return Ok(());
+    }
     let link = accounts
         .newest_link_to(&EmailAddress::from(address)?)
         .await?
@@ -540,7 +610,7 @@ async fn make(
         .send(ConfirmEmailAddress::new(
             &request_id(),
             &link,
-            CALLED,
+            to_make.name,
             PASSWORD,
             PASSWORD,
             Some(by_the_machine()?),
@@ -562,8 +632,19 @@ fn by_the_machine() -> Result<ReadOnlyDate, Failure> {
     )?)
 }
 
-// An account the control could not make, answered as the request being wrong, with the reason.
-fn not_made(reason: &str) -> Response {
+// A call the control could not carry out for a refusal, answered as the request being wrong, with
+// the reason, as the TypeScript control answers it, since a scenario that asked wrongly is told
+// why. A fault of the site's, such as its database out of reach, is answered as one, where the
+// TypeScript control answers it as a refusal too, so that it is not read as the scenario's mistake.
+fn not_carried_out(failure: Failure) -> Response {
+    match failure.downcast_ref::<Refused>() {
+        Some(refusal) => wrong_request(refusal.message()),
+        None => Failed(failure).into_response(),
+    }
+}
+
+// A call the control could not carry out, answered as the request being wrong, with the reason.
+fn wrong_request(reason: &str) -> Response {
     (
         StatusCode::BAD_REQUEST,
         [(CONTENT_TYPE, "application/json; charset=utf-8")],
@@ -589,6 +670,78 @@ async fn count_accounts(accounts: Arc<dyn AccountsToControl>, request: Request) 
         )
             .into_response(),
         Err(failure) => Failed(failure).into_response(),
+    }
+}
+
+// What the account for the address `?emailAddress=…` names is called, and whether it is confirmed,
+// as `{"id": "…", "name": "…", "confirmed": true}`, with a name of `null` for an account not yet
+// confirmed, as the TypeScript control tells it. An address that breaks the rules for one is the
+// scenario's mistake, answered as the request being wrong, and one with no account is answered as
+// not found, with the reason, as the TypeScript control answers both. A failure to read the account
+// is a failure.
+async fn name_an_account(accounts: Arc<dyn AccountsToControl>, request: Request) -> Response {
+    let asked = address_asked(&request);
+    let address = match EmailAddress::from(&asked) {
+        Ok(address) => address,
+        Err(broken) => return not_an_address(broken.code().as_str()),
+    };
+    match accounts.kept_at(&address).await {
+        Ok(Some(account)) => (
+            [(CONTENT_TYPE, "application/json; charset=utf-8")],
+            serde_json::json!({
+                "id": account.id.value(),
+                "name": account.name,
+                "confirmed": account.confirmed,
+            })
+            .to_string(),
+        )
+            .into_response(),
+        Ok(None) => (
+            StatusCode::NOT_FOUND,
+            [(CONTENT_TYPE, "application/json; charset=utf-8")],
+            serde_json::json!({ "message": format!("No account for {asked}.") }).to_string(),
+        )
+            .into_response(),
+        Err(failure) => Failed(failure).into_response(),
+    }
+}
+
+// Gives the account for `{"emailAddress": "…"}` the role `"role"` names, as a role is kept, or takes
+// it away where `"taken"` is `true`, as the TypeScript control reads both, and answers with nothing
+// once it is done. A name that is no role is refused before the address is read, as the TypeScript
+// control refuses it, and so is an address that breaks the rules for one, one with no account, and
+// an account that refuses the change, each with the reason.
+//
+// Through the account itself, as the TypeScript control does it, and not by the command an
+// administrator gives a role with, since that command is asked by an administrator and the control
+// has none to ask it: the change is recorded as made by an account minted for it, which no account
+// is. At the machine's time, as the TypeScript control records it, as an account is made.
+async fn change_a_role(accounts: Arc<dyn AccountsToControl>, request: Request) -> Response {
+    let said = body_of(request).await.unwrap_or(Value::Null);
+    let named = said.get("role").and_then(Value::as_str);
+    let Some(role) = named.and_then(Role::read) else {
+        return wrong_request(&format!("{} is no role.", named.unwrap_or("Nothing")));
+    };
+    let written = said
+        .get("emailAddress")
+        .and_then(Value::as_str)
+        .unwrap_or_default();
+    let address = match EmailAddress::from(written) {
+        Ok(address) => address,
+        Err(broken) => return wrong_request(broken.code().as_str()),
+    };
+    let change = if said.get("taken").and_then(Value::as_bool) == Some(true) {
+        RoleChange::TakenAway
+    } else {
+        RoleChange::Given
+    };
+    let changed = match by_the_machine() {
+        Ok(at) => accounts.change_role(&address, role, change, at).await,
+        Err(failure) => Err(failure),
+    };
+    match changed {
+        Ok(()) => StatusCode::OK.into_response(),
+        Err(failure) => not_carried_out(failure),
     }
 }
 

@@ -65,3 +65,45 @@ pub trait WorldRankingPlayerNames: Send + Sync + 'static {
     /// The store's own failure.
     async fn has(&self, sport: WorldRankingSport, name: &str) -> Result<bool, Failure>;
 }
+
+/// One game of a world ranking player, told from their side.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct KeptWorldRankingPlayerGame {
+    pub id: String,
+    pub tournament_id: String,
+    pub competition_id: String,
+    /// Nobody won a drawn game, whichever of the two was typed as the winner.
+    pub won: bool,
+    pub score: String,
+    pub opponent_score: String,
+    /// Empty where the opponent is not a world ranking player.
+    pub opponent_id: Option<String>,
+    /// As the rankings name the opponent where they know them, else as the tournament does.
+    pub opponent_name: String,
+    pub drawn: bool,
+    pub archived: bool,
+    pub withdrawn: bool,
+    /// Empty for a game kept before the moment it was added was.
+    pub added_at: Option<ReadOnlyDate>,
+    pub changed_at: ReadOnlyDate,
+}
+
+/// Where a world ranking player's games are read, for an app that lists them. Read from the read
+/// models and never from the events.
+#[async_trait]
+pub trait WorldRankingPlayerGamesKept: Send + Sync + 'static {
+    /// The games of the player of `sport` the site gave `player_id`, archived and withdrawn ones
+    /// too, in the order they were added in, and only those that changed after `changed_since`
+    /// where one is given. Only games of a tournament of that sport. Nothing where the site has no
+    /// such player, which is not the same as a player with no games.
+    ///
+    /// # Errors
+    ///
+    /// The store's own failure.
+    async fn changed_after(
+        &self,
+        sport: WorldRankingSport,
+        player_id: &str,
+        changed_since: Option<ReadOnlyDate>,
+    ) -> Result<Option<Vec<KeptWorldRankingPlayerGame>>, Failure>;
+}
