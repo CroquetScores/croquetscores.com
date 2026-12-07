@@ -156,7 +156,7 @@ static FOLDERS: AtomicU32 = AtomicU32::new(0);
 // Git run in `folder`, as the script's world runs it and as the scenario sets its folder up.
 fn run_git(folder: &Path, args: &[&str], input: Option<&str>) -> std::io::Result<GitEnded> {
     let mut child = Command::new("git")
-        .args(&["-c", "safe.bareRepository=all"])
+        .args(["-c", "safe.bareRepository=all"])
         .args(args)
         .current_dir(folder)
         .stdin(Stdio::piped())

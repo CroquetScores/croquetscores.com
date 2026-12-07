@@ -7,6 +7,11 @@ Feature: The specs of a layer name nothing of the layers outside it
   behind a step is for the infrastructure's steps to say, as the infrastructure
   supplies what the application asks for on the site itself.
 
+  A file of the infrastructure's steps may share its name with a module of
+  the application's crate or the domain's, as world_ranking_players does. A
+  name reached through either of those crates is theirs, not the
+  infrastructure's, and saying it is not naming the infrastructure.
+
   Some of the application's features are carried out against Postgres, because
   what is worth knowing about a store or a transaction is whether anything was
   kept. Those are run by a runner of the infrastructure's crate, which includes
@@ -98,6 +103,63 @@ Feature: The specs of a layer name nothing of the layers outside it
     Scenario: A file that uses the infrastructure's crate by a name a runner gives it is named
       Given a runner of the application's saying "extern crate croquetscores_infrastructure as infra;"
       And a file of the application's steps saying "use crate::infra::unit_of_work::UnitOfWork;"
+      When it is checked
+      Then it is named
+
+    Scenario: A file that uses a module of the application's crate named as a file of the infrastructure's steps is not named
+      Given a file of the application's steps saying "use croquetscores_application::database::Kept;"
+      When it is checked
+      Then it is not named
+
+    Scenario: A file that uses such a module among others of the application's crate is not named
+      Given a file of the application's steps saying "use croquetscores_application::{database::Kept, opaque::Opaque};"
+      When it is checked
+      Then it is not named
+
+    Scenario: A file that uses a module of the domain's crate named as a file of the infrastructure's steps is not named
+      Given a file of the application's steps saying "use croquetscores_domain::database::Kept;"
+      When it is checked
+      Then it is not named
+
+    Scenario: A file that uses such a module in a group within a group is not named
+      Given a file of the application's steps saying "use croquetscores_application::{operations::{opaque, database}};"
+      When it is checked
+      Then it is not named
+
+    Scenario: A file that brings in such a module and goes on by its own name is not named
+      Given a file of the application's steps holding
+        """
+        use croquetscores_application::database;
+        let kept = database::Kept::new();
+        """
+      When it is checked
+      Then it is not named
+
+    Scenario: A file that brings in such a module under a name of its own and goes on by it is not named
+      Given a file of the application's steps holding
+        """
+        use croquetscores_application::database as kept;
+        let found = kept::Kept::new();
+        """
+      When it is checked
+      Then it is not named
+
+    Scenario: A file that gives the application's crate a name of its own and reaches such a module by it is not named
+      Given a file of the application's steps holding
+        """
+        use croquetscores_application as application;
+        let found = application::database::Kept::new();
+        """
+      When it is checked
+      Then it is not named
+
+    Scenario: A file that uses a file of the infrastructure's steps through another crate is named
+      Given a file of the application's steps saying "use some_other_crate::database::Kept;"
+      When it is checked
+      Then it is named
+
+    Scenario: A file that uses a file of the infrastructure's steps from beside it in a group is named
+      Given a file of the application's steps saying "use super::{database::Kept};"
       When it is checked
       Then it is named
 
