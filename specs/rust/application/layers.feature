@@ -121,6 +121,48 @@ Feature: The specs of a layer name nothing of the layers outside it
       When it is checked
       Then it is not named
 
+    Scenario: A file that uses such a module in a group within a group is not named
+      Given a file of the application's steps saying "use croquetscores_application::{operations::{opaque, database}};"
+      When it is checked
+      Then it is not named
+
+    Scenario: A file that brings in such a module and goes on by its own name is not named
+      Given a file of the application's steps holding
+        """
+        use croquetscores_application::database;
+        let kept = database::Kept::new();
+        """
+      When it is checked
+      Then it is not named
+
+    Scenario: A file that brings in such a module under a name of its own and goes on by it is not named
+      Given a file of the application's steps holding
+        """
+        use croquetscores_application::database as kept;
+        let found = kept::Kept::new();
+        """
+      When it is checked
+      Then it is not named
+
+    Scenario: A file that gives the application's crate a name of its own and reaches such a module by it is not named
+      Given a file of the application's steps holding
+        """
+        use croquetscores_application as application;
+        let found = application::database::Kept::new();
+        """
+      When it is checked
+      Then it is not named
+
+    Scenario: A file that uses a file of the infrastructure's steps through another crate is named
+      Given a file of the application's steps saying "use some_other_crate::database::Kept;"
+      When it is checked
+      Then it is named
+
+    Scenario: A file that uses a file of the infrastructure's steps from beside it in a group is named
+      Given a file of the application's steps saying "use super::{database::Kept};"
+      When it is checked
+      Then it is named
+
     Scenario: A file that only says where the infrastructure's steps are is not named
       Given a file of the application's steps holding
         """
