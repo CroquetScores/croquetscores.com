@@ -133,6 +133,7 @@ import { ReadOnlyTransactionBehaviour } from "../../../src/infrastructure/databa
 import { TransactionBehaviour } from "../../../src/infrastructure/database/TransactionBehaviour.js";
 import { TournamentsByAddress } from "../../../src/infrastructure/read-models/TournamentsByAddress.js";
 import { TournamentsByWebsite } from "../../../src/infrastructure/read-models/TournamentsByWebsite.js";
+import { ArchivedTournaments } from "../../../src/infrastructure/read-models/ArchivedTournaments.js";
 import { TournamentYearChanges } from "../../../src/infrastructure/read-models/TournamentYearChanges.js";
 import { SearchByWebsite } from "../../../src/infrastructure/read-models/SearchByWebsite.js";
 import { SearchHandler } from "../../../src/application/operations/tournaments/SearchHandler.js";
@@ -150,6 +151,7 @@ import { TournamentsAtAddressesHandler } from "../../../src/application/operatio
 import { TournamentFingerprintsHandler } from "../../../src/application/operations/tournaments/TournamentFingerprintsHandler.js";
 import { CompetitionOfTournamentForAppsHandler } from "../../../src/application/operations/tournaments/CompetitionOfTournamentForAppsHandler.js";
 import { TournamentsForAppsHandler } from "../../../src/application/operations/tournaments/TournamentsForAppsHandler.js";
+import { TournamentsArchivedHandler } from "../../../src/application/operations/tournaments/TournamentsArchivedHandler.js";
 import { TournamentsChangedYearHandler } from "../../../src/application/operations/tournaments/TournamentsChangedYearHandler.js";
 import { TournamentsInDaysHandler } from "../../../src/application/operations/tournaments/TournamentsInDaysHandler.js";
 import { TournamentForAppsHandler } from "../../../src/application/operations/tournaments/TournamentForAppsHandler.js";
@@ -499,6 +501,9 @@ const standUpTheTournaments = function (this: SpecWorld): void {
   mediator.handleQuery(new CompetitionOfTournamentForAppsHandler(byContents));
   mediator.handleQuery(new TournamentsInYearHandler(byWebsite));
   mediator.handleQuery(new TournamentsForAppsHandler(byWebsite));
+  mediator.handleQuery(
+    new TournamentsArchivedHandler(new ArchivedTournaments(unitOfWork)),
+  );
   mediator.handleQuery(
     new TournamentsChangedYearHandler(new TournamentYearChanges(unitOfWork)),
   );

@@ -5,8 +5,9 @@
 // besides its tournaments. The tournaments on the page are said in the words every list of a
 // website's tournaments shares (support/listing_tournaments_of_website.rs). The tournaments that
 // changed year are asked in the same terms, so what the scenario says of the moment and the size of
-// a page, and what a page says besides its tournaments, are said here for both
-// (support/listing_tournaments_changed_year.rs). Included by the steps of asking for either.
+// a page is said here for both (support/listing_tournaments_changed_year.rs). What a page says
+// besides its tournaments is said here for those and for the archived as well
+// (support/asking_for_archived_tournaments.rs). Included by the steps of asking for any of them.
 use croquetscores_application::operations::tournaments::tournaments_for_apps::{
     TournamentsForApps, TournamentsForAppsPage,
 };
@@ -39,6 +40,7 @@ impl Accounts {
         });
         self.tournaments.page_for_apps = answered;
         self.tournaments.page_changed_year = None;
+        self.tournaments.page_archived = None;
     }
 
     fn the_year_for_apps(&self) -> &TournamentsForAppsPage {
@@ -60,10 +62,13 @@ impl Accounts {
                 changed_at: page.changed_at,
             }
         }
-        match &self.tournaments.page_changed_year {
-            Some(page) => said(page),
-            None => said(self.the_year_for_apps()),
+        if let Some(page) = &self.tournaments.page_changed_year {
+            return said(page);
         }
+        if let Some(page) = &self.tournaments.page_archived {
+            return said(page);
+        }
+        said(self.the_year_for_apps())
     }
 
     fn the_tournament_for_apps(&self, name: &str) -> &TournamentChanged {

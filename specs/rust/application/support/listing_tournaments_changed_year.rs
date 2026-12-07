@@ -28,6 +28,7 @@ impl Accounts {
             .await;
         self.tournaments.page_changed_year = self.answered_or_refused(outcome);
         self.tournaments.page_for_apps = None;
+        self.tournaments.page_archived = None;
         self.tournaments.listed_of_website = None;
     }
 
