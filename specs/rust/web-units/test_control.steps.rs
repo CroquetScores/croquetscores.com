@@ -50,6 +50,9 @@ const ACCOUNTS_COUNTED: &str = "/__test/accounts/count";
 // The control's address for what an account is called, and whether it is confirmed.
 const ACCOUNTS_NAMED: &str = "/__test/accounts/name";
 
+// The control's address for giving an account a role, and taking one away.
+const ACCOUNTS_ROLE: &str = "/__test/accounts/role";
+
 // An address the site has nothing at, to hold what the control's refusal is like to.
 const NOT_THERE: &str = "/there-is-no-page-here";
 
@@ -348,6 +351,41 @@ async fn the_name_of_the_account_is_asked_for(world: &mut TestControlSite, addre
     let path = with_the_address(ACCOUNTS_NAMED, &address);
     world.answer = Some(world.ask(Method::GET, &path, token.as_deref()).await);
     world.asked = Some(path);
+}
+
+// Asserted here, as the TypeScript steps assert it, since a role taken away from an account that
+// was never given it would be taken away from nothing, and the scenario would say nothing.
+#[when(expr = "the role {string} is given to {string} through the control")]
+async fn the_role_is_given_through_the_control(
+    world: &mut TestControlSite,
+    role: String,
+    address: String,
+) {
+    let body = json!({ "emailAddress": address, "role": role });
+    let answer = with_a_role(world, body).await;
+    assert_eq!(answer.status, StatusCode::OK, "{answer:?}");
+    world.answer = Some(answer);
+}
+
+// Not asserted, as the TypeScript steps do not assert it, since it is what the scenario's `Then`
+// is about.
+#[when(expr = "the role {string} is taken away from {string} through the control")]
+async fn the_role_is_taken_away_through_the_control(
+    world: &mut TestControlSite,
+    role: String,
+    address: String,
+) {
+    let body = json!({ "emailAddress": address, "role": role, "taken": true });
+    world.answer = Some(with_a_role(world, body).await);
+}
+
+// The control asked to give a role, or take one away, as `body` says, with the site's token.
+async fn with_a_role(world: &mut TestControlSite, body: Value) -> Answer {
+    let token = world.token();
+    world.asked = Some(ACCOUNTS_ROLE.to_owned());
+    world
+        .send(Method::POST, ACCOUNTS_ROLE, Some(&token), Some(body))
+        .await
 }
 
 // What the control told of an account. Its status is asserted, where the TypeScript steps read the
