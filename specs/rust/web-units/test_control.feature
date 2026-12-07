@@ -213,3 +213,19 @@ Feature: A site over a database the specs made can be controlled by a token
       And an account for "someone@example.com" made through the control
       When the password "some other words entirely" is checked for "someone@example.com"
       Then the password is told not to match
+
+  Rule: A site with the control can be told emails were written to an account already
+
+    The site limits how many emails it writes to an account in an hour, so a
+    scenario about the limit says how many were written without writing them.
+
+    Scenario: Emails written a few minutes ago are said to have been written
+      Given a site given the token "open sesame"
+      And an account for "someone@example.com" made through the control
+      When 3 emails of the kind "Email.ConfirmAddressAgain" are said to have been written to "someone@example.com" 5 minutes ago
+      Then the site answers that it is fine
+
+    Scenario: Emails cannot be said to have been written to nobody
+      Given a site given the token "open sesame"
+      When 3 emails of the kind "Email.ConfirmAddressAgain" are said to have been written to "nobody@example.com" 5 minutes ago
+      Then the site answers that the request was wrong

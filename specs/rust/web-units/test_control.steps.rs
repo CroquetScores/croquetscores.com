@@ -68,6 +68,9 @@ const ASKINGS: &str = "/__test/askings";
 // The control's address for asking for a way back in to an account.
 const ACCOUNTS_WAY_BACK: &str = "/__test/accounts/way-back";
 
+// The control's address for emails said to have been written to an account.
+const EMAILS_WRITTEN: &str = "/__test/emails/written";
+
 // The control's address for whether a password is an account's.
 const ACCOUNTS_PASSWORD: &str = "/__test/accounts/password";
 
@@ -549,6 +552,33 @@ fn the_password_is_told_to_match_and_not_to_need_making_again(world: &mut TestCo
 fn the_password_is_told_not_to_match(world: &mut TestControlSite) {
     let said = checked(world);
     assert_eq!(said["matches"].as_bool(), Some(false), "{said}");
+}
+
+// Not asserted, as the TypeScript steps do not assert it, since it is what the scenario's `Then` is
+// about.
+#[when(
+    expr = "{int} emails of the kind {string} are said to have been written to {string} {int} minutes ago"
+)]
+async fn emails_are_said_to_have_been_written(
+    world: &mut TestControlSite,
+    times: i64,
+    kind: String,
+    address: String,
+    minutes: i64,
+) {
+    let token = world.token();
+    let body = json!({
+        "emailAddress": address,
+        "kind": kind,
+        "times": times,
+        "minutesAgo": minutes,
+    });
+    world.asked = Some(EMAILS_WRITTEN.to_owned());
+    world.answer = Some(
+        world
+            .send(Method::POST, EMAILS_WRITTEN, Some(&token), Some(body))
+            .await,
+    );
 }
 
 // The emails the control told of. Its status is asserted, where the TypeScript steps read the body
