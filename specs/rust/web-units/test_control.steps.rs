@@ -56,6 +56,12 @@ const ACCOUNTS_ROLE: &str = "/__test/accounts/role";
 // The control's address for linking an account to a Google account.
 const ACCOUNTS_GOOGLE: &str = "/__test/accounts/google";
 
+// The control's address for asking an account to forget itself.
+const ACCOUNTS_ASKED_TO_FORGET: &str = "/__test/accounts/ask-to-forget";
+
+// The control's address for the emails the site has queued.
+const EMAILS: &str = "/__test/emails";
+
 // An address the site has nothing at, to hold what the control's refusal is like to.
 const NOT_THERE: &str = "/there-is-no-page-here";
 
@@ -426,6 +432,61 @@ async fn linked(world: &mut TestControlSite, address: &str, subject: &str) -> An
     world
         .send(Method::POST, ACCOUNTS_GOOGLE, Some(&token), Some(body))
         .await
+}
+
+// Asserted, as the TypeScript steps assert it, since the email the scenario then looks for would
+// be missing for a refusal as much as for a link not sent.
+#[when(expr = "forgetting is asked for {string} through the control")]
+async fn forgetting_is_asked_for_through_the_control(world: &mut TestControlSite, address: String) {
+    let token = world.token();
+    let body = json!({ "emailAddress": address });
+    world.asked = Some(ACCOUNTS_ASKED_TO_FORGET.to_owned());
+    let answer = world
+        .send(
+            Method::POST,
+            ACCOUNTS_ASKED_TO_FORGET,
+            Some(&token),
+            Some(body),
+        )
+        .await;
+    assert_eq!(answer.status, StatusCode::OK, "{answer:?}");
+    world.answer = Some(answer);
+}
+
+// With the token of a site given one, and the address written into the query as `to`, as the
+// TypeScript steps ask it.
+#[when(expr = "the emails queued for {string} are asked for")]
+async fn the_emails_queued_are_asked_for(world: &mut TestControlSite, address: String) {
+    let token = world.token.clone();
+    let query: String = url::form_urlencoded::Serializer::new(String::new())
+        .append_pair("to", &address)
+        .finish();
+    let path = format!("{EMAILS}?{query}");
+    world.answer = Some(world.ask(Method::GET, &path, token.as_deref()).await);
+    world.asked = Some(path);
+}
+
+// The emails the control told of. Its status is asserted, where the TypeScript steps read the body
+// alone, so that a call the control did not answer fails as that and not as a list missing.
+fn emails_told(world: &TestControlSite) -> Vec<Value> {
+    let answer = world.answer();
+    assert_eq!(answer.status, StatusCode::OK, "{answer:?}");
+    let said: Value = serde_json::from_slice(&answer.body).expect("the answer tells of emails");
+    said["emails"]
+        .as_array()
+        .cloned()
+        .expect("a list of emails")
+}
+
+#[then(expr = "an email of the kind {string} is among those told")]
+fn an_email_of_the_kind_is_among_those_told(world: &mut TestControlSite, kind: String) {
+    let emails = emails_told(world);
+    assert!(
+        emails
+            .iter()
+            .any(|email| email["kind"].as_str() == Some(kind.as_str())),
+        "{emails:?}"
+    );
 }
 
 // What the control told of an account. Its status is asserted, where the TypeScript steps read the
