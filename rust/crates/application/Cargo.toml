@@ -66,6 +66,11 @@ path = "../../../specs/rust/application/operations/tournaments/placings_of_block
 harness = false
 
 [[test]]
+name = "world_ranking_player_games_for_apps"
+path = "../../../specs/rust/application/operations/world_rankings/world_ranking_player_games_for_apps.steps.rs"
+harness = false
+
+[[test]]
 name = "search_help"
 path = "../../../specs/rust/application/operations/help/search_help.steps.rs"
 harness = false
