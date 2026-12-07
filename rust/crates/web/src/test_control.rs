@@ -19,8 +19,10 @@
 //! the time the site believes it is, have that time set, be made to forget what the site kept, be
 //! told of sign ins that failed and asked how many there were, be asked whether an account is
 //! there and what it is called, with the making of an account that asking stands on, give an
-//! account a role and take one away, and link an account to a Google account.
+//! account a role and take one away, link an account to a Google account, ask an account to forget
+//! itself, and tell what email the site has queued.
 
+use std::collections::BTreeMap;
 use std::convert::Infallible;
 use std::sync::{Arc, Mutex};
 
@@ -36,6 +38,7 @@ use axum::routing::{get, post};
 use croquetscores_application::breached_passwords::BreachedPasswords;
 use croquetscores_application::failure::Failure;
 use croquetscores_application::mediator::Mediator;
+use croquetscores_application::operations::accounts::ask_to_forget_account::AskToForgetAccount;
 use croquetscores_application::operations::accounts::confirm_email_address::ConfirmEmailAddress;
 use croquetscores_application::operations::accounts::register_account::RegisterAccount;
 use croquetscores_domain::accounts::account::AccountId;
@@ -187,9 +190,10 @@ impl TestControl {
     }
 
     /// The control, able from now on to make an account, to say whether one is there and what it
-    /// is called, to give one a role and take it away, and to link one to a Google account, finding
-    /// and changing what it needs to by `accounts`. An account is made by the commands the site
-    /// makes one with, sent to the mediator the control is laid over the site with
+    /// is called, to give one a role and take it away, to link one to a Google account, to ask one to
+    /// forget itself, and to tell what email the site has queued, finding and changing what it needs
+    /// to by `accounts`. An account is made, and asked to forget itself, by the commands the site's
+    /// own pages send, sent to the mediator the control is laid over the site with
     /// ([`register_test_control`]), which the composition root registers their handlers with
     /// (server.rs).
     pub fn find_accounts_with(&mut self, accounts: Arc<dyn AccountsToControl>) {
@@ -234,6 +238,8 @@ impl TestControl {
                 let (making, made_by) = (Arc::clone(accounts), Arc::clone(mediator));
                 let (counting, naming) = (Arc::clone(accounts), Arc::clone(accounts));
                 let (giving, linking) = (Arc::clone(accounts), Arc::clone(accounts));
+                let (asking, asked_by) = (Arc::clone(accounts), Arc::clone(mediator));
+                let queued = Arc::clone(accounts);
                 routes
                     .route(
                         &format!("{PREFIX}/accounts"),
@@ -258,6 +264,16 @@ impl TestControl {
                         post(move |request: Request| {
                             link_a_google_account(Arc::clone(&linking), request)
                         }),
+                    )
+                    .route(
+                        &format!("{PREFIX}/accounts/ask-to-forget"),
+                        post(move |request: Request| {
+                            ask_to_forget(Arc::clone(&asked_by), Arc::clone(&asking), request)
+                        }),
+                    )
+                    .route(
+                        &format!("{PREFIX}/emails"),
+                        get(move |request: Request| emails_queued(Arc::clone(&queued), request)),
                     )
             }
             None => routes,
@@ -510,6 +526,29 @@ pub trait AccountsToControl: Send + Sync + 'static {
         subject: &str,
         at: ReadOnlyDate,
     ) -> Result<(), Failure>;
+
+    /// Every email in the site's queue, oldest first, the ones given up included.
+    ///
+    /// # Errors
+    ///
+    /// The failure of whatever keeps the emails.
+    async fn emails_queued(&self) -> Result<Vec<EmailAsQueued>, Failure>;
+}
+
+/// What the test control tells of an email the site has queued, as a scenario that follows its
+/// link reads it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct EmailAsQueued {
+    /// The address it goes to, or nothing where it cannot be opened.
+    pub to: Option<String>,
+    /// Its kind, such as `Email.ConfirmAddress`.
+    pub kind: String,
+    /// The link it carries, where it carries one and can be opened.
+    pub link: Option<String>,
+    /// Whether the site has given up sending it.
+    pub given_up: bool,
+    /// What fills it, where it can be opened.
+    pub fill: Option<BTreeMap<String, String>>,
 }
 
 /// Whether a role is given to an account or taken away from it.
@@ -802,6 +841,94 @@ async fn link_a_google_account(accounts: Arc<dyn AccountsToControl>, request: Re
         Ok(()) => StatusCode::OK.into_response(),
         Err(failure) => not_carried_out(failure),
     }
+}
+
+// Asks the account for `{"emailAddress": "…"}` to forget itself, as the page for forgetting an
+// account asks it, so that the link to confirm it is emailed, and answers with nothing once it is
+// asked. An address that breaks the rules for one, and one with no account, are refused with the
+// reason, as the TypeScript control refuses them. A refusal of the command's is answered the same
+// way, and a fault of the site's as one, as an account is made.
+//
+// Found by its address first, and then asked by the command the site's own page sends, to the
+// mediator, as the TypeScript control asks it, since the command is of the account a reader is
+// signed in to and names it by its id. At the machine's time, as an account is made.
+async fn ask_to_forget(
+    mediator: Arc<Mediator>,
+    accounts: Arc<dyn AccountsToControl>,
+    request: Request,
+) -> Response {
+    let said = body_of(request).await.unwrap_or(Value::Null);
+    let written = said
+        .get("emailAddress")
+        .and_then(Value::as_str)
+        .unwrap_or_default();
+    let address = match EmailAddress::from(written) {
+        Ok(address) => address,
+        Err(broken) => return wrong_request(broken.code().as_str()),
+    };
+    let id = match accounts.account_at(&address).await {
+        Ok(Some(id)) => id,
+        Ok(None) => return wrong_request(&format!("No account for {written}.")),
+        Err(failure) => return Failed(failure).into_response(),
+    };
+    let asked = async {
+        mediator
+            .send(AskToForgetAccount::new(
+                id.value(),
+                LANGUAGE,
+                WEBSITE,
+                Some(by_the_machine()?),
+            )?)
+            .await
+    };
+    match asked.await {
+        Ok(()) => StatusCode::OK.into_response(),
+        Err(failure) => not_carried_out(failure),
+    }
+}
+
+// What the site has queued, oldest first, as `{"emails": [{"to": "…", "kind": "…", "link": "…",
+// "givenUp": false, "fill": {…}}]}`, with what an email does not have left out, as the TypeScript
+// control writes it. Only those to the address `?to=…` names, written as it was queued, where the
+// call names one, and every one where it does not, as the TypeScript control tells them. A failure
+// to read the queue is a failure.
+async fn emails_queued(accounts: Arc<dyn AccountsToControl>, request: Request) -> Response {
+    let to = request.uri().query().and_then(|query| {
+        url::form_urlencoded::parse(query.as_bytes())
+            .find(|(name, _)| name == "to")
+            .map(|(_, address)| address.into_owned())
+    });
+    let queued = match accounts.emails_queued().await {
+        Ok(queued) => queued,
+        Err(failure) => return Failed(failure).into_response(),
+    };
+    let emails: Vec<Value> = queued
+        .into_iter()
+        .filter(|email| to.is_none() || email.to == to)
+        .map(|email| {
+            let mut told = serde_json::Map::new();
+            if let Some(to) = email.to {
+                told.insert("to".to_owned(), Value::String(to));
+            }
+            told.insert("kind".to_owned(), Value::String(email.kind));
+            if let Some(link) = email.link {
+                told.insert("link".to_owned(), Value::String(link));
+            }
+            told.insert("givenUp".to_owned(), Value::Bool(email.given_up));
+            if let Some(fill) = email.fill {
+                let fill = fill
+                    .into_iter()
+                    .map(|(name, value)| (name, Value::String(value)));
+                told.insert("fill".to_owned(), Value::Object(fill.collect()));
+            }
+            Value::Object(told)
+        })
+        .collect();
+    (
+        [(CONTENT_TYPE, "application/json; charset=utf-8")],
+        serde_json::json!({ "emails": emails }).to_string(),
+    )
+        .into_response()
 }
 
 // Forgets what the site kept, then puts the clock back, in that order, as the TypeScript site

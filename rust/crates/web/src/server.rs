@@ -58,6 +58,7 @@ use croquetscores_application::email_sender::EmailSender;
 use croquetscores_application::email_writer::EmailWriter;
 use croquetscores_application::failure::Failure;
 use croquetscores_application::mediator::Mediator;
+use croquetscores_application::operations::accounts::ask_to_forget_account::AskToForgetAccountHandler;
 use croquetscores_application::operations::accounts::confirm_email_address::{
     ConfirmEmailAddressHandler, ConfirmEmailAddressValidator, ConfirmingWith,
 };
@@ -115,8 +116,8 @@ use crate::requested_at::{Clock, machine_clock, stamp_requests};
 use crate::security_headers::register_security_headers;
 use crate::site::place_requests;
 use crate::test_control::{
-    AccountAsKept, AccountsToControl, NothingBreached, RoleChange, SettableClock, TestControl,
-    register_test_control,
+    AccountAsKept, AccountsToControl, EmailAsQueued, NothingBreached, RoleChange, SettableClock,
+    TestControl, register_test_control,
 };
 use crate::test_control_event_store::{ReadsRefusable, Work};
 use crate::theme::read_themes;
@@ -270,13 +271,14 @@ pub fn build_application_with<R: EventRegistry>(
 }
 
 /// Gives the test control of a site given a token what it makes accounts with, as `server.ts` puts
-/// an account's operations together: registering and confirming, registered with the application's
-/// mediator, over its event store, the links signed with the site's token signing key, and the
-/// email queue, which seals with the accounts' keys and would write with `writer` and send with
-/// `sender`. The control makes an account by sending those two, as the site's own pages send them,
-/// and finds the link the registering queued, and whether an address has an account, and gives an
-/// account a role or takes one away, through what it is handed here. Nothing is done to a site given no token, whose mediator gets no handler that
-/// nothing would send.
+/// an account's operations together: registering, confirming and asking to forget, registered with
+/// the application's mediator, over its event store, the links signed with the site's token signing
+/// key, and the email queue, which seals with the accounts' keys and would write with `writer` and
+/// send with `sender`. The control makes an account, and asks one to forget itself, by sending
+/// those, as the site's own pages send them, and finds the link the registering queued, what else
+/// is queued, and whether an address has an account, and gives an account a role or takes one
+/// away, through what it is handed here. Nothing is done to a site given no token, whose mediator
+/// gets no handler that nothing would send.
 ///
 /// The writer and the sender are those the site is served with, which what serves it chooses, as
 /// it chooses them for the error report ([`report_failures`]). Nothing sends the queue here yet
@@ -287,8 +289,8 @@ pub fn build_application_with<R: EventRegistry>(
 ///
 /// # Errors
 ///
-/// When either command already has a handler or a validator, or the mediator has been shared and
-/// takes no more.
+/// When any of the three commands already has a handler, or registering or confirming a validator,
+/// or the mediator has been shared and takes no more.
 pub fn give_the_control_accounts(
     application: &mut Application,
     writer: Arc<dyn EmailWriter>,
@@ -334,6 +336,14 @@ pub fn give_the_control_accounts(
             handled: Arc::clone(&handled) as _,
             links: Arc::clone(&links) as _,
         }))?;
+    // No validator, since the command has none: what it carries is read where it is handled.
+    application
+        .mediator
+        .handle_command(AskToForgetAccountHandler::new(
+            Arc::clone(&accounts),
+            Arc::clone(&queue) as _,
+            Arc::clone(&links) as _,
+        ))?;
     application
         .validation
         .register_command(RegisterAccountValidator)?;
@@ -445,6 +455,23 @@ impl AccountsToControl for KeptAccounts {
             account.link_google_account(subject, at)
         })
         .await
+    }
+
+    async fn emails_queued(&self) -> Result<Vec<EmailAsQueued>, Failure> {
+        let emails = self
+            .unit_of_work
+            .in_read_only_transaction(|| self.queue.emails())
+            .await?;
+        Ok(emails
+            .into_iter()
+            .map(|email| EmailAsQueued {
+                to: email.to,
+                kind: email.kind,
+                link: email.link,
+                given_up: email.given_up,
+                fill: email.fill,
+            })
+            .collect())
     }
 }
 

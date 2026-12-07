@@ -172,3 +172,12 @@ Feature: A site over a database the specs made can be controlled by a token
       And the account for "someone@example.com" is linked to the Google account "google-1" through the control
       When the account for "someone@example.com" is linked to the Google account "google-2" through the control
       Then the site answers that the request was wrong
+
+  Rule: A site with the control can be asked to ask the account to forget itself
+
+    Scenario: Forgetting is asked for, and its link is emailed
+      Given a site given the token "open sesame"
+      And an account for "someone@example.com" made through the control
+      When forgetting is asked for "someone@example.com" through the control
+      And the emails queued for "someone@example.com" are asked for
+      Then an email of the kind "Email.ConfirmForgetting" is among those told
