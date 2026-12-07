@@ -60,9 +60,9 @@ Then(
 );
 
 Then(
-  /^the (first|second) name answered is "(.*)"$/,
+  /^the (first|second|third) name answered is "(.*)"$/,
   function (this: SpecWorld, which: string, name: string) {
-    const place = ["first", "second"].indexOf(which);
+    const place = ["first", "second", "third"].indexOf(which);
     assert.equal(namesAnswered(this)[place], name);
   },
 );

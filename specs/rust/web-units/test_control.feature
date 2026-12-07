@@ -103,10 +103,28 @@ Feature: A site over a database the specs made can be controlled by a token
       When the accounts for "not an address" are counted
       Then no account is counted
 
-  # Rules 12 and 13 of the TypeScript feature come here, in its order, and are
-  # not yet in Rust:
-  # - "A site with the control can be asked what an account is called": nothing
-  #   Rust lacks, and only its turn, since one Rule is converted at a time.
+  Rule: A site with the control can be asked what an account is called
+
+    Scenario: An account is called what it was made called
+      Given a site given the token "open sesame"
+      And an account for "someone@example.com" called "Sam Someone" made through the control
+      When the name of the account for "someone@example.com" is asked for
+      Then the name told is "Sam Someone"
+
+    Scenario: An account is confirmed once its address is
+      Given a site given the token "open sesame"
+      And an account for "someone@example.com" called "Sam Someone" made through the control
+      When the name of the account for "someone@example.com" is asked for
+      Then the account is told to be confirmed
+
+    Scenario: An account whose address is not confirmed is told so
+      Given a site given the token "open sesame"
+      And an unconfirmed account for "someone@example.com" made through the control
+      When the name of the account for "someone@example.com" is asked for
+      Then the account is told not to be confirmed
+
+  # Rule 13 of the TypeScript feature comes here, in its order, and is not yet in
+  # Rust:
   # - "A site with the control can be given an account brought over from the old
   #   site": the old site's salt for its passwords, which the Rust site's settings
   #   do not read.
