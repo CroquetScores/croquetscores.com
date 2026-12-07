@@ -144,6 +144,7 @@ import { TournamentYearsOfAccountHandler } from "../../../src/application/operat
 import { TournamentNamesOfWebsiteHandler } from "../../../src/application/operations/tournaments/TournamentNamesOfWebsiteHandler.js";
 import { AddressesOfWebsiteHandler } from "../../../src/application/operations/tournaments/AddressesOfWebsiteHandler.js";
 import { TournamentsAtAddressesHandler } from "../../../src/application/operations/tournaments/TournamentsAtAddressesHandler.js";
+import { TournamentFingerprintsHandler } from "../../../src/application/operations/tournaments/TournamentFingerprintsHandler.js";
 import { CompetitionOfTournamentForAppsHandler } from "../../../src/application/operations/tournaments/CompetitionOfTournamentForAppsHandler.js";
 import { TournamentsForAppsHandler } from "../../../src/application/operations/tournaments/TournamentsForAppsHandler.js";
 import { TournamentsInDaysHandler } from "../../../src/application/operations/tournaments/TournamentsInDaysHandler.js";
@@ -479,6 +480,7 @@ const standUpTheTournaments = function (this: SpecWorld): void {
   mediator.handleQuery(new TournamentNamesOfWebsiteHandler(byWebsite));
   mediator.handleQuery(new AddressesOfWebsiteHandler(byWebsite));
   mediator.handleQuery(new TournamentsAtAddressesHandler(byWebsite));
+  mediator.handleQuery(new TournamentFingerprintsHandler(byWebsite));
   mediator.handleQuery(new CompetitionOfTournamentForAppsHandler(byContents));
   mediator.handleQuery(new TournamentsInYearHandler(byWebsite));
   mediator.handleQuery(new TournamentsForAppsHandler(byWebsite));
