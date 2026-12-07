@@ -601,6 +601,13 @@ pub struct Tournaments {
     pub page_for_apps: Option<
         croquetscores_application::operations::tournaments::tournaments_for_apps::TournamentsForAppsPage,
     >,
+    // Asking for the tournaments that changed year, in support/listing_tournaments_changed_year.rs,
+    // which is asked with the moment and the size of a page above: the last page answered.
+    pub page_changed_year: Option<
+        croquetscores_application::operations::tournaments::tournaments_for_apps::TournamentsForAppsPage<
+            croquetscores_application::operations::tournaments::tournaments_changed_year::TournamentYearChanged,
+        >,
+    >,
     // Asking what tournaments are called', in support/naming_tournaments.rs: the ids the scenario
     // said are asked about, and what the last asking answered.
     pub ids_asked_about: Vec<String>,

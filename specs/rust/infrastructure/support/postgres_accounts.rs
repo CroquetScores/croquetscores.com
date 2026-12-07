@@ -247,6 +247,7 @@ use croquetscores_application::operations::tournaments::tournament_to_change::To
 use croquetscores_application::operations::tournaments::tournament_years::TournamentYearsHandler;
 use croquetscores_application::operations::tournaments::tournament_years_of_account::TournamentYearsOfAccountHandler;
 use croquetscores_application::operations::tournaments::tournaments_at_addresses::TournamentsAtAddressesHandler;
+use croquetscores_application::operations::tournaments::tournaments_changed_year::TournamentsChangedYearHandler;
 use croquetscores_application::operations::tournaments::tournaments_for_apps::TournamentsForAppsHandler;
 use croquetscores_application::operations::tournaments::tournaments_in_days::TournamentsInDaysHandler;
 use croquetscores_application::operations::tournaments::tournaments_in_year::TournamentsInYearHandler;
@@ -314,6 +315,7 @@ use croquetscores_infrastructure::read_only_transaction_behaviour::ReadOnlyTrans
 use croquetscores_infrastructure::signed_links::SignedLinks;
 use croquetscores_infrastructure::tournament_pages::TournamentPages;
 use croquetscores_infrastructure::tournament_rankings::TournamentRankings;
+use croquetscores_infrastructure::tournament_year_changes::TournamentYearChanges;
 use croquetscores_infrastructure::tournaments_by_website::TournamentsByWebsite;
 use croquetscores_infrastructure::transaction_behaviour::TransactionBehaviour;
 use croquetscores_infrastructure::unit_of_work::UnitOfWork;
@@ -2173,6 +2175,11 @@ async fn the_applications_tournaments(world: &mut Accounts) {
     mediator
         .handle_query(TournamentsForAppsHandler::new(Arc::new(
             TournamentsByWebsite::new(Arc::clone(&postgres.kept.unit_of_work)),
+        )))
+        .expect("registered");
+    mediator
+        .handle_query(TournamentsChangedYearHandler::new(Arc::new(
+            TournamentYearChanges::new(Arc::clone(&postgres.kept.unit_of_work)),
         )))
         .expect("registered");
     mediator

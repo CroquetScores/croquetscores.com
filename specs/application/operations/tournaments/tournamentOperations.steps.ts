@@ -38,6 +38,7 @@ import {
 import {
   accountFor,
   created,
+  everyCreated,
   inHandOf,
   load,
   lookAt,
@@ -341,6 +342,22 @@ Given(
       starts,
       finishes,
     });
+  },
+);
+
+// One after another, in the order they were created, so that a list of them
+// can be filled past the end of a page.
+Given(
+  "{string} has moved every tournament to start at {string} and finish at {string}",
+  async function (
+    this: SpecWorld,
+    address: string,
+    starts: string,
+    finishes: string,
+  ) {
+    for (const tournament of everyCreated(this)) {
+      await updated(this, address, tournament, { starts, finishes });
+    }
   },
 );
 
