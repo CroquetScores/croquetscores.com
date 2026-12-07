@@ -78,6 +78,7 @@ pub mod scorers_of_tournament;
 pub mod search;
 pub mod search_players_of_website;
 pub mod searching;
+pub mod standings_for_apps;
 pub mod standings_of_block;
 pub mod standings_of_swiss;
 pub mod start_commentary;

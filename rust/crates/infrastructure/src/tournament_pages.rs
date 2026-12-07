@@ -1,6 +1,7 @@
 //! What the public pages of a tournament show of it that no page's own data says: its header, the
 //! competitions its section bar leads to, and who plays in it. It keeps nothing itself: it asks
 //! what the tournaments' read model and `TournamentContents` keep, in the request that asks it.
+use std::collections::HashMap;
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -193,6 +194,17 @@ impl Asked for TournamentPages {
             format,
             level_tests_drawn,
         }))
+    }
+
+    async fn names_of_players(&self, tournament: &str) -> Result<HashMap<String, String>, Failure> {
+        let mut connection = self.unit_of_work.connection()?;
+        let names: Vec<(String, String)> = sqlx::query_as(
+            "select player_id, name from tournament_players where tournament_id = $1",
+        )
+        .bind(tournament)
+        .fetch_all(&mut *connection.get())
+        .await?;
+        Ok(names.into_iter().collect())
     }
 
     async fn people_of(&self, tournament: &str) -> Result<PeopleOfTournament, Failure> {
