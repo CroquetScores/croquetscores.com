@@ -2,7 +2,6 @@ import { Given, Then, When } from "@cucumber/cucumber";
 import { strict as assert } from "node:assert";
 
 import { WhatAConfirmationLinkIsWorth } from "../../../../../src/application/operations/accounts/WhatAConfirmationLinkIsWorth.js";
-import type { ConfirmationLinkWorth } from "../../../../../src/application/operations/accounts/confirmationLinks.js";
 import { ReadOnlyDate } from "../../../../../src/domain/common/ReadOnlyDate.js";
 import type { Registering } from "../../../../support/registering.js";
 import type { SpecWorld } from "../../../../support/world.js";
@@ -18,10 +17,12 @@ const momentOf = (world: SpecWorld): ReadOnlyDate => {
 };
 
 // Every answer this scenario has had, in the order it had them, so that asking
-// twice can be compared with itself.
-const answers = new WeakMap<SpecWorld, ConfirmationLinkWorth[]>();
+// twice can be compared with itself. Exported, and kept as the codes alone, so
+// that asking what a link to confirm forgetting is worth answers into the same
+// list and is read back by the same steps.
+const answers = new WeakMap<SpecWorld, string[]>();
 
-const answersTo = (world: SpecWorld): ConfirmationLinkWorth[] => {
+export const answersTo = (world: SpecWorld): string[] => {
   let found = answers.get(world);
   if (found === undefined) {
     found = [];

@@ -4,9 +4,9 @@ Feature: The home page lists the tournaments a reader visited lately
   A reader who follows a tournament comes back to it again and again, and
   should not have to find it in the lists each time. So the device remembers
   the tournaments it has visited, and the home page lists them, headed "Your
-  Recent Tournaments", between the filter and the recent results
+  Recent Tournaments", above the filter and before the recent results
   (`home.feature`), each as a row of the other lists are, leading to the
-  tournament.
+  tournament. A note says the filter does not apply to this list.
 
   What is remembered is the five tournaments visited most lately, the latest
   first. Visiting a tournament puts it first, and if it was already in the
@@ -80,10 +80,15 @@ Feature: The home page lists the tournaments a reader visited lately
       When the home page is opened
       Then 1 visited tournament is listed
 
-    Scenario: The list is below the filter
+    Scenario: The list is above the filter
       Given the page at "/2026/ac/spring-open" is open
       When the home page is opened
-      Then the visited tournaments are below the filter
+      Then the visited tournaments are above the filter
+
+    Scenario: A note explains the filter does not apply
+      Given the page at "/2026/ac/spring-open" is open
+      When the home page is opened
+      Then the content has the text "Filter does not apply to Your Recent Tournaments"
 
     Scenario: The list is above the recent results
       Given the page at "/2026/ac/spring-open" is open

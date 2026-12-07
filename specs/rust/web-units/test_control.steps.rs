@@ -3,7 +3,9 @@
 // (rust/crates/web/src/server.rs), over Postgres. Not a harness of cargo's: cucumber reads the
 // feature and calls these, and there are no tests besides (AI.md section 1).
 //
-// The site is asked in process, as a reader would ask it, so that no socket is opened.
+// The site is asked in process, as a reader would ask it, so that no socket is opened. It is built
+// as the site runs, with the site's own events and read models, since what the control makes of an
+// account is kept as the site keeps one.
 #[path = "support/application.rs"]
 #[allow(dead_code)]
 mod application;
@@ -23,6 +25,7 @@ use application::{Built, start_over};
 use axum::body::{Body, Bytes, to_bytes};
 use axum::http::header::{CONTENT_LENGTH, CONTENT_TYPE};
 use axum::http::{HeaderMap, HeaderValue, Method, Request, StatusCode};
+use croquetscores_infrastructure::site_events::SiteEvents;
 use croquetscores_web::escape::escape;
 use croquetscores_web::test_control::TEST_CONTROL_HEADER;
 use cucumber::{World, given, then, when};
@@ -37,6 +40,12 @@ const THE_RESET: &str = "/__test/reset";
 
 // The control's address for the sign ins that failed.
 const FAILED_SIGN_INS: &str = "/__test/signins/failed";
+
+// The control's address for making an account.
+const ACCOUNTS: &str = "/__test/accounts";
+
+// The control's address for whether an account is there.
+const ACCOUNTS_COUNTED: &str = "/__test/accounts/count";
 
 // An address the site has nothing at, to hold what the control's refusal is like to.
 const NOT_THERE: &str = "/there-is-no-page-here";
@@ -54,7 +63,7 @@ struct Answer {
 
 #[derive(Debug, Default, World)]
 struct TestControlSite {
-    built: Option<Built>,
+    built: Option<Built<SiteEvents>>,
     answer: Option<Answer>,
     // The address the answer was to, with its query where it had one.
     asked: Option<String>,
@@ -67,7 +76,7 @@ struct TestControlSite {
 }
 
 impl TestControlSite {
-    fn built(&mut self) -> &mut Built {
+    fn built(&mut self) -> &mut Built<SiteEvents> {
         self.built.as_mut().expect("The site was not started.")
     }
 
@@ -120,12 +129,12 @@ impl TestControlSite {
 
 #[given("a site given no token")]
 async fn a_site_given_no_token(world: &mut TestControlSite) {
-    world.built = Some(Built::stand_up().await);
+    world.built = Some(Built::stand_up_as_the_site().await);
 }
 
 #[given(expr = "a site given the token {string}")]
 async fn a_site_given_the_token(world: &mut TestControlSite, token: String) {
-    world.built = Some(Built::stand_up_given_the_token(&token).await);
+    world.built = Some(Built::stand_up_as_the_site_given_the_token(&token).await);
     world.token = Some(token);
 }
 
@@ -261,18 +270,64 @@ async fn failures_to_sign_in_are_said_to_have_happened(
 #[when(expr = "the failures to sign in as {string} are counted")]
 async fn the_failures_to_sign_in_are_counted(world: &mut TestControlSite, address: String) {
     let token = world.token.clone();
-    let query: String = url::form_urlencoded::Serializer::new(String::new())
-        .append_pair("emailAddress", &address)
-        .finish();
-    let path = format!("{FAILED_SIGN_INS}?{query}");
+    let path = with_the_address(FAILED_SIGN_INS, &address);
     world.answer = Some(world.ask(Method::GET, &path, token.as_deref()).await);
     world.asked = Some(path);
 }
 
+// Asserted here, as the TypeScript step asserts it, since what a scenario says of the account is
+// said of one that is there, and one the control refused to make would leave it saying nothing.
+#[given(expr = "an account for {string} made through the control")]
+async fn an_account_made_through_the_control(world: &mut TestControlSite, address: String) {
+    let token = world.token();
+    let body = json!({ "emailAddress": address });
+    let answer = world
+        .send(Method::POST, ACCOUNTS, Some(&token), Some(body))
+        .await;
+    assert_eq!(answer.status, StatusCode::CREATED, "{answer:?}");
+    world.answer = Some(answer);
+    world.asked = Some(ACCOUNTS.to_owned());
+}
+
+// With the token of a site given one, as the failures to sign in are counted, and the address
+// written into the query as a form's field is.
+#[when(expr = "the accounts for {string} are counted")]
+async fn the_accounts_are_counted(world: &mut TestControlSite, address: String) {
+    let token = world.token.clone();
+    let path = with_the_address(ACCOUNTS_COUNTED, &address);
+    world.answer = Some(world.ask(Method::GET, &path, token.as_deref()).await);
+    world.asked = Some(path);
+}
+
+// What a counting answered, which the TypeScript steps read without its status, as these do.
+fn counted(world: &TestControlSite) -> Value {
+    let answer = world.answer();
+    serde_json::from_slice(&answer.body).expect("the answer is a count")
+}
+
+#[then("one account is counted")]
+fn one_account_is_counted(world: &mut TestControlSite) {
+    let said = counted(world);
+    assert_eq!(said["count"].as_i64(), Some(1), "{said}");
+}
+
+#[then("no account is counted")]
+fn no_account_is_counted(world: &mut TestControlSite) {
+    let said = counted(world);
+    assert_eq!(said["count"].as_i64(), Some(0), "{said}");
+}
+
+// `path` asking about `address`, written into the query as a form's field is.
+fn with_the_address(path: &str, address: &str) -> String {
+    let query: String = url::form_urlencoded::Serializer::new(String::new())
+        .append_pair("emailAddress", address)
+        .finish();
+    format!("{path}?{query}")
+}
+
 #[then(regex = r"^(\d+) failures? (?:is|are) counted$")]
 fn failures_are_counted(world: &mut TestControlSite, count: i64) {
-    let answer = world.answer();
-    let said: Value = serde_json::from_slice(&answer.body).expect("the answer is a count");
+    let said = counted(world);
     assert_eq!(said["count"].as_i64(), Some(count), "{said}");
 }
 

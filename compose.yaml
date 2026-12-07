@@ -11,6 +11,7 @@ services:
     # would clash on the name as it already does on port 5432. Stop one before
     # starting the other.
     container_name: croquet_scores_development
+    restart: unless-stopped
     environment:
       POSTGRES_DB: croquet_scores_development
       POSTGRES_USER: postgres
