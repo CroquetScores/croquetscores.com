@@ -60,6 +60,11 @@ path = "../../../specs/rust/application/operations/world_rankings/world_ranking_
 harness = false
 
 [[test]]
+name = "world_ranking_players_for_apps"
+path = "../../../specs/rust/application/operations/world_rankings/world_ranking_players_for_apps.steps.rs"
+harness = false
+
+[[test]]
 name = "file_database_access"
 path = "../../../specs/rust/infrastructure/file_database_access.steps.rs"
 harness = false

@@ -19,6 +19,7 @@ use croquetscores_application::mediator::Mediator;
 use croquetscores_application::operations::tournaments::tournaments_of_website::TournamentFingerprint;
 use croquetscores_application::operations::world_rankings::importing_world_ranking_players::ImportReport;
 use croquetscores_application::operations::world_rankings::tournaments_in_unlisted_countries::TournamentInUnlistedCountry;
+use croquetscores_application::operations::world_rankings::world_ranking_players_for_apps::WorldRankingPlayersForAppsPage;
 use croquetscores_application::operations::world_rankings::world_ranking_players_matching::PlayersMatching;
 use croquetscores_application::password_hasher::PasswordHasher;
 use croquetscores_application::validation_behaviour::ValidationBehaviour;
@@ -738,6 +739,22 @@ pub trait KeepsWorldRankings: Send + Sync {
     // them, with the next world ranking number and, where the sport has countries, from England.
     // Nothing where a player of that name is already there.
     async fn put_in(&self, sport: WorldRankingSport, name: &str);
+
+    // Puts a golf croquet player called `name` from `country` straight into its table, with the
+    // next world ranking number, whether or not a player of that name is there already: a name and
+    // a country are what tell two golf croquet players apart.
+    async fn put_in_from(&self, name: &str, country: &str);
+
+    // Changes one thing of the player of `sport` called `name` straight in the table, as an import
+    // would have left it: when they last changed, when they were archived, where they are from, or
+    // their world ranking number.
+    async fn last_changed_at(&self, sport: WorldRankingSport, name: &str, at: &str);
+    async fn archived_at(&self, sport: WorldRankingSport, name: &str, at: &str);
+    async fn is_from(&self, sport: WorldRankingSport, name: &str, country: &str);
+    async fn numbered(&self, sport: WorldRankingSport, name: &str, number: i64);
+
+    // The site's own identifier for each player of `sport` called `name`.
+    async fn identifiers(&self, sport: WorldRankingSport, name: &str) -> Vec<String>;
 }
 
 // The world rankings', in support/world_rankings.rs and beside it.
@@ -762,6 +779,10 @@ pub struct WorldRankings {
     pub reading_broken: Arc<AtomicBool>,
     // What the last finding of the players a name may be answered.
     pub matched: Option<PlayersMatching>,
+    // What the next asking for a sport's players for an app asks, and what the last answered.
+    pub players_changed_since_asked: Option<ReadOnlyDate>,
+    pub players_page_size_asked: Option<f64>,
+    pub players_for_apps: Option<WorldRankingPlayersForAppsPage>,
     // The countries the lists of events name, as the scenario says they do, and what the last
     // listing of the tournaments in countries they do not name answered.
     pub listed_countries: Arc<ListedCountries>,

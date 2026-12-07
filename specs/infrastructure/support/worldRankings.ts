@@ -10,6 +10,8 @@ import { After, Given, Then } from "@cucumber/cucumber";
 import { strict as assert } from "node:assert";
 
 import { Mediator } from "../../../src/application/common/Mediator.js";
+import type { WorldRankingPlayersForAppsPage } from "../../../src/application/operations/world-rankings/WorldRankingPlayersForApps.js";
+import { WorldRankingPlayersForAppsHandler } from "../../../src/application/operations/world-rankings/WorldRankingPlayersForAppsHandler.js";
 import { WorldRankingPlayersMatchingHandler } from "../../../src/application/operations/world-rankings/WorldRankingPlayersMatchingHandler.js";
 import type {
   WorldRankingLists,
@@ -366,6 +368,128 @@ Given(
       ),
     );
     this.mediator = mediator;
+  },
+);
+
+// The column each table keeps the site's own identifier in, written out as
+// the tables are.
+const IDENTIFIERS: Readonly<Record<WorldRankingSport, string>> = {
+  ac: "ac_world_ranking_id",
+  gc: "gc_world_ranking_id",
+};
+
+// A golf croquet player from the country the scenario says, with the next
+// number, whether or not a player of that name is kept already: a name and a
+// country are what tell two golf croquet players apart.
+Given(
+  /^the golf croquet players include "([^"]*)" from "([^"]*)"$/,
+  async function (this: SpecWorld, name: string, country: string) {
+    await this.database.query(
+      `insert into gc_world_ranking_players
+         (gc_world_ranking_id, world_ranking_id, name, changed_at, country)
+       select 'gc-world-ranking-id/' || gen_random_uuid(),
+              coalesce(max(world_ranking_id), 0) + 1, $1, now(), $2
+         from gc_world_ranking_players`,
+      [name, country],
+    );
+  },
+);
+
+// One thing of a player already put in, changed straight in the table, as an
+// import would have left it. The column is written out by the step and never
+// taken from the scenario.
+const setOf = async (
+  world: SpecWorld,
+  sport: string,
+  name: string,
+  column: string,
+  value: unknown,
+): Promise<void> => {
+  const { rowCount } = await world.database.query(
+    `update ${TABLES[sportCalled(sport)]} set ${column} = $2 where name = $1`,
+    [name, value],
+  );
+  assert.equal(rowCount, 1, `${name} is not kept just once.`);
+};
+
+Given(
+  new RegExp(`^the ${SPORT} player "([^"]*)" last changed at "([^"]*)"$`),
+  async function (this: SpecWorld, sport: string, name: string, at: string) {
+    await setOf(this, sport, name, "changed_at", at);
+  },
+);
+
+Given(
+  new RegExp(`^the ${SPORT} player "([^"]*)" was archived at "([^"]*)"$`),
+  async function (this: SpecWorld, sport: string, name: string, at: string) {
+    await setOf(this, sport, name, "archived_at", at);
+  },
+);
+
+Given(
+  new RegExp(`^the ${SPORT} player "([^"]*)" is from "([^"]*)"$`),
+  async function (
+    this: SpecWorld,
+    sport: string,
+    name: string,
+    country: string,
+  ) {
+    await setOf(this, sport, name, "country", country);
+  },
+);
+
+Given(
+  new RegExp(
+    `^the ${SPORT} player "([^"]*)" has the world ranking number (\\d+)$`,
+  ),
+  async function (
+    this: SpecWorld,
+    sport: string,
+    name: string,
+    number: string,
+  ) {
+    await setOf(this, sport, name, "world_ranking_id", Number(number));
+  },
+);
+
+// An app's list of a sport's players, as the application stands it up: in a
+// read-only transaction, over the tables the import keeps.
+Given(
+  "the application's world ranking players for apps",
+  function (this: SpecWorld) {
+    const unitOfWork = unitOfWorkOf(this);
+    const mediator = new Mediator();
+    mediator.addQueryBehaviour(new ReadOnlyTransactionBehaviour(unitOfWork));
+    mediator.handleQuery(
+      new WorldRankingPlayersForAppsHandler(
+        new PostgresWorldRankingPlayers(unitOfWork),
+      ),
+    );
+    this.mediator = mediator;
+  },
+);
+
+// Here rather than beside the asking, since what the site keeps for a player is
+// read back from the table, which only the infrastructure's steps may name.
+// Read from both sports' tables, since the scenario does not say which was
+// asked for: the identifier answered has to be one the site keeps for a player
+// of that name.
+Then(
+  "the world ranking player {string} is answered with the identifier the site keeps for them",
+  async function (this: SpecWorld, name: string) {
+    const page = this.answer as WorldRankingPlayersForAppsPage | undefined;
+    const answered = page?.players.find((player) => player.name === name);
+    assert.ok(answered !== undefined, `${name} is not answered.`);
+    const kept = await fromOutside(this, async (outside) => {
+      const { rows } = await outside.query<{ id: string }>(
+        `select ${IDENTIFIERS.ac} as id from ${TABLES.ac} where name = $1
+         union all
+         select ${IDENTIFIERS.gc} as id from ${TABLES.gc} where name = $1`,
+        [name],
+      );
+      return rows.map((row) => row.id);
+    });
+    assert.ok(kept.includes(answered.id), `Kept ${JSON.stringify(kept)}.`);
   },
 );
 
