@@ -601,6 +601,13 @@ pub struct Tournaments {
     pub page_for_apps: Option<
         croquetscores_application::operations::tournaments::tournaments_for_apps::TournamentsForAppsPage,
     >,
+    // Asking for the archived tournaments', in support/asking_for_archived_tournaments.rs: the
+    // moment the scenario said only those archived since are asked for, and the tournaments the
+    // last page answered.
+    pub archived_since_asked: Option<croquetscores_domain::read_only_date::ReadOnlyDate>,
+    pub archived_answered: Option<
+        Vec<croquetscores_application::operations::tournaments::tournaments_archived::TournamentArchived>,
+    >,
     // Asking what tournaments are called', in support/naming_tournaments.rs: the ids the scenario
     // said are asked about, and what the last asking answered.
     pub ids_asked_about: Vec<String>,
