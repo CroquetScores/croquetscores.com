@@ -3417,7 +3417,12 @@ a.player-name[data-withdrawn] {
    is more either way is told by how far the grid is scrolled, so that neither
    shows where the whole grid fits, since a grid that does not scroll has no
    scroll to tell by. A browser that cannot tell never shows them, and a
-   reader there scrolls as they would have. */
+   reader there scrolls as they would have. Not on a phone, where the rows
+   above and below the grid are arrows enough and a third pair over the
+   middle of so narrow a grid is too many. A phone is told by width alone,
+   not by the width and the way up that collapse the navigation, since what
+   matters here is how much of the grid shows, and an upright tablet shows
+   plenty of it. */
 .knockout-frame {
   position: relative;
   timeline-scope: --knockout;
@@ -3460,13 +3465,19 @@ a.player-name[data-withdrawn] {
     inset-inline-start: var(--space-2);
     animation-name: knockout-back;
   }
+
+  @media not (min-width: 40rem) {
+    .knockout-arrow {
+      display: none;
+    }
+  }
 }
 
 /* The same two above the grid and below it, each pair in a row held to the
    width of what shows of the grid and kept there as it scrolls, asked of the
    grid itself whether there is more either way. Where the grid does not
    scroll, the rows are not there at all, rather than empty bands above and
-   below it; and a browser that cannot ask never shows them. */
+   below it. A browser that cannot ask is told another way, further down. */
 .knockout-scroll {
   container-type: scroll-state;
 }
@@ -3477,20 +3488,25 @@ a.player-name[data-withdrawn] {
 
 @container scroll-state(scrollable: inline) {
   .knockout-edge {
-    position: sticky;
-    inset-inline-start: 0;
     display: flex;
-    justify-content: space-between;
-    width: 100%;
   }
+}
 
-  .knockout-above {
-    padding-bottom: var(--space-2);
-  }
+/* Laid out whether or not they show, so that either way of showing them
+   below lays them out alike. */
+.knockout-edge {
+  position: sticky;
+  inset-inline-start: 0;
+  justify-content: space-between;
+  width: 100%;
+}
 
-  .knockout-below {
-    padding-top: var(--space-2);
-  }
+.knockout-above {
+  padding-bottom: var(--space-2);
+}
+
+.knockout-below {
+  padding-top: var(--space-2);
 }
 
 .knockout-edge-arrow {
@@ -3519,6 +3535,69 @@ a.player-name[data-withdrawn] {
 @container scroll-state(scrollable: left) {
   .knockout-edge-back {
     visibility: visible;
+  }
+}
+
+/* A browser that cannot ask the grid whether it scrolls, Safari among them,
+   is told instead by how far the grid is scrolled, as the arrows halfway
+   down its edges are. Without this, a phone there would show no arrow at
+   all, since it shows none halfway down. A grid that does not scroll has no
+   scroll to tell by, so there the animations never run.
+
+   The rows are laid out here from the start and held to no height, and the
+   animation lets them have their height, rather than the animation showing
+   rows that are not laid out: an element that is not laid out may never
+   start an animation, which would leave the rows away even where the grid
+   scrolls. Only on a screen, since an animation outranks the printed page's
+   rule that hides the rows. */
+@media screen {
+  @supports (animation-timeline: scroll()) and
+    (not (container-type: scroll-state)) {
+    .knockout-edge {
+      display: flex;
+      max-height: 0;
+      overflow: hidden;
+      padding-block: 0;
+    }
+
+    .knockout-edge,
+    .knockout-edge-arrow {
+      animation-timeline: --knockout;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+    }
+
+    .knockout-above {
+      animation-name: knockout-above;
+    }
+
+    .knockout-below {
+      animation-name: knockout-below;
+    }
+
+    .knockout-edge-onward {
+      animation-name: knockout-onward;
+    }
+
+    .knockout-edge-back {
+      animation-name: knockout-back;
+    }
+  }
+}
+
+@keyframes knockout-above {
+  from,
+  to {
+    max-height: none;
+    padding-bottom: var(--space-2);
+  }
+}
+
+@keyframes knockout-below {
+  from,
+  to {
+    max-height: none;
+    padding-top: var(--space-2);
   }
 }
 

@@ -76,6 +76,9 @@ export default tseslint.config(
       "reports",
       "node_modules",
       "assets",
+      // Cargo's build output, which takes in the JavaScript of the Rust port's
+      // generated documentation whenever `cargo doc` has been run.
+      "rust/target",
       // Scratch scripts for one-off jobs, kept out of the project's tsconfig,
       // so the linter has nothing to check them against.
       "temp",

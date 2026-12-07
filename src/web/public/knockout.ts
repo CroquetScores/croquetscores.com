@@ -18,7 +18,8 @@
 // to a round, the final or the first, and following a link to part of a page
 // scrolls whatever holds it to bring it into view, the grid across among
 // them. Whether there is more either way is the stylesheet's to know, by how
-// far the grid is scrolled.
+// far the grid is scrolled. On a phone the stylesheet hides these two, and
+// the rows above and below the grid are the only arrows.
 //
 // The same two stand above the grid and below it as well, at either end,
 // since halfway down a grid of many rounds can be out of the window. They are in the grid, held
