@@ -13,6 +13,7 @@ use croquetscores_application::failure::Failure;
 use croquetscores_application::operations::world_rankings::import_world_ranking_players::ImportWorldRankingPlayersHandler;
 use croquetscores_application::operations::world_rankings::importing_world_ranking_players::ImportParts;
 use croquetscores_application::operations::world_rankings::refresh_world_ranking_player_names::RefreshWorldRankingPlayerNamesHandler;
+use croquetscores_application::operations::world_rankings::world_ranking_players_for_apps::WorldRankingPlayersForAppsHandler;
 use croquetscores_application::operations::world_rankings::world_ranking_players_matching::WorldRankingPlayersMatchingHandler;
 use croquetscores_application::transactions::Transactions;
 use croquetscores_application::world_ranking_lists::{
@@ -85,6 +86,79 @@ impl KeepsWorldRankings for KeptPlayers {
         .execute(&mut outside)
         .await
         .expect("a player put in");
+    }
+
+    async fn put_in_from(&self, name: &str, country: &str) {
+        let mut outside = self.database.connect().await;
+        sqlx::query(
+            "insert into gc_world_ranking_players
+               (gc_world_ranking_id, world_ranking_id, name, changed_at, country)
+             select 'gc-world-ranking-id/' || gen_random_uuid(),
+                    coalesce(max(world_ranking_id), 0) + 1, $1, now(), $2
+               from gc_world_ranking_players",
+        )
+        .bind(name)
+        .bind(country)
+        .execute(&mut outside)
+        .await
+        .expect("a player put in");
+    }
+
+    async fn last_changed_at(&self, sport: WorldRankingSport, name: &str, at: &str) {
+        self.set(sport, name, "changed_at = $2::timestamptz", at)
+            .await;
+    }
+
+    async fn archived_at(&self, sport: WorldRankingSport, name: &str, at: &str) {
+        self.set(sport, name, "archived_at = $2::timestamptz", at)
+            .await;
+    }
+
+    async fn is_from(&self, sport: WorldRankingSport, name: &str, country: &str) {
+        self.set(sport, name, "country = $2", country).await;
+    }
+
+    async fn numbered(&self, sport: WorldRankingSport, name: &str, number: i64) {
+        self.set(
+            sport,
+            name,
+            "world_ranking_id = $2::bigint::integer",
+            &number.to_string(),
+        )
+        .await;
+    }
+
+    async fn identifiers(&self, sport: WorldRankingSport, name: &str) -> Vec<String> {
+        let mut outside = self.database.connect().await;
+        sqlx::query_scalar(AssertSqlSafe(format!(
+            "select {} from {} where name = $1",
+            identifier_of(sport),
+            table_of(sport)
+        )))
+        .bind(name)
+        .fetch_all(&mut outside)
+        .await
+        .expect("a read")
+    }
+}
+
+impl KeptPlayers {
+    // One thing of a player already put in, changed straight in the table. What is changed is
+    // written out by the method that asks, and never taken from the scenario, whose value is bound
+    // as text and made what the column holds by the statement.
+    async fn set(&self, sport: WorldRankingSport, name: &str, change: &str, value: &str) {
+        let mut outside = self.database.connect().await;
+        let changed = sqlx::query(AssertSqlSafe(format!(
+            "update {} set {change} where name = $1",
+            table_of(sport)
+        )))
+        .bind(name)
+        .bind(value)
+        .execute(&mut outside)
+        .await
+        .expect("a player changed")
+        .rows_affected();
+        assert_eq!(changed, 1, "{name} is not kept just once.");
     }
 }
 
@@ -216,6 +290,23 @@ async fn the_applications_finding_of_world_ranking_players(world: &mut Accounts)
     )));
     mediator
         .handle_query(WorldRankingPlayersMatchingHandler::new(Arc::new(
+            PostgresWorldRankingPlayers::new(Arc::clone(&postgres.kept.unit_of_work)),
+        )))
+        .expect("registered");
+}
+
+// An app's list of a sport's players, in a read-only transaction, over the tables the import keeps,
+// as the API asks for it.
+#[given(expr = "the application's world ranking players for apps")]
+async fn the_applications_world_ranking_players_for_apps(world: &mut Accounts) {
+    let postgres = stood_up(world).await;
+    keeping_the_players(world, &postgres);
+    let mediator = a_mediator(world, &postgres);
+    mediator.add_query_behaviour(ReadOnlyTransactionBehaviour::new(Arc::clone(
+        &postgres.kept.unit_of_work,
+    )));
+    mediator
+        .handle_query(WorldRankingPlayersForAppsHandler::new(Arc::new(
             PostgresWorldRankingPlayers::new(Arc::clone(&postgres.kept.unit_of_work)),
         )))
         .expect("registered");

@@ -10,7 +10,7 @@ use croquetscores_application::world_ranking_lists::{
     ListRefused, ListedPlayer, WorldRankingSport,
 };
 use croquetscores_application::world_ranking_players::{
-    WorldRankingPlayerNames, WorldRankingPlayers,
+    KeptWorldRankingPlayer, WorldRankingPlayerNames, WorldRankingPlayers, WorldRankingPlayersKept,
 };
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use sqlx::AssertSqlSafe;
@@ -236,5 +236,51 @@ impl WorldRankingPlayerNames for PostgresWorldRankingPlayers {
         .fetch_one(self.unit_of_work.connection()?.get())
         .await?;
         Ok(found)
+    }
+}
+
+// A row of a sport's players, its moments in milliseconds.
+type KeptRow = (String, i64, String, Option<String>, i64, Option<i64>);
+
+// A few thousand rows at most, so all of them are read and the page is cut from them, as a year's
+// tournaments are. Ordered by name and then by number, which together are unique where a name alone
+// is not (two golf croquet players of one name in different countries), so that two reads in a row
+// put the players in the same order and a page never repeats or skips one. The moments are read as
+// milliseconds, as a moment is held, and the microseconds Postgres keeps dropped rather than
+// rounded, as the TypeScript site's driver drops them, so that both say the same moment to an app.
+#[async_trait]
+impl WorldRankingPlayersKept for PostgresWorldRankingPlayers {
+    async fn changed_after(
+        &self,
+        sport: WorldRankingSport,
+        changed_since: Option<ReadOnlyDate>,
+    ) -> Result<Vec<KeptWorldRankingPlayer>, Failure> {
+        let rows: Vec<KeptRow> = sqlx::query_as(AssertSqlSafe(format!(
+            "select {}, world_ranking_id::bigint, name, country,
+                    floor(extract(epoch from changed_at) * 1000)::bigint,
+                    floor(extract(epoch from archived_at) * 1000)::bigint
+               from {}
+              where $1::bigint is null or changed_at > to_timestamp($1 / 1000.0)
+              order by name, world_ranking_id",
+            identifier_of(sport),
+            table_of(sport)
+        )))
+        .bind(changed_since.map(ReadOnlyDate::to_millis))
+        .fetch_all(self.unit_of_work.connection()?.get())
+        .await?;
+        rows.into_iter()
+            .map(
+                |(id, world_ranking_id, name, country, changed_at, archived_at)| {
+                    Ok(KeptWorldRankingPlayer {
+                        id,
+                        world_ranking_id,
+                        name,
+                        country,
+                        changed_at: ReadOnlyDate::from_millis(changed_at)?,
+                        archived_at: archived_at.map(ReadOnlyDate::from_millis).transpose()?,
+                    })
+                },
+            )
+            .collect()
     }
 }

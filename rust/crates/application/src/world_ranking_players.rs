@@ -65,3 +65,39 @@ pub trait WorldRankingPlayerNames: Send + Sync + 'static {
     /// The store's own failure.
     async fn has(&self, sport: WorldRankingSport, name: &str) -> Result<bool, Failure>;
 }
+
+/// A world ranking player as the site keeps them, archived or not.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct KeptWorldRankingPlayer {
+    /// The site's own, which stays the player's when the rankings change the number.
+    pub id: String,
+    /// The number the rankings give them, which can change.
+    pub world_ranking_id: i64,
+    /// Their name, as the rankings spell it.
+    pub name: String,
+    /// Where they are from, as the site's own code for it. Golf croquet's players always have one,
+    /// since it tells them apart; association croquet's have one once the rankings' list has been
+    /// read since it was added.
+    pub country: Option<String>,
+    /// When they last changed.
+    pub changed_at: ReadOnlyDate,
+    /// Nothing for a player the rankings still list.
+    pub archived_at: Option<ReadOnlyDate>,
+}
+
+/// Where a sport's players are read whole, for an app that lists them
+/// (`world_ranking_players_for_apps.feature`).
+#[async_trait]
+pub trait WorldRankingPlayersKept: Send + Sync + 'static {
+    /// Every player kept for `sport`, archived or not, in the order of their names and then of
+    /// their numbers, and only those that changed after `changed_since` where one is given.
+    ///
+    /// # Errors
+    ///
+    /// The store's own failure.
+    async fn changed_after(
+        &self,
+        sport: WorldRankingSport,
+        changed_since: Option<ReadOnlyDate>,
+    ) -> Result<Vec<KeptWorldRankingPlayer>, Failure>;
+}
