@@ -80,6 +80,9 @@ const EMAILS_WRITTEN: &str = "/__test/emails/written";
 // The control's address for whether the API may read the events.
 const API_READS: &str = "/__test/event-store/api-reads";
 
+// The control's address for taking down the services the site asks, and bringing them back.
+const SERVICES: &str = "/__test/services";
+
 // The control's address for whether a password is an account's.
 const ACCOUNTS_PASSWORD: &str = "/__test/accounts/password";
 
@@ -630,6 +633,29 @@ async fn the_api_is_told_it_may_not_read_the_events(world: &mut TestControlSite)
             .send(Method::POST, API_READS, token.as_deref(), Some(body))
             .await,
     );
+}
+
+// A service taken down, or brought back, as the TypeScript steps send it, with the token as the
+// API's reads are told.
+async fn take_down(world: &mut TestControlSite, service: &str, down: bool) {
+    let token = world.token.clone();
+    let body = json!({ "service": service, "down": down });
+    world.asked = Some(SERVICES.to_owned());
+    world.answer = Some(
+        world
+            .send(Method::POST, SERVICES, token.as_deref(), Some(body))
+            .await,
+    );
+}
+
+#[when(expr = "{string} is taken down")]
+async fn is_taken_down(world: &mut TestControlSite, service: String) {
+    take_down(world, &service, true).await;
+}
+
+#[when(expr = "{string} is brought back")]
+async fn is_brought_back(world: &mut TestControlSite, service: String) {
+    take_down(world, &service, false).await;
 }
 
 // The emails the control told of. Its status is asserted, where the TypeScript steps read the body

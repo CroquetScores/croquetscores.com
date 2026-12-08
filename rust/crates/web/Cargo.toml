@@ -253,6 +253,14 @@ name = "test_control_event_store"
 path = "../../../specs/rust/web-units/test_control_event_store.steps.rs"
 harness = false
 
+# The test control's stand-in for reCAPTCHA and Have I Been Pwned, asked alone, and which of it
+# and the services themselves the composition root builds a site with, over Postgres, since a site
+# given a token forgets what it kept by emptying its database.
+[[test]]
+name = "test_control_reader_check"
+path = "../../../specs/rust/web-units/test_control_reader_check.steps.rs"
+harness = false
+
 [[test]]
 name = "theme"
 path = "../../../specs/rust/web-units/theme.steps.rs"

@@ -17,6 +17,11 @@
 //! here, with the email queue they write to, on a site with the control and no other, since the
 //! control is so far all that sends them ([`give_the_control_accounts`]).
 //!
+//! What judges whoever is registering, and says whether a password has been breached, is chosen
+//! here too, as `server.ts` chooses them: the services themselves on a site given no token, and the
+//! test control's stand-in on a site given one (test_control_reader_check.rs), so that a site with
+//! the control never asks Google or Have I Been Pwned. No page asks the first yet.
+//!
 //! The errors are applied (errors.rs), and with them what an error page is drawn from: the website
 //! a request is for, the language it is spoken to in, its theme and its reader. Who the reader is
 //! is handed in by whatever serves the site ([`Serving`]), since what it stands on is not in Rust
@@ -54,6 +59,7 @@ use std::sync::Arc;
 use async_trait::async_trait;
 use axum::Router;
 use croquetscores_application::aggregate_repository::AggregateRepository;
+use croquetscores_application::breached_passwords::BreachedPasswords;
 use croquetscores_application::email_sender::EmailSender;
 use croquetscores_application::email_writer::EmailWriter;
 use croquetscores_application::emails_written::{EmailsWritten, WrittenTo};
@@ -93,9 +99,12 @@ use croquetscores_infrastructure::argon2_password_hasher::Argon2PasswordHasher;
 use croquetscores_infrastructure::argon2id::Argon2id;
 use croquetscores_infrastructure::commentaries_by_tournament::CommentariesByTournament;
 use croquetscores_infrastructure::competition_games::CompetitionGames;
-use croquetscores_infrastructure::config::Config;
+use croquetscores_infrastructure::config::{Config, RecaptchaKeys};
 use croquetscores_infrastructure::event_registry::EventRegistry;
 use croquetscores_infrastructure::event_store_with_refusable_reads::EventStoreWithRefusableReads;
+use croquetscores_infrastructure::have_i_been_pwned_passwords::{
+    self, HaveIBeenPwnedPasswords, PWNED_PASSWORDS_RANGE,
+};
 use croquetscores_infrastructure::keyed_email_address_hasher::KeyedEmailAddressHasher;
 use croquetscores_infrastructure::manager_notes_by_tournament::ManagerNotesByTournament;
 use croquetscores_infrastructure::pool::{PoolSettings, create_pool};
@@ -105,6 +114,9 @@ use croquetscores_infrastructure::postgres_event_store::PostgresEventStore;
 use croquetscores_infrastructure::postgres_handled_requests::PostgresHandledRequests;
 use croquetscores_infrastructure::postgres_sessions::PostgresSessions;
 use croquetscores_infrastructure::read_only_transaction_behaviour::ReadOnlyTransactionBehaviour;
+use croquetscores_infrastructure::recaptcha_reader_check::{
+    self, RECAPTCHA_SITE_VERIFY, RecaptchaReaderCheck,
+};
 use croquetscores_infrastructure::search_by_website::SearchByWebsite;
 use croquetscores_infrastructure::signed_links::SignedLinks;
 use croquetscores_infrastructure::site_events::SiteEvents;
@@ -121,14 +133,16 @@ use crate::error_report::{EmailedErrorReport, TellingOfFailures};
 use crate::errors::{ErrorMapping, map_errors, not_there};
 use crate::language::{Language, speak_to_requests};
 use crate::reader::{Reader, know_the_reader};
+use crate::reader_check::{Judgement, ReaderCheck};
 use crate::requested_at::{Clock, machine_clock, stamp_requests};
 use crate::security_headers::register_security_headers;
 use crate::site::place_requests;
 use crate::test_control::{
-    AccountAsKept, AccountsToControl, EmailAsQueued, NothingBreached, RoleChange, SettableClock,
-    TestControl, register_test_control,
+    AccountAsKept, AccountsToControl, EmailAsQueued, RoleChange, SettableClock, TestControl,
+    register_test_control,
 };
 use crate::test_control_event_store::{ReadsRefusable, Work};
+use crate::test_control_reader_check::StandInReaderCheck;
 use crate::theme::read_themes;
 
 /// Where every event is kept, with every projection given each as it is appended.
@@ -191,6 +205,15 @@ pub struct Application<R: EventRegistry = SiteEvents> {
     /// Where the time comes from. The machine's clock, unless a scenario sets one; on a site given
     /// a token, the machine's as its test control has set it.
     pub clock: Clock,
+    /// What judges whether whoever is registering is a person: on a site given a token, the test
+    /// control's stand-in, which never asks Google; on any other, reCAPTCHA where the settings give
+    /// both its keys, and where they do not, a check that takes every reader for a person, as
+    /// `server.ts` chooses. No page asks it yet; the page for registering will.
+    pub reader_check: Arc<dyn ReaderCheck>,
+    /// What says whether a password has been breached: on a site given a token, the test control's
+    /// stand-in, which never asks Have I Been Pwned, and on any other, Have I Been Pwned, as
+    /// `server.ts` chooses. So far only the control's confirming of an account asks it.
+    pub breached_passwords: Arc<dyn BreachedPasswords>,
     // The test control, made with the clock it sets, on a site given a token and on no other.
     test_control: Option<TestControl>,
     // The account keys, kept with the site's key the settings give, which the events are sealed
@@ -248,8 +271,9 @@ impl<R: EventRegistry> std::fmt::Debug for Application<R> {
 ///
 /// # Errors
 ///
-/// When the database's address cannot be read, or there is no site's key to keep account keys
-/// with. Nothing is connected to yet.
+/// When the database's address cannot be read, there is no site's key to keep account keys with,
+/// or, on a site given no token, what asks Have I Been Pwned or reCAPTCHA cannot be made. Nothing
+/// is connected to yet.
 pub fn build_application(config: Config) -> Result<Application, Failure> {
     let hash_key = config.account_email_address_hash_key.clone();
     build_application_with(config, SiteEvents, |unit_of_work| {
@@ -291,19 +315,36 @@ pub fn build_application_with<R: EventRegistry>(
     let kept = PostgresEventStore::sealed(Arc::clone(&unit_of_work), events, Arc::new(sealing));
     let projecting = ProjectingEventStore::new(kept, projections(&unit_of_work));
 
-    // A clock anything can move, and a store whose reads can be refused, are made only for a site
-    // that has the control, as server.ts makes them, so that no other site has either; and that
-    // site is served with them, the control being handed both to tell.
-    let (event_store, test_control) = match config.test_control_token.as_deref() {
-        Some(token) => {
-            let refusable = Arc::new(EventStoreWithRefusableReads::new(projecting));
-            let mut control =
-                TestControl::new(token, SettableClock::over(machine_clock()), pool.clone());
-            control.refuse_reads_with(Arc::clone(&refusable) as _);
-            (SiteEventStore::Refusable(refusable), Some(control))
-        }
-        None => (SiteEventStore::Itself(projecting), None),
-    };
+    // A clock anything can move, a store whose reads can be refused, and a stand-in for the
+    // services the site asks, are made only for a site that has the control, as server.ts makes
+    // them, so that no other site has any of them; and that site is served with them, the control
+    // being handed each to tell. Any other site asks the services themselves.
+    let (event_store, test_control, reader_check, breached_passwords) =
+        match config.test_control_token.as_deref() {
+            Some(token) => {
+                let refusable = Arc::new(EventStoreWithRefusableReads::new(projecting));
+                let stand_in = Arc::new(StandInReaderCheck::default());
+                let mut control =
+                    TestControl::new(token, SettableClock::over(machine_clock()), pool.clone());
+                control.refuse_reads_with(Arc::clone(&refusable) as _);
+                control.stand_in_for_services_with(Arc::clone(&stand_in));
+                (
+                    SiteEventStore::Refusable(refusable),
+                    Some(control),
+                    Arc::clone(&stand_in) as Arc<dyn ReaderCheck>,
+                    stand_in as Arc<dyn BreachedPasswords>,
+                )
+            }
+            None => (
+                SiteEventStore::Itself(projecting),
+                None,
+                judging_readers(config.recaptcha.as_ref())?,
+                Arc::new(HaveIBeenPwnedPasswords::new(
+                    PWNED_PASSWORDS_RANGE,
+                    have_i_been_pwned_passwords::DEFAULT_WAIT,
+                )?) as Arc<dyn BreachedPasswords>,
+            ),
+        };
     let event_store = Arc::new(event_store);
     let clock = test_control
         .as_ref()
@@ -317,9 +358,68 @@ pub fn build_application_with<R: EventRegistry>(
         unit_of_work,
         event_store,
         clock,
+        reader_check,
+        breached_passwords,
         test_control,
         account_keys,
     })
+}
+
+// reCAPTCHA where the settings give its keys. Where they do not, development among them, every
+// reader is taken for a person, as the TypeScript site takes them, which is what its page did
+// before there was a check at all; a deployment without the keys has an open form, so they belong
+// on its checklist.
+fn judging_readers(keys: Option<&RecaptchaKeys>) -> Result<Arc<dyn ReaderCheck>, Failure> {
+    Ok(match keys {
+        Some(keys) => Arc::new(Recaptcha {
+            check: RecaptchaReaderCheck::new(
+                &keys.secret_key,
+                RECAPTCHA_SITE_VERIFY,
+                recaptcha_reader_check::DEFAULT_WAIT,
+            )?,
+            site_key: keys.site_key.clone(),
+        }),
+        None => Arc::new(EveryReaderAPerson),
+    })
+}
+
+// The check the page wants, over the one the infrastructure offers, as `server.ts` puts it: the
+// page asks what a reader is and shows the key, and reCAPTCHA answers the first and the settings
+// hold the second.
+struct Recaptcha {
+    check: RecaptchaReaderCheck,
+    site_key: String,
+}
+
+#[async_trait]
+impl ReaderCheck for Recaptcha {
+    async fn judge(&self, token: Option<&str>) -> Result<Judgement, Refused> {
+        use recaptcha_reader_check::Judgement as Judged;
+        Ok(match self.check.judge(token).await? {
+            Judged::APerson => Judgement::APerson,
+            Judged::NotAPerson => Judgement::NotAPerson,
+            Judged::NoJudgement => Judgement::NoJudgement,
+        })
+    }
+
+    fn site_key(&self) -> Option<&str> {
+        Some(&self.site_key)
+    }
+}
+
+// What a site with no keys for reCAPTCHA judges with: every reader a person, and no key to show,
+// so that a page asks for no script from Google.
+struct EveryReaderAPerson;
+
+#[async_trait]
+impl ReaderCheck for EveryReaderAPerson {
+    async fn judge(&self, _token: Option<&str>) -> Result<Judgement, Refused> {
+        Ok(Judgement::APerson)
+    }
+
+    fn site_key(&self) -> Option<&str> {
+        None
+    }
 }
 
 /// Gives the test control of a site given a token what it makes accounts with, as `server.ts` puts
@@ -336,8 +436,10 @@ pub fn build_application_with<R: EventRegistry>(
 ///
 /// The writer and the sender are those the site is served with, which what serves it chooses, as
 /// it chooses them for the error report ([`report_failures`]). Nothing sends the queue here yet
-/// (email_queue_sending.rs), so a scenario finds what was queued in the queue. Nothing is
-/// breached, as the TypeScript site has it for a site with the control ([`NothingBreached`]).
+/// (email_queue_sending.rs), so a scenario finds what was queued in the queue. Whether a password
+/// has been breached is asked of the control's stand-in, which the application was built with
+/// ([`Application::breached_passwords`]), and which says none is unless Have I Been Pwned has been
+/// taken down.
 /// Today's hasher alone hashes the password, and checks it, since a password brought over from the
 /// old site is not yet something the control makes; the hasher of those comes with the rule that
 /// does.
@@ -436,7 +538,7 @@ pub fn give_the_control_accounts(
             passwords: Arc::clone(&passwords) as _,
             handled,
             transactions: Arc::clone(unit_of_work) as _,
-            breached: Arc::new(NothingBreached),
+            breached: Arc::clone(&application.breached_passwords),
         }))?;
     application
         .validation

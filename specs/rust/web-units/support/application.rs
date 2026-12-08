@@ -342,8 +342,15 @@ impl Built<SiteEvents> {
     /// that builds the application builds it as the site.
     #[allow(dead_code)]
     pub async fn stand_up_as_the_site() -> Self {
+        Self::stand_up_as_the_site_told(&[]).await
+    }
+
+    /// The application as the site runs it, as [`Self::stand_up_as_the_site`] stands it up, told
+    /// `settings` besides what every scenario's is told.
+    #[allow(dead_code)]
+    pub async fn stand_up_as_the_site_told(settings: &[(&str, &str)]) -> Self {
         let database = ScenarioDatabase::create().await;
-        let application = build_as_the_site(&database, &[]);
+        let application = build_as_the_site(&database, settings);
         let projected_on = Arc::clone(&application.unit_of_work);
         Self::around(database, Projections::default(), projected_on, application)
     }
@@ -354,8 +361,18 @@ impl Built<SiteEvents> {
     /// `build` gives it, once the settings are read.
     #[allow(dead_code)]
     pub async fn stand_up_as_the_site_given_the_token(token: &str) -> Self {
+        Self::stand_up_as_the_site_given_the_token_told(token, &[]).await
+    }
+
+    /// The application as [`Self::stand_up_as_the_site_given_the_token`] stands it up, told
+    /// `settings` besides what every scenario's is told.
+    #[allow(dead_code)]
+    pub async fn stand_up_as_the_site_given_the_token_told(
+        token: &str,
+        settings: &[(&str, &str)],
+    ) -> Self {
         let database = ScenarioDatabase::create().await;
-        let mut config = load_config(&the_settings(&database, &[]))
+        let mut config = load_config(&the_settings(&database, settings))
             .expect("The scenario's settings are refused");
         config.test_control_token = Some(token.to_owned());
         let application = build_application(config).expect("The application could not be built");
