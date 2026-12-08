@@ -150,10 +150,11 @@ Feature: A site over a database the specs made can be controlled by a token
 
   # Rules 15 and 16 of the TypeScript feature come here, in its order, and are not
   # yet in Rust, since what each stands on is not:
-  # - "A site with the control can be asked whose session a cookie is": a store of
-  #   the sessions the site gives, which Rust has the trait of and no store for.
+  # - "A site with the control can be asked whose session a cookie is": the
+  #   control's route for it, which comes in a pull request of its own.
   # - "A site with the control can be asked whether the sessions it keeps hold a
-  #   cookie": the same store of sessions.
+  #   cookie": the control's route for it, which comes in a pull request of its
+  #   own.
 
   Rule: A site with the control can be given and have taken away a role
 
@@ -190,9 +191,8 @@ Feature: A site over a database the specs made can be controlled by a token
 
   # Rule 20 of the TypeScript feature comes here, in its order, and is not yet in
   # Rust:
-  # - "A site with the control can be asked how many sessions an account has": a
-  #   store of the sessions the site gives, which Rust has the trait of and no store
-  #   for.
+  # - "A site with the control can be asked how many sessions an account has": the
+  #   control's route for it, which comes in a pull request of its own.
 
   Rule: A site with the control can be told what has been asked of it, and be asked to send a way back in
 
