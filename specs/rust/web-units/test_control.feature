@@ -258,3 +258,25 @@ Feature: A site over a database the specs made can be controlled by a token
       Given a site given no token
       When the emails queued for "someone@example.com" are asked for
       Then the site answers that there is no such page
+
+  # Rule 25 of the TypeScript feature comes here, in its order, and is not yet in
+  # Rust:
+  # - "A site with the control can have the services it asks taken down": a stand-in
+  #   for reCAPTCHA, which Rust has no seam for, the reCAPTCHA reader check being
+  #   called directly, and no page of which asks it yet. Its outline takes down Have
+  #   I Been Pwned as well, which the control's stand-in could be taken down for,
+  #   but the Rule is one outline over both, and comes whole.
+
+  Rule: A site with the control can be told the API may not read the events
+
+    What that does is said by `testControlEventStore.feature`.
+
+    Scenario: The API can be told it may not read the events
+      Given a site given the token "open sesame"
+      When the API is told it may not read the events
+      Then the site answers that it is fine
+
+    Scenario: A site given no token has no such control
+      Given a site given no token
+      When the API is told it may not read the events
+      Then the site answers that there is no such page

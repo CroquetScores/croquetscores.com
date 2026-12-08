@@ -57,6 +57,7 @@ use croquetscores_application::aggregate_repository::AggregateRepository;
 use croquetscores_application::email_sender::EmailSender;
 use croquetscores_application::email_writer::EmailWriter;
 use croquetscores_application::emails_written::{EmailsWritten, WrittenTo};
+use croquetscores_application::event_store::EventStore;
 use croquetscores_application::failure::Failure;
 use croquetscores_application::mediator::Mediator;
 use croquetscores_application::operations::accounts::ask_to_forget_account::AskToForgetAccountHandler;
@@ -128,7 +129,46 @@ use crate::test_control_event_store::{ReadsRefusable, Work};
 use crate::theme::read_themes;
 
 /// Where every event is kept, with every projection given each as it is appended.
-pub type ApplicationEventStore<R> = ProjectingEventStore<PostgresEventStore<R>>;
+pub type ApplicationEventStore<R> = SiteEventStore<ProjectingEventStore<PostgresEventStore<R>>>;
+
+/// The store a site is handed: on a site given a token, one whose reads the test control can
+/// refuse, and on any other the store itself, as `server.ts` hands them, so that nothing can make a
+/// real site refuse anything (event_store_with_refusable_reads.rs).
+///
+/// One type for both, rather than the application being made over either, since the application
+/// is made before it is known which the settings ask for and is named by one type everywhere it is
+/// handed on. Which it is is chosen once, as the application is built, and never changes.
+pub enum SiteEventStore<S> {
+    /// The store itself, on a site given no token.
+    Itself(S),
+    /// The store behind one whose reads can be refused, on a site given a token. Shared with the
+    /// test control, which tells it.
+    Refusable(Arc<EventStoreWithRefusableReads<S>>),
+}
+
+#[async_trait]
+impl<S: EventStore> EventStore for SiteEventStore<S> {
+    type Event = S::Event;
+
+    async fn append_events(
+        &self,
+        stream: &str,
+        expected_version: u64,
+        events: &[Self::Event],
+    ) -> Result<(), Failure> {
+        match self {
+            Self::Itself(store) => store.append_events(stream, expected_version, events).await,
+            Self::Refusable(store) => store.append_events(stream, expected_version, events).await,
+        }
+    }
+
+    async fn get_events(&self, stream: &str) -> Result<Vec<Self::Event>, Failure> {
+        match self {
+            Self::Itself(store) => store.get_events(stream).await,
+            Self::Refusable(store) => store.get_events(stream).await,
+        }
+    }
+}
 
 /// The application, put together. Its events are the site's own unless a scenario gives
 /// examples in their place.
@@ -246,18 +286,22 @@ pub fn build_application_with<R: EventRegistry>(
     )?);
     let sealing = AccountEventSealing::new(Arc::clone(&account_keys), Arc::clone(&unit_of_work));
     let kept = PostgresEventStore::sealed(Arc::clone(&unit_of_work), events, Arc::new(sealing));
-    // server.ts puts the store behind one whose reads the test control can refuse, on a site with
-    // the control. That store and what tells it are in Rust (below), but the control they are part
-    // of is not, nor a router that serves it, so every site is handed the store itself until the
-    // control's own item puts them in front of it, on a site given the token and no other.
-    let event_store = Arc::new(ProjectingEventStore::new(kept, projections(&unit_of_work)));
+    let projecting = ProjectingEventStore::new(kept, projections(&unit_of_work));
 
-    // A clock anything can move is made only for a site that has the control, as server.ts makes
-    // its settable clock, so that no other site has one; and that site is served with it.
-    let test_control = config
-        .test_control_token
-        .as_deref()
-        .map(|token| TestControl::new(token, SettableClock::over(machine_clock()), pool.clone()));
+    // A clock anything can move, and a store whose reads can be refused, are made only for a site
+    // that has the control, as server.ts makes them, so that no other site has either; and that
+    // site is served with them, the control being handed both to tell.
+    let (event_store, test_control) = match config.test_control_token.as_deref() {
+        Some(token) => {
+            let refusable = Arc::new(EventStoreWithRefusableReads::new(projecting));
+            let mut control =
+                TestControl::new(token, SettableClock::over(machine_clock()), pool.clone());
+            control.refuse_reads_with(Arc::clone(&refusable) as _);
+            (SiteEventStore::Refusable(refusable), Some(control))
+        }
+        None => (SiteEventStore::Itself(projecting), None),
+    };
+    let event_store = Arc::new(event_store);
     let clock = test_control
         .as_ref()
         .map_or_else(machine_clock, TestControl::clock);

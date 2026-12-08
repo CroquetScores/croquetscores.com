@@ -71,6 +71,9 @@ const ACCOUNTS_WAY_BACK: &str = "/__test/accounts/way-back";
 // The control's address for emails said to have been written to an account.
 const EMAILS_WRITTEN: &str = "/__test/emails/written";
 
+// The control's address for whether the API may read the events.
+const API_READS: &str = "/__test/event-store/api-reads";
+
 // The control's address for whether a password is an account's.
 const ACCOUNTS_PASSWORD: &str = "/__test/accounts/password";
 
@@ -577,6 +580,20 @@ async fn emails_are_said_to_have_been_written(
     world.answer = Some(
         world
             .send(Method::POST, EMAILS_WRITTEN, Some(&token), Some(body))
+            .await,
+    );
+}
+
+// With the token of a site given one, and none for a site given none, as the clock is asked for,
+// so that a site with no control is asked as any reader would ask it.
+#[when("the API is told it may not read the events")]
+async fn the_api_is_told_it_may_not_read_the_events(world: &mut TestControlSite) {
+    let token = world.token.clone();
+    let body = json!({ "refused": true });
+    world.asked = Some(API_READS.to_owned());
+    world.answer = Some(
+        world
+            .send(Method::POST, API_READS, token.as_deref(), Some(body))
             .await,
     );
 }
