@@ -21,8 +21,9 @@
 //! in, be asked whether an account is there and what it is called, with the making of an account
 //! that asking stands on, give an account a role and take one away, link an account to a Google
 //! account, ask an account to forget itself, ask for a way back in to one, say whether a password
-//! is an account's, be told of emails written to an account, and tell what email the site has
-//! queued.
+//! is an account's, be told of emails written to an account, tell what email the site has queued,
+//! and tell the API it may not read the events, which is the control of the event store's to do
+//! (test_control_event_store.rs), laid beneath this one with it.
 
 use std::collections::BTreeMap;
 use std::convert::Infallible;
@@ -59,6 +60,9 @@ use tower::ServiceExt;
 
 use crate::errors::Failed;
 use crate::requested_at::Clock;
+use crate::test_control_event_store::{
+    ReadsRefusable, mark_requests_to_the_api, register_test_control_event_store,
+};
 
 /// The header a call to the test control carries its token in.
 pub const TEST_CONTROL_HEADER: &str = "x-test-control";
@@ -169,6 +173,9 @@ pub struct TestControl {
     pool: PgPool,
     // What accounts are found and made with, where the site has been given it (server.rs).
     accounts: Option<Arc<dyn AccountsToControl>>,
+    // The store whose reads by the API can be refused, where the site has been given one
+    // (server.rs).
+    reads: Option<Arc<dyn ReadsRefusable>>,
 }
 
 // The token is left out, so that nothing that writes down the control writes it down.
@@ -190,7 +197,17 @@ impl TestControl {
             clock,
             pool,
             accounts: None,
+            reads: None,
         }
+    }
+
+    /// The control, able from now on to tell the API it may not read the events, by `reads`, the
+    /// store the site is served with, and to let it read them again when the site forgets what it
+    /// kept. The control of the event store is laid over the site with it
+    /// ([`register_test_control`]), and every request to the API is marked for the store to know
+    /// it by (test_control_event_store.rs).
+    pub fn refuse_reads_with(&mut self, reads: Arc<dyn ReadsRefusable>) {
+        self.reads = Some(reads);
     }
 
     /// The control, able from now on to make an account, to say whether one is there and what it is
@@ -219,6 +236,7 @@ impl TestControl {
         let (failed_at, asked_at) = (self.clock.clone(), self.clock.clone());
         let (pool, written, counted) = (self.pool.clone(), self.pool.clone(), self.pool.clone());
         let asked = self.pool.clone();
+        let reads = self.reads.clone();
         let routes = Router::new()
             .route(
                 &format!("{PREFIX}/clock"),
@@ -227,7 +245,7 @@ impl TestControl {
             )
             .route(
                 &format!("{PREFIX}/reset"),
-                post(move || forget(pool.clone(), reset.clone())),
+                post(move || forget(pool.clone(), reset.clone(), reads.clone())),
             )
             .route(
                 &format!("{PREFIX}/signins/failed"),
@@ -1167,15 +1185,23 @@ async fn emails_queued(accounts: Arc<dyn AccountsToControl>, request: Request) -
         .into_response()
 }
 
-// Forgets what the site kept, then puts the clock back, in that order, as the TypeScript site
-// does: a scenario begins by having the site forget what the last one left, the time it set
-// included. What else the TypeScript site puts back with them (its `onReset`) is what other parts
-// of its control can change, which come to this one with the rules that say them.
-async fn forget(pool: PgPool, clock: SettableClock) -> Response {
+// Forgets what the site kept, then puts the clock back and lets the API read the events again, in
+// that order, as the TypeScript site does: a scenario begins by having the site forget what the
+// last one left, the time it set and what it refused included. What else the TypeScript site puts
+// back with them (its `onReset`) is what other parts of its control can change, which come to this
+// one with the rules that say them.
+async fn forget(
+    pool: PgPool,
+    clock: SettableClock,
+    reads: Option<Arc<dyn ReadsRefusable>>,
+) -> Response {
     if let Err(failure) = forget_everything(&pool).await {
         return Failed(failure).into_response();
     }
     clock.reset();
+    if let Some(reads) = reads {
+        reads.refuse(false);
+    }
     StatusCode::NO_CONTENT.into_response()
 }
 
@@ -1240,11 +1266,23 @@ async fn forget_everything(pool: &PgPool) -> Result<(), Failure> {
 ///
 /// What the control makes is sent to `mediator`, the one the site's routes send to, so that it is
 /// made as a page of the site would make it.
+///
+/// Where the control has been given a store whose reads can be refused, the control of the event
+/// store is laid beneath it, answering to the same token, and every request to the API is marked
+/// beneath that, as the TypeScript site registers both for a site with the control.
 pub fn register_test_control(
     router: Router,
     control: &TestControl,
     mediator: &Arc<Mediator>,
 ) -> Router {
+    let router = match &control.reads {
+        Some(reads) => register_test_control_event_store(
+            mark_requests_to_the_api(router, Arc::clone(reads)),
+            &control.token,
+            Arc::clone(reads),
+        ),
+        None => router,
+    };
     let token = Arc::clone(&control.token);
     let routes = control.routes(mediator);
     router.layer(from_fn(move |mut request: Request, next: Next| {
