@@ -164,11 +164,14 @@ Feature: A site over a database the specs made can be controlled by a token
       When the account a made up session belongs to is asked for
       Then no account is told
 
-  # Rule 16 of the TypeScript feature comes here, in its order, and is not yet in
-  # Rust:
-  # - "A site with the control can be asked whether the sessions it keeps hold a
-  #   cookie": the control's route for it, which comes in a pull request of its
-  #   own.
+  Rule: A site with the control can be asked whether the sessions it keeps hold a cookie
+
+    Scenario: A session's cookie is not what the site keeps
+      Given a site given the token "open sesame"
+      And an account for "someone@example.com" made through the control
+      And a session for "someone@example.com" is asked for
+      When the sessions are asked whether any holds the session's cookie
+      Then none is told to hold it
 
   Rule: A site with the control can be given and have taken away a role
 

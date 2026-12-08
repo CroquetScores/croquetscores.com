@@ -77,6 +77,9 @@ const SESSIONS: &str = "/__test/sessions";
 // The control's address for whose a session is.
 const SESSIONS_ACCOUNT: &str = "/__test/sessions/account";
 
+// The control's address for whether the sessions the site keeps hold a cookie.
+const SESSIONS_HOLD: &str = "/__test/sessions/holds";
+
 // The control's address for emails said to have been written to an account.
 const EMAILS_WRITTEN: &str = "/__test/emails/written";
 
@@ -532,12 +535,12 @@ async fn a_session_is_asked_for(world: &mut TestControlSite, address: String) {
     world.answer = Some(answer);
 }
 
-// With the token of a site given one, and the cookie written into the query as a form's field is,
-// as the TypeScript steps ask it.
-async fn whose_session(world: &mut TestControlSite, cookie: &str) {
+// With the token of a site given one, and the cookie written into the query of `path`, one of the
+// control's addresses for sessions, as a form's field is, as the TypeScript steps ask it.
+async fn asked_of_a_cookie(world: &mut TestControlSite, path: &str, cookie: &str) {
     let token = world.token.clone();
     let path = format!(
-        "{SESSIONS_ACCOUNT}?{}",
+        "{path}?{}",
         url::form_urlencoded::Serializer::new(String::new())
             .append_pair("cookie", cookie)
             .finish()
@@ -546,10 +549,30 @@ async fn whose_session(world: &mut TestControlSite, cookie: &str) {
     world.asked = Some(path);
 }
 
+async fn whose_session(world: &mut TestControlSite, cookie: &str) {
+    asked_of_a_cookie(world, SESSIONS_ACCOUNT, cookie).await;
+}
+
 #[when("the account the session belongs to is asked for")]
 async fn the_account_the_session_belongs_to(world: &mut TestControlSite) {
     let session = world.session.clone().expect("No session was given.");
     whose_session(world, &session).await;
+}
+
+#[when("the sessions are asked whether any holds the session's cookie")]
+async fn the_sessions_are_asked_whether_any_holds(world: &mut TestControlSite) {
+    let session = world.session.clone().expect("No session was given.");
+    asked_of_a_cookie(world, SESSIONS_HOLD, &session).await;
+}
+
+// Held to `false` itself, so that an answer that says nothing of holding is not read as one that
+// says none holds it.
+#[then("none is told to hold it")]
+fn none_is_told_to_hold_it(world: &mut TestControlSite) {
+    let answer = world.answer();
+    assert_eq!(answer.status, StatusCode::OK, "{answer:?}");
+    let said: Value = serde_json::from_slice(&answer.body).expect("the answer is JSON");
+    assert_eq!(said.get("holds"), Some(&Value::Bool(false)), "{said}");
 }
 
 #[when("the account a made up session belongs to is asked for")]

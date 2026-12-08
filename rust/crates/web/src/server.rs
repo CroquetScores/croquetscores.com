@@ -688,6 +688,24 @@ impl AccountsToControl for KeptAccounts {
             .transpose()
     }
 
+    // Every row as a whole, read as text, as the TypeScript control reads it, so that the cookie is
+    // looked for in whatever the table keeps, its columns as they are now and any added later,
+    // and not in the one column it is meant to be hashed into.
+    async fn sessions_hold(&self, cookie: &str) -> Result<bool, Failure> {
+        self.unit_of_work
+            .in_read_only_transaction(|| async {
+                let mut connection = self.unit_of_work.connection()?;
+                let holds: bool = sqlx::query_scalar(
+                    "select exists (select 1 from sessions t where strpos(t::text, $1) > 0)",
+                )
+                .bind(cookie)
+                .fetch_one(connection.get())
+                .await?;
+                Ok(holds)
+            })
+            .await
+    }
+
     // Found by its address and read from its events in one transaction, as the TypeScript control
     // reads it, so that an account forgotten between the two is not told of by an address it no
     // longer has.
