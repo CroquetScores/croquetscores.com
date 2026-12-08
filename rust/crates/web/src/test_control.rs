@@ -16,14 +16,14 @@
 //! answer, and could be told from it the moment the two differed.
 //!
 //! What the control can do comes with the rule of its feature that says it. So far it can be asked
-//! the time the site believes it is, have that time set, be made to forget what the site kept, be
-//! told of sign ins that failed and asked how many there were, be told of askings for a way back
-//! in, be asked whether an account is there and what it is called, with the making of an account
-//! that asking stands on, give an account a role and take one away, link an account to a Google
-//! account, ask an account to forget itself, ask for a way back in to one, say whether a password
-//! is an account's, be told of emails written to an account, tell what email the site has queued,
-//! and tell the API it may not read the events, which is the control of the event store's to do
-//! (test_control_event_store.rs), laid beneath this one with it.
+//! the time the site believes it is, have that time set and put back, be made to forget what the
+//! site kept, be told of sign ins that failed and asked how many there were, be told of askings for
+//! a way back in, be asked whether an account is there and what it is called, with the making of an
+//! account that asking stands on, give an account a role and take one away, link an account to a
+//! Google account, ask an account to forget itself, ask for a way back in to one, say whether a
+//! password is an account's, be told of emails written to an account, tell what email the site has
+//! queued, and tell the API it may not read the events, which is the control of the event store's
+//! to do (test_control_event_store.rs), laid beneath this one with it.
 
 use std::collections::BTreeMap;
 use std::convert::Infallible;
@@ -233,6 +233,7 @@ impl TestControl {
     // is set on the routes as they are, and a router nested inside another keeps its own.
     fn routes(&self, mediator: &Arc<Mediator>) -> Router {
         let (told, set, reset) = (self.clock.clone(), self.clock.clone(), self.clock.clone());
+        let put_back = self.clock.clone();
         let (failed_at, asked_at) = (self.clock.clone(), self.clock.clone());
         let (pool, written, counted) = (self.pool.clone(), self.pool.clone(), self.pool.clone());
         let asked = self.pool.clone();
@@ -241,7 +242,8 @@ impl TestControl {
             .route(
                 &format!("{PREFIX}/clock"),
                 get(move || now(told.clock()))
-                    .post(move |request: Request| set_the_clock(set.clone(), request)),
+                    .post(move |request: Request| set_the_clock(set.clone(), request))
+                    .delete(move || put_the_clock_back(put_back.clone())),
             )
             .route(
                 &format!("{PREFIX}/reset"),
@@ -371,8 +373,8 @@ const BODY_LIMIT: usize = 1024 * 1024;
 // be JSON, or too large to be read, which the TypeScript site answers with a failure of Fastify's
 // own: either way the call is refused and the clock is not moved. What is taken as a moment is an
 // instant written with its offset, which every moment the specs set is. The TypeScript site takes
-// whatever JavaScript's `Date` makes something of, which is more than that; what a time that is
-// not one is, is for the clock's own rule to say.
+// whatever JavaScript's `Date` makes something of, which is more than that; that a time that is
+// not one, such as "yesterday", is refused is the clock's own rule's to say, and it says it.
 async fn set_the_clock(clock: SettableClock, request: Request) -> Response {
     let said = body_of(request).await;
     let Some(Value::String(moment)) = said.as_ref().and_then(|said| said.get("now")) else {
@@ -382,6 +384,14 @@ async fn set_the_clock(clock: SettableClock, request: Request) -> Response {
         return refused("TestControl.NowNotAMoment");
     };
     clock.set(moment);
+    StatusCode::NO_CONTENT.into_response()
+}
+
+// Puts the time back to the machine's, from which it goes on, as the TypeScript site does, and
+// answers with nothing. Nothing else is put back, as forgetting what the site kept puts it back
+// with the rest.
+async fn put_the_clock_back(clock: SettableClock) -> Response {
+    clock.reset();
     StatusCode::NO_CONTENT.into_response()
 }
 
