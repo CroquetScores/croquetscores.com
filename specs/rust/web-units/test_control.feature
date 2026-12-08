@@ -237,3 +237,24 @@ Feature: A site over a database the specs made can be controlled by a token
       And an account for "someone@example.com" made through the control
       When the name of the account for "someone@example.com" is asked for
       Then an id is told
+
+  Rule: A site with the control can be asked what email it has queued
+
+    A site under test sends nothing, so a scenario that follows the link in an
+    email reads it from what the site has queued for the address.
+
+    Scenario: The email queued for an address is told with its kind and its link
+      Given a site given the token "open sesame"
+      And an unconfirmed account for "someone@example.com" made through the control
+      When the emails queued for "someone@example.com" are asked for
+      Then one email of the kind "Email.ConfirmAddress" with a link is told
+
+    Scenario: No email is told for an address nobody wrote to
+      Given a site given the token "open sesame"
+      When the emails queued for "nobody@example.com" are asked for
+      Then no email is told
+
+    Scenario: A site given no token tells no emails
+      Given a site given no token
+      When the emails queued for "someone@example.com" are asked for
+      Then the site answers that there is no such page

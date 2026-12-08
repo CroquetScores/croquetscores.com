@@ -593,6 +593,27 @@ fn emails_told(world: &TestControlSite) -> Vec<Value> {
         .expect("a list of emails")
 }
 
+// Three assertions to one step, as the TypeScript step has them, since the step names one email of
+// one kind with one link, and each is part of the one thing it says.
+#[then(expr = "one email of the kind {string} with a link is told")]
+fn one_email_of_the_kind_with_a_link_is_told(world: &mut TestControlSite, kind: String) {
+    let emails = emails_told(world);
+    assert_eq!(emails.len(), 1, "{emails:?}");
+    assert_eq!(
+        emails[0]["kind"].as_str(),
+        Some(kind.as_str()),
+        "{emails:?}"
+    );
+    let link = emails[0]["link"].as_str().unwrap_or_default();
+    assert!(!link.is_empty(), "{emails:?}");
+}
+
+#[then("no email is told")]
+fn no_email_is_told(world: &mut TestControlSite) {
+    let emails = emails_told(world);
+    assert!(emails.is_empty(), "{emails:?}");
+}
+
 #[then(expr = "an email of the kind {string} is among those told")]
 fn an_email_of_the_kind_is_among_those_told(world: &mut TestControlSite, kind: String) {
     let emails = emails_told(world);
