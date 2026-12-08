@@ -118,7 +118,7 @@ use croquetscores_infrastructure::postgres_email_queue::PostgresEmailQueue;
 use croquetscores_infrastructure::postgres_emails_written::PostgresEmailsWritten;
 use croquetscores_infrastructure::postgres_event_store::PostgresEventStore;
 use croquetscores_infrastructure::postgres_handled_requests::PostgresHandledRequests;
-use croquetscores_infrastructure::postgres_sessions::PostgresSessions;
+use croquetscores_infrastructure::postgres_sessions::{PostgresSessions, hash_of};
 use croquetscores_infrastructure::read_only_transaction_behaviour::ReadOnlyTransactionBehaviour;
 use croquetscores_infrastructure::recaptcha_reader_check::{
     self, RECAPTCHA_SITE_VERIFY, RecaptchaReaderCheck,
@@ -663,6 +663,29 @@ impl AccountsToControl for KeptAccounts {
                 }
             })
             .await
+    }
+
+    // Read from the table itself, as the TypeScript control reads it, and not through the store,
+    // which answers only for a session used within its 90 days: the control says whose a session
+    // is, used or not. The cookie is hashed as the store hashes it, since the table keeps no
+    // cookie.
+    async fn account_of_session(&self, cookie: &str) -> Result<Option<AccountId>, Failure> {
+        let hash = hash_of(cookie);
+        let found: Option<String> = self
+            .unit_of_work
+            .in_read_only_transaction(|| async {
+                let mut connection = self.unit_of_work.connection()?;
+                let found: Option<String> =
+                    sqlx::query_scalar("select account_id from sessions where id_hash = $1")
+                        .bind(&hash)
+                        .fetch_optional(connection.get())
+                        .await?;
+                Ok(found)
+            })
+            .await?;
+        found
+            .map(|account| AccountId::read(&account).map_err(|failure| failure.code().into()))
+            .transpose()
     }
 
     // Found by its address and read from its events in one transaction, as the TypeScript control

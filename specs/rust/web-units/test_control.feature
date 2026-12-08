@@ -150,10 +150,22 @@ Feature: A site over a database the specs made can be controlled by a token
       When the failures to sign in as "someone@example.com" are counted
       Then the site answers that there is no such page
 
-  # Rules 15 and 16 of the TypeScript feature come here, in its order, and are not
-  # yet in Rust, since what each stands on is not:
-  # - "A site with the control can be asked whose session a cookie is": the
-  #   control's route for it, which comes in a pull request of its own.
+  Rule: A site with the control can be asked whose session a cookie is
+
+    Scenario: A session's cookie is told to be the account's
+      Given a site given the token "open sesame"
+      And an account for "someone@example.com" made through the control
+      And a session for "someone@example.com" is asked for
+      When the account the session belongs to is asked for
+      Then the account told is the account for "someone@example.com"
+
+    Scenario: A cookie that is no session belongs to nobody
+      Given a site given the token "open sesame"
+      When the account a made up session belongs to is asked for
+      Then no account is told
+
+  # Rule 16 of the TypeScript feature comes here, in its order, and is not yet in
+  # Rust:
   # - "A site with the control can be asked whether the sessions it keeps hold a
   #   cookie": the control's route for it, which comes in a pull request of its
   #   own.
