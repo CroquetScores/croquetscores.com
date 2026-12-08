@@ -1,20 +1,25 @@
 // The world and the steps of the sessions' feature. What stands behind "a store of sessions" is for
-// another file's steps to say (sessions_in_memory.rs, until the port keeps them in Postgres), since
+// the infrastructure's steps to say (specs/rust/infrastructure/support/postgres_sessions.rs), since
 // the feature is written for any store and these steps may name none.
 use std::collections::HashMap;
 use std::sync::Arc;
 
 use croquetscores_application::failure::Failure;
 use croquetscores_application::sessions::Sessions;
+use croquetscores_application::transactions::Transactions;
 use croquetscores_domain::accounts::account::AccountId;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use cucumber::{World, given, then, when};
 
-use crate::opaque::Opaque;
+use crate::opaque::{Behind, Opaque};
 
 #[derive(Debug, Default, World)]
 pub struct KeepingSessions {
     pub sessions: Option<Opaque<Arc<dyn Sessions>>>,
+    // Where a request's transaction is begun, which every call to the store is made in, as a
+    // request being served makes it: a store may ask for the connection of the request it serves.
+    pub transactions: Option<Opaque<Arc<dyn Transactions>>>,
+    pub behind: Behind,
     // The scenario's accounts by the names it gives them, each minted the first time it is named,
     // and its sessions by name, each held under the id starting it answered.
     accounts: HashMap<String, AccountId>,
@@ -36,6 +41,16 @@ impl KeepingSessions {
         )
     }
 
+    fn transactions(&self) -> Arc<dyn Transactions> {
+        Arc::clone(
+            &self
+                .transactions
+                .as_ref()
+                .expect("There is no store of sessions.")
+                .0,
+        )
+    }
+
     fn account_named(&mut self, name: &str) -> AccountId {
         self.accounts
             .entry(name.to_owned())
@@ -51,12 +66,23 @@ impl KeepingSessions {
     }
 
     async fn read(&mut self, id: &str, written: &str) {
-        let account = self
-            .sessions()
-            .reader_of(id, moment(written))
+        let sessions = self.sessions();
+        let mut account = None;
+        self.transactions()
+            .in_transaction(Box::pin(async {
+                account = sessions.reader_of(id, moment(written)).await?;
+                Ok(())
+            }))
             .await
             .expect("read");
         self.read = Some(account);
+    }
+
+    async fn end(&self, id: &str) -> Result<(), Failure> {
+        let sessions = self.sessions();
+        self.transactions()
+            .in_transaction(Box::pin(async { sessions.end(id).await }))
+            .await
     }
 
     fn last_read(&self) -> Option<&AccountId> {
@@ -77,9 +103,14 @@ fn moment(written: &str) -> ReadOnlyDate {
 #[given(expr = "{string} has a session {string} started at {string}")]
 async fn has_a_session(world: &mut KeepingSessions, account: String, name: String, at: String) {
     let account = world.account_named(&account);
-    let id = world
-        .sessions()
-        .start(&account, moment(&at))
+    let sessions = world.sessions();
+    let mut id = String::new();
+    world
+        .transactions()
+        .in_transaction(Box::pin(async {
+            id = sessions.start(&account, moment(&at)).await?;
+            Ok(())
+        }))
         .await
         .expect("started");
     world.ids.insert(name, id);
@@ -125,14 +156,14 @@ fn signs_in_nobody(world: &mut KeepingSessions) {
 #[given(expr = "the session {string} has been ended")]
 async fn has_been_ended(world: &mut KeepingSessions, name: String) {
     let id = world.session_named(&name);
-    world.sessions().end(&id).await.expect("ended");
+    world.end(&id).await.expect("ended");
 }
 
 // Whatever ending it failed with is kept rather than failing the step, so that the scenario can
 // say it failed with nothing in a step of its own.
 #[when(expr = "the id {string} is ended")]
 async fn id_is_ended(world: &mut KeepingSessions, id: String) {
-    let ended: Result<(), Failure> = world.sessions().end(&id).await;
+    let ended: Result<(), Failure> = world.end(&id).await;
     world.ended = Some(ended.map_err(|failure| failure.to_string()));
 }
 
@@ -145,9 +176,12 @@ fn not_refused(world: &mut KeepingSessions) {
 #[given(expr = "every session of {string} has been ended")]
 async fn every_session_ended(world: &mut KeepingSessions, account: String) {
     let account = world.account_named(&account);
+    let sessions = world.sessions();
     world
-        .sessions()
-        .end_every_one_for(&account)
+        .transactions()
+        .in_transaction(Box::pin(async {
+            sessions.end_every_one_for(&account).await
+        }))
         .await
         .expect("ended");
 }

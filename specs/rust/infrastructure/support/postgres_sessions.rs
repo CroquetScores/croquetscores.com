@@ -1,0 +1,26 @@
+// What stands behind the sessions' feature: "a store of sessions" is the one kept in Postgres, on a
+// database of the scenario's own, with each call made the way a request being served makes it. The
+// world and the steps every store is held to are the application's
+// (specs/rust/application/support/keeping_sessions.rs).
+use std::sync::Arc;
+
+use croquetscores_infrastructure::postgres_sessions::PostgresSessions;
+use croquetscores_infrastructure::unit_of_work::UnitOfWork;
+use cucumber::given;
+
+use crate::database::ScenarioDatabase;
+use crate::keeping_sessions::KeepingSessions;
+use crate::opaque::Opaque;
+
+#[given("a store of sessions")]
+async fn a_store_of_sessions(world: &mut KeepingSessions) {
+    let database = ScenarioDatabase::create().await;
+    let unit_of_work = Arc::new(UnitOfWork::new(database.pool()));
+    world.sessions = Some(Opaque(Arc::new(PostgresSessions::new(Arc::clone(
+        &unit_of_work,
+    )))));
+    // The store asks for the connection of the request it is serving, which only a transaction of
+    // the unit of work gives it.
+    world.transactions = Some(Opaque(unit_of_work));
+    world.behind.put(database);
+}

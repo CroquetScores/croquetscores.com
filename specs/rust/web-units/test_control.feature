@@ -72,18 +72,24 @@ Feature: A site over a database the specs made can be controlled by a token
       And the clock is asked for with the token "open sesame"
       Then the clock reads a time within 5 seconds of now
 
-  # Rules 5 to 10 of the TypeScript feature come here, in its order, and are not
+  # Rules 5 to 9 of the TypeScript feature come here, in its order, and are not
   # yet in Rust, since what each stands on is not:
   # - "A site with the control offers the test locale": the home page.
-  # - "A site with the control can be given accounts and readers": the profile page,
-  #   and the sessions.
+  # - "A site with the control can be given accounts and readers": the profile page.
   # - "A site with the control can be given tournaments": a tournament's page.
   # - "A site with the control can be given competitions, players and games":
   #   tournaments made through the control, and a tournament's page.
   # - "A site with the control can be given commentaries and comments": tournaments
   #   made through the control.
-  # - "A site with the control can be told an account has been forgotten": the
-  #   sessions.
+
+  Rule: A site with the control can be told an account has been forgotten
+
+    Scenario: A forgotten account has no session to give
+      Given a site given the token "open sesame"
+      And an account for "someone@example.com" made through the control
+      And the account for "someone@example.com" is forgotten through the control
+      When a session for "someone@example.com" is asked for
+      Then the site answers that there is no such page
 
   Rule: A site with the control can be asked whether an account is there
 

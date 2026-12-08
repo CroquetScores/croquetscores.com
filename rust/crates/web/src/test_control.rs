@@ -20,10 +20,11 @@
 //! site kept, be told of sign ins that failed and asked how many there were, be told of askings for
 //! a way back in, be asked whether an account is there and what it is called, with the making of an
 //! account that asking stands on, give an account a role and take one away, link an account to a
-//! Google account, ask an account to forget itself, ask for a way back in to one, say whether a
-//! password is an account's, be told of emails written to an account, tell what email the site has
-//! queued, and tell the API it may not read the events, which is the control of the event store's
-//! to do (test_control_event_store.rs), laid beneath this one with it.
+//! Google account, ask an account to forget itself, forget one, give a session for one, ask for a
+//! way back in to one, say whether a password is an account's, be told of emails written to an
+//! account, tell what email the site has queued, and tell the API it may not read the events, which
+//! is the control of the event store's to do (test_control_event_store.rs), laid beneath this one
+//! with it.
 
 use std::collections::BTreeMap;
 use std::convert::Infallible;
@@ -31,7 +32,7 @@ use std::sync::{Arc, Mutex};
 
 use async_trait::async_trait;
 use axum::Router;
-use axum::body::to_bytes;
+use axum::body::{Body, to_bytes};
 use axum::extract::Request;
 use axum::http::header::CONTENT_TYPE;
 use axum::http::{HeaderMap, StatusCode};
@@ -43,6 +44,7 @@ use croquetscores_application::failure::Failure;
 use croquetscores_application::mediator::Mediator;
 use croquetscores_application::operations::accounts::ask_to_forget_account::AskToForgetAccount;
 use croquetscores_application::operations::accounts::confirm_email_address::ConfirmEmailAddress;
+use croquetscores_application::operations::accounts::forget_account::ForgetAccount;
 use croquetscores_application::operations::accounts::register_account::RegisterAccount;
 use croquetscores_application::operations::accounts::reset_password::ResetPassword;
 use croquetscores_application::password_hasher::PasswordCheck;
@@ -274,6 +276,8 @@ impl TestControl {
                 let queued = Arc::clone(accounts);
                 let (checking, way_back_by) = (Arc::clone(accounts), Arc::clone(mediator));
                 let (writing, written_at) = (Arc::clone(accounts), self.clock.clone());
+                let (forgetting, forgotten_by) = (Arc::clone(accounts), Arc::clone(mediator));
+                let (starting, started_at) = (Arc::clone(accounts), self.clock.clone());
                 routes
                     .route(
                         &format!("{PREFIX}/accounts"),
@@ -303,6 +307,22 @@ impl TestControl {
                         &format!("{PREFIX}/accounts/ask-to-forget"),
                         post(move |request: Request| {
                             ask_to_forget(Arc::clone(&asked_by), Arc::clone(&asking), request)
+                        }),
+                    )
+                    .route(
+                        &format!("{PREFIX}/accounts/forget"),
+                        post(move |request: Request| {
+                            forget_an_account(
+                                Arc::clone(&forgotten_by),
+                                Arc::clone(&forgetting),
+                                request,
+                            )
+                        }),
+                    )
+                    .route(
+                        &format!("{PREFIX}/sessions"),
+                        post(move |request: Request| {
+                            start_a_session(Arc::clone(&starting), started_at.clock(), request)
                         }),
                     )
                     .route(
@@ -399,15 +419,21 @@ async fn put_the_clock_back(clock: SettableClock) -> Response {
 // TypeScript site reads it, and up to that site's limit. A body that is not JSON, or is too large,
 // says nothing.
 async fn body_of(request: Request) -> Option<Value> {
-    let json = request
-        .headers()
+    let (parts, body) = request.into_parts();
+    said_in(&parts.headers, body).await
+}
+
+// What `body`, sent with `headers`, says, read as `body_of` reads a call's, for a call whose other
+// parts are kept to be handed on.
+async fn said_in(headers: &HeaderMap, body: Body) -> Option<Value> {
+    let json = headers
         .get(CONTENT_TYPE)
         .and_then(|kind| kind.to_str().ok())
         .is_some_and(|kind| kind.starts_with("application/json"));
     if !json {
         return None;
     }
-    let bytes = to_bytes(request.into_body(), BODY_LIMIT).await.ok()?;
+    let bytes = to_bytes(body, BODY_LIMIT).await.ok()?;
     serde_json::from_slice(&bytes).ok()
 }
 
@@ -588,13 +614,29 @@ pub trait AccountsToControl: Send + Sync + 'static {
     /// The failure of whatever keeps the accounts.
     async fn account_at(&self, address: &EmailAddress) -> Result<Option<AccountId>, Failure>;
 
-    /// The link in the newest email waiting to be sent to `address`, where one carries a link and
-    /// has not been given up.
+    /// The link in the newest email waiting to be sent to `address`, of the kind `kind` where one
+    /// is named, where one carries a link and has not been given up.
     ///
     /// # Errors
     ///
     /// The failure of whatever keeps the emails.
-    async fn newest_link_to(&self, address: &EmailAddress) -> Result<Option<String>, Failure>;
+    async fn newest_link_to(
+        &self,
+        address: &EmailAddress,
+        kind: Option<&str>,
+    ) -> Result<Option<String>, Failure>;
+
+    /// A new session for the account `address` belongs to, started at `at`, answered with the id
+    /// its browser is to hold as its cookie, or nothing where the address has no account.
+    ///
+    /// # Errors
+    ///
+    /// The failure of whatever keeps the accounts or the sessions.
+    async fn start_session(
+        &self,
+        address: &EmailAddress,
+        at: ReadOnlyDate,
+    ) -> Result<Option<String>, Failure>;
 
     /// The account `address` belongs to, as the site keeps it, where it has one.
     ///
@@ -794,7 +836,7 @@ async fn make(
         return Ok(());
     }
     let link = accounts
-        .newest_link_to(&EmailAddress::from(address)?)
+        .newest_link_to(&EmailAddress::from(address)?, None)
         .await?
         .ok_or_else(|| {
             Refused::new(
@@ -1018,6 +1060,114 @@ async fn ask_to_forget(
     match asked.await {
         Ok(()) => StatusCode::OK.into_response(),
         Err(failure) => not_carried_out(failure),
+    }
+}
+
+// Forgets the account for `{"emailAddress": "…"}`, as forgetting one is done: asked for, and
+// confirmed with the link the asking emailed, and answers with nothing once it is forgotten. An
+// address that breaks the rules for one, one with no account, and a forgetting the account refuses,
+// as the site's last administrator refuses it, are refused with the reason, as the TypeScript
+// control refuses them; a fault of the site's is answered as one, as an account is made.
+//
+// Found by its address first, and then asked and confirmed by the commands the site's own pages
+// send, to the mediator, as the TypeScript control does it, with the link of the newest email
+// asking to confirm the forgetting, and not merely the newest email, as the TypeScript control
+// follows it. At the machine's time, as an account is made, so that the link is not stale to a
+// scenario that has set the site's clock into the past.
+async fn forget_an_account(
+    mediator: Arc<Mediator>,
+    accounts: Arc<dyn AccountsToControl>,
+    request: Request,
+) -> Response {
+    let said = body_of(request).await.unwrap_or(Value::Null);
+    let written = said
+        .get("emailAddress")
+        .and_then(Value::as_str)
+        .unwrap_or_default();
+    let address = match EmailAddress::from(written) {
+        Ok(address) => address,
+        Err(broken) => return wrong_request(broken.code().as_str()),
+    };
+    let forgotten = async {
+        let id = accounts.account_at(&address).await?.ok_or_else(|| {
+            Refused::new(
+                "TestControl.NoAccount",
+                format!("No account for {written}."),
+            )
+        })?;
+        mediator
+            .send(AskToForgetAccount::new(
+                id.value(),
+                LANGUAGE,
+                WEBSITE,
+                Some(by_the_machine()?),
+            )?)
+            .await?;
+        let link = accounts
+            .newest_link_to(&address, Some(CONFIRM_FORGETTING))
+            .await?
+            .ok_or_else(|| {
+                Refused::new(
+                    "TestControl.NoLinkQueued",
+                    format!("No email carrying a link is queued for {written}."),
+                )
+            })?;
+        mediator
+            .send(ForgetAccount::new(
+                &link,
+                id.value(),
+                Some(by_the_machine()?),
+            )?)
+            .await
+    };
+    match forgotten.await {
+        Ok(_) => StatusCode::OK.into_response(),
+        Err(failure) => not_carried_out(failure),
+    }
+}
+
+// The kind of the email that asks for an account's forgetting to be confirmed.
+const CONFIRM_FORGETTING: &str = "Email.ConfirmForgetting";
+
+// A session for the account for `{"emailAddress": "…"}`, which a browser holds as its cookie,
+// answered as `{"session": "…"}` once it is started, as the TypeScript control answers it. Started
+// at the site's time, as the TypeScript control starts it, and not the machine's: a session is
+// used by the site's clock, and one started by another would be stale, or not yet started, to a
+// scenario that has set it.
+//
+// An address with no account is answered as an address that is not there, which the TypeScript
+// control answers with that status and a reason beside it. The answer is handed on to the rest of
+// the site instead, so that it is the site's own page for an address that is not there, since the
+// step that says so here holds the answer to the whole of that page (test_control.steps.rs), and
+// not to its status alone. An address that breaks the rules for one has no account either, and is
+// answered the same way; a fault of the site's is answered as one.
+async fn start_a_session(
+    accounts: Arc<dyn AccountsToControl>,
+    clock: Clock,
+    request: Request,
+) -> Response {
+    let (parts, body) = request.into_parts();
+    let said = said_in(&parts.headers, body).await.unwrap_or(Value::Null);
+    let written = said
+        .get("emailAddress")
+        .and_then(Value::as_str)
+        .unwrap_or_default();
+    let started = match EmailAddress::from(written) {
+        Ok(address) => match ReadOnlyDate::from_millis(clock().timestamp().as_millisecond()) {
+            Ok(at) => accounts.start_session(&address, at).await,
+            Err(failure) => Err(failure.into()),
+        },
+        Err(_) => Ok(None),
+    };
+    match started {
+        Ok(Some(session)) => (
+            StatusCode::CREATED,
+            [(CONTENT_TYPE, "application/json; charset=utf-8")],
+            serde_json::json!({ "session": session }).to_string(),
+        )
+            .into_response(),
+        Ok(None) => hand_on(Request::from_parts(parts, Body::empty())).await,
+        Err(failure) => Failed(failure).into_response(),
     }
 }
 
