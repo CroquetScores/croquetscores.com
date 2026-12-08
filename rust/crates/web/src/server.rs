@@ -57,9 +57,13 @@
 use std::sync::Arc;
 
 use async_trait::async_trait;
+use base64::Engine as _;
+use base64::engine::general_purpose::STANDARD;
+
 use axum::Router;
 use croquetscores_application::aggregate_repository::AggregateRepository;
 use croquetscores_application::breached_passwords::BreachedPasswords;
+use croquetscores_application::email_address_hasher::EmailAddressHasher;
 use croquetscores_application::email_sender::EmailSender;
 use croquetscores_application::email_writer::EmailWriter;
 use croquetscores_application::emails_written::{EmailsWritten, WrittenTo};
@@ -82,6 +86,7 @@ use croquetscores_application::projection::Projection;
 use croquetscores_application::validation_behaviour::ValidationBehaviour;
 use croquetscores_domain::accounts::account::{Account, AccountError, AccountId, AccountState};
 use croquetscores_domain::accounts::value_objects::email_address::EmailAddress;
+use croquetscores_domain::accounts::value_objects::person_name::PersonName;
 use croquetscores_domain::accounts::value_objects::role::Role;
 use croquetscores_domain::events::Event;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
@@ -93,7 +98,6 @@ use croquetscores_infrastructure::accounts_by_api_key::AccountsByApiKey;
 use croquetscores_infrastructure::accounts_by_email_address::AccountsByEmailAddress;
 use croquetscores_infrastructure::accounts_by_google_account::AccountsByGoogleAccount;
 use croquetscores_infrastructure::accounts_by_role::AccountsByRole;
-use croquetscores_infrastructure::argon2_password_hasher::Argon2PasswordHasher;
 use croquetscores_infrastructure::argon2id::Argon2id;
 use croquetscores_infrastructure::commentaries_by_tournament::CommentariesByTournament;
 use croquetscores_infrastructure::competition_games::CompetitionGames;
@@ -103,8 +107,10 @@ use croquetscores_infrastructure::event_store_with_refusable_reads::EventStoreWi
 use croquetscores_infrastructure::have_i_been_pwned_passwords::{
     self, HaveIBeenPwnedPasswords, PWNED_PASSWORDS_RANGE,
 };
+use croquetscores_infrastructure::imported_password_hasher::ImportedPasswordHasher;
 use croquetscores_infrastructure::keyed_email_address_hasher::KeyedEmailAddressHasher;
 use croquetscores_infrastructure::manager_notes_by_tournament::ManagerNotesByTournament;
+use croquetscores_infrastructure::old_site_password_hasher::OldSitePasswordHasher;
 use croquetscores_infrastructure::pool::{PoolSettings, create_pool};
 use croquetscores_infrastructure::postgres_email_queue::PostgresEmailQueue;
 use croquetscores_infrastructure::postgres_emails_written::PostgresEmailsWritten;
@@ -123,6 +129,7 @@ use croquetscores_infrastructure::tournaments_by_account::TournamentsByAccount;
 use croquetscores_infrastructure::tournaments_by_address::TournamentsByAddress;
 use croquetscores_infrastructure::transaction_behaviour::TransactionBehaviour;
 use croquetscores_infrastructure::unit_of_work::UnitOfWork;
+use sha2::{Digest, Sha256};
 use sqlx::PgPool;
 
 use crate::database_outage::{DatabaseOutage, TellingTheAdministrator};
@@ -426,8 +433,9 @@ impl ReaderCheck for EveryReaderAPerson {
 /// write with `writer` and send with `sender`. The control makes an account, asks one to forget
 /// itself, and asks for a way back in to one, by sending those, as the site's own pages send them,
 /// and finds the link the registering queued, what else is queued, whether an address has an
-/// account, and whether a password is an account's, records emails as written to an account, and
-/// gives an account a role or takes one away, through what it is handed here. Nothing is done to a
+/// account, and whether a password is an account's, brings an account over from the old site,
+/// records emails as written to an account, and gives an account a role or takes one away, through
+/// what it is handed here. Nothing is done to a
 /// site given no token, whose mediator gets no handler that nothing would send.
 ///
 /// The writer and the sender are those the site is served with, which what serves it chooses, as
@@ -435,10 +443,10 @@ impl ReaderCheck for EveryReaderAPerson {
 /// (email_queue_sending.rs), so a scenario finds what was queued in the queue. Whether a password
 /// has been breached is asked of the control's stand-in, which the application was built with
 /// ([`Application::breached_passwords`]), and which says none is unless Have I Been Pwned has been
-/// taken down.
-/// Today's hasher alone hashes the password, and checks it, since a password brought over from the
-/// old site is not yet something the control makes; the hasher of those comes with the rule that
-/// does.
+/// taken down. The passwords are hashed and checked as `server.ts` hashes and checks them: today's
+/// way, and the old site's for an account brought over from it, with the old site's salt from the
+/// settings. Without the salt an account brought over matches no password, and none can be brought
+/// over.
 ///
 /// # Errors
 ///
@@ -476,7 +484,20 @@ pub fn give_the_control_accounts(
     let links = Arc::new(SignedLinks::new(&config.token_signing_key));
     let handled = Arc::new(PostgresHandledRequests::new(Arc::clone(unit_of_work)));
     let written = Arc::new(PostgresEmailsWritten::new(Arc::clone(unit_of_work)));
-    let passwords = Arc::new(Argon2PasswordHasher::over(Arc::new(Argon2id::default())));
+    // The settings never hold a blank salt, which is the one the old site's hasher refuses.
+    let old_site = config.old_site_password_salt.as_deref().and_then(|salt| {
+        let hasher = OldSitePasswordHasher::new(Some(salt)).ok()?;
+        Some(OldSite {
+            hasher: Arc::new(hasher),
+            account_salt: account_salt_from(salt),
+        })
+    });
+    let passwords = Arc::new(ImportedPasswordHasher::new(
+        Arc::new(Argon2id::default()),
+        old_site
+            .as_ref()
+            .map(|old_site| Arc::clone(&old_site.hasher)),
+    ));
 
     application
         .mediator
@@ -536,11 +557,24 @@ pub fn give_the_control_accounts(
         unit_of_work: Arc::clone(unit_of_work),
         accounts,
         by_address,
+        addresses: KeyedEmailAddressHasher::new(&config.account_email_address_hash_key),
         queue,
         passwords,
+        old_site,
         written,
     }));
     Ok(())
+}
+
+// The salt of an account the test control brings over from the old site, made from the old site's
+// salt for its passwords, which the settings hold: the first sixteen bytes of its SHA-256, in base64,
+// as the old site wrote an account's sixteen bytes. Made rather than written here, so that no salt
+// is written in the code, and the same for every account, as the TypeScript control's fixed one is,
+// so that the same account made twice has the same hash. Sixteen bytes of a hash say nothing anyone
+// could use of the salt they are made from, and an account brought over is kept only on a site
+// given the token, over a database the specs made and drop.
+fn account_salt_from(site_salt: &str) -> String {
+    STANDARD.encode(&Sha256::digest(site_salt.as_bytes())[..16])
 }
 
 // What the test control finds of accounts, read from where the site keeps them, each in a
@@ -550,9 +584,18 @@ struct KeptAccounts {
     unit_of_work: Arc<UnitOfWork>,
     accounts: Arc<AggregateRepository<AccountState, Arc<ApplicationEventStore<SiteEvents>>>>,
     by_address: Arc<AccountsByEmailAddress>,
+    addresses: KeyedEmailAddressHasher,
     queue: Arc<PostgresEmailQueue>,
-    passwords: Arc<Argon2PasswordHasher>,
+    passwords: Arc<ImportedPasswordHasher>,
+    old_site: Option<OldSite>,
     written: Arc<PostgresEmailsWritten>,
+}
+
+// The old site's hasher, and the salt the control gives an account it brings over, both made from
+// the old site's salt in the settings, so that a site with none has neither.
+struct OldSite {
+    hasher: Arc<OldSitePasswordHasher>,
+    account_salt: String,
 }
 
 #[async_trait]
@@ -630,6 +673,44 @@ impl AccountsToControl for KeptAccounts {
             account.link_google_account(subject, at)
         })
         .await
+    }
+
+    // The password hashed as the old site would have kept it, with a salt of the account's own
+    // that is sixteen bytes as the old site made them, made from the old site's salt
+    // ([`account_salt_from`]); then
+    // imported as the import of the old site's accounts imports one, before the transaction,
+    // since hashing it again takes as long as a hash is made to take. Saved through the store as
+    // every account is, so that the read models are told of it. An address that has an account
+    // already is not looked for, as the TypeScript control does not look: a scenario brings over
+    // an account at an address nothing else has.
+    async fn bring_over(
+        &self,
+        address: &EmailAddress,
+        name: &str,
+        password: &str,
+        at: ReadOnlyDate,
+    ) -> Result<(), Failure> {
+        let old_site = self.old_site.as_ref().ok_or_else(|| {
+            Refused::new("OldSitePassword.SaltMissing", "OldSitePassword.SaltMissing")
+        })?;
+        let salt = &old_site.account_salt;
+        let kept = format!(
+            "{}{}{}",
+            &salt[..4],
+            old_site.hasher.hash_of(password, salt),
+            &salt[4..]
+        );
+        let mut account = Account::bring_over(
+            AccountId::mint(),
+            &PersonName::from(name)?,
+            address,
+            &self.addresses.hash(address),
+            &self.passwords.import(&kept).await?,
+            at,
+        );
+        self.unit_of_work
+            .in_transaction(|| self.accounts.save(&mut account))
+            .await
     }
 
     // The hash read in a read-only transaction, and checked once it is let go, since a check takes

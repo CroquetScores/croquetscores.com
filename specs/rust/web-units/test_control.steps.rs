@@ -328,6 +328,12 @@ async fn an_account_called_made_through_the_control(
     made_through_the_control(world, json!({ "emailAddress": address, "name": name })).await;
 }
 
+#[given(expr = "an account for {string} brought over from the old site with the password {string}")]
+async fn an_account_brought_over(world: &mut TestControlSite, address: String, password: String) {
+    let body = json!({ "emailAddress": address, "password": password, "fromTheOldSite": true });
+    made_through_the_control(world, body).await;
+}
+
 #[given(expr = "an unconfirmed account for {string} made through the control")]
 async fn an_unconfirmed_account_made_through_the_control(
     world: &mut TestControlSite,
@@ -558,6 +564,12 @@ fn checked(world: &TestControlSite) -> Value {
 fn the_password_is_told_to_match_and_not_to_need_making_again(world: &mut TestControlSite) {
     let said = checked(world);
     assert_eq!(said, json!({ "matches": true, "remake": false }));
+}
+
+#[then("the password is told to match and to need making again")]
+fn the_password_is_told_to_match_and_to_need_making_again(world: &mut TestControlSite) {
+    let said = checked(world);
+    assert_eq!(said, json!({ "matches": true, "remake": true }));
 }
 
 #[then("the password is told not to match")]

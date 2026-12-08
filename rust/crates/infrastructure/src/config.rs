@@ -6,9 +6,11 @@
 //! without, the proxies the site believes (the web tier's `trusted_proxy.feature`), whether search
 //! engines are welcome (its `search_engines.feature`), whether Advantage Golf Croquet is offered
 //! (its `advantage_golf_croquet.feature`) and how many pages an address may ask for in a minute
-//! (its `page_rate_limit.feature`), and reCAPTCHA's keys, which say what judges a reader (its
-//! `test_control_reader_check.feature`): any other setting whose checking is specified where it
-//! is used, the mail server among them, comes with the feature that holds it.
+//! (its `page_rate_limit.feature`), reCAPTCHA's keys, which say what judges a reader (its
+//! `test_control_reader_check.feature`), and the old site's salt for its passwords, which the test
+//! control brings an account over from the old site with (its `test_control.feature`): any other
+//! setting whose checking is specified where it is used, the mail server among them, comes with
+//! the feature that holds it.
 //!
 //! What is read is handed in rather than taken from the environment here, so that the scenarios
 //! say what a site is told without changing what this process is told.
@@ -136,6 +138,11 @@ pub struct Config {
     /// with, and takes every reader for a person, which is what development has; a deployment
     /// without them has a form for registering that anybody's program can fill in.
     pub recaptcha: Option<RecaptchaKeys>,
+    /// The salt the old site added to every password before hashing it, a secret like the keys
+    /// above. None until whoever runs the site sets it, and the site runs without it: only
+    /// checking a password against a hash brought over from the old site needs it, and without it
+    /// those match nothing and none can be brought over.
+    pub old_site_password_salt: Option<String>,
 }
 
 /// Why a site did not start: every setting at fault, each in a sentence that names it.
@@ -794,5 +801,6 @@ pub fn load_config(settings: &HashMap<String, String>) -> Result<Config, ConfigE
         world_ranking_wait,
         google_endpoints,
         recaptcha: read_recaptcha_keys(settings),
+        old_site_password_salt: said(settings, "OLD_SITE_PASSWORD_SALT").map(str::to_owned),
     })
 }

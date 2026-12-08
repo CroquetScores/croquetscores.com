@@ -462,3 +462,35 @@ Feature: The settings the site is started with
         | -3      |
         | 2.5     |
         | many    |
+
+  Rule: The old site's salt for its passwords is read where it is set, and there is none where it is not
+
+    The old site added one salt to every password before hashing it, and a
+    password brought over from it cannot be checked without it. It is a secret
+    like the site's keys, and the site runs without it: an account brought over
+    then matches no password, and none can be brought over, which is what a
+    site that never imported anything wants anyway. A blank setting is what
+    .env holds for a key nobody has filled in, so it means none.
+
+    Scenario: A site told the old site's salt has it
+      Given the administrator's email address is "administrator@example.com"
+      And the old site's salt for its passwords is "the old site's site-wide salt"
+      When the settings are loaded
+      Then the old site's salt for its passwords is "the old site's site-wide salt"
+
+    Scenario: A site told nothing of the old site's salt has none
+      Given the administrator's email address is "administrator@example.com"
+      When the settings are loaded
+      Then the site has no salt of the old site's
+
+    Scenario: A site told a salt of nothing but spaces has none
+      Given the administrator's email address is "administrator@example.com"
+      And the old site's salt for its passwords is "   "
+      When the settings are loaded
+      Then the site has no salt of the old site's
+
+    Scenario: A salt told with spaces round it is read without them
+      Given the administrator's email address is "administrator@example.com"
+      And the old site's salt for its passwords is "  the old site's site-wide salt  "
+      When the settings are loaded
+      Then the old site's salt for its passwords is "the old site's site-wide salt"
