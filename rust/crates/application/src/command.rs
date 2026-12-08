@@ -1,14 +1,15 @@
 //! What every command says about itself: when it was asked for, and who asked if anybody did.
 //!
 //! Both are decided once, at the edge, and handed down with the command. Nothing below the web
-//! layer reads a clock or wonders who is signed in, and a command cannot say when it was asked for
-//! unless it was given a moment. The stamp holds the two where nothing outside can reach them, so
-//! a behaviour that moved either between a command being checked and its events being stamped
-//! would leave one request recorded as two.
+//! layer reads a clock or wonders who is signed in, and a command cannot be made without being
+//! given the moment it was asked for. The TypeScript site refuses one made without a moment
+//! (`Command.RequestedAtMissing`), since nothing there stops it being made; here the type does.
+//! The stamp holds the two where nothing outside can reach them, so a behaviour that moved either
+//! between a command being checked and its events being stamped would leave one request recorded
+//! as two.
 
 use croquetscores_domain::accounts::account::AccountId;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
-use croquetscores_domain::refused::Refused;
 
 /// Something the application is asked to change.
 pub trait Command: Send + Sync + 'static {
@@ -36,25 +37,12 @@ pub struct Stamp {
 impl Stamp {
     /// The stamp of a command asked for at `requested_at` by `requested_by`, or by nobody signed
     /// in when there is none.
-    ///
-    /// # Errors
-    ///
-    /// `Command.RequestedAtMissing` when there is no moment to say when it was asked for: a command
-    /// that cannot say that is a mistake in the code making it, and is refused where it is made.
-    pub fn new(
-        requested_at: Option<ReadOnlyDate>,
-        requested_by: Option<AccountId>,
-    ) -> Result<Self, Refused> {
-        let requested_at = requested_at.ok_or_else(|| {
-            Refused::new(
-                "Command.RequestedAtMissing",
-                "A command has to say when it was asked for.",
-            )
-        })?;
-        Ok(Self {
+    #[must_use]
+    pub fn new(requested_at: ReadOnlyDate, requested_by: Option<AccountId>) -> Self {
+        Self {
             requested_at,
             requested_by,
-        })
+        }
     }
 
     /// When it was asked for.

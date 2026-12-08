@@ -30,9 +30,8 @@ impl Accounts {
             &confirmation,
             "en",
             &website,
-            Some(self.moment()),
-        )
-        .expect("a change");
+            self.moment(),
+        );
         let outcome = self.mediator().send(command).await;
         self.broken = Vec::new();
         self.rules_checked = 0;

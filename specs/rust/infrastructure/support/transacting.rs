@@ -252,7 +252,7 @@ impl CommandHandler for ExampleCommandHandler {
                         .and_then(Weak::upgrade)
                         .expect("the mediator");
                     let other = OtherCommand {
-                        stamp: Stamp::new(Some(asked_at()), None).expect("a stamp"),
+                        stamp: Stamp::new(asked_at(), None),
                         runs_its_own: self.other_runs_its_own,
                     };
                     mediator.send(other).await?;
@@ -548,7 +548,7 @@ impl Transacting {
 
     fn the_example_command(&self) -> ExampleCommand {
         ExampleCommand {
-            stamp: Stamp::new(Some(asked_at()), None).expect("a stamp"),
+            stamp: Stamp::new(asked_at(), None),
             runs_its_own: self.runs_its_own,
         }
     }

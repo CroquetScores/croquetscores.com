@@ -42,14 +42,7 @@ impl Accounts {
         let tournament = self.tournament_asked_about().await;
         let (competition, _, _) = self.competition_to_update(competition).await;
         let player = self.player_asked_about(player).await;
-        let command = EnterPlayer::new(
-            account,
-            &tournament,
-            &competition,
-            &player,
-            Some(self.moment()),
-        )
-        .expect("an entering");
+        let command = EnterPlayer::new(account, &tournament, &competition, &player, self.moment());
         let outcome = self.mediator().send(command).await;
         self.tournaments.competition_player_entered = self.answered_or_refused(outcome);
     }

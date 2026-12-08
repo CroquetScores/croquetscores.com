@@ -14,9 +14,7 @@ impl Accounts {
     async fn restore_the_competition(&mut self, account: &str, name: &str) {
         let tournament = self.tournament_asked_about().await;
         let (competition, _, _) = self.competition_to_update(name).await;
-        let command =
-            RestoreCompetition::new(account, &tournament, &competition, Some(self.moment()))
-                .expect("a restoring");
+        let command = RestoreCompetition::new(account, &tournament, &competition, self.moment());
         let outcome = self.mediator().send(command).await;
         self.answered_or_refused(outcome);
     }

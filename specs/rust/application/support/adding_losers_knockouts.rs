@@ -28,9 +28,8 @@ impl Accounts {
             name,
             &from,
             said.round.unwrap_or(0.0),
-            Some(self.moment()),
-        )
-        .expect("an adding");
+            self.moment(),
+        );
         let outcome = self.mediator().send(command).await;
         self.tournaments.competition_added = self.answered_or_refused(outcome);
     }

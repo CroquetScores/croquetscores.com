@@ -34,20 +34,17 @@ pub struct ReportUnreachableService {
 
 impl ReportUnreachableService {
     /// A report, made at `requested_at`.
-    ///
-    /// # Errors
-    ///
-    /// `Command.RequestedAtMissing`, as every command is.
+    #[must_use]
     pub fn new(
         service: impl Into<String>,
         website: impl Into<String>,
-        requested_at: Option<ReadOnlyDate>,
-    ) -> Result<Self, Refused> {
-        Ok(Self {
-            stamp: Stamp::new(requested_at, None)?,
+        requested_at: ReadOnlyDate,
+    ) -> Self {
+        Self {
+            stamp: Stamp::new(requested_at, None),
             service: service.into(),
             website: website.into(),
-        })
+        }
     }
 }
 

@@ -39,24 +39,21 @@ pub struct ChangeCommentaryTitle {
 
 impl ChangeCommentaryTitle {
     /// A changing of a commentary's title, asked for at `requested_at`.
-    ///
-    /// # Errors
-    ///
-    /// `Command.RequestedAtMissing`, as every command is.
+    #[must_use]
     pub fn new(
         account: impl Into<String>,
         tournament: impl Into<String>,
         commentary: impl Into<String>,
         title: impl Into<String>,
-        requested_at: Option<ReadOnlyDate>,
-    ) -> Result<Self, Refused> {
-        Ok(Self {
-            stamp: Stamp::new(requested_at, None)?,
+        requested_at: ReadOnlyDate,
+    ) -> Self {
+        Self {
+            stamp: Stamp::new(requested_at, None),
             account: account.into(),
             tournament: tournament.into(),
             commentary: commentary.into(),
             title: title.into(),
-        })
+        }
     }
 }
 

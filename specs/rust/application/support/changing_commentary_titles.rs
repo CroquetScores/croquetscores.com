@@ -22,9 +22,8 @@ impl Accounts {
             tournament.value(),
             commentary.value(),
             title,
-            Some(self.moment()),
-        )
-        .expect("a changing");
+            self.moment(),
+        );
         let outcome = self.mediator().send(command).await;
         self.answered_or_refused(outcome);
     }
@@ -49,9 +48,8 @@ async fn is_to_change(
         tournament.value(),
         commentary.value(),
         &changed,
-        Some(world.moment()),
-    )
-    .expect("a changing");
+        world.moment(),
+    );
     world.commentaries.changing.push(command);
 }
 

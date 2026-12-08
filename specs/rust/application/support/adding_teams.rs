@@ -46,8 +46,7 @@ impl Accounts {
                 .await
                 .len();
         }
-        let command =
-            AddTeam::new(account, &tournament, team, Some(self.moment())).expect("an adding");
+        let command = AddTeam::new(account, &tournament, team, self.moment());
         let outcome = self.mediator().send(command).await;
         self.tournaments.team_added = self.answered_or_refused(outcome);
         // The team added is the one the scenario goes on to be about, as a team the tournament is

@@ -12,9 +12,12 @@ Feature: What every command says about itself
   registering an account makes the account, and uses its new id; signing in
   finds the account by its email address, and uses that one's.
 
-  A command that cannot say when it was asked for is refused where it is made,
-  before there is a command to send. That is why the mediator does not ask: by
-  the time a command reaches it, it can say when.
+  A command cannot be made without saying when it was asked for: it is given a
+  moment, and nothing that might not be one. That is why the mediator does not
+  ask: by the time a command reaches it, it can say when. The TypeScript site
+  refuses a command made without a moment, with "Command.RequestedAtMissing",
+  since nothing there stops one being made; here nothing can be made without
+  one, so there is nothing to refuse, and no scenario of it.
 
   When it was asked for is a read-only date, and who asked, when anybody did, is
   an account's id, read as one. Neither is anything else that could be passed
@@ -43,10 +46,3 @@ Feature: What every command says about itself
       Given the moment "2026-09-18T10:00:00Z"
       When the example command is made without saying who asked for it
       Then it was asked for by nobody
-
-  Rule: A command that cannot say when it was asked for is refused where it is made
-
-    Scenario: A command that does not say when it was asked for is refused
-      Given the account "account/123e4567-e89b-42d3-a456-426614174000"
-      When the example command is made without saying when it was asked for
-      Then making it is refused with "Command.RequestedAtMissing"

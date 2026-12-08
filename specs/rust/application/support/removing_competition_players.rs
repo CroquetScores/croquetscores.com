@@ -30,9 +30,8 @@ impl Accounts {
             &written,
             player,
             bye_order,
-            Some(self.moment()),
-        )
-        .expect("a removing");
+            self.moment(),
+        );
         let outcome = self.mediator().send(command).await;
         self.answered_or_refused(outcome);
     }

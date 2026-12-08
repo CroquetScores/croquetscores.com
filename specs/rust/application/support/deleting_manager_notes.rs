@@ -15,13 +15,8 @@ impl Accounts {
         tournament: &TournamentId,
         note: &ManagerNoteId,
     ) {
-        let command = DeleteManagerNote::new(
-            account,
-            tournament.value(),
-            note.value(),
-            Some(self.moment()),
-        )
-        .expect("a deleting");
+        let command =
+            DeleteManagerNote::new(account, tournament.value(), note.value(), self.moment());
         let outcome = self.mediator().send(command).await;
         self.answered_or_refused(outcome);
     }
@@ -76,9 +71,8 @@ async fn deletes_one_written_as(
         account.value(),
         tournament.value(),
         &written,
-        Some(world.moment()),
-    )
-    .expect("a deleting");
+        world.moment(),
+    );
     let outcome = world.mediator().send(command).await;
     world.answered_or_refused(outcome);
 }

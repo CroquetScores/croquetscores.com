@@ -30,7 +30,7 @@ impl Accounts {
             &setting.link,
             &setting.password,
             &setting.confirmation,
-            Some(self.moment()),
+            self.moment(),
         )
         .expect("a setting");
         self.setting = Some(setting);
@@ -158,7 +158,7 @@ async fn set_twice_at_once(world: &mut Accounts, password: String) {
             &setting.link,
             &setting.password,
             &setting.confirmation,
-            Some(world.moment()),
+            world.moment(),
         )
         .expect("a setting")
     };
@@ -198,7 +198,7 @@ fn made_with_no_request_id(world: &mut Accounts) {
         "a link",
         "a different long password",
         "a different long password",
-        Some(world.moment()),
+        world.moment(),
     )
     .err()
     .map(|refusal| refusal.code().to_owned());

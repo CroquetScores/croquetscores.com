@@ -40,24 +40,21 @@ pub struct SignInWithGoogle {
 
 impl SignInWithGoogle {
     /// A signing in with what Google said, asked for at `requested_at`.
-    ///
-    /// # Errors
-    ///
-    /// `Command.RequestedAtMissing`, as every command is.
+    #[must_use]
     pub fn new(
         subject: impl Into<String>,
         email_address: impl Into<String>,
         email_address_verified: bool,
         name: Option<impl Into<String>>,
-        requested_at: Option<ReadOnlyDate>,
-    ) -> Result<Self, Refused> {
-        Ok(Self {
-            stamp: Stamp::new(requested_at, None)?,
+        requested_at: ReadOnlyDate,
+    ) -> Self {
+        Self {
+            stamp: Stamp::new(requested_at, None),
             subject: subject.into(),
             email_address: email_address.into(),
             email_address_verified,
             name: name.map(Into::into),
-        })
+        }
     }
 }
 

@@ -305,7 +305,7 @@ async fn the_example_command(
             _ => {}
         }
     }
-    let stamp = Stamp::new(Some(requested_at.moment()), None).expect("a stamp");
+    let stamp = Stamp::new(requested_at.moment(), None);
     match mediator.send(ExampleCommand::new(stamp, range)).await {
         Ok(answer) => answer.into_response(),
         Err(failure) => (StatusCode::INTERNAL_SERVER_ERROR, failure.to_string()).into_response(),

@@ -25,9 +25,8 @@ impl Accounts {
             &competition,
             players,
             enter_what_can,
-            Some(self.moment()),
-        )
-        .expect("an entering");
+            self.moment(),
+        );
         let outcome = self.mediator().send(command).await;
         self.tournaments.players_entered = self.answered_or_refused(outcome);
     }

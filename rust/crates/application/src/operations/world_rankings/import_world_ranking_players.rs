@@ -10,7 +10,6 @@ use async_trait::async_trait;
 use croquetscores_domain::accounts::account::AccountState;
 use croquetscores_domain::events::Event;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
-use croquetscores_domain::refused::Refused;
 
 use crate::aggregate_repository::AggregateRepository;
 use crate::command::{Command, Stamp};
@@ -37,22 +36,19 @@ pub struct ImportWorldRankingPlayers {
 
 impl ImportWorldRankingPlayers {
     /// Importing, asked for at `requested_at`.
-    ///
-    /// # Errors
-    ///
-    /// `Command.RequestedAtMissing`, as every command is.
+    #[must_use]
     pub fn new(
         account: impl Into<String>,
         report: Report,
-        requested_at: Option<ReadOnlyDate>,
+        requested_at: ReadOnlyDate,
         website: impl Into<String>,
-    ) -> Result<Self, Refused> {
-        Ok(Self {
-            stamp: Stamp::new(requested_at, None)?,
+    ) -> Self {
+        Self {
+            stamp: Stamp::new(requested_at, None),
             account: account.into(),
             report,
             website: website.into(),
-        })
+        }
     }
 }
 

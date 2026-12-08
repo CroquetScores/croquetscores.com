@@ -541,9 +541,8 @@ async fn renamed_while_read(world: &mut Accounts, name: String) {
         manager.value(),
         tournament.id().value(),
         request,
-        Some(world.moment()),
-    )
-    .expect("an update");
+        world.moment(),
+    );
     *export(world)
         .script
         .change_while_reading

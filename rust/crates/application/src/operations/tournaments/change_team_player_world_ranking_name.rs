@@ -43,26 +43,23 @@ pub struct ChangeTeamPlayerWorldRankingName {
 impl ChangeTeamPlayerWorldRankingName {
     /// A changing of the world ranking name of the player `player` of the team `team` to
     /// `world_ranking_name`, asked for at `requested_at`.
-    ///
-    /// # Errors
-    ///
-    /// `Command.RequestedAtMissing`, as every command is.
+    #[must_use]
     pub fn new(
         account: impl Into<String>,
         tournament: impl Into<String>,
         team: impl Into<String>,
         player: impl Into<String>,
         world_ranking_name: impl Into<String>,
-        requested_at: Option<ReadOnlyDate>,
-    ) -> Result<Self, Refused> {
-        Ok(Self {
-            stamp: Stamp::new(requested_at, None)?,
+        requested_at: ReadOnlyDate,
+    ) -> Self {
+        Self {
+            stamp: Stamp::new(requested_at, None),
             account: account.into(),
             tournament: tournament.into(),
             team: team.into(),
             player: player.into(),
             world_ranking_name: world_ranking_name.into(),
-        })
+        }
     }
 }
 

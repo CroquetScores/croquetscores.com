@@ -37,8 +37,7 @@ impl Accounts {
                 .await
                 .len();
         }
-        let command =
-            AddPlayer::new(account, &tournament, player, Some(self.moment())).expect("an adding");
+        let command = AddPlayer::new(account, &tournament, player, self.moment());
         let outcome = self.mediator().send(command).await;
         self.tournaments.player_added = self.answered_or_refused(outcome);
     }

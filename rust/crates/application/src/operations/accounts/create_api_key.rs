@@ -43,24 +43,21 @@ pub struct CreateApiKey {
 
 impl CreateApiKey {
     /// A making of a key, asked for at `requested_at`.
-    ///
-    /// # Errors
-    ///
-    /// `Command.RequestedAtMissing`, as every command is.
+    #[must_use]
     pub fn new(
         account: impl Into<String>,
         label: impl Into<String>,
         scope: impl Into<String>,
         tournament: Option<&str>,
-        requested_at: Option<ReadOnlyDate>,
-    ) -> Result<Self, Refused> {
-        Ok(Self {
-            stamp: Stamp::new(requested_at, None)?,
+        requested_at: ReadOnlyDate,
+    ) -> Self {
+        Self {
+            stamp: Stamp::new(requested_at, None),
             account: account.into(),
             label: label.into(),
             scope: scope.into(),
             tournament: tournament.map(str::to_owned),
-        })
+        }
     }
 }
 

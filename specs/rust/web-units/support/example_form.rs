@@ -219,7 +219,7 @@ impl CommandValidator for ExampleFormCommandValidator {
     type Command = ExampleFormCommand;
 
     fn validate(&self, command: &ExampleFormCommand) -> Vec<BrokenRule> {
-        let stamp = Stamp::new(Some(command.stamp.requested_at()), None).expect("a stamp");
+        let stamp = Stamp::new(command.stamp.requested_at(), None);
         let mut broken =
             ExampleCommandValidator.validate(&ExampleCommand::new(stamp, command.range));
         broken.extend(
@@ -368,7 +368,7 @@ async fn sent(mediator: &Mediator, assets: &Assets, request: Request) -> Respons
         .expect("every request is stamped")
         .moment();
     let command = ExampleFormCommand {
-        stamp: Stamp::new(Some(requested_at), reader_of(&parts.extensions)).expect("a stamp"),
+        stamp: Stamp::new(requested_at, reader_of(&parts.extensions)),
         range: ExampleRange {
             start: number_of("start"),
             end: number_of("end"),

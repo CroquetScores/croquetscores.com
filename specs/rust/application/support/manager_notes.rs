@@ -77,9 +77,8 @@ impl Accounts {
             tournament,
             title,
             &self.manager_notes.saying,
-            Some(self.moment()),
+            self.moment(),
         )
-        .expect("an adding")
     }
 
     pub fn remember_manager_note(&mut self, title: &str, id: ManagerNoteId) {
@@ -135,9 +134,8 @@ async fn has_deleted_the_manager_note(
         account.value(),
         tournament.value(),
         id.value(),
-        Some(world.moment()),
-    )
-    .expect("a deleting");
+        world.moment(),
+    );
     world.mediator().send(command).await.expect("deleted");
 }
 
@@ -160,9 +158,8 @@ async fn has_edited_the_manager_note(
         id.value(),
         &to,
         &world.manager_notes.saying,
-        Some(world.moment()),
-    )
-    .expect("an editing");
+        world.moment(),
+    );
     world.mediator().send(command).await.expect("edited");
 }
 

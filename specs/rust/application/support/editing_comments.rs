@@ -23,9 +23,8 @@ impl Accounts {
             commentary.value(),
             comment.value(),
             text,
-            Some(self.moment()),
-        )
-        .expect("an editing");
+            self.moment(),
+        );
         let outcome = self.mediator().send(command).await;
         if self.answered_or_refused(outcome).is_some() {
             // Found afterwards by what it says now, and no longer by what it said.

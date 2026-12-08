@@ -18,8 +18,7 @@ impl Accounts {
         let game = self.game_written(competition, asked).await;
         let (written, _, _) = self.competition_to_update(competition).await;
         self.count_what_the_competition_recorded(competition).await;
-        let command = RestoreGame::new(account, &tournament, &written, &game, Some(self.moment()))
-            .expect("a restoring");
+        let command = RestoreGame::new(account, &tournament, &written, &game, self.moment());
         let outcome = self.mediator().send(command).await;
         self.answered_or_refused(outcome);
     }

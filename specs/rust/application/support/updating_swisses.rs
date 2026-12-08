@@ -41,14 +41,7 @@ impl Accounts {
     async fn update_the_swiss(&mut self, account: &str, name: &str) {
         let tournament = self.tournament_asked_about().await;
         let (competition, swiss) = self.swiss_update_of(name).await;
-        let command = UpdateSwiss::new(
-            account,
-            &tournament,
-            &competition,
-            swiss,
-            Some(self.moment()),
-        )
-        .expect("an update");
+        let command = UpdateSwiss::new(account, &tournament, &competition, swiss, self.moment());
         let outcome = self.mediator().send(command).await;
         self.answered_or_refused(outcome);
     }

@@ -22,8 +22,7 @@ impl Accounts {
                 .await
                 .len();
         }
-        let command = ArchivePlayer::new(account, &tournament, &player, Some(self.moment()))
-            .expect("an archiving");
+        let command = ArchivePlayer::new(account, &tournament, &player, self.moment());
         let outcome = self.mediator().send(command).await;
         self.answered_or_refused(outcome);
     }

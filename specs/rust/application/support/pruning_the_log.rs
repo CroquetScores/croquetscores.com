@@ -11,9 +11,8 @@ use crate::accounts::Accounts;
 async fn prunes_the_log(world: &mut Accounts, reader: String) {
     let command = PruneLog::new(
         world.the_account_at(&reader).await.id().value(),
-        Some(world.moment()),
-    )
-    .expect("a pruning");
+        world.moment(),
+    );
     let outcome = world.mediator().send(command).await;
     world.log_removed = world.answered_or_refused(outcome);
 }

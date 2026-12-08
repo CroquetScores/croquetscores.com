@@ -214,9 +214,8 @@ impl Accounts {
             self.new_per_minute
                 .expect("No new limit a minute was given."),
             self.new_per_day.expect("No new limit a day was given."),
-            Some(self.moment()),
-        )
-        .expect("a change");
+            self.moment(),
+        );
         let outcome = self.mediator().send(command).await;
         self.answered_or_refused(outcome);
     }

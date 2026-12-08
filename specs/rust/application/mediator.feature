@@ -15,8 +15,8 @@ Feature: Handing a request to the one thing that deals with it
   What each behaviour does — what is logged, how a request is validated, what a
   transaction commits — is specified with that behaviour. What every command
   says about itself — when it was asked for, and who asked if anybody did — is
-  specified with the command: one that cannot say when is refused where it is
-  made, and never reaches the mediator. This feature is how the mediator runs them, and it is
+  specified with the command, which cannot be made without saying when, so the
+  mediator has nothing to ask about it. This feature is how the mediator runs them, and it is
   written with example requests and behaviours that exist only to exercise it.
 
   Rule: A request is answered by the handler registered for it

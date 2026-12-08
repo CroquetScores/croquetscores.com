@@ -33,16 +33,14 @@ impl Accounts {
         let tournament = self.tournament_asked_about().await;
         let (written, _, _) = self.competition_to_update(competition).await;
         self.count_what_the_competition_recorded(competition).await;
-        let at = Some(self.moment());
+        let at = self.moment();
         let outcome = match asked {
             Asked::Withdrawal => {
-                let command = WithdrawPlayer::new(account, &tournament, &written, player, at)
-                    .expect("a withdrawing");
+                let command = WithdrawPlayer::new(account, &tournament, &written, player, at);
                 self.mediator().send(command).await
             }
             Asked::Reversal => {
-                let command = ReverseWithdrawal::new(account, &tournament, &written, player, at)
-                    .expect("a reversing");
+                let command = ReverseWithdrawal::new(account, &tournament, &written, player, at);
                 self.mediator().send(command).await
             }
         };

@@ -21,9 +21,8 @@ impl Accounts {
             tournament.value(),
             commentary.value(),
             comment.value(),
-            Some(self.moment()),
-        )
-        .expect("a deleting");
+            self.moment(),
+        );
         let outcome = self.mediator().send(command).await;
         self.answered_or_refused(outcome);
     }

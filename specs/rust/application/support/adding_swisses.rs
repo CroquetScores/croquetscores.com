@@ -23,8 +23,7 @@ impl Accounts {
     async fn add_the_swiss(&mut self, account: &str, name: &str) {
         let tournament = self.tournament_asked_about().await;
         let swiss = self.swiss_to_add(name);
-        let command =
-            AddSwiss::new(account, &tournament, swiss, Some(self.moment())).expect("an adding");
+        let command = AddSwiss::new(account, &tournament, swiss, self.moment());
         let outcome = self.mediator().send(command).await;
         self.tournaments.competition_added = self.answered_or_refused(outcome);
         // The Swiss added is the one the scenario goes on to be about, as a block added is.

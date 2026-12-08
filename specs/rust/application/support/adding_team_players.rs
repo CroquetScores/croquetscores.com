@@ -30,8 +30,7 @@ impl Accounts {
     async fn add_the_team_player(&mut self, account: &str, player: TeamPlayerRequest) {
         let tournament = self.tournament_asked_about().await;
         let team = self.team_of_players_asked_about();
-        let command = AddTeamPlayer::new(account, &tournament, &team, player, Some(self.moment()))
-            .expect("an adding");
+        let command = AddTeamPlayer::new(account, &tournament, &team, player, self.moment());
         let outcome = self.mediator().send(command).await;
         self.tournaments.team_player_added = self.answered_or_refused(outcome);
     }

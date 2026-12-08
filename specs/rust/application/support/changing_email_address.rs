@@ -56,9 +56,8 @@ impl Accounts {
             &password,
             "en",
             self.website(),
-            Some(self.moment()),
-        )
-        .expect("an asking");
+            self.moment(),
+        );
         let outcome = self.mediator().send(command).await;
         self.broken = Vec::new();
         self.rules_checked = 0;
@@ -76,9 +75,7 @@ impl Accounts {
             .link_in_hand
             .clone()
             .expect("The scenario has hold of no link.");
-        let command =
-            ChangeEmailAddress::new(&link, reader, "en", self.website(), Some(self.moment()))
-                .expect("a move");
+        let command = ChangeEmailAddress::new(&link, reader, "en", self.website(), self.moment());
         let outcome = self.mediator().send(command).await;
         self.signed_in(outcome.map_err(|failure| code_of(&failure).into()));
     }

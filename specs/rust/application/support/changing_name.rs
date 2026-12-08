@@ -11,7 +11,7 @@ use crate::accounts::{Accounts, code_of};
 impl Accounts {
     async fn change_name(&mut self, account: String) {
         let name = self.new_name.clone().expect("No new name has been given.");
-        let command = ChangeName::new(&account, &name, Some(self.moment())).expect("a change");
+        let command = ChangeName::new(&account, &name, self.moment());
         // How many events the account had before, so that what the change recorded can be told
         // from what was there already.
         self.events_before = match AccountId::read(&account) {

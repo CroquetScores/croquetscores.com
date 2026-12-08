@@ -36,20 +36,17 @@ pub struct ForgetAccount {
 
 impl ForgetAccount {
     /// A forgetting, asked for at `requested_at`.
-    ///
-    /// # Errors
-    ///
-    /// `Command.RequestedAtMissing`, as every command is.
+    #[must_use]
     pub fn new(
         link: impl Into<String>,
         reader: impl Into<String>,
-        requested_at: Option<ReadOnlyDate>,
-    ) -> Result<Self, Refused> {
-        Ok(Self {
-            stamp: Stamp::new(requested_at, None)?,
+        requested_at: ReadOnlyDate,
+    ) -> Self {
+        Self {
+            stamp: Stamp::new(requested_at, None),
             link: link.into(),
             reader: reader.into(),
-        })
+        }
     }
 }
 

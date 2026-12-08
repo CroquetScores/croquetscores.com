@@ -28,15 +28,7 @@ impl Accounts {
         let game = self.game_written(competition, asked).await;
         let (written, _, _) = self.competition_to_update(competition).await;
         self.count_what_the_competition_recorded(competition).await;
-        let command = MoveGame::new(
-            account,
-            &tournament,
-            &written,
-            &game,
-            way,
-            Some(self.moment()),
-        )
-        .expect("a moving");
+        let command = MoveGame::new(account, &tournament, &written, &game, way, self.moment());
         let outcome = self.mediator().send(command).await;
         self.answered_or_refused(outcome);
     }

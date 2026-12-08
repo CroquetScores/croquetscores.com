@@ -17,7 +17,6 @@ use croquetscores_application::operations::tournaments::tournament_operations::T
 use croquetscores_application::operations::tournaments::update_tournament::UpdateTournament;
 use croquetscores_domain::accounts::account::AccountId;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
-use croquetscores_domain::refused::Refused;
 use croquetscores_domain::tournaments::tournament::{Tournament, TournamentId};
 use croquetscores_domain::tournaments::value_objects::website::{Site, Website};
 use cucumber::{given, then};
@@ -227,7 +226,7 @@ impl Accounts {
     pub async fn ask_about_the_tournament<C: Command<Answer = ()>>(
         &mut self,
         account: &str,
-        asking: impl FnOnce(&str, &str, Option<ReadOnlyDate>) -> Result<C, Refused>,
+        asking: impl FnOnce(&str, &str, ReadOnlyDate) -> C,
     ) {
         let id = self.tournament_looked_at();
         self.tournaments.events_before = self
@@ -240,7 +239,7 @@ impl Accounts {
             .written_as
             .clone()
             .unwrap_or_else(|| id.value().to_owned());
-        let command = asking(account, &written, Some(self.moment())).expect("a command");
+        let command = asking(account, &written, self.moment());
         let outcome = self.mediator().send(command).await;
         self.answered_or_refused(outcome);
     }
@@ -252,7 +251,7 @@ impl Accounts {
     // told as they would be.
     pub async fn ask_as_its_manager<C: Command<Answer = ()>>(
         &mut self,
-        asking: impl FnOnce(&str, &str, Option<ReadOnlyDate>) -> Result<C, Refused>,
+        asking: impl FnOnce(&str, &str, ReadOnlyDate) -> C,
     ) {
         let tournament = self.the_tournament().await;
         let manager = tournament
@@ -260,12 +259,7 @@ impl Accounts {
             .first()
             .cloned()
             .expect("a tournament has a manager");
-        let command = asking(
-            manager.value(),
-            tournament.id().value(),
-            Some(self.moment()),
-        )
-        .expect("a command");
+        let command = asking(manager.value(), tournament.id().value(), self.moment());
         self.mediator().send(command).await.expect("done");
     }
 
@@ -419,9 +413,8 @@ pub(crate) async fn has_created_the_tournament(
         account.value(),
         world.website_asked_from(),
         request,
-        Some(world.moment()),
-    )
-    .expect("a creating");
+        world.moment(),
+    );
     let created = world.mediator().send(command).await.expect("created");
     world.created_tournament(created.id, &name);
 }
@@ -480,9 +473,7 @@ impl Accounts {
         let account = self.account_id_for(address);
         self.tournaments.looking = Some(id.clone());
         let request = self.update_of(&self.the_tournament().await, changed, false);
-        let command =
-            UpdateTournament::new(account.value(), id.value(), request, Some(self.moment()))
-                .expect("an update");
+        let command = UpdateTournament::new(account.value(), id.value(), request, self.moment());
         self.mediator().send(command).await.expect("updated");
     }
 }

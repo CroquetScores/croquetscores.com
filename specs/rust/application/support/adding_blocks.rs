@@ -26,8 +26,7 @@ impl Accounts {
     async fn add_the_block(&mut self, account: &str, name: &str) {
         let tournament = self.tournament_asked_about().await;
         let block = self.block_to_add(name);
-        let command =
-            AddBlock::new(account, &tournament, block, Some(self.moment())).expect("an adding");
+        let command = AddBlock::new(account, &tournament, block, self.moment());
         let outcome = self.mediator().send(command).await;
         self.tournaments.competition_added = self.answered_or_refused(outcome);
         // The block added is the one the scenario goes on to be about, as a block the tournament

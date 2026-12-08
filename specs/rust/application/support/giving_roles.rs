@@ -20,9 +20,8 @@ impl Accounts {
             asking,
             role_written(self.role.as_deref().expect("No role has been given.")),
             self.role_to.as_deref().expect("No address has been given."),
-            Some(self.moment()),
-        )
-        .expect("a giving");
+            self.moment(),
+        );
         let outcome = self.mediator().send(command).await;
         self.answered_or_refused(outcome);
     }
@@ -34,9 +33,8 @@ impl Accounts {
             self.role_from
                 .as_deref()
                 .expect("No account to take it from has been given."),
-            Some(self.moment()),
+            self.moment(),
         )
-        .expect("a taking")
     }
 
     async fn asking_id(&self, address: &str) -> String {

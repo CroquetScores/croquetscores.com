@@ -40,9 +40,8 @@ impl Accounts {
             &moved.player,
             way,
             moved.bye_order,
-            Some(self.moment()),
-        )
-        .expect("a moving");
+            self.moment(),
+        );
         let outcome = self.mediator().send(command).await;
         self.answered_or_refused(outcome);
     }

@@ -52,9 +52,8 @@ impl Accounts {
             &written,
             &game,
             corrected,
-            Some(self.moment()),
-        )
-        .expect("a correcting");
+            self.moment(),
+        );
         let outcome = self.mediator().send(command).await;
         self.answered_or_refused(outcome);
     }

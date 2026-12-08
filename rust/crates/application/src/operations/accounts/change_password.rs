@@ -55,10 +55,7 @@ pub struct ChangePassword {
 
 impl ChangePassword {
     /// A change of password, asked for at `requested_at`.
-    ///
-    /// # Errors
-    ///
-    /// `Command.RequestedAtMissing`, as every command is.
+    #[must_use]
     pub fn new(
         account: impl Into<String>,
         current_password: impl Into<String>,
@@ -66,17 +63,17 @@ impl ChangePassword {
         password_confirmation: impl Into<String>,
         language: impl Into<String>,
         website: impl Into<String>,
-        requested_at: Option<ReadOnlyDate>,
-    ) -> Result<Self, Refused> {
-        Ok(Self {
-            stamp: Stamp::new(requested_at, None)?,
+        requested_at: ReadOnlyDate,
+    ) -> Self {
+        Self {
+            stamp: Stamp::new(requested_at, None),
             account: account.into(),
             current_password: current_password.into(),
             password: password.into(),
             password_confirmation: password_confirmation.into(),
             language: language.into(),
             website: website.into(),
-        })
+        }
     }
 }
 

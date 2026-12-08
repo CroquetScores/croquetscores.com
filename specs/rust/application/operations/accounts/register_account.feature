@@ -107,10 +107,9 @@ Feature: Registering an account
     registered twice, which is the one thing the id is there to prevent — and
     worse, the first one sent with none would be remembered under that nothing,
     and every registration after it carrying none would be answered as already
-    done. So one made without it is refused where it is made, as a command
-    made without saying when it was asked for is: that is a mistake in the
-    code making it, not in anything somebody typed, and it is caught before
-    the registration exists.
+    done. So one made without it is refused where it is made: that is a
+    mistake in the code making it, not in anything somebody typed, and it is
+    caught before the registration exists.
 
     Scenario: A registration made with no request id is refused
       When a registration is made with no request id

@@ -6,7 +6,6 @@ use async_trait::async_trait;
 use croquetscores_domain::accounts::account::AccountState;
 use croquetscores_domain::events::Event;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
-use croquetscores_domain::refused::Refused;
 use croquetscores_domain::tournaments::manager_note::ManagerNoteState;
 use croquetscores_domain::tournaments::tournament::TournamentState;
 use croquetscores_domain::tournaments::value_objects::manager_note_description::ManagerNoteDescription;
@@ -42,26 +41,23 @@ pub struct EditManagerNote {
 
 impl EditManagerNote {
     /// An editing of a note, asked for at `requested_at`.
-    ///
-    /// # Errors
-    ///
-    /// `Command.RequestedAtMissing`, as every command is.
+    #[must_use]
     pub fn new(
         account: impl Into<String>,
         tournament: impl Into<String>,
         note: impl Into<String>,
         title: impl Into<String>,
         description: impl Into<String>,
-        requested_at: Option<ReadOnlyDate>,
-    ) -> Result<Self, Refused> {
-        Ok(Self {
-            stamp: Stamp::new(requested_at, None)?,
+        requested_at: ReadOnlyDate,
+    ) -> Self {
+        Self {
+            stamp: Stamp::new(requested_at, None),
             account: account.into(),
             tournament: tournament.into(),
             note: note.into(),
             title: title.into(),
             description: description.into(),
-        })
+        }
     }
 }
 

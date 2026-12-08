@@ -50,7 +50,7 @@ impl Accounts {
     }
 
     fn sign_in(&self, address: &str, password: &str) -> SignIn {
-        SignIn::new(address, password, Some(self.moment())).expect("a signing in")
+        SignIn::new(address, password, self.moment())
     }
 
     // Kept for the scenario to look at: the account answered with, or the code it was refused with.

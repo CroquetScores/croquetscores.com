@@ -15,9 +15,7 @@ impl Accounts {
     async fn move_the_competition(&mut self, account: &str, name: &str, way: &str) {
         let tournament = self.tournament_asked_about().await;
         let (competition, _, _) = self.competition_to_update(name).await;
-        let command =
-            MoveCompetition::new(account, &tournament, &competition, way, Some(self.moment()))
-                .expect("a moving");
+        let command = MoveCompetition::new(account, &tournament, &competition, way, self.moment());
         let outcome = self.mediator().send(command).await;
         self.answered_or_refused(outcome);
     }
