@@ -13,8 +13,9 @@ use async_trait::async_trait;
 use axum::Router;
 use axum::extract::Request;
 use axum::http::StatusCode;
+use axum::http::header::CONTENT_TYPE;
 use axum::response::{IntoResponse, Response};
-use axum::routing::post;
+use axum::routing::{get, post};
 use croquetscores_application::breached_passwords::BreachedPasswords;
 use croquetscores_application::failure::Failure;
 use croquetscores_domain::refused::Refused;
@@ -156,14 +157,61 @@ impl BreachedPasswords for StandInReaderCheck {
     }
 }
 
-/// The control's routes that tell the stand-in, beneath the control's prefix, which the control
-/// puts among its own (test_control.rs), so that they answer only to its token.
+/// The control's routes that tell the stand-in, and ask what it was asked, beneath the control's
+/// prefix, which the control puts among its own (test_control.rs), so that they answer only to its
+/// token.
 pub(crate) fn routes(stand_in: &Arc<StandInReaderCheck>) -> Router {
-    let taken_down = Arc::clone(stand_in);
-    Router::new().route(
-        "/__test/services",
-        post(move |request: Request| take_down(Arc::clone(&taken_down), request)),
+    let (taken_down, told, asked) = (
+        Arc::clone(stand_in),
+        Arc::clone(stand_in),
+        Arc::clone(stand_in),
+    );
+    Router::new()
+        .route(
+            "/__test/services",
+            post(move |request: Request| take_down(Arc::clone(&taken_down), request)),
+        )
+        .route(
+            "/__test/recaptcha",
+            post(move |request: Request| tell(Arc::clone(&told), request)),
+        )
+        .route(
+            "/__test/recaptcha/tokens",
+            get(move || tokens(Arc::clone(&asked))),
+        )
+}
+
+// reCAPTCHA told how to judge, as `{"judgement": "not a person"}` says: a person or not a person,
+// and nothing else, which is refused, as the TypeScript control refuses it. A body that says no
+// judgement at all is answered as done and changes nothing, as the TypeScript control answers it.
+// A body not sent as JSON is refused, as taking a service down refuses one, so that a caller who
+// meant to say a judgement is not told it was heard; the TypeScript site refuses it too, with a
+// failure of Fastify's own. That includes a call with no body at all, which the TypeScript control
+// answers as done: nothing it could have meant is lost by refusing it.
+async fn tell(stand_in: Arc<StandInReaderCheck>, request: Request) -> Response {
+    let Some(said) = body_of(request).await else {
+        return refused("TestControl.NotAJudgement");
+    };
+    let Some(judgement) = said.get("judgement") else {
+        return StatusCode::OK.into_response();
+    };
+    let judgement = match judgement.as_str() {
+        Some("a person") => Judgement::APerson,
+        Some("not a person") => Judgement::NotAPerson,
+        _ => return refused("TestControl.NotAJudgement"),
+    };
+    stand_in.tell(judgement);
+    StatusCode::OK.into_response()
+}
+
+// Every token, a blank one and one asked while reCAPTCHA was down included, since a scenario asks
+// what the page sent, and not only what was judged.
+async fn tokens(stand_in: Arc<StandInReaderCheck>) -> Response {
+    (
+        [(CONTENT_TYPE, "application/json; charset=utf-8")],
+        serde_json::json!({ "tokens": stand_in.tokens() }).to_string(),
     )
+        .into_response()
 }
 
 // A service taken down, or brought back, as `{"service": "reCAPTCHA", "down": true}` says, as a
