@@ -14,6 +14,13 @@ publish.workspace = true
 # (specs/rust/application/layers.feature).
 doctest = false
 
+# What applies the migrations, for the specs of the website alone to make the Rust site's database
+# with, as they make the TypeScript site's with `tsx src/infrastructure/database/migrate-cli.ts`.
+# Named for the site, since it is put where every program cargo builds is put.
+[[bin]]
+name = "croquetscores-migrate"
+path = "src/bin/migrate.rs"
+
 [[test]]
 name = "account_keys"
 path = "../../../specs/rust/infrastructure/account_keys.steps.rs"

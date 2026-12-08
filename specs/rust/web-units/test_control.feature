@@ -78,7 +78,9 @@ Feature: A site over a database the specs made can be controlled by a token
   # - "A site with the control can be given accounts and readers": the profile page.
   # - "A site with the control can be given tournaments": a tournament's page.
   # - "A site with the control can be given competitions, players and games":
-  #   tournaments made through the control, and a tournament's page.
+  #   tournaments made through the control, and a tournament's page. Its scenario
+  #   of database access is the one rule of it said already, below, since the
+  #   specs of the website alone turn access on before every scenario.
   # - "A site with the control can be given commentaries and comments": tournaments
   #   made through the control.
 
@@ -90,6 +92,39 @@ Feature: A site over a database the specs made can be controlled by a token
       And the account for "someone@example.com" is forgotten through the control
       When a session for "someone@example.com" is asked for
       Then the site answers that there is no such page
+
+  Rule: A site with the control can turn database access off and on
+
+    The specs of the website alone turn database access on before every
+    scenario, since it is kept outside the database and forgetting what the
+    site kept does not turn it on. So a site they start has to be able to be
+    told it, before anything of maintenance is converted. In the TypeScript
+    feature the first scenario here is one of the scenarios of giving
+    competitions, players and games, and the others are said by the scenarios
+    of maintenance that use them.
+
+    Scenario: Database access is told as it is, and a switch that says nothing is refused
+      Given a site given the token "open sesame"
+      Then the control says database access is on
+      When database access is switched through the control saying nothing
+      Then the site answers that the request was wrong
+
+    Scenario: Database access turned off through the control is told as off
+      Given a site given the token "open sesame"
+      When database access is turned off for 30 minutes through the control
+      Then the control says database access is off
+
+    Scenario: Database access turned on again through the control is told as on
+      Given a site given the token "open sesame"
+      And database access is turned off for 30 minutes through the control
+      When database access is turned on through the control
+      Then the control says database access is on
+
+    Scenario: A switch for a number of minutes there cannot be is refused
+      Given a site given the token "open sesame"
+      When database access is turned off for 0 minutes through the control
+      Then the site answers that the request was wrong
+      And the code it answers with is "DatabaseAccess.MinutesOutOfRange"
 
   Rule: A site with the control can be asked whether an account is there
 

@@ -245,6 +245,30 @@ fn the_site_logs_at_the_level(world: &mut Starting, level: String) {
     assert_eq!(world.config().log_level.name().to_lowercase(), level);
 }
 
+// The port --------------------------------------------------------------------
+
+#[given(expr = "the site is told to listen on port {string}")]
+fn the_site_is_told_to_listen_on_port(world: &mut Starting, port: String) {
+    world.set("PORT", port);
+}
+
+#[then(expr = "the site listens on port {int}")]
+fn the_site_listens_on_port(world: &mut Starting, port: u16) {
+    assert_eq!(world.config().port, port);
+}
+
+// The switch for database access ----------------------------------------------
+
+#[given(expr = "the switch for database access is said to be kept in {string}")]
+fn the_switch_is_said_to_be_kept_in(world: &mut Starting, file: String) {
+    world.set("DATABASE_ACCESS_FILE", file);
+}
+
+#[then(expr = "the switch for database access is kept in {string}")]
+fn the_switch_is_kept_in(world: &mut Starting, file: String) {
+    assert_eq!(world.config().database_access_file, PathBuf::from(file));
+}
+
 // The test control ------------------------------------------------------------
 
 #[given(expr = "the test control is on for a database the specs made")]

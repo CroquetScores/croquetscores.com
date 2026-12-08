@@ -1,0 +1,243 @@
+//! The Rust site, started as `tsx src/web/server.ts` starts the TypeScript one: told its settings
+//! by its environment, read by the same loader as every setting of the Rust site (config.rs), and
+//! listening on every address of the machine at the port they name. It is what the specs of the
+//! website alone start in place of the TypeScript site, when they are told to (specs/web/support/
+//! site.ts), and so far it is no more than they need of it.
+//!
+//! The site is put together by the composition root (server.rs), and what it is served with is
+//! chosen here, as `server.ts` chooses it when it is started directly. Only what the features the
+//! Rust site passes need is served: the errors, the security headers, the site's files, which an
+//! error page names its stylesheet from, and the test control, which the specs set the site up
+//! through before every scenario. The rest of what `server.ts` serves comes with the feature that
+//! asks it, as the issue that converts them in order says (#1178), and is not stood in for here:
+//! the pages and their routes, the admin built into `dist/admin` and the help built into
+//! `dist/help` (staticFiles.feature and the help's features), the sessions, the switch for
+//! maintenance laid over the site (maintenance.feature), the limit on pages, the email queue and
+//! its sending, the copy of the log kept in the database, the test locale, and an email sent by a
+//! mail server, where the Rust site has only the writing of one to a file.
+//!
+//! Read from the environment alone, and not from a `.env` beside it as `server.ts` also reads:
+//! whoever starts this tells it its settings, as the specs of the website alone do, and as a
+//! deployment does.
+
+use std::collections::HashMap;
+use std::io::{ErrorKind, Write};
+use std::net::SocketAddr;
+use std::process::ExitCode;
+use std::sync::Arc;
+
+use axum::Router;
+use croquetscores_application::email_sender::EmailSender;
+use croquetscores_application::email_writer::EmailWriter;
+use croquetscores_application::server_log::Severity;
+use croquetscores_domain::read_only_date::ReadOnlyDate;
+use croquetscores_infrastructure::build_version::read_built_version;
+use croquetscores_infrastructure::config::load_config;
+use croquetscores_infrastructure::file_email_sender::FileEmailSender;
+use croquetscores_infrastructure::log_lines::LogLines;
+use croquetscores_web::assets::{ASSET_REQUESTS_A_MINUTE, read_assets, register_assets};
+use croquetscores_web::email_writer::{SendingEmails, WebEmailWriter};
+use croquetscores_web::errors::{ErrorMapping, ServerLogger};
+use croquetscores_web::language::Language;
+use croquetscores_web::languages::afrikaans::AFRIKAANS;
+use croquetscores_web::languages::czech::CZECH;
+use croquetscores_web::languages::egyptian::EGYPTIAN;
+use croquetscores_web::languages::english::ENGLISH;
+use croquetscores_web::languages::german::GERMAN;
+use croquetscores_web::languages::greek::GREEK;
+use croquetscores_web::languages::latvian::LATVIAN;
+use croquetscores_web::languages::norwegian::NORWEGIAN;
+use croquetscores_web::languages::portuguese::PORTUGUESE;
+use croquetscores_web::languages::spanish::SPANISH;
+use croquetscores_web::languages::swedish::SWEDISH;
+use croquetscores_web::languages::welsh::WELSH;
+use croquetscores_web::reader::NobodySignedIn;
+use croquetscores_web::server::{
+    Serving, build_application, report_failures, repository_root, router, tell_of_outages,
+};
+use tokio::net::TcpListener;
+use tracing_subscriber::layer::SubscriberExt;
+
+#[tokio::main]
+async fn main() -> ExitCode {
+    // A setting that is not text is left out, and so is missing to the loader, which says so.
+    let settings: HashMap<String, String> = std::env::vars_os()
+        .filter_map(|(key, value)| Some((key.into_string().ok()?, value.into_string().ok()?)))
+        .collect();
+    let config = match load_config(&settings) {
+        Ok(config) => config,
+        Err(refusal) => {
+            eprintln!("{refusal}");
+            return ExitCode::FAILURE;
+        }
+    };
+    log_to_standard_output(config.log_level);
+
+    let port = config.port;
+    let root = repository_root();
+    let application = match build_application(config) {
+        Ok(application) => application,
+        Err(failure) => {
+            eprintln!("The site could not be put together: {failure}");
+            return ExitCode::FAILURE;
+        }
+    };
+    let config = &application.config;
+
+    let assets = match read_assets(&root.join("assets")) {
+        Ok(assets) => Arc::new(assets),
+        Err(failure) => {
+            eprintln!("The site's files could not be read: {failure}");
+            return ExitCode::FAILURE;
+        }
+    };
+    // Every language the site is written in, English first as the one it falls back to, in the
+    // order `server.ts` offers them.
+    let languages: Vec<Language> = [
+        &ENGLISH,
+        &AFRIKAANS,
+        &CZECH,
+        &EGYPTIAN,
+        &GERMAN,
+        &GREEK,
+        &LATVIAN,
+        &NORWEGIAN,
+        &PORTUGUESE,
+        &SPANISH,
+        &SWEDISH,
+        &WELSH,
+    ]
+    .into_iter()
+    .map(|language| (*language).clone())
+    .collect();
+    let writer: Arc<dyn EmailWriter> = Arc::new(WebEmailWriter::new(
+        languages.clone(),
+        SendingEmails {
+            from_name: config.administrator_email_from_name.clone(),
+        },
+    ));
+    // Written to a file, as the TypeScript site writes an email where it is given no mail server:
+    // to the folder the specs give a site that has the test control, and otherwise the
+    // repository's own.
+    let sender: Arc<dyn EmailSender> = Arc::new(FileEmailSender::new(
+        config
+            .test_email_folder
+            .clone()
+            .unwrap_or_else(|| root.join("temp").join("emails")),
+    ));
+    // What the build wrote down, unless the specs say which, as `server.ts` reads it.
+    let version = config
+        .test_site_version
+        .unwrap_or_else(|| read_built_version(&root.join("dist").join("version.json")));
+    let errors = ErrorMapping {
+        assets: Arc::clone(&assets),
+        database_outage: Arc::new(tell_of_outages(
+            config,
+            Arc::clone(&writer),
+            Arc::clone(&sender),
+        )),
+        error_report: Arc::new(report_failures(config, writer, sender)),
+        administrator: config.administrator_email_address.clone(),
+        version,
+        logger: Arc::new(ServerLogger),
+    };
+    // The site's files are routes like any other, so that the layers the composition root lays
+    // over the routes, the security headers among them, are laid over the files too.
+    let routes = register_assets(
+        Router::new(),
+        assets,
+        &config.trusted_proxies,
+        ASSET_REQUESTS_A_MINUTE,
+    );
+    let trusted_proxies = config.trusted_proxies.clone();
+    let test_control = application.test_control();
+    let pool = application.pool.clone();
+    let serving = Serving {
+        // Shared with the routes from here on, after which nothing more is registered with it.
+        mediator: Arc::new(application.mediator),
+        clock: application.clock,
+        languages,
+        reader: Arc::new(NobodySignedIn),
+        trusted_proxies,
+        errors,
+        test_control,
+    };
+    let site = router(serving, routes);
+
+    let listener = match TcpListener::bind(("0.0.0.0", port)).await {
+        Ok(listener) => listener,
+        Err(failure) => {
+            // Named as Node names it, which is how the specs of the website alone tell a port
+            // another site took between their finding it free and this site listening on it, and
+            // start the site again on another.
+            let named = if failure.kind() == ErrorKind::AddrInUse {
+                " (EADDRINUSE)"
+            } else {
+                ""
+            };
+            eprintln!("The site could not listen on port {port}: {failure}{named}");
+            return ExitCode::FAILURE;
+        }
+    };
+    // Served with the address each connection came from, which the limit on the site's files
+    // counts by (assets.rs).
+    let served = axum::serve(
+        listener,
+        site.into_make_service_with_connect_info::<SocketAddr>(),
+    )
+    .with_graceful_shutdown(stopped())
+    .await;
+    // The pool after the server, as `server.ts` ends them, so that a request still being answered
+    // as the site stops has its connection to the end.
+    pool.close().await;
+    match served {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(failure) => {
+            eprintln!("The server did not stop cleanly: {failure}");
+            ExitCode::FAILURE
+        }
+    }
+}
+
+// Every line the site logs, at the level its settings name or worse, written to the standard
+// output as the TypeScript site's logger writes it (log_lines.rs), which is where the specs of the
+// website alone read what the site said. Not copied into the database as well, as the TypeScript
+// site copies it, since no feature the Rust site passes yet reads the copy.
+fn log_to_standard_output(least: Severity) {
+    let lines = LogLines::new(
+        least,
+        Arc::new(|| {
+            ReadOnlyDate::from_millis(jiff::Timestamp::now().as_millisecond())
+                .expect("Every moment the machine's clock reads is one the site can hold.")
+        }),
+        Arc::new(|line: &str| {
+            // A line that cannot be written has nowhere else to be said.
+            let _ = std::io::stdout().lock().write_all(line.as_bytes());
+        }),
+    );
+    // Installed once, as the process begins, so nothing else can have installed one before it.
+    let _ = tracing::subscriber::set_global_default(tracing_subscriber::registry().with(lines));
+}
+
+// Ends when the process is told to stop, as a deploy tells it and as the specs of the website
+// alone stop the site, or is interrupted from the keyboard. A signal left alone would end the
+// process where it stands, and a request part of the way through being answered with it.
+#[cfg(unix)]
+async fn stopped() {
+    use tokio::signal::unix::{SignalKind, signal};
+    let Ok(mut terminated) = signal(SignalKind::terminate()) else {
+        // Without a way to hear the signal, only an interruption stops the site cleanly.
+        let _ = tokio::signal::ctrl_c().await;
+        return;
+    };
+    tokio::select! {
+        _ = tokio::signal::ctrl_c() => {}
+        _ = terminated.recv() => {}
+    }
+}
+
+// Elsewhere a process is stopped by being interrupted.
+#[cfg(not(unix))]
+async fn stopped() {
+    let _ = tokio::signal::ctrl_c().await;
+}

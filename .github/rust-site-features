@@ -1,0 +1,11 @@
+# The features of specs/web the Rust site passes, which rust.yml carries out against it on every
+# pull request it runs on, so that a feature the Rust site has been brought to pass stays passing.
+#
+# Kept here, beside .github/ci-target, since it says what a pull request is checked against, as
+# that does, and is read by the workflow and by nothing else. Not in specs/web, which says what the
+# website does whichever site is behind it, and knows nothing of which site that is.
+#
+# A feature is added as the Rust site is brought to pass it, in the order #1178 gives, and the
+# file is deleted once it holds every feature, when the whole of specs/web is run against the
+# Rust site instead. One path to a line, from the root of the repository.
+specs/web/common/security-headers/securityHeaders.feature
