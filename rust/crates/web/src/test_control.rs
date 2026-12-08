@@ -21,13 +21,14 @@
 //! a way back in, be asked whether an account is there and what it is called, with the making of an
 //! account that asking stands on, bring an account over from the old site, give an account a role
 //! and take one away, link an account to a Google account, ask an account to forget itself, forget
-//! one, give a session for one and say whose a session is, ask for a way back in to one, say
-//! whether a password is an account's, be told of emails written to an account, tell what email
-//! the site has queued, tell the API it may not read the events, which is the control of the event
-//! store's to do (test_control_event_store.rs), laid beneath this one with it, take down the
-//! services the site would otherwise ask, and bring them back, and be told how reCAPTCHA judges and
-//! asked what it was asked to judge (test_control_reader_check.rs), and turn database access off and
-//! on, and say which it is.
+//! one, give a session for one, say whose a session is, whether the sessions hold a cookie and how
+//! many an account has, ask for a way back in to one, say whether a password is an account's, be
+//! told of emails written to an account, tell what email the site has queued, tell the API it may
+//! not read the events, which is the control of the event store's to do
+//! (test_control_event_store.rs), laid beneath this one with it, take down the services the site
+//! would otherwise ask, and bring them back, and be told how reCAPTCHA judges and asked what it was
+//! asked to judge (test_control_reader_check.rs), and turn database access off and on, and say
+//! which it is.
 
 use std::collections::BTreeMap;
 use std::convert::Infallible;
@@ -326,7 +327,8 @@ impl TestControl {
                 let (writing, written_at) = (Arc::clone(accounts), self.clock.clone());
                 let (forgetting, forgotten_by) = (Arc::clone(accounts), Arc::clone(mediator));
                 let (starting, started_at) = (Arc::clone(accounts), self.clock.clone());
-                let whose = Arc::clone(accounts);
+                let (whose, holding) = (Arc::clone(accounts), Arc::clone(accounts));
+                let sessions_counted = Arc::clone(accounts);
                 routes
                     .route(
                         &format!("{PREFIX}/accounts"),
@@ -372,6 +374,18 @@ impl TestControl {
                         &format!("{PREFIX}/sessions"),
                         post(move |request: Request| {
                             start_a_session(Arc::clone(&starting), started_at.clock(), request)
+                        }),
+                    )
+                    .route(
+                        &format!("{PREFIX}/accounts/sessions"),
+                        get(move |request: Request| {
+                            count_sessions(Arc::clone(&sessions_counted), request)
+                        }),
+                    )
+                    .route(
+                        &format!("{PREFIX}/sessions/holds"),
+                        get(move |request: Request| {
+                            whether_sessions_hold(Arc::clone(&holding), request)
                         }),
                     )
                     .route(
@@ -706,15 +720,17 @@ fn address_asked(request: &Request) -> String {
 
 // What the query's field `name` says, as a form's field is written, or nothing where it says none.
 fn asked_in(request: &Request, name: &str) -> String {
-    request
-        .uri()
-        .query()
-        .and_then(|query| {
-            url::form_urlencoded::parse(query.as_bytes())
-                .find(|(field, _)| field == name)
-                .map(|(_, said)| said.into_owned())
-        })
-        .unwrap_or_default()
+    field_in(request, name).unwrap_or_default()
+}
+
+// What the query's field `name` says, as a form's field is written, where the query has the field,
+// even empty.
+fn field_in(request: &Request, name: &str) -> Option<String> {
+    request.uri().query().and_then(|query| {
+        url::form_urlencoded::parse(query.as_bytes())
+            .find(|(field, _)| field == name)
+            .map(|(_, said)| said.into_owned())
+    })
 }
 
 // An address a scenario wrote wrongly, or did not write, which is the scenario's mistake and not
@@ -771,6 +787,20 @@ pub trait AccountsToControl: Send + Sync + 'static {
     ///
     /// The failure of whatever keeps the sessions.
     async fn account_of_session(&self, cookie: &str) -> Result<Option<AccountId>, Failure>;
+
+    /// Whether anything the site keeps of its sessions holds `cookie` as a browser holds it.
+    ///
+    /// # Errors
+    ///
+    /// The failure of whatever keeps the sessions.
+    async fn sessions_hold(&self, cookie: &str) -> Result<bool, Failure>;
+
+    /// How many sessions the site keeps for `account`, however long ago each was last used.
+    ///
+    /// # Errors
+    ///
+    /// The failure of whatever keeps the sessions.
+    async fn sessions_of(&self, account: &AccountId) -> Result<u64, Failure>;
 
     /// The account `address` belongs to, as the site keeps it, where it has one.
     ///
@@ -1326,6 +1356,59 @@ async fn start_a_session(
         )
             .into_response(),
         Ok(None) => hand_on(Request::from_parts(parts, Body::empty())).await,
+        Err(failure) => Failed(failure).into_response(),
+    }
+}
+
+// How many sessions an account has, as `{"count": 0}`, as the TypeScript control tells it, as a
+// scenario about signing out asks. The account is named by `?accountId=…` where that field is
+// given, even empty, as the TypeScript control reads it, since a forgotten account still has its
+// id when its address no longer finds it; and otherwise by `?emailAddress=…`. An address with no
+// account is answered as not found, with `TestControl.NoAccount`, as the TypeScript control answers
+// it, and an id with no account has no sessions, and is counted as none. An address or an id that
+// cannot be read as one is the scenario's mistake, answered as the request being wrong, with the
+// rule it broke, as counting the failures to sign in answers an address. A failure to read the
+// accounts or the sessions is a failure.
+async fn count_sessions(accounts: Arc<dyn AccountsToControl>, request: Request) -> Response {
+    let account = match field_in(&request, "accountId") {
+        Some(id) => match AccountId::read(&id) {
+            Ok(account) => account,
+            Err(broken) => return not_an_address(broken.code()),
+        },
+        None => {
+            let address = match EmailAddress::from(&address_asked(&request)) {
+                Ok(address) => address,
+                Err(broken) => return not_an_address(broken.code().as_str()),
+            };
+            match accounts.account_at(&address).await {
+                Ok(Some(account)) => account,
+                Ok(None) => return no_account(),
+                Err(failure) => return Failed(failure).into_response(),
+            }
+        }
+    };
+    match accounts.sessions_of(&account).await {
+        Ok(count) => (
+            [(CONTENT_TYPE, "application/json; charset=utf-8")],
+            serde_json::json!({ "count": count }).to_string(),
+        )
+            .into_response(),
+        Err(failure) => Failed(failure).into_response(),
+    }
+}
+
+// Whether what the site keeps of its sessions holds the cookie `?cookie=…` as it is, as
+// `{"holds": true}` or `{"holds": false}`, as the TypeScript control tells it, which ought always
+// to be the second: the site keeps a hash of it, so that
+// what is kept is not what is sent. A failure to read the sessions is a failure.
+async fn whether_sessions_hold(accounts: Arc<dyn AccountsToControl>, request: Request) -> Response {
+    let cookie = asked_in(&request, "cookie");
+    match accounts.sessions_hold(&cookie).await {
+        Ok(holds) => (
+            [(CONTENT_TYPE, "application/json; charset=utf-8")],
+            serde_json::json!({ "holds": holds }).to_string(),
+        )
+            .into_response(),
         Err(failure) => Failed(failure).into_response(),
     }
 }
