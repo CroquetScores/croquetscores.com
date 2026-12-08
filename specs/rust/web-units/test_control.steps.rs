@@ -77,6 +77,9 @@ const SESSIONS: &str = "/__test/sessions";
 // The control's address for whose a session is.
 const SESSIONS_ACCOUNT: &str = "/__test/sessions/account";
 
+// The control's address for how many sessions an account has.
+const ACCOUNTS_SESSIONS: &str = "/__test/accounts/sessions";
+
 // The control's address for whether the sessions the site keeps hold a cookie.
 const SESSIONS_HOLD: &str = "/__test/sessions/holds";
 
@@ -386,6 +389,39 @@ fn counted(world: &TestControlSite) -> Value {
     serde_json::from_slice(&answer.body).expect("the answer is a count")
 }
 
+// With the token of a site given one, and the address written into the query as a form's field
+// is, as the failures to sign in are counted.
+#[when(expr = "the sessions of the account for {string} are counted")]
+async fn the_sessions_are_counted(world: &mut TestControlSite, address: String) {
+    let token = world.token.clone();
+    let path = with_the_address(ACCOUNTS_SESSIONS, &address);
+    world.answer = Some(world.ask(Method::GET, &path, token.as_deref()).await);
+    world.asked = Some(path);
+}
+
+// By the account's id, written into the query as `accountId`.
+#[when(expr = "the sessions of the account for {string} are counted by its id")]
+async fn the_sessions_are_counted_by_its_id(world: &mut TestControlSite, address: String) {
+    let id = id_of(world, &address).await;
+    let token = world.token.clone();
+    let path = format!(
+        "{ACCOUNTS_SESSIONS}?{}",
+        url::form_urlencoded::Serializer::new(String::new())
+            .append_pair("accountId", &id)
+            .finish()
+    );
+    world.answer = Some(world.ask(Method::GET, &path, token.as_deref()).await);
+    world.asked = Some(path);
+}
+
+#[then(regex = r"^(\d+) sessions? (?:is|are) counted$")]
+fn sessions_are_counted(world: &mut TestControlSite, count: i64) {
+    let answer = world.answer();
+    assert_eq!(answer.status, StatusCode::OK, "{answer:?}");
+    let said = counted(world);
+    assert_eq!(said["count"].as_i64(), Some(count), "{said}");
+}
+
 #[then("one account is counted")]
 fn one_account_is_counted(world: &mut TestControlSite) {
     let said = counted(world);
@@ -596,12 +632,23 @@ fn account_told(world: &TestControlSite) -> Value {
 async fn the_account_told_is(world: &mut TestControlSite, address: String) {
     let told = account_told(world);
     assert!(told.is_string(), "No account was told: {told}");
+    let id = id_of(world, &address).await;
+    assert_eq!(told, Value::String(id));
+}
+
+// The id of the account for `address`, as the control tells it when asked what the account is
+// called, as the TypeScript steps find it. Asked without keeping the answer, which is the step's
+// that asks.
+async fn id_of(world: &mut TestControlSite, address: &str) -> String {
     let token = world.token.clone();
-    let path = with_the_address(ACCOUNTS_NAMED, &address);
+    let path = with_the_address(ACCOUNTS_NAMED, address);
     let named = world.ask(Method::GET, &path, token.as_deref()).await;
     assert_eq!(named.status, StatusCode::OK, "{named:?}");
     let said: Value = serde_json::from_slice(&named.body).expect("the answer is JSON");
-    assert_eq!(told, said["id"]);
+    said["id"]
+        .as_str()
+        .expect("the answer gives an id")
+        .to_owned()
 }
 
 #[then("no account is told")]

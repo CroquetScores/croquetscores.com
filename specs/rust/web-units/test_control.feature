@@ -206,10 +206,26 @@ Feature: A site over a database the specs made can be controlled by a token
       And the emails queued for "someone@example.com" are asked for
       Then an email of the kind "Email.ConfirmForgetting" is among those told
 
-  # Rule 20 of the TypeScript feature comes here, in its order, and is not yet in
-  # Rust:
-  # - "A site with the control can be asked how many sessions an account has": the
-  #   control's route for it, which comes in a pull request of its own.
+  Rule: A site with the control can be asked how many sessions an account has
+
+    Scenario: An account can be asked about by its id as well as its address
+      Given a site given the token "open sesame"
+      And an account for "someone@example.com" made through the control
+      When the sessions of the account for "someone@example.com" are counted by its id
+      Then 0 sessions are counted
+
+    Scenario: An account with no session has none
+      Given a site given the token "open sesame"
+      And an account for "someone@example.com" made through the control
+      When the sessions of the account for "someone@example.com" are counted
+      Then 0 sessions are counted
+
+    Scenario: A session that was given is counted
+      Given a site given the token "open sesame"
+      And an account for "someone@example.com" made through the control
+      And a session for "someone@example.com" is asked for
+      When the sessions of the account for "someone@example.com" are counted
+      Then 1 session is counted
 
   Rule: A site with the control can be told what has been asked of it, and be asked to send a way back in
 
