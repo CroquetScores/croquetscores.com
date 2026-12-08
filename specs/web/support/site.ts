@@ -1,7 +1,9 @@
 // The site the scenarios talk to, started as a process of its own over a
 // database of its own, and known only by its address. Nothing of the site's
 // code is loaded here: what is started is a command, and what it is told is
-// settings, as a person deploying it would tell it.
+// settings, as a person deploying it would tell it. Which command, and which
+// makes its database, are settings too (`commandTold`), so that the Rust site
+// is held to the same scenarios as the TypeScript one.
 //
 // One site and one database serve every scenario of a worker, and each
 // scenario begins by telling the site to forget what the last one left
@@ -126,13 +128,59 @@ const freePort = (): Promise<number> =>
     });
   });
 
+// A program and what it is given, as a command is spawned.
+interface Command {
+  readonly program: string;
+  readonly arguments: readonly string[];
+}
+
+// One of the two commands the run is told by its settings, as whoever deploys
+// the site is told which to run: `WEB_SPECS_SITE_COMMAND` starts the site, and
+// `WEB_SPECS_MIGRATE_COMMAND` makes its database's tables. Each is a program
+// and its arguments, separated by spaces, so a program whose path has a space
+// in it cannot be named. A program named by a path is found from the root of
+// the repository, where the site is run, and one named alone is found as a
+// shell finds it. Told nothing, it is the TypeScript site's, which is what
+// these scenarios were written against. Read as it is wanted and not as this is
+// loaded, so that what .env says is read first (`serverUrl`).
+const commandTold = (setting: string, typeScripts: string): Command => {
+  const [program, ...given] = (process.env[setting] ?? "")
+    .trim()
+    .split(/\s+/)
+    .filter((word) => word !== "");
+  if (program === undefined) {
+    return {
+      program: process.execPath,
+      arguments: [require.resolve("tsx/cli"), typeScripts],
+    };
+  }
+  return {
+    program: /[\\/]/.test(program) ? resolve(root, program) : program,
+    arguments: given,
+  };
+};
+
+const siteCommand = (): Command =>
+  commandTold("WEB_SPECS_SITE_COMMAND", "src/web/server.ts");
+
+const migrateCommand = (): Command =>
+  commandTold(
+    "WEB_SPECS_MIGRATE_COMMAND",
+    "src/infrastructure/database/migrate-cli.ts",
+  );
+
 // A command run to the end, whose failure says what it printed.
-const run = (name: string, command: string[], env: NodeJS.ProcessEnv): void => {
-  const { status, stdout, stderr } = spawnSync(
-    process.execPath,
-    [require.resolve("tsx/cli"), ...command],
+const run = (name: string, command: Command, env: NodeJS.ProcessEnv): void => {
+  const { status, stdout, stderr, error } = spawnSync(
+    command.program,
+    command.arguments,
     { cwd: root, env, encoding: "utf8" },
   );
+  // A program that could not be run at all, as one named that was never built,
+  // has printed nothing, and is said by what stopped it instead.
+  if (error !== undefined) {
+    throw new Error(`${name} could not be run: ${error.message}`);
+  }
   if (status !== 0) {
     throw new Error(
       `${name} failed (${String(status)}):\n${stdout}\n${stderr}`,
@@ -153,7 +201,7 @@ const start = async (): Promise<RunningSite> => {
   // that making it again does.
   templateName = `${prefix}${suffix}_t`;
   await maintenance.query(`create database "${templateName}"`);
-  run("The migration", ["src/infrastructure/database/migrate-cli.ts"], {
+  run("The migration", migrateCommand(), {
     ...process.env,
     DATABASE_URL: urlOf(templateName),
   });
@@ -242,15 +290,12 @@ const spawnSiteOnAFreePort = async (
     throw new Error("A site was started before the run made its token.");
   }
   const port = await freePort();
-  const spawned = spawn(
-    process.execPath,
-    [require.resolve("tsx/cli"), "src/web/server.ts"],
-    {
-      cwd: root,
-      stdio: ["ignore", "pipe", "pipe"],
-      env: { ...siteEnvironment, ...settings, PORT: String(port) },
-    },
-  );
+  const command = siteCommand();
+  const spawned = spawn(command.program, command.arguments, {
+    cwd: root,
+    stdio: ["ignore", "pipe", "pipe"],
+    env: { ...siteEnvironment, ...settings, PORT: String(port) },
+  });
   // What this site has said, kept apart from the run's log so that a site that
   // does not start can be asked what it was doing.
   const said: string[] = [];
@@ -265,13 +310,20 @@ const spawnSiteOnAFreePort = async (
   };
   spawned.stdout.on("data", keep);
   spawned.stderr.on("data", keep);
+  // A program that could not be started at all, as one named that was never
+  // built, says so by this and not by stopping, and would otherwise end the
+  // worker as a failure nothing was listening for.
+  let notStarted: Error | undefined;
+  spawned.once("error", (failure) => {
+    notStarted = failure;
+  });
   // Said when the pipes are drained and not when the process exits: the exit
   // can be seen before the last of what it printed has been read, and the
   // retry for a port that was taken depends on reading EADDRINUSE there.
   const drained = new Promise<void>((done) => spawned.once("close", done));
   const baseUrl = `http://127.0.0.1:${String(port)}`;
   try {
-    await ready(baseUrl, token, spawned, drained, said);
+    await ready(baseUrl, token, spawned, drained, said, () => notStarted);
   } catch (failure) {
     // Not handed to anything that would stop it later, so stopped here.
     spawned.kill();
@@ -332,6 +384,7 @@ const ready = async (
   launched: ChildProcess,
   drained: Promise<void>,
   said: readonly string[],
+  notStarted: () => Error | undefined,
 ): Promise<void> => {
   // What the site last said, which is what there is to go on where it neither
   // answers nor stops.
@@ -344,6 +397,10 @@ const ready = async (
   // not reported as one that was slow to start.
   let answered: string;
   for (;;) {
+    const failure = notStarted();
+    if (failure !== undefined) {
+      throw new Error(`The site could not be started: ${failure.message}`);
+    }
     if (launched.exitCode !== null) {
       await drained;
       throw new Error(

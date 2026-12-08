@@ -10,6 +10,13 @@ publish.workspace = true
 # behaviour, in specs/rust/web-units, and carried out by the targets below.
 doctest = false
 
+# The site as a command, which the specs of the website alone start in place of
+# `tsx src/web/server.ts` when they are told to (specs/web/support/site.ts). Named for the site,
+# since it is put where every program cargo builds is put.
+[[bin]]
+name = "croquetscores-site"
+path = "src/bin/site.rs"
+
 [[test]]
 name = "address_to_log"
 path = "../../../specs/rust/web-units/address_to_log.steps.rs"
@@ -286,12 +293,11 @@ workspace = true
 async-trait = "0.1"
 # The web framework, confined to this crate as Fastify is to src/web/ (SETUP.md section 1). What
 # the TypeScript site does with a Fastify hook is a layer over the router here
-# (security_headers.rs). Only the router and its middleware are asked for: the server that
-# listens on a socket, the extractors of forms and queries and the rest come with the items that
-# use them. Its tokio feature is for the address a connection came in on, which the limit on the
-# site's files counts by (assets.rs), and which is put on a request by the server that will
-# listen for the site.
-axum = { version = "0.8", default-features = false, features = ["tokio"] }
+# (security_headers.rs). The router and its middleware, and the server that listens on a socket
+# over HTTP/1.1, which the site as a command is served by (src/bin/site.rs); the extractors of
+# forms and queries and the rest come with the items that use them. Its tokio feature is for the
+# address a connection came in on, which the limit on the site's files counts by (assets.rs).
+axum = { version = "0.8", default-features = false, features = ["http1", "tokio"] }
 croquetscores-application = { path = "../application" }
 croquetscores-domain = { path = "../domain" }
 croquetscores-infrastructure = { path = "../infrastructure" }
@@ -362,20 +368,21 @@ sqlx = { version = "0.9", default-features = false, features = ["postgres"] }
 # and what counts those still being sent for whatever waits on them (database_outage.rs). Its time,
 # and its choosing between what comes first, are what the email queue's rounds are counted and
 # stopped with (email_queue_sending.rs).
-tokio = { version = "1", features = ["fs", "macros", "rt", "sync", "time"] }
+# The site as a command (src/bin/site.rs) is run on its threads, listens on its sockets, and stops
+# when its signals say.
+tokio = { version = "1", features = ["fs", "macros", "net", "rt", "rt-multi-thread", "signal", "sync", "time"] }
 # The server's logger, which the infrastructure writes to: what is written when a round of the
 # email queue fails, and what the web tier says of a request it answers (errors.rs). Only the
 # macros a line is logged with.
 tracing = { version = "0.1", default-features = false, features = ["std"] }
+# What hands each line logged to the writer of lines the infrastructure has (log_lines.rs), which
+# the site as a command installs. Already in the workspace, by way of the infrastructure.
+tracing-subscriber = { version = "0.3", default-features = false, features = ["registry", "std"] }
 # The parser a browser's own follows, so that an address a form sends is read as the reader's
 # browser would read it, and an origin for its host as the TypeScript site reads it.
 url = "2"
 
 [dev-dependencies]
-# The server that listens on a socket, which the steps serve a site with for a browser to open
-# (specs/rust/web-units/support/browser.rs). Only the steps listen yet, so it is asked for here and
-# not by the crate itself.
-axum = { version = "0.8", default-features = false, features = ["http1", "tokio"] }
 cucumber = "0.23.0"
 # What drives a browser from the steps (SETUP.md sections 1 and 8.2): Playwright's own driver, run
 # by the crate, so that a step of the TypeScript specs is written here with the same locators and

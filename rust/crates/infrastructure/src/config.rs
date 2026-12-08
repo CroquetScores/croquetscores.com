@@ -76,6 +76,11 @@ pub struct Config {
     pub emergency_contact_email_addresses: Vec<String>,
     /// The least severe line the site writes to its log.
     pub log_level: Severity,
+    /// The port the site listens on.
+    pub port: u16,
+    /// Where the switch for database access is kept (file_database_access.rs), as it was written:
+    /// one named from where it is is found from the root of the site's folder, by the site.
+    pub database_access_file: PathBuf,
     /// What a call to the test control must carry, where the site has one.
     pub test_control_token: Option<String>,
     /// The version the specs say the site is, where it has the test control: a number, or none.
@@ -471,6 +476,33 @@ fn read_database_connection_limit(
     }
 }
 
+/// The port a site listens on where nobody has said another, as the TypeScript site's is.
+pub const DEFAULT_PORT: u16 = 3000;
+
+// A port there is one of, or nothing said. Blank is nothing said, as it is for every setting here,
+// and not port 0, which would have the machine choose one and leave a site that looks well and
+// that nobody can find.
+fn read_port(settings: &HashMap<String, String>, problems: &mut Vec<String>) -> u16 {
+    let key = "PORT";
+    let Some(written) = said(settings, key) else {
+        return DEFAULT_PORT;
+    };
+    match whole_number(written).and_then(|port| u16::try_from(port).ok()) {
+        Some(port) if port >= 1 => port,
+        _ => {
+            problems.push(format!(
+                "{key} must be a whole number between 1 and 65535, not {}.",
+                quoted(written)
+            ));
+            DEFAULT_PORT
+        }
+    }
+}
+
+/// Where the switch for database access is kept where nobody has said, as the TypeScript site
+/// keeps it, so that either site's script throws the switch either site reads.
+pub const DEFAULT_DATABASE_ACCESS_FILE: &str = ".database-access";
+
 /// How long the site waits between emails saying the database cannot be reached, where nobody has
 /// said otherwise: long enough that an outage of an afternoon is a handful of emails, and short
 /// enough that one which begins again soon after it ended is told of.
@@ -685,6 +717,10 @@ pub fn load_config(settings: &HashMap<String, String>) -> Result<Config, ConfigE
     let database_unreachable_email_interval_minutes =
         read_database_unreachable_email_interval(settings, &mut problems);
     let log_level = read_log_level(settings, &mut problems);
+    let port = read_port(settings, &mut problems);
+    let database_access_file = PathBuf::from(
+        said(settings, "DATABASE_ACCESS_FILE").unwrap_or(DEFAULT_DATABASE_ACCESS_FILE),
+    );
 
     // Refused rather than ignored: a token left in the settings of a real site would otherwise be
     // a way into it that nobody was watching for.
@@ -755,6 +791,8 @@ pub fn load_config(settings: &HashMap<String, String>) -> Result<Config, ConfigE
         administrator_email_from_name: trim(&written("ADMINISTRATOR_EMAIL_FROM_NAME")).to_owned(),
         emergency_contact_email_addresses,
         log_level,
+        port,
+        database_access_file,
         test_control_token,
         test_site_version,
         test_help_search_directory,

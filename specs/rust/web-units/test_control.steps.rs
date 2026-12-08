@@ -77,6 +77,9 @@ const API_READS: &str = "/__test/event-store/api-reads";
 // The control's address for whether a password is an account's.
 const ACCOUNTS_PASSWORD: &str = "/__test/accounts/password";
 
+// The control's address for whether the site may use its database.
+const DATABASE_ACCESS: &str = "/__test/database-access";
+
 // An address the site has nothing at, to hold what the control's refusal is like to.
 const NOT_THERE: &str = "/there-is-no-page-here";
 
@@ -598,6 +601,55 @@ async fn the_api_is_told_it_may_not_read_the_events(world: &mut TestControlSite)
     );
 }
 
+// Nothing in the body, as the TypeScript step sends it, which names neither on nor a number of
+// minutes off.
+#[when("database access is switched through the control saying nothing")]
+async fn database_access_is_switched_saying_nothing(world: &mut TestControlSite) {
+    switch_database_access(world, json!({})).await;
+}
+
+// Asserted here, where it is a Given, since a scenario that goes on from access that was never
+// turned off would say nothing of turning it on.
+#[given(expr = "database access is turned off for {int} minutes through the control")]
+async fn database_access_has_been_turned_off(world: &mut TestControlSite, minutes: i64) {
+    database_access_is_turned_off(world, minutes).await;
+    let answer = world.answer();
+    assert_eq!(answer.status, StatusCode::OK, "{answer:?}");
+}
+
+// Not asserted here, since what the site answers a switch it cannot make is for a scenario's own
+// Then.
+#[when(expr = "database access is turned off for {int} minutes through the control")]
+async fn database_access_is_turned_off(world: &mut TestControlSite, minutes: i64) {
+    switch_database_access(world, json!({ "minutes": minutes })).await;
+}
+
+#[when("database access is turned on through the control")]
+async fn database_access_is_turned_on(world: &mut TestControlSite) {
+    switch_database_access(world, json!({ "off": false })).await;
+}
+
+async fn switch_database_access(world: &mut TestControlSite, body: Value) {
+    let token = world.token();
+    world.asked = Some(DATABASE_ACCESS.to_owned());
+    world.answer = Some(
+        world
+            .send(Method::POST, DATABASE_ACCESS, Some(&token), Some(body))
+            .await,
+    );
+}
+
+// Its status is asserted, where the TypeScript step reads the body alone, so that a call the
+// control did not answer fails as that and not as a body that says nothing of access.
+#[then(regex = r"^the control says database access is (on|off)$")]
+async fn the_control_says_database_access_is(world: &mut TestControlSite, which: String) {
+    let token = world.token();
+    let answer = world.ask(Method::GET, DATABASE_ACCESS, Some(&token)).await;
+    assert_eq!(answer.status, StatusCode::OK, "{answer:?}");
+    let said: Value = serde_json::from_slice(&answer.body).expect("the answer tells of access");
+    assert_eq!(said["off"].as_bool(), Some(which == "off"), "{said}");
+}
+
 // The emails the control told of. Its status is asserted, where the TypeScript steps read the body
 // alone, so that a call the control did not answer fails as that and not as a list missing.
 fn emails_told(world: &TestControlSite) -> Vec<Value> {
@@ -786,6 +838,15 @@ async fn the_site_answers_that_it_is_fine(world: &mut TestControlSite) {
 async fn the_site_answers_that_the_request_was_wrong(world: &mut TestControlSite) {
     let answer = world.answer();
     assert_eq!(answer.status, StatusCode::BAD_REQUEST, "{answer:?}");
+}
+
+// The code alone, as a refusal is held to it (AI.md section 3), from the body the control answers
+// a refusal with.
+#[then(expr = "the code it answers with is {string}")]
+fn the_code_it_answers_with_is(world: &mut TestControlSite, code: String) {
+    let answer = world.answer();
+    let said: Value = serde_json::from_slice(&answer.body).expect("the answer says a code");
+    assert_eq!(said["code"].as_str(), Some(code.as_str()), "{said}");
 }
 
 #[then("the site refuses to start")]

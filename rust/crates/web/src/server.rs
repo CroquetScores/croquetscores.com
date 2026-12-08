@@ -29,31 +29,35 @@
 //!
 //! The switch for maintenance is in Rust (maintenance.rs) and is not applied here yet: it is laid
 //! beneath the placing of a request, its language and its theme, and over what knows the reader,
-//! which are all laid here. Whatever first serves the site lays it there, and keeps the switch
-//! where the TypeScript site keeps it (file_database_access.rs), with a setting for where that is.
+//! which are all laid here. The switch it reads is made here, kept where the TypeScript site keeps
+//! it (file_database_access.rs) or where the settings say, and handed to the test control, which
+//! turns it off and on; the item that brings maintenance lays the refusal over the site with it.
 //!
-//! The assets are in Rust (assets.rs) and are not applied here yet either: they count the reader
-//! by the address of the connection, which a router has only when it is served from a socket with
-//! `into_make_service_with_connect_info::<SocketAddr>()`, and nothing here listens on one yet.
-//! Whatever first serves the site applies them and serves it that way.
+//! The assets are in Rust (assets.rs) and are not applied here: they count the reader by the
+//! address of the connection, which a router has only when it is served from a socket with
+//! `into_make_service_with_connect_info::<SocketAddr>()`. The site as a command (src/bin/site.rs)
+//! applies them, among the routes this is handed, and serves it that way.
 //!
 //! The limit on pages is in Rust (page_limit.rs) and is not applied here either, for the same
-//! reason: it counts by the address of the connection, as the assets do. Whatever first serves the
-//! site from a socket lays it over the routes and their fallback, so that an address nothing
-//! answers is counted as a page is, and beneath what knows the reader, since a reader who is signed
-//! in is not counted, with the allowance the settings give (`page_requests_a_minute`), the proxies they
-//! believe and the application's clock; until then `page_rate_limit.steps.rs` lays it there.
+//! reason: it counts by the address of the connection, as the assets do. The site as a command
+//! serves it from a socket and does not lay it yet: the item that brings it lays it over the
+//! routes and their fallback, so that an address nothing answers is counted as a page is, and
+//! beneath what knows the reader, since a reader who is signed in is not counted, with the
+//! allowance the settings give (`page_requests_a_minute`), the proxies they believe and the
+//! application's clock; until then `page_rate_limit.steps.rs` lays it there.
 //!
 //! The sending of the email queue is in Rust (email_queue_sending.rs) and is not started here
-//! either: it is started once the site is listening, and stopped as it stops, and nothing here
-//! listens yet. Whatever first serves the site has the Postgres queue answer what the sending asks
-//! of it, and starts it.
+//! either: it is started once the site is listening, and stopped as it stops. The site as a command
+//! listens and does not start it yet: the item that brings it has the Postgres queue answer what
+//! the sending asks of it, and starts it there.
 
+use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use async_trait::async_trait;
 use axum::Router;
 use croquetscores_application::aggregate_repository::AggregateRepository;
+use croquetscores_application::database_access::DatabaseAccess;
 use croquetscores_application::email_sender::EmailSender;
 use croquetscores_application::email_writer::EmailWriter;
 use croquetscores_application::emails_written::{EmailsWritten, WrittenTo};
@@ -94,6 +98,9 @@ use croquetscores_infrastructure::competition_games::CompetitionGames;
 use croquetscores_infrastructure::config::Config;
 use croquetscores_infrastructure::event_registry::EventRegistry;
 use croquetscores_infrastructure::event_store_with_refusable_reads::EventStoreWithRefusableReads;
+use croquetscores_infrastructure::file_database_access::{
+    FileDatabaseAccess, FileDatabaseAccessOptions,
+};
 use croquetscores_infrastructure::keyed_email_address_hasher::KeyedEmailAddressHasher;
 use croquetscores_infrastructure::manager_notes_by_tournament::ManagerNotesByTournament;
 use croquetscores_infrastructure::pool::{PoolSettings, create_pool};
@@ -118,7 +125,7 @@ use crate::error_report::{EmailedErrorReport, TellingOfFailures};
 use crate::errors::{ErrorMapping, map_errors, not_there};
 use crate::language::{Language, speak_to_requests};
 use crate::reader::{Reader, know_the_reader};
-use crate::requested_at::{Clock, machine_clock, stamp_requests};
+use crate::requested_at::{Clock, machine_clock, moment_of, stamp_requests};
 use crate::security_headers::register_security_headers;
 use crate::site::place_requests;
 use crate::test_control::{
@@ -188,6 +195,10 @@ pub struct Application<R: EventRegistry = SiteEvents> {
     /// Where the time comes from. The machine's clock, unless a scenario sets one; on a site given
     /// a token, the machine's as its test control has set it.
     pub clock: Clock,
+    /// Whether the site may use its database, kept outside it in the file the settings name. One
+    /// switch for the whole site, since it remembers what it last read for a second, and one made
+    /// beside it would go on reading what this one had just changed.
+    pub database_access: Arc<dyn DatabaseAccess>,
     // The test control, made with the clock it sets, on a site given a token and on no other.
     test_control: Option<TestControl>,
     // The account keys, kept with the site's key the settings give, which the events are sealed
@@ -291,7 +302,7 @@ pub fn build_application_with<R: EventRegistry>(
     // A clock anything can move, and a store whose reads can be refused, are made only for a site
     // that has the control, as server.ts makes them, so that no other site has either; and that
     // site is served with them, the control being handed both to tell.
-    let (event_store, test_control) = match config.test_control_token.as_deref() {
+    let (event_store, mut test_control) = match config.test_control_token.as_deref() {
         Some(token) => {
             let refusable = Arc::new(EventStoreWithRefusableReads::new(projecting));
             let mut control =
@@ -306,6 +317,20 @@ pub fn build_application_with<R: EventRegistry>(
         .as_ref()
         .map_or_else(machine_clock, TestControl::clock);
 
+    // Read by the application's clock, so that on a site with the control a stretch of maintenance
+    // is timed by the clock the control sets, as the TypeScript site times it.
+    let access_clock = Arc::clone(&clock);
+    let database_access: Arc<dyn DatabaseAccess> =
+        Arc::new(FileDatabaseAccess::new(FileDatabaseAccessOptions {
+            path: repository_root().join(&config.database_access_file),
+            now: Arc::new(move || moment_of(&access_clock())),
+            log: Arc::new(|fault| tracing::error!("{fault}")),
+            read_file: None,
+        }));
+    if let Some(control) = test_control.as_mut() {
+        control.switch_database_access_with(Arc::clone(&database_access));
+    }
+
     Ok(Application {
         pool,
         config,
@@ -314,9 +339,20 @@ pub fn build_application_with<R: EventRegistry>(
         unit_of_work,
         event_store,
         clock,
+        database_access,
         test_control,
         account_keys,
     })
+}
+
+/// The root of the checkout the site was built in, where the TypeScript site's own files are, and
+/// what the builds of the admin and the help write: the site's files (`assets`), the switch for
+/// database access where the settings name it from where it is, and `dist`. Read from where it was
+/// built, as the migrations are (migrate.rs), since the Rust site is served from a checkout as the
+/// TypeScript one is, and not installed apart from it.
+#[must_use]
+pub fn repository_root() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..")
 }
 
 /// Gives the test control of a site given a token what it makes accounts with, as `server.ts` puts

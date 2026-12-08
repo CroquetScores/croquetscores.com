@@ -216,6 +216,64 @@ Feature: The settings the site is started with
       Then they are refused
       And the refusal names the setting "LOG_LEVEL"
 
+  Rule: The site listens on port 3000 unless it is told another
+
+    The TypeScript site reads `PORT` too, and says nothing of it in a feature;
+    the Rust site says it here, since it is the setting the specs of the website
+    alone start it on a free port with. A port is written in digits and nothing
+    else, as every whole number the Rust site is told is, where the TypeScript
+    site would also take one such as "8080.0" or "3e3".
+
+    Scenario: A site not told a port listens on 3000
+      Given the administrator's email address is "administrator@example.com"
+      When the settings are loaded
+      Then the site listens on port 3000
+
+    Scenario: A site told a blank port listens on 3000
+      Given the administrator's email address is "administrator@example.com"
+      And the site is told to listen on port ""
+      When the settings are loaded
+      Then the site listens on port 3000
+
+    Scenario: A site told a port listens on it
+      Given the administrator's email address is "administrator@example.com"
+      And the site is told to listen on port "8080"
+      When the settings are loaded
+      Then the site listens on port 8080
+
+    Scenario Outline: A site told a port there is none of does not start
+      Given the administrator's email address is "administrator@example.com"
+      And the site is told to listen on port "<port>"
+      When the settings are loaded
+      Then they are refused
+      And the refusal names the setting "PORT"
+
+      Examples:
+        | port   |
+        | eighty |
+        | 0      |
+        | 65536  |
+        | 80.5   |
+
+  Rule: The switch for database access is kept where the site is told
+
+    The switch is kept outside the database (`file_database_access.feature`),
+    in `.database-access` unless the site is told another file, as the
+    TypeScript site keeps it, so that either site's script turns either site's
+    access off. A file named from where it is, rather than from the root, is
+    found from the root of the site's folder, which is the site's to do.
+
+    Scenario: A site not told where the switch is keeps it in .database-access
+      Given the administrator's email address is "administrator@example.com"
+      When the settings are loaded
+      Then the switch for database access is kept in ".database-access"
+
+    Scenario: A site told where the switch is keeps it there
+      Given the administrator's email address is "administrator@example.com"
+      And the switch for database access is said to be kept in "/var/croquet/.database-access"
+      When the settings are loaded
+      Then the switch for database access is kept in "/var/croquet/.database-access"
+
   Rule: The test control is only for a database the specs made
 
     The test control lets whoever holds its token do to the site what no

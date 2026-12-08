@@ -22,8 +22,9 @@
 //! account that asking stands on, give an account a role and take one away, link an account to a
 //! Google account, ask an account to forget itself, ask for a way back in to one, say whether a
 //! password is an account's, be told of emails written to an account, tell what email the site has
-//! queued, and tell the API it may not read the events, which is the control of the event store's
-//! to do (test_control_event_store.rs), laid beneath this one with it.
+//! queued, tell the API it may not read the events, which is the control of the event store's
+//! to do (test_control_event_store.rs), laid beneath this one with it, and turn database access
+//! off and on, and say which it is.
 
 use std::collections::BTreeMap;
 use std::convert::Infallible;
@@ -39,6 +40,9 @@ use axum::middleware::{Next, from_fn};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
 use croquetscores_application::breached_passwords::BreachedPasswords;
+use croquetscores_application::database_access::{
+    DatabaseAccess, DatabaseAccessRefused, DatabaseAccessState,
+};
 use croquetscores_application::failure::Failure;
 use croquetscores_application::mediator::Mediator;
 use croquetscores_application::operations::accounts::ask_to_forget_account::AskToForgetAccount;
@@ -59,7 +63,7 @@ use subtle::ConstantTimeEq;
 use tower::ServiceExt;
 
 use crate::errors::Failed;
-use crate::requested_at::Clock;
+use crate::requested_at::{Clock, moment_of};
 use crate::test_control_event_store::{
     ReadsRefusable, mark_requests_to_the_api, register_test_control_event_store,
 };
@@ -176,6 +180,8 @@ pub struct TestControl {
     // The store whose reads by the API can be refused, where the site has been given one
     // (server.rs).
     reads: Option<Arc<dyn ReadsRefusable>>,
+    // The switch for database access, where the site has been given it (server.rs).
+    database_access: Option<Arc<dyn DatabaseAccess>>,
 }
 
 // The token is left out, so that nothing that writes down the control writes it down.
@@ -198,7 +204,16 @@ impl TestControl {
             pool,
             accounts: None,
             reads: None,
+            database_access: None,
         }
+    }
+
+    /// The control, able from now on to turn database access off and on by `access`, the switch the
+    /// site reads, and to say which it is. Forgetting what the site kept does not turn it on, as it
+    /// does not in the TypeScript site, since the switch is kept outside the database: whoever
+    /// turned it off turns it on, as the specs of the website alone do before every scenario.
+    pub fn switch_database_access_with(&mut self, access: Arc<dyn DatabaseAccess>) {
+        self.database_access = Some(access);
     }
 
     /// The control, able from now on to tell the API it may not read the events, by `reads`, the
@@ -263,6 +278,26 @@ impl TestControl {
                     write_askings(asked.clone(), asked_at.clock(), request)
                 }),
             );
+        // Only where the site has been given the switch, as for the accounts below.
+        let routes = match &self.database_access {
+            Some(access) => {
+                let (told, switched) = (Arc::clone(access), Arc::clone(access));
+                let switched_at = self.clock.clone();
+                routes.route(
+                    &format!("{PREFIX}/database-access"),
+                    get(move || database_access_told(Arc::clone(&told))).post(
+                        move |request: Request| {
+                            switch_database_access(
+                                Arc::clone(&switched),
+                                switched_at.clock(),
+                                request,
+                            )
+                        },
+                    ),
+                )
+            }
+            None => routes,
+        };
         // Only where the site has been given what accounts are found with, so that a site that was
         // not has no addresses for them, and a call to one is handed on as any other is.
         let routes = match &self.accounts {
@@ -360,6 +395,67 @@ async fn now(clock: Clock) -> Response {
         serde_json::json!({ "now": now }).to_string(),
     )
         .into_response()
+}
+
+// Whether the site may use its database, as the TypeScript site tells it: `{"off": false}`, or
+// `{"off": true}` with when it is expected back and the words readers are told, where there are any.
+async fn database_access_told(access: Arc<dyn DatabaseAccess>) -> Response {
+    let told = match access.current().await {
+        DatabaseAccessState::On => serde_json::json!({ "off": false }),
+        DatabaseAccessState::Off {
+            expected_back_at,
+            words,
+            ..
+        } => {
+            let mut told = serde_json::json!({
+                "off": true,
+                "expectedBackAt": expected_back_at.to_iso_string(),
+            });
+            if let Some(words) = words {
+                told["words"] = Value::from(words);
+            }
+            told
+        }
+    };
+    (
+        [(CONTENT_TYPE, "application/json; charset=utf-8")],
+        told.to_string(),
+    )
+        .into_response()
+}
+
+// Turns database access on, with `{"off": false}`, or off for a number of minutes from the time the
+// site believes it is, with `{"minutes": 30}`, and words for readers where `"words"` gives them, or
+// moves the expected return to that many minutes from now where `"move"` is true, as an
+// administrator does. A body that says neither is refused as one nothing can be written of, and
+// minutes or words the switch will not take are refused with the switch's own code, as the
+// TypeScript site refuses them. Answered with an empty object, as that site answers.
+async fn switch_database_access(
+    access: Arc<dyn DatabaseAccess>,
+    clock: Clock,
+    request: Request,
+) -> Response {
+    let said = body_of(request).await.unwrap_or(Value::Null);
+    let words = said.get("words").and_then(Value::as_str);
+    let now = moment_of(&clock());
+    let switched = if said.get("off") == Some(&Value::Bool(false)) {
+        access.turn_on().await
+    } else if let Some(minutes) = said.get("minutes").and_then(Value::as_f64) {
+        if said.get("move") == Some(&Value::Bool(true)) {
+            access.move_return(minutes, now, words).await
+        } else {
+            access.turn_off(minutes, now, words).await
+        }
+    } else {
+        return refused("TestControl.NotWritable");
+    };
+    match switched {
+        Ok(()) => ([(CONTENT_TYPE, "application/json; charset=utf-8")], "{}").into_response(),
+        Err(failure) => match failure.downcast_ref::<DatabaseAccessRefused>() {
+            Some(refusal) => refused(refusal.code().as_str()),
+            None => Failed(failure).into_response(),
+        },
+    }
 }
 
 // More than a moment could ever be written in. The TypeScript site's limit on a body, which is

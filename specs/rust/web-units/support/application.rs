@@ -120,8 +120,21 @@ impl Projection<String> for TheScenarios {
 // depend on whose computer it ran on.
 // A scenario's own settings are laid over these, for what a feature is about, such as whether
 // search engines are welcome.
+//
+// The switch for database access is kept beside the scenario's database, in a file named for it,
+// rather than where the site keeps it, which is the root of the checkout the scenarios are run in:
+// a scenario that turns access off would otherwise turn it off for whoever runs the site there.
 fn the_settings(database: &ScenarioDatabase, own: &[(&str, &str)]) -> HashMap<String, String> {
-    the_settings_over(&database.url(), own)
+    let access = switch_of(database);
+    let access = access.to_str().expect("a path in UTF-8");
+    let mut settings: Vec<(&str, &str)> = vec![("DATABASE_ACCESS_FILE", access)];
+    settings.extend_from_slice(own);
+    the_settings_over(&database.url(), &settings)
+}
+
+// Where the switch for database access of the site over `database` is kept.
+fn switch_of(database: &ScenarioDatabase) -> std::path::PathBuf {
+    std::env::temp_dir().join(format!("{}.database-access", database.name()))
 }
 
 // Apart from `the_settings`, for a site started over a database the scenario did not make, which
@@ -607,6 +620,8 @@ impl<R: EventRegistry> Built<R> {
 
     pub async fn discard(self) {
         self.application.pool.close().await;
+        // Not there unless the scenario threw the switch, which is no failure of the scenario's.
+        let _ = std::fs::remove_file(switch_of(&self.database));
         self.database.discard().await;
     }
 }

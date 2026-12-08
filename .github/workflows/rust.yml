@@ -6,12 +6,14 @@ name: Rust
 # Which of them a pull request waits on is .github/ci-target's to say. While it says rust, this
 # runs on every pull request and CI's jobs are skipped. While it says typescript, this runs only
 # on a pull request that changes what the Rust workspace is made of and the scenarios it is held
-# to (rust/, specs/rust/ and this workflow), as it did before there was a switch. That cannot
-# be a filter on the trigger below, since which it is depends on the file, so the first job
-# reads the file and says, and the second runs or is skipped.
+# to (rust/, specs/rust/, this workflow, and .github/rust-site-features with what holds the Rust
+# site to it, which .github/scripts/ci-target.sh names), as it did before there was a switch. That cannot be a filter on the trigger below, since which it is
+# depends on the file, so the first job reads the file and says, and the others run or are
+# skipped.
 #
-# Only the formatting is checked. Nothing here compiles the workspace: clippy and the
-# scenarios are left to whoever makes the change (AI.md).
+# The formatting is checked, and the Rust site is built and held to the features of the website
+# it has been brought to pass (the site job below). Clippy and the scenarios under specs/rust are
+# left to whoever makes the change (AI.md).
 #
 # This is not one of the checks a pull request must pass. It could be made one now: what skips
 # it is a condition on its job and not a filter on the trigger, and a job that is skipped by a
@@ -67,3 +69,64 @@ jobs:
       - run: rustup show active-toolchain
 
       - run: cargo fmt --check
+
+  # The Rust site, built and started as the specs of the website alone start a site, and held to
+  # the features of specs/web it has been brought to pass, which .github/rust-site-features lists:
+  # exactly those, and none of the others, which it does not pass yet. Apart from the job above, so
+  # that the formatting is told in a minute without waiting on a build of the site.
+  site:
+    needs: target
+    if: needs.target.outputs.rust_changed == 'true'
+
+    # Pinned for the same reason CI's runner is.
+    runs-on: ubuntu-24.04
+
+    # A build of the workspace from nothing is most of it. A run that hangs would hold a runner
+    # for GitHub's default six hours, as the job above says of its own.
+    timeout-minutes: 30
+
+    permissions:
+      contents: read
+
+    steps:
+      - uses: actions/checkout@v7
+
+      # The harness and the steps are the TypeScript site's, in TypeScript, and are run as CI runs
+      # them.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22.13.0
+          cache: npm
+
+      - run: npm ci
+
+      - run: rustup show active-toolchain
+        working-directory: rust
+
+      # The site and what makes its database, which the harness is told to start below. Only the
+      # programs, and not the scenarios of specs/rust, which are left to whoever makes the change,
+      # as the job above leaves them. The admin and the help are not built, since nothing on the
+      # list reads them yet, and no browser is installed, since nothing on it opens one: each comes
+      # with the first feature on the list that needs it.
+      - run: cargo build --locked --bins
+        working-directory: rust
+
+      # Postgres, from the same compose.yaml a developer uses, as CI's scenarios have it.
+      - run: npm run db:up
+
+      # Each feature the list names, from its own lines that are neither comments nor blank. A list
+      # that names none is a failure, since a run of nothing would read as passing. Two workers, as
+      # CI's runners have two cores.
+      - env:
+          WEB_SPECS_SITE_COMMAND: rust/target/debug/croquetscores-site
+          WEB_SPECS_MIGRATE_COMMAND: rust/target/debug/croquetscores-migrate
+        run: |
+          mapfile -t features < <(grep -v '^[[:space:]]*#' .github/rust-site-features | grep -v '^[[:space:]]*$')
+          if [ "${#features[@]}" -eq 0 ]; then
+            echo "::error file=.github/rust-site-features::The list names no feature, so nothing would be run."
+            exit 1
+          fi
+          node scripts/run-cucumber.mjs changed --parallel 2 "${features[@]}"
+
+      - if: always()
+        run: npm run db:down
