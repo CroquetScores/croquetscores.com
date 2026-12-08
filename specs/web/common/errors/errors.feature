@@ -71,3 +71,47 @@ Feature: What a failed request is answered with is decided in one place
       When something that cannot be read is sent to an API route
       Then nothing is logged as a warning
 
+  Rule: An address holding a null character is not there
+
+    A null character is written in an address as "%00", and the site reads it
+    back as the character itself. The database refuses any text holding one,
+    so an address with one in it, handed to the database to find what it
+    names, failed as the server failing: a page of something going wrong for
+    whoever asked, and an error in the log for whoever reads it. Programs that
+    scan sites send them to see what breaks. No page of the site has one in
+    its address, so what is there is nothing, and it is said before any route
+    is asked, so that no route has to remember to.
+
+    The query of an address is held to the same rule, since a route that
+    searches hands what it was asked to the database in the same way.
+
+    Scenario: A tournament's address holding a null character is not there
+      When a tournament's address holding a null character is asked for
+      Then the answer is that nothing is there
+      And the page does not say the server failed
+
+    Scenario: A tournament's address holding a null character is not logged as a warning
+      When a tournament's address holding a null character is asked for
+      Then nothing is logged as a warning
+
+    Scenario: An address whose query holds a null character is not there
+      When the home page is asked for with "%00" in its query
+      Then the answer is that nothing is there
+
+    Scenario: An address of no page holding a null character is answered with the page that says so
+      When an address of no page holding a null character is asked for
+      Then the answer is that nothing is there
+      And the page does not say the server failed
+
+    Scenario: An address of no page holding a null character is not logged as a warning
+      When an address of no page holding a null character is asked for
+      Then nothing is logged as a warning
+
+    Scenario: An API address holding a null character is answered as the API answers
+      When an API address holding a null character is asked for
+      Then the answer is that nothing is there
+      And the answer says "NotFound"
+
+    Scenario: An escaped percent sign before two noughts is not a null character
+      When the home page is asked for with "%2500" in its query
+      Then the home page is answered
