@@ -68,6 +68,12 @@ const ASKINGS: &str = "/__test/askings";
 // The control's address for asking for a way back in to an account.
 const ACCOUNTS_WAY_BACK: &str = "/__test/accounts/way-back";
 
+// The control's address for forgetting an account.
+const ACCOUNTS_FORGOTTEN: &str = "/__test/accounts/forget";
+
+// The control's address for a session for an account.
+const SESSIONS: &str = "/__test/sessions";
+
 // The control's address for emails said to have been written to an account.
 const EMAILS_WRITTEN: &str = "/__test/emails/written";
 
@@ -480,6 +486,34 @@ async fn forgetting_is_asked_for_through_the_control(world: &mut TestControlSite
         )
         .await;
     assert_eq!(answer.status, StatusCode::OK, "{answer:?}");
+    world.answer = Some(answer);
+}
+
+// Asserted, as the TypeScript steps assert it, since a scenario that says an account was forgotten
+// says it of one that was.
+#[given(expr = "the account for {string} is forgotten through the control")]
+async fn forgotten_through_the_control(world: &mut TestControlSite, address: String) {
+    let token = world.token();
+    let body = json!({ "emailAddress": address });
+    world.asked = Some(ACCOUNTS_FORGOTTEN.to_owned());
+    let answer = world
+        .send(Method::POST, ACCOUNTS_FORGOTTEN, Some(&token), Some(body))
+        .await;
+    assert_eq!(answer.status, StatusCode::OK, "{answer:?}");
+    world.answer = Some(answer);
+}
+
+// Not asserted, as the TypeScript steps do not assert it, since a scenario may ask for a session
+// the site has none to give.
+#[given(expr = "a session for {string} is asked for")]
+#[when(expr = "a session for {string} is asked for")]
+async fn a_session_is_asked_for(world: &mut TestControlSite, address: String) {
+    let token = world.token();
+    let body = json!({ "emailAddress": address });
+    world.asked = Some(SESSIONS.to_owned());
+    let answer = world
+        .send(Method::POST, SESSIONS, Some(&token), Some(body))
+        .await;
     world.answer = Some(answer);
 }
 

@@ -74,6 +74,7 @@ use croquetscores_application::operations::accounts::ask_to_forget_account::AskT
 use croquetscores_application::operations::accounts::confirm_email_address::{
     ConfirmEmailAddressHandler, ConfirmEmailAddressValidator, ConfirmingWith,
 };
+use croquetscores_application::operations::accounts::forget_account::ForgetAccountHandler;
 use croquetscores_application::operations::accounts::register_account::{
     RegisterAccountHandler, RegisterAccountValidator, RegisteringWith,
 };
@@ -83,6 +84,7 @@ use croquetscores_application::operations::accounts::reset_password::{
 use croquetscores_application::password_hasher::{PasswordCheck, PasswordHasher};
 use croquetscores_application::projecting_event_store::ProjectingEventStore;
 use croquetscores_application::projection::Projection;
+use croquetscores_application::sessions::Sessions;
 use croquetscores_application::validation_behaviour::ValidationBehaviour;
 use croquetscores_domain::accounts::account::{Account, AccountError, AccountId, AccountState};
 use croquetscores_domain::accounts::value_objects::email_address::EmailAddress;
@@ -116,6 +118,7 @@ use croquetscores_infrastructure::postgres_email_queue::PostgresEmailQueue;
 use croquetscores_infrastructure::postgres_emails_written::PostgresEmailsWritten;
 use croquetscores_infrastructure::postgres_event_store::PostgresEventStore;
 use croquetscores_infrastructure::postgres_handled_requests::PostgresHandledRequests;
+use croquetscores_infrastructure::postgres_sessions::PostgresSessions;
 use croquetscores_infrastructure::read_only_transaction_behaviour::ReadOnlyTransactionBehaviour;
 use croquetscores_infrastructure::recaptcha_reader_check::{
     self, RECAPTCHA_SITE_VERIFY, RecaptchaReaderCheck,
@@ -427,16 +430,17 @@ impl ReaderCheck for EveryReaderAPerson {
 }
 
 /// Gives the test control of a site given a token what it makes accounts with, as `server.ts` puts
-/// an account's operations together: registering, confirming, asking to forget and asking for a way
-/// back in, registered with the application's mediator, over its event store, the links signed with
-/// the site's token signing key, and the email queue, which seals with the accounts' keys and would
-/// write with `writer` and send with `sender`. The control makes an account, asks one to forget
-/// itself, and asks for a way back in to one, by sending those, as the site's own pages send them,
-/// and finds the link the registering queued, what else is queued, whether an address has an
-/// account, and whether a password is an account's, brings an account over from the old site,
-/// records emails as written to an account, and gives an account a role or takes one away, through
-/// what it is handed here. Nothing is done to a
-/// site given no token, whose mediator gets no handler that nothing would send.
+/// an account's operations together: registering, confirming, asking to forget, forgetting and
+/// asking for a way back in, registered with the application's mediator, over its event store, the
+/// links signed with the site's token signing key, and the email queue, which seals with the
+/// accounts' keys and would write with `writer` and send with `sender`. The control makes an
+/// account, asks one to forget itself, forgets one, and asks for a way back in to one, by sending
+/// those, as the site's own pages send them, and finds the link the registering queued, what else is
+/// queued, whether an address has an account, and whether a password is an account's, brings an
+/// account over from the old site, records emails as written to an account, gives an account a role
+/// or takes one away, and starts a session for one in the sessions the site keeps, through what it
+/// is handed here. Nothing is done to a site given no token, whose mediator gets no handler that
+/// nothing would send.
 ///
 /// The writer and the sender are those the site is served with, which what serves it chooses, as
 /// it chooses them for the error report ([`report_failures`]). Nothing sends the queue here yet
@@ -450,7 +454,7 @@ impl ReaderCheck for EveryReaderAPerson {
 ///
 /// # Errors
 ///
-/// When any of the four commands already has a handler, or registering, confirming or asking for a
+/// When any of the five commands already has a handler, or registering, confirming or asking for a
 /// way back in a validator, or the mediator has been shared and takes no more.
 pub fn give_the_control_accounts(
     application: &mut Application,
@@ -536,6 +540,14 @@ pub fn give_the_control_accounts(
             Arc::clone(&queue) as _,
             Arc::clone(&links) as _,
         ))?;
+    // No validator, as for asking to forget.
+    application
+        .mediator
+        .handle_command(ForgetAccountHandler::new(
+            Arc::clone(&accounts),
+            Arc::clone(&links) as _,
+            Arc::new(AccountsByRole::new(Arc::clone(unit_of_work))),
+        ))?;
     application
         .validation
         .register_command(RegisterAccountValidator)?;
@@ -562,6 +574,7 @@ pub fn give_the_control_accounts(
         passwords,
         old_site,
         written,
+        sessions: Arc::new(PostgresSessions::new(Arc::clone(unit_of_work))),
     }));
     Ok(())
 }
@@ -589,6 +602,7 @@ struct KeptAccounts {
     passwords: Arc<ImportedPasswordHasher>,
     old_site: Option<OldSite>,
     written: Arc<PostgresEmailsWritten>,
+    sessions: Arc<PostgresSessions>,
 }
 
 // The old site's hasher, and the salt the control gives an account it brings over, both made from
@@ -611,7 +625,11 @@ impl AccountsToControl for KeptAccounts {
     // a confirmed account, is the newest all the same, and an older link is not followed in its
     // place. The address is compared as addresses are, since an account registered again with its
     // address written otherwise is sent its link at the address as it was first written.
-    async fn newest_link_to(&self, address: &EmailAddress) -> Result<Option<String>, Failure> {
+    async fn newest_link_to(
+        &self,
+        address: &EmailAddress,
+        kind: Option<&str>,
+    ) -> Result<Option<String>, Failure> {
         let emails = self
             .unit_of_work
             .in_read_only_transaction(|| self.queue.emails())
@@ -620,12 +638,31 @@ impl AccountsToControl for KeptAccounts {
             .into_iter()
             .rfind(|email| {
                 !email.given_up
+                    && kind.is_none_or(|kind| email.kind == kind)
                     && email
                         .to
                         .as_deref()
                         .is_some_and(|to| EmailAddress::from(to).is_ok_and(|to| &to == address))
             })
             .and_then(|email| email.link))
+    }
+
+    // Found by its address and started in one transaction, as the TypeScript control starts it, so
+    // that an account forgotten between the two is not given a session by an address it no longer
+    // has.
+    async fn start_session(
+        &self,
+        address: &EmailAddress,
+        at: ReadOnlyDate,
+    ) -> Result<Option<String>, Failure> {
+        self.unit_of_work
+            .in_transaction(|| async {
+                match self.by_address.find(address).await? {
+                    Some(id) => Ok(Some(self.sessions.start(&id, at).await?)),
+                    None => Ok(None),
+                }
+            })
+            .await
     }
 
     // Found by its address and read from its events in one transaction, as the TypeScript control

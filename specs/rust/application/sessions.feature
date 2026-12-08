@@ -1,3 +1,4 @@
+@postgres
 Feature: Keeping the sessions that keep a reader signed in
 
   A reader who signs in is given a session: an id their browser holds and
@@ -13,10 +14,10 @@ Feature: Keeping the sessions that keep a reader signed in
 
   This feature describes what the application wants of that place rather
   than any one place to keep them, and every implementation is held to these
-  scenarios. The Rust port has no implementation of it yet, so these run
-  against a stand-in the step definitions keep in memory. What stands behind
-  "a store of sessions" is the step definitions' to decide, and the one that
-  keeps them in Postgres would be put behind the same words.
+  scenarios. These run against Postgres, because that is where the one
+  implementation keeps them. What stands behind "a store of sessions" is the
+  step definitions' to decide, and another implementation would be put behind
+  the same words.
 
   Background:
     Given a store of sessions
