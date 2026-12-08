@@ -24,8 +24,8 @@
 //! way back in to one, say whether a password is an account's, be told of emails written to an
 //! account, tell what email the site has queued, tell the API it may not read the events, which is
 //! the control of the event store's to do (test_control_event_store.rs), laid beneath this one with
-//! it, and take down the services the site would otherwise ask, and bring them back
-//! (test_control_reader_check.rs).
+//! it, take down the services the site would otherwise ask, and bring them back, and be told how
+//! reCAPTCHA judges and asked what it was asked to judge (test_control_reader_check.rs).
 
 use std::collections::BTreeMap;
 use std::convert::Infallible;
