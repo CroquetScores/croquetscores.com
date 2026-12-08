@@ -106,10 +106,13 @@ jobs:
       # The site and what makes its database, which the harness is told to start below. Only the
       # programs, and not the scenarios of specs/rust, which are left to whoever makes the change,
       # as the job above leaves them. The admin and the help are not built, since nothing on the
-      # list reads them yet, and no browser is installed, since nothing on it opens one: each comes
-      # with the first feature on the list that needs it.
+      # list reads them yet: each comes with the first feature on the list that needs it.
       - run: cargo build --locked --bins
         working-directory: rust
+
+      # Chromium and only Chromium, as CI installs it, for the features on the list that open a
+      # page in a browser, unknownHost.feature the first of them.
+      - run: npx playwright install --with-deps chromium
 
       # Postgres, from the same compose.yaml a developer uses, as CI's scenarios have it.
       - run: npm run db:up

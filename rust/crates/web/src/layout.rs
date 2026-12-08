@@ -664,9 +664,10 @@ pub struct SiteFooter<'a> {
 }
 
 /// `text` as JavaScript's encodeURIComponent writes it, which the TypeScript site writes the
-/// subject of a report with: every byte of it percent-encoded but the letters, the digits and
-/// the few marks that are never anything but themselves in an address.
-fn encoded_component(text: &str) -> String {
+/// subject of a report with, and the path a page sends a reader back to: every byte of it
+/// percent-encoded but the letters, the digits and the few marks that are never anything but
+/// themselves in an address.
+pub(crate) fn encoded_component(text: &str) -> String {
     let mut encoded = String::with_capacity(text.len());
     for byte in text.bytes() {
         if byte.is_ascii_alphanumeric() || b"-_.!~*'()".contains(&byte) {

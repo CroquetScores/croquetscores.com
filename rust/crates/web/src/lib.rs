@@ -29,6 +29,7 @@ pub mod layout;
 pub mod maintenance;
 pub mod markdown;
 pub mod page_limit;
+pub mod public;
 pub mod reader;
 pub mod reader_check;
 pub mod request_body;

@@ -11,3 +11,4 @@
 specs/web/common/security-headers/securityHeaders.feature
 specs/web/common/cross-site/crossSite.feature
 specs/web/common/errors/errors.feature
+specs/web/common/unknown-host/unknownHost.feature
