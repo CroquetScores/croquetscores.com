@@ -6,7 +6,8 @@
 //! without, the proxies the site believes (the web tier's `trusted_proxy.feature`), whether search
 //! engines are welcome (its `search_engines.feature`), whether Advantage Golf Croquet is offered
 //! (its `advantage_golf_croquet.feature`) and how many pages an address may ask for in a minute
-//! (its `page_rate_limit.feature`): any other setting whose checking is specified where it
+//! (its `page_rate_limit.feature`), and reCAPTCHA's keys, which say what judges a reader (its
+//! `test_control_reader_check.feature`): any other setting whose checking is specified where it
 //! is used, the mail server among them, comes with the feature that holds it.
 //!
 //! What is read is handed in rather than taken from the environment here, so that the scenarios
@@ -43,6 +44,16 @@ pub struct WorldRankingAddresses {
     pub association_croquet: String,
     /// Golf Croquet's.
     pub golf_croquet: String,
+}
+
+/// reCAPTCHA's two keys: the one a page asks Google's script for with, which anybody may see, and
+/// the one the site asks Google with, which nobody may.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RecaptchaKeys {
+    /// What a page shows.
+    pub site_key: String,
+    /// What the site sends with a token.
+    pub secret_key: String,
 }
 
 /// The settings a site was started with.
@@ -121,6 +132,10 @@ pub struct Config {
     /// which the specs stand in Google's place for. A deployment cannot point sign-in somewhere
     /// else.
     pub google_endpoints: GoogleEndpoints,
+    /// reCAPTCHA's keys, where the site has both. A site without them has nothing to judge a reader
+    /// with, and takes every reader for a person, which is what development has; a deployment
+    /// without them has a form for registering that anybody's program can fill in.
+    pub recaptcha: Option<RecaptchaKeys>,
 }
 
 /// Why a site did not start: every setting at fault, each in a sentence that names it.
@@ -300,6 +315,16 @@ fn read_trusted_proxies(
         ));
     }
     named.into_iter().map(str::to_owned).collect()
+}
+
+// Both or neither, as the TypeScript site reads them: a site key with no secret cannot judge
+// anybody, and a secret with no site key has nothing to judge. One without the other is read as
+// neither rather than refused, as it is there.
+fn read_recaptcha_keys(settings: &HashMap<String, String>) -> Option<RecaptchaKeys> {
+    Some(RecaptchaKeys {
+        site_key: said(settings, "RECAPTCHA_SITE_KEY")?.to_owned(),
+        secret_key: said(settings, "RECAPTCHA_SECRET_KEY")?.to_owned(),
+    })
 }
 
 // Yes or no and nothing else, however it is capitalised, because a misspelling left to mean one of
@@ -768,5 +793,6 @@ pub fn load_config(settings: &HashMap<String, String>) -> Result<Config, ConfigE
         world_ranking_addresses,
         world_ranking_wait,
         google_endpoints,
+        recaptcha: read_recaptcha_keys(settings),
     })
 }
