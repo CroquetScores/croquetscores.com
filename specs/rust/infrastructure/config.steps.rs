@@ -428,6 +428,28 @@ fn a_caller_with_no_key_is_allowed_the_usual(world: &mut Starting) {
     assert_eq!(world.config().test_requests_a_day_with_no_key, None);
 }
 
+// The old site's salt ----------------------------------------------------------
+
+#[given(expr = "the old site's salt for its passwords is {string}")]
+fn the_old_sites_salt_is(world: &mut Starting, salt: String) {
+    world.set("OLD_SITE_PASSWORD_SALT", salt);
+}
+
+#[then(expr = "the old site's salt for its passwords is {string}")]
+fn the_old_sites_salt_read_is(world: &mut Starting, salt: String) {
+    assert_eq!(world.config().old_site_password_salt, Some(salt));
+}
+
+// Said without what the salt was, since a salt is a secret and a failure is read by whoever reads
+// the run; this one is the scenario's own, but the habit is the one to keep.
+#[then(expr = "the site has no salt of the old site's")]
+fn the_site_has_no_old_salt(world: &mut Starting) {
+    assert!(
+        world.config().old_site_password_salt.is_none(),
+        "The site has a salt of the old site's."
+    );
+}
+
 #[tokio::main]
 async fn main() {
     // Run to the end and say what happened, and fail when a step has no definition, since a

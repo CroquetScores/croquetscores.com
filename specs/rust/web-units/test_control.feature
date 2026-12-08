@@ -129,11 +129,13 @@ Feature: A site over a database the specs made can be controlled by a token
       When the name of the account for "someone@example.com" is asked for
       Then the account is told not to be confirmed
 
-  # Rule 13 of the TypeScript feature comes here, in its order, and is not yet in
-  # Rust:
-  # - "A site with the control can be given an account brought over from the old
-  #   site": the old site's salt for its passwords, which the Rust site's settings
-  #   do not read.
+  Rule: A site with the control can be given an account brought over from the old site
+
+    Scenario: An account brought over keeps its password the old way
+      Given a site given the token "open sesame"
+      And an account for "someone@example.com" brought over from the old site with the password "correct horse battery staple"
+      When the password "correct horse battery staple" is checked for "someone@example.com"
+      Then the password is told to match and to need making again
 
   Rule: A site with the control can be told who has failed to sign in, and asked how many have
 

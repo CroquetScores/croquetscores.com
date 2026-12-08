@@ -300,6 +300,9 @@ async-trait = "0.1"
 # site's files counts by (assets.rs), and which is put on a request by the server that will
 # listen for the site.
 axum = { version = "0.8", default-features = false, features = ["tokio"] }
+# The old site's way of writing a salt, in which the test control writes the salt of an account it
+# brings over from the old site (server.rs). Already in the workspace, by way of the infrastructure.
+base64 = "0.23"
 croquetscores-application = { path = "../application" }
 croquetscores-domain = { path = "../domain" }
 croquetscores-infrastructure = { path = "../infrastructure" }
@@ -359,7 +362,8 @@ subtle = "2"
 # router in process with it too, as `inject` drives Fastify in the TypeScript specs, so that no
 # socket is opened (security_headers.steps.rs).
 tower = { version = "0.5", default-features = false, features = ["util"] }
-# SHA-256, which the code in a file's name is made from the file's contents with.
+# SHA-256, which the code in a file's name is made from the file's contents with, and the salt of
+# an account the test control brings over from the old site from that site's salt (server.rs).
 sha2 = "0.11"
 # For the pool of connections the application shares, which the composition root holds
 # (server.rs). Already in the workspace, by way of the infrastructure, with what it is built with.
