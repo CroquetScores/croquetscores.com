@@ -329,6 +329,10 @@ const RETRY_AFTER_SECONDS: &str = "30";
 
 const UNAVAILABLE: &str = "The site cannot answer just now. Try again shortly.";
 
+// What the code of every refusal of a body that could not be read begins with
+// (request_body.rs).
+const UNREADABLE: &str = "FST_ERR_CTP_";
+
 // The kinds of refusal the API passes on as the caller's to hear, by the part of the code before
 // its full stop: a tournament's, a competition's and a note's, and the refusals of the operations
 // that give, take or list a role, change an API key's limits, ask for emergency access, turn
@@ -580,18 +584,31 @@ impl Mapping {
         // whatever the reader's language, so a page says the catalogue's words for a request that
         // could not be dealt with instead.
         if let Some(chosen) = failure.downcast_ref::<WithStatus>() {
-            // The whole failure is still written either way, so that its code is there for
-            // whoever goes looking.
-            let severity = if chosen.logged_as_information {
-                Severity::Info
+            // A body that could not be read is the caller's mistake, as a broken rule is, and a
+            // warning is for what somebody should look at. Programs that scan the site send a few
+            // dozen of these in minutes, which buried the warnings worth reading. Named by the
+            // prefix of the codes request_body.rs refuses a body with, which are Fastify's, as the
+            // TypeScript site names them.
+            if let Some(code) = chosen.code.filter(|code| code.starts_with(UNREADABLE)) {
+                log.write(
+                    Severity::Info,
+                    "Request could not be read",
+                    details([("code", Value::from(code))]),
+                );
             } else {
-                Severity::Warn
-            };
-            log.write(
-                severity,
-                "Request failed",
-                details([("err", written(failure))]),
-            );
+                // The whole failure is still written either way, so that its code is there for
+                // whoever goes looking.
+                let severity = if chosen.logged_as_information {
+                    Severity::Info
+                } else {
+                    Severity::Warn
+                };
+                log.write(
+                    severity,
+                    "Request failed",
+                    details([("err", written(failure))]),
+                );
+            }
             if asked.wants_json() {
                 let code = chosen.code.unwrap_or("Error");
                 let said = Said {

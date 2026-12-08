@@ -8,7 +8,8 @@
 //! chosen here, as `server.ts` chooses it when it is started directly. Only what the features the
 //! Rust site passes need is served: the errors, the security headers, the refusal of changes
 //! asked for by another site, the site's files, which an error page names its stylesheet from,
-//! and the test control, which the specs set the site up through before every scenario. The rest
+//! the one route of the API that errors.feature sends a body it cannot read to, and the test
+//! control, which the specs set the site up through before every scenario. The rest
 //! of what `server.ts` serves comes with the feature that asks it, as the issue that converts
 //! them in order says (#1178), and is not stood in for here: the pages and their routes, the
 //! admin built into `dist/admin` and the help built into `dist/help` (staticFiles.feature and
@@ -36,6 +37,7 @@ use croquetscores_infrastructure::build_version::read_built_version;
 use croquetscores_infrastructure::config::load_config;
 use croquetscores_infrastructure::file_email_sender::FileEmailSender;
 use croquetscores_infrastructure::log_lines::LogLines;
+use croquetscores_web::api::site::register_api_site;
 use croquetscores_web::assets::{ASSET_REQUESTS_A_MINUTE, read_assets, register_assets};
 use croquetscores_web::email_writer::{SendingEmails, WebEmailWriter};
 use croquetscores_web::errors::{ErrorMapping, ServerLogger};
@@ -54,7 +56,8 @@ use croquetscores_web::languages::swedish::SWEDISH;
 use croquetscores_web::languages::welsh::WELSH;
 use croquetscores_web::reader::NobodySignedIn;
 use croquetscores_web::server::{
-    Serving, build_application, report_failures, repository_root, router, tell_of_outages,
+    Serving, build_application, give_the_api_its_operations, report_failures, repository_root,
+    router, tell_of_outages,
 };
 use tokio::net::TcpListener;
 use tracing_subscriber::layer::SubscriberExt;
@@ -76,13 +79,17 @@ async fn main() -> ExitCode {
 
     let port = config.port;
     let root = repository_root();
-    let application = match build_application(config) {
+    let mut application = match build_application(config) {
         Ok(application) => application,
         Err(failure) => {
             eprintln!("The site could not be put together: {failure}");
             return ExitCode::FAILURE;
         }
     };
+    if let Err(refused) = give_the_api_its_operations(&mut application) {
+        eprintln!("The site could not be put together: {refused}");
+        return ExitCode::FAILURE;
+    }
     let config = &application.config;
 
     let assets = match read_assets(&root.join("assets")) {
@@ -145,7 +152,7 @@ async fn main() -> ExitCode {
     // The site's files are routes like any other, so that the layers the composition root lays
     // over the routes, the security headers among them, are laid over the files too.
     let routes = register_assets(
-        Router::new(),
+        register_api_site(Router::new()),
         assets,
         &config.trusted_proxies,
         ASSET_REQUESTS_A_MINUTE,

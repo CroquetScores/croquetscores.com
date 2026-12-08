@@ -8,10 +8,11 @@
 //!
 //! What `server.ts` puts together and the Rust site does not yet have is left out until the item
 //! that brings it, rather than stood in for: the routes and pages, and the handlers they send to,
-//! since a handler registered with nothing to send it is wiring no scenario holds; the log's copy
-//! in the database, the sessions, the email queue, the help and its search, and the world
-//! rankings. Each is added here by its own item, as a part applied to the router in
-//! turn, the way the security headers are. The test control is laid over the router that way too,
+//! since a handler registered with nothing to send it is wiring no scenario holds. A route that is
+//! in Rust brings its handler here with it ([`give_the_api_its_operations`]). Left out too are the
+//! log's copy in the database, the sessions, the email queue, the help and its search, and the
+//! world rankings. Each is added here by its own item, as a part applied to the router in turn,
+//! the way the security headers are. The test control is laid over the router that way too,
 //! on a site given a token and on no other, and has so far only the parts its feature's rules have
 //! brought. One of those is the making of an account, so registering and confirming are registered
 //! here, with the email queue they write to, on a site with the control and no other, since the
@@ -75,6 +76,9 @@ use croquetscores_application::event_store::EventStore;
 use croquetscores_application::failure::Failure;
 use croquetscores_application::mediator::Mediator;
 use croquetscores_application::operations::accounts::ask_to_forget_account::AskToForgetAccountHandler;
+use croquetscores_application::operations::accounts::change_api_key_limits::{
+    ChangeApiKeyLimitsHandler, ChangeApiKeyLimitsValidator,
+};
 use croquetscores_application::operations::accounts::confirm_email_address::{
     ConfirmEmailAddressHandler, ConfirmEmailAddressValidator, ConfirmingWith,
 };
@@ -503,12 +507,7 @@ pub fn give_the_control_accounts(
     };
     let unit_of_work = &application.unit_of_work;
     let config = &application.config;
-    let accounts = Arc::new(AggregateRepository::new(
-        Arc::clone(&application.event_store),
-        |id: AccountId, events: &[Event]| {
-            Account::from_stream(id, events).map_err(|failure| failure.code().into())
-        },
-    ));
+    let accounts = accounts_of(&application.event_store);
     let by_address = Arc::new(AccountsByEmailAddress::new(
         Arc::clone(unit_of_work),
         Arc::new(KeyedEmailAddressHasher::new(
@@ -614,6 +613,39 @@ pub fn give_the_control_accounts(
         sessions: Arc::new(PostgresSessions::new(Arc::clone(unit_of_work))),
     }));
     Ok(())
+}
+
+/// Gives the routes of `/api/site` (api/site.rs) what they send, as `server.ts` puts it together:
+/// changing a key's limits, registered with the application's mediator over its event store and the
+/// keys that work, with its validator. On every site, since the routes are on every site.
+///
+/// # Errors
+///
+/// When the command already has a handler or a validator, or the mediator has been shared and
+/// takes no more.
+pub fn give_the_api_its_operations(application: &mut Application) -> Result<(), Refused> {
+    application
+        .mediator
+        .handle_command(ChangeApiKeyLimitsHandler::new(
+            accounts_of(&application.event_store),
+            Arc::new(AccountsByApiKey::new(Arc::clone(&application.unit_of_work))),
+        ))?;
+    application
+        .validation
+        .register_command(ChangeApiKeyLimitsValidator)
+}
+
+// Made in one place for the test control and the API alike, so that an account the one changes is
+// loaded by the other from the same events, read the same way.
+fn accounts_of(
+    event_store: &Arc<ApplicationEventStore<SiteEvents>>,
+) -> Arc<AggregateRepository<AccountState, Arc<ApplicationEventStore<SiteEvents>>>> {
+    Arc::new(AggregateRepository::new(
+        Arc::clone(event_store),
+        |id: AccountId, events: &[Event]| {
+            Account::from_stream(id, events).map_err(|failure| failure.code().into())
+        },
+    ))
 }
 
 // The salt of an account the test control brings over from the old site, made from the old site's

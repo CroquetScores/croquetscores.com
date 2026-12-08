@@ -1,0 +1,196 @@
+//! How a route of the API reads what a caller sent in a body, as `requestBody.ts` reads it for the
+//! TypeScript site, and the reading that Fastify does there before any route runs: a body is read
+//! as the type it says it is, and one that cannot be read is refused as the caller's mistake
+//! (errors.feature), answered with the status Fastify answers it with and logged as information,
+//! since a scanner sends dozens of them and a warning is for what somebody should look at.
+//!
+//! A route asks for its body here, first, so that a body it cannot read is refused before the
+//! route asks anything else, as Fastify reads a body before any handler is reached.
+//!
+//! A failure is coded as Fastify codes it, since the code is what a caller is told and is the
+//! contract, and a caller should not be told something else for the same request by the other
+//! site.
+//!
+//! Read as Fastify reads it with the parsers the TypeScript site has: JSON, plain text, and a form,
+//! which `@fastify/formbody` reads there. No page sends the API either of the last two: a route sent
+//! a form finds its fields as text and no number among them, and one sent plain text finds no field
+//! at all. They are read all the same, rather than refused as types the API does not read, so that
+//! the two sites answer such a request alike.
+
+use axum::body::{Body, Bytes, to_bytes};
+use axum::http::header::{CONTENT_LENGTH, CONTENT_TYPE, TRANSFER_ENCODING};
+use axum::http::{HeaderMap, StatusCode};
+use serde_json::{Map, Value};
+use url::form_urlencoded;
+
+use crate::errors::{Failed, WithStatus};
+
+// The most a body may hold: Fastify's own limit, which the TypeScript site keeps for the API.
+const BODY_LIMIT: usize = 1024 * 1024;
+
+/// What a caller sent in `body`, with `headers`: the JSON it holds, the text, or the form's fields,
+/// or nothing where no body and no type of one was sent.
+///
+/// # Errors
+///
+/// A 400 for a body that says it is JSON and is empty or is not JSON, or that ends short of the
+/// length it declared, a 413 for one larger than the limit, and a 415 for a body of any other type
+/// or of none named.
+pub async fn said_in(headers: &HeaderMap, body: Body) -> Result<Value, Failed> {
+    // Judged by the headers before anything is read, as Fastify judges a body: a type it has no
+    // reader for is refused however large the body, and with no type, a body is only taken to be
+    // none where the headers say it is none.
+    let Some(kind) = headers.get(CONTENT_TYPE) else {
+        let declared_none = !headers.contains_key(TRANSFER_ENCODING)
+            && headers
+                .get(CONTENT_LENGTH)
+                .is_none_or(|length| length.as_bytes() == b"0");
+        if declared_none {
+            return Ok(Value::Null);
+        }
+        return Err(unsupported());
+    };
+    // The type itself, without what follows it, such as the character set, in whatever case it
+    // was written in.
+    let essence = kind
+        .to_str()
+        .ok()
+        .and_then(|kind| kind.split(';').next())
+        .map(|essence| essence.trim().to_ascii_lowercase());
+    let read: fn(&[u8]) -> Result<Value, Failed> = match essence.as_deref() {
+        Some("application/json") => json_in,
+        Some("text/plain") => {
+            |bytes| Ok(Value::String(String::from_utf8_lossy(bytes).into_owned()))
+        }
+        Some("application/x-www-form-urlencoded") => |bytes| Ok(form_in(bytes)),
+        _ => return Err(unsupported()),
+    };
+    read(&bytes_of(headers, body).await?)
+}
+
+// The body whole, up to the limit. A length declared past the limit is refused before a byte is
+// read, as Fastify refuses it. Where reading fails with a length declared within the limit, the
+// body ended short of it, which Fastify says as a length that does not match; with none declared,
+// the body was sent in pieces and went past the limit, or the connection failed, where nobody is
+// listening for the answer.
+async fn bytes_of(headers: &HeaderMap, body: Body) -> Result<Bytes, Failed> {
+    let declared = headers
+        .get(CONTENT_LENGTH)
+        .and_then(|length| length.to_str().ok())
+        .and_then(|length| length.parse::<u64>().ok());
+    let too_large = || {
+        unreadable(
+            StatusCode::PAYLOAD_TOO_LARGE,
+            "FST_ERR_CTP_BODY_TOO_LARGE",
+            "Request body is too large",
+        )
+    };
+    if declared.is_some_and(|length| length > BODY_LIMIT as u64) {
+        return Err(too_large());
+    }
+    to_bytes(body, BODY_LIMIT)
+        .await
+        .map_err(|_| match declared {
+            Some(_) => unreadable(
+                StatusCode::BAD_REQUEST,
+                "FST_ERR_CTP_INVALID_CONTENT_LENGTH",
+                "Request body size did not match Content-Length",
+            ),
+            None => too_large(),
+        })
+}
+
+// Read as secure-json-parse reads it for Fastify: a mark at the start saying the text is UTF-8 is
+// passed over, and an object that would change what every object in JavaScript inherits is
+// refused, since the TypeScript site refuses it. Nothing in Rust inherits from it, so it is refused
+// only so that the two sites answer alike.
+fn json_in(bytes: &[u8]) -> Result<Value, Failed> {
+    if bytes.is_empty() {
+        return Err(unreadable(
+            StatusCode::BAD_REQUEST,
+            "FST_ERR_CTP_EMPTY_JSON_BODY",
+            "Body cannot be empty when content-type is set to 'application/json'",
+        ));
+    }
+    let invalid = || {
+        unreadable(
+            StatusCode::BAD_REQUEST,
+            "FST_ERR_CTP_INVALID_JSON_BODY",
+            "Body is not valid JSON but content-type is set to 'application/json'",
+        )
+    };
+    let text = bytes.strip_prefix(BYTE_ORDER_MARK).unwrap_or(bytes);
+    let said: Value = serde_json::from_slice(text).map_err(|_| invalid())?;
+    if reaches_the_prototype(&said) {
+        return Err(invalid());
+    }
+    Ok(said)
+}
+
+// UTF-8's byte order mark.
+const BYTE_ORDER_MARK: &[u8] = &[0xEF, 0xBB, 0xBF];
+
+// Whether an object anywhere in `said` has a field `__proto__`, or a field `constructor` that is
+// an object with a field `prototype`, which is what secure-json-parse refuses.
+fn reaches_the_prototype(said: &Value) -> bool {
+    match said {
+        Value::Object(fields) => {
+            fields.contains_key("__proto__")
+                || fields
+                    .get("constructor")
+                    .and_then(Value::as_object)
+                    .is_some_and(|constructor| constructor.contains_key("prototype"))
+                || fields.values().any(reaches_the_prototype)
+        }
+        Value::Array(each) => each.iter().any(reaches_the_prototype),
+        _ => false,
+    }
+}
+
+// Each field as text, and a field sent more than once as the list of what it was sent, as
+// `@fastify/formbody` reads a form.
+fn form_in(bytes: &[u8]) -> Value {
+    let mut fields = Map::new();
+    for (name, value) in form_urlencoded::parse(bytes) {
+        let value = Value::String(value.into_owned());
+        match fields.get_mut(name.as_ref()) {
+            Some(Value::Array(sent)) => sent.push(value),
+            Some(first) => *first = Value::Array(vec![first.take(), value]),
+            None => {
+                fields.insert(name.into_owned(), value);
+            }
+        }
+    }
+    Value::Object(fields)
+}
+
+fn unsupported() -> Failed {
+    unreadable(
+        StatusCode::UNSUPPORTED_MEDIA_TYPE,
+        "FST_ERR_CTP_INVALID_MEDIA_TYPE",
+        "Unsupported Media Type",
+    )
+}
+
+// Coded as Fastify codes it, which is also what the mapping logs it as information by (errors.rs).
+fn unreadable(status: StatusCode, code: &'static str, message: &str) -> Failed {
+    Failed(Box::new(WithStatus::new(status, message).coded(code)))
+}
+
+/// What a caller sent under `field`, where it is text, and nothing typed where it is not: a value
+/// of any other kind was not typed into anything, and is refused as nothing typed would be rather
+/// than failing on the way in.
+#[must_use]
+pub fn text_of(body: &Value, field: &str) -> String {
+    body.get(field)
+        .and_then(Value::as_str)
+        .unwrap_or_default()
+        .to_owned()
+}
+
+/// What a caller sent under `field`, where it is a number, and not a number where it is not, which
+/// the application refuses as it refuses any number that breaks its rules.
+#[must_use]
+pub fn number_of(body: &Value, field: &str) -> f64 {
+    body.get(field).and_then(Value::as_f64).unwrap_or(f64::NAN)
+}
