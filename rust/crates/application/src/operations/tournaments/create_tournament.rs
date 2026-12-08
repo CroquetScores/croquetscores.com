@@ -15,7 +15,7 @@ use crate::command::{Command, Stamp};
 use crate::command_handler::CommandHandler;
 use crate::command_validator::CommandValidator;
 use crate::event_store::EventStore;
-use crate::failure::Failure;
+use crate::failure::{Failure, as_refusal};
 use crate::operations::tournaments::telling_the_administrator::{
     Change, tell_of_notable_tournament, tell_of_possible_test_tournament,
 };
@@ -42,15 +42,15 @@ impl CreateTournament {
     ///
     /// `Command.RequestedAtMissing`, as every command is.
     pub fn new(
-        account: &str,
-        website: &str,
+        account: impl Into<String>,
+        website: impl Into<String>,
         tournament: TournamentRequest,
         requested_at: Option<ReadOnlyDate>,
     ) -> Result<Self, Refused> {
         Ok(Self {
             stamp: Stamp::new(requested_at, None)?,
-            account: account.to_owned(),
-            website: website.to_owned(),
+            account: account.into(),
+            website: website.into(),
             tournament,
         })
     }
@@ -126,7 +126,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for CreateTournamentHandler<E>
             &by,
             at,
         )
-        .map_err(|failure| failure.code())?;
+        .map_err(as_refusal)?;
         self.with.tournaments.save(&mut tournament).await?;
         let queue = self.with.queue.as_ref();
         tell_of_notable_tournament(

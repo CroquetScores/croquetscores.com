@@ -14,7 +14,7 @@ use crate::aggregate_repository::AggregateRepository;
 use crate::command::{Command, Stamp};
 use crate::command_handler::CommandHandler;
 use crate::event_store::EventStore;
-use crate::failure::Failure;
+use crate::failure::{Failure, as_refusal};
 use crate::operations::accounts::role_operations::{
     AccountsByRole, administrator_asking, not_an_administrator, role_named,
 };
@@ -39,16 +39,16 @@ impl RemoveRole {
     ///
     /// `Command.RequestedAtMissing`, as every command is.
     pub fn new(
-        account: &str,
-        role: &str,
-        holder: &str,
+        account: impl Into<String>,
+        role: impl Into<String>,
+        holder: impl Into<String>,
         requested_at: Option<ReadOnlyDate>,
     ) -> Result<Self, Refused> {
         Ok(Self {
             stamp: Stamp::new(requested_at, None)?,
-            account: account.to_owned(),
-            role: role.to_owned(),
-            holder: holder.to_owned(),
+            account: account.into(),
+            role: role.into(),
+            holder: holder.into(),
         })
     }
 }
@@ -130,7 +130,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for RemoveRoleHandler<E> {
             .ok_or_else(no_such_account)?;
         account
             .remove_role(role, &by, command.stamp().requested_at())
-            .map_err(|failure| failure.code())?;
+            .map_err(as_refusal)?;
         self.accounts.save(&mut account).await?;
         Ok(())
     }

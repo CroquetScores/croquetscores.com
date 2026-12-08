@@ -17,7 +17,7 @@ use crate::command::{Command, Stamp};
 use crate::command_handler::CommandHandler;
 use crate::command_validator::CommandValidator;
 use crate::event_store::EventStore;
-use crate::failure::Failure;
+use crate::failure::{Failure, as_refusal};
 use crate::operations::accounts::accounts_by_address::FindsConfirmedAccountByAddress;
 use crate::operations::accounts::role_operations::{administrator_asking, role_named};
 
@@ -41,16 +41,16 @@ impl AddRole {
     ///
     /// `Command.RequestedAtMissing`, as every command is.
     pub fn new(
-        account: &str,
-        role: &str,
-        email_address: &str,
+        account: impl Into<String>,
+        role: impl Into<String>,
+        email_address: impl Into<String>,
         requested_at: Option<ReadOnlyDate>,
     ) -> Result<Self, Refused> {
         Ok(Self {
             stamp: Stamp::new(requested_at, None)?,
-            account: account.to_owned(),
-            role: role.to_owned(),
-            email_address: email_address.to_owned(),
+            account: account.into(),
+            role: role.into(),
+            email_address: email_address.into(),
         })
     }
 }
@@ -123,8 +123,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for AddRoleHandler<E> {
         let by = administrator_asking(&self.accounts, &command.account).await?;
         let role = role_named(&command.role, "AddRole.NoSuchRole")?;
         // Valid by now: the validation behaviour refused anything else before it got here.
-        let address =
-            EmailAddress::from(&command.email_address).map_err(|broken| broken.code().as_str())?;
+        let address = EmailAddress::from(&command.email_address).map_err(as_refusal)?;
         let Some(found) = self.by_address.find_confirmed(&address).await? else {
             return Err(no_such_account());
         };
@@ -140,7 +139,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for AddRoleHandler<E> {
             .ok_or_else(no_such_account)?;
         account
             .add_role(role, &by, command.stamp().requested_at())
-            .map_err(|failure| failure.code())?;
+            .map_err(as_refusal)?;
         self.accounts.save(&mut account).await?;
         Ok(())
     }

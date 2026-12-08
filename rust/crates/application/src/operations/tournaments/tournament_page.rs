@@ -11,7 +11,7 @@ use croquetscores_domain::tournaments::tournament::{TournamentError, TournamentS
 
 use crate::aggregate_repository::AggregateRepository;
 use crate::event_store::EventStore;
-use crate::failure::Failure;
+use crate::failure::{Failure, as_refusal};
 use crate::operations::tournaments::tournament_operations::{
     TournamentAddresses, reader_as, tournament_at_address, unless_archived,
 };
@@ -130,7 +130,7 @@ impl<E: EventStore<Event = Event>> QueryHandler for TournamentPageHandler<E> {
         } else if may_change_world_ranking_names {
             PartInTournament::RankingOfficer
         } else {
-            return Err(TournamentError::NotAManager.code().into());
+            return Err(as_refusal(TournamentError::NotAManager).into());
         };
         unless_archived(&tournament)?;
         let sport = tournament.sport();

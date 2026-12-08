@@ -17,6 +17,11 @@
 //! here, with the email queue they write to, on a site with the control and no other, since the
 //! control is so far all that sends them ([`give_the_control_accounts`]).
 //!
+//! What judges whoever is registering, and says whether a password has been breached, is chosen
+//! here too, as `server.ts` chooses them: the services themselves on a site given no token, and the
+//! test control's stand-in on a site given one (test_control_reader_check.rs), so that a site with
+//! the control never asks Google or Have I Been Pwned. No page asks the first yet.
+//!
 //! The errors are applied (errors.rs), and with them what an error page is drawn from: the website
 //! a request is for, the language it is spoken to in, its theme and its reader. Who the reader is
 //! is handed in by whatever serves the site ([`Serving`]), since what it stands on is not in Rust
@@ -55,9 +60,14 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use async_trait::async_trait;
+use base64::Engine as _;
+use base64::engine::general_purpose::STANDARD;
+
 use axum::Router;
 use croquetscores_application::aggregate_repository::AggregateRepository;
+use croquetscores_application::breached_passwords::BreachedPasswords;
 use croquetscores_application::database_access::DatabaseAccess;
+use croquetscores_application::email_address_hasher::EmailAddressHasher;
 use croquetscores_application::email_sender::EmailSender;
 use croquetscores_application::email_writer::EmailWriter;
 use croquetscores_application::emails_written::{EmailsWritten, WrittenTo};
@@ -68,6 +78,7 @@ use croquetscores_application::operations::accounts::ask_to_forget_account::AskT
 use croquetscores_application::operations::accounts::confirm_email_address::{
     ConfirmEmailAddressHandler, ConfirmEmailAddressValidator, ConfirmingWith,
 };
+use croquetscores_application::operations::accounts::forget_account::ForgetAccountHandler;
 use croquetscores_application::operations::accounts::register_account::{
     RegisterAccountHandler, RegisterAccountValidator, RegisteringWith,
 };
@@ -77,9 +88,11 @@ use croquetscores_application::operations::accounts::reset_password::{
 use croquetscores_application::password_hasher::{PasswordCheck, PasswordHasher};
 use croquetscores_application::projecting_event_store::ProjectingEventStore;
 use croquetscores_application::projection::Projection;
+use croquetscores_application::sessions::Sessions;
 use croquetscores_application::validation_behaviour::ValidationBehaviour;
 use croquetscores_domain::accounts::account::{Account, AccountError, AccountId, AccountState};
 use croquetscores_domain::accounts::value_objects::email_address::EmailAddress;
+use croquetscores_domain::accounts::value_objects::person_name::PersonName;
 use croquetscores_domain::accounts::value_objects::role::Role;
 use croquetscores_domain::events::Event;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
@@ -91,24 +104,32 @@ use croquetscores_infrastructure::accounts_by_api_key::AccountsByApiKey;
 use croquetscores_infrastructure::accounts_by_email_address::AccountsByEmailAddress;
 use croquetscores_infrastructure::accounts_by_google_account::AccountsByGoogleAccount;
 use croquetscores_infrastructure::accounts_by_role::AccountsByRole;
-use croquetscores_infrastructure::argon2_password_hasher::Argon2PasswordHasher;
 use croquetscores_infrastructure::argon2id::Argon2id;
 use croquetscores_infrastructure::commentaries_by_tournament::CommentariesByTournament;
 use croquetscores_infrastructure::competition_games::CompetitionGames;
-use croquetscores_infrastructure::config::Config;
+use croquetscores_infrastructure::config::{Config, RecaptchaKeys};
 use croquetscores_infrastructure::event_registry::EventRegistry;
 use croquetscores_infrastructure::event_store_with_refusable_reads::EventStoreWithRefusableReads;
 use croquetscores_infrastructure::file_database_access::{
     FileDatabaseAccess, FileDatabaseAccessOptions,
 };
+use croquetscores_infrastructure::have_i_been_pwned_passwords::{
+    self, HaveIBeenPwnedPasswords, PWNED_PASSWORDS_RANGE,
+};
+use croquetscores_infrastructure::imported_password_hasher::ImportedPasswordHasher;
 use croquetscores_infrastructure::keyed_email_address_hasher::KeyedEmailAddressHasher;
 use croquetscores_infrastructure::manager_notes_by_tournament::ManagerNotesByTournament;
+use croquetscores_infrastructure::old_site_password_hasher::OldSitePasswordHasher;
 use croquetscores_infrastructure::pool::{PoolSettings, create_pool};
 use croquetscores_infrastructure::postgres_email_queue::PostgresEmailQueue;
 use croquetscores_infrastructure::postgres_emails_written::PostgresEmailsWritten;
 use croquetscores_infrastructure::postgres_event_store::PostgresEventStore;
 use croquetscores_infrastructure::postgres_handled_requests::PostgresHandledRequests;
+use croquetscores_infrastructure::postgres_sessions::{PostgresSessions, hash_of};
 use croquetscores_infrastructure::read_only_transaction_behaviour::ReadOnlyTransactionBehaviour;
+use croquetscores_infrastructure::recaptcha_reader_check::{
+    self, RECAPTCHA_SITE_VERIFY, RecaptchaReaderCheck,
+};
 use croquetscores_infrastructure::search_by_website::SearchByWebsite;
 use croquetscores_infrastructure::signed_links::SignedLinks;
 use croquetscores_infrastructure::site_events::SiteEvents;
@@ -118,6 +139,7 @@ use croquetscores_infrastructure::tournaments_by_account::TournamentsByAccount;
 use croquetscores_infrastructure::tournaments_by_address::TournamentsByAddress;
 use croquetscores_infrastructure::transaction_behaviour::TransactionBehaviour;
 use croquetscores_infrastructure::unit_of_work::UnitOfWork;
+use sha2::{Digest, Sha256};
 use sqlx::PgPool;
 
 use crate::database_outage::{DatabaseOutage, TellingTheAdministrator};
@@ -125,14 +147,16 @@ use crate::error_report::{EmailedErrorReport, TellingOfFailures};
 use crate::errors::{ErrorMapping, map_errors, not_there};
 use crate::language::{Language, speak_to_requests};
 use crate::reader::{Reader, know_the_reader};
+use crate::reader_check::{Judgement, ReaderCheck};
 use crate::requested_at::{Clock, machine_clock, moment_of, stamp_requests};
 use crate::security_headers::register_security_headers;
 use crate::site::place_requests;
 use crate::test_control::{
-    AccountAsKept, AccountsToControl, EmailAsQueued, NothingBreached, RoleChange, SettableClock,
-    TestControl, register_test_control,
+    AccountAsKept, AccountsToControl, EmailAsQueued, RoleChange, SettableClock, TestControl,
+    register_test_control,
 };
 use crate::test_control_event_store::{ReadsRefusable, Work};
+use crate::test_control_reader_check::StandInReaderCheck;
 use crate::theme::read_themes;
 
 /// Where every event is kept, with every projection given each as it is appended.
@@ -169,10 +193,10 @@ impl<S: EventStore> EventStore for SiteEventStore<S> {
         }
     }
 
-    async fn get_events(&self, stream: &str) -> Result<Vec<Self::Event>, Failure> {
+    async fn events(&self, stream: &str) -> Result<Vec<Self::Event>, Failure> {
         match self {
-            Self::Itself(store) => store.get_events(stream).await,
-            Self::Refusable(store) => store.get_events(stream).await,
+            Self::Itself(store) => store.events(stream).await,
+            Self::Refusable(store) => store.events(stream).await,
         }
     }
 }
@@ -199,6 +223,15 @@ pub struct Application<R: EventRegistry = SiteEvents> {
     /// switch for the whole site, since it remembers what it last read for a second, and one made
     /// beside it would go on reading what this one had just changed.
     pub database_access: Arc<dyn DatabaseAccess>,
+    /// What judges whether whoever is registering is a person: on a site given a token, the test
+    /// control's stand-in, which never asks Google; on any other, reCAPTCHA where the settings give
+    /// both its keys, and where they do not, a check that takes every reader for a person, as
+    /// `server.ts` chooses. No page asks it yet; the page for registering will.
+    pub reader_check: Arc<dyn ReaderCheck>,
+    /// What says whether a password has been breached: on a site given a token, the test control's
+    /// stand-in, which never asks Have I Been Pwned, and on any other, Have I Been Pwned, as
+    /// `server.ts` chooses. So far only the control's confirming of an account asks it.
+    pub breached_passwords: Arc<dyn BreachedPasswords>,
     // The test control, made with the clock it sets, on a site given a token and on no other.
     test_control: Option<TestControl>,
     // The account keys, kept with the site's key the settings give, which the events are sealed
@@ -256,8 +289,9 @@ impl<R: EventRegistry> std::fmt::Debug for Application<R> {
 ///
 /// # Errors
 ///
-/// When the database's address cannot be read, or there is no site's key to keep account keys
-/// with. Nothing is connected to yet.
+/// When the database's address cannot be read, there is no site's key to keep account keys with,
+/// or, on a site given no token, what asks Have I Been Pwned or reCAPTCHA cannot be made. Nothing
+/// is connected to yet.
 pub fn build_application(config: Config) -> Result<Application, Failure> {
     let hash_key = config.account_email_address_hash_key.clone();
     build_application_with(config, SiteEvents, |unit_of_work| {
@@ -299,19 +333,36 @@ pub fn build_application_with<R: EventRegistry>(
     let kept = PostgresEventStore::sealed(Arc::clone(&unit_of_work), events, Arc::new(sealing));
     let projecting = ProjectingEventStore::new(kept, projections(&unit_of_work));
 
-    // A clock anything can move, and a store whose reads can be refused, are made only for a site
-    // that has the control, as server.ts makes them, so that no other site has either; and that
-    // site is served with them, the control being handed both to tell.
-    let (event_store, mut test_control) = match config.test_control_token.as_deref() {
-        Some(token) => {
-            let refusable = Arc::new(EventStoreWithRefusableReads::new(projecting));
-            let mut control =
-                TestControl::new(token, SettableClock::over(machine_clock()), pool.clone());
-            control.refuse_reads_with(Arc::clone(&refusable) as _);
-            (SiteEventStore::Refusable(refusable), Some(control))
-        }
-        None => (SiteEventStore::Itself(projecting), None),
-    };
+    // A clock anything can move, a store whose reads can be refused, and a stand-in for the
+    // services the site asks, are made only for a site that has the control, as server.ts makes
+    // them, so that no other site has any of them; and that site is served with them, the control
+    // being handed each to tell. Any other site asks the services themselves.
+    let (event_store, mut test_control, reader_check, breached_passwords) =
+        match config.test_control_token.as_deref() {
+            Some(token) => {
+                let refusable = Arc::new(EventStoreWithRefusableReads::new(projecting));
+                let stand_in = Arc::new(StandInReaderCheck::default());
+                let mut control =
+                    TestControl::new(token, SettableClock::over(machine_clock()), pool.clone());
+                control.refuse_reads_with(Arc::clone(&refusable) as _);
+                control.stand_in_for_services_with(Arc::clone(&stand_in));
+                (
+                    SiteEventStore::Refusable(refusable),
+                    Some(control),
+                    Arc::clone(&stand_in) as Arc<dyn ReaderCheck>,
+                    stand_in as Arc<dyn BreachedPasswords>,
+                )
+            }
+            None => (
+                SiteEventStore::Itself(projecting),
+                None,
+                judging_readers(config.recaptcha.as_ref())?,
+                Arc::new(HaveIBeenPwnedPasswords::new(
+                    PWNED_PASSWORDS_RANGE,
+                    have_i_been_pwned_passwords::DEFAULT_WAIT,
+                )?) as Arc<dyn BreachedPasswords>,
+            ),
+        };
     let event_store = Arc::new(event_store);
     let clock = test_control
         .as_ref()
@@ -340,6 +391,8 @@ pub fn build_application_with<R: EventRegistry>(
         event_store,
         clock,
         database_access,
+        reader_check,
+        breached_passwords,
         test_control,
         account_keys,
     })
@@ -355,28 +408,89 @@ pub fn repository_root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..")
 }
 
+// reCAPTCHA where the settings give its keys. Where they do not, development among them, every
+// reader is taken for a person, as the TypeScript site takes them, which is what its page did
+// before there was a check at all; a deployment without the keys has an open form, so they belong
+// on its checklist.
+fn judging_readers(keys: Option<&RecaptchaKeys>) -> Result<Arc<dyn ReaderCheck>, Failure> {
+    Ok(match keys {
+        Some(keys) => Arc::new(Recaptcha {
+            check: RecaptchaReaderCheck::new(
+                &keys.secret_key,
+                RECAPTCHA_SITE_VERIFY,
+                recaptcha_reader_check::DEFAULT_WAIT,
+            )?,
+            site_key: keys.site_key.clone(),
+        }),
+        None => Arc::new(EveryReaderAPerson),
+    })
+}
+
+// The check the page wants, over the one the infrastructure offers, as `server.ts` puts it: the
+// page asks what a reader is and shows the key, and reCAPTCHA answers the first and the settings
+// hold the second.
+struct Recaptcha {
+    check: RecaptchaReaderCheck,
+    site_key: String,
+}
+
+#[async_trait]
+impl ReaderCheck for Recaptcha {
+    async fn judge(&self, token: Option<&str>) -> Result<Judgement, Refused> {
+        use recaptcha_reader_check::Judgement as Judged;
+        Ok(match self.check.judge(token).await? {
+            Judged::APerson => Judgement::APerson,
+            Judged::NotAPerson => Judgement::NotAPerson,
+            Judged::NoJudgement => Judgement::NoJudgement,
+        })
+    }
+
+    fn site_key(&self) -> Option<&str> {
+        Some(&self.site_key)
+    }
+}
+
+// What a site with no keys for reCAPTCHA judges with: every reader a person, and no key to show,
+// so that a page asks for no script from Google.
+struct EveryReaderAPerson;
+
+#[async_trait]
+impl ReaderCheck for EveryReaderAPerson {
+    async fn judge(&self, _token: Option<&str>) -> Result<Judgement, Refused> {
+        Ok(Judgement::APerson)
+    }
+
+    fn site_key(&self) -> Option<&str> {
+        None
+    }
+}
+
 /// Gives the test control of a site given a token what it makes accounts with, as `server.ts` puts
-/// an account's operations together: registering, confirming, asking to forget and asking for a way
-/// back in, registered with the application's mediator, over its event store, the links signed with
-/// the site's token signing key, and the email queue, which seals with the accounts' keys and would
-/// write with `writer` and send with `sender`. The control makes an account, asks one to forget
-/// itself, and asks for a way back in to one, by sending those, as the site's own pages send them,
-/// and finds the link the registering queued, what else is queued, whether an address has an
-/// account, and whether a password is an account's, records emails as written to an account, and
-/// gives an account a role or takes one away, through what it is handed here. Nothing is done to a
-/// site given no token, whose mediator gets no handler that nothing would send.
+/// an account's operations together: registering, confirming, asking to forget, forgetting and
+/// asking for a way back in, registered with the application's mediator, over its event store, the
+/// links signed with the site's token signing key, and the email queue, which seals with the
+/// accounts' keys and would write with `writer` and send with `sender`. The control makes an
+/// account, asks one to forget itself, forgets one, and asks for a way back in to one, by sending
+/// those, as the site's own pages send them, and finds the link the registering queued, what else is
+/// queued, whether an address has an account, and whether a password is an account's, brings an
+/// account over from the old site, records emails as written to an account, gives an account a role
+/// or takes one away, and starts a session for one in the sessions the site keeps, through what it
+/// is handed here. Nothing is done to a site given no token, whose mediator gets no handler that
+/// nothing would send.
 ///
 /// The writer and the sender are those the site is served with, which what serves it chooses, as
 /// it chooses them for the error report ([`report_failures`]). Nothing sends the queue here yet
-/// (email_queue_sending.rs), so a scenario finds what was queued in the queue. Nothing is
-/// breached, as the TypeScript site has it for a site with the control ([`NothingBreached`]).
-/// Today's hasher alone hashes the password, and checks it, since a password brought over from the
-/// old site is not yet something the control makes; the hasher of those comes with the rule that
-/// does.
+/// (email_queue_sending.rs), so a scenario finds what was queued in the queue. Whether a password
+/// has been breached is asked of the control's stand-in, which the application was built with
+/// ([`Application::breached_passwords`]), and which says none is unless Have I Been Pwned has been
+/// taken down. The passwords are hashed and checked as `server.ts` hashes and checks them: today's
+/// way, and the old site's for an account brought over from it, with the old site's salt from the
+/// settings. Without the salt an account brought over matches no password, and none can be brought
+/// over.
 ///
 /// # Errors
 ///
-/// When any of the four commands already has a handler, or registering, confirming or asking for a
+/// When any of the five commands already has a handler, or registering, confirming or asking for a
 /// way back in a validator, or the mediator has been shared and takes no more.
 pub fn give_the_control_accounts(
     application: &mut Application,
@@ -410,7 +524,20 @@ pub fn give_the_control_accounts(
     let links = Arc::new(SignedLinks::new(&config.token_signing_key));
     let handled = Arc::new(PostgresHandledRequests::new(Arc::clone(unit_of_work)));
     let written = Arc::new(PostgresEmailsWritten::new(Arc::clone(unit_of_work)));
-    let passwords = Arc::new(Argon2PasswordHasher::over(Arc::new(Argon2id::default())));
+    // The settings never hold a blank salt, which is the one the old site's hasher refuses.
+    let old_site = config.old_site_password_salt.as_deref().and_then(|salt| {
+        let hasher = OldSitePasswordHasher::new(Some(salt)).ok()?;
+        Some(OldSite {
+            hasher: Arc::new(hasher),
+            account_salt: account_salt_from(salt),
+        })
+    });
+    let passwords = Arc::new(ImportedPasswordHasher::new(
+        Arc::new(Argon2id::default()),
+        old_site
+            .as_ref()
+            .map(|old_site| Arc::clone(&old_site.hasher)),
+    ));
 
     application
         .mediator
@@ -449,6 +576,14 @@ pub fn give_the_control_accounts(
             Arc::clone(&queue) as _,
             Arc::clone(&links) as _,
         ))?;
+    // No validator, as for asking to forget.
+    application
+        .mediator
+        .handle_command(ForgetAccountHandler::new(
+            Arc::clone(&accounts),
+            Arc::clone(&links) as _,
+            Arc::new(AccountsByRole::new(Arc::clone(unit_of_work))),
+        ))?;
     application
         .validation
         .register_command(RegisterAccountValidator)?;
@@ -460,7 +595,7 @@ pub fn give_the_control_accounts(
             passwords: Arc::clone(&passwords) as _,
             handled,
             transactions: Arc::clone(unit_of_work) as _,
-            breached: Arc::new(NothingBreached),
+            breached: Arc::clone(&application.breached_passwords),
         }))?;
     application
         .validation
@@ -470,11 +605,25 @@ pub fn give_the_control_accounts(
         unit_of_work: Arc::clone(unit_of_work),
         accounts,
         by_address,
+        addresses: KeyedEmailAddressHasher::new(&config.account_email_address_hash_key),
         queue,
         passwords,
+        old_site,
         written,
+        sessions: Arc::new(PostgresSessions::new(Arc::clone(unit_of_work))),
     }));
     Ok(())
+}
+
+// The salt of an account the test control brings over from the old site, made from the old site's
+// salt for its passwords, which the settings hold: the first sixteen bytes of its SHA-256, in base64,
+// as the old site wrote an account's sixteen bytes. Made rather than written here, so that no salt
+// is written in the code, and the same for every account, as the TypeScript control's fixed one is,
+// so that the same account made twice has the same hash. Sixteen bytes of a hash say nothing anyone
+// could use of the salt they are made from, and an account brought over is kept only on a site
+// given the token, over a database the specs made and drop.
+fn account_salt_from(site_salt: &str) -> String {
+    STANDARD.encode(&Sha256::digest(site_salt.as_bytes())[..16])
 }
 
 // What the test control finds of accounts, read from where the site keeps them, each in a
@@ -484,9 +633,19 @@ struct KeptAccounts {
     unit_of_work: Arc<UnitOfWork>,
     accounts: Arc<AggregateRepository<AccountState, Arc<ApplicationEventStore<SiteEvents>>>>,
     by_address: Arc<AccountsByEmailAddress>,
+    addresses: KeyedEmailAddressHasher,
     queue: Arc<PostgresEmailQueue>,
-    passwords: Arc<Argon2PasswordHasher>,
+    passwords: Arc<ImportedPasswordHasher>,
+    old_site: Option<OldSite>,
     written: Arc<PostgresEmailsWritten>,
+    sessions: Arc<PostgresSessions>,
+}
+
+// The old site's hasher, and the salt the control gives an account it brings over, both made from
+// the old site's salt in the settings, so that a site with none has neither.
+struct OldSite {
+    hasher: Arc<OldSitePasswordHasher>,
+    account_salt: String,
 }
 
 #[async_trait]
@@ -502,7 +661,11 @@ impl AccountsToControl for KeptAccounts {
     // a confirmed account, is the newest all the same, and an older link is not followed in its
     // place. The address is compared as addresses are, since an account registered again with its
     // address written otherwise is sent its link at the address as it was first written.
-    async fn newest_link_to(&self, address: &EmailAddress) -> Result<Option<String>, Failure> {
+    async fn newest_link_to(
+        &self,
+        address: &EmailAddress,
+        kind: Option<&str>,
+    ) -> Result<Option<String>, Failure> {
         let emails = self
             .unit_of_work
             .in_read_only_transaction(|| self.queue.emails())
@@ -511,12 +674,54 @@ impl AccountsToControl for KeptAccounts {
             .into_iter()
             .rfind(|email| {
                 !email.given_up
+                    && kind.is_none_or(|kind| email.kind == kind)
                     && email
                         .to
                         .as_deref()
                         .is_some_and(|to| EmailAddress::from(to).is_ok_and(|to| &to == address))
             })
             .and_then(|email| email.link))
+    }
+
+    // Found by its address and started in one transaction, as the TypeScript control starts it, so
+    // that an account forgotten between the two is not given a session by an address it no longer
+    // has.
+    async fn start_session(
+        &self,
+        address: &EmailAddress,
+        at: ReadOnlyDate,
+    ) -> Result<Option<String>, Failure> {
+        self.unit_of_work
+            .in_transaction(|| async {
+                match self.by_address.find(address).await? {
+                    Some(id) => Ok(Some(self.sessions.start(&id, at).await?)),
+                    None => Ok(None),
+                }
+            })
+            .await
+    }
+
+    // Read from the table itself, as the TypeScript control reads it, and not through the store,
+    // which answers only for a session used within its 90 days: the control says whose a session
+    // is, used or not. The cookie is hashed as the store hashes it, since the table keeps no
+    // cookie.
+    async fn account_of_session(&self, cookie: &str) -> Result<Option<AccountId>, Failure> {
+        let hash = hash_of(cookie);
+        let found: Option<String> = self
+            .unit_of_work
+            .in_read_only_transaction(|| async {
+                let mut connection = self.unit_of_work.connection()?;
+                let found: Option<String> =
+                    sqlx::query_scalar("select account_id from sessions where id_hash = $1")
+                        .bind(&hash)
+                        .fetch_optional(connection.get())
+                        .await?;
+                Ok(found)
+            })
+            .await?;
+        found
+            .map(|account| AccountId::read(&account).map_err(|failure| failure.code().into()))
+            .transpose()
     }
 
     // Found by its address and read from its events in one transaction, as the TypeScript control
@@ -564,6 +769,44 @@ impl AccountsToControl for KeptAccounts {
             account.link_google_account(subject, at)
         })
         .await
+    }
+
+    // The password hashed as the old site would have kept it, with a salt of the account's own
+    // that is sixteen bytes as the old site made them, made from the old site's salt
+    // ([`account_salt_from`]); then
+    // imported as the import of the old site's accounts imports one, before the transaction,
+    // since hashing it again takes as long as a hash is made to take. Saved through the store as
+    // every account is, so that the read models are told of it. An address that has an account
+    // already is not looked for, as the TypeScript control does not look: a scenario brings over
+    // an account at an address nothing else has.
+    async fn bring_over(
+        &self,
+        address: &EmailAddress,
+        name: &str,
+        password: &str,
+        at: ReadOnlyDate,
+    ) -> Result<(), Failure> {
+        let old_site = self.old_site.as_ref().ok_or_else(|| {
+            Refused::new("OldSitePassword.SaltMissing", "OldSitePassword.SaltMissing")
+        })?;
+        let salt = &old_site.account_salt;
+        let kept = format!(
+            "{}{}{}",
+            &salt[..4],
+            old_site.hasher.hash_of(password, salt),
+            &salt[4..]
+        );
+        let mut account = Account::bring_over(
+            AccountId::mint(),
+            &PersonName::from(name)?,
+            address,
+            &self.addresses.hash(address),
+            &self.passwords.import(&kept).await?,
+            at,
+        );
+        self.unit_of_work
+            .in_transaction(|| self.accounts.save(&mut account))
+            .await
     }
 
     // The hash read in a read-only transaction, and checked once it is let go, since a check takes

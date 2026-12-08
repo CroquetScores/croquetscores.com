@@ -18,7 +18,7 @@ use crate::command::{Command, Stamp};
 use crate::command_handler::CommandHandler;
 use crate::command_validator::CommandValidator;
 use crate::event_store::EventStore;
-use crate::failure::Failure;
+use crate::failure::{Failure, as_refusal};
 use crate::games::Games;
 use crate::operations::tournaments::add_block::{BlockRequest, block_values, broken_by_block};
 use crate::operations::tournaments::tournament_operations::{asked_by, tournament_for};
@@ -45,17 +45,17 @@ impl UpdateBlock {
     ///
     /// `Command.RequestedAtMissing`, as every command is.
     pub fn new(
-        account: &str,
-        tournament: &str,
-        competition: &str,
+        account: impl Into<String>,
+        tournament: impl Into<String>,
+        competition: impl Into<String>,
         block: BlockRequest,
         requested_at: Option<ReadOnlyDate>,
     ) -> Result<Self, Refused> {
         Ok(Self {
             stamp: Stamp::new(requested_at, None)?,
-            account: account.to_owned(),
-            tournament: tournament.to_owned(),
-            competition: competition.to_owned(),
+            account: account.into(),
+            tournament: tournament.into(),
+            competition: competition.into(),
             block,
         })
     }
@@ -137,7 +137,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for UpdateBlockHandler<E> {
             )
         })?;
         let block = &command.block;
-        let (name, best_of, rounds, tie_break) = block_values(block)?;
+        let (name, best_of, rounds, tie_break) = block_values(block).map_err(as_refusal)?;
         // Only a change to whether it is Advantage turns on its games, and only an update that
         // says its rules can make one, so an update that says none does not read them.
         let has_games = match block.rules {
@@ -156,7 +156,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for UpdateBlockHandler<E> {
                 &by,
                 command.stamp().requested_at(),
             )
-            .map_err(|failure| failure.code())?;
+            .map_err(as_refusal)?;
         self.tournaments.save(&mut tournament).await?;
         Ok(())
     }

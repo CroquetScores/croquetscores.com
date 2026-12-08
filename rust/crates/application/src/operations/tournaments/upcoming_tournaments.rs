@@ -4,9 +4,9 @@ use std::sync::Arc;
 
 use async_trait::async_trait;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
-use croquetscores_domain::tournaments::value_objects::website::{Website, WebsiteError};
+use croquetscores_domain::tournaments::value_objects::website::Website;
 
-use crate::failure::Failure;
+use crate::failure::{Failure, as_refusal};
 use crate::operations::tournaments::tournaments_of_website::{
     FilterChosen, TournamentOfWebsite, TournamentsByWebsite, filter_for,
 };
@@ -57,7 +57,7 @@ impl UpcomingTournamentsHandler {
 // its time of day never moves the day.
 fn day_after(at: ReadOnlyDate, days: i64) -> Result<String, Failure> {
     let written = ReadOnlyDate::from_millis(at.to_millis() + days * A_DAY)
-        .map_err(|failure| failure.code())?
+        .map_err(as_refusal)?
         .to_iso_string();
     Ok(written.get(..10).unwrap_or(&written).to_owned())
 }
@@ -70,7 +70,7 @@ impl QueryHandler for UpcomingTournamentsHandler {
         &self,
         query: &UpcomingTournaments,
     ) -> Result<Vec<TournamentOfWebsite>, Failure> {
-        let website = Website::from(&query.website).map_err(WebsiteError::code)?;
+        let website = Website::from(&query.website).map_err(as_refusal)?;
         let filter = filter_for(website, &query.chose, "UpcomingTournaments.NoSuchCountry")?;
         // Today is the day of the moment in UTC, as a tournament's days are.
         let today = query.at;

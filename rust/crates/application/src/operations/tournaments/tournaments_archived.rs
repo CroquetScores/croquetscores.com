@@ -8,9 +8,9 @@ use std::sync::Arc;
 
 use async_trait::async_trait;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
-use croquetscores_domain::tournaments::value_objects::website::{Website, WebsiteError};
+use croquetscores_domain::tournaments::value_objects::website::Website;
 
-use crate::failure::Failure;
+use crate::failure::{Failure, as_refusal};
 use crate::operations::tournaments::tournaments_for_apps::{
     MOST_IN_A_PAGE, TournamentsForAppsPage, is_whole, refused,
 };
@@ -134,7 +134,7 @@ impl QueryHandler for TournamentsArchivedHandler {
         query: &TournamentsArchived,
     ) -> Result<TournamentsForAppsPage<TournamentArchived>, Failure> {
         checked(query)?;
-        let website = Website::from(&query.website).map_err(WebsiteError::code)?;
+        let website = Website::from(&query.website).map_err(as_refusal)?;
         let page = query.page as usize;
         let page_size = (query.page_size as usize).min(MOST_IN_A_PAGE);
         // Saturating, since a page far past the last is still a page of none and not a failure.

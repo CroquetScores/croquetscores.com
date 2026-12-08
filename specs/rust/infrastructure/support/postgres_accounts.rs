@@ -595,7 +595,7 @@ impl KeepsTournaments for PostgresAccounts {
     async fn tournament_events(&self, id: &TournamentId) -> Vec<Event> {
         let store = Arc::clone(&self.kept.keeping.store);
         self.kept
-            .request(|| async { store.get_events(id.value()).await })
+            .request(|| async { store.events(id.value()).await })
             .await
             .expect("its events")
     }
@@ -613,7 +613,7 @@ impl KeepsTournaments for PostgresAccounts {
     async fn stream_events(&self, stream: &str) -> Vec<Event> {
         let store = Arc::clone(&self.kept.keeping.store);
         self.kept
-            .request(|| async { store.get_events(stream).await })
+            .request(|| async { store.events(stream).await })
             .await
             .expect("its events")
     }
@@ -646,7 +646,7 @@ impl KeepsCommentaries for PostgresAccounts {
     async fn commentary_events(&self, id: &CommentaryId) -> Vec<Event> {
         let store = Arc::clone(&self.kept.keeping.store);
         self.kept
-            .request(|| async { store.get_events(id.value()).await })
+            .request(|| async { store.events(id.value()).await })
             .await
             .expect("its events")
     }
@@ -671,7 +671,7 @@ impl KeepsManagerNotes for PostgresAccounts {
     async fn manager_note_events(&self, id: &ManagerNoteId) -> Vec<Event> {
         let store = Arc::clone(&self.kept.keeping.store);
         self.kept
-            .request(|| async { store.get_events(id.value()).await })
+            .request(|| async { store.events(id.value()).await })
             .await
             .expect("its events")
     }
@@ -762,8 +762,8 @@ impl EventStore for Refusing {
             .await
     }
 
-    async fn get_events(&self, stream: &str) -> Result<Vec<Event>, Failure> {
-        self.store.get_events(stream).await
+    async fn events(&self, stream: &str) -> Result<Vec<Event>, Failure> {
+        self.store.events(stream).await
     }
 }
 
@@ -789,7 +789,7 @@ impl EventStore for Paired {
             .await
     }
 
-    async fn get_events(&self, stream: &str) -> Result<Vec<Event>, Failure> {
+    async fn events(&self, stream: &str) -> Result<Vec<Event>, Failure> {
         let pairing = self.pairing.lock().expect("the pairing").clone();
         if let Some(pairing) = pairing
             && pairing
@@ -801,7 +801,7 @@ impl EventStore for Paired {
         {
             wait_for_the_other(&pairing.barrier).await?;
         }
-        self.store.get_events(stream).await
+        self.store.events(stream).await
     }
 }
 

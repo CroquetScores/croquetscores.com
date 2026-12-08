@@ -260,6 +260,14 @@ name = "test_control_event_store"
 path = "../../../specs/rust/web-units/test_control_event_store.steps.rs"
 harness = false
 
+# The test control's stand-in for reCAPTCHA and Have I Been Pwned, asked alone, and which of it
+# and the services themselves the composition root builds a site with, over Postgres, since a site
+# given a token forgets what it kept by emptying its database.
+[[test]]
+name = "test_control_reader_check"
+path = "../../../specs/rust/web-units/test_control_reader_check.steps.rs"
+harness = false
+
 [[test]]
 name = "theme"
 path = "../../../specs/rust/web-units/theme.steps.rs"
@@ -298,6 +306,9 @@ async-trait = "0.1"
 # forms and queries and the rest come with the items that use them. Its tokio feature is for the
 # address a connection came in on, which the limit on the site's files counts by (assets.rs).
 axum = { version = "0.8", default-features = false, features = ["http1", "tokio"] }
+# The old site's way of writing a salt, in which the test control writes the salt of an account it
+# brings over from the old site (server.rs). Already in the workspace, by way of the infrastructure.
+base64 = "0.23"
 croquetscores-application = { path = "../application" }
 croquetscores-domain = { path = "../domain" }
 croquetscores-infrastructure = { path = "../infrastructure" }
@@ -357,7 +368,8 @@ subtle = "2"
 # router in process with it too, as `inject` drives Fastify in the TypeScript specs, so that no
 # socket is opened (security_headers.steps.rs).
 tower = { version = "0.5", default-features = false, features = ["util"] }
-# SHA-256, which the code in a file's name is made from the file's contents with.
+# SHA-256, which the code in a file's name is made from the file's contents with, and the salt of
+# an account the test control brings over from the old site from that site's salt (server.rs).
 sha2 = "0.11"
 # For the pool of connections the application shares, which the composition root holds
 # (server.rs). Already in the workspace, by way of the infrastructure, with what it is built with.

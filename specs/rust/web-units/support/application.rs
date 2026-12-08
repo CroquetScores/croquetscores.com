@@ -155,6 +155,12 @@ fn the_settings_over(database_url: &str, own: &[(&str, &str)]) -> HashMap<String
     .collect()
 }
 
+// The salt the old site added to every password, as a site given the test control's token is told
+// it: the scenarios' own, as the TypeScript specs' is, so that an account brought over can be
+// made and checked whether or not whoever runs them has the real one, which is a secret and is
+// never needed.
+const OLD_SITE_SALT_FOR_SCENARIOS: &str = "the old site's site-wide salt";
+
 // The site's own files, read once for every scenario, since they are the same for each and are
 // only read.
 static ASSETS: LazyLock<Arc<Assets>> = LazyLock::new(|| {
@@ -355,20 +361,45 @@ impl Built<SiteEvents> {
     /// that builds the application builds it as the site.
     #[allow(dead_code)]
     pub async fn stand_up_as_the_site() -> Self {
+        Self::stand_up_as_the_site_told(&[]).await
+    }
+
+    /// The application as the site runs it, as [`Self::stand_up_as_the_site`] stands it up, told
+    /// `settings` besides what every scenario's is told.
+    #[allow(dead_code)]
+    pub async fn stand_up_as_the_site_told(settings: &[(&str, &str)]) -> Self {
         let database = ScenarioDatabase::create().await;
-        let application = build_as_the_site(&database, &[]);
+        let application = build_as_the_site(&database, settings);
         let projected_on = Arc::clone(&application.unit_of_work);
         Self::around(database, Projections::default(), projected_on, application)
     }
 
     /// The application as the site runs it, given the test control's token `token`, with the
     /// control given what it makes accounts with (server.rs), which write as the site writes and
-    /// would send to the stand-in sender the administrator's emails go to. The token is given as
+    /// would send to the stand-in sender the administrator's emails go to. It is told the
+    /// scenarios' own salt of the old site's, as the TypeScript specs tell a site they give the
+    /// control, so that it can bring an account over from the old site. The token is given as
     /// `build` gives it, once the settings are read.
     #[allow(dead_code)]
     pub async fn stand_up_as_the_site_given_the_token(token: &str) -> Self {
+        Self::stand_up_as_the_site_given_the_token_told(token, &[]).await
+    }
+
+    /// The application as [`Self::stand_up_as_the_site_given_the_token`] stands it up, told
+    /// `settings` besides what every scenario's is told.
+    #[allow(dead_code)]
+    pub async fn stand_up_as_the_site_given_the_token_told(
+        token: &str,
+        settings: &[(&str, &str)],
+    ) -> Self {
         let database = ScenarioDatabase::create().await;
-        let mut config = load_config(&the_settings(&database, &[]))
+        // The scenarios' salt of the old site's first, so that a scenario's own settings could
+        // tell it another.
+        let told: Vec<(&str, &str)> = [("OLD_SITE_PASSWORD_SALT", OLD_SITE_SALT_FOR_SCENARIOS)]
+            .into_iter()
+            .chain(settings.iter().copied())
+            .collect();
+        let mut config = load_config(&the_settings(&database, &told))
             .expect("The scenario's settings are refused");
         config.test_control_token = Some(token.to_owned());
         let application = build_application(config).expect("The application could not be built");

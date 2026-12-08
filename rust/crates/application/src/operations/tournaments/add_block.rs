@@ -23,7 +23,7 @@ use crate::command::{Command, Stamp};
 use crate::command_handler::CommandHandler;
 use crate::command_validator::CommandValidator;
 use crate::event_store::EventStore;
-use crate::failure::Failure;
+use crate::failure::{Failure, as_refusal};
 use crate::operations::tournaments::tournament_operations::{asked_by, broken_as, tournament_for};
 
 /// What a request says a block is, each as it was sent.
@@ -61,15 +61,15 @@ impl AddBlock {
     ///
     /// `Command.RequestedAtMissing`, as every command is.
     pub fn new(
-        account: &str,
-        tournament: &str,
+        account: impl Into<String>,
+        tournament: impl Into<String>,
         block: BlockRequest,
         requested_at: Option<ReadOnlyDate>,
     ) -> Result<Self, Refused> {
         Ok(Self {
             stamp: Stamp::new(requested_at, None)?,
-            account: account.to_owned(),
-            tournament: tournament.to_owned(),
+            account: account.into(),
+            tournament: tournament.into(),
             block,
         })
     }
@@ -182,7 +182,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for AddBlockHandler<E> {
         )
         .await?;
         let block = &command.block;
-        let (name, best_of, rounds, tie_break) = block_values(block)?;
+        let (name, best_of, rounds, tie_break) = block_values(block).map_err(as_refusal)?;
         let id = CompetitionId::mint();
         tournament
             .add_block(
@@ -195,7 +195,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for AddBlockHandler<E> {
                 &by,
                 command.stamp().requested_at(),
             )
-            .map_err(|failure| failure.code())?;
+            .map_err(as_refusal)?;
         self.tournaments.save(&mut tournament).await?;
         Ok(id)
     }

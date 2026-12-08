@@ -15,7 +15,7 @@ use crate::aggregate_repository::AggregateRepository;
 use crate::command::{Command, Stamp};
 use crate::command_handler::CommandHandler;
 use crate::event_store::EventStore;
-use crate::failure::Failure;
+use crate::failure::{Failure, as_refusal};
 use crate::operations::competitions::competition_operations::{
     CompetitionAskedAbout, competition_managed_or_scored_by, game_written,
 };
@@ -43,18 +43,18 @@ impl WithdrawGame {
     ///
     /// `Command.RequestedAtMissing`, as every command is.
     pub fn new(
-        account: &str,
-        tournament: &str,
-        competition: &str,
-        game: &str,
+        account: impl Into<String>,
+        tournament: impl Into<String>,
+        competition: impl Into<String>,
+        game: impl Into<String>,
         requested_at: Option<ReadOnlyDate>,
     ) -> Result<Self, Refused> {
         Ok(Self {
             stamp: Stamp::new(requested_at, None)?,
-            account: account.to_owned(),
-            tournament: tournament.to_owned(),
-            competition: competition.to_owned(),
-            game: game.to_owned(),
+            account: account.into(),
+            tournament: tournament.into(),
+            competition: competition.into(),
+            game: game.into(),
         })
     }
 }
@@ -117,7 +117,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for WithdrawGameHandler<E> {
         managed
             .competition
             .withdraw_game(&id, &managed.told, managed.by.account(), at)
-            .map_err(|failure| failure.code())?;
+            .map_err(as_refusal)?;
         self.competitions
             .save(&mut AggregateRoot::from(managed.competition))
             .await?;

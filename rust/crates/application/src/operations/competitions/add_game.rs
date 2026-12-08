@@ -18,7 +18,7 @@ use crate::command::{Command, Stamp};
 use crate::command_handler::CommandHandler;
 use crate::command_validator::CommandValidator;
 use crate::event_store::EventStore;
-use crate::failure::Failure;
+use crate::failure::{Failure, as_refusal};
 use crate::operations::competitions::advantage_scores::{
     ScoresAsked, Typed, given, names_hoops_or_targets, read_typed, scores_of_request,
 };
@@ -63,17 +63,17 @@ impl AddGame {
     ///
     /// `Command.RequestedAtMissing`, as every command is.
     pub fn new(
-        account: &str,
-        tournament: &str,
-        competition: &str,
+        account: impl Into<String>,
+        tournament: impl Into<String>,
+        competition: impl Into<String>,
         game: GameRequest,
         requested_at: Option<ReadOnlyDate>,
     ) -> Result<Self, Refused> {
         Ok(Self {
             stamp: Stamp::new(requested_at, None)?,
-            account: account.to_owned(),
-            tournament: tournament.to_owned(),
-            competition: competition.to_owned(),
+            account: account.into(),
+            tournament: tournament.into(),
+            competition: competition.into(),
             game,
         })
     }
@@ -248,7 +248,8 @@ impl<E: EventStore<Event = Event>> CommandHandler for AddGameHandler<E> {
             managed.rules.advantage,
             managed.tournament.website(),
             &command.game.scores,
-        )?;
+        )
+        .map_err(as_refusal)?;
         // Each is there, once the validator has let it in.
         let winner = game_player_written(command.game.winner.as_deref().unwrap_or(""))?;
         let loser = game_player_written(command.game.loser.as_deref().unwrap_or(""))?;
@@ -266,7 +267,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for AddGameHandler<E> {
                 managed.by.account(),
                 at,
             )
-            .map_err(|failure| failure.code())?;
+            .map_err(as_refusal)?;
         let mut root = AggregateRoot::from(managed.competition);
         self.competitions.save(&mut root).await?;
         // What it did may have changed who lost a match, and so who the knockouts that take the

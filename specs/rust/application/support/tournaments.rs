@@ -417,7 +417,7 @@ pub(crate) async fn has_created_the_tournament(
     };
     let command = CreateTournament::new(
         account.value(),
-        &world.website_asked_from(),
+        world.website_asked_from(),
         request,
         Some(world.moment()),
     )
@@ -622,7 +622,11 @@ async fn taken_off_the_scorers(world: &mut Accounts, address: String) {
 
 #[given(expr = "the tournament has been archived")]
 async fn archived(world: &mut Accounts) {
-    world.ask_as_its_manager(ArchiveTournament::new).await;
+    world
+        .ask_as_its_manager(|account, tournament, at| {
+            ArchiveTournament::new(account, tournament, at)
+        })
+        .await;
 }
 
 // Which tournament a request is about ----------------------------------------------------------

@@ -545,7 +545,7 @@ impl KeptAccounts {
     pub async fn read_back(&self, id: &AccountId) -> Result<Account, Failure> {
         let store = Arc::clone(&self.keeping.store);
         let events = self
-            .request(|| async { store.get_events(id.value()).await })
+            .request(|| async { store.events(id.value()).await })
             .await?;
         Account::from_stream(id.clone(), &events).map_err(|failure| failure.code().into())
     }

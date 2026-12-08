@@ -11,7 +11,7 @@ use crate::command::{Command, Stamp};
 use crate::command_handler::CommandHandler;
 use crate::command_validator::CommandValidator;
 use crate::event_store::EventStore;
-use crate::failure::Failure;
+use crate::failure::{Failure, as_refusal};
 use crate::operations::tournaments::telling_the_administrator::{
     Change, tell_of_notable_tournament,
 };
@@ -40,15 +40,15 @@ impl UpdateTournament {
     ///
     /// `Command.RequestedAtMissing`, as every command is.
     pub fn new(
-        account: &str,
-        tournament: &str,
+        account: impl Into<String>,
+        tournament: impl Into<String>,
         details: TournamentRequest,
         requested_at: Option<ReadOnlyDate>,
     ) -> Result<Self, Refused> {
         Ok(Self {
             stamp: Stamp::new(requested_at, None)?,
-            account: account.to_owned(),
-            tournament: tournament.to_owned(),
+            account: account.into(),
+            tournament: tournament.into(),
             details,
         })
     }
@@ -117,7 +117,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for UpdateTournamentHandler<E>
                 &by,
                 at,
             )
-            .map_err(|failure| failure.code())?;
+            .map_err(as_refusal)?;
         // An update that changed nothing recorded nothing, and has nothing to tell: the email is of
         // a change made, not of a form sent again.
         let changed = !tournament.recorded().is_empty();

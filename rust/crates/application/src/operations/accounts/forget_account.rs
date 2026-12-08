@@ -41,14 +41,14 @@ impl ForgetAccount {
     ///
     /// `Command.RequestedAtMissing`, as every command is.
     pub fn new(
-        link: &str,
-        reader: &str,
+        link: impl Into<String>,
+        reader: impl Into<String>,
         requested_at: Option<ReadOnlyDate>,
     ) -> Result<Self, Refused> {
         Ok(Self {
             stamp: Stamp::new(requested_at, None)?,
-            link: link.to_owned(),
-            reader: reader.to_owned(),
+            link: link.into(),
+            reader: reader.into(),
         })
     }
 }

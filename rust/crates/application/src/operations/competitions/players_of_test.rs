@@ -14,7 +14,7 @@ use croquetscores_domain::tournaments::tournament::{
 
 use crate::aggregate_repository::AggregateRepository;
 use crate::event_store::EventStore;
-use crate::failure::Failure;
+use crate::failure::{Failure, as_refusal};
 use crate::operations::tournaments::tournament_operations::{
     asked_by, refuse_unless_managed_or_scored_by, tournament_for,
 };
@@ -101,7 +101,7 @@ impl<E: EventStore<Event = Event>> QueryHandler for PlayersOfTestHandler<E> {
         // A scorer enters a test's scores as a manager does.
         refuse_unless_managed_or_scored_by(&tournament, &by)?;
         if tournament.archived() {
-            return Err(TournamentError::Archived.code().into());
+            return Err(as_refusal(TournamentError::Archived).into());
         }
         let id = CompetitionId::read(&query.test).map_err(|failure| {
             Refused::new(
@@ -113,9 +113,9 @@ impl<E: EventStore<Event = Event>> QueryHandler for PlayersOfTestHandler<E> {
         let found = competitions
             .iter()
             .find(|each| each.reference.id() == &id)
-            .ok_or(TournamentError::NoSuchCompetition.code())?;
+            .ok_or_else(|| as_refusal(TournamentError::NoSuchCompetition))?;
         if found.reference.archived() {
-            return Err(TournamentError::CompetitionArchived.code().into());
+            return Err(as_refusal(TournamentError::CompetitionArchived).into());
         }
         let CompetitionShape::Test {
             first_team,
@@ -123,7 +123,7 @@ impl<E: EventStore<Event = Event>> QueryHandler for PlayersOfTestHandler<E> {
             ..
         } = &found.shape
         else {
-            return Err(TournamentError::NotATest.code().into());
+            return Err(as_refusal(TournamentError::NotATest).into());
         };
         let teams = tournament.teams();
         Ok([first_team, second_team]

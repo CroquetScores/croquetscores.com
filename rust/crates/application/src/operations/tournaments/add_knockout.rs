@@ -22,7 +22,7 @@ use crate::command::{Command, Stamp};
 use crate::command_handler::CommandHandler;
 use crate::command_validator::CommandValidator;
 use crate::event_store::EventStore;
-use crate::failure::Failure;
+use crate::failure::{Failure, as_refusal};
 use crate::operations::tournaments::tournament_operations::{asked_by, broken_as, tournament_for};
 
 /// A losers knockout to be added with the knockout: its name, and the round whose losers it takes.
@@ -68,15 +68,15 @@ impl AddKnockout {
     ///
     /// `Command.RequestedAtMissing`, as every command is.
     pub fn new(
-        account: &str,
-        tournament: &str,
+        account: impl Into<String>,
+        tournament: impl Into<String>,
         knockout: KnockoutRequest,
         requested_at: Option<ReadOnlyDate>,
     ) -> Result<Self, Refused> {
         Ok(Self {
             stamp: Stamp::new(requested_at, None)?,
-            account: account.to_owned(),
-            tournament: tournament.to_owned(),
+            account: account.into(),
+            tournament: tournament.into(),
             knockout,
         })
     }
@@ -164,13 +164,13 @@ impl<E: EventStore<Event = Event>> CommandHandler for AddKnockoutHandler<E> {
         tournament
             .add_knockout(
                 &id,
-                &name_of(&knockout.name)?,
-                &draw_of(knockout.places, &knockout.rounds)?,
+                &name_of(&knockout.name).map_err(as_refusal)?,
+                &draw_of(knockout.places, &knockout.rounds).map_err(as_refusal)?,
                 knockout.rules.as_ref(),
                 &by,
                 at,
             )
-            .map_err(|failure| failure.code())?;
+            .map_err(as_refusal)?;
         // Recorded on the one tournament before it is saved once, so that a losers knockout the
         // tournament refuses leaves the knockout unadded as well. Each is played and counted as
         // the knockout is, so no rules are said of it.
@@ -178,14 +178,14 @@ impl<E: EventStore<Event = Event>> CommandHandler for AddKnockoutHandler<E> {
             tournament
                 .add_losers_knockout(
                     &CompetitionId::mint(),
-                    &name_of(&each.name)?,
+                    &name_of(&each.name).map_err(as_refusal)?,
                     &id,
                     each.round,
                     None,
                     &by,
                     at,
                 )
-                .map_err(|failure| failure.code())?;
+                .map_err(as_refusal)?;
         }
         self.tournaments.save(&mut tournament).await?;
         Ok(id)

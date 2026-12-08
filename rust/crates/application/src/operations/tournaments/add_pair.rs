@@ -21,7 +21,7 @@ use crate::command::{Command, Stamp};
 use crate::command_handler::CommandHandler;
 use crate::command_validator::CommandValidator;
 use crate::event_store::EventStore;
-use crate::failure::Failure;
+use crate::failure::{Failure, as_refusal};
 use crate::operations::tournaments::tournament_operations::{
     asked_by, refuse_unless_it_may_be_changed, tournament_for,
 };
@@ -57,18 +57,18 @@ impl AddPair {
     ///
     /// `Command.RequestedAtMissing`, as every command is.
     pub fn new(
-        account: &str,
-        tournament: &str,
-        first: &str,
-        second: &str,
+        account: impl Into<String>,
+        tournament: impl Into<String>,
+        first: impl Into<String>,
+        second: impl Into<String>,
         requested_at: Option<ReadOnlyDate>,
     ) -> Result<Self, Refused> {
         Ok(Self {
             stamp: Stamp::new(requested_at, None)?,
-            account: account.to_owned(),
-            tournament: tournament.to_owned(),
-            first: first.to_owned(),
-            second: second.to_owned(),
+            account: account.into(),
+            tournament: tournament.into(),
+            first: first.into(),
+            second: second.into(),
         })
     }
 }
@@ -139,9 +139,9 @@ fn player_to_pair<'a>(
                 .into_iter()
                 .find(|player| *player.id() == id)
         })
-        .ok_or_else(|| -> Failure { TournamentError::NoSuchPlayer.code().into() })?;
+        .ok_or_else(|| -> Failure { as_refusal(TournamentError::NoSuchPlayer).into() })?;
     if player.archived() {
-        return Err(TournamentPlayerCode::Archived.as_str().into());
+        return Err(as_refusal(TournamentPlayerCode::Archived.as_str()).into());
     }
     Ok(player)
 }
@@ -188,7 +188,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for AddPairHandler<E> {
                 &by,
                 command.stamp().requested_at(),
             )
-            .map_err(|failure| failure.code())?;
+            .map_err(as_refusal)?;
         self.tournaments.save(&mut tournament).await?;
         Ok(AddedPair { id, name })
     }

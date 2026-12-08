@@ -12,7 +12,9 @@ use crate::accounts::Accounts;
 async fn restores(world: &mut Accounts, address: String) {
     let account = world.account_id_for(&address);
     world
-        .ask_about_the_tournament(account.value(), RestoreTournament::new)
+        .ask_about_the_tournament(account.value(), |account, tournament, at| {
+            RestoreTournament::new(account, tournament, at)
+        })
         .await;
 }
 
@@ -24,14 +26,18 @@ async fn that_account_restores(world: &mut Accounts) {
         .clone()
         .expect("No account has been taken hold of.");
     world
-        .ask_about_the_tournament(&account, RestoreTournament::new)
+        .ask_about_the_tournament(&account, |account, tournament, at| {
+            RestoreTournament::new(account, tournament, at)
+        })
         .await;
 }
 
 #[when(expr = "the reader signed in to the account written as {string} restores the tournament")]
 async fn the_account_written_as_restores(world: &mut Accounts, written: String) {
     world
-        .ask_about_the_tournament(&written, RestoreTournament::new)
+        .ask_about_the_tournament(&written, |account, tournament, at| {
+            RestoreTournament::new(account, tournament, at)
+        })
         .await;
 }
 
@@ -42,7 +48,9 @@ async fn has_restored_the_named_tournament(world: &mut Accounts, address: String
     let account = world.account_id_for(&address);
     world.tournaments.looking = Some(world.tournament_named(&name));
     world
-        .ask_about_the_tournament(account.value(), RestoreTournament::new)
+        .ask_about_the_tournament(account.value(), |account, tournament, at| {
+            RestoreTournament::new(account, tournament, at)
+        })
         .await;
     assert_eq!(world.failure, None, "Restoring was refused.");
 }

@@ -308,7 +308,7 @@ async fn the_stream_holds(world: &mut Things, count: usize) {
     world
         .transactions()
         .in_transaction(Box::pin(async {
-            events = reader.get_events(id.value()).await?;
+            events = reader.events(id.value()).await?;
             Ok(())
         }))
         .await

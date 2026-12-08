@@ -7,7 +7,7 @@ use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::refused::Refused;
 use croquetscores_domain::tournaments::tournament::TournamentId;
 
-use crate::failure::Failure;
+use crate::failure::{Failure, as_refusal};
 use crate::operations::accounts::account_names::AccountNames;
 use crate::operations::tournaments::manager_note_operations::TournamentManagerNotes;
 use crate::operations::tournaments::tournament_for_readers::TournamentCommentaries;
@@ -133,7 +133,7 @@ impl QueryHandler for PublicCommentaryOfTournamentHandler {
             "PublicCommentaryOfTournament.NoSuchTournament",
         )
         .await?;
-        let id = TournamentId::read(&tournament.id).map_err(|failure| failure.code())?;
+        let id = TournamentId::read(&tournament.id).map_err(as_refusal)?;
         let no_such_commentary = || -> Failure {
             Box::new(Refused::new(
                 "PublicCommentaryOfTournament.NoSuchCommentary",

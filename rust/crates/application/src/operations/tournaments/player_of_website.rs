@@ -3,9 +3,9 @@
 use std::sync::Arc;
 
 use async_trait::async_trait;
-use croquetscores_domain::tournaments::value_objects::website::{Website, WebsiteError};
+use croquetscores_domain::tournaments::value_objects::website::Website;
 
-use crate::failure::Failure;
+use crate::failure::{Failure, as_refusal};
 use crate::operations::tournaments::searching::{PlayerOfWebsiteFound, SearchByWebsite};
 use crate::query::Query;
 use crate::query_handler::QueryHandler;
@@ -41,12 +41,12 @@ impl QueryHandler for PlayerOfWebsiteHandler {
     type Query = PlayerOfWebsite;
 
     async fn handle(&self, query: &PlayerOfWebsite) -> Result<PlayerOfWebsiteFound, Failure> {
-        let website = Website::from(&query.website).map_err(WebsiteError::code)?;
+        let website = Website::from(&query.website).map_err(as_refusal)?;
         // A person with no tournament that has them in use is no player of the website, so one
         // whose every place is archived is refused as one nobody ever added is.
         self.searched
             .player(website, &query.slug)
             .await?
-            .ok_or_else(|| "PlayerOfWebsite.NoSuchPlayer".into())
+            .ok_or_else(|| as_refusal("PlayerOfWebsite.NoSuchPlayer").into())
     }
 }

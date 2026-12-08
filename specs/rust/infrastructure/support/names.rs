@@ -58,7 +58,7 @@ async fn projected_again(world: &mut Accounts) {
     let names = world.names();
     world
         .request(|| async {
-            let events = store.get_events(id.value()).await?;
+            let events = store.events(id.value()).await?;
             names.project(id.value(), 1, &events).await
         })
         .await
@@ -90,7 +90,7 @@ async fn rebuild(world: &mut Accounts, streams: Vec<AccountId>) {
         .request(|| async {
             names.clear().await?;
             for stream in &streams {
-                let events = store.get_events(stream.value()).await?;
+                let events = store.events(stream.value()).await?;
                 names.rebuild_from_stream(stream.value(), &events).await?;
             }
             Ok(())

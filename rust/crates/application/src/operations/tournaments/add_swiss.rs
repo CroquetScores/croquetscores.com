@@ -20,7 +20,7 @@ use crate::command::{Command, Stamp};
 use crate::command_handler::CommandHandler;
 use crate::command_validator::CommandValidator;
 use crate::event_store::EventStore;
-use crate::failure::Failure;
+use crate::failure::{Failure, as_refusal};
 use crate::operations::tournaments::tournament_operations::{asked_by, broken_as, tournament_for};
 
 /// What a request says a Swiss is, each as it was sent.
@@ -53,15 +53,15 @@ impl AddSwiss {
     ///
     /// `Command.RequestedAtMissing`, as every command is.
     pub fn new(
-        account: &str,
-        tournament: &str,
+        account: impl Into<String>,
+        tournament: impl Into<String>,
         swiss: SwissRequest,
         requested_at: Option<ReadOnlyDate>,
     ) -> Result<Self, Refused> {
         Ok(Self {
             stamp: Stamp::new(requested_at, None)?,
-            account: account.to_owned(),
-            tournament: tournament.to_owned(),
+            account: account.into(),
+            tournament: tournament.into(),
             swiss,
         })
     }
@@ -155,7 +155,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for AddSwissHandler<E> {
         )
         .await?;
         let swiss = &command.swiss;
-        let (name, best_of) = swiss_values(swiss)?;
+        let (name, best_of) = swiss_values(swiss).map_err(as_refusal)?;
         let id = CompetitionId::mint();
         tournament
             .add_swiss(
@@ -166,7 +166,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for AddSwissHandler<E> {
                 &by,
                 command.stamp().requested_at(),
             )
-            .map_err(|failure| failure.code())?;
+            .map_err(as_refusal)?;
         self.tournaments.save(&mut tournament).await?;
         Ok(id)
     }

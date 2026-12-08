@@ -17,7 +17,7 @@ use crate::command::{Command, Stamp};
 use crate::command_handler::CommandHandler;
 use crate::command_validator::CommandValidator;
 use crate::event_store::EventStore;
-use crate::failure::Failure;
+use crate::failure::{Failure, as_refusal};
 use crate::operations::competitions::add_game::{GameRequest, broken_by_side, sides_typed};
 use crate::operations::competitions::advantage_scores::{
     names_hoops_or_targets, scores_of_request,
@@ -53,19 +53,19 @@ impl CorrectGame {
     ///
     /// `Command.RequestedAtMissing`, as every command is.
     pub fn new(
-        account: &str,
-        tournament: &str,
-        competition: &str,
-        game: &str,
+        account: impl Into<String>,
+        tournament: impl Into<String>,
+        competition: impl Into<String>,
+        game: impl Into<String>,
         corrected: GameRequest,
         requested_at: Option<ReadOnlyDate>,
     ) -> Result<Self, Refused> {
         Ok(Self {
             stamp: Stamp::new(requested_at, None)?,
-            account: account.to_owned(),
-            tournament: tournament.to_owned(),
-            competition: competition.to_owned(),
-            game: game.to_owned(),
+            account: account.into(),
+            tournament: tournament.into(),
+            competition: competition.into(),
+            game: game.into(),
             corrected,
         })
     }
@@ -149,7 +149,8 @@ impl<E: EventStore<Event = Event>> CommandHandler for CorrectGameHandler<E> {
             managed.rules.advantage,
             managed.tournament.website(),
             &command.corrected.scores,
-        )?;
+        )
+        .map_err(as_refusal)?;
         let id = game_written(&command.game)?;
         let player =
             |written: &Option<String>| written.as_deref().map(game_player_written).transpose();
@@ -184,7 +185,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for CorrectGameHandler<E> {
                 managed.by.account(),
                 at,
             )
-            .map_err(|failure| failure.code())?;
+            .map_err(as_refusal)?;
         let mut root = AggregateRoot::from(managed.competition);
         self.competitions.save(&mut root).await?;
         // What it did may have changed who lost a match, and so who the knockouts that take the

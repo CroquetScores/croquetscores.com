@@ -49,12 +49,12 @@ impl RefreshWorldRankingPlayerNames {
     /// `Command.RequestedAtMissing`, as every command is.
     pub fn new(
         requested_at: Option<ReadOnlyDate>,
-        website: &str,
+        website: impl Into<String>,
         sport: WorldRankingSport,
     ) -> Result<Self, Refused> {
         Ok(Self {
             stamp: Stamp::new(requested_at, None)?,
-            website: website.to_owned(),
+            website: website.into(),
             sport,
         })
     }

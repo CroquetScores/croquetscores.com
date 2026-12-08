@@ -4,9 +4,9 @@
 use std::sync::Arc;
 
 use async_trait::async_trait;
-use croquetscores_domain::tournaments::value_objects::website::{Website, WebsiteError};
+use croquetscores_domain::tournaments::value_objects::website::Website;
 
-use crate::failure::Failure;
+use crate::failure::{Failure, as_refusal};
 use crate::operations::tournaments::tournaments_of_website::TournamentsByWebsite;
 use crate::query::Query;
 use crate::query_handler::QueryHandler;
@@ -43,7 +43,7 @@ impl QueryHandler for TournamentNamesOfWebsiteHandler {
     type Query = TournamentNamesOfWebsite;
 
     async fn handle(&self, query: &TournamentNamesOfWebsite) -> Result<Vec<String>, Failure> {
-        let website = Website::from(&query.website).map_err(WebsiteError::code)?;
+        let website = Website::from(&query.website).map_err(as_refusal)?;
         self.by_website.names_of(website).await
     }
 }

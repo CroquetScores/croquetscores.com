@@ -16,7 +16,7 @@ use crate::aggregate_repository::AggregateRepository;
 use crate::command::{Command, Stamp};
 use crate::command_handler::CommandHandler;
 use crate::event_store::EventStore;
-use crate::failure::Failure;
+use crate::failure::{Failure, as_refusal};
 use crate::games::Games;
 use crate::operations::competitions::competition_operations::told_of;
 use crate::operations::tournaments::tournament_operations::{asked_by, tournament_for};
@@ -41,16 +41,16 @@ impl ArchivePlayer {
     ///
     /// `Command.RequestedAtMissing`, as every command is.
     pub fn new(
-        account: &str,
-        tournament: &str,
-        player: &str,
+        account: impl Into<String>,
+        tournament: impl Into<String>,
+        player: impl Into<String>,
         requested_at: Option<ReadOnlyDate>,
     ) -> Result<Self, Refused> {
         Ok(Self {
             stamp: Stamp::new(requested_at, None)?,
-            account: account.to_owned(),
-            tournament: tournament.to_owned(),
-            player: player.to_owned(),
+            account: account.into(),
+            tournament: tournament.into(),
+            player: player.into(),
         })
     }
 }
@@ -127,7 +127,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for ArchivePlayerHandler<E> {
         let at = command.stamp().requested_at();
         tournament
             .archive_player(&player, has_played, &by, at)
-            .map_err(|failure| failure.code())?;
+            .map_err(as_refusal)?;
         // Only once the tournament has archived them, so that a player it refuses is left in
         // every competition; and each competition is saved only once every one has removed them,
         // so that one refusing leaves the player in all of them.
@@ -142,7 +142,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for ArchivePlayerHandler<E> {
             let mut competition = Competition::from(kept);
             competition
                 .remove_archived_player(&player, &told_of(&tournament, id)?, by.account(), at)
-                .map_err(|failure| failure.code())?;
+                .map_err(as_refusal)?;
             removed_from.push(AggregateRoot::from(competition));
         }
         self.tournaments.save(&mut tournament).await?;

@@ -72,11 +72,10 @@ Feature: A site over a database the specs made can be controlled by a token
       And the clock is asked for with the token "open sesame"
       Then the clock reads a time within 5 seconds of now
 
-  # Rules 5 to 10 of the TypeScript feature come here, in its order, and are not
+  # Rules 5 to 9 of the TypeScript feature come here, in its order, and are not
   # yet in Rust, since what each stands on is not:
   # - "A site with the control offers the test locale": the home page.
-  # - "A site with the control can be given accounts and readers": the profile page,
-  #   and the sessions.
+  # - "A site with the control can be given accounts and readers": the profile page.
   # - "A site with the control can be given tournaments": a tournament's page.
   # - "A site with the control can be given competitions, players and games":
   #   tournaments made through the control, and a tournament's page. Its scenario
@@ -84,8 +83,15 @@ Feature: A site over a database the specs made can be controlled by a token
   #   specs of the website alone turn access on before every scenario.
   # - "A site with the control can be given commentaries and comments": tournaments
   #   made through the control.
-  # - "A site with the control can be told an account has been forgotten": the
-  #   sessions.
+
+  Rule: A site with the control can be told an account has been forgotten
+
+    Scenario: A forgotten account has no session to give
+      Given a site given the token "open sesame"
+      And an account for "someone@example.com" made through the control
+      And the account for "someone@example.com" is forgotten through the control
+      When a session for "someone@example.com" is asked for
+      Then the site answers that there is no such page
 
   Rule: A site with the control can turn database access off and on
 
@@ -158,11 +164,13 @@ Feature: A site over a database the specs made can be controlled by a token
       When the name of the account for "someone@example.com" is asked for
       Then the account is told not to be confirmed
 
-  # Rule 13 of the TypeScript feature comes here, in its order, and is not yet in
-  # Rust:
-  # - "A site with the control can be given an account brought over from the old
-  #   site": the old site's salt for its passwords, which the Rust site's settings
-  #   do not read.
+  Rule: A site with the control can be given an account brought over from the old site
+
+    Scenario: An account brought over keeps its password the old way
+      Given a site given the token "open sesame"
+      And an account for "someone@example.com" brought over from the old site with the password "correct horse battery staple"
+      When the password "correct horse battery staple" is checked for "someone@example.com"
+      Then the password is told to match and to need making again
 
   Rule: A site with the control can be told who has failed to sign in, and asked how many have
 
@@ -177,12 +185,25 @@ Feature: A site over a database the specs made can be controlled by a token
       When the failures to sign in as "someone@example.com" are counted
       Then the site answers that there is no such page
 
-  # Rules 15 and 16 of the TypeScript feature come here, in its order, and are not
-  # yet in Rust, since what each stands on is not:
-  # - "A site with the control can be asked whose session a cookie is": a store of
-  #   the sessions the site gives, which Rust has the trait of and no store for.
+  Rule: A site with the control can be asked whose session a cookie is
+
+    Scenario: A session's cookie is told to be the account's
+      Given a site given the token "open sesame"
+      And an account for "someone@example.com" made through the control
+      And a session for "someone@example.com" is asked for
+      When the account the session belongs to is asked for
+      Then the account told is the account for "someone@example.com"
+
+    Scenario: A cookie that is no session belongs to nobody
+      Given a site given the token "open sesame"
+      When the account a made up session belongs to is asked for
+      Then no account is told
+
+  # Rule 16 of the TypeScript feature comes here, in its order, and is not yet in
+  # Rust:
   # - "A site with the control can be asked whether the sessions it keeps hold a
-  #   cookie": the same store of sessions.
+  #   cookie": the control's route for it, which comes in a pull request of its
+  #   own.
 
   Rule: A site with the control can be given and have taken away a role
 
@@ -219,9 +240,8 @@ Feature: A site over a database the specs made can be controlled by a token
 
   # Rule 20 of the TypeScript feature comes here, in its order, and is not yet in
   # Rust:
-  # - "A site with the control can be asked how many sessions an account has": a
-  #   store of the sessions the site gives, which Rust has the trait of and no store
-  #   for.
+  # - "A site with the control can be asked how many sessions an account has": the
+  #   control's route for it, which comes in a pull request of its own.
 
   Rule: A site with the control can be told what has been asked of it, and be asked to send a way back in
 
@@ -294,13 +314,23 @@ Feature: A site over a database the specs made can be controlled by a token
       When the emails queued for "someone@example.com" are asked for
       Then the site answers that there is no such page
 
-  # Rule 25 of the TypeScript feature comes here, in its order, and is not yet in
-  # Rust:
-  # - "A site with the control can have the services it asks taken down": a stand-in
-  #   for reCAPTCHA, which Rust has no seam for, the reCAPTCHA reader check being
-  #   called directly, and no page of which asks it yet. Its outline takes down Have
-  #   I Been Pwned as well, which the control's stand-in could be taken down for,
-  #   but the Rule is one outline over both, and comes whole.
+  Rule: A site with the control can have the services it asks taken down
+
+    Scenario Outline: A service can be taken down and brought back
+      Given a site given the token "open sesame"
+      When "<service>" is taken down
+      And "<service>" is brought back
+      Then the site answers that it is fine
+
+      Examples:
+        | service           |
+        | reCAPTCHA         |
+        | Have I Been Pwned |
+
+    Scenario: A service the site does not ask cannot be taken down
+      Given a site given the token "open sesame"
+      When "Google" is taken down
+      Then the site answers that the request was wrong
 
   Rule: A site with the control can be told the API may not read the events
 
@@ -316,10 +346,30 @@ Feature: A site over a database the specs made can be controlled by a token
       When the API is told it may not read the events
       Then the site answers that there is no such page
 
-  # Rule 27 of the TypeScript feature comes here, in its order, and is not yet in
-  # Rust:
-  # - "A site with the control can be told how reCAPTCHA judges": a stand-in for
-  #   reCAPTCHA, which Rust has no seam for, as for Rule 25.
+  Rule: A site with the control can be told how reCAPTCHA judges
+
+    The site never asks Google. Where it has the control it judges a reader as a
+    scenario says, and says which tokens it was asked to judge.
+
+    Scenario: reCAPTCHA judges a person until it is told otherwise
+      Given a site given the token "open sesame"
+      When the tokens reCAPTCHA has judged are asked for
+      Then no token is told
+
+    Scenario: reCAPTCHA can be told how to judge
+      Given a site given the token "open sesame"
+      When reCAPTCHA is told to judge "not a person"
+      Then the site answers that it is fine
+
+    Scenario: reCAPTCHA is not told to judge anything but a person or not a person
+      Given a site given the token "open sesame"
+      When reCAPTCHA is told to judge "a robot"
+      Then the site answers that the request was wrong
+
+    Scenario: A site given no token has no reCAPTCHA control
+      Given a site given no token
+      When reCAPTCHA is told to judge "not a person"
+      Then the site answers that there is no such page
 
   Rule: The clock can be set, and goes on from there
 

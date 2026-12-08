@@ -6,7 +6,7 @@ use async_trait::async_trait;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::tournaments::tournament::TournamentId;
 
-use crate::failure::Failure;
+use crate::failure::{Failure, as_refusal};
 use crate::operations::tournaments::manager_note_operations::TournamentManagerNotes;
 use crate::operations::tournaments::tournament_for_readers::TournamentCommentaries;
 use crate::operations::tournaments::tournament_of_page::{
@@ -104,7 +104,7 @@ impl QueryHandler for PublicManagerNotesOfTournamentHandler {
             "PublicManagerNotesOfTournament.NoSuchTournament",
         )
         .await?;
-        let id = TournamentId::read(&tournament.id).map_err(|failure| failure.code())?;
+        let id = TournamentId::read(&tournament.id).map_err(as_refusal)?;
         let manager_notes = self
             .notes
             .of(&id)

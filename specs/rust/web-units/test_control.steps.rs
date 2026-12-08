@@ -68,11 +68,29 @@ const ASKINGS: &str = "/__test/askings";
 // The control's address for asking for a way back in to an account.
 const ACCOUNTS_WAY_BACK: &str = "/__test/accounts/way-back";
 
+// The control's address for forgetting an account.
+const ACCOUNTS_FORGOTTEN: &str = "/__test/accounts/forget";
+
+// The control's address for a session for an account.
+const SESSIONS: &str = "/__test/sessions";
+
+// The control's address for whose a session is.
+const SESSIONS_ACCOUNT: &str = "/__test/sessions/account";
+
 // The control's address for emails said to have been written to an account.
 const EMAILS_WRITTEN: &str = "/__test/emails/written";
 
 // The control's address for whether the API may read the events.
 const API_READS: &str = "/__test/event-store/api-reads";
+
+// The control's address for taking down the services the site asks, and bringing them back.
+const SERVICES: &str = "/__test/services";
+
+// The control's address for telling reCAPTCHA how to judge.
+const RECAPTCHA: &str = "/__test/recaptcha";
+
+// The control's address for the tokens reCAPTCHA was asked to judge.
+const RECAPTCHA_TOKENS: &str = "/__test/recaptcha/tokens";
 
 // The control's address for whether a password is an account's.
 const ACCOUNTS_PASSWORD: &str = "/__test/accounts/password";
@@ -106,6 +124,8 @@ struct TestControlSite {
     token: Option<String>,
     database_url: Option<String>,
     refusal: Option<String>,
+    // The session the control gave, as a browser holds it as its cookie.
+    session: Option<String>,
 }
 
 impl TestControlSite {
@@ -322,6 +342,12 @@ async fn an_account_called_made_through_the_control(
     made_through_the_control(world, json!({ "emailAddress": address, "name": name })).await;
 }
 
+#[given(expr = "an account for {string} brought over from the old site with the password {string}")]
+async fn an_account_brought_over(world: &mut TestControlSite, address: String, password: String) {
+    let body = json!({ "emailAddress": address, "password": password, "fromTheOldSite": true });
+    made_through_the_control(world, body).await;
+}
+
 #[given(expr = "an unconfirmed account for {string} made through the control")]
 async fn an_unconfirmed_account_made_through_the_control(
     world: &mut TestControlSite,
@@ -471,6 +497,98 @@ async fn forgetting_is_asked_for_through_the_control(world: &mut TestControlSite
     world.answer = Some(answer);
 }
 
+// Asserted, as the TypeScript steps assert it, since a scenario that says an account was forgotten
+// says it of one that was.
+#[given(expr = "the account for {string} is forgotten through the control")]
+async fn forgotten_through_the_control(world: &mut TestControlSite, address: String) {
+    let token = world.token();
+    let body = json!({ "emailAddress": address });
+    world.asked = Some(ACCOUNTS_FORGOTTEN.to_owned());
+    let answer = world
+        .send(Method::POST, ACCOUNTS_FORGOTTEN, Some(&token), Some(body))
+        .await;
+    assert_eq!(answer.status, StatusCode::OK, "{answer:?}");
+    world.answer = Some(answer);
+}
+
+// Not asserted, as the TypeScript steps do not assert it, since a scenario may ask for a session
+// the site has none to give. The session given, where one is, is kept for the steps that ask
+// whose it is.
+#[given(expr = "a session for {string} is asked for")]
+#[when(expr = "a session for {string} is asked for")]
+async fn a_session_is_asked_for(world: &mut TestControlSite, address: String) {
+    let token = world.token();
+    let body = json!({ "emailAddress": address });
+    world.asked = Some(SESSIONS.to_owned());
+    // Forgotten first, so that a session refused leaves none behind it to be asked about.
+    world.session = None;
+    let answer = world
+        .send(Method::POST, SESSIONS, Some(&token), Some(body))
+        .await;
+    if answer.status == StatusCode::CREATED {
+        let said: Value = serde_json::from_slice(&answer.body).expect("the answer is JSON");
+        let session = said["session"]
+            .as_str()
+            .expect("the answer gives a session");
+        world.session = Some(session.to_owned());
+    }
+    world.answer = Some(answer);
+}
+
+// With the token of a site given one, and the cookie written into the query as a form's field is,
+// as the TypeScript steps ask it.
+async fn whose_session(world: &mut TestControlSite, cookie: &str) {
+    let token = world.token.clone();
+    let path = format!(
+        "{SESSIONS_ACCOUNT}?{}",
+        url::form_urlencoded::Serializer::new(String::new())
+            .append_pair("cookie", cookie)
+            .finish()
+    );
+    world.answer = Some(world.ask(Method::GET, &path, token.as_deref()).await);
+    world.asked = Some(path);
+}
+
+#[when("the account the session belongs to is asked for")]
+async fn the_account_the_session_belongs_to(world: &mut TestControlSite) {
+    let session = world.session.clone().expect("No session was given.");
+    whose_session(world, &session).await;
+}
+
+#[when("the account a made up session belongs to is asked for")]
+async fn the_account_a_made_up_session_belongs_to(world: &mut TestControlSite) {
+    whose_session(world, "made-up").await;
+}
+
+// The account told, as the control's answer names it, or nothing where it names none.
+fn account_told(world: &TestControlSite) -> Value {
+    let answer = world.answer();
+    assert_eq!(answer.status, StatusCode::OK, "{answer:?}");
+    let said: Value = serde_json::from_slice(&answer.body).expect("the answer is JSON");
+    said.get("accountId")
+        .cloned()
+        .expect("the answer names an account, or none")
+}
+
+// Held to the account's id as the control tells it when asked what the account is called, as the
+// TypeScript steps hold it.
+#[then(expr = "the account told is the account for {string}")]
+async fn the_account_told_is(world: &mut TestControlSite, address: String) {
+    let told = account_told(world);
+    assert!(told.is_string(), "No account was told: {told}");
+    let token = world.token.clone();
+    let path = with_the_address(ACCOUNTS_NAMED, &address);
+    let named = world.ask(Method::GET, &path, token.as_deref()).await;
+    assert_eq!(named.status, StatusCode::OK, "{named:?}");
+    let said: Value = serde_json::from_slice(&named.body).expect("the answer is JSON");
+    assert_eq!(told, said["id"]);
+}
+
+#[then("no account is told")]
+fn no_account_is_told(world: &mut TestControlSite) {
+    assert_eq!(account_told(world), Value::Null);
+}
+
 // With the token of a site given one, and the address written into the query as `to`, as the
 // TypeScript steps ask it.
 #[when(expr = "the emails queued for {string} are asked for")]
@@ -552,6 +670,12 @@ fn checked(world: &TestControlSite) -> Value {
 fn the_password_is_told_to_match_and_not_to_need_making_again(world: &mut TestControlSite) {
     let said = checked(world);
     assert_eq!(said, json!({ "matches": true, "remake": false }));
+}
+
+#[then("the password is told to match and to need making again")]
+fn the_password_is_told_to_match_and_to_need_making_again(world: &mut TestControlSite) {
+    let said = checked(world);
+    assert_eq!(said, json!({ "matches": true, "remake": true }));
 }
 
 #[then("the password is told not to match")]
@@ -639,6 +763,19 @@ async fn switch_database_access(world: &mut TestControlSite, body: Value) {
     );
 }
 
+// A service taken down, or brought back, as the TypeScript steps send it, with the token as the
+// API's reads are told.
+async fn take_down(world: &mut TestControlSite, service: &str, down: bool) {
+    let token = world.token.clone();
+    let body = json!({ "service": service, "down": down });
+    world.asked = Some(SERVICES.to_owned());
+    world.answer = Some(
+        world
+            .send(Method::POST, SERVICES, token.as_deref(), Some(body))
+            .await,
+    );
+}
+
 // Its status is asserted, where the TypeScript step reads the body alone, so that a call the
 // control did not answer fails as that and not as a body that says nothing of access.
 #[then(regex = r"^the control says database access is (on|off)$")]
@@ -648,6 +785,51 @@ async fn the_control_says_database_access_is(world: &mut TestControlSite, which:
     assert_eq!(answer.status, StatusCode::OK, "{answer:?}");
     let said: Value = serde_json::from_slice(&answer.body).expect("the answer tells of access");
     assert_eq!(said["off"].as_bool(), Some(which == "off"), "{said}");
+}
+
+#[when(expr = "{string} is taken down")]
+async fn is_taken_down(world: &mut TestControlSite, service: String) {
+    take_down(world, &service, true).await;
+}
+
+#[when(expr = "{string} is brought back")]
+async fn is_brought_back(world: &mut TestControlSite, service: String) {
+    take_down(world, &service, false).await;
+}
+
+// With the token of a site given one, and none for a site given none, as the API's reads are told,
+// so that a site with no control is asked as any reader would ask it.
+#[when(expr = "reCAPTCHA is told to judge {string}")]
+async fn recaptcha_is_told_to_judge(world: &mut TestControlSite, judgement: String) {
+    let token = world.token.clone();
+    let body = json!({ "judgement": judgement });
+    world.asked = Some(RECAPTCHA.to_owned());
+    world.answer = Some(
+        world
+            .send(Method::POST, RECAPTCHA, token.as_deref(), Some(body))
+            .await,
+    );
+}
+
+#[when("the tokens reCAPTCHA has judged are asked for")]
+async fn the_tokens_recaptcha_has_judged_are_asked_for(world: &mut TestControlSite) {
+    let token = world.token.clone();
+    world.asked = Some(RECAPTCHA_TOKENS.to_owned());
+    world.answer = Some(
+        world
+            .ask(Method::GET, RECAPTCHA_TOKENS, token.as_deref())
+            .await,
+    );
+}
+
+// Its status is asserted, where the TypeScript step reads the body alone, as the emails told are,
+// so that a call the control did not answer fails as that and not as a list missing.
+#[then("no token is told")]
+fn no_token_is_told(world: &mut TestControlSite) {
+    let answer = world.answer();
+    assert_eq!(answer.status, StatusCode::OK, "{answer:?}");
+    let said: Value = serde_json::from_slice(&answer.body).expect("the answer tells of tokens");
+    assert_eq!(said["tokens"], json!([]), "{said}");
 }
 
 // The emails the control told of. Its status is asserted, where the TypeScript steps read the body

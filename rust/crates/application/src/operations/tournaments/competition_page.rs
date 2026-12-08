@@ -73,7 +73,7 @@ pub enum ReadersPart {
 }
 
 /// A competition as its page shows it to the reader, and the reader's part in it.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CompetitionAsPaged {
     /// Its id.
     pub id: String,

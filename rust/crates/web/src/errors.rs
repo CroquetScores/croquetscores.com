@@ -337,8 +337,8 @@ const UNAVAILABLE: &str = "The site cannot answer just now. Try again shortly.";
 // store's and the database's are the server failing, and must reach the log as that.
 //
 // The TypeScript site names them by their classes. Every refusal in the Rust port is the one
-// `Refused`, and some of the application's are handed back as their bare code, so they are named
-// by their codes here, which is all either says. A rule a value broke once what it needed of the
+// `Refused`, and some of the infrastructure's are still handed back as their bare code, so they are
+// named by their codes here, which is all either says. The application hands back none that way. A rule a value broke once what it needed of the
 // tournament was known, which the TypeScript site's `ValidationError` carries whatever its code,
 // is a type of its own for each kind of value here, and is added as the routes that meet one are.
 const THE_CALLERS_KINDS: &[&str] = &[
@@ -389,7 +389,8 @@ fn the_callers(failure: &Failure) -> Option<(String, String)> {
         // A failure that chose its own status is answered with it, whatever its message reads
         // like.
         None if failure.is::<WithStatus>() => return None,
-        // A bare code: words with a full stop between and nothing else.
+        // A bare code, as the infrastructure still hands some back: words with a full stop between
+        // and nothing else.
         None => {
             let text = failure.to_string();
             (text.clone(), text)

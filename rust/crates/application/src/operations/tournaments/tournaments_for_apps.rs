@@ -8,9 +8,9 @@ use std::sync::Arc;
 use async_trait::async_trait;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::refused::Refused;
-use croquetscores_domain::tournaments::value_objects::website::{Website, WebsiteError};
+use croquetscores_domain::tournaments::value_objects::website::Website;
 
-use crate::failure::Failure;
+use crate::failure::{Failure, as_refusal};
 use crate::operations::tournaments::tournaments_of_website::{
     FilterChosen, TournamentChanged, TournamentsByWebsite, filter_for,
 };
@@ -150,7 +150,7 @@ impl QueryHandler for TournamentsForAppsHandler {
     #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
     async fn handle(&self, query: &TournamentsForApps) -> Result<TournamentsForAppsPage, Failure> {
         checked(query)?;
-        let website = Website::from(&query.website).map_err(WebsiteError::code)?;
+        let website = Website::from(&query.website).map_err(as_refusal)?;
         let year = query.year as i64;
         // No country is ever chosen here, so the code for one there is not is never used. It is the
         // year's page's code, as the TypeScript handler passes it.

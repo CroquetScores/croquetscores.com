@@ -8,11 +8,11 @@ use croquetscores_domain::accounts::account::{AccountId, AccountState};
 use croquetscores_domain::accounts::asker::Asker;
 use croquetscores_domain::events::Event;
 use croquetscores_domain::refused::Refused;
-use croquetscores_domain::tournaments::value_objects::website::{Website, WebsiteError};
+use croquetscores_domain::tournaments::value_objects::website::Website;
 
 use crate::aggregate_repository::AggregateRepository;
 use crate::event_store::EventStore;
-use crate::failure::Failure;
+use crate::failure::{Failure, as_refusal};
 use crate::operations::tournaments::tournaments_of_account::TournamentsByAccount;
 use crate::query::Query;
 use crate::query_handler::QueryHandler;
@@ -74,7 +74,7 @@ impl<E: EventStore<Event = Event>> QueryHandler for TournamentYearsOfAccountHand
             .map_or(Asker::Account(id), |account| account.asker());
         // After the account, as the TypeScript site does, so that a request wrong in both is
         // refused for the account in both.
-        let website = Website::from(&query.website).map_err(WebsiteError::code)?;
+        let website = Website::from(&query.website).map_err(as_refusal)?;
         match asker {
             Asker::Administrator(_) => self.by_account.every_year(website).await,
             Asker::WorldRankingOfficer { account, sports } => {

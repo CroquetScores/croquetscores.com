@@ -38,7 +38,7 @@ impl Accounts {
     // scenarios are about how it is refused.
     async fn ask_for_emergency_access(&mut self, by: Option<AccountId>) {
         let command = AskForEmergencyAccess::new(
-            &self.emergency_message.clone(),
+            self.emergency_message.clone(),
             THE_WEBSITE,
             Some(self.moment()),
             by,

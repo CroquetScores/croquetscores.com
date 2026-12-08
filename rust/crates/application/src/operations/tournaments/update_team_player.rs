@@ -18,7 +18,7 @@ use crate::command::{Command, Stamp};
 use crate::command_handler::CommandHandler;
 use crate::command_validator::CommandValidator;
 use crate::event_store::EventStore;
-use crate::failure::Failure;
+use crate::failure::{Failure, as_refusal};
 use crate::operations::tournaments::add_team_player::{TeamPlayerRequest, broken_by_team_player};
 use crate::operations::tournaments::tournament_operations::{asked_by, tournament_for};
 
@@ -46,19 +46,19 @@ impl UpdateTeamPlayer {
     ///
     /// `Command.RequestedAtMissing`, as every command is.
     pub fn new(
-        account: &str,
-        tournament: &str,
-        team: &str,
-        player: &str,
+        account: impl Into<String>,
+        tournament: impl Into<String>,
+        team: impl Into<String>,
+        player: impl Into<String>,
         details: TeamPlayerRequest,
         requested_at: Option<ReadOnlyDate>,
     ) -> Result<Self, Refused> {
         Ok(Self {
             stamp: Stamp::new(requested_at, None)?,
-            account: account.to_owned(),
-            tournament: tournament.to_owned(),
-            team: team.to_owned(),
-            player: player.to_owned(),
+            account: account.into(),
+            tournament: tournament.into(),
+            team: team.into(),
+            player: player.into(),
             details,
         })
     }
@@ -137,7 +137,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for UpdateTeamPlayerHandler<E>
                 &by,
                 command.stamp().requested_at(),
             )
-            .map_err(|failure| failure.code())?;
+            .map_err(as_refusal)?;
         self.tournaments.save(&mut tournament).await?;
         Ok(())
     }

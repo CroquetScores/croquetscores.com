@@ -18,7 +18,7 @@ impl Accounts {
     async fn give_the_role(&mut self, asking: &str) {
         let command = AddRole::new(
             asking,
-            &role_written(self.role.as_deref().expect("No role has been given.")),
+            role_written(self.role.as_deref().expect("No role has been given.")),
             self.role_to.as_deref().expect("No address has been given."),
             Some(self.moment()),
         )
@@ -30,7 +30,7 @@ impl Accounts {
     fn taking(&self, asking: &str) -> RemoveRole {
         RemoveRole::new(
             asking,
-            &role_written(self.role.as_deref().expect("No role has been given.")),
+            role_written(self.role.as_deref().expect("No role has been given.")),
             self.role_from
                 .as_deref()
                 .expect("No account to take it from has been given."),

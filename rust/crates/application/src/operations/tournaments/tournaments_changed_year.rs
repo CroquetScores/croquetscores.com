@@ -6,9 +6,9 @@ use std::sync::Arc;
 
 use async_trait::async_trait;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
-use croquetscores_domain::tournaments::value_objects::website::{Website, WebsiteError};
+use croquetscores_domain::tournaments::value_objects::website::Website;
 
-use crate::failure::Failure;
+use crate::failure::{Failure, as_refusal};
 use crate::operations::tournaments::tournaments_for_apps::{
     TournamentsForAppsPage, is_whole, page_of, refused,
 };
@@ -126,7 +126,7 @@ impl QueryHandler for TournamentsChangedYearHandler {
         query: &TournamentsChangedYear,
     ) -> Result<TournamentsForAppsPage<TournamentYearChanged>, Failure> {
         checked(query)?;
-        let website = Website::from(&query.website).map_err(WebsiteError::code)?;
+        let website = Website::from(&query.website).map_err(as_refusal)?;
         let all = self
             .years
             .changed_year(website, query.changed_since)

@@ -30,7 +30,7 @@ pub struct EventsOfTournament {
 }
 
 /// One event as it was kept, for an administrator to read.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct KeptTournamentEvent {
     /// The kind of event it is, as it is kept: `tournament-created`.
     pub kind: String,
@@ -44,7 +44,7 @@ pub struct KeptTournamentEvent {
 }
 
 /// The tournament, as the page that lists its events is headed, and its events.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct EventsOfTournamentAnswered {
     /// What the tournament is called now.
     pub name: String,

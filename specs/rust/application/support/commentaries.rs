@@ -135,7 +135,7 @@ async fn has_added_the_comment(
         account.value(),
         tournament.value(),
         commentary.value(),
-        &text.replace("\\n", "\n"),
+        text.replace("\\n", "\n"),
         Some(world.moment()),
     )
     .expect("an adding");
@@ -164,7 +164,7 @@ async fn has_edited_the_comment(
         tournament.value(),
         commentary.value(),
         comment.value(),
-        &to.replace("\\n", "\n"),
+        to.replace("\\n", "\n"),
         Some(world.moment()),
     )
     .expect("an editing");

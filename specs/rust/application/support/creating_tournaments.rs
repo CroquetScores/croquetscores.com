@@ -16,7 +16,7 @@ impl Accounts {
     async fn create_the_tournament(&mut self, account: &str) {
         let command = CreateTournament::new(
             account,
-            &self.website_asked_from(),
+            self.website_asked_from(),
             self.tournament_to_create(true),
             Some(self.moment()),
         )
