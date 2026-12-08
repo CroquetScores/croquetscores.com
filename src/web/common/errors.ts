@@ -149,6 +149,23 @@ export const registerErrorMapping = (
   errorReport: ErrorReport,
   administrator: string,
 ): void => {
+  // An address holding a null character is not there. The database refuses any
+  // text holding one, so a route that looked such an address up failed as the
+  // server failing, and no page of the site has one in its address. Said here,
+  // before any route runs, so that no route has to remember to. Before the body
+  // is read rather than as the request arrives, since the page that says
+  // nothing is there is drawn with what the hooks that run as it arrives tell
+  // of it, such as which website it is on; none of them looks up the address.
+  // The escape is looked for rather than the character, since an address can
+  // carry it only escaped: the request line is refused before it gets here
+  // otherwise. An address no route matched is already on its way to the
+  // not-found handler, which runs this hook too, and which Fastify will not let
+  // hand on to itself: it would answer with its own bare page instead.
+  server.addHook("preParsing", async (request, reply) => {
+    if (request.is404) return;
+    if (request.url.includes("%00")) return reply.callNotFound();
+  });
+
   server.setNotFoundHandler((request, reply) => {
     if (wantsJson(request)) {
       return sendFailure(
