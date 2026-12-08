@@ -9,3 +9,4 @@
 # file is deleted once it holds every feature, when the whole of specs/web is run against the
 # Rust site instead. One path to a line, from the root of the repository.
 specs/web/common/security-headers/securityHeaders.feature
+specs/web/common/cross-site/crossSite.feature

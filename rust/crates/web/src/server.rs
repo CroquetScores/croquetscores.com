@@ -142,6 +142,7 @@ use croquetscores_infrastructure::unit_of_work::UnitOfWork;
 use sha2::{Digest, Sha256};
 use sqlx::PgPool;
 
+use crate::cross_site::refuse_cross_site;
 use crate::database_outage::{DatabaseOutage, TellingTheAdministrator};
 use crate::error_report::{EmailedErrorReport, TellingOfFailures};
 use crate::errors::{ErrorMapping, map_errors, not_there};
@@ -1057,7 +1058,8 @@ pub struct Serving {
 /// it is on, and nothing else of the application, with an address nothing answers answered as not
 /// there. Every request is stamped with the moment the clock read as it arrived
 /// (requested_at.rs), placed on the website it was sent to (site.rs), spoken to in its language
-/// (language.rs), read for its theme (theme.rs) and its reader (reader.rs); every failure is
+/// (language.rs), read for its theme (theme.rs) and its reader (reader.rs), and refused where it
+/// would change something and came from another site (cross_site.rs); every failure is
 /// answered as errors.rs says, over all of those, since an error page is drawn with them; and the
 /// security headers are laid last over the whole of it (security_headers.rs).
 ///
@@ -1065,7 +1067,9 @@ pub struct Serving {
 /// TypeScript site's hook runs after the one that stamps and before the one that places: so that
 /// a call to it is stamped as any request is, and what the control sends the application, as it
 /// will when it is given tournaments and accounts, is sent with the moment its call arrived, as a
-/// page's is. Its failures are answered as any other's.
+/// page's is. Its failures are answered as any other's. Being over the placing, it is over the
+/// refusal of changes from another site too, which the TypeScript site's hook is not: a call to
+/// it carries its token in a header, which no page on another site can make a browser send.
 pub fn router(serving: Serving, routes: Router<Arc<Mediator>>) -> Router {
     // An address asked in a way nothing there answers is not there, as it is to Fastify: a
     // method an address does not take says nothing to a reader that "not found" does not.
@@ -1073,7 +1077,8 @@ pub fn router(serving: Serving, routes: Router<Arc<Mediator>>) -> Router {
         .fallback(|| async { not_there() })
         .method_not_allowed_fallback(|| async { not_there() })
         .with_state(Arc::clone(&serving.mediator));
-    let read = read_themes(know_the_reader(routes, serving.reader));
+    let refusing = refuse_cross_site(routes, &serving.trusted_proxies);
+    let read = read_themes(know_the_reader(refusing, serving.reader));
     let placed = place_requests(
         speak_to_requests(read, serving.languages),
         &serving.trusted_proxies,
