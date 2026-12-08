@@ -291,11 +291,30 @@ Feature: A site over a database the specs made can be controlled by a token
       When the API is told it may not read the events
       Then the site answers that there is no such page
 
-  # Rule 27 of the TypeScript feature comes here, in its order, and is not yet in
-  # Rust:
-  # - "A site with the control can be told how reCAPTCHA judges": the control's
-  #   routes that tell the stand-in how to judge and ask what it judged, which come
-  #   with the Rule.
+  Rule: A site with the control can be told how reCAPTCHA judges
+
+    The site never asks Google. Where it has the control it judges a reader as a
+    scenario says, and says which tokens it was asked to judge.
+
+    Scenario: reCAPTCHA judges a person until it is told otherwise
+      Given a site given the token "open sesame"
+      When the tokens reCAPTCHA has judged are asked for
+      Then no token is told
+
+    Scenario: reCAPTCHA can be told how to judge
+      Given a site given the token "open sesame"
+      When reCAPTCHA is told to judge "not a person"
+      Then the site answers that it is fine
+
+    Scenario: reCAPTCHA is not told to judge anything but a person or not a person
+      Given a site given the token "open sesame"
+      When reCAPTCHA is told to judge "a robot"
+      Then the site answers that the request was wrong
+
+    Scenario: A site given no token has no reCAPTCHA control
+      Given a site given no token
+      When reCAPTCHA is told to judge "not a person"
+      Then the site answers that there is no such page
 
   Rule: The clock can be set, and goes on from there
 

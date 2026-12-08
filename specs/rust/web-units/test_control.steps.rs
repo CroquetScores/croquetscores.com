@@ -77,6 +77,12 @@ const API_READS: &str = "/__test/event-store/api-reads";
 // The control's address for taking down the services the site asks, and bringing them back.
 const SERVICES: &str = "/__test/services";
 
+// The control's address for telling reCAPTCHA how to judge.
+const RECAPTCHA: &str = "/__test/recaptcha";
+
+// The control's address for the tokens reCAPTCHA was asked to judge.
+const RECAPTCHA_TOKENS: &str = "/__test/recaptcha/tokens";
+
 // The control's address for whether a password is an account's.
 const ACCOUNTS_PASSWORD: &str = "/__test/accounts/password";
 
@@ -622,6 +628,41 @@ async fn is_taken_down(world: &mut TestControlSite, service: String) {
 #[when(expr = "{string} is brought back")]
 async fn is_brought_back(world: &mut TestControlSite, service: String) {
     take_down(world, &service, false).await;
+}
+
+// With the token of a site given one, and none for a site given none, as the API's reads are told,
+// so that a site with no control is asked as any reader would ask it.
+#[when(expr = "reCAPTCHA is told to judge {string}")]
+async fn recaptcha_is_told_to_judge(world: &mut TestControlSite, judgement: String) {
+    let token = world.token.clone();
+    let body = json!({ "judgement": judgement });
+    world.asked = Some(RECAPTCHA.to_owned());
+    world.answer = Some(
+        world
+            .send(Method::POST, RECAPTCHA, token.as_deref(), Some(body))
+            .await,
+    );
+}
+
+#[when("the tokens reCAPTCHA has judged are asked for")]
+async fn the_tokens_recaptcha_has_judged_are_asked_for(world: &mut TestControlSite) {
+    let token = world.token.clone();
+    world.asked = Some(RECAPTCHA_TOKENS.to_owned());
+    world.answer = Some(
+        world
+            .ask(Method::GET, RECAPTCHA_TOKENS, token.as_deref())
+            .await,
+    );
+}
+
+// Its status is asserted, where the TypeScript step reads the body alone, as the emails told are,
+// so that a call the control did not answer fails as that and not as a list missing.
+#[then("no token is told")]
+fn no_token_is_told(world: &mut TestControlSite) {
+    let answer = world.answer();
+    assert_eq!(answer.status, StatusCode::OK, "{answer:?}");
+    let said: Value = serde_json::from_slice(&answer.body).expect("the answer tells of tokens");
+    assert_eq!(said["tokens"], json!([]), "{said}");
 }
 
 // The emails the control told of. Its status is asserted, where the TypeScript steps read the body
