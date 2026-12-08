@@ -699,10 +699,37 @@ async fn the_help_is_still_searchable(world: &mut TestControlSite) {
     assert_eq!(kept_in(world, "help_search_state").await, 1);
 }
 
+// Not asserted here: the scenario asks for the clock next, which is what its Then reads, so this
+// answer is set aside unread, and what putting the clock back does is held by what the clock then
+// tells.
+#[when("the clock is put back")]
+async fn the_clock_is_put_back(world: &mut TestControlSite) {
+    let token = world.token();
+    world.answer = Some(world.ask(Method::DELETE, THE_CLOCK, Some(&token)).await);
+    world.asked = Some(THE_CLOCK.to_owned());
+}
+
+// Within some seconds, since the clock goes on while the scenario runs.
+#[then(expr = "the clock reads a time within {int} seconds of {string}")]
+async fn the_clock_reads_a_time_within_seconds_of(
+    world: &mut TestControlSite,
+    seconds: i64,
+    moment: String,
+) {
+    let moment: Timestamp = moment.parse().expect("the scenario names a moment");
+    the_clock_reads_within(world, seconds, moment);
+}
+
 // Within some seconds, since the clock goes on while the scenario runs; and of now as the machine
 // tells it, since a clock put back is the machine's.
 #[then(expr = "the clock reads a time within {int} seconds of now")]
 async fn the_clock_reads_a_time_within_seconds_of_now(world: &mut TestControlSite, seconds: i64) {
+    the_clock_reads_within(world, seconds, Timestamp::now());
+}
+
+// One for both Thens, as the TypeScript steps share theirs, since the two differ only in the moment
+// the clock is held to.
+fn the_clock_reads_within(world: &TestControlSite, seconds: i64, moment: Timestamp) {
     let answer = world.answer();
     assert_eq!(answer.status, StatusCode::OK, "{answer:?}");
     let said: Value = serde_json::from_slice(&answer.body).expect("the clock's answer is JSON");
@@ -711,10 +738,9 @@ async fn the_clock_reads_a_time_within_seconds_of_now(world: &mut TestControlSit
         .expect("the clock's answer says what time it is")
         .parse()
         .expect("the clock's answer is a moment");
-    let now = Timestamp::now();
     assert!(
-        told.duration_since(now).abs() <= SignedDuration::from_secs(seconds),
-        "The clock reads {told}, not within {seconds} seconds of {now}."
+        told.duration_since(moment).abs() <= SignedDuration::from_secs(seconds),
+        "The clock reads {told}, not within {seconds} seconds of {moment}."
     );
 }
 

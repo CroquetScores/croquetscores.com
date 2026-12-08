@@ -280,3 +280,28 @@ Feature: A site over a database the specs made can be controlled by a token
       Given a site given no token
       When the API is told it may not read the events
       Then the site answers that there is no such page
+
+  # Rule 27 of the TypeScript feature comes here, in its order, and is not yet in
+  # Rust:
+  # - "A site with the control can be told how reCAPTCHA judges": a stand-in for
+  #   reCAPTCHA, which Rust has no seam for, as for Rule 25.
+
+  Rule: The clock can be set, and goes on from there
+
+    Scenario: A time set is the time the site tells
+      Given a site given the token "open sesame"
+      And the clock is set to "2031-03-04T05:06:07Z"
+      When the clock is asked for with the token "open sesame"
+      Then the clock reads a time within 5 seconds of "2031-03-04T05:06:07Z"
+
+    Scenario: A time that is not one is refused
+      Given a site given the token "open sesame"
+      When the clock is set to "yesterday"
+      Then the site answers that the request was wrong
+
+    Scenario: The clock is put back to the machine's
+      Given a site given the token "open sesame"
+      And the clock is set to "2031-03-04T05:06:07Z"
+      When the clock is put back
+      And the clock is asked for with the token "open sesame"
+      Then the clock reads a time within 5 seconds of now
