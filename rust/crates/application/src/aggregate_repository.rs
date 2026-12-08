@@ -44,7 +44,7 @@ impl<S: State, E: EventStore<Event = S::Event>> AggregateRepository<S, E> {
     ///
     /// The store's failure, or the failure of rebuilding the thing from what it holds.
     pub async fn load(&self, id: &Id<S::Kind>) -> Result<Option<AggregateRoot<S>>, Failure> {
-        let events = self.store.get_events(id.value()).await?;
+        let events = self.store.events(id.value()).await?;
         if events.is_empty() {
             return Ok(None);
         }

@@ -18,7 +18,7 @@ use crate::command::{Command, Stamp};
 use crate::command_handler::CommandHandler;
 use crate::command_validator::CommandValidator;
 use crate::event_store::EventStore;
-use crate::failure::Failure;
+use crate::failure::{Failure, as_refusal};
 
 /// Revoking the key `key_id` of `account`.
 #[derive(Debug)]
@@ -37,14 +37,14 @@ impl RevokeApiKey {
     ///
     /// `Command.RequestedAtMissing`, as every command is.
     pub fn new(
-        account: &str,
-        key_id: &str,
+        account: impl Into<String>,
+        key_id: impl Into<String>,
         requested_at: Option<ReadOnlyDate>,
     ) -> Result<Self, Refused> {
         Ok(Self {
             stamp: Stamp::new(requested_at, None)?,
-            account: account.to_owned(),
-            key_id: key_id.to_owned(),
+            account: account.into(),
+            key_id: key_id.into(),
         })
     }
 }
@@ -113,10 +113,10 @@ impl<E: EventStore<Event = Event>> CommandHandler for RevokeApiKeyHandler<E> {
             ))
         })?;
         // Made from what the validator has already found sound, so it does not refuse here.
-        let key = ApiKeyId::read(&command.key_id).map_err(|failure| failure.code())?;
+        let key = ApiKeyId::read(&command.key_id).map_err(as_refusal)?;
         account
             .revoke_api_key(&key, command.stamp().requested_at())
-            .map_err(|failure| failure.code())?;
+            .map_err(as_refusal)?;
         self.accounts.save(&mut account).await?;
         Ok(id)
     }

@@ -39,14 +39,14 @@ impl ReportUnreachableService {
     ///
     /// `Command.RequestedAtMissing`, as every command is.
     pub fn new(
-        service: &str,
-        website: &str,
+        service: impl Into<String>,
+        website: impl Into<String>,
         requested_at: Option<ReadOnlyDate>,
     ) -> Result<Self, Refused> {
         Ok(Self {
             stamp: Stamp::new(requested_at, None)?,
-            service: service.to_owned(),
-            website: website.to_owned(),
+            service: service.into(),
+            website: website.into(),
         })
     }
 }
@@ -72,12 +72,12 @@ impl ReportUnreachableServiceHandler {
     pub fn new(
         queue: Arc<dyn EmailQueue>,
         written: Arc<dyn EmailsWritten>,
-        administrator: &str,
+        administrator: impl Into<String>,
     ) -> Self {
         Self {
             queue,
             written,
-            administrator: administrator.to_owned(),
+            administrator: administrator.into(),
         }
     }
 }

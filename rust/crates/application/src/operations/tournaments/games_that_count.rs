@@ -4,9 +4,8 @@
 //! made for both.
 
 use croquetscores_domain::tournaments::competition::value_objects::score::Score;
-use croquetscores_domain::validation::Code;
 
-use crate::failure::Failure;
+use crate::failure::{Failure, as_refusal};
 use crate::operations::tournaments::competition_games::{EntryKept, GameKept};
 
 /// The games among `games` that count: neither archived nor withdrawn, and not one of a player
@@ -36,9 +35,7 @@ pub fn counting_games<'a>(entries: &[EntryKept], games: &'a [GameKept]) -> Vec<&
 ///
 /// A score that does not begin with its points.
 pub fn points_of(typed: &str) -> Result<i64, Failure> {
-    let points = Score::kept(typed, false)
-        .map_err(|failure| failure.code().as_str())?
-        .points();
+    let points = Score::kept(typed, false).map_err(as_refusal)?.points();
     Ok(i64::try_from(points)?)
 }
 

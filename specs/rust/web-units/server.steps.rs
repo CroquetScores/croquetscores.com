@@ -471,7 +471,7 @@ async fn the_stream_is_read_back(world: &mut Server) {
     let store = Arc::clone(&world.built().application().event_store);
     let stream = world.stream();
     let outcome = unit_of_work
-        .in_read_only_transaction(|| store.get_events(&stream))
+        .in_read_only_transaction(|| store.events(&stream))
         .await;
     world.read_back = world.settled(outcome);
 }

@@ -18,7 +18,7 @@ use crate::command::{Command, Stamp};
 use crate::command_handler::CommandHandler;
 use crate::command_validator::CommandValidator;
 use crate::event_store::EventStore;
-use crate::failure::Failure;
+use crate::failure::{Failure, as_refusal};
 use crate::operations::tournaments::add_player::PlayerRequest;
 use crate::operations::tournaments::tournament_operations::{asked_by, tournament_for};
 use crate::validation_behaviour::request_invalid;
@@ -79,16 +79,16 @@ impl AddPlayers {
     ///
     /// `Command.RequestedAtMissing`, as every command is.
     pub fn new(
-        account: &str,
-        tournament: &str,
+        account: impl Into<String>,
+        tournament: impl Into<String>,
         fields: Vec<String>,
         rows: Vec<Vec<String>>,
         requested_at: Option<ReadOnlyDate>,
     ) -> Result<Self, Refused> {
         Ok(Self {
             stamp: Stamp::new(requested_at, None)?,
-            account: account.to_owned(),
-            tournament: tournament.to_owned(),
+            account: account.into(),
+            tournament: tournament.into(),
             fields,
             rows,
         })
@@ -307,7 +307,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for AddPlayersHandler<E> {
                     code: TournamentError::PlayerNameTaken.code(),
                     fields: vec![row_field(place)],
                 }),
-                Err(failure) => return Err(failure.code().into()),
+                Err(failure) => return Err(as_refusal(failure).into()),
             }
         }
         if !taken.is_empty() {

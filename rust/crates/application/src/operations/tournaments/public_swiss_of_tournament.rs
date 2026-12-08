@@ -7,9 +7,8 @@ use std::sync::Arc;
 use async_trait::async_trait;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::tournaments::value_objects::sport::Sport;
-use croquetscores_domain::validation::Code;
 
-use crate::failure::Failure;
+use crate::failure::{Failure, as_refusal};
 use crate::operations::tournaments::competition_games::{CompetitionGames, GameKept};
 use crate::operations::tournaments::games_that_count::points_of;
 use crate::operations::tournaments::manager_note_operations::TournamentManagerNotes;
@@ -218,7 +217,7 @@ impl QueryHandler for PublicSwissOfTournamentHandler {
         .await?;
         let kept = self.games.games_kept(&swiss.id).await?;
         let usual = Sport::from(&tournament.sport)
-            .map_err(|failure| failure.code().as_str())?
+            .map_err(as_refusal)?
             .usual_maximum_hoops();
         // Worked out of the games as the page is read, as a block's are, where the TypeScript
         // reads them kept (`competition_standings.rs`): the working out is the same one the kept

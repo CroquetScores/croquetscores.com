@@ -14,7 +14,6 @@ use croquetscores_domain::tournaments::manager_note::{
 use croquetscores_domain::tournaments::tournament::TournamentState;
 use croquetscores_domain::tournaments::value_objects::manager_note_description::ManagerNoteDescription;
 use croquetscores_domain::tournaments::value_objects::manager_note_title::ManagerNoteTitle;
-use croquetscores_domain::validation::Code;
 
 use crate::aggregate_repository::AggregateRepository;
 use crate::broken_rule::BrokenRule;
@@ -22,7 +21,7 @@ use crate::command::{Command, Stamp};
 use crate::command_handler::CommandHandler;
 use crate::command_validator::CommandValidator;
 use crate::event_store::EventStore;
-use crate::failure::Failure;
+use crate::failure::{Failure, as_refusal};
 use crate::operations::tournaments::manager_note_operations::{
     TournamentManagerNotes, broken_by_manager_note,
 };
@@ -49,18 +48,18 @@ impl AddManagerNote {
     ///
     /// `Command.RequestedAtMissing`, as every command is.
     pub fn new(
-        account: &str,
-        tournament: &str,
-        title: &str,
-        description: &str,
+        account: impl Into<String>,
+        tournament: impl Into<String>,
+        title: impl Into<String>,
+        description: impl Into<String>,
         requested_at: Option<ReadOnlyDate>,
     ) -> Result<Self, Refused> {
         Ok(Self {
             stamp: Stamp::new(requested_at, None)?,
-            account: account.to_owned(),
-            tournament: tournament.to_owned(),
-            title: title.to_owned(),
-            description: description.to_owned(),
+            account: account.into(),
+            tournament: tournament.into(),
+            title: title.into(),
+            description: description.into(),
         })
     }
 }
@@ -128,12 +127,10 @@ impl<E: EventStore<Event = Event>> CommandHandler for AddManagerNoteHandler<E> {
         .await?;
         tournament
             .allow_writing_manager_notes(&by)
-            .map_err(|failure| failure.code())?;
+            .map_err(as_refusal)?;
         let id = ManagerNoteId::mint();
-        let title =
-            ManagerNoteTitle::from(&command.title).map_err(|broken| broken.code().as_str())?;
-        let description = ManagerNoteDescription::from(&command.description)
-            .map_err(|broken| broken.code().as_str())?;
+        let title = ManagerNoteTitle::from(&command.title).map_err(as_refusal)?;
+        let description = ManagerNoteDescription::from(&command.description).map_err(as_refusal)?;
         // Found at a slug none of the tournament's other notes has, deleted or not, which the
         // read model of its notes knows.
         let taken = self.headings.slugs_taken_in(tournament.id()).await?;

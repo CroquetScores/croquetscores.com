@@ -8,7 +8,7 @@ use async_trait::async_trait;
 use croquetscores_domain::accounts::account::AccountId;
 use croquetscores_domain::refused::Refused;
 
-use crate::failure::Failure;
+use crate::failure::{Failure, as_refusal};
 use crate::operations::accounts::identify_api_key::{IdentifyApiKey, IdentifyApiKeyHandler};
 use crate::operations::tournaments::tournaments_of_account::{
     PartInTournament, TournamentsByAccount,
@@ -79,7 +79,7 @@ impl QueryHandler for WhatAKeyMayDoInTournamentHandler {
         };
         // The account is the one the key was made by, as the read model of keys holds it: one that
         // is no account's id is something having gone wrong there, with no code to answer it with.
-        let account = AccountId::read(&identified.account).map_err(|failure| failure.code())?;
+        let account = AccountId::read(&identified.account).map_err(as_refusal)?;
         let found = self
             .parts
             .part_in(&query.tournament, &account)

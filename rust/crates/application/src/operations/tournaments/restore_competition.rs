@@ -15,7 +15,7 @@ use crate::aggregate_repository::AggregateRepository;
 use crate::command::{Command, Stamp};
 use crate::command_handler::CommandHandler;
 use crate::event_store::EventStore;
-use crate::failure::Failure;
+use crate::failure::{Failure, as_refusal};
 use crate::operations::competitions::competition_operations::keep_losers_knockouts_in_step;
 use crate::operations::tournaments::tournament_operations::{asked_by, tournament_for};
 
@@ -38,16 +38,16 @@ impl RestoreCompetition {
     ///
     /// `Command.RequestedAtMissing`, as every command is.
     pub fn new(
-        account: &str,
-        tournament: &str,
-        competition: &str,
+        account: impl Into<String>,
+        tournament: impl Into<String>,
+        competition: impl Into<String>,
         requested_at: Option<ReadOnlyDate>,
     ) -> Result<Self, Refused> {
         Ok(Self {
             stamp: Stamp::new(requested_at, None)?,
-            account: account.to_owned(),
-            tournament: tournament.to_owned(),
-            competition: competition.to_owned(),
+            account: account.into(),
+            tournament: tournament.into(),
+            competition: competition.into(),
         })
     }
 }
@@ -112,7 +112,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for RestoreCompetitionHandler<
         let at = command.stamp().requested_at();
         tournament
             .restore_competition(&id, &by, at)
-            .map_err(|failure| failure.code())?;
+            .map_err(as_refusal)?;
         // Only one that was archived is restored, and only one restored can have missed anything:
         // restoring one that is not records nothing, of the tournament or of any competition.
         let restored = !tournament.recorded().is_empty();

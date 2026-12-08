@@ -22,13 +22,12 @@ use croquetscores_domain::events::Event;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::refused::Refused;
 use croquetscores_domain::text::trim;
-use croquetscores_domain::validation::Code;
 
 use crate::aggregate_repository::AggregateRepository;
 use crate::command::{Command, Stamp};
 use crate::command_handler::CommandHandler;
 use crate::event_store::EventStore;
-use crate::failure::Failure;
+use crate::failure::{Failure, as_refusal};
 use crate::operations::accounts::accounts_by_address::{FindsAccountByAddress, HoldsAccount};
 use crate::password_hasher::PasswordHasher;
 
@@ -48,14 +47,14 @@ impl SignIn {
     ///
     /// `Command.RequestedAtMissing`, as every command is.
     pub fn new(
-        email_address: &str,
-        password: &str,
+        email_address: impl Into<String>,
+        password: impl Into<String>,
         requested_at: Option<ReadOnlyDate>,
     ) -> Result<Self, Refused> {
         Ok(Self {
             stamp: Stamp::new(requested_at, None)?,
-            email_address: email_address.to_owned(),
-            password: password.to_owned(),
+            email_address: email_address.into(),
+            password: password.into(),
         })
     }
 }
@@ -109,7 +108,7 @@ impl<E: EventStore<Event = Event>> SignInHandler<E> {
         let address = EmailAddress::from(given).ok();
         let looked_up = match &address {
             Some(address) => address.clone(),
-            None => EmailAddress::from(NOBODYS).map_err(|broken| broken.code().as_str())?,
+            None => EmailAddress::from(NOBODYS).map_err(as_refusal)?,
         };
         let id = self
             .by_address
@@ -195,12 +194,10 @@ impl<E: EventStore<Event = Event>> CommandHandler for SignInHandler<E> {
         // The account's own refusal for an address nobody has shown they read. Nothing reaches it
         // by the ordinary way in, since an account has no password until somebody confirms its
         // address with one; it is the account's all the same, for whatever reaches it another way.
-        account.sign_in(at).map_err(|failure| failure.code())?;
+        account.sign_in(at).map_err(as_refusal)?;
         if checked.remake {
             let hash = self.passwords.hash(password).await?;
-            account
-                .hash_password_again(&hash, at)
-                .map_err(|failure| failure.code())?;
+            account.hash_password_again(&hash, at).map_err(as_refusal)?;
         }
         self.accounts.save(&mut account).await?;
         Ok(account.id().clone())

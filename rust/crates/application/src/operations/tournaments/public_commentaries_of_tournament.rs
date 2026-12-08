@@ -6,7 +6,7 @@ use async_trait::async_trait;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::tournaments::tournament::TournamentId;
 
-use crate::failure::Failure;
+use crate::failure::{Failure, as_refusal};
 use crate::operations::accounts::account_names::AccountNames;
 use crate::operations::tournaments::manager_note_operations::TournamentManagerNotes;
 use crate::operations::tournaments::tournament_for_readers::TournamentCommentaries;
@@ -112,7 +112,7 @@ impl QueryHandler for PublicCommentariesOfTournamentHandler {
             "PublicCommentariesOfTournament.NoSuchTournament",
         )
         .await?;
-        let id = TournamentId::read(&tournament.id).map_err(|failure| failure.code())?;
+        let id = TournamentId::read(&tournament.id).map_err(as_refusal)?;
         // From the read model of its commentaries, which reads no comment.
         let listed = self.commentaries.listed(&id).await?;
         // A forgotten writer has no name to be read, and the read model leaves them out, which is

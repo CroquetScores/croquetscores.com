@@ -42,8 +42,8 @@ impl AskForEmergencyAccess {
     /// `Command.RequestedByMissing` where nobody signed in asked, and `Command.RequestedAtMissing`
     /// as every command is.
     pub fn new(
-        message: &str,
-        website: &str,
+        message: impl Into<String>,
+        website: impl Into<String>,
         requested_at: Option<ReadOnlyDate>,
         requested_by: Option<AccountId>,
     ) -> Result<Self, Refused> {
@@ -56,8 +56,8 @@ impl AskForEmergencyAccess {
         }
         Ok(Self {
             stamp,
-            message: message.to_owned(),
-            website: website.to_owned(),
+            message: message.into(),
+            website: website.into(),
         })
     }
 }

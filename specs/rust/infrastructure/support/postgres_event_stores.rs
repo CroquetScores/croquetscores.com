@@ -147,7 +147,7 @@ impl CommandHandler for Appends {
             .await
         {
             if self.reads_again {
-                let read = self.store.get_events(&self.stream).await;
+                let read = self.store.events(&self.stream).await;
                 *self.read_again.lock().expect("what was read again") = Some(
                     read.map(|events| events.len())
                         .map_err(|failure| failure.to_string()),

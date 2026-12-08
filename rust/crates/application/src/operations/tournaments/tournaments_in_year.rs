@@ -5,9 +5,9 @@ use std::sync::Arc;
 
 use async_trait::async_trait;
 use croquetscores_domain::refused::Refused;
-use croquetscores_domain::tournaments::value_objects::website::{Website, WebsiteError};
+use croquetscores_domain::tournaments::value_objects::website::Website;
 
-use crate::failure::Failure;
+use crate::failure::{Failure, as_refusal};
 use crate::operations::tournaments::tournaments_of_website::{
     FilterChosen, TournamentOfWebsite, TournamentsByWebsite, filter_for,
 };
@@ -111,7 +111,7 @@ impl QueryHandler for TournamentsInYearHandler {
                 ));
             }
         }
-        let website = Website::from(&query.website).map_err(WebsiteError::code)?;
+        let website = Website::from(&query.website).map_err(as_refusal)?;
         let year = query.year as i64;
         let (first, last) = match query.month.map(|month| month as i64) {
             None => (format!("{year:04}-01-01"), format!("{year:04}-12-31")),

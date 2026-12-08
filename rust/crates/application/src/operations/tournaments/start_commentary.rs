@@ -11,7 +11,6 @@ use croquetscores_domain::refused::Refused;
 use croquetscores_domain::tournaments::commentary::{Commentary, CommentaryId, CommentaryState};
 use croquetscores_domain::tournaments::tournament::TournamentState;
 use croquetscores_domain::tournaments::value_objects::commentary_title::CommentaryTitle;
-use croquetscores_domain::validation::Code;
 
 use crate::aggregate_repository::AggregateRepository;
 use crate::broken_rule::BrokenRule;
@@ -19,7 +18,7 @@ use crate::command::{Command, Stamp};
 use crate::command_handler::CommandHandler;
 use crate::command_validator::CommandValidator;
 use crate::event_store::EventStore;
-use crate::failure::Failure;
+use crate::failure::{Failure, as_refusal};
 use crate::operations::tournaments::tournament_for_readers::TournamentCommentaries;
 use crate::operations::tournaments::tournament_operations::{
     asked_by, broken_by_commentary_title, tournament_for,
@@ -44,16 +43,16 @@ impl StartCommentary {
     ///
     /// `Command.RequestedAtMissing`, as every command is.
     pub fn new(
-        account: &str,
-        tournament: &str,
-        title: &str,
+        account: impl Into<String>,
+        tournament: impl Into<String>,
+        title: impl Into<String>,
         requested_at: Option<ReadOnlyDate>,
     ) -> Result<Self, Refused> {
         Ok(Self {
             stamp: Stamp::new(requested_at, None)?,
-            account: account.to_owned(),
-            tournament: tournament.to_owned(),
-            title: title.to_owned(),
+            account: account.into(),
+            tournament: tournament.into(),
+            title: title.into(),
         })
     }
 }
@@ -121,11 +120,8 @@ impl<E: EventStore<Event = Event>> CommandHandler for StartCommentaryHandler<E> 
             "StartCommentary.NoSuchTournament",
         )
         .await?;
-        tournament
-            .allow_writing_commentary()
-            .map_err(|failure| failure.code())?;
-        let title =
-            CommentaryTitle::from(&command.title).map_err(|broken| broken.code().as_str())?;
+        tournament.allow_writing_commentary().map_err(as_refusal)?;
+        let title = CommentaryTitle::from(&command.title).map_err(as_refusal)?;
         let id = CommentaryId::mint();
         // Told the titles and slugs the tournament's other commentaries have, a forgotten
         // writer's among them, by the read model of them.
@@ -138,7 +134,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for StartCommentaryHandler<E> 
             by.account(),
             command.stamp().requested_at(),
         )
-        .map_err(|failure| failure.code())?;
+        .map_err(as_refusal)?;
         self.commentaries.save(&mut commentary).await?;
         Ok(id)
     }

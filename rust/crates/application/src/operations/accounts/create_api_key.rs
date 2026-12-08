@@ -24,7 +24,7 @@ use crate::command::{Command, Stamp};
 use crate::command_handler::CommandHandler;
 use crate::command_validator::CommandValidator;
 use crate::event_store::EventStore;
-use crate::failure::Failure;
+use crate::failure::{Failure, as_refusal};
 
 /// Making a key for `account`.
 #[derive(Debug)]
@@ -48,17 +48,17 @@ impl CreateApiKey {
     ///
     /// `Command.RequestedAtMissing`, as every command is.
     pub fn new(
-        account: &str,
-        label: &str,
-        scope: &str,
+        account: impl Into<String>,
+        label: impl Into<String>,
+        scope: impl Into<String>,
         tournament: Option<&str>,
         requested_at: Option<ReadOnlyDate>,
     ) -> Result<Self, Refused> {
         Ok(Self {
             stamp: Stamp::new(requested_at, None)?,
-            account: account.to_owned(),
-            label: label.to_owned(),
-            scope: scope.to_owned(),
+            account: account.into(),
+            label: label.into(),
+            scope: scope.into(),
             tournament: tournament.map(str::to_owned),
         })
     }
@@ -152,14 +152,14 @@ impl<E: EventStore<Event = Event>> CommandHandler for CreateApiKeyHandler<E> {
             ))
         })?;
         // Made from what the validator has already found sound, so none of these refuses here.
-        let label = ApiKeyLabel::from(&command.label).map_err(|broken| broken.code().as_str())?;
-        let scope = ApiKeyScope::from(&command.scope).map_err(|broken| broken.code().as_str())?;
+        let label = ApiKeyLabel::from(&command.label).map_err(as_refusal)?;
+        let scope = ApiKeyScope::from(&command.scope).map_err(as_refusal)?;
         let tournament = command
             .tournament
             .as_deref()
             .map(TournamentId::read)
             .transpose()
-            .map_err(|broken| broken.code())?;
+            .map_err(as_refusal)?;
         let key_id = ApiKeyId::mint();
         let made = self.keys.make();
         account
@@ -172,7 +172,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for CreateApiKeyHandler<E> {
                 &ApiKeyLimits::usual(),
                 command.stamp().requested_at(),
             )
-            .map_err(|failure| failure.code())?;
+            .map_err(as_refusal)?;
         self.accounts.save(&mut account).await?;
         Ok(CreatedApiKey {
             id: key_id.value().to_owned(),

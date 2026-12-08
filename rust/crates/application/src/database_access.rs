@@ -1,5 +1,5 @@
 //! Whether the site may use its database, and when it is expected to again
-//! (file_database_access.feature). Kept outside the database, since it is the one thing that must be
+//! (`file_database_access.feature`). Kept outside the database, since it is the one thing that must be
 //! known when the database is not to be asked.
 
 use std::fmt;

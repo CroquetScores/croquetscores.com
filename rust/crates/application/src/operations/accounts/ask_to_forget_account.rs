@@ -45,16 +45,16 @@ impl AskToForgetAccount {
     ///
     /// `Command.RequestedAtMissing`, as every command is.
     pub fn new(
-        account: &str,
-        language: &str,
-        website: &str,
+        account: impl Into<String>,
+        language: impl Into<String>,
+        website: impl Into<String>,
         requested_at: Option<ReadOnlyDate>,
     ) -> Result<Self, Refused> {
         Ok(Self {
             stamp: Stamp::new(requested_at, None)?,
-            account: account.to_owned(),
-            language: language.to_owned(),
-            website: website.to_owned(),
+            account: account.into(),
+            language: language.into(),
+            website: website.into(),
         })
     }
 }

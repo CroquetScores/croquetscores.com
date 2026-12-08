@@ -14,7 +14,7 @@ use crate::aggregate_repository::AggregateRepository;
 use crate::command::{Command, Stamp};
 use crate::command_handler::CommandHandler;
 use crate::event_store::EventStore;
-use crate::failure::Failure;
+use crate::failure::{Failure, as_refusal};
 use crate::operations::tournaments::tournament_operations::{asked_by, tournament_for};
 
 /// Restoring one of a tournament's archived players. It names the account the reader is signed in
@@ -37,16 +37,16 @@ impl RestorePlayer {
     ///
     /// `Command.RequestedAtMissing`, as every command is.
     pub fn new(
-        account: &str,
-        tournament: &str,
-        player: &str,
+        account: impl Into<String>,
+        tournament: impl Into<String>,
+        player: impl Into<String>,
         requested_at: Option<ReadOnlyDate>,
     ) -> Result<Self, Refused> {
         Ok(Self {
             stamp: Stamp::new(requested_at, None)?,
-            account: account.to_owned(),
-            tournament: tournament.to_owned(),
-            player: player.to_owned(),
+            account: account.into(),
+            tournament: tournament.into(),
+            player: player.into(),
         })
     }
 }
@@ -102,7 +102,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for RestorePlayerHandler<E> {
         })?;
         tournament
             .restore_player(&player, &by, command.stamp().requested_at())
-            .map_err(|failure| failure.code())?;
+            .map_err(as_refusal)?;
         self.tournaments.save(&mut tournament).await?;
         Ok(())
     }

@@ -10,7 +10,7 @@ use croquetscores_domain::tournaments::tournament::TournamentState;
 
 use crate::aggregate_repository::AggregateRepository;
 use crate::event_store::EventStore;
-use crate::failure::Failure;
+use crate::failure::{Failure, as_refusal};
 use crate::operations::tournaments::tournament_operations::{asked_by, tournament_for};
 
 /// The commentary `commentary` names on the tournament `tournament` names, and who asks, as their
@@ -39,7 +39,7 @@ pub async fn commentary_asked_by<E: EventStore<Event = Event>>(
         ))
     };
     let tournament = tournament_for(tournaments, tournament, no_such_commentary).await?;
-    let id = CommentaryId::read(commentary).map_err(|failure| failure.code())?;
+    let id = CommentaryId::read(commentary).map_err(as_refusal)?;
     // Found under the tournament it is on, so that a commentary of another tournament is not one
     // this tournament has.
     let commentary = commentaries
@@ -47,8 +47,6 @@ pub async fn commentary_asked_by<E: EventStore<Event = Event>>(
         .await?
         .filter(|found| found.tournament() == tournament.id())
         .ok_or_else(no_such)?;
-    tournament
-        .allow_writing_commentary()
-        .map_err(|failure| failure.code())?;
+    tournament.allow_writing_commentary().map_err(as_refusal)?;
     Ok((by, commentary))
 }

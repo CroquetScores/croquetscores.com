@@ -10,7 +10,6 @@ use croquetscores_domain::refused::Refused;
 use croquetscores_domain::tournaments::commentary::{CommentId, CommentaryState};
 use croquetscores_domain::tournaments::tournament::TournamentState;
 use croquetscores_domain::tournaments::value_objects::comment_text::CommentText;
-use croquetscores_domain::validation::Code;
 
 use crate::aggregate_repository::AggregateRepository;
 use crate::broken_rule::BrokenRule;
@@ -18,7 +17,7 @@ use crate::command::{Command, Stamp};
 use crate::command_handler::CommandHandler;
 use crate::command_validator::CommandValidator;
 use crate::event_store::EventStore;
-use crate::failure::Failure;
+use crate::failure::{Failure, as_refusal};
 use crate::operations::commentaries::commentary_operations::commentary_asked_by;
 use crate::operations::tournaments::tournament_operations::broken_by_comment_text;
 
@@ -45,20 +44,20 @@ impl EditComment {
     ///
     /// `Command.RequestedAtMissing`, as every command is.
     pub fn new(
-        account: &str,
-        tournament: &str,
-        commentary: &str,
-        comment: &str,
-        text: &str,
+        account: impl Into<String>,
+        tournament: impl Into<String>,
+        commentary: impl Into<String>,
+        comment: impl Into<String>,
+        text: impl Into<String>,
         requested_at: Option<ReadOnlyDate>,
     ) -> Result<Self, Refused> {
         Ok(Self {
             stamp: Stamp::new(requested_at, None)?,
-            account: account.to_owned(),
-            tournament: tournament.to_owned(),
-            commentary: commentary.to_owned(),
-            comment: comment.to_owned(),
-            text: text.to_owned(),
+            account: account.into(),
+            tournament: tournament.into(),
+            commentary: commentary.into(),
+            comment: comment.into(),
+            text: text.into(),
         })
     }
 }
@@ -124,8 +123,8 @@ impl<E: EventStore<Event = Event>> CommandHandler for EditCommentHandler<E> {
             "EditComment.NoSuchCommentary",
         )
         .await?;
-        let comment = CommentId::read(&command.comment).map_err(|failure| failure.code())?;
-        let text = CommentText::from(&command.text).map_err(|broken| broken.code().as_str())?;
+        let comment = CommentId::read(&command.comment).map_err(as_refusal)?;
+        let text = CommentText::from(&command.text).map_err(as_refusal)?;
         commentary
             .edit_comment(
                 &comment,
@@ -133,7 +132,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for EditCommentHandler<E> {
                 by.account(),
                 command.stamp().requested_at(),
             )
-            .map_err(|failure| failure.code())?;
+            .map_err(as_refusal)?;
         self.commentaries.save(&mut commentary).await?;
         Ok(())
     }

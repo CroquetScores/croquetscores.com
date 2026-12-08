@@ -18,7 +18,7 @@ use crate::command::{Command, Stamp};
 use crate::command_handler::CommandHandler;
 use crate::command_validator::CommandValidator;
 use crate::event_store::EventStore;
-use crate::failure::Failure;
+use crate::failure::{Failure, as_refusal};
 use crate::operations::accounts::api_key_operations::FindsApiKeys;
 use crate::operations::accounts::role_operations::administrator_asking;
 
@@ -43,16 +43,16 @@ impl ChangeApiKeyLimits {
     ///
     /// `Command.RequestedAtMissing`, as every command is.
     pub fn new(
-        account: &str,
-        key_id: &str,
+        account: impl Into<String>,
+        key_id: impl Into<String>,
         per_minute: f64,
         per_day: f64,
         requested_at: Option<ReadOnlyDate>,
     ) -> Result<Self, Refused> {
         Ok(Self {
             stamp: Stamp::new(requested_at, None)?,
-            account: account.to_owned(),
-            key_id: key_id.to_owned(),
+            account: account.into(),
+            key_id: key_id.into(),
             per_minute,
             per_day,
         })
@@ -128,9 +128,8 @@ impl<E: EventStore<Event = Event>> CommandHandler for ChangeApiKeyLimitsHandler<
         // Asked first, so that nobody else learns by asking which keys there are.
         let by = administrator_asking(&self.accounts, &command.account).await?;
         // Made from what the validator has already found sound, so neither refuses here.
-        let id = ApiKeyId::read(&command.key_id).map_err(|failure| failure.code())?;
-        let limits = ApiKeyLimits::from(command.per_minute, command.per_day)
-            .map_err(|broken| broken.code().as_str())?;
+        let id = ApiKeyId::read(&command.key_id).map_err(as_refusal)?;
+        let limits = ApiKeyLimits::from(command.per_minute, command.per_day).map_err(as_refusal)?;
         let Some(found) = self.keys.account_of(id.value()).await? else {
             return Err(no_such_api_key());
         };
@@ -151,7 +150,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for ChangeApiKeyLimitsHandler<
             .ok_or_else(no_such_api_key)?;
         account
             .change_api_key_limits(&id, &limits, &by, command.stamp().requested_at())
-            .map_err(|failure| failure.code())?;
+            .map_err(as_refusal)?;
         self.accounts.save(&mut account).await?;
         Ok(())
     }

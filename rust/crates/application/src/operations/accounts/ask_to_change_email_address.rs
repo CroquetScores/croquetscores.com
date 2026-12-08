@@ -27,7 +27,7 @@ use crate::email_address_hasher::EmailAddressHasher;
 use crate::email_queue::{EmailQueue, EmailToQueue};
 use crate::emails_written::{EmailsWritten, WrittenTo};
 use crate::event_store::EventStore;
-use crate::failure::Failure;
+use crate::failure::{Failure, as_refusal};
 use crate::links::{LinkPurpose, Links};
 use crate::moments::{AN_HOUR, shifted_by};
 use crate::operations::accounts::accounts_by_address::FindsAccountByAddress;
@@ -64,20 +64,20 @@ impl AskToChangeEmailAddress {
     ///
     /// `Command.RequestedAtMissing`, as every command is.
     pub fn new(
-        account: &str,
-        email_address: &str,
-        password: &str,
-        language: &str,
-        website: &str,
+        account: impl Into<String>,
+        email_address: impl Into<String>,
+        password: impl Into<String>,
+        language: impl Into<String>,
+        website: impl Into<String>,
         requested_at: Option<ReadOnlyDate>,
     ) -> Result<Self, Refused> {
         Ok(Self {
             stamp: Stamp::new(requested_at, None)?,
-            account: account.to_owned(),
-            email_address: email_address.to_owned(),
-            password: password.to_owned(),
-            language: language.to_owned(),
-            website: website.to_owned(),
+            account: account.into(),
+            email_address: email_address.into(),
+            password: password.into(),
+            language: language.into(),
+            website: website.into(),
         })
     }
 }
@@ -266,8 +266,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for AskToChangeEmailAddressHan
         let mut account = self.account_whose_password_is(command, &id).await?;
 
         // Made from what the validator has already found sound, so it does not refuse here.
-        let address =
-            EmailAddress::from(&command.email_address).map_err(|broken| broken.code().as_str())?;
+        let address = EmailAddress::from(&command.email_address).map_err(as_refusal)?;
         if address == *account.email_address() {
             return Err(refused(
                 "ChangeEmailAddress.Unchanged",
@@ -318,7 +317,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for AskToChangeEmailAddressHan
         let reference = a_reference();
         account
             .ask_to_change_email_address(&address, &reference, at)
-            .map_err(|failure| failure.code())?;
+            .map_err(as_refusal)?;
         self.accounts.save(&mut account).await?;
 
         let until = shifted_by(at, MOVING_LINK_WORKS_FOR_HOURS * AN_HOUR);

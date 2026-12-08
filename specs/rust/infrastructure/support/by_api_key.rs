@@ -175,7 +175,7 @@ async fn projected_again(world: &mut Accounts, kind: &str, name: &str) {
     world
         .request(|| async {
             let again: Vec<Event> = store
-                .get_events(first.value())
+                .events(first.value())
                 .await?
                 .into_iter()
                 .filter(|event| event.name() == kind)
@@ -220,7 +220,7 @@ async fn rebuild(world: &mut Accounts, streams: Vec<AccountId>) {
         .request(|| async {
             by_api_key.clear().await?;
             for stream in &streams {
-                let events = store.get_events(stream.value()).await?;
+                let events = store.events(stream.value()).await?;
                 by_api_key
                     .rebuild_from_stream(stream.value(), &events)
                     .await?;

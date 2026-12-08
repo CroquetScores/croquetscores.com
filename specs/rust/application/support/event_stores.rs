@@ -127,7 +127,7 @@ impl Stores {
         let outcome = self
             .transactions()
             .in_transaction(Box::pin(async {
-                read = Some(store.get_events(&stream).await?);
+                read = Some(store.events(&stream).await?);
                 Ok(())
             }))
             .await;

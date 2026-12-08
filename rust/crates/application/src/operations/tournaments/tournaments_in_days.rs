@@ -10,9 +10,9 @@ use croquetscores_domain::text::by_name_in;
 use croquetscores_domain::tournaments::value_objects::tournament_filter::{
     EARLIEST_DAY, LATEST_DAY,
 };
-use croquetscores_domain::tournaments::value_objects::website::{Website, WebsiteError};
+use croquetscores_domain::tournaments::value_objects::website::Website;
 
-use crate::failure::Failure;
+use crate::failure::{Failure, as_refusal};
 use crate::operations::tournaments::tournaments_of_website::{
     FilterChosen, TournamentOfWebsite, TournamentsByWebsite, filter_for,
 };
@@ -158,7 +158,7 @@ impl QueryHandler for TournamentsInDaysHandler {
                 "There is no such page.",
             ));
         }
-        let website = Website::from(&query.website).map_err(WebsiteError::code)?;
+        let website = Website::from(&query.website).map_err(as_refusal)?;
         let filter = filter_for(website, &query.chose, "TournamentsInDays.NoSuchCountry")?;
         let mut every = self
             .by_website

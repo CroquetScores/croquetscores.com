@@ -39,7 +39,7 @@ pub trait EventStore: Send + Sync + 'static {
     /// # Errors
     ///
     /// The store's own failure.
-    async fn get_events(&self, stream: &str) -> Result<Vec<Self::Event>, Failure>;
+    async fn events(&self, stream: &str) -> Result<Vec<Self::Event>, Failure>;
 }
 
 // A store shared by reference is the store, so that a repository and whatever else appends can
@@ -60,7 +60,7 @@ impl<S: EventStore + ?Sized> EventStore for std::sync::Arc<S> {
             .await
     }
 
-    async fn get_events(&self, stream: &str) -> Result<Vec<Self::Event>, Failure> {
-        self.as_ref().get_events(stream).await
+    async fn events(&self, stream: &str) -> Result<Vec<Self::Event>, Failure> {
+        self.as_ref().events(stream).await
     }
 }

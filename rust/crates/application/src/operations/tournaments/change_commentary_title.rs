@@ -10,7 +10,6 @@ use croquetscores_domain::refused::Refused;
 use croquetscores_domain::tournaments::commentary::{CommentaryId, CommentaryState};
 use croquetscores_domain::tournaments::tournament::TournamentState;
 use croquetscores_domain::tournaments::value_objects::commentary_title::CommentaryTitle;
-use croquetscores_domain::validation::Code;
 
 use crate::aggregate_repository::AggregateRepository;
 use crate::broken_rule::BrokenRule;
@@ -18,7 +17,7 @@ use crate::command::{Command, Stamp};
 use crate::command_handler::CommandHandler;
 use crate::command_validator::CommandValidator;
 use crate::event_store::EventStore;
-use crate::failure::Failure;
+use crate::failure::{Failure, as_refusal};
 use crate::operations::tournaments::tournament_for_readers::TournamentCommentaries;
 use crate::operations::tournaments::tournament_operations::{
     asked_by, broken_by_commentary_title, tournament_for,
@@ -45,18 +44,18 @@ impl ChangeCommentaryTitle {
     ///
     /// `Command.RequestedAtMissing`, as every command is.
     pub fn new(
-        account: &str,
-        tournament: &str,
-        commentary: &str,
-        title: &str,
+        account: impl Into<String>,
+        tournament: impl Into<String>,
+        commentary: impl Into<String>,
+        title: impl Into<String>,
         requested_at: Option<ReadOnlyDate>,
     ) -> Result<Self, Refused> {
         Ok(Self {
             stamp: Stamp::new(requested_at, None)?,
-            account: account.to_owned(),
-            tournament: tournament.to_owned(),
-            commentary: commentary.to_owned(),
-            title: title.to_owned(),
+            account: account.into(),
+            tournament: tournament.into(),
+            commentary: commentary.into(),
+            title: title.into(),
         })
     }
 }
@@ -131,7 +130,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for ChangeCommentaryTitleHandl
                 "There is no such commentary.",
             ))
         };
-        let id = CommentaryId::read(&command.commentary).map_err(|failure| failure.code())?;
+        let id = CommentaryId::read(&command.commentary).map_err(as_refusal)?;
         // Found under the tournament it is on, so that a commentary of another tournament is not
         // one this tournament has.
         let mut commentary = self
@@ -140,8 +139,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for ChangeCommentaryTitleHandl
             .await?
             .filter(|found| found.tournament() == tournament.id())
             .ok_or_else(no_such_commentary)?;
-        let title =
-            CommentaryTitle::from(&command.title).map_err(|broken| broken.code().as_str())?;
+        let title = CommentaryTitle::from(&command.title).map_err(as_refusal)?;
         // The other commentaries' titles, from the read model of them.
         let others = self.listed.taken(tournament.id(), Some(&id)).await?.titles;
         commentary
@@ -151,10 +149,8 @@ impl<E: EventStore<Event = Event>> CommandHandler for ChangeCommentaryTitleHandl
                 by.account(),
                 command.stamp().requested_at(),
             )
-            .map_err(|failure| failure.code())?;
-        tournament
-            .allow_writing_commentary()
-            .map_err(|failure| failure.code())?;
+            .map_err(as_refusal)?;
+        tournament.allow_writing_commentary().map_err(as_refusal)?;
         self.commentaries.save(&mut commentary).await
     }
 }

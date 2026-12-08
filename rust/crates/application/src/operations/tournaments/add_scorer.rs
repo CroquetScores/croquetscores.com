@@ -16,7 +16,7 @@ use crate::command::{Command, Stamp};
 use crate::command_handler::CommandHandler;
 use crate::command_validator::CommandValidator;
 use crate::event_store::EventStore;
-use crate::failure::Failure;
+use crate::failure::{Failure, as_refusal};
 use crate::operations::accounts::accounts_by_address::FindsConfirmedAccountByAddress;
 use crate::operations::tournaments::tournament_operations::{
     account_that_can_be_given, asked_by, broken_by_email_address, refuse_unless_it_may_be_changed,
@@ -42,16 +42,16 @@ impl AddScorer {
     ///
     /// `Command.RequestedAtMissing`, as every command is.
     pub fn new(
-        account: &str,
-        tournament: &str,
-        email_address: &str,
+        account: impl Into<String>,
+        tournament: impl Into<String>,
+        email_address: impl Into<String>,
         requested_at: Option<ReadOnlyDate>,
     ) -> Result<Self, Refused> {
         Ok(Self {
             stamp: Stamp::new(requested_at, None)?,
-            account: account.to_owned(),
-            tournament: tournament.to_owned(),
-            email_address: email_address.to_owned(),
+            account: account.into(),
+            tournament: tournament.into(),
+            email_address: email_address.into(),
         })
     }
 }
@@ -126,7 +126,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for AddScorerHandler<E> {
         .await?;
         tournament
             .add_scorer(&found, &by, command.stamp().requested_at())
-            .map_err(|failure| failure.code())?;
+            .map_err(as_refusal)?;
         self.tournaments.save(&mut tournament).await
     }
 }

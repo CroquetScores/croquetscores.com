@@ -11,7 +11,7 @@ use croquetscores_domain::tournaments::value_objects::tournament_filter::{
 };
 use croquetscores_domain::tournaments::value_objects::website::Website;
 
-use crate::failure::Failure;
+use crate::failure::{Failure, as_refusal};
 
 /// A tournament, and the mark that says whether anything was kept of it since the mark was last
 /// read.
@@ -227,5 +227,5 @@ pub fn filter_for(
             last_day: chosen.last_day.as_deref(),
         },
     )
-    .map_err(|broken| broken.code().into())
+    .map_err(|broken| as_refusal(broken).into())
 }

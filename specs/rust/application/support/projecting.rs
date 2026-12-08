@@ -350,7 +350,7 @@ async fn the_stream_holds_no_events(world: &mut Appending) {
     let mut events = Vec::new();
     transactions
         .in_transaction(Box::pin(async {
-            events = store.get_events(&stream).await?;
+            events = store.events(&stream).await?;
             Ok(())
         }))
         .await

@@ -90,7 +90,7 @@ async fn linking_again(world: &mut Accounts) {
     world
         .request(|| async {
             let linking: Vec<Event> = store
-                .get_events(first.value())
+                .events(first.value())
                 .await?
                 .into_iter()
                 .filter(|event| event.name() == "account-google-account-linked")
@@ -120,7 +120,7 @@ async fn rebuild(world: &mut Accounts, streams: Vec<AccountId>) {
         .request(|| async {
             by_google.clear().await?;
             for stream in &streams {
-                let events = store.get_events(stream.value()).await?;
+                let events = store.events(stream.value()).await?;
                 by_google
                     .rebuild_from_stream(stream.value(), &events)
                     .await?;

@@ -21,7 +21,7 @@ use crate::command::{Command, Stamp};
 use crate::command_handler::CommandHandler;
 use crate::command_validator::CommandValidator;
 use crate::event_store::EventStore;
-use crate::failure::Failure;
+use crate::failure::{Failure, as_refusal};
 use crate::operations::competitions::competition_operations::{
     CompetitionAskedAbout, competition_managed_by,
 };
@@ -51,19 +51,19 @@ impl ChangeCarryForward {
     ///
     /// `Command.RequestedAtMissing`, as every command is.
     pub fn new(
-        account: &str,
-        tournament: &str,
-        competition: &str,
-        player: &str,
+        account: impl Into<String>,
+        tournament: impl Into<String>,
+        competition: impl Into<String>,
+        player: impl Into<String>,
         counts: CarryForwardCounts,
         requested_at: Option<ReadOnlyDate>,
     ) -> Result<Self, Refused> {
         Ok(Self {
             stamp: Stamp::new(requested_at, None)?,
-            account: account.to_owned(),
-            tournament: tournament.to_owned(),
-            competition: competition.to_owned(),
-            player: player.to_owned(),
+            account: account.into(),
+            tournament: tournament.into(),
+            competition: competition.into(),
+            player: player.into(),
             counts,
         })
     }
@@ -149,7 +149,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for ChangeCarryForwardHandler<
                 managed.by.account(),
                 command.stamp().requested_at(),
             )
-            .map_err(|failure| failure.code())?;
+            .map_err(as_refusal)?;
         let mut root = AggregateRoot::from(managed.competition);
         self.competitions.save(&mut root).await?;
         Ok(())

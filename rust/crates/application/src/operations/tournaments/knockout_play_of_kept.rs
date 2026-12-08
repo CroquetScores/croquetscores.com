@@ -3,6 +3,7 @@
 //! `knockout_play`, so that a knockout's page and the competition cannot say two different things
 //! about who played whom in which round.
 
+use croquetscores_domain::tournaments::competition::value_objects::carry_forward::CarryForward;
 use croquetscores_domain::tournaments::competition::value_objects::score::Score;
 use croquetscores_domain::tournaments::competition::{
     CompetitionPlayer, CompetitionPlayerId, Game, GameId, Match, knockout_play,
@@ -44,7 +45,7 @@ pub fn players_of_kept(kept: &GamesKept) -> Result<Vec<CompetitionPlayer>, Failu
                 .map_err(|failure| failure.code().to_string())?,
             entry.order,
             entry.withdrawn,
-            Default::default(),
+            CarryForward::default(),
         ));
     }
     for order in &kept.byes {
@@ -53,7 +54,7 @@ pub fn players_of_kept(kept: &GamesKept) -> Result<Vec<CompetitionPlayer>, Failu
             TournamentPlayerId::bye(),
             *order,
             false,
-            Default::default(),
+            CarryForward::default(),
         ));
     }
     players.sort_by_key(CompetitionPlayer::order);

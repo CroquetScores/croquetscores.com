@@ -7,9 +7,8 @@ use std::sync::Arc;
 use async_trait::async_trait;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::tournaments::competition::value_objects::score::Score;
-use croquetscores_domain::validation::Code;
 
-use crate::failure::Failure;
+use crate::failure::{Failure, as_refusal};
 use crate::operations::tournaments::competition_games::{CompetitionGames, GameKept};
 use crate::operations::tournaments::manager_note_operations::TournamentManagerNotes;
 use crate::operations::tournaments::outcome_of_match::{GameOfMatch, outcome_of_match};
@@ -156,9 +155,7 @@ impl PublicTestOfTournamentHandler {
 
 // The points of a score as it was typed, which are the digits it begins with.
 fn points_of(typed: &str) -> Result<u64, Failure> {
-    Ok(Score::kept(typed, false)
-        .map_err(|failure| failure.code().as_str())?
-        .points())
+    Ok(Score::kept(typed, false).map_err(as_refusal)?.points())
 }
 
 // The matches among `games`, in the order the first game of each was added, each between the two

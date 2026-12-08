@@ -55,7 +55,7 @@ impl<S: EventStore> EventStore for ProjectingEventStore<S> {
         Ok(())
     }
 
-    async fn get_events(&self, stream: &str) -> Result<Vec<S::Event>, Failure> {
-        self.store.get_events(stream).await
+    async fn events(&self, stream: &str) -> Result<Vec<S::Event>, Failure> {
+        self.store.events(stream).await
     }
 }

@@ -26,7 +26,7 @@ use crate::command_handler::CommandHandler;
 use crate::command_validator::CommandValidator;
 use crate::email_queue::{EmailQueue, EmailToQueue};
 use crate::event_store::EventStore;
-use crate::failure::Failure;
+use crate::failure::{Failure, as_refusal};
 use crate::operations::accounts::unless_breached::unless_breached;
 use crate::password_hasher::PasswordHasher;
 use crate::transactions::Transactions;
@@ -60,22 +60,22 @@ impl ChangePassword {
     ///
     /// `Command.RequestedAtMissing`, as every command is.
     pub fn new(
-        account: &str,
-        current_password: &str,
-        password: &str,
-        password_confirmation: &str,
-        language: &str,
-        website: &str,
+        account: impl Into<String>,
+        current_password: impl Into<String>,
+        password: impl Into<String>,
+        password_confirmation: impl Into<String>,
+        language: impl Into<String>,
+        website: impl Into<String>,
         requested_at: Option<ReadOnlyDate>,
     ) -> Result<Self, Refused> {
         Ok(Self {
             stamp: Stamp::new(requested_at, None)?,
-            account: account.to_owned(),
-            current_password: current_password.to_owned(),
-            password: password.to_owned(),
-            password_confirmation: password_confirmation.to_owned(),
-            language: language.to_owned(),
-            website: website.to_owned(),
+            account: account.into(),
+            current_password: current_password.into(),
+            password: password.into(),
+            password_confirmation: password_confirmation.into(),
+            language: language.into(),
+            website: website.into(),
         })
     }
 }
@@ -214,9 +214,7 @@ impl<E: EventStore<Event = Event>> ChangePasswordHandler<E> {
             return Err(wrong_password());
         }
         let at = command.stamp().requested_at();
-        account
-            .set_new_password(hash, at)
-            .map_err(|failure| failure.code())?;
+        account.set_new_password(hash, at).map_err(as_refusal)?;
         self.accounts.save(&mut account).await?;
         self.queue
             .queue(EmailToQueue {
@@ -283,8 +281,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for ChangePasswordHandler<E> {
 
         // Hashed before the transaction is begun, for the reason the asking is. Made from what the
         // validator has already found sound, so it does not refuse here.
-        let password =
-            Password::from(&command.password).map_err(|broken| broken.code().as_str())?;
+        let password = Password::from(&command.password).map_err(as_refusal)?;
         let hash = self.passwords.hash(password.reveal()).await?;
 
         let mut answer = None;

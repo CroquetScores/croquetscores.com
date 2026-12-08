@@ -3,9 +3,9 @@
 use std::sync::Arc;
 
 use async_trait::async_trait;
-use croquetscores_domain::tournaments::value_objects::website::{Website, WebsiteError};
+use croquetscores_domain::tournaments::value_objects::website::Website;
 
-use crate::failure::Failure;
+use crate::failure::{Failure, as_refusal};
 use crate::operations::tournaments::searching::{
     MOST_FOUND, SearchByWebsite, SearchFound, words_of_search,
 };
@@ -50,7 +50,7 @@ impl QueryHandler for SearchHandler {
         if words.is_empty() {
             return Ok(SearchFound::default());
         }
-        let website = Website::from(&query.website).map_err(WebsiteError::code)?;
+        let website = Website::from(&query.website).map_err(as_refusal)?;
         // One after another, not together: a request has one database connection, and a
         // connection runs one statement at a time.
         let tournaments = self
