@@ -7,7 +7,7 @@ use std::collections::HashMap;
 use croquetscores_domain::tournaments::value_objects::tie_break::TieBreak;
 
 use crate::failure::Failure;
-use crate::operations::tournaments::competition_games::{EntryKept, GameKept};
+use crate::operations::tournaments::competition_games::{Carried, EntryKept, GameKept};
 use crate::operations::tournaments::games_that_count::{counting_games, margin_of};
 use crate::operations::tournaments::placings_of_block::{
     DecidedMatch, Placing, PlayerToPlace, place_players,
@@ -141,7 +141,7 @@ pub fn stand_block(
     let mut games_won = HashMap::new();
     for entry in entries {
         let carried = if entry.withdrawn {
-            Default::default()
+            Carried::default()
         } else {
             entry.carried
         };

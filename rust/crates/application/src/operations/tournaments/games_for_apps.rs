@@ -13,7 +13,7 @@ use std::sync::Arc;
 use async_trait::async_trait;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 
-use crate::failure::Failure;
+use crate::failure::{Failure, as_refusal};
 use crate::operations::tournaments::competition_games::{CompetitionGames, GamesKept};
 use crate::operations::tournaments::games_to_tell::{
     GameToTell, SideOfGameToTell, WhoPlayed, games_to_tell,
@@ -222,10 +222,10 @@ impl QueryHandler for GamesForAppsHandler {
             .await?
         {
             CompetitionOfApps::NoTournament => {
-                return Err("GamesForApps.NoSuchTournament".into());
+                return Err(as_refusal("GamesForApps.NoSuchTournament").into());
             }
             CompetitionOfApps::NoCompetition => {
-                return Err("GamesForApps.NoSuchCompetition".into());
+                return Err(as_refusal("GamesForApps.NoSuchCompetition").into());
             }
             CompetitionOfApps::Competition { head, .. } => head,
         };

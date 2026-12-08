@@ -29,7 +29,7 @@ use crate::aggregate_repository::AggregateRepository;
 use crate::broken_rule::BrokenRule;
 use crate::email_queue::EmailQueue;
 use crate::event_store::EventStore;
-use crate::failure::Failure;
+use crate::failure::{Failure, as_refusal};
 use crate::moments::moment_written;
 use crate::operations::accounts::accounts_by_address::FindsConfirmedAccountByAddress;
 
@@ -185,10 +185,10 @@ pub async fn tournament_for<E: EventStore<Event = Event>>(
 /// `Tournament.NotAManager`, then `Tournament.Archived`.
 pub fn refuse_unless_it_may_be_changed(tournament: &Tournament, by: &Asker) -> Result<(), Failure> {
     if !tournament.may_manage(by) {
-        return Err(TournamentError::NotAManager.code().into());
+        return Err(as_refusal(TournamentError::NotAManager).into());
     }
     if tournament.archived() {
-        return Err(TournamentError::Archived.code().into());
+        return Err(as_refusal(TournamentError::Archived).into());
     }
     Ok(())
 }
@@ -268,7 +268,7 @@ pub async fn tournament_at_address<E: EventStore<Event = Event>>(
 /// `Tournament.Archived`.
 pub fn unless_archived(tournament: &Tournament) -> Result<(), Failure> {
     if tournament.archived() {
-        return Err(TournamentError::Archived.code().into());
+        return Err(as_refusal(TournamentError::Archived).into());
     }
     Ok(())
 }
@@ -292,7 +292,7 @@ pub async fn managed_by<E: EventStore<Event = Event>>(
     let by = asked_by(accounts, account).await?;
     let tournament = tournament_for(tournaments, written, no_such_tournament).await?;
     if !tournament.may_manage(&by) {
-        return Err(TournamentError::NotAManager.code().into());
+        return Err(as_refusal(TournamentError::NotAManager).into());
     }
     Ok(tournament)
 }
@@ -419,7 +419,7 @@ pub async fn account_that_can_be_given<E: EventStore<Event = Event>>(
             "The address has no account that can be given a part in the tournament.",
         ))
     };
-    let address = EmailAddress::from(written).map_err(|broken| broken.code().as_str())?;
+    let address = EmailAddress::from(written).map_err(as_refusal)?;
     let found = by_address
         .find_confirmed(&address)
         .await?
@@ -503,12 +503,11 @@ impl DetailsGiven {
     /// that a request that reaches the handler breaks none.
     pub fn from(request: &TournamentRequest) -> Result<Self, Failure> {
         Ok(Self {
-            name: TournamentName::from(&request.name).map_err(|broken| broken.code().as_str())?,
-            starts: moment_written(&request.starts).map_err(|broken| broken.code())?,
-            finishes: moment_written(&request.finishes).map_err(|broken| broken.code())?,
-            format: TournamentFormat::from(&request.format)
-                .map_err(|broken| broken.code().as_str())?,
-            sport: Sport::from(&request.sport).map_err(|broken| broken.code().as_str())?,
+            name: TournamentName::from(&request.name).map_err(as_refusal)?,
+            starts: moment_written(&request.starts).map_err(as_refusal)?,
+            finishes: moment_written(&request.finishes).map_err(as_refusal)?,
+            format: TournamentFormat::from(&request.format).map_err(as_refusal)?,
+            sport: Sport::from(&request.sport).map_err(as_refusal)?,
             country: Countries::there_are()
                 .find(&request.country)
                 .ok_or_else(|| format!("There is no country {}.", request.country))?,
@@ -518,7 +517,7 @@ impl DetailsGiven {
                 .as_deref()
                 .map(TournamentSubtitle::from)
                 .transpose()
-                .map_err(|broken| broken.code().as_str())?
+                .map_err(as_refusal)?
                 .flatten(),
             level_tests_drawn: request.level_tests_drawn,
             national: request.national,

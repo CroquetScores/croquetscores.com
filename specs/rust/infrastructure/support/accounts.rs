@@ -1098,7 +1098,7 @@ async fn projected_again(world: &mut Accounts, kind: &str) {
     let first = world.kept_at(1);
     let store = Arc::clone(&world.keeping().store);
     let events = world
-        .request(|| async { store.get_events(first.value()).await })
+        .request(|| async { store.events(first.value()).await })
         .await
         .expect("read");
     let event = events
@@ -1154,7 +1154,7 @@ async fn rebuild(world: &mut Accounts, streams: Vec<AccountId>) {
         .request(|| async {
             by_address.clear().await?;
             for stream in &streams {
-                let events = store.get_events(stream.value()).await?;
+                let events = store.events(stream.value()).await?;
                 by_address
                     .rebuild_from_stream(stream.value(), &events)
                     .await?;
@@ -1791,7 +1791,7 @@ async fn the_change_of_name_reads_back_as(world: &mut Accounts, name: String) {
     let id = world.account.as_ref().expect("No account.").id().clone();
     let store = Arc::clone(&world.keeping().store);
     let events = world
-        .request(|| async { store.get_events(id.value()).await })
+        .request(|| async { store.events(id.value()).await })
         .await
         .expect("read back");
     let changed = events

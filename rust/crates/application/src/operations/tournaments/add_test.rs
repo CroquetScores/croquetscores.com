@@ -18,13 +18,13 @@ use crate::command::{Command, Stamp};
 use crate::command_handler::CommandHandler;
 use crate::command_validator::CommandValidator;
 use crate::event_store::EventStore;
-use crate::failure::Failure;
+use crate::failure::{Failure, as_refusal};
 use crate::operations::tournaments::test_operations::{
     TeamsMissing, TestRequest, broken_by_test, test_values,
 };
 use crate::operations::tournaments::tournament_operations::{asked_by, tournament_for};
 
-/// AddTest's own codes for a team not chosen.
+/// `AddTest`'s own codes for a team not chosen.
 const MISSING: TeamsMissing = TeamsMissing {
     first: "AddTest.FirstTeamMissing",
     second: "AddTest.SecondTeamMissing",
@@ -49,15 +49,15 @@ impl AddTest {
     ///
     /// `Command.RequestedAtMissing`, as every command is.
     pub fn new(
-        account: &str,
-        tournament: &str,
+        account: impl Into<String>,
+        tournament: impl Into<String>,
         test: TestRequest,
         requested_at: Option<ReadOnlyDate>,
     ) -> Result<Self, Refused> {
         Ok(Self {
             stamp: Stamp::new(requested_at, None)?,
-            account: account.to_owned(),
-            tournament: tournament.to_owned(),
+            account: account.into(),
+            tournament: tournament.into(),
             test,
         })
     }
@@ -131,7 +131,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for AddTestHandler<E> {
                 &by,
                 command.stamp().requested_at(),
             )
-            .map_err(|failure| failure.code())?;
+            .map_err(as_refusal)?;
         self.tournaments.save(&mut tournament).await?;
         Ok(id)
     }

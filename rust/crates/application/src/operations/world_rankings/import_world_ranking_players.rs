@@ -42,16 +42,16 @@ impl ImportWorldRankingPlayers {
     ///
     /// `Command.RequestedAtMissing`, as every command is.
     pub fn new(
-        account: &str,
+        account: impl Into<String>,
         report: Report,
         requested_at: Option<ReadOnlyDate>,
-        website: &str,
+        website: impl Into<String>,
     ) -> Result<Self, Refused> {
         Ok(Self {
             stamp: Stamp::new(requested_at, None)?,
-            account: account.to_owned(),
+            account: account.into(),
             report,
-            website: website.to_owned(),
+            website: website.into(),
         })
     }
 }

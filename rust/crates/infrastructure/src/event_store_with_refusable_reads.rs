@@ -101,12 +101,12 @@ impl<S: EventStore> EventStore for EventStoreWithRefusableReads<S> {
             .await
     }
 
-    async fn get_events(&self, stream: &str) -> Result<Vec<Self::Event>, Failure> {
+    async fn events(&self, stream: &str) -> Result<Vec<Self::Event>, Failure> {
         if self.refused.load(Ordering::SeqCst) && MARKED.try_with(|()| ()).is_ok() {
             return Err(Box::new(EventsReadByMarkedWork {
                 stream: stream.to_owned(),
             }));
         }
-        self.store.get_events(stream).await
+        self.store.events(stream).await
     }
 }

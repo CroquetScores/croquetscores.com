@@ -25,7 +25,7 @@ use croquetscores_domain::tournaments::tournament_player::TournamentPlayerId;
 
 use crate::aggregate_repository::AggregateRepository;
 use crate::event_store::EventStore;
-use crate::failure::Failure;
+use crate::failure::{Failure, as_refusal};
 use crate::operations::tournaments::tournament_operations::{
     asked_by, refuse_unless_it_may_be_changed, refuse_unless_managed_or_scored_by, tournament_for,
 };
@@ -306,7 +306,7 @@ pub async fn competition_managed_or_scored_by<E: EventStore<Event = Event>>(
     let tournament = tournament_for(tournaments, request.tournament, no_such_tournament).await?;
     refuse_unless_managed_or_scored_by(&tournament, &by)?;
     if tournament.archived() {
-        return Err(TournamentError::Archived.code().into());
+        return Err(as_refusal(TournamentError::Archived).into());
     }
     competition_in_use(competitions, by, tournament, request.competition).await
 }
@@ -327,7 +327,7 @@ async fn competition_in_use<E: EventStore<Event = Event>>(
     })?;
     let found = competition_in(&tournament, &id)?;
     if found.reference.archived() {
-        return Err(TournamentError::CompetitionArchived.code().into());
+        return Err(as_refusal(TournamentError::CompetitionArchived).into());
     }
     let told = told_of_found(&tournament, found);
     let rules = found.rules.clone();
@@ -393,8 +393,8 @@ pub struct CompetitionAskedAbout<'a> {
 ///
 /// The code of the refusal: `Tournament.NoSuchPlayer` for a player the tournament does not have,
 /// `TournamentPlayer.Archived` for one set aside, who is in no competition until they are
-/// restored, and what the competition refuses. A code rather than a failure, since entering a list
-/// says each player's refusal of them and goes on.
+/// restored, and what the competition refuses. A refusal rather than a failure, since entering a
+/// list says each player's refusal of them by its code and goes on.
 pub fn enter_tournament_player(
     tournament: &Tournament,
     competition: &mut Competition,
@@ -403,14 +403,14 @@ pub fn enter_tournament_player(
     told: &CompetitionType,
     by: &AccountId,
     at: ReadOnlyDate,
-) -> Result<(), &'static str> {
+) -> Result<(), Refused> {
     let player = tournament
         .players()
         .into_iter()
         .find(|each| each.id() == id)
-        .ok_or(TournamentError::NoSuchPlayer.code())?;
-    player.ensure_movable().map_err(|failure| failure.code())?;
+        .ok_or_else(|| as_refusal(TournamentError::NoSuchPlayer))?;
+    player.ensure_movable().map_err(as_refusal)?;
     competition
         .enter_player(entered, id, player.order() as f64, told, by, at)
-        .map_err(|failure| failure.code())
+        .map_err(as_refusal)
 }

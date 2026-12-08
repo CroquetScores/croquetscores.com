@@ -1,4 +1,4 @@
-//! The help as it is searched (postgres_help_search_index.feature): a copy of the built help, made
+//! The help as it is searched (`postgres_help_search_index.feature`): a copy of the built help, made
 //! again whole when the build changes.
 
 use async_trait::async_trait;

@@ -14,7 +14,7 @@ use crate::aggregate_repository::AggregateRepository;
 use crate::command::{Command, Stamp};
 use crate::command_handler::CommandHandler;
 use crate::event_store::EventStore;
-use crate::failure::Failure;
+use crate::failure::{Failure, as_refusal};
 use crate::operations::commentaries::commentary_operations::commentary_asked_by;
 
 /// Deleting a comment from a commentary.
@@ -38,18 +38,18 @@ impl DeleteComment {
     ///
     /// `Command.RequestedAtMissing`, as every command is.
     pub fn new(
-        account: &str,
-        tournament: &str,
-        commentary: &str,
-        comment: &str,
+        account: impl Into<String>,
+        tournament: impl Into<String>,
+        commentary: impl Into<String>,
+        comment: impl Into<String>,
         requested_at: Option<ReadOnlyDate>,
     ) -> Result<Self, Refused> {
         Ok(Self {
             stamp: Stamp::new(requested_at, None)?,
-            account: account.to_owned(),
-            tournament: tournament.to_owned(),
-            commentary: commentary.to_owned(),
-            comment: comment.to_owned(),
+            account: account.into(),
+            tournament: tournament.into(),
+            commentary: commentary.into(),
+            comment: comment.into(),
         })
     }
 }
@@ -103,10 +103,10 @@ impl<E: EventStore<Event = Event>> CommandHandler for DeleteCommentHandler<E> {
             "DeleteComment.NoSuchCommentary",
         )
         .await?;
-        let comment = CommentId::read(&command.comment).map_err(|failure| failure.code())?;
+        let comment = CommentId::read(&command.comment).map_err(as_refusal)?;
         commentary
             .delete_comment(&comment, by.account(), command.stamp().requested_at())
-            .map_err(|failure| failure.code())?;
+            .map_err(as_refusal)?;
         self.commentaries.save(&mut commentary).await?;
         Ok(())
     }

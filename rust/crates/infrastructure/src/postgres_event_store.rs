@@ -105,7 +105,7 @@ impl<R: EventRegistry> PostgresEventStore<R> {
     ///
     /// # Errors
     ///
-    /// As `get_events` fails for want of a request being served, or the database's own failure.
+    /// As `events` fails for want of a request being served, or the database's own failure.
     pub async fn stream_ids(&self) -> Result<Vec<String>, Failure> {
         Ok(
             sqlx::query_scalar("select distinct stream_id from events order by stream_id")
@@ -123,7 +123,7 @@ impl<R: EventRegistry> PostgresEventStore<R> {
     ///
     /// # Errors
     ///
-    /// As `get_events` fails, for any one of the streams.
+    /// As `events` fails, for any one of the streams.
     pub async fn read_streams(
         &self,
         streams: &[String],
@@ -355,7 +355,7 @@ impl<R: EventRegistry> EventStore for PostgresEventStore<R> {
         }
     }
 
-    async fn get_events(&self, stream: &str) -> Result<Vec<R::Event>, Failure> {
+    async fn events(&self, stream: &str) -> Result<Vec<R::Event>, Failure> {
         let rows =
             sqlx::query("select name, data from events where stream_id = $1 order by version")
                 .bind(stream)

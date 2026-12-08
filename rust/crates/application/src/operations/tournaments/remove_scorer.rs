@@ -14,7 +14,7 @@ use crate::aggregate_repository::AggregateRepository;
 use crate::command::{Command, Stamp};
 use crate::command_handler::CommandHandler;
 use crate::event_store::EventStore;
-use crate::failure::Failure;
+use crate::failure::{Failure, as_refusal};
 use crate::operations::tournaments::tournament_operations::{
     account_named, asked_by, refuse_unless_it_may_be_changed, tournament_for,
 };
@@ -38,16 +38,16 @@ impl RemoveScorer {
     ///
     /// `Command.RequestedAtMissing`, as every command is.
     pub fn new(
-        account: &str,
-        tournament: &str,
-        scorer: &str,
+        account: impl Into<String>,
+        tournament: impl Into<String>,
+        scorer: impl Into<String>,
         requested_at: Option<ReadOnlyDate>,
     ) -> Result<Self, Refused> {
         Ok(Self {
             stamp: Stamp::new(requested_at, None)?,
-            account: account.to_owned(),
-            tournament: tournament.to_owned(),
-            scorer: scorer.to_owned(),
+            account: account.into(),
+            tournament: tournament.into(),
+            scorer: scorer.into(),
         })
     }
 }
@@ -101,7 +101,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for RemoveScorerHandler<E> {
         let scorer = account_named(&command.scorer)?;
         tournament
             .remove_scorer(&scorer, &by, command.stamp().requested_at())
-            .map_err(|failure| failure.code())?;
+            .map_err(as_refusal)?;
         self.tournaments.save(&mut tournament).await
     }
 }

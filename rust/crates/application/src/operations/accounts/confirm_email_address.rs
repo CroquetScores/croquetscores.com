@@ -27,7 +27,7 @@ use crate::command::{Command, Stamp};
 use crate::command_handler::CommandHandler;
 use crate::command_validator::CommandValidator;
 use crate::event_store::EventStore;
-use crate::failure::Failure;
+use crate::failure::{Failure, as_refusal};
 use crate::handled_requests::HandledRequests;
 use crate::links::Links;
 use crate::operations::accounts::confirmation_links::{
@@ -61,10 +61,10 @@ impl ConfirmEmailAddress {
     /// registration without one is refused; and `Command.RequestedAtMissing` as every command is.
     pub fn new(
         request_id: &str,
-        link: &str,
-        name: &str,
-        password: &str,
-        password_confirmation: &str,
+        link: impl Into<String>,
+        name: impl Into<String>,
+        password: impl Into<String>,
+        password_confirmation: impl Into<String>,
         requested_at: Option<ReadOnlyDate>,
     ) -> Result<Self, Refused> {
         let stamp = Stamp::new(requested_at, None)?;
@@ -77,10 +77,10 @@ impl ConfirmEmailAddress {
         Ok(Self {
             stamp,
             request_id: request_id.to_owned(),
-            link: link.to_owned(),
-            name: name.to_owned(),
-            password: password.to_owned(),
-            password_confirmation: password_confirmation.to_owned(),
+            link: link.into(),
+            name: name.into(),
+            password: password.into(),
+            password_confirmation: password_confirmation.into(),
         })
     }
 
@@ -231,7 +231,7 @@ impl<E: EventStore<Event = Event>> ConfirmEmailAddressHandler<E> {
         let mut account = self.account_the_link_names(command).await?;
         account
             .confirm(name, Some(hash), command.stamp().requested_at())
-            .map_err(|failure| failure.code())?;
+            .map_err(as_refusal)?;
         let saved = self.accounts.save(&mut account).await;
         // Another confirmation of the same link, with a request id of its own, got its write in
         // between this one's reading the account and keeping it. Judged again, the link is found
@@ -319,9 +319,8 @@ impl<E: EventStore<Event = Event>> CommandHandler for ConfirmEmailAddressHandler
         // a hash takes as long as it is made to, and a transaction open across it holds a
         // connection doing nothing. Made from what the validator has already found sound, so
         // neither refuses here.
-        let name = PersonName::from(&command.name).map_err(|broken| broken.code().as_str())?;
-        let password =
-            Password::from(&command.password).map_err(|broken| broken.code().as_str())?;
+        let name = PersonName::from(&command.name).map_err(as_refusal)?;
+        let password = Password::from(&command.password).map_err(as_refusal)?;
         let hash = self.passwords.hash(password.reveal()).await?;
 
         self.transactions

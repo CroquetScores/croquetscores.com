@@ -17,7 +17,7 @@ use crate::command::{Command, Stamp};
 use crate::command_handler::CommandHandler;
 use crate::command_validator::CommandValidator;
 use crate::event_store::EventStore;
-use crate::failure::Failure;
+use crate::failure::{Failure, as_refusal};
 use crate::operations::competitions::competition_operations::keep_losers_knockouts_in_step;
 use crate::operations::tournaments::add_knockout::name_of;
 use crate::operations::tournaments::tournament_operations::{asked_by, broken_as, tournament_for};
@@ -46,19 +46,19 @@ impl AddLosersKnockout {
     ///
     /// `Command.RequestedAtMissing`, as every command is.
     pub fn new(
-        account: &str,
-        tournament: &str,
-        name: &str,
-        from: &str,
+        account: impl Into<String>,
+        tournament: impl Into<String>,
+        name: impl Into<String>,
+        from: impl Into<String>,
         round: f64,
         requested_at: Option<ReadOnlyDate>,
     ) -> Result<Self, Refused> {
         Ok(Self {
             stamp: Stamp::new(requested_at, None)?,
-            account: account.to_owned(),
-            tournament: tournament.to_owned(),
-            name: name.to_owned(),
-            from: from.to_owned(),
+            account: account.into(),
+            tournament: tournament.into(),
+            name: name.into(),
+            from: from.into(),
             round,
         })
     }
@@ -139,19 +139,19 @@ impl<E: EventStore<Event = Event>> CommandHandler for AddLosersKnockoutHandler<E
         .await?;
         let at = command.stamp().requested_at();
         let id = CompetitionId::mint();
-        let from = from_of(&command.from)?;
+        let from = from_of(&command.from).map_err(as_refusal)?;
         // Played and counted as the knockout it takes losers from, so no rules are said of it.
         tournament
             .add_losers_knockout(
                 &id,
-                &name_of(&command.name)?,
+                &name_of(&command.name).map_err(as_refusal)?,
                 &from,
                 command.round,
                 None,
                 &by,
                 at,
             )
-            .map_err(|failure| failure.code())?;
+            .map_err(as_refusal)?;
         self.tournaments.save(&mut tournament).await?;
         keep_losers_knockouts_in_step(
             &self.competitions,

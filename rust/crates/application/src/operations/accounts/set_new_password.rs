@@ -24,7 +24,7 @@ use crate::command::{Command, Stamp};
 use crate::command_handler::CommandHandler;
 use crate::command_validator::CommandValidator;
 use crate::event_store::EventStore;
-use crate::failure::Failure;
+use crate::failure::{Failure, as_refusal};
 use crate::handled_requests::HandledRequests;
 use crate::links::{LinkPurpose, Links};
 use crate::operations::accounts::set_new_password_links::{
@@ -55,9 +55,9 @@ impl SetNewPassword {
     /// registration without one is refused; and `Command.RequestedAtMissing` as every command is.
     pub fn new(
         request_id: &str,
-        link: &str,
+        link: impl Into<String>,
         password: &str,
-        password_confirmation: &str,
+        password_confirmation: impl Into<String>,
         requested_at: Option<ReadOnlyDate>,
     ) -> Result<Self, Refused> {
         let stamp = Stamp::new(requested_at, None)?;
@@ -70,9 +70,9 @@ impl SetNewPassword {
         Ok(Self {
             stamp,
             request_id: request_id.to_owned(),
-            link: link.to_owned(),
+            link: link.into(),
             password: password.to_owned(),
-            password_confirmation: password_confirmation.to_owned(),
+            password_confirmation: password_confirmation.into(),
         })
     }
 
@@ -288,9 +288,7 @@ impl<E: EventStore<Event = Event>> SetNewPasswordHandler<E> {
             return Err(no_longer_works("has already set a password"));
         }
 
-        account
-            .set_new_password(hash, at)
-            .map_err(|failure| failure.code())?;
+        account.set_new_password(hash, at).map_err(as_refusal)?;
         self.accounts.save(&mut account).await?;
         Ok(account.id().clone())
     }
@@ -332,8 +330,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for SetNewPasswordHandler<E> {
         // Hashed before the transaction is begun, for the reason the asking is: a hash takes as long
         // as it is made to, and a transaction open across it holds a connection doing nothing. Made
         // from what the validator has already found sound, so it does not refuse here.
-        let password =
-            Password::from(&command.password).map_err(|broken| broken.code().as_str())?;
+        let password = Password::from(&command.password).map_err(as_refusal)?;
         let hash = self.passwords.hash(password.reveal()).await?;
 
         let mut answer = None;

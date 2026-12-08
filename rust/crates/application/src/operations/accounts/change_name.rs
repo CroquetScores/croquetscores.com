@@ -39,14 +39,14 @@ impl ChangeName {
     ///
     /// `Command.RequestedAtMissing`, as every command is.
     pub fn new(
-        account: &str,
-        name: &str,
+        account: impl Into<String>,
+        name: impl Into<String>,
         requested_at: Option<ReadOnlyDate>,
     ) -> Result<Self, Refused> {
         Ok(Self {
             stamp: Stamp::new(requested_at, None)?,
-            account: account.to_owned(),
-            name: name.to_owned(),
+            account: account.into(),
+            name: name.into(),
         })
     }
 }

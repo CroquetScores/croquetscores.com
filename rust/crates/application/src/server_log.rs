@@ -55,7 +55,7 @@ impl Severity {
 }
 
 /// One line of the server's log, as it was kept.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct LogEntry {
     /// Which entry it is, in the order they were kept.
     pub id: String,

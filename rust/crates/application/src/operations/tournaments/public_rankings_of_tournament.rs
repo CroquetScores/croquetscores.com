@@ -11,9 +11,8 @@ use croquetscores_domain::tournaments::value_objects::tie_break::TieBreak;
 use croquetscores_domain::tournaments::value_objects::time_zones::{
     day_in_time_zone, time_zone_of,
 };
-use croquetscores_domain::validation::Code;
 
-use crate::failure::Failure;
+use crate::failure::{Failure, as_refusal};
 use crate::operations::tournaments::competition_games::{CompetitionGames, GameKept};
 use crate::operations::tournaments::knockout_play_of_kept::matches_of_kept;
 use crate::operations::tournaments::standings_of_block::stand_block;
@@ -211,7 +210,7 @@ impl QueryHandler for PublicRankingsOfTournamentHandler {
             .iter()
             .filter(|competition| competition.world_rankings)
             .collect();
-        let sport = Sport::from(&page.sport).map_err(|failure| failure.code().as_str())?;
+        let sport = Sport::from(&page.sport).map_err(as_refusal)?;
         if !sport.counts_towards_world_rankings() {
             return Ok(answered(Rankings::NotAvailable(WhyNoRankings::Sport)));
         }
@@ -328,7 +327,7 @@ impl QueryHandler for PublicRankingsOfTournamentHandler {
                         &kept.entries,
                         &kept.games,
                         best_of,
-                        TieBreak::from(tie_break).map_err(|failure| failure.code().as_str())?,
+                        TieBreak::from(tie_break).map_err(as_refusal)?,
                     )?),
                     _ => None,
                 };

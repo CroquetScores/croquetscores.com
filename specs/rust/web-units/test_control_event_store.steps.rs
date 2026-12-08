@@ -71,7 +71,7 @@ impl EventStore for MemoryEvents {
         Ok(())
     }
 
-    async fn get_events(&self, stream: &str) -> Result<Vec<String>, Failure> {
+    async fn events(&self, stream: &str) -> Result<Vec<String>, Failure> {
         Ok(self
             .kept
             .lock()
@@ -122,7 +122,7 @@ async fn served(
             Err(_) => StatusCode::INTERNAL_SERVER_ERROR.into_response(),
         };
     }
-    match store.get_events(STREAM).await {
+    match store.events(STREAM).await {
         Ok(events) => {
             *read_back.lock().expect("what was read back") = Some(events);
             StatusCode::OK.into_response()

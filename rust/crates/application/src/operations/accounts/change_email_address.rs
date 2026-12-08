@@ -20,7 +20,7 @@ use crate::command_handler::CommandHandler;
 use crate::email_address_hasher::EmailAddressHasher;
 use crate::email_queue::{EmailQueue, EmailToQueue};
 use crate::event_store::EventStore;
-use crate::failure::Failure;
+use crate::failure::{Failure, as_refusal};
 use crate::links::Links;
 use crate::operations::accounts::moving_links::{MovingLinkJudged, worth_of_moving_link};
 
@@ -54,18 +54,18 @@ impl ChangeEmailAddress {
     ///
     /// `Command.RequestedAtMissing`, as every command is.
     pub fn new(
-        link: &str,
-        reader: &str,
-        language: &str,
-        website: &str,
+        link: impl Into<String>,
+        reader: impl Into<String>,
+        language: impl Into<String>,
+        website: impl Into<String>,
         requested_at: Option<ReadOnlyDate>,
     ) -> Result<Self, Refused> {
         Ok(Self {
             stamp: Stamp::new(requested_at, None)?,
-            link: link.to_owned(),
-            reader: reader.to_owned(),
-            language: language.to_owned(),
-            website: website.to_owned(),
+            link: link.into(),
+            reader: reader.into(),
+            language: language.into(),
+            website: website.into(),
         })
     }
 }
@@ -160,7 +160,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for ChangeEmailAddressHandler<
         let from = account.email_address().as_str().to_owned();
         account
             .change_email_address(&address, &self.addresses.hash(&address), at)
-            .map_err(|failure| failure.code())?;
+            .map_err(as_refusal)?;
         if let Err(failure) = self.accounts.save(&mut account).await {
             let taken = failure
                 .downcast_ref::<Refused>()

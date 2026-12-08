@@ -17,7 +17,7 @@ use crate::command::{Command, Stamp};
 use crate::command_handler::CommandHandler;
 use crate::command_validator::CommandValidator;
 use crate::event_store::EventStore;
-use crate::failure::Failure;
+use crate::failure::{Failure, as_refusal};
 use crate::operations::tournaments::move_team::direction_of;
 use crate::operations::tournaments::tournament_operations::{asked_by, tournament_for};
 
@@ -43,18 +43,18 @@ impl MoveCompetition {
     ///
     /// `Command.RequestedAtMissing`, as every command is.
     pub fn new(
-        account: &str,
-        tournament: &str,
-        competition: &str,
-        direction: &str,
+        account: impl Into<String>,
+        tournament: impl Into<String>,
+        competition: impl Into<String>,
+        direction: impl Into<String>,
         requested_at: Option<ReadOnlyDate>,
     ) -> Result<Self, Refused> {
         Ok(Self {
             stamp: Stamp::new(requested_at, None)?,
-            account: account.to_owned(),
-            tournament: tournament.to_owned(),
-            competition: competition.to_owned(),
-            direction: direction.to_owned(),
+            account: account.into(),
+            tournament: tournament.into(),
+            competition: competition.into(),
+            direction: direction.into(),
         })
     }
 }
@@ -139,7 +139,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for MoveCompetitionHandler<E> 
         })?;
         tournament
             .move_competition(&id, direction, &by, command.stamp().requested_at())
-            .map_err(|failure| failure.code())?;
+            .map_err(as_refusal)?;
         self.tournaments.save(&mut tournament).await?;
         Ok(())
     }

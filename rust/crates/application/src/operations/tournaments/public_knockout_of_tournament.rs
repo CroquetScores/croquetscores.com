@@ -8,9 +8,8 @@ use async_trait::async_trait;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::tournaments::competition::Side;
 use croquetscores_domain::tournaments::value_objects::sport::Sport;
-use croquetscores_domain::validation::Code;
 
-use crate::failure::Failure;
+use crate::failure::{Failure, as_refusal};
 use crate::operations::tournaments::competition_games::CompetitionGames;
 use crate::operations::tournaments::knockout_play_of_kept::{matches_of_kept, players_of_kept};
 use crate::operations::tournaments::manager_note_operations::TournamentManagerNotes;
@@ -220,7 +219,7 @@ impl QueryHandler for PublicKnockoutOfTournamentHandler {
         .await?;
         let kept = self.games.games_kept(&knockout.id).await?;
         let usual = Sport::from(&tournament.sport)
-            .map_err(|failure| failure.code().as_str())?
+            .map_err(as_refusal)?
             .usual_maximum_hoops();
         // Each player of the knockout as its pages show them, by the id its games name them by. A
         // bye is nobody to show, and is not among the entries.

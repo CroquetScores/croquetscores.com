@@ -17,7 +17,7 @@ use crate::command::{Command, Stamp};
 use crate::command_handler::CommandHandler;
 use crate::command_validator::CommandValidator;
 use crate::event_store::EventStore;
-use crate::failure::Failure;
+use crate::failure::{Failure, as_refusal};
 use crate::games::Games;
 use crate::operations::tournaments::add_knockout::{draw_of, name_of};
 use crate::operations::tournaments::tournament_operations::{asked_by, broken_as, tournament_for};
@@ -51,10 +51,10 @@ impl UpdateKnockout {
     /// `Command.RequestedAtMissing`, as every command is.
     #[allow(clippy::too_many_arguments)]
     pub fn new(
-        account: &str,
-        tournament: &str,
-        competition: &str,
-        name: &str,
+        account: impl Into<String>,
+        tournament: impl Into<String>,
+        competition: impl Into<String>,
+        name: impl Into<String>,
         places: f64,
         rounds: Vec<f64>,
         rules: Option<CompetitionRulesSaid>,
@@ -62,10 +62,10 @@ impl UpdateKnockout {
     ) -> Result<Self, Refused> {
         Ok(Self {
             stamp: Stamp::new(requested_at, None)?,
-            account: account.to_owned(),
-            tournament: tournament.to_owned(),
-            competition: competition.to_owned(),
-            name: name.to_owned(),
+            account: account.into(),
+            tournament: tournament.into(),
+            competition: competition.into(),
+            name: name.into(),
             places,
             rounds,
             rules,
@@ -156,8 +156,8 @@ impl<E: EventStore<Event = Event>> CommandHandler for UpdateKnockoutHandler<E> {
                 "The competition asked about is not a competition's id.",
             )
         })?;
-        let name = name_of(&command.name)?;
-        let draw = draw_of(command.places, &command.rounds)?;
+        let name = name_of(&command.name).map_err(as_refusal)?;
+        let draw = draw_of(command.places, &command.rounds).map_err(as_refusal)?;
         // Only a change to whether it is Advantage turns on whether it has any game kept, and only
         // an update that says its rules can make one, so an update that says none does not read
         // them for it.
@@ -185,7 +185,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for UpdateKnockoutHandler<E> {
                 &by,
                 command.stamp().requested_at(),
             )
-            .map_err(|failure| failure.code())?;
+            .map_err(as_refusal)?;
         self.tournaments.save(&mut tournament).await?;
         Ok(())
     }

@@ -55,7 +55,7 @@ impl Accounts {
             &address,
             &password,
             "en",
-            &self.website(),
+            self.website(),
             Some(self.moment()),
         )
         .expect("an asking");
@@ -77,7 +77,7 @@ impl Accounts {
             .clone()
             .expect("The scenario has hold of no link.");
         let command =
-            ChangeEmailAddress::new(&link, reader, "en", &self.website(), Some(self.moment()))
+            ChangeEmailAddress::new(&link, reader, "en", self.website(), Some(self.moment()))
                 .expect("a move");
         let outcome = self.mediator().send(command).await;
         self.signed_in(outcome.map_err(|failure| code_of(&failure).into()));

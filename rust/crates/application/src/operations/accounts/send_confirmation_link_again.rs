@@ -57,9 +57,9 @@ impl SendConfirmationLinkAgain {
     /// registration without one is refused; and `Command.RequestedAtMissing` as every command is.
     pub fn new(
         request_id: &str,
-        account: &str,
-        language: &str,
-        website: &str,
+        account: impl Into<String>,
+        language: impl Into<String>,
+        website: impl Into<String>,
         requested_at: Option<ReadOnlyDate>,
     ) -> Result<Self, Refused> {
         let stamp = Stamp::new(requested_at, None)?;
@@ -72,9 +72,9 @@ impl SendConfirmationLinkAgain {
         Ok(Self {
             stamp,
             request_id: request_id.to_owned(),
-            account: account.to_owned(),
-            language: language.to_owned(),
-            website: website.to_owned(),
+            account: account.into(),
+            language: language.into(),
+            website: website.into(),
         })
     }
 

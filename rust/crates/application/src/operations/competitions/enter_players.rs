@@ -23,7 +23,7 @@ use crate::command::{Command, Stamp};
 use crate::command_handler::CommandHandler;
 use crate::command_validator::CommandValidator;
 use crate::event_store::EventStore;
-use crate::failure::Failure;
+use crate::failure::{Failure, as_refusal};
 use crate::operations::competitions::competition_operations::{
     CompetitionAskedAbout, competition_managed_by, enter_tournament_player,
 };
@@ -74,18 +74,18 @@ impl EnterPlayers {
     ///
     /// `Command.RequestedAtMissing`, as every command is.
     pub fn new(
-        account: &str,
-        tournament: &str,
-        competition: &str,
+        account: impl Into<String>,
+        tournament: impl Into<String>,
+        competition: impl Into<String>,
         players: Vec<String>,
         enter_what_can: bool,
         requested_at: Option<ReadOnlyDate>,
     ) -> Result<Self, Refused> {
         Ok(Self {
             stamp: Stamp::new(requested_at, None)?,
-            account: account.to_owned(),
-            tournament: tournament.to_owned(),
-            competition: competition.to_owned(),
+            account: account.into(),
+            tournament: tournament.into(),
+            competition: competition.into(),
             players,
             enter_what_can,
         })
@@ -183,14 +183,14 @@ impl<E: EventStore<Event = Event>> CommandHandler for EnterPlayersHandler<E> {
         // player instead, as the TypeScript does, a list of players the tournament does not have
         // would be refused player by player, as if putting the list right would let it in.
         if matches!(managed.told, CompetitionType::Knockout { losers: true, .. }) {
-            return Err(CompetitionError::PlayersSetAutomatically.code().into());
+            return Err(as_refusal(CompetitionError::PlayersSetAutomatically).into());
         }
         let at = command.stamp().requested_at();
         let mut entered = Vec::new();
         let mut refused = Vec::new();
         for (place, written) in command.players.iter().enumerate() {
             let outcome = TournamentPlayerId::read(written)
-                .map_err(|failure| failure.code())
+                .map_err(as_refusal)
                 .and_then(|player| {
                     let id = CompetitionPlayerId::mint();
                     enter_tournament_player(
@@ -206,8 +206,8 @@ impl<E: EventStore<Event = Event>> CommandHandler for EnterPlayersHandler<E> {
                 });
             match outcome {
                 Ok(id) => entered.push(id),
-                Err(code) => refused.push(BrokenRule {
-                    code,
+                Err(refusal) => refused.push(BrokenRule {
+                    code: refusal.code(),
                     fields: vec![Cow::Owned(format!("players.{place}"))],
                 }),
             }

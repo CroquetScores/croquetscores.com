@@ -29,7 +29,7 @@ use crate::email_address_hasher::EmailAddressHasher;
 use crate::email_queue::{EmailQueue, EmailToQueue};
 use crate::emails_written::{EmailsWritten, WrittenTo};
 use crate::event_store::EventStore;
-use crate::failure::Failure;
+use crate::failure::{Failure, as_refusal};
 use crate::handled_requests::HandledRequests;
 use crate::links::{LinkPurpose, Links};
 use crate::moments::{AN_HOUR, shifted_by};
@@ -63,9 +63,9 @@ impl RegisterAccount {
     /// `Command.RequestedAtMissing` as every command is.
     pub fn new(
         request_id: &str,
-        email_address: &str,
-        language: &str,
-        website: &str,
+        email_address: impl Into<String>,
+        language: impl Into<String>,
+        website: impl Into<String>,
         requested_at: Option<ReadOnlyDate>,
     ) -> Result<Self, Refused> {
         let stamp = Stamp::new(requested_at, None)?;
@@ -78,9 +78,9 @@ impl RegisterAccount {
         Ok(Self {
             stamp,
             request_id: request_id.to_owned(),
-            email_address: email_address.to_owned(),
-            language: language.to_owned(),
-            website: website.to_owned(),
+            email_address: email_address.into(),
+            language: language.into(),
+            website: website.into(),
         })
     }
 
@@ -287,8 +287,7 @@ impl<E: EventStore<Event = croquetscores_domain::events::Event>> CommandHandler
             return Ok(());
         }
         // Valid by now: the validation behaviour refused anything else before it got here.
-        let address =
-            EmailAddress::from(&command.email_address).map_err(|broken| broken.code().as_str())?;
+        let address = EmailAddress::from(&command.email_address).map_err(as_refusal)?;
         let id = AccountId::mint();
         let holder = self.by_address.reserve(&address, &id).await?;
         if holder == id {

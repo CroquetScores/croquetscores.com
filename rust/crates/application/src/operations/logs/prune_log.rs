@@ -34,10 +34,13 @@ impl PruneLog {
     /// # Errors
     ///
     /// `Command.RequestedAtMissing`, as every command is.
-    pub fn new(account: &str, requested_at: Option<ReadOnlyDate>) -> Result<Self, Refused> {
+    pub fn new(
+        account: impl Into<String>,
+        requested_at: Option<ReadOnlyDate>,
+    ) -> Result<Self, Refused> {
         Ok(Self {
             stamp: Stamp::new(requested_at, None)?,
-            account: account.to_owned(),
+            account: account.into(),
         })
     }
 }

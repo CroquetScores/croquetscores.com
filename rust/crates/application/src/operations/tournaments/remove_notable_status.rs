@@ -16,7 +16,7 @@ use crate::command::{Command, Stamp};
 use crate::command_handler::CommandHandler;
 use crate::email_queue::{EmailQueue, EmailToQueue};
 use crate::event_store::EventStore;
-use crate::failure::Failure;
+use crate::failure::{Failure, as_refusal};
 use crate::operations::accounts::role_operations::administrator_asking;
 use crate::operations::tournaments::tournament_operations::{
     TournamentAddresses, asked_by, taken_for, tournament_for,
@@ -41,14 +41,14 @@ impl RemoveNotableStatus {
     ///
     /// `Command.RequestedAtMissing`, as every command is.
     pub fn new(
-        account: &str,
-        tournament: &str,
+        account: impl Into<String>,
+        tournament: impl Into<String>,
         requested_at: Option<ReadOnlyDate>,
     ) -> Result<Self, Refused> {
         Ok(Self {
             stamp: Stamp::new(requested_at, None)?,
-            account: account.to_owned(),
-            tournament: tournament.to_owned(),
+            account: account.into(),
+            tournament: tournament.into(),
         })
     }
 }
@@ -146,7 +146,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for RemoveNotableStatusHandler
                 &by,
                 at,
             )
-            .map_err(|failure| failure.code())?;
+            .map_err(as_refusal)?;
         self.tournaments.save(&mut tournament).await?;
         // The status is taken away on a try website all the same, so that the tournament is the
         // same on every website, but its managers are not written to: nobody there was told it was

@@ -3,6 +3,7 @@
 //! does (`refresh_world_ranking_player_names.feature`). Written once, so that the two cannot come
 //! to keep the players by different rules.
 
+use std::collections::BTreeMap;
 use std::sync::Arc;
 
 use croquetscores_domain::read_only_date::ReadOnlyDate;
@@ -230,7 +231,7 @@ async fn refused_list(
         reply_to: None,
         language: "en".to_owned(),
         website: asked.website.to_owned(),
-        fill: [("names".to_owned(), fill)].into_iter().collect(),
+        fill: BTreeMap::from([("names".to_owned(), fill)]),
         link_works_until: None,
         queued_at: at,
     };

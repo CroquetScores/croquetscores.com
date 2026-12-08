@@ -15,14 +15,13 @@ use croquetscores_domain::accounts::value_objects::person_name::PersonName;
 use croquetscores_domain::events::Event;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::refused::Refused;
-use croquetscores_domain::validation::Code;
 
 use crate::aggregate_repository::AggregateRepository;
 use crate::command::{Command, Stamp};
 use crate::command_handler::CommandHandler;
 use crate::email_address_hasher::EmailAddressHasher;
 use crate::event_store::EventStore;
-use crate::failure::Failure;
+use crate::failure::{Failure, as_refusal};
 use crate::operations::accounts::accounts_by_address::{HoldsAccount, ReservesAddress};
 
 /// Signing in as the reader Google knows as `subject`.
@@ -46,18 +45,18 @@ impl SignInWithGoogle {
     ///
     /// `Command.RequestedAtMissing`, as every command is.
     pub fn new(
-        subject: &str,
-        email_address: &str,
+        subject: impl Into<String>,
+        email_address: impl Into<String>,
         email_address_verified: bool,
-        name: Option<&str>,
+        name: Option<impl Into<String>>,
         requested_at: Option<ReadOnlyDate>,
     ) -> Result<Self, Refused> {
         Ok(Self {
             stamp: Stamp::new(requested_at, None)?,
-            subject: subject.to_owned(),
-            email_address: email_address.to_owned(),
+            subject: subject.into(),
+            email_address: email_address.into(),
             email_address_verified,
-            name: name.map(str::to_owned),
+            name: name.map(Into::into),
         })
     }
 }
@@ -111,7 +110,7 @@ fn refused(code: &'static str, message: &str) -> Failure {
 }
 
 fn account_refused(failure: AccountError) -> Failure {
-    failure.code().into()
+    as_refusal(failure).into()
 }
 
 impl<E: EventStore<Event = Event>> SignInWithGoogleHandler<E> {
@@ -167,7 +166,7 @@ impl<E: EventStore<Event = Event>> SignInWithGoogleHandler<E> {
                 "Google gave no name, and the account needs one.",
             ));
         }
-        PersonName::from(given).map_err(|broken| broken.code().as_str().into())
+        PersonName::from(given).map_err(|broken| as_refusal(broken).into())
     }
 }
 
@@ -207,8 +206,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for SignInWithGoogleHandler<E>
             return Ok(signed_in);
         }
 
-        let address =
-            EmailAddress::from(&command.email_address).map_err(|broken| broken.code().as_str())?;
+        let address = EmailAddress::from(&command.email_address).map_err(as_refusal)?;
         let id = AccountId::mint();
         let holder = self.by_address.reserve(&address, &id).await?;
         let mut account = if holder == id {

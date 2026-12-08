@@ -8,9 +8,8 @@ use async_trait::async_trait;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::tournaments::value_objects::sport::Sport;
 use croquetscores_domain::tournaments::value_objects::tie_break::TieBreak;
-use croquetscores_domain::validation::Code;
 
-use crate::failure::Failure;
+use crate::failure::{Failure, as_refusal};
 use crate::operations::tournaments::competition_games::CompetitionGames;
 use crate::operations::tournaments::manager_note_operations::TournamentManagerNotes;
 use crate::operations::tournaments::placings_of_block::{Placing, TellsApartBy, tells_apart_by_of};
@@ -200,12 +199,12 @@ impl QueryHandler for PublicBlockOfTournamentHandler {
         .await?;
         let kept = self.games.games_kept(&block.id).await?;
         let usual = Sport::from(&tournament.sport)
-            .map_err(|failure| failure.code().as_str())?
+            .map_err(as_refusal)?
             .usual_maximum_hoops();
         let best_of = block.best_of.unwrap_or(1);
         // A block whose rules are not kept yet is played as an ordinary one.
         let tie_break = match &block.tie_break {
-            Some(code) => TieBreak::from(code).map_err(|failure| failure.code().as_str())?,
+            Some(code) => TieBreak::from(code).map_err(as_refusal)?,
             None => TieBreak::UNLESS_TOLD,
         };
         // Standings are worked out by what each match is the best of and by the tie break, so a

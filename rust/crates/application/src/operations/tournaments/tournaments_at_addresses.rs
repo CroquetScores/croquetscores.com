@@ -4,9 +4,9 @@ use std::collections::HashSet;
 use std::sync::Arc;
 
 use async_trait::async_trait;
-use croquetscores_domain::tournaments::value_objects::website::{Website, WebsiteError};
+use croquetscores_domain::tournaments::value_objects::website::Website;
 
-use crate::failure::Failure;
+use crate::failure::{Failure, as_refusal};
 use crate::operations::tournaments::tournaments_of_website::{
     TournamentOfWebsite, TournamentsByWebsite,
 };
@@ -50,7 +50,7 @@ impl QueryHandler for TournamentsAtAddressesHandler {
         &self,
         query: &TournamentsAtAddresses,
     ) -> Result<Vec<TournamentOfWebsite>, Failure> {
-        let website = Website::from(&query.website).map_err(WebsiteError::code)?;
+        let website = Website::from(&query.website).map_err(as_refusal)?;
         // Each once, in the order first given, so that an address asked about twice does not put
         // its tournament in the list twice.
         let mut seen = HashSet::new();

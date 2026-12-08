@@ -19,7 +19,7 @@ use crate::command::{Command, Stamp};
 use crate::command_handler::CommandHandler;
 use crate::email_queue::{EmailQueue, EmailToQueue};
 use crate::event_store::EventStore;
-use crate::failure::Failure;
+use crate::failure::{Failure, as_refusal};
 use crate::operations::accounts::role_operations::administrator_asking;
 use crate::operations::tournaments::tournament_operations::{asked_by, tournament_for};
 
@@ -45,17 +45,17 @@ impl DeleteTournament {
     ///
     /// `Command.RequestedAtMissing`, as every command is.
     pub fn new(
-        account: &str,
-        tournament: &str,
-        message: &str,
+        account: impl Into<String>,
+        tournament: impl Into<String>,
+        message: impl Into<String>,
         archive: bool,
         requested_at: Option<ReadOnlyDate>,
     ) -> Result<Self, Refused> {
         Ok(Self {
             stamp: Stamp::new(requested_at, None)?,
-            account: account.to_owned(),
-            tournament: tournament.to_owned(),
-            message: message.to_owned(),
+            account: account.into(),
+            tournament: tournament.into(),
+            message: message.into(),
             archive,
         })
     }
@@ -126,9 +126,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for DeleteTournamentHandler<E>
             // Asked as the account is known to the tournament, which is as an administrator, who
             // may archive any tournament.
             let by = asked_by(&self.accounts, &command.account).await?;
-            tournament
-                .archive(&by, at)
-                .map_err(|failure| failure.code())?;
+            tournament.archive(&by, at).map_err(as_refusal)?;
             self.tournaments.save(&mut tournament).await?;
         }
         for manager in tournament.managers() {

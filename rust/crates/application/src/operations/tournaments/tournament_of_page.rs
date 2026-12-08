@@ -5,9 +5,8 @@ use croquetscores_domain::refused::Refused;
 use croquetscores_domain::tournaments::tournament::TournamentId;
 use croquetscores_domain::tournaments::value_objects::tournament_format::TournamentFormat;
 use croquetscores_domain::tournaments::value_objects::website::Website;
-use croquetscores_domain::validation::Code;
 
-use crate::failure::Failure;
+use crate::failure::{Failure, as_refusal};
 use crate::operations::tournaments::manager_note_operations::TournamentManagerNotes;
 use crate::operations::tournaments::tournament_for_readers::{
     CommentaryChanged, CompetitionOfTournament, ManagerNoteChanged, TournamentCommentaries,
@@ -46,7 +45,7 @@ pub async fn tournament_of_page(
     // The website asked from is read only once a tournament is found, as the TypeScript site reads
     // it, so that an address no tournament has is refused as that whatever website asked.
     let tournament = found.ok_or_else(refused)?;
-    let asked = Website::from(website).map_err(|failure| failure.code())?;
+    let asked = Website::from(website).map_err(as_refusal)?;
     if Website::from(&tournament.website).ok() != Some(asked) || tournament.archived {
         return Err(refused());
     }
@@ -111,7 +110,7 @@ pub fn format_of_page(tournament: &TournamentOfPage) -> Result<TournamentFormat,
             tournament.id
         )
     })?;
-    Ok(TournamentFormat::from(format).map_err(|failure| failure.code().as_str())?)
+    Ok(TournamentFormat::from(format).map_err(as_refusal)?)
 }
 
 /// Where a player's page is found. A player with no slug is an archived one kept before it was
@@ -156,7 +155,7 @@ pub async fn heading_of(
     notes: &dyn TournamentManagerNotes,
     commentaries: &dyn TournamentCommentaries,
 ) -> Result<TournamentHeading, Failure> {
-    let id = TournamentId::read(&tournament.id).map_err(|failure| failure.code())?;
+    let id = TournamentId::read(&tournament.id).map_err(as_refusal)?;
     Ok(TournamentHeading {
         name: tournament.name.clone(),
         address: tournament.address.clone(),

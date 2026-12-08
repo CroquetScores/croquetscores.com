@@ -4,9 +4,9 @@ use std::sync::Arc;
 
 use async_trait::async_trait;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
-use croquetscores_domain::tournaments::value_objects::website::{Website, WebsiteError};
+use croquetscores_domain::tournaments::value_objects::website::Website;
 
-use crate::failure::Failure;
+use crate::failure::{Failure, as_refusal};
 use crate::operations::tournaments::tournaments_of_website::{
     FilterChosen, TournamentOfWebsite, TournamentsByWebsite, filter_for,
 };
@@ -53,10 +53,10 @@ impl QueryHandler for RecentResultsHandler {
     type Query = RecentResults;
 
     async fn handle(&self, query: &RecentResults) -> Result<Vec<TournamentOfWebsite>, Failure> {
-        let website = Website::from(&query.website).map_err(WebsiteError::code)?;
+        let website = Website::from(&query.website).map_err(as_refusal)?;
         let filter = filter_for(website, &query.chose, "RecentResults.NoSuchCountry")?;
-        let since = ReadOnlyDate::from_millis(query.at.to_millis() - SEVEN_DAYS)
-            .map_err(|failure| failure.code())?;
+        let since =
+            ReadOnlyDate::from_millis(query.at.to_millis() - SEVEN_DAYS).map_err(as_refusal)?;
         self.by_website.played_since(website, since, &filter).await
     }
 }

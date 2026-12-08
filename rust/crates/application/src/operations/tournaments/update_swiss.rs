@@ -17,7 +17,7 @@ use crate::command::{Command, Stamp};
 use crate::command_handler::CommandHandler;
 use crate::command_validator::CommandValidator;
 use crate::event_store::EventStore;
-use crate::failure::Failure;
+use crate::failure::{Failure, as_refusal};
 use crate::games::Games;
 use crate::operations::tournaments::add_swiss::{SwissRequest, broken_by_swiss, swiss_values};
 use crate::operations::tournaments::tournament_operations::{asked_by, tournament_for};
@@ -43,17 +43,17 @@ impl UpdateSwiss {
     ///
     /// `Command.RequestedAtMissing`, as every command is.
     pub fn new(
-        account: &str,
-        tournament: &str,
-        competition: &str,
+        account: impl Into<String>,
+        tournament: impl Into<String>,
+        competition: impl Into<String>,
         swiss: SwissRequest,
         requested_at: Option<ReadOnlyDate>,
     ) -> Result<Self, Refused> {
         Ok(Self {
             stamp: Stamp::new(requested_at, None)?,
-            account: account.to_owned(),
-            tournament: tournament.to_owned(),
-            competition: competition.to_owned(),
+            account: account.into(),
+            tournament: tournament.into(),
+            competition: competition.into(),
             swiss,
         })
     }
@@ -135,7 +135,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for UpdateSwissHandler<E> {
             )
         })?;
         let swiss = &command.swiss;
-        let (name, best_of) = swiss_values(swiss)?;
+        let (name, best_of) = swiss_values(swiss).map_err(as_refusal)?;
         // Only a change to whether it is Advantage turns on its games, and only an update that
         // says its rules can make one, so an update that says none does not read them.
         let has_games = match swiss.rules {
@@ -152,7 +152,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for UpdateSwissHandler<E> {
                 &by,
                 command.stamp().requested_at(),
             )
-            .map_err(|failure| failure.code())?;
+            .map_err(as_refusal)?;
         self.tournaments.save(&mut tournament).await?;
         Ok(())
     }

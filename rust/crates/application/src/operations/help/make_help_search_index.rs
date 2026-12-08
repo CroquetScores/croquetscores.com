@@ -1,5 +1,5 @@
 //! Making the index of the help from the built help, if the help has changed since it was last made
-//! (postgres_help_search_index.feature).
+//! (`postgres_help_search_index.feature`).
 //!
 //! What is kept is not touched when the help cannot be read: an index of the last help that could be
 //! is a better answer to a reader than an empty one.

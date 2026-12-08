@@ -1,4 +1,4 @@
-//! The pages of the help that answer a question (search_help.feature).
+//! The pages of the help that answer a question (`search_help.feature`).
 
 use std::sync::Arc;
 

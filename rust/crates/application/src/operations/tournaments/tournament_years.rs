@@ -7,10 +7,9 @@ use async_trait::async_trait;
 use croquetscores_domain::refused::Refused;
 use croquetscores_domain::tournaments::value_objects::sport::Sport;
 use croquetscores_domain::tournaments::value_objects::sports::sports_offered;
-use croquetscores_domain::tournaments::value_objects::website::{Website, WebsiteError};
-use croquetscores_domain::validation::Code;
+use croquetscores_domain::tournaments::value_objects::website::Website;
 
-use crate::failure::Failure;
+use crate::failure::{Failure, as_refusal};
 use crate::operations::tournaments::tournaments_of_website::TournamentsByWebsite;
 use crate::query::Query;
 use crate::query_handler::QueryHandler;
@@ -49,11 +48,11 @@ impl QueryHandler for TournamentYearsHandler {
     type Query = TournamentYears;
 
     async fn handle(&self, query: &TournamentYears) -> Result<Vec<i32>, Failure> {
-        let website = Website::from(&query.website).map_err(WebsiteError::code)?;
+        let website = Website::from(&query.website).map_err(as_refusal)?;
         let Some(written) = &query.sport else {
             return self.by_website.years_of(website, None).await;
         };
-        let sport = Sport::from(written).map_err(|broken| broken.code().as_str())?;
+        let sport = Sport::from(written).map_err(as_refusal)?;
         if !sports_offered(website.site()).contains(&sport) {
             return Err(Box::new(Refused::new(
                 "TournamentYears.SportNotOffered",

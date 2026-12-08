@@ -15,6 +15,8 @@ use crate::accounts::Accounts;
 async fn removes_the_status(world: &mut Accounts, address: String) {
     let account = world.account_id_for(&address);
     world
-        .ask_about_the_tournament(account.value(), RemoveNotableStatus::new)
+        .ask_about_the_tournament(account.value(), |account, tournament, at| {
+            RemoveNotableStatus::new(account, tournament, at)
+        })
         .await;
 }

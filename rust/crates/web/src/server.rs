@@ -176,10 +176,10 @@ impl<S: EventStore> EventStore for SiteEventStore<S> {
         }
     }
 
-    async fn get_events(&self, stream: &str) -> Result<Vec<Self::Event>, Failure> {
+    async fn events(&self, stream: &str) -> Result<Vec<Self::Event>, Failure> {
         match self {
-            Self::Itself(store) => store.get_events(stream).await,
-            Self::Refusable(store) => store.get_events(stream).await,
+            Self::Itself(store) => store.events(stream).await,
+            Self::Refusable(store) => store.events(stream).await,
         }
     }
 }
