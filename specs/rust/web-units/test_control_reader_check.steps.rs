@@ -22,7 +22,7 @@ mod scenario_database;
 use std::sync::Arc;
 
 use application::Built;
-use axum::body::Body;
+use axum::body::{Body, to_bytes};
 use axum::http::header::CONTENT_TYPE;
 use axum::http::{Method, Request};
 use croquetscores_application::breached_passwords::BreachedPasswords;
@@ -38,6 +38,9 @@ use croquetscores_web::test_control_reader_check::{
 use cucumber::{World, given, then, when};
 use serde_json::json;
 
+// More than any answer here could be.
+const BODY_LIMIT: usize = 1024 * 1024;
+
 #[derive(Debug, Default, World)]
 struct ReaderCheckSite {
     // What the site is told besides what every scenario's is.
@@ -47,6 +50,8 @@ struct ReaderCheckSite {
     token: Option<String>,
     stand_in: Option<Arc<StandInReaderCheck>>,
     judged: Option<Result<Judgement, Refused>>,
+    // The tokens the control told of.
+    tokens_told: Option<serde_json::Value>,
     asked: Option<Result<bool, Failure>>,
 }
 
@@ -69,12 +74,17 @@ impl ReaderCheckSite {
             .collect()
     }
 
-    // A call to the site's control, carrying its token, which is setting up and so has to be
-    // answered as done.
-    async fn control(&mut self, path: &str, body: Option<serde_json::Value>) {
+    // A call to the site's control, carrying its token, which has to be answered as done, and what
+    // it answered with.
+    async fn control(
+        &mut self,
+        method: Method,
+        path: &str,
+        body: Option<serde_json::Value>,
+    ) -> serde_json::Value {
         let token = self.token.clone().expect("The site was given no token.");
         let mut request = Request::builder()
-            .method(Method::POST)
+            .method(method)
             .uri(path)
             .header(TEST_CONTROL_HEADER, token);
         let body = match body {
@@ -91,6 +101,10 @@ impl ReaderCheckSite {
             .ask(request.body(body).expect("a request"))
             .await;
         assert!(answer.status().is_success(), "{answer:?}");
+        let body = to_bytes(answer.into_body(), BODY_LIMIT)
+            .await
+            .expect("the answer's body");
+        serde_json::from_slice(&body).unwrap_or(serde_json::Value::Null)
     }
 
     fn judged(&self) -> &Result<Judgement, Refused> {
@@ -142,12 +156,42 @@ async fn a_site_given_the_token(world: &mut ReaderCheckSite, token: String) {
 #[given(expr = "{string} is taken down through the control")]
 async fn is_taken_down_through_the_control(world: &mut ReaderCheckSite, name: String) {
     let body = json!({ "service": name, "down": true });
-    world.control("/__test/services", Some(body)).await;
+    world
+        .control(Method::POST, "/__test/services", Some(body))
+        .await;
+}
+
+#[given(expr = "reCAPTCHA is told to judge {string} through the control")]
+async fn recaptcha_is_told_to_judge_through_the_control(
+    world: &mut ReaderCheckSite,
+    judgement: String,
+) {
+    let body = json!({ "judgement": judgement });
+    world
+        .control(Method::POST, "/__test/recaptcha", Some(body))
+        .await;
+}
+
+#[when("the tokens reCAPTCHA has judged are asked for through the control")]
+async fn the_tokens_are_asked_for_through_the_control(world: &mut ReaderCheckSite) {
+    let told = world
+        .control(Method::GET, "/__test/recaptcha/tokens", None)
+        .await;
+    world.tokens_told = Some(told);
+}
+
+#[then(expr = "the first token told is {string}")]
+fn the_first_token_told_is(world: &mut ReaderCheckSite, token: String) {
+    let told = world
+        .tokens_told
+        .as_ref()
+        .expect("No tokens were asked for.");
+    assert_eq!(told["tokens"][0], json!(token), "{told}");
 }
 
 #[given("the site is told to forget what it kept")]
 async fn the_site_is_told_to_forget_what_it_kept(world: &mut ReaderCheckSite) {
-    world.control("/__test/reset", None).await;
+    world.control(Method::POST, "/__test/reset", None).await;
 }
 
 #[given("the stand-in")]
@@ -191,6 +235,7 @@ async fn a_form_carrying_no_token_is_judged(world: &mut ReaderCheckSite) {
     world.judged = Some(world.stand_in().judge(None).await);
 }
 
+#[given(expr = "the site judges a form carrying the token {string}")]
 #[when(expr = "the site judges a form carrying the token {string}")]
 async fn the_site_judges_a_form_carrying_the_token(world: &mut ReaderCheckSite, token: String) {
     world.judged = Some(world.site().reader_check.judge(Some(&token)).await);

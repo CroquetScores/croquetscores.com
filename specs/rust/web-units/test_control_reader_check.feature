@@ -85,6 +85,18 @@ Feature: A site with the test control never asks reCAPTCHA or Have I Been Pwned
       When the site asks whether the password "password" has been breached
       Then the asking is refused with "BreachedPasswords.Unreachable"
 
+    Scenario: reCAPTCHA told through the control judges for the site as it was told
+      Given a site given the token "open sesame"
+      And reCAPTCHA is told to judge "not a person" through the control
+      When the site judges a form carrying the token "a token"
+      Then the reader is judged not a person
+
+    Scenario: The control tells the tokens the site was asked to judge
+      Given a site given the token "open sesame"
+      And the site judges a form carrying the token "a token"
+      When the tokens reCAPTCHA has judged are asked for through the control
+      Then the first token told is "a token"
+
     Scenario: A site that forgets what it kept asks reCAPTCHA again
       Given a site given the token "open sesame"
       And "reCAPTCHA" is taken down through the control
