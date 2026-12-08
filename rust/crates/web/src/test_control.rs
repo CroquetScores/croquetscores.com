@@ -22,9 +22,10 @@
 //! account that asking stands on, bring an account over from the old site, give an account a role
 //! and take one away, link an account to a Google account, ask an account to forget itself, ask for
 //! a way back in to one, say whether a password is an account's, be told of emails written to an
-//! account, tell what email the site has queued, and tell the API it may not read the events, which
-//! is the control of the event store's to do (test_control_event_store.rs), laid beneath this one
-//! with it.
+//! account, tell what email the site has queued, tell the API it may not read the events, which is
+//! the control of the event store's to do (test_control_event_store.rs), laid beneath this one with
+//! it, and take down the services the site would otherwise ask, and bring them back
+//! (test_control_reader_check.rs).
 
 use std::collections::BTreeMap;
 use std::convert::Infallible;
@@ -39,7 +40,6 @@ use axum::http::{HeaderMap, StatusCode};
 use axum::middleware::{Next, from_fn};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
-use croquetscores_application::breached_passwords::BreachedPasswords;
 use croquetscores_application::failure::Failure;
 use croquetscores_application::mediator::Mediator;
 use croquetscores_application::operations::accounts::ask_to_forget_account::AskToForgetAccount;
@@ -64,6 +64,7 @@ use crate::requested_at::Clock;
 use crate::test_control_event_store::{
     ReadsRefusable, mark_requests_to_the_api, register_test_control_event_store,
 };
+use crate::test_control_reader_check::{self, StandInReaderCheck};
 
 /// The header a call to the test control carries its token in.
 pub const TEST_CONTROL_HEADER: &str = "x-test-control";
@@ -177,6 +178,9 @@ pub struct TestControl {
     // The store whose reads by the API can be refused, where the site has been given one
     // (server.rs).
     reads: Option<Arc<dyn ReadsRefusable>>,
+    // What the site judges readers and asks about passwords with in place of reCAPTCHA and Have I
+    // Been Pwned, where it has been given it (server.rs).
+    stand_in: Option<Arc<StandInReaderCheck>>,
 }
 
 // The token is left out, so that nothing that writes down the control writes it down.
@@ -199,7 +203,15 @@ impl TestControl {
             pool,
             accounts: None,
             reads: None,
+            stand_in: None,
         }
+    }
+
+    /// The control, able from now on to take down the services the site would otherwise ask, by
+    /// `stand_in`, which the site asks in their place, and to put it back as it was when the site
+    /// forgets what it kept (test_control_reader_check.rs).
+    pub fn stand_in_for_services_with(&mut self, stand_in: Arc<StandInReaderCheck>) {
+        self.stand_in = Some(stand_in);
     }
 
     /// The control, able from now on to tell the API it may not read the events, by `reads`, the
@@ -238,7 +250,7 @@ impl TestControl {
         let (failed_at, asked_at) = (self.clock.clone(), self.clock.clone());
         let (pool, written, counted) = (self.pool.clone(), self.pool.clone(), self.pool.clone());
         let asked = self.pool.clone();
-        let reads = self.reads.clone();
+        let (reads, stand_in) = (self.reads.clone(), self.stand_in.clone());
         let routes = Router::new()
             .route(
                 &format!("{PREFIX}/clock"),
@@ -248,7 +260,7 @@ impl TestControl {
             )
             .route(
                 &format!("{PREFIX}/reset"),
-                post(move || forget(pool.clone(), reset.clone(), reads.clone())),
+                post(move || forget(pool.clone(), reset.clone(), reads.clone(), stand_in.clone())),
             )
             .route(
                 &format!("{PREFIX}/signins/failed"),
@@ -331,6 +343,11 @@ impl TestControl {
             }
             None => routes,
         };
+        // Only where the site has been given the stand-in, for the same reason.
+        let routes = match &self.stand_in {
+            Some(stand_in) => routes.merge(test_control_reader_check::routes(stand_in)),
+            None => routes,
+        };
         routes
             .method_not_allowed_fallback(hand_on)
             .fallback(hand_on)
@@ -399,7 +416,7 @@ async fn put_the_clock_back(clock: SettableClock) -> Response {
 // What a call to the control says in its body: read only when it is sent as JSON, as the
 // TypeScript site reads it, and up to that site's limit. A body that is not JSON, or is too large,
 // says nothing.
-async fn body_of(request: Request) -> Option<Value> {
+pub(crate) async fn body_of(request: Request) -> Option<Value> {
     let json = request
         .headers()
         .get(CONTENT_TYPE)
@@ -413,7 +430,7 @@ async fn body_of(request: Request) -> Option<Value> {
 }
 
 // A call refused for what it asked, answered with the code alone, as the TypeScript site answers.
-fn refused(code: &str) -> Response {
+pub(crate) fn refused(code: &str) -> Response {
     (
         StatusCode::BAD_REQUEST,
         [(CONTENT_TYPE, "application/json; charset=utf-8")],
@@ -717,21 +734,6 @@ pub struct AccountAsKept {
     pub name: Option<String>,
     /// Whether its email address has been shown to be somebody's.
     pub confirmed: bool,
-}
-
-/// What a site with the test control asks whether a password has been breached: nothing is, as the
-/// TypeScript site's stand-in answers (`testControlReaderCheck.ts`), since a spec run that asked
-/// Have I Been Pwned would send a password across the internet and be answered by whatever the
-/// service knows that day. A scenario that takes the service down, or says a password was
-/// breached, comes with the rule that says it.
-#[derive(Debug, Default, Clone, Copy)]
-pub struct NothingBreached;
-
-#[async_trait]
-impl BreachedPasswords for NothingBreached {
-    async fn is_breached(&self, _password: &str) -> Result<bool, Failure> {
-        Ok(false)
-    }
 }
 
 // What an account is called, and the password it has, where the scenario has not said: the
@@ -1236,20 +1238,25 @@ async fn emails_queued(accounts: Arc<dyn AccountsToControl>, request: Request) -
         .into_response()
 }
 
-// Forgets what the site kept, then puts the clock back and lets the API read the events again, in
-// that order, as the TypeScript site does: a scenario begins by having the site forget what the
-// last one left, the time it set and what it refused included. What else the TypeScript site puts
-// back with them (its `onReset`) is what other parts of its control can change, which come to this
-// one with the rules that say them.
+// Forgets what the site kept, then puts the clock back, the stand-in for the services back as it
+// was made, and lets the API read the events again, in that order, as the TypeScript site does: a
+// scenario begins by having the site forget what the last one left, the time it set, the services
+// it took down and what it refused included. What else the TypeScript site puts back with them
+// (its `onReset`) is what other parts of its control can change, which come to this one with the
+// rules that say them.
 async fn forget(
     pool: PgPool,
     clock: SettableClock,
     reads: Option<Arc<dyn ReadsRefusable>>,
+    stand_in: Option<Arc<StandInReaderCheck>>,
 ) -> Response {
     if let Err(failure) = forget_everything(&pool).await {
         return Failed(failure).into_response();
     }
     clock.reset();
+    if let Some(stand_in) = stand_in {
+        stand_in.reset();
+    }
     if let Some(reads) = reads {
         reads.refuse(false);
     }

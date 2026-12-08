@@ -261,13 +261,23 @@ Feature: A site over a database the specs made can be controlled by a token
       When the emails queued for "someone@example.com" are asked for
       Then the site answers that there is no such page
 
-  # Rule 25 of the TypeScript feature comes here, in its order, and is not yet in
-  # Rust:
-  # - "A site with the control can have the services it asks taken down": a stand-in
-  #   for reCAPTCHA, which Rust has no seam for, the reCAPTCHA reader check being
-  #   called directly, and no page of which asks it yet. Its outline takes down Have
-  #   I Been Pwned as well, which the control's stand-in could be taken down for,
-  #   but the Rule is one outline over both, and comes whole.
+  Rule: A site with the control can have the services it asks taken down
+
+    Scenario Outline: A service can be taken down and brought back
+      Given a site given the token "open sesame"
+      When "<service>" is taken down
+      And "<service>" is brought back
+      Then the site answers that it is fine
+
+      Examples:
+        | service           |
+        | reCAPTCHA         |
+        | Have I Been Pwned |
+
+    Scenario: A service the site does not ask cannot be taken down
+      Given a site given the token "open sesame"
+      When "Google" is taken down
+      Then the site answers that the request was wrong
 
   Rule: A site with the control can be told the API may not read the events
 
@@ -285,8 +295,9 @@ Feature: A site over a database the specs made can be controlled by a token
 
   # Rule 27 of the TypeScript feature comes here, in its order, and is not yet in
   # Rust:
-  # - "A site with the control can be told how reCAPTCHA judges": a stand-in for
-  #   reCAPTCHA, which Rust has no seam for, as for Rule 25.
+  # - "A site with the control can be told how reCAPTCHA judges": the control's
+  #   routes that tell the stand-in how to judge and ask what it judged, which come
+  #   with the Rule.
 
   Rule: The clock can be set, and goes on from there
 
