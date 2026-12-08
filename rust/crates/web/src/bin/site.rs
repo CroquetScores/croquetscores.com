@@ -6,15 +6,16 @@
 //!
 //! The site is put together by the composition root (server.rs), and what it is served with is
 //! chosen here, as `server.ts` chooses it when it is started directly. Only what the features the
-//! Rust site passes need is served: the errors, the security headers, the site's files, which an
-//! error page names its stylesheet from, and the test control, which the specs set the site up
-//! through before every scenario. The rest of what `server.ts` serves comes with the feature that
-//! asks it, as the issue that converts them in order says (#1178), and is not stood in for here:
-//! the pages and their routes, the admin built into `dist/admin` and the help built into
-//! `dist/help` (staticFiles.feature and the help's features), the sessions, the switch for
-//! maintenance laid over the site (maintenance.feature), the limit on pages, the email queue and
-//! its sending, the copy of the log kept in the database, the test locale, and an email sent by a
-//! mail server, where the Rust site has only the writing of one to a file.
+//! Rust site passes need is served: the errors, the security headers, the refusal of changes
+//! asked for by another site, the site's files, which an error page names its stylesheet from,
+//! and the test control, which the specs set the site up through before every scenario. The rest
+//! of what `server.ts` serves comes with the feature that asks it, as the issue that converts
+//! them in order says (#1178), and is not stood in for here: the pages and their routes, the
+//! admin built into `dist/admin` and the help built into `dist/help` (staticFiles.feature and
+//! the help's features), the sessions, the switch for maintenance laid over the site
+//! (maintenance.feature), the limit on pages, the email queue and its sending, the copy of the
+//! log kept in the database, the test locale, and an email sent by a mail server, where the Rust
+//! site has only the writing of one to a file.
 //!
 //! Read from the environment alone, and not from a `.env` beside it as `server.ts` also reads:
 //! whoever starts this tells it its settings, as the specs of the website alone do, and as a

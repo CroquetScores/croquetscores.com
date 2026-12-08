@@ -16,12 +16,26 @@
 //! readers are on browsers of this decade, that is a risk worth carrying; it is written down
 //! here so it is carried knowingly.
 //!
-//! Only the judging is here. Reading a request's headers into a `Provenance` and answering a
-//! refused one, as `crossSite.ts` does for the TypeScript site, wait for the site itself to be
-//! put together, since they are written for whatever serves it.
+//! The judging is [`is_refused`], and [`refuse_cross_site`] lays it over the site as
+//! `crossSite.ts` hooks it into the TypeScript one, reading each request's headers into a
+//! [`Provenance`] and answering a refused one.
 
+use std::sync::Arc;
+
+use axum::Router;
+use axum::extract::Request;
+use axum::http::{HeaderMap, StatusCode};
+use axum::middleware::{Next, from_fn};
+use axum::response::IntoResponse;
 use croquetscores_domain::tournaments::value_objects::website::Website;
 use url::Url;
+
+use crate::errors::{Failed, WithStatus};
+use crate::site;
+use crate::trusted_proxy::Believed;
+
+/// What a refusal is named by, for a program to tell it from any other.
+pub const CROSS_SITE: &str = "Request.CrossSite";
 
 /// What a request says of where it came from, and where it was sent.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -91,4 +105,63 @@ pub fn is_refused(request: &Provenance) -> bool {
 
     // An origin that cannot be read is refused for the same reason.
     host_of(origin).is_none_or(|from| Website::spelled(&from) != Website::spelled(expected))
+}
+
+/// The router given, with every request it answers that [`is_refused`] refuses answered 403 with
+/// [`CROSS_SITE`] before it reaches a route. The host it is judged against is the one the
+/// request was placed by (site.rs), read from one of `trusted_proxies` where it was forwarded.
+///
+/// Laid as close to the routes as it can be, as `server.ts` hooks it in after every other part
+/// that reads the request and before any route: so that nothing that changes something can be
+/// reached from another site by forgetting to ask, and so that a refusal is answered as any
+/// failure is, a page with the site's shell or the API's shape, which needs the request placed,
+/// spoken to and read for its reader first. Like every layer, it covers only the routes and the
+/// fallback already on the router when it is laid.
+///
+/// # Panics
+///
+/// Where one of `trusted_proxies` is neither an address nor a range, which the loader of the
+/// site's settings refuses before anything is built.
+pub fn refuse_cross_site<S>(router: Router<S>, trusted_proxies: &[String]) -> Router<S>
+where
+    S: Clone + Send + Sync + 'static,
+{
+    let believed = Arc::new(Believed::of(trusted_proxies));
+    router.layer(from_fn(move |request: Request, next: Next| {
+        let believed = Arc::clone(&believed);
+        async move {
+            let provenance = Provenance {
+                method: request.method().as_str().to_owned(),
+                sec_fetch_site: header(request.headers(), "sec-fetch-site"),
+                origin: header(request.headers(), "origin"),
+                host: site::host_of(&request, believed.as_ref().as_ref()),
+            };
+            if is_refused(&provenance) {
+                return Failed(Box::new(
+                    WithStatus::new(
+                        StatusCode::FORBIDDEN,
+                        "That can only be done from this site.",
+                    )
+                    .coded(CROSS_SITE),
+                ))
+                .into_response();
+            }
+            next.run(request).await
+        }
+    }))
+}
+
+// Every header of the name, joined as Node joins them for `crossSite.ts`, so that a request
+// saying two things in one is judged as saying neither alone: "same-origin, cross-site" is not
+// trusted, and two origins are no address. Taking the first would let through a change the
+// TypeScript site refuses. A value that is not text is read as near to it as can be, rather than
+// as no header: it is still a browser saying something, and what it says is not this site, where
+// taken for no header a change carrying it would be let through.
+fn header(headers: &HeaderMap, name: &str) -> Option<String> {
+    let written: Vec<String> = headers
+        .get_all(name)
+        .iter()
+        .map(|value| String::from_utf8_lossy(value.as_bytes()).into_owned())
+        .collect();
+    (!written.is_empty()).then(|| written.join(", "))
 }
