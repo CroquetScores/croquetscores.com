@@ -26,9 +26,8 @@ impl Accounts {
             &team,
             &player,
             &world_ranking_name,
-            Some(self.moment()),
-        )
-        .expect("a changing");
+            self.moment(),
+        );
         let outcome = self.mediator().send(command).await;
         self.answered_or_refused(outcome);
     }

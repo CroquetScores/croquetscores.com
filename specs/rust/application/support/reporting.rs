@@ -13,8 +13,7 @@ impl Accounts {
             .asking_from
             .clone()
             .unwrap_or_else(|| "croquetscores.com".to_owned());
-        let command = ReportUnreachableService::new(service, &website, Some(self.moment()))
-            .expect("a report");
+        let command = ReportUnreachableService::new(service, &website, self.moment());
         let outcome = self.mediator().send(command).await;
         self.answered_or_refused(outcome);
     }

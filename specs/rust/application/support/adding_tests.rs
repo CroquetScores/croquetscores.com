@@ -54,8 +54,7 @@ impl Accounts {
     async fn add_the_test(&mut self, account: &str) {
         let tournament = self.tournament_asked_about().await;
         let test = self.test_to_add().await;
-        let command =
-            AddTest::new(account, &tournament, test, Some(self.moment())).expect("an adding");
+        let command = AddTest::new(account, &tournament, test, self.moment());
         let outcome = self.mediator().send(command).await;
         self.tournaments.competition_added = self.answered_or_refused(outcome);
     }

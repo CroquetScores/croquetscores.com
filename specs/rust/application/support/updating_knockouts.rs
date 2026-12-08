@@ -90,9 +90,8 @@ impl Accounts {
             knockout.draw.places,
             knockout.draw.rounds,
             knockout.rules,
-            Some(self.moment()),
-        )
-        .expect("an update");
+            self.moment(),
+        );
         let outcome = self.mediator().send(command).await;
         self.answered_or_refused(outcome);
     }

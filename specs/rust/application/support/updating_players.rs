@@ -69,9 +69,7 @@ impl Accounts {
         let tournament = self.tournament_asked_about().await;
         let details = self.player_update_of(name).await;
         let player = self.player_asked_about(name).await;
-        let command =
-            UpdatePlayer::new(account, &tournament, &player, details, Some(self.moment()))
-                .expect("an update");
+        let command = UpdatePlayer::new(account, &tournament, &player, details, self.moment());
         let outcome = self.mediator().send(command).await;
         // Only an update that was not refused has a player updated to read back.
         self.tournaments.player_updated = self

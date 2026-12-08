@@ -116,7 +116,7 @@ pub fn asked_at() -> ReadOnlyDate {
 }
 
 fn asked() -> Stamp {
-    Stamp::new(Some(asked_at()), None).expect("a stamp")
+    Stamp::new(asked_at(), None)
 }
 
 #[derive(Debug)]

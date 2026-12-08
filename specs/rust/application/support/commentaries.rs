@@ -65,7 +65,7 @@ impl Accounts {
 
     // The start the scenario asks for, as the account written as `account` would ask for it.
     pub fn start_of(&self, account: &str, tournament: &str, title: &str) -> StartCommentary {
-        StartCommentary::new(account, tournament, title, Some(self.moment())).expect("a starting")
+        StartCommentary::new(account, tournament, title, self.moment())
     }
 }
 
@@ -136,9 +136,8 @@ async fn has_added_the_comment(
         tournament.value(),
         commentary.value(),
         text.replace("\\n", "\n"),
-        Some(world.moment()),
-    )
-    .expect("an adding");
+        world.moment(),
+    );
     let id = world.mediator().send(command).await.expect("added");
     world.remember_comment(&text, id);
 }
@@ -165,9 +164,8 @@ async fn has_edited_the_comment(
         commentary.value(),
         comment.value(),
         to.replace("\\n", "\n"),
-        Some(world.moment()),
-    )
-    .expect("an editing");
+        world.moment(),
+    );
     world.mediator().send(command).await.expect("edited");
     world.commentaries.comments.retain(|(_, id)| *id != comment);
     world.remember_comment(&to, comment);
@@ -191,9 +189,8 @@ async fn has_deleted_the_comment(
         tournament.value(),
         commentary.value(),
         comment.value(),
-        Some(world.moment()),
-    )
-    .expect("a deleting");
+        world.moment(),
+    );
     world.mediator().send(command).await.expect("deleted");
 }
 

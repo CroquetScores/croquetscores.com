@@ -37,22 +37,19 @@ pub struct CreateTournament {
 
 impl CreateTournament {
     /// A creating of a tournament, asked for at `requested_at`.
-    ///
-    /// # Errors
-    ///
-    /// `Command.RequestedAtMissing`, as every command is.
+    #[must_use]
     pub fn new(
         account: impl Into<String>,
         website: impl Into<String>,
         tournament: TournamentRequest,
-        requested_at: Option<ReadOnlyDate>,
-    ) -> Result<Self, Refused> {
-        Ok(Self {
-            stamp: Stamp::new(requested_at, None)?,
+        requested_at: ReadOnlyDate,
+    ) -> Self {
+        Self {
+            stamp: Stamp::new(requested_at, None),
             account: account.into(),
             website: website.into(),
             tournament,
-        })
+        }
     }
 }
 

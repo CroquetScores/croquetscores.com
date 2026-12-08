@@ -70,9 +70,8 @@ impl CommandHandler for Keeping {
 }
 
 // The example command, asked for when the request it came with arrived.
-fn sent_with(arrived: RequestedAt) -> Result<ExampleCommand, Failure> {
-    let stamp = Stamp::new(Some(arrived.moment()), None)?;
-    Ok(ExampleCommand::new(stamp, ExampleRange::default()))
+fn sent_with(arrived: RequestedAt) -> ExampleCommand {
+    ExampleCommand::new(Stamp::new(arrived.moment(), None), ExampleRange::default())
 }
 
 // Sends the example command `times` times, one after the other, and answers once every one of them
@@ -90,11 +89,7 @@ async fn sends_the_example_command(
             Ok(arrived) => arrived,
             Err(refused) => return (refused.status(), "The request was not stamped.".to_owned()),
         };
-        let sent = match sent_with(arrived) {
-            Ok(command) => mediator.send(command).await,
-            Err(failure) => Err(failure),
-        };
-        if let Err(failure) = sent {
+        if let Err(failure) = mediator.send(sent_with(arrived)).await {
             return (StatusCode::INTERNAL_SERVER_ERROR, failure.to_string());
         }
     }

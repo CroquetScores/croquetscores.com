@@ -23,9 +23,8 @@ impl Accounts {
             note.value(),
             title,
             &self.manager_notes.saying,
-            Some(self.moment()),
-        )
-        .expect("an editing");
+            self.moment(),
+        );
         let outcome = self.mediator().send(command).await;
         self.answered_or_refused(outcome);
     }
@@ -89,9 +88,8 @@ async fn edits_one_written_as(
         &written,
         "Lunch",
         "",
-        Some(world.moment()),
-    )
-    .expect("an editing");
+        world.moment(),
+    );
     let outcome = world.mediator().send(command).await;
     world.answered_or_refused(outcome);
 }

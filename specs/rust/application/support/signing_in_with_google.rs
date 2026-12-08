@@ -16,9 +16,8 @@ impl Accounts {
             &self.google.email_address,
             self.google.verified,
             self.google.name.as_deref(),
-            Some(self.moment()),
+            self.moment(),
         )
-        .expect("a signing in with Google")
     }
 }
 

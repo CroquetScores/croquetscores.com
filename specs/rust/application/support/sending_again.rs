@@ -25,14 +25,9 @@ impl Accounts {
             .asking_from
             .clone()
             .unwrap_or_else(|| "croquetscores.com".to_owned());
-        let command = SendConfirmationLinkAgain::new(
-            &request_id,
-            &account,
-            "en",
-            &website,
-            Some(self.moment()),
-        )
-        .expect("an asking");
+        let command =
+            SendConfirmationLinkAgain::new(&request_id, &account, "en", &website, self.moment())
+                .expect("an asking");
         self.confirmations.asking = Some((request_id, account));
         let outcome = self.mediator().send(command).await;
         self.settle(outcome);
@@ -77,7 +72,7 @@ fn made_with_no_request_id(world: &mut Accounts) {
         AccountId::mint().value(),
         "en",
         "croquetscores.com",
-        Some(world.moment()),
+        world.moment(),
     )
     .err()
     .map(|refusal| refusal.code().to_owned());

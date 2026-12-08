@@ -6,7 +6,6 @@ use async_trait::async_trait;
 use croquetscores_domain::accounts::account::AccountState;
 use croquetscores_domain::events::Event;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
-use croquetscores_domain::refused::Refused;
 use croquetscores_domain::tournaments::team::{Team, TeamDetails, TeamId};
 use croquetscores_domain::tournaments::tournament::TournamentState;
 
@@ -57,22 +56,19 @@ pub struct AddTeam {
 
 impl AddTeam {
     /// An adding of `team`, asked for at `requested_at`.
-    ///
-    /// # Errors
-    ///
-    /// `Command.RequestedAtMissing`, as every command is.
+    #[must_use]
     pub fn new(
         account: impl Into<String>,
         tournament: impl Into<String>,
         team: TeamRequest,
-        requested_at: Option<ReadOnlyDate>,
-    ) -> Result<Self, Refused> {
-        Ok(Self {
-            stamp: Stamp::new(requested_at, None)?,
+        requested_at: ReadOnlyDate,
+    ) -> Self {
+        Self {
+            stamp: Stamp::new(requested_at, None),
             account: account.into(),
             tournament: tournament.into(),
             team,
-        })
+        }
     }
 }
 

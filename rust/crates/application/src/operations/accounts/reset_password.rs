@@ -60,15 +60,15 @@ impl ResetPassword {
     /// # Errors
     ///
     /// `ResetPassword.RequestIdMissing` where there is no request id, for the reason a
-    /// registration without one is refused; and `Command.RequestedAtMissing` as every command is.
+    /// registration without one is refused.
     pub fn new(
         request_id: &str,
         email_address: impl Into<String>,
         language: impl Into<String>,
         website: impl Into<String>,
-        requested_at: Option<ReadOnlyDate>,
+        requested_at: ReadOnlyDate,
     ) -> Result<Self, Refused> {
-        let stamp = Stamp::new(requested_at, None)?;
+        let stamp = Stamp::new(requested_at, None);
         if request_id.trim().is_empty() {
             return Err(Refused::new(
                 "ResetPassword.RequestIdMissing",

@@ -14,9 +14,7 @@ impl Accounts {
     async fn archive_the_competition(&mut self, account: &str, name: &str) {
         let tournament = self.tournament_asked_about().await;
         let (competition, _, _) = self.competition_to_update(name).await;
-        let command =
-            ArchiveCompetition::new(account, &tournament, &competition, Some(self.moment()))
-                .expect("an archiving");
+        let command = ArchiveCompetition::new(account, &tournament, &competition, self.moment());
         let outcome = self.mediator().send(command).await;
         self.answered_or_refused(outcome);
     }

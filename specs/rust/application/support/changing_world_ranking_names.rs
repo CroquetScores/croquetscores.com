@@ -44,14 +44,8 @@ impl Accounts {
                 .await
                 .len();
         }
-        let command = ChangePlayerWorldRankingName::new(
-            account,
-            &tournament,
-            &player,
-            &name,
-            Some(self.moment()),
-        )
-        .expect("a changing");
+        let command =
+            ChangePlayerWorldRankingName::new(account, &tournament, &player, &name, self.moment());
         let outcome = self.mediator().send(command).await;
         self.answered_or_refused(outcome);
     }

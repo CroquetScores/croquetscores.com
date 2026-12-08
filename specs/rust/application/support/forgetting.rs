@@ -35,8 +35,7 @@ impl Accounts {
             .asking_from
             .clone()
             .unwrap_or_else(|| "croquetscores.com".to_owned());
-        let command = AskToForgetAccount::new(account, "en", &website, Some(self.moment()))
-            .expect("an asking");
+        let command = AskToForgetAccount::new(account, "en", &website, self.moment());
         let outcome = self.mediator().send(command).await;
         self.answered_or_refused(outcome);
     }
@@ -47,7 +46,7 @@ impl Accounts {
             .link_in_hand
             .clone()
             .expect("The scenario has hold of no link.");
-        ForgetAccount::new(&link, reader, Some(self.moment())).expect("a forgetting")
+        ForgetAccount::new(&link, reader, self.moment())
     }
 
     async fn forget_with_that_link(&mut self, reader: &str) {

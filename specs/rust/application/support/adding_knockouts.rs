@@ -44,8 +44,7 @@ impl Accounts {
     async fn add_the_knockout(&mut self, account: &str, name: &str) {
         let tournament = self.tournament_asked_about().await;
         let knockout = self.knockout_to_add(name);
-        let command = AddKnockout::new(account, &tournament, knockout, Some(self.moment()))
-            .expect("an adding");
+        let command = AddKnockout::new(account, &tournament, knockout, self.moment());
         let outcome = self.mediator().send(command).await;
         self.tournaments.competition_added = self.answered_or_refused(outcome);
         // The knockout added is the one the scenario goes on to be about, as a block added is.

@@ -45,11 +45,8 @@ pub struct UpdateKnockout {
 impl UpdateKnockout {
     /// A correcting of the knockout `competition` to be called `name`, with a draw of `places`
     /// places whose rounds are the best of `rounds`, asked for at `requested_at`.
-    ///
-    /// # Errors
-    ///
-    /// `Command.RequestedAtMissing`, as every command is.
     #[allow(clippy::too_many_arguments)]
+    #[must_use]
     pub fn new(
         account: impl Into<String>,
         tournament: impl Into<String>,
@@ -58,10 +55,10 @@ impl UpdateKnockout {
         places: f64,
         rounds: Vec<f64>,
         rules: Option<CompetitionRulesSaid>,
-        requested_at: Option<ReadOnlyDate>,
-    ) -> Result<Self, Refused> {
-        Ok(Self {
-            stamp: Stamp::new(requested_at, None)?,
+        requested_at: ReadOnlyDate,
+    ) -> Self {
+        Self {
+            stamp: Stamp::new(requested_at, None),
             account: account.into(),
             tournament: tournament.into(),
             competition: competition.into(),
@@ -69,7 +66,7 @@ impl UpdateKnockout {
             places,
             rounds,
             rules,
-        })
+        }
     }
 }
 

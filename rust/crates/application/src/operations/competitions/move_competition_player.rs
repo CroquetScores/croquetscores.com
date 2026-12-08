@@ -48,10 +48,7 @@ pub struct MoveCompetitionPlayer {
 impl MoveCompetitionPlayer {
     /// A moving of the competition's player `player`, or of the bye with the order `bye_order`,
     /// the way `direction`, asked for at `requested_at`.
-    ///
-    /// # Errors
-    ///
-    /// `Command.RequestedAtMissing`, as every command is.
+    #[must_use]
     pub fn new(
         account: impl Into<String>,
         tournament: impl Into<String>,
@@ -59,17 +56,17 @@ impl MoveCompetitionPlayer {
         player: impl Into<String>,
         direction: impl Into<String>,
         bye_order: Option<i64>,
-        requested_at: Option<ReadOnlyDate>,
-    ) -> Result<Self, Refused> {
-        Ok(Self {
-            stamp: Stamp::new(requested_at, None)?,
+        requested_at: ReadOnlyDate,
+    ) -> Self {
+        Self {
+            stamp: Stamp::new(requested_at, None),
             account: account.into(),
             tournament: tournament.into(),
             competition: competition.into(),
             player: player.into(),
             direction: direction.into(),
             bye_order,
-        })
+        }
     }
 }
 

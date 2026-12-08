@@ -50,14 +50,7 @@ impl Accounts {
     async fn update_the_block(&mut self, account: &str, name: &str) {
         let tournament = self.tournament_asked_about().await;
         let (competition, block) = self.block_update_of(name).await;
-        let command = UpdateBlock::new(
-            account,
-            &tournament,
-            &competition,
-            block,
-            Some(self.moment()),
-        )
-        .expect("an update");
+        let command = UpdateBlock::new(account, &tournament, &competition, block, self.moment());
         let outcome = self.mediator().send(command).await;
         self.answered_or_refused(outcome);
     }

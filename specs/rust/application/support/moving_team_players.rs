@@ -14,15 +14,7 @@ impl Accounts {
         let tournament = self.tournament_asked_about().await;
         let team = self.team_of_players_asked_about();
         let player = self.team_player_asked_about(name).await;
-        let command = MoveTeamPlayer::new(
-            account,
-            &tournament,
-            &team,
-            &player,
-            way,
-            Some(self.moment()),
-        )
-        .expect("a moving");
+        let command = MoveTeamPlayer::new(account, &tournament, &team, &player, way, self.moment());
         let outcome = self.mediator().send(command).await;
         self.answered_or_refused(outcome);
     }

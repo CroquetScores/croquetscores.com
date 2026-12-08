@@ -57,9 +57,8 @@ impl Accounts {
             &written,
             player,
             counts,
-            Some(self.moment()),
-        )
-        .expect("a changing");
+            self.moment(),
+        );
         let outcome = self.mediator().send(command).await;
         self.answered_or_refused(outcome);
     }

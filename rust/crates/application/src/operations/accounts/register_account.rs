@@ -59,16 +59,15 @@ impl RegisterAccount {
     ///
     /// `RegisterAccount.RequestIdMissing` where there is no request id: a registration without one
     /// could be sent twice and registered twice, and the first sent with none would be remembered
-    /// under that nothing. A mistake in the code making it, refused where it is made. And
-    /// `Command.RequestedAtMissing` as every command is.
+    /// under that nothing. A mistake in the code making it, refused where it is made.
     pub fn new(
         request_id: &str,
         email_address: impl Into<String>,
         language: impl Into<String>,
         website: impl Into<String>,
-        requested_at: Option<ReadOnlyDate>,
+        requested_at: ReadOnlyDate,
     ) -> Result<Self, Refused> {
-        let stamp = Stamp::new(requested_at, None)?;
+        let stamp = Stamp::new(requested_at, None);
         if request_id.trim().is_empty() {
             return Err(Refused::new(
                 "RegisterAccount.RequestIdMissing",

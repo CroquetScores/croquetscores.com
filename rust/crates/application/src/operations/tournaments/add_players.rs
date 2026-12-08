@@ -8,7 +8,6 @@ use async_trait::async_trait;
 use croquetscores_domain::accounts::account::AccountState;
 use croquetscores_domain::events::Event;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
-use croquetscores_domain::refused::Refused;
 use croquetscores_domain::tournaments::tournament::{TournamentError, TournamentState};
 use croquetscores_domain::tournaments::tournament_player::{TournamentPlayer, TournamentPlayerId};
 
@@ -74,24 +73,21 @@ pub struct AddPlayers {
 impl AddPlayers {
     /// An adding of the players in `rows`, each value of the field in `fields` at its place, asked
     /// for at `requested_at`.
-    ///
-    /// # Errors
-    ///
-    /// `Command.RequestedAtMissing`, as every command is.
+    #[must_use]
     pub fn new(
         account: impl Into<String>,
         tournament: impl Into<String>,
         fields: Vec<String>,
         rows: Vec<Vec<String>>,
-        requested_at: Option<ReadOnlyDate>,
-    ) -> Result<Self, Refused> {
-        Ok(Self {
-            stamp: Stamp::new(requested_at, None)?,
+        requested_at: ReadOnlyDate,
+    ) -> Self {
+        Self {
+            stamp: Stamp::new(requested_at, None),
             account: account.into(),
             tournament: tournament.into(),
             fields,
             rows,
-        })
+        }
     }
 
     /// What each row says a player is, every value trimmed, and a value that is nothing once it is

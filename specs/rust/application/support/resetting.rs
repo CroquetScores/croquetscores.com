@@ -18,9 +18,8 @@ impl Accounts {
             .asking_from
             .clone()
             .unwrap_or_else(|| "croquetscores.com".to_owned());
-        let command =
-            ResetPassword::new(&request_id, &address, "en", &website, Some(self.moment()))
-                .expect("an asking");
+        let command = ResetPassword::new(&request_id, &address, "en", &website, self.moment())
+            .expect("an asking");
         // The address whose emails "that email" means.
         self.confirmations.address_in_hand = Some(address.trim().to_owned());
         self.confirmations.asking = Some((request_id, address));
@@ -88,7 +87,7 @@ fn made_with_no_request_id(world: &mut Accounts) {
         "someone@example.com",
         "en",
         "croquetscores.com",
-        Some(world.moment()),
+        world.moment(),
     )
     .err()
     .map(|refusal| refusal.code().to_owned());

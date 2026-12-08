@@ -30,8 +30,7 @@ impl Accounts {
             representing,
             ..PlayerRequest::default()
         };
-        let command = AddPlayer::new(manager.value(), id.value(), player, Some(self.moment()))
-            .expect("an adding");
+        let command = AddPlayer::new(manager.value(), id.value(), player, self.moment());
         let added = self
             .mediator()
             .send(command)

@@ -58,16 +58,16 @@ impl ConfirmEmailAddress {
     /// # Errors
     ///
     /// `ConfirmEmailAddress.RequestIdMissing` where there is no request id, for the reason a
-    /// registration without one is refused; and `Command.RequestedAtMissing` as every command is.
+    /// registration without one is refused.
     pub fn new(
         request_id: &str,
         link: impl Into<String>,
         name: impl Into<String>,
         password: impl Into<String>,
         password_confirmation: impl Into<String>,
-        requested_at: Option<ReadOnlyDate>,
+        requested_at: ReadOnlyDate,
     ) -> Result<Self, Refused> {
-        let stamp = Stamp::new(requested_at, None)?;
+        let stamp = Stamp::new(requested_at, None);
         if request_id.trim().is_empty() {
             return Err(Refused::new(
                 "ConfirmEmailAddress.RequestIdMissing",

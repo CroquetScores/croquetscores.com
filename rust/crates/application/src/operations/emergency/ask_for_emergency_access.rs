@@ -39,15 +39,14 @@ impl AskForEmergencyAccess {
     ///
     /// # Errors
     ///
-    /// `Command.RequestedByMissing` where nobody signed in asked, and `Command.RequestedAtMissing`
-    /// as every command is.
+    /// `Command.RequestedByMissing` where nobody signed in asked.
     pub fn new(
         message: impl Into<String>,
         website: impl Into<String>,
-        requested_at: Option<ReadOnlyDate>,
+        requested_at: ReadOnlyDate,
         requested_by: Option<AccountId>,
     ) -> Result<Self, Refused> {
-        let stamp = Stamp::new(requested_at, requested_by)?;
+        let stamp = Stamp::new(requested_at, requested_by);
         if stamp.requested_by().is_none() {
             return Err(Refused::new(
                 "Command.RequestedByMissing",

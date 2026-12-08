@@ -44,8 +44,7 @@ impl Accounts {
         let tournament = self.tournament_asked_about().await;
         let first = self.id_to_pair(first).await;
         let second = self.id_to_pair(second).await;
-        let command = AddPair::new(account, &tournament, &first, &second, Some(self.moment()))
-            .expect("a pairing");
+        let command = AddPair::new(account, &tournament, &first, &second, self.moment());
         let outcome = self.mediator().send(command).await;
         let answer = self.answered_or_refused(outcome);
         self.tournaments.pair_named = answer.as_ref().map(|pair| pair.name.clone());

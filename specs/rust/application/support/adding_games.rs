@@ -105,8 +105,7 @@ impl Accounts {
         for part in std::mem::take(&mut self.tournaments.game_parts_left_out) {
             leave_out(&mut game, &part);
         }
-        let command = AddGame::new(account, &tournament, &written, game, Some(self.moment()))
-            .expect("an adding");
+        let command = AddGame::new(account, &tournament, &written, game, self.moment());
         let outcome = self.mediator().send(command).await;
         self.tournaments.game_added = self.answered_or_refused(outcome);
     }

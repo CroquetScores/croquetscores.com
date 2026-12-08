@@ -79,9 +79,8 @@ async fn adds_the_listed_players(world: &mut Accounts, address: String) {
         &tournament,
         world.tournaments.list_fields.clone(),
         world.tournaments.list_rows.clone(),
-        Some(world.moment()),
-    )
-    .expect("an adding");
+        world.moment(),
+    );
     let outcome = world.mediator().send(command).await;
     world.tournaments.players_added = world.answered_or_refused(outcome);
 }

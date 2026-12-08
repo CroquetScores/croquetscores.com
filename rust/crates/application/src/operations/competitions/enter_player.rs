@@ -39,24 +39,21 @@ pub struct EnterPlayer {
 impl EnterPlayer {
     /// An entering of the tournament player `player` in the competition `competition`, asked for
     /// at `requested_at`.
-    ///
-    /// # Errors
-    ///
-    /// `Command.RequestedAtMissing`, as every command is.
+    #[must_use]
     pub fn new(
         account: impl Into<String>,
         tournament: impl Into<String>,
         competition: impl Into<String>,
         player: impl Into<String>,
-        requested_at: Option<ReadOnlyDate>,
-    ) -> Result<Self, Refused> {
-        Ok(Self {
-            stamp: Stamp::new(requested_at, None)?,
+        requested_at: ReadOnlyDate,
+    ) -> Self {
+        Self {
+            stamp: Stamp::new(requested_at, None),
             account: account.into(),
             tournament: tournament.into(),
             competition: competition.into(),
             player: player.into(),
-        })
+        }
     }
 }
 

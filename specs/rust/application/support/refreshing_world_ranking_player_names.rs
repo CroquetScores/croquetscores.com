@@ -14,8 +14,7 @@ use crate::world_rankings::sport_called;
 impl Accounts {
     async fn refresh_at(&mut self, sport: &str, at: ReadOnlyDate) {
         let command =
-            RefreshWorldRankingPlayerNames::new(Some(at), "croquetscores.com", sport_called(sport))
-                .expect("a refresh");
+            RefreshWorldRankingPlayerNames::new(at, "croquetscores.com", sport_called(sport));
         let outcome = self.mediator().send(command).await;
         self.answered_or_refused(outcome);
     }
@@ -41,8 +40,7 @@ async fn refreshed_at(world: &mut Accounts, sport: String, written: String) {
 async fn refreshed_twice_at_once(world: &mut Accounts, sport: String) {
     let at = world.moment();
     let commands = [(); 2].map(|()| {
-        RefreshWorldRankingPlayerNames::new(Some(at), "croquetscores.com", sport_called(&sport))
-            .expect("a refresh")
+        RefreshWorldRankingPlayerNames::new(at, "croquetscores.com", sport_called(&sport))
     });
     let mediator = world.mediator();
     let outcomes =

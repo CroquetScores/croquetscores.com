@@ -30,10 +30,9 @@ impl Accounts {
         let command = ImportWorldRankingPlayers::new(
             self.the_account_at(address).await.id().value(),
             report,
-            Some(self.moment()),
+            self.moment(),
             "croquetscores.com",
-        )
-        .expect("an import");
+        );
         let outcome = self.mediator().send(command).await;
         self.answered_or_refused(outcome);
     }

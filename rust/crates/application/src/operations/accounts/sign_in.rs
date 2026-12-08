@@ -42,20 +42,17 @@ pub struct SignIn {
 
 impl SignIn {
     /// A signing in, asked for at `requested_at`.
-    ///
-    /// # Errors
-    ///
-    /// `Command.RequestedAtMissing`, as every command is.
+    #[must_use]
     pub fn new(
         email_address: impl Into<String>,
         password: impl Into<String>,
-        requested_at: Option<ReadOnlyDate>,
-    ) -> Result<Self, Refused> {
-        Ok(Self {
-            stamp: Stamp::new(requested_at, None)?,
+        requested_at: ReadOnlyDate,
+    ) -> Self {
+        Self {
+            stamp: Stamp::new(requested_at, None),
             email_address: email_address.into(),
             password: password.into(),
-        })
+        }
     }
 }
 

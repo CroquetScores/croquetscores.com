@@ -40,7 +40,7 @@ impl Accounts {
         let command = AskForEmergencyAccess::new(
             self.emergency_message.clone(),
             THE_WEBSITE,
-            Some(self.moment()),
+            self.moment(),
             by,
         );
         match command {

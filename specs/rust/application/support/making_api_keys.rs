@@ -23,9 +23,8 @@ impl Accounts {
             self.key_label.as_deref().expect("No label has been given."),
             self.key_scope.as_deref().expect("No scope has been given."),
             self.key_tournament.as_deref(),
-            Some(self.moment()),
-        )
-        .expect("a making");
+            self.moment(),
+        );
         let outcome = self.mediator().send(command).await;
         if let Some(made) = self.answered_or_refused(outcome) {
             self.keys_made.0.push((made.id, made.key));
@@ -270,7 +269,7 @@ fn not_revoked(world: &mut Accounts) {
 
 impl Accounts {
     async fn revoke(&mut self, account: &str, key_id: &str) {
-        let command = RevokeApiKey::new(account, key_id, Some(self.moment())).expect("a revoking");
+        let command = RevokeApiKey::new(account, key_id, self.moment());
         let outcome = self.mediator().send(command).await;
         let answered = self.answered_or_refused(outcome);
         self.answers.push(answered);

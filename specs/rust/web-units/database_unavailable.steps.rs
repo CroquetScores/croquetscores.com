@@ -347,7 +347,7 @@ async fn sends(
     at: RequestedAt,
     body: Bytes,
 ) -> Result<String, Failed> {
-    let stamp = Stamp::new(Some(at.moment()), None).map_err(|refused| Failed(Box::new(refused)))?;
+    let stamp = Stamp::new(at.moment(), None);
     Ok(mediator
         .send(ExampleCommand::new(stamp, range_from(&body)))
         .await?)

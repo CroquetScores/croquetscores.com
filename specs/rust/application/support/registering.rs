@@ -24,9 +24,8 @@ impl Accounts {
 
     async fn send_from(&mut self, which: usize, website: &str) {
         let (request_id, address) = self.registrations[which].clone();
-        let command =
-            RegisterAccount::new(&request_id, &address, "en", website, Some(self.moment()))
-                .expect("a registration");
+        let command = RegisterAccount::new(&request_id, &address, "en", website, self.moment())
+            .expect("a registration");
         let outcome = self.mediator().send(command).await;
         self.settle(outcome);
     }
@@ -155,7 +154,7 @@ fn made_with_no_request_id(world: &mut Accounts) {
         "someone@example.com",
         "en",
         "croquetscores.com",
-        Some(world.moment()),
+        world.moment(),
     )
     .err()
     .map(|refusal| refusal.code().to_owned());
@@ -190,7 +189,7 @@ async fn sent_at_once(world: &mut Accounts, which: std::ops::Range<usize>) {
     let commands: Vec<RegisterAccount> = world.registrations[which]
         .iter()
         .map(|(request_id, address)| {
-            RegisterAccount::new(request_id, address, "en", "croquetscores.com", Some(at))
+            RegisterAccount::new(request_id, address, "en", "croquetscores.com", at)
                 .expect("a registration")
         })
         .collect();

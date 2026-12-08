@@ -93,7 +93,7 @@ struct ExampleCommand {
 impl ExampleCommand {
     fn asked() -> Self {
         Self {
-            stamp: Stamp::new(Some(happened_at()), None).expect("a stamp"),
+            stamp: Stamp::new(happened_at(), None),
         }
     }
 }

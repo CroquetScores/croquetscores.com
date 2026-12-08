@@ -11,7 +11,6 @@ use std::sync::Mutex;
 
 use async_trait::async_trait;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
-use croquetscores_domain::refused::Refused;
 
 use crate::command::{Command, Stamp};
 use crate::command_handler::CommandHandler;
@@ -43,20 +42,17 @@ pub struct RefreshWorldRankingPlayerNames {
 
 impl RefreshWorldRankingPlayerNames {
     /// Refreshing, asked for at `requested_at`.
-    ///
-    /// # Errors
-    ///
-    /// `Command.RequestedAtMissing`, as every command is.
+    #[must_use]
     pub fn new(
-        requested_at: Option<ReadOnlyDate>,
+        requested_at: ReadOnlyDate,
         website: impl Into<String>,
         sport: WorldRankingSport,
-    ) -> Result<Self, Refused> {
-        Ok(Self {
-            stamp: Stamp::new(requested_at, None)?,
+    ) -> Self {
+        Self {
+            stamp: Stamp::new(requested_at, None),
             website: website.into(),
             sport,
-        })
+        }
     }
 }
 

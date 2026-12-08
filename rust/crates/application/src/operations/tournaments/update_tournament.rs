@@ -4,7 +4,6 @@
 use async_trait::async_trait;
 use croquetscores_domain::events::Event;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
-use croquetscores_domain::refused::Refused;
 
 use crate::broken_rule::BrokenRule;
 use crate::command::{Command, Stamp};
@@ -35,22 +34,19 @@ pub struct UpdateTournament {
 
 impl UpdateTournament {
     /// A changing of what a tournament is, asked for at `requested_at`.
-    ///
-    /// # Errors
-    ///
-    /// `Command.RequestedAtMissing`, as every command is.
+    #[must_use]
     pub fn new(
         account: impl Into<String>,
         tournament: impl Into<String>,
         details: TournamentRequest,
-        requested_at: Option<ReadOnlyDate>,
-    ) -> Result<Self, Refused> {
-        Ok(Self {
-            stamp: Stamp::new(requested_at, None)?,
+        requested_at: ReadOnlyDate,
+    ) -> Self {
+        Self {
+            stamp: Stamp::new(requested_at, None),
             account: account.into(),
             tournament: tournament.into(),
             details,
-        })
+        }
     }
 }
 

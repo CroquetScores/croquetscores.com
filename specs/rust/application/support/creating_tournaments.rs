@@ -18,9 +18,8 @@ impl Accounts {
             account,
             self.website_asked_from(),
             self.tournament_to_create(true),
-            Some(self.moment()),
-        )
-        .expect("a creating");
+            self.moment(),
+        );
         let outcome = self.mediator().send(command).await;
         let answer = self.answered_or_refused(outcome);
         if let Some(created) = &answer {

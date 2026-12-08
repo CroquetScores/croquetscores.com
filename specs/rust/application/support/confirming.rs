@@ -125,7 +125,7 @@ impl Accounts {
             &building.name,
             &building.password,
             &building.password_confirmation,
-            Some(self.moment()),
+            self.moment(),
         )
         .expect("a confirmation")
     }

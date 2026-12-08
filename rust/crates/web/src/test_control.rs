@@ -1018,7 +1018,7 @@ async fn make(
             address,
             LANGUAGE,
             WEBSITE,
-            Some(by_the_machine()?),
+            by_the_machine()?,
         )?)
         .await?;
     if !to_make.confirmed {
@@ -1040,7 +1040,7 @@ async fn make(
             to_make.name,
             PASSWORD,
             PASSWORD,
-            Some(by_the_machine()?),
+            by_the_machine()?,
         )?)
         .await
 }
@@ -1242,8 +1242,8 @@ async fn ask_to_forget(
                 id.value(),
                 LANGUAGE,
                 WEBSITE,
-                Some(by_the_machine()?),
-            )?)
+                by_the_machine()?,
+            ))
             .await
     };
     match asked.await {
@@ -1289,8 +1289,8 @@ async fn forget_an_account(
                 id.value(),
                 LANGUAGE,
                 WEBSITE,
-                Some(by_the_machine()?),
-            )?)
+                by_the_machine()?,
+            ))
             .await?;
         let link = accounts
             .newest_link_to(&address, Some(CONFIRM_FORGETTING))
@@ -1302,11 +1302,7 @@ async fn forget_an_account(
                 )
             })?;
         mediator
-            .send(ForgetAccount::new(
-                &link,
-                id.value(),
-                Some(by_the_machine()?),
-            )?)
+            .send(ForgetAccount::new(&link, id.value(), by_the_machine()?))
             .await
     };
     match forgotten.await {
@@ -1451,7 +1447,7 @@ async fn ask_for_a_way_back_in(mediator: Arc<Mediator>, request: Request) -> Res
                 written,
                 LANGUAGE,
                 WEBSITE,
-                Some(by_the_machine()?),
+                by_the_machine()?,
             )?)
             .await
     };

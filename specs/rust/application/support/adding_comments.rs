@@ -21,9 +21,8 @@ impl Accounts {
             tournament.value(),
             commentary.value(),
             text,
-            Some(self.moment()),
-        )
-        .expect("an adding");
+            self.moment(),
+        );
         let outcome = self.mediator().send(command).await;
         self.commentaries.commented = self.answered_or_refused(outcome);
         if let Some(id) = self.commentaries.commented.clone() {
