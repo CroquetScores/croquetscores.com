@@ -762,8 +762,9 @@ Feature: A site over a database the specs made can be controlled by a token
     Scenario: An account can be asked about by its id as well as its address
       Given a site given the token "open sesame"
       And an account for "someone@example.com" made through the control
+      And a session for "someone@example.com" is asked for
       When the sessions of the account for "someone@example.com" are counted by its id
-      Then 0 sessions are counted
+      Then 1 session is counted
 
     Scenario: An account with no session has none
       Given a site given the token "open sesame"
