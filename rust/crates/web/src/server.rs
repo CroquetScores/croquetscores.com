@@ -57,6 +57,9 @@
 use std::sync::Arc;
 
 use async_trait::async_trait;
+use base64::Engine as _;
+use base64::engine::general_purpose::STANDARD;
+
 use axum::Router;
 use croquetscores_application::aggregate_repository::AggregateRepository;
 use croquetscores_application::breached_passwords::BreachedPasswords;
@@ -126,6 +129,7 @@ use croquetscores_infrastructure::tournaments_by_account::TournamentsByAccount;
 use croquetscores_infrastructure::tournaments_by_address::TournamentsByAddress;
 use croquetscores_infrastructure::transaction_behaviour::TransactionBehaviour;
 use croquetscores_infrastructure::unit_of_work::UnitOfWork;
+use sha2::{Digest, Sha256};
 use sqlx::PgPool;
 
 use crate::database_outage::{DatabaseOutage, TellingTheAdministrator};
@@ -481,14 +485,18 @@ pub fn give_the_control_accounts(
     let handled = Arc::new(PostgresHandledRequests::new(Arc::clone(unit_of_work)));
     let written = Arc::new(PostgresEmailsWritten::new(Arc::clone(unit_of_work)));
     // The settings never hold a blank salt, which is the one the old site's hasher refuses.
-    let old_site = config
-        .old_site_password_salt
-        .as_deref()
-        .and_then(|salt| OldSitePasswordHasher::new(Some(salt)).ok())
-        .map(Arc::new);
+    let old_site = config.old_site_password_salt.as_deref().and_then(|salt| {
+        let hasher = OldSitePasswordHasher::new(Some(salt)).ok()?;
+        Some(OldSite {
+            hasher: Arc::new(hasher),
+            account_salt: account_salt_from(salt),
+        })
+    });
     let passwords = Arc::new(ImportedPasswordHasher::new(
         Arc::new(Argon2id::default()),
-        old_site.clone(),
+        old_site
+            .as_ref()
+            .map(|old_site| Arc::clone(&old_site.hasher)),
     ));
 
     application
@@ -558,10 +566,16 @@ pub fn give_the_control_accounts(
     Ok(())
 }
 
-// The salt of an account the test control brings over from the old site: sixteen bytes of 7, as
-// the TypeScript control makes it, in base64, which is how the old site kept one. Written out
-// rather than encoded here, so that the web tier needs no base64 of its own for it.
-const OLD_SITE_SALT: &str = "BwcHBwcHBwcHBwcHBwcHBw==";
+// The salt of an account the test control brings over from the old site, made from the old site's
+// salt for its passwords, which the settings hold: the first sixteen bytes of its SHA-256, in base64,
+// as the old site wrote an account's sixteen bytes. Made rather than written here, so that no salt
+// is written in the code, and the same for every account, as the TypeScript control's fixed one is,
+// so that the same account made twice has the same hash. Sixteen bytes of a hash say nothing anyone
+// could use of the salt they are made from, and an account brought over is kept only on a site
+// given the token, over a database the specs made and drop.
+fn account_salt_from(site_salt: &str) -> String {
+    STANDARD.encode(&Sha256::digest(site_salt.as_bytes())[..16])
+}
 
 // What the test control finds of accounts, read from where the site keeps them, each in a
 // read-only transaction of its own, since the control's call is no request of the application's,
@@ -573,8 +587,15 @@ struct KeptAccounts {
     addresses: KeyedEmailAddressHasher,
     queue: Arc<PostgresEmailQueue>,
     passwords: Arc<ImportedPasswordHasher>,
-    old_site: Option<Arc<OldSitePasswordHasher>>,
+    old_site: Option<OldSite>,
     written: Arc<PostgresEmailsWritten>,
+}
+
+// The old site's hasher, and the salt the control gives an account it brings over, both made from
+// the old site's salt in the settings, so that a site with none has neither.
+struct OldSite {
+    hasher: Arc<OldSitePasswordHasher>,
+    account_salt: String,
 }
 
 #[async_trait]
@@ -655,8 +676,8 @@ impl AccountsToControl for KeptAccounts {
     }
 
     // The password hashed as the old site would have kept it, with a salt of the account's own
-    // that is sixteen bytes as the old site made them (`OLD_SITE_SALT`), and fixed, as the
-    // TypeScript control fixes it, so that the same account made twice has the same hash; then
+    // that is sixteen bytes as the old site made them, made from the old site's salt
+    // ([`account_salt_from`]); then
     // imported as the import of the old site's accounts imports one, before the transaction,
     // since hashing it again takes as long as a hash is made to take. Saved through the store as
     // every account is, so that the read models are told of it. An address that has an account
@@ -672,11 +693,12 @@ impl AccountsToControl for KeptAccounts {
         let old_site = self.old_site.as_ref().ok_or_else(|| {
             Refused::new("OldSitePassword.SaltMissing", "OldSitePassword.SaltMissing")
         })?;
+        let salt = &old_site.account_salt;
         let kept = format!(
             "{}{}{}",
-            &OLD_SITE_SALT[..4],
-            old_site.hash_of(password, OLD_SITE_SALT),
-            &OLD_SITE_SALT[4..]
+            &salt[..4],
+            old_site.hasher.hash_of(password, salt),
+            &salt[4..]
         );
         let mut account = Account::bring_over(
             AccountId::mint(),
