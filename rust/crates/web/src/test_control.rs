@@ -19,11 +19,12 @@
 //! the time the site believes it is, have that time set and put back, be made to forget what the
 //! site kept, be told of sign ins that failed and asked how many there were, be told of askings for
 //! a way back in, be asked whether an account is there and what it is called, with the making of an
-//! account that asking stands on, give an account a role and take one away, link an account to a
-//! Google account, ask an account to forget itself, ask for a way back in to one, say whether a
-//! password is an account's, be told of emails written to an account, tell what email the site has
-//! queued, and tell the API it may not read the events, which is the control of the event store's
-//! to do (test_control_event_store.rs), laid beneath this one with it.
+//! account that asking stands on, bring an account over from the old site, give an account a role
+//! and take one away, link an account to a Google account, ask an account to forget itself, ask for
+//! a way back in to one, say whether a password is an account's, be told of emails written to an
+//! account, tell what email the site has queued, and tell the API it may not read the events, which
+//! is the control of the event store's to do (test_control_event_store.rs), laid beneath this one
+//! with it.
 
 use std::collections::BTreeMap;
 use std::convert::Infallible;
@@ -634,6 +635,22 @@ pub trait AccountsToControl: Send + Sync + 'static {
         at: ReadOnlyDate,
     ) -> Result<(), Failure>;
 
+    /// Brings an account over from the old site for `address`, called `name`, with `password` as
+    /// the old site would have kept it, at `at`, as the import of the old site's accounts brings
+    /// one over.
+    ///
+    /// # Errors
+    ///
+    /// A refusal where the site has no salt of the old site's, or the name breaks the rules for
+    /// one; and the failure of whatever keeps the accounts, or of what hashes the password.
+    async fn bring_over(
+        &self,
+        address: &EmailAddress,
+        name: &str,
+        password: &str,
+        at: ReadOnlyDate,
+    ) -> Result<(), Failure>;
+
     /// Whether `password` is the one the account `address` belongs to has, and whether its hash was
     /// made some older way, or nothing where the address has no account. An account with no
     /// password matches none.
@@ -733,8 +750,14 @@ const WEBSITE: &str = "croquetscores.com";
 // to its mediator, so that the account is one the site could have: its events kept through the
 // store, and what is personal in them sealed with the account's own key.
 //
-// What else the TypeScript control's body can say of an account (its password, that it has no
-// password or came from the old site, the roles it holds) comes with the rules that say it. An
+// Where `"fromTheOldSite"` is `true` it is brought over from the old site instead, with the
+// password `"password"` says where that is written and not blank, as the import brings one over,
+// since no page of the site's makes such an account. It is confirmed whatever `"confirmed"` says,
+// since the old site's accounts all were, and the TypeScript control reads it first and nothing
+// after.
+//
+// What else the TypeScript control's body can say of an account (the password of one made the
+// site's way, that it has no password, the roles it holds) comes with the rules that say it. An
 // account the site refuses to make is refused with the reason, as the TypeScript control refuses
 // it, since a scenario that asked for one wrongly is told why. A fault of the site's, such as its
 // database out of reach, is answered as one, where the TypeScript control answers it as a refusal
@@ -760,7 +783,13 @@ async fn make_an_account(
             .and_then(Value::as_str)
             .filter(|name| !name.trim().is_empty())
             .unwrap_or(CALLED),
+        password: said
+            .get("password")
+            .and_then(Value::as_str)
+            .filter(|password| !password.trim().is_empty())
+            .unwrap_or(PASSWORD),
         confirmed: said.get("confirmed").and_then(Value::as_bool) != Some(false),
+        from_the_old_site: said.get("fromTheOldSite").and_then(Value::as_bool) == Some(true),
     };
     match make(&mediator, accounts.as_ref(), &to_make).await {
         Ok(()) => StatusCode::CREATED.into_response(),
@@ -772,7 +801,9 @@ async fn make_an_account(
 struct AccountToMake<'a> {
     address: &'a str,
     name: &'a str,
+    password: &'a str,
     confirmed: bool,
+    from_the_old_site: bool,
 }
 
 async fn make(
@@ -781,6 +812,16 @@ async fn make(
     to_make: &AccountToMake<'_>,
 ) -> Result<(), Failure> {
     let address = to_make.address;
+    if to_make.from_the_old_site {
+        return accounts
+            .bring_over(
+                &EmailAddress::from(address)?,
+                to_make.name,
+                to_make.password,
+                by_the_machine()?,
+            )
+            .await;
+    }
     mediator
         .send(RegisterAccount::new(
             &request_id(),
