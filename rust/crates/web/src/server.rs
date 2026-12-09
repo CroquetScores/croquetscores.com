@@ -1106,9 +1106,9 @@ pub fn give_the_control_accounts(
 /// and games, their commentaries and comments, and their teams and their teams' players, with, as
 /// `server.ts` puts their operations together: creating and archiving a tournament, adding a
 /// player and a block to one, archiving a competition, entering a player in a competition, adding
-/// a game to it and archiving one, starting a commentary, adding, editing and deleting a comment,
-/// and adding a team and a team's player, registered with the application's mediator over its
-/// event store, with their validators.
+/// a game to it, archiving one and withdrawing one, starting a commentary, adding, editing and
+/// deleting a comment, and adding a team and a team's player, registered with the application's
+/// mediator over its event store, with their validators.
 /// Updating a tournament, which the control sends too, is the admin's, on every site
 /// ([`give_the_admin_its_tournaments`]), and archiving a team and withdrawing a competition's
 /// player are the API's ([`give_the_api_its_operations`]). A tournament is created at the first
@@ -1165,9 +1165,9 @@ pub fn give_the_control_tournaments(
     application
         .validation
         .register_command(CreateTournamentValidator)?;
-    // No validator for archiving a tournament or a competition, entering or withdrawing a player,
-    // or archiving or withdrawing a game, since the commands have none: what each carries is read
-    // where it is handled.
+    // No validator for archiving a tournament or a competition, entering a player, or archiving or
+    // withdrawing a game, since the commands have none: what each carries is read where it is
+    // handled.
     application
         .mediator
         .handle_command(ArchiveTournamentHandler::new(
