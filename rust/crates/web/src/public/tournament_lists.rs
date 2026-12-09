@@ -1,5 +1,6 @@
 //! What the pages that list a website's tournaments share, as `tournamentLists.ts` is for the
-//! TypeScript site: so far the home page's two lists (home.rs). Each list is a table of the
+//! TypeScript site: so far the home page's two lists (home.rs) and a year's months, each a table
+//! named by the month's own button (year.rs). Each list is a table of the
 //! tournaments' dates, sports, flags and names that can be sorted by its dates or its names; every
 //! list on a page is narrowed together by a country, a region of it and a sport, which a
 //! tournament's flag narrows to its own country; and the years there are tournaments in are the
@@ -10,8 +11,7 @@
 //! is there when the page is opened again, and going back undoes it.
 //!
 //! What the TypeScript site's lists have that no page here draws yet, the dates of a list over
-//! several years, a list in the order it was given, and a month's table named by the page around
-//! it, comes with the page that draws it.
+//! several years and a list in the order it was given, comes with the page that draws it.
 
 use std::collections::HashMap;
 
@@ -129,7 +129,7 @@ fn sorting_written(sorting: Sorting) -> String {
 // Anything that is not a sorting this page would write is taken as no sorting at all rather than
 // refused: sorting is a convenience, and an address that says something odd about it still says
 // what the reader came for. Read by its first two parts, as the TypeScript site reads it.
-fn sorting_read(written: Option<&str>) -> Option<Sorting> {
+pub(crate) fn sorting_read(written: Option<&str>) -> Option<Sorting> {
     let mut parts = written.unwrap_or_default().split('-');
     let column = match parts.next() {
         Some("date") => Column::Date,
@@ -432,6 +432,9 @@ pub struct Listing<'a> {
     pub table: &'a str,
     /// Its heading, already in the reader's language.
     pub heading: &'a str,
+    /// The id of what names it where something on the page around it does, as a year's month is
+    /// named by its own button, so that it is not headed twice; nothing where its heading does.
+    pub named_by: Option<&'a str>,
     /// What it says when there is nothing in it, already in the reader's language.
     pub none: &'a str,
     /// What is in it.
@@ -610,9 +613,18 @@ pub fn table(
         String::new()
     };
     let table = escape(listing.table);
+    let id = format!("{}-heading", listing.table);
+    let heading = match listing.named_by {
+        Some(_) => String::new(),
+        None => format!(
+            r#"
+            <h2 id="{}">{}</h2>"#,
+            escape(&id),
+            escape(listing.heading)
+        ),
+    };
     format!(
-        r#"          <section class="tournament-list" data-list="{table}" aria-labelledby="{table}-heading">
-            <h2 id="{table}-heading">{}</h2>
+        r#"          <section class="tournament-list" data-list="{table}" aria-labelledby="{}">{heading}
             <table>
               <thead>
                 <tr>
@@ -621,7 +633,7 @@ pub fn table(
               </thead>{body}
             </table>{ROWS_SCRIPT}{usual}{none}{}
           </section>"#,
-        escape(listing.heading),
+        escape(listing.named_by.unwrap_or(&id)),
         listing.after,
     )
 }
@@ -830,6 +842,23 @@ const TO_FOLLOWS_FROM: &str = r#"
 // (tournamentList.filter.noRegionsBefore), so moving that date means changing them as well.
 const FEW_TO_SHOW: usize = 20;
 
+// Tournaments were given regions from this year, in November, which the notice's words say too.
+const REGIONS_BEGAN_IN_YEAR: i32 = 2026;
+
+/// How many tournaments a year's page tells the filter it shows: none in the year regions began and
+/// the one after, as the page's owner asked, where a reader is likeliest to be looking for a
+/// tournament that was added before them, and too many to matter in any other. The page's lists
+/// are not counted, since they are made of months and not rows, so the notice is shown on those
+/// two whenever a region is chosen, and never on another year's, where it would only mislead.
+#[must_use]
+pub fn shown_on_year_page(year: i32) -> usize {
+    if year == REGIONS_BEGAN_IN_YEAR || year == REGIONS_BEGAN_IN_YEAR + 1 {
+        0
+    } else {
+        usize::MAX
+    }
+}
+
 /// The form that narrows every list on the page, sent back to the page, for `asked` on `website`
 /// in the reader's language. With a region chosen and fewer than twenty tournaments shown across
 /// the page's lists, `shown`, it is followed by a note on why there are so few.
@@ -992,16 +1021,31 @@ fn years_fitted(count: u32) -> String {
     rules.join("\n")
 }
 
-// The years as the secondary navigation, the newest first, each leading where `leads_to` says.
-// Every year is a tab, and in the drop-down list as well, and the page's rules show each in one or
-// the other. With no scripting the drop-down list is a disclosure of links rather than a list to
-// choose from, which needs a script to go anywhere. No year is marked, since no page here is a
-// year's yet.
-fn years_bar(years: &[i32], speaking: &Speaking<'_>, leads_to: &dyn Fn(i32) -> String) -> String {
+// The years as the secondary navigation, the newest first, with `chosen` marked where it is among
+// them, each leading where `leads_to` says. Every year is a tab, and in the drop-down list as well,
+// and the page's rules show each in one or the other, so the year chosen is marked in both. With no
+// scripting the drop-down list is a disclosure of links rather than a list to choose from, which
+// needs a script to go anywhere.
+fn years_bar(
+    years: &[i32],
+    speaking: &Speaking<'_>,
+    chosen: Option<i32>,
+    leads_to: &dyn Fn(i32) -> String,
+) -> String {
     let nothing = HashMap::new();
     let links: Vec<String> = years
         .iter()
-        .map(|year| format!(r#"<a href="{}">{year}</a>"#, escape(&leads_to(*year))))
+        .map(|year| {
+            format!(
+                r#"<a href="{}"{}>{year}</a>"#,
+                escape(&leads_to(*year)),
+                if Some(*year) == chosen {
+                    r#" aria-current="page""#
+                } else {
+                    ""
+                }
+            )
+        })
         .collect();
     let tabs = links
         .iter()
@@ -1038,18 +1082,23 @@ fn years_bar(years: &[i32], speaking: &Speaking<'_>, leads_to: &dyn Fn(i32) -> S
 }
 
 /// The years as the page's shell carries them, its secondary navigation and the rules that fit
-/// it, or nothing where there are none. Each year leads where `leads_to` says.
+/// it, or nothing where there are none, with `chosen` marked where it is among them. Each year
+/// leads where `leads_to` says.
 #[must_use]
 pub fn years_of(
     years: &[i32],
     speaking: &Speaking<'_>,
+    chosen: Option<i32>,
     leads_to: &dyn Fn(i32) -> String,
 ) -> Option<(String, String)> {
     if years.is_empty() {
         return None;
     }
     let count = u32::try_from(years.len()).unwrap_or(u32::MAX);
-    Some((years_bar(years, speaking, leads_to), years_fitted(count)))
+    Some((
+        years_bar(years, speaking, chosen, leads_to),
+        years_fitted(count),
+    ))
 }
 
 // Sending the page ---------------------------------------------------------------------------
@@ -1062,6 +1111,7 @@ const THE_FILTERS_KINDS: &[&str] = &[
     "RecentResults",
     "UpcomingTournaments",
     "TournamentYears",
+    "TournamentsInYear",
     "TournamentFilter",
     "Website",
     "Sport",
@@ -1082,6 +1132,8 @@ pub fn refused_with(failure: &Failure) -> Option<&'static str> {
 pub struct Page<'a> {
     /// The title.
     pub title: &'a str,
+    /// What the page is, for whatever describes it to a reader before they open it, where it says.
+    pub description: Option<&'a str>,
     /// Where in the primary navigation the page is, if anywhere.
     pub current_path: Option<&'a str>,
     /// The page's address, as it was asked for.
@@ -1097,7 +1149,7 @@ pub fn drawn(pages: &PublicPages, extensions: &Extensions, page: &Page<'_>, body
         &pages.assets,
         &Shell {
             title: page.title,
-            description: None,
+            description: page.description,
             header_title: None,
             tournament: None,
             sections: None,
@@ -1167,6 +1219,27 @@ pub fn sent_refused(
             StatusCode::UNPROCESSABLE_ENTITY,
             [(CONTENT_TYPE, "text/html; charset=utf-8")],
             drawn(pages, extensions, &refused, &body),
+        )
+            .into_response(),
+    )
+}
+
+/// What a part of a page fetched alone, as a year's month is, says where the reader's filter was
+/// refused with `code`: the reason and nothing round it, for the page that asked to show in its
+/// place, with the code for whatever reads it rather than looks at it.
+#[must_use]
+pub fn sent_refused_alone(speaking: &Speaking<'_>, code: &str) -> Response {
+    tracing::info!(details = %serde_json::json!({ "code": code }), "Request refused");
+    let nothing = HashMap::new();
+    as_a_page(
+        (
+            StatusCode::UNPROCESSABLE_ENTITY,
+            [(CONTENT_TYPE, "text/html; charset=utf-8")],
+            format!(
+                r#"<p class="page-refused" data-refused="{}">{}</p>"#,
+                escape(code),
+                escape(&speaking.say("errors.refusedDetail", &nothing)),
+            ),
         )
             .into_response(),
     )
