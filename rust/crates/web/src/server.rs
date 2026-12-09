@@ -116,6 +116,8 @@ use croquetscores_application::operations::commentaries::delete_comment::DeleteC
 use croquetscores_application::operations::commentaries::edit_comment::{
     EditCommentHandler, EditCommentValidator,
 };
+use croquetscores_application::operations::help::make_help_search_index::make_help_search_index;
+use croquetscores_application::operations::help::search_help::SearchHelpHandler;
 use croquetscores_application::operations::tournaments::addresses_of_website::AddressesOfWebsiteHandler;
 use croquetscores_application::operations::tournaments::create_tournament::{
     CreateTournamentHandler, CreateTournamentValidator,
@@ -170,6 +172,7 @@ use croquetscores_infrastructure::postgres_emails_written::PostgresEmailsWritten
 use croquetscores_infrastructure::postgres_event_store::PostgresEventStore;
 use croquetscores_infrastructure::postgres_failed_sign_ins::PostgresFailedSignIns;
 use croquetscores_infrastructure::postgres_handled_requests::PostgresHandledRequests;
+use croquetscores_infrastructure::postgres_help_search_index::PostgresHelpSearchIndex;
 use croquetscores_infrastructure::postgres_password_reset_askings::PostgresPasswordResetAskings;
 use croquetscores_infrastructure::postgres_sessions::{PostgresSessions, hash_of};
 use croquetscores_infrastructure::read_only_transaction_behaviour::ReadOnlyTransactionBehaviour;
@@ -177,6 +180,7 @@ use croquetscores_infrastructure::recaptcha_reader_check::{
     self, RECAPTCHA_SITE_VERIFY, RecaptchaReaderCheck,
 };
 use croquetscores_infrastructure::search_by_website::SearchByWebsite;
+use croquetscores_infrastructure::sha256_help_fingerprinter::Sha256HelpFingerprinter;
 use croquetscores_infrastructure::signed_links::SignedLinks;
 use croquetscores_infrastructure::site_events::SiteEvents;
 use croquetscores_infrastructure::tournament_contents::TournamentContents;
@@ -193,6 +197,7 @@ use crate::cross_site::refuse_cross_site;
 use crate::database_outage::{DatabaseOutage, TellingTheAdministrator};
 use crate::error_report::{EmailedErrorReport, TellingOfFailures};
 use crate::errors::{ErrorMapping, map_errors, not_there};
+use crate::help_pages_to_search::help_pages_to_search_in;
 use crate::language::{Language, speak_to_requests};
 use crate::public::sign_in::SigningIn;
 use crate::reader::{Reader, know_the_reader};
@@ -927,6 +932,47 @@ pub fn give_the_sitemap_its_operations(application: &mut Application) -> Result<
         .handle_query(AddressesOfWebsiteHandler::new(Arc::new(
             TournamentsByWebsite::new(Arc::clone(&application.unit_of_work)),
         )))
+}
+
+/// Gives the help its search, as `server.ts` puts it together: searching the help, registered
+/// with the application's mediator over the index kept in Postgres, which the panel at the top of
+/// the help asks by the API and by its form (helpSearch.feature). On every site, since the help is
+/// on every site.
+///
+/// # Errors
+///
+/// When the query already has a handler, or the mediator has been shared and takes no more.
+pub fn give_the_help_its_search(application: &mut Application) -> Result<(), Refused> {
+    application
+        .mediator
+        .handle_query(SearchHelpHandler::new(Arc::new(
+            PostgresHelpSearchIndex::new(Arc::clone(&application.unit_of_work)),
+        )))
+}
+
+/// Makes the help searchable from the pages of the languages `tags` that the build wrote under
+/// `directory`, as `server.ts` makes it as the site starts: again only where the help is not the
+/// one it was last made from, and in a transaction, so that a reader searching meanwhile finds the
+/// old pages or the new ones and never some of each. Answers whether it was made again.
+///
+/// A failure is the caller's to tell and to go no further with: the help is read from its files,
+/// and the site works without being able to search it.
+///
+/// # Errors
+///
+/// `HelpSearchIndex.Unreadable` where the help cannot be read, and the index's own failure.
+pub async fn make_the_help_searchable(
+    unit_of_work: &Arc<UnitOfWork>,
+    directory: PathBuf,
+    tags: Vec<String>,
+) -> Result<bool, Failure> {
+    let pages = help_pages_to_search_in(directory, move || tags.clone());
+    let index = PostgresHelpSearchIndex::new(Arc::clone(unit_of_work));
+    unit_of_work
+        .in_transaction(|| async {
+            make_help_search_index(&pages, &index, &Sha256HelpFingerprinter).await
+        })
+        .await
 }
 
 /// Gives the routes of `/api/site` (api/site.rs) what they send, as `server.ts` puts it together:

@@ -58,6 +58,7 @@ use croquetscores_web::assets::{ASSET_REQUESTS_A_MINUTE, read_assets, register_a
 use croquetscores_web::email_writer::{SendingEmails, WebEmailWriter};
 use croquetscores_web::errors::{ErrorMapping, ServerLogger};
 use croquetscores_web::help_library::HelpLibrary;
+use croquetscores_web::help_search::{QUESTIONS_A_MINUTE, limit_questions};
 use croquetscores_web::language::Language;
 use croquetscores_web::languages::afrikaans::AFRIKAANS;
 use croquetscores_web::languages::czech::CZECH;
@@ -74,8 +75,9 @@ use croquetscores_web::languages::welsh::WELSH;
 use croquetscores_web::public::{PublicPages, register_public_pages};
 use croquetscores_web::server::{
     Serving, build_application, give_the_accounts_their_operations, give_the_api_its_operations,
-    give_the_control_accounts, give_the_control_tournaments, give_the_sitemap_its_operations,
-    report_failures, repository_root, router, signed_links, signing_in, tell_of_outages,
+    give_the_control_accounts, give_the_control_tournaments, give_the_help_its_search,
+    give_the_sitemap_its_operations, make_the_help_searchable, report_failures, repository_root,
+    router, signed_links, signing_in, tell_of_outages,
 };
 use croquetscores_web::session::ReaderFromSessions;
 use croquetscores_web::sitemap::register_sitemap;
@@ -109,6 +111,7 @@ async fn main() -> ExitCode {
     };
     if let Err(refused) = give_the_api_its_operations(&mut application)
         .and_then(|()| give_the_sitemap_its_operations(&mut application))
+        .and_then(|()| give_the_help_its_search(&mut application))
     {
         eprintln!("The site could not be put together: {refused}");
         return ExitCode::FAILURE;
@@ -211,12 +214,37 @@ async fn main() -> ExitCode {
         links: signed_links(config),
         signing_in: signing_in(&application),
     });
+    // The help made searchable before the site answers anybody, as `server.ts` makes it, from the
+    // pages of the scenarios' own where a site that has the test control is told where they are,
+    // and otherwise from the help as the build wrote it. A failure is told and goes no further:
+    // the help is read from its files, and the site works without being able to search it.
+    let tags = languages
+        .iter()
+        .map(|language| language.tag.to_owned())
+        .collect();
+    if let Err(failure) = make_the_help_searchable(
+        &application.unit_of_work,
+        config
+            .test_help_search_directory
+            .clone()
+            .unwrap_or_else(|| root.join("dist").join("help")),
+        tags,
+    )
+    .await
+    {
+        tracing::error!(err.message = %failure, "The help could not be made searchable.");
+    }
     // The site's files are routes like any other, so that the layers the composition root lays
-    // over the routes, the security headers among them, are laid over the files too.
+    // over the routes, the security headers among them, are laid over the files too. The questions
+    // to the help are counted over the help and the API, which are where they are asked.
     let routes = register_assets(
-        register_sitemap(
-            register_public_pages(register_api_site(Router::new()), &public_pages),
-            config.search_engines_welcome,
+        limit_questions(
+            register_sitemap(
+                register_public_pages(register_api_site(Router::new()), &public_pages),
+                config.search_engines_welcome,
+            ),
+            &config.trusted_proxies,
+            QUESTIONS_A_MINUTE,
         ),
         assets,
         &config.trusted_proxies,

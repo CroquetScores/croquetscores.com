@@ -156,6 +156,11 @@ name = "help_synonyms"
 path = "../../../specs/rust/web-units/help_synonyms.steps.rs"
 harness = false
 
+[[test]]
+name = "help_search"
+path = "../../../specs/rust/web-units/help_search.steps.rs"
+harness = false
+
 # The language and the theme a request is read as, which language.rs and theme.rs each decide.
 [[test]]
 name = "language_and_theme"

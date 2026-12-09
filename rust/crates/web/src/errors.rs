@@ -841,11 +841,18 @@ fn answer(
 // An error page is drawn from the reader's cookies and the languages their browser asks for,
 // exactly as every other page is, and the shell it wears carries whether the reader is signed in.
 // So it is sent with what every other page is sent with: a cache between the site and its readers
-// that kept one would hand the next reader a page saying they are somebody.
+// that kept one would hand the next reader a page saying they are somebody. The page that says to
+// wait is for the one who asked, now, and is kept by nobody, as the TypeScript site's hooks make
+// every 429 no-store.
 fn page_answer(parts: Parts, status: StatusCode, page: String) -> Response {
     let mut response = answer(parts, status, "text/html; charset=utf-8", page);
     let headers = response.headers_mut();
-    headers.insert(CACHE_CONTROL, HeaderValue::from_static("private, no-cache"));
+    let kept = if status == StatusCode::TOO_MANY_REQUESTS {
+        "no-store"
+    } else {
+        "private, no-cache"
+    };
+    headers.insert(CACHE_CONTROL, HeaderValue::from_static(kept));
     headers.insert(VARY, HeaderValue::from_static("Cookie, Accept-Language"));
     response
 }
