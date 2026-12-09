@@ -80,11 +80,11 @@ use croquetscores_web::languages::swedish::SWEDISH;
 use croquetscores_web::languages::welsh::WELSH;
 use croquetscores_web::public::{PublicPages, register_public_pages};
 use croquetscores_web::server::{
-    Serving, build_application, give_the_accounts_their_operations, give_the_api_its_operations,
-    give_the_api_keys_their_operations, give_the_control_accounts, give_the_control_tournaments,
-    give_the_help_its_search, give_the_home_page_its_operations, give_the_sitemap_its_operations,
-    google_routes, make_the_help_searchable, report_failures, repository_root, router,
-    signed_links, signing_in, tell_of_outages,
+    Serving, build_application, give_the_accounts_their_operations, give_the_admin_its_lists,
+    give_the_api_its_operations, give_the_api_keys_their_operations, give_the_control_accounts,
+    give_the_control_tournaments, give_the_help_its_search, give_the_home_page_its_operations,
+    give_the_sitemap_its_operations, google_routes, make_the_help_searchable, report_failures,
+    repository_root, router, signed_links, signing_in, tell_of_outages,
 };
 use croquetscores_web::session::ReaderFromSessions;
 use croquetscores_web::sitemap::register_sitemap;
@@ -121,6 +121,7 @@ async fn main() -> ExitCode {
         .and_then(|()| give_the_home_page_its_operations(&mut application))
         .and_then(|()| give_the_help_its_search(&mut application))
         .and_then(|()| give_the_api_keys_their_operations(&mut application))
+        .and_then(|()| give_the_admin_its_lists(&mut application))
     {
         eprintln!("The site could not be put together: {refused}");
         return ExitCode::FAILURE;
