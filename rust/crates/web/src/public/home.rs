@@ -90,6 +90,7 @@ async fn home_page(
     let site_name = site_name_of(extensions);
     let page = Page {
         title: site_name,
+        description: None,
         current_path: Some(HOME_PATH),
         path,
         years: None,
@@ -132,7 +133,7 @@ async fn home_page(
         .map_err(Failed)?;
     // This year by the server's clock, in UTC, as the year of a tournament's address is.
     let this_year = at.utc_year().to_string();
-    let bar = years_of(&years, &speaking, &|year| {
+    let bar = years_of(&years, &speaking, None, &|year| {
         keeping_filter(&asked.in_address, &format!("/{year}"))
     });
 
@@ -156,6 +157,7 @@ async fn home_page(
             &Listing {
                 table: "recent",
                 heading: &say("home.recentResults"),
+                named_by: None,
                 none: &say("home.recentResults.none"),
                 listed: &recent,
                 // In the order they were played, which no column shows.
@@ -170,6 +172,7 @@ async fn home_page(
             &Listing {
                 table: "upcoming",
                 heading: &say("home.upcomingTournaments"),
+                named_by: None,
                 none: &say("home.upcomingTournaments.none"),
                 listed: &upcoming,
                 sorted_at_first: Some(Sorting {
