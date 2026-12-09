@@ -7,7 +7,9 @@
 //! of the words, and made of them in the TypeScript site's order it is the mark that site gives,
 //! so that an app moved from one site to the other is not told everything has changed.
 
-use axum::http::header::{CACHE_CONTROL, CONTENT_TYPE, ETAG, IF_NONE_MATCH, LAST_MODIFIED};
+use axum::http::header::{
+    CACHE_CONTROL, CONTENT_TYPE, ETAG, IF_MODIFIED_SINCE, IF_NONE_MATCH, LAST_MODIFIED,
+};
 use axum::http::{HeaderMap, HeaderValue, StatusCode};
 use axum::response::{IntoResponse, Response};
 use base64::Engine as _;
@@ -61,9 +63,8 @@ pub fn marked(fields: &[(&str, String)]) -> String {
 }
 
 // Whether the app already has this answer, by the mark it sent. Every header of the name is read,
-// one after the other, as Node joins them. A read of one thing goes by the date it changed as
-// well, where no mark is sent, and that comes here with the first route that does; a list goes by
-// its mark alone.
+// one after the other, as Node joins them. A list goes by its mark alone; a read of one thing goes
+// by the date it changed as well, where no mark is sent (`send_conditionally_by_date`).
 fn already_has(headers: &HeaderMap, mark: &str) -> bool {
     let marks: Vec<String> = headers
         .get_all(IF_NONE_MATCH)
@@ -110,6 +111,44 @@ pub fn send_conditionally(
         sent.insert(LAST_MODIFIED, date);
     }
     answered
+}
+
+/// As [`send_conditionally`], for a read of one thing, which goes by the date it changed as well as
+/// by its mark: where the app sends no mark, an answer that has not changed since the date it sends
+/// is answered not modified. Dates are said to the second, so a change within the second the app
+/// was told of is not seen by comparing more finely than it was told. A mark, where one is sent,
+/// decides alone, as the TypeScript site has it.
+#[must_use]
+pub fn send_conditionally_by_date(
+    headers: &HeaderMap,
+    said: String,
+    changed_at: ReadOnlyDate,
+) -> Response {
+    let unchanged_since = headers.get(IF_NONE_MATCH).is_none()
+        && headers
+            .get(IF_MODIFIED_SINCE)
+            .and_then(|since| since_of(&read_as_node_does(since)))
+            .is_some_and(|since| changed_at.to_millis().div_euclid(1000) <= since.div_euclid(1000));
+    let mut answered = send_conditionally(headers, said, Some(changed_at));
+    if unchanged_since && answered.status() == StatusCode::OK {
+        let kept = answered.headers().clone();
+        answered = StatusCode::NOT_MODIFIED.into_response();
+        answered.headers_mut().extend(kept);
+        answered.headers_mut().remove(CONTENT_TYPE);
+    }
+    answered
+}
+
+// The moment an If-Modified-Since header says, in milliseconds, read as the HTTP date this site
+// writes, or as a moment written out whole. Nothing where it is neither, which is never taken as
+// unchanged.
+fn since_of(written: &str) -> Option<i64> {
+    let written = trimmed_as_javascript_does(written);
+    jiff::fmt::rfc2822::parse(written)
+        .map(|zoned| zoned.timestamp())
+        .or_else(|_| written.parse::<jiff::Timestamp>())
+        .ok()
+        .map(jiff::Timestamp::as_millisecond)
 }
 
 // A moment as an HTTP header says one, which is how JavaScript's `toUTCString` writes it:

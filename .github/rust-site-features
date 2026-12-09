@@ -80,4 +80,5 @@ specs/web/api/site/tournament-teams/tournamentTeams.feature
 specs/web/public/tournaments-in-days/tournamentsInDays.feature
 specs/web/api/site/competitions/competitions.feature
 specs/web/api/v1/tournaments/tournaments.feature
+specs/web/api/v1/tournament/tournament.feature
 specs/web/api/site/competition-players/competitionPlayers.feature
