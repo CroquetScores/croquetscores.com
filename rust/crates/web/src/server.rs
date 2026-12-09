@@ -527,8 +527,9 @@ fn handled_requests(
 
 /// Gives the pages of accounts what they send, as `server.ts` puts an account's operations
 /// together: signing in, and the profile the reader of a session is asked about, registering and
-/// confirming, with their validators, what a confirmation link is worth, sending the link again, and telling the administrator that a service a page
-/// needed could not be reached, registered with the application's mediator over its event store,
+/// confirming, with their validators, what a confirmation link is worth, sending the link again,
+/// and telling the administrator that a service a page needed could not be reached, registered
+/// with the application's mediator over its event store,
 /// the links signed with the site's token signing key, and the email queue, which seals with the
 /// accounts' keys and would write with `writer` and send with `sender`, and with the passwords
 /// hashed as the control's are, and whether one has been breached asked of what the application
@@ -544,8 +545,8 @@ fn handled_requests(
 ///
 /// # Errors
 ///
-/// When any of the five commands or the two queries already has a handler, or registering or confirming
-/// a validator, or the mediator has been shared and takes no more.
+/// When any of the five commands or the two queries already has a handler, or registering or
+/// confirming a validator, or the mediator has been shared and takes no more.
 pub fn give_the_accounts_their_operations(
     application: &mut Application,
     writer: Arc<dyn EmailWriter>,
