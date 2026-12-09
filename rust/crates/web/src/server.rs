@@ -197,12 +197,14 @@ use croquetscores_infrastructure::postgres_failed_sign_ins::PostgresFailedSignIn
 use croquetscores_infrastructure::postgres_handled_requests::PostgresHandledRequests;
 use croquetscores_infrastructure::postgres_help_search_index::PostgresHelpSearchIndex;
 use croquetscores_infrastructure::postgres_password_reset_askings::PostgresPasswordResetAskings;
+use croquetscores_infrastructure::postgres_server_log::level_of;
 use croquetscores_infrastructure::postgres_sessions::{PostgresSessions, hash_of};
 use croquetscores_infrastructure::read_only_transaction_behaviour::ReadOnlyTransactionBehaviour;
 use croquetscores_infrastructure::recaptcha_reader_check::{
     self, RECAPTCHA_SITE_VERIFY, RecaptchaReaderCheck,
 };
 use croquetscores_infrastructure::search_by_website::SearchByWebsite;
+use croquetscores_infrastructure::server_log_stream::{LogRow, LogTable, PostgresLogTable};
 use croquetscores_infrastructure::sha256_help_fingerprinter::Sha256HelpFingerprinter;
 use croquetscores_infrastructure::signed_links::SignedLinks;
 use croquetscores_infrastructure::site_events::SiteEvents;
@@ -232,8 +234,8 @@ use crate::search_engines::{ask_search_engines, register_robots_file};
 use crate::security_headers::register_security_headers;
 use crate::site::place_requests;
 use crate::test_control::{
-    AccountAsKept, AccountsToControl, EmailAsQueued, RoleChange, SettableClock, TestControl,
-    register_test_control,
+    AccountAsKept, AccountsToControl, EmailAsQueued, LogEntryToAdd, RoleChange, SettableClock,
+    TestControl, register_test_control,
 };
 use crate::test_control_event_store::{ReadsRefusable, Work};
 use crate::test_control_reader_check::StandInReaderCheck;
@@ -550,6 +552,11 @@ impl ReaderCheck for EveryReaderAPerson {
 /// `control`, a scenario that says time has passed sets the clock requests are stamped by ahead of
 /// the database's, and a request stamped by it is not from a clock gone wrong, so the database's now
 /// is moved on with it.
+///
+/// A clock set back is not moved back with it. A request stamped by it is behind the database's
+/// now already, and what the control makes an account with is stamped by the machine's clock
+/// (test_control.rs), which is the database's: moving now back would refuse that as asked in the
+/// future, and a scenario that set the clock into the past could make no account.
 fn handled_requests(
     unit_of_work: &Arc<UnitOfWork>,
     control: Option<&TestControl>,
@@ -557,7 +564,11 @@ fn handled_requests(
     let unit_of_work = Arc::clone(unit_of_work);
     Arc::new(match control {
         Some(control) => {
-            PostgresHandledRequests::with_clock_set_ahead(unit_of_work, control.set_ahead())
+            let set_ahead = control.set_ahead();
+            PostgresHandledRequests::with_clock_set_ahead(
+                unit_of_work,
+                Arc::new(move || set_ahead().max(0)),
+            )
         }
         None => PostgresHandledRequests::new(unit_of_work),
     })
@@ -959,6 +970,7 @@ pub fn give_the_control_accounts(
         old_site,
         written,
         sessions: Arc::new(PostgresSessions::new(Arc::clone(unit_of_work))),
+        log: PostgresLogTable::new(application.pool.clone()),
     }));
     Ok(())
 }
@@ -1201,6 +1213,7 @@ struct KeptAccounts {
     old_site: Option<OldSite>,
     written: Arc<PostgresEmailsWritten>,
     sessions: Arc<PostgresSessions>,
+    log: PostgresLogTable,
 }
 
 /// The links the site emails, signed and read with the token signing key the settings give, as
@@ -1498,6 +1511,25 @@ impl AccountsToControl for KeptAccounts {
                 fill: email.fill,
             })
             .collect())
+    }
+
+    // Kept as the server's log keeps a line it wrote, as `server.ts` keeps one for the TypeScript
+    // control: the line is what the logger would have written, its severity in the log's number,
+    // what it said, and the reference a reader was given where there is one.
+    async fn add_log_entry(&self, entry: &LogEntryToAdd) -> Result<(), Failure> {
+        let level = level_of(entry.severity);
+        let mut line = serde_json::json!({ "level": level, "msg": entry.message });
+        if let Some(reference) = &entry.reference {
+            line["correlationId"] = serde_json::Value::from(reference.as_str());
+        }
+        self.log
+            .keep(&[LogRow {
+                written_at: entry.written_at,
+                level,
+                message: entry.message.clone(),
+                details: line.to_string(),
+            }])
+            .await
     }
 }
 
