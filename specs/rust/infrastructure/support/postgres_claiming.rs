@@ -19,6 +19,8 @@ use crate::opaque::Opaque;
 // in; and what the Postgres record's own scenarios carry from one step to the next.
 pub struct Kept {
     pub database: Option<ScenarioDatabase>,
+    // What the record is kept through, for a record made again over the same database.
+    unit_of_work: Option<Arc<UnitOfWork>>,
     // The request a scenario has said is claiming, until it says how that request ends.
     claiming: Option<String>,
     // The code a claim was refused with, for the claims a scenario expects may be.
@@ -42,9 +44,10 @@ async fn a_record(world: &mut Claiming) {
     world.handled = Some(Opaque(Arc::new(PostgresHandledRequests::new(Arc::clone(
         &unit_of_work,
     )))));
-    world.transactions = Some(Opaque(unit_of_work));
+    world.transactions = Some(Opaque(Arc::clone(&unit_of_work) as _));
     world.behind.put(Kept {
         database: Some(database),
+        unit_of_work: Some(unit_of_work),
         claiming: None,
         refusal: None,
     });
@@ -63,6 +66,27 @@ impl std::fmt::Display for FailedAfterClaiming {
 }
 
 impl std::error::Error for FailedAfterClaiming {}
+
+// The record made again, for a site whose clock has been set to `at`: as far ahead of the machine's
+// as `at` is when the step is taken, as setting the clock leaves it.
+#[given(expr = "the site's clock has been set to {string}")]
+fn the_sites_clock_has_been_set_to(world: &mut Claiming, at: String) {
+    let machine = i64::try_from(
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .expect("a machine clock after 1970")
+            .as_millis(),
+    )
+    .expect("a machine clock before the year 292 million");
+    let set_ahead = moment(&at).to_millis() - machine;
+    let unit_of_work = kept(world)
+        .unit_of_work
+        .clone()
+        .expect("There is no record of handled requests.");
+    world.handled = Some(Opaque(Arc::new(
+        PostgresHandledRequests::with_clock_set_ahead(unit_of_work, Arc::new(move || set_ahead)),
+    )));
+}
 
 // The claim is made, and the request goes on, until the scenario says how it ends.
 #[given(expr = "the request {string} was claimed by a request")]

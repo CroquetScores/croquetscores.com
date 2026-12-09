@@ -8,6 +8,7 @@ use axum::Router;
 use axum::http::header::{CACHE_CONTROL, CONTENT_TYPE, VARY};
 use axum::http::{Extensions, StatusCode, Uri};
 use axum::response::{IntoResponse, Response};
+use croquetscores_application::links::Links;
 use croquetscores_application::mediator::Mediator;
 use croquetscores_application::operations::accounts::report_unreachable_service::ReportUnreachableService;
 
@@ -25,6 +26,7 @@ pub mod confirm_email_address;
 pub mod help;
 pub mod java_script_required;
 pub mod language;
+pub mod new_confirmation_link;
 pub mod register;
 pub mod registrations_suspended;
 pub mod sign_in;
@@ -45,6 +47,9 @@ pub struct PublicPages {
     pub help: HelpLibrary,
     /// What judges whoever is registering, and holds the key Google's script is asked for with.
     pub reader_check: Arc<dyn ReaderCheck>,
+    /// What reads the signed links the site emails, which a page takes the account a link is for
+    /// out of once the link has been judged sound.
+    pub links: Arc<dyn Links>,
 }
 
 /// The router given, with every page of the public site the Rust site has so far on it, each
@@ -62,6 +67,8 @@ pub fn register_public_pages(
         registrations_suspended::register_registrations_suspended_page(router, Arc::clone(pages));
     let router =
         confirm_email_address::register_confirm_email_address_page(router, Arc::clone(pages));
+    let router =
+        new_confirmation_link::register_new_confirmation_link_page(router, Arc::clone(pages));
     let router = welcome::register_welcome_page(router, Arc::clone(pages));
     let router = theme::register_theme_route(router);
     let router = language::register_language_route(router);
@@ -166,6 +173,15 @@ fn decoded(part: &str) -> String {
         }
     }
     String::from_utf8(read).unwrap_or(spaced)
+}
+
+/// What the reader followed, as it reached the site. The whole address rather than the link's own
+/// characters, because what reads a link takes the part it signed out of the address by name, and
+/// is the only thing that knows how.
+pub(crate) fn link_followed(address: &Uri) -> String {
+    address
+        .path_and_query()
+        .map_or_else(|| address.path().to_owned(), ToString::to_string)
 }
 
 /// The signed link the address `address` carries, as it was written there, or nothing, as
