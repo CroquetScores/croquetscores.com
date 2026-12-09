@@ -55,4 +55,6 @@ specs/web/common/trusted-proxy/trustedProxy.feature
 specs/web/public/set-password/setPassword.feature
 specs/web/public/profile/profile.feature
 specs/web/public/change-password/changePassword.feature
+specs/web/public/change-name/changeName.feature
+specs/web/public/change-email-address/changeEmailAddress.feature
 specs/web/api/v1/rate-limit/dayWithNoKey.feature
