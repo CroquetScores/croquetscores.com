@@ -10,11 +10,7 @@
 # Rust site instead. One path to a line, from the root of the repository.
 specs/web/common/security-headers/securityHeaders.feature
 specs/web/common/cross-site/crossSite.feature
-# specs/web/common/errors/errors.feature is off the list, which it was on from #1334, since the
-# Rust site no longer passes it: #1331 gave it "An escaped percent sign before two noughts is not
-# a null character", which asks for the home page and is answered only by a site that serves one.
-# It goes back on once the Rust site serves the home page, specs/web/public/home/home.feature, in
-# the order #1178 gives.
+specs/web/common/errors/errors.feature
 specs/web/common/unknown-host/unknownHost.feature
 specs/web/common/search-engines/searchEngines.feature
 specs/web/common/sitemap/sitemap.feature
@@ -66,3 +62,4 @@ specs/web/public/api-keys/apiKeys.feature
 specs/web/api/v1/tournament-people/tournamentPeople.feature
 specs/web/api/v1/errors/errors.feature
 specs/web/public/year/year.feature
+specs/web/api/v1/team-actions/teamActions.feature

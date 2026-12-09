@@ -265,10 +265,10 @@ async fn main() -> ExitCode {
     // over the routes, the security headers among them, are laid over the files too. The questions
     // to the help are counted over the help and the API, which are where they are asked.
     let pages = register_public_pages(
-        register_api_site(register_api_v1(
-            register_moved_from_v0(Router::new()),
-            allowances,
-        )),
+        register_api_site(
+            register_api_v1(register_moved_from_v0(Router::new()), allowances),
+            Arc::clone(&assets),
+        ),
         &public_pages,
     );
     let pages = match google {
