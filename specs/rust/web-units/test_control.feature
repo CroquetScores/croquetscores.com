@@ -191,6 +191,24 @@ Feature: A site over a database the specs made can be controlled by a token
       When an account for "not-an-address" is brought over from the old site with the password "correct horse battery staple"
       Then the site answers that the request was wrong
 
+  Rule: A site with the control can be given an account with no password
+
+    The one way the site makes an account with no password is by signing in
+    with Google, so that is how the control makes one, with an address Google
+    has verified.
+
+    Scenario: An account made with no password is there
+      Given a site given the token "open sesame"
+      And an account for "someone@example.com" with no password made through the control
+      When the accounts for "someone@example.com" are counted
+      Then one account is counted
+
+    Scenario: An account made with no password matches no password
+      Given a site given the token "open sesame"
+      And an account for "someone@example.com" with no password made through the control
+      When the password "correct horse battery staple" is checked for "someone@example.com"
+      Then the password is told not to match
+
   Rule: A site with the control can be told who has failed to sign in, and asked how many have
 
     Scenario: Failures a few minutes ago are said to have happened, and counted
