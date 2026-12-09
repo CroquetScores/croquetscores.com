@@ -16,11 +16,12 @@
 //! `/api/v1`. Only the lists are here: making and taking one off is at `/api/v1` alone, and asking
 //! anything else of these addresses is answered as an address nothing is at, as Fastify answers it.
 //!
-//! A tournament's teams are listed to its managers here too, as the website's page that manages
-//! them lists them, each flag as the reader sees it; teamActions.feature reads them so to see a
-//! team moved, archived or restored through `/api/v1`, and a team's players are listed so for
-//! teamPlayerActions.feature. Adding a team or a player and changing one come with the features
-//! that ask them; until then they are answered as an address nothing is at.
+//! A tournament's players and its teams are listed to its managers here too, as the website's
+//! pages that manage them list them, each flag as the reader sees it, and a team's players as well;
+//! tournamentPlayerActions.feature, teamActions.feature and teamPlayerActions.feature read them so
+//! to see one moved, archived or restored through `/api/v1`. Adding a player or a team and changing
+//! one come with the features that ask them; until then they are answered as an address nothing is
+//! at.
 
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -38,6 +39,7 @@ use croquetscores_application::operations::tournaments::managers_of_tournament::
     ManagersListed, ManagersOfTournament,
 };
 use croquetscores_application::operations::tournaments::players_of_team::PlayersOfTeam;
+use croquetscores_application::operations::tournaments::players_of_tournament::PlayersOfTournament;
 use croquetscores_application::operations::tournaments::scorers_of_tournament::ScorersOfTournament;
 use croquetscores_application::operations::tournaments::teams_of_tournament::TeamsOfTournament;
 use croquetscores_domain::accounts::account::AccountId;
@@ -60,6 +62,7 @@ pub fn register_api_site(
     router: Router<Arc<Mediator>>,
     assets: Arc<Assets>,
 ) -> Router<Arc<Mediator>> {
+    let of_players = Arc::clone(&assets);
     router
         .route("/api/site/health", get(health))
         .route("/api/site/api-keys/limits", post(change_api_key_limits))
@@ -71,6 +74,15 @@ pub fn register_api_site(
         .route(
             "/api/site/tournaments/{id}/managers",
             get(managers).fallback(|| async { not_there() }),
+        )
+        .route(
+            "/api/site/tournaments/{id}/players",
+            get(
+                move |mediator: State<Arc<Mediator>>, id: Path<String>, request: Request| {
+                    players(mediator, id, of_players, request)
+                },
+            )
+            .fallback(|| async { not_there() }),
         )
         .route(
             "/api/site/tournaments/{id}/teams",
@@ -152,6 +164,61 @@ async fn managers(
         ("managers", format!("[{}]", listed.join(","))),
         ("mayChange", may_change.to_string()),
     ])))
+}
+
+// A tournament's players, as its manager lists them, in the order the TypeScript site writes them,
+// which puts the flag last, and each of the rest that may be nothing only where it is something.
+async fn players(
+    State(mediator): State<Arc<Mediator>>,
+    Path(id): Path<String>,
+    assets: Arc<Assets>,
+    request: Request,
+) -> Result<Response, Failed> {
+    let reader = match signed_in_or_refused(request.extensions()) {
+        Ok(reader) => reader,
+        Err(refused) => return Ok(refused),
+    };
+    let players = mediator
+        .query(PlayersOfTournament {
+            account: reader.value().to_owned(),
+            tournament: format!("tournament/{id}"),
+        })
+        .await?;
+    let listed: Vec<String> = players
+        .iter()
+        .map(|player| {
+            let mut fields = vec![("id", text(&player.id)), ("name", text(&player.name))];
+            let maybe = [
+                ("representing", &player.representing),
+                ("handicap", &player.handicap),
+                ("worldRankingName", &player.world_ranking_name),
+            ];
+            for (name, value) in maybe {
+                if let Some(value) = value {
+                    fields.push((name, text(value)));
+                }
+            }
+            let competitions: Vec<String> =
+                player.competitions.iter().map(|name| text(name)).collect();
+            fields.extend([
+                ("archived", player.archived.to_string()),
+                ("hasPlayed", player.has_played.to_string()),
+                ("competitions", format!("[{}]", competitions.join(","))),
+            ]);
+            if let Some(flag) = player
+                .flag
+                .as_deref()
+                .and_then(|flag| flag_as_seen(request.extensions(), &assets, flag))
+            {
+                fields.push(("flag", flag));
+            }
+            object(&fields)
+        })
+        .collect();
+    Ok(listed_as(&object(&[(
+        "players",
+        format!("[{}]", listed.join(",")),
+    )])))
 }
 
 // A tournament's teams, as its manager lists them, in the order the TypeScript site writes them,
