@@ -17,13 +17,14 @@
 //! line in each route to say so.
 //!
 //! What an app reads besides the tournaments: what its key may do in a tournament (permissions.rs),
-//! which countries there are and the regions of each (countries.rs), and which sports the site
-//! offers (sports.rs).
+//! which countries there are and the regions of each (countries.rs), which sports the site offers
+//! (sports.rs), and which formats a tournament may be played in (formats.rs).
 
 pub mod actions;
 pub mod api_key;
 pub mod conditional;
 pub mod countries;
+pub mod formats;
 pub mod hrefs;
 pub mod permissions;
 pub mod rate_limit;
@@ -71,6 +72,10 @@ pub fn register_api_v1(
         .route(
             &format!("{API_V1_PATH}/tournaments/{{id}}/permissions"),
             counted_only_by(get(permissions::permissions)),
+        )
+        .route(
+            &format!("{API_V1_PATH}/tournaments/formats"),
+            counted_only_by(get(formats::formats)),
         )
         .route(
             &format!("{API_V1_PATH}/tournaments/sports"),
