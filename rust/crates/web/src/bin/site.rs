@@ -24,8 +24,9 @@
 //! dataDeletionPolicy.feature ask for, the test locale, offered only beside the test control, the
 //! sitemap, which sitemap.feature asks for, the home page, with its recent results, its upcoming
 //! tournaments and the years there are tournaments in, which home.feature asks for, a year's page
-//! and the tournaments of each of its months, which year.feature asks for, and the test control,
-//! which the specs set the site up through before every scenario, with the accounts and the
+//! and the tournaments of each of its months, which year.feature and yearMonths.feature ask for, a
+//! sport's page in a year, which yearSport.feature asks for, and the test control, which the
+//! specs set the site up through before every scenario, with the accounts and the
 //! tournaments it makes for them, their players, blocks and games among them, which the sitemap's
 //! and the home page's scenarios are set up with. The rest of what `server.ts` serves comes with
 //! the feature that asks it, as the issue that converts them in order says (#1178), and is not
