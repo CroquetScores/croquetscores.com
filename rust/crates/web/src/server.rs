@@ -89,6 +89,9 @@ use croquetscores_application::operations::accounts::ask_to_set_password::{
 use croquetscores_application::operations::accounts::change_api_key_limits::{
     ChangeApiKeyLimitsHandler, ChangeApiKeyLimitsValidator,
 };
+use croquetscores_application::operations::accounts::change_password::{
+    ChangePasswordHandler, ChangePasswordValidator, ChangingWith,
+};
 use croquetscores_application::operations::accounts::confirm_email_address::{
     ConfirmEmailAddressHandler, ConfirmEmailAddressValidator, ConfirmingWith,
 };
@@ -548,7 +551,7 @@ fn handled_requests(
 /// Gives the pages of accounts what they send, as `server.ts` puts an account's operations
 /// together: signing in, and the profile the reader of a session is asked about, registering and
 /// confirming, asking for a way back in and setting a new password, with their validators, asking
-/// for a link to set a password on an account with none, what a
+/// for a link to set a password on an account with none, changing one, with its validator, what a
 /// confirmation link and a link to set a new password are worth, sending the link again, and
 /// telling the administrator that a service a page needed could not be reached, registered with
 /// the application's mediator over its event store, the links signed with the site's token signing
@@ -568,7 +571,7 @@ fn handled_requests(
 ///
 /// # Errors
 ///
-/// When any of the eight commands or the three queries already has a handler, or any of the four
+/// When any of the nine commands or the three queries already has a handler, or any of the five
 /// commands with a validator already has one, or the mediator has been shared and takes no more.
 pub fn give_the_accounts_their_operations(
     application: &mut Application,
@@ -643,6 +646,18 @@ pub fn give_the_accounts_their_operations(
             handled: Arc::clone(&handled) as _,
             links: Arc::clone(&links) as _,
         }))?;
+    application
+        .mediator
+        .handle_command(ChangePasswordHandler::new(ChangingWith {
+            accounts: Arc::clone(&accounts),
+            passwords: Arc::clone(&passwords) as _,
+            queue: Arc::clone(&queue) as _,
+            transactions: Arc::clone(unit_of_work) as _,
+            breached: Arc::clone(&application.breached_passwords),
+        }))?;
+    application
+        .validation
+        .register_command(ChangePasswordValidator)?;
     application.mediator.handle_command(SignInHandler::new(
         Arc::clone(&accounts),
         Arc::clone(&by_address) as _,
