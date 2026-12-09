@@ -1,4 +1,5 @@
-//! The script that makes a database and puts a backup file into it (restore_cli.feature).
+//! The script that makes a database, makes the website's tables in it, and puts a backup file's
+//! data into them (restore_cli.feature).
 //!
 //! It reads what either site's backup wrote, since both are pg_dump's own, and is told what the
 //! TypeScript site's script is told: a name and a file.
@@ -11,8 +12,9 @@ use sqlx::{AssertSqlSafe, Connection, PgConnection};
 use url::Url;
 
 use crate::maintenance::Exit;
+use crate::migrate::migrate;
 use crate::pg_restore::pg_restore_program_for;
-use crate::pool::connected_to;
+use crate::pool::{PoolSettings, connected_to, create_pool};
 use crate::without_address::without_address;
 
 /// What the script is told, as its settings give it. Not to be written out for debugging, since
@@ -30,7 +32,7 @@ pub struct RestoreSettings {
 /// What pg_restore is asked for. Not to be written out for debugging either, for the same reason.
 #[derive(Clone, PartialEq, Eq)]
 pub struct RestoreAsked {
-    /// The address of the empty database the file is put into.
+    /// The address of the database the file's data is put into, whose tables have been made.
     pub address: String,
     pub file: String,
     pub program: Option<String>,
@@ -39,7 +41,15 @@ pub struct RestoreAsked {
 /// What the script is given of the world it runs in.
 #[async_trait]
 pub trait RestoreWorld: Send + Sync {
-    /// Puts the tables and data of the file into the empty database at the address
+    /// Makes the website's tables in the empty database at the address, as
+    /// `make_tables_by_migrating` does.
+    ///
+    /// # Errors
+    ///
+    /// What went wrong, with Postgres's own reason as its source where it has one.
+    async fn make_tables(&self, address: &str) -> Result<(), Failure>;
+
+    /// Puts the data of the file into the tables of the database at the address
     /// (pg_restore.feature).
     ///
     /// # Errors
@@ -48,6 +58,40 @@ pub trait RestoreWorld: Send + Sync {
     async fn restore(&self, asked: &RestoreAsked) -> Result<(), Failure>;
 
     fn say(&self, line: &str);
+}
+
+/// Makes the website's tables in the database at `address` as every database of the website's is
+/// made them: by the migrations in `directory`.
+///
+/// # Errors
+///
+/// Where the address is not one, or a migration could not be read or failed. A migration that
+/// failed says which it was, and has Postgres's reason as its source.
+pub async fn make_tables_by_migrating(address: &str, directory: &Path) -> Result<(), Failure> {
+    let pool = create_pool(address, PoolSettings::default())?;
+    let migrated = migrate(&pool, directory).await;
+    pool.close().await;
+    migrated?;
+    Ok(())
+}
+
+// What went wrong, with what caused it where that is said apart: a migration that fails says only
+// which it was, and Postgres's reason is its source, without which nobody could put it right. A
+// source whose words end what is already said is not said again, as the database driver's own
+// failures end with their source's words. Only at the end, and not anywhere in it, so that a
+// short reason that happens to be among the words before it is still said.
+fn why_of(failure: &(dyn std::error::Error + 'static)) -> String {
+    let mut why = failure.to_string();
+    let mut source = failure.source();
+    while let Some(cause) = source {
+        let words = cause.to_string();
+        if !why.ends_with(&words) {
+            why.push(' ');
+            why.push_str(&words);
+        }
+        source = cause.source();
+    }
+    why
 }
 
 // What a database made here may be called. It is put in a statement as an identifier, quoted, so
@@ -83,7 +127,7 @@ struct Run<'a> {
 
 impl Run<'_> {
     fn safe(&self, failure: &Failure) -> String {
-        without_address(&failure.to_string(), Some(self.database_url))
+        without_address(&why_of(&**failure), Some(self.database_url))
     }
 
     // A connection to the server's own database, which is there whatever else is, since the one
@@ -124,15 +168,21 @@ impl Run<'_> {
         Ok(Exit::Success)
     }
 
-    // Has the file put into the database that was made.
+    // Has the website's tables made in the database that was made, and the file's data put into
+    // them.
     async fn import(&self) -> Result<(), Failure> {
         let (name, world) = (self.name, self.world);
         let address = with_database(self.database_url, name)?;
-        // No tables are made here: pg_restore makes the file's two, and a schema made here as
-        // well could only disagree with the one the file carries. Said before it begins, since
-        // the import is the part that takes a while, and a script that is silent that long cannot
-        // be told from one that has stopped. By the file's own name, and not the whole of where
-        // it is.
+        // The tables are the migrations' and not the file's: the first migration refuses a
+        // database that already has the world ranking players' tables, so one given them by the
+        // file could never be migrated. Restoring only the events and the keys from the file
+        // first was tried on the TypeScript site and rejected: pg_restore, asked for a table by
+        // name, leaves out its keys and indexes.
+        world.make_tables(&address).await?;
+        world.say("The website's tables were made");
+        // Said before it begins, since the import is the part that takes a while, and a script
+        // that is silent that long cannot be told from one that has stopped. By the file's own
+        // name, and not the whole of where it is.
         world.say(&format!("Importing '{}'...", name_of_file(self.file)));
         world
             .restore(&RestoreAsked {
@@ -190,8 +240,8 @@ impl Run<'_> {
 }
 
 /// The script's work, with the arguments as the command line gives them: makes a database of the
-/// name and puts the file into it. Never into a database that was there, and where it fails the
-/// one it made is dropped.
+/// name, makes the website's tables in it, and puts the file's data into them. Never into a
+/// database that was there, and where it fails the one it made is dropped.
 pub async fn run_restore(
     args: &[String],
     settings: &RestoreSettings,
