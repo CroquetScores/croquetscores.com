@@ -200,11 +200,14 @@ use croquetscores_application::operations::tournaments::start_commentary::{
     StartCommentaryHandler, StartCommentaryValidator,
 };
 use croquetscores_application::operations::tournaments::teams_of_tournament::TeamsOfTournamentHandler;
+use croquetscores_application::operations::tournaments::tournament_names_of_website::TournamentNamesOfWebsiteHandler;
 use croquetscores_application::operations::tournaments::tournament_operations::TournamentsWith;
 use croquetscores_application::operations::tournaments::tournament_years::TournamentYearsHandler;
+use croquetscores_application::operations::tournaments::tournament_years_of_account::TournamentYearsOfAccountHandler;
 use croquetscores_application::operations::tournaments::tournaments_for_apps::TournamentsForAppsHandler;
 use croquetscores_application::operations::tournaments::tournaments_in_year::TournamentsInYearHandler;
 use croquetscores_application::operations::tournaments::tournaments_named::TournamentsNamedHandler;
+use croquetscores_application::operations::tournaments::tournaments_of_account::TournamentsOfAccountHandler;
 use croquetscores_application::operations::tournaments::upcoming_tournaments::UpcomingTournamentsHandler;
 use croquetscores_application::operations::tournaments::update_tournament::{
     UpdateTournamentHandler, UpdateTournamentValidator,
@@ -1210,6 +1213,38 @@ pub fn give_the_sitemap_its_operations(application: &mut Application) -> Result<
     application
         .mediator
         .handle_query(AddressesOfWebsiteHandler::new(Arc::new(
+            TournamentsByWebsite::new(Arc::clone(&application.unit_of_work)),
+        )))
+}
+
+/// Gives the admin's first page what it asks of `/api/site` (api/site.rs), as `server.ts` puts it
+/// together: the tournaments and the years of the account the reader is signed in to, registered
+/// with the application's mediator over the read model of the tournaments of each account, as that
+/// account loaded from the event store asks them, and the names of a website's tournaments, over
+/// the read model of the tournaments of each website (myTournaments.feature). On every site, since
+/// the routes are on every site.
+///
+/// # Errors
+///
+/// When any of the three queries already has a handler, or the mediator has been shared and takes
+/// no more.
+pub fn give_the_admin_its_lists(application: &mut Application) -> Result<(), Refused> {
+    let by_account = Arc::new(TournamentsByAccount::new(Arc::clone(
+        &application.unit_of_work,
+    )));
+    let accounts = accounts_of(&application.event_store);
+    application
+        .mediator
+        .handle_query(TournamentsOfAccountHandler::new(
+            Arc::clone(&by_account) as _,
+            Arc::clone(&accounts),
+        ))?;
+    application
+        .mediator
+        .handle_query(TournamentYearsOfAccountHandler::new(by_account, accounts))?;
+    application
+        .mediator
+        .handle_query(TournamentNamesOfWebsiteHandler::new(Arc::new(
             TournamentsByWebsite::new(Arc::clone(&application.unit_of_work)),
         )))
 }
