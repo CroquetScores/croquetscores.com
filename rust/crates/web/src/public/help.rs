@@ -13,11 +13,11 @@
 //!
 //! The pictures are beneath /help/images, by the language that made them (help.feature).
 //!
-//! Only the pages and their pictures so far. The first page's panel and its search, and the alert
-//! of what's new going quiet when its page is read, come with the features of the help that ask
-//! them (#1178, group 3). Until then the first page keeps its title in its article, where
-//! `help.ts` lifts it out to stand hidden above the panel, since there is no panel yet for it to
-//! stand above.
+//! The first page carries the panel a question is asked in (helpLandingPage.feature), with the
+//! page's title lifted out of the article to stand above it.
+//!
+//! The search the panel asks, and the alert of what's new going quiet when its page is read, come
+//! with the features of the help that ask them (#1178, group 3).
 
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -39,7 +39,9 @@ use crate::errors::{Failed, not_there};
 use crate::escape::escape;
 use crate::help_pages::{HELP_IMAGES_PATH, HELP_PATH};
 use crate::language::{direction_attribute, speaking_of};
+use crate::public::help_search_panel::help_search_panel;
 use crate::public::{PublicPages, words_in_the_shell};
+use crate::site::site_name_of;
 
 /// Where the privacy statement is, linked to from every page.
 pub const PRIVACY_PATH: &str = "/privacy";
@@ -276,16 +278,33 @@ async fn show(
     let Some(page) = page else {
         return Ok(not_there());
     };
+    // The first page carries the panel. Its title is taken out of the article and put before the
+    // panel, so that the page's first level heading is the first heading of the page and not met
+    // after the panel's. It is hidden (site.css), and kept for those who cannot see the page.
+    let mut body = String::new();
+    let mut article = page.html.as_str();
+    if name.is_empty() {
+        if let Some(rest) = after_title(article) {
+            article = rest;
+            body.push_str(&format!(
+                "          <h1 class=\"help-first-title\" lang=\"{}\"{}>{}</h1>\n",
+                escape(written_in.tag),
+                direction_attribute(written_in),
+                escape(&page.title),
+            ));
+        }
+        body.push_str(&help_search_panel(&speaking, site_name_of(extensions)));
+    }
     // The article says which language it is in and which page it is, so that a reader's browser
     // and screen reader read it in the language it is written in even where the site around it
     // is in another.
-    let mut body = format!(
+    body.push_str(&format!(
         "          <article class=\"help\" lang=\"{}\"{} data-page=\"{}\">\n{}\n          </article>",
         escape(written_in.tag),
         direction_attribute(written_in),
         escape(name),
-        pictured(&page.html, written_in.tag),
-    );
+        pictured(article, written_in.tag),
+    ));
     if let Some(contact) = contact {
         let administrator = &pages.administrator_email_address;
         let said = speaking.say(
@@ -304,6 +323,22 @@ async fn show(
         &page.title,
         &body,
     ))
+}
+
+// What follows the title `html` begins with, and the space after it, where it begins with one: a
+// first level heading's tag, whatever is in it, up to the first that closes, as `help.ts` finds it
+// (`^<h1[^>]*>[\s\S]*?<\/h1>\s*`).
+fn after_title(html: &str) -> Option<&str> {
+    let opened = html.strip_prefix("<h1")?;
+    let inside = &opened[opened.find('>')? + 1..];
+    let closed = &inside[inside.find("</h1>")? + "</h1>".len()..];
+    Some(closed.trim_start_matches(is_space))
+}
+
+// A space as JavaScript's \s reads one: Unicode's white space less the next line character, and
+// the byte order mark besides.
+fn is_space(character: char) -> bool {
+    (character.is_whitespace() && character != '\u{85}') || character == '\u{feff}'
 }
 
 fn failed(failure: std::io::Error) -> Failed {
