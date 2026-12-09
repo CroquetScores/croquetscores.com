@@ -635,6 +635,7 @@ impl<R: EventRegistry> Built<R> {
             outage: Arc::new(tell_of_outages(config, writer, sender)),
         };
         let trusted_proxies = config.trusted_proxies.clone();
+        let search_engines_welcome = config.search_engines_welcome;
         let serving = Serving {
             mediator: self.mediator(),
             clock: Arc::clone(&self.application.clock),
@@ -650,6 +651,7 @@ impl<R: EventRegistry> Built<R> {
                 logger: Arc::new(self.log.clone()),
             },
             test_control: self.application.test_control(),
+            search_engines_welcome,
         };
         self.telling.push(telling);
         serving

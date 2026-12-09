@@ -174,6 +174,7 @@ use crate::language::{Language, speak_to_requests};
 use crate::reader::{Reader, know_the_reader};
 use crate::reader_check::{Judgement, ReaderCheck};
 use crate::requested_at::{Clock, machine_clock, moment_of, stamp_requests};
+use crate::search_engines::{ask_search_engines, register_robots_file};
 use crate::security_headers::register_security_headers;
 use crate::site::place_requests;
 use crate::test_control::{
@@ -1207,6 +1208,9 @@ pub struct Serving {
     pub errors: ErrorMapping,
     /// The test control, on a site given a token, and nothing on any other (test_control.rs).
     pub test_control: Option<TestControl>,
+    /// Whether search engines are welcome on the websites a reader is sent to
+    /// (search_engines.rs).
+    pub search_engines_welcome: bool,
 }
 
 /// The site as it is served: `routes`, each able to reach the mediator as the state of the router
@@ -1215,8 +1219,11 @@ pub struct Serving {
 /// (requested_at.rs), placed on the website it was sent to (site.rs), spoken to in its language
 /// (language.rs), read for its theme (theme.rs) and its reader (reader.rs), and refused where it
 /// would change something and came from another site (cross_site.rs); every failure is
-/// answered as errors.rs says, over all of those, since an error page is drawn with them; and the
-/// security headers are laid last over the whole of it (security_headers.rs).
+/// answered as errors.rs says, over all of those, since an error page is drawn with them; every
+/// answer, an error page included, tells search engines what they are asked (search_engines.rs);
+/// and the security headers are laid last over the whole of it (security_headers.rs). The robots
+/// file is added to the routes here, since every site served this way has one, as it has the
+/// header.
 ///
 /// The test control, where the site has one, is beneath the stamping and over the placing, as the
 /// TypeScript site's hook runs after the one that stamps and before the one that places: so that
@@ -1228,7 +1235,7 @@ pub struct Serving {
 pub fn router(serving: Serving, routes: Router<Arc<Mediator>>) -> Router {
     // An address asked in a way nothing there answers is not there, as it is to Fastify: a
     // method an address does not take says nothing to a reader that "not found" does not.
-    let routes = routes
+    let routes = register_robots_file(routes, serving.search_engines_welcome)
         .fallback(|| async { not_there() })
         .method_not_allowed_fallback(|| async { not_there() })
         .with_state(Arc::clone(&serving.mediator));
@@ -1243,7 +1250,8 @@ pub fn router(serving: Serving, routes: Router<Arc<Mediator>>) -> Router {
         None => placed,
     };
     let mapped = map_errors(controlled, serving.errors);
-    register_security_headers(stamp_requests(mapped, serving.clock))
+    let asked = ask_search_engines(mapped, serving.search_engines_welcome);
+    register_security_headers(stamp_requests(asked, serving.clock))
 }
 
 // The store whose reads the test control can refuse, as the web tier asks it of one
