@@ -9,15 +9,20 @@
 //! help, and says so with pages that are not there rather than failing, since nothing else on it
 //! needs the help.
 //!
-//! Only the pages are read here so far, and of each only what a page of the help is drawn with,
-//! its title and its markup. The pictures, and what a page of what's new says of when it was
-//! released, come with the help's own features.
+//! The pictures are read here too, from the folder of each language's beneath images/, which is
+//! where the build puts them, the screenshots showing the site in that language.
+//!
+//! Of each page only what a page of the help is drawn with is read so far, its title and its
+//! markup. What a page of what's new says of when it was released comes with whatsNew.feature.
 
 use std::ffi::OsStr;
 use std::io::ErrorKind;
 use std::path::{Component, Path, PathBuf};
 
 use serde_json::Value;
+
+// The folder beneath the help that the build puts the pictures in.
+const IMAGES_FOLDER: &str = "images";
 
 /// A page of the help, as the build wrote it.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -63,6 +68,16 @@ impl HelpLibrary {
             }
         };
         found.map(|found| page_of(&found)).transpose()
+    }
+
+    /// The picture called `name` as the language with `tag` made it, where it has made one: the
+    /// screenshots show the site in that language.
+    ///
+    /// # Errors
+    ///
+    /// Where the picture is there and cannot be read, which is a fault of the disk.
+    pub async fn image(&self, tag: &str, name: &str) -> std::io::Result<Option<Vec<u8>>> {
+        self.read_in(&[IMAGES_FOLDER, tag, name]).await
     }
 
     // The file at `parts` beneath the folder, where there is one. The parts come from an address

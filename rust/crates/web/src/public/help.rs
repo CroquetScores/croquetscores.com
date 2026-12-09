@@ -1,5 +1,5 @@
 //! The help, read in the language the rest of the site is in, as `help.ts` draws it for the
-//! TypeScript site (helpPages.feature). The pages are written once for each language and built by
+//! TypeScript site (helpPages.feature, help.feature). The pages are written once for each language and built by
 //! scripts/build-help.mjs; the address of a page is the same in every language, so which one a
 //! reader is shown is decided by what they chose or their browser asks for, as it is on every
 //! other page, and not by the address. A page its language has not got is shown in the site's
@@ -11,12 +11,13 @@
 //! deletion policy and the two sets of terms of use (privacy.feature, dataDeletionPolicy.feature,
 //! termsOfUse.feature), which are linked to from outside the help.
 //!
-//! Only the pages so far. The pictures, the first page's panel and its search, and the alert of
-//! what's new going quiet when its page is read, come with the features of the help that ask them
-//! (#1178, group 3). Until then an address beneath /help/images is a page of the help, which is
-//! not there, so a page's pictures are not shown; and the first page keeps its title in its
-//! article, where `help.ts` lifts it out to stand hidden above the panel, since there is no panel
-//! yet for it to stand above.
+//! The pictures are beneath /help/images, by the language that made them (help.feature).
+//!
+//! Only the pages and their pictures so far. The first page's panel and its search, and the alert
+//! of what's new going quiet when its page is read, come with the features of the help that ask
+//! them (#1178, group 3). Until then the first page keeps its title in its article, where
+//! `help.ts` lifts it out to stand hidden above the panel, since there is no panel yet for it to
+//! stand above.
 
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -24,9 +25,15 @@ use std::sync::Arc;
 use axum::Router;
 use axum::extract::rejection::PathRejection;
 use axum::extract::{Path, Request};
-use axum::http::Extensions;
-use axum::response::Response;
+use axum::http::header::{
+    CACHE_CONTROL, CONTENT_TYPE, ETAG, IF_NONE_MATCH, X_CONTENT_TYPE_OPTIONS,
+};
+use axum::http::{Extensions, HeaderMap, StatusCode};
+use axum::response::{IntoResponse, Response};
 use axum::routing::get;
+use base64::Engine as _;
+use base64::engine::general_purpose::URL_SAFE_NO_PAD;
+use sha2::{Digest, Sha256};
 
 use crate::errors::{Failed, not_there};
 use crate::escape::escape;
@@ -84,7 +91,22 @@ where
     let first = Arc::clone(pages);
     let bare = Arc::clone(pages);
     let beneath = Arc::clone(pages);
+    let pictures = Arc::clone(pages);
     router
+        .route(
+            &format!("{HELP_IMAGES_PATH}/{{*asked}}"),
+            get(
+                move |asked: Result<Path<String>, PathRejection>, request: Request| async move {
+                    match asked {
+                        Ok(Path(asked)) => {
+                            show_picture(&pictures, request.extensions(), request.headers(), &asked)
+                                .await
+                        }
+                        Err(_) => Ok(not_there()),
+                    }
+                },
+            ),
+        )
         .route(
             HELP_PATH,
             get(move |request: Request| async move {
@@ -133,14 +155,101 @@ async fn show_beneath(
     name: &str,
 ) -> Result<Response, Failed> {
     let name = name.trim_end_matches('/');
-    let wandering = !name.is_empty()
-        && name
-            .split('/')
-            .any(|step| step.is_empty() || step == "." || step == "..");
-    if wandering || OWN_ADDRESSES.iter().any(|(own, _, _)| *own == name) {
+    if (!name.is_empty() && wanders(name)) || OWN_ADDRESSES.iter().any(|(own, _, _)| *own == name) {
         return Ok(not_there());
     }
     show(pages, extensions, name, HELP_PATH, None).await
+}
+
+// Whether `name` has a step that is empty, or is a dot or two, which no page or picture is named
+// with, and which would reach one at a second address, or reach what is not one at all.
+fn wanders(name: &str) -> bool {
+    name.split('/')
+        .any(|step| step.is_empty() || step == "." || step == "..")
+}
+
+// A picture, asked for as "<tag>/<name>". A picture shows the site in a language, and the address
+// says which, so that the pictures of a page are those of the language the page was written in and
+// not of the reader's: an English page shown to a Welsh reader names English buttons. The first
+// language's picture is shown where the language asked for has none, as a page is.
+async fn show_picture(
+    pages: &PublicPages,
+    extensions: &Extensions,
+    headers: &HeaderMap,
+    asked: &str,
+) -> Result<Response, Failed> {
+    let offered = speaking_of(extensions).offered;
+    let Some((tag, name)) = asked.split_once('/') else {
+        return Ok(not_there());
+    };
+    let (Some(first), true) = (
+        offered.first(),
+        offered.iter().any(|language| language.tag == tag),
+    ) else {
+        return Ok(not_there());
+    };
+    // A name with dots in it is refused as a page's is (show_beneath): "../en/x.png" would be
+    // the English picture at a Welsh address, and "../../en/privacy.json" a page sent as a
+    // picture, since the library keeps only to the help's folder and not to its pictures'.
+    if wanders(name) {
+        return Ok(not_there());
+    }
+    let image = match pages.help.image(tag, name).await.map_err(failed)? {
+        Some(image) => Some(image),
+        None if tag != first.tag => pages.help.image(first.tag, name).await.map_err(failed)?,
+        None => None,
+    };
+    let Some(image) = image else {
+        return Ok(not_there());
+    };
+    // Checked again rather than kept for a day: the pictures are made again under the same names,
+    // and a reader should not see old ones beside new words. Named by SHA-256, which the site's
+    // own files are named by (assets.rs), where `help.ts` names them by SHA-1; what the tag is
+    // made of is the site's own business, and only that it changes with the picture matters.
+    let tag = format!(
+        "\"{}\"",
+        URL_SAFE_NO_PAD.encode(Sha256::digest(&image).as_slice())
+    );
+    let checked = [
+        (CACHE_CONTROL, "public, no-cache".to_owned()),
+        (ETAG, tag.clone()),
+        (X_CONTENT_TYPE_OPTIONS, "nosniff".to_owned()),
+    ];
+    if headers
+        .get(IF_NONE_MATCH)
+        .is_some_and(|sent| still_has(sent.as_bytes(), &tag))
+    {
+        return Ok((StatusCode::NOT_MODIFIED, checked).into_response());
+    }
+    Ok((checked, [(CONTENT_TYPE, picture_type(name))], image).into_response())
+}
+
+// Whether what a browser or a cache sent as If-None-Match says it holds the picture tagged `tag`:
+// any of a list of tags, weak or strong, since a weak match is enough for a request that only
+// reads, or "*". `help.ts` matches only the one tag as sent, which a cache that sends a list
+// misses; a 304 that should have been is a picture sent again, and nothing worse.
+fn still_has(sent: &[u8], tag: &str) -> bool {
+    String::from_utf8_lossy(sent).split(',').any(|held| {
+        let held = held.trim();
+        held == "*" || held.strip_prefix("W/").unwrap_or(held) == tag
+    })
+}
+
+// What a picture is, by the end of its name, as the build names them; anything else is sent as
+// bytes, which a browser will not take for a page since it is told not to guess (nosniff).
+fn picture_type(name: &str) -> &'static str {
+    let end = name
+        .rsplit_once('.')
+        .map(|(_, end)| end.to_ascii_lowercase())
+        .unwrap_or_default();
+    match end.as_str() {
+        "png" => "image/png",
+        "jpg" | "jpeg" => "image/jpeg",
+        "gif" => "image/gif",
+        "webp" => "image/webp",
+        "svg" => "image/svg+xml",
+        _ => "application/octet-stream",
+    }
 }
 
 async fn show(
