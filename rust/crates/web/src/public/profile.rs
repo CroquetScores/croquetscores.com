@@ -23,8 +23,10 @@ use axum::http::header::{CACHE_CONTROL, CONTENT_TYPE, LOCATION, VARY};
 use axum::http::request::Parts;
 use axum::response::{IntoResponse, Response};
 use axum::routing::get;
+use croquetscores_application::failure::Failure;
 use croquetscores_application::mediator::Mediator;
 use croquetscores_application::operations::accounts::account_profile::AccountProfile;
+use croquetscores_domain::refused::Refused;
 
 use crate::account_menu::{OfferedTo, offered_to};
 use crate::errors::Failed;
@@ -83,6 +85,14 @@ pub fn to_sign_in(asked: &Parts) -> Response {
         .map_or_else(|| asked.uri.path(), |url| url.as_str());
     let to = format!("{SIGN_IN_PATH}?return={}", encoded_component(url));
     (StatusCode::SEE_OTHER, [(LOCATION, to)]).into_response()
+}
+
+/// Whether `failure` says the account asking has been forgotten. Forgetting an account ends its
+/// sessions afterwards, not with it, so a form sent in between comes from a reader signed in to
+/// nothing, and is answered as though they were not signed in at all.
+#[must_use]
+pub fn account_forgotten(failure: &Failure) -> bool {
+    failure.downcast_ref::<Refused>().map(Refused::code) == Some("Account.Forgotten")
 }
 
 /// The router given, with the page on it.
