@@ -155,19 +155,28 @@ impl<E: EventStore<Event = Event>> CommandHandler for SendConfirmationLinkAgainH
                 "Sending the link again was asked from a website that is not the site's.",
             )
         })?;
-        // Claimed before anything is done, so that an asking sent twice because its answer was
-        // lost sends one email rather than two.
-        let at = command.stamp().requested_at();
-        if !self.handled.claim(command.request_id(), at).await? {
-            return Ok(());
-        }
-
         let id = AccountId::read(&command.account).map_err(|failure| {
             refused(
                 failure.code(),
                 "The account asked about is not an account's id.",
             )
         })?;
+        // Claimed before anything else is done, so that an asking sent twice because its answer
+        // was lost sends one email rather than two. Remembered as the request id together with the
+        // account, so that it is a retry only of an asking for that same account: the id is
+        // whatever the address the button was pressed on says, and one claimed by an asking for
+        // another account must not pass for this one. The account is read first so that what is
+        // remembered is an account's id and nothing longer. The TypeScript site writes it the same
+        // way.
+        let at = command.stamp().requested_at();
+        let asked = format!(
+            "send-confirmation-link-again:{}#{}",
+            id.value(),
+            command.request_id()
+        );
+        if !self.handled.claim(&asked, at).await? {
+            return Ok(());
+        }
         let Some(account) = self.accounts.load(&id).await? else {
             return Err(refused(
                 "Account.NotFound",

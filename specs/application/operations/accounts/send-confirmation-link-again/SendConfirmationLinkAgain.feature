@@ -129,3 +129,19 @@ Feature: Sending the link to confirm an email address again
       When sending the link again is asked for the account for "someone@example.com"
       And it is asked again with the same request id
       Then one email is queued for "someone@example.com"
+
+  Rule: A request id is a retry only of an asking for the same account
+
+    The request id is whatever the address the button was pressed on says, so
+    the id of an asking for another account can be carried as easily as the
+    button's own. Taken for a retry, it would be answered as an email sent when
+    none was. So what is remembered is the id together with the account, and
+    only the same asking sent again finds it.
+
+    Scenario: The same request id asking for another account is sent the link
+      Given "someone@example.com" has an account, not confirmed
+      And "someone.else@example.com" has an account, not confirmed
+      And sending the link again is asked for the account for "someone@example.com"
+      And the next asking carries the same request id
+      When sending the link again is asked for the account for "someone.else@example.com"
+      Then the email "Email.ConfirmAddressAgain" is queued for "someone.else@example.com"

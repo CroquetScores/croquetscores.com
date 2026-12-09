@@ -11,7 +11,6 @@
 // the operation's, and past it the page says what it always says.
 //
 // It needs no scripting and nobody signed in.
-import { randomUUID } from "node:crypto";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 
 import { ResetPassword } from "../../application/operations/accounts/ResetPassword.js";
@@ -28,6 +27,7 @@ import { render } from "../common/layout.js";
 import { hasPassword, signedIn } from "../common/reader.js";
 import { themeOf } from "../common/theme.js";
 import { ipAddressOf } from "../common/trustedProxy.js";
+import { mintRequestId, requestIdFrom } from "../common/requestId.js";
 
 export const forgotPasswordPath = "/account/forgot-password";
 
@@ -99,7 +99,7 @@ export const registerForgotPasswordPage = (
     return show(
       request,
       reply,
-      renderDialog(formFor(speaking, randomUUID(), {})),
+      renderDialog(formFor(speaking, mintRequestId(), {})),
       speaking,
     );
   });
@@ -109,11 +109,9 @@ export const registerForgotPasswordPage = (
     async (request, reply) => {
       const speaking = speakingOf(request);
       const typed = typedFrom(request.body);
-      // An id given blank, or twice, is not one the form minted; an asking
-      // without one is nobody's retry, and gets an id of its own.
-      const given = request.query.request;
-      const requestId =
-        typeof given === "string" && given.trim() !== "" ? given : randomUUID();
+      // An id that is not one the page made is nobody's retry, and the asking
+      // gets an id of its own (`requestIdFrom` says why).
+      const requestId = requestIdFrom(request.query.request);
       const dialog = formFor(speaking, requestId, typed);
 
       // Counted before anything is sent, and written down as it is made, so that

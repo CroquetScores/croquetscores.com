@@ -58,13 +58,19 @@ export class SendConfirmationLinkAgainHandler extends CommandHandler<
   }
 
   async handle(command: SendConfirmationLinkAgain): Promise<void> {
-    // Claimed before anything is done, so that an asking sent twice because
-    // its answer was lost sends one email rather than two.
-    if (!(await this.handled.claim(command.requestId, command.requestedAt))) {
+    const id = AccountId.from(command.account);
+    // Claimed before anything else is done, so that an asking sent twice
+    // because its answer was lost sends one email rather than two. Remembered
+    // as the request id together with the account, so that it is a retry only
+    // of an asking for that same account: the id is whatever the address the
+    // button was pressed on says, and one claimed by an asking for another
+    // account must not pass for this one. The account is read first so that
+    // what is remembered is an account's id and nothing longer. The Rust site
+    // writes it the same way.
+    const asked = `send-confirmation-link-again:${id.value}#${command.requestId}`;
+    if (!(await this.handled.claim(asked, command.requestedAt))) {
       return;
     }
-
-    const id = AccountId.from(command.account);
     const account = await this.accounts.load(id);
     if (account === undefined) {
       throw new SendingRefused(

@@ -38,7 +38,6 @@ use axum::routing::get;
 use croquetscores_application::mediator::Mediator;
 use croquetscores_application::operations::accounts::register_account::RegisterAccount;
 use croquetscores_application::validation_behaviour::broken_by;
-use uuid::Uuid;
 
 use crate::dialog::{Dialog, Field, Kind, Problems, render_dialog};
 use crate::errors::Failed;
@@ -50,7 +49,7 @@ use crate::public::java_script_required::JAVA_SCRIPT_REQUIRED_PATH;
 use crate::public::registrations_suspended::REGISTRATIONS_SUSPENDED_PATH;
 use crate::public::terms_of_use::{agreed, agreeing_to, not_agreed};
 use crate::public::welcome::WELCOME_PATH;
-use crate::public::{PublicPages, given_once, report_unreachable};
+use crate::public::{PublicPages, minted_request_id, report_unreachable, request_id_from};
 use crate::reader::{has_password, reader_known, signed_in};
 use crate::reader_check::Judgement;
 use crate::request_body::said_in;
@@ -78,7 +77,7 @@ pub fn register_register_page(
         get(move |request: Request| async move {
             let extensions = request.extensions();
             let speaking = speaking_of(extensions);
-            let dialog = form_for(&speaking, &minted(), &Typed::new());
+            let dialog = form_for(&speaking, &minted_request_id(), &Typed::new());
             show(&shown, extensions, &dialog, StatusCode::OK)
         })
         .post(
@@ -89,22 +88,6 @@ pub fn register_register_page(
             },
         ),
     )
-}
-
-// An id made afresh, in the shape the form is given one.
-fn minted() -> String {
-    Uuid::new_v4().to_string()
-}
-
-// Whether `given` is in the shape of an id the form was given: hexadecimal digits in groups of
-// eight, four, four, four and twelve, joined by hyphens, in either case. The shape the TypeScript
-// site holds it to, and no more, so that a brace or a prefix a reader of UUIDs would take is not.
-fn is_minted(given: &str) -> bool {
-    let groups: Vec<&str> = given.split('-').collect();
-    groups.len() == 5
-        && groups.iter().zip([8, 4, 4, 4, 12]).all(|(group, length)| {
-            group.len() == length && group.bytes().all(|byte| byte.is_ascii_hexdigit())
-        })
 }
 
 // The request id travels in the form's own address, minted when the form is shown, so that a form
@@ -272,12 +255,7 @@ async fn send(
     let typed = typed_in(&said_in(&parts.headers, body).await?);
     let extensions = &parts.extensions;
     let speaking = speaking_of(extensions);
-    // An id that is not one the form minted, given blank or given twice, is nobody's retry, and
-    // gets an id of its own. Held to the form's shape so that what is kept against it is bounded
-    // and cannot be made to collide with another page's id.
-    let request_id = given_once(&parts.uri, "request")
-        .filter(|given| is_minted(given))
-        .unwrap_or_else(minted);
+    let request_id = request_id_from(&parts.uri);
     let dialog = form_for(&speaking, &request_id, &typed);
     let website = served_as_of(extensions).host();
 
