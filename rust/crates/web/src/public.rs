@@ -17,6 +17,7 @@ use crate::site::{site_name_of, website_of};
 use crate::theme::theme_of;
 
 pub mod sign_in;
+pub mod theme;
 pub mod welcome;
 
 /// What a page of the public site is drawn with besides the request: what every page in the shell
@@ -37,7 +38,8 @@ where
     S: Clone + Send + Sync + 'static,
 {
     let router = sign_in::register_sign_in_page(router, Arc::clone(pages));
-    welcome::register_welcome_page(router, Arc::clone(pages))
+    let router = welcome::register_welcome_page(router, Arc::clone(pages));
+    theme::register_theme_route(router)
 }
 
 /// A page that only says something, `body` under `title`, drawn in the shell's white panel for
