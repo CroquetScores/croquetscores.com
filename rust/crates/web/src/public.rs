@@ -19,6 +19,7 @@ use crate::layout::{Frame, Shell, render};
 use crate::reader::{has_password, reader_known, signed_in};
 use crate::reader_check::ReaderCheck;
 use crate::requested_at::RequestedAt;
+use crate::session::register_sign_out;
 use crate::site::{served_as_of, site_name_of, website_of};
 use crate::theme::theme_of;
 
@@ -63,6 +64,11 @@ pub fn register_public_pages(
     pages: &Arc<PublicPages>,
 ) -> Router<Arc<Mediator>> {
     let router = sign_in::register_sign_in_page(router, Arc::clone(pages));
+    let router = register_sign_out(
+        router,
+        Arc::clone(&pages.signing_in.sessions),
+        Arc::clone(&pages.signing_in.transactions),
+    );
     let router = register::register_register_page(router, Arc::clone(pages));
     let router =
         java_script_required::register_java_script_required_page(router, Arc::clone(pages));
