@@ -1215,6 +1215,18 @@ Given(
   },
 );
 
+// Nothing is asserted of the answer, since the scenario says what it is.
+When(
+  "an account for {string} is brought over from the old site with the password {string}",
+  async function (this: SpecWorld, emailAddress: string, password: string) {
+    await controlled(this, "/__test/accounts", {
+      emailAddress,
+      password,
+      fromTheOldSite: true,
+    });
+  },
+);
+
 Then(
   "the password is told to match and to need making again",
   function (this: SpecWorld) {

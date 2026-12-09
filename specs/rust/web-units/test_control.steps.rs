@@ -374,6 +374,26 @@ async fn an_account_brought_over(world: &mut TestControlSite, address: String, p
     made_through_the_control(world, body).await;
 }
 
+// An account the control is asked to bring over, with nothing asserted of the answer, since the
+// scenario says what it is, as the TypeScript step leaves it to.
+#[when(
+    expr = "an account for {string} is brought over from the old site with the password {string}"
+)]
+async fn an_account_is_brought_over(
+    world: &mut TestControlSite,
+    address: String,
+    password: String,
+) {
+    let token = world.token();
+    let body = json!({ "emailAddress": address, "password": password, "fromTheOldSite": true });
+    world.answer = Some(
+        world
+            .send(Method::POST, ACCOUNTS, Some(&token), Some(body))
+            .await,
+    );
+    world.asked = Some(ACCOUNTS.to_owned());
+}
+
 #[given(expr = "an unconfirmed account for {string} made through the control")]
 async fn an_unconfirmed_account_made_through_the_control(
     world: &mut TestControlSite,
