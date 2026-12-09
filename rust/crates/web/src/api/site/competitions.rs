@@ -2,8 +2,10 @@
 //! a change to it can start from what it is; the names the website's competitions go by, for the
 //! dialog to suggest one from; a competition changed; its players, each with what they carry
 //! forward, and what one carries forward changed; its games; and a test's two teams, each with its
-//! players in use (competitions.feature). Ported from the routes of `src/web/api/site/index.ts`
-//! beneath `/tournaments/:id/competitions` and `/tournaments/:id/competition-names`.
+//! players in use (competitions.feature). Several of the tournament's players are entered in a
+//! competition at once here too, as its Add Players dialog enters them (competitionPlayers.feature).
+//! Ported from the routes of `src/web/api/site/index.ts` beneath `/tournaments/:id/competitions`
+//! and `/tournaments/:id/competition-names`.
 //!
 //! A competition and a player in it are named in the address by the part of their ids after the
 //! slash. Who may ask and change what is the tournament's to decide, as on the TypeScript site.
@@ -16,10 +18,12 @@ use std::sync::Arc;
 
 use axum::Router;
 use axum::extract::{Path, Request, State};
+use axum::http::StatusCode;
 use axum::response::Response;
-use axum::routing::{get, put};
+use axum::routing::{get, post, put};
 use croquetscores_application::mediator::Mediator;
 use croquetscores_application::operations::competitions::change_carry_forward::ChangeCarryForward;
+use croquetscores_application::operations::competitions::enter_players::EnterPlayers;
 use croquetscores_application::operations::competitions::games_of_competition::{
     GamesOfCompetition, ListedGame,
 };
@@ -42,8 +46,9 @@ use croquetscores_domain::tournaments::competition::value_objects::carry_forward
     CarryForwardCount, CarryForwardCounts,
 };
 use croquetscores_domain::validation::Field;
+use serde_json::{Value, json};
 
-use super::{done, flag_as_seen, listed_as, said_by, signed_in_or_refused};
+use super::{done, flag_as_seen, listed_as, not_to_keep, said_by, signed_in_or_refused};
 use crate::api::v1::conditional::{object, or_null, text};
 use crate::assets::Assets;
 use crate::errors::{Failed, not_there};
@@ -80,6 +85,10 @@ pub fn register_competitions(
                       request: Request| { players(mediator, ids, assets, request) },
             )
             .fallback(|| async { not_there() }),
+        )
+        .route(
+            &format!("{COMPETITIONS}/{{competition}}/players/many"),
+            post(enter_players).fallback(|| async { not_there() }),
         )
         .route(
             &format!("{COMPETITIONS}/{{competition}}/players/{{player}}/carry-forward"),
@@ -393,6 +402,58 @@ async fn players(
         "players",
         format!("[{}]", listed.join(",")),
     )])))
+}
+
+// Several of the tournament's players entered at once, by the parts of their ids after
+// `tournament-player/`, and answered with their ids in the competition, in the order they were
+// given, and those who were not entered, each as the rule it broke and where it was listed. Whole
+// or nothing unless `"enterWhatCan"` is true, which is sent once the manager has been told which of
+// them cannot be and has chosen to enter the rest (competitionPlayers.feature). Whatever is not a
+// list of text is as good as nobody listed, and is refused as that is, as `index.ts` reads it.
+async fn enter_players(
+    State(mediator): State<Arc<Mediator>>,
+    Path((id, competition)): Path<(String, String)>,
+    requested_at: RequestedAt,
+    request: Request,
+) -> Result<Response, Failed> {
+    let (said, reader) = match said_by(request).await? {
+        Ok(read) => read,
+        Err(refused) => return Ok(refused),
+    };
+    let players: Vec<String> = said
+        .get("players")
+        .and_then(Value::as_array)
+        .map(|listed| {
+            listed
+                .iter()
+                .map(|each| format!("tournament-player/{}", each.as_str().unwrap_or_default()))
+                .collect()
+        })
+        .unwrap_or_default();
+    let entered = mediator
+        .send(EnterPlayers::new(
+            reader,
+            format!("tournament/{id}"),
+            format!("competition/{competition}"),
+            players,
+            said.get("enterWhatCan") == Some(&Value::Bool(true)),
+            requested_at.moment(),
+        ))
+        .await?;
+    let ids: Vec<&str> = entered
+        .entered
+        .iter()
+        .map(|player| player.value())
+        .collect();
+    let refused: Vec<Value> = entered
+        .refused
+        .iter()
+        .map(|rule| json!({ "code": rule.code, "fields": rule.fields }))
+        .collect();
+    Ok(not_to_keep(
+        StatusCode::CREATED,
+        &json!({ "ids": ids, "refused": refused }),
+    ))
 }
 
 // What a competition's player carries forward, by the part of their id after
