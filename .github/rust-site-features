@@ -49,3 +49,4 @@ specs/web/common/account-menu/accountMenu.feature
 specs/web/public/registrations-suspended/registrationsSuspended.feature
 specs/web/public/sign-in/signIn.feature
 specs/web/public/forgot-password/forgotPassword.feature
+specs/web/common/trusted-proxy/trustedProxy.feature
