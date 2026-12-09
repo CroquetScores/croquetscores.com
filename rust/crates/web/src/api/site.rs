@@ -9,7 +9,8 @@
 //! refused as nobody's; its own feature, apiKeys.feature, comes with signing in.
 //!
 //! The second is the health check, which unknownHost.feature asks from an address that is no
-//! website's.
+//! website's. The third is the question put to the help, which the panel at the top of the help
+//! asks as it is typed (helpSearch.feature).
 
 use std::sync::Arc;
 
@@ -21,9 +22,14 @@ use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
 use croquetscores_application::mediator::Mediator;
 use croquetscores_application::operations::accounts::change_api_key_limits::ChangeApiKeyLimits;
+use croquetscores_application::operations::help::search_help::SearchHelp;
 use croquetscores_domain::accounts::account::AccountId;
+use serde_json::{Value, json};
 
 use crate::errors::Failed;
+use crate::help_search::{HELP_SEARCH_API_PATH, answer_help_question};
+use crate::language::speaking_of;
+use crate::public::help::help_address_of;
 use crate::reader::reader_of;
 use crate::request_body::{number_of, said_in, text_of};
 use crate::requested_at::RequestedAt;
@@ -34,6 +40,54 @@ pub fn register_api_site(router: Router<Arc<Mediator>>) -> Router<Arc<Mediator>>
     router
         .route("/api/site/health", get(health))
         .route("/api/site/api-keys/limits", post(change_api_key_limits))
+        .route(HELP_SEARCH_API_PATH, post(search_help))
+}
+
+// A question put to the help, answered with the pages most likely to answer it
+// (helpSearch.feature). Open to anybody, as the help is: nothing it answers with is not on a page
+// anyone can read. In the language the reader reads, and in the first language where that has
+// nothing to say, as the first page of the help answers its form.
+async fn search_help(
+    State(mediator): State<Arc<Mediator>>,
+    request: Request,
+) -> Result<Response, Failed> {
+    let (parts, body) = request.into_parts();
+    let said = said_in(&parts.headers, body).await?;
+    let speaking = speaking_of(&parts.extensions);
+    let answered = answer_help_question(
+        said.get("query").and_then(Value::as_str),
+        speaking.language.tag,
+        speaking.offered.first().map(|first| first.tag),
+        |tag, rules, query| mediator.query(SearchHelp { tag, rules, query }),
+        help_address_of,
+    )
+    .await?;
+    let (status, sent) = match answered {
+        Ok(answers) => (
+            StatusCode::OK,
+            json!({
+                "results": answers
+                    .iter()
+                    .map(|answer| json!({
+                        "title": answer.title,
+                        "url": answer.url,
+                        "snippet": answer.snippet,
+                        "score": answer.score,
+                    }))
+                    .collect::<Vec<_>>(),
+            }),
+        ),
+        Err(refused) => (StatusCode::BAD_REQUEST, json!({ "error": refused.code() })),
+    };
+    Ok((
+        status,
+        [
+            (CACHE_CONTROL, "no-store"),
+            (CONTENT_TYPE, "application/json; charset=utf-8"),
+        ],
+        sent.to_string(),
+    )
+        .into_response())
 }
 
 // That the process is up and answering, for a load balancer or an uptime probe, which call it by
