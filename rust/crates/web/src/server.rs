@@ -157,8 +157,14 @@ use croquetscores_application::operations::tournaments::add_block::{
 use croquetscores_application::operations::tournaments::add_manager::{
     AddManagerHandler, AddManagerValidator,
 };
+use croquetscores_application::operations::tournaments::add_pair::{
+    AddPairHandler, AddPairValidator,
+};
 use croquetscores_application::operations::tournaments::add_player::{
     AddPlayerHandler, AddPlayerValidator,
+};
+use croquetscores_application::operations::tournaments::add_players::{
+    AddPlayersHandler, AddPlayersValidator,
 };
 use croquetscores_application::operations::tournaments::add_scorer::{
     AddScorerHandler, AddScorerValidator,
@@ -175,6 +181,9 @@ use croquetscores_application::operations::tournaments::archive_player::ArchiveP
 use croquetscores_application::operations::tournaments::archive_team::ArchiveTeamHandler;
 use croquetscores_application::operations::tournaments::archive_team_player::ArchiveTeamPlayerHandler;
 use croquetscores_application::operations::tournaments::archive_tournament::ArchiveTournamentHandler;
+use croquetscores_application::operations::tournaments::change_player_world_ranking_name::{
+    ChangePlayerWorldRankingNameHandler, ChangePlayerWorldRankingNameValidator,
+};
 use croquetscores_application::operations::tournaments::competition_page::CompetitionPageHandler;
 use croquetscores_application::operations::tournaments::create_tournament::{
     CreateTournamentHandler, CreateTournamentValidator,
@@ -215,6 +224,9 @@ use croquetscores_application::operations::tournaments::tournaments_in_year::Tou
 use croquetscores_application::operations::tournaments::tournaments_named::TournamentsNamedHandler;
 use croquetscores_application::operations::tournaments::tournaments_of_account::TournamentsOfAccountHandler;
 use croquetscores_application::operations::tournaments::upcoming_tournaments::UpcomingTournamentsHandler;
+use croquetscores_application::operations::tournaments::update_player::{
+    UpdatePlayerHandler, UpdatePlayerValidator,
+};
 use croquetscores_application::operations::tournaments::update_tournament::{
     UpdateTournamentHandler, UpdateTournamentValidator,
 };
@@ -1343,6 +1355,52 @@ pub fn give_the_admin_its_tournaments(
     application
         .mediator
         .handle_query(TeamPageHandler::new(tournaments, addresses, accounts))
+}
+
+/// Gives the admin what it asks to change of a tournament's players (api/site/players.rs), as
+/// `server.ts` puts it together: adding several at once, pairing two, correcting one and changing
+/// their world ranking name alone, each with its validator, registered with the application's
+/// mediator over its event store (tournamentPlayers.feature). Listing them, and archiving one,
+/// which the test control sends, are the API's ([`give_the_api_its_operations`]). On every site,
+/// since the routes are on every site.
+///
+/// # Errors
+///
+/// When any of the four commands already has a handler or a validator, or the mediator has been
+/// shared and takes no more.
+pub fn give_the_admin_its_players(application: &mut Application) -> Result<(), Refused> {
+    let tournaments = tournaments_of(&application.event_store);
+    let accounts = accounts_of(&application.event_store);
+    application.mediator.handle_command(AddPlayersHandler::new(
+        Arc::clone(&tournaments),
+        Arc::clone(&accounts),
+    ))?;
+    application
+        .validation
+        .register_command(AddPlayersValidator)?;
+    application.mediator.handle_command(AddPairHandler::new(
+        Arc::clone(&tournaments),
+        Arc::clone(&accounts),
+    ))?;
+    application.validation.register_command(AddPairValidator)?;
+    application
+        .mediator
+        .handle_command(UpdatePlayerHandler::new(
+            Arc::clone(&tournaments),
+            Arc::clone(&accounts),
+        ))?;
+    application
+        .validation
+        .register_command(UpdatePlayerValidator)?;
+    application
+        .mediator
+        .handle_command(ChangePlayerWorldRankingNameHandler::new(
+            tournaments,
+            accounts,
+        ))?;
+    application
+        .validation
+        .register_command(ChangePlayerWorldRankingNameValidator)
 }
 
 /// Gives the home page (public/home.rs) what it asks, as `server.ts` puts it together: the recent
