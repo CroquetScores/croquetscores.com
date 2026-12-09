@@ -175,6 +175,9 @@ use croquetscores_application::operations::tournaments::add_team::{
 use croquetscores_application::operations::tournaments::add_team_player::{
     AddTeamPlayerHandler, AddTeamPlayerValidator,
 };
+use croquetscores_application::operations::tournaments::add_test::{
+    AddTestHandler, AddTestValidator,
+};
 use croquetscores_application::operations::tournaments::addresses_of_website::AddressesOfWebsiteHandler;
 use croquetscores_application::operations::tournaments::archive_competition::ArchiveCompetitionHandler;
 use croquetscores_application::operations::tournaments::archive_player::ArchivePlayerHandler;
@@ -184,7 +187,11 @@ use croquetscores_application::operations::tournaments::archive_tournament::Arch
 use croquetscores_application::operations::tournaments::change_player_world_ranking_name::{
     ChangePlayerWorldRankingNameHandler, ChangePlayerWorldRankingNameValidator,
 };
+use croquetscores_application::operations::tournaments::change_team_player_world_ranking_name::{
+    ChangeTeamPlayerWorldRankingNameHandler, ChangeTeamPlayerWorldRankingNameValidator,
+};
 use croquetscores_application::operations::tournaments::competition_page::CompetitionPageHandler;
+use croquetscores_application::operations::tournaments::competitions_of_tournament::CompetitionsOfTournamentHandler;
 use croquetscores_application::operations::tournaments::create_tournament::{
     CreateTournamentHandler, CreateTournamentValidator,
 };
@@ -229,6 +236,15 @@ use croquetscores_application::operations::tournaments::tournaments_of_account::
 use croquetscores_application::operations::tournaments::upcoming_tournaments::UpcomingTournamentsHandler;
 use croquetscores_application::operations::tournaments::update_player::{
     UpdatePlayerHandler, UpdatePlayerValidator,
+};
+use croquetscores_application::operations::tournaments::update_team::{
+    UpdateTeamHandler, UpdateTeamValidator,
+};
+use croquetscores_application::operations::tournaments::update_team_player::{
+    UpdateTeamPlayerHandler, UpdateTeamPlayerValidator,
+};
+use croquetscores_application::operations::tournaments::update_test::{
+    UpdateTestHandler, UpdateTestValidator,
 };
 use croquetscores_application::operations::tournaments::update_tournament::{
     UpdateTournamentHandler, UpdateTournamentValidator,
@@ -1087,7 +1103,7 @@ pub fn give_the_control_accounts(
 ///
 /// # Errors
 ///
-/// When any of the fifteen commands already has a handler, or any of the nine with a validator
+/// When any of the sixteen commands already has a handler, or any of the ten with a validator
 /// already has one, or the mediator has been shared and takes no more.
 pub fn give_the_control_tournaments(
     application: &mut Application,
@@ -1230,10 +1246,17 @@ pub fn give_the_control_tournaments(
     application.validation.register_command(AddTeamValidator)?;
     application
         .mediator
-        .handle_command(AddTeamPlayerHandler::new(tournaments, accounts))?;
+        .handle_command(AddTeamPlayerHandler::new(
+            Arc::clone(&tournaments),
+            Arc::clone(&accounts),
+        ))?;
     application
         .validation
         .register_command(AddTeamPlayerValidator)?;
+    application
+        .mediator
+        .handle_command(AddTestHandler::new(tournaments, accounts))?;
+    application.validation.register_command(AddTestValidator)?;
 
     control.make_tournaments();
     Ok(())
@@ -1284,6 +1307,66 @@ pub fn give_the_admin_its_lists(application: &mut Application) -> Result<(), Ref
         .handle_query(TournamentNamesOfWebsiteHandler::new(Arc::new(
             TournamentsByWebsite::new(Arc::clone(&application.unit_of_work)),
         )))
+}
+
+/// Gives the admin what it changes of a tournament's teams and tests (api/site/teams.rs) and the
+/// list of its competitions (api/site/competitions.rs), as `server.ts` puts them together: a team,
+/// a team's player and the name the world rankings know that player by, each with its validator,
+/// and a test, with its validator, whose teams are not changed once it has games, which are asked
+/// of the games its competitions keep, as is whether a test listed has any
+/// (tournamentTeams.feature). On every site, since the routes are on every site.
+///
+/// # Errors
+///
+/// When any of the five operations already has a handler, or any of the four commands a validator,
+/// or the mediator has been shared and takes no more.
+pub fn give_the_admin_its_teams(application: &mut Application) -> Result<(), Refused> {
+    let tournaments = tournaments_of(&application.event_store);
+    let accounts = accounts_of(&application.event_store);
+    let games: Arc<dyn Games> = Arc::new(GamesKeptByCompetitions::new(
+        Arc::clone(&tournaments),
+        competitions_of(&application.event_store),
+    ));
+    application.mediator.handle_command(UpdateTeamHandler::new(
+        Arc::clone(&tournaments),
+        Arc::clone(&accounts),
+    ))?;
+    application
+        .validation
+        .register_command(UpdateTeamValidator)?;
+    application
+        .mediator
+        .handle_command(UpdateTeamPlayerHandler::new(
+            Arc::clone(&tournaments),
+            Arc::clone(&accounts),
+        ))?;
+    application
+        .validation
+        .register_command(UpdateTeamPlayerValidator)?;
+    application
+        .mediator
+        .handle_command(ChangeTeamPlayerWorldRankingNameHandler::new(
+            Arc::clone(&tournaments),
+            Arc::clone(&accounts),
+        ))?;
+    application
+        .validation
+        .register_command(ChangeTeamPlayerWorldRankingNameValidator)?;
+    application.mediator.handle_command(UpdateTestHandler::new(
+        Arc::clone(&tournaments),
+        Arc::clone(&accounts),
+        Arc::clone(&games),
+    ))?;
+    application
+        .validation
+        .register_command(UpdateTestValidator)?;
+    application
+        .mediator
+        .handle_query(CompetitionsOfTournamentHandler::new(
+            tournaments,
+            accounts,
+            games,
+        ))
 }
 
 /// Gives the admin what it asks of a tournament found by its address (api/site/at_address.rs), as
