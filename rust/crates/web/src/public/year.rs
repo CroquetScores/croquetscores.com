@@ -15,7 +15,8 @@
 //!
 //! A year with no tournaments in it still has a page, since a link to it may have been kept from a
 //! year that had some, and its months open on saying so; an address that is not a year is not this
-//! page. What a sport's page in a year has besides, its own sport, comes with yearSport.feature.
+//! page. A sport's page in a year (year_sport.rs) is drawn here as well, since it is a year's page
+//! with a sport of its own, which its filter does not offer.
 
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -29,6 +30,7 @@ use axum::routing::get;
 use croquetscores_application::mediator::Mediator;
 use croquetscores_application::operations::tournaments::tournament_years::TournamentYears;
 use croquetscores_application::operations::tournaments::tournaments_in_year::TournamentsInYear;
+use croquetscores_domain::tournaments::value_objects::sport::Sport;
 
 use crate::dates::month_named;
 use crate::errors::{Failed, not_there};
@@ -49,8 +51,11 @@ const YEAR_PATH: &str = "/{year}";
 const MONTH_PATH: &str = "/{year}/months/{month}";
 
 // What the page's sorting and filter are remembered as, the same for every year, so that a reader
-// who sorted one year's months finds the next year's sorted alike.
-const PAGE: &str = "year";
+// who sorted one year's months finds the next year's sorted alike, and a sport's page's the same
+// for every sport.
+fn page_of(sport: Option<Sport>) -> &'static str {
+    if sport.is_some() { "sport" } else { "year" }
+}
 
 // The months' tables share one name, since sorting one month sorts every other the same way.
 const TABLE: &str = "tournaments";
@@ -75,7 +80,7 @@ pub fn register_year_page(
                         return Ok(not_there());
                     };
                     let (parts, _) = request.into_parts();
-                    year_page(&pages, &mediator, &year, &parts).await
+                    year_page(&pages, &mediator, &year, None, &parts).await
                 },
             ),
         )
@@ -89,7 +94,7 @@ pub fn register_year_page(
                         return Ok(not_there());
                     };
                     let (parts, _) = request.into_parts();
-                    month_of(&for_months, &mediator, &year, &month, &parts).await
+                    month_of(&for_months, &mediator, &year, &month, None, &parts).await
                 },
             ),
         )
@@ -116,10 +121,26 @@ fn month_in(written: &str) -> Option<u32> {
         .filter(|month| (1..=12).contains(month))
 }
 
-async fn year_page(
+// The sport's name in the reader's language.
+fn named(speaking: &Speaking<'_>, sport: Sport) -> String {
+    speaking.say(&format!("sport.{}", sport.code()), &HashMap::new())
+}
+
+// Where the page for the year written `year` is, of `sport` where it has one.
+fn path_of(year: &str, sport: Option<Sport>) -> String {
+    match sport {
+        Some(sport) => format!("/{year}/{}", sport.code()),
+        None => format!("/{year}"),
+    }
+}
+
+/// The page of the year written `written`, or of `sport` in it where there is one, or not there
+/// where it is not a year.
+pub(crate) async fn year_page(
     pages: &PublicPages,
     mediator: &Mediator,
     written: &str,
+    sport: Option<Sport>,
     request: &Parts,
 ) -> Result<Response, Failed> {
     let Some(year) = year_in(written) else {
@@ -127,29 +148,49 @@ async fn year_page(
     };
     let (address, headers, extensions) = (&request.uri, &request.headers, &request.extensions);
     let fields = fields_of(address);
-    if let Some(sent) = send_to_days_chosen(&fields) {
+    if let Some(sent) = send_to_days_chosen(&fields, sport.map(Sport::code)) {
         return Ok(sent);
     }
     let website = website_of(extensions);
+    // The page has a sport to offer only where it has none of its own.
+    let offers_sport = sport.is_none();
+    let page = page_of(sport);
     // The page lists no table of its own to sort, but a filter pressed on it is still remembered,
     // as the months' tables are asked for under it.
-    if let Some(sent) = settled_when_pressed(&fields, address, headers, website, PAGE, &[]) {
+    if let Some(sent) =
+        settled_when_pressed(&fields, address, headers, website, page, &[], offers_sport)
+    {
         return Ok(sent);
     }
-    let path = format!("/{written}");
+    let path = path_of(written, sport);
     let speaking = speaking_of(extensions);
-    let asked = asked_of(&fields, headers, website, &path, PAGE, &[]);
-    let heading = speaking.say("year.heading", &HashMap::from([("year", written)]));
+    let asked = asked_of(&fields, headers, website, &path, page, &[], offers_sport);
+    let sport_named = sport.map(|sport| named(&speaking, sport));
+    let (heading, title) = match &sport_named {
+        Some(named) => (
+            speaking.say(
+                "yearSport.heading",
+                &HashMap::from([("sport", named.as_str()), ("year", written)]),
+            ),
+            format!("{named} {written}"),
+        ),
+        None => (
+            speaking.say("year.heading", &HashMap::from([("year", written)])),
+            written.to_owned(),
+        ),
+    };
 
     let years = mediator
         .query(TournamentYears {
             website: website.host().to_owned(),
-            sport: None,
+            sport: sport.map(|sport| sport.code().to_owned()),
         })
         .await
         .map_err(Failed)?;
+    // A sport's page offers no sport, so its filter says none, and every year leads to the sport's
+    // page in that year, where the sport is in the path and so is not said twice.
     let bar = years_of(&years, &speaking, Some(year), &|each| {
-        keeping_filter(&asked.in_address, &format!("/{each}"))
+        keeping_filter(&asked.in_address, &path_of(&each.to_string(), sport))
     });
     // Nothing is counted here, so the filter is told there are none or enough, as the year says.
     let body = format!(
@@ -161,7 +202,7 @@ async fn year_page(
         months_of(&speaking, &path, latest_first(&fields, &asked)),
     );
     let page = Page {
-        title: written,
+        title: &title,
         description: Some(&heading),
         current_path: None,
         path: address
@@ -231,11 +272,12 @@ fn months_of(speaking: &Speaking<'_>, base: &str, latest_first: bool) -> String 
 // A month's table as a page of its own would draw it, and nothing round it. The links in it are
 // the page's, so that a flag leads to the page narrowed to its country; only sorting stays in the
 // month, by the months' script.
-async fn month_of(
+pub(crate) async fn month_of(
     pages: &PublicPages,
     mediator: &Mediator,
     written_year: &str,
     written_month: &str,
+    sport: Option<Sport>,
     request: &Parts,
 ) -> Result<Response, Failed> {
     let (Some(year), Some(month)) = (year_in(written_year), month_in(written_month)) else {
@@ -244,7 +286,17 @@ async fn month_of(
     let (address, headers, extensions) = (&request.uri, &request.headers, &request.extensions);
     let fields = fields_of(address);
     let website = website_of(extensions);
-    if let Some(sent) = settled_when_pressed(&fields, address, headers, website, PAGE, &[TABLE]) {
+    let offers_sport = sport.is_none();
+    let page = page_of(sport);
+    if let Some(sent) = settled_when_pressed(
+        &fields,
+        address,
+        headers,
+        website,
+        page,
+        &[TABLE],
+        offers_sport,
+    ) {
         return Ok(sent);
     }
     let speaking = speaking_of(extensions);
@@ -252,15 +304,20 @@ async fn month_of(
         &fields,
         headers,
         website,
-        &format!("/{written_year}"),
-        PAGE,
+        &path_of(written_year, sport),
+        page,
         &[TABLE],
+        offers_sport,
     );
+    let mut chose = chosen_of(&asked);
+    if let Some(sport) = sport {
+        chose.sport = Some(sport.code().to_owned());
+    }
     let listed = mediator
         .query(TournamentsInYear {
             website: website.host().to_owned(),
             year: f64::from(year),
-            chose: chosen_of(&asked),
+            chose,
             month: Some(f64::from(month)),
         })
         .await;
@@ -273,12 +330,17 @@ async fn month_of(
             };
         }
     };
+    let sport_named = sport.map_or_else(String::new, |sport| named(&speaking, sport));
     let none = speaking.say(
-        "year.monthNone",
+        if sport.is_some() {
+            "yearSport.monthNone"
+        } else {
+            "year.monthNone"
+        },
         &HashMap::from([
             ("month", month_named(month, speaking.language.tag)),
             ("year", written_year),
-            ("sport", ""),
+            ("sport", sport_named.as_str()),
         ]),
     );
     let named_by = format!("month-toggle-{month:02}");

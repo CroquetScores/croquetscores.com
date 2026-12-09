@@ -198,6 +198,9 @@ fn sorted<'a>(
 pub struct Asked {
     /// Where the page is.
     pub path: String,
+    /// Whether the reader chooses the sport, or the page has one of its own, as a sport's page in
+    /// a year has, and offers none to choose.
+    pub offers_sport: bool,
     /// What the reader narrowed the lists by.
     pub chose: Filter,
     /// What of that the address itself says. Links to other lists and pages are made from this
@@ -226,18 +229,21 @@ pub(crate) fn one_of(fields: &[(String, String)], name: &str) -> Option<String> 
 // Whether the address says anything of what it is filtered by. An empty choice is "any", which is
 // not recorded anywhere and so says nothing: a reader who chose "any" has had what was remembered
 // of it forgotten, and an address that carries an empty choice is not one that asks for the
-// remembered filter to be set aside.
-fn says_of_filter(fields: &[(String, String)]) -> bool {
+// remembered filter to be set aside. A sport is nothing the address of a page that offers none to
+// choose can say, so a sport there sets nothing aside.
+fn says_of_filter(fields: &[(String, String)], offers_sport: bool) -> bool {
     ["country", "region", "sport"]
         .into_iter()
+        .filter(|name| offers_sport || *name != "sport")
         .any(|name| one_of(fields, name).is_some())
 }
 
 /// What a request whose address has the fields `fields` and which carried `headers` asked of the
 /// page at `path` on `website`, whose lists keep their sorting under `tables` and are remembered
-/// as the page `page`'s. A region is kept only where it is one of the country chosen. One left
-/// chosen when another country was chosen is still the old country's, since the form offered the
-/// old country's regions until it was sent, so it is dropped rather than refused.
+/// as the page `page`'s, and which offers a sport to choose where `offers_sport` says. A region is
+/// kept only where it is one of the country chosen. One left chosen when another country was
+/// chosen is still the old country's, since the form offered the old country's regions until it
+/// was sent, so it is dropped rather than refused. A sport is kept only where the page offers one.
 ///
 /// Where the address says nothing of the filter, it is the one the device remembers (see
 /// [`settled_when_pressed`]).
@@ -249,8 +255,9 @@ pub fn asked_of(
     path: &str,
     page: &str,
     tables: &[&str],
+    offers_sport: bool,
 ) -> Asked {
-    let chosen_by_address = says_of_filter(fields);
+    let chosen_by_address = says_of_filter(fields, offers_sport);
     let said = if chosen_by_address {
         Filter {
             country: one_of(fields, "country"),
@@ -263,9 +270,14 @@ pub fn asked_of(
     let region = said
         .region
         .filter(|region| is_region_of(said.country.as_deref(), region));
-    let chose = Filter { region, ..said };
+    let chose = Filter {
+        region,
+        sport: said.sport.filter(|_| offers_sport),
+        ..said
+    };
     Asked {
         path: path.to_owned(),
+        offers_sport,
         in_address: if chosen_by_address {
             chose.clone()
         } else {
@@ -297,14 +309,15 @@ pub fn chosen_of(asked: &Asked) -> FilterChosen {
 pub const DAYS_PATH: &str = "/tournaments";
 
 /// Sends a reader who chose days, as the address's fields `fields` say, on a page whose lists are
-/// of something else to the page of the tournaments in them, with the filter they chose. A form can
+/// of something else to the page of the tournaments in them, with the filter they chose and
+/// `sport`, which a sport's page has as its own. A form can
 /// only be sent to one place, so the page it is sent to decides where the reader goes, and it works
 /// with no scripting. Nothing is sent where no day was chosen, and the page goes on to be drawn. A
 /// From alone is sent as it is, and is every tournament starting from it. A To alone is sent as it
 /// is too, for the page it leads to to refuse as the filter refuses it, rather than this page
 /// saying it in its own words.
 #[must_use]
-pub fn send_to_days_chosen(fields: &[(String, String)]) -> Option<Response> {
+pub fn send_to_days_chosen(fields: &[(String, String)], sport: Option<&str>) -> Option<Response> {
     let from = one_of(fields, "from");
     let to = one_of(fields, "to");
     if from.is_none() && to.is_none() {
@@ -313,7 +326,7 @@ pub fn send_to_days_chosen(fields: &[(String, String)]) -> Option<Response> {
     let chose = Filter {
         country: one_of(fields, "country"),
         region: one_of(fields, "region"),
-        sport: one_of(fields, "sport"),
+        sport: sport.map(str::to_owned).or_else(|| one_of(fields, "sport")),
     };
     let carried: Vec<(String, String)> = [("from", from), ("to", to)]
         .into_iter()
@@ -333,7 +346,9 @@ fn redirected(location: &str) -> Response {
 
 /// Remembers a sorting the reader pressed, or forgets one they put back, and the filter they sent
 /// where they asked for it to be remembered, and sends them on to the page without it. Nothing is
-/// sent where they did neither, and the page goes on to be drawn. See remembered_sorting.rs.
+/// sent where they did neither, and the page goes on to be drawn. See remembered_sorting.rs. A
+/// page that offers no sport to choose, as `offers_sport` says, sends none, so what was remembered
+/// of the sport is left as it was rather than forgotten.
 #[must_use]
 pub fn settled_when_pressed(
     fields: &[(String, String)],
@@ -342,6 +357,7 @@ pub fn settled_when_pressed(
     website: Website,
     page: &str,
     tables: &[&str],
+    offers_sport: bool,
 ) -> Option<Response> {
     let mut cookies = Vec::new();
     if asks_to_remember_filter(fields, headers) {
@@ -353,7 +369,7 @@ pub fn settled_when_pressed(
                 region: one_of(fields, "region"),
                 sport: one_of(fields, "sport"),
             },
-            false,
+            !offers_sport,
         ));
     }
     let lists: Vec<Sortable> = tables
@@ -883,13 +899,6 @@ pub fn filter(website: Website, asked: &Asked, speaking: &Speaking<'_>, shown: u
         .country
         .as_deref()
         .and_then(|code| Countries::there_are().find(code));
-    let sports: Vec<Choice> = sports_offered(website.site())
-        .iter()
-        .map(|sport| Choice {
-            value: sport.code().to_owned(),
-            words: say(&format!("sport.{}", sport.code())),
-        })
-        .collect();
     // Kept as the reader left them, since what sorts a table is not what the form is about.
     let mut fields: Vec<String> = asked
         .sorting
@@ -935,15 +944,24 @@ pub fn filter(website: Website, asked: &Asked, speaking: &Speaking<'_>, shown: u
             ),
         ));
     }
-    fields.push(field(
-        "sport",
-        &say("tournamentList.filter.sport"),
-        &options(
-            &[sports],
-            &say("tournamentList.filter.anySport"),
-            asked.chose.sport.as_deref(),
-        ),
-    ));
+    if asked.offers_sport {
+        let sports: Vec<Choice> = sports_offered(website.site())
+            .iter()
+            .map(|sport| Choice {
+                value: sport.code().to_owned(),
+                words: say(&format!("sport.{}", sport.code())),
+            })
+            .collect();
+        fields.push(field(
+            "sport",
+            &say("tournamentList.filter.sport"),
+            &options(
+                &[sports],
+                &say("tournamentList.filter.anySport"),
+                asked.chose.sport.as_deref(),
+            ),
+        ));
+    }
     let notice = if asked.chose.region.is_some() && shown < FEW_TO_SHOW {
         format!(
             r#"
