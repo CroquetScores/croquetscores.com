@@ -171,6 +171,7 @@ use croquetscores_application::operations::tournaments::add_team_player::{
 };
 use croquetscores_application::operations::tournaments::addresses_of_website::AddressesOfWebsiteHandler;
 use croquetscores_application::operations::tournaments::archive_competition::ArchiveCompetitionHandler;
+use croquetscores_application::operations::tournaments::archive_player::ArchivePlayerHandler;
 use croquetscores_application::operations::tournaments::archive_team::ArchiveTeamHandler;
 use croquetscores_application::operations::tournaments::archive_team_player::ArchiveTeamPlayerHandler;
 use croquetscores_application::operations::tournaments::archive_tournament::ArchiveTournamentHandler;
@@ -180,6 +181,9 @@ use croquetscores_application::operations::tournaments::create_tournament::{
 };
 use croquetscores_application::operations::tournaments::events_of_tournament::EventsOfTournamentHandler;
 use croquetscores_application::operations::tournaments::managers_of_tournament::ManagersOfTournamentHandler;
+use croquetscores_application::operations::tournaments::move_player::{
+    MovePlayerHandler, MovePlayerValidator,
+};
 use croquetscores_application::operations::tournaments::move_team::{
     MoveTeamHandler, MoveTeamValidator,
 };
@@ -187,9 +191,11 @@ use croquetscores_application::operations::tournaments::move_team_player::{
     MoveTeamPlayerHandler, MoveTeamPlayerValidator,
 };
 use croquetscores_application::operations::tournaments::players_of_team::PlayersOfTeamHandler;
+use croquetscores_application::operations::tournaments::players_of_tournament::PlayersOfTournamentHandler;
 use croquetscores_application::operations::tournaments::recent_results::RecentResultsHandler;
 use croquetscores_application::operations::tournaments::remove_manager::RemoveManagerHandler;
 use croquetscores_application::operations::tournaments::remove_scorer::RemoveScorerHandler;
+use croquetscores_application::operations::tournaments::restore_player::RestorePlayerHandler;
 use croquetscores_application::operations::tournaments::restore_team::RestoreTeamHandler;
 use croquetscores_application::operations::tournaments::restore_team_player::RestoreTeamPlayerHandler;
 use croquetscores_application::operations::tournaments::scorers_of_tournament::ScorersOfTournamentHandler;
@@ -1425,8 +1431,8 @@ pub async fn make_the_help_searchable(
 /// belongs to, over the keys that work, by the hash the site makes of a key; and a year's
 /// tournaments for an app, over the tournaments of each website; a tournament's scorers and
 /// managers made, taken off and listed, with the validators of the two that are made; and its
-/// teams and their players moved, archived, restored and listed, with the validators of moving a
-/// team and a team's player. On every site, since the routes are on every site.
+/// players, its teams and their players moved, archived, restored and listed, with the validators
+/// of moving each. On every site, since the routes are on every site.
 ///
 /// # Errors
 ///
@@ -1455,7 +1461,50 @@ pub fn give_the_api_its_operations(application: &mut Application) -> Result<(), 
             TournamentsByWebsite::new(Arc::clone(&application.unit_of_work)),
         )))?;
     give_the_api_its_people(application)?;
+    give_the_api_its_players(application)?;
     give_the_api_its_teams(application)
+}
+
+// A tournament's players, moved, archived and restored through `/api/v1` and listed through
+// `/api/site`, over the tournaments, the accounts and the competitions of the event store, and
+// whether a player has played asked of the games its competitions keep, as `server.ts` asks them.
+fn give_the_api_its_players(application: &mut Application) -> Result<(), Refused> {
+    let tournaments = tournaments_of(&application.event_store);
+    let accounts = accounts_of(&application.event_store);
+    let competitions = competitions_of(&application.event_store);
+    let games: Arc<dyn Games> = Arc::new(GamesKeptByCompetitions::new(
+        Arc::clone(&tournaments),
+        Arc::clone(&competitions),
+    ));
+    application.mediator.handle_command(MovePlayerHandler::new(
+        Arc::clone(&tournaments),
+        Arc::clone(&accounts),
+    ))?;
+    application
+        .validation
+        .register_command(MovePlayerValidator)?;
+    application
+        .mediator
+        .handle_command(ArchivePlayerHandler::new(
+            Arc::clone(&tournaments),
+            Arc::clone(&accounts),
+            Arc::clone(&competitions),
+            Arc::clone(&games),
+        ))?;
+    application
+        .mediator
+        .handle_command(RestorePlayerHandler::new(
+            Arc::clone(&tournaments),
+            Arc::clone(&accounts),
+        ))?;
+    application
+        .mediator
+        .handle_query(PlayersOfTournamentHandler::new(
+            tournaments,
+            accounts,
+            competitions,
+            games,
+        ))
 }
 
 // A tournament's teams and their players, moved, archived and restored through `/api/v1` and listed
