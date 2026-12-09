@@ -546,6 +546,13 @@ Feature: A year's page is its months, and a month's tournaments are loaded when 
       When the page for 2026 is opened
       Then the first month of the year is "December"
 
+    # A link put together by hand may give the sorting twice. A month's table
+    # is sorted by the first, so the months are put in order by it too, and
+    # run the way their tables are sorted.
+    Scenario: A sorting the address gives twice is read as it was first given
+      When the page at "/2026?tournaments=date-down&tournaments=date-up" is opened
+      Then the first month of the year is "December"
+
     # Turning the months round moves the one the reader pressed from the
     # bottom of the page to the top, or the other way, and it would leave them
     # looking at a different month than the one they sorted.

@@ -1247,9 +1247,9 @@ pub fn give_the_admin_its_lists(application: &mut Application) -> Result<(), Ref
 /// Gives the home page (public/home.rs) what it asks, as `server.ts` puts it together: the recent
 /// results and the upcoming tournaments, registered with the application's mediator over the read
 /// model of the tournaments of each website. On every site, since the home page is on every site.
-/// The years there are tournaments in, which the home page asks too, are registered once, with
-/// the API keys page's operations, since a query takes one handler and the API keys page asks
-/// them as well.
+/// The years there are tournaments in, which the home page asks too, and the tournaments of a
+/// year's month, which a year's page asks (public/year.rs), are registered once, with the API keys
+/// page's operations, since a query takes one handler and the API keys page asks them as well.
 ///
 /// # Errors
 ///
