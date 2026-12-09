@@ -1,13 +1,24 @@
 //! The tournaments each account manages or scores, and the years it has them in, as the admin
 //! lists them, and the part each account has in each tournament, as a read model keeps them, so
 //! that nothing asked on every request replays a tournament's events to find out (#699). The
-//! application names what it asks; the infrastructure keeps the answer.
+//! application names what it asks; the infrastructure keeps the answer. Asking for the tournaments
+//! of the account the reader is signed in to is here too (`tournaments_of_account.feature`), as
+//! `TournamentsOfAccount.ts` holds both for the TypeScript site.
+
+use std::sync::Arc;
 
 use async_trait::async_trait;
-use croquetscores_domain::accounts::account::AccountId;
+use croquetscores_domain::accounts::account::{AccountId, AccountState};
+use croquetscores_domain::accounts::asker::Asker;
+use croquetscores_domain::events::Event;
+use croquetscores_domain::refused::Refused;
 use croquetscores_domain::tournaments::value_objects::website::Website;
 
-use crate::failure::Failure;
+use crate::aggregate_repository::AggregateRepository;
+use crate::event_store::EventStore;
+use crate::failure::{Failure, as_refusal};
+use crate::query::Query;
+use crate::query_handler::QueryHandler;
 
 /// The part an account has in one tournament.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -182,4 +193,84 @@ pub trait TournamentsByAccount: Send + Sync + 'static {
         website: Website,
         sports: &[String],
     ) -> Result<Vec<i32>, Failure>;
+}
+
+/// The tournaments the account the reader is signed in to manages or scores on the website being
+/// read, starting in `year`. It names that account and never one the reader chose, so nobody can
+/// list another account's tournaments.
+#[derive(Debug)]
+pub struct TournamentsOfAccount {
+    /// The account the reader is signed in to, from the session, as its id is written.
+    pub account: String,
+    /// The website being read, by its host.
+    pub website: String,
+    /// The year they start in. The TypeScript site refuses one that is not a whole number as
+    /// `TournamentsOfAccount.YearNotWhole`; here it is whole by its type, so there is nothing to
+    /// refuse.
+    pub year: i32,
+}
+
+impl Query for TournamentsOfAccount {
+    type Answer = Vec<TournamentOfAccount>;
+}
+
+/// What asking for an account's tournaments is done by.
+pub struct TournamentsOfAccountHandler<E: EventStore<Event = Event>> {
+    by_account: Arc<dyn TournamentsByAccount>,
+    accounts: Arc<AggregateRepository<AccountState, E>>,
+}
+
+impl<E: EventStore<Event = Event>> TournamentsOfAccountHandler<E> {
+    /// Asking `by_account` for the tournaments, as the account kept in `accounts` asks.
+    #[must_use]
+    pub fn new(
+        by_account: Arc<dyn TournamentsByAccount>,
+        accounts: Arc<AggregateRepository<AccountState, E>>,
+    ) -> Self {
+        Self {
+            by_account,
+            accounts,
+        }
+    }
+}
+
+/// An administrator is answered every tournament on the website, as one it manages, since it may
+/// do to every tournament what its managers may, and a world ranking officer its own tournaments
+/// and every one of a sport whose rankings it looks after besides. Anybody else is answered the
+/// tournaments it manages or scores.
+#[async_trait]
+impl<E: EventStore<Event = Event>> QueryHandler for TournamentsOfAccountHandler<E> {
+    type Query = TournamentsOfAccount;
+
+    async fn handle(
+        &self,
+        query: &TournamentsOfAccount,
+    ) -> Result<Vec<TournamentOfAccount>, Failure> {
+        // Not `asked_by`, which refuses a forgotten account and one with no events, for the reason
+        // asking for the account's years gives (tournament_years_of_account.rs).
+        let id = AccountId::read(&query.account).map_err(|broken| {
+            Refused::new(broken.code(), "The account asking is not an account's id.")
+        })?;
+        let asker = self
+            .accounts
+            .load(&id)
+            .await?
+            .map_or(Asker::Account(id), |account| account.asker());
+        // After the account, as the TypeScript site does, so that a request wrong in both is
+        // refused for the account in both.
+        let website = Website::from(&query.website).map_err(as_refusal)?;
+        match asker {
+            Asker::Administrator(_) => self.by_account.every_tournament(website, query.year).await,
+            Asker::WorldRankingOfficer { account, sports } => {
+                self.by_account
+                    .tournaments_of_ranking_officer(&account, website, query.year, &sports)
+                    .await
+            }
+            Asker::Account(account) => {
+                self.by_account
+                    .tournaments_of(&account, website, query.year)
+                    .await
+            }
+        }
+    }
 }
