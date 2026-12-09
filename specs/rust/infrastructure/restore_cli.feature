@@ -1,10 +1,19 @@
-Feature: Restoring the website's events and accounts' keys from a backup file
+Feature: Restoring what a backup file holds into a database made new
 
-  A restore is a database made new, and the file imported into it, and
-  nothing more. A file of the backup (`backup_cli.feature`) holds two tables,
-  `events` and `account_keys`, with their data, and those are the only tables
-  the database comes to have: the script makes none of its own, so the
-  migrations are not run and the rest of the website's tables are not made.
+  A restore is a database made new, the website's tables made in it, and the
+  data of the file put into them. A file of the backup (`backup_cli.feature`)
+  holds four tables: `events`, `account_keys`, and the world ranking players
+  of each sport, `ac_world_ranking_players` and `gc_world_ranking_players`.
+
+  The tables are made by the migrations, as every database of the website's
+  is, and not from the file, which is asked for its data alone
+  (`pg_restore.feature`). The file's own tables cannot be used: the first
+  migration makes the world ranking players' tables and refuses a database
+  that has them already, and a later one empties them, so a database given
+  them by the file could never be migrated, or would lose them when it was.
+  It was otherwise while the file held only the events and the keys, which
+  the first migration leaves alone where it finds them. A file made then is
+  still restored, since its data is put into the same tables.
 
   It is told the name of the database to make and the file to restore into
   it, and nothing else: the Postgres it makes the database on is the one `DATABASE_URL`
@@ -20,13 +29,14 @@ Feature: Restoring the website's events and accounts' keys from a backup file
   which it knows it made because it found no other of the name before it
   began.
 
-  What it makes is what the file held, and not a working site. The read
-  models are still to be made, as `npm run db:rebuild-read-models` does with
+  What it makes is not yet a working site. The read models have their
+  tables and nothing in them, and are still to be made, as `npm run db:rebuild-read-models` does with
   `DATABASE_URL` naming the new database, and it says so when it has
   finished.
 
   These scenarios run the script's own function over the scenario's own
-  Postgres, with names of databases the scenario made up and drops. The one
+  Postgres, with names of databases the scenario made up and drops. The
+  migrations are the website's own, which the scenario can make fail. The one
   program they do not run is pg_restore, which is the scenario's, so that
   what it was asked and what it found are read and so that it can be made to
   fail (`pg_restore.feature`).
@@ -44,9 +54,29 @@ Feature: Restoring the website's events and accounts' keys from a backup file
       When the restore is run
       Then the restored database is there
 
-    Scenario: The database is given no tables of its own
+    Scenario Outline: The database is given the website's tables
       When the restore is run
-      Then the database has none of the website's tables
+      Then the database has the table "<table>"
+
+      Examples:
+        | table                    |
+        | events                   |
+        | account_keys             |
+        | ac_world_ranking_players |
+        | gc_world_ranking_players |
+        | schema_migrations        |
+
+    Scenario Outline: The tables are made before the file is restored
+      When the restore is run
+      Then the database had the table "<table>" when pg_restore was asked
+
+      Examples:
+        | table                    |
+        | events                   |
+        | account_keys             |
+        | ac_world_ranking_players |
+        | gc_world_ranking_players |
+        | schema_migrations        |
 
     Scenario: The file is restored into the database made
       When the restore is run
@@ -83,13 +113,17 @@ Feature: Restoring the website's events and accounts' keys from a backup file
     A restore of a large backup takes a while, and a script that says nothing
     for that long is one nobody can tell from one that has stopped. So it says
     each thing as it is done, and not all of it at the end: that the database
-    was made, and, before pg_restore is asked to begin, which file it is
-    about to import. The file is named by its own name and not the whole of
-    where it is.
+    was made, that the tables were made, and, before pg_restore is asked to
+    begin, which file it is about to import. The file is named by its own
+    name and not the whole of where it is.
 
     Scenario: It says the database was created
       When the restore is run
       Then the restore says the database was created
+
+    Scenario: It says the tables were made
+      When the restore is run
+      Then the restore says the tables were made
 
     Scenario: It says which file it is importing
       When the restore is run
@@ -102,6 +136,10 @@ Feature: Restoring the website's events and accounts' keys from a backup file
     Scenario: It says the database was created before it imports the file
       When the restore is run
       Then the database was said to be created before pg_restore was asked
+
+    Scenario: It says the tables were made before pg_restore is asked
+      When the restore is run
+      Then the tables were said to be made before pg_restore was asked
 
     Scenario: It says which file it is importing before pg_restore is asked
       When the restore is run
@@ -175,6 +213,31 @@ Feature: Restoring the website's events and accounts' keys from a backup file
       Given pg_restore fails
       When the restore is run
       Then the restore says the database it made was dropped
+
+    Scenario: Tables that cannot be made drop the database it made
+      Given the tables cannot be made
+      When the restore is run
+      Then the restored database is not there
+
+    Scenario: Tables that cannot be made are a failure
+      Given the tables cannot be made
+      When the restore is run
+      Then the restore exits with failure
+
+    Scenario: Tables that cannot be made say which migration failed
+      Given the tables cannot be made
+      When the restore is run
+      Then the restore says "Migration 0001-initial.sql failed."
+
+    Scenario: Tables that cannot be made say why Postgres refused
+      Given the tables cannot be made because "permission denied for schema public"
+      When the restore is run
+      Then the restore says "permission denied for schema public"
+
+    Scenario: Tables that cannot be made leave the file unrestored
+      Given the tables cannot be made
+      When the restore is run
+      Then pg_restore was not run
 
     Scenario: A restore that fails can be run again with the same name
       Given pg_restore fails

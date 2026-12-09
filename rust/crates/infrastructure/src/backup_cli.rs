@@ -1,8 +1,8 @@
-//! The script that backs up the website's events and accounts' keys to a file
-//! (backup_cli.feature).
+//! The script that backs up the website's events, accounts' keys and world ranking players to a
+//! file (backup_cli.feature).
 //!
 //! What it writes, and what it calls it, is what the TypeScript site's script writes and calls it:
-//! the two tables as pg_dump makes them, in a file named for the moment the run began. So a folder
+//! the four tables as pg_dump makes them, in a file named for the moment the run began. So a folder
 //! of backups may hold files either made, and either restores them.
 
 use std::path::Path;
@@ -15,9 +15,15 @@ use url::Url;
 use crate::maintenance::Exit;
 use crate::without_address::without_address;
 
-/// The tables the backup is of, and no other: the events, and the keys of the accounts that their
-/// personal parts are sealed with.
-pub const TABLES_BACKED_UP: [&str; 2] = ["events", "account_keys"];
+/// The tables the backup is of, and no other: the events, the keys of the accounts that their
+/// personal parts are sealed with, and the world ranking players of each sport, whose ids are the
+/// site's own and could not be read from the rankings again.
+pub const TABLES_BACKED_UP: [&str; 4] = [
+    "events",
+    "account_keys",
+    "ac_world_ranking_players",
+    "gc_world_ranking_players",
+];
 
 /// What the script is told, as its settings give it. Not to be written out for debugging, since
 /// the address holds the database's password.
@@ -209,9 +215,9 @@ fn remove_if_there(path: &Path) -> std::io::Result<()> {
     }
 }
 
-/// The script's work, with the arguments as the command line gives them: has the events and the
-/// accounts' keys of the website's database dumped to a file of the folder, named for the moment
-/// it began, and tells the administrator how it went.
+/// The script's work, with the arguments as the command line gives them: has the events, the
+/// accounts' keys and the world ranking players of the website's database dumped to a file of the
+/// folder, named for the moment it began, and tells the administrator how it went.
 pub async fn run_backup(
     args: &[String],
     settings: &BackupSettings,

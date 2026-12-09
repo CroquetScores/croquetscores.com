@@ -97,9 +97,9 @@ async fn asked_to_restore(world: &mut Restoring, file: String) {
     world.ended = Some(run_pg_restore(&request, &world.programs).await);
 }
 
-#[then(expr = "pg_restore is not asked for the data only")]
-fn not_asked_for_the_data_only(world: &mut Restoring) {
-    assert!(!world.asked().args.contains(&"--data-only".to_owned()));
+#[then(expr = "pg_restore is asked for the data only")]
+fn asked_for_the_data_only(world: &mut Restoring) {
+    assert!(world.asked().args.contains(&"--data-only".to_owned()));
 }
 
 #[then(expr = "pg_restore is asked for no owners")]
