@@ -6,7 +6,9 @@
 //! Every request to it is counted against the caller's allowances, a minute's and then a day's
 //! (rate_limit.rs), an address there is nothing at included, so that asking for what is not there
 //! is no way round them. The first route is the list of a year's tournaments (tournaments.rs),
-//! which dayWithNoKey.feature asks with no key to see the day's allowance used up.
+//! which dayWithNoKey.feature asks with no key to see the day's allowance used up. A tournament's
+//! scorers and managers are made and taken off here too (tournament_people.rs), by whoever the
+//! request is for (writer.rs).
 //!
 //! Fastify counts in a hook laid over every route of the API. Here each route counts as it begins
 //! ([`counted`]), since what counts by a key asks the mediator who the key is, and the mediator is
@@ -17,7 +19,9 @@ pub mod api_key;
 pub mod conditional;
 pub mod hrefs;
 pub mod rate_limit;
+pub mod tournament_people;
 pub mod tournaments;
+pub mod writer;
 
 use std::sync::Arc;
 
@@ -27,11 +31,11 @@ use axum::extract::{Request, State};
 use axum::http::header::{CACHE_CONTROL, CONTENT_TYPE};
 use axum::http::{HeaderMap, HeaderValue, StatusCode};
 use axum::response::{IntoResponse, Response};
-use axum::routing::{MethodRouter, any, get};
+use axum::routing::{MethodRouter, any, get, post};
 use croquetscores_application::mediator::Mediator;
 
 use crate::errors::{api_error, not_there};
-use rate_limit::{Allowances, Counted, counted};
+use rate_limit::{Allowances, Asks, Counted, counted};
 
 /// Where the API is.
 pub const API_V1_PATH: &str = "/api/v1";
@@ -46,6 +50,22 @@ pub fn register_api_v1(
         .route(
             &format!("{API_V1_PATH}/tournaments"),
             counted_only_by(get(tournaments::tournaments)),
+        )
+        .route(
+            &format!("{API_V1_PATH}/tournaments/{{id}}/scorers"),
+            counted_only_by(post(tournament_people::scorer_made)),
+        )
+        .route(
+            &format!("{API_V1_PATH}/tournaments/{{id}}/scorers/{{account}}/remove"),
+            counted_only_by(post(tournament_people::scorer_taken_off)),
+        )
+        .route(
+            &format!("{API_V1_PATH}/tournaments/{{id}}/managers"),
+            counted_only_by(post(tournament_people::manager_made)),
+        )
+        .route(
+            &format!("{API_V1_PATH}/tournaments/{{id}}/managers/{{account}}/remove"),
+            counted_only_by(post(tournament_people::manager_taken_off)),
         )
         // An address nothing is at, under the API, whatever is asked of it: counted as any other
         // request is, and answered in the API's shape (errors.rs). The API's own address with
@@ -70,7 +90,7 @@ async fn nothing_here(
     request: Request,
 ) -> Response {
     let (parts, _) = request.into_parts();
-    match counted(&mediator, &allowances, &parts).await {
+    match counted(&mediator, &allowances, &parts, Asks::Read).await {
         Ok(Counted { headers, .. }) => with_headers(not_there(), &headers),
         Err(refused) => refused,
     }
