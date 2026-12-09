@@ -37,7 +37,6 @@ use axum::response::{IntoResponse, Response};
 use axum::routing::get;
 use croquetscores_application::mediator::Mediator;
 use croquetscores_application::operations::accounts::register_account::RegisterAccount;
-use croquetscores_application::operations::accounts::report_unreachable_service::ReportUnreachableService;
 use croquetscores_application::validation_behaviour::broken_by;
 use uuid::Uuid;
 
@@ -51,7 +50,7 @@ use crate::public::java_script_required::JAVA_SCRIPT_REQUIRED_PATH;
 use crate::public::registrations_suspended::REGISTRATIONS_SUSPENDED_PATH;
 use crate::public::terms_of_use::{agreed, agreeing_to, not_agreed};
 use crate::public::welcome::WELCOME_PATH;
-use crate::public::{PublicPages, given_once};
+use crate::public::{PublicPages, given_once, report_unreachable};
 use crate::reader::{has_password, reader_known, signed_in};
 use crate::reader_check::Judgement;
 use crate::request_body::said_in;
@@ -290,7 +289,7 @@ async fn send(
         // Nobody judged, and a registration nobody judged is the thing the check is there to
         // stop. Nothing is recorded, the administrator is told, and the reader is told that
         // registering is suspended for now rather than that they did anything wrong.
-        report_unreachable(mediator, website, requested_at).await;
+        report_unreachable(mediator, RECAPTCHA, extensions, requested_at).await;
         return Ok(see_other(REGISTRATIONS_SUSPENDED_PATH));
     };
     match judgement {
@@ -349,17 +348,4 @@ async fn send(
     // The same page whoever the address belongs to, and nothing of the address in the address it
     // is reached at.
     Ok(see_other(WELCOME_PATH))
-}
-
-// Tells the administrator that reCAPTCHA could not be reached, as `reportUnreachable` does for
-// the TypeScript site: its own request to the application, in its own transaction, because the
-// registration that found the service down was refused and recorded nothing. Whatever goes wrong
-// with the telling is logged and not shown: the reader is owed the answer to what they asked,
-// which is that it cannot be done just now, and not an error page about an email they will never
-// see.
-async fn report_unreachable(mediator: &Mediator, website: &str, requested_at: RequestedAt) {
-    let report = ReportUnreachableService::new(RECAPTCHA, website, requested_at.moment());
-    if let Err(failure) = mediator.send(report).await {
-        tracing::error!("Could not report {RECAPTCHA} unreachable: {failure}");
-    }
 }
