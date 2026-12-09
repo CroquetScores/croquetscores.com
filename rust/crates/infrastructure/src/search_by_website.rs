@@ -18,6 +18,7 @@ use std::sync::Arc;
 
 use async_trait::async_trait;
 use croquetscores_application::failure::Failure;
+use croquetscores_application::failure::as_refusal;
 use croquetscores_application::operations::tournaments::searching::{
     CompetitionFound, Limited, PlayerFound, PlayerOfWebsiteFound, SearchByWebsite as Asked,
     TournamentFound, TournamentFoundByName, TournamentOfPlayer,
@@ -48,7 +49,7 @@ impl std::fmt::Debug for SearchByWebsite {
 
 fn millis_of(occurred_at: &str) -> Result<i64, Failure> {
     Ok(ReadOnlyDate::from_iso_string(occurred_at)
-        .map_err(|failure| failure.code())?
+        .map_err(as_refusal)?
         .to_millis())
 }
 

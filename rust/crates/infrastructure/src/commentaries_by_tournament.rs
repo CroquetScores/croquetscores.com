@@ -6,6 +6,7 @@ use std::sync::Arc;
 
 use async_trait::async_trait;
 use croquetscores_application::failure::Failure;
+use croquetscores_application::failure::as_refusal;
 use croquetscores_application::operations::tournaments::tournament_for_readers::{
     CommentRead, CommentaryChanged, CommentaryListed, CommentaryRead, TournamentCommentaries,
 };
@@ -43,7 +44,7 @@ impl std::fmt::Debug for CommentariesByTournament {
 
 fn millis_of(occurred_at: &str) -> Result<i64, Failure> {
     Ok(ReadOnlyDate::from_iso_string(occurred_at)
-        .map_err(|failure| failure.code())?
+        .map_err(as_refusal)?
         .to_millis())
 }
 
@@ -302,8 +303,7 @@ impl TournamentCommentaries for CommentariesByTournament {
             .map(|(id, changed_at)| {
                 Ok(CommentaryChanged {
                     id,
-                    changed_at: ReadOnlyDate::from_millis(changed_at)
-                        .map_err(|failure| failure.code())?,
+                    changed_at: ReadOnlyDate::from_millis(changed_at).map_err(as_refusal)?,
                 })
             })
             .collect()
@@ -327,8 +327,7 @@ impl TournamentCommentaries for CommentariesByTournament {
                     title,
                     slug,
                     writer,
-                    changed_at: ReadOnlyDate::from_millis(changed_at)
-                        .map_err(|failure| failure.code())?,
+                    changed_at: ReadOnlyDate::from_millis(changed_at).map_err(as_refusal)?,
                 })
             })
             .collect()
@@ -366,8 +365,7 @@ impl TournamentCommentaries for CommentariesByTournament {
         let comments = rows
             .into_iter()
             .map(|(id, text, created_at, changed_at)| {
-                let at =
-                    |millis| ReadOnlyDate::from_millis(millis).map_err(|failure| failure.code());
+                let at = |millis| ReadOnlyDate::from_millis(millis).map_err(as_refusal);
                 Ok(CommentRead {
                     id,
                     text,

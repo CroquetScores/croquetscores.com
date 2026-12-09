@@ -10,6 +10,7 @@ use std::sync::Arc;
 
 use async_trait::async_trait;
 use croquetscores_application::failure::Failure;
+use croquetscores_application::failure::as_refusal;
 use croquetscores_application::operations::tournaments::competition_games::{
     Carried, CompetitionGames as Asked, DrawKept, EntryKept, GameKept, GamesKept,
 };
@@ -19,7 +20,6 @@ use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::tournaments::competition::CompetitionPlayerId;
 use croquetscores_domain::tournaments::competition::value_objects::score::Score;
 use croquetscores_domain::tournaments::orders::ORDER_STEP;
-use croquetscores_domain::validation::Code;
 
 use crate::competition_standings::{StandingsToMake, stand_competition};
 use crate::unit_of_work::UnitOfWork;
@@ -39,7 +39,7 @@ impl std::fmt::Debug for CompetitionGames {
 
 fn millis_of(occurred_at: &str) -> Result<i64, Failure> {
     Ok(ReadOnlyDate::from_iso_string(occurred_at)
-        .map_err(|failure| failure.code())?
+        .map_err(as_refusal)?
         .to_millis())
 }
 
@@ -60,8 +60,8 @@ fn position(order: &Number) -> Result<i64, Failure> {
 // The two scores as the domain keeps them, and whether nobody won: the winner is not ahead and was
 // not marked as the winner.
 fn scored(winner: &str, loser: &str, marked: bool) -> Result<(String, String, bool), Failure> {
-    let winner = Score::kept(winner, marked).map_err(|failure| failure.code().as_str())?;
-    let loser = Score::kept(loser, false).map_err(|failure| failure.code().as_str())?;
+    let winner = Score::kept(winner, marked).map_err(as_refusal)?;
+    let loser = Score::kept(loser, false).map_err(as_refusal)?;
     let drawn = !winner.is_more_than(&loser) && !winner.marked();
     Ok((winner.to_string(), loser.to_string(), drawn))
 }
@@ -554,7 +554,7 @@ impl Asked for CompetitionGames {
             _ => None,
         };
         let moment = |millis: i64| -> Result<ReadOnlyDate, Failure> {
-            Ok(ReadOnlyDate::from_millis(millis).map_err(|failure| failure.code())?)
+            Ok(ReadOnlyDate::from_millis(millis).map_err(as_refusal)?)
         };
         Ok(GamesKept {
             games: games

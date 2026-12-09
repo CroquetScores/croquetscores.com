@@ -6,6 +6,7 @@ use std::sync::Arc;
 
 use async_trait::async_trait;
 use croquetscores_application::failure::Failure;
+use croquetscores_application::failure::as_refusal;
 use croquetscores_application::operations::tournaments::tournaments_changed_year::{
     TournamentYearChanged, TournamentYearChanges as Asked,
 };
@@ -67,8 +68,7 @@ impl Asked for TournamentYearChanges {
                     tournament_id,
                     previous_year,
                     new_year,
-                    changed_at: ReadOnlyDate::from_millis(changed_at)
-                        .map_err(|failure| failure.code())?,
+                    changed_at: ReadOnlyDate::from_millis(changed_at).map_err(as_refusal)?,
                 })
             })
             .collect()

@@ -10,22 +10,19 @@ use croquetscores_domain::tournaments::competition::{
 };
 use croquetscores_domain::tournaments::tournament_player::TournamentPlayerId;
 use croquetscores_domain::tournaments::value_objects::knockout_draw::KnockoutDraw;
-use croquetscores_domain::validation::Code;
 
-use crate::failure::Failure;
+use crate::failure::{Failure, as_refusal};
 use crate::operations::tournaments::competition_games::{GameKept, GamesKept};
 
 // A game as the domain keeps it, which is what a knockout's play is worked out of. Only who played
 // it matters there, so the scores are not the game's: a score the parser cannot read would fail a
 // page that has no use for it.
 fn game_of(kept: &GameKept) -> Result<Game, Failure> {
-    let score = |points: &str| {
-        Score::kept(points, false).map_err(|failure| failure.code().as_str().to_string())
-    };
+    let score = |points: &str| Score::kept(points, false).map_err(as_refusal);
     Ok(Game::kept(
-        GameId::read(&kept.id).map_err(|failure| failure.code().to_string())?,
-        CompetitionPlayerId::read(&kept.winner).map_err(|failure| failure.code().to_string())?,
-        CompetitionPlayerId::read(&kept.loser).map_err(|failure| failure.code().to_string())?,
+        GameId::read(&kept.id).map_err(as_refusal)?,
+        CompetitionPlayerId::read(&kept.winner).map_err(as_refusal)?,
+        CompetitionPlayerId::read(&kept.loser).map_err(as_refusal)?,
         (score("1")?, score("0")?),
     ))
 }
@@ -40,9 +37,8 @@ pub fn players_of_kept(kept: &GamesKept) -> Result<Vec<CompetitionPlayer>, Failu
     let mut players = Vec::with_capacity(kept.entries.len() + kept.byes.len());
     for entry in &kept.entries {
         players.push(CompetitionPlayer::kept(
-            CompetitionPlayerId::read(&entry.id).map_err(|failure| failure.code().to_string())?,
-            TournamentPlayerId::read(&entry.tournament_player_id)
-                .map_err(|failure| failure.code().to_string())?,
+            CompetitionPlayerId::read(&entry.id).map_err(as_refusal)?,
+            TournamentPlayerId::read(&entry.tournament_player_id).map_err(as_refusal)?,
             entry.order,
             entry.withdrawn,
             CarryForward::default(),
@@ -89,8 +85,7 @@ pub fn matches_of_kept(kept: &GamesKept) -> Result<Vec<Match>, Failure> {
         counting.push(game_of(game)?);
     }
     let rounds: Vec<f64> = draw.rounds.iter().map(|games| f64::from(*games)).collect();
-    let shape = KnockoutDraw::from(f64::from(draw.places), &rounds)
-        .map_err(|failure| failure.code().to_string())?;
+    let shape = KnockoutDraw::from(f64::from(draw.places), &rounds).map_err(as_refusal)?;
     Ok(knockout_play(
         &shape,
         &players,

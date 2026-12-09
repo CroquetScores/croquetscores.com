@@ -5,6 +5,7 @@ use croquetscores_domain::accounts::account::AccountError;
 use croquetscores_domain::id::IdError;
 use croquetscores_domain::read_only_date::ReadOnlyDateError;
 use croquetscores_domain::refused::Refused;
+use croquetscores_domain::text::SlugError;
 use croquetscores_domain::tournaments::commentary::CommentaryError;
 use croquetscores_domain::tournaments::competition::CompetitionError;
 use croquetscores_domain::tournaments::manager_note::ManagerNoteError;
@@ -12,6 +13,7 @@ use croquetscores_domain::tournaments::team::TeamError;
 use croquetscores_domain::tournaments::team_player::TeamPlayerError;
 use croquetscores_domain::tournaments::tournament::TournamentError;
 use croquetscores_domain::tournaments::tournament_player::TournamentPlayerError;
+use croquetscores_domain::tournaments::value_objects::knockout_draw::KnockoutDrawError;
 use croquetscores_domain::tournaments::value_objects::tournament_filter::TournamentFilterError;
 use croquetscores_domain::tournaments::value_objects::website::WebsiteError;
 use croquetscores_domain::validation::{Code, ValidationError};
@@ -85,6 +87,7 @@ coded_by_reference!(
     AccountError,
     CommentaryError,
     CompetitionError,
+    KnockoutDrawError,
     ManagerNoteError,
     TeamError,
     TeamPlayerError,
@@ -93,4 +96,4 @@ coded_by_reference!(
     TournamentPlayerError,
 );
 
-coded_by_value!(IdError, ReadOnlyDateError, WebsiteError);
+coded_by_value!(IdError, ReadOnlyDateError, SlugError, WebsiteError);

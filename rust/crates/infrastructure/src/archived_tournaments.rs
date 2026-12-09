@@ -8,6 +8,7 @@ use std::sync::Arc;
 
 use async_trait::async_trait;
 use croquetscores_application::failure::Failure;
+use croquetscores_application::failure::as_refusal;
 use croquetscores_application::operations::tournaments::tournaments_archived::{
     ArchivedTournaments as Asked, ArchivedTournamentsAnswered, TournamentArchived,
 };
@@ -53,7 +54,7 @@ fn millis_of(moment: &str) -> String {
 }
 
 fn moment_from(milliseconds: i64) -> Result<ReadOnlyDate, Failure> {
-    ReadOnlyDate::from_millis(milliseconds).map_err(|failure| failure.code().into())
+    ReadOnlyDate::from_millis(milliseconds).map_err(|failure| as_refusal(failure).into())
 }
 
 #[async_trait]

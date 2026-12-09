@@ -6,6 +6,7 @@ use std::sync::Arc;
 
 use async_trait::async_trait;
 use croquetscores_application::failure::Failure;
+use croquetscores_application::failure::as_refusal;
 use croquetscores_application::operations::accounts::role_operations::AccountsByRole as Finding;
 use croquetscores_application::projection::Projection;
 use croquetscores_domain::accounts::account::AccountId;
@@ -31,7 +32,7 @@ impl std::fmt::Debug for AccountsByRole {
 fn accounts(written: Vec<String>) -> Result<Vec<AccountId>, Failure> {
     written
         .iter()
-        .map(|id| AccountId::read(id).map_err(|failure| failure.code().into()))
+        .map(|id| AccountId::read(id).map_err(|failure| as_refusal(failure).into()))
         .collect()
 }
 
@@ -78,7 +79,7 @@ impl AccountsByRole {
                 // Never later than now, as a read model's moments never are, since an event can say
                 // anything.
                 let at = ReadOnlyDate::from_iso_string(&given.occurred_at)
-                    .map_err(|failure| failure.code())?
+                    .map_err(as_refusal)?
                     .to_millis();
                 sqlx::query(
                     "insert into accounts_by_role (account_id, role, changed_at)

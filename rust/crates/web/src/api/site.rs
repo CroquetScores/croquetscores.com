@@ -66,9 +66,8 @@ async fn change_api_key_limits(
         text_of(&said, "keyId"),
         number_of(&said, "perMinute"),
         number_of(&said, "perDay"),
-        Some(requested_at.moment()),
-    )
-    .map_err(|refused| Failed(Box::new(refused)))?;
+        requested_at.moment(),
+    );
     mediator.send(command).await?;
     Ok((StatusCode::NO_CONTENT, [(CACHE_CONTROL, "no-store")]).into_response())
 }
