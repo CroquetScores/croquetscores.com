@@ -259,7 +259,7 @@ use crate::auth::google::{Asking, GoogleIdentity, GoogleRoutes, GoogleSignIn, Re
 use crate::cross_site::refuse_cross_site;
 use crate::database_outage::{DatabaseOutage, TellingTheAdministrator};
 use crate::error_report::{EmailedErrorReport, TellingOfFailures};
-use crate::errors::{ErrorMapping, map_errors, not_there};
+use crate::errors::{ErrorMapping, map_errors, not_there, not_there_with_null_characters};
 use crate::help_pages_to_search::help_pages_to_search_in;
 use crate::language::{Language, speak_to_requests};
 use crate::public::sign_in::SigningIn;
@@ -1905,7 +1905,8 @@ pub struct Serving {
 /// the security headers are laid over the whole of it (security_headers.rs); and every request is
 /// logged as it arrives and once it is answered, over all of that (request_log.rs). The robots
 /// file is added to the routes here, since every site served this way has one, as it has the
-/// header.
+/// header, and an address holding a null character is answered as not there before any route is
+/// asked (errors.rs).
 ///
 /// The test control, where the site has one, is beneath the stamping and over the placing, as the
 /// TypeScript site's hook runs after the one that stamps and before the one that places: so that
@@ -1919,8 +1920,8 @@ pub fn router(serving: Serving, routes: Router<Arc<Mediator>>) -> Router {
     // method an address does not take says nothing to a reader that "not found" does not.
     let routes = register_robots_file(routes, serving.search_engines_welcome)
         .fallback(|| async { not_there() })
-        .method_not_allowed_fallback(|| async { not_there() })
-        .with_state(Arc::clone(&serving.mediator));
+        .method_not_allowed_fallback(|| async { not_there() });
+    let routes = not_there_with_null_characters(routes).with_state(Arc::clone(&serving.mediator));
     let refusing = refuse_cross_site(routes, &serving.trusted_proxies);
     let read = read_themes(know_the_reader(refusing, serving.reader));
     let placed = place_requests(
