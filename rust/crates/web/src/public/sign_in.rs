@@ -15,10 +15,11 @@
 //! path on this site: an address naming another site would let a link to this page send a reader
 //! anywhere, looking as though this site had sent them.
 //!
-//! The offer to sign in with Google, and what the page says when Google sent the reader back
-//! refused, come with the way in by Google (signingInWithGoogle.feature); the TypeScript site makes
-//! the offer only where it is given Google's credentials, which the Rust site does not read yet,
-//! and the specs give it none.
+//! Where the site has been given Google's credentials, the page also offers signing in with
+//! Google, at the top of the form, as the register page does (auth/google.rs). The offer carries
+//! where the reader goes back to, so that coming in by Google goes back to the same page a password
+//! would. A reader Google did not let in is brought back here and told why, by a code in the
+//! address, which the page says only if it is one the way back sends.
 //!
 //! It needs no scripting and nobody signed in.
 
@@ -47,6 +48,7 @@ use crate::form::{Typed, refused_form, typed_in};
 use crate::language::{Speaking, speaking_of};
 use crate::layout::{Frame, Shell, encoded_component, render};
 use crate::public::forgot_password::FORGOT_PASSWORD_PATH;
+use crate::public::google_offer::{GOOGLE_PATH, SentFrom, refusal_from_google, with_google};
 use crate::public::register::REGISTER_PATH;
 use crate::public::{PublicPages, given_once};
 use crate::reader::{has_password, reader_known, signed_in};
@@ -141,11 +143,19 @@ pub fn register_sign_in_page(
         get(move |request: Request| async move {
             let extensions = request.extensions();
             let speaking = speaking_of(extensions);
-            let dialog = form_for(
+            let mut dialog = form_for(
                 &speaking,
                 &go_back_to(given_once(request.uri(), "return").as_deref()),
                 &Typed::new(),
+                shown.google_offered,
             );
+            let refused = given_once(request.uri(), "refused");
+            if let Some(refusal) = refusal_from_google(refused.as_deref()) {
+                dialog.problems = Some(Problems {
+                    messages: vec![said(&speaking, refusal)],
+                    autofocus: false,
+                });
+            }
             show(&shown, extensions, &dialog, StatusCode::OK)
         })
         .post(
@@ -162,7 +172,7 @@ fn said(speaking: &Speaking<'_>, key: &str) -> String {
     speaking.say(key, &HashMap::new())
 }
 
-fn form_for(speaking: &Speaking<'_>, go_back: &str, typed: &Typed) -> Dialog {
+fn form_for(speaking: &Speaking<'_>, go_back: &str, typed: &Typed, google_offered: bool) -> Dialog {
     let field = |name: &str, label: &str, kind: Kind, autocomplete: &str| Field {
         name: name.to_owned(),
         label: said(speaking, label),
@@ -209,7 +219,20 @@ fn form_for(speaking: &Speaking<'_>, go_back: &str, typed: &Typed) -> Dialog {
         hidden: Vec::new(),
         notice: None,
         problems: None,
-        alternative: None,
+        // Carrying where the reader goes back to, so that coming in by Google goes back to the
+        // same page a password would.
+        alternative: google_offered.then(|| {
+            with_google(
+                said(speaking, "signIn.withGoogle"),
+                said(speaking, "signIn.or"),
+                format!(
+                    "{GOOGLE_PATH}?from={}&return={}",
+                    SentFrom::SignIn.name(),
+                    encoded_component(go_back)
+                ),
+                None,
+            )
+        }),
     }
 }
 
@@ -281,7 +304,7 @@ async fn sign_in(
     let extensions = &asked.extensions;
     let speaking = speaking_of(extensions);
     let go_back = go_back_to(given_once(&asked.uri, "return").as_deref());
-    let dialog = form_for(&speaking, &go_back, &typed);
+    let dialog = form_for(&speaking, &go_back, &typed, pages.google_offered);
     let signing_in = &pages.signing_in;
     let typed_address = typed.get("emailAddress").map_or("", String::as_str);
     let address = counted_as(typed_address);
