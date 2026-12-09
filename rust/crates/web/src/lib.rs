@@ -42,6 +42,7 @@ pub mod sitemap;
 pub mod test_control;
 pub mod test_control_event_store;
 pub mod test_control_reader_check;
+pub mod test_locale;
 pub mod text_size_script;
 pub mod theme;
 pub mod trusted_proxy;

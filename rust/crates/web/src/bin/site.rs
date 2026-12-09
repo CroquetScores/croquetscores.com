@@ -10,10 +10,11 @@
 //! for by another site, the site's files, which an error page names its stylesheet from, the route
 //! of the API that errors.feature sends a body it cannot read to, the health check and the sign in
 //! page, which unknownHost.feature asks for, the robots file and what every answer tells search
-//! engines, which searchEngines.feature asks for, and the test control, which the specs set the
-//! site up through before every scenario. unknownHost.feature asks for the home page too, and
-//! reads only the shell it is drawn in, the banner of a try website and the site's name, which the
-//! page saying nothing is there is drawn in as well. searchEngines.feature asks for it and reads
+//! engines, which searchEngines.feature asks for, the welcome page, which welcome.feature asks
+//! for, the test locale, offered only beside the test control, and the test control, which the
+//! specs set the site up through before every scenario. unknownHost.feature asks for the home
+//! page too, and reads only the shell it is drawn in, the banner of a try website and the site's
+//! name, which the page saying nothing is there is drawn in as well. searchEngines.feature asks for it and reads
 //! only the headers, which the page saying nothing is there carries as a page would: what search
 //! engines are told, and that it varies by the reader's cookies. The home page itself is not
 //! served yet. The rest of what `server.ts` serves comes with the feature that asks it, as the
@@ -21,9 +22,8 @@
 //! and their routes, the sitemap among them, signing in itself, the admin built into `dist/admin`
 //! and the help built into `dist/help` (staticFiles.feature and the help's features), the
 //! sessions, the switch for maintenance laid over the site (maintenance.feature), the limit on
-//! pages, the email queue and its sending, the copy of the log kept in the database, the test
-//! locale, and an email sent by a mail server, where the Rust site has only the writing of one to
-//! a file.
+//! pages, the email queue and its sending, the copy of the log kept in the database, and an email
+//! sent by a mail server, where the Rust site has only the writing of one to a file.
 //!
 //! Read from the environment alone, and not from a `.env` beside it as `server.ts` also reads:
 //! whoever starts this tells it its settings, as the specs of the website alone do, and as a
@@ -61,12 +61,13 @@ use croquetscores_web::languages::portuguese::PORTUGUESE;
 use croquetscores_web::languages::spanish::SPANISH;
 use croquetscores_web::languages::swedish::SWEDISH;
 use croquetscores_web::languages::welsh::WELSH;
-use croquetscores_web::public::sign_in::{SignInPage, register_sign_in_page};
+use croquetscores_web::public::{PublicPages, register_public_pages};
 use croquetscores_web::reader::NobodySignedIn;
 use croquetscores_web::server::{
     Serving, build_application, give_the_api_its_operations, report_failures, repository_root,
     router, tell_of_outages,
 };
+use croquetscores_web::test_locale::TEST_LOCALE;
 use tokio::net::TcpListener;
 use tracing_subscriber::layer::SubscriberExt;
 
@@ -108,7 +109,9 @@ async fn main() -> ExitCode {
         }
     };
     // Every language the site is written in, English first as the one it falls back to, in the
-    // order `server.ts` offers them.
+    // order `server.ts` offers them, and after them the test locale, which is offered only to a
+    // site that has the test control, as `server.ts` offers it.
+    let test_locale = application.test_control().map(|_| &*TEST_LOCALE);
     let languages: Vec<Language> = [
         &ENGLISH,
         &AFRIKAANS,
@@ -124,7 +127,9 @@ async fn main() -> ExitCode {
         &WELSH,
     ]
     .into_iter()
-    .map(|language| (*language).clone())
+    .map(|language| &**language)
+    .chain(test_locale)
+    .cloned()
     .collect();
     let writer: Arc<dyn EmailWriter> = Arc::new(WebEmailWriter::new(
         languages.clone(),
@@ -157,7 +162,7 @@ async fn main() -> ExitCode {
         version,
         logger: Arc::new(ServerLogger),
     };
-    let sign_in_page = Arc::new(SignInPage {
+    let public_pages = Arc::new(PublicPages {
         assets: Arc::clone(&assets),
         administrator_email_address: config.administrator_email_address.clone(),
         version,
@@ -165,7 +170,7 @@ async fn main() -> ExitCode {
     // The site's files are routes like any other, so that the layers the composition root lays
     // over the routes, the security headers among them, are laid over the files too.
     let routes = register_assets(
-        register_sign_in_page(register_api_site(Router::new()), sign_in_page),
+        register_public_pages(register_api_site(Router::new()), &public_pages),
         assets,
         &config.trusted_proxies,
         ASSET_REQUESTS_A_MINUTE,
