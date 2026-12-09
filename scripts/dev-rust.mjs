@@ -17,11 +17,21 @@
 // It does not watch for changes, as tsx watch does for npm run dev: the Rust
 // site is stopped and this is run again, which builds only what changed.
 import { spawnSync } from "node:child_process";
+import { constants } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const manifest = join(root, "rust", "Cargo.toml");
+
+// What the site is stopped with by whoever started it: Ctrl+C, or a terminal
+// or an editor closing it.
+const stoppedOnPurpose = new Set(["SIGINT", "SIGTERM"]);
+
+// The status a shell gives a program ended by a signal, 128 and the signal's
+// number, so that one that crashed or was killed is not read as success.
+const statusOf = (result) =>
+  result.status ?? 128 + (constants.signals[result.signal] ?? 0);
 
 const run = (program) => {
   const result = spawnSync(
@@ -41,11 +51,20 @@ const run = (program) => {
     console.error(`cargo could not be started: ${result.error.message}`);
     process.exit(1);
   }
-  // Stopped with Ctrl+C, the site ends with a signal and no status, and that
-  // is how it is meant to stop, so it is not reported as a failure.
-  return result.status ?? 0;
+  return result;
 };
 
-const migrated = run("croquetscores-migrate");
+// A migration stopped by any signal, Ctrl+C included, may have left the
+// database part way, so the site is not started on it.
+const migrated = statusOf(run("croquetscores-migrate"));
 if (migrated !== 0) process.exit(migrated);
-process.exit(run("croquetscores-site"));
+
+// Stopped with Ctrl+C, the site ends with a signal and no status, and that is
+// how it is meant to stop, so it is not reported as a failure. Any other
+// signal, such as a crash, is.
+const served = run("croquetscores-site");
+process.exit(
+  served.status === null && stoppedOnPurpose.has(served.signal)
+    ? 0
+    : statusOf(served),
+);
