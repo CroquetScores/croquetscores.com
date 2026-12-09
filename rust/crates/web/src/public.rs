@@ -23,6 +23,7 @@ use crate::session::register_sign_out;
 use crate::site::{served_as_of, site_name_of, website_of};
 use crate::theme::theme_of;
 
+pub mod api_keys;
 pub mod change_email_address;
 pub mod change_name;
 pub mod change_password;
@@ -89,6 +90,7 @@ pub fn register_public_pages(
     let router =
         change_email_address::register_change_email_address_page(router, Arc::clone(pages));
     let router = forget_account::register_forget_account_page(router, Arc::clone(pages));
+    let router = api_keys::register_api_keys_page(router, Arc::clone(pages));
     let router = register_sign_out(
         router,
         Arc::clone(&pages.signing_in.sessions),
