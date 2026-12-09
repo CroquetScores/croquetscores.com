@@ -65,3 +65,4 @@ specs/web/api/site/my-tournaments/myTournaments.feature
 specs/web/api/v1/team-actions/teamActions.feature
 specs/web/api/v1/team-player-actions/teamPlayerActions.feature
 specs/web/api/v1/permissions/permissions.feature
+specs/web/api/v1/countries/countries.feature
