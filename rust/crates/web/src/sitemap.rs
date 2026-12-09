@@ -10,11 +10,9 @@
 //! Whether a website is found is decided as the robots file and the header decide it, from the
 //! setting and the website the request was placed on (search_engines.rs).
 //!
-//! The Rust site does not serve it yet, so neither the composition root nor `bin/site.rs` mounts
-//! this or registers what it asks, though the robots file already names it as the TypeScript
-//! site's does. It comes with sitemap.feature, in the order #1178 gives: mounted beneath the
-//! placing of requests, with `AddressesOfWebsiteHandler` registered over the Postgres
-//! `TournamentsByWebsite` beside it, or every sitemap is a failure.
+//! The site as a command (bin/site.rs) mounts it among its routes, beneath the placing of
+//! requests, and the composition root registers what it asks
+//! (`server::give_the_sitemap_its_operations`), without which every sitemap is a failure.
 
 use std::collections::HashSet;
 use std::fmt::Write as _;
