@@ -7,9 +7,10 @@
 //! (rate_limit.rs), an address there is nothing at included, so that asking for what is not there
 //! is no way round them. The first route is the list of a year's tournaments (tournaments.rs),
 //! which dayWithNoKey.feature asks with no key to see the day's allowance used up. A tournament's
-//! scorers and managers are made and taken off here too (tournament_people.rs), by whoever the
-//! request is for (writer.rs). The countries and their regions are listed for an app to choose
-//! from (countries.rs).
+//! scorers and managers are made and taken off here too (tournament_people.rs), and its teams moved,
+//! archived and restored (team_actions.rs), by whoever the request is for (writer.rs). An app asks
+//! what its key may do in a tournament (permissions.rs), and which countries there are and the
+//! regions of each (countries.rs).
 //!
 //! Fastify counts in a hook laid over every route of the API. Here each route counts as it begins
 //! ([`counted`]), since what counts by a key asks the mediator who the key is, and the mediator is
@@ -20,7 +21,9 @@ pub mod api_key;
 pub mod conditional;
 pub mod countries;
 pub mod hrefs;
+pub mod permissions;
 pub mod rate_limit;
+pub mod team_actions;
 pub mod tournament_people;
 pub mod tournaments;
 pub mod writer;
@@ -29,8 +32,9 @@ use std::sync::Arc;
 
 use axum::Extension;
 use axum::Router;
-use axum::extract::{Request, State};
+use axum::extract::{FromRequestParts, RawPathParams, Request, State};
 use axum::http::header::{CACHE_CONTROL, CONTENT_TYPE};
+use axum::http::request::Parts;
 use axum::http::{HeaderMap, HeaderValue, StatusCode};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{MethodRouter, any, get, post};
@@ -38,9 +42,13 @@ use croquetscores_application::mediator::Mediator;
 
 use crate::errors::{api_error, not_there};
 use rate_limit::{Allowances, Asks, Counted, counted};
+use team_actions::TeamAction;
 
 /// Where the API is.
 pub const API_V1_PATH: &str = "/api/v1";
+
+// What the wildcard calls the rest of an address nothing is at, which is not an id.
+const REST: &str = "rest";
 
 /// The router given, with the routes of `/api/v1` on it, each counted against `allowances` and
 /// sending what it is asked to the mediator the router holds.
@@ -52,6 +60,10 @@ pub fn register_api_v1(
         .route(
             &format!("{API_V1_PATH}/tournaments"),
             counted_only_by(get(tournaments::tournaments)),
+        )
+        .route(
+            &format!("{API_V1_PATH}/tournaments/{{id}}/permissions"),
+            counted_only_by(get(permissions::permissions)),
         )
         .route(
             &format!("{API_V1_PATH}/countries"),
@@ -73,12 +85,22 @@ pub fn register_api_v1(
             &format!("{API_V1_PATH}/tournaments/{{id}}/managers/{{account}}/remove"),
             counted_only_by(post(tournament_people::manager_taken_off)),
         )
+        .merge(
+            TeamAction::ALL
+                .into_iter()
+                .fold(Router::new(), |routes, (action, segment)| {
+                    routes.route(
+                        &format!("{API_V1_PATH}/tournaments/{{id}}/teams/{{team}}/{segment}"),
+                        counted_only_by(team_actions::doing(action)),
+                    )
+                }),
+        )
         // An address nothing is at, under the API, whatever is asked of it: counted as any other
         // request is, and answered in the API's shape (errors.rs). The API's own address with
         // nothing after it is not one of these, as it is not in the TypeScript site, where the
         // wildcard needs a slash to match.
         .route(&format!("{API_V1_PATH}/"), any(nothing_here))
-        .route(&format!("{API_V1_PATH}/{{*rest}}"), any(nothing_here))
+        .route(&format!("{API_V1_PATH}/{{*{REST}}}"), any(nothing_here))
         .layer(Extension(allowances));
     router.merge(api)
 }
@@ -100,6 +122,35 @@ async fn nothing_here(
         Ok(Counted { headers, .. }) => with_headers(not_there(), &headers),
         Err(refused) => refused,
     }
+}
+
+/// The request with `parts` counted, as [`counted`] counts it, and then refused as an address
+/// nothing is at where one of the ids in it has a slash in it. Every id in an address is one
+/// segment, so that the id a route builds from it is the one asked for: an encoded slash read as
+/// part of an id would make "a%2Fb" the id "tournament/a/b". It is counted first, as the
+/// TypeScript site counts it, so that asking for such an address is no way round the allowance.
+/// The rest of an address nothing is at is not an id, and is not looked at.
+///
+/// # Errors
+///
+/// As counting does, and 404 `Route.NotFound` with what the count says of the allowance where an
+/// id has a slash in it.
+pub async fn admitted(
+    mediator: &Mediator,
+    allowances: &Allowances,
+    parts: &mut Parts,
+    asks: Asks,
+) -> Result<Counted, Response> {
+    let admitted = counted(mediator, allowances, parts, asks).await?;
+    // Ids that could not be read are left to the route, which answers them as axum does.
+    if let Ok(ids) = RawPathParams::from_request_parts(parts, &()).await
+        && ids
+            .iter()
+            .any(|(name, id)| name != REST && id.contains('/'))
+    {
+        return Err(with_headers(not_there(), &admitted.headers));
+    }
+    Ok(admitted)
 }
 
 /// `response`, with `headers` laid on it: what the count says of the allowance, which every answer

@@ -15,7 +15,13 @@
 //! that manages them lists them; tournamentPeople.feature reads them so to see a change made through
 //! `/api/v1`. Only the lists are here: making and taking one off is at `/api/v1` alone, and asking
 //! anything else of these addresses is answered as an address nothing is at, as Fastify answers it.
+//!
+//! A tournament's teams are listed to its managers here too, as the website's page that manages
+//! them lists them, each flag as the reader sees it; teamActions.feature reads them so to see a team
+//! moved, archived or restored through `/api/v1`. Adding a team and changing one come with the
+//! features that ask them; until then they are answered as an address nothing is at.
 
+use std::collections::HashMap;
 use std::sync::Arc;
 
 use axum::Router;
@@ -31,10 +37,13 @@ use croquetscores_application::operations::tournaments::managers_of_tournament::
     ManagersListed, ManagersOfTournament,
 };
 use croquetscores_application::operations::tournaments::scorers_of_tournament::ScorersOfTournament;
+use croquetscores_application::operations::tournaments::teams_of_tournament::TeamsOfTournament;
 use croquetscores_domain::accounts::account::AccountId;
+use croquetscores_domain::tournaments::value_objects::flags::Flags;
 use serde_json::{Value, json};
 
 use crate::api::v1::conditional::{object, text};
+use crate::assets::Assets;
 use crate::errors::{Failed, not_there};
 use crate::help_search::{HELP_SEARCH_API_PATH, answer_help_question};
 use crate::language::speaking_of;
@@ -44,8 +53,11 @@ use crate::request_body::{number_of, said_in, text_of};
 use crate::requested_at::RequestedAt;
 
 /// The router given, with the routes of `/api/site` on it, each sending what it is asked to the
-/// mediator the router holds.
-pub fn register_api_site(router: Router<Arc<Mediator>>) -> Router<Arc<Mediator>> {
+/// mediator the router holds, and each flag it lists drawn from `assets`.
+pub fn register_api_site(
+    router: Router<Arc<Mediator>>,
+    assets: Arc<Assets>,
+) -> Router<Arc<Mediator>> {
     router
         .route("/api/site/health", get(health))
         .route("/api/site/api-keys/limits", post(change_api_key_limits))
@@ -57,6 +69,15 @@ pub fn register_api_site(router: Router<Arc<Mediator>>) -> Router<Arc<Mediator>>
         .route(
             "/api/site/tournaments/{id}/managers",
             get(managers).fallback(|| async { not_there() }),
+        )
+        .route(
+            "/api/site/tournaments/{id}/teams",
+            get(
+                move |mediator: State<Arc<Mediator>>, id: Path<String>, request: Request| {
+                    teams(mediator, id, assets, request)
+                },
+            )
+            .fallback(|| async { not_there() }),
         )
 }
 
@@ -125,6 +146,67 @@ async fn managers(
         ("managers", format!("[{}]", listed.join(","))),
         ("mayChange", may_change.to_string()),
     ])))
+}
+
+// A tournament's teams, as its manager lists them, in the order the TypeScript site writes them,
+// which puts the flag last, and only where the team flies one.
+async fn teams(
+    State(mediator): State<Arc<Mediator>>,
+    Path(id): Path<String>,
+    assets: Arc<Assets>,
+    request: Request,
+) -> Result<Response, Failed> {
+    let reader = match signed_in_or_refused(request.extensions()) {
+        Ok(reader) => reader,
+        Err(refused) => return Ok(refused),
+    };
+    let teams = mediator
+        .query(TeamsOfTournament {
+            account: reader.value().to_owned(),
+            tournament: format!("tournament/{id}"),
+        })
+        .await?;
+    let listed: Vec<String> = teams
+        .iter()
+        .map(|team| {
+            let mut fields = vec![
+                ("id", text(&team.id)),
+                ("name", text(&team.name)),
+                ("shortName", text(&team.short_name)),
+                ("slug", text(&team.slug)),
+                ("archived", team.archived.to_string()),
+                ("inATest", team.in_a_test.to_string()),
+            ];
+            if let Some(flag) = team
+                .flag
+                .as_deref()
+                .and_then(|flag| flag_as_seen(request.extensions(), &assets, flag))
+            {
+                fields.push(("flag", flag));
+            }
+            object(&fields)
+        })
+        .collect();
+    Ok(listed_as(&object(&[(
+        "teams",
+        format!("[{}]", listed.join(",")),
+    )])))
+}
+
+// A flag, as a reader sees it: its picture, and the name of the place it is the flag of, in the
+// reader's language. Nothing where there is no such flag, which leaves it out of what is listed, as
+// the TypeScript site leaves it out.
+fn flag_as_seen(extensions: &Extensions, assets: &Assets, code: &str) -> Option<String> {
+    let flag = Flags::there_are().find(code)?;
+    let name = speaking_of(extensions).say(&format!("country.{}", flag.name()), &HashMap::new());
+    Some(object(&[
+        ("code", text(flag.name())),
+        ("name", text(&name)),
+        (
+            "image",
+            text(&assets.url(&format!("images/{}", flag.relative_path()))),
+        ),
+    ]))
 }
 
 // A list, kept by nobody, since it is the reader's and changes as they change it.
