@@ -14,7 +14,7 @@
 //!
 //! What every such route does before it sends its own command, and how it answers once it has, is
 //! here too ([`asked_to_change`], [`changed`]), so that the routes that change a tournament's
-//! people and its teams all go through the same steps in the same order.
+//! people, its teams and their players all go through the same steps in the same order.
 
 use axum::extract::rejection::PathRejection;
 use axum::extract::{Path, Request};
@@ -92,6 +92,12 @@ impl AboutATournament for String {
 }
 
 impl AboutATournament for (String, String) {
+    fn tournament(&self) -> &str {
+        &self.0
+    }
+}
+
+impl AboutATournament for (String, String, String) {
     fn tournament(&self) -> &str {
         &self.0
     }

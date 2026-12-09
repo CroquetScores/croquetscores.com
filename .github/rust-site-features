@@ -62,4 +62,5 @@ specs/web/public/api-keys/apiKeys.feature
 specs/web/api/v1/tournament-people/tournamentPeople.feature
 specs/web/api/v1/errors/errors.feature
 specs/web/api/v1/team-actions/teamActions.feature
+specs/web/api/v1/team-player-actions/teamPlayerActions.feature
 specs/web/api/v1/permissions/permissions.feature

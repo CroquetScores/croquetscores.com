@@ -7,21 +7,26 @@
 //! (rate_limit.rs), an address there is nothing at included, so that asking for what is not there
 //! is no way round them. The first route is the list of a year's tournaments (tournaments.rs),
 //! which dayWithNoKey.feature asks with no key to see the day's allowance used up. A tournament's
-//! scorers and managers are made and taken off here too (tournament_people.rs), and its teams moved,
-//! archived and restored (team_actions.rs), by whoever the request is for (writer.rs). An app asks
-//! what its key may do in a tournament (permissions.rs).
+//! scorers and managers are made and taken off here too (tournament_people.rs), and its teams and
+//! their players moved, archived and restored (team_actions.rs, team_player_actions.rs), by
+//! whoever the request is for (writer.rs).
 //!
 //! Fastify counts in a hook laid over every route of the API. Here each route counts as it begins
 //! ([`counted`]), since what counts by a key asks the mediator who the key is, and the mediator is
 //! the routes' state and not a layer's: the same order, before anything the route does, with one
 //! line in each route to say so.
+//!
+//! What an app reads besides the tournaments: what its key may do in a tournament
+//! (permissions.rs).
 
+pub mod actions;
 pub mod api_key;
 pub mod conditional;
 pub mod hrefs;
 pub mod permissions;
 pub mod rate_limit;
 pub mod team_actions;
+pub mod team_player_actions;
 pub mod tournament_people;
 pub mod tournaments;
 pub mod writer;
@@ -39,8 +44,8 @@ use axum::routing::{MethodRouter, any, get, post};
 use croquetscores_application::mediator::Mediator;
 
 use crate::errors::{api_error, not_there};
+use actions::Action;
 use rate_limit::{Allowances, Asks, Counted, counted};
-use team_actions::TeamAction;
 
 /// Where the API is.
 pub const API_V1_PATH: &str = "/api/v1";
@@ -79,16 +84,14 @@ pub fn register_api_v1(
             &format!("{API_V1_PATH}/tournaments/{{id}}/managers/{{account}}/remove"),
             counted_only_by(post(tournament_people::manager_taken_off)),
         )
-        .merge(
-            TeamAction::ALL
-                .into_iter()
-                .fold(Router::new(), |routes, (action, segment)| {
-                    routes.route(
-                        &format!("{API_V1_PATH}/tournaments/{{id}}/teams/{{team}}/{segment}"),
-                        counted_only_by(team_actions::doing(action)),
-                    )
-                }),
-        )
+        .merge(at_each_action(
+            &format!("{API_V1_PATH}/tournaments/{{id}}/teams/{{team}}"),
+            team_actions::doing,
+        ))
+        .merge(at_each_action(
+            &format!("{API_V1_PATH}/tournaments/{{id}}/teams/{{team}}/players/{{player}}"),
+            team_player_actions::doing,
+        ))
         // An address nothing is at, under the API, whatever is asked of it: counted as any other
         // request is, and answered in the API's shape (errors.rs). The API's own address with
         // nothing after it is not one of these, as it is not in the TypeScript site, where the
@@ -97,6 +100,21 @@ pub fn register_api_v1(
         .route(&format!("{API_V1_PATH}/{{*{REST}}}"), any(nothing_here))
         .layer(Extension(allowances));
     router.merge(api)
+}
+
+// The routes beneath `address` at which each of the four actions is done, each counted.
+fn at_each_action(
+    address: &str,
+    doing: fn(Action) -> MethodRouter<Arc<Mediator>>,
+) -> Router<Arc<Mediator>> {
+    Action::ALL
+        .into_iter()
+        .fold(Router::new(), |routes, (action, segment)| {
+            routes.route(
+                &format!("{address}/{segment}"),
+                counted_only_by(doing(action)),
+            )
+        })
 }
 
 // A route that answers only the methods it was made with, and answers the rest as an address
