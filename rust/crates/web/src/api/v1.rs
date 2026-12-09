@@ -9,7 +9,8 @@
 //! which dayWithNoKey.feature asks with no key to see the day's allowance used up. A tournament's
 //! scorers and managers are made and taken off here too (tournament_people.rs), and its players,
 //! its teams and their players moved, archived and restored (tournament_player_actions.rs,
-//! team_actions.rs, team_player_actions.rs), by whoever the request is for (writer.rs).
+//! team_actions.rs, team_player_actions.rs), and its competitions' players moved, withdrawn, taken
+//! back and removed (competition_player_actions.rs), by whoever the request is for (writer.rs).
 //!
 //! Fastify counts in a hook laid over every route of the API. Here each route counts as it begins
 //! ([`counted`]), since what counts by a key asks the mediator who the key is, and the mediator is
@@ -25,6 +26,7 @@
 pub mod actions;
 pub mod api_key;
 pub mod archived;
+pub mod competition_player_actions;
 pub mod conditional;
 pub mod countries;
 pub mod formats;
@@ -54,6 +56,7 @@ use croquetscores_application::mediator::Mediator;
 
 use crate::errors::{api_error, not_there};
 use actions::Action;
+use competition_player_actions::CompetitionPlayerAction;
 use rate_limit::{Allowances, Asks, Counted, counted};
 
 /// Where the API is.
@@ -124,6 +127,17 @@ pub fn register_api_v1(
         .merge(at_each_action(
             &format!("{API_V1_PATH}/tournaments/{{id}}/teams/{{team}}/players/{{player}}"),
             team_player_actions::doing,
+        ))
+        .merge(CompetitionPlayerAction::ALL.into_iter().fold(
+            Router::new(),
+            |routes, (action, segment)| {
+                routes.route(
+                    &format!(
+                        "{API_V1_PATH}/tournaments/{{id}}/competitions/{{competition}}/players/{{player}}/{segment}"
+                    ),
+                    counted_only_by(competition_player_actions::doing(action)),
+                )
+            },
         ))
         // An address nothing is at, under the API, whatever is asked of it: counted as any other
         // request is, and answered in the API's shape (errors.rs). The API's own address with
