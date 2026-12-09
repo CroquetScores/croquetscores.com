@@ -5,8 +5,9 @@ Feature: The help is read from the pages the build wrote
   A page is read from there when it is asked for, by the language it is in and
   its name, which comes from an address a reader typed.
 
-  A site that has not been built has no help, and says so with pages that are
-  not there rather than failing, since nothing else on it needs the help.
+  A site that has not been built has no help, and says so with pages and
+  pictures that are not there rather than failing, since nothing else on it
+  needs the help.
 
   Rule: A page is read by its language and its name
 
@@ -61,3 +62,30 @@ Feature: The help is read from the pages the build wrote
       Given the help was never built
       When the "en" page "privacy" is read
       Then no page is read
+
+    Scenario: No pictures at all
+      Given the help was never built
+      When the "en" picture "players.png" is read
+      Then no picture is read
+
+  Rule: A picture is read by the language that made it and its name
+
+    The pictures are photographs of the site, made in each language, and the
+    build puts them in a folder of their own, images, with a folder in it for
+    each language. Which language's picture a page shows is the site's to
+    decide, so a picture a language has not made is not read in its place.
+
+    Scenario: A picture is read from its language's folder
+      Given the built help has the "cy" picture "players.png"
+      When the "cy" picture "players.png" is read
+      Then the picture read is the "cy" one
+
+    Scenario: A picture of another language is not read
+      Given the built help has the "en" picture "players.png"
+      When the "cy" picture "players.png" is read
+      Then no picture is read
+
+    Scenario: A name that climbs out of the help reads no picture
+      Given a file "secret.json" beside the built help
+      When the "en" picture "../../../secret.json" is read
+      Then no picture is read
