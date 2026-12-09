@@ -16,8 +16,9 @@
 //! the routes' state and not a layer's: the same order, before anything the route does, with one
 //! line in each route to say so.
 //!
-//! What an app reads besides the tournaments: what its key may do in a tournament
-//! (permissions.rs), and which countries there are and the regions of each (countries.rs).
+//! What an app reads besides the tournaments: what its key may do in a tournament (permissions.rs),
+//! which countries there are and the regions of each (countries.rs), and which sports the site
+//! offers (sports.rs).
 
 pub mod actions;
 pub mod api_key;
@@ -26,6 +27,7 @@ pub mod countries;
 pub mod hrefs;
 pub mod permissions;
 pub mod rate_limit;
+pub mod sports;
 pub mod team_actions;
 pub mod team_player_actions;
 pub mod tournament_people;
@@ -68,6 +70,10 @@ pub fn register_api_v1(
         .route(
             &format!("{API_V1_PATH}/tournaments/{{id}}/permissions"),
             counted_only_by(get(permissions::permissions)),
+        )
+        .route(
+            &format!("{API_V1_PATH}/tournaments/sports"),
+            counted_only_by(get(sports::sports)),
         )
         .route(
             &format!("{API_V1_PATH}/countries"),
