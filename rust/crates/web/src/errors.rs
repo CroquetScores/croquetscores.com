@@ -422,6 +422,7 @@ const THE_CALLERS_KINDS: &[&str] = &[
     "AddScorer",
     "CreateTournament",
     "DeleteTournament",
+    "EventsOfTournament",
     "PlayerOfWebsite",
     "PublicBlockOfTournament",
     "PublicCommentaryOfTournament",
