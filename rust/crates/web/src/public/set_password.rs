@@ -16,9 +16,8 @@ use std::sync::Arc;
 
 use axum::Router;
 use axum::extract::{Request, State};
-use axum::http::header::{CACHE_CONTROL, CONTENT_TYPE, LOCATION, VARY};
-use axum::http::request::Parts;
-use axum::http::{Extensions, StatusCode};
+use axum::http::Extensions;
+use axum::http::header::{CACHE_CONTROL, CONTENT_TYPE, VARY};
 use axum::response::{IntoResponse, Response};
 use axum::routing::get;
 use croquetscores_application::mediator::Mediator;
@@ -32,7 +31,7 @@ use crate::errors::{Failed, not_there};
 use crate::escape::escape;
 use crate::language::{Speaking, speaking_of};
 use crate::layout::{Frame, Shell, encoded_component, render};
-use crate::public::sign_in::SIGN_IN_PATH;
+use crate::public::profile::{PROFILE_PATH, to_sign_in};
 use crate::public::{PublicPages, given_once};
 use crate::reader::{has_password, reader_known, reader_of};
 use crate::requested_at::RequestedAt;
@@ -41,9 +40,6 @@ use crate::theme::theme_of;
 
 /// Where the page is.
 pub const SET_PASSWORD_PATH: &str = "/account/set-password";
-
-/// Where a reader's own account is shown, which the page points back to once the link is sent.
-pub const PROFILE_PATH: &str = "/account/profile";
 
 /// What asking is refused with for an account that has a password.
 const HAS_PASSWORD: &str = "AskToSetPassword.HasPassword";
@@ -115,17 +111,6 @@ fn sent(pages: &PublicPages, extensions: &Extensions, body: &str, frame: Frame) 
         drawn,
     )
         .into_response()
-}
-
-/// Back to the address `asked` was made to once the reader has signed in, as `toSignIn` in
-/// `profile.ts` sends a reader.
-fn to_sign_in(asked: &Parts) -> Response {
-    let url = asked
-        .uri
-        .path_and_query()
-        .map_or_else(|| asked.uri.path(), |url| url.as_str());
-    let to = format!("{SIGN_IN_PATH}?return={}", encoded_component(url));
-    (StatusCode::SEE_OTHER, [(LOCATION, to)]).into_response()
 }
 
 /// The router given, with the page on it: shown, and sent.
