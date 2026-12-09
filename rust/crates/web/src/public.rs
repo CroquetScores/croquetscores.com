@@ -9,6 +9,7 @@ use axum::http::header::{CACHE_CONTROL, CONTENT_TYPE, VARY};
 use axum::http::{Extensions, StatusCode, Uri};
 use axum::response::{IntoResponse, Response};
 use croquetscores_application::mediator::Mediator;
+use croquetscores_application::operations::accounts::report_unreachable_service::ReportUnreachableService;
 
 use crate::assets::Assets;
 use crate::help_library::HelpLibrary;
@@ -16,9 +17,11 @@ use crate::language::speaking_of;
 use crate::layout::{Frame, Shell, render};
 use crate::reader::{has_password, reader_known, signed_in};
 use crate::reader_check::ReaderCheck;
-use crate::site::{site_name_of, website_of};
+use crate::requested_at::RequestedAt;
+use crate::site::{served_as_of, site_name_of, website_of};
 use crate::theme::theme_of;
 
+pub mod confirm_email_address;
 pub mod help;
 pub mod java_script_required;
 pub mod language;
@@ -57,6 +60,8 @@ pub fn register_public_pages(
         java_script_required::register_java_script_required_page(router, Arc::clone(pages));
     let router =
         registrations_suspended::register_registrations_suspended_page(router, Arc::clone(pages));
+    let router =
+        confirm_email_address::register_confirm_email_address_page(router, Arc::clone(pages));
     let router = welcome::register_welcome_page(router, Arc::clone(pages));
     let router = theme::register_theme_route(router);
     let router = language::register_language_route(router);
@@ -161,4 +166,39 @@ fn decoded(part: &str) -> String {
         }
     }
     String::from_utf8(read).unwrap_or(spaced)
+}
+
+/// The signed link the address `address` carries, as it was written there, or nothing, as
+/// `carriedIn` reads it for the TypeScript site. Read in one place so that the pages a link opens
+/// cannot come to disagree about which part of an address is the link.
+pub(crate) fn carried_in(address: &Uri) -> Option<&str> {
+    let written = address.path_and_query()?.as_str();
+    let starts = written
+        .match_indices("link=")
+        .map(|(at, _)| at)
+        .find(|&at| at > 0 && matches!(written.as_bytes()[at - 1], b'?' | b'&'))?;
+    let rest = &written[starts + "link=".len()..];
+    Some(rest.split('&').next().unwrap_or(rest))
+}
+
+/// Tells the administrator that `service`, which a page needed, could not be reached, as
+/// `reportUnreachable` does for the TypeScript site: its own request to the application, in its
+/// own transaction, because the work that found the service down was refused and recorded nothing.
+/// Whatever goes wrong with the telling is logged and not shown: the reader is owed the answer to
+/// what they asked, which is that it cannot be done just now, and not an error page about an email
+/// they will never see.
+pub(crate) async fn report_unreachable(
+    mediator: &Mediator,
+    service: &str,
+    extensions: &Extensions,
+    requested_at: RequestedAt,
+) {
+    let report = ReportUnreachableService::new(
+        service,
+        served_as_of(extensions).host(),
+        requested_at.moment(),
+    );
+    if let Err(failure) = mediator.send(report).await {
+        tracing::error!("Could not report {service} unreachable: {failure}");
+    }
 }

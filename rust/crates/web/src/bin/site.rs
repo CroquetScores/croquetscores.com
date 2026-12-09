@@ -157,10 +157,10 @@ async fn main() -> ExitCode {
             .clone()
             .unwrap_or_else(|| root.join("temp").join("emails")),
     ));
-    // Registering, which the register page sends, on every site. The test control of a site given
-    // a token makes accounts and tournaments by the commands the site's own pages send, which the
-    // sitemap's scenarios set a site up with, registering among them. A site given no token is
-    // given nothing by either.
+    // Registering and confirming, which the pages of accounts send, on every site. The test control
+    // of a site given a token makes accounts and tournaments by the commands the site's own pages
+    // send, which the sitemap's scenarios set a site up with, those two among them. A site given no
+    // token is given nothing by the control.
     if let Err(refused) = give_the_accounts_their_operations(
         &mut application,
         Arc::clone(&writer),

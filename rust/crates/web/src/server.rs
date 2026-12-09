@@ -14,10 +14,11 @@
 //! world rankings. Each is added here by its own item, as a part applied to the router in turn,
 //! the way the security headers are. The test control is laid over the router that way too,
 //! on a site given a token and on no other, and has so far only the parts its feature's rules have
-//! brought. One of those is the making of an account, so confirming is registered here, with the
-//! email queue it writes to, on a site with the control and no other, since the control is so far
-//! all that sends it ([`give_the_control_accounts`]). Registering is registered on every site,
-//! since the register page sends it ([`give_the_accounts_their_operations`]). Another is the
+//! brought. One of those is the making of an account, so asking for a way back in and forgetting
+//! are registered here, with the email queue they write to, on a site with the control and no
+//! other, since the control is so far all that sends them ([`give_the_control_accounts`]).
+//! Registering and confirming are registered on every site, since the register page and the page
+//! the link opens send them ([`give_the_accounts_their_operations`]). Another is the
 //! making of a tournament, with its commentaries and their comments, so creating and updating a
 //! tournament, starting a commentary and adding, editing and deleting a comment are registered
 //! here in the same way, for the same reason ([`give_the_control_tournaments`]).
@@ -95,6 +96,7 @@ use croquetscores_application::operations::accounts::report_unreachable_service:
 use croquetscores_application::operations::accounts::reset_password::{
     ResetPasswordHandler, ResetPasswordValidator, ResettingWith,
 };
+use croquetscores_application::operations::accounts::what_a_confirmation_link_is_worth::WhatAConfirmationLinkIsWorthHandler;
 use croquetscores_application::operations::commentaries::add_comment::{
     AddCommentHandler, AddCommentValidator,
 };
@@ -499,24 +501,26 @@ impl ReaderCheck for EveryReaderAPerson {
 }
 
 /// Gives the pages of accounts what they send, as `server.ts` puts an account's operations
-/// together: registering, with its validator, and telling the administrator that a service a page
-/// needed could not be reached, registered with the application's mediator over its event store,
+/// together: registering and confirming, with their validators, what a confirmation link is worth,
+/// and telling the administrator that a service a page needed could not be reached, registered
+/// with the application's mediator over its event store,
 /// the links signed with the site's token signing key, and the email queue, which seals with the
-/// accounts' keys and would write with `writer` and send with `sender`. On every site, since the
-/// pages are on every site; the test control of a site given a token registers an account by
-/// sending the same command ([`give_the_control_accounts`]). The rest of an account's operations
+/// accounts' keys and would write with `writer` and send with `sender`, and with the passwords
+/// hashed as the control's are, and whether one has been breached asked of what the application
+/// was built with ([`Application::breached_passwords`]). On every site, since the pages are on
+/// every site; the test control of a site given a token registers and confirms an account by
+/// sending the same commands ([`give_the_control_accounts`]). The rest of an account's operations
 /// come here from the control's as the pages that send them arrive (#1178).
 ///
 /// What a registration queues is not sent yet, since nothing sends the queue
-/// (email_queue_sending.rs), and the page its link opens is not served yet: both come with
-/// confirmEmailAddress.feature and the features after it. Until then a site given no token takes a
-/// registration and sends nobody the link to confirm it, so it is not fit to be deployed, which
-/// nothing deploys it to (#1178).
+/// (email_queue_sending.rs); that comes with a later feature of #1178. Until then a site given no
+/// token takes a registration and sends nobody the link to confirm it, so it is not fit to be
+/// deployed, which nothing deploys it to (#1178).
 ///
 /// # Errors
 ///
-/// When either command already has a handler, or registering a validator, or the mediator has been
-/// shared and takes no more.
+/// When any of the three commands or the query already has a handler, or registering or confirming
+/// a validator, or the mediator has been shared and takes no more.
 pub fn give_the_accounts_their_operations(
     application: &mut Application,
     writer: Arc<dyn EmailWriter>,
@@ -532,10 +536,14 @@ pub fn give_the_accounts_their_operations(
         &config.administrator_email_address,
     ));
     let written = Arc::new(PostgresEmailsWritten::new(Arc::clone(unit_of_work)));
+    let accounts = accounts_of(&application.event_store);
+    let links = Arc::new(SignedLinks::new(&config.token_signing_key));
+    let handled = Arc::new(PostgresHandledRequests::new(Arc::clone(unit_of_work)));
+    let (passwords, _) = passwords_of(config);
     application
         .mediator
         .handle_command(RegisterAccountHandler::new(RegisteringWith {
-            accounts: accounts_of(&application.event_store),
+            accounts: Arc::clone(&accounts),
             by_address: Arc::new(AccountsByEmailAddress::new(
                 Arc::clone(unit_of_work),
                 Arc::new(KeyedEmailAddressHasher::new(
@@ -547,12 +555,31 @@ pub fn give_the_accounts_their_operations(
             )),
             queue: Arc::clone(&queue) as _,
             written: Arc::clone(&written) as _,
-            handled: Arc::new(PostgresHandledRequests::new(Arc::clone(unit_of_work))),
-            links: Arc::new(SignedLinks::new(&config.token_signing_key)),
+            handled: Arc::clone(&handled) as _,
+            links: Arc::clone(&links) as _,
         }))?;
     application
         .validation
         .register_command(RegisterAccountValidator)?;
+    application
+        .mediator
+        .handle_query(WhatAConfirmationLinkIsWorthHandler::new(
+            Arc::clone(&accounts),
+            Arc::clone(&links) as _,
+        ))?;
+    application
+        .mediator
+        .handle_command(ConfirmEmailAddressHandler::new(ConfirmingWith {
+            accounts,
+            links,
+            passwords: passwords as _,
+            handled,
+            transactions: Arc::clone(unit_of_work) as _,
+            breached: Arc::clone(&application.breached_passwords),
+        }))?;
+    application
+        .validation
+        .register_command(ConfirmEmailAddressValidator)?;
     // No validator, since the command has none: the service it names is the page's, never
     // anything a reader typed.
     application
@@ -565,18 +592,18 @@ pub fn give_the_accounts_their_operations(
 }
 
 /// Gives the test control of a site given a token what it makes accounts with, as `server.ts` puts
-/// an account's operations together: confirming, asking to forget, forgetting and asking for a way
-/// back in, registered with the application's mediator, over its event store, the links signed
-/// with the site's token signing key, and the email queue, which seals with the accounts' keys and
-/// would write with `writer` and send with `sender`. Registering is the register page's, and is on
-/// every site ([`give_the_accounts_their_operations`]), so it is given first. The control makes an
-/// account, asks one to forget itself, forgets one, and asks for a way back in to one, by sending
-/// those and registering, as the site's own pages send them, and finds the link the registering
-/// queued, what else is queued, whether an address has an account, and whether a password is an
-/// account's, brings an account over from the old site, records emails as written to an account,
-/// gives an account a role or takes one away, and starts a session for one in the sessions the
-/// site keeps, through what it is handed here. Nothing is done to a site given no token, whose
-/// mediator gets no handler that nothing would send.
+/// an account's operations together: asking to forget, forgetting and asking for a way back in,
+/// registered with the application's mediator, over its event store, the links signed with the
+/// site's token signing key, and the email queue, which seals with the accounts' keys and would
+/// write with `writer` and send with `sender`. Registering and confirming are the pages', and are
+/// on every site ([`give_the_accounts_their_operations`]), so they are given first. The control
+/// makes an account, asks one to forget itself, forgets one, and asks for a way back in to one, by
+/// sending those, registering and confirming, as the site's own pages send them, and finds the
+/// link the registering queued, what else is queued, whether an address has an account, and
+/// whether a password is an account's, brings an account over from the old site, records emails
+/// as written to an account, gives an account a role or takes one away, and starts a session for
+/// one in the sessions the site keeps, through what it is handed here. Nothing is done to a site
+/// given no token, whose mediator gets no handler that nothing would send.
 ///
 /// The writer and the sender are those the site is served with, which what serves it chooses, as
 /// it chooses them for the error report ([`report_failures`]). Nothing sends the queue here yet
@@ -590,8 +617,8 @@ pub fn give_the_accounts_their_operations(
 ///
 /// # Errors
 ///
-/// When any of the four commands already has a handler, or confirming or asking for a way back in
-/// a validator, or the mediator has been shared and takes no more.
+/// When any of the three commands already has a handler, or asking for a way back in a validator,
+/// or the mediator has been shared and takes no more.
 pub fn give_the_control_accounts(
     application: &mut Application,
     writer: Arc<dyn EmailWriter>,
@@ -619,20 +646,7 @@ pub fn give_the_control_accounts(
     let links = Arc::new(SignedLinks::new(&config.token_signing_key));
     let handled = Arc::new(PostgresHandledRequests::new(Arc::clone(unit_of_work)));
     let written = Arc::new(PostgresEmailsWritten::new(Arc::clone(unit_of_work)));
-    // The settings never hold a blank salt, which is the one the old site's hasher refuses.
-    let old_site = config.old_site_password_salt.as_deref().and_then(|salt| {
-        let hasher = OldSitePasswordHasher::new(Some(salt)).ok()?;
-        Some(OldSite {
-            hasher: Arc::new(hasher),
-            account_salt: account_salt_from(salt),
-        })
-    });
-    let passwords = Arc::new(ImportedPasswordHasher::new(
-        Arc::new(Argon2id::default()),
-        old_site
-            .as_ref()
-            .map(|old_site| Arc::clone(&old_site.hasher)),
-    ));
+    let (passwords, old_site) = passwords_of(config);
 
     application
         .mediator
@@ -644,7 +658,7 @@ pub fn give_the_control_accounts(
             )),
             queue: Arc::clone(&queue) as _,
             written: Arc::clone(&written) as _,
-            handled: Arc::clone(&handled) as _,
+            handled: handled as _,
             links: Arc::clone(&links) as _,
         }))?;
     application
@@ -663,22 +677,9 @@ pub fn give_the_control_accounts(
         .mediator
         .handle_command(ForgetAccountHandler::new(
             Arc::clone(&accounts),
-            Arc::clone(&links) as _,
+            links as _,
             Arc::new(AccountsByRole::new(Arc::clone(unit_of_work))),
         ))?;
-    application
-        .mediator
-        .handle_command(ConfirmEmailAddressHandler::new(ConfirmingWith {
-            accounts: Arc::clone(&accounts),
-            links,
-            passwords: Arc::clone(&passwords) as _,
-            handled,
-            transactions: Arc::clone(unit_of_work) as _,
-            breached: Arc::clone(&application.breached_passwords),
-        }))?;
-    application
-        .validation
-        .register_command(ConfirmEmailAddressValidator)?;
 
     control.find_accounts_with(Arc::new(KeptAccounts {
         unit_of_work: Arc::clone(unit_of_work),
@@ -877,6 +878,28 @@ struct KeptAccounts {
     old_site: Option<OldSite>,
     written: Arc<PostgresEmailsWritten>,
     sessions: Arc<PostgresSessions>,
+}
+
+// The passwords, hashed and checked as `server.ts` hashes and checks them: today's way, and the
+// old site's for an account brought over from it, with the old site's salt from the settings, and
+// the old site's own, for the control to bring an account over with. Without the salt an account
+// brought over matches no password.
+fn passwords_of(config: &Config) -> (Arc<ImportedPasswordHasher>, Option<OldSite>) {
+    // The settings never hold a blank salt, which is the one the old site's hasher refuses.
+    let old_site = config.old_site_password_salt.as_deref().and_then(|salt| {
+        let hasher = OldSitePasswordHasher::new(Some(salt)).ok()?;
+        Some(OldSite {
+            hasher: Arc::new(hasher),
+            account_salt: account_salt_from(salt),
+        })
+    });
+    let passwords = Arc::new(ImportedPasswordHasher::new(
+        Arc::new(Argon2id::default()),
+        old_site
+            .as_ref()
+            .map(|old_site| Arc::clone(&old_site.hasher)),
+    ));
+    (passwords, old_site)
 }
 
 // The old site's hasher, and the salt the control gives an account it brings over, both made from
