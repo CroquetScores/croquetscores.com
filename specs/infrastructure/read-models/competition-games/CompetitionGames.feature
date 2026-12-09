@@ -258,6 +258,50 @@ Feature: The games of a competition, kept for the API
       When the byes of "Finals" of "Spring Open" are read back
       Then no byes are kept
 
+  Rule: A knockout's players withdrawn are kept in the order they withdrew
+
+    A player who withdraws from a knockout keeps their place in its order, so
+    the order of its players says nothing of when they withdrew, and of two
+    drawn together who have both withdrawn the one who withdrew later goes
+    through (`KnockoutPlay.feature`). So the order they withdrew in is kept
+    beside it, as the competition's own events say it.
+
+    Background:
+      Given a knockout named "Finals" is made in "Spring Open"
+      And the player "Sam Someone" is entered in "Finals" of "Spring Open"
+      And the player "Alex Another" is entered in "Finals" of "Spring Open"
+      And the player "Chris Third" is entered in "Finals" of "Spring Open"
+
+    Scenario: The players withdrawn are kept in the order they withdrew, not in their places
+      Given the player "Chris Third" in "Finals" of "Spring Open" is withdrawn
+      And the player "Sam Someone" in "Finals" of "Spring Open" is withdrawn
+      When the players of "Finals" of "Spring Open" are read back
+      Then the players withdrawn kept are "Chris Third" and then "Sam Someone"
+
+    Scenario: A player whose withdrawal is reversed is not kept among those withdrawn
+      Given the player "Sam Someone" in "Finals" of "Spring Open" is withdrawn
+      And the player "Chris Third" in "Finals" of "Spring Open" is withdrawn
+      And the withdrawal of the player "Sam Someone" in "Finals" of "Spring Open" is reversed
+      When the players of "Finals" of "Spring Open" are read back
+      Then the players withdrawn kept are "Chris Third"
+
+    Scenario: A player who withdraws again is kept after those who withdrew since
+      Given the player "Sam Someone" in "Finals" of "Spring Open" is withdrawn
+      And the player "Chris Third" in "Finals" of "Spring Open" is withdrawn
+      And the withdrawal of the player "Sam Someone" in "Finals" of "Spring Open" is reversed
+      And the player "Sam Someone" in "Finals" of "Spring Open" is withdrawn
+      When the players of "Finals" of "Spring Open" are read back
+      Then the players withdrawn kept are "Chris Third" and then "Sam Someone"
+
+    Scenario: The order they withdrew in is the same when projected twice
+      Given the player "Sam Someone" in "Finals" of "Spring Open" is withdrawn
+      And the withdrawal of the player "Sam Someone" in "Finals" of "Spring Open" is reversed
+      And the player "Sam Someone" in "Finals" of "Spring Open" is withdrawn
+      And the player "Chris Third" in "Finals" of "Spring Open" is withdrawn
+      When the events of the competition "Finals" of "Spring Open" are projected again
+      And the players of "Finals" of "Spring Open" are read back
+      Then the players withdrawn kept are "Sam Someone" and then "Chris Third"
+
   Rule: Projecting the same events again changes nothing
 
     Scenario: A game projected twice is one game

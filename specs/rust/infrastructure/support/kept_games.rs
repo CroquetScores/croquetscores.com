@@ -1260,10 +1260,9 @@ fn player_kept_as_not_withdrawn(world: &mut HeldTournaments, player: String) {
 fn the_players_withdrawn_kept_are(world: &mut HeldTournaments, said: String) {
     let kept: Vec<String> = world
         .kept()
-        .entries
+        .withdrawals
         .iter()
-        .filter(|each| each.withdrawn)
-        .map(|each| world.name_of(&each.id))
+        .map(|id| world.name_of(id))
         .collect();
     assert_eq!(kept, quoted(&said));
 }

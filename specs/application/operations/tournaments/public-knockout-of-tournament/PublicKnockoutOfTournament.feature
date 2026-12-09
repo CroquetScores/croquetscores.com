@@ -281,6 +281,30 @@ Feature: A knockout of a tournament, for anybody to read
       When the knockout "plate" of the tournament at "2026/ac/spring-open" is asked for
       Then the first side of the first match of the second round answered is a bye
 
+  Rule: Of two players drawn together who have both withdrawn, the one who withdrew later goes through
+
+    A player who withdraws from a knockout keeps their place in the draw, so
+    the order they are in says nothing of when they withdrew, and the order
+    they withdrew in is kept beside it. Of two drawn together who have both
+    withdrawn, the one who withdrew first lost the match then, and the other
+    had won it by the time they withdrew too (`KnockoutPlay.feature`), so the
+    page sends through whoever the competition sends through, whichever of
+    them was drawn first.
+
+    Scenario: The player who withdrew later is a side of the next round
+      Given "organiser@example.com" has withdrawn the player "Alex Another" from "Finals" of "Spring Open"
+      And "organiser@example.com" has withdrawn the player "Sam Someone" from "Finals" of "Spring Open"
+      When the knockout "finals" of the tournament at "2026/ac/spring-open" is asked for
+      Then the first side of the first match of the second round answered is "Sam Someone"
+
+    Scenario: A withdrawal reversed and made again counts from when it was made again
+      Given "organiser@example.com" has withdrawn the player "Sam Someone" from "Finals" of "Spring Open"
+      And "organiser@example.com" has withdrawn the player "Alex Another" from "Finals" of "Spring Open"
+      And "organiser@example.com" has reversed the withdrawal of the player "Sam Someone" from "Finals" of "Spring Open"
+      And "organiser@example.com" has withdrawn the player "Sam Someone" from "Finals" of "Spring Open"
+      When the knockout "finals" of the tournament at "2026/ac/spring-open" is asked for
+      Then the first side of the first match of the second round answered is "Sam Someone"
+
   Rule: A match is answered with its games, oldest first, and its winner once decided
 
     Scenario: A match's game is answered with the side that won it
@@ -416,8 +440,8 @@ Feature: A knockout of a tournament, for anybody to read
 
     What a page shows of a knockout is kept as the events say it, so that
     answering it does not rebuild the tournament or the competition from their
-    streams. The draw, the byes, who has withdrawn and the games that count
-    are all kept, and the matches are played out of them as they are
+    streams. The draw, the byes, who has withdrawn and in what order, and the
+    games that count are all kept, and the matches are played out of them as they are
     everywhere else (`KnockoutPlay.feature`).
 
     Scenario: A knockout is answered where no stream can be read

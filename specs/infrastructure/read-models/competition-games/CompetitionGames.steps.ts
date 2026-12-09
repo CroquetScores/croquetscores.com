@@ -714,9 +714,7 @@ Then(
   /^the players withdrawn kept are (.+)$/,
   function (this: SpecWorld, said: string) {
     assert.deepEqual(
-      keptOf(this)
-        .entries.filter((each) => each.withdrawn)
-        .map((each) => nameOfPlayer(this, each.id)),
+      keptOf(this).withdrawals.map((id) => nameOfPlayer(this, id)),
       quoted(said),
     );
   },

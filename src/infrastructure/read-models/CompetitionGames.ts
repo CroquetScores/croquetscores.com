@@ -35,6 +35,10 @@ import { writtenMoment } from "./writtenMoment.js";
 
 const bye = CompetitionPlayerId.bye().value;
 
+// An event with its number in its stream, counting from 1, which says when a
+// player withdrew.
+type Versioned = Pick<StoredEvent, "event" | "version">;
+
 // Every kind of event about one game, each of which says which.
 const isAboutAGame = (
   event: DomainEvent,
@@ -79,10 +83,13 @@ export class CompetitionGames implements Projection, Asked {
 
   async project(
     stream: Id,
-    _firstEvent: number,
+    firstEvent: number,
     events: readonly DomainEvent[],
   ): Promise<void> {
-    await this.#projectAll(stream.value, events);
+    await this.#projectAll(
+      stream.value,
+      events.map((event, index) => ({ event, version: firstEvent + index })),
+    );
   }
 
   /** Empties its tables, so that every stream can be handed to it again. */
@@ -99,11 +106,7 @@ export class CompetitionGames implements Projection, Asked {
     stream: string,
     events: readonly StoredEvent[],
   ): Promise<void> {
-    await this.#projectAll(
-      stream,
-      events.map(({ event }) => event),
-      true,
-    );
+    await this.#projectAll(stream, events, true);
   }
 
   /**
@@ -146,6 +149,12 @@ export class CompetitionGames implements Projection, Asked {
       `select entry_id, tournament_player_id, position, withdrawn
          from competition_entries where competition_id = $1
         order by position`,
+      [competition],
+    );
+    const withdrawals = await connection.query<{ entry_id: string }>(
+      `select entry_id from competition_entries
+        where competition_id = $1 and withdrawn
+        order by withdrawal`,
       [competition],
     );
     const byes = await connection.query<{ position: number }>(
@@ -213,6 +222,7 @@ export class CompetitionGames implements Projection, Asked {
         order: row.position,
         withdrawn: row.withdrawn,
       })),
+      withdrawals: withdrawals.rows.map((row) => row.entry_id),
       byes: byes.rows.map((row) => row.position),
       draw:
         kept?.draw_places == null || kept.draw_rounds == null
@@ -244,12 +254,17 @@ export class CompetitionGames implements Projection, Asked {
   // alone where none of the events can change them, as a bye's are not.
   async #projectAll(
     stream: string,
-    events: readonly DomainEvent[],
+    events: readonly Versioned[],
     rebuilding = false,
   ): Promise<void> {
     if (!stream.startsWith("competition/")) return;
-    for (const event of events) await this.#write(stream, event);
-    const [last] = events.filter(changesStandings).slice(-1);
+    for (const { event, version } of events) {
+      await this.#write(stream, event, version);
+    }
+    const [last] = events
+      .map(({ event }) => event)
+      .filter(changesStandings)
+      .slice(-1);
     if (last !== undefined && rebuilding) {
       standingsToMakeOf(this.unitOfWork).note(
         stream,
@@ -266,7 +281,11 @@ export class CompetitionGames implements Projection, Asked {
 
   // Each written so that writing it twice leaves what writing it once did,
   // which is what makes projecting the same events again change nothing.
-  async #write(stream: string, event: DomainEvent): Promise<void> {
+  async #write(
+    stream: string,
+    event: DomainEvent,
+    version: number,
+  ): Promise<void> {
     const connection = this.unitOfWork.connection();
     // The moment of every row this event changes: the `occurredAt` of the last
     // event that changed it, and never when it was written.
@@ -338,15 +357,21 @@ export class CompetitionGames implements Projection, Asked {
         );
       }
     } else if (event instanceof CompetitionPlayerWithdrawn) {
+      // The event's number in its stream, which puts the withdrawals in the
+      // order they were made: a knockout's order does not, since a player who
+      // withdraws keeps their place. Counting the withdrawals kept was tried,
+      // and projecting the stream again counted on from where it had got to.
       await connection.query(
         `update competition_entries
-            set withdrawn = true, position = $2, changed_at = $3
+            set withdrawn = true, position = $2, changed_at = $3,
+                withdrawal = $4
           where entry_id = $1`,
-        [event.playerId, event.order, at],
+        [event.playerId, event.order, at, version],
       );
     } else if (event instanceof CompetitionPlayerWithdrawalReversed) {
       await connection.query(
-        `update competition_entries set withdrawn = false, changed_at = $2
+        `update competition_entries
+            set withdrawn = false, withdrawal = null, changed_at = $2
           where entry_id = $1`,
         [event.playerId, at],
       );

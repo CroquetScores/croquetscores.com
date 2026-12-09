@@ -74,8 +74,8 @@ Feature: A knockout of a tournament, for anybody to read
 
   What a page shows of a knockout is kept as the events say it, so that
   answering it does not rebuild the tournament or the competition from their
-  streams. The draw, the byes, who has withdrawn and the games that count
-  are all kept, and the matches are played out of them as they are
+  streams. The draw, the byes, who has withdrawn and in what order, and the
+  games that count are all kept, and the matches are played out of them as they are
   everywhere else (`KnockoutPlay.feature`). The application is given no
   event store to answer it with, only the read models, so no scenario here
   takes the streams away to show it.
@@ -293,6 +293,30 @@ Feature: A knockout of a tournament, for anybody to read
       And "Sam Someone" has withdrawn from the competition
       When the knockout "plate" of the tournament at "2026/ac/spring-open" is asked for
       Then the first side of the first match of the second round answered is a bye
+
+  Rule: Of two players drawn together who have both withdrawn, the one who withdrew later goes through
+
+    A player who withdraws from a knockout keeps their place in the draw, so
+    the order they are in says nothing of when they withdrew, and the order
+    they withdrew in is kept beside it. Of two drawn together who have both
+    withdrawn, the one who withdrew first lost the match then, and the other
+    had won it by the time they withdrew too (`KnockoutPlay.feature`), so the
+    page sends through whoever the competition sends through, whichever of
+    them was drawn first.
+
+    Scenario: The player who withdrew later is a side of the next round
+      Given "Alex Another" has withdrawn from the competition
+      And "Sam Someone" has withdrawn from the competition
+      When the knockout "finals" of the tournament at "2026/ac/spring-open" is asked for
+      Then the first side of the first match of the second round answered is "Sam Someone"
+
+    Scenario: A withdrawal reversed and made again counts from when it was made again
+      Given "Sam Someone" has withdrawn from the competition
+      And "Alex Another" has withdrawn from the competition
+      And the withdrawal of "Sam Someone" from the competition has been reversed
+      And "Sam Someone" has withdrawn from the competition
+      When the knockout "finals" of the tournament at "2026/ac/spring-open" is asked for
+      Then the first side of the first match of the second round answered is "Sam Someone"
 
   Rule: A losers knockout's places are those of the matches its players lost
 

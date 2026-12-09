@@ -74,6 +74,8 @@ pub struct GamesKept {
     pub games: Vec<GameKept>,
     /// Its players, in its order.
     pub entries: Vec<EntryKept>,
+    /// The ids of its players who have withdrawn, in the order they withdrew.
+    pub withdrawals: Vec<String>,
     /// The place of each bye of a knockout in its order, lowest first.
     pub byes: Vec<i64>,
     /// A knockout's draw, and nothing for any other competition.

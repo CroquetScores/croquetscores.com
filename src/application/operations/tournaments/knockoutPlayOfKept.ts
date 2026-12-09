@@ -37,8 +37,8 @@ const gameOf = (kept: GameKept): Game =>
   );
 
 /**
- * The players of a knockout in the competition's order, byes among them and
- * those who withdrew last, as the draw's places are filled from them.
+ * The players of a knockout in the competition's order, byes among them, as
+ * the draw's places are filled from them.
  */
 export const playersOfKept = (kept: GamesKept): readonly CompetitionPlayer[] =>
   [
@@ -69,11 +69,12 @@ export const matchesOfKept = (kept: GamesKept): readonly Match[] => {
   const { draw } = kept;
   if (draw === undefined) return [];
   const players = playersOfKept(kept);
-  // A player who withdraws is put after every other, so those withdrawn are in
-  // the order they withdrew in, which is the order they are in.
-  const withdrawals = players
-    .filter((player) => player.withdrawn && !player.isBye)
-    .map((player) => player.id);
+  // A player who withdraws from a knockout keeps their place in the draw, so
+  // the order they withdrew in is kept apart from it, and it decides a match
+  // both sides of which have withdrawn.
+  const withdrawals = kept.withdrawals.map((id) =>
+    CompetitionPlayerId.from(id),
+  );
   const counting = kept.games
     .filter((game) => !game.archived && !game.withdrawn)
     .map(gameOf);
