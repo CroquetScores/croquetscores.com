@@ -23,11 +23,11 @@
 //! and take one away, link an account to a Google account, ask an account to forget itself, forget
 //! one, give a session for one, say whose a session is, whether the sessions hold a cookie and how
 //! many an account has, ask for a way back in to one, say whether a password is an account's, be
-//! told of emails written to an account, tell what email the site has queued, tell the API it may
-//! not read the events, which is the control of the event store's to do
-//! (test_control_event_store.rs), laid beneath this one with it, take down the services the site
-//! would otherwise ask, and bring them back, and be told how reCAPTCHA judges and asked what it was
-//! asked to judge (test_control_reader_check.rs), turn database access off and on, and say
+//! told of emails written to an account, tell what email the site has queued, put an entry in the
+//! server's log, tell the API it may not read the events, which is the control of the event store's
+//! to do (test_control_event_store.rs), laid beneath this one with it, take down the services the
+//! site would otherwise ask, and bring them back, and be told how reCAPTCHA judges and asked what it
+//! was asked to judge (test_control_reader_check.rs), turn database access off and on, and say
 //! which it is, and make a tournament for an account, on a website or another, change it, archive
 //! it, add players and blocks to it, enter a player in a block, add a game to that and archive
 //! one, start a commentary on it, and add, edit and delete a comment in that.
@@ -71,6 +71,7 @@ use croquetscores_application::operations::tournaments::start_commentary::StartC
 use croquetscores_application::operations::tournaments::tournament_operations::TournamentRequest;
 use croquetscores_application::operations::tournaments::update_tournament::UpdateTournament;
 use croquetscores_application::password_hasher::PasswordCheck;
+use croquetscores_application::server_log::Severity;
 use croquetscores_domain::accounts::account::AccountId;
 use croquetscores_domain::accounts::value_objects::email_address::EmailAddress;
 use croquetscores_domain::accounts::value_objects::role::Role;
@@ -173,7 +174,10 @@ impl SettableClock {
             let distance = *distance
                 .lock()
                 .unwrap_or_else(std::sync::PoisonError::into_inner);
-            i64::try_from(distance.as_millis().max(0)).unwrap_or(i64::MAX)
+            // Held at the end it overflows past, so that a clock set too far back for the count is
+            // not read as set too far ahead.
+            let millis = distance.as_millis();
+            i64::try_from(millis).unwrap_or(if millis < 0 { i64::MIN } else { i64::MAX })
         })
     }
 
@@ -293,11 +297,12 @@ impl TestControl {
     /// The control, able from now on to make an account, to say whether one is there and what it is
     /// called, to give one a role and take it away, to link one to a Google account, to ask one to
     /// forget itself, to ask for a way back in to one, to say whether a password is one's, to be
-    /// told of emails written to one, and to tell what email the site has queued, finding and
-    /// changing what it needs to by `accounts`. An account is made, asked to forget itself, and
-    /// asked for a way back in to, by the commands the site's own pages send, sent to the mediator
-    /// the control is laid over the site with ([`register_test_control`]), which the composition
-    /// root registers their handlers with (server.rs).
+    /// told of emails written to one, to tell what email the site has queued, and to put an entry
+    /// in the server's log, finding and changing what it needs to by `accounts`, as the TypeScript
+    /// control's accounts and readers find and change them. An account is made, asked to forget
+    /// itself, and asked for a way back in to, by the commands the site's own pages send, sent to
+    /// the mediator the control is laid over the site with ([`register_test_control`]), which the
+    /// composition root registers their handlers with (server.rs).
     pub fn find_accounts_with(&mut self, accounts: Arc<dyn AccountsToControl>) {
         self.accounts = Some(accounts);
     }
@@ -378,7 +383,7 @@ impl TestControl {
                 let (counting, naming) = (Arc::clone(accounts), Arc::clone(accounts));
                 let (giving, linking) = (Arc::clone(accounts), Arc::clone(accounts));
                 let (asking, asked_by) = (Arc::clone(accounts), Arc::clone(mediator));
-                let queued = Arc::clone(accounts);
+                let (queued, logging) = (Arc::clone(accounts), Arc::clone(accounts));
                 let (checking, way_back_by) = (Arc::clone(accounts), Arc::clone(mediator));
                 let (writing, written_at) = (Arc::clone(accounts), self.clock.clone());
                 let (forgetting, forgotten_by) = (Arc::clone(accounts), Arc::clone(mediator));
@@ -471,6 +476,12 @@ impl TestControl {
                     .route(
                         &format!("{PREFIX}/emails"),
                         get(move |request: Request| emails_queued(Arc::clone(&queued), request)),
+                    )
+                    .route(
+                        &format!("{PREFIX}/log-entries"),
+                        post(move |request: Request| {
+                            add_a_log_entry(Arc::clone(&logging), request)
+                        }),
                     )
             }
             None => routes,
@@ -885,8 +896,9 @@ fn not_an_address(broken: &str) -> Response {
         .into_response()
 }
 
-/// What the test control finds of accounts, which the composition root answers from what the site
-/// keeps (server.rs), so that nothing here names where that is.
+/// What the test control finds of accounts and their readers, which the composition root answers
+/// from what the site keeps (server.rs), so that nothing here names where that is. The server's log
+/// is among it, as it is among what the TypeScript control's accounts and readers are given.
 #[async_trait]
 pub trait AccountsToControl: Send + Sync + 'static {
     /// The account `address` belongs to, where it has one.
@@ -1029,6 +1041,26 @@ pub trait AccountsToControl: Send + Sync + 'static {
     ///
     /// The failure of whatever keeps the emails.
     async fn emails_queued(&self) -> Result<Vec<EmailAsQueued>, Failure>;
+
+    /// Puts `entry` in the server's log, as the log keeps a line the server wrote.
+    ///
+    /// # Errors
+    ///
+    /// The failure of whatever keeps the log.
+    async fn add_log_entry(&self, entry: &LogEntryToAdd) -> Result<(), Failure>;
+}
+
+/// An entry the test control puts in the server's log.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LogEntryToAdd {
+    /// When it is said to have been written.
+    pub written_at: ReadOnlyDate,
+    /// How severe it was.
+    pub severity: Severity,
+    /// What it said.
+    pub message: String,
+    /// The reference a reader was given for it, where it carries one.
+    pub reference: Option<String>,
 }
 
 /// What the test control tells of an email the site has queued, as a scenario that follows its
@@ -2227,6 +2259,44 @@ async fn check_a_password(accounts: Arc<dyn AccountsToControl>, request: Request
         )
             .into_response(),
         Ok(None) => no_account(),
+        Err(failure) => Failed(failure).into_response(),
+    }
+}
+
+// An entry of the server's log, as the logger keeps a line: `{"severity": "Error", "message": "…",
+// "writtenAt": "…"}`, with a `"reference"` where it carries one, so that a scenario about reading
+// the log need not make the site fail first. A call that does not say what it said, when, or at a
+// severity the log writes in, is refused as one nothing can be written of, as the TypeScript site
+// refuses it. When is a moment with its offset, as "2031-03-04T05:06:07Z", which is narrower than
+// what the TypeScript control reads with `new Date`: a moment without one would be read in the
+// zone of whatever machine runs the site, and say something different on each. A severity is named as the log names it, and only so: a name that is not one is
+// refused rather than read as the nearest, since a scenario that named it meant something else.
+async fn add_a_log_entry(accounts: Arc<dyn AccountsToControl>, request: Request) -> Response {
+    let said = body_of(request).await.unwrap_or(Value::Null);
+    let text = |name: &str| said.get(name).and_then(Value::as_str);
+    let written_at = text("writtenAt")
+        .and_then(|at| at.parse::<Timestamp>().ok())
+        .and_then(|at| ReadOnlyDate::from_millis(at.as_millisecond()).ok());
+    let (Some(severity), Some(message), Some(written_at)) = (
+        text("severity").and_then(Severity::named),
+        text("message"),
+        written_at,
+    ) else {
+        return refused("TestControl.NotWritable");
+    };
+    let entry = LogEntryToAdd {
+        written_at,
+        severity,
+        message: message.to_owned(),
+        reference: text("reference").map(str::to_owned),
+    };
+    match accounts.add_log_entry(&entry).await {
+        Ok(()) => (
+            StatusCode::CREATED,
+            [(CONTENT_TYPE, "application/json; charset=utf-8")],
+            "{}",
+        )
+            .into_response(),
         Err(failure) => Failed(failure).into_response(),
     }
 }

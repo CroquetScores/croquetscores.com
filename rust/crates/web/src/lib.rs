@@ -7,6 +7,7 @@ pub mod address_to_log;
 pub mod advantage_golf_croquet;
 pub mod api;
 pub mod assets;
+pub mod auth;
 mod cookies;
 pub mod country_order;
 pub mod cross_site;

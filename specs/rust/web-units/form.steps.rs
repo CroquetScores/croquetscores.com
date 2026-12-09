@@ -12,6 +12,8 @@ mod autofocus;
 mod browser;
 #[path = "support/dialog_fields.rs"]
 mod dialog_fields;
+#[path = "support/example_failures.rs"]
+mod example_failures;
 #[path = "support/example_form.rs"]
 mod example_form;
 // The example range is the application's own, so that the example form's start, end and step
@@ -39,12 +41,6 @@ use playwright_rs::protocol::FetchOptions;
 use scenario_languages::ENGLISH_FOR_SCENARIOS;
 use serde::Deserialize;
 use serde_json::json;
-
-#[given("the example form is open")]
-#[when("the example form is opened")]
-async fn the_example_form_is_open(browsing: &mut Browsing) {
-    browsing.open(EXAMPLE_FORM_PATH).await;
-}
 
 #[given("the example form is open with a notice")]
 #[when("the example form is opened with a notice")]

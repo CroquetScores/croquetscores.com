@@ -60,3 +60,4 @@ specs/web/public/change-email-address/changeEmailAddress.feature
 specs/web/public/forget-account/forgetAccount.feature
 specs/web/api/v1/rate-limit/dayWithNoKey.feature
 specs/web/api/v1/moved-from-v0/movedFromV0.feature
+specs/web/auth/google/google.feature

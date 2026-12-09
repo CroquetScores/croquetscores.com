@@ -59,6 +59,7 @@ use croquetscores_web::api::site::register_api_site;
 use croquetscores_web::api::v1::rate_limit::{Allowances, REQUESTS_A_DAY_WITH_NO_KEY_USUALLY};
 use croquetscores_web::api::v1::register_api_v1;
 use croquetscores_web::assets::{ASSET_REQUESTS_A_MINUTE, read_assets, register_assets};
+use croquetscores_web::auth::google::register_google_routes;
 use croquetscores_web::email_writer::{SendingEmails, WebEmailWriter};
 use croquetscores_web::errors::{ErrorMapping, ServerLogger};
 use croquetscores_web::help_library::HelpLibrary;
@@ -80,8 +81,9 @@ use croquetscores_web::public::{PublicPages, register_public_pages};
 use croquetscores_web::server::{
     Serving, build_application, give_the_accounts_their_operations, give_the_api_its_operations,
     give_the_control_accounts, give_the_control_tournaments, give_the_help_its_search,
-    give_the_home_page_its_operations, give_the_sitemap_its_operations, make_the_help_searchable,
-    report_failures, repository_root, router, signed_links, signing_in, tell_of_outages,
+    give_the_home_page_its_operations, give_the_sitemap_its_operations, google_routes,
+    make_the_help_searchable, report_failures, repository_root, router, signed_links, signing_in,
+    tell_of_outages,
 };
 use croquetscores_web::session::ReaderFromSessions;
 use croquetscores_web::sitemap::register_sitemap;
@@ -218,7 +220,17 @@ async fn main() -> ExitCode {
         reader_check: Arc::clone(&application.reader_check),
         links: signed_links(config),
         signing_in: signing_in(&application),
+        google_offered: config.google.is_some(),
     });
+    // The way in by Google, where the site has been given Google's credentials, which the register
+    // page and the sign in page then offer.
+    let google = match google_routes(&application, &public_pages.signing_in) {
+        Ok(google) => google,
+        Err(failure) => {
+            eprintln!("The site could not be put together: {failure}");
+            return ExitCode::FAILURE;
+        }
+    };
     // The help made searchable before the site answers anybody, as `server.ts` makes it, from the
     // pages of the scenarios' own where a site that has the test control is told where they are,
     // and otherwise from the help as the build wrote it. A failure is told and goes no further:
@@ -250,18 +262,20 @@ async fn main() -> ExitCode {
     // The site's files are routes like any other, so that the layers the composition root lays
     // over the routes, the security headers among them, are laid over the files too. The questions
     // to the help are counted over the help and the API, which are where they are asked.
+    let pages = register_public_pages(
+        register_api_site(register_api_v1(
+            register_moved_from_v0(Router::new()),
+            allowances,
+        )),
+        &public_pages,
+    );
+    let pages = match google {
+        Some(google) => register_google_routes(pages, google),
+        None => pages,
+    };
     let routes = register_assets(
         limit_questions(
-            register_sitemap(
-                register_public_pages(
-                    register_api_site(register_api_v1(
-                        register_moved_from_v0(Router::new()),
-                        allowances,
-                    )),
-                    &public_pages,
-                ),
-                config.search_engines_welcome,
-            ),
+            register_sitemap(pages, config.search_engines_welcome),
             &config.trusted_proxies,
             QUESTIONS_A_MINUTE,
         ),

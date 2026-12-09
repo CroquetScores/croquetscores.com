@@ -21,15 +21,26 @@ pub const WRITERS_TERMS_OF_USE_PATH: &str = "/admin/terms-of-use";
 /// The name the box is sent under.
 pub const TERMS_OF_USE_FIELD: &str = "termsOfUse";
 
+/// The name of the box beneath the offer to register with Google. Its own and not the form's,
+/// since each box belongs to the way in it sits with (google.feature).
+pub const TERMS_OF_USE_FOR_GOOGLE_FIELD: &str = "termsOfUseForGoogle";
+
 /// The code of the box not ticked, said beneath it as a rule the form broke.
 pub const NOT_AGREED: &str = "TermsOfUse.NotAgreed";
 
 /// The box, ticked again where it was ticked when the form was refused.
 #[must_use]
 pub fn agreeing_to(speaking: &Speaking<'_>, typed: &Typed) -> Field {
+    agreeing_to_as(speaking, typed, TERMS_OF_USE_FIELD)
+}
+
+/// The box, sent under `name`, ticked again where the form's own box was ticked when the form was
+/// refused.
+#[must_use]
+pub fn agreeing_to_as(speaking: &Speaking<'_>, typed: &Typed, name: &str) -> Field {
     let nothing = HashMap::new();
     Field {
-        name: TERMS_OF_USE_FIELD.to_owned(),
+        name: name.to_owned(),
         label: speaking.say("termsOfUse.agree", &nothing),
         kind: Kind::Checkbox {
             checked: agreed(typed),
