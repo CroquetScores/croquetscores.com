@@ -261,6 +261,11 @@ Feature: What every page is set in
     of one. It does not say "unknown", which would be one more thing on every
     page for the sake of saying that nothing is known.
 
+    While the TypeScript site and the Rust site are run side by side, the Rust
+    site says "-rust" after the number, so that a page says which of the two
+    drew it. These scenarios know the site only by its address, so the version
+    may be followed by that and need not be.
+
     Scenario: The footer carries the version
       Given a viewport 1200 pixels wide
       And a site running version 276
