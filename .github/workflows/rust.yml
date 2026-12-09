@@ -110,8 +110,9 @@ jobs:
       - run: cargo build --locked --bins
         working-directory: rust
 
-      # The help, which the site reads from where the build writes it, dist/help, for the pages of
-      # it with addresses of their own, privacy.feature the first on the list to read one.
+      # The help, which the site reads from where the build writes it, dist/help: the pages beneath
+      # /help, which helpPages.feature reads in every language, and those with addresses of their
+      # own, which privacy.feature was the first on the list to read.
       - run: npm run build:help
 
       # Chromium and only Chromium, as CI installs it, for the features on the list that open a
