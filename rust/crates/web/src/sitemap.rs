@@ -7,16 +7,14 @@
 //! Every address is made from the website's own and never from the request's host, which is
 //! whatever its sender wrote.
 //!
-//! Whether a website is found is decided here, from the setting and the website the request was
-//! placed on (site.rs), as `isWelcomed` decides it in `searchEngines.ts`. The Rust site has only
-//! the reading of that setting so far, and the robots file and the header that also ask it come
-//! with the item that converts what the running site answers of search engines, which is where
-//! the asking is to be shared from once there are two to share it.
+//! Whether a website is found is decided as the robots file and the header decide it, from the
+//! setting and the website the request was placed on (search_engines.rs).
 //!
-//! Nothing serves the Rust site yet, so the composition root neither mounts this nor registers
-//! what it asks: whatever first serves the site mounts it beneath the placing of requests, and
-//! registers `AddressesOfWebsiteHandler` over the Postgres `TournamentsByWebsite` beside it, or
-//! every sitemap is a failure.
+//! The Rust site does not serve it yet, so neither the composition root nor `bin/site.rs` mounts
+//! this or registers what it asks, though the robots file already names it as the TypeScript
+//! site's does. It comes with sitemap.feature, in the order #1178 gives: mounted beneath the
+//! placing of requests, with `AddressesOfWebsiteHandler` registered over the Postgres
+//! `TournamentsByWebsite` beside it, or every sitemap is a failure.
 
 use std::collections::HashSet;
 use std::fmt::Write as _;
@@ -25,7 +23,7 @@ use std::sync::Arc;
 use axum::Router;
 use axum::extract::{Path, State};
 use axum::http::HeaderValue;
-use axum::http::header::{CACHE_CONTROL, CONTENT_TYPE, VARY};
+use axum::http::header::{CACHE_CONTROL, CONTENT_TYPE};
 use axum::http::request::Parts;
 use axum::response::{IntoResponse, Response};
 use axum::routing::get;
@@ -35,6 +33,7 @@ use croquetscores_domain::tournaments::value_objects::website::Website;
 
 use crate::errors::{Failed, not_there};
 use crate::escape::escape;
+use crate::search_engines::{self, vary_by_host};
 use crate::site::{served_as_of, website_of};
 
 /// The most addresses a search engine reads from one sitemap.
@@ -151,14 +150,11 @@ fn part_numbered(number: &str) -> Option<usize> {
     number.parse().ok()
 }
 
-// The websites a reader is sent to, which are the two that are neither a try website nor
-// development, and only where the setting welcomes search engines at all: a try website says on
-// every page that whatever is entered there may be removed at any time, so a result indexed from
-// one would put somebody's practice in front of the world. Decided by the address the request was
-// reached at, as site.rs placed it.
 fn is_welcomed(parts: &Parts, search_engines_welcome: bool) -> bool {
-    let served_as = served_as_of(&parts.extensions);
-    search_engines_welcome && !served_as.is_try() && served_as == served_as.counts_as()
+    search_engines::is_welcomed(
+        Some(served_as_of(&parts.extensions)),
+        search_engines_welcome,
+    )
 }
 
 async fn pages_asked(mediator: &Mediator, parts: &Parts) -> Result<Vec<String>, Box<Response>> {
@@ -174,11 +170,8 @@ async fn pages_asked(mediator: &Mediator, parts: &Parts) -> Result<Vec<String>, 
 }
 
 fn send(body: String) -> Response {
-    (
+    let mut response = (
         [
-            // What it says depends on the host it was asked at, so a cache that serves more than
-            // one host must not give one's answer for another's.
-            (VARY, HeaderValue::from_static("Host")),
             // Asked again each time, as the robots file is, and for the same reason: a website
             // just told search engines are welcome should not be kept out by a copy of this.
             (CACHE_CONTROL, HeaderValue::from_static("public, no-cache")),
@@ -189,7 +182,10 @@ fn send(body: String) -> Response {
         ],
         body,
     )
-        .into_response()
+        .into_response();
+    // What it says depends on the host it was asked at.
+    vary_by_host(response.headers_mut());
+    response
 }
 
 fn urlset(origin: &str, paths: &[String]) -> String {

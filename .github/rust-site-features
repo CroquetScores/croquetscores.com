@@ -16,3 +16,4 @@ specs/web/common/cross-site/crossSite.feature
 # It goes back on once the Rust site serves the home page, specs/web/public/home/home.feature, in
 # the order #1178 gives.
 specs/web/common/unknown-host/unknownHost.feature
+specs/web/common/search-engines/searchEngines.feature

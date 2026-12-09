@@ -9,17 +9,21 @@
 //! Rust site passes need is served: the errors, the security headers, the refusal of changes asked
 //! for by another site, the site's files, which an error page names its stylesheet from, the route
 //! of the API that errors.feature sends a body it cannot read to, the health check and the sign in
-//! page, which unknownHost.feature asks for, and the test control, which the specs set the site up
-//! through before every scenario. That feature asks for the home page too, and reads only the shell
-//! it is drawn in, the banner of a try website and the site's name, which the page saying nothing
-//! is there is drawn in as well; the home page itself is not served yet. The rest of what
-//! `server.ts` serves comes with the feature that asks it, as the issue that converts them in order
-//! says (#1178), and is not stood in for here: the other pages and their routes, signing in itself,
-//! the admin built into `dist/admin` and the help built into `dist/help` (staticFiles.feature and
-//! the help's features), the sessions, the switch for maintenance laid over the site
-//! (maintenance.feature), the limit on pages, the email queue and its sending, the copy of the log
-//! kept in the database, the test locale, and an email sent by a mail server, where the Rust site
-//! has only the writing of one to a file.
+//! page, which unknownHost.feature asks for, the robots file and what every answer tells search
+//! engines, which searchEngines.feature asks for, and the test control, which the specs set the
+//! site up through before every scenario. unknownHost.feature asks for the home page too, and
+//! reads only the shell it is drawn in, the banner of a try website and the site's name, which the
+//! page saying nothing is there is drawn in as well. searchEngines.feature asks for it and reads
+//! only the headers, which the page saying nothing is there carries as a page would: what search
+//! engines are told, and that it varies by the reader's cookies. The home page itself is not
+//! served yet. The rest of what `server.ts` serves comes with the feature that asks it, as the
+//! issue that converts them in order says (#1178), and is not stood in for here: the other pages
+//! and their routes, the sitemap among them, signing in itself, the admin built into `dist/admin`
+//! and the help built into `dist/help` (staticFiles.feature and the help's features), the
+//! sessions, the switch for maintenance laid over the site (maintenance.feature), the limit on
+//! pages, the email queue and its sending, the copy of the log kept in the database, the test
+//! locale, and an email sent by a mail server, where the Rust site has only the writing of one to
+//! a file.
 //!
 //! Read from the environment alone, and not from a `.env` beside it as `server.ts` also reads:
 //! whoever starts this tells it its settings, as the specs of the website alone do, and as a
@@ -167,6 +171,7 @@ async fn main() -> ExitCode {
         ASSET_REQUESTS_A_MINUTE,
     );
     let trusted_proxies = config.trusted_proxies.clone();
+    let search_engines_welcome = config.search_engines_welcome;
     let test_control = application.test_control();
     let pool = application.pool.clone();
     let serving = Serving {
@@ -178,6 +183,7 @@ async fn main() -> ExitCode {
         trusted_proxies,
         errors,
         test_control,
+        search_engines_welcome,
     };
     let site = router(serving, routes);
 
