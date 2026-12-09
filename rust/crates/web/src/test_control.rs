@@ -28,10 +28,11 @@
 //! to do (test_control_event_store.rs), laid beneath this one with it, take down the services the
 //! site would otherwise ask, and bring them back, and be told how reCAPTCHA judges and asked what it
 //! was asked to judge (test_control_reader_check.rs), turn database access off and on, and say
-//! which it is, and make a tournament for an account, on a website or another, change it, make
-//! somebody a manager or a scorer of it, add a team to it, start a commentary on it, and add, edit
-//! and delete a comment in that. Making a manager or a scorer is sent to the operations the API has
-//! on every site (server.rs), as the TypeScript control sends it to the site's own.
+//! which it is, and make a tournament for an account, on a website or another, change it, archive
+//! it, add players and blocks to it, enter a player in a block, add a game to that and archive
+//! one, make somebody a manager or a scorer of it, add a team to it, start a commentary on it, and
+//! add, edit and delete a comment in that. Making a manager or a scorer is sent to the operations
+//! the API has on every site (server.rs), as the TypeScript control sends it to the site's own.
 
 use std::collections::BTreeMap;
 use std::convert::Infallible;
@@ -60,9 +61,16 @@ use croquetscores_application::operations::accounts::sign_in_with_google::SignIn
 use croquetscores_application::operations::commentaries::add_comment::AddComment;
 use croquetscores_application::operations::commentaries::delete_comment::DeleteComment;
 use croquetscores_application::operations::commentaries::edit_comment::EditComment;
+use croquetscores_application::operations::competitions::add_game::{AddGame, GameRequest};
+use croquetscores_application::operations::competitions::advantage_scores::{ScoresAsked, Typed};
+use croquetscores_application::operations::competitions::archive_game::ArchiveGame;
+use croquetscores_application::operations::competitions::enter_player::EnterPlayer;
+use croquetscores_application::operations::tournaments::add_block::{AddBlock, BlockRequest};
 use croquetscores_application::operations::tournaments::add_manager::AddManager;
+use croquetscores_application::operations::tournaments::add_player::{AddPlayer, PlayerRequest};
 use croquetscores_application::operations::tournaments::add_scorer::AddScorer;
 use croquetscores_application::operations::tournaments::add_team::{AddTeam, TeamRequest};
+use croquetscores_application::operations::tournaments::archive_tournament::ArchiveTournament;
 use croquetscores_application::operations::tournaments::create_tournament::CreateTournament;
 use croquetscores_application::operations::tournaments::start_commentary::StartCommentary;
 use croquetscores_application::operations::tournaments::tournament_operations::TournamentRequest;
@@ -158,7 +166,12 @@ impl SettableClock {
         })
     }
 
-    /// How far, in milliseconds, this has been set from the clock beneath it, as it is when asked.
+    /// How far, in milliseconds, this has been set ahead of the clock beneath it, as it is when
+    /// asked, and nothing where it has been set behind it. A clock set behind stamps nothing later
+    /// than now, and the control stamps what has to be good by the machine's clock, as an account
+    /// it makes is (`by_the_machine`), which is ahead of the site's then: taking the distance as it
+    /// was would have refused every account made once a scenario had set the time back, as
+    /// home.feature does in every one of its scenarios.
     #[must_use]
     pub fn set_ahead(&self) -> Arc<dyn Fn() -> i64 + Send + Sync> {
         let distance = Arc::clone(&self.distance);
@@ -500,6 +513,7 @@ impl TestControl {
                     self.clock.clone(),
                 );
                 routes
+                    .merge(tournament_contents(mediator, accounts, &self.clock))
                     .route(
                         &format!("{PREFIX}/tournaments"),
                         post(move |request: Request| {
@@ -1609,6 +1623,290 @@ async fn delete_a_comment(
             .await
     };
     match deleted.await {
+        Ok(()) => StatusCode::OK.into_response(),
+        Err(failure) => not_carried_out(failure),
+    }
+}
+
+// What a tournament holds, made and changed by the routes beneath: archiving the tournament, its
+// players and blocks, the players entered in a block, and its games, each sent as the account
+// `"manager"` names, as the site's own dialogs send them, and stamped as a tournament is made. What
+// else the TypeScript control reads of each body, the moment `"at"` names, is read by no scenario
+// converted yet, so it comes with the rules that say it, as it does for making a tournament.
+fn tournament_contents(
+    mediator: &Arc<Mediator>,
+    accounts: &Arc<dyn AccountsToControl>,
+    clock: &SettableClock,
+) -> Router {
+    // Each route is given the control's own of what it sends with, so that one route's call holds
+    // nothing another's waits on.
+    let with = || (Arc::clone(mediator), Arc::clone(accounts), clock.clock());
+    let (archive, player, block) = (with(), with(), with());
+    let (entered, game, archive_game) = (with(), with(), with());
+    Router::new()
+        .route(
+            &format!("{PREFIX}/tournaments/archive"),
+            post(move |request: Request| {
+                let (mediator, accounts, clock) = archive.clone();
+                archive_a_tournament(mediator, accounts, clock, request)
+            }),
+        )
+        .route(
+            &format!("{PREFIX}/tournaments/players"),
+            post(move |request: Request| {
+                let (mediator, accounts, clock) = player.clone();
+                add_a_player(mediator, accounts, clock, request)
+            }),
+        )
+        .route(
+            &format!("{PREFIX}/tournaments/blocks"),
+            post(move |request: Request| {
+                let (mediator, accounts, clock) = block.clone();
+                add_a_block(mediator, accounts, clock, request)
+            }),
+        )
+        .route(
+            &format!("{PREFIX}/competitions/players"),
+            post(move |request: Request| {
+                let (mediator, accounts, clock) = entered.clone();
+                enter_a_player(mediator, accounts, clock, request)
+            }),
+        )
+        .route(
+            &format!("{PREFIX}/competitions/games"),
+            post(move |request: Request| {
+                let (mediator, accounts, clock) = game.clone();
+                add_a_game(mediator, accounts, clock, request)
+            }),
+        )
+        .route(
+            &format!("{PREFIX}/competitions/games/archive"),
+            post(move |request: Request| {
+                let (mediator, accounts, clock) = archive_game.clone();
+                archive_a_game(mediator, accounts, clock, request)
+            }),
+        )
+}
+
+// A tournament archived, as its manager archives it: the tournament `{"id": "…"}` names, by the
+// account `"manager"` names. Answered with nothing, as the TypeScript control answers it.
+async fn archive_a_tournament(
+    mediator: Arc<Mediator>,
+    accounts: Arc<dyn AccountsToControl>,
+    clock: Clock,
+    request: Request,
+) -> Response {
+    let said = body_of(request).await.unwrap_or(Value::Null);
+    let archived = async {
+        let manager = manager_named(accounts.as_ref(), &said).await?;
+        let id = needed(&said, "id", "A tournament")?;
+        mediator
+            .send(ArchiveTournament::new(manager, id, moment_of(&clock())))
+            .await
+    };
+    match archived.await {
+        Ok(()) => StatusCode::OK.into_response(),
+        Err(failure) => not_carried_out(failure),
+    }
+}
+
+// A player added to the tournament `{"tournament": "…"}` names by its id, who is not yet in any
+// competition, as `{"player": {…}}` says them in the dialog's own words: their `name`, and where
+// they are said their `representing`, `handicap`, `flag` and `worldRankingName`. Answered with
+// their id, as `{"id": "…"}`, as the TypeScript control answers it.
+async fn add_a_player(
+    mediator: Arc<Mediator>,
+    accounts: Arc<dyn AccountsToControl>,
+    clock: Clock,
+    request: Request,
+) -> Response {
+    let said = body_of(request).await.unwrap_or(Value::Null);
+    let added = async {
+        let manager = manager_named(accounts.as_ref(), &said).await?;
+        let tournament = needed(&said, "tournament", "A tournament")?;
+        let player = said.get("player").unwrap_or(&Value::Null);
+        let text = |name: &str| player.get(name).and_then(Value::as_str).map(str::to_owned);
+        mediator
+            .send(AddPlayer::new(
+                manager,
+                tournament,
+                PlayerRequest {
+                    name: text("name").unwrap_or_default(),
+                    representing: text("representing"),
+                    handicap: text("handicap"),
+                    flag: text("flag"),
+                    world_ranking_name: text("worldRankingName"),
+                },
+                moment_of(&clock()),
+            ))
+            .await
+    };
+    match added.await {
+        Ok(id) => made_as(&serde_json::json!({ "id": id.value() })),
+        Err(failure) => not_carried_out(failure),
+    }
+}
+
+// A block added to the tournament `{"tournament": "…"}` names by its id, called what `"name"` says,
+// with no players until some are entered. Each of its matches is the best of `"bestOf"` and each
+// pair meets `"rounds"` times, one of each where the body says nothing, as the TypeScript control
+// has it, and its players level on matches won are told apart as `"tieBreak"` says, where it says.
+// What else that control reads of a block, the rules it is played by, is read by no scenario
+// converted yet, so it comes with the rules that say it; until then a body that says them is
+// refused, rather than a block made by other rules than it said. Answered with its id, as
+// `{"id": "…"}`.
+async fn add_a_block(
+    mediator: Arc<Mediator>,
+    accounts: Arc<dyn AccountsToControl>,
+    clock: Clock,
+    request: Request,
+) -> Response {
+    let said = body_of(request).await.unwrap_or(Value::Null);
+    if said.get("rules").is_some_and(|rules| !rules.is_null()) {
+        return wrong_request("The rules of a block are not read yet.");
+    }
+    let added = async {
+        let manager = manager_named(accounts.as_ref(), &said).await?;
+        let (tournament, name) = (
+            needed(&said, "tournament", "A tournament")?,
+            needed(&said, "name", "A name")?,
+        );
+        let number = |name: &str| said.get(name).and_then(Value::as_f64).unwrap_or(1.0);
+        mediator
+            .send(AddBlock::new(
+                manager,
+                tournament,
+                BlockRequest {
+                    name: name.to_owned(),
+                    best_of: number("bestOf"),
+                    rounds: number("rounds"),
+                    rules: None,
+                    tie_break: said
+                        .get("tieBreak")
+                        .and_then(Value::as_str)
+                        .map(str::to_owned),
+                },
+                moment_of(&clock()),
+            ))
+            .await
+    };
+    match added.await {
+        Ok(id) => made_as(&serde_json::json!({ "id": id.value() })),
+        Err(failure) => not_carried_out(failure),
+    }
+}
+
+// One of the tournament's players, `{"player": "…"}`, entered in the competition `"competition"`
+// names, of the tournament `"tournament"` names, each by its id. Answered with the player's id in
+// that competition, as `{"id": "…"}`, which is what a game names.
+async fn enter_a_player(
+    mediator: Arc<Mediator>,
+    accounts: Arc<dyn AccountsToControl>,
+    clock: Clock,
+    request: Request,
+) -> Response {
+    let said = body_of(request).await.unwrap_or(Value::Null);
+    let entered = async {
+        let manager = manager_named(accounts.as_ref(), &said).await?;
+        let (tournament, competition, player) = (
+            needed(&said, "tournament", "A tournament")?,
+            needed(&said, "competition", "A competition")?,
+            needed(&said, "player", "A player")?,
+        );
+        mediator
+            .send(EnterPlayer::new(
+                manager,
+                tournament,
+                competition,
+                player,
+                moment_of(&clock()),
+            ))
+            .await
+    };
+    match entered.await {
+        Ok(id) => made_as(&serde_json::json!({ "id": id.value() })),
+        Err(failure) => not_carried_out(failure),
+    }
+}
+
+// A game added to the competition and the tournament the body names, as entering a player names
+// them: won by `"winner"` and lost by `"loser"`, each by their id in the competition, with the
+// scores `"winnerScore"` and `"loserScore"` as they were typed, or, in an Advantage competition,
+// the hoops each made of their target, `"winnerHoops"` of `"winnerTarget"` and `"loserHoops"` of
+// `"loserTarget"`, each a number or as it was typed. Answered with its id, as `{"id": "…"}`.
+async fn add_a_game(
+    mediator: Arc<Mediator>,
+    accounts: Arc<dyn AccountsToControl>,
+    clock: Clock,
+    request: Request,
+) -> Response {
+    let said = body_of(request).await.unwrap_or(Value::Null);
+    let added = async {
+        let manager = manager_named(accounts.as_ref(), &said).await?;
+        let (tournament, competition) = (
+            needed(&said, "tournament", "A tournament")?,
+            needed(&said, "competition", "A competition")?,
+        );
+        let text = |name: &str| said.get(name).and_then(Value::as_str).map(str::to_owned);
+        let typed = |name: &str| match said.get(name) {
+            Some(Value::Number(number)) => number.as_f64().map(Typed::Number),
+            Some(Value::String(written)) => Some(Typed::Text(written.clone())),
+            _ => None,
+        };
+        mediator
+            .send(AddGame::new(
+                manager,
+                tournament,
+                competition,
+                GameRequest {
+                    winner: text("winner"),
+                    loser: text("loser"),
+                    scores: ScoresAsked {
+                        winner_score: text("winnerScore"),
+                        loser_score: text("loserScore"),
+                        winner_hoops: typed("winnerHoops"),
+                        winner_target: typed("winnerTarget"),
+                        loser_hoops: typed("loserHoops"),
+                        loser_target: typed("loserTarget"),
+                    },
+                },
+                moment_of(&clock()),
+            ))
+            .await
+    };
+    match added.await {
+        Ok(id) => made_as(&serde_json::json!({ "id": id.value() })),
+        Err(failure) => not_carried_out(failure),
+    }
+}
+
+// A game archived: the game `{"game": "…"}` names by its id, in the competition and the tournament
+// the body names, as entering a player names them. Answered with nothing.
+async fn archive_a_game(
+    mediator: Arc<Mediator>,
+    accounts: Arc<dyn AccountsToControl>,
+    clock: Clock,
+    request: Request,
+) -> Response {
+    let said = body_of(request).await.unwrap_or(Value::Null);
+    let archived = async {
+        let manager = manager_named(accounts.as_ref(), &said).await?;
+        let (tournament, competition, game) = (
+            needed(&said, "tournament", "A tournament")?,
+            needed(&said, "competition", "A competition")?,
+            needed(&said, "game", "A game")?,
+        );
+        mediator
+            .send(ArchiveGame::new(
+                manager,
+                tournament,
+                competition,
+                game,
+                moment_of(&clock()),
+            ))
+            .await
+    };
+    match archived.await {
         Ok(()) => StatusCode::OK.into_response(),
         Err(failure) => not_carried_out(failure),
     }
