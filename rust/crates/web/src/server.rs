@@ -82,6 +82,7 @@ use croquetscores_application::failure::Failure;
 use croquetscores_application::failure::as_refusal;
 use croquetscores_application::mediator::Mediator;
 use croquetscores_application::operations::accounts::account_profile::AccountProfileHandler;
+use croquetscores_application::operations::accounts::api_keys_of_account::ApiKeysOfAccountHandler;
 use croquetscores_application::operations::accounts::ask_to_change_email_address::{
     AskToChangeEmailAddressHandler, AskToChangeEmailAddressValidator, AskingToMoveWith,
 };
@@ -104,6 +105,9 @@ use croquetscores_application::operations::accounts::change_password::{
 use croquetscores_application::operations::accounts::confirm_email_address::{
     ConfirmEmailAddressHandler, ConfirmEmailAddressValidator, ConfirmingWith,
 };
+use croquetscores_application::operations::accounts::create_api_key::{
+    CreateApiKeyHandler, CreateApiKeyValidator,
+};
 use croquetscores_application::operations::accounts::forget_account::ForgetAccountHandler;
 use croquetscores_application::operations::accounts::identify_api_key::IdentifyApiKeyHandler;
 use croquetscores_application::operations::accounts::register_account::{
@@ -112,6 +116,9 @@ use croquetscores_application::operations::accounts::register_account::{
 use croquetscores_application::operations::accounts::report_unreachable_service::ReportUnreachableServiceHandler;
 use croquetscores_application::operations::accounts::reset_password::{
     ResetPasswordHandler, ResetPasswordValidator, ResettingWith,
+};
+use croquetscores_application::operations::accounts::revoke_api_key::{
+    RevokeApiKeyHandler, RevokeApiKeyValidator,
 };
 use croquetscores_application::operations::accounts::send_confirmation_link_again::{
     SendConfirmationLinkAgainHandler, SendingAgainWith,
@@ -144,7 +151,10 @@ use croquetscores_application::operations::tournaments::start_commentary::{
     StartCommentaryHandler, StartCommentaryValidator,
 };
 use croquetscores_application::operations::tournaments::tournament_operations::TournamentsWith;
+use croquetscores_application::operations::tournaments::tournament_years::TournamentYearsHandler;
 use croquetscores_application::operations::tournaments::tournaments_for_apps::TournamentsForAppsHandler;
+use croquetscores_application::operations::tournaments::tournaments_in_year::TournamentsInYearHandler;
+use croquetscores_application::operations::tournaments::tournaments_named::TournamentsNamedHandler;
 use croquetscores_application::operations::tournaments::update_tournament::{
     UpdateTournamentHandler, UpdateTournamentValidator,
 };
@@ -1174,6 +1184,57 @@ pub fn give_the_api_its_operations(application: &mut Application) -> Result<(), 
         .handle_query(TournamentsForAppsHandler::new(Arc::new(
             TournamentsByWebsite::new(Arc::clone(&application.unit_of_work)),
         )))
+}
+
+/// Gives the API keys page (public/api_keys.rs) what it sends, as `server.ts` puts it together: a
+/// reader's own keys, making one and revoking one, registered with the application's mediator over
+/// the accounts' event store, with the validators of the two commands; the years and the tournaments
+/// of a year that a key can be limited to one of, over the tournaments of each website; and the
+/// names of the tournaments the keys are limited to, read from their own streams. On every site,
+/// since the page is on every site.
+///
+/// # Errors
+///
+/// When any of the two commands or the four queries already has a handler, or either command
+/// already has a validator, or the mediator has been shared and takes no more.
+pub fn give_the_api_keys_their_operations(application: &mut Application) -> Result<(), Refused> {
+    let accounts = accounts_of(&application.event_store);
+    let by_website = Arc::new(TournamentsByWebsite::new(Arc::clone(
+        &application.unit_of_work,
+    )));
+    let tournaments = Arc::new(AggregateRepository::new(
+        Arc::clone(&application.event_store),
+        |id: TournamentId, events: &[Event]| {
+            Tournament::from_stream(id, events).map_err(|failure| failure.code().into())
+        },
+    ));
+    application
+        .mediator
+        .handle_query(ApiKeysOfAccountHandler::new(Arc::clone(&accounts)))?;
+    application
+        .mediator
+        .handle_command(CreateApiKeyHandler::new(
+            Arc::clone(&accounts),
+            Arc::new(CryptoApiKeys),
+        ))?;
+    application
+        .validation
+        .register_command(CreateApiKeyValidator)?;
+    application
+        .mediator
+        .handle_command(RevokeApiKeyHandler::new(accounts))?;
+    application
+        .validation
+        .register_command(RevokeApiKeyValidator)?;
+    application
+        .mediator
+        .handle_query(TournamentYearsHandler::new(Arc::clone(&by_website) as _))?;
+    application
+        .mediator
+        .handle_query(TournamentsInYearHandler::new(by_website))?;
+    application
+        .mediator
+        .handle_query(TournamentsNamedHandler::new(tournaments))
 }
 
 // Made in one place for the test control and the API alike, so that an account the one changes is

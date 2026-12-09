@@ -62,3 +62,4 @@ specs/web/api/v1/rate-limit/dayWithNoKey.feature
 specs/web/api/v1/moved-from-v0/movedFromV0.feature
 specs/web/auth/google/google.feature
 specs/web/auth/signing-in-with-google/signingInWithGoogle.feature
+specs/web/public/api-keys/apiKeys.feature
