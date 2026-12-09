@@ -130,6 +130,32 @@ Feature: A reader who has forgotten their password is sent a way back in
       When the reader goes back and asks again
       Then one link to set a new password has been sent to "someone@example.com"
 
+  Rule: A request id the page did not make is put aside for one of its own
+
+    The request id travels in the address the form is sent to, where anything
+    can be written over it. One that is not in the shape the page makes is put
+    aside, and the asking, or the setting, is carried out under an id of its
+    own, as though it carried none. Kept as it came, an id of any length would
+    be written down at that length, and one in the shape of something else the
+    site writes down could be taken for it.
+
+    Scenario: An asking sent with a request id the page did not make sends a link
+      Given a viewport 1200 pixels wide
+      And "someone@example.com" has an account, confirmed
+      And the forgot password page is open
+      And the form's request id is written over with one 10000 characters long
+      When the reader asks for a way back in for "someone@example.com"
+      Then "someone@example.com" is sent a link to set a new password
+
+    Scenario: A new password sent with a request id the page did not make is set
+      Given a viewport 1200 pixels wide
+      And "someone@example.com" has an account, confirmed
+      And a link to set a new password has been sent to "someone@example.com"
+      And the link is followed
+      And the form's request id is written over with one 10000 characters long
+      When the new password "correct horse battery staple" is set
+      Then the reader is told their password has been changed
+
   Rule: Setting a new password ends every session the account has
 
     Scenario: Setting a new password signs the account out on every browser

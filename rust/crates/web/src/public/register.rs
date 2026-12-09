@@ -41,7 +41,6 @@ use axum::routing::get;
 use croquetscores_application::mediator::Mediator;
 use croquetscores_application::operations::accounts::register_account::RegisterAccount;
 use croquetscores_application::validation_behaviour::broken_by;
-use uuid::Uuid;
 
 use crate::dialog::{Agreeing, Alternative, Dialog, Field, Kind, Problems, render_dialog};
 use crate::errors::Failed;
@@ -57,7 +56,9 @@ use crate::public::terms_of_use::{
     agreeing_to_as, not_agreed,
 };
 use crate::public::welcome::WELCOME_PATH;
-use crate::public::{PublicPages, given_once, report_unreachable};
+use crate::public::{
+    PublicPages, given_once, minted_request_id, report_unreachable, request_id_from,
+};
 use crate::reader::{has_password, reader_known, signed_in};
 use crate::reader_check::Judgement;
 use crate::request_body::said_in;
@@ -93,7 +94,7 @@ pub fn register_register_page(
                 (true, Some(NOT_AGREED)) => Google::NotAgreedTo,
                 (true, _) => Google::Offered,
             };
-            let mut dialog = form_for(&speaking, &minted(), &Typed::new(), google);
+            let mut dialog = form_for(&speaking, &minted_request_id(), &Typed::new(), google);
             if let Some(refusal) = refusal_from_google(refused.as_deref()) {
                 dialog.problems = Some(Problems {
                     messages: vec![speaking.say(refusal, &HashMap::new())],
@@ -110,22 +111,6 @@ pub fn register_register_page(
             },
         ),
     )
-}
-
-// An id made afresh, in the shape the form is given one.
-fn minted() -> String {
-    Uuid::new_v4().to_string()
-}
-
-// Whether `given` is in the shape of an id the form was given: hexadecimal digits in groups of
-// eight, four, four, four and twelve, joined by hyphens, in either case. The shape the TypeScript
-// site holds it to, and no more, so that a brace or a prefix a reader of UUIDs would take is not.
-fn is_minted(given: &str) -> bool {
-    let groups: Vec<&str> = given.split('-').collect();
-    groups.len() == 5
-        && groups.iter().zip([8, 4, 4, 4, 12]).all(|(group, length)| {
-            group.len() == length && group.bytes().all(|byte| byte.is_ascii_hexdigit())
-        })
 }
 
 // Whether the form offers registering with Google, and whether the reader was brought back from
@@ -368,12 +353,7 @@ async fn send(
     let typed = typed_in(&said_in(&parts.headers, body).await?);
     let extensions = &parts.extensions;
     let speaking = speaking_of(extensions);
-    // An id that is not one the form minted, given blank or given twice, is nobody's retry, and
-    // gets an id of its own. Held to the form's shape so that what is kept against it is bounded
-    // and cannot be made to collide with another page's id.
-    let request_id = given_once(&parts.uri, "request")
-        .filter(|given| is_minted(given))
-        .unwrap_or_else(minted);
+    let request_id = request_id_from(&parts.uri);
     let dialog = form_for(
         &speaking,
         &request_id,

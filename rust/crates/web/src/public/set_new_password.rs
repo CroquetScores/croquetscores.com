@@ -28,7 +28,6 @@ use croquetscores_application::operations::accounts::set_new_password_links::Set
 use croquetscores_application::operations::accounts::what_a_set_new_password_link_is_worth::WhatASetNewPasswordLinkIsWorth;
 use croquetscores_domain::accounts::account::AccountId;
 use croquetscores_domain::refused::Refused;
-use uuid::Uuid;
 
 use crate::dialog::{Dialog, Field, Kind, Problems, render_dialog};
 use crate::errors::Failed;
@@ -38,7 +37,9 @@ use crate::language::{Speaking, speaking_of};
 use crate::layout::{Frame, Shell, encoded_component, render};
 use crate::public::forgot_password::FORGOT_PASSWORD_PATH;
 use crate::public::sign_in::SIGN_IN_PATH;
-use crate::public::{PublicPages, carried_in, given_once, link_followed, report_unreachable};
+use crate::public::{
+    PublicPages, carried_in, link_followed, minted_request_id, report_unreachable, request_id_from,
+};
 use crate::reader::{has_password, reader_known, signed_in};
 use crate::request_body::said_in;
 use crate::requested_at::RequestedAt;
@@ -281,7 +282,7 @@ async fn show(
     if let Some(said) = said_for(worth, &speaking) {
         return Ok(telling(pages, extensions, &said, false));
     }
-    let dialog = form_for(&speaking, carried, &Uuid::new_v4().to_string());
+    let dialog = form_for(&speaking, carried, &minted_request_id());
     Ok(sent(
         StatusCode::OK,
         page_of(
@@ -308,11 +309,9 @@ async fn set(
     let typed = typed_in(&said_in(&asked.headers, body).await?);
     let extensions = &asked.extensions;
     let speaking = speaking_of(extensions);
-    // An id given blank, or twice, is not one the form minted; a submission without one is
-    // nobody's retry, and gets an id of its own.
-    let request_id = given_once(&asked.uri, "request")
-        .filter(|given| !given.trim().is_empty())
-        .unwrap_or_else(|| Uuid::new_v4().to_string());
+    // An id that is not one the page made is nobody's retry, and the setting gets an id of its
+    // own (`request_id_from` says why).
+    let request_id = request_id_from(&asked.uri);
     let dialog = form_for(&speaking, carried, &request_id);
     let show = |shown: &Dialog| {
         page_of(

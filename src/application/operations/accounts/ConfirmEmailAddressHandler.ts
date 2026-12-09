@@ -125,7 +125,10 @@ export class ConfirmEmailAddressHandler extends CommandHandler<
    * answer has to hold.
    */
   private async read(command: ConfirmEmailAddress): Promise<boolean> {
-    if (await this.handled.wasHandled(command.requestId)) return true;
+    const asked = this.asked(command);
+    if (asked !== undefined && (await this.handled.wasHandled(asked))) {
+      return true;
+    }
 
     await this.accountTheLinkNames(command);
     return false;
@@ -134,8 +137,14 @@ export class ConfirmEmailAddressHandler extends CommandHandler<
   private async write(command: ConfirmEmailAddress): Promise<void> {
     // Claimed inside the transaction that keeps the work, so that the id is
     // remembered if and only if the confirmation was. A confirmation already
-    // kept is answered as the first was, which is by answering nothing.
-    if (!(await this.handled.claim(command.requestId, command.requestedAt))) {
+    // kept is answered as the first was, which is by answering nothing. A link
+    // that names no account to confirm has nothing to claim, and is refused by
+    // the judging below.
+    const asked = this.asked(command);
+    if (
+      asked !== undefined &&
+      !(await this.handled.claim(asked, command.requestedAt))
+    ) {
       return;
     }
 
@@ -152,6 +161,26 @@ export class ConfirmEmailAddressHandler extends CommandHandler<
       command.requestedAt,
     );
     await this.accounts.save(account);
+  }
+
+  /**
+   * What the confirmation is remembered as: the request id together with the
+   * account the link names, so that it is a retry only of a confirmation of
+   * that same account. The id is whatever the address the form was sent to
+   * says, and one claimed by a registration, or by a confirmation of another
+   * account, must not pass for this one kept. Nothing where the link names no
+   * account to confirm, since no confirmation with it can have been kept, and
+   * judging it refuses it.
+   *
+   * Read from the link rather than from the account it loads, because a retry
+   * has to be found before the link is judged: a confirmation kept has
+   * confirmed the account, and the link judged now would be refused as one
+   * for an account already confirmed. The Rust site writes it the same way.
+   */
+  private asked(command: ConfirmEmailAddress): string | undefined {
+    const carried = this.links.read(command.link);
+    if (carried?.purpose !== "confirm-email-address") return undefined;
+    return `confirm-email-address:${carried.account.value}#${command.requestId}`;
   }
 
   /**

@@ -13,7 +13,6 @@
 // and pointed to sign in with what they have just chosen.
 //
 // It needs no scripting and nobody signed in.
-import { randomUUID } from "node:crypto";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 
 import { SetNewPassword } from "../../application/operations/accounts/SetNewPassword.js";
@@ -36,6 +35,7 @@ import { hasPassword, signedIn } from "../common/reader.js";
 import { endSession } from "../common/session.js";
 import { reportUnreachable } from "../common/unreachableServices.js";
 import { themeOf } from "../common/theme.js";
+import { mintRequestId, requestIdFrom } from "../common/requestId.js";
 import { forgotPasswordPath } from "./forgotPassword.js";
 import { signInPath } from "./signIn.js";
 
@@ -189,7 +189,11 @@ export const registerSetNewPasswordPage = (
     if (worth !== "Link.Works") {
       return telling(request, reply, saidFor(worth, speaking));
     }
-    return showForm(request, reply, formFor(speaking, carried, randomUUID()));
+    return showForm(
+      request,
+      reply,
+      formFor(speaking, carried, mintRequestId()),
+    );
   });
 
   server.post<{ Querystring: { request?: string } }>(
@@ -202,11 +206,9 @@ export const registerSetNewPasswordPage = (
 
       const speaking = speakingOf(request);
       const typed = typedFrom(request.body);
-      // An id given blank, or twice, is not one the form minted; a submission
-      // without one is nobody's retry, and gets an id of its own.
-      const given = request.query.request;
-      const requestId =
-        typeof given === "string" && given.trim() !== "" ? given : randomUUID();
+      // An id that is not one the page made is nobody's retry, and the setting
+      // gets an id of its own (`requestIdFrom` says why).
+      const requestId = requestIdFrom(request.query.request);
       const dialog = formFor(speaking, carried, requestId);
 
       let account;

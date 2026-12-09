@@ -23,7 +23,7 @@ const momentOf = (world: SpecWorld): ReadOnlyDate => {
 // minted once, so that submitting the same confirmation again submits the same
 // id — which is the whole of what "again" means.
 interface Building {
-  readonly requestId: string;
+  requestId: string;
   link: string;
   name: string;
   password: string;
@@ -37,6 +37,10 @@ interface Outcome {
 
 interface Confirmations {
   building?: Building;
+  // The confirmation built before this one, and the id the last registration
+  // was sent with, so that a confirmation can be made to carry either.
+  before?: Building;
+  registeredAs?: string;
   readonly outcomes: Outcome[];
 }
 
@@ -77,7 +81,9 @@ let minted = 0;
 // links.
 const build = (world: SpecWorld, link: string): void => {
   minted += 1;
-  theseOf(world).building = {
+  const these = theseOf(world);
+  if (these.building !== undefined) these.before = these.building;
+  these.building = {
     requestId: `a-confirmation-${minted}`,
     link,
     name: "Sam Someone",
@@ -133,9 +139,11 @@ Given(
   async function (this: SpecWorld, address: string) {
     this.addressInHand = address;
     minted += 1;
+    const requestId = `a-registration-${minted}`;
+    theseOf(this).registeredAs = requestId;
     await registeringOf(this).send(
       new RegisterAccount(
-        `a-registration-${minted}`,
+        requestId,
         address,
         "en",
         "croquetscores.com",
@@ -202,6 +210,26 @@ Given(
   "the password confirmed as {string}",
   function (this: SpecWorld, password: string) {
     beingBuilt(this).passwordConfirmation = password;
+  },
+);
+
+// An id something else was sent with, carried as the form's own would be: the
+// id is whatever the address the form was sent to says.
+Given(
+  "the confirmation carries the request id of that registration",
+  function (this: SpecWorld) {
+    const { registeredAs } = theseOf(this);
+    assert.ok(registeredAs !== undefined, "Nothing has been registered.");
+    beingBuilt(this).requestId = registeredAs;
+  },
+);
+
+Given(
+  "the confirmation carries the request id of the confirmation before it",
+  function (this: SpecWorld) {
+    const { before } = theseOf(this);
+    assert.ok(before !== undefined, "No confirmation was built before it.");
+    beingBuilt(this).requestId = before.requestId;
   },
 );
 

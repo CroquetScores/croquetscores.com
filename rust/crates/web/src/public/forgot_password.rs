@@ -23,7 +23,6 @@ use axum::response::{IntoResponse, Response};
 use axum::routing::get;
 use croquetscores_application::mediator::Mediator;
 use croquetscores_application::operations::accounts::reset_password::ResetPassword;
-use uuid::Uuid;
 
 use crate::dialog::{Dialog, Field, Kind, Problems, render_dialog};
 use crate::errors::Failed;
@@ -31,7 +30,7 @@ use crate::escape::escape;
 use crate::form::{Form, Submitted, Typed, submit_form, typed_in};
 use crate::language::{Speaking, speaking_of};
 use crate::layout::{Frame, Shell, encoded_component, render};
-use crate::public::{PublicPages, given_once};
+use crate::public::{PublicPages, minted_request_id, request_id_from};
 use crate::reader::{has_password, reader_known, signed_in};
 use crate::request_body::said_in;
 use crate::requested_at::RequestedAt;
@@ -143,7 +142,7 @@ pub fn register_forgot_password_page(
         get(move |request: Request| async move {
             let extensions = request.extensions();
             let speaking = speaking_of(extensions);
-            let dialog = form_for(&speaking, &Uuid::new_v4().to_string(), &Typed::new());
+            let dialog = form_for(&speaking, &minted_request_id(), &Typed::new());
             sent(
                 StatusCode::OK,
                 page_of(&shown, extensions, &render_dialog(&dialog), Frame::Bare),
@@ -169,11 +168,9 @@ async fn ask(
     let typed = typed_in(&said_in(&asked.headers, body).await?);
     let extensions = &asked.extensions;
     let speaking = speaking_of(extensions);
-    // An id given blank, or twice, is not one the form minted; an asking without one is nobody's
-    // retry, and gets an id of its own.
-    let request_id = given_once(&asked.uri, "request")
-        .filter(|given| !given.trim().is_empty())
-        .unwrap_or_else(|| Uuid::new_v4().to_string());
+    // An id that is not one the page made is nobody's retry, and the asking gets an id of its
+    // own (`request_id_from` says why).
+    let request_id = request_id_from(&asked.uri);
     let dialog = form_for(&speaking, &request_id, &typed);
     let signing_in = &pages.signing_in;
     let from = address_of(&asked, signing_in.believed.as_ref()).map_err(Failed)?;

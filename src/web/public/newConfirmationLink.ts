@@ -13,7 +13,6 @@
 // of the reader.
 //
 // It needs no scripting and nobody signed in.
-import { randomUUID } from "node:crypto";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 
 import { SendConfirmationLinkAgain } from "../../application/operations/accounts/SendConfirmationLinkAgain.js";
@@ -29,6 +28,7 @@ import { siteNameOf, servedAsOf, websiteOf } from "../common/site.js";
 import { render } from "../common/layout.js";
 import { hasPassword, signedIn } from "../common/reader.js";
 import { themeOf } from "../common/theme.js";
+import { mintRequestId, requestIdFrom } from "../common/requestId.js";
 import { signInPath } from "./signIn.js";
 
 export const newConfirmationLinkPath = "/account/new-confirmation-link";
@@ -146,7 +146,7 @@ export const registerNewConfirmationLinkPage = (
       reply,
       saidFor(await worthOf(request), speakingOf(request)),
       carried,
-      randomUUID(),
+      mintRequestId(),
     );
   });
 
@@ -157,14 +157,9 @@ export const registerNewConfirmationLinkPage = (
       if (carried === undefined) return reply.redirect(signInPath, 303);
 
       const speaking = speakingOf(request);
-      // A submission that arrived without the id the button was drawn with did
-      // not come from the button. It is not refused for that, but it gets an
-      // id of its own, and so is nobody's retry. A blank one is no id either:
-      // the command refuses that where it is made, and a refusal made there is
-      // the site's own code breaking rather than an answer the reader was owed.
-      const given = request.query.request;
-      const requestId =
-        typeof given === "string" && given.trim() !== "" ? given : randomUUID();
+      // An id that is not one the page made is nobody's retry, and the asking
+      // gets an id of its own (`requestIdFrom` says why).
+      const requestId = requestIdFrom(request.query.request);
       // Judged again, and by the same question the page asked when it drew the
       // button: what arrives here is whatever was posted, and a link altered
       // between the two is not the link the button was drawn for.
