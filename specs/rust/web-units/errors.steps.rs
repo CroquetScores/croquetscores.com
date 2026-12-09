@@ -99,6 +99,14 @@ async fn chooses_its_status() -> Result<String, Failed> {
     ))))
 }
 
+// A page that says to wait, as a limit on requests says it.
+async fn says_to_wait() -> Result<String, Failed> {
+    Err(Failed(Box::new(WithStatus::new(
+        StatusCode::TOO_MANY_REQUESTS,
+        "Wait a while.",
+    ))))
+}
+
 // What the site answered.
 #[derive(Debug)]
 struct Answered {
@@ -315,6 +323,15 @@ fn an_api_route_that_chooses_its_status(world: &mut Errors) {
         Method::GET,
         API_ROUTE,
         Router::new().route(API_ROUTE, get(chooses_its_status)),
+    );
+}
+
+#[given(expr = "an example page that says to wait")]
+fn a_page_that_says_to_wait(world: &mut Errors) {
+    world.mount(
+        Method::GET,
+        PAGE_ROUTE,
+        Router::new().route(PAGE_ROUTE, get(says_to_wait)),
     );
 }
 

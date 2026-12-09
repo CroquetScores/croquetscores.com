@@ -424,9 +424,10 @@ fn told_to_wait(wait: Duration) -> Response {
 }
 
 /// Each address's count, which begins with the address's first request and is forgotten a minute
-/// after, as the TypeScript site's rate limiter counts.
+/// after, as the TypeScript site's rate limiter counts. Shared with the limit on questions to the
+/// help (help_search.rs), which counts by the machine's clock as this does.
 #[derive(Default)]
-struct Counts {
+pub(crate) struct Counts {
     by_address: HashMap<String, Count>,
     /// When each count still kept began, and whose it is, oldest first, so that the counts that
     /// are over are found at the front without looking at the rest.
@@ -441,7 +442,7 @@ struct Count {
 impl Counts {
     /// Counts one request from `address`, and says how long it has to wait where it has asked
     /// more than `most` times this minute.
-    fn ask(&mut self, address: String, now: Instant, most: u32) -> Option<Duration> {
+    pub(crate) fn ask(&mut self, address: String, now: Instant, most: u32) -> Option<Duration> {
         while self
             .begun
             .front()
