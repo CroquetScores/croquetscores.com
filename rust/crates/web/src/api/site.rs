@@ -15,6 +15,10 @@
 //! that manages them lists them; tournamentPeople.feature reads them so to see a change made through
 //! `/api/v1`. Only the lists are here: making and taking one off is at `/api/v1` alone, and asking
 //! anything else of these addresses is answered as an address nothing is at, as Fastify answers it.
+//!
+//! What the admin's first page asks follows: the tournaments the reader looks after in a year, the
+//! years they have any in, and the names of the website's tournaments for the form that creates
+//! one to suggest from (myTournaments.feature).
 
 use std::sync::Arc;
 
@@ -31,17 +35,24 @@ use croquetscores_application::operations::tournaments::managers_of_tournament::
     ManagersListed, ManagersOfTournament,
 };
 use croquetscores_application::operations::tournaments::scorers_of_tournament::ScorersOfTournament;
+use croquetscores_application::operations::tournaments::tournament_names_of_website::TournamentNamesOfWebsite;
+use croquetscores_application::operations::tournaments::tournament_years_of_account::TournamentYearsOfAccount;
+use croquetscores_application::operations::tournaments::tournaments_of_account::{
+    TournamentOfAccount, TournamentsOfAccount,
+};
 use croquetscores_domain::accounts::account::AccountId;
-use serde_json::{Value, json};
+use serde_json::{Map, Value, json};
 
 use crate::api::v1::conditional::{object, text};
+use crate::api::v1::tournaments::asked_in;
 use crate::errors::{Failed, not_there};
 use crate::help_search::{HELP_SEARCH_API_PATH, answer_help_question};
 use crate::language::speaking_of;
 use crate::public::help::help_address_of;
-use crate::reader::reader_of;
+use crate::reader::{is_administrator, reader_of};
 use crate::request_body::{number_of, said_in, text_of};
 use crate::requested_at::RequestedAt;
+use crate::site::website_of;
 
 /// The router given, with the routes of `/api/site` on it, each sending what it is asked to the
 /// mediator the router holds.
@@ -57,6 +68,18 @@ pub fn register_api_site(router: Router<Arc<Mediator>>) -> Router<Arc<Mediator>>
         .route(
             "/api/site/tournaments/{id}/managers",
             get(managers).fallback(|| async { not_there() }),
+        )
+        .route(
+            "/api/site/my/tournaments",
+            get(my_tournaments).fallback(|| async { not_there() }),
+        )
+        .route(
+            "/api/site/my/tournament-years",
+            get(my_tournament_years).fallback(|| async { not_there() }),
+        )
+        .route(
+            "/api/site/tournaments/names",
+            get(tournament_names).fallback(|| async { not_there() }),
         )
 }
 
@@ -129,14 +152,133 @@ async fn managers(
 
 // A list, kept by nobody, since it is the reader's and changes as they change it.
 fn listed_as(said: &str) -> Response {
+    json_not_kept(StatusCode::OK, said.to_owned())
+}
+
+// What the website's own pages are answered with: JSON that nobody keeps, since an answer here is
+// the reader's own, or changes as what it was asked about does, and a copy kept by a browser or a
+// proxy would be shown to somebody else or shown stale.
+fn not_to_keep(status: StatusCode, sent: &Value) -> Response {
+    json_not_kept(status, sent.to_string())
+}
+
+fn json_not_kept(status: StatusCode, written: String) -> Response {
     (
+        status,
         [
             (CACHE_CONTROL, "no-store"),
             (CONTENT_TYPE, "application/json; charset=utf-8"),
         ],
-        said.to_owned(),
+        written,
     )
         .into_response()
+}
+
+// A year as an address writes one: four digits, the first not a nought. Asked more than once, it
+// is read as the TypeScript site reads it, its values joined by commas, which is never a year.
+fn year_asked(query: Option<&str>) -> Option<i32> {
+    let asked = asked_in(query);
+    let year = asked.get("year")?;
+    let bytes = year.as_bytes();
+    let is_a_year = bytes.len() == 4 && bytes[0] != b'0' && bytes.iter().all(u8::is_ascii_digit);
+    is_a_year.then(|| year.parse().ok()).flatten()
+}
+
+// The tournaments the reader manages or scores that start in a year (myTournaments.feature). The
+// reader's own, which is who "my" is: nothing a caller sends can name another account.
+async fn my_tournaments(
+    State(mediator): State<Arc<Mediator>>,
+    request: Request,
+) -> Result<Response, Failed> {
+    let (parts, _) = request.into_parts();
+    let reader = match signed_in_or_refused(&parts.extensions) {
+        Ok(reader) => reader,
+        Err(refused) => return Ok(refused),
+    };
+    // A year it cannot read is a request it could not understand and not a rule broken, so it has
+    // no code of an operation's.
+    let Some(year) = year_asked(parts.uri.query()) else {
+        return Ok(not_to_keep(
+            StatusCode::BAD_REQUEST,
+            &json!({ "error": "YearUnreadable" }),
+        ));
+    };
+    let tournaments = mediator
+        .query(TournamentsOfAccount {
+            account: reader.value().to_owned(),
+            website: website_of(&parts.extensions).host().to_owned(),
+            year,
+        })
+        .await?;
+    // Whether the reader is an administrator, which the list offers a tournament's events to:
+    // said once here and not of every row, since it is the reader's.
+    Ok(not_to_keep(
+        StatusCode::OK,
+        &json!({
+            "tournaments": tournaments.iter().map(listed).collect::<Vec<_>>(),
+            "administrator": is_administrator(&parts.extensions),
+        }),
+    ))
+}
+
+// A tournament as the list holds it, by the TypeScript site's names, with a region left out where
+// there is none, as JSON leaves out what is undefined, rather than said to be null.
+fn listed(tournament: &TournamentOfAccount) -> Value {
+    let mut said = Map::new();
+    said.insert("id".into(), json!(tournament.id));
+    said.insert("name".into(), json!(tournament.name));
+    said.insert("starts".into(), json!(tournament.starts));
+    said.insert("finishes".into(), json!(tournament.finishes));
+    said.insert("address".into(), json!(tournament.address));
+    said.insert("archived".into(), json!(tournament.archived));
+    said.insert("country".into(), json!(tournament.country));
+    if let Some(region) = &tournament.region {
+        said.insert("region".into(), json!(region));
+    }
+    said.insert("worldRankings".into(), json!(tournament.world_rankings));
+    said.insert("national".into(), json!(tournament.national));
+    said.insert("international".into(), json!(tournament.international));
+    said.insert("part".into(), json!(tournament.part.code()));
+    Value::Object(said)
+}
+
+// The years the reader has a tournament starting in, the newest first, each once.
+async fn my_tournament_years(
+    State(mediator): State<Arc<Mediator>>,
+    request: Request,
+) -> Result<Response, Failed> {
+    let (parts, _) = request.into_parts();
+    let reader = match signed_in_or_refused(&parts.extensions) {
+        Ok(reader) => reader,
+        Err(refused) => return Ok(refused),
+    };
+    let years = mediator
+        .query(TournamentYearsOfAccount {
+            account: reader.value().to_owned(),
+            website: website_of(&parts.extensions).host().to_owned(),
+        })
+        .await?;
+    Ok(not_to_keep(StatusCode::OK, &json!({ "years": years })))
+}
+
+// What the website's tournaments are called, for the form that creates one to suggest a name from.
+// Matching what was typed to them is the form's, which has it as it is typed. Only for a reader
+// signed in, since only one may create a tournament, though the names are those of the website's
+// public pages.
+async fn tournament_names(
+    State(mediator): State<Arc<Mediator>>,
+    request: Request,
+) -> Result<Response, Failed> {
+    let (parts, _) = request.into_parts();
+    if let Err(refused) = signed_in_or_refused(&parts.extensions) {
+        return Ok(refused);
+    }
+    let names = mediator
+        .query(TournamentNamesOfWebsite {
+            website: website_of(&parts.extensions).host().to_owned(),
+        })
+        .await?;
+    Ok(not_to_keep(StatusCode::OK, &json!({ "names": names })))
 }
 
 // A question put to the help, answered with the pages most likely to answer it
@@ -175,15 +317,7 @@ async fn search_help(
         ),
         Err(refused) => (StatusCode::BAD_REQUEST, json!({ "error": refused.code() })),
     };
-    Ok((
-        status,
-        [
-            (CACHE_CONTROL, "no-store"),
-            (CONTENT_TYPE, "application/json; charset=utf-8"),
-        ],
-        sent.to_string(),
-    )
-        .into_response())
+    Ok(not_to_keep(status, &sent))
 }
 
 // That the process is up and answering, for a load balancer or an uptime probe, which call it by
@@ -201,17 +335,8 @@ async fn health() -> Response {
 // Only what the reader is signed in to can be asked about, so nobody signed in is refused before
 // anything is looked up.
 fn signed_in_or_refused(extensions: &Extensions) -> Result<AccountId, Response> {
-    reader_of(extensions).ok_or_else(|| {
-        (
-            StatusCode::UNAUTHORIZED,
-            [
-                (CACHE_CONTROL, "no-store"),
-                (CONTENT_TYPE, "application/json; charset=utf-8"),
-            ],
-            r#"{"error":"NotSignedIn"}"#,
-        )
-            .into_response()
-    })
+    reader_of(extensions)
+        .ok_or_else(|| not_to_keep(StatusCode::UNAUTHORIZED, &json!({ "error": "NotSignedIn" })))
 }
 
 // The limits of a key changed, the key named in the body by the id the list gave it, since an id
