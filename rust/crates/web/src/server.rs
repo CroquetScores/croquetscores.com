@@ -83,6 +83,9 @@ use croquetscores_application::failure::as_refusal;
 use croquetscores_application::mediator::Mediator;
 use croquetscores_application::operations::accounts::account_profile::AccountProfileHandler;
 use croquetscores_application::operations::accounts::ask_to_forget_account::AskToForgetAccountHandler;
+use croquetscores_application::operations::accounts::ask_to_set_password::{
+    AskToSetPasswordHandler, AskingToSetPasswordWith,
+};
 use croquetscores_application::operations::accounts::change_api_key_limits::{
     ChangeApiKeyLimitsHandler, ChangeApiKeyLimitsValidator,
 };
@@ -202,6 +205,7 @@ use crate::language::{Language, speak_to_requests};
 use crate::public::sign_in::SigningIn;
 use crate::reader::{Reader, know_the_reader};
 use crate::reader_check::{Judgement, ReaderCheck};
+use crate::request_log::log_requests;
 use crate::requested_at::{Clock, machine_clock, moment_of, stamp_requests};
 use crate::search_engines::{ask_search_engines, register_robots_file};
 use crate::security_headers::register_security_headers;
@@ -540,7 +544,8 @@ fn handled_requests(
 
 /// Gives the pages of accounts what they send, as `server.ts` puts an account's operations
 /// together: signing in, and the profile the reader of a session is asked about, registering and
-/// confirming, asking for a way back in and setting a new password, with their validators, what a
+/// confirming, asking for a way back in and setting a new password, with their validators, asking
+/// for a link to set a password on an account with none, what a
 /// confirmation link and a link to set a new password are worth, sending the link again, and
 /// telling the administrator that a service a page needed could not be reached, registered with
 /// the application's mediator over its event store, the links signed with the site's token signing
@@ -560,7 +565,7 @@ fn handled_requests(
 ///
 /// # Errors
 ///
-/// When any of the seven commands or the three queries already has a handler, or any of the four
+/// When any of the eight commands or the three queries already has a handler, or any of the four
 /// commands with a validator already has one, or the mediator has been shared and takes no more.
 pub fn give_the_accounts_their_operations(
     application: &mut Application,
@@ -626,6 +631,15 @@ pub fn give_the_accounts_their_operations(
     application
         .validation
         .register_command(SetNewPasswordValidator)?;
+    application
+        .mediator
+        .handle_command(AskToSetPasswordHandler::new(AskingToSetPasswordWith {
+            accounts: Arc::clone(&accounts),
+            queue: Arc::clone(&queue) as _,
+            written: Arc::clone(&written) as _,
+            handled: Arc::clone(&handled) as _,
+            links: Arc::clone(&links) as _,
+        }))?;
     application.mediator.handle_command(SignInHandler::new(
         Arc::clone(&accounts),
         Arc::clone(&by_address) as _,
@@ -1487,7 +1501,8 @@ pub struct Serving {
 /// would change something and came from another site (cross_site.rs); every failure is
 /// answered as errors.rs says, over all of those, since an error page is drawn with them; every
 /// answer, an error page included, tells search engines what they are asked (search_engines.rs);
-/// and the security headers are laid last over the whole of it (security_headers.rs). The robots
+/// the security headers are laid over the whole of it (security_headers.rs); and every request is
+/// logged as it arrives and once it is answered, over all of that (request_log.rs). The robots
 /// file is added to the routes here, since every site served this way has one, as it has the
 /// header.
 ///
@@ -1517,7 +1532,8 @@ pub fn router(serving: Serving, routes: Router<Arc<Mediator>>) -> Router {
     };
     let mapped = map_errors(controlled, serving.errors);
     let asked = ask_search_engines(mapped, serving.search_engines_welcome);
-    register_security_headers(stamp_requests(asked, serving.clock))
+    let headed = register_security_headers(stamp_requests(asked, serving.clock));
+    log_requests(headed, &serving.trusted_proxies)
 }
 
 // The store whose reads the test control can refuse, as the web tier asks it of one

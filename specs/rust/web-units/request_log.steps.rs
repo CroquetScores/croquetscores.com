@@ -1,0 +1,183 @@
+// The steps of request_log.feature, carried out against rust/crates/web/src/request_log.rs. Not a
+// harness of cargo's: cucumber reads the feature and calls these, and there are no tests besides
+// (AI.md section 1).
+use std::net::SocketAddr;
+use std::sync::{Arc, Mutex, PoisonError};
+
+use axum::Router;
+use axum::body::Body;
+use axum::extract::{ConnectInfo, Request};
+use axum::http::header::HOST;
+use axum::routing::get;
+use croquetscores_application::server_log::Severity;
+use croquetscores_domain::read_only_date::ReadOnlyDate;
+use croquetscores_infrastructure::log_lines::LogLines;
+use croquetscores_web::request_log::{RequestId, log_requests};
+use cucumber::{World, given, then, when};
+use serde_json::Value;
+use tower::ServiceExt;
+use tracing::instrument::WithSubscriber;
+use tracing_subscriber::layer::SubscriberExt;
+
+// Where the scenarios' requests come from: the connection a proxy on the same machine would make.
+const CONNECTION: &str = "127.0.0.1:50000";
+
+#[derive(Debug, Default, World)]
+struct Logging {
+    believed: Vec<String>,
+    forwarded_for: Option<String>,
+    // Made with the first request a scenario makes, and asked by every request after it, so that
+    // the requests are counted one after another as the site counts them.
+    router: Option<Router>,
+    // What the last request was logged with, a line to each, read back as the objects they are.
+    lines: Arc<Mutex<Vec<Value>>>,
+    // What the page was told the last request is called.
+    told: Arc<Mutex<Option<String>>>,
+}
+
+// The router with the one thing under test, over a page that keeps what it was told the request
+// is called, and nothing else, so that an address it does not have is not there.
+fn router_of(world: &mut Logging) -> Router {
+    let told = Arc::clone(&world.told);
+    let believed = world.believed.clone();
+    world
+        .router
+        .get_or_insert_with(|| {
+            let page = Router::new().route(
+                "/",
+                get(move |request: Request| async move {
+                    *told.lock().unwrap_or_else(PoisonError::into_inner) = request
+                        .extensions()
+                        .get::<RequestId>()
+                        .map(|RequestId(id)| id.clone());
+                }),
+            );
+            log_requests(page, &believed)
+        })
+        .clone()
+}
+
+async fn asked(world: &mut Logging, address: &str) {
+    let router = router_of(world);
+    let mut request = Request::get(address).header(HOST, "croquetscores.com");
+    if let Some(forwarded_for) = &world.forwarded_for {
+        request = request.header("x-forwarded-for", forwarded_for);
+    }
+    let mut request = request
+        .body(Body::empty())
+        .expect("The request could not be made.");
+    let connection: SocketAddr = CONNECTION.parse().expect("The connection is an address.");
+    request.extensions_mut().insert(ConnectInfo(connection));
+
+    world
+        .lines
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .clear();
+    let lines = Arc::clone(&world.lines);
+    let written = LogLines::new(
+        Severity::Info,
+        Arc::new(|| ReadOnlyDate::from_millis(0).expect("The epoch is a moment.")),
+        Arc::new(move |line: &str| {
+            let read = serde_json::from_str(line).expect("A line logged is not an object.");
+            lines
+                .lock()
+                .unwrap_or_else(PoisonError::into_inner)
+                .push(read);
+        }),
+    );
+    router
+        .oneshot(request)
+        .with_subscriber(tracing_subscriber::registry().with(written))
+        .await
+        .expect("A router does not fail to answer.");
+}
+
+fn lines(world: &Logging) -> Vec<Value> {
+    world
+        .lines
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .clone()
+}
+
+fn first(world: &Logging) -> Value {
+    lines(world).first().cloned().expect("Nothing was logged.")
+}
+
+fn last(world: &Logging) -> Value {
+    lines(world).last().cloned().expect("Nothing was logged.")
+}
+
+#[given(expr = "the site believes the proxy {string}")]
+fn the_site_believes(world: &mut Logging, proxy: String) {
+    world.believed.push(proxy);
+}
+
+#[given(expr = "the request says it was forwarded from {string}")]
+fn forwarded_from(world: &mut Logging, address: String) {
+    world.forwarded_for = Some(address);
+}
+
+#[given(expr = "a request has been made to {string}")]
+#[when(expr = "a request is made to {string}")]
+async fn a_request_is_made(world: &mut Logging, address: String) {
+    asked(world, &address).await;
+}
+
+#[then(expr = "the first line logged says {string}")]
+fn the_first_line_says(world: &mut Logging, said: String) {
+    assert_eq!(first(world)["msg"], Value::from(said));
+}
+
+#[then(expr = "the last line logged says {string}")]
+fn the_last_line_says(world: &mut Logging, said: String) {
+    assert_eq!(last(world)["msg"], Value::from(said));
+}
+
+#[then(expr = "the first line logged holds {string} as the request's {string}")]
+fn the_first_line_holds(world: &mut Logging, value: String, field: String) {
+    assert_eq!(first(world)["req"][&field], Value::from(value));
+}
+
+#[then(expr = "the last line logged holds {int} as the answer's {string}")]
+fn the_last_line_holds(world: &mut Logging, value: u16, field: String) {
+    assert_eq!(last(world)["res"][&field], Value::from(value));
+}
+
+#[then(expr = "the last line logged holds how long answering took")]
+fn the_last_line_holds_how_long(world: &mut Logging) {
+    let took = last(world)["responseTime"].as_f64();
+    assert!(
+        took.is_some_and(|took| took >= 0.0),
+        "The line says nothing of how long answering took."
+    );
+}
+
+#[then(expr = "both lines logged name the request {string}")]
+fn both_lines_name(world: &mut Logging, named: String) {
+    let named_by: Vec<Value> = lines(world)
+        .iter()
+        .map(|line| line["reqId"].clone())
+        .collect();
+    assert_eq!(named_by, [Value::from(named.clone()), Value::from(named)]);
+}
+
+#[then(expr = "the page was told the request is {string}")]
+fn the_page_was_told(world: &mut Logging, named: String) {
+    let told = world
+        .told
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .clone();
+    assert_eq!(told, Some(named));
+}
+
+fn main() {
+    // Run to the end and say what happened, and fail when a step has no definition, since a
+    // scenario that quietly did nothing would read as one that passed.
+    futures::executor::block_on(Logging::cucumber().fail_on_skipped().run_and_exit(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../../specs/rust/web-units/request_log.feature"
+    )));
+}

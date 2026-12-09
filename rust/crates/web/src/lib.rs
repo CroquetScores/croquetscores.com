@@ -35,6 +35,7 @@ pub mod public;
 pub mod reader;
 pub mod reader_check;
 pub mod request_body;
+pub mod request_log;
 pub mod requested_at;
 pub mod search_engines;
 pub mod security_headers;

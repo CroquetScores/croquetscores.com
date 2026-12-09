@@ -12,7 +12,9 @@
 //! page, which unknownHost.feature asks for and signIn.feature signs in on, the sessions it starts,
 //! which tell who the reader is and are ended by signing out (session.feature), the pages a reader
 //! who cannot sign in asks for a way back in on and sets a new password on
-//! (forgotPassword.feature), the robots file and what every answer tells search engines, which
+//! (forgotPassword.feature), the page a reader with no password asks for a link to set one on
+//! (setPassword.feature), a line in the log for every request, the robots file and what every
+//! answer tells search engines, which
 //! searchEngines.feature asks for, the welcome page, which welcome.feature asks for, the choices
 //! of theme and of language, which theme.feature and each language's feature ask for, the pages of
 //! the help, read from `dist/help`, which helpPages.feature asks for, with

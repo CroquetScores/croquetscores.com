@@ -221,6 +221,11 @@ path = "../../../specs/rust/web-units/reader.steps.rs"
 harness = false
 
 [[test]]
+name = "request_log"
+path = "../../../specs/rust/web-units/request_log.steps.rs"
+harness = false
+
+[[test]]
 name = "requested_at"
 path = "../../../specs/rust/web-units/requested_at.steps.rs"
 harness = false
