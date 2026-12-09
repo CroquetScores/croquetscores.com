@@ -211,6 +211,7 @@ use croquetscores_application::operations::tournaments::tournament_to_change::To
 use croquetscores_application::operations::tournaments::tournament_years::TournamentYearsHandler;
 use croquetscores_application::operations::tournaments::tournament_years_of_account::TournamentYearsOfAccountHandler;
 use croquetscores_application::operations::tournaments::tournaments_for_apps::TournamentsForAppsHandler;
+use croquetscores_application::operations::tournaments::tournaments_in_days::TournamentsInDaysHandler;
 use croquetscores_application::operations::tournaments::tournaments_in_year::TournamentsInYearHandler;
 use croquetscores_application::operations::tournaments::tournaments_named::TournamentsNamedHandler;
 use croquetscores_application::operations::tournaments::tournaments_of_account::TournamentsOfAccountHandler;
@@ -1346,15 +1347,18 @@ pub fn give_the_admin_its_tournaments(
 }
 
 /// Gives the home page (public/home.rs) what it asks, as `server.ts` puts it together: the recent
-/// results and the upcoming tournaments, registered with the application's mediator over the read
-/// model of the tournaments of each website. On every site, since the home page is on every site.
-/// The years there are tournaments in, which the home page asks too, and the tournaments of a
-/// year's month, which a year's page asks (public/year.rs), are registered once, with the API keys
-/// page's operations, since a query takes one handler and the API keys page asks them as well.
+/// results and the upcoming tournaments, and the tournaments from one day to another that its
+/// filter's days lead to (public/tournaments_in_days.rs), registered with the application's
+/// mediator over the read model of the tournaments of each website. On every site, since the
+/// home page is on every site. The years there are tournaments in, which the home page asks too,
+/// and the tournaments of a year's month, which a year's page asks (public/year.rs), are
+/// registered once, with the API keys page's operations, since a query takes one handler and the
+/// API keys page asks them as well.
 ///
 /// # Errors
 ///
-/// When either query already has a handler, or the mediator has been shared and takes no more.
+/// When any of the three queries already has a handler, or the mediator has been shared and takes
+/// no more.
 pub fn give_the_home_page_its_operations(application: &mut Application) -> Result<(), Refused> {
     let by_website = Arc::new(TournamentsByWebsite::new(Arc::clone(
         &application.unit_of_work,
@@ -1364,7 +1368,10 @@ pub fn give_the_home_page_its_operations(application: &mut Application) -> Resul
         .handle_query(RecentResultsHandler::new(Arc::clone(&by_website) as _))?;
     application
         .mediator
-        .handle_query(UpcomingTournamentsHandler::new(by_website))
+        .handle_query(UpcomingTournamentsHandler::new(Arc::clone(&by_website) as _))?;
+    application
+        .mediator
+        .handle_query(TournamentsInDaysHandler::new(by_website))
 }
 
 /// Gives the help its search, as `server.ts` puts it together: searching the help, registered
