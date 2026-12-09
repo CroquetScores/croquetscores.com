@@ -58,7 +58,7 @@ use croquetscores_web::languages::english::ENGLISH;
 use croquetscores_web::reader::NobodySignedIn;
 use croquetscores_web::server::{
     Application, Serving, build_application, build_application_with, give_the_control_accounts,
-    report_failures, router, tell_of_outages,
+    give_the_control_tournaments, report_failures, router, tell_of_outages,
 };
 use serde_json::{Value, json};
 use sqlx::{AssertSqlSafe, Connection, PgConnection};
@@ -407,8 +407,14 @@ impl Built<SiteEvents> {
         let mut built = Self::around(database, Projections::default(), projected_on, application);
         let writer = built.writer();
         let sender = Arc::clone(&built.emails) as Arc<dyn EmailSender>;
-        give_the_control_accounts(&mut built.application, writer, sender)
-            .expect("The control could not be given accounts");
+        give_the_control_accounts(
+            &mut built.application,
+            Arc::clone(&writer),
+            Arc::clone(&sender),
+        )
+        .expect("The control could not be given accounts");
+        give_the_control_tournaments(&mut built.application, writer, sender)
+            .expect("The control could not be given tournaments");
         built
     }
 

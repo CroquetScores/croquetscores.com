@@ -27,8 +27,9 @@
 //! not read the events, which is the control of the event store's to do
 //! (test_control_event_store.rs), laid beneath this one with it, take down the services the site
 //! would otherwise ask, and bring them back, and be told how reCAPTCHA judges and asked what it was
-//! asked to judge (test_control_reader_check.rs), and turn database access off and on, and say
-//! which it is.
+//! asked to judge (test_control_reader_check.rs), turn database access off and on, and say
+//! which it is, and make a tournament for an account, start a commentary on it, and add, edit and
+//! delete a comment in that.
 
 use std::collections::BTreeMap;
 use std::convert::Infallible;
@@ -46,13 +47,19 @@ use axum::routing::{get, post};
 use croquetscores_application::database_access::{
     DatabaseAccess, DatabaseAccessRefused, DatabaseAccessState,
 };
-use croquetscores_application::failure::Failure;
+use croquetscores_application::failure::{Failure, as_refusal};
 use croquetscores_application::mediator::Mediator;
 use croquetscores_application::operations::accounts::ask_to_forget_account::AskToForgetAccount;
 use croquetscores_application::operations::accounts::confirm_email_address::ConfirmEmailAddress;
 use croquetscores_application::operations::accounts::forget_account::ForgetAccount;
 use croquetscores_application::operations::accounts::register_account::RegisterAccount;
 use croquetscores_application::operations::accounts::reset_password::ResetPassword;
+use croquetscores_application::operations::commentaries::add_comment::AddComment;
+use croquetscores_application::operations::commentaries::delete_comment::DeleteComment;
+use croquetscores_application::operations::commentaries::edit_comment::EditComment;
+use croquetscores_application::operations::tournaments::create_tournament::CreateTournament;
+use croquetscores_application::operations::tournaments::start_commentary::StartCommentary;
+use croquetscores_application::operations::tournaments::tournament_operations::TournamentRequest;
 use croquetscores_application::password_hasher::PasswordCheck;
 use croquetscores_domain::accounts::account::AccountId;
 use croquetscores_domain::accounts::value_objects::email_address::EmailAddress;
@@ -190,6 +197,9 @@ pub struct TestControl {
     // What the site judges readers and asks about passwords with in place of reCAPTCHA and Have I
     // Been Pwned, where it has been given it (server.rs).
     stand_in: Option<Arc<StandInReaderCheck>>,
+    // Whether the mediator has been given what makes tournaments, their commentaries and their
+    // comments (server.rs).
+    tournaments: bool,
 }
 
 // The token is left out, so that nothing that writes down the control writes it down.
@@ -214,7 +224,19 @@ impl TestControl {
             reads: None,
             database_access: None,
             stand_in: None,
+            tournaments: false,
         }
+    }
+
+    /// The control, able from now on to make a tournament for an account, to start a commentary on
+    /// one, and to add, edit and delete a comment in that, by the commands the site's own pages
+    /// send, sent to the mediator the control is laid over the site with
+    /// ([`register_test_control`]), which the composition root registers their handlers with
+    /// (server.rs). Each is sent as the account a scenario names, so the control has the routes
+    /// for them only where it has been given what finds accounts as well
+    /// ([`Self::find_accounts_with`]).
+    pub fn make_tournaments(&mut self) {
+        self.tournaments = true;
     }
 
     /// The control, able from now on to turn database access off and on by `access`, the switch the
@@ -418,6 +440,77 @@ impl TestControl {
                     )
             }
             None => routes,
+        };
+        // Only where the site has been given both what makes tournaments and what finds the
+        // accounts they are made as, for the same reason.
+        let routes = match (&self.accounts, self.tournaments) {
+            (Some(accounts), true) => {
+                let (creating, created_by) = (Arc::clone(accounts), Arc::clone(mediator));
+                let (starting, started_by) = (Arc::clone(accounts), Arc::clone(mediator));
+                let (adding, added_by) = (Arc::clone(accounts), Arc::clone(mediator));
+                let (editing, edited_by) = (Arc::clone(accounts), Arc::clone(mediator));
+                let (deleting, deleted_by) = (Arc::clone(accounts), Arc::clone(mediator));
+                let (created_at, started_at) = (self.clock.clone(), self.clock.clone());
+                let (added_at, edited_at) = (self.clock.clone(), self.clock.clone());
+                let deleted_at = self.clock.clone();
+                routes
+                    .route(
+                        &format!("{PREFIX}/tournaments"),
+                        post(move |request: Request| {
+                            make_a_tournament(
+                                Arc::clone(&created_by),
+                                Arc::clone(&creating),
+                                created_at.clock(),
+                                request,
+                            )
+                        }),
+                    )
+                    .route(
+                        &format!("{PREFIX}/tournaments/commentaries"),
+                        post(move |request: Request| {
+                            start_a_commentary(
+                                Arc::clone(&started_by),
+                                Arc::clone(&starting),
+                                started_at.clock(),
+                                request,
+                            )
+                        }),
+                    )
+                    .route(
+                        &format!("{PREFIX}/commentaries/comments"),
+                        post(move |request: Request| {
+                            add_a_comment(
+                                Arc::clone(&added_by),
+                                Arc::clone(&adding),
+                                added_at.clock(),
+                                request,
+                            )
+                        }),
+                    )
+                    .route(
+                        &format!("{PREFIX}/commentaries/comments/edit"),
+                        post(move |request: Request| {
+                            edit_a_comment(
+                                Arc::clone(&edited_by),
+                                Arc::clone(&editing),
+                                edited_at.clock(),
+                                request,
+                            )
+                        }),
+                    )
+                    .route(
+                        &format!("{PREFIX}/commentaries/comments/delete"),
+                        post(move |request: Request| {
+                            delete_a_comment(
+                                Arc::clone(&deleted_by),
+                                Arc::clone(&deleting),
+                                deleted_at.clock(),
+                                request,
+                            )
+                        }),
+                    )
+            }
+            _ => routes,
         };
         // Only where the site has been given the stand-in, for the same reason.
         let routes = match &self.stand_in {
@@ -1043,6 +1136,260 @@ async fn make(
             by_the_machine()?,
         )?)
         .await
+}
+
+// A tournament, made as the site's own form makes one, for the account `{"manager": "…"}` names,
+// as `{"tournament": {…}}` says it in the form's own words: its `name`, `starts`, `finishes`,
+// `format`, `sport`, `country`, and where they are said its `region`, `subtitle`,
+// `levelTestsDrawn`, `national` and `international`. Answered with what the site made, as
+// `{"id": "…", "address": "…"}`, as the TypeScript control answers it, so that a scenario can name
+// it afterwards and find it where it is. The manager is found first, as the TypeScript control
+// finds it, so that a body that says neither is refused for the manager.
+//
+// Stamped with the moment the site believes it is, as the TypeScript control stamps it, and not
+// the machine's, as a page's command is stamped, since nothing it makes is held to a link made by
+// the machine's clock, as an account's confirming is. A field said as something other than text
+// is taken as not said, and refused by the command's own rules where they ask for it, as the
+// TypeScript control leaves it to them.
+//
+// Made on the website accounts are made on, which is the TypeScript control's where the body does
+// not say. What else that control reads of a body, `"website"` and the moment `"at"` names, is
+// read by no scenario converted yet, so it comes with the rules that say it, as what else an
+// account can be said to be does (`make_an_account`), rather than read with nothing to hold it.
+async fn make_a_tournament(
+    mediator: Arc<Mediator>,
+    accounts: Arc<dyn AccountsToControl>,
+    clock: Clock,
+    request: Request,
+) -> Response {
+    let said = body_of(request).await.unwrap_or(Value::Null);
+    let manager = match manager_named(accounts.as_ref(), &said).await {
+        Ok(manager) => manager,
+        Err(failure) => return not_carried_out(failure),
+    };
+    let Some(tournament) = said.get("tournament").filter(|told| told.is_object()) else {
+        return wrong_request("A tournament is needed.");
+    };
+    let text = |name: &str| {
+        tournament
+            .get(name)
+            .and_then(Value::as_str)
+            .unwrap_or_default()
+            .to_owned()
+    };
+    let text_if_said = |name: &str| {
+        tournament
+            .get(name)
+            .and_then(Value::as_str)
+            .map(str::to_owned)
+    };
+    let yes_or_no = |name: &str| tournament.get(name).and_then(Value::as_bool);
+    let asked = TournamentRequest {
+        name: text("name"),
+        starts: text("starts"),
+        finishes: text("finishes"),
+        format: text("format"),
+        sport: text("sport"),
+        country: text("country"),
+        region: text_if_said("region"),
+        subtitle: text_if_said("subtitle"),
+        level_tests_drawn: yes_or_no("levelTestsDrawn"),
+        national: yes_or_no("national"),
+        international: yes_or_no("international"),
+    };
+    let made = mediator
+        .send(CreateTournament::new(
+            manager,
+            WEBSITE,
+            asked,
+            moment_of(&clock()),
+        ))
+        .await;
+    match made {
+        Ok(created) => made_as(&serde_json::json!({
+            "id": created.id.value(),
+            "address": created.address.to_string(),
+        })),
+        Err(failure) => not_carried_out(failure),
+    }
+}
+
+// A commentary, started as the site's own dialog starts one, on the tournament
+// `{"tournament": "…"}` names by its id, called what `"title"` says, by the account `"manager"`
+// names. Answered with its id, as `{"id": "…"}`, as the TypeScript control answers it, and stamped
+// with the moment the site believes it is, as a tournament is made.
+async fn start_a_commentary(
+    mediator: Arc<Mediator>,
+    accounts: Arc<dyn AccountsToControl>,
+    clock: Clock,
+    request: Request,
+) -> Response {
+    let said = body_of(request).await.unwrap_or(Value::Null);
+    let started = async {
+        let manager = manager_named(accounts.as_ref(), &said).await?;
+        let (tournament, title) = (
+            needed(&said, "tournament", "A tournament")?,
+            needed(&said, "title", "A title")?,
+        );
+        mediator
+            .send(StartCommentary::new(
+                manager,
+                tournament,
+                title,
+                moment_of(&clock()),
+            ))
+            .await
+    };
+    match started.await {
+        Ok(id) => made_as(&serde_json::json!({ "id": id.value() })),
+        Err(failure) => not_carried_out(failure),
+    }
+}
+
+// A comment, added as the site's own commentary page adds one, to the commentary
+// `{"commentary": "…"}` names on the tournament `"tournament"` names, both by their ids, saying
+// what `"text"` says, by the account `"manager"` names, which has to be the commentary's writer.
+// Answered with its id, as `{"id": "…"}`, as the TypeScript control answers it, and stamped as a
+// tournament is made.
+async fn add_a_comment(
+    mediator: Arc<Mediator>,
+    accounts: Arc<dyn AccountsToControl>,
+    clock: Clock,
+    request: Request,
+) -> Response {
+    let said = body_of(request).await.unwrap_or(Value::Null);
+    let added = async {
+        let manager = manager_named(accounts.as_ref(), &said).await?;
+        let (tournament, commentary, text) = (
+            needed(&said, "tournament", "A tournament")?,
+            needed(&said, "commentary", "A commentary")?,
+            needed(&said, "text", "A text")?,
+        );
+        mediator
+            .send(AddComment::new(
+                manager,
+                tournament,
+                commentary,
+                text,
+                moment_of(&clock()),
+            ))
+            .await
+    };
+    match added.await {
+        Ok(id) => made_as(&serde_json::json!({ "id": id.value() })),
+        Err(failure) => not_carried_out(failure),
+    }
+}
+
+// A comment, edited as the site's own commentary page edits one, to say what `"text"` says: the
+// comment `{"comment": "…"}` names in the commentary and on the tournament the body names, as
+// adding one names them, by the account `"manager"` names. Answered with nothing, as the
+// TypeScript control answers it, and stamped as a tournament is made.
+async fn edit_a_comment(
+    mediator: Arc<Mediator>,
+    accounts: Arc<dyn AccountsToControl>,
+    clock: Clock,
+    request: Request,
+) -> Response {
+    let said = body_of(request).await.unwrap_or(Value::Null);
+    let edited = async {
+        let manager = manager_named(accounts.as_ref(), &said).await?;
+        let (tournament, commentary, comment, text) = (
+            needed(&said, "tournament", "A tournament")?,
+            needed(&said, "commentary", "A commentary")?,
+            needed(&said, "comment", "A comment")?,
+            needed(&said, "text", "A text")?,
+        );
+        mediator
+            .send(EditComment::new(
+                manager,
+                tournament,
+                commentary,
+                comment,
+                text,
+                moment_of(&clock()),
+            ))
+            .await
+    };
+    match edited.await {
+        Ok(()) => StatusCode::OK.into_response(),
+        Err(failure) => not_carried_out(failure),
+    }
+}
+
+// A comment, deleted as the site's own commentary page deletes one: the comment the body names, as
+// editing one names it, by the account `"manager"` names. Answered with nothing, as the TypeScript
+// control answers it, and stamped as a tournament is made.
+async fn delete_a_comment(
+    mediator: Arc<Mediator>,
+    accounts: Arc<dyn AccountsToControl>,
+    clock: Clock,
+    request: Request,
+) -> Response {
+    let said = body_of(request).await.unwrap_or(Value::Null);
+    let deleted = async {
+        let manager = manager_named(accounts.as_ref(), &said).await?;
+        let (tournament, commentary, comment) = (
+            needed(&said, "tournament", "A tournament")?,
+            needed(&said, "commentary", "A commentary")?,
+            needed(&said, "comment", "A comment")?,
+        );
+        mediator
+            .send(DeleteComment::new(
+                manager,
+                tournament,
+                commentary,
+                comment,
+                moment_of(&clock()),
+            ))
+            .await
+    };
+    match deleted.await {
+        Ok(()) => StatusCode::OK.into_response(),
+        Err(failure) => not_carried_out(failure),
+    }
+}
+
+// The id of the account the address `"manager"` names in `said`, as it is written, which the
+// control sends a command as. An address that is not written, that breaks the rules for one, or
+// that has no account, is refused, as the TypeScript control refuses each, so that the scenario
+// that named it is told why.
+async fn manager_named(accounts: &dyn AccountsToControl, said: &Value) -> Result<String, Failure> {
+    let written = needed(said, "manager", "A manager")?;
+    let id = accounts
+        .account_at(&EmailAddress::from(written).map_err(as_refusal)?)
+        .await?
+        .ok_or_else(|| {
+            Refused::new(
+                "TestControl.NoAccount",
+                format!("No account for {written}."),
+            )
+        })?;
+    Ok(id.value().to_owned())
+}
+
+// What the field `name` of `said` says, as text that is not blank, or refused as `what` being
+// needed, as the TypeScript control refuses a field it needs and is not given.
+fn needed<'a>(said: &'a Value, name: &str, what: &str) -> Result<&'a str, Failure> {
+    said.get(name)
+        .and_then(Value::as_str)
+        .filter(|written| !written.trim().is_empty())
+        .ok_or_else(|| {
+            Box::new(Refused::new(
+                "TestControl.NotWritable",
+                format!("{what} is needed."),
+            )) as Failure
+        })
+}
+
+// What the control made, answered as made, with `told` of it, as the TypeScript control answers.
+fn made_as(told: &Value) -> Response {
+    (
+        StatusCode::CREATED,
+        [(CONTENT_TYPE, "application/json; charset=utf-8")],
+        told.to_string(),
+    )
+        .into_response()
 }
 
 // A request of the control's own, sent once.

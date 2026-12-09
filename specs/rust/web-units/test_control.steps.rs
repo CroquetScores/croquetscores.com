@@ -104,6 +104,21 @@ const ACCOUNTS_PASSWORD: &str = "/__test/accounts/password";
 // The control's address for whether the site may use its database.
 const DATABASE_ACCESS: &str = "/__test/database-access";
 
+// The control's address for making a tournament.
+const TOURNAMENTS: &str = "/__test/tournaments";
+
+// The control's address for starting a commentary on a tournament.
+const COMMENTARIES: &str = "/__test/tournaments/commentaries";
+
+// The control's address for adding a comment to a commentary.
+const COMMENTS: &str = "/__test/commentaries/comments";
+
+// The control's address for editing a comment.
+const COMMENTS_EDITED: &str = "/__test/commentaries/comments/edit";
+
+// The control's address for deleting a comment.
+const COMMENTS_DELETED: &str = "/__test/commentaries/comments/delete";
+
 // An address the site has nothing at, to hold what the control's refusal is like to.
 const NOT_THERE: &str = "/there-is-no-page-here";
 
@@ -132,6 +147,11 @@ struct TestControlSite {
     refusal: Option<String>,
     // The session the control gave, as a browser holds it as its cookie.
     session: Option<String>,
+    // The id of the tournament the control made, the commentary it started on it, and the comment
+    // it added to that, each as the control told it, which the steps after name them by.
+    tournament: Option<String>,
+    commentary: Option<String>,
+    comment: Option<String>,
 }
 
 impl TestControlSite {
@@ -374,6 +394,116 @@ async fn made_through_the_control(world: &mut TestControlSite, body: Value) {
     assert_eq!(answer.status, StatusCode::CREATED, "{answer:?}");
     world.answer = Some(answer);
     world.asked = Some(ACCOUNTS.to_owned());
+}
+
+// The account that manages the tournament, and so starts its commentary and writes its comments,
+// as the TypeScript steps name it.
+const MANAGER: &str = "manager@example.com";
+
+// What the tournament is said to be besides its name, in the form's own words, as the TypeScript
+// step says it.
+fn a_tournament_called(name: &str) -> Value {
+    json!({
+        "name": name,
+        "starts": "2026-10-03T00:00:00Z",
+        "finishes": "2026-10-05T00:00:00Z",
+        "format": "Standard",
+        "sport": "ac",
+        "country": "au",
+        "region": "vic",
+    })
+}
+
+// Asserted where it is made, as the TypeScript step keeps what it made only where it was made, and
+// a scenario that goes on to start a commentary would otherwise say nothing of the tournament it
+// asks about.
+#[given(expr = "{string} is made the manager of a tournament called {string} through the control")]
+async fn a_tournament_is_made_through_the_control(
+    world: &mut TestControlSite,
+    manager: String,
+    name: String,
+) {
+    let body = json!({ "manager": manager, "tournament": a_tournament_called(&name) });
+    world.tournament = Some(made_by_the_control(world, TOURNAMENTS, body).await);
+}
+
+#[given(expr = "a commentary called {string} is started through the control")]
+async fn a_commentary_is_started_through_the_control(world: &mut TestControlSite, title: String) {
+    let body = json!({
+        "manager": MANAGER,
+        "tournament": world.tournament.clone().expect("No tournament was made."),
+        "title": title,
+    });
+    world.commentary = Some(made_by_the_control(world, COMMENTARIES, body).await);
+}
+
+#[given(expr = "the comment {string} is added to it through the control")]
+async fn a_comment_is_added_through_the_control(world: &mut TestControlSite, text: String) {
+    let commentary = world
+        .commentary
+        .clone()
+        .expect("No commentary was started.");
+    let body = json!({
+        "manager": MANAGER,
+        "tournament": world.tournament.clone().expect("No tournament was made."),
+        "commentary": commentary,
+        "text": text,
+    });
+    world.comment = Some(made_by_the_control(world, COMMENTS, body).await);
+}
+
+// Asserted here, as the TypeScript step asserts it, since the comment the scenario goes on to delete
+// is the one edited, and a refused edit would leave it saying nothing of that.
+#[when(expr = "the comment is edited to say {string} through the control")]
+async fn the_comment_is_edited_through_the_control(world: &mut TestControlSite, text: String) {
+    let mut body = the_comment(world);
+    body["text"] = Value::from(text);
+    let token = world.token();
+    let answer = world
+        .send(Method::POST, COMMENTS_EDITED, Some(&token), Some(body))
+        .await;
+    assert_eq!(answer.status, StatusCode::OK, "{answer:?}");
+    world.answer = Some(answer);
+    world.asked = Some(COMMENTS_EDITED.to_owned());
+}
+
+// Not asserted here, since what the site answers is for the scenario's own Then.
+#[when("the comment is deleted through the control")]
+async fn the_comment_is_deleted_through_the_control(world: &mut TestControlSite) {
+    let body = the_comment(world);
+    let token = world.token();
+    world.answer = Some(
+        world
+            .send(Method::POST, COMMENTS_DELETED, Some(&token), Some(body))
+            .await,
+    );
+    world.asked = Some(COMMENTS_DELETED.to_owned());
+}
+
+// The comment the control added, named as editing or deleting it names it, by the manager.
+fn the_comment(world: &TestControlSite) -> Value {
+    json!({
+        "manager": MANAGER,
+        "tournament": world.tournament.clone().expect("No tournament was made."),
+        "commentary": world.commentary.clone().expect("No commentary was started."),
+        "comment": world.comment.clone().expect("No comment was added."),
+    })
+}
+
+// Something the control is asked to make at `path` as `body` says, and the id it told of it.
+// Asserted here, as the TypeScript steps assert it, since what a scenario goes on to do is done to
+// what was made.
+async fn made_by_the_control(world: &mut TestControlSite, path: &str, body: Value) -> String {
+    let token = world.token();
+    let answer = world
+        .send(Method::POST, path, Some(&token), Some(body))
+        .await;
+    assert_eq!(answer.status, StatusCode::CREATED, "{answer:?}");
+    let told: Value = serde_json::from_slice(&answer.body).expect("the answer as JSON");
+    let id = told["id"].as_str().expect("an id told").to_owned();
+    world.answer = Some(answer);
+    world.asked = Some(path.to_owned());
+    id
 }
 
 // With the token of a site given one, as the failures to sign in are counted, and the address

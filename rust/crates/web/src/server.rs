@@ -16,7 +16,10 @@
 //! on a site given a token and on no other, and has so far only the parts its feature's rules have
 //! brought. One of those is the making of an account, so registering and confirming are registered
 //! here, with the email queue they write to, on a site with the control and no other, since the
-//! control is so far all that sends them ([`give_the_control_accounts`]).
+//! control is so far all that sends them ([`give_the_control_accounts`]). Another is the making of
+//! a tournament, with its commentaries and their comments, so creating a tournament, starting a
+//! commentary and adding, editing and deleting a comment are registered here in the same way, for
+//! the same reason ([`give_the_control_tournaments`]).
 //!
 //! What judges whoever is registering, and says whether a password has been breached, is chosen
 //! here too, as `server.ts` chooses them: the services themselves on a site given no token, and the
@@ -89,6 +92,20 @@ use croquetscores_application::operations::accounts::register_account::{
 use croquetscores_application::operations::accounts::reset_password::{
     ResetPasswordHandler, ResetPasswordValidator, ResettingWith,
 };
+use croquetscores_application::operations::commentaries::add_comment::{
+    AddCommentHandler, AddCommentValidator,
+};
+use croquetscores_application::operations::commentaries::delete_comment::DeleteCommentHandler;
+use croquetscores_application::operations::commentaries::edit_comment::{
+    EditCommentHandler, EditCommentValidator,
+};
+use croquetscores_application::operations::tournaments::create_tournament::{
+    CreateTournamentHandler, CreateTournamentValidator,
+};
+use croquetscores_application::operations::tournaments::start_commentary::{
+    StartCommentaryHandler, StartCommentaryValidator,
+};
+use croquetscores_application::operations::tournaments::tournament_operations::TournamentsWith;
 use croquetscores_application::password_hasher::{PasswordCheck, PasswordHasher};
 use croquetscores_application::projecting_event_store::ProjectingEventStore;
 use croquetscores_application::projection::Projection;
@@ -101,6 +118,8 @@ use croquetscores_domain::accounts::value_objects::role::Role;
 use croquetscores_domain::events::Event;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::refused::Refused;
+use croquetscores_domain::tournaments::commentary::{Commentary, CommentaryId};
+use croquetscores_domain::tournaments::tournament::{Tournament, TournamentId};
 use croquetscores_infrastructure::account_event_sealing::AccountEventSealing;
 use croquetscores_infrastructure::account_keys::AccountKeys;
 use croquetscores_infrastructure::account_names::AccountNames;
@@ -612,6 +631,109 @@ pub fn give_the_control_accounts(
         written,
         sessions: Arc::new(PostgresSessions::new(Arc::clone(unit_of_work))),
     }));
+    Ok(())
+}
+
+/// Gives the test control of a site given a token what it makes tournaments, and their
+/// commentaries and comments, with, as `server.ts` puts their operations together: creating a
+/// tournament, starting a commentary, and adding, editing and deleting a comment, registered with
+/// the application's mediator over its event store, with their validators. The tournament is
+/// created at the first address nobody has had, as the read model of addresses says, and the
+/// administrator is told of one that is notable or looks like a test, in the email queue, which
+/// seals with the accounts' keys and would write with `writer` and send with `sender`, as for the
+/// accounts ([`give_the_control_accounts`]). A commentary is started under a title none of the
+/// tournament's others has, as the read model of commentaries says. The control sends those as the
+/// site's own pages and dialogs send them, as the account a scenario names, which it finds by what
+/// it was given to find accounts with, so it has the routes for them only where it was given that
+/// too. Nothing is done to a site given no token, whose mediator gets no handler that nothing would
+/// send.
+///
+/// # Errors
+///
+/// When any of the five commands already has a handler, or any of the four with a validator
+/// already has one, or the mediator has been shared and takes no more.
+pub fn give_the_control_tournaments(
+    application: &mut Application,
+    writer: Arc<dyn EmailWriter>,
+    sender: Arc<dyn EmailSender>,
+) -> Result<(), Refused> {
+    let Some(control) = application.test_control.as_mut() else {
+        return Ok(());
+    };
+    let unit_of_work = &application.unit_of_work;
+    let config = &application.config;
+    let accounts = accounts_of(&application.event_store);
+    let tournaments = Arc::new(AggregateRepository::new(
+        Arc::clone(&application.event_store),
+        |id: TournamentId, events: &[Event]| {
+            Tournament::from_stream(id, events).map_err(|failure| failure.code().into())
+        },
+    ));
+    let commentaries = Arc::new(AggregateRepository::new(
+        Arc::clone(&application.event_store),
+        |id: CommentaryId, events: &[Event]| {
+            Commentary::from_stream(id, events).map_err(|failure| failure.code().into())
+        },
+    ));
+    let queue = Arc::new(PostgresEmailQueue::new(
+        Arc::clone(unit_of_work),
+        Arc::clone(&application.account_keys),
+        writer,
+        sender,
+        &config.administrator_email_address,
+    ));
+
+    application
+        .mediator
+        .handle_command(CreateTournamentHandler::new(TournamentsWith {
+            tournaments: Arc::clone(&tournaments),
+            accounts: Arc::clone(&accounts),
+            addresses: Arc::new(TournamentsByAddress::new(Arc::clone(unit_of_work))),
+            queue,
+            administrator_email_address: config.administrator_email_address.clone(),
+        }))?;
+    application
+        .validation
+        .register_command(CreateTournamentValidator)?;
+    application
+        .mediator
+        .handle_command(StartCommentaryHandler::new(
+            Arc::clone(&tournaments),
+            Arc::clone(&accounts),
+            Arc::clone(&commentaries),
+            Arc::new(CommentariesByTournament::new(Arc::clone(unit_of_work))),
+        ))?;
+    application
+        .validation
+        .register_command(StartCommentaryValidator)?;
+    application.mediator.handle_command(AddCommentHandler::new(
+        Arc::clone(&tournaments),
+        Arc::clone(&accounts),
+        Arc::clone(&commentaries),
+    ))?;
+    application
+        .validation
+        .register_command(AddCommentValidator)?;
+    application
+        .mediator
+        .handle_command(EditCommentHandler::new(
+            Arc::clone(&tournaments),
+            Arc::clone(&accounts),
+            Arc::clone(&commentaries),
+        ))?;
+    application
+        .validation
+        .register_command(EditCommentValidator)?;
+    // No validator, since the command has none: what it carries is read where it is handled.
+    application
+        .mediator
+        .handle_command(DeleteCommentHandler::new(
+            tournaments,
+            accounts,
+            commentaries,
+        ))?;
+
+    control.make_tournaments();
     Ok(())
 }
 

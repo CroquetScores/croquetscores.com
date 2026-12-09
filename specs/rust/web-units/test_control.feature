@@ -72,17 +72,31 @@ Feature: A site over a database the specs made can be controlled by a token
       And the clock is asked for with the token "open sesame"
       Then the clock reads a time within 5 seconds of now
 
-  # Rules 5 to 9 of the TypeScript feature come here, in its order, and are not
+  # Rules 5 to 8 of the TypeScript feature come here, in its order, and are not
   # yet in Rust, since what each stands on is not:
   # - "A site with the control offers the test locale": the home page.
   # - "A site with the control can be given accounts and readers": the profile page.
-  # - "A site with the control can be given tournaments": a tournament's page.
-  # - "A site with the control can be given competitions, players and games":
-  #   tournaments made through the control, and a tournament's page. Its scenario
-  #   of database access is the one rule of it said already, below, since the
-  #   specs of the website alone turn access on before every scenario.
-  # - "A site with the control can be given commentaries and comments": tournaments
-  #   made through the control.
+  # - "A site with the control can be given tournaments": a tournament's page, at
+  #   the address the control gives, which its first scenario asks for. Every
+  #   command the rest of it sends is in Rust.
+  # - "A site with the control can be given competitions, players and games": a
+  #   tournament's page, at the address the control gives, which its scenario of a
+  #   game added at a moment reads. Every command the rest of it sends is in Rust,
+  #   and every read model it reads. Its scenario of database access is the one
+  #   rule of it said already, below, since the specs of the website alone turn
+  #   access on before every scenario.
+
+  Rule: A site with the control can be given commentaries and comments
+
+    Scenario: A commentary is started, and commented on, and a comment is edited and deleted
+      Given a site given the token "open sesame"
+      And an account for "manager@example.com" made through the control
+      And "manager@example.com" is made the manager of a tournament called "Spring Open" through the control
+      And a commentary called "Day one" is started through the control
+      And the comment "Good start" is added to it through the control
+      When the comment is edited to say "Great start" through the control
+      And the comment is deleted through the control
+      Then the site answers that it is fine
 
   Rule: A site with the control can be told an account has been forgotten
 
