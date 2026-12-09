@@ -7,28 +7,32 @@
 //! (rate_limit.rs), an address there is nothing at included, so that asking for what is not there
 //! is no way round them. The first route is the list of a year's tournaments (tournaments.rs),
 //! which dayWithNoKey.feature asks with no key to see the day's allowance used up. A tournament's
-//! scorers and managers are made and taken off here too (tournament_people.rs), and its teams and
-//! their players moved, archived and restored (team_actions.rs, team_player_actions.rs), by
-//! whoever the request is for (writer.rs).
+//! scorers and managers are made and taken off here too (tournament_people.rs), and its players,
+//! its teams and their players moved, archived and restored (tournament_player_actions.rs,
+//! team_actions.rs, team_player_actions.rs), by whoever the request is for (writer.rs).
 //!
 //! Fastify counts in a hook laid over every route of the API. Here each route counts as it begins
 //! ([`counted`]), since what counts by a key asks the mediator who the key is, and the mediator is
 //! the routes' state and not a layer's: the same order, before anything the route does, with one
 //! line in each route to say so.
 //!
-//! What an app reads besides the tournaments: what its key may do in a tournament
-//! (permissions.rs), and which countries there are and the regions of each (countries.rs).
+//! What an app reads besides the tournaments: what its key may do in a tournament (permissions.rs),
+//! which countries there are and the regions of each (countries.rs), which sports the site offers
+//! (sports.rs), and which formats a tournament may be played in (formats.rs).
 
 pub mod actions;
 pub mod api_key;
 pub mod conditional;
 pub mod countries;
+pub mod formats;
 pub mod hrefs;
 pub mod permissions;
 pub mod rate_limit;
+pub mod sports;
 pub mod team_actions;
 pub mod team_player_actions;
 pub mod tournament_people;
+pub mod tournament_player_actions;
 pub mod tournaments;
 pub mod writer;
 
@@ -70,6 +74,14 @@ pub fn register_api_v1(
             counted_only_by(get(permissions::permissions)),
         )
         .route(
+            &format!("{API_V1_PATH}/tournaments/formats"),
+            counted_only_by(get(formats::formats)),
+        )
+        .route(
+            &format!("{API_V1_PATH}/tournaments/sports"),
+            counted_only_by(get(sports::sports)),
+        )
+        .route(
             &format!("{API_V1_PATH}/countries"),
             counted_only_by(get(countries::countries)),
         )
@@ -89,6 +101,10 @@ pub fn register_api_v1(
             &format!("{API_V1_PATH}/tournaments/{{id}}/managers/{{account}}/remove"),
             counted_only_by(post(tournament_people::manager_taken_off)),
         )
+        .merge(at_each_action(
+            &format!("{API_V1_PATH}/tournaments/{{id}}/players/{{player}}"),
+            tournament_player_actions::doing,
+        ))
         .merge(at_each_action(
             &format!("{API_V1_PATH}/tournaments/{{id}}/teams/{{team}}"),
             team_actions::doing,
