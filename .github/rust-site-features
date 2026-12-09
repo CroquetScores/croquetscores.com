@@ -53,3 +53,4 @@ specs/web/public/sign-in/signIn.feature
 specs/web/public/forgot-password/forgotPassword.feature
 specs/web/common/trusted-proxy/trustedProxy.feature
 specs/web/public/set-password/setPassword.feature
+specs/web/api/v1/rate-limit/dayWithNoKey.feature

@@ -13,7 +13,9 @@
 //! which tell who the reader is and are ended by signing out (session.feature), the pages a reader
 //! who cannot sign in asks for a way back in on and sets a new password on
 //! (forgotPassword.feature), the page a reader with no password asks for a link to set one on
-//! (setPassword.feature), a line in the log for every request, the robots file and what every
+//! (setPassword.feature), the list of a year's tournaments for apps, with the allowances every
+//! request to the public API is counted against, which dayWithNoKey.feature asks for, a line in the
+//! log for every request, the robots file and what every
 //! answer tells search engines, which
 //! searchEngines.feature asks for, the welcome page, which welcome.feature asks for, the choices
 //! of theme and of language, which theme.feature and each language's feature ask for, the pages of
@@ -56,6 +58,8 @@ use croquetscores_infrastructure::config::load_config;
 use croquetscores_infrastructure::file_email_sender::FileEmailSender;
 use croquetscores_infrastructure::log_lines::LogLines;
 use croquetscores_web::api::site::register_api_site;
+use croquetscores_web::api::v1::rate_limit::{Allowances, REQUESTS_A_DAY_WITH_NO_KEY_USUALLY};
+use croquetscores_web::api::v1::register_api_v1;
 use croquetscores_web::assets::{ASSET_REQUESTS_A_MINUTE, read_assets, register_assets};
 use croquetscores_web::email_writer::{SendingEmails, WebEmailWriter};
 use croquetscores_web::errors::{ErrorMapping, ServerLogger};
@@ -236,13 +240,24 @@ async fn main() -> ExitCode {
     {
         tracing::error!(err.message = %failure, "The help could not be made searchable.");
     }
+    // What a caller of the public API is allowed, a day for one with no key being less where a
+    // site that has the test control is told so, as `server.ts` tells it.
+    let allowances = Arc::new(Allowances::new(
+        &config.trusted_proxies,
+        config
+            .test_requests_a_day_with_no_key
+            .unwrap_or(u64::from(REQUESTS_A_DAY_WITH_NO_KEY_USUALLY)),
+    ));
     // The site's files are routes like any other, so that the layers the composition root lays
     // over the routes, the security headers among them, are laid over the files too. The questions
     // to the help are counted over the help and the API, which are where they are asked.
     let routes = register_assets(
         limit_questions(
             register_sitemap(
-                register_public_pages(register_api_site(Router::new()), &public_pages),
+                register_public_pages(
+                    register_api_site(register_api_v1(Router::new(), allowances)),
+                    &public_pages,
+                ),
                 config.search_engines_welcome,
             ),
             &config.trusted_proxies,

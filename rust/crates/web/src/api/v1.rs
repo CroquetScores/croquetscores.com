@@ -1,0 +1,113 @@
+//! `/api/v1`: JSON, for apps, as `src/web/api/v1/index.ts` is for the TypeScript site. The public
+//! API, which became v1 when everyone concerned accepted it (#684): a breaking change is a new
+//! version beside it, never an edit. Its routes arrive here as the features that ask them are
+//! converted (#1178).
+//!
+//! Every request to it is counted against the caller's allowances, a minute's and then a day's
+//! (rate_limit.rs), an address there is nothing at included, so that asking for what is not there
+//! is no way round them. The first route is the list of a year's tournaments (tournaments.rs),
+//! which dayWithNoKey.feature asks with no key to see the day's allowance used up.
+//!
+//! Fastify counts in a hook laid over every route of the API. Here each route counts as it begins
+//! ([`counted`]), since what counts by a key asks the mediator who the key is, and the mediator is
+//! the routes' state and not a layer's: the same order, before anything the route does, with one
+//! line in each route to say so.
+
+pub mod api_key;
+pub mod conditional;
+pub mod hrefs;
+pub mod rate_limit;
+pub mod tournaments;
+
+use std::sync::Arc;
+
+use axum::Extension;
+use axum::Router;
+use axum::extract::{Request, State};
+use axum::http::header::{CACHE_CONTROL, CONTENT_TYPE};
+use axum::http::{HeaderMap, HeaderValue, StatusCode};
+use axum::response::{IntoResponse, Response};
+use axum::routing::{MethodRouter, any, get};
+use croquetscores_application::mediator::Mediator;
+
+use crate::errors::{api_error, not_there};
+use rate_limit::{Allowances, Counted, counted};
+
+/// Where the API is.
+pub const API_V1_PATH: &str = "/api/v1";
+
+/// The router given, with the routes of `/api/v1` on it, each counted against `allowances` and
+/// sending what it is asked to the mediator the router holds.
+pub fn register_api_v1(
+    router: Router<Arc<Mediator>>,
+    allowances: Arc<Allowances>,
+) -> Router<Arc<Mediator>> {
+    let api = Router::new()
+        .route(
+            &format!("{API_V1_PATH}/tournaments"),
+            counted_only_by(get(tournaments::tournaments)),
+        )
+        // An address nothing is at, under the API, whatever is asked of it: counted as any other
+        // request is, and answered in the API's shape (errors.rs). The API's own address with
+        // nothing after it is not one of these, as it is not in the TypeScript site, where the
+        // wildcard needs a slash to match.
+        .route(&format!("{API_V1_PATH}/"), any(nothing_here))
+        .route(&format!("{API_V1_PATH}/{{*rest}}"), any(nothing_here))
+        .layer(Extension(allowances));
+    router.merge(api)
+}
+
+// A route that answers only the methods it was made with, and answers the rest as an address
+// nothing is at, counted, as Fastify's wildcard answers them: a method an address does not take
+// says nothing to an app that "not found" does not.
+fn counted_only_by(route: MethodRouter<Arc<Mediator>>) -> MethodRouter<Arc<Mediator>> {
+    route.fallback(nothing_here)
+}
+
+async fn nothing_here(
+    State(mediator): State<Arc<Mediator>>,
+    Extension(allowances): Extension<Arc<Allowances>>,
+    request: Request,
+) -> Response {
+    let (parts, _) = request.into_parts();
+    match counted(&mediator, &allowances, &parts).await {
+        Ok(Counted { headers, .. }) => with_headers(not_there(), &headers),
+        Err(refused) => refused,
+    }
+}
+
+/// `response`, with `headers` laid on it: what the count says of the allowance, which every answer
+/// the API gives carries, whatever the route answered.
+#[must_use]
+pub fn with_headers(mut response: Response, headers: &HeaderMap) -> Response {
+    for (name, value) in headers {
+        response.headers_mut().insert(name, value.clone());
+    }
+    response
+}
+
+/// A header's value read a byte to a character, as Node reads a header, so that one that is not
+/// text is read as the TypeScript site reads it rather than taken for none.
+#[must_use]
+pub fn read_as_node_does(value: &HeaderValue) -> String {
+    value
+        .as_bytes()
+        .iter()
+        .map(|byte| char::from(*byte))
+        .collect()
+}
+
+/// An error in the API's one shape (errors.feature), answered with `status`. Kept by nobody, the
+/// caller included: an error is for the one who asked, now.
+#[must_use]
+pub fn refusal(status: StatusCode, code: &str, message: &str, field: Option<&str>) -> Response {
+    (
+        status,
+        [
+            (CACHE_CONTROL, "no-store"),
+            (CONTENT_TYPE, "application/json; charset=utf-8"),
+        ],
+        api_error(code, message, field).to_string(),
+    )
+        .into_response()
+}
