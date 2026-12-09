@@ -19,9 +19,10 @@
 //! other, since the control is so far all that sends them ([`give_the_control_accounts`]).
 //! Registering and confirming are registered on every site, since the register page and the page
 //! the link opens send them ([`give_the_accounts_their_operations`]). Another is the
-//! making of a tournament, with its commentaries and their comments, so creating and updating a
-//! tournament, starting a commentary and adding, editing and deleting a comment are registered
-//! here in the same way, for the same reason ([`give_the_control_tournaments`]).
+//! making of a tournament, with its commentaries and their comments and its teams, so creating and
+//! updating a tournament, starting a commentary, adding, editing and deleting a comment and adding
+//! a team are registered here in the same way, for the same reason
+//! ([`give_the_control_tournaments`]).
 //!
 //! What judges whoever is registering, and says whether a password has been breached, is chosen
 //! here too, as `server.ts` chooses them: the services themselves on a site given no token, and the
@@ -143,17 +144,26 @@ use croquetscores_application::operations::tournaments::add_manager::{
 use croquetscores_application::operations::tournaments::add_scorer::{
     AddScorerHandler, AddScorerValidator,
 };
+use croquetscores_application::operations::tournaments::add_team::{
+    AddTeamHandler, AddTeamValidator,
+};
 use croquetscores_application::operations::tournaments::addresses_of_website::AddressesOfWebsiteHandler;
+use croquetscores_application::operations::tournaments::archive_team::ArchiveTeamHandler;
 use croquetscores_application::operations::tournaments::create_tournament::{
     CreateTournamentHandler, CreateTournamentValidator,
 };
 use croquetscores_application::operations::tournaments::managers_of_tournament::ManagersOfTournamentHandler;
+use croquetscores_application::operations::tournaments::move_team::{
+    MoveTeamHandler, MoveTeamValidator,
+};
 use croquetscores_application::operations::tournaments::remove_manager::RemoveManagerHandler;
 use croquetscores_application::operations::tournaments::remove_scorer::RemoveScorerHandler;
+use croquetscores_application::operations::tournaments::restore_team::RestoreTeamHandler;
 use croquetscores_application::operations::tournaments::scorers_of_tournament::ScorersOfTournamentHandler;
 use croquetscores_application::operations::tournaments::start_commentary::{
     StartCommentaryHandler, StartCommentaryValidator,
 };
+use croquetscores_application::operations::tournaments::teams_of_tournament::TeamsOfTournamentHandler;
 use croquetscores_application::operations::tournaments::tournament_operations::TournamentsWith;
 use croquetscores_application::operations::tournaments::tournaments_for_apps::TournamentsForAppsHandler;
 use croquetscores_application::operations::tournaments::update_tournament::{
@@ -986,10 +996,11 @@ pub fn give_the_control_accounts(
     Ok(())
 }
 
-/// Gives the test control of a site given a token what it makes tournaments, and their
-/// commentaries and comments, with, as `server.ts` puts their operations together: creating and
-/// updating a tournament, starting a commentary, and adding, editing and deleting a comment,
-/// registered with the application's mediator over its event store, with their validators. A
+/// Gives the test control of a site given a token what it makes tournaments, their commentaries
+/// and comments, and their teams, with, as `server.ts` puts their operations together: creating
+/// and updating a tournament, starting a commentary, adding, editing and deleting a comment, and
+/// adding a team, registered with the application's mediator over its event store, with their
+/// validators. A
 /// tournament is created at the first address nobody has had, and moved to the first such address
 /// when an update changes its year or its sport, as the read model of addresses says, and the
 /// administrator is told of one that is notable or looks like a test, in the email queue, which
@@ -1003,7 +1014,7 @@ pub fn give_the_control_accounts(
 ///
 /// # Errors
 ///
-/// When any of the six commands already has a handler, or any of the five with a validator
+/// When any of the seven commands already has a handler, or any of the six with a validator
 /// already has one, or the mediator has been shared and takes no more.
 pub fn give_the_control_tournaments(
     application: &mut Application,
@@ -1083,10 +1094,14 @@ pub fn give_the_control_tournaments(
     application
         .mediator
         .handle_command(DeleteCommentHandler::new(
-            tournaments,
-            accounts,
+            Arc::clone(&tournaments),
+            Arc::clone(&accounts),
             commentaries,
         ))?;
+    application
+        .mediator
+        .handle_command(AddTeamHandler::new(tournaments, accounts))?;
+    application.validation.register_command(AddTeamValidator)?;
 
     control.make_tournaments();
     Ok(())
@@ -1152,9 +1167,10 @@ pub async fn make_the_help_searchable(
 /// `server.ts` puts it together: changing a key's limits, registered with the application's mediator
 /// over its event store and the keys that work, with its validator; knowing who a key an app sends
 /// belongs to, over the keys that work, by the hash the site makes of a key; and a year's
-/// tournaments for an app, over the tournaments of each website; and a tournament's scorers and
-/// managers made, taken off and listed, with the validators of the two that are made. On every
-/// site, since the routes are on every site.
+/// tournaments for an app, over the tournaments of each website; a tournament's scorers and
+/// managers made, taken off and listed, with the validators of the two that are made; and its
+/// teams moved, archived, restored and listed, with the validator of moving one. On every site,
+/// since the routes are on every site.
 ///
 /// # Errors
 ///
@@ -1181,7 +1197,35 @@ pub fn give_the_api_its_operations(application: &mut Application) -> Result<(), 
         .handle_query(TournamentsForAppsHandler::new(Arc::new(
             TournamentsByWebsite::new(Arc::clone(&application.unit_of_work)),
         )))?;
-    give_the_api_its_people(application)
+    give_the_api_its_people(application)?;
+    give_the_api_its_teams(application)
+}
+
+// A tournament's teams, moved, archived and restored through `/api/v1` and listed through
+// `/api/site`, over the tournaments and the accounts of the event store.
+fn give_the_api_its_teams(application: &mut Application) -> Result<(), Refused> {
+    let tournaments = tournaments_of(&application.event_store);
+    let accounts = accounts_of(&application.event_store);
+    application.mediator.handle_command(MoveTeamHandler::new(
+        Arc::clone(&tournaments),
+        Arc::clone(&accounts),
+    ))?;
+    application.validation.register_command(MoveTeamValidator)?;
+    application
+        .mediator
+        .handle_command(ArchiveTeamHandler::new(
+            Arc::clone(&tournaments),
+            Arc::clone(&accounts),
+        ))?;
+    application
+        .mediator
+        .handle_command(RestoreTeamHandler::new(
+            Arc::clone(&tournaments),
+            Arc::clone(&accounts),
+        ))?;
+    application
+        .mediator
+        .handle_query(TeamsOfTournamentHandler::new(tournaments, accounts))
 }
 
 // A tournament's scorers and managers, made and taken off through `/api/v1` and listed through

@@ -29,9 +29,9 @@
 //! site would otherwise ask, and bring them back, and be told how reCAPTCHA judges and asked what it
 //! was asked to judge (test_control_reader_check.rs), turn database access off and on, and say
 //! which it is, and make a tournament for an account, on a website or another, change it, make
-//! somebody a manager or a scorer of it, start a commentary on it, and add, edit and delete a
-//! comment in that. Making a manager or a scorer is sent to the operations the API has on every
-//! site (server.rs), as the TypeScript control sends it to the site's own.
+//! somebody a manager or a scorer of it, add a team to it, start a commentary on it, and add, edit
+//! and delete a comment in that. Making a manager or a scorer is sent to the operations the API has
+//! on every site (server.rs), as the TypeScript control sends it to the site's own.
 
 use std::collections::BTreeMap;
 use std::convert::Infallible;
@@ -62,6 +62,7 @@ use croquetscores_application::operations::commentaries::delete_comment::DeleteC
 use croquetscores_application::operations::commentaries::edit_comment::EditComment;
 use croquetscores_application::operations::tournaments::add_manager::AddManager;
 use croquetscores_application::operations::tournaments::add_scorer::AddScorer;
+use croquetscores_application::operations::tournaments::add_team::{AddTeam, TeamRequest};
 use croquetscores_application::operations::tournaments::create_tournament::CreateTournament;
 use croquetscores_application::operations::tournaments::start_commentary::StartCommentary;
 use croquetscores_application::operations::tournaments::tournament_operations::TournamentRequest;
@@ -493,6 +494,11 @@ impl TestControl {
                 let (managing, managed_by) = (Arc::clone(accounts), Arc::clone(mediator));
                 let (scoring, scored_by) = (Arc::clone(accounts), Arc::clone(mediator));
                 let (managed_at, scored_at) = (self.clock.clone(), self.clock.clone());
+                let (teaming, teamed_by, teamed_at) = (
+                    Arc::clone(accounts),
+                    Arc::clone(mediator),
+                    self.clock.clone(),
+                );
                 routes
                     .route(
                         &format!("{PREFIX}/tournaments"),
@@ -580,6 +586,17 @@ impl TestControl {
                                 Arc::clone(&deleted_by),
                                 Arc::clone(&deleting),
                                 deleted_at.clock(),
+                                request,
+                            )
+                        }),
+                    )
+                    .route(
+                        &format!("{PREFIX}/tournaments/teams"),
+                        post(move |request: Request| {
+                            add_a_team(
+                                Arc::clone(&teamed_by),
+                                Arc::clone(&teaming),
+                                teamed_at.clock(),
                                 request,
                             )
                         }),
@@ -1337,6 +1354,43 @@ async fn update_a_tournament(
     };
     match updated.await {
         Ok(()) => StatusCode::OK.into_response(),
+        Err(failure) => not_carried_out(failure),
+    }
+}
+
+// A team added to the tournament `{"tournament": "…"}` names by its id, as `{"team": {…}}` says it
+// in the dialog's own words: its `name` and `shortName`, and where it is said the `flag` it flies,
+// by the account `"manager"` names. Answered with its id, as `{"id": "…"}`, as the TypeScript
+// control answers it, and stamped as a tournament is made. The moment `"at"` names, which that
+// control also reads, is read by no scenario converted yet, so it comes with the rules that say
+// it, as a tournament's does.
+async fn add_a_team(
+    mediator: Arc<Mediator>,
+    accounts: Arc<dyn AccountsToControl>,
+    clock: Clock,
+    request: Request,
+) -> Response {
+    let said = body_of(request).await.unwrap_or(Value::Null);
+    let added = async {
+        let manager = manager_named(accounts.as_ref(), &said).await?;
+        let tournament = needed(&said, "tournament", "A tournament")?;
+        let team = said.get("team").unwrap_or(&Value::Null);
+        let text = |name: &str| team.get(name).and_then(Value::as_str).map(str::to_owned);
+        mediator
+            .send(AddTeam::new(
+                manager,
+                tournament,
+                TeamRequest {
+                    name: text("name").unwrap_or_default(),
+                    short_name: text("shortName").unwrap_or_default(),
+                    flag: text("flag"),
+                },
+                moment_of(&clock()),
+            ))
+            .await
+    };
+    match added.await {
+        Ok(id) => made_as(&serde_json::json!({ "id": id.value() })),
         Err(failure) => not_carried_out(failure),
     }
 }
