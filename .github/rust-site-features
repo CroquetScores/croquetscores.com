@@ -36,3 +36,4 @@ specs/web/public/terms-of-use/termsOfUse.feature
 specs/web/public/data-deletion-policy/dataDeletionPolicy.feature
 specs/web/common/help-pages/helpPages.feature
 specs/web/public/register/register.feature
+specs/web/public/java-script-required/javaScriptRequired.feature
