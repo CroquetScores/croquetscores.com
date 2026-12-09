@@ -71,7 +71,8 @@ fn meaningful(website: Website, chosen: Filter) -> Filter {
     }
 }
 
-// What the device keeps, as it was written.
+// The first of each field is taken, as reading the address takes it, so that a cookie written by
+// hand with a field twice narrows as the same address would.
 fn written(headers: &HeaderMap) -> Filter {
     let kept: Vec<(String, String)> = decoded_cookie_of(headers, FILTER_COOKIE)
         .map(|written| {

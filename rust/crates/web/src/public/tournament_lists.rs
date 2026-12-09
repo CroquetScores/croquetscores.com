@@ -63,7 +63,6 @@ pub enum Column {
 }
 
 impl Column {
-    // As the address writes it.
     fn written(self) -> &'static str {
         match self {
             Self::Date => "date",
@@ -71,7 +70,6 @@ impl Column {
         }
     }
 
-    // The words its heading says.
     fn words(self) -> &'static str {
         match self {
             Self::Date => "tournamentList.column.date",
@@ -97,7 +95,6 @@ impl Order {
         }
     }
 
-    // What a screen reader is told of it.
     fn aria_sort(self) -> &'static str {
         match self {
             Self::Up => "ascending",

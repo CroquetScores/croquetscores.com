@@ -92,7 +92,6 @@ pub fn names_in<'a>(given: impl Iterator<Item = &'a str>) -> Vec<String> {
         .collect()
 }
 
-// The values `fields` gives the field `name`, each of the times it gives it.
 fn values_of<'a>(
     fields: &'a [(String, String)],
     name: &'a str,
