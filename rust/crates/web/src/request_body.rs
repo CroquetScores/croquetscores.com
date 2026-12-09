@@ -190,11 +190,49 @@ pub fn text_of(body: &Value, field: &str) -> String {
         .to_owned()
 }
 
+/// The text sent under `field`, and nothing where none was, which a block's update takes as leaving
+/// its tie break as it was, as `optionalTextOf` reads it.
+#[must_use]
+pub fn optional_text_of(body: &Value, field: &str) -> Option<String> {
+    body.get(field).and_then(Value::as_str).map(str::to_owned)
+}
+
 /// What a caller sent under `field`, where it is a number, and not a number where it is not, which
 /// the application refuses as it refuses any number that breaks its rules.
 #[must_use]
 pub fn number_of(body: &Value, field: &str) -> f64 {
     body.get(field).and_then(Value::as_f64).unwrap_or(f64::NAN)
+}
+
+/// The numbers sent under `field`, each as [`number_of`] reads one, and none where no list was
+/// sent, as `numbersOf` reads them.
+#[must_use]
+pub fn numbers_of(body: &Value, field: &str) -> Vec<f64> {
+    body.get(field)
+        .and_then(Value::as_array)
+        .map(|each| {
+            each.iter()
+                .map(|value| value.as_f64().unwrap_or(f64::NAN))
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+/// A count of a carry forward, as `countOf` reads it: nothing where nothing was typed, the number
+/// typed where it is text, as a dialog's field sends it, and no number where it is anything else,
+/// so that it is refused as not whole. Only digits, with a sign and a fraction, are read as a
+/// number, so that "1e2" and "0x10" are not kept as counts nobody typed.
+#[must_use]
+pub fn count_of(body: &Value, field: &str) -> Option<f64> {
+    match body.get(field) {
+        None | Some(Value::Null) => None,
+        Some(Value::Number(number)) => Some(number.as_f64().unwrap_or(f64::NAN)),
+        Some(Value::String(typed)) => {
+            let typed = typed.trim();
+            (!typed.is_empty()).then(|| written_number(typed))
+        }
+        Some(_) => Some(f64::NAN),
+    }
 }
 
 /// What a caller sent under `field`, where it is a yes or a no, and not said where it is anything
@@ -214,14 +252,14 @@ pub fn maximum_hoops_of(body: &Value) -> Maybe<f64> {
         None => Maybe::Absent,
         Some(Value::Null) => Maybe::Null,
         Some(Value::Number(number)) => Maybe::Value(number.as_f64().unwrap_or(f64::NAN)),
-        Some(Value::String(text)) => Maybe::Value(hoops_written(text.trim())),
+        Some(Value::String(text)) => Maybe::Value(written_number(text.trim())),
         Some(_) => Maybe::Value(f64::NAN),
     }
 }
 
 // Text that is only digits, with a sign and a fraction where it has them, as the number it says,
 // and no number where it is anything else.
-fn hoops_written(text: &str) -> f64 {
+fn written_number(text: &str) -> f64 {
     let digits = text.strip_prefix('-').unwrap_or(text);
     let (whole, fraction) = digits.split_once('.').unwrap_or((digits, "0"));
     let all_digits =

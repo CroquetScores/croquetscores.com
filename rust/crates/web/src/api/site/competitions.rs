@@ -1,28 +1,98 @@
 //! A tournament's competitions, as its managers and scorers list them, each with its shape so that
-//! a change to it can start from what it is. Ported from `GET /tournaments/:id/competitions` of
-//! `src/web/api/site/index.ts`.
+//! a change to it can start from what it is; the names the website's competitions go by, for the
+//! dialog to suggest one from; a competition changed; its players, each with what they carry
+//! forward, and what one carries forward changed; its games; and a test's two teams, each with its
+//! players in use (competitions.feature). Ported from the routes of `src/web/api/site/index.ts`
+//! beneath `/tournaments/:id/competitions` and `/tournaments/:id/competition-names`.
+//!
+//! A competition and a player in it are named in the address by the part of their ids after the
+//! slash. Who may ask and change what is the tournament's to decide, as on the TypeScript site.
+//!
+//! The TypeScript site refuses a competition said to be Advantage where the website does not offer
+//! it, before it is changed. That comes with advantage.feature, which says it, with the same
+//! refusal for a test.
 
 use std::sync::Arc;
 
 use axum::Router;
 use axum::extract::{Path, Request, State};
 use axum::response::Response;
-use axum::routing::get;
+use axum::routing::{get, put};
 use croquetscores_application::mediator::Mediator;
+use croquetscores_application::operations::competitions::change_carry_forward::ChangeCarryForward;
+use croquetscores_application::operations::competitions::games_of_competition::{
+    GamesOfCompetition, ListedGame,
+};
+use croquetscores_application::operations::competitions::players_of_competition::{
+    ListedCompetitionPlayer, PlayersOfCompetition,
+};
+use croquetscores_application::operations::competitions::players_of_test::{
+    PlayersOfTest, TeamInTest,
+};
+use croquetscores_application::operations::tournaments::add_block::BlockRequest;
+use croquetscores_application::operations::tournaments::add_swiss::SwissRequest;
+use croquetscores_application::operations::tournaments::competition_names_of_website::CompetitionNamesOfWebsite;
 use croquetscores_application::operations::tournaments::competitions_of_tournament::{
     CompetitionsOfTournament, ListedCompetition, ListedKind,
 };
+use croquetscores_application::operations::tournaments::update_block::UpdateBlock;
+use croquetscores_application::operations::tournaments::update_knockout::UpdateKnockout;
+use croquetscores_application::operations::tournaments::update_swiss::UpdateSwiss;
+use croquetscores_domain::tournaments::competition::value_objects::carry_forward::{
+    CarryForwardCount, CarryForwardCounts,
+};
+use croquetscores_domain::validation::Field;
 
-use super::{listed_as, signed_in_or_refused};
+use super::{done, flag_as_seen, listed_as, said_by, signed_in_or_refused};
 use crate::api::v1::conditional::{object, or_null, text};
+use crate::assets::Assets;
 use crate::errors::{Failed, not_there};
+use crate::request_body::{count_of, number_of, numbers_of, optional_text_of, rules_of, text_of};
+use crate::requested_at::RequestedAt;
+use crate::site::website_of;
 
-/// The router given, with the list of a tournament's competitions on it.
-pub fn register_competitions(router: Router<Arc<Mediator>>) -> Router<Arc<Mediator>> {
-    router.route(
-        "/api/site/tournaments/{id}/competitions",
-        get(competitions).fallback(|| async { not_there() }),
-    )
+const COMPETITIONS: &str = "/api/site/tournaments/{id}/competitions";
+
+/// The router given, with the routes of a tournament's competitions on it, each flag of a
+/// competition's players answered with where its image is among `assets`.
+pub fn register_competitions(
+    router: Router<Arc<Mediator>>,
+    assets: Arc<Assets>,
+) -> Router<Arc<Mediator>> {
+    router
+        .route(
+            COMPETITIONS,
+            get(competitions).fallback(|| async { not_there() }),
+        )
+        .route(
+            "/api/site/tournaments/{id}/competition-names",
+            get(competition_names).fallback(|| async { not_there() }),
+        )
+        .route(
+            &format!("{COMPETITIONS}/{{competition}}"),
+            put(change_competition).fallback(|| async { not_there() }),
+        )
+        .route(
+            &format!("{COMPETITIONS}/{{competition}}/players"),
+            get(
+                move |mediator: State<Arc<Mediator>>,
+                      ids: Path<(String, String)>,
+                      request: Request| { players(mediator, ids, assets, request) },
+            )
+            .fallback(|| async { not_there() }),
+        )
+        .route(
+            &format!("{COMPETITIONS}/{{competition}}/players/{{player}}/carry-forward"),
+            put(change_carry_forward).fallback(|| async { not_there() }),
+        )
+        .route(
+            &format!("{COMPETITIONS}/{{competition}}/games"),
+            get(games).fallback(|| async { not_there() }),
+        )
+        .route(
+            &format!("{COMPETITIONS}/{{competition}}/teams"),
+            get(teams).fallback(|| async { not_there() }),
+        )
 }
 
 // A number as JavaScript writes it, which writes a whole number without a fraction.
@@ -146,6 +216,330 @@ async fn competitions(
     let listed: Vec<String> = competitions.iter().map(listed).collect();
     Ok(listed_as(&object(&[(
         "competitions",
+        format!("[{}]", listed.join(",")),
+    )])))
+}
+
+// What the website's competitions are called, for the dialog to suggest a name from, less those the
+// tournament has already. Matching what was typed to them is the dialog's, which has it as it is
+// typed.
+async fn competition_names(
+    State(mediator): State<Arc<Mediator>>,
+    Path(id): Path<String>,
+    request: Request,
+) -> Result<Response, Failed> {
+    if let Err(refused) = signed_in_or_refused(request.extensions()) {
+        return Ok(refused);
+    }
+    let names = mediator
+        .query(CompetitionNamesOfWebsite {
+            website: website_of(request.extensions()).host().to_owned(),
+            tournament: format!("tournament/{id}"),
+        })
+        .await?;
+    let names: Vec<String> = names.iter().map(|name| text(name)).collect();
+    Ok(listed_as(&object(&[(
+        "names",
+        format!("[{}]", names.join(",")),
+    )])))
+}
+
+// A competition changed, as the competition dialog sends it opened from Edit: its name and the
+// shape its kind has. The kind is said rather than looked up, so that the command is the one the
+// dialog meant, and a kind that is not the competition's is refused by the tournament as any other
+// mistaken update is. Anything but a knockout or a Swiss is taken for a block, as `index.ts` takes
+// it.
+async fn change_competition(
+    State(mediator): State<Arc<Mediator>>,
+    Path((id, competition)): Path<(String, String)>,
+    requested_at: RequestedAt,
+    request: Request,
+) -> Result<Response, Failed> {
+    let (said, reader) = match said_by(request).await? {
+        Ok(read) => read,
+        Err(refused) => return Ok(refused),
+    };
+    let (tournament, competition) = (
+        format!("tournament/{id}"),
+        format!("competition/{competition}"),
+    );
+    let name = text_of(&said, "name");
+    let at = requested_at.moment();
+    match text_of(&said, "kind").as_str() {
+        "knockout" => {
+            mediator
+                .send(UpdateKnockout::new(
+                    reader,
+                    tournament,
+                    competition,
+                    name,
+                    number_of(&said, "places"),
+                    numbers_of(&said, "rounds"),
+                    rules_of(&said),
+                    at,
+                ))
+                .await?;
+        }
+        "swiss" => {
+            mediator
+                .send(UpdateSwiss::new(
+                    reader,
+                    tournament,
+                    competition,
+                    SwissRequest {
+                        name,
+                        best_of: number_of(&said, "bestOf"),
+                        rules: rules_of(&said),
+                    },
+                    at,
+                ))
+                .await?;
+        }
+        _ => {
+            mediator
+                .send(UpdateBlock::new(
+                    reader,
+                    tournament,
+                    competition,
+                    BlockRequest {
+                        name,
+                        best_of: number_of(&said, "bestOf"),
+                        rounds: number_of(&said, "rounds"),
+                        rules: rules_of(&said),
+                        tie_break: optional_text_of(&said, "tieBreak"),
+                    },
+                    at,
+                ))
+                .await?;
+        }
+    }
+    Ok(done())
+}
+
+// What a player carries forward, each count where they carry one, in the order the counts are
+// named, as the TypeScript site leaves out a count that is undefined.
+fn carried(player: &ListedCompetitionPlayer) -> String {
+    let counts: Vec<(&str, String)> = CarryForwardCount::ALL
+        .into_iter()
+        .filter_map(|count| {
+            player
+                .carry_forward
+                .of(count)
+                .map(|carried| (count.name(), carried.to_string()))
+        })
+        .collect();
+    object(&counts)
+}
+
+// A competition's players, as its tournament's managers and scorers list them, in the
+// competition's order, each flag as the reader sees it. The fields are in the TypeScript site's
+// order, the flag last, as `index.ts` puts it back, and what is nothing is left out.
+async fn players(
+    State(mediator): State<Arc<Mediator>>,
+    Path((id, competition)): Path<(String, String)>,
+    assets: Arc<Assets>,
+    request: Request,
+) -> Result<Response, Failed> {
+    let reader = match signed_in_or_refused(request.extensions()) {
+        Ok(reader) => reader,
+        Err(refused) => return Ok(refused),
+    };
+    let players = mediator
+        .query(PlayersOfCompetition {
+            account: reader.value().to_owned(),
+            tournament: format!("tournament/{id}"),
+            competition: format!("competition/{competition}"),
+        })
+        .await?;
+    let listed: Vec<String> = players
+        .iter()
+        .map(|player| {
+            let mut fields = vec![
+                ("id", text(&player.id)),
+                ("tournamentPlayer", text(&player.tournament_player)),
+                ("name", text(&player.name)),
+            ];
+            for (name, value) in [
+                ("representing", &player.representing),
+                ("handicap", &player.handicap),
+            ] {
+                if let Some(value) = value {
+                    fields.push((name, text(value)));
+                }
+            }
+            fields.extend([
+                ("withdrawn", player.withdrawn.to_string()),
+                ("hasGamesInUse", player.has_games_in_use.to_string()),
+            ]);
+            if let Some(drawn) = &player.drawn_against {
+                fields.push(("drawnAgainst", text(drawn)));
+            }
+            fields.extend([
+                ("bye", player.bye.to_string()),
+                ("carryForward", carried(player)),
+                ("order", player.order.to_string()),
+            ]);
+            if let Some(flag) = player
+                .flag
+                .as_deref()
+                .and_then(|flag| flag_as_seen(request.extensions(), &assets, flag))
+            {
+                fields.push(("flag", flag));
+            }
+            object(&fields)
+        })
+        .collect();
+    Ok(listed_as(&object(&[(
+        "players",
+        format!("[{}]", listed.join(",")),
+    )])))
+}
+
+// What a competition's player carries forward, by the part of their id after
+// `competition-player/`: all six counts said again, each as it was typed.
+async fn change_carry_forward(
+    State(mediator): State<Arc<Mediator>>,
+    Path((id, competition, player)): Path<(String, String, String)>,
+    requested_at: RequestedAt,
+    request: Request,
+) -> Result<Response, Failed> {
+    let (said, reader) = match said_by(request).await? {
+        Ok(read) => read,
+        Err(refused) => return Ok(refused),
+    };
+    let count = |count: CarryForwardCount| count_of(&said, count.name());
+    mediator
+        .send(ChangeCarryForward::new(
+            reader,
+            format!("tournament/{id}"),
+            format!("competition/{competition}"),
+            format!("competition-player/{player}"),
+            CarryForwardCounts {
+                match_wins: count(CarryForwardCount::MatchWins),
+                match_losses: count(CarryForwardCount::MatchLosses),
+                game_wins: count(CarryForwardCount::GameWins),
+                game_losses: count(CarryForwardCount::GameLosses),
+                hoops_for: count(CarryForwardCount::HoopsFor),
+                hoops_against: count(CarryForwardCount::HoopsAgainst),
+            },
+            requested_at.moment(),
+        ))
+        .await?;
+    Ok(done())
+}
+
+// One game, its fields in the order the TypeScript site writes them, what is nothing left out.
+fn game(listed: &ListedGame) -> String {
+    let mut fields = vec![
+        ("id", text(&listed.id)),
+        ("winner", text(&listed.winner)),
+        ("winnerId", text(&listed.winner_id)),
+        ("winnerScore", text(&listed.winner_score)),
+        ("loser", text(&listed.loser)),
+        ("loserId", text(&listed.loser_id)),
+        ("loserScore", text(&listed.loser_score)),
+        ("archived", listed.archived.to_string()),
+        ("archivable", listed.archivable.to_string()),
+        ("withdrawn", listed.withdrawn.to_string()),
+        ("withdrawable", listed.withdrawable.to_string()),
+    ];
+    let teams = [
+        ("winnerTeam", &listed.winner_team),
+        ("loserTeam", &listed.loser_team),
+    ];
+    fields.extend(
+        teams
+            .into_iter()
+            .filter_map(|(name, team)| team.as_ref().map(|team| (name, text(team)))),
+    );
+    let counts = [
+        (
+            "winnerHoops",
+            listed.winner_hoops.map(|hoops| hoops.to_string()),
+        ),
+        ("winnerWon", listed.winner_won.map(|won| won.to_string())),
+        (
+            "winnerTarget",
+            listed.winner_target.map(|target| target.to_string()),
+        ),
+        (
+            "loserHoops",
+            listed.loser_hoops.map(|hoops| hoops.to_string()),
+        ),
+        (
+            "loserTarget",
+            listed.loser_target.map(|target| target.to_string()),
+        ),
+    ];
+    fields.extend(
+        counts
+            .into_iter()
+            .filter_map(|(name, value)| value.map(|value| (name, value))),
+    );
+    object(&fields)
+}
+
+// A competition's games, as its tournament's managers and scorers list them, archived ones among
+// them, in the order they were added.
+async fn games(
+    State(mediator): State<Arc<Mediator>>,
+    Path((id, competition)): Path<(String, String)>,
+    request: Request,
+) -> Result<Response, Failed> {
+    let reader = match signed_in_or_refused(request.extensions()) {
+        Ok(reader) => reader,
+        Err(refused) => return Ok(refused),
+    };
+    let games = mediator
+        .query(GamesOfCompetition {
+            account: reader.value().to_owned(),
+            tournament: format!("tournament/{id}"),
+            competition: format!("competition/{competition}"),
+        })
+        .await?;
+    let listed: Vec<String> = games.iter().map(game).collect();
+    Ok(listed_as(&object(&[(
+        "games",
+        format!("[{}]", listed.join(",")),
+    )])))
+}
+
+// One of a test's teams, with its players in use, each by id and name.
+fn team(listed: &TeamInTest) -> String {
+    let players: Vec<String> = listed
+        .players
+        .iter()
+        .map(|player| object(&[("id", text(&player.id)), ("name", text(&player.name))]))
+        .collect();
+    object(&[
+        ("id", text(&listed.id)),
+        ("name", text(&listed.name)),
+        ("shortName", text(&listed.short_name)),
+        ("players", format!("[{}]", players.join(","))),
+    ])
+}
+
+// A test's two teams and their players in use, the first first, as its managers and scorers choose
+// a game's players from them.
+async fn teams(
+    State(mediator): State<Arc<Mediator>>,
+    Path((id, competition)): Path<(String, String)>,
+    request: Request,
+) -> Result<Response, Failed> {
+    let reader = match signed_in_or_refused(request.extensions()) {
+        Ok(reader) => reader,
+        Err(refused) => return Ok(refused),
+    };
+    let teams = mediator
+        .query(PlayersOfTest {
+            account: reader.value().to_owned(),
+            tournament: format!("tournament/{id}"),
+            test: format!("competition/{competition}"),
+        })
+        .await?;
+    let listed: Vec<String> = teams.iter().map(team).collect();
+    Ok(listed_as(&object(&[(
+        "teams",
         format!("[{}]", listed.join(",")),
     )])))
 }
