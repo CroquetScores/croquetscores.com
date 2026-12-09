@@ -1,0 +1,23 @@
+//! Where the API tells of a thing, which is the `href` every answer of it gives, and where the
+//! public site shows it, which is its `uri`, as `hrefs.ts` says them for the TypeScript site. Held
+//! here so that a list and the thing it lists say the same of it.
+
+/// Where the public site shows a thing, as the path a link to it is made from: the address the
+/// application keeps, which has no slash before it, with one.
+#[must_use]
+pub fn uri_of(address: &str) -> String {
+    format!("/{address}")
+}
+
+/// An id is its kind, a slash, and the rest; an address of the API names a thing by the rest, so
+/// that the id is one segment of it. An id with no slash is named whole.
+#[must_use]
+pub fn bare(id: &str) -> &str {
+    id.split_once('/').map_or(id, |(_, rest)| rest)
+}
+
+/// Where the API tells of the tournament with the id `tournament`.
+#[must_use]
+pub fn tournament_href(tournament: &str) -> String {
+    format!("/api/v1/tournaments/{}", bare(tournament))
+}
