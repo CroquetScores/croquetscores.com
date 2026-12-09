@@ -17,11 +17,11 @@
 //! anything else of these addresses is answered as an address nothing is at, as Fastify answers it.
 //!
 //! A tournament's players and its teams are listed to its managers here too, as the website's
-//! pages that manage them list them, each flag as the reader sees it, and a team's players as well;
-//! tournamentPlayerActions.feature, teamActions.feature and teamPlayerActions.feature read them so
-//! to see one moved, archived or restored through `/api/v1`. Adding a player or a team and changing
-//! one come with the features that ask them; until then they are answered as an address nothing is
-//! at.
+//! pages that manage them list them, each flag as the reader sees it, and a team's players and a
+//! competition's as well; tournamentPlayerActions.feature, teamActions.feature,
+//! teamPlayerActions.feature and competitionPlayerActions.feature read them so to see one changed
+//! through `/api/v1`. Adding a player or a team, entering one and changing one come with the
+//! features that ask them; until then they are answered as an address nothing is at.
 
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -34,6 +34,7 @@ use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
 use croquetscores_application::mediator::Mediator;
 use croquetscores_application::operations::accounts::change_api_key_limits::ChangeApiKeyLimits;
+use croquetscores_application::operations::competitions::players_of_competition::PlayersOfCompetition;
 use croquetscores_application::operations::help::search_help::SearchHelp;
 use croquetscores_application::operations::tournaments::managers_of_tournament::{
     ManagersListed, ManagersOfTournament,
@@ -43,7 +44,9 @@ use croquetscores_application::operations::tournaments::players_of_tournament::P
 use croquetscores_application::operations::tournaments::scorers_of_tournament::ScorersOfTournament;
 use croquetscores_application::operations::tournaments::teams_of_tournament::TeamsOfTournament;
 use croquetscores_domain::accounts::account::AccountId;
+use croquetscores_domain::tournaments::competition::value_objects::carry_forward::CarryForwardCount;
 use croquetscores_domain::tournaments::value_objects::flags::Flags;
+use croquetscores_domain::validation::Field;
 use serde_json::{Value, json};
 
 use crate::api::v1::conditional::{object, text};
@@ -63,6 +66,7 @@ pub fn register_api_site(
     assets: Arc<Assets>,
 ) -> Router<Arc<Mediator>> {
     let of_players = Arc::clone(&assets);
+    let of_entrants = Arc::clone(&assets);
     router
         .route("/api/site/health", get(health))
         .route("/api/site/api-keys/limits", post(change_api_key_limits))
@@ -80,6 +84,17 @@ pub fn register_api_site(
             get(
                 move |mediator: State<Arc<Mediator>>, id: Path<String>, request: Request| {
                     players(mediator, id, of_players, request)
+                },
+            )
+            .fallback(|| async { not_there() }),
+        )
+        .route(
+            "/api/site/tournaments/{id}/competitions/{competition}/players",
+            get(
+                move |mediator: State<Arc<Mediator>>,
+                      ids: Path<(String, String)>,
+                      request: Request| {
+                    players_of_competition(mediator, ids, of_entrants, request)
                 },
             )
             .fallback(|| async { not_there() }),
@@ -204,6 +219,77 @@ async fn players(
                 ("archived", player.archived.to_string()),
                 ("hasPlayed", player.has_played.to_string()),
                 ("competitions", format!("[{}]", competitions.join(","))),
+            ]);
+            if let Some(flag) = player
+                .flag
+                .as_deref()
+                .and_then(|flag| flag_as_seen(request.extensions(), &assets, flag))
+            {
+                fields.push(("flag", flag));
+            }
+            object(&fields)
+        })
+        .collect();
+    Ok(listed_as(&object(&[(
+        "players",
+        format!("[{}]", listed.join(",")),
+    )])))
+}
+
+// A competition's players, as its tournament's managers and scorers list them, in the order the
+// TypeScript site writes them, which puts the flag last, and each of the rest that may be nothing
+// only where it is something, the counts carried forward among them.
+async fn players_of_competition(
+    State(mediator): State<Arc<Mediator>>,
+    Path((id, competition)): Path<(String, String)>,
+    assets: Arc<Assets>,
+    request: Request,
+) -> Result<Response, Failed> {
+    let reader = match signed_in_or_refused(request.extensions()) {
+        Ok(reader) => reader,
+        Err(refused) => return Ok(refused),
+    };
+    let players = mediator
+        .query(PlayersOfCompetition {
+            account: reader.value().to_owned(),
+            tournament: format!("tournament/{id}"),
+            competition: format!("competition/{competition}"),
+        })
+        .await?;
+    let listed: Vec<String> = players
+        .iter()
+        .map(|player| {
+            let mut fields = vec![
+                ("id", text(&player.id)),
+                ("tournamentPlayer", text(&player.tournament_player)),
+                ("name", text(&player.name)),
+            ];
+            for (name, value) in [
+                ("representing", &player.representing),
+                ("handicap", &player.handicap),
+            ] {
+                if let Some(value) = value {
+                    fields.push((name, text(value)));
+                }
+            }
+            fields.push(("withdrawn", player.withdrawn.to_string()));
+            fields.push(("hasGamesInUse", player.has_games_in_use.to_string()));
+            if let Some(against) = &player.drawn_against {
+                fields.push(("drawnAgainst", text(against)));
+            }
+            let carried: Vec<(&str, String)> = CarryForwardCount::ALL
+                .into_iter()
+                .filter_map(|count| {
+                    player
+                        .carry_forward
+                        .of(count)
+                        .map(|value| (count.name(), value.to_string()))
+                })
+                .collect();
+            fields.extend([
+                ("bye", player.bye.to_string()),
+                ("carryForward", object(&carried)),
+                ("order", player.order.to_string()),
             ]);
             if let Some(flag) = player
                 .flag

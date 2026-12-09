@@ -149,6 +149,13 @@ use croquetscores_application::operations::competitions::add_game::{
 };
 use croquetscores_application::operations::competitions::archive_game::ArchiveGameHandler;
 use croquetscores_application::operations::competitions::enter_player::EnterPlayerHandler;
+use croquetscores_application::operations::competitions::move_competition_player::{
+    MoveCompetitionPlayerHandler, MoveCompetitionPlayerValidator,
+};
+use croquetscores_application::operations::competitions::players_of_competition::PlayersOfCompetitionHandler;
+use croquetscores_application::operations::competitions::remove_player::RemovePlayerHandler;
+use croquetscores_application::operations::competitions::reverse_withdrawal::ReverseWithdrawalHandler;
+use croquetscores_application::operations::competitions::withdraw_player::WithdrawPlayerHandler;
 use croquetscores_application::operations::help::make_help_search_index::make_help_search_index;
 use croquetscores_application::operations::help::search_help::SearchHelpHandler;
 use croquetscores_application::operations::tournaments::add_block::{
@@ -1284,7 +1291,8 @@ pub async fn make_the_help_searchable(
 /// tournaments for an app, over the tournaments of each website; a tournament's scorers and
 /// managers made, taken off and listed, with the validators of the two that are made; and its
 /// players, its teams and their players moved, archived, restored and listed, with the validators
-/// of moving each. On every site, since the routes are on every site.
+/// of moving each; and its competitions' players moved, withdrawn, taken back, removed and listed,
+/// with the validator of moving one. On every site, since the routes are on every site.
 ///
 /// # Errors
 ///
@@ -1313,7 +1321,55 @@ pub fn give_the_api_its_operations(application: &mut Application) -> Result<(), 
         )))?;
     give_the_api_its_people(application)?;
     give_the_api_its_players(application)?;
-    give_the_api_its_teams(application)
+    give_the_api_its_teams(application)?;
+    give_the_api_its_entrants(application)
+}
+
+// The players of a tournament's competitions, moved, withdrawn, taken back and removed through
+// `/api/v1` and listed through `/api/site`, over the tournaments, the accounts and the
+// competitions of the event store.
+fn give_the_api_its_entrants(application: &mut Application) -> Result<(), Refused> {
+    let tournaments = tournaments_of(&application.event_store);
+    let accounts = accounts_of(&application.event_store);
+    let competitions = competitions_of(&application.event_store);
+    application
+        .mediator
+        .handle_command(MoveCompetitionPlayerHandler::new(
+            Arc::clone(&tournaments),
+            Arc::clone(&accounts),
+            Arc::clone(&competitions),
+        ))?;
+    application
+        .validation
+        .register_command(MoveCompetitionPlayerValidator)?;
+    application
+        .mediator
+        .handle_command(WithdrawPlayerHandler::new(
+            Arc::clone(&tournaments),
+            Arc::clone(&accounts),
+            Arc::clone(&competitions),
+        ))?;
+    application
+        .mediator
+        .handle_command(ReverseWithdrawalHandler::new(
+            Arc::clone(&tournaments),
+            Arc::clone(&accounts),
+            Arc::clone(&competitions),
+        ))?;
+    application
+        .mediator
+        .handle_command(RemovePlayerHandler::new(
+            Arc::clone(&tournaments),
+            Arc::clone(&accounts),
+            Arc::clone(&competitions),
+        ))?;
+    application
+        .mediator
+        .handle_query(PlayersOfCompetitionHandler::new(
+            tournaments,
+            accounts,
+            competitions,
+        ))
 }
 
 // A tournament's players, moved, archived and restored through `/api/v1` and listed through

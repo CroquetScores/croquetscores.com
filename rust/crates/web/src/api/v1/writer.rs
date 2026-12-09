@@ -14,8 +14,8 @@
 //!
 //! What every such route does before it sends its own command, and how it answers once it has, is
 //! here too ([`asked_to_change`], [`changed`]), so that the routes that change a tournament's
-//! people, its players, its teams and their players all go through the same steps in the same
-//! order.
+//! people, its players, its teams and their players, and its competitions' players all go through
+//! the same steps in the same order.
 
 use axum::extract::rejection::PathRejection;
 use axum::extract::{Path, Request};

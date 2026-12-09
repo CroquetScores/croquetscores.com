@@ -64,3 +64,4 @@ specs/web/api/v1/errors/errors.feature
 specs/web/api/v1/team-actions/teamActions.feature
 specs/web/api/v1/team-player-actions/teamPlayerActions.feature
 specs/web/api/v1/tournament-player-actions/tournamentPlayerActions.feature
+specs/web/api/v1/competition-player-actions/competitionPlayerActions.feature
