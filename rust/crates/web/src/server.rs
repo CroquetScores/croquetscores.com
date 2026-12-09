@@ -176,6 +176,9 @@ use croquetscores_infrastructure::event_store_with_refusable_reads::EventStoreWi
 use croquetscores_infrastructure::file_database_access::{
     FileDatabaseAccess, FileDatabaseAccessOptions,
 };
+use croquetscores_infrastructure::google_open_id_connect::{
+    Asking as GoogleAsking, GoogleOpenIdConnect, Returned as GoogleReturned,
+};
 use croquetscores_infrastructure::have_i_been_pwned_passwords::{
     self, HaveIBeenPwnedPasswords, PWNED_PASSWORDS_RANGE,
 };
@@ -210,6 +213,7 @@ use croquetscores_infrastructure::unit_of_work::UnitOfWork;
 use sha2::{Digest, Sha256};
 use sqlx::PgPool;
 
+use crate::auth::google::{Asking, GoogleIdentity, GoogleRoutes, GoogleSignIn, Returned};
 use crate::cross_site::refuse_cross_site;
 use crate::database_outage::{DatabaseOutage, TellingTheAdministrator};
 use crate::error_report::{EmailedErrorReport, TellingOfFailures};
@@ -557,8 +561,9 @@ fn handled_requests(
 }
 
 /// Gives the pages of accounts what they send, as `server.ts` puts an account's operations
-/// together: signing in, and the profile the reader of a session is asked about, registering and
-/// confirming, asking for a way back in and setting a new password, with their validators, asking
+/// together: signing in, with a password and with Google, and the profile the reader of a session
+/// is asked about, registering and confirming, asking for a way back in and setting a new
+/// password, with their validators, asking
 /// for a link to set a password on an account with none, changing one, changing the name, and
 /// asking to move to another address, each with its validator, moving there and what a link to
 /// move is worth, asking to forget the account, forgetting it and what a link to forget is worth,
@@ -582,7 +587,7 @@ fn handled_requests(
 ///
 /// # Errors
 ///
-/// When any of the fourteen commands or the five queries already has a handler, or any of the seven
+/// When any of the fifteen commands or the five queries already has a handler, or any of the seven
 /// commands with a validator already has one, or the mediator has been shared and takes no more.
 pub fn give_the_accounts_their_operations(
     application: &mut Application,
@@ -736,6 +741,21 @@ pub fn give_the_accounts_their_operations(
         Arc::clone(&by_address) as _,
         Arc::clone(&passwords) as _,
     ))?;
+    // The way in by Google sends it, on a site given Google's credentials, and so does the test
+    // control, which makes an account with no password by it, as the TypeScript control does.
+    application
+        .mediator
+        .handle_command(SignInWithGoogleHandler::new(SigningInWithGoogleWith {
+            accounts: Arc::clone(&accounts),
+            by_address: Arc::clone(&by_address) as _,
+            by_google: Arc::new(AccountsByGoogleAccount::new(
+                Arc::clone(unit_of_work),
+                &config.account_email_address_hash_key,
+            )),
+            addresses: Arc::new(KeyedEmailAddressHasher::new(
+                &config.account_email_address_hash_key,
+            )),
+        }))?;
     application
         .mediator
         .handle_command(RegisterAccountHandler::new(RegisteringWith {
@@ -809,13 +829,74 @@ pub fn signing_in(application: &Application) -> SigningIn {
     }
 }
 
+// Google's sign-in as the way in by Google wants it, over the OpenID Connect client the
+// infrastructure offers, as `googleAsASignIn` is in `server.ts`. Its refusals are passed on as
+// they are, Google being unreachable among them, which is the one the way in tells a reader of.
+struct GoogleAsASignIn(GoogleOpenIdConnect);
+
+#[async_trait]
+impl GoogleSignIn for GoogleAsASignIn {
+    fn where_to_send(&self, asking: Asking<'_>) -> Result<String, Failure> {
+        self.0.where_to_send(GoogleAsking {
+            redirect_uri: asking.redirect_uri,
+            state: asking.state,
+            nonce: asking.nonce,
+            code_challenge: asking.code_challenge,
+        })
+    }
+
+    async fn who_came_back(&self, returned: Returned<'_>) -> Result<GoogleIdentity, Failure> {
+        let claims = self
+            .0
+            .who_came_back(GoogleReturned {
+                code: returned.code,
+                code_verifier: returned.code_verifier,
+                redirect_uri: returned.redirect_uri,
+                nonce: returned.nonce,
+            })
+            .await?;
+        Ok(GoogleIdentity {
+            subject: claims.subject,
+            email_address: claims.email_address,
+            email_address_verified: claims.email_address_verified,
+            name: claims.name,
+        })
+    }
+}
+
+/// The way in by Google, as `server.ts` puts it together, where the site has been given Google's
+/// credentials, and nothing where it has not: without them there is nothing to send a reader to
+/// Google with. Google is asked where the settings say it answers, which is its own unless the
+/// site has the test control and the specs stand another in its place. A reader signed in by it is
+/// given a session where the sign in page gives one (`signing_in`), and the cookie they are sent
+/// to Google with is signed with the site's secret for its cookies.
+///
+/// # Errors
+///
+/// The client for Google's sign-in failing to be made.
+pub fn google_routes(
+    application: &Application,
+    signing_in: &SigningIn,
+) -> Result<Option<Arc<GoogleRoutes>>, Failure> {
+    let config = &application.config;
+    let Some(credentials) = config.google.clone() else {
+        return Ok(None);
+    };
+    let google = GoogleOpenIdConnect::new(credentials, config.google_endpoints.clone())?;
+    Ok(Some(Arc::new(GoogleRoutes {
+        google: Arc::new(GoogleAsASignIn(google)),
+        sessions: Arc::clone(&signing_in.sessions),
+        transactions: Arc::clone(&signing_in.transactions),
+        cookie_secret: config.session_cookie_secret.clone(),
+    })))
+}
+
 /// Gives the test control of a site given a token what it makes accounts with, as `server.ts` puts
 /// an account's operations together, over the application's event store, with the email queue,
 /// which seals with the accounts' keys and would write with `writer` and send with `sender`.
 /// Registering, confirming, asking for a way back in, asking to forget and forgetting are the
 /// pages', and are on every site ([`give_the_accounts_their_operations`]), so they are given
-/// first. Signing in with Google is given here, since it is the one way an account with no
-/// password is made.
+/// first, and so is signing in with Google, the one way an account with no password is made.
 /// The control makes an account, asks one to forget itself, forgets one, and asks for a way back
 /// in to one, by sending those, registering and confirming, as the site's own pages send them,
 /// and finds the link the registering queued, what else is queued, whether an address has an
@@ -864,22 +945,6 @@ pub fn give_the_control_accounts(
     ));
     let written = Arc::new(PostgresEmailsWritten::new(Arc::clone(unit_of_work)));
     let (passwords, old_site) = passwords_of(config);
-
-    // The one way the site makes an account with no password, which the control makes one by as
-    // the TypeScript control does. Here until the way in by Google comes with its page.
-    application
-        .mediator
-        .handle_command(SignInWithGoogleHandler::new(SigningInWithGoogleWith {
-            accounts: Arc::clone(&accounts),
-            by_address: Arc::clone(&by_address) as _,
-            by_google: Arc::new(AccountsByGoogleAccount::new(
-                Arc::clone(unit_of_work),
-                &config.account_email_address_hash_key,
-            )),
-            addresses: Arc::new(KeyedEmailAddressHasher::new(
-                &config.account_email_address_hash_key,
-            )),
-        }))?;
 
     control.find_accounts_with(Arc::new(KeptAccounts {
         unit_of_work: Arc::clone(unit_of_work),

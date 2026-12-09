@@ -113,6 +113,7 @@ pub fn not_there() -> Response {
 pub struct WithStatus {
     status: StatusCode,
     code: Option<&'static str>,
+    reason: Option<&'static str>,
     message: String,
     logged_as_information: bool,
 }
@@ -124,6 +125,7 @@ impl WithStatus {
         Self {
             status,
             code: None,
+            reason: None,
             message: message.into(),
             logged_as_information: false,
         }
@@ -133,6 +135,15 @@ impl WithStatus {
     #[must_use]
     pub fn coded(mut self, code: &'static str) -> Self {
         self.code = Some(code);
+        self
+    }
+
+    /// The same, with why it failed, by code, for the log alone: what the caller is sent says
+    /// nothing of it. For a failure the caller is told the same about whatever its reason, as a
+    /// way back from Google is, where whoever reads the log needs to tell the reasons apart.
+    #[must_use]
+    pub fn because(mut self, reason: &'static str) -> Self {
+        self.reason = Some(reason);
         self
     }
 
@@ -185,19 +196,42 @@ pub trait Logger: Send + Sync + 'static {
 /// The server's logger, which is `tracing`, and which writes each line as the TypeScript site's
 /// writes one (`log_lines.rs`). The details are carried whole under `details`, since a field of
 /// a line is named when it is written, and what a failure carries is known only when it fails.
+///
+/// The failure's code and the reason it was refused for, where it has them, are written as fields
+/// of the line's own as well, under `err`, as the TypeScript site's logger writes an error's own
+/// properties, so that a line can be found by them (google.feature) without the details being read.
 #[derive(Debug, Clone, Copy, Default)]
 pub struct ServerLogger;
 
 impl Logger for ServerLogger {
     fn write(&self, severity: Severity, message: &str, details: Value) {
+        let named = |name: &str| {
+            details
+                .get("err")
+                .and_then(|err| err.get(name))
+                .and_then(Value::as_str)
+                .map(str::to_owned)
+        };
+        let (code, reason) = (named("code"), named("reason"));
+        let (code, reason) = (code.as_deref(), reason.as_deref());
         let details = details.to_string();
         match severity {
-            Severity::Trace => tracing::trace!(details = %details, "{message}"),
-            Severity::Debug => tracing::debug!(details = %details, "{message}"),
-            Severity::Info => tracing::info!(details = %details, "{message}"),
-            Severity::Warn => tracing::warn!(details = %details, "{message}"),
+            Severity::Trace => {
+                tracing::trace!(details = %details, err.code = code, err.reason = reason, "{message}");
+            }
+            Severity::Debug => {
+                tracing::debug!(details = %details, err.code = code, err.reason = reason, "{message}");
+            }
+            Severity::Info => {
+                tracing::info!(details = %details, err.code = code, err.reason = reason, "{message}");
+            }
+            Severity::Warn => {
+                tracing::warn!(details = %details, err.code = code, err.reason = reason, "{message}");
+            }
             // `tracing` has nothing above Error.
-            Severity::Error | Severity::Fatal => tracing::error!(details = %details, "{message}"),
+            Severity::Error | Severity::Fatal => {
+                tracing::error!(details = %details, err.code = code, err.reason = reason, "{message}");
+            }
         }
     }
 }
@@ -603,11 +637,14 @@ impl Mapping {
                 } else {
                     Severity::Warn
                 };
-                log.write(
-                    severity,
-                    "Request failed",
-                    details([("err", written(failure))]),
-                );
+                let mut err = written(failure);
+                if let Some(code) = chosen.code {
+                    err["code"] = Value::from(code);
+                }
+                if let Some(reason) = chosen.reason {
+                    err["reason"] = Value::from(reason);
+                }
+                log.write(severity, "Request failed", details([("err", err)]));
             }
             if asked.wants_json() {
                 let code = chosen.code.unwrap_or("Error");

@@ -52,7 +52,7 @@ impl GoogleEndpoints {
 }
 
 /// What Google knows the site by.
-#[derive(Clone)]
+#[derive(Clone, PartialEq, Eq)]
 pub struct GoogleCredentials {
     /// The site's name to Google, which is no secret: it is in where every reader is sent.
     pub client_id: String,

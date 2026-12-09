@@ -588,6 +588,8 @@ dependencies = [
  "cucumber",
  "futures",
  "futures-util",
+ "getrandom 0.4.3",
+ "hmac",
  "jiff",
  "playwright-rs",
  "pulldown-cmark",
