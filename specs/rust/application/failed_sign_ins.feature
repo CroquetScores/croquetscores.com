@@ -1,3 +1,4 @@
+@postgres
 Feature: Counting the attempts at signing in that failed
 
   The sign in page takes an email address and a password, and nothing but a
@@ -19,10 +20,10 @@ Feature: Counting the attempts at signing in that failed
   scenarios. How long an attempt is kept once it no longer counts is not here:
   it is each implementation's to say.
 
-  The Rust port has no implementation of its own yet, so these scenarios run
-  against a stand-in the step definitions keep in memory. What stands behind
-  "a record of failed sign ins" is the step definitions' to decide, and the
-  port's own implementation would be put behind the same words.
+  These scenarios run against Postgres, because that is where the one
+  implementation keeps them. What stands behind "a record of failed sign ins"
+  is the step definitions' to decide, and another implementation would be put
+  behind the same words.
 
   Background:
     Given a record of failed sign ins

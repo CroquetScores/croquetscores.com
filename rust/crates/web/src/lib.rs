@@ -38,6 +38,7 @@ pub mod requested_at;
 pub mod search_engines;
 pub mod security_headers;
 pub mod server;
+pub mod session;
 pub mod site;
 pub mod sitemap;
 pub mod test_control;

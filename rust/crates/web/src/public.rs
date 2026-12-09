@@ -45,6 +45,8 @@ pub struct PublicPages {
     pub help: HelpLibrary,
     /// What judges whoever is registering, and holds the key Google's script is asked for with.
     pub reader_check: Arc<dyn ReaderCheck>,
+    /// What signing in keeps besides the account, and counts by.
+    pub signing_in: sign_in::SigningIn,
 }
 
 /// The router given, with every page of the public site the Rust site has so far on it, each

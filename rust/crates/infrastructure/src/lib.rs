@@ -46,6 +46,7 @@ pub mod postgres_container_cli;
 pub mod postgres_email_queue;
 pub mod postgres_emails_written;
 pub mod postgres_event_store;
+pub mod postgres_failed_sign_ins;
 pub mod postgres_handled_requests;
 pub mod postgres_help_search_index;
 pub mod postgres_password_reset_askings;
