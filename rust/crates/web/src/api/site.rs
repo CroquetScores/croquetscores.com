@@ -4,18 +4,29 @@
 //!
 //! The first is the one errors.feature sends a body it cannot read to, changing a key's limits.
 //! It is brought whole, with the operation it sends, rather than as an address that only reads a
-//! body, so that nothing here answers otherwise than the TypeScript site would. No reader can be
-//! signed in to the Rust site yet, since it has no sessions, so for now every body it can read is
-//! refused as nobody's; its own feature, apiKeys.feature, comes with signing in.
+//! body, so that nothing here answers otherwise than the TypeScript site would. Its own feature,
+//! apiKeys.feature, comes with the pages that make keys.
 //!
 //! The second is the health check, which unknownHost.feature asks from an address that is no
 //! website's. The third is the question put to the help, which the panel at the top of the help
 //! asks as it is typed (helpSearch.feature).
+//!
+//! A tournament's scorers and its managers are listed to its managers here, as the website's page
+//! that manages them lists them; tournamentPeople.feature reads them so to see a change made through
+//! `/api/v1`. Only the lists are here: making and taking one off is at `/api/v1` alone, and asking
+//! anything else of these addresses is answered as an address nothing is at, as Fastify answers it.
+//!
+//! A tournament's teams are listed to its managers here too, as the website's page that manages
+//! them lists them, each flag as the reader sees it; teamActions.feature reads them so to see a
+//! team moved, archived or restored through `/api/v1`, and a team's players are listed so for
+//! teamPlayerActions.feature. Adding a team or a player and changing one come with the features
+//! that ask them; until then they are answered as an address nothing is at.
 
+use std::collections::HashMap;
 use std::sync::Arc;
 
 use axum::Router;
-use axum::extract::{Request, State};
+use axum::extract::{Path, Request, State};
 use axum::http::header::{CACHE_CONTROL, CONTENT_TYPE};
 use axum::http::{Extensions, StatusCode};
 use axum::response::{IntoResponse, Response};
@@ -23,10 +34,19 @@ use axum::routing::{get, post};
 use croquetscores_application::mediator::Mediator;
 use croquetscores_application::operations::accounts::change_api_key_limits::ChangeApiKeyLimits;
 use croquetscores_application::operations::help::search_help::SearchHelp;
+use croquetscores_application::operations::tournaments::managers_of_tournament::{
+    ManagersListed, ManagersOfTournament,
+};
+use croquetscores_application::operations::tournaments::players_of_team::PlayersOfTeam;
+use croquetscores_application::operations::tournaments::scorers_of_tournament::ScorersOfTournament;
+use croquetscores_application::operations::tournaments::teams_of_tournament::TeamsOfTournament;
 use croquetscores_domain::accounts::account::AccountId;
+use croquetscores_domain::tournaments::value_objects::flags::Flags;
 use serde_json::{Value, json};
 
-use crate::errors::Failed;
+use crate::api::v1::conditional::{object, text};
+use crate::assets::Assets;
+use crate::errors::{Failed, not_there};
 use crate::help_search::{HELP_SEARCH_API_PATH, answer_help_question};
 use crate::language::speaking_of;
 use crate::public::help::help_address_of;
@@ -35,12 +55,212 @@ use crate::request_body::{number_of, said_in, text_of};
 use crate::requested_at::RequestedAt;
 
 /// The router given, with the routes of `/api/site` on it, each sending what it is asked to the
-/// mediator the router holds.
-pub fn register_api_site(router: Router<Arc<Mediator>>) -> Router<Arc<Mediator>> {
+/// mediator the router holds, and each flag it lists drawn from `assets`.
+pub fn register_api_site(
+    router: Router<Arc<Mediator>>,
+    assets: Arc<Assets>,
+) -> Router<Arc<Mediator>> {
     router
         .route("/api/site/health", get(health))
         .route("/api/site/api-keys/limits", post(change_api_key_limits))
         .route(HELP_SEARCH_API_PATH, post(search_help))
+        .route(
+            "/api/site/tournaments/{id}/scorers",
+            get(scorers).fallback(|| async { not_there() }),
+        )
+        .route(
+            "/api/site/tournaments/{id}/managers",
+            get(managers).fallback(|| async { not_there() }),
+        )
+        .route(
+            "/api/site/tournaments/{id}/teams",
+            get(
+                move |mediator: State<Arc<Mediator>>, id: Path<String>, request: Request| {
+                    teams(mediator, id, assets, request)
+                },
+            )
+            .fallback(|| async { not_there() }),
+        )
+        .route(
+            "/api/site/tournaments/{id}/teams/{team}/players",
+            get(players_of_team).fallback(|| async { not_there() }),
+        )
+}
+
+// A tournament's scorers, as its manager lists them, in the order the TypeScript site writes them.
+async fn scorers(
+    State(mediator): State<Arc<Mediator>>,
+    Path(id): Path<String>,
+    request: Request,
+) -> Result<Response, Failed> {
+    let reader = match signed_in_or_refused(request.extensions()) {
+        Ok(reader) => reader,
+        Err(refused) => return Ok(refused),
+    };
+    let scorers = mediator
+        .query(ScorersOfTournament {
+            account: reader.value().to_owned(),
+            tournament: format!("tournament/{id}"),
+        })
+        .await?;
+    let listed: Vec<String> = scorers
+        .iter()
+        .map(|scorer| object(&[("id", text(&scorer.id)), ("name", text(&scorer.name))]))
+        .collect();
+    Ok(listed_as(&object(&[(
+        "scorers",
+        format!("[{}]", listed.join(",")),
+    )])))
+}
+
+// A tournament's managers, as its manager lists them, and whether the reader may change them, in the
+// order the TypeScript site writes them. An email address is written only where the application
+// answers one.
+async fn managers(
+    State(mediator): State<Arc<Mediator>>,
+    Path(id): Path<String>,
+    request: Request,
+) -> Result<Response, Failed> {
+    let reader = match signed_in_or_refused(request.extensions()) {
+        Ok(reader) => reader,
+        Err(refused) => return Ok(refused),
+    };
+    let ManagersListed {
+        managers,
+        may_change,
+    } = mediator
+        .query(ManagersOfTournament {
+            account: reader.value().to_owned(),
+            tournament: format!("tournament/{id}"),
+        })
+        .await?;
+    let listed: Vec<String> = managers
+        .iter()
+        .map(|manager| {
+            let mut fields = vec![
+                ("id", text(&manager.id)),
+                ("name", text(&manager.name)),
+                ("isReader", manager.is_reader.to_string()),
+            ];
+            if let Some(address) = &manager.email_address {
+                fields.push(("emailAddress", text(address)));
+            }
+            object(&fields)
+        })
+        .collect();
+    Ok(listed_as(&object(&[
+        ("managers", format!("[{}]", listed.join(","))),
+        ("mayChange", may_change.to_string()),
+    ])))
+}
+
+// A tournament's teams, as its manager lists them, in the order the TypeScript site writes them,
+// which puts the flag last, and only where the team flies one.
+async fn teams(
+    State(mediator): State<Arc<Mediator>>,
+    Path(id): Path<String>,
+    assets: Arc<Assets>,
+    request: Request,
+) -> Result<Response, Failed> {
+    let reader = match signed_in_or_refused(request.extensions()) {
+        Ok(reader) => reader,
+        Err(refused) => return Ok(refused),
+    };
+    let teams = mediator
+        .query(TeamsOfTournament {
+            account: reader.value().to_owned(),
+            tournament: format!("tournament/{id}"),
+        })
+        .await?;
+    let listed: Vec<String> = teams
+        .iter()
+        .map(|team| {
+            let mut fields = vec![
+                ("id", text(&team.id)),
+                ("name", text(&team.name)),
+                ("shortName", text(&team.short_name)),
+                ("slug", text(&team.slug)),
+                ("archived", team.archived.to_string()),
+                ("inATest", team.in_a_test.to_string()),
+            ];
+            if let Some(flag) = team
+                .flag
+                .as_deref()
+                .and_then(|flag| flag_as_seen(request.extensions(), &assets, flag))
+            {
+                fields.push(("flag", flag));
+            }
+            object(&fields)
+        })
+        .collect();
+    Ok(listed_as(&object(&[(
+        "teams",
+        format!("[{}]", listed.join(",")),
+    )])))
+}
+
+// A team's players, as its manager lists them, in the order the TypeScript site writes them, a
+// world ranking name only where the player has one.
+async fn players_of_team(
+    State(mediator): State<Arc<Mediator>>,
+    Path((id, team)): Path<(String, String)>,
+    request: Request,
+) -> Result<Response, Failed> {
+    let reader = match signed_in_or_refused(request.extensions()) {
+        Ok(reader) => reader,
+        Err(refused) => return Ok(refused),
+    };
+    let players = mediator
+        .query(PlayersOfTeam {
+            account: reader.value().to_owned(),
+            tournament: format!("tournament/{id}"),
+            team: format!("team/{team}"),
+        })
+        .await?;
+    let listed: Vec<String> = players
+        .iter()
+        .map(|player| {
+            let mut fields = vec![("id", text(&player.id)), ("name", text(&player.name))];
+            if let Some(name) = &player.world_ranking_name {
+                fields.push(("worldRankingName", text(name)));
+            }
+            fields.push(("archived", player.archived.to_string()));
+            fields.push(("hasPlayed", player.has_played.to_string()));
+            object(&fields)
+        })
+        .collect();
+    Ok(listed_as(&object(&[(
+        "players",
+        format!("[{}]", listed.join(",")),
+    )])))
+}
+
+// A flag, as a reader sees it: its picture, and the name of the place it is the flag of, in the
+// reader's language. Nothing where there is no such flag, which leaves it out of what is listed, as
+// the TypeScript site leaves it out.
+fn flag_as_seen(extensions: &Extensions, assets: &Assets, code: &str) -> Option<String> {
+    let flag = Flags::there_are().find(code)?;
+    let name = speaking_of(extensions).say(&format!("country.{}", flag.name()), &HashMap::new());
+    Some(object(&[
+        ("code", text(flag.name())),
+        ("name", text(&name)),
+        (
+            "image",
+            text(&assets.url(&format!("images/{}", flag.relative_path()))),
+        ),
+    ]))
+}
+
+// A list, kept by nobody, since it is the reader's and changes as they change it.
+fn listed_as(said: &str) -> Response {
+    (
+        [
+            (CACHE_CONTROL, "no-store"),
+            (CONTENT_TYPE, "application/json; charset=utf-8"),
+        ],
+        said.to_owned(),
+    )
+        .into_response()
 }
 
 // A question put to the help, answered with the pages most likely to answer it

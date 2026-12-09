@@ -22,14 +22,11 @@
 //! the help, read from `dist/help`, which helpPages.feature asks for, with
 //! those that have addresses of their own, which privacy.feature, termsOfUse.feature and
 //! dataDeletionPolicy.feature ask for, the test locale, offered only beside the test control, the
-//! sitemap, which sitemap.feature asks for, and the test control, which the specs set the site up
-//! through before every scenario, with the accounts and the tournaments it makes for them, which
-//! the sitemap's scenarios are set up with.
-//! unknownHost.feature asks for the home page too, and reads only the shell it is drawn in, the
-//! banner of a try website and the site's name, which the page saying nothing is there is drawn
-//! in as well. searchEngines.feature asks for it and reads only the headers, which the page
-//! saying nothing is there carries as a page would: what search engines are told, and that it
-//! varies by the reader's cookies. The home page itself is not served yet. The rest of what
+//! sitemap, which sitemap.feature asks for, the home page, with its recent results, its upcoming
+//! tournaments and the years there are tournaments in, which home.feature asks for, and the test
+//! control, which the specs set the site up through before every scenario, with the accounts and
+//! the tournaments it makes for them, their players, blocks and games among them, which the
+//! sitemap's and the home page's scenarios are set up with. The rest of what
 //! `server.ts` serves comes with the feature that asks it, as the issue that converts them in
 //! order says (#1178), and is not stood in for here: the other pages and their routes, the admin
 //! built into `dist/admin` (staticFiles.feature), the help's pictures, its search and the alerts
@@ -57,10 +54,12 @@ use croquetscores_infrastructure::build_version::read_built_version;
 use croquetscores_infrastructure::config::load_config;
 use croquetscores_infrastructure::file_email_sender::FileEmailSender;
 use croquetscores_infrastructure::log_lines::LogLines;
+use croquetscores_web::api::moved_from_v0::register_moved_from_v0;
 use croquetscores_web::api::site::register_api_site;
 use croquetscores_web::api::v1::rate_limit::{Allowances, REQUESTS_A_DAY_WITH_NO_KEY_USUALLY};
 use croquetscores_web::api::v1::register_api_v1;
 use croquetscores_web::assets::{ASSET_REQUESTS_A_MINUTE, read_assets, register_assets};
+use croquetscores_web::auth::google::register_google_routes;
 use croquetscores_web::email_writer::{SendingEmails, WebEmailWriter};
 use croquetscores_web::errors::{ErrorMapping, ServerLogger};
 use croquetscores_web::help_library::HelpLibrary;
@@ -81,9 +80,10 @@ use croquetscores_web::languages::welsh::WELSH;
 use croquetscores_web::public::{PublicPages, register_public_pages};
 use croquetscores_web::server::{
     Serving, build_application, give_the_accounts_their_operations, give_the_api_its_operations,
-    give_the_control_accounts, give_the_control_tournaments, give_the_help_its_search,
-    give_the_sitemap_its_operations, make_the_help_searchable, report_failures, repository_root,
-    router, signed_links, signing_in, tell_of_outages,
+    give_the_api_keys_their_operations, give_the_control_accounts, give_the_control_tournaments,
+    give_the_help_its_search, give_the_home_page_its_operations, give_the_sitemap_its_operations,
+    google_routes, make_the_help_searchable, report_failures, repository_root, router,
+    signed_links, signing_in, tell_of_outages,
 };
 use croquetscores_web::session::ReaderFromSessions;
 use croquetscores_web::sitemap::register_sitemap;
@@ -117,7 +117,9 @@ async fn main() -> ExitCode {
     };
     if let Err(refused) = give_the_api_its_operations(&mut application)
         .and_then(|()| give_the_sitemap_its_operations(&mut application))
+        .and_then(|()| give_the_home_page_its_operations(&mut application))
         .and_then(|()| give_the_help_its_search(&mut application))
+        .and_then(|()| give_the_api_keys_their_operations(&mut application))
     {
         eprintln!("The site could not be put together: {refused}");
         return ExitCode::FAILURE;
@@ -219,7 +221,17 @@ async fn main() -> ExitCode {
         reader_check: Arc::clone(&application.reader_check),
         links: signed_links(config),
         signing_in: signing_in(&application),
+        google_offered: config.google.is_some(),
     });
+    // The way in by Google, where the site has been given Google's credentials, which the register
+    // page and the sign in page then offer.
+    let google = match google_routes(&application, &public_pages.signing_in) {
+        Ok(google) => google,
+        Err(failure) => {
+            eprintln!("The site could not be put together: {failure}");
+            return ExitCode::FAILURE;
+        }
+    };
     // The help made searchable before the site answers anybody, as `server.ts` makes it, from the
     // pages of the scenarios' own where a site that has the test control is told where they are,
     // and otherwise from the help as the build wrote it. A failure is told and goes no further:
@@ -251,15 +263,20 @@ async fn main() -> ExitCode {
     // The site's files are routes like any other, so that the layers the composition root lays
     // over the routes, the security headers among them, are laid over the files too. The questions
     // to the help are counted over the help and the API, which are where they are asked.
+    let pages = register_public_pages(
+        register_api_site(
+            register_api_v1(register_moved_from_v0(Router::new()), allowances),
+            Arc::clone(&assets),
+        ),
+        &public_pages,
+    );
+    let pages = match google {
+        Some(google) => register_google_routes(pages, google),
+        None => pages,
+    };
     let routes = register_assets(
         limit_questions(
-            register_sitemap(
-                register_public_pages(
-                    register_api_site(register_api_v1(Router::new(), allowances)),
-                    &public_pages,
-                ),
-                config.search_engines_welcome,
-            ),
+            register_sitemap(pages, config.search_engines_welcome),
             &config.trusted_proxies,
             QUESTIONS_A_MINUTE,
         ),

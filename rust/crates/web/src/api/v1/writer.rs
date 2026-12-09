@@ -1,0 +1,166 @@
+//! Who a request that changes something is for (writer.feature), as `writer.ts` finds it for the
+//! TypeScript site. Every route of the API that changes something goes by this, so that the
+//! website's own pages and other people's software call the same routes, and neither has a set of
+//! its own to keep as the other's changes.
+//!
+//! A request that sends a key is judged by the key alone, even where a session came with it. A
+//! caller that sent one meant to be known by it, and a key that does not work mended by whoever
+//! happened to be signed in would let a leaked or revoked key go on being tried with no one the
+//! wiser.
+//!
+//! A browser on another website is refused whichever it sends, since a request that changes
+//! something is refused when it came from somewhere else (cross_site.rs). An app that is not a
+//! browser page is not.
+//!
+//! What every such route does before it sends its own command, and how it answers once it has, is
+//! here too ([`asked_to_change`], [`changed`]), so that the routes that change a tournament's
+//! people, its teams and their players all go through the same steps in the same order.
+
+use axum::extract::rejection::PathRejection;
+use axum::extract::{Path, Request};
+use axum::http::header::CACHE_CONTROL;
+use axum::http::{Extensions, HeaderMap, StatusCode};
+use axum::response::{IntoResponse, Response};
+use croquetscores_application::failure::Failure;
+use croquetscores_application::mediator::Mediator;
+use serde_json::Value;
+
+use crate::api::v1::api_key::refuse_key;
+use crate::api::v1::rate_limit::{Allowances, Asks, Caller, Counted, counted};
+use crate::api::v1::{refusal, with_headers};
+use crate::errors::Failed;
+use crate::reader::reader_of;
+use crate::request_body::said_in;
+
+/// The account, as its id is written, that a request from `caller` changes things for, the
+/// reader signed in being in `extensions`. `tournament` is the id of the one the request is about,
+/// where it is about one, which a key made for another tournament may not touch; a request about
+/// none, as making a tournament is, is outside what a key made for one tournament may do.
+///
+/// # Errors
+///
+/// The answer to give in place of the route's: 401 where the key does not work or nothing was
+/// sent to know the caller by, and 403 where the key may not make this change.
+pub fn writer_of(
+    caller: &Caller,
+    extensions: &Extensions,
+    tournament: Option<&str>,
+) -> Result<String, Response> {
+    if caller.carried_key {
+        let Some(key) = &caller.key else {
+            return Err(refuse_key(true));
+        };
+        if !key.may_write {
+            return Err(refusal(
+                StatusCode::FORBIDDEN,
+                "ApiKey.ReadOnly",
+                "The API key was made only to read.",
+                None,
+            ));
+        }
+        if key
+            .tournament
+            .as_deref()
+            .is_some_and(|limited_to| Some(limited_to) != tournament)
+        {
+            return Err(refusal(
+                StatusCode::FORBIDDEN,
+                "ApiKey.LimitedToAnotherTournament",
+                "The API key was made for another tournament.",
+                None,
+            ));
+        }
+        return Ok(key.account.clone());
+    }
+    reader_of(extensions)
+        .map(|reader| reader.value().to_owned())
+        .ok_or_else(|| refuse_key(false))
+}
+
+/// The segments of a route's address that name what a change is about, the first of which is
+/// always the part of the tournament's id after `tournament/`, since every change these routes take
+/// is to a tournament.
+pub trait AboutATournament {
+    /// The part of the tournament's id after `tournament/`.
+    fn tournament(&self) -> &str;
+}
+
+impl AboutATournament for String {
+    fn tournament(&self) -> &str {
+        self
+    }
+}
+
+impl AboutATournament for (String, String) {
+    fn tournament(&self) -> &str {
+        &self.0
+    }
+}
+
+impl AboutATournament for (String, String, String) {
+    fn tournament(&self) -> &str {
+        &self.0
+    }
+}
+
+/// What a route that changes a tournament has found before it sends its own command.
+pub struct Asked<T> {
+    /// Whose change it is, as the account's id is written.
+    pub writer: String,
+    /// The tournament, as its id is written.
+    pub tournament: String,
+    /// The segments of the address, as they were read.
+    pub segments: T,
+    /// The body, as the TypeScript site reads it; nothing where none was sent.
+    pub said: Value,
+    /// What the count says of the allowance, which every answer carries.
+    pub headers: HeaderMap,
+}
+
+/// A request to change the tournament its address names, made ready to be sent: in the order the
+/// TypeScript site goes, the request counted, then its body read, as Fastify reads it before any
+/// handler, even where the route reads nothing of it, then whose it is. An address whose segments
+/// could not be read is answered as axum answers one, after it is counted, as every request is.
+///
+/// # Errors
+///
+/// The answer to give in place of the route's, which carries what the count says of the allowance
+/// wherever the count let the request through.
+pub async fn asked_to_change<T: AboutATournament>(
+    mediator: &Mediator,
+    allowances: &Allowances,
+    segments: Result<Path<T>, PathRejection>,
+    request: Request,
+) -> Result<Asked<T>, Response> {
+    let (parts, body) = request.into_parts();
+    let Counted { caller, headers } = counted(mediator, allowances, &parts, Asks::Change).await?;
+    let segments = match segments {
+        Ok(Path(segments)) => segments,
+        Err(rejection) => return Err(with_headers(rejection.into_response(), &headers)),
+    };
+    let said = match said_in(&parts.headers, body).await {
+        Ok(said) => said,
+        Err(refused) => return Err(with_headers(refused.into_response(), &headers)),
+    };
+    let tournament = format!("tournament/{}", segments.tournament());
+    let writer = writer_of(&caller, &parts.extensions, Some(&tournament))
+        .map_err(|refused| with_headers(refused, &headers))?;
+    Ok(Asked {
+        writer,
+        tournament,
+        segments,
+        said,
+        headers,
+    })
+}
+
+/// The answer to a change: nothing to say where it was made, and kept by nobody; what the
+/// tournament refused is answered as the API answers any refusal.
+#[must_use]
+pub fn changed(sent: Result<(), Failure>, headers: &HeaderMap) -> Response {
+    let answer = match sent {
+        Ok(()) => (StatusCode::NO_CONTENT, [(CACHE_CONTROL, "no-store")]).into_response(),
+        Err(failure) => Failed(failure).into_response(),
+    };
+    with_headers(answer, headers)
+}

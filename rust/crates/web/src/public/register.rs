@@ -20,11 +20,14 @@
 //! token, and is told the page needs scripting rather than refused, because nothing is wrong with
 //! what they typed.
 //!
-//! The offer to register with Google, and what the page says when Google sent the reader back
-//! refused, come with the way in by Google (google.feature), as they do for the sign in page: the
-//! TypeScript site makes the offer only where it is given Google's credentials, which the Rust site
-//! does not read yet, and the specs give it none. Until then the page is drawn as the TypeScript
-//! site draws it without them, and an address saying why Google refused is the page as it opens.
+//! Where the site has been given Google's credentials, the page also offers registering with
+//! Google, at the top of the form (auth/google.rs). That is agreeing to the terms of use too, so
+//! the offer has a box of its own beneath it, which must be ticked before it is pressed: a reader
+//! who means to use Google should not have to look past the "or" and a field they will not fill in
+//! to find the box that lets the button work. The way to Google turns away a reader who came from
+//! here without it ticked, and brings them back to be told so beneath it. A reader Google did not
+//! let in is brought back here and told why, by a code in the address, which the page says only if
+//! it is one the way back sends.
 
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -39,17 +42,23 @@ use croquetscores_application::mediator::Mediator;
 use croquetscores_application::operations::accounts::register_account::RegisterAccount;
 use croquetscores_application::validation_behaviour::broken_by;
 
-use crate::dialog::{Dialog, Field, Kind, Problems, render_dialog};
+use crate::dialog::{Agreeing, Alternative, Dialog, Field, Kind, Problems, render_dialog};
 use crate::errors::Failed;
 use crate::escape::escape;
 use crate::form::{Typed, refused_form, typed_in};
 use crate::language::{Speaking, speaking_of};
 use crate::layout::{Frame, Shell, encoded_component, render};
+use crate::public::google_offer::{GOOGLE_PATH, refusal_from_google, with_google};
 use crate::public::java_script_required::JAVA_SCRIPT_REQUIRED_PATH;
 use crate::public::registrations_suspended::REGISTRATIONS_SUSPENDED_PATH;
-use crate::public::terms_of_use::{agreed, agreeing_to, not_agreed};
+use crate::public::terms_of_use::{
+    NOT_AGREED, TERMS_OF_USE_FIELD, TERMS_OF_USE_FOR_GOOGLE_FIELD, agreed, agreeing_to,
+    agreeing_to_as, not_agreed,
+};
 use crate::public::welcome::WELCOME_PATH;
-use crate::public::{PublicPages, minted_request_id, report_unreachable, request_id_from};
+use crate::public::{
+    PublicPages, given_once, minted_request_id, report_unreachable, request_id_from,
+};
 use crate::reader::{has_password, reader_known, signed_in};
 use crate::reader_check::Judgement;
 use crate::request_body::said_in;
@@ -77,7 +86,21 @@ pub fn register_register_page(
         get(move |request: Request| async move {
             let extensions = request.extensions();
             let speaking = speaking_of(extensions);
-            let dialog = form_for(&speaking, &minted_request_id(), &Typed::new());
+            let refused = given_once(request.uri(), "refused");
+            // Brought back from the way to Google for not having ticked the box beneath the
+            // offer, which is said beneath that box.
+            let google = match (shown.google_offered, refused.as_deref()) {
+                (false, _) => Google::NotOffered,
+                (true, Some(NOT_AGREED)) => Google::NotAgreedTo,
+                (true, _) => Google::Offered,
+            };
+            let mut dialog = form_for(&speaking, &minted_request_id(), &Typed::new(), google);
+            if let Some(refusal) = refusal_from_google(refused.as_deref()) {
+                dialog.problems = Some(Problems {
+                    messages: vec![speaking.say(refusal, &HashMap::new())],
+                    autofocus: false,
+                });
+            }
             show(&shown, extensions, &dialog, StatusCode::OK)
         })
         .post(
@@ -90,9 +113,54 @@ pub fn register_register_page(
     )
 }
 
+// Whether the form offers registering with Google, and whether the reader was brought back from
+// it for not having ticked the box beneath it.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Google {
+    NotOffered,
+    Offered,
+    NotAgreedTo,
+}
+
+impl Google {
+    const fn offered(offered: bool) -> Self {
+        if offered {
+            Self::Offered
+        } else {
+            Self::NotOffered
+        }
+    }
+}
+
+// The offer, with its own box beneath it to agree to the terms of use. The way to Google that
+// names no page is this one's, which offered it first.
+fn offer(speaking: &Speaking<'_>, google: Google) -> Option<Alternative> {
+    if google == Google::NotOffered {
+        return None;
+    }
+    let nothing = HashMap::new();
+    let mut box_beneath = agreeing_to_as(speaking, &Typed::new(), TERMS_OF_USE_FOR_GOOGLE_FIELD);
+    match google {
+        Google::NotOffered | Google::Offered => {}
+        // Said beneath this box and not the form's, because it is this one the reader pressed the
+        // offer without ticking.
+        Google::NotAgreedTo => {
+            box_beneath.messages = vec![speaking.say(NOT_AGREED, &nothing)];
+            box_beneath.invalid = true;
+            box_beneath.autofocus = true;
+        }
+    }
+    Some(with_google(
+        speaking.say("register.withGoogle", &nothing),
+        speaking.say("register.or", &nothing),
+        GOOGLE_PATH.to_owned(),
+        Agreeing::new(box_beneath),
+    ))
+}
+
 // The request id travels in the form's own address, minted when the form is shown, so that a form
 // sent twice, pressed twice or gone back to and sent again, registers once.
-fn form_for(speaking: &Speaking<'_>, request_id: &str, typed: &Typed) -> Dialog {
+fn form_for(speaking: &Speaking<'_>, request_id: &str, typed: &Typed, google: Google) -> Dialog {
     let nothing = HashMap::new();
     Dialog {
         title: speaking.say("register.title", &nothing),
@@ -121,7 +189,7 @@ fn form_for(speaking: &Speaking<'_>, request_id: &str, typed: &Typed) -> Dialog 
         hidden: vec![(TOKEN_FIELD.to_owned(), String::new())],
         notice: None,
         problems: None,
-        alternative: None,
+        alternative: offer(speaking, google),
     }
 }
 
@@ -176,6 +244,35 @@ fn script(site_key: Option<&str>) -> String {
     )
 }
 
+// The offer to register with Google carries the box as it is followed, ticked or not as it is
+// then. Without scripting it carries nothing, and the reader is brought back to tick it, which is
+// no loss: registering needs scripting anyway.
+fn google_script(offered: bool) -> String {
+    if !offered {
+        return String::new();
+    }
+    let quoted = |text: &str| serde_json::Value::from(text).to_string();
+    format!(
+        r#"
+    <script>
+      (function () {{
+        var offer = document.querySelector("a.dialog-alternative");
+        var box = document.getElementsByName({})[0];
+        if (!offer || !box) return;
+        offer.addEventListener("click", function () {{
+          var to = new URL(offer.href);
+          if (box.checked) to.searchParams.set({}, "on");
+          else to.searchParams.delete({});
+          offer.href = to.toString();
+        }});
+      }})();
+    </script>"#,
+        quoted(TERMS_OF_USE_FOR_GOOGLE_FIELD),
+        quoted(TERMS_OF_USE_FIELD),
+        quoted(TERMS_OF_USE_FIELD),
+    )
+}
+
 // The page with `dialog` on it, answered with `status`. A page holding what a reader typed, which
 // every page but the one first shown is, is kept by nothing in between.
 fn show(
@@ -189,9 +286,10 @@ fn show(
     // The token the script fills in travels as a field of the form, which is how reCAPTCHA is
     // meant to be sent: the dialog draws it with the fields, and the script is written beside it.
     let body = format!(
-        "{}{}",
+        "{}{}{}",
         render_dialog(dialog),
-        script(pages.reader_check.site_key())
+        script(pages.reader_check.site_key()),
+        google_script(dialog.alternative.is_some()),
     );
     let drawn = render(
         &pages.assets,
@@ -256,7 +354,12 @@ async fn send(
     let extensions = &parts.extensions;
     let speaking = speaking_of(extensions);
     let request_id = request_id_from(&parts.uri);
-    let dialog = form_for(&speaking, &request_id, &typed);
+    let dialog = form_for(
+        &speaking,
+        &request_id,
+        &typed,
+        Google::offered(pages.google_offered),
+    );
     let website = served_as_of(extensions).host();
 
     let Ok(judgement) = pages

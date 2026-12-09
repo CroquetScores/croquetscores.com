@@ -29,7 +29,7 @@ use croquetscores_domain::text::trim;
 use percent_encoding::percent_decode_str;
 use url::Url;
 
-use crate::google_open_id_connect::GoogleEndpoints;
+use crate::google_open_id_connect::{GoogleCredentials, GoogleEndpoints};
 use crate::pool::DEFAULT_CONNECTION_LIMIT;
 use crate::world_ranking_website::{DEFAULT_WAIT, world_ranking_address};
 
@@ -139,6 +139,10 @@ pub struct Config {
     /// which the specs stand in Google's place for. A deployment cannot point sign-in somewhere
     /// else.
     pub google_endpoints: GoogleEndpoints,
+    /// What Google knows the site by, where the site has both its name and its secret. A site
+    /// without them has nothing to send a reader to Google with, and offers no way in by Google
+    /// (the TypeScript site's `google.feature`).
+    pub google: Option<GoogleCredentials>,
     /// reCAPTCHA's keys, where the site has both. A site without them has nothing to judge a reader
     /// with, and takes every reader for a person, which is what development has; a deployment
     /// without them has a form for registering that anybody's program can fill in.
@@ -332,6 +336,16 @@ fn read_trusted_proxies(
 // Both or neither, as the TypeScript site reads them: a site key with no secret cannot judge
 // anybody, and a secret with no site key has nothing to judge. One without the other is read as
 // neither rather than refused, as it is there.
+// Both or neither, as reCAPTCHA's keys are: a name with no secret cannot exchange a code, and a
+// secret with no name has nobody to be. A blank setting is what .env holds for a key nobody has
+// filled in, so it means none.
+fn read_google_credentials(settings: &HashMap<String, String>) -> Option<GoogleCredentials> {
+    Some(GoogleCredentials {
+        client_id: said(settings, "GOOGLE_CLIENT_ID")?.to_owned(),
+        client_secret: said(settings, "GOOGLE_CLIENT_SECRET")?.to_owned(),
+    })
+}
+
 fn read_recaptcha_keys(settings: &HashMap<String, String>) -> Option<RecaptchaKeys> {
     Some(RecaptchaKeys {
         site_key: said(settings, "RECAPTCHA_SITE_KEY")?.to_owned(),
@@ -838,6 +852,7 @@ pub fn load_config(settings: &HashMap<String, String>) -> Result<Config, ConfigE
         world_ranking_addresses,
         world_ranking_wait,
         google_endpoints,
+        google: read_google_credentials(settings),
         recaptcha: read_recaptcha_keys(settings),
         old_site_password_salt: said(settings, "OLD_SITE_PASSWORD_SALT").map(str::to_owned),
     })

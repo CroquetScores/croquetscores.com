@@ -161,6 +161,13 @@ name = "help_search"
 path = "../../../specs/rust/web-units/help_search.steps.rs"
 harness = false
 
+# Every word a form and a page saying something went wrong show is in the reader's language,
+# opened in a browser on the example form form.feature has and two example pages that fail.
+[[test]]
+name = "language"
+path = "../../../specs/rust/web-units/language.steps.rs"
+harness = false
+
 # The language and the theme a request is read as, which language.rs and theme.rs each decide.
 [[test]]
 name = "language_and_theme"
@@ -335,6 +342,13 @@ croquetscores-infrastructure = { path = "../infrastructure" }
 # What a round of the email queue that panics is caught with (email_queue_sending.rs), so that the
 # rounds after it are still sent. Already in the workspace, by way of axum.
 futures-util = { version = "0.3", default-features = false, features = ["std"] }
+# The state, the nonce and the PKCE verifier a reader is sent to Google with (auth/google.rs),
+# which nobody may guess. Already in the workspace, by way of the infrastructure.
+getrandom = "0.4"
+# What the cookie a reader is sent to Google with is signed with, with the site's secret for its
+# cookies, so that a way back carrying one the site did not make is refused (auth/google.rs).
+# Already in the workspace, by way of the infrastructure.
+hmac = "0.13"
 # What the server's clock answers with (requested_at.rs): the moment it is now, in the zone the
 # server is in, as the domain's days are worked out with. With the machine's zone read from the
 # machine, which is what the machine's clock is read in, and the zone database bundled, as the

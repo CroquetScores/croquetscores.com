@@ -107,12 +107,47 @@ pub fn not_there() -> Response {
     response
 }
 
+/// The routes given, with an address holding a null character answered as not there before any
+/// of them is asked (errors.feature). The database refuses any text holding one, so a route that
+/// looked such an address up would fail as the server failing, and no page of the site has one in
+/// its address. Said once here so that no route has to remember to, and its query is held to the
+/// same, since a route that searches hands what it was asked to the database in the same way.
+///
+/// The escape is looked for rather than the character, as the TypeScript site does, since an
+/// address can carry the character only escaped. It is laid on the routes and their fallback,
+/// beneath what places the request on a website, since the page that says nothing is there is
+/// drawn with that.
+///
+/// It is over the limits some routes carry, the site's files' and the API's daily allowance among
+/// them, so such an address is not counted against them, where the TypeScript site counts it
+/// before its hook refuses it. That is left so on purpose: a limit is there to spare what a route
+/// does, and an address refused here reaches no route, no file and no database, so there is
+/// nothing for one to spare. Laying this beneath each limit instead would mean laying it on every
+/// route that has one, which a route added later could forget.
+pub fn not_there_with_null_characters<S>(routes: Router<S>) -> Router<S>
+where
+    S: Clone + Send + Sync + 'static,
+{
+    routes.layer(from_fn(|request: Request, next: Next| async move {
+        let holds_one = request
+            .uri()
+            .path_and_query()
+            .is_some_and(|address| address.as_str().contains("%00"));
+        if holds_one {
+            not_there()
+        } else {
+            next.run(request).await
+        }
+    }))
+}
+
 /// A failure whose status was chosen by whatever failed, which knew what it was, with a message
 /// written to be read by a program. The API passes both on.
 #[derive(Debug)]
 pub struct WithStatus {
     status: StatusCode,
     code: Option<&'static str>,
+    reason: Option<&'static str>,
     message: String,
     logged_as_information: bool,
 }
@@ -124,6 +159,7 @@ impl WithStatus {
         Self {
             status,
             code: None,
+            reason: None,
             message: message.into(),
             logged_as_information: false,
         }
@@ -133,6 +169,15 @@ impl WithStatus {
     #[must_use]
     pub fn coded(mut self, code: &'static str) -> Self {
         self.code = Some(code);
+        self
+    }
+
+    /// The same, with why it failed, by code, for the log alone: what the caller is sent says
+    /// nothing of it. For a failure the caller is told the same about whatever its reason, as a
+    /// way back from Google is, where whoever reads the log needs to tell the reasons apart.
+    #[must_use]
+    pub fn because(mut self, reason: &'static str) -> Self {
+        self.reason = Some(reason);
         self
     }
 
@@ -185,19 +230,42 @@ pub trait Logger: Send + Sync + 'static {
 /// The server's logger, which is `tracing`, and which writes each line as the TypeScript site's
 /// writes one (`log_lines.rs`). The details are carried whole under `details`, since a field of
 /// a line is named when it is written, and what a failure carries is known only when it fails.
+///
+/// The failure's code and the reason it was refused for, where it has them, are written as fields
+/// of the line's own as well, under `err`, as the TypeScript site's logger writes an error's own
+/// properties, so that a line can be found by them (google.feature) without the details being read.
 #[derive(Debug, Clone, Copy, Default)]
 pub struct ServerLogger;
 
 impl Logger for ServerLogger {
     fn write(&self, severity: Severity, message: &str, details: Value) {
+        let named = |name: &str| {
+            details
+                .get("err")
+                .and_then(|err| err.get(name))
+                .and_then(Value::as_str)
+                .map(str::to_owned)
+        };
+        let (code, reason) = (named("code"), named("reason"));
+        let (code, reason) = (code.as_deref(), reason.as_deref());
         let details = details.to_string();
         match severity {
-            Severity::Trace => tracing::trace!(details = %details, "{message}"),
-            Severity::Debug => tracing::debug!(details = %details, "{message}"),
-            Severity::Info => tracing::info!(details = %details, "{message}"),
-            Severity::Warn => tracing::warn!(details = %details, "{message}"),
+            Severity::Trace => {
+                tracing::trace!(details = %details, err.code = code, err.reason = reason, "{message}");
+            }
+            Severity::Debug => {
+                tracing::debug!(details = %details, err.code = code, err.reason = reason, "{message}");
+            }
+            Severity::Info => {
+                tracing::info!(details = %details, err.code = code, err.reason = reason, "{message}");
+            }
+            Severity::Warn => {
+                tracing::warn!(details = %details, err.code = code, err.reason = reason, "{message}");
+            }
             // `tracing` has nothing above Error.
-            Severity::Error | Severity::Fatal => tracing::error!(details = %details, "{message}"),
+            Severity::Error | Severity::Fatal => {
+                tracing::error!(details = %details, err.code = code, err.reason = reason, "{message}");
+            }
         }
     }
 }
@@ -603,11 +671,14 @@ impl Mapping {
                 } else {
                     Severity::Warn
                 };
-                log.write(
-                    severity,
-                    "Request failed",
-                    details([("err", written(failure))]),
-                );
+                let mut err = written(failure);
+                if let Some(code) = chosen.code {
+                    err["code"] = Value::from(code);
+                }
+                if let Some(reason) = chosen.reason {
+                    err["reason"] = Value::from(reason);
+                }
+                log.write(severity, "Request failed", details([("err", err)]));
             }
             if asked.wants_json() {
                 let code = chosen.code.unwrap_or("Error");
@@ -887,7 +958,7 @@ fn json_answer(parts: Parts, status: StatusCode, body: &Value) -> Response {
 // `text` as JavaScript's encodeURIComponent writes it, which is how the TypeScript site writes the
 // subject and body of the message it offers: every byte of what is not a letter, a digit or one of
 // the marks left as they are written as a percent and its two hexadecimal digits.
-fn encode_uri_component(text: &str) -> String {
+pub(crate) fn encode_uri_component(text: &str) -> String {
     const LEFT_AS_THEY_ARE: &[u8] = b"-_.!~*'()";
     let mut encoded = String::with_capacity(text.len());
     for byte in text.bytes() {

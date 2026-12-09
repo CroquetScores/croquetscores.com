@@ -8,10 +8,11 @@
 // hold it.
 //
 // The site is served as the composition root serves it, errors and all, in English, to a reader
-// nobody has signed in as. The administrator is told of a failure, and of the database being out
-// of reach, as the site tells them, by the site's own email writer, and the emails are handed to
-// a stand-in sender that keeps them for the scenario to ask of, and fails or holds on when it is
-// told to.
+// nobody has signed in as, unless the scenario serves the public pages, when the reader is told by
+// the session their cookie names, as the site tells it. The administrator is told of a failure,
+// and of the database being out of reach, as the site tells them, by the site's own email writer,
+// and the emails are handed to a stand-in sender that keeps them for the scenario to ask of, and
+// fails or holds on when it is told to.
 //
 // The scenario's database can be taken away and given back, the way a database is lost: it stops
 // accepting connections, and the ones it has are ended. It is done to the real database rather
@@ -43,6 +44,8 @@ use croquetscores_application::failure::Failure;
 use croquetscores_application::mediator::Mediator;
 use croquetscores_application::projection::Projection;
 use croquetscores_application::server_log::Severity;
+use croquetscores_application::sessions::Sessions;
+use croquetscores_application::transactions::Transactions;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::refused::Refused;
 use croquetscores_infrastructure::config::{Config, ConfigError, load_config};
@@ -54,13 +57,16 @@ use croquetscores_web::database_outage::DatabaseOutage;
 use croquetscores_web::email_writer::{SendingEmails, WebEmailWriter};
 use croquetscores_web::error_report::EmailedErrorReport;
 use croquetscores_web::errors::{ErrorMapping, Logger};
+use croquetscores_web::help_library::HelpLibrary;
 use croquetscores_web::languages::english::ENGLISH;
-use croquetscores_web::reader::NobodySignedIn;
+use croquetscores_web::public::{PublicPages, register_public_pages};
+use croquetscores_web::reader::{NobodySignedIn, Reader};
 use croquetscores_web::server::{
     Application, Serving, build_application, build_application_with,
     give_the_accounts_their_operations, give_the_control_accounts, give_the_control_tournaments,
-    report_failures, router, tell_of_outages,
+    report_failures, repository_root, router, signed_links, signing_in, tell_of_outages,
 };
+use croquetscores_web::session::ReaderFromSessions;
 use serde_json::{Value, json};
 use sqlx::{AssertSqlSafe, Connection, PgConnection};
 use tower::ServiceExt;
@@ -257,6 +263,9 @@ pub struct Built<R: EventRegistry = ExampleEvents> {
     // site, as the TypeScript site's is when it is started again, so what one counted goes with it;
     // and every one kept, since what an earlier one told may still be on its way.
     telling: Vec<Telling>,
+    // Where the sessions are kept, and looked up, once the public pages are served, which the
+    // reader of a request is then told by. Nobody is signed in until then.
+    sessions: Option<(Arc<dyn Sessions>, Arc<dyn Transactions>)>,
 }
 
 impl<R: EventRegistry> std::fmt::Debug for Built<R> {
@@ -425,6 +434,36 @@ impl Built<SiteEvents> {
         built
     }
 
+    /// Serves the site's public pages beside whatever was mounted, as the site serves them, with
+    /// the reader of each request told by the session their cookie names, as the site tells it.
+    /// Served once: asked again, nothing more is done.
+    #[allow(dead_code)]
+    pub fn serve_the_public_pages(&mut self) {
+        if self.sessions.is_some() {
+            return;
+        }
+        let signing_in = signing_in(&self.application);
+        self.sessions = Some((
+            Arc::clone(&signing_in.sessions),
+            Arc::clone(&signing_in.transactions),
+        ));
+        let config = &self.application.config;
+        let pages = Arc::new(PublicPages {
+            assets: Arc::clone(&ASSETS),
+            administrator_email_address: config.administrator_email_address.clone(),
+            version: None,
+            // Where the build writes the help, which no scenario served this way reads yet.
+            help: HelpLibrary::in_folder(repository_root().join("dist").join("help")),
+            reader_check: Arc::clone(&self.application.reader_check),
+            links: signed_links(config),
+            signing_in,
+            // No scenario served this way signs in with Google, and the way to Google is not
+            // mounted here, so the pages offer it as a site without Google's credentials does.
+            google_offered: false,
+        });
+        self.mount(register_public_pages(Router::new(), &pages));
+    }
+
     /// The site started again over the same database, told `settings` besides what every
     /// scenario's is told, as a deployment is started again with a setting changed. What was
     /// mounted and registered goes with the application it was mounted on, the site is
@@ -441,6 +480,7 @@ impl Built<SiteEvents> {
         self.served = None;
         self.routes = Router::new();
         self.site = None;
+        self.sessions = None;
     }
 }
 
@@ -476,6 +516,7 @@ impl<R: EventRegistry> Built<R> {
             log: Kept::default(),
             emails: Arc::default(),
             telling: Vec::new(),
+            sessions: None,
         }
     }
 
@@ -643,11 +684,20 @@ impl<R: EventRegistry> Built<R> {
         };
         let trusted_proxies = config.trusted_proxies.clone();
         let search_engines_welcome = config.search_engines_welcome;
+        let mediator = self.mediator();
+        let reader: Arc<dyn Reader> = match &self.sessions {
+            Some((sessions, transactions)) => Arc::new(ReaderFromSessions {
+                sessions: Arc::clone(sessions),
+                transactions: Arc::clone(transactions),
+                mediator: Arc::clone(&mediator),
+            }),
+            None => Arc::new(NobodySignedIn),
+        };
         let serving = Serving {
-            mediator: self.mediator(),
+            mediator,
             clock: Arc::clone(&self.application.clock),
             languages: vec![ENGLISH.clone()],
-            reader: Arc::new(NobodySignedIn),
+            reader,
             trusted_proxies,
             errors: ErrorMapping {
                 assets: Arc::clone(&ASSETS),

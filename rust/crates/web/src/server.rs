@@ -19,9 +19,10 @@
 //! other, since the control is so far all that sends them ([`give_the_control_accounts`]).
 //! Registering and confirming are registered on every site, since the register page and the page
 //! the link opens send them ([`give_the_accounts_their_operations`]). Another is the
-//! making of a tournament, with its commentaries and their comments, so creating and updating a
-//! tournament, starting a commentary and adding, editing and deleting a comment are registered
-//! here in the same way, for the same reason ([`give_the_control_tournaments`]).
+//! making of a tournament, with its commentaries and their comments and its teams, so creating and
+//! updating a tournament, starting a commentary, adding, editing and deleting a comment and adding
+//! a team and a team's player are registered here in the same way, for the same reason
+//! ([`give_the_control_tournaments`]).
 //!
 //! What judges whoever is registering, and says whether a password has been breached, is chosen
 //! here too, as `server.ts` chooses them: the services themselves on a site given no token, and the
@@ -80,8 +81,11 @@ use croquetscores_application::emails_written::{EmailsWritten, WrittenTo};
 use croquetscores_application::event_store::EventStore;
 use croquetscores_application::failure::Failure;
 use croquetscores_application::failure::as_refusal;
+use croquetscores_application::games::{Games, GamesKeptByCompetitions};
 use croquetscores_application::mediator::Mediator;
 use croquetscores_application::operations::accounts::account_profile::AccountProfileHandler;
+use croquetscores_application::operations::accounts::accounts_by_address::FindsConfirmedAccountByAddress;
+use croquetscores_application::operations::accounts::api_keys_of_account::ApiKeysOfAccountHandler;
 use croquetscores_application::operations::accounts::ask_to_change_email_address::{
     AskToChangeEmailAddressHandler, AskToChangeEmailAddressValidator, AskingToMoveWith,
 };
@@ -104,6 +108,9 @@ use croquetscores_application::operations::accounts::change_password::{
 use croquetscores_application::operations::accounts::confirm_email_address::{
     ConfirmEmailAddressHandler, ConfirmEmailAddressValidator, ConfirmingWith,
 };
+use croquetscores_application::operations::accounts::create_api_key::{
+    CreateApiKeyHandler, CreateApiKeyValidator,
+};
 use croquetscores_application::operations::accounts::forget_account::ForgetAccountHandler;
 use croquetscores_application::operations::accounts::identify_api_key::IdentifyApiKeyHandler;
 use croquetscores_application::operations::accounts::register_account::{
@@ -112,6 +119,9 @@ use croquetscores_application::operations::accounts::register_account::{
 use croquetscores_application::operations::accounts::report_unreachable_service::ReportUnreachableServiceHandler;
 use croquetscores_application::operations::accounts::reset_password::{
     ResetPasswordHandler, ResetPasswordValidator, ResettingWith,
+};
+use croquetscores_application::operations::accounts::revoke_api_key::{
+    RevokeApiKeyHandler, RevokeApiKeyValidator,
 };
 use croquetscores_application::operations::accounts::send_confirmation_link_again::{
     SendConfirmationLinkAgainHandler, SendingAgainWith,
@@ -134,17 +144,62 @@ use croquetscores_application::operations::commentaries::delete_comment::DeleteC
 use croquetscores_application::operations::commentaries::edit_comment::{
     EditCommentHandler, EditCommentValidator,
 };
+use croquetscores_application::operations::competitions::add_game::{
+    AddGameHandler, AddGameValidator,
+};
+use croquetscores_application::operations::competitions::archive_game::ArchiveGameHandler;
+use croquetscores_application::operations::competitions::enter_player::EnterPlayerHandler;
 use croquetscores_application::operations::help::make_help_search_index::make_help_search_index;
 use croquetscores_application::operations::help::search_help::SearchHelpHandler;
+use croquetscores_application::operations::tournaments::add_block::{
+    AddBlockHandler, AddBlockValidator,
+};
+use croquetscores_application::operations::tournaments::add_manager::{
+    AddManagerHandler, AddManagerValidator,
+};
+use croquetscores_application::operations::tournaments::add_player::{
+    AddPlayerHandler, AddPlayerValidator,
+};
+use croquetscores_application::operations::tournaments::add_scorer::{
+    AddScorerHandler, AddScorerValidator,
+};
+use croquetscores_application::operations::tournaments::add_team::{
+    AddTeamHandler, AddTeamValidator,
+};
+use croquetscores_application::operations::tournaments::add_team_player::{
+    AddTeamPlayerHandler, AddTeamPlayerValidator,
+};
 use croquetscores_application::operations::tournaments::addresses_of_website::AddressesOfWebsiteHandler;
+use croquetscores_application::operations::tournaments::archive_team::ArchiveTeamHandler;
+use croquetscores_application::operations::tournaments::archive_team_player::ArchiveTeamPlayerHandler;
+use croquetscores_application::operations::tournaments::archive_tournament::ArchiveTournamentHandler;
 use croquetscores_application::operations::tournaments::create_tournament::{
     CreateTournamentHandler, CreateTournamentValidator,
 };
+use croquetscores_application::operations::tournaments::managers_of_tournament::ManagersOfTournamentHandler;
+use croquetscores_application::operations::tournaments::move_team::{
+    MoveTeamHandler, MoveTeamValidator,
+};
+use croquetscores_application::operations::tournaments::move_team_player::{
+    MoveTeamPlayerHandler, MoveTeamPlayerValidator,
+};
+use croquetscores_application::operations::tournaments::players_of_team::PlayersOfTeamHandler;
+use croquetscores_application::operations::tournaments::recent_results::RecentResultsHandler;
+use croquetscores_application::operations::tournaments::remove_manager::RemoveManagerHandler;
+use croquetscores_application::operations::tournaments::remove_scorer::RemoveScorerHandler;
+use croquetscores_application::operations::tournaments::restore_team::RestoreTeamHandler;
+use croquetscores_application::operations::tournaments::restore_team_player::RestoreTeamPlayerHandler;
+use croquetscores_application::operations::tournaments::scorers_of_tournament::ScorersOfTournamentHandler;
 use croquetscores_application::operations::tournaments::start_commentary::{
     StartCommentaryHandler, StartCommentaryValidator,
 };
+use croquetscores_application::operations::tournaments::teams_of_tournament::TeamsOfTournamentHandler;
 use croquetscores_application::operations::tournaments::tournament_operations::TournamentsWith;
+use croquetscores_application::operations::tournaments::tournament_years::TournamentYearsHandler;
 use croquetscores_application::operations::tournaments::tournaments_for_apps::TournamentsForAppsHandler;
+use croquetscores_application::operations::tournaments::tournaments_in_year::TournamentsInYearHandler;
+use croquetscores_application::operations::tournaments::tournaments_named::TournamentsNamedHandler;
+use croquetscores_application::operations::tournaments::upcoming_tournaments::UpcomingTournamentsHandler;
 use croquetscores_application::operations::tournaments::update_tournament::{
     UpdateTournamentHandler, UpdateTournamentValidator,
 };
@@ -161,7 +216,10 @@ use croquetscores_domain::events::Event;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::refused::Refused;
 use croquetscores_domain::tournaments::commentary::{Commentary, CommentaryId};
-use croquetscores_domain::tournaments::tournament::{Tournament, TournamentId};
+use croquetscores_domain::tournaments::competition::{
+    Competition, CompetitionId, CompetitionState,
+};
+use croquetscores_domain::tournaments::tournament::{Tournament, TournamentId, TournamentState};
 use croquetscores_infrastructure::account_event_sealing::AccountEventSealing;
 use croquetscores_infrastructure::account_keys::AccountKeys;
 use croquetscores_infrastructure::account_names::AccountNames;
@@ -179,6 +237,9 @@ use croquetscores_infrastructure::event_store_with_refusable_reads::EventStoreWi
 use croquetscores_infrastructure::file_database_access::{
     FileDatabaseAccess, FileDatabaseAccessOptions,
 };
+use croquetscores_infrastructure::google_open_id_connect::{
+    Asking as GoogleAsking, GoogleOpenIdConnect, Returned as GoogleReturned,
+};
 use croquetscores_infrastructure::have_i_been_pwned_passwords::{
     self, HaveIBeenPwnedPasswords, PWNED_PASSWORDS_RANGE,
 };
@@ -194,12 +255,14 @@ use croquetscores_infrastructure::postgres_failed_sign_ins::PostgresFailedSignIn
 use croquetscores_infrastructure::postgres_handled_requests::PostgresHandledRequests;
 use croquetscores_infrastructure::postgres_help_search_index::PostgresHelpSearchIndex;
 use croquetscores_infrastructure::postgres_password_reset_askings::PostgresPasswordResetAskings;
+use croquetscores_infrastructure::postgres_server_log::level_of;
 use croquetscores_infrastructure::postgres_sessions::{PostgresSessions, hash_of};
 use croquetscores_infrastructure::read_only_transaction_behaviour::ReadOnlyTransactionBehaviour;
 use croquetscores_infrastructure::recaptcha_reader_check::{
     self, RECAPTCHA_SITE_VERIFY, RecaptchaReaderCheck,
 };
 use croquetscores_infrastructure::search_by_website::SearchByWebsite;
+use croquetscores_infrastructure::server_log_stream::{LogRow, LogTable, PostgresLogTable};
 use croquetscores_infrastructure::sha256_help_fingerprinter::Sha256HelpFingerprinter;
 use croquetscores_infrastructure::signed_links::SignedLinks;
 use croquetscores_infrastructure::site_events::SiteEvents;
@@ -213,10 +276,11 @@ use croquetscores_infrastructure::unit_of_work::UnitOfWork;
 use sha2::{Digest, Sha256};
 use sqlx::PgPool;
 
+use crate::auth::google::{Asking, GoogleIdentity, GoogleRoutes, GoogleSignIn, Returned};
 use crate::cross_site::refuse_cross_site;
 use crate::database_outage::{DatabaseOutage, TellingTheAdministrator};
 use crate::error_report::{EmailedErrorReport, TellingOfFailures};
-use crate::errors::{ErrorMapping, map_errors, not_there};
+use crate::errors::{ErrorMapping, map_errors, not_there, not_there_with_null_characters};
 use crate::help_pages_to_search::help_pages_to_search_in;
 use crate::language::{Language, speak_to_requests};
 use crate::public::sign_in::SigningIn;
@@ -228,8 +292,8 @@ use crate::search_engines::{ask_search_engines, register_robots_file};
 use crate::security_headers::register_security_headers;
 use crate::site::place_requests;
 use crate::test_control::{
-    AccountAsKept, AccountsToControl, EmailAsQueued, RoleChange, SettableClock, TestControl,
-    register_test_control,
+    AccountAsKept, AccountsToControl, EmailAsQueued, LogEntryToAdd, RoleChange, SettableClock,
+    TestControl, register_test_control,
 };
 use crate::test_control_event_store::{ReadsRefusable, Work};
 use crate::test_control_reader_check::StandInReaderCheck;
@@ -546,6 +610,11 @@ impl ReaderCheck for EveryReaderAPerson {
 /// `control`, a scenario that says time has passed sets the clock requests are stamped by ahead of
 /// the database's, and a request stamped by it is not from a clock gone wrong, so the database's now
 /// is moved on with it.
+///
+/// A clock set back is not moved back with it. A request stamped by it is behind the database's
+/// now already, and what the control makes an account with is stamped by the machine's clock
+/// (test_control.rs), which is the database's: moving now back would refuse that as asked in the
+/// future, and a scenario that set the clock into the past could make no account.
 fn handled_requests(
     unit_of_work: &Arc<UnitOfWork>,
     control: Option<&TestControl>,
@@ -553,15 +622,20 @@ fn handled_requests(
     let unit_of_work = Arc::clone(unit_of_work);
     Arc::new(match control {
         Some(control) => {
-            PostgresHandledRequests::with_clock_set_ahead(unit_of_work, control.set_ahead())
+            let set_ahead = control.set_ahead();
+            PostgresHandledRequests::with_clock_set_ahead(
+                unit_of_work,
+                Arc::new(move || set_ahead().max(0)),
+            )
         }
         None => PostgresHandledRequests::new(unit_of_work),
     })
 }
 
 /// Gives the pages of accounts what they send, as `server.ts` puts an account's operations
-/// together: signing in, and the profile the reader of a session is asked about, registering and
-/// confirming, asking for a way back in and setting a new password, with their validators, asking
+/// together: signing in, with a password and with Google, and the profile the reader of a session
+/// is asked about, registering and confirming, asking for a way back in and setting a new
+/// password, with their validators, asking
 /// for a link to set a password on an account with none, changing one, changing the name, and
 /// asking to move to another address, each with its validator, moving there and what a link to
 /// move is worth, asking to forget the account, forgetting it and what a link to forget is worth,
@@ -585,7 +659,7 @@ fn handled_requests(
 ///
 /// # Errors
 ///
-/// When any of the fourteen commands or the five queries already has a handler, or any of the seven
+/// When any of the fifteen commands or the five queries already has a handler, or any of the seven
 /// commands with a validator already has one, or the mediator has been shared and takes no more.
 pub fn give_the_accounts_their_operations(
     application: &mut Application,
@@ -739,6 +813,21 @@ pub fn give_the_accounts_their_operations(
         Arc::clone(&by_address) as _,
         Arc::clone(&passwords) as _,
     ))?;
+    // The way in by Google sends it, on a site given Google's credentials, and so does the test
+    // control, which makes an account with no password by it, as the TypeScript control does.
+    application
+        .mediator
+        .handle_command(SignInWithGoogleHandler::new(SigningInWithGoogleWith {
+            accounts: Arc::clone(&accounts),
+            by_address: Arc::clone(&by_address) as _,
+            by_google: Arc::new(AccountsByGoogleAccount::new(
+                Arc::clone(unit_of_work),
+                &config.account_email_address_hash_key,
+            )),
+            addresses: Arc::new(KeyedEmailAddressHasher::new(
+                &config.account_email_address_hash_key,
+            )),
+        }))?;
     application
         .mediator
         .handle_command(RegisterAccountHandler::new(RegisteringWith {
@@ -812,13 +901,74 @@ pub fn signing_in(application: &Application) -> SigningIn {
     }
 }
 
+// Google's sign-in as the way in by Google wants it, over the OpenID Connect client the
+// infrastructure offers, as `googleAsASignIn` is in `server.ts`. Its refusals are passed on as
+// they are, Google being unreachable among them, which is the one the way in tells a reader of.
+struct GoogleAsASignIn(GoogleOpenIdConnect);
+
+#[async_trait]
+impl GoogleSignIn for GoogleAsASignIn {
+    fn where_to_send(&self, asking: Asking<'_>) -> Result<String, Failure> {
+        self.0.where_to_send(GoogleAsking {
+            redirect_uri: asking.redirect_uri,
+            state: asking.state,
+            nonce: asking.nonce,
+            code_challenge: asking.code_challenge,
+        })
+    }
+
+    async fn who_came_back(&self, returned: Returned<'_>) -> Result<GoogleIdentity, Failure> {
+        let claims = self
+            .0
+            .who_came_back(GoogleReturned {
+                code: returned.code,
+                code_verifier: returned.code_verifier,
+                redirect_uri: returned.redirect_uri,
+                nonce: returned.nonce,
+            })
+            .await?;
+        Ok(GoogleIdentity {
+            subject: claims.subject,
+            email_address: claims.email_address,
+            email_address_verified: claims.email_address_verified,
+            name: claims.name,
+        })
+    }
+}
+
+/// The way in by Google, as `server.ts` puts it together, where the site has been given Google's
+/// credentials, and nothing where it has not: without them there is nothing to send a reader to
+/// Google with. Google is asked where the settings say it answers, which is its own unless the
+/// site has the test control and the specs stand another in its place. A reader signed in by it is
+/// given a session where the sign in page gives one (`signing_in`), and the cookie they are sent
+/// to Google with is signed with the site's secret for its cookies.
+///
+/// # Errors
+///
+/// The client for Google's sign-in failing to be made.
+pub fn google_routes(
+    application: &Application,
+    signing_in: &SigningIn,
+) -> Result<Option<Arc<GoogleRoutes>>, Failure> {
+    let config = &application.config;
+    let Some(credentials) = config.google.clone() else {
+        return Ok(None);
+    };
+    let google = GoogleOpenIdConnect::new(credentials, config.google_endpoints.clone())?;
+    Ok(Some(Arc::new(GoogleRoutes {
+        google: Arc::new(GoogleAsASignIn(google)),
+        sessions: Arc::clone(&signing_in.sessions),
+        transactions: Arc::clone(&signing_in.transactions),
+        cookie_secret: config.session_cookie_secret.clone(),
+    })))
+}
+
 /// Gives the test control of a site given a token what it makes accounts with, as `server.ts` puts
 /// an account's operations together, over the application's event store, with the email queue,
 /// which seals with the accounts' keys and would write with `writer` and send with `sender`.
 /// Registering, confirming, asking for a way back in, asking to forget and forgetting are the
 /// pages', and are on every site ([`give_the_accounts_their_operations`]), so they are given
-/// first. Signing in with Google is given here, since it is the one way an account with no
-/// password is made.
+/// first, and so is signing in with Google, the one way an account with no password is made.
 /// The control makes an account, asks one to forget itself, forgets one, and asks for a way back
 /// in to one, by sending those, registering and confirming, as the site's own pages send them,
 /// and finds the link the registering queued, what else is queued, whether an address has an
@@ -868,22 +1018,6 @@ pub fn give_the_control_accounts(
     let written = Arc::new(PostgresEmailsWritten::new(Arc::clone(unit_of_work)));
     let (passwords, old_site) = passwords_of(config);
 
-    // The one way the site makes an account with no password, which the control makes one by as
-    // the TypeScript control does. Here until the way in by Google comes with its page.
-    application
-        .mediator
-        .handle_command(SignInWithGoogleHandler::new(SigningInWithGoogleWith {
-            accounts: Arc::clone(&accounts),
-            by_address: Arc::clone(&by_address) as _,
-            by_google: Arc::new(AccountsByGoogleAccount::new(
-                Arc::clone(unit_of_work),
-                &config.account_email_address_hash_key,
-            )),
-            addresses: Arc::new(KeyedEmailAddressHasher::new(
-                &config.account_email_address_hash_key,
-            )),
-        }))?;
-
     control.find_accounts_with(Arc::new(KeptAccounts {
         unit_of_work: Arc::clone(unit_of_work),
         accounts,
@@ -894,19 +1028,22 @@ pub fn give_the_control_accounts(
         old_site,
         written,
         sessions: Arc::new(PostgresSessions::new(Arc::clone(unit_of_work))),
+        log: PostgresLogTable::new(application.pool.clone()),
     }));
     Ok(())
 }
 
-/// Gives the test control of a site given a token what it makes tournaments, and their
-/// commentaries and comments, with, as `server.ts` puts their operations together: creating and
-/// updating a tournament, starting a commentary, and adding, editing and deleting a comment,
-/// registered with the application's mediator over its event store, with their validators. A
-/// tournament is created at the first address nobody has had, and moved to the first such address
-/// when an update changes its year or its sport, as the read model of addresses says, and the
-/// administrator is told of one that is notable or looks like a test, in the email queue, which
-/// seals with the accounts' keys and would write with `writer` and send with `sender`, as for the
-/// accounts ([`give_the_control_accounts`]). A commentary is started under a title none of the
+/// Gives the test control of a site given a token what it makes tournaments, their players, blocks
+/// and games, their commentaries and comments, and their teams and their teams' players, with, as
+/// `server.ts` puts their operations together: creating, updating and archiving a tournament,
+/// adding a player and a block to one, entering a player in a competition, adding a game to it and
+/// archiving one, starting a commentary, adding, editing and deleting a comment, and adding a team
+/// and a team's player, registered with the application's mediator over its event store, with their
+/// validators. A tournament is created at the first address nobody has had, and moved to the first
+/// such address when an update changes its year or its sport, as the read model of addresses says,
+/// and the administrator is told of one that is notable or looks like a test, in the email queue,
+/// which seals with the accounts' keys and would write with `writer` and send with `sender`, as for
+/// the accounts ([`give_the_control_accounts`]). A commentary is started under a title none of the
 /// tournament's others has, as the read model of commentaries says. The control sends those as the
 /// site's own pages and dialogs send them, as the account a scenario names, which it finds by what
 /// it was given to find accounts with, so it has the routes for them only where it was given that
@@ -915,7 +1052,7 @@ pub fn give_the_control_accounts(
 ///
 /// # Errors
 ///
-/// When any of the six commands already has a handler, or any of the five with a validator
+/// When any of the fourteen commands already has a handler, or any of the ten with a validator
 /// already has one, or the mediator has been shared and takes no more.
 pub fn give_the_control_tournaments(
     application: &mut Application,
@@ -928,12 +1065,7 @@ pub fn give_the_control_tournaments(
     let unit_of_work = &application.unit_of_work;
     let config = &application.config;
     let accounts = accounts_of(&application.event_store);
-    let tournaments = Arc::new(AggregateRepository::new(
-        Arc::clone(&application.event_store),
-        |id: TournamentId, events: &[Event]| {
-            Tournament::from_stream(id, events).map_err(|failure| failure.code().into())
-        },
-    ));
+    let tournaments = tournaments_of(&application.event_store);
     let commentaries = Arc::new(AggregateRepository::new(
         Arc::clone(&application.event_store),
         |id: CommentaryId, events: &[Event]| {
@@ -967,6 +1099,47 @@ pub fn give_the_control_tournaments(
     application
         .validation
         .register_command(UpdateTournamentValidator)?;
+    // No validator for archiving a tournament, entering a player or archiving a game, since the
+    // commands have none: what each carries is read where it is handled.
+    application
+        .mediator
+        .handle_command(ArchiveTournamentHandler::new(
+            Arc::clone(&tournaments),
+            Arc::clone(&accounts),
+        ))?;
+    application.mediator.handle_command(AddPlayerHandler::new(
+        Arc::clone(&tournaments),
+        Arc::clone(&accounts),
+    ))?;
+    application
+        .validation
+        .register_command(AddPlayerValidator)?;
+    application.mediator.handle_command(AddBlockHandler::new(
+        Arc::clone(&tournaments),
+        Arc::clone(&accounts),
+    ))?;
+    application.validation.register_command(AddBlockValidator)?;
+    let competitions = competitions_of(&application.event_store);
+    application
+        .mediator
+        .handle_command(EnterPlayerHandler::new(
+            Arc::clone(&tournaments),
+            Arc::clone(&accounts),
+            Arc::clone(&competitions),
+        ))?;
+    application.mediator.handle_command(AddGameHandler::new(
+        Arc::clone(&tournaments),
+        Arc::clone(&accounts),
+        Arc::clone(&competitions),
+    ))?;
+    application.validation.register_command(AddGameValidator)?;
+    application
+        .mediator
+        .handle_command(ArchiveGameHandler::new(
+            Arc::clone(&tournaments),
+            Arc::clone(&accounts),
+            competitions,
+        ))?;
     application
         .mediator
         .handle_command(StartCommentaryHandler::new(
@@ -1000,10 +1173,21 @@ pub fn give_the_control_tournaments(
     application
         .mediator
         .handle_command(DeleteCommentHandler::new(
-            tournaments,
-            accounts,
+            Arc::clone(&tournaments),
+            Arc::clone(&accounts),
             commentaries,
         ))?;
+    application.mediator.handle_command(AddTeamHandler::new(
+        Arc::clone(&tournaments),
+        Arc::clone(&accounts),
+    ))?;
+    application.validation.register_command(AddTeamValidator)?;
+    application
+        .mediator
+        .handle_command(AddTeamPlayerHandler::new(tournaments, accounts))?;
+    application
+        .validation
+        .register_command(AddTeamPlayerValidator)?;
 
     control.make_tournaments();
     Ok(())
@@ -1022,6 +1206,28 @@ pub fn give_the_sitemap_its_operations(application: &mut Application) -> Result<
         .handle_query(AddressesOfWebsiteHandler::new(Arc::new(
             TournamentsByWebsite::new(Arc::clone(&application.unit_of_work)),
         )))
+}
+
+/// Gives the home page (public/home.rs) what it asks, as `server.ts` puts it together: the recent
+/// results and the upcoming tournaments, registered with the application's mediator over the read
+/// model of the tournaments of each website. On every site, since the home page is on every site.
+/// The years there are tournaments in, which the home page asks too, are registered once, with
+/// the API keys page's operations, since a query takes one handler and the API keys page asks
+/// them as well.
+///
+/// # Errors
+///
+/// When either query already has a handler, or the mediator has been shared and takes no more.
+pub fn give_the_home_page_its_operations(application: &mut Application) -> Result<(), Refused> {
+    let by_website = Arc::new(TournamentsByWebsite::new(Arc::clone(
+        &application.unit_of_work,
+    )));
+    application
+        .mediator
+        .handle_query(RecentResultsHandler::new(Arc::clone(&by_website) as _))?;
+    application
+        .mediator
+        .handle_query(UpcomingTournamentsHandler::new(by_website))
 }
 
 /// Gives the help its search, as `server.ts` puts it together: searching the help, registered
@@ -1069,12 +1275,14 @@ pub async fn make_the_help_searchable(
 /// `server.ts` puts it together: changing a key's limits, registered with the application's mediator
 /// over its event store and the keys that work, with its validator; knowing who a key an app sends
 /// belongs to, over the keys that work, by the hash the site makes of a key; and a year's
-/// tournaments for an app, over the tournaments of each website. On every site, since the routes are
-/// on every site.
+/// tournaments for an app, over the tournaments of each website; a tournament's scorers and
+/// managers made, taken off and listed, with the validators of the two that are made; and its
+/// teams and their players moved, archived, restored and listed, with the validators of moving a
+/// team and a team's player. On every site, since the routes are on every site.
 ///
 /// # Errors
 ///
-/// When the command already has a handler or a validator, or the mediator has been shared and
+/// When an operation already has a handler or a validator, or the mediator has been shared and
 /// takes no more.
 pub fn give_the_api_its_operations(application: &mut Application) -> Result<(), Refused> {
     application
@@ -1096,7 +1304,192 @@ pub fn give_the_api_its_operations(application: &mut Application) -> Result<(), 
         .mediator
         .handle_query(TournamentsForAppsHandler::new(Arc::new(
             TournamentsByWebsite::new(Arc::clone(&application.unit_of_work)),
-        )))
+        )))?;
+    give_the_api_its_people(application)?;
+    give_the_api_its_teams(application)
+}
+
+// A tournament's teams and their players, moved, archived and restored through `/api/v1` and listed
+// through `/api/site`, over the tournaments and the accounts of the event store, and whether a
+// team's player has played asked of the games its tests keep, as `server.ts` asks them.
+fn give_the_api_its_teams(application: &mut Application) -> Result<(), Refused> {
+    let tournaments = tournaments_of(&application.event_store);
+    let accounts = accounts_of(&application.event_store);
+    let games: Arc<dyn Games> = Arc::new(GamesKeptByCompetitions::new(
+        Arc::clone(&tournaments),
+        competitions_of(&application.event_store),
+    ));
+    application.mediator.handle_command(MoveTeamHandler::new(
+        Arc::clone(&tournaments),
+        Arc::clone(&accounts),
+    ))?;
+    application.validation.register_command(MoveTeamValidator)?;
+    application
+        .mediator
+        .handle_command(ArchiveTeamHandler::new(
+            Arc::clone(&tournaments),
+            Arc::clone(&accounts),
+        ))?;
+    application
+        .mediator
+        .handle_command(RestoreTeamHandler::new(
+            Arc::clone(&tournaments),
+            Arc::clone(&accounts),
+        ))?;
+    application
+        .mediator
+        .handle_query(TeamsOfTournamentHandler::new(
+            Arc::clone(&tournaments),
+            Arc::clone(&accounts),
+        ))?;
+    application
+        .mediator
+        .handle_command(MoveTeamPlayerHandler::new(
+            Arc::clone(&tournaments),
+            Arc::clone(&accounts),
+        ))?;
+    application
+        .validation
+        .register_command(MoveTeamPlayerValidator)?;
+    application
+        .mediator
+        .handle_command(ArchiveTeamPlayerHandler::new(
+            Arc::clone(&tournaments),
+            Arc::clone(&accounts),
+            Arc::clone(&games),
+        ))?;
+    application
+        .mediator
+        .handle_command(RestoreTeamPlayerHandler::new(
+            Arc::clone(&tournaments),
+            Arc::clone(&accounts),
+        ))?;
+    application
+        .mediator
+        .handle_query(PlayersOfTeamHandler::new(tournaments, accounts, games))
+}
+
+// A tournament's scorers and managers, made and taken off through `/api/v1` and listed through
+// `/api/site`, over the tournaments and the accounts of the event store, and an account to make one
+// of found by its email address as signing in finds it, by the hash the site makes of an address.
+fn give_the_api_its_people(application: &mut Application) -> Result<(), Refused> {
+    let tournaments = tournaments_of(&application.event_store);
+    let accounts = accounts_of(&application.event_store);
+    let by_address = Arc::new(AccountsByEmailAddress::new(
+        Arc::clone(&application.unit_of_work),
+        Arc::new(KeyedEmailAddressHasher::new(
+            &application.config.account_email_address_hash_key,
+        )),
+    ));
+    application.mediator.handle_command(AddScorerHandler::new(
+        Arc::clone(&tournaments),
+        Arc::clone(&accounts),
+        Arc::clone(&by_address) as Arc<dyn FindsConfirmedAccountByAddress>,
+    ))?;
+    application
+        .validation
+        .register_command(AddScorerValidator)?;
+    application
+        .mediator
+        .handle_command(RemoveScorerHandler::new(
+            Arc::clone(&tournaments),
+            Arc::clone(&accounts),
+        ))?;
+    application.mediator.handle_command(AddManagerHandler::new(
+        Arc::clone(&tournaments),
+        Arc::clone(&accounts),
+        by_address,
+    ))?;
+    application
+        .validation
+        .register_command(AddManagerValidator)?;
+    application
+        .mediator
+        .handle_command(RemoveManagerHandler::new(
+            Arc::clone(&tournaments),
+            Arc::clone(&accounts),
+        ))?;
+    application
+        .mediator
+        .handle_query(ScorersOfTournamentHandler::new(
+            Arc::clone(&tournaments),
+            Arc::clone(&accounts),
+        ))?;
+    application
+        .mediator
+        .handle_query(ManagersOfTournamentHandler::new(tournaments, accounts))
+}
+
+// Made in one place for the test control and the API alike, as the tournaments are.
+fn competitions_of(
+    event_store: &Arc<ApplicationEventStore<SiteEvents>>,
+) -> Arc<AggregateRepository<CompetitionState, Arc<ApplicationEventStore<SiteEvents>>>> {
+    Arc::new(AggregateRepository::new(
+        Arc::clone(event_store),
+        |id: CompetitionId, events: &[Event]| {
+            Competition::from_stream(id, events)
+                .map(Into::into)
+                .map_err(|failure| failure.code().into())
+        },
+    ))
+}
+
+// Made in one place for the test control and the API alike, as the accounts are.
+fn tournaments_of(
+    event_store: &Arc<ApplicationEventStore<SiteEvents>>,
+) -> Arc<AggregateRepository<TournamentState, Arc<ApplicationEventStore<SiteEvents>>>> {
+    Arc::new(AggregateRepository::new(
+        Arc::clone(event_store),
+        |id: TournamentId, events: &[Event]| {
+            Tournament::from_stream(id, events).map_err(|failure| failure.code().into())
+        },
+    ))
+}
+
+/// Gives the API keys page (public/api_keys.rs) what it sends, as `server.ts` puts it together: a
+/// reader's own keys, making one and revoking one, registered with the application's mediator over
+/// the accounts' event store, with the validators of the two commands; the years and the tournaments
+/// of a year that a key can be limited to one of, over the tournaments of each website; and the
+/// names of the tournaments the keys are limited to, read from their own streams. On every site,
+/// since the page is on every site.
+///
+/// # Errors
+///
+/// When any of the two commands or the four queries already has a handler, or either command
+/// already has a validator, or the mediator has been shared and takes no more.
+pub fn give_the_api_keys_their_operations(application: &mut Application) -> Result<(), Refused> {
+    let accounts = accounts_of(&application.event_store);
+    let by_website = Arc::new(TournamentsByWebsite::new(Arc::clone(
+        &application.unit_of_work,
+    )));
+    let tournaments = tournaments_of(&application.event_store);
+    application
+        .mediator
+        .handle_query(ApiKeysOfAccountHandler::new(Arc::clone(&accounts)))?;
+    application
+        .mediator
+        .handle_command(CreateApiKeyHandler::new(
+            Arc::clone(&accounts),
+            Arc::new(CryptoApiKeys),
+        ))?;
+    application
+        .validation
+        .register_command(CreateApiKeyValidator)?;
+    application
+        .mediator
+        .handle_command(RevokeApiKeyHandler::new(accounts))?;
+    application
+        .validation
+        .register_command(RevokeApiKeyValidator)?;
+    application
+        .mediator
+        .handle_query(TournamentYearsHandler::new(Arc::clone(&by_website) as _))?;
+    application
+        .mediator
+        .handle_query(TournamentsInYearHandler::new(by_website))?;
+    application
+        .mediator
+        .handle_query(TournamentsNamedHandler::new(tournaments))
 }
 
 // Made in one place for the test control and the API alike, so that an account the one changes is
@@ -1136,6 +1529,7 @@ struct KeptAccounts {
     old_site: Option<OldSite>,
     written: Arc<PostgresEmailsWritten>,
     sessions: Arc<PostgresSessions>,
+    log: PostgresLogTable,
 }
 
 /// The links the site emails, signed and read with the token signing key the settings give, as
@@ -1434,6 +1828,25 @@ impl AccountsToControl for KeptAccounts {
             })
             .collect())
     }
+
+    // Kept as the server's log keeps a line it wrote, as `server.ts` keeps one for the TypeScript
+    // control: the line is what the logger would have written, its severity in the log's number,
+    // what it said, and the reference a reader was given where there is one.
+    async fn add_log_entry(&self, entry: &LogEntryToAdd) -> Result<(), Failure> {
+        let level = level_of(entry.severity);
+        let mut line = serde_json::json!({ "level": level, "msg": entry.message });
+        if let Some(reference) = &entry.reference {
+            line["correlationId"] = serde_json::Value::from(reference.as_str());
+        }
+        self.log
+            .keep(&[LogRow {
+                written_at: entry.written_at,
+                level,
+                message: entry.message.clone(),
+                details: line.to_string(),
+            }])
+            .await
+    }
 }
 
 impl KeptAccounts {
@@ -1594,7 +2007,8 @@ pub struct Serving {
 /// the security headers are laid over the whole of it (security_headers.rs); and every request is
 /// logged as it arrives and once it is answered, over all of that (request_log.rs). The robots
 /// file is added to the routes here, since every site served this way has one, as it has the
-/// header.
+/// header, and an address holding a null character is answered as not there before any route is
+/// asked (errors.rs).
 ///
 /// The test control, where the site has one, is beneath the stamping and over the placing, as the
 /// TypeScript site's hook runs after the one that stamps and before the one that places: so that
@@ -1608,8 +2022,8 @@ pub fn router(serving: Serving, routes: Router<Arc<Mediator>>) -> Router {
     // method an address does not take says nothing to a reader that "not found" does not.
     let routes = register_robots_file(routes, serving.search_engines_welcome)
         .fallback(|| async { not_there() })
-        .method_not_allowed_fallback(|| async { not_there() })
-        .with_state(Arc::clone(&serving.mediator));
+        .method_not_allowed_fallback(|| async { not_there() });
+    let routes = not_there_with_null_characters(routes).with_state(Arc::clone(&serving.mediator));
     let refusing = refuse_cross_site(routes, &serving.trusted_proxies);
     let read = read_themes(know_the_reader(refusing, serving.reader));
     let placed = place_requests(

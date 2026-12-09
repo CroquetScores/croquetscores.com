@@ -72,10 +72,64 @@ Feature: A site over a database the specs made can be controlled by a token
       And the clock is asked for with the token "open sesame"
       Then the clock reads a time within 5 seconds of now
 
-  # Rules 5 to 8 of the TypeScript feature come here, in its order, and are not
+  # Rule 5 of the TypeScript feature comes here, in its order, and is not yet in
+  # Rust, since what it stands on is not: "A site with the control offers the
+  # test locale" asks for the home page.
+
+  Rule: A site with the control can be given accounts and readers
+
+    A scenario that wants a signed-in reader should not have to register,
+    open an email and follow its link on every run, so the site makes the
+    account the way it makes one, and hands back a session to hold.
+
+    Scenario: A reader with a session is signed in
+      Given a site given the token "open sesame"
+      And an account for "someone@example.com" made through the control
+      When a session for "someone@example.com" is asked for
+      And the profile page is asked for with that session
+      Then the site answers that it is fine
+
+    Scenario: A reader with no session is not signed in
+      Given a site given the token "open sesame"
+      And an account for "someone@example.com" made through the control
+      When the profile page is asked for with no session
+      Then the site sends the reader elsewhere
+
+    Scenario: A session for an address with no account is refused
+      Given a site given the token "open sesame"
+      When a session for "nobody@example.com" is asked for
+      Then the site answers that there is no such page
+
+    Scenario: An account that is not confirmed cannot be signed in to
+      Given a site given the token "open sesame"
+      And an unconfirmed account for "someone@example.com" made through the control
+      When a session for "someone@example.com" is asked for
+      And the profile page is asked for with that session
+      Then the site sends the reader elsewhere
+
+    Scenario: An account can be made whatever the clock has been set to
+      Given a site given the token "open sesame"
+      And the clock is set to "2020-01-01T00:00:00Z"
+      When an account for "someone@example.com" is made through the control
+      Then the site answers that it was made
+
+    Scenario: An address that is not one is answered as a wrong request
+      Given a site given the token "open sesame"
+      When the failures to sign in as "not an address" are counted
+      Then the site answers that the request was wrong
+
+    Scenario: A log entry of a severity there is none of is answered as a wrong request
+      Given a site given the token "open sesame"
+      When a log entry of the severity "toString" is written
+      Then the site answers that the request was wrong
+
+    Scenario: A site given no token has no accounts control
+      Given a site given no token
+      When a session for "someone@example.com" is asked for
+      Then the site answers that there is no such page
+
+  # Rules 7 and 8 of the TypeScript feature come here, in its order, and are not
   # yet in Rust, since what each stands on is not:
-  # - "A site with the control offers the test locale": the home page.
-  # - "A site with the control can be given accounts and readers": the profile page.
   # - "A site with the control can be given tournaments": a tournament's page, at
   #   the address the control gives, which its first scenario asks for. Every
   #   command the rest of it sends is in Rust.

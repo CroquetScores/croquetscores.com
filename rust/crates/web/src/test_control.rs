@@ -23,13 +23,17 @@
 //! and take one away, link an account to a Google account, ask an account to forget itself, forget
 //! one, give a session for one, say whose a session is, whether the sessions hold a cookie and how
 //! many an account has, ask for a way back in to one, say whether a password is an account's, be
-//! told of emails written to an account, tell what email the site has queued, tell the API it may
-//! not read the events, which is the control of the event store's to do
-//! (test_control_event_store.rs), laid beneath this one with it, take down the services the site
-//! would otherwise ask, and bring them back, and be told how reCAPTCHA judges and asked what it was
-//! asked to judge (test_control_reader_check.rs), turn database access off and on, and say
-//! which it is, and make a tournament for an account, on a website or another, change it, start a
-//! commentary on it, and add, edit and delete a comment in that.
+//! told of emails written to an account, tell what email the site has queued, put an entry in the
+//! server's log, tell the API it may not read the events, which is the control of the event store's
+//! to do (test_control_event_store.rs), laid beneath this one with it, take down the services the
+//! site would otherwise ask, and bring them back, and be told how reCAPTCHA judges and asked what it
+//! was asked to judge (test_control_reader_check.rs), turn database access off and on, and say
+//! which it is, and make a tournament for an account, on a website or another, change it, archive
+//! it, add players and blocks to it, enter a player in a block, add a game to that and archive one,
+//! make somebody a manager or a scorer of it, add a team to it and a player to that, start a
+//! commentary on it, and add, edit and delete a comment in that. Making a manager or a scorer is
+//! sent to the operations the API has on every site (server.rs), as the TypeScript control sends it
+//! to the site's own.
 
 use std::collections::BTreeMap;
 use std::convert::Infallible;
@@ -58,11 +62,25 @@ use croquetscores_application::operations::accounts::sign_in_with_google::SignIn
 use croquetscores_application::operations::commentaries::add_comment::AddComment;
 use croquetscores_application::operations::commentaries::delete_comment::DeleteComment;
 use croquetscores_application::operations::commentaries::edit_comment::EditComment;
+use croquetscores_application::operations::competitions::add_game::{AddGame, GameRequest};
+use croquetscores_application::operations::competitions::advantage_scores::{ScoresAsked, Typed};
+use croquetscores_application::operations::competitions::archive_game::ArchiveGame;
+use croquetscores_application::operations::competitions::enter_player::EnterPlayer;
+use croquetscores_application::operations::tournaments::add_block::{AddBlock, BlockRequest};
+use croquetscores_application::operations::tournaments::add_manager::AddManager;
+use croquetscores_application::operations::tournaments::add_player::{AddPlayer, PlayerRequest};
+use croquetscores_application::operations::tournaments::add_scorer::AddScorer;
+use croquetscores_application::operations::tournaments::add_team::{AddTeam, TeamRequest};
+use croquetscores_application::operations::tournaments::add_team_player::{
+    AddTeamPlayer, TeamPlayerRequest,
+};
+use croquetscores_application::operations::tournaments::archive_tournament::ArchiveTournament;
 use croquetscores_application::operations::tournaments::create_tournament::CreateTournament;
 use croquetscores_application::operations::tournaments::start_commentary::StartCommentary;
 use croquetscores_application::operations::tournaments::tournament_operations::TournamentRequest;
 use croquetscores_application::operations::tournaments::update_tournament::UpdateTournament;
 use croquetscores_application::password_hasher::PasswordCheck;
+use croquetscores_application::server_log::Severity;
 use croquetscores_domain::accounts::account::AccountId;
 use croquetscores_domain::accounts::value_objects::email_address::EmailAddress;
 use croquetscores_domain::accounts::value_objects::role::Role;
@@ -152,7 +170,12 @@ impl SettableClock {
         })
     }
 
-    /// How far, in milliseconds, this has been set from the clock beneath it, as it is when asked.
+    /// How far, in milliseconds, this has been set ahead of the clock beneath it, as it is when
+    /// asked, and nothing where it has been set behind it. A clock set behind stamps nothing later
+    /// than now, and the control stamps what has to be good by the machine's clock, as an account
+    /// it makes is (`by_the_machine`), which is ahead of the site's then: taking the distance as it
+    /// was would have refused every account made once a scenario had set the time back, as
+    /// home.feature does in every one of its scenarios.
     #[must_use]
     pub fn set_ahead(&self) -> Arc<dyn Fn() -> i64 + Send + Sync> {
         let distance = Arc::clone(&self.distance);
@@ -160,7 +183,10 @@ impl SettableClock {
             let distance = *distance
                 .lock()
                 .unwrap_or_else(std::sync::PoisonError::into_inner);
-            i64::try_from(distance.as_millis()).unwrap_or(i64::MAX)
+            // Held at the end it overflows past, so that a clock set too far back for the count is
+            // not read as set too far ahead.
+            let millis = distance.as_millis();
+            i64::try_from(millis).unwrap_or(if millis < 0 { i64::MIN } else { i64::MAX })
         })
     }
 
@@ -280,11 +306,12 @@ impl TestControl {
     /// The control, able from now on to make an account, to say whether one is there and what it is
     /// called, to give one a role and take it away, to link one to a Google account, to ask one to
     /// forget itself, to ask for a way back in to one, to say whether a password is one's, to be
-    /// told of emails written to one, and to tell what email the site has queued, finding and
-    /// changing what it needs to by `accounts`. An account is made, asked to forget itself, and
-    /// asked for a way back in to, by the commands the site's own pages send, sent to the mediator
-    /// the control is laid over the site with ([`register_test_control`]), which the composition
-    /// root registers their handlers with (server.rs).
+    /// told of emails written to one, to tell what email the site has queued, and to put an entry
+    /// in the server's log, finding and changing what it needs to by `accounts`, as the TypeScript
+    /// control's accounts and readers find and change them. An account is made, asked to forget
+    /// itself, and asked for a way back in to, by the commands the site's own pages send, sent to
+    /// the mediator the control is laid over the site with ([`register_test_control`]), which the
+    /// composition root registers their handlers with (server.rs).
     pub fn find_accounts_with(&mut self, accounts: Arc<dyn AccountsToControl>) {
         self.accounts = Some(accounts);
     }
@@ -365,7 +392,7 @@ impl TestControl {
                 let (counting, naming) = (Arc::clone(accounts), Arc::clone(accounts));
                 let (giving, linking) = (Arc::clone(accounts), Arc::clone(accounts));
                 let (asking, asked_by) = (Arc::clone(accounts), Arc::clone(mediator));
-                let queued = Arc::clone(accounts);
+                let (queued, logging) = (Arc::clone(accounts), Arc::clone(accounts));
                 let (checking, way_back_by) = (Arc::clone(accounts), Arc::clone(mediator));
                 let (writing, written_at) = (Arc::clone(accounts), self.clock.clone());
                 let (forgetting, forgotten_by) = (Arc::clone(accounts), Arc::clone(mediator));
@@ -459,6 +486,12 @@ impl TestControl {
                         &format!("{PREFIX}/emails"),
                         get(move |request: Request| emails_queued(Arc::clone(&queued), request)),
                     )
+                    .route(
+                        &format!("{PREFIX}/log-entries"),
+                        post(move |request: Request| {
+                            add_a_log_entry(Arc::clone(&logging), request)
+                        }),
+                    )
             }
             None => routes,
         };
@@ -475,7 +508,21 @@ impl TestControl {
                 let (created_at, started_at) = (self.clock.clone(), self.clock.clone());
                 let (added_at, edited_at) = (self.clock.clone(), self.clock.clone());
                 let (deleted_at, updated_at) = (self.clock.clone(), self.clock.clone());
+                let (managing, managed_by) = (Arc::clone(accounts), Arc::clone(mediator));
+                let (scoring, scored_by) = (Arc::clone(accounts), Arc::clone(mediator));
+                let (managed_at, scored_at) = (self.clock.clone(), self.clock.clone());
+                let (teaming, teamed_by, teamed_at) = (
+                    Arc::clone(accounts),
+                    Arc::clone(mediator),
+                    self.clock.clone(),
+                );
+                let (joining, joined_by, joined_at) = (
+                    Arc::clone(accounts),
+                    Arc::clone(mediator),
+                    self.clock.clone(),
+                );
                 routes
+                    .merge(tournament_contents(mediator, accounts, &self.clock))
                     .route(
                         &format!("{PREFIX}/tournaments"),
                         post(move |request: Request| {
@@ -494,6 +541,30 @@ impl TestControl {
                                 Arc::clone(&updated_by),
                                 Arc::clone(&updating),
                                 updated_at.clock(),
+                                request,
+                            )
+                        }),
+                    )
+                    .route(
+                        &format!("{PREFIX}/tournaments/managers"),
+                        post(move |request: Request| {
+                            give_a_part(
+                                Arc::clone(&managed_by),
+                                Arc::clone(&managing),
+                                managed_at.clock(),
+                                Part::Manager,
+                                request,
+                            )
+                        }),
+                    )
+                    .route(
+                        &format!("{PREFIX}/tournaments/scorers"),
+                        post(move |request: Request| {
+                            give_a_part(
+                                Arc::clone(&scored_by),
+                                Arc::clone(&scoring),
+                                scored_at.clock(),
+                                Part::Scorer,
                                 request,
                             )
                         }),
@@ -538,6 +609,28 @@ impl TestControl {
                                 Arc::clone(&deleted_by),
                                 Arc::clone(&deleting),
                                 deleted_at.clock(),
+                                request,
+                            )
+                        }),
+                    )
+                    .route(
+                        &format!("{PREFIX}/tournaments/teams"),
+                        post(move |request: Request| {
+                            add_a_team(
+                                Arc::clone(&teamed_by),
+                                Arc::clone(&teaming),
+                                teamed_at.clock(),
+                                request,
+                            )
+                        }),
+                    )
+                    .route(
+                        &format!("{PREFIX}/tournaments/teams/players"),
+                        post(move |request: Request| {
+                            add_a_team_player(
+                                Arc::clone(&joined_by),
+                                Arc::clone(&joining),
+                                joined_at.clock(),
                                 request,
                             )
                         }),
@@ -871,8 +964,9 @@ fn not_an_address(broken: &str) -> Response {
         .into_response()
 }
 
-/// What the test control finds of accounts, which the composition root answers from what the site
-/// keeps (server.rs), so that nothing here names where that is.
+/// What the test control finds of accounts and their readers, which the composition root answers
+/// from what the site keeps (server.rs), so that nothing here names where that is. The server's log
+/// is among it, as it is among what the TypeScript control's accounts and readers are given.
 #[async_trait]
 pub trait AccountsToControl: Send + Sync + 'static {
     /// The account `address` belongs to, where it has one.
@@ -1015,6 +1109,26 @@ pub trait AccountsToControl: Send + Sync + 'static {
     ///
     /// The failure of whatever keeps the emails.
     async fn emails_queued(&self) -> Result<Vec<EmailAsQueued>, Failure>;
+
+    /// Puts `entry` in the server's log, as the log keeps a line the server wrote.
+    ///
+    /// # Errors
+    ///
+    /// The failure of whatever keeps the log.
+    async fn add_log_entry(&self, entry: &LogEntryToAdd) -> Result<(), Failure>;
+}
+
+/// An entry the test control puts in the server's log.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LogEntryToAdd {
+    /// When it is said to have been written.
+    pub written_at: ReadOnlyDate,
+    /// How severe it was.
+    pub severity: Severity,
+    /// What it said.
+    pub message: String,
+    /// The reference a reader was given for it, where it carries one.
+    pub reference: Option<String>,
 }
 
 /// What the test control tells of an email the site has queued, as a scenario that follows its
@@ -1278,6 +1392,128 @@ async fn update_a_tournament(
     }
 }
 
+// A team added to the tournament `{"tournament": "…"}` names by its id, as `{"team": {…}}` says it
+// in the dialog's own words: its `name` and `shortName`, and where it is said the `flag` it flies,
+// by the account `"manager"` names. Answered with its id, as `{"id": "…"}`, as the TypeScript
+// control answers it, and stamped as a tournament is made. The moment `"at"` names, which that
+// control also reads, is read by no scenario converted yet, so it comes with the rules that say
+// it, as a tournament's does.
+async fn add_a_team(
+    mediator: Arc<Mediator>,
+    accounts: Arc<dyn AccountsToControl>,
+    clock: Clock,
+    request: Request,
+) -> Response {
+    let said = body_of(request).await.unwrap_or(Value::Null);
+    let added = async {
+        let manager = manager_named(accounts.as_ref(), &said).await?;
+        let tournament = needed(&said, "tournament", "A tournament")?;
+        let team = said.get("team").unwrap_or(&Value::Null);
+        let text = |name: &str| team.get(name).and_then(Value::as_str).map(str::to_owned);
+        mediator
+            .send(AddTeam::new(
+                manager,
+                tournament,
+                TeamRequest {
+                    name: text("name").unwrap_or_default(),
+                    short_name: text("shortName").unwrap_or_default(),
+                    flag: text("flag"),
+                },
+                moment_of(&clock()),
+            ))
+            .await
+    };
+    match added.await {
+        Ok(id) => made_as(&serde_json::json!({ "id": id.value() })),
+        Err(failure) => not_carried_out(failure),
+    }
+}
+
+// A player added to the team `{"team": "…"}` names of the tournament `"tournament"` names, each by
+// its id, as `{"player": {…}}` says them in the dialog's own words: their `name`, and where it is
+// said their `worldRankingName`, by the account `"manager"` names. Answered with their id, as
+// `{"id": "…"}`, and stamped, as a team is added.
+async fn add_a_team_player(
+    mediator: Arc<Mediator>,
+    accounts: Arc<dyn AccountsToControl>,
+    clock: Clock,
+    request: Request,
+) -> Response {
+    let said = body_of(request).await.unwrap_or(Value::Null);
+    let added = async {
+        let manager = manager_named(accounts.as_ref(), &said).await?;
+        let (tournament, team) = (
+            needed(&said, "tournament", "A tournament")?,
+            needed(&said, "team", "A team")?,
+        );
+        let player = said.get("player").unwrap_or(&Value::Null);
+        let text = |name: &str| player.get(name).and_then(Value::as_str).map(str::to_owned);
+        mediator
+            .send(AddTeamPlayer::new(
+                manager,
+                tournament,
+                team,
+                TeamPlayerRequest {
+                    name: text("name").unwrap_or_default(),
+                    world_ranking_name: text("worldRankingName"),
+                },
+                moment_of(&clock()),
+            ))
+            .await
+    };
+    match added.await {
+        Ok(id) => made_as(&serde_json::json!({ "id": id.value() })),
+        Err(failure) => not_carried_out(failure),
+    }
+}
+
+// Which of the two a call gives, since making a manager and making a scorer are said alike and
+// differ only in the command sent, so one route's handler serves both.
+#[derive(Clone, Copy)]
+enum Part {
+    Manager,
+    Scorer,
+}
+
+// Somebody made a manager or a scorer of the tournament `"tournament"` names, by the email address
+// `"emailAddress"` says, as the website's page for a tournament's people asks it, by the account
+// `"manager"` names. Answered with nothing, as the TypeScript control answers it, and stamped as a
+// tournament is made. The moment `"at"` names, which that control also reads, is read by no
+// scenario converted yet, so it comes with the rules that say it, as a tournament's does.
+async fn give_a_part(
+    mediator: Arc<Mediator>,
+    accounts: Arc<dyn AccountsToControl>,
+    clock: Clock,
+    part: Part,
+    request: Request,
+) -> Response {
+    let said = body_of(request).await.unwrap_or(Value::Null);
+    let given = async {
+        let manager = manager_named(accounts.as_ref(), &said).await?;
+        let (tournament, email_address) = (
+            needed(&said, "tournament", "A tournament")?,
+            needed(&said, "emailAddress", "An email address")?,
+        );
+        let at = moment_of(&clock());
+        match part {
+            Part::Manager => {
+                mediator
+                    .send(AddManager::new(manager, tournament, email_address, at))
+                    .await
+            }
+            Part::Scorer => {
+                mediator
+                    .send(AddScorer::new(manager, tournament, email_address, at))
+                    .await
+            }
+        }
+    };
+    match given.await {
+        Ok(()) => StatusCode::OK.into_response(),
+        Err(failure) => not_carried_out(failure),
+    }
+}
+
 // What `{"tournament": {…}}` says a tournament is, in the form's own words: its `name`, `starts`,
 // `finishes`, `format`, `sport`, `country`, and where they are said its `region`, `subtitle`,
 // `levelTestsDrawn`, `national` and `international`; or nothing, where it says no tournament. A
@@ -1445,6 +1681,290 @@ async fn delete_a_comment(
             .await
     };
     match deleted.await {
+        Ok(()) => StatusCode::OK.into_response(),
+        Err(failure) => not_carried_out(failure),
+    }
+}
+
+// What a tournament holds, made and changed by the routes beneath: archiving the tournament, its
+// players and blocks, the players entered in a block, and its games, each sent as the account
+// `"manager"` names, as the site's own dialogs send them, and stamped as a tournament is made. What
+// else the TypeScript control reads of each body, the moment `"at"` names, is read by no scenario
+// converted yet, so it comes with the rules that say it, as it does for making a tournament.
+fn tournament_contents(
+    mediator: &Arc<Mediator>,
+    accounts: &Arc<dyn AccountsToControl>,
+    clock: &SettableClock,
+) -> Router {
+    // Each route is given the control's own of what it sends with, so that one route's call holds
+    // nothing another's waits on.
+    let with = || (Arc::clone(mediator), Arc::clone(accounts), clock.clock());
+    let (archive, player, block) = (with(), with(), with());
+    let (entered, game, archive_game) = (with(), with(), with());
+    Router::new()
+        .route(
+            &format!("{PREFIX}/tournaments/archive"),
+            post(move |request: Request| {
+                let (mediator, accounts, clock) = archive.clone();
+                archive_a_tournament(mediator, accounts, clock, request)
+            }),
+        )
+        .route(
+            &format!("{PREFIX}/tournaments/players"),
+            post(move |request: Request| {
+                let (mediator, accounts, clock) = player.clone();
+                add_a_player(mediator, accounts, clock, request)
+            }),
+        )
+        .route(
+            &format!("{PREFIX}/tournaments/blocks"),
+            post(move |request: Request| {
+                let (mediator, accounts, clock) = block.clone();
+                add_a_block(mediator, accounts, clock, request)
+            }),
+        )
+        .route(
+            &format!("{PREFIX}/competitions/players"),
+            post(move |request: Request| {
+                let (mediator, accounts, clock) = entered.clone();
+                enter_a_player(mediator, accounts, clock, request)
+            }),
+        )
+        .route(
+            &format!("{PREFIX}/competitions/games"),
+            post(move |request: Request| {
+                let (mediator, accounts, clock) = game.clone();
+                add_a_game(mediator, accounts, clock, request)
+            }),
+        )
+        .route(
+            &format!("{PREFIX}/competitions/games/archive"),
+            post(move |request: Request| {
+                let (mediator, accounts, clock) = archive_game.clone();
+                archive_a_game(mediator, accounts, clock, request)
+            }),
+        )
+}
+
+// A tournament archived, as its manager archives it: the tournament `{"id": "…"}` names, by the
+// account `"manager"` names. Answered with nothing, as the TypeScript control answers it.
+async fn archive_a_tournament(
+    mediator: Arc<Mediator>,
+    accounts: Arc<dyn AccountsToControl>,
+    clock: Clock,
+    request: Request,
+) -> Response {
+    let said = body_of(request).await.unwrap_or(Value::Null);
+    let archived = async {
+        let manager = manager_named(accounts.as_ref(), &said).await?;
+        let id = needed(&said, "id", "A tournament")?;
+        mediator
+            .send(ArchiveTournament::new(manager, id, moment_of(&clock())))
+            .await
+    };
+    match archived.await {
+        Ok(()) => StatusCode::OK.into_response(),
+        Err(failure) => not_carried_out(failure),
+    }
+}
+
+// A player added to the tournament `{"tournament": "…"}` names by its id, who is not yet in any
+// competition, as `{"player": {…}}` says them in the dialog's own words: their `name`, and where
+// they are said their `representing`, `handicap`, `flag` and `worldRankingName`. Answered with
+// their id, as `{"id": "…"}`, as the TypeScript control answers it.
+async fn add_a_player(
+    mediator: Arc<Mediator>,
+    accounts: Arc<dyn AccountsToControl>,
+    clock: Clock,
+    request: Request,
+) -> Response {
+    let said = body_of(request).await.unwrap_or(Value::Null);
+    let added = async {
+        let manager = manager_named(accounts.as_ref(), &said).await?;
+        let tournament = needed(&said, "tournament", "A tournament")?;
+        let player = said.get("player").unwrap_or(&Value::Null);
+        let text = |name: &str| player.get(name).and_then(Value::as_str).map(str::to_owned);
+        mediator
+            .send(AddPlayer::new(
+                manager,
+                tournament,
+                PlayerRequest {
+                    name: text("name").unwrap_or_default(),
+                    representing: text("representing"),
+                    handicap: text("handicap"),
+                    flag: text("flag"),
+                    world_ranking_name: text("worldRankingName"),
+                },
+                moment_of(&clock()),
+            ))
+            .await
+    };
+    match added.await {
+        Ok(id) => made_as(&serde_json::json!({ "id": id.value() })),
+        Err(failure) => not_carried_out(failure),
+    }
+}
+
+// A block added to the tournament `{"tournament": "…"}` names by its id, called what `"name"` says,
+// with no players until some are entered. Each of its matches is the best of `"bestOf"` and each
+// pair meets `"rounds"` times, one of each where the body says nothing, as the TypeScript control
+// has it, and its players level on matches won are told apart as `"tieBreak"` says, where it says.
+// What else that control reads of a block, the rules it is played by, is read by no scenario
+// converted yet, so it comes with the rules that say it; until then a body that says them is
+// refused, rather than a block made by other rules than it said. Answered with its id, as
+// `{"id": "…"}`.
+async fn add_a_block(
+    mediator: Arc<Mediator>,
+    accounts: Arc<dyn AccountsToControl>,
+    clock: Clock,
+    request: Request,
+) -> Response {
+    let said = body_of(request).await.unwrap_or(Value::Null);
+    if said.get("rules").is_some_and(|rules| !rules.is_null()) {
+        return wrong_request("The rules of a block are not read yet.");
+    }
+    let added = async {
+        let manager = manager_named(accounts.as_ref(), &said).await?;
+        let (tournament, name) = (
+            needed(&said, "tournament", "A tournament")?,
+            needed(&said, "name", "A name")?,
+        );
+        let number = |name: &str| said.get(name).and_then(Value::as_f64).unwrap_or(1.0);
+        mediator
+            .send(AddBlock::new(
+                manager,
+                tournament,
+                BlockRequest {
+                    name: name.to_owned(),
+                    best_of: number("bestOf"),
+                    rounds: number("rounds"),
+                    rules: None,
+                    tie_break: said
+                        .get("tieBreak")
+                        .and_then(Value::as_str)
+                        .map(str::to_owned),
+                },
+                moment_of(&clock()),
+            ))
+            .await
+    };
+    match added.await {
+        Ok(id) => made_as(&serde_json::json!({ "id": id.value() })),
+        Err(failure) => not_carried_out(failure),
+    }
+}
+
+// One of the tournament's players, `{"player": "…"}`, entered in the competition `"competition"`
+// names, of the tournament `"tournament"` names, each by its id. Answered with the player's id in
+// that competition, as `{"id": "…"}`, which is what a game names.
+async fn enter_a_player(
+    mediator: Arc<Mediator>,
+    accounts: Arc<dyn AccountsToControl>,
+    clock: Clock,
+    request: Request,
+) -> Response {
+    let said = body_of(request).await.unwrap_or(Value::Null);
+    let entered = async {
+        let manager = manager_named(accounts.as_ref(), &said).await?;
+        let (tournament, competition, player) = (
+            needed(&said, "tournament", "A tournament")?,
+            needed(&said, "competition", "A competition")?,
+            needed(&said, "player", "A player")?,
+        );
+        mediator
+            .send(EnterPlayer::new(
+                manager,
+                tournament,
+                competition,
+                player,
+                moment_of(&clock()),
+            ))
+            .await
+    };
+    match entered.await {
+        Ok(id) => made_as(&serde_json::json!({ "id": id.value() })),
+        Err(failure) => not_carried_out(failure),
+    }
+}
+
+// A game added to the competition and the tournament the body names, as entering a player names
+// them: won by `"winner"` and lost by `"loser"`, each by their id in the competition, with the
+// scores `"winnerScore"` and `"loserScore"` as they were typed, or, in an Advantage competition,
+// the hoops each made of their target, `"winnerHoops"` of `"winnerTarget"` and `"loserHoops"` of
+// `"loserTarget"`, each a number or as it was typed. Answered with its id, as `{"id": "…"}`.
+async fn add_a_game(
+    mediator: Arc<Mediator>,
+    accounts: Arc<dyn AccountsToControl>,
+    clock: Clock,
+    request: Request,
+) -> Response {
+    let said = body_of(request).await.unwrap_or(Value::Null);
+    let added = async {
+        let manager = manager_named(accounts.as_ref(), &said).await?;
+        let (tournament, competition) = (
+            needed(&said, "tournament", "A tournament")?,
+            needed(&said, "competition", "A competition")?,
+        );
+        let text = |name: &str| said.get(name).and_then(Value::as_str).map(str::to_owned);
+        let typed = |name: &str| match said.get(name) {
+            Some(Value::Number(number)) => number.as_f64().map(Typed::Number),
+            Some(Value::String(written)) => Some(Typed::Text(written.clone())),
+            _ => None,
+        };
+        mediator
+            .send(AddGame::new(
+                manager,
+                tournament,
+                competition,
+                GameRequest {
+                    winner: text("winner"),
+                    loser: text("loser"),
+                    scores: ScoresAsked {
+                        winner_score: text("winnerScore"),
+                        loser_score: text("loserScore"),
+                        winner_hoops: typed("winnerHoops"),
+                        winner_target: typed("winnerTarget"),
+                        loser_hoops: typed("loserHoops"),
+                        loser_target: typed("loserTarget"),
+                    },
+                },
+                moment_of(&clock()),
+            ))
+            .await
+    };
+    match added.await {
+        Ok(id) => made_as(&serde_json::json!({ "id": id.value() })),
+        Err(failure) => not_carried_out(failure),
+    }
+}
+
+// A game archived: the game `{"game": "…"}` names by its id, in the competition and the tournament
+// the body names, as entering a player names them. Answered with nothing.
+async fn archive_a_game(
+    mediator: Arc<Mediator>,
+    accounts: Arc<dyn AccountsToControl>,
+    clock: Clock,
+    request: Request,
+) -> Response {
+    let said = body_of(request).await.unwrap_or(Value::Null);
+    let archived = async {
+        let manager = manager_named(accounts.as_ref(), &said).await?;
+        let (tournament, competition, game) = (
+            needed(&said, "tournament", "A tournament")?,
+            needed(&said, "competition", "A competition")?,
+            needed(&said, "game", "A game")?,
+        );
+        mediator
+            .send(ArchiveGame::new(
+                manager,
+                tournament,
+                competition,
+                game,
+                moment_of(&clock()),
+            ))
+            .await
+    };
+    match archived.await {
         Ok(()) => StatusCode::OK.into_response(),
         Err(failure) => not_carried_out(failure),
     }
@@ -1929,6 +2449,44 @@ async fn check_a_password(accounts: Arc<dyn AccountsToControl>, request: Request
         )
             .into_response(),
         Ok(None) => no_account(),
+        Err(failure) => Failed(failure).into_response(),
+    }
+}
+
+// An entry of the server's log, as the logger keeps a line: `{"severity": "Error", "message": "…",
+// "writtenAt": "…"}`, with a `"reference"` where it carries one, so that a scenario about reading
+// the log need not make the site fail first. A call that does not say what it said, when, or at a
+// severity the log writes in, is refused as one nothing can be written of, as the TypeScript site
+// refuses it. When is a moment with its offset, as "2031-03-04T05:06:07Z", which is narrower than
+// what the TypeScript control reads with `new Date`: a moment without one would be read in the
+// zone of whatever machine runs the site, and say something different on each. A severity is named as the log names it, and only so: a name that is not one is
+// refused rather than read as the nearest, since a scenario that named it meant something else.
+async fn add_a_log_entry(accounts: Arc<dyn AccountsToControl>, request: Request) -> Response {
+    let said = body_of(request).await.unwrap_or(Value::Null);
+    let text = |name: &str| said.get(name).and_then(Value::as_str);
+    let written_at = text("writtenAt")
+        .and_then(|at| at.parse::<Timestamp>().ok())
+        .and_then(|at| ReadOnlyDate::from_millis(at.as_millisecond()).ok());
+    let (Some(severity), Some(message), Some(written_at)) = (
+        text("severity").and_then(Severity::named),
+        text("message"),
+        written_at,
+    ) else {
+        return refused("TestControl.NotWritable");
+    };
+    let entry = LogEntryToAdd {
+        written_at,
+        severity,
+        message: message.to_owned(),
+        reference: text("reference").map(str::to_owned),
+    };
+    match accounts.add_log_entry(&entry).await {
+        Ok(()) => (
+            StatusCode::CREATED,
+            [(CONTENT_TYPE, "application/json; charset=utf-8")],
+            "{}",
+        )
+            .into_response(),
         Err(failure) => Failed(failure).into_response(),
     }
 }

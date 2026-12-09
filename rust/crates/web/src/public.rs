@@ -24,14 +24,17 @@ use crate::session::register_sign_out;
 use crate::site::{served_as_of, site_name_of, website_of};
 use crate::theme::theme_of;
 
+pub mod api_keys;
 pub mod change_email_address;
 pub mod change_name;
 pub mod change_password;
 pub mod confirm_email_address;
 pub mod forget_account;
 pub mod forgot_password;
+pub mod google_offer;
 pub mod help;
 pub mod help_search_panel;
+pub mod home;
 pub mod java_script_required;
 pub mod language;
 pub mod new_confirmation_link;
@@ -43,6 +46,7 @@ pub mod set_password;
 pub mod sign_in;
 pub mod terms_of_use;
 pub mod theme;
+pub mod tournament_lists;
 pub mod welcome;
 
 /// What a page of the public site is drawn with besides the request: what every page in the shell
@@ -63,6 +67,10 @@ pub struct PublicPages {
     pub links: Arc<dyn Links>,
     /// What signing in keeps besides the account, and counts by.
     pub signing_in: sign_in::SigningIn,
+    /// Whether the register page and the sign in page offer the way in by Google, which they do
+    /// only where the site has been given Google's credentials: without them there is nothing to
+    /// send a reader to Google with, and a button that could only fail is worse than none.
+    pub google_offered: bool,
 }
 
 /// The router given, with every page of the public site the Rust site has so far on it, each
@@ -72,6 +80,7 @@ pub fn register_public_pages(
     router: Router<Arc<Mediator>>,
     pages: &Arc<PublicPages>,
 ) -> Router<Arc<Mediator>> {
+    let router = home::register_home_page(router, Arc::clone(pages));
     let router = sign_in::register_sign_in_page(router, Arc::clone(pages));
     let router = forgot_password::register_forgot_password_page(router, Arc::clone(pages));
     let router = set_new_password::register_set_new_password_page(router, Arc::clone(pages));
@@ -82,6 +91,7 @@ pub fn register_public_pages(
     let router =
         change_email_address::register_change_email_address_page(router, Arc::clone(pages));
     let router = forget_account::register_forget_account_page(router, Arc::clone(pages));
+    let router = api_keys::register_api_keys_page(router, Arc::clone(pages));
     let router = register_sign_out(
         router,
         Arc::clone(&pages.signing_in.sessions),
@@ -203,6 +213,32 @@ pub(crate) fn given_once(address: &Uri, name: &str) -> Option<String> {
     });
     let first = given.next()?;
     given.next().is_none().then_some(first)
+}
+
+/// Every field of the query of `address`, in the order it gives them, each decoded as Fastify's
+/// reader of queries decodes it, so that a field given more than once is there each time.
+pub(crate) fn fields_of(address: &Uri) -> Vec<(String, String)> {
+    address
+        .query()
+        .unwrap_or_default()
+        .split('&')
+        .filter(|pair| !pair.is_empty())
+        .map(|pair| {
+            let (field, value) = pair.split_once('=').unwrap_or((pair, ""));
+            (decoded(field), decoded(value))
+        })
+        .collect()
+}
+
+/// Whether the query's field `name` is given at all, once or more than once, as Fastify reads a
+/// field that is there whatever it holds.
+pub(crate) fn given_at_all(address: &Uri, name: &str) -> bool {
+    address.query().is_some_and(|query| {
+        query.split('&').any(|pair| {
+            let field = pair.split_once('=').map_or(pair, |(field, _)| field);
+            decoded(field) == name
+        })
+    })
 }
 
 // A part of a query as Fastify's reader of queries decodes it: a plus is a space, and the
