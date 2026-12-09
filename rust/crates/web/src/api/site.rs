@@ -19,19 +19,22 @@
 //! What the admin's first page asks follows: the tournaments the reader looks after in a year, the
 //! years they have any in, and the names of the website's tournaments for the form that creates
 //! one to suggest from (myTournaments.feature). A tournament, a competition and a team found by
-//! the tournament's address are in `at_address`, and a tournament's players, as its manager adds,
-//! pairs and corrects them, in `players`.
+//! the tournament's address are in `at_address`; a tournament's players, as its manager adds,
+//! pairs and corrects them, in `players`; its teams, their players and its tests, as its manager
+//! corrects them, in `teams`; and its competitions, as its managers list them, in `competitions`.
 //!
 //! A tournament's players and its teams are listed to its managers here too, as the website's
 //! pages that manage them list them, each flag as the reader sees it, and a team's players and a
 //! competition's as well; tournamentPlayerActions.feature, teamActions.feature,
 //! teamPlayerActions.feature and competitionPlayerActions.feature read them so to see one changed
 //! through `/api/v1`. A competition's games are listed to its managers and scorers so, for
-//! competitionGameActions.feature. Adding a team, entering a player and changing one come with the
-//! features that ask them; until then they are answered as an address nothing is at.
+//! competitionGameActions.feature. Adding a team and entering a player come with the features that
+//! ask them; until then they are answered as an address nothing is at.
 
 mod at_address;
+mod competitions;
 mod players;
+mod teams;
 
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -77,7 +80,9 @@ use crate::request_body::{number_of, said_in, text_of};
 use crate::requested_at::RequestedAt;
 use crate::site::website_of;
 use at_address::register_at_address;
+use competitions::register_competitions;
 use players::register_players;
+use teams::register_teams;
 
 /// The router given, with the routes of `/api/site` on it, each sending what it is asked to the
 /// mediator the router holds. A flag is answered with where its image is among `assets`.
@@ -85,7 +90,7 @@ pub fn register_api_site(
     router: Router<Arc<Mediator>>,
     assets: Arc<Assets>,
 ) -> Router<Arc<Mediator>> {
-    let router = register_players(router);
+    let router = register_competitions(register_players(register_teams(router)));
     let of_players = Arc::clone(&assets);
     let of_entrants = Arc::clone(&assets);
     register_at_address(router, Arc::clone(&assets))

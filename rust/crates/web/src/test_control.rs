@@ -74,12 +74,14 @@ use croquetscores_application::operations::tournaments::add_team::{AddTeam, Team
 use croquetscores_application::operations::tournaments::add_team_player::{
     AddTeamPlayer, TeamPlayerRequest,
 };
+use croquetscores_application::operations::tournaments::add_test::AddTest;
 use croquetscores_application::operations::tournaments::archive_competition::ArchiveCompetition;
 use croquetscores_application::operations::tournaments::archive_player::ArchivePlayer;
 use croquetscores_application::operations::tournaments::archive_team::ArchiveTeam;
 use croquetscores_application::operations::tournaments::archive_tournament::ArchiveTournament;
 use croquetscores_application::operations::tournaments::create_tournament::CreateTournament;
 use croquetscores_application::operations::tournaments::start_commentary::StartCommentary;
+use croquetscores_application::operations::tournaments::test_operations::TestRequest;
 use croquetscores_application::operations::tournaments::tournament_operations::TournamentRequest;
 use croquetscores_application::operations::tournaments::update_tournament::UpdateTournament;
 use croquetscores_application::password_hasher::PasswordCheck;
@@ -1331,10 +1333,8 @@ async fn make(
 //
 // Made on the website accounts are made on where the body names none, as the TypeScript control
 // makes it; a website said as something other than text is taken as not said, as it is there. A
-// host that is no website's is refused by the command's own rules. What else that control reads
-// of a body, the moment `"at"` names, is read by no scenario converted yet, so it comes with the
-// rules that say it, as what else an account can be said to be does (`make_an_account`), rather
-// than read with nothing to hold it.
+// host that is no website's is refused by the command's own rules. Made at the moment `"at"`
+// names, where it names one (`stamped`).
 async fn make_a_tournament(
     mediator: Arc<Mediator>,
     accounts: Arc<dyn AccountsToControl>,
@@ -1353,13 +1353,12 @@ async fn make_a_tournament(
         .get("website")
         .and_then(Value::as_str)
         .unwrap_or(WEBSITE);
+    let at = match stamped(&said, &clock) {
+        Ok(at) => at,
+        Err(failure) => return not_carried_out(failure),
+    };
     let made = mediator
-        .send(CreateTournament::new(
-            manager,
-            website,
-            asked,
-            moment_of(&clock()),
-        ))
+        .send(CreateTournament::new(manager, website, asked, at))
         .await;
     match made {
         Ok(created) => made_as(&serde_json::json!({
@@ -1373,8 +1372,8 @@ async fn make_a_tournament(
 // A tournament, changed as the site's own form changes one, to be everything `{"tournament":
 // {…}}` says, in the words it is made with (`tournament_said`): the tournament `{"id": "…"}`
 // names, by the account `"manager"` names. Answered with nothing, as the TypeScript control
-// answers it, and stamped as a tournament is made. Its website is not among what is said, since
-// a tournament keeps the one it was made on.
+// answers it, and stamped as a tournament is made, at the moment `"at"` names where it names one.
+// Its website is not among what is said, since a tournament keeps the one it was made on.
 async fn update_a_tournament(
     mediator: Arc<Mediator>,
     accounts: Arc<dyn AccountsToControl>,
@@ -1396,7 +1395,7 @@ async fn update_a_tournament(
                 manager,
                 id,
                 asked,
-                moment_of(&clock()),
+                stamped(&said, &clock)?,
             ))
             .await
     };
@@ -1732,10 +1731,11 @@ async fn delete_a_comment(
 }
 
 // What a tournament holds, made and changed by the routes beneath: archiving the tournament, its
-// players and blocks, archiving a player or a competition, the players entered in a block, and its games, each sent as the account
-// `"manager"` names, as the site's own dialogs send them, and stamped as a tournament is made. What
-// else the TypeScript control reads of each body, the moment `"at"` names, is read by no scenario
-// converted yet, so it comes with the rules that say it, as it does for making a tournament.
+// players, blocks and tests, archiving a player or a competition, the players entered in a block,
+// and its games, each sent as the account `"manager"` names, as the site's own dialogs send them,
+// and stamped as a tournament is made. What else the TypeScript control reads of each body, the
+// moment `"at"` names, is read by no scenario converted yet, so it comes with the rules that say
+// it, as it does for making a tournament.
 fn tournament_contents(
     mediator: &Arc<Mediator>,
     accounts: &Arc<dyn AccountsToControl>,
@@ -1746,7 +1746,7 @@ fn tournament_contents(
     let with = || (Arc::clone(mediator), Arc::clone(accounts), clock.clock());
     let (archive, player, block) = (with(), with(), with());
     let (entered, game, archive_game) = (with(), with(), with());
-    let (retired, player_retired) = (with(), with());
+    let (retired, player_retired, tested) = (with(), with(), with());
     Router::new()
         .route(
             &format!("{PREFIX}/tournaments/archive"),
@@ -1767,6 +1767,13 @@ fn tournament_contents(
             post(move |request: Request| {
                 let (mediator, accounts, clock) = block.clone();
                 add_a_block(mediator, accounts, clock, request)
+            }),
+        )
+        .route(
+            &format!("{PREFIX}/tournaments/tests"),
+            post(move |request: Request| {
+                let (mediator, accounts, clock) = tested.clone();
+                add_a_test(mediator, accounts, clock, request)
             }),
         )
         .route(
@@ -1824,6 +1831,50 @@ async fn archive_a_tournament(
     };
     match archived.await {
         Ok(()) => StatusCode::OK.into_response(),
+        Err(failure) => not_carried_out(failure),
+    }
+}
+
+// A test between two of the tournament's teams, which is a competition of its own, added to the
+// tournament `{"tournament": "…"}` names by its id, by the account `"manager"` names, as
+// `{"test": {…}}` says it in the dialog's own words: its `firstTeam` and `secondTeam` by their whole
+// ids, the days it `starts` and `finishes`, its `expectedMatches` and what each match is the
+// `bestOf`, where it is said its `group`, and its `rules` ([`rules_said`]). What is not said is
+// refused by the command's own rules where they ask for it. Answered with its id, as
+// `{"id": "…"}`, as the TypeScript control answers it.
+async fn add_a_test(
+    mediator: Arc<Mediator>,
+    accounts: Arc<dyn AccountsToControl>,
+    clock: Clock,
+    request: Request,
+) -> Response {
+    let said = body_of(request).await.unwrap_or(Value::Null);
+    let added = async {
+        let manager = manager_named(accounts.as_ref(), &said).await?;
+        let tournament = needed(&said, "tournament", "A tournament")?;
+        let test = said.get("test").unwrap_or(&Value::Null);
+        let text = |name: &str| test.get(name).and_then(Value::as_str).map(str::to_owned);
+        let number = |name: &str| test.get(name).and_then(Value::as_f64).unwrap_or(f64::NAN);
+        mediator
+            .send(AddTest::new(
+                manager,
+                tournament,
+                TestRequest {
+                    first_team: text("firstTeam"),
+                    second_team: text("secondTeam"),
+                    starts: text("starts").unwrap_or_default(),
+                    finishes: text("finishes").unwrap_or_default(),
+                    expected_matches: number("expectedMatches"),
+                    best_of: number("bestOf"),
+                    group: text("group"),
+                    rules: test.get("rules").and_then(rules_said),
+                },
+                moment_of(&clock()),
+            ))
+            .await
+    };
+    match added.await {
+        Ok(id) => made_as(&serde_json::json!({ "id": id.value() })),
         Err(failure) => not_carried_out(failure),
     }
 }
@@ -2134,6 +2185,27 @@ fn needed<'a>(said: &'a Value, name: &str, what: &str) -> Result<&'a str, Failur
             Box::new(Refused::new(
                 "TestControl.NotWritable",
                 format!("{what} is needed."),
+            )) as Failure
+        })
+}
+
+// The moment `"at"` names, as the TypeScript control reads it, or the moment the site believes it
+// is where it names none. The harness sends the moment a scenario set up at with every call that
+// makes or changes a tournament, so that what is made is said to have changed exactly then and not
+// a few milliseconds after the clock was set, which a scenario asking what changed since that very
+// moment would see.
+fn stamped(said: &Value, clock: &Clock) -> Result<ReadOnlyDate, Failure> {
+    let Some(written) = said.get("at").and_then(Value::as_str) else {
+        return Ok(moment_of(&clock()));
+    };
+    written
+        .parse::<jiff::Timestamp>()
+        .ok()
+        .and_then(|moment| ReadOnlyDate::from_millis(moment.as_millisecond()).ok())
+        .ok_or_else(|| {
+            Box::new(Refused::new(
+                "TestControl.NotAMoment",
+                "The moment is not one.",
             )) as Failure
         })
 }
