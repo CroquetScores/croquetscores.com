@@ -47,6 +47,7 @@ pub mod terms_of_use;
 pub mod theme;
 pub mod tournament_lists;
 pub mod welcome;
+pub mod year;
 
 /// What a page of the public site is drawn with besides the request: what every page in the shell
 /// is drawn with.
@@ -80,6 +81,7 @@ pub fn register_public_pages(
     pages: &Arc<PublicPages>,
 ) -> Router<Arc<Mediator>> {
     let router = home::register_home_page(router, Arc::clone(pages));
+    let router = year::register_year_page(router, pages);
     let router = sign_in::register_sign_in_page(router, Arc::clone(pages));
     let router = forgot_password::register_forgot_password_page(router, Arc::clone(pages));
     let router = set_new_password::register_set_new_password_page(router, Arc::clone(pages));
