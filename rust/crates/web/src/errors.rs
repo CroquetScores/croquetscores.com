@@ -46,6 +46,7 @@ use crate::escape::escape;
 use crate::language::speaking_of;
 use crate::layout::{Frame, Shell, render};
 use crate::reader::{ReaderNotFound, has_password, reader_known, signed_in};
+use crate::request_log::RequestId;
 use crate::requested_at::RequestedAt;
 use crate::site::{Placed, site_name_of, website_of};
 use crate::theme::theme_of;
@@ -264,7 +265,8 @@ pub struct ErrorMapping {
 
 struct Mapping {
     given: ErrorMapping,
-    // How many requests have been answered, which a request's log names it by.
+    // How many requests not named as they arrived have been answered, which such a request's log
+    // names it by.
     requests: AtomicU64,
 }
 
@@ -422,10 +424,18 @@ impl Mapping {
             path: request.uri().path().to_owned(),
             requested_at: request.extensions().get::<RequestedAt>().copied(),
         };
-        let number = self.requests.fetch_add(1, Ordering::Relaxed) + 1;
+        // Named as the line it arrived with names it, where it was logged arriving, and counted
+        // here where it was not, as it is where this is laid over routes of its own.
+        let named = request
+            .extensions()
+            .get::<RequestId>()
+            .map(|RequestId(id)| id.clone());
         let log = RequestLog {
             logger: Arc::clone(&self.given.logger),
-            request: format!("req-{number}"),
+            request: named.unwrap_or_else(|| {
+                let number = self.requests.fetch_add(1, Ordering::Relaxed) + 1;
+                format!("req-{number}")
+            }),
         };
         let (parts, body) = next.run(request).await.into_parts();
         let failure = parts

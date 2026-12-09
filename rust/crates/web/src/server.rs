@@ -200,6 +200,7 @@ use crate::language::{Language, speak_to_requests};
 use crate::public::sign_in::SigningIn;
 use crate::reader::{Reader, know_the_reader};
 use crate::reader_check::{Judgement, ReaderCheck};
+use crate::request_log::log_requests;
 use crate::requested_at::{Clock, machine_clock, moment_of, stamp_requests};
 use crate::search_engines::{ask_search_engines, register_robots_file};
 use crate::security_headers::register_security_headers;
@@ -1454,7 +1455,8 @@ pub struct Serving {
 /// would change something and came from another site (cross_site.rs); every failure is
 /// answered as errors.rs says, over all of those, since an error page is drawn with them; every
 /// answer, an error page included, tells search engines what they are asked (search_engines.rs);
-/// and the security headers are laid last over the whole of it (security_headers.rs). The robots
+/// the security headers are laid over the whole of it (security_headers.rs); and every request is
+/// logged as it arrives and once it is answered, over all of that (request_log.rs). The robots
 /// file is added to the routes here, since every site served this way has one, as it has the
 /// header.
 ///
@@ -1484,7 +1486,8 @@ pub fn router(serving: Serving, routes: Router<Arc<Mediator>>) -> Router {
     };
     let mapped = map_errors(controlled, serving.errors);
     let asked = ask_search_engines(mapped, serving.search_engines_welcome);
-    register_security_headers(stamp_requests(asked, serving.clock))
+    let headed = register_security_headers(stamp_requests(asked, serving.clock));
+    log_requests(headed, &serving.trusted_proxies)
 }
 
 // The store whose reads the test control can refuse, as the web tier asks it of one
