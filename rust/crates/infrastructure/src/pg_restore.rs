@@ -1,4 +1,4 @@
-//! Asking pg_restore, the program Postgres comes with, to put the tables of a file pg_dump wrote
+//! Asking pg_restore, the program Postgres comes with, to put the data of a file pg_dump wrote
 //! into a database (pg_restore.feature).
 //!
 //! What is asked of it is what the TypeScript site asks, argument for argument, so that either
@@ -11,7 +11,7 @@ use crate::pg_dump::{Program, RunProgram, arguments_of, connection_of, ending_of
 /// What is asked of pg_restore.
 #[derive(Clone, PartialEq, Eq)]
 pub struct PgRestoreRequest {
-    /// The address of the database the tables are put into.
+    /// The address of the database the data is put into.
     pub address: String,
     /// The file pg_dump wrote.
     pub file: String,
@@ -43,11 +43,12 @@ pub fn pg_restore_program_for(pg_dump: Option<&str>) -> Option<String> {
     Some(format!("{folder}pg_restore{after_the_name}"))
 }
 
-/// What `request` is asked of pg_restore as: the tables of the file as well as their data, since
-/// the database is empty and the migrations are not run; no owners, since the user the file was
-/// made by is not this database's; and to stop at the first thing that goes wrong, since a restore
-/// that goes on past one has put some of the data in and called it done. The address as its parts,
-/// and the password in the environment and not among the arguments.
+/// What `request` is asked of pg_restore as: the data of the file and not its tables, since the
+/// migrations have made them and the first of them refuses a database that already has the world
+/// ranking players' (restore_cli.feature); no owners, since the user the file was made by is not
+/// this database's; and to stop at the first thing that goes wrong, since a restore that goes on
+/// past one has put some of the data in and called it done. The address as its parts, and the
+/// password in the environment and not among the arguments.
 ///
 /// # Errors
 ///
@@ -60,6 +61,7 @@ pub fn pg_restore_program(request: &PgRestoreRequest) -> Result<Program, Refused
         )
     })?;
     let mut args = vec![
+        "--data-only".to_owned(),
         "--no-owner".to_owned(),
         "--exit-on-error".to_owned(),
         "--no-password".to_owned(),
@@ -77,7 +79,7 @@ pub fn pg_restore_program(request: &PgRestoreRequest) -> Result<Program, Refused
     })
 }
 
-/// Has pg_restore put the tables of `request.file` into the database.
+/// Has pg_restore put the data of `request.file` into the tables of the database.
 ///
 /// # Errors
 ///

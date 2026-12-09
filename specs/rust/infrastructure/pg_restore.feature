@@ -1,13 +1,14 @@
-Feature: Asking pg_restore to put a backup file's tables into a database
+Feature: Asking pg_restore to put a backup file's data into a database
 
-  The restore (`restore_cli.feature`) puts the tables in a backup file into a
-  database that is empty. pg_restore is the program Postgres comes with that
-  reads what pg_dump wrote (`pg_dump.feature`).
+  The restore (`restore_cli.feature`) puts the data of a backup file into a
+  database whose tables the migrations have made and nothing has been put in.
+  pg_restore is the program Postgres comes with that reads what pg_dump wrote
+  (`pg_dump.feature`).
 
-  It is asked for everything the file holds, the tables as well as their
-  data, since the database has none and the file is all it comes to have:
-  only the tables the backup was asked for, and none of the rest of the
-  website's. It is asked for no owners, since the user the website's
+  It is asked for the data the file holds and not for its tables, since the
+  database has them already, and making one a second time is refused. That
+  is everything the file holds of each table: its rows, and how far the
+  numbering of the events had got. It is asked for no owners, since the user the website's
   database belonged to is not one of this Postgres's; and to stop at the first
   thing that goes wrong, since a restore that goes on past one has put some
   of the data in and called it done.
@@ -27,12 +28,12 @@ Feature: Asking pg_restore to put a backup file's tables into a database
   These scenarios run no pg_restore. They say what it would be run with, and
   what is made of what it says.
 
-  Rule: pg_restore is asked for the tables of the file, into the database
+  Rule: pg_restore is asked for the data of the file, into the database
 
-    Scenario: The tables are asked for as well as the data
+    Scenario: The data is asked for and not the tables
       Given the restored database is at "postgres://postgres:secret-word@localhost:5432/restored"
       When pg_restore is asked to restore "C:\backups\one.dump"
-      Then pg_restore is not asked for the data only
+      Then pg_restore is asked for the data only
 
     Scenario: No owners are asked for
       Given the restored database is at "postgres://postgres:secret-word@localhost:5432/restored"

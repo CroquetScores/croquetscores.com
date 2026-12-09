@@ -1,7 +1,8 @@
 // The steps of restore_cli.feature: the restore script, run as its own function over the
 // scenario's own Postgres. The databases it makes are named by the scenario, after the scenario's
-// own database, and dropped by it. pg_restore is the scenario's, so that what it was asked is
-// read and it can be made to fail. Not a harness of cargo's: cucumber reads the feature and calls
+// own database, and dropped by it. The tables are made by the website's own migrations, unless the
+// scenario has them fail. pg_restore is the scenario's, so that what it was asked is read and it
+// can be made to fail. Not a harness of cargo's: cucumber reads the feature and calls
 // them, and there are no tests besides (AI.md section 1).
 #[path = "../infrastructure/support/database.rs"]
 #[allow(dead_code)]
@@ -14,8 +15,9 @@ use std::sync::atomic::{AtomicU32, Ordering};
 use async_trait::async_trait;
 use croquetscores_application::failure::Failure;
 use croquetscores_infrastructure::maintenance::Exit;
+use croquetscores_infrastructure::migrate::migrations_directory;
 use croquetscores_infrastructure::restore_cli::{
-    RestoreAsked, RestoreSettings, RestoreWorld, run_restore,
+    RestoreAsked, RestoreSettings, RestoreWorld, make_tables_by_migrating, run_restore,
 };
 use cucumber::{World, given, then, when};
 use database::ScenarioDatabase;
@@ -25,24 +27,62 @@ use url::Url;
 // The folders the scenarios of this run have made, counted so that no two have one name.
 static FOLDERS: AtomicU32 = AtomicU32::new(0);
 
-const WEBSITES_TABLES: [&str; 3] = ["account_keys", "events", "schema_migrations"];
+// The four the backup is of, and the migrations' own, which says they ran.
+const WEBSITES_TABLES: [&str; 5] = [
+    "events",
+    "account_keys",
+    "ac_world_ranking_players",
+    "gc_world_ranking_players",
+    "schema_migrations",
+];
 
-// The world the script is given: the scenario's pg_restore and screen.
+// The website's tables that the database at `address` has, asked from a connection of its own.
+async fn tables_at(address: &str) -> Vec<String> {
+    let mut connection = PgConnection::connect(address)
+        .await
+        .expect("a connection to the database");
+    let found = sqlx::query(
+        "select table_name::text from information_schema.tables
+         where table_schema = 'public' and table_name = any($1)",
+    )
+    .bind(WEBSITES_TABLES.map(str::to_owned).to_vec())
+    .fetch_all(&mut connection)
+    .await
+    .expect("the tables");
+    connection.close().await.expect("the connection closed");
+    found.iter().map(|row| row.get("table_name")).collect()
+}
+
+// The world the script is given: the scenario's migrations, pg_restore and screen.
 struct Script {
+    // Where the migrations that make the tables are read from: the website's own, or a folder of
+    // the scenario's whose one migration fails.
+    migrations: Mutex<PathBuf>,
     // What pg_restore says where it fails.
     fails: Mutex<Option<String>>,
     calls: Mutex<Vec<RestoreAsked>>,
     // What had been said when pg_restore was asked to begin.
     said_when_restored: Mutex<Option<Vec<String>>>,
+    // The website's tables the database had when pg_restore was asked to begin.
+    tables_when_restored: Mutex<Option<Vec<String>>>,
     said: Mutex<Vec<String>>,
 }
 
 #[async_trait]
 impl RestoreWorld for Script {
+    // The script's own way of making them, so that a failure is the migrations' as they fail, and
+    // what is said of it is what the script makes of a real failure of theirs.
+    async fn make_tables(&self, address: &str) -> Result<(), Failure> {
+        let migrations = self.migrations.lock().expect("the migrations").clone();
+        make_tables_by_migrating(address, &migrations).await
+    }
+
     async fn restore(&self, asked: &RestoreAsked) -> Result<(), Failure> {
         self.calls.lock().expect("the calls").push(asked.clone());
         *self.said_when_restored.lock().expect("what was said") =
             Some(self.said.lock().expect("what was said").clone());
+        let tables = tables_at(&asked.address).await;
+        *self.tables_when_restored.lock().expect("the tables") = Some(tables);
         match self.fails.lock().expect("whether it fails").as_ref() {
             Some(words) => Err(words.clone().into()),
             None => Ok(()),
@@ -96,9 +136,11 @@ impl Restore {
             pg_dump: None,
             server: None,
             script: Script {
+                migrations: Mutex::new(migrations_directory()),
                 fails: Mutex::new(None),
                 calls: Mutex::new(Vec::new()),
                 said_when_restored: Mutex::new(None),
+                tables_when_restored: Mutex::new(None),
                 said: Mutex::new(Vec::new()),
             },
             exit: None,
@@ -142,22 +184,9 @@ impl Restore {
             .is_some()
     }
 
-    // The website's tables that the database of the name given has, asked from a connection of
-    // its own.
+    // The website's tables that the database of the name given has.
     async fn tables(&self) -> Vec<String> {
-        let mut connection = PgConnection::connect(&self.address_of(self.name()))
-            .await
-            .expect("a connection to the database");
-        let found = sqlx::query(
-            "select table_name::text from information_schema.tables
-             where table_schema = 'public' and table_name = any($1)",
-        )
-        .bind(WEBSITES_TABLES.map(str::to_owned).to_vec())
-        .fetch_all(&mut connection)
-        .await
-        .expect("the tables");
-        connection.close().await.expect("the connection closed");
-        found.iter().map(|row| row.get("table_name")).collect()
+        tables_at(&self.address_of(self.name())).await
     }
 
     fn called(&self) -> RestoreAsked {
@@ -312,6 +341,38 @@ fn the_server_is_named_by_a_database_that_is_not_there(world: &mut Restore) {
     world.server = Some(Some(world.address_of(&nowhere)));
 }
 
+// What the migrations do
+
+// A folder of the scenario's own in place of the website's migrations, with one migration, named
+// as the website's first is, that fails with `why` for Postgres's reason. Raised by Postgres
+// itself, so that what reaches the script is what a migration that failed hands back.
+fn tables_cannot_be_made(world: &Restore, why: &str) {
+    let folder = world.folder.as_ref().expect("No dump file was made.");
+    let migrations = folder.join("migrations");
+    std::fs::create_dir_all(&migrations).expect("a folder for the migrations");
+    // Written into the statement as it is, so it may hold no quotation mark to be doubled.
+    assert!(
+        !why.contains('\''),
+        "The reason has a quotation mark in it."
+    );
+    std::fs::write(
+        migrations.join("0001-initial.sql"),
+        format!("do $$ begin raise exception '{why}'; end $$;"),
+    )
+    .expect("the migration written");
+    *world.script.migrations.lock().expect("the migrations") = migrations;
+}
+
+#[given(expr = "the tables cannot be made")]
+fn the_tables_cannot_be_made(world: &mut Restore) {
+    tables_cannot_be_made(world, "relation already exists");
+}
+
+#[given(expr = "the tables cannot be made because {string}")]
+fn the_tables_cannot_be_made_because(world: &mut Restore, why: String) {
+    tables_cannot_be_made(world, &why);
+}
+
 // What pg_restore does
 
 fn fails_saying(world: &Restore, words: Option<String>) {
@@ -369,6 +430,24 @@ async fn the_restored_database_is_not_there(world: &mut Restore) {
 #[then(expr = "the database has none of the website's tables")]
 async fn the_database_has_none_of_the_websites_tables(world: &mut Restore) {
     assert_eq!(world.tables().await, Vec::<String>::new());
+}
+
+#[then(expr = "the database has the table {string}")]
+async fn the_database_has_the_table(world: &mut Restore, table: String) {
+    let tables = world.tables().await;
+    assert!(tables.contains(&table), "It has: {tables:?}");
+}
+
+#[then(expr = "the database had the table {string} when pg_restore was asked")]
+fn the_database_had_the_table_when_restored(world: &mut Restore, table: String) {
+    let tables = world
+        .script
+        .tables_when_restored
+        .lock()
+        .expect("the tables")
+        .clone()
+        .expect("pg_restore was never asked.");
+    assert!(tables.contains(&table), "It had: {tables:?}");
 }
 
 #[then(expr = "the file was restored into the database")]
@@ -475,6 +554,8 @@ fn the_restore_does_not_say_it_waited(world: &mut Restore) {
 
 // What it says as it goes
 
+const TABLES_MADE: &str = "The website's tables were made";
+
 fn created(name: &str) -> String {
     format!("Database '{name}' was created")
 }
@@ -482,6 +563,11 @@ fn created(name: &str) -> String {
 #[then(expr = "the restore says the database was created")]
 fn the_restore_says_the_database_was_created(world: &mut Restore) {
     world.says(&created(world.name()));
+}
+
+#[then(expr = "the restore says the tables were made")]
+fn the_restore_says_the_tables_were_made(world: &mut Restore) {
+    world.says(TABLES_MADE);
 }
 
 #[then(expr = "the restore does not say the database was created")]
@@ -516,6 +602,12 @@ fn the_restore_does_not_say_the_folder(world: &mut Restore) {
 fn the_database_was_said_to_be_created_first(world: &mut Restore) {
     let said = world.said_when_restored();
     assert!(said.contains(&created(world.name())));
+}
+
+#[then(expr = "the tables were said to be made before pg_restore was asked")]
+fn the_tables_were_said_to_be_made_first(world: &mut Restore) {
+    let said = world.said_when_restored();
+    assert!(said.iter().any(|line| line == TABLES_MADE));
 }
 
 #[then(expr = "the file was said to be imported before pg_restore was asked")]
