@@ -82,6 +82,7 @@ use croquetscores_application::failure::Failure;
 use croquetscores_application::failure::as_refusal;
 use croquetscores_application::mediator::Mediator;
 use croquetscores_application::operations::accounts::account_profile::AccountProfileHandler;
+use croquetscores_application::operations::accounts::accounts_by_address::FindsConfirmedAccountByAddress;
 use croquetscores_application::operations::accounts::ask_to_change_email_address::{
     AskToChangeEmailAddressHandler, AskToChangeEmailAddressValidator, AskingToMoveWith,
 };
@@ -136,10 +137,20 @@ use croquetscores_application::operations::commentaries::edit_comment::{
 };
 use croquetscores_application::operations::help::make_help_search_index::make_help_search_index;
 use croquetscores_application::operations::help::search_help::SearchHelpHandler;
+use croquetscores_application::operations::tournaments::add_manager::{
+    AddManagerHandler, AddManagerValidator,
+};
+use croquetscores_application::operations::tournaments::add_scorer::{
+    AddScorerHandler, AddScorerValidator,
+};
 use croquetscores_application::operations::tournaments::addresses_of_website::AddressesOfWebsiteHandler;
 use croquetscores_application::operations::tournaments::create_tournament::{
     CreateTournamentHandler, CreateTournamentValidator,
 };
+use croquetscores_application::operations::tournaments::managers_of_tournament::ManagersOfTournamentHandler;
+use croquetscores_application::operations::tournaments::remove_manager::RemoveManagerHandler;
+use croquetscores_application::operations::tournaments::remove_scorer::RemoveScorerHandler;
+use croquetscores_application::operations::tournaments::scorers_of_tournament::ScorersOfTournamentHandler;
 use croquetscores_application::operations::tournaments::start_commentary::{
     StartCommentaryHandler, StartCommentaryValidator,
 };
@@ -161,7 +172,7 @@ use croquetscores_domain::events::Event;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::refused::Refused;
 use croquetscores_domain::tournaments::commentary::{Commentary, CommentaryId};
-use croquetscores_domain::tournaments::tournament::{Tournament, TournamentId};
+use croquetscores_domain::tournaments::tournament::{Tournament, TournamentId, TournamentState};
 use croquetscores_infrastructure::account_event_sealing::AccountEventSealing;
 use croquetscores_infrastructure::account_keys::AccountKeys;
 use croquetscores_infrastructure::account_names::AccountNames;
@@ -928,12 +939,7 @@ pub fn give_the_control_tournaments(
     let unit_of_work = &application.unit_of_work;
     let config = &application.config;
     let accounts = accounts_of(&application.event_store);
-    let tournaments = Arc::new(AggregateRepository::new(
-        Arc::clone(&application.event_store),
-        |id: TournamentId, events: &[Event]| {
-            Tournament::from_stream(id, events).map_err(|failure| failure.code().into())
-        },
-    ));
+    let tournaments = tournaments_of(&application.event_store);
     let commentaries = Arc::new(AggregateRepository::new(
         Arc::clone(&application.event_store),
         |id: CommentaryId, events: &[Event]| {
@@ -1069,12 +1075,13 @@ pub async fn make_the_help_searchable(
 /// `server.ts` puts it together: changing a key's limits, registered with the application's mediator
 /// over its event store and the keys that work, with its validator; knowing who a key an app sends
 /// belongs to, over the keys that work, by the hash the site makes of a key; and a year's
-/// tournaments for an app, over the tournaments of each website. On every site, since the routes are
-/// on every site.
+/// tournaments for an app, over the tournaments of each website; and a tournament's scorers and
+/// managers made, taken off and listed, with the validators of the two that are made. On every
+/// site, since the routes are on every site.
 ///
 /// # Errors
 ///
-/// When the command already has a handler or a validator, or the mediator has been shared and
+/// When an operation already has a handler or a validator, or the mediator has been shared and
 /// takes no more.
 pub fn give_the_api_its_operations(application: &mut Application) -> Result<(), Refused> {
     application
@@ -1096,7 +1103,71 @@ pub fn give_the_api_its_operations(application: &mut Application) -> Result<(), 
         .mediator
         .handle_query(TournamentsForAppsHandler::new(Arc::new(
             TournamentsByWebsite::new(Arc::clone(&application.unit_of_work)),
-        )))
+        )))?;
+    give_the_api_its_people(application)
+}
+
+// A tournament's scorers and managers, made and taken off through `/api/v1` and listed through
+// `/api/site`, over the tournaments and the accounts of the event store, and an account to make one
+// of found by its email address as signing in finds it, by the hash the site makes of an address.
+fn give_the_api_its_people(application: &mut Application) -> Result<(), Refused> {
+    let tournaments = tournaments_of(&application.event_store);
+    let accounts = accounts_of(&application.event_store);
+    let by_address = Arc::new(AccountsByEmailAddress::new(
+        Arc::clone(&application.unit_of_work),
+        Arc::new(KeyedEmailAddressHasher::new(
+            &application.config.account_email_address_hash_key,
+        )),
+    ));
+    application.mediator.handle_command(AddScorerHandler::new(
+        Arc::clone(&tournaments),
+        Arc::clone(&accounts),
+        Arc::clone(&by_address) as Arc<dyn FindsConfirmedAccountByAddress>,
+    ))?;
+    application
+        .validation
+        .register_command(AddScorerValidator)?;
+    application
+        .mediator
+        .handle_command(RemoveScorerHandler::new(
+            Arc::clone(&tournaments),
+            Arc::clone(&accounts),
+        ))?;
+    application.mediator.handle_command(AddManagerHandler::new(
+        Arc::clone(&tournaments),
+        Arc::clone(&accounts),
+        by_address,
+    ))?;
+    application
+        .validation
+        .register_command(AddManagerValidator)?;
+    application
+        .mediator
+        .handle_command(RemoveManagerHandler::new(
+            Arc::clone(&tournaments),
+            Arc::clone(&accounts),
+        ))?;
+    application
+        .mediator
+        .handle_query(ScorersOfTournamentHandler::new(
+            Arc::clone(&tournaments),
+            Arc::clone(&accounts),
+        ))?;
+    application
+        .mediator
+        .handle_query(ManagersOfTournamentHandler::new(tournaments, accounts))
+}
+
+// Made in one place for the test control and the API alike, as the accounts are.
+fn tournaments_of(
+    event_store: &Arc<ApplicationEventStore<SiteEvents>>,
+) -> Arc<AggregateRepository<TournamentState, Arc<ApplicationEventStore<SiteEvents>>>> {
+    Arc::new(AggregateRepository::new(
+        Arc::clone(event_store),
+        |id: TournamentId, events: &[Event]| {
+            Tournament::from_stream(id, events).map_err(|failure| failure.code().into())
+        },
+    ))
 }
 
 // Made in one place for the test control and the API alike, so that an account the one changes is

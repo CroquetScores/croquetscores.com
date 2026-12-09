@@ -22,7 +22,7 @@ use url::form_urlencoded;
 use crate::api::v1::api_key::refuse_key;
 use crate::api::v1::conditional::{marked, object, or_null, send_conditionally, text};
 use crate::api::v1::hrefs::{tournament_href, uri_of};
-use crate::api::v1::rate_limit::{Allowances, Counted, counted};
+use crate::api::v1::rate_limit::{Allowances, Asks, Counted, counted};
 use crate::api::v1::{refusal, with_headers};
 use crate::errors::Failed;
 use crate::site::website_of;
@@ -222,10 +222,11 @@ pub async fn tournaments(
     request: Request,
 ) -> Response {
     let (parts, _) = request.into_parts();
-    let Counted { caller, headers } = match counted(&mediator, &allowances, &parts).await {
-        Ok(counted) => counted,
-        Err(refused) => return refused,
-    };
+    let Counted { caller, headers } =
+        match counted(&mediator, &allowances, &parts, Asks::Read).await {
+            Ok(counted) => counted,
+            Err(refused) => return refused,
+        };
     if caller.carried_key && caller.key.is_none() {
         return with_headers(refuse_key(true), &headers);
     }
