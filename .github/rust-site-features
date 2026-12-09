@@ -69,3 +69,4 @@ specs/web/public/year-months/yearMonths.feature
 specs/web/public/year-sport/yearSport.feature
 specs/web/api/v1/permissions/permissions.feature
 specs/web/api/v1/countries/countries.feature
+specs/web/public/home/home.feature
