@@ -26,8 +26,8 @@ use croquetscores_application::mediator::Mediator;
 use serde_json::Value;
 
 use crate::api::v1::api_key::refuse_key;
-use crate::api::v1::rate_limit::{Allowances, Asks, Caller, Counted, counted};
-use crate::api::v1::{refusal, with_headers};
+use crate::api::v1::rate_limit::{Allowances, Asks, Caller, Counted};
+use crate::api::v1::{admitted, refusal, with_headers};
 use crate::errors::Failed;
 use crate::reader::reader_of;
 use crate::request_body::said_in;
@@ -118,7 +118,7 @@ pub struct Asked<T> {
 }
 
 /// A request to change the tournament its address names, made ready to be sent: in the order the
-/// TypeScript site goes, the request counted, then its body read, as Fastify reads it before any
+/// TypeScript site goes, the request counted and its ids each found one segment, then its body read, as Fastify reads it before any
 /// handler, even where the route reads nothing of it, then whose it is. An address whose segments
 /// could not be read is answered as axum answers one, after it is counted, as every request is.
 ///
@@ -132,8 +132,9 @@ pub async fn asked_to_change<T: AboutATournament>(
     segments: Result<Path<T>, PathRejection>,
     request: Request,
 ) -> Result<Asked<T>, Response> {
-    let (parts, body) = request.into_parts();
-    let Counted { caller, headers } = counted(mediator, allowances, &parts, Asks::Change).await?;
+    let (mut parts, body) = request.into_parts();
+    let Counted { caller, headers } =
+        admitted(mediator, allowances, &mut parts, Asks::Change).await?;
     let segments = match segments {
         Ok(Path(segments)) => segments,
         Err(rejection) => return Err(with_headers(rejection.into_response(), &headers)),
