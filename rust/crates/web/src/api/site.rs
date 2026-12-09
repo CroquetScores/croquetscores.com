@@ -25,8 +25,9 @@
 //! pages that manage them list them, each flag as the reader sees it, and a team's players and a
 //! competition's as well; tournamentPlayerActions.feature, teamActions.feature,
 //! teamPlayerActions.feature and competitionPlayerActions.feature read them so to see one changed
-//! through `/api/v1`. Adding a player or a team, entering one and changing one come with the
-//! features that ask them; until then they are answered as an address nothing is at.
+//! through `/api/v1`. A competition's games are listed to its managers and scorers so, for
+//! competitionGameActions.feature. Adding a player or a team, entering one and changing one come
+//! with the features that ask them; until then they are answered as an address nothing is at.
 
 mod at_address;
 
@@ -41,6 +42,7 @@ use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
 use croquetscores_application::mediator::Mediator;
 use croquetscores_application::operations::accounts::change_api_key_limits::ChangeApiKeyLimits;
+use croquetscores_application::operations::competitions::games_of_competition::GamesOfCompetition;
 use croquetscores_application::operations::competitions::players_of_competition::PlayersOfCompetition;
 use croquetscores_application::operations::help::search_help::SearchHelp;
 use croquetscores_application::operations::tournaments::managers_of_tournament::{
@@ -125,6 +127,10 @@ pub fn register_api_site(
                 },
             )
             .fallback(|| async { not_there() }),
+        )
+        .route(
+            "/api/site/tournaments/{id}/competitions/{competition}/games",
+            get(games_of_competition).fallback(|| async { not_there() }),
         )
         .route(
             "/api/site/tournaments/{id}/teams",
@@ -375,6 +381,76 @@ async fn teams(
         .collect();
     Ok(listed_as(&object(&[(
         "teams",
+        format!("[{}]", listed.join(",")),
+    )])))
+}
+
+// A competition's games, as its tournament's managers and scorers list them, in the order the
+// TypeScript site writes them: what may be nothing left out where it is, as its JSON leaves out
+// what is undefined.
+async fn games_of_competition(
+    State(mediator): State<Arc<Mediator>>,
+    Path((id, competition)): Path<(String, String)>,
+    request: Request,
+) -> Result<Response, Failed> {
+    let reader = match signed_in_or_refused(request.extensions()) {
+        Ok(reader) => reader,
+        Err(refused) => return Ok(refused),
+    };
+    let games = mediator
+        .query(GamesOfCompetition {
+            account: reader.value().to_owned(),
+            tournament: format!("tournament/{id}"),
+            competition: format!("competition/{competition}"),
+        })
+        .await?;
+    let listed: Vec<String> = games
+        .iter()
+        .map(|game| {
+            let mut fields = vec![
+                ("id", text(&game.id)),
+                ("winner", text(&game.winner)),
+                ("winnerId", text(&game.winner_id)),
+                ("winnerScore", text(&game.winner_score)),
+                ("loser", text(&game.loser)),
+                ("loserId", text(&game.loser_id)),
+                ("loserScore", text(&game.loser_score)),
+                ("archived", game.archived.to_string()),
+                ("archivable", game.archivable.to_string()),
+                ("withdrawn", game.withdrawn.to_string()),
+                ("withdrawable", game.withdrawable.to_string()),
+            ];
+            let maybe = [
+                ("winnerTeam", game.winner_team.as_deref().map(text)),
+                ("loserTeam", game.loser_team.as_deref().map(text)),
+                (
+                    "winnerHoops",
+                    game.winner_hoops.map(|hoops| hoops.to_string()),
+                ),
+                ("winnerWon", game.winner_won.map(|won| won.to_string())),
+                (
+                    "winnerTarget",
+                    game.winner_target.map(|target| target.to_string()),
+                ),
+                (
+                    "loserHoops",
+                    game.loser_hoops.map(|hoops| hoops.to_string()),
+                ),
+                (
+                    "loserTarget",
+                    game.loser_target.map(|target| target.to_string()),
+                ),
+            ];
+            fields.extend(
+                maybe
+                    .into_iter()
+                    .filter_map(|(name, value)| value.map(|value| (name, value))),
+            );
+            object(&fields)
+        })
+        .collect();
+    Ok(listed_as(&object(&[(
+        "games",
         format!("[{}]", listed.join(",")),
     )])))
 }
