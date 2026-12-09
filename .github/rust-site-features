@@ -50,3 +50,4 @@ specs/web/public/registrations-suspended/registrationsSuspended.feature
 specs/web/public/sign-in/signIn.feature
 specs/web/public/forgot-password/forgotPassword.feature
 specs/web/public/set-password/setPassword.feature
+specs/web/public/profile/profile.feature

@@ -30,6 +30,7 @@ pub mod help_search_panel;
 pub mod java_script_required;
 pub mod language;
 pub mod new_confirmation_link;
+pub mod profile;
 pub mod register;
 pub mod registrations_suspended;
 pub mod set_new_password;
@@ -70,6 +71,7 @@ pub fn register_public_pages(
     let router = forgot_password::register_forgot_password_page(router, Arc::clone(pages));
     let router = set_new_password::register_set_new_password_page(router, Arc::clone(pages));
     let router = set_password::register_set_password_page(router, Arc::clone(pages));
+    let router = profile::register_profile_page(router, Arc::clone(pages));
     let router = register_sign_out(
         router,
         Arc::clone(&pages.signing_in.sessions),
