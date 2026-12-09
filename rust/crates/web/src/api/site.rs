@@ -21,15 +21,14 @@
 //! one to suggest from (myTournaments.feature). A tournament, a competition and a team found by
 //! the tournament's address are in `at_address`; a tournament's players, as its manager adds,
 //! pairs and corrects them, in `players`; its teams, their players and its tests, as its manager
-//! corrects them, in `teams`; and its competitions, as its managers list them, in `competitions`.
+//! corrects them, in `teams`; and its competitions, their players and their games, as its managers
+//! list and change them, in `competitions`.
 //!
 //! A tournament's players and its teams are listed to its managers here too, as the website's
-//! pages that manage them list them, each flag as the reader sees it, and a team's players and a
-//! competition's as well; tournamentPlayerActions.feature, teamActions.feature,
-//! teamPlayerActions.feature and competitionPlayerActions.feature read them so to see one changed
-//! through `/api/v1`. A competition's games are listed to its managers and scorers so, for
-//! competitionGameActions.feature. Adding a team and entering a player come with the features that
-//! ask them; until then they are answered as an address nothing is at.
+//! pages that manage them list them, each flag as the reader sees it, and a team's players as well;
+//! tournamentPlayerActions.feature, teamActions.feature and teamPlayerActions.feature read them so
+//! to see one moved, archived or restored through `/api/v1`. Adding a team comes with the feature
+//! that asks it; until then it is answered as an address nothing is at.
 
 mod at_address;
 mod competitions;
@@ -47,8 +46,6 @@ use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
 use croquetscores_application::mediator::Mediator;
 use croquetscores_application::operations::accounts::change_api_key_limits::ChangeApiKeyLimits;
-use croquetscores_application::operations::competitions::games_of_competition::GamesOfCompetition;
-use croquetscores_application::operations::competitions::players_of_competition::PlayersOfCompetition;
 use croquetscores_application::operations::help::search_help::SearchHelp;
 use croquetscores_application::operations::tournaments::managers_of_tournament::{
     ManagersListed, ManagersOfTournament,
@@ -63,9 +60,7 @@ use croquetscores_application::operations::tournaments::tournaments_of_account::
     TournamentOfAccount, TournamentsOfAccount,
 };
 use croquetscores_domain::accounts::account::AccountId;
-use croquetscores_domain::tournaments::competition::value_objects::carry_forward::CarryForwardCount;
 use croquetscores_domain::tournaments::value_objects::flags::Flags;
-use croquetscores_domain::validation::Field;
 use serde_json::{Map, Value, json};
 
 use crate::api::v1::conditional::{object, text};
@@ -90,9 +85,9 @@ pub fn register_api_site(
     router: Router<Arc<Mediator>>,
     assets: Arc<Assets>,
 ) -> Router<Arc<Mediator>> {
-    let router = register_competitions(register_players(register_teams(router)));
+    let router = register_players(register_teams(router));
+    let router = register_competitions(router, Arc::clone(&assets));
     let of_players = Arc::clone(&assets);
-    let of_entrants = Arc::clone(&assets);
     register_at_address(router, Arc::clone(&assets))
         .route("/api/site/health", get(health))
         .route("/api/site/api-keys/limits", post(change_api_key_limits))
@@ -125,21 +120,6 @@ pub fn register_api_site(
                 },
             )
             .fallback(|| async { not_there() }),
-        )
-        .route(
-            "/api/site/tournaments/{id}/competitions/{competition}/players",
-            get(
-                move |mediator: State<Arc<Mediator>>,
-                      ids: Path<(String, String)>,
-                      request: Request| {
-                    players_of_competition(mediator, ids, of_entrants, request)
-                },
-            )
-            .fallback(|| async { not_there() }),
-        )
-        .route(
-            "/api/site/tournaments/{id}/competitions/{competition}/games",
-            get(games_of_competition).fallback(|| async { not_there() }),
         )
         .route(
             "/api/site/tournaments/{id}/teams",
@@ -278,77 +258,6 @@ async fn players(
     )])))
 }
 
-// A competition's players, as its tournament's managers and scorers list them, in the order the
-// TypeScript site writes them, which puts the flag last, and each of the rest that may be nothing
-// only where it is something, the counts carried forward among them.
-async fn players_of_competition(
-    State(mediator): State<Arc<Mediator>>,
-    Path((id, competition)): Path<(String, String)>,
-    assets: Arc<Assets>,
-    request: Request,
-) -> Result<Response, Failed> {
-    let reader = match signed_in_or_refused(request.extensions()) {
-        Ok(reader) => reader,
-        Err(refused) => return Ok(refused),
-    };
-    let players = mediator
-        .query(PlayersOfCompetition {
-            account: reader.value().to_owned(),
-            tournament: format!("tournament/{id}"),
-            competition: format!("competition/{competition}"),
-        })
-        .await?;
-    let listed: Vec<String> = players
-        .iter()
-        .map(|player| {
-            let mut fields = vec![
-                ("id", text(&player.id)),
-                ("tournamentPlayer", text(&player.tournament_player)),
-                ("name", text(&player.name)),
-            ];
-            for (name, value) in [
-                ("representing", &player.representing),
-                ("handicap", &player.handicap),
-            ] {
-                if let Some(value) = value {
-                    fields.push((name, text(value)));
-                }
-            }
-            fields.push(("withdrawn", player.withdrawn.to_string()));
-            fields.push(("hasGamesInUse", player.has_games_in_use.to_string()));
-            if let Some(against) = &player.drawn_against {
-                fields.push(("drawnAgainst", text(against)));
-            }
-            let carried: Vec<(&str, String)> = CarryForwardCount::ALL
-                .into_iter()
-                .filter_map(|count| {
-                    player
-                        .carry_forward
-                        .of(count)
-                        .map(|value| (count.name(), value.to_string()))
-                })
-                .collect();
-            fields.extend([
-                ("bye", player.bye.to_string()),
-                ("carryForward", object(&carried)),
-                ("order", player.order.to_string()),
-            ]);
-            if let Some(flag) = player
-                .flag
-                .as_deref()
-                .and_then(|flag| flag_as_seen(request.extensions(), &assets, flag))
-            {
-                fields.push(("flag", flag));
-            }
-            object(&fields)
-        })
-        .collect();
-    Ok(listed_as(&object(&[(
-        "players",
-        format!("[{}]", listed.join(",")),
-    )])))
-}
-
 // A tournament's teams, as its manager lists them, in the order the TypeScript site writes them,
 // which puts the flag last, and only where the team flies one.
 async fn teams(
@@ -390,76 +299,6 @@ async fn teams(
         .collect();
     Ok(listed_as(&object(&[(
         "teams",
-        format!("[{}]", listed.join(",")),
-    )])))
-}
-
-// A competition's games, as its tournament's managers and scorers list them, in the order the
-// TypeScript site writes them: what may be nothing left out where it is, as its JSON leaves out
-// what is undefined.
-async fn games_of_competition(
-    State(mediator): State<Arc<Mediator>>,
-    Path((id, competition)): Path<(String, String)>,
-    request: Request,
-) -> Result<Response, Failed> {
-    let reader = match signed_in_or_refused(request.extensions()) {
-        Ok(reader) => reader,
-        Err(refused) => return Ok(refused),
-    };
-    let games = mediator
-        .query(GamesOfCompetition {
-            account: reader.value().to_owned(),
-            tournament: format!("tournament/{id}"),
-            competition: format!("competition/{competition}"),
-        })
-        .await?;
-    let listed: Vec<String> = games
-        .iter()
-        .map(|game| {
-            let mut fields = vec![
-                ("id", text(&game.id)),
-                ("winner", text(&game.winner)),
-                ("winnerId", text(&game.winner_id)),
-                ("winnerScore", text(&game.winner_score)),
-                ("loser", text(&game.loser)),
-                ("loserId", text(&game.loser_id)),
-                ("loserScore", text(&game.loser_score)),
-                ("archived", game.archived.to_string()),
-                ("archivable", game.archivable.to_string()),
-                ("withdrawn", game.withdrawn.to_string()),
-                ("withdrawable", game.withdrawable.to_string()),
-            ];
-            let maybe = [
-                ("winnerTeam", game.winner_team.as_deref().map(text)),
-                ("loserTeam", game.loser_team.as_deref().map(text)),
-                (
-                    "winnerHoops",
-                    game.winner_hoops.map(|hoops| hoops.to_string()),
-                ),
-                ("winnerWon", game.winner_won.map(|won| won.to_string())),
-                (
-                    "winnerTarget",
-                    game.winner_target.map(|target| target.to_string()),
-                ),
-                (
-                    "loserHoops",
-                    game.loser_hoops.map(|hoops| hoops.to_string()),
-                ),
-                (
-                    "loserTarget",
-                    game.loser_target.map(|target| target.to_string()),
-                ),
-            ];
-            fields.extend(
-                maybe
-                    .into_iter()
-                    .filter_map(|(name, value)| value.map(|value| (name, value))),
-            );
-            object(&fields)
-        })
-        .collect();
-    Ok(listed_as(&object(&[(
-        "games",
         format!("[{}]", listed.join(",")),
     )])))
 }
@@ -514,6 +353,19 @@ fn flag_as_seen(extensions: &Extensions, assets: &Assets, code: &str) -> Option<
             text(&assets.url(&format!("images/{}", flag.relative_path()))),
         ),
     ]))
+}
+
+// What is answered for a change that has nothing to say: no body, and nothing to keep.
+fn done() -> Response {
+    (StatusCode::NO_CONTENT, [(CACHE_CONTROL, "no-store")]).into_response()
+}
+
+// The body, read before the reader is asked, as Fastify reads it before any handler, and the
+// account the reader is signed in to, or the answer that refuses them.
+async fn said_by(request: Request) -> Result<Result<(Value, String), Response>, Failed> {
+    let (parts, body) = request.into_parts();
+    let said = said_in(&parts.headers, body).await?;
+    Ok(signed_in_or_refused(&parts.extensions).map(|reader| (said, reader.value().to_owned())))
 }
 
 // A list, kept by nobody, since it is the reader's and changes as they change it.
