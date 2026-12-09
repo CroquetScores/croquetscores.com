@@ -232,6 +232,7 @@ use croquetscores_application::operations::tournaments::remove_scorer::RemoveSco
 use croquetscores_application::operations::tournaments::restore_player::RestorePlayerHandler;
 use croquetscores_application::operations::tournaments::restore_team::RestoreTeamHandler;
 use croquetscores_application::operations::tournaments::restore_team_player::RestoreTeamPlayerHandler;
+use croquetscores_application::operations::tournaments::restore_tournament::RestoreTournamentHandler;
 use croquetscores_application::operations::tournaments::scorers_of_tournament::ScorersOfTournamentHandler;
 use croquetscores_application::operations::tournaments::start_commentary::{
     StartCommentaryHandler, StartCommentaryValidator,
@@ -245,6 +246,7 @@ use croquetscores_application::operations::tournaments::tournament_page::Tournam
 use croquetscores_application::operations::tournaments::tournament_to_change::TournamentToChangeHandler;
 use croquetscores_application::operations::tournaments::tournament_years::TournamentYearsHandler;
 use croquetscores_application::operations::tournaments::tournament_years_of_account::TournamentYearsOfAccountHandler;
+use croquetscores_application::operations::tournaments::tournaments_archived::TournamentsArchivedHandler;
 use croquetscores_application::operations::tournaments::tournaments_for_apps::TournamentsForAppsHandler;
 use croquetscores_application::operations::tournaments::tournaments_in_days::TournamentsInDaysHandler;
 use croquetscores_application::operations::tournaments::tournaments_in_year::TournamentsInYearHandler;
@@ -300,6 +302,7 @@ use croquetscores_infrastructure::accounts_by_api_key::AccountsByApiKey;
 use croquetscores_infrastructure::accounts_by_email_address::AccountsByEmailAddress;
 use croquetscores_infrastructure::accounts_by_google_account::AccountsByGoogleAccount;
 use croquetscores_infrastructure::accounts_by_role::AccountsByRole;
+use croquetscores_infrastructure::archived_tournaments::ArchivedTournaments;
 use croquetscores_infrastructure::argon2id::Argon2id;
 use croquetscores_infrastructure::commentaries_by_tournament::CommentariesByTournament;
 use croquetscores_infrastructure::competition_games::CompetitionGames;
@@ -1109,12 +1112,12 @@ pub fn give_the_control_accounts(
 
 /// Gives the test control of a site given a token what it makes tournaments, their players, blocks
 /// and games, their commentaries and comments, and their teams and their teams' players, with, as
-/// `server.ts` puts their operations together: creating and archiving a tournament, adding a
-/// player, a block, a Swiss, a knockout and a test to one, archiving a competition, entering a
-/// player in a competition and withdrawing one, adding a game to it and archiving or withdrawing
-/// one, starting a commentary, adding, editing and deleting a comment, and adding a team and a
-/// team's player, registered with the application's mediator over its event store, with their
-/// validators.
+/// `server.ts` puts their operations together: creating, archiving and restoring a tournament,
+/// adding a player, a block, a Swiss, a knockout and a test to one, archiving a competition,
+/// entering a player in a competition and withdrawing one, adding a game to it and archiving or
+/// withdrawing one, starting a commentary, adding, editing and deleting a comment, and adding a
+/// team and a team's player, registered with the application's mediator over its event store,
+/// with their validators.
 /// Updating a tournament, which the control sends too, is the admin's, on every site
 /// ([`give_the_admin_its_tournaments`]), and archiving a team is the API's
 /// ([`give_the_api_its_operations`]). A tournament is created at the first address nobody has
@@ -1130,7 +1133,7 @@ pub fn give_the_control_accounts(
 ///
 /// # Errors
 ///
-/// When any of the nineteen commands already has a handler, or any of the twelve with a validator
+/// When any of the twenty commands already has a handler, or any of the twelve with a validator
 /// already has one, or the mediator has been shared and takes no more.
 pub fn give_the_control_tournaments(
     application: &mut Application,
@@ -1171,12 +1174,18 @@ pub fn give_the_control_tournaments(
     application
         .validation
         .register_command(CreateTournamentValidator)?;
-    // No validator for archiving a tournament or a competition, entering or withdrawing a player,
-    // or archiving or withdrawing a game, since the commands have none: what each carries is read
-    // where it is handled.
+    // No validator for archiving or restoring a tournament, archiving a competition, entering or
+    // withdrawing a player, or archiving or withdrawing a game, since the commands have none: what
+    // each carries is read where it is handled.
     application
         .mediator
         .handle_command(ArchiveTournamentHandler::new(
+            Arc::clone(&tournaments),
+            Arc::clone(&accounts),
+        ))?;
+    application
+        .mediator
+        .handle_command(RestoreTournamentHandler::new(
             Arc::clone(&tournaments),
             Arc::clone(&accounts),
         ))?;
@@ -1687,9 +1696,14 @@ pub fn give_the_help_its_search(application: &mut Application) -> Result<(), Ref
 
 // What `/api/v1` reads for apps beside the year's tournaments, registered apart from what it changes
 // and called first by `give_the_api_its_operations`: what a key may do in a tournament, over the
-// keys that work and the part each account has in each tournament; and a tournament, over the read
-// model of what is in each.
+// keys that work and the part each account has in each tournament; a tournament, over the read
+// model of what is in each; and the tournaments archived, over the read model of those.
 fn give_the_api_its_reads(application: &mut Application) -> Result<(), Refused> {
+    application
+        .mediator
+        .handle_query(TournamentsArchivedHandler::new(Arc::new(
+            ArchivedTournaments::new(Arc::clone(&application.unit_of_work)),
+        )))?;
     application
         .mediator
         .handle_query(TournamentForAppsHandler::new(Arc::new(
