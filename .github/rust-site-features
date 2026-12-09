@@ -45,3 +45,6 @@ specs/web/public/confirm-email-address/confirmEmailAddress.feature
 specs/web/public/new-confirmation-link/newConfirmationLink.feature
 specs/web/common/session/session.feature
 specs/web/common/account-menu/accountMenu.feature
+specs/web/public/registrations-suspended/registrationsSuspended.feature
+specs/web/public/sign-in/signIn.feature
+specs/web/public/forgot-password/forgotPassword.feature

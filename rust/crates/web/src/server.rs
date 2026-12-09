@@ -100,11 +100,15 @@ use croquetscores_application::operations::accounts::reset_password::{
 use croquetscores_application::operations::accounts::send_confirmation_link_again::{
     SendConfirmationLinkAgainHandler, SendingAgainWith,
 };
+use croquetscores_application::operations::accounts::set_new_password::{
+    SetNewPasswordHandler, SetNewPasswordValidator, SettingWith,
+};
 use croquetscores_application::operations::accounts::sign_in::SignInHandler;
 use croquetscores_application::operations::accounts::sign_in_with_google::{
     SignInWithGoogleHandler, SigningInWithGoogleWith,
 };
 use croquetscores_application::operations::accounts::what_a_confirmation_link_is_worth::WhatAConfirmationLinkIsWorthHandler;
+use croquetscores_application::operations::accounts::what_a_set_new_password_link_is_worth::WhatASetNewPasswordLinkIsWorthHandler;
 use croquetscores_application::operations::commentaries::add_comment::{
     AddCommentHandler, AddCommentValidator,
 };
@@ -166,6 +170,7 @@ use croquetscores_infrastructure::postgres_emails_written::PostgresEmailsWritten
 use croquetscores_infrastructure::postgres_event_store::PostgresEventStore;
 use croquetscores_infrastructure::postgres_failed_sign_ins::PostgresFailedSignIns;
 use croquetscores_infrastructure::postgres_handled_requests::PostgresHandledRequests;
+use croquetscores_infrastructure::postgres_password_reset_askings::PostgresPasswordResetAskings;
 use croquetscores_infrastructure::postgres_sessions::{PostgresSessions, hash_of};
 use croquetscores_infrastructure::read_only_transaction_behaviour::ReadOnlyTransactionBehaviour;
 use croquetscores_infrastructure::recaptcha_reader_check::{
@@ -578,6 +583,42 @@ pub fn give_the_accounts_their_operations(
     application
         .mediator
         .handle_query(AccountProfileHandler::new(Arc::clone(&accounts)))?;
+    application
+        .mediator
+        .handle_command(ResetPasswordHandler::new(ResettingWith {
+            accounts: Arc::clone(&accounts),
+            by_address: Arc::clone(&by_address) as _,
+            addresses: Arc::new(KeyedEmailAddressHasher::new(
+                &config.account_email_address_hash_key,
+            )),
+            queue: Arc::clone(&queue) as _,
+            written: Arc::clone(&written) as _,
+            handled: Arc::clone(&handled) as _,
+            links: Arc::clone(&links) as _,
+        }))?;
+    application
+        .validation
+        .register_command(ResetPasswordValidator)?;
+    application
+        .mediator
+        .handle_query(WhatASetNewPasswordLinkIsWorthHandler::new(
+            Arc::clone(&accounts),
+            Arc::clone(&links) as _,
+            Arc::clone(&handled) as _,
+        ))?;
+    application
+        .mediator
+        .handle_command(SetNewPasswordHandler::new(SettingWith {
+            accounts: Arc::clone(&accounts),
+            links: Arc::clone(&links) as _,
+            passwords: Arc::clone(&passwords) as _,
+            handled: Arc::clone(&handled) as _,
+            transactions: Arc::clone(unit_of_work) as _,
+            breached: Arc::clone(&application.breached_passwords),
+        }))?;
+    application
+        .validation
+        .register_command(SetNewPasswordValidator)?;
     application.mediator.handle_command(SignInHandler::new(
         Arc::clone(&accounts),
         Arc::clone(&by_address) as _,
@@ -640,8 +681,8 @@ pub fn give_the_accounts_their_operations(
         ))
 }
 
-/// What the sign in page keeps besides the account, as `server.ts` gives it: the sessions and the
-/// attempts at signing in kept in Postgres, each written in a transaction of the page's own on the
+/// What the sign in page keeps besides the account, as `server.ts` gives it: the sessions, the
+/// attempts at signing in and the askings for a way back in kept in Postgres, each written in a transaction of the page's own on the
 /// application's unit of work, and the proxies whose word is taken for where an attempt came from.
 #[must_use]
 pub fn signing_in(application: &Application) -> SigningIn {
@@ -651,6 +692,7 @@ pub fn signing_in(application: &Application) -> SigningIn {
         failed_sign_ins: Arc::new(PostgresFailedSignIns::new(Arc::clone(unit_of_work))),
         transactions: Arc::clone(unit_of_work) as _,
         believed: Believed::of(&application.config.trusted_proxies),
+        askings: Arc::new(PostgresPasswordResetAskings::new(Arc::clone(unit_of_work))),
     }
 }
 
@@ -708,7 +750,6 @@ pub fn give_the_control_accounts(
         &config.administrator_email_address,
     ));
     let links = Arc::new(SignedLinks::new(&config.token_signing_key));
-    let handled = handled_requests(unit_of_work, Some(control));
     let written = Arc::new(PostgresEmailsWritten::new(Arc::clone(unit_of_work)));
     let (passwords, old_site) = passwords_of(config);
 
@@ -727,22 +768,6 @@ pub fn give_the_control_accounts(
                 &config.account_email_address_hash_key,
             )),
         }))?;
-    application
-        .mediator
-        .handle_command(ResetPasswordHandler::new(ResettingWith {
-            accounts: Arc::clone(&accounts),
-            by_address: Arc::clone(&by_address) as _,
-            addresses: Arc::new(KeyedEmailAddressHasher::new(
-                &config.account_email_address_hash_key,
-            )),
-            queue: Arc::clone(&queue) as _,
-            written: Arc::clone(&written) as _,
-            handled: handled as _,
-            links: Arc::clone(&links) as _,
-        }))?;
-    application
-        .validation
-        .register_command(ResetPasswordValidator)?;
     // No validator, since the command has none: what it carries is read where it is handled.
     application
         .mediator

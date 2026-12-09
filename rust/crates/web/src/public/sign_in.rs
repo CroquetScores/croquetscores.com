@@ -23,21 +23,19 @@
 //! It needs no scripting and nobody signed in.
 
 use std::collections::HashMap;
-use std::net::SocketAddr;
 use std::sync::Arc;
 
 use axum::Router;
-use axum::extract::{ConnectInfo, Request, State};
+use axum::extract::{Request, State};
 use axum::http::header::{CACHE_CONTROL, CONTENT_TYPE, LOCATION, SET_COOKIE, VARY};
-use axum::http::request::Parts;
 use axum::http::{Extensions, HeaderValue, StatusCode};
 use axum::response::{IntoResponse, Response};
 use axum::routing::get;
 use croquetscores_application::broken_rule::BrokenRule;
 use croquetscores_application::failed_sign_ins::{FailedSignIns, MostAnHour, SignInAttempt};
-use croquetscores_application::failure::Failure;
 use croquetscores_application::mediator::Mediator;
 use croquetscores_application::operations::accounts::sign_in::SignIn;
+use croquetscores_application::password_reset_askings::PasswordResetAskings;
 use croquetscores_application::sessions::Sessions;
 use croquetscores_application::transactions::Transactions;
 use croquetscores_domain::accounts::value_objects::email_address::EmailAddress;
@@ -48,6 +46,7 @@ use crate::errors::Failed;
 use crate::form::{Typed, refused_form, typed_in};
 use crate::language::{Speaking, speaking_of};
 use crate::layout::{Frame, Shell, encoded_component, render};
+use crate::public::forgot_password::FORGOT_PASSWORD_PATH;
 use crate::public::register::REGISTER_PATH;
 use crate::public::{PublicPages, given_once};
 use crate::reader::{has_password, reader_known, signed_in};
@@ -56,12 +55,10 @@ use crate::requested_at::RequestedAt;
 use crate::session::start_session;
 use crate::site::{site_name_of, website_of};
 use crate::theme::{safe_return_path, theme_of};
-use crate::trusted_proxy::{Believed, counted_from, forwarded_for};
+use crate::trusted_proxy::{Believed, address_of};
 
 /// Where the page is.
 pub const SIGN_IN_PATH: &str = "/account/sign-in";
-
-const FORGOT_PASSWORD_PATH: &str = "/account/forgot-password";
 
 const HOME: &str = "/";
 const ADMIN: &str = "/admin/";
@@ -76,7 +73,8 @@ pub const MOST_AN_HOUR: MostAnHour = MostAnHour {
 const SIGN_IN_FAILED: &str = "SignIn.Failed";
 
 /// What signing in keeps besides the account: the sessions it starts, the attempts it counts, where
-/// both are written, and whose word is taken for where an attempt came from.
+/// both are written, and whose word is taken for where an attempt came from; and what asking for a
+/// way back in when signing in will not do is counted in.
 pub struct SigningIn {
     /// Where a session is started once the password is right.
     pub sessions: Arc<dyn Sessions>,
@@ -86,6 +84,8 @@ pub struct SigningIn {
     pub transactions: Arc<dyn Transactions>,
     /// The proxies whose word is taken for the address an attempt came from (trusted_proxy.rs).
     pub believed: Option<Believed>,
+    /// Where each asking for a way back in is counted (forgot_password.rs).
+    pub askings: Arc<dyn PasswordResetAskings>,
 }
 
 /// The email address as it is counted: trimmed, and in lower case.
@@ -270,24 +270,6 @@ fn show(
         .into_response()
 }
 
-// The address the attempt is counted as coming from: the connection's, or, behind a proxy the site
-// believes, the one it says it forwarded for (trusted_proxy.rs).
-fn attempted_from(asked: &Parts, believed: Option<&Believed>) -> Result<String, Failed> {
-    // A request without the address of its connection is a server put together wrongly, and is
-    // refused, so that it is noticed: counted as though from one address, every reader would
-    // share one reader's allowance.
-    let Some(ConnectInfo(connection)) = asked.extensions.get::<ConnectInfo<SocketAddr>>() else {
-        return Err(Failed(Failure::from(
-            "Signing in was asked for over a connection with no address.",
-        )));
-    };
-    Ok(counted_from(
-        connection.ip(),
-        &forwarded_for(&asked.headers),
-        believed,
-    ))
-}
-
 async fn sign_in(
     pages: &PublicPages,
     mediator: &Mediator,
@@ -303,7 +285,7 @@ async fn sign_in(
     let signing_in = &pages.signing_in;
     let typed_address = typed.get("emailAddress").map_or("", String::as_str);
     let address = counted_as(typed_address);
-    let from = attempted_from(&asked, signing_in.believed.as_ref())?;
+    let from = address_of(&asked, signing_in.believed.as_ref()).map_err(Failed)?;
     let at = requested_at.moment();
 
     // Counted and written down before the password is checked: being held then costs no hash, the

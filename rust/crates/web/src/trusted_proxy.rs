@@ -21,9 +21,12 @@
 //! held by `assets.feature`, and by the scenarios that ask the running site
 //! (`specs/web/common/trusted-proxy`).
 
-use std::net::IpAddr;
+use std::net::{IpAddr, SocketAddr};
 
+use axum::extract::ConnectInfo;
 use axum::http::HeaderMap;
+use axum::http::request::Parts;
+use croquetscores_application::failure::Failure;
 
 /// The proxies whose word for where a request came from is followed back, or none where the
 /// site was told of none.
@@ -154,6 +157,27 @@ impl Range {
             }
         }
     }
+}
+
+/// The IP address the request `asked` is counted as coming from, by a limit a page keeps of its own:
+/// the connection's, or, behind a proxy `believed`, the one it says it forwarded for.
+///
+/// # Errors
+///
+/// Where the request carries no address of its connection. That is a server put together wrongly,
+/// and is refused so that it is noticed: counted as though from one address, every reader would
+/// share one reader's allowance.
+pub fn address_of(asked: &Parts, believed: Option<&Believed>) -> Result<String, Failure> {
+    let Some(ConnectInfo(connection)) = asked.extensions.get::<ConnectInfo<SocketAddr>>() else {
+        return Err(Failure::from(
+            "A limit was asked of over a connection with no address.",
+        ));
+    };
+    Ok(counted_from(
+        connection.ip(),
+        &forwarded_for(&asked.headers),
+        believed,
+    ))
 }
 
 /// What `headers` say a request was forwarded for, each header in the order it arrived, as
