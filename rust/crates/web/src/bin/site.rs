@@ -10,20 +10,22 @@
 //! for by another site, the site's files, which an error page names its stylesheet from, the route
 //! of the API that errors.feature sends a body it cannot read to, the health check and the sign in
 //! page, which unknownHost.feature asks for, the robots file and what every answer tells search
-//! engines, which searchEngines.feature asks for, and the test control, which the specs set the
-//! site up through before every scenario. unknownHost.feature asks for the home page too, and
-//! reads only the shell it is drawn in, the banner of a try website and the site's name, which the
-//! page saying nothing is there is drawn in as well. searchEngines.feature asks for it and reads
-//! only the headers, which the page saying nothing is there carries as a page would: what search
-//! engines are told, and that it varies by the reader's cookies. The home page itself is not
-//! served yet. The rest of what `server.ts` serves comes with the feature that asks it, as the
-//! issue that converts them in order says (#1178), and is not stood in for here: the other pages
-//! and their routes, the sitemap among them, signing in itself, the admin built into `dist/admin`
-//! and the help built into `dist/help` (staticFiles.feature and the help's features), the
-//! sessions, the switch for maintenance laid over the site (maintenance.feature), the limit on
-//! pages, the email queue and its sending, the copy of the log kept in the database, the test
-//! locale, and an email sent by a mail server, where the Rust site has only the writing of one to
-//! a file.
+//! engines, which searchEngines.feature asks for, the welcome page, which welcome.feature asks
+//! for, the test locale, offered only beside the test control, the sitemap, which sitemap.feature
+//! asks for, and the test control, which the specs set the site up through before every scenario,
+//! with the accounts and the tournaments it makes for them, which the sitemap's scenarios are set
+//! up with. unknownHost.feature asks for the home page too, and reads only the shell it is drawn
+//! in, the banner of a try website and the site's name, which the page saying nothing is there is
+//! drawn in as well. searchEngines.feature asks for it and reads only the headers, which the page
+//! saying nothing is there carries as a page would: what search engines are told, and that it
+//! varies by the reader's cookies. The home page itself is not served yet. The rest of what
+//! `server.ts` serves comes with the feature that asks it, as the issue that converts them in order
+//! says (#1178), and is not stood in for here: the other pages and their routes, signing in itself,
+//! the admin built into `dist/admin` and the help built into `dist/help` (staticFiles.feature and
+//! the help's features), the sessions, the switch for maintenance laid over the site
+//! (maintenance.feature), the limit on pages, the email queue and its sending, the copy of the log
+//! kept in the database, and an email sent by a mail server, where the Rust site has only the
+//! writing of one to a file.
 //!
 //! Read from the environment alone, and not from a `.env` beside it as `server.ts` also reads:
 //! whoever starts this tells it its settings, as the specs of the website alone do, and as a
@@ -61,12 +63,15 @@ use croquetscores_web::languages::portuguese::PORTUGUESE;
 use croquetscores_web::languages::spanish::SPANISH;
 use croquetscores_web::languages::swedish::SWEDISH;
 use croquetscores_web::languages::welsh::WELSH;
-use croquetscores_web::public::sign_in::{SignInPage, register_sign_in_page};
+use croquetscores_web::public::{PublicPages, register_public_pages};
 use croquetscores_web::reader::NobodySignedIn;
 use croquetscores_web::server::{
-    Serving, build_application, give_the_api_its_operations, report_failures, repository_root,
-    router, tell_of_outages,
+    Serving, build_application, give_the_api_its_operations, give_the_control_accounts,
+    give_the_control_tournaments, give_the_sitemap_its_operations, report_failures,
+    repository_root, router, tell_of_outages,
 };
+use croquetscores_web::sitemap::register_sitemap;
+use croquetscores_web::test_locale::TEST_LOCALE;
 use tokio::net::TcpListener;
 use tracing_subscriber::layer::SubscriberExt;
 
@@ -94,11 +99,12 @@ async fn main() -> ExitCode {
             return ExitCode::FAILURE;
         }
     };
-    if let Err(refused) = give_the_api_its_operations(&mut application) {
+    if let Err(refused) = give_the_api_its_operations(&mut application)
+        .and_then(|()| give_the_sitemap_its_operations(&mut application))
+    {
         eprintln!("The site could not be put together: {refused}");
         return ExitCode::FAILURE;
     }
-    let config = &application.config;
 
     let assets = match read_assets(&root.join("assets")) {
         Ok(assets) => Arc::new(assets),
@@ -108,7 +114,9 @@ async fn main() -> ExitCode {
         }
     };
     // Every language the site is written in, English first as the one it falls back to, in the
-    // order `server.ts` offers them.
+    // order `server.ts` offers them, and after them the test locale, which is offered only to a
+    // site that has the test control, as `server.ts` offers it.
+    let test_locale = application.test_control().map(|_| &*TEST_LOCALE);
     let languages: Vec<Language> = [
         &ENGLISH,
         &AFRIKAANS,
@@ -124,23 +132,43 @@ async fn main() -> ExitCode {
         &WELSH,
     ]
     .into_iter()
-    .map(|language| (*language).clone())
+    .map(|language| &**language)
+    .chain(test_locale)
+    .cloned()
     .collect();
     let writer: Arc<dyn EmailWriter> = Arc::new(WebEmailWriter::new(
         languages.clone(),
         SendingEmails {
-            from_name: config.administrator_email_from_name.clone(),
+            from_name: application.config.administrator_email_from_name.clone(),
         },
     ));
     // Written to a file, as the TypeScript site writes an email where it is given no mail server:
     // to the folder the specs give a site that has the test control, and otherwise the
     // repository's own.
     let sender: Arc<dyn EmailSender> = Arc::new(FileEmailSender::new(
-        config
+        application
+            .config
             .test_email_folder
             .clone()
             .unwrap_or_else(|| root.join("temp").join("emails")),
     ));
+    // The test control of a site given a token makes accounts and tournaments by the commands the
+    // site's own pages send, which the sitemap's scenarios set a site up with. A site given no
+    // token is given nothing by either.
+    if let Err(refused) =
+        give_the_control_accounts(&mut application, Arc::clone(&writer), Arc::clone(&sender))
+            .and_then(|()| {
+                give_the_control_tournaments(
+                    &mut application,
+                    Arc::clone(&writer),
+                    Arc::clone(&sender),
+                )
+            })
+    {
+        eprintln!("The site could not be put together: {refused}");
+        return ExitCode::FAILURE;
+    }
+    let config = &application.config;
     // What the build wrote down, unless the specs say which, as `server.ts` reads it.
     let version = config
         .test_site_version
@@ -157,7 +185,7 @@ async fn main() -> ExitCode {
         version,
         logger: Arc::new(ServerLogger),
     };
-    let sign_in_page = Arc::new(SignInPage {
+    let public_pages = Arc::new(PublicPages {
         assets: Arc::clone(&assets),
         administrator_email_address: config.administrator_email_address.clone(),
         version,
@@ -165,7 +193,10 @@ async fn main() -> ExitCode {
     // The site's files are routes like any other, so that the layers the composition root lays
     // over the routes, the security headers among them, are laid over the files too.
     let routes = register_assets(
-        register_sign_in_page(register_api_site(Router::new()), sign_in_page),
+        register_sitemap(
+            register_public_pages(register_api_site(Router::new()), &public_pages),
+            config.search_engines_welcome,
+        ),
         assets,
         &config.trusted_proxies,
         ASSET_REQUESTS_A_MINUTE,

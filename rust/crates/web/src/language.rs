@@ -221,7 +221,9 @@ fn weight_of(written: &str) -> f64 {
     }
 }
 
-fn offered_as<'a>(tag: &str, offered: &'a [Language]) -> Option<&'a Language> {
+/// The language among those `offered` whose tag is `tag`, in any case, and not a form of it: how
+/// a language the reader chose is found, since the site offers the choice by these tags alone.
+pub(crate) fn offered_as<'a>(tag: &str, offered: &'a [Language]) -> Option<&'a Language> {
     offered
         .iter()
         .find(|language| language.tag.eq_ignore_ascii_case(tag))

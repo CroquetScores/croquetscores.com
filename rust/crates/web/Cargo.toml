@@ -269,6 +269,11 @@ path = "../../../specs/rust/web-units/test_control_reader_check.steps.rs"
 harness = false
 
 [[test]]
+name = "test_locale"
+path = "../../../specs/rust/web-units/test_locale.steps.rs"
+harness = false
+
+[[test]]
 name = "theme"
 path = "../../../specs/rust/web-units/theme.steps.rs"
 harness = false

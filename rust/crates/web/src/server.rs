@@ -17,9 +17,9 @@
 //! brought. One of those is the making of an account, so registering and confirming are registered
 //! here, with the email queue they write to, on a site with the control and no other, since the
 //! control is so far all that sends them ([`give_the_control_accounts`]). Another is the making of
-//! a tournament, with its commentaries and their comments, so creating a tournament, starting a
-//! commentary and adding, editing and deleting a comment are registered here in the same way, for
-//! the same reason ([`give_the_control_tournaments`]).
+//! a tournament, with its commentaries and their comments, so creating and updating a tournament,
+//! starting a commentary and adding, editing and deleting a comment are registered here in the same
+//! way, for the same reason ([`give_the_control_tournaments`]).
 //!
 //! What judges whoever is registering, and says whether a password has been breached, is chosen
 //! here too, as `server.ts` chooses them: the services themselves on a site given no token, and the
@@ -100,6 +100,7 @@ use croquetscores_application::operations::commentaries::delete_comment::DeleteC
 use croquetscores_application::operations::commentaries::edit_comment::{
     EditCommentHandler, EditCommentValidator,
 };
+use croquetscores_application::operations::tournaments::addresses_of_website::AddressesOfWebsiteHandler;
 use croquetscores_application::operations::tournaments::create_tournament::{
     CreateTournamentHandler, CreateTournamentValidator,
 };
@@ -107,6 +108,9 @@ use croquetscores_application::operations::tournaments::start_commentary::{
     StartCommentaryHandler, StartCommentaryValidator,
 };
 use croquetscores_application::operations::tournaments::tournament_operations::TournamentsWith;
+use croquetscores_application::operations::tournaments::update_tournament::{
+    UpdateTournamentHandler, UpdateTournamentValidator,
+};
 use croquetscores_application::password_hasher::{PasswordCheck, PasswordHasher};
 use croquetscores_application::projecting_event_store::ProjectingEventStore;
 use croquetscores_application::projection::Projection;
@@ -161,6 +165,7 @@ use croquetscores_infrastructure::tournament_contents::TournamentContents;
 use croquetscores_infrastructure::tournaments::Tournaments;
 use croquetscores_infrastructure::tournaments_by_account::TournamentsByAccount;
 use croquetscores_infrastructure::tournaments_by_address::TournamentsByAddress;
+use croquetscores_infrastructure::tournaments_by_website::TournamentsByWebsite;
 use croquetscores_infrastructure::transaction_behaviour::TransactionBehaviour;
 use croquetscores_infrastructure::unit_of_work::UnitOfWork;
 use sha2::{Digest, Sha256};
@@ -637,10 +642,11 @@ pub fn give_the_control_accounts(
 }
 
 /// Gives the test control of a site given a token what it makes tournaments, and their
-/// commentaries and comments, with, as `server.ts` puts their operations together: creating a
-/// tournament, starting a commentary, and adding, editing and deleting a comment, registered with
-/// the application's mediator over its event store, with their validators. The tournament is
-/// created at the first address nobody has had, as the read model of addresses says, and the
+/// commentaries and comments, with, as `server.ts` puts their operations together: creating and
+/// updating a tournament, starting a commentary, and adding, editing and deleting a comment,
+/// registered with the application's mediator over its event store, with their validators. A
+/// tournament is created at the first address nobody has had, and moved to the first such address
+/// when an update changes its year or its sport, as the read model of addresses says, and the
 /// administrator is told of one that is notable or looks like a test, in the email queue, which
 /// seals with the accounts' keys and would write with `writer` and send with `sender`, as for the
 /// accounts ([`give_the_control_accounts`]). A commentary is started under a title none of the
@@ -652,7 +658,7 @@ pub fn give_the_control_accounts(
 ///
 /// # Errors
 ///
-/// When any of the five commands already has a handler, or any of the four with a validator
+/// When any of the six commands already has a handler, or any of the five with a validator
 /// already has one, or the mediator has been shared and takes no more.
 pub fn give_the_control_tournaments(
     application: &mut Application,
@@ -685,18 +691,25 @@ pub fn give_the_control_tournaments(
         &config.administrator_email_address,
     ));
 
+    let with = TournamentsWith {
+        tournaments: Arc::clone(&tournaments),
+        accounts: Arc::clone(&accounts),
+        addresses: Arc::new(TournamentsByAddress::new(Arc::clone(unit_of_work))),
+        queue,
+        administrator_email_address: config.administrator_email_address.clone(),
+    };
     application
         .mediator
-        .handle_command(CreateTournamentHandler::new(TournamentsWith {
-            tournaments: Arc::clone(&tournaments),
-            accounts: Arc::clone(&accounts),
-            addresses: Arc::new(TournamentsByAddress::new(Arc::clone(unit_of_work))),
-            queue,
-            administrator_email_address: config.administrator_email_address.clone(),
-        }))?;
+        .handle_command(CreateTournamentHandler::new(with.clone()))?;
     application
         .validation
         .register_command(CreateTournamentValidator)?;
+    application
+        .mediator
+        .handle_command(UpdateTournamentHandler::new(with))?;
+    application
+        .validation
+        .register_command(UpdateTournamentValidator)?;
     application
         .mediator
         .handle_command(StartCommentaryHandler::new(
@@ -737,6 +750,21 @@ pub fn give_the_control_tournaments(
 
     control.make_tournaments();
     Ok(())
+}
+
+/// Gives the sitemap (sitemap.rs) what it asks, as `server.ts` puts it together: the addresses of
+/// a website's tournaments, registered with the application's mediator over the read model of the
+/// tournaments of each website. On every site, since the sitemap is on every site that serves it.
+///
+/// # Errors
+///
+/// When the query already has a handler, or the mediator has been shared and takes no more.
+pub fn give_the_sitemap_its_operations(application: &mut Application) -> Result<(), Refused> {
+    application
+        .mediator
+        .handle_query(AddressesOfWebsiteHandler::new(Arc::new(
+            TournamentsByWebsite::new(Arc::clone(&application.unit_of_work)),
+        )))
 }
 
 /// Gives the routes of `/api/site` (api/site.rs) what they send, as `server.ts` puts it together:
