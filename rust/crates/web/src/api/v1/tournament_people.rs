@@ -21,9 +21,9 @@ use croquetscores_application::operations::tournaments::remove_manager::RemoveMa
 use croquetscores_application::operations::tournaments::remove_scorer::RemoveScorer;
 use serde_json::Value;
 
-use crate::api::v1::rate_limit::{Allowances, Asks, Counted, counted};
-use crate::api::v1::with_headers;
+use crate::api::v1::rate_limit::{Allowances, Asks, Counted};
 use crate::api::v1::writer::writer_of;
+use crate::api::v1::{admitted, with_headers};
 use crate::errors::Failed;
 use crate::request_body::{said_in, text_of};
 use crate::requested_at::RequestedAt;
@@ -142,7 +142,8 @@ fn split(
     }
 }
 
-// In the order the TypeScript site goes: the request counted, then its body read, as Fastify reads
+// In the order the TypeScript site goes: the request counted and its ids each found one segment,
+// then its body read, as Fastify reads
 // it before any handler, then whose it is. Every answer but the count's own carries what the count
 // says of the allowance. An address whose segments could not be read is answered as axum answers
 // one, after it is counted, as every request is.
@@ -152,8 +153,9 @@ async fn asked_to_change(
     id: Result<Path<String>, PathRejection>,
     request: Request,
 ) -> Result<Asked, Response> {
-    let (parts, body) = request.into_parts();
-    let Counted { caller, headers } = counted(mediator, allowances, &parts, Asks::Change).await?;
+    let (mut parts, body) = request.into_parts();
+    let Counted { caller, headers } =
+        admitted(mediator, allowances, &mut parts, Asks::Change).await?;
     let id = match id {
         Ok(Path(id)) => id,
         Err(rejection) => return Err(with_headers(rejection.into_response(), &headers)),

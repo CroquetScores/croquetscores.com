@@ -183,6 +183,7 @@ use croquetscores_application::operations::tournaments::upcoming_tournaments::Up
 use croquetscores_application::operations::tournaments::update_tournament::{
     UpdateTournamentHandler, UpdateTournamentValidator,
 };
+use croquetscores_application::operations::tournaments::what_a_key_may_do_in_tournament::WhatAKeyMayDoInTournamentHandler;
 use croquetscores_application::password_hasher::{PasswordCheck, PasswordHasher};
 use croquetscores_application::projecting_event_store::ProjectingEventStore;
 use croquetscores_application::projection::Projection;
@@ -1248,10 +1249,11 @@ pub async fn make_the_help_searchable(
 /// Gives the routes of `/api/site` (api/site.rs) and `/api/v1` (api/v1.rs) what they send, as
 /// `server.ts` puts it together: changing a key's limits, registered with the application's mediator
 /// over its event store and the keys that work, with its validator; knowing who a key an app sends
-/// belongs to, over the keys that work, by the hash the site makes of a key; and a year's
-/// tournaments for an app, over the tournaments of each website; and a tournament's scorers and
-/// managers made, taken off and listed, with the validators of the two that are made. On every
-/// site, since the routes are on every site.
+/// belongs to, over the keys that work, by the hash the site makes of a key; a year's
+/// tournaments for an app, over the tournaments of each website; what a key may do in a
+/// tournament, over the keys that work and the part each account has in each tournament; and a
+/// tournament's scorers and managers made, taken off and listed, with the validators of the two
+/// that are made. On every site, since the routes are on every site.
 ///
 /// # Errors
 ///
@@ -1278,6 +1280,17 @@ pub fn give_the_api_its_operations(application: &mut Application) -> Result<(), 
         .handle_query(TournamentsForAppsHandler::new(Arc::new(
             TournamentsByWebsite::new(Arc::clone(&application.unit_of_work)),
         )))?;
+    application
+        .mediator
+        .handle_query(WhatAKeyMayDoInTournamentHandler::new(
+            IdentifyApiKeyHandler::new(
+                Arc::new(AccountsByApiKey::new(Arc::clone(&application.unit_of_work))),
+                Arc::new(CryptoApiKeys),
+            ),
+            Arc::new(TournamentsByAccount::new(Arc::clone(
+                &application.unit_of_work,
+            ))),
+        ))?;
     give_the_api_its_people(application)
 }
 
