@@ -248,7 +248,7 @@ export const monthsOf = (
           </li>`,
     )
     .join("\n");
-  return `        <section class="year-months" data-base="${escape(base)}" data-latest-first="${String(latestFirst)}" data-failed="${escape(say("year.monthFailed"))}" data-show-all="${escape(say("year.showAll"))}" data-hide-all="${escape(say("year.hideAll"))}">
+  return `        <section class="year-months" data-base="${escape(base)}" data-latest-first="${String(latestFirstDrawn)}" data-failed="${escape(say("year.monthFailed"))}" data-show-all="${escape(say("year.showAll"))}" data-hide-all="${escape(say("year.hideAll"))}">
           <noscript><p class="notice">${escape(say("year.needsScripting"))}</p></noscript>
           <template>
             <button type="button" class="year-months-all"><span class="year-month-mark" aria-hidden="true">+</span> <span class="year-months-all-words">${escape(say("year.showAll"))}</span></button>
@@ -266,9 +266,12 @@ ${months}
 // of dates and leaves the year in its order. The script above turns them round
 // by the same rule when a reader sorts, and is told this answer to begin from.
 // The page itself settles nothing of the sorting, as it lists no table: it only
-// reads it, as the months' tables are asked for under it.
+// reads it, as the months' tables are asked for under it. A sorting the address
+// gives twice is read as it was first given, as the months' tables read it, so
+// that the months run the way their tables are sorted.
 export const latestFirst = (request: FastifyRequest, asked: Asked): boolean => {
-  const inAddress = (request.query as { tournaments?: unknown }).tournaments;
+  const given = (request.query as { tournaments?: unknown }).tournaments;
+  const inAddress: unknown = Array.isArray(given) ? given[0] : given;
   const sorting =
     sortingRead(typeof inAddress === "string" ? inAddress : undefined) ??
     sortingRead(asked.remembered.tournaments);
