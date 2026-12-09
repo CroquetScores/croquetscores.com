@@ -404,11 +404,12 @@ const UNAVAILABLE: &str = "The site cannot answer just now. Try again shortly.";
 const UNREADABLE: &str = "FST_ERR_CTP_";
 
 // The kinds of refusal the API passes on as the caller's to hear, by the part of the code before
-// its full stop: a tournament's, a competition's and a note's, and the refusals of the operations
-// that list a tournament's managers and scorers, that give, take or list a role, change an API key's limits, ask for emergency access, turn
-// database access off, find world ranking players and read the log. Named kind by kind rather
-// than as any refusal, because most refusals are not the caller's: the mediator's, the event
-// store's and the database's are the server failing, and must reach the log as that.
+// its full stop: a tournament's, a tournament player's, a competition's and a note's, and the
+// refusals of the operations that list a tournament's players, managers and scorers, that give,
+// take or list a role, change an API key's limits, ask for emergency access, turn database access
+// off, find world ranking players and read the log. Named kind by kind rather than as any
+// refusal, because most refusals are not the caller's: the mediator's, the event store's and the
+// database's are the server failing, and must reach the log as that.
 //
 // The TypeScript site names them by their classes. Every refusal in the Rust port is the one
 // `Refused`, so they are named by their codes here, which is all one says. A rule a value broke
@@ -422,6 +423,7 @@ const THE_CALLERS_KINDS: &[&str] = &[
     "AddScorer",
     "CreateTournament",
     "DeleteTournament",
+    "PlayersOfTournament",
     "ManagersOfTournament",
     "ScorersOfTournament",
     "EventsOfTournament",
@@ -453,6 +455,7 @@ const THE_CALLERS_KINDS: &[&str] = &[
     "CompetitionPlayer",
     "Game",
     "TeamPlayer",
+    "TournamentPlayer",
     "ManagerNote",
 ];
 

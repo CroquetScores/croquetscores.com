@@ -1735,9 +1735,9 @@ async fn delete_a_comment(
 // What a tournament holds, made and changed by the routes beneath: archiving the tournament, its
 // players and blocks, archiving a player, archiving and restoring a competition, the players
 // entered in a block, and its games, each sent as the account `"manager"` names, as the site's own
-// dialogs send them, and stamped as a tournament is made. What
-// else the TypeScript control reads of each body, the moment `"at"` names, is read by no scenario
-// converted yet, so it comes with the rules that say it, as it does for making a tournament.
+// dialogs send them, and stamped as a tournament is made. What else the TypeScript control reads
+// of each body, the moment `"at"` names, is read by no scenario converted yet, so it comes with the
+// rules that say it, as it does for making a tournament.
 fn tournament_contents(
     mediator: &Arc<Mediator>,
     accounts: &Arc<dyn AccountsToControl>,
@@ -1748,15 +1748,8 @@ fn tournament_contents(
     let with = || (Arc::clone(mediator), Arc::clone(accounts), clock.clock());
     let (archive, player, block) = (with(), with(), with());
     let (entered, game, archive_game) = (with(), with(), with());
-    let (retired, restored, player_archived) = (with(), with(), with());
+    let (retired, player_retired, restored) = (with(), with(), with());
     Router::new()
-        .route(
-            &format!("{PREFIX}/tournaments/players/archive"),
-            post(move |request: Request| {
-                let (mediator, accounts, clock) = player_archived.clone();
-                archive_a_player(mediator, accounts, clock, request)
-            }),
-        )
         .route(
             &format!("{PREFIX}/tournaments/competitions/restore"),
             post(move |request: Request| {
@@ -1783,6 +1776,13 @@ fn tournament_contents(
             post(move |request: Request| {
                 let (mediator, accounts, clock) = block.clone();
                 add_a_block(mediator, accounts, clock, request)
+            }),
+        )
+        .route(
+            &format!("{PREFIX}/tournaments/players/archive"),
+            post(move |request: Request| {
+                let (mediator, accounts, clock) = player_retired.clone();
+                archive_a_player(mediator, accounts, clock, request)
             }),
         )
         .route(
