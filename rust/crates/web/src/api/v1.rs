@@ -10,7 +10,8 @@
 //! scorers and managers are made and taken off here too (tournament_people.rs), and its teams moved,
 //! archived and restored (team_actions.rs), by whoever the request is for (writer.rs). An app asks
 //! what its key may do in a tournament (permissions.rs), which countries there are and the regions
-//! of each (countries.rs), and which sports the site offers (sports.rs).
+//! of each (countries.rs), which sports the site offers (sports.rs), and which formats a tournament
+//! may be played in (formats.rs).
 //!
 //! Fastify counts in a hook laid over every route of the API. Here each route counts as it begins
 //! ([`counted`]), since what counts by a key asks the mediator who the key is, and the mediator is
@@ -20,6 +21,7 @@
 pub mod api_key;
 pub mod conditional;
 pub mod countries;
+pub mod formats;
 pub mod hrefs;
 pub mod permissions;
 pub mod rate_limit;
@@ -69,6 +71,10 @@ pub fn register_api_v1(
         .route(
             &format!("{API_V1_PATH}/countries"),
             counted_only_by(get(countries::countries)),
+        )
+        .route(
+            &format!("{API_V1_PATH}/tournaments/formats"),
+            counted_only_by(get(formats::formats)),
         )
         .route(
             &format!("{API_V1_PATH}/tournaments/sports"),
