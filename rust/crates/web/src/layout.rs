@@ -709,10 +709,12 @@ pub fn site_footer(footer: &SiteFooter<'_>) -> String {
         "footer.copyright",
         &HashMap::from([("years", COPYRIGHT_YEARS), ("owner", COPYRIGHT_OWNER)]),
     );
+    // The TypeScript site's footer says the number alone, so while both are run, this says which
+    // of the two drew the page.
     let version = footer.version.map_or_else(String::new, |version| {
         format!(
             r#"
-          <p class="site-version">v{version}</p>"#
+          <p class="site-version">v{version}-rust</p>"#
         )
     });
     // A try website offers none of putting itself on a home screen.
