@@ -39,6 +39,8 @@ specs/web/public/help/help.feature
 specs/web/public/help-in-english/helpInEnglish.feature
 specs/web/public/help-landing-page/helpLandingPage.feature
 specs/web/api/site/helpSearch.feature
+specs/web/common/help-home-screen/helpHomeScreen.feature
+specs/web/common/help-home-screen/homeScreenLink.feature
 specs/web/public/register/register.feature
 specs/web/public/java-script-required/javaScriptRequired.feature
 specs/web/common/dialog/dialog.feature
@@ -49,5 +51,9 @@ specs/web/common/account-menu/accountMenu.feature
 specs/web/public/registrations-suspended/registrationsSuspended.feature
 specs/web/public/sign-in/signIn.feature
 specs/web/public/forgot-password/forgotPassword.feature
+specs/web/common/trusted-proxy/trustedProxy.feature
 specs/web/public/set-password/setPassword.feature
 specs/web/public/profile/profile.feature
+specs/web/public/change-password/changePassword.feature
+specs/web/public/change-name/changeName.feature
+specs/web/public/change-email-address/changeEmailAddress.feature
