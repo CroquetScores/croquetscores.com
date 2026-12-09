@@ -24,6 +24,7 @@ use crate::theme::theme_of;
 
 pub mod confirm_email_address;
 pub mod help;
+pub mod help_search_panel;
 pub mod java_script_required;
 pub mod language;
 pub mod new_confirmation_link;
