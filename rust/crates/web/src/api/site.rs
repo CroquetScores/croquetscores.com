@@ -21,7 +21,8 @@
 //! one to suggest from (myTournaments.feature). A tournament, a competition and a team found by
 //! the tournament's address are in `at_address`; a tournament's players, as its manager adds,
 //! pairs and corrects them, in `players`; its teams, their players and its tests, as its manager
-//! corrects them, in `teams`; and its competitions, as its managers list them, in `competitions`.
+//! corrects them, in `teams`; and its competitions, their players and their games, as its managers
+//! list and change them, in `competitions`.
 //!
 //! A tournament's players and its teams are listed to its managers here too, as the website's
 //! pages that manage them list them, each flag as the reader sees it, and a team's players as well;
@@ -84,7 +85,8 @@ pub fn register_api_site(
     router: Router<Arc<Mediator>>,
     assets: Arc<Assets>,
 ) -> Router<Arc<Mediator>> {
-    let router = register_competitions(register_players(register_teams(router)));
+    let router = register_players(register_teams(router));
+    let router = register_competitions(router, Arc::clone(&assets));
     let of_players = Arc::clone(&assets);
     register_at_address(router, Arc::clone(&assets))
         .route("/api/site/health", get(health))
@@ -351,6 +353,19 @@ fn flag_as_seen(extensions: &Extensions, assets: &Assets, code: &str) -> Option<
             text(&assets.url(&format!("images/{}", flag.relative_path()))),
         ),
     ]))
+}
+
+// What is answered for a change that has nothing to say: no body, and nothing to keep.
+fn done() -> Response {
+    (StatusCode::NO_CONTENT, [(CACHE_CONTROL, "no-store")]).into_response()
+}
+
+// The body, read before the reader is asked, as Fastify reads it before any handler, and the
+// account the reader is signed in to, or the answer that refuses them.
+async fn said_by(request: Request) -> Result<Result<(Value, String), Response>, Failed> {
+    let (parts, body) = request.into_parts();
+    let said = said_in(&parts.headers, body).await?;
+    Ok(signed_in_or_refused(&parts.extensions).map(|reader| (said, reader.value().to_owned())))
 }
 
 // A list, kept by nobody, since it is the reader's and changes as they change it.
