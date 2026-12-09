@@ -257,6 +257,7 @@ use croquetscores_application::operations::tournaments::tournaments_for_apps::To
 use croquetscores_application::operations::tournaments::tournaments_in_days::TournamentsInDaysHandler;
 use croquetscores_application::operations::tournaments::tournaments_in_year::TournamentsInYearHandler;
 use croquetscores_application::operations::tournaments::tournaments_named::TournamentsNamedHandler;
+use croquetscores_application::operations::tournaments::tournaments_of_account::TournamentsOfAccountHandler;
 use croquetscores_application::operations::tournaments::upcoming_tournaments::UpcomingTournamentsHandler;
 use croquetscores_application::operations::tournaments::update_block::{
     UpdateBlockHandler, UpdateBlockValidator,
@@ -2140,6 +2141,12 @@ async fn the_applications_tournaments(world: &mut Accounts) {
         .expect("registered");
     mediator
         .handle_query(TournamentYearsOfAccountHandler::new(
+            Arc::clone(&postgres.kept.tournaments_by_account) as _,
+            Arc::clone(&with.accounts),
+        ))
+        .expect("registered");
+    mediator
+        .handle_query(TournamentsOfAccountHandler::new(
             Arc::clone(&postgres.kept.tournaments_by_account) as _,
             Arc::clone(&with.accounts),
         ))
