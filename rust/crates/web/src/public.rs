@@ -16,6 +16,7 @@ use crate::reader::{has_password, reader_known, signed_in};
 use crate::site::{site_name_of, website_of};
 use crate::theme::theme_of;
 
+pub mod language;
 pub mod sign_in;
 pub mod theme;
 pub mod welcome;
@@ -39,7 +40,8 @@ where
 {
     let router = sign_in::register_sign_in_page(router, Arc::clone(pages));
     let router = welcome::register_welcome_page(router, Arc::clone(pages));
-    theme::register_theme_route(router)
+    let router = theme::register_theme_route(router);
+    language::register_language_route(router)
 }
 
 /// A page that only says something, `body` under `title`, drawn in the shell's white panel for
