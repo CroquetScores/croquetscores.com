@@ -152,6 +152,9 @@ use croquetscores_application::operations::competitions::change_carry_forward::{
     ChangeCarryForwardHandler, ChangeCarryForwardValidator,
 };
 use croquetscores_application::operations::competitions::enter_player::EnterPlayerHandler;
+use croquetscores_application::operations::competitions::enter_players::{
+    EnterPlayersHandler, EnterPlayersValidator,
+};
 use croquetscores_application::operations::competitions::games_of_competition::GamesOfCompetitionHandler;
 use croquetscores_application::operations::competitions::players_of_competition::PlayersOfCompetitionHandler;
 use croquetscores_application::operations::competitions::players_of_test::PlayersOfTestHandler;
@@ -1419,14 +1422,15 @@ pub fn give_the_admin_its_teams(application: &mut Application) -> Result<(), Ref
 /// (api/site/competitions.rs), as `server.ts` puts it together: the names the website's
 /// competitions go by, over the read model the website is searched by; a block, a knockout and a
 /// Swiss changed, each with its validator, over the games their competitions keep, since whether
-/// one may stop or start being Advantage turns on whether it has any; a competition's players and its games listed, and
-/// what a player carries forward changed, with its validator, over the competitions of the event
-/// store; and a test's teams with their players (competitions.feature). On every site, since the
+/// one may stop or start being Advantage turns on whether it has any; a competition's players and
+/// its games listed, several players entered at once and what a player carries forward changed,
+/// each with its validator, over the competitions of the event store (competitions.feature,
+/// competitionPlayers.feature); and a test's teams with their players. On every site, since the
 /// routes are on every site.
 ///
 /// # Errors
 ///
-/// When any of the eight operations already has a handler, or any of the four commands a
+/// When any of the nine operations already has a handler, or any of the five commands a
 /// validator, or the mediator has been shared and takes no more.
 pub fn give_the_admin_its_competitions(application: &mut Application) -> Result<(), Refused> {
     let tournaments = tournaments_of(&application.event_store);
@@ -1478,6 +1482,16 @@ pub fn give_the_admin_its_competitions(application: &mut Application) -> Result<
             Arc::clone(&accounts),
             Arc::clone(&competitions),
         ))?;
+    application
+        .mediator
+        .handle_command(EnterPlayersHandler::new(
+            Arc::clone(&tournaments),
+            Arc::clone(&accounts),
+            Arc::clone(&competitions),
+        ))?;
+    application
+        .validation
+        .register_command(EnterPlayersValidator)?;
     application
         .mediator
         .handle_command(ChangeCarryForwardHandler::new(
