@@ -1,27 +1,36 @@
-//! The pages of the help's library that have addresses of their own, as `help.ts` draws them for
-//! the TypeScript site: the privacy statement, the data deletion policy and the two sets of terms
-//! of use (privacy.feature, dataDeletionPolicy.feature, termsOfUse.feature). Each is prose of some
-//! length, better read whole than assembled from words, so it is written once for each language
-//! as the help is, and shown in the site's first language where the reader's has none: a reader
-//! asking what is kept of them has little use for an answer that says there is none.
+//! The help, read in the language the rest of the site is in, as `help.ts` draws it for the
+//! TypeScript site (helpPages.feature). The pages are written once for each language and built by
+//! scripts/build-help.mjs; the address of a page is the same in every language, so which one a
+//! reader is shown is decided by what they chose or their browser asks for, as it is on every
+//! other page, and not by the address. A page its language has not got is shown in the site's
+//! first language rather than not at all: a reader asking for help has little use for an answer
+//! that says there is none.
 //!
-//! Only these pages so far. The rest of the help, beneath /help, with its first page, its search
-//! and its pictures, and the alert of what's new, comes with the help's own features (#1178,
-//! group 3). Until then every address beneath /help is one that is not there, which these pages
-//! are there too once the help is served, since each has one address and not two.
+//! Four pages of the help's library have addresses of their own, outside /help, and are not at one
+//! beneath it as well, so that each has one address and not two: the privacy statement, the data
+//! deletion policy and the two sets of terms of use (privacy.feature, dataDeletionPolicy.feature,
+//! termsOfUse.feature), which are linked to from outside the help.
+//!
+//! Only the pages so far. The pictures, the first page's panel and its search, and the alert of
+//! what's new going quiet when its page is read, come with the features of the help that ask them
+//! (#1178, group 3). Until then an address beneath /help/images is a page of the help, which is
+//! not there, so a page's pictures are not shown; and the first page keeps its title in its
+//! article, where `help.ts` lifts it out to stand hidden above the panel, since there is no panel
+//! yet for it to stand above.
 
 use std::collections::HashMap;
 use std::sync::Arc;
 
 use axum::Router;
-use axum::extract::Request;
+use axum::extract::rejection::PathRejection;
+use axum::extract::{Path, Request};
 use axum::http::Extensions;
 use axum::response::Response;
 use axum::routing::get;
 
 use crate::errors::{Failed, not_there};
 use crate::escape::escape;
-use crate::help_pages::HELP_IMAGES_PATH;
+use crate::help_pages::{HELP_IMAGES_PATH, HELP_PATH};
 use crate::language::{direction_attribute, speaking_of};
 use crate::public::{PublicPages, words_in_the_shell};
 
@@ -55,12 +64,13 @@ const OWN_ADDRESSES: [(&str, &str, Option<&str>); 4] = [
     ),
 ];
 
-/// The router given, with each page of the help that has an address of its own at that address.
-pub fn register_own_help_pages<S>(router: Router<S>, pages: &Arc<PublicPages>) -> Router<S>
+/// The router given, with the help on it: each page that has an address of its own at that
+/// address, and every other beneath /help.
+pub fn register_help_pages<S>(router: Router<S>, pages: &Arc<PublicPages>) -> Router<S>
 where
     S: Clone + Send + Sync + 'static,
 {
-    OWN_ADDRESSES
+    let router = OWN_ADDRESSES
         .into_iter()
         .fold(router, |router, (name, path, contact)| {
             let pages = Arc::clone(pages);
@@ -70,7 +80,67 @@ where
                     show(&pages, request.extensions(), name, path, contact).await
                 }),
             )
-        })
+        });
+    let first = Arc::clone(pages);
+    let bare = Arc::clone(pages);
+    let beneath = Arc::clone(pages);
+    router
+        .route(
+            HELP_PATH,
+            get(move |request: Request| async move {
+                show_beneath(&first, request.extensions(), "").await
+            }),
+        )
+        // The address with nothing after the slash is the first page, as Fastify's wildcard reads
+        // it for the TypeScript site, where axum's reads nothing at all.
+        .route(
+            &format!("{HELP_PATH}/"),
+            get(move |request: Request| async move {
+                show_beneath(&bare, request.extensions(), "").await
+            }),
+        )
+        .route(
+            &format!("{HELP_PATH}/{{*name}}"),
+            // A name that is not text once decoded, such as one holding a lone %FF, is a page the
+            // help cannot have, and is answered as one, in the site's own page for it, rather than
+            // with axum's bare refusal. The TypeScript site answers it with Fastify's refusal of
+            // the address, a 400 in JSON sent before any route of the site's is reached, which is
+            // not the site speaking and not worth copying; no feature asks either.
+            get(
+                move |name: Result<Path<String>, PathRejection>, request: Request| async move {
+                    match name {
+                        Ok(Path(name)) => show_beneath(&beneath, request.extensions(), &name).await,
+                        Err(_) => Ok(not_there()),
+                    }
+                },
+            ),
+        )
+}
+
+// The page called `name` beneath the help's own address. Trailing slashes are no part of a page's
+// name, so the page is the same with them or without; and a page with an address of its own is
+// not here as well, since it is linked to by that one.
+//
+// A name with a step that is empty, or is a dot or two, is a page at a second address: the
+// library takes the dots out as it reads (help_library.rs), so "readers/../privacy" would be the
+// privacy statement beneath /help, and "../en/readers" an English page said to be in the reader's
+// language. No page is named so, and axum has decoded a slash or a dot written in percents by
+// here, so such a name is refused here, where it is still the name the reader asked for. The
+// TypeScript site does not refuse them, which no feature asks it to; this is the stricter.
+async fn show_beneath(
+    pages: &PublicPages,
+    extensions: &Extensions,
+    name: &str,
+) -> Result<Response, Failed> {
+    let name = name.trim_end_matches('/');
+    let wandering = !name.is_empty()
+        && name
+            .split('/')
+            .any(|step| step.is_empty() || step == "." || step == "..");
+    if wandering || OWN_ADDRESSES.iter().any(|(own, _, _)| *own == name) {
+        return Ok(not_there());
+    }
+    show(pages, extensions, name, HELP_PATH, None).await
 }
 
 async fn show(
