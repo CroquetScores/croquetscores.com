@@ -32,7 +32,7 @@ pub struct PublicPages {
     pub administrator_email_address: String,
     /// Which version of the website this is, where it is known.
     pub version: Option<u64>,
-    /// The help the build wrote, which the pages of it with addresses of their own are read from.
+    /// The help the build wrote, which its pages are read from.
     pub help: HelpLibrary,
 }
 
@@ -46,7 +46,7 @@ where
     let router = welcome::register_welcome_page(router, Arc::clone(pages));
     let router = theme::register_theme_route(router);
     let router = language::register_language_route(router);
-    help::register_own_help_pages(router, pages)
+    help::register_help_pages(router, pages)
 }
 
 /// A page that only says something, `body` under `title`, drawn in the shell's white panel for

@@ -12,11 +12,12 @@
 //! page, which unknownHost.feature asks for, the robots file and what every answer tells search
 //! engines, which searchEngines.feature asks for, the welcome page, which welcome.feature asks
 //! for, the choices of theme and of language, which theme.feature and each language's feature
-//! ask for, the pages of the help with addresses of their own, read from `dist/help`, which
-//! privacy.feature, termsOfUse.feature and dataDeletionPolicy.feature ask for, the test locale,
-//! offered only beside the test control, the sitemap, which sitemap.feature asks for, and the test
-//! control, which the specs set the site up through before every scenario, with the accounts and
-//! the tournaments it makes for them, which the sitemap's scenarios are set up with.
+//! ask for, the pages of the help, read from `dist/help`, which helpPages.feature asks for, with
+//! those that have addresses of their own, which privacy.feature, termsOfUse.feature and
+//! dataDeletionPolicy.feature ask for, the test locale, offered only beside the test control, the
+//! sitemap, which sitemap.feature asks for, and the test control, which the specs set the site up
+//! through before every scenario, with the accounts and the tournaments it makes for them, which
+//! the sitemap's scenarios are set up with.
 //! unknownHost.feature asks for the home page too, and reads only the shell it is drawn in, the
 //! banner of a try website and the site's name, which the page saying nothing is there is drawn
 //! in as well. searchEngines.feature asks for it and reads only the headers, which the page
@@ -24,11 +25,11 @@
 //! varies by the reader's cookies. The home page itself is not served yet. The rest of what
 //! `server.ts` serves comes with the feature that asks it, as the issue that converts them in
 //! order says (#1178), and is not stood in for here: the other pages and their routes, signing in
-//! itself, the admin built into `dist/admin` and the rest of the help (staticFiles.feature and the
-//! help's features), the sessions, the switch for maintenance laid over the site
-//! (maintenance.feature), the limit on pages, the email queue and its sending, the copy of the log
-//! kept in the database, and an email sent by a mail server, where the Rust site has only the
-//! writing of one to a file.
+//! itself, the admin built into `dist/admin` (staticFiles.feature), the help's pictures, its
+//! search and the alerts of what's new (the help's features), the sessions, the switch for
+//! maintenance laid over the site (maintenance.feature), the limit on pages, the email queue and
+//! its sending, the copy of the log kept in the database, and an email sent by a mail server,
+//! where the Rust site has only the writing of one to a file.
 //!
 //! Read from the environment alone, and not from a `.env` beside it as `server.ts` also reads:
 //! whoever starts this tells it its settings, as the specs of the website alone do, and as a

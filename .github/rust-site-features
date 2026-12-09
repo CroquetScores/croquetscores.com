@@ -34,3 +34,4 @@ specs/web/languages/welsh/welsh.feature
 specs/web/public/privacy/privacy.feature
 specs/web/public/terms-of-use/termsOfUse.feature
 specs/web/public/data-deletion-policy/dataDeletionPolicy.feature
+specs/web/common/help-pages/helpPages.feature
