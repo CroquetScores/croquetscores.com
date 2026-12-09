@@ -175,6 +175,9 @@ use croquetscores_application::operations::help::search_help::SearchHelpHandler;
 use croquetscores_application::operations::tournaments::add_block::{
     AddBlockHandler, AddBlockValidator,
 };
+use croquetscores_application::operations::tournaments::add_knockout::{
+    AddKnockoutHandler, AddKnockoutValidator,
+};
 use croquetscores_application::operations::tournaments::add_manager::{
     AddManagerHandler, AddManagerValidator,
 };
@@ -189,6 +192,9 @@ use croquetscores_application::operations::tournaments::add_players::{
 };
 use croquetscores_application::operations::tournaments::add_scorer::{
     AddScorerHandler, AddScorerValidator,
+};
+use croquetscores_application::operations::tournaments::add_swiss::{
+    AddSwissHandler, AddSwissValidator,
 };
 use croquetscores_application::operations::tournaments::add_team::{
     AddTeamHandler, AddTeamValidator,
@@ -242,6 +248,7 @@ use croquetscores_application::operations::tournaments::start_commentary::{
 };
 use croquetscores_application::operations::tournaments::team_page::TeamPageHandler;
 use croquetscores_application::operations::tournaments::teams_of_tournament::TeamsOfTournamentHandler;
+use croquetscores_application::operations::tournaments::tournament_for_apps::TournamentForAppsHandler;
 use croquetscores_application::operations::tournaments::tournament_names_of_website::TournamentNamesOfWebsiteHandler;
 use croquetscores_application::operations::tournaments::tournament_operations::TournamentsWith;
 use croquetscores_application::operations::tournaments::tournament_page::TournamentPageHandler;
@@ -1113,10 +1120,10 @@ pub fn give_the_control_accounts(
 /// Gives the test control of a site given a token what it makes tournaments, their players, blocks
 /// and games, their commentaries and comments, and their teams and their teams' players, with, as
 /// `server.ts` puts their operations together: creating and archiving a tournament, adding a
-/// player and a block to one, archiving a competition, entering a player in a competition, adding
-/// a game to it, starting a commentary, adding, editing and deleting a comment, and adding a team
-/// and a team's player, registered with the application's mediator over its event store, with
-/// their validators.
+/// player, a block, a Swiss, a knockout and a test to one, archiving a competition, entering a
+/// player in a competition, adding a game to it, starting a commentary, adding, editing and
+/// deleting a comment, and adding a team and a team's player, registered with the application's
+/// mediator over its event store, with their validators.
 /// Updating a tournament, which the control sends too, is the admin's, on every site
 /// ([`give_the_admin_its_tournaments`]), and archiving a team, withdrawing a competition's player,
 /// and archiving and withdrawing a game are the API's ([`give_the_api_its_operations`]). A
@@ -1132,7 +1139,7 @@ pub fn give_the_control_accounts(
 ///
 /// # Errors
 ///
-/// When any of the fourteen commands already has a handler, or any of the ten with a validator
+/// When any of the sixteen commands already has a handler, or any of the twelve with a validator
 /// already has one, or the mediator has been shared and takes no more.
 pub fn give_the_control_tournaments(
     application: &mut Application,
@@ -1193,6 +1200,20 @@ pub fn give_the_control_tournaments(
         Arc::clone(&accounts),
     ))?;
     application.validation.register_command(AddBlockValidator)?;
+    application.mediator.handle_command(AddSwissHandler::new(
+        Arc::clone(&tournaments),
+        Arc::clone(&accounts),
+    ))?;
+    application.validation.register_command(AddSwissValidator)?;
+    application
+        .mediator
+        .handle_command(AddKnockoutHandler::new(
+            Arc::clone(&tournaments),
+            Arc::clone(&accounts),
+        ))?;
+    application
+        .validation
+        .register_command(AddKnockoutValidator)?;
     let competitions = competitions_of(&application.event_store);
     application
         .mediator
@@ -1653,8 +1674,14 @@ pub fn give_the_help_its_search(application: &mut Application) -> Result<(), Ref
 
 // What `/api/v1` reads for apps beside the year's tournaments, registered apart from what it changes
 // and called first by `give_the_api_its_operations`: what a key may do in a tournament, over the
-// keys that work and the part each account has in each tournament.
+// keys that work and the part each account has in each tournament; and a tournament, over the read
+// model of what is in each.
 fn give_the_api_its_reads(application: &mut Application) -> Result<(), Refused> {
+    application
+        .mediator
+        .handle_query(TournamentForAppsHandler::new(Arc::new(
+            TournamentContents::new(Arc::clone(&application.unit_of_work)),
+        )))?;
     application
         .mediator
         .handle_query(WhatAKeyMayDoInTournamentHandler::new(
