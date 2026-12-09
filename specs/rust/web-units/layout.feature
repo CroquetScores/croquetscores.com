@@ -572,11 +572,13 @@ Feature: The shape of every page the public side serves
 
   Rule: The footer says which version of the website the page came from
 
+    # While the two sites are run side by side, the number alone would not
+    # say which of them drew the page, so the Rust site says so after it.
     Scenario: The footer carries the version
       Given a page titled "Players"
       And the site's version is 1234
       When the page is drawn
-      Then the footer carries the version "v1234"
+      Then the footer carries the version "v1234-rust"
 
     Scenario: A site with no version says nothing of one
       Given a page titled "Players"
