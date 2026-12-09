@@ -71,3 +71,4 @@ specs/web/api/site/tournament-people/tournamentPeople.feature
 specs/web/api/v1/countries/countries.feature
 specs/web/api/v1/sports/sports.feature
 specs/web/api/v1/formats/formats.feature
+specs/web/api/v1/tournaments/tournaments.feature
