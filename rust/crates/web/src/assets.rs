@@ -424,14 +424,22 @@ fn told_to_wait(wait: Duration) -> Response {
 }
 
 /// Each address's count, which begins with the address's first request and is forgotten a minute
-/// after, as the TypeScript site's rate limiter counts. Shared with the limit on questions to the
-/// help (help_search.rs), which counts by the machine's clock as this does.
-#[derive(Default)]
+/// after, or after the window it was made with, as the TypeScript site's rate limiter counts.
+/// Shared with the limit on questions to the help (help_search.rs), which counts by the machine's
+/// clock as this does, and with the allowances of the public API (api/v1/rate_limit.rs), which
+/// count a day as well as a minute and by a key as well as by an address.
 pub(crate) struct Counts {
+    window: Duration,
     by_address: HashMap<String, Count>,
     /// When each count still kept began, and whose it is, oldest first, so that the counts that
     /// are over are found at the front without looking at the rest.
     begun: VecDeque<(Instant, String)>,
+}
+
+impl Default for Counts {
+    fn default() -> Self {
+        Self::over(A_MINUTE)
+    }
 }
 
 struct Count {
@@ -440,33 +448,54 @@ struct Count {
 }
 
 impl Counts {
+    /// Counts that each begin again `window` after they began.
+    pub(crate) fn over(window: Duration) -> Self {
+        Self {
+            window,
+            by_address: HashMap::new(),
+            begun: VecDeque::new(),
+        }
+    }
+
     /// Counts one request from `address`, and says how long it has to wait where it has asked
     /// more than `most` times this minute.
     pub(crate) fn ask(&mut self, address: String, now: Instant, most: u32) -> Option<Duration> {
+        let (asked, left) = self.count(address, now);
+        (asked > most).then_some(left)
+    }
+
+    /// Counts one request from `address`, and says how many it has made in its window, this one
+    /// included, and how long is left of the window.
+    pub(crate) fn count(&mut self, address: String, now: Instant) -> (u32, Duration) {
+        let window = self.window;
         while self
             .begun
             .front()
-            .is_some_and(|(began, _)| now.duration_since(*began) >= A_MINUTE)
+            .is_some_and(|(began, _)| now.duration_since(*began) >= window)
         {
             self.forget_oldest();
         }
-        if !self.by_address.contains_key(&address) {
-            // The oldest count is the one pushed out, since it is the nearest to being over.
-            while self.by_address.len() >= ADDRESSES_COUNTED {
-                self.forget_oldest();
-            }
-            self.begun.push_back((now, address.clone()));
-            self.by_address.insert(
-                address.clone(),
-                Count {
-                    began: now,
-                    asked: 0,
-                },
-            );
+        let count = self
+            .by_address
+            .entry(address.clone())
+            .or_insert_with(|| Count {
+                began: now,
+                asked: 0,
+            });
+        if count.asked == 0 {
+            self.begun.push_back((now, address));
         }
-        let count = self.by_address.get_mut(&address)?;
         count.asked = count.asked.saturating_add(1);
-        (count.asked > most).then(|| A_MINUTE.saturating_sub(now.duration_since(count.began)))
+        let counted = (
+            count.asked,
+            window.saturating_sub(now.duration_since(count.began)),
+        );
+        // The oldest count is the one pushed out, since it is the nearest to being over: never
+        // the one just made, which is the newest.
+        while self.by_address.len() > ADDRESSES_COUNTED {
+            self.forget_oldest();
+        }
+        counted
     }
 
     fn forget_oldest(&mut self) {

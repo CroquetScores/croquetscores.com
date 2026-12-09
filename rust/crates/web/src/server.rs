@@ -105,6 +105,7 @@ use croquetscores_application::operations::accounts::confirm_email_address::{
     ConfirmEmailAddressHandler, ConfirmEmailAddressValidator, ConfirmingWith,
 };
 use croquetscores_application::operations::accounts::forget_account::ForgetAccountHandler;
+use croquetscores_application::operations::accounts::identify_api_key::IdentifyApiKeyHandler;
 use croquetscores_application::operations::accounts::register_account::{
     RegisterAccountHandler, RegisterAccountValidator, RegisteringWith,
 };
@@ -157,6 +158,7 @@ use croquetscores_application::operations::tournaments::start_commentary::{
 };
 use croquetscores_application::operations::tournaments::tournament_operations::TournamentsWith;
 use croquetscores_application::operations::tournaments::tournament_years::TournamentYearsHandler;
+use croquetscores_application::operations::tournaments::tournaments_for_apps::TournamentsForAppsHandler;
 use croquetscores_application::operations::tournaments::upcoming_tournaments::UpcomingTournamentsHandler;
 use croquetscores_application::operations::tournaments::update_tournament::{
     UpdateTournamentHandler, UpdateTournamentValidator,
@@ -188,6 +190,7 @@ use croquetscores_infrastructure::argon2id::Argon2id;
 use croquetscores_infrastructure::commentaries_by_tournament::CommentariesByTournament;
 use croquetscores_infrastructure::competition_games::CompetitionGames;
 use croquetscores_infrastructure::config::{Config, RecaptchaKeys};
+use croquetscores_infrastructure::crypto_api_keys::CryptoApiKeys;
 use croquetscores_infrastructure::event_registry::EventRegistry;
 use croquetscores_infrastructure::event_store_with_refusable_reads::EventStoreWithRefusableReads;
 use croquetscores_infrastructure::file_database_access::{
@@ -1152,9 +1155,12 @@ pub async fn make_the_help_searchable(
         .await
 }
 
-/// Gives the routes of `/api/site` (api/site.rs) what they send, as `server.ts` puts it together:
-/// changing a key's limits, registered with the application's mediator over its event store and the
-/// keys that work, with its validator. On every site, since the routes are on every site.
+/// Gives the routes of `/api/site` (api/site.rs) and `/api/v1` (api/v1.rs) what they send, as
+/// `server.ts` puts it together: changing a key's limits, registered with the application's mediator
+/// over its event store and the keys that work, with its validator; knowing who a key an app sends
+/// belongs to, over the keys that work, by the hash the site makes of a key; and a year's
+/// tournaments for an app, over the tournaments of each website. On every site, since the routes are
+/// on every site.
 ///
 /// # Errors
 ///
@@ -1169,7 +1175,18 @@ pub fn give_the_api_its_operations(application: &mut Application) -> Result<(), 
         ))?;
     application
         .validation
-        .register_command(ChangeApiKeyLimitsValidator)
+        .register_command(ChangeApiKeyLimitsValidator)?;
+    application
+        .mediator
+        .handle_query(IdentifyApiKeyHandler::new(
+            Arc::new(AccountsByApiKey::new(Arc::clone(&application.unit_of_work))),
+            Arc::new(CryptoApiKeys),
+        ))?;
+    application
+        .mediator
+        .handle_query(TournamentsForAppsHandler::new(Arc::new(
+            TournamentsByWebsite::new(Arc::clone(&application.unit_of_work)),
+        )))
 }
 
 // Made in one place for the test control and the API alike, so that an account the one changes is
