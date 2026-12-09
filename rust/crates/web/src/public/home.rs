@@ -164,6 +164,7 @@ async fn home_page(
                 listed: &recent,
                 // In the order they were played, which no column shows.
                 sorted_at_first: None,
+                with_year: false,
                 after: "",
             },
             &asked,
@@ -181,6 +182,7 @@ async fn home_page(
                     column: Column::Date,
                     order: Order::Up,
                 }),
+                with_year: false,
                 // The way to every tournament this year, for a reader after one further off or
                 // long finished.
                 after: &every,

@@ -1,17 +1,17 @@
 //! What the pages that list a website's tournaments share, as `tournamentLists.ts` is for the
-//! TypeScript site: so far the home page's two lists (home.rs) and a year's months, each a table
-//! named by the month's own button (year.rs). Each list is a table of the
-//! tournaments' dates, sports, flags and names that can be sorted by its dates or its names; every
-//! list on a page is narrowed together by a country, a region of it and a sport, which a
-//! tournament's flag narrows to its own country; and the years there are tournaments in are the
-//! secondary navigation.
+//! TypeScript site: so far the home page's two lists (home.rs), a year's months, each a table
+//! named by the month's own button (year.rs), and the tournaments from one day to another, whose
+//! dates say their year (tournaments_in_days.rs). Each list is a table of the tournaments' dates,
+//! sports, flags and names that can be sorted by its dates or its names; every list on a page is
+//! narrowed together by a country, a region of it and a sport, which a tournament's flag narrows
+//! to its own country; and the years there are tournaments in are the secondary navigation.
 //!
 //! None of it needs scripting. A column is sorted by a link and the lists narrowed by a form sent
 //! with GET, so that everything the reader chose is in the page's address: it can be linked to, it
 //! is there when the page is opened again, and going back undoes it.
 //!
-//! What the TypeScript site's lists have that no page here draws yet, the dates of a list over
-//! several years and a list in the order it was given, comes with the page that draws it.
+//! What the TypeScript site's lists have that no page here draws yet, a list in the order it was
+//! given and a year marked as this one on a phone, comes with the page that draws it.
 
 use std::collections::HashMap;
 
@@ -34,7 +34,7 @@ use sha2::{Digest, Sha256};
 
 use crate::assets::Assets;
 use crate::country_order::{CountryToChoose, in_country_groups};
-use crate::dates::dated;
+use crate::dates::{dated, dated_with_year};
 use crate::escape::escape;
 use crate::language::{Speaking, speaking_of};
 use crate::layout::{Frame, Shell, render};
@@ -63,7 +63,7 @@ pub enum Column {
 }
 
 impl Column {
-    fn written(self) -> &'static str {
+    pub(crate) fn written(self) -> &'static str {
         match self {
             Self::Date => "date",
             Self::Name => "name",
@@ -88,7 +88,7 @@ pub enum Order {
 }
 
 impl Order {
-    fn written(self) -> &'static str {
+    pub(crate) fn written(self) -> &'static str {
         match self {
             Self::Up => "up",
             Self::Down => "down",
@@ -213,6 +213,9 @@ pub struct Asked {
     /// How each list was last sorted on the reader's device, which sorts it where the address says
     /// nothing it can use.
     pub remembered: HashMap<String, String>,
+    /// What else the page's address carries and every link on it keeps, such as the days a page of
+    /// tournaments is of, by name. Nothing, for the pages that have none (see [`carrying`]).
+    pub carried: Vec<(String, String)>,
 }
 
 /// The value the address's fields `fields` give `name`: an empty one is a choice left at "any",
@@ -289,7 +292,29 @@ pub fn asked_of(
             .map(|table| ((*table).to_owned(), one_of(fields, table)))
             .collect(),
         remembered: remembered_of(headers, page),
+        carried: Vec::new(),
     }
+}
+
+/// `asked` carrying what the address's fields `fields` give each of `names`, in that order, as
+/// the page of tournaments in days carries its days, so that every link on the page keeps them.
+#[must_use]
+pub fn carrying(asked: Asked, fields: &[(String, String)], names: &[&str]) -> Asked {
+    let carried = names
+        .iter()
+        .filter_map(|name| one_of(fields, name).map(|value| ((*name).to_owned(), value)))
+        .collect();
+    Asked { carried, ..asked }
+}
+
+/// What `asked` carries under `name`, if anything.
+#[must_use]
+pub fn carried(asked: &Asked, name: &str) -> Option<String> {
+    asked
+        .carried
+        .iter()
+        .find(|(carried, _)| carried == name)
+        .map(|(_, value)| value.clone())
 }
 
 /// What the reader chose, as the operations that list tournaments are asked it.
@@ -304,8 +329,7 @@ pub fn chosen_of(asked: &Asked) -> FilterChosen {
     }
 }
 
-/// Where the tournaments from one day to another are listed. The Rust site does not serve it yet;
-/// it comes with tournamentsInDays.feature, and until then a reader sent there finds nothing.
+/// Where the tournaments from one day to another are listed (tournaments_in_days.rs).
 pub const DAYS_PATH: &str = "/tournaments";
 
 /// Sends a reader who chose days, as the address's fields `fields` say, on a page whose lists are
@@ -336,7 +360,7 @@ pub fn send_to_days_chosen(fields: &[(String, String)], sport: Option<&str>) -> 
 }
 
 // Sent on to `location`, as a form's answer is, to be asked for again.
-fn redirected(location: &str) -> Response {
+pub(crate) fn redirected(location: &str) -> Response {
     let mut response = StatusCode::SEE_OTHER.into_response();
     if let Ok(location) = HeaderValue::from_str(location) {
         response.headers_mut().insert(LOCATION, location);
@@ -428,7 +452,7 @@ fn address_with(asked: &Asked, changed: &[(&str, String)], chose: &Filter) -> St
             None => sorting.push(((*name).to_owned(), Some(value.clone()))),
         }
     }
-    address_of(&asked.path, chose, &sorting, &[])
+    address_of(&asked.path, chose, &sorting, &asked.carried)
 }
 
 /// `path` with what the reader narrowed by, `chose`, for a link that moves to another page of the
@@ -458,6 +482,8 @@ pub struct Listing<'a> {
     /// What it is sorted by when the reader has said nothing, or nothing where it is in an order
     /// no column shows.
     pub sorted_at_first: Option<Sorting>,
+    /// Whether each row's dates say their year, for a list over more than one.
+    pub with_year: bool,
     /// Anything said beneath the table, already escaped.
     pub after: &'a str,
 }
@@ -581,11 +607,19 @@ pub fn table(
                 } else {
                     ""
                 },
-                dates_broken(&dated(
-                    &tournament.starts,
-                    &tournament.finishes,
-                    speaking.language.tag
-                )),
+                dates_broken(&if listing.with_year {
+                    dated_with_year(
+                        &tournament.starts,
+                        &tournament.finishes,
+                        speaking.language.tag,
+                    )
+                } else {
+                    dated(
+                        &tournament.starts,
+                        &tournament.finishes,
+                        speaking.language.tag,
+                    )
+                }),
                 escape(&tournament.sport),
                 escape(&tournament.sport.to_uppercase()),
                 flag_of(tournament),
@@ -743,15 +777,15 @@ fn field(name: &str, label: &str, choices: &str) -> String {
 }
 
 // A day to choose, in the control a browser draws for one, which sends it as the year, the month
-// and the day that the page's address says it in. None is carried by the pages here yet, so each
-// opens empty.
-fn day_field(name: &str, label: &str) -> String {
+// and the day that the page's address says it in, opening on `day` where the page carries one.
+fn day_field(name: &str, label: &str, day: Option<&str>) -> String {
     format!(
         r#"<span class="tournament-filter-field">
               <label for="filter-{name}">{}</label>
-              <input id="filter-{name}" name="{name}" type="date" value="" />
+              <input id="filter-{name}" name="{name}" type="date" value="{}" />
             </span>"#,
-        escape(label)
+        escape(label),
+        escape(day.unwrap_or_default())
     )
 }
 
@@ -980,8 +1014,16 @@ pub fn filter(website: Website, asked: &Asked, speaking: &Speaking<'_>, shown: u
           </form>{}{TO_FOLLOWS_FROM}{notice}"#,
         escape(&asked.path),
         fields.join("\n"),
-        day_field("from", &say("tournamentList.filter.from")),
-        day_field("to", &say("tournamentList.filter.to")),
+        day_field(
+            "from",
+            &say("tournamentList.filter.from"),
+            carried(asked, "from").as_deref()
+        ),
+        day_field(
+            "to",
+            &say("tournamentList.filter.to"),
+            carried(asked, "to").as_deref()
+        ),
         escape(&say("tournamentList.filter.submit")),
         regions_follow_country(
             &say("tournamentList.filter.region"),
@@ -1130,6 +1172,7 @@ const THE_FILTERS_KINDS: &[&str] = &[
     "UpcomingTournaments",
     "TournamentYears",
     "TournamentsInYear",
+    "TournamentsInDays",
     "TournamentFilter",
     "Website",
     "Sport",
