@@ -123,6 +123,7 @@ use croquetscores_application::operations::accounts::sign_in_with_google::{
     SignInWithGoogleHandler, SigningInWithGoogleWith,
 };
 use croquetscores_application::operations::accounts::what_a_confirmation_link_is_worth::WhatAConfirmationLinkIsWorthHandler;
+use croquetscores_application::operations::accounts::what_a_forgetting_link_is_worth::WhatAForgettingLinkIsWorthHandler;
 use croquetscores_application::operations::accounts::what_a_moving_link_is_worth::WhatAMovingLinkIsWorthHandler;
 use croquetscores_application::operations::accounts::what_a_set_new_password_link_is_worth::WhatASetNewPasswordLinkIsWorthHandler;
 use croquetscores_application::operations::commentaries::add_comment::{
@@ -560,7 +561,8 @@ fn handled_requests(
 /// confirming, asking for a way back in and setting a new password, with their validators, asking
 /// for a link to set a password on an account with none, changing one, changing the name, and
 /// asking to move to another address, each with its validator, moving there and what a link to
-/// move is worth, what a
+/// move is worth, asking to forget the account, forgetting it and what a link to forget is worth,
+/// what a
 /// confirmation link and a link to set a new password are worth, sending the link again, and
 /// telling the administrator that a service a page needed could not be reached, registered with
 /// the application's mediator over its event store, the links signed with the site's token signing
@@ -580,7 +582,7 @@ fn handled_requests(
 ///
 /// # Errors
 ///
-/// When any of the twelve commands or the four queries already has a handler, or any of the seven
+/// When any of the fourteen commands or the five queries already has a handler, or any of the seven
 /// commands with a validator already has one, or the mediator has been shared and takes no more.
 pub fn give_the_accounts_their_operations(
     application: &mut Application,
@@ -705,6 +707,30 @@ pub fn give_the_accounts_their_operations(
             Arc::clone(&accounts),
             Arc::clone(&links) as _,
         ))?;
+    // No validator for asking to forget or for forgetting, since neither command has one: what
+    // each carries is read where it is handled.
+    let by_role = Arc::new(AccountsByRole::new(Arc::clone(unit_of_work)));
+    application
+        .mediator
+        .handle_command(AskToForgetAccountHandler::new(
+            Arc::clone(&accounts),
+            Arc::clone(&queue) as _,
+            Arc::clone(&links) as _,
+        ))?;
+    application
+        .mediator
+        .handle_command(ForgetAccountHandler::new(
+            Arc::clone(&accounts),
+            Arc::clone(&links) as _,
+            Arc::clone(&by_role) as _,
+        ))?;
+    application
+        .mediator
+        .handle_query(WhatAForgettingLinkIsWorthHandler::new(
+            Arc::clone(&accounts),
+            Arc::clone(&links) as _,
+            by_role,
+        ))?;
     application.mediator.handle_command(SignInHandler::new(
         Arc::clone(&accounts),
         Arc::clone(&by_address) as _,
@@ -784,13 +810,12 @@ pub fn signing_in(application: &Application) -> SigningIn {
 }
 
 /// Gives the test control of a site given a token what it makes accounts with, as `server.ts` puts
-/// an account's operations together: asking to forget and forgetting, registered with the
-/// application's mediator, over its event store, the links signed with the
-/// site's token signing key, and the email queue, which seals with the accounts' keys and would
-/// write with `writer` and send with `sender`. Registering, confirming and asking for a way back in
-/// are the pages', and are on every site ([`give_the_accounts_their_operations`]), so they are
-/// given first. Signing in
-/// with Google is given here too, since it is the one way an account with no password is made.
+/// an account's operations together, over the application's event store, with the email queue,
+/// which seals with the accounts' keys and would write with `writer` and send with `sender`.
+/// Registering, confirming, asking for a way back in, asking to forget and forgetting are the
+/// pages', and are on every site ([`give_the_accounts_their_operations`]), so they are given
+/// first. Signing in with Google is given here, since it is the one way an account with no
+/// password is made.
 /// The control makes an account, asks one to forget itself, forgets one, and asks for a way back
 /// in to one, by sending those, registering and confirming, as the site's own pages send them,
 /// and finds the link the registering queued, what else is queued, whether an address has an
@@ -811,8 +836,8 @@ pub fn signing_in(application: &Application) -> SigningIn {
 ///
 /// # Errors
 ///
-/// When any of the three commands already has a handler, or the mediator has been shared and takes
-/// no more.
+/// When signing in with Google already has a handler, or the mediator has been shared and takes no
+/// more.
 pub fn give_the_control_accounts(
     application: &mut Application,
     writer: Arc<dyn EmailWriter>,
@@ -837,7 +862,6 @@ pub fn give_the_control_accounts(
         sender,
         &config.administrator_email_address,
     ));
-    let links = Arc::new(SignedLinks::new(&config.token_signing_key));
     let written = Arc::new(PostgresEmailsWritten::new(Arc::clone(unit_of_work)));
     let (passwords, old_site) = passwords_of(config);
 
@@ -856,22 +880,6 @@ pub fn give_the_control_accounts(
                 &config.account_email_address_hash_key,
             )),
         }))?;
-    // No validator, since the command has none: what it carries is read where it is handled.
-    application
-        .mediator
-        .handle_command(AskToForgetAccountHandler::new(
-            Arc::clone(&accounts),
-            Arc::clone(&queue) as _,
-            Arc::clone(&links) as _,
-        ))?;
-    // No validator, as for asking to forget.
-    application
-        .mediator
-        .handle_command(ForgetAccountHandler::new(
-            Arc::clone(&accounts),
-            links as _,
-            Arc::new(AccountsByRole::new(Arc::clone(unit_of_work))),
-        ))?;
 
     control.find_accounts_with(Arc::new(KeptAccounts {
         unit_of_work: Arc::clone(unit_of_work),
