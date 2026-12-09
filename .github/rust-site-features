@@ -27,3 +27,4 @@ specs/web/languages/german/german.feature
 specs/web/languages/greek/greek.feature
 specs/web/languages/latvian/latvian.feature
 specs/web/languages/norwegian/norwegian.feature
+specs/web/languages/portuguese/portuguese.feature
