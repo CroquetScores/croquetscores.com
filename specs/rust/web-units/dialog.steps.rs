@@ -12,6 +12,8 @@ mod browser;
 #[path = "support/dialog_fields.rs"]
 #[allow(dead_code)]
 mod dialog_fields;
+#[path = "support/example_failures.rs"]
+mod example_failures;
 #[path = "support/example_form.rs"]
 #[allow(dead_code)]
 mod example_form;
@@ -28,14 +30,9 @@ mod scenario_languages;
 mod scenario_reader;
 
 use browser::Browsing;
-use cucumber::{World as _, given, then};
-use example_form::{EXAMPLE_FORM_PATH, example_site};
+use cucumber::{World as _, then};
+use example_form::example_site;
 use serde::Deserialize;
-
-#[given("the example form is open")]
-async fn the_example_form_is_open(browsing: &mut Browsing) {
-    browsing.open(EXAMPLE_FORM_PATH).await;
-}
 
 #[derive(Debug, Deserialize)]
 struct Rect {

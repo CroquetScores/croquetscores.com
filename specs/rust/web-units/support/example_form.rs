@@ -15,11 +15,13 @@
 //
 // It is served by a site put together here from the web tier's own parts, as the composition root
 // will put the real one together: who the reader is, the website a request is for, the language
-// and the theme it is read in, the moment it arrived, and the site's own files, which a page in a
-// browser asks for and is drawn with. The scenarios only ever send it something that breaks a
-// rule, so nothing it sends gets as far as a transaction, and no database is needed: its mediator
-// has the application's validation and nothing else. The TypeScript scenarios add the form to the
-// application they share, which stands over a database; this site needs none, and so has none.
+// and the theme it is read in, the moment it arrived, the site's own files, which a page in a
+// browser asks for and is drawn with, and the answer to a failure, which is drawn with all of
+// them. It serves two example pages that fail beside the form (example_failures.rs). The
+// scenarios only ever send it something that breaks a rule, so nothing it sends gets as far as a
+// transaction, and no database is needed: its mediator has the application's validation and
+// nothing else. The TypeScript scenarios add the form to the application they share, which stands
+// over a database; this site needs none, and so has none.
 use std::collections::HashMap;
 use std::path::Path;
 use std::sync::Arc;
@@ -45,6 +47,7 @@ use croquetscores_domain::validation::{
 };
 use croquetscores_web::assets::{ASSET_REQUESTS_A_MINUTE, Assets, read_assets, register_assets};
 use croquetscores_web::dialog::{Dialog, Field, Kind, Problems, render_dialog};
+use croquetscores_web::errors::{Failed, map_errors};
 use croquetscores_web::form::{Form, Submitted, submit_form, typed_from};
 use croquetscores_web::language::{speak_to_requests, speaking_of};
 use croquetscores_web::layout::{Frame, Shell, render};
@@ -55,7 +58,10 @@ use croquetscores_web::requested_at::{RequestedAt, machine_clock, stamp_requests
 use croquetscores_web::security_headers::register_security_headers;
 use croquetscores_web::site::{place_requests, site_name_of, website_of};
 use croquetscores_web::theme::{read_themes, theme_of};
+use cucumber::{given, when};
 
+use crate::browser::Browsing;
+use crate::example_failures::{error_mapping, example_failures};
 use crate::example_requests::{ExampleCommand, ExampleCommandValidator, ExampleRange};
 use crate::scenario_languages::scenario_languages;
 use crate::scenario_reader::ReaderTheScenariosSet;
@@ -63,6 +69,13 @@ use crate::scenario_reader::ReaderTheScenariosSet;
 pub const EXAMPLE_FORM_PATH: &str = "/example-form";
 pub const EXAMPLE_FORM_WITH_NOTICE_PATH: &str = "/example-form?notice=example";
 pub const EXAMPLE_FORM_REFUSED_PATH: &str = "/example-form?refused=example";
+
+// Said by every feature the example form is opened in, so here with the form.
+#[given("the example form is open")]
+#[when("the example form is opened")]
+async fn the_example_form_is_open(browsing: &mut Browsing) {
+    browsing.open(EXAMPLE_FORM_PATH).await;
+}
 
 /// What breaks the rules no catalogue has words for, typed into the passphrase field.
 pub const UNWORDED_PASSPHRASE: &str = "unworded passphrase";
@@ -75,6 +88,17 @@ pub struct ExampleFormCommand {
     stamp: Stamp,
     range: ExampleRange,
     passphrase: Option<String>,
+}
+
+impl ExampleFormCommand {
+    /// The command the form sends with nothing typed into it.
+    pub fn nothing_typed(stamp: Stamp) -> Self {
+        Self {
+            stamp,
+            range: ExampleRange::default(),
+            passphrase: None,
+        }
+    }
 }
 
 impl Command for ExampleFormCommand {
@@ -391,9 +415,7 @@ async fn sent(mediator: &Mediator, assets: &Assets, request: Request) -> Respons
     {
         Ok(Submitted::Refused(answer)) => answer,
         Ok(Submitted::Sent(_)) => Redirect::to(EXAMPLE_FORM_PATH).into_response(),
-        // What answers a failure with a page is not in Rust yet (errors.feature), and nothing here
-        // fails but by breaking a rule.
-        Err(failure) => panic!("The example form failed: {failure}"),
+        Err(failure) => Failed(failure).into_response(),
     }
 }
 
@@ -420,6 +442,7 @@ pub fn example_site() -> Router {
 
     let shown = Arc::clone(&assets);
     let posted = Arc::clone(&assets);
+    let failing = example_failures(Arc::clone(&mediator));
     let pages = Router::new().route(
         EXAMPLE_FORM_PATH,
         get(move |request: Request| async move {
@@ -428,14 +451,16 @@ pub fn example_site() -> Router {
         })
         .post(move |request: Request| async move { sent(&mediator, &posted, request).await }),
     );
+    let pages = pages.merge(failing);
 
     // Each part is laid over those beneath it, as the composition root lays them: the reader,
     // the language and the theme over the pages that ask for them, the site's files beside them,
-    // the placing of each request on its website over all of that, then the moment it arrived,
-    // and the security headers over everything.
+    // the placing of each request on its website over all of that, the answer to a failure over
+    // everything it is drawn with, then the moment it arrived, and the security headers over
+    // everything.
     let site = know_the_reader(pages, Arc::new(ReaderTheScenariosSet));
-    let site = read_themes(speak_to_requests(site, scenario_languages()));
-    let site = register_assets(site, assets, &[], ASSET_REQUESTS_A_MINUTE);
-    let site = place_requests(site, &[]);
+    let site = speak_to_requests(read_themes(site), scenario_languages());
+    let site = register_assets(site, Arc::clone(&assets), &[], ASSET_REQUESTS_A_MINUTE);
+    let site = map_errors(place_requests(site, &[]), error_mapping(assets));
     register_security_headers(stamp_requests(site, machine_clock()))
 }
