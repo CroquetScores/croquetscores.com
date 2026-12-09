@@ -54,6 +54,7 @@ use croquetscores_application::operations::accounts::confirm_email_address::Conf
 use croquetscores_application::operations::accounts::forget_account::ForgetAccount;
 use croquetscores_application::operations::accounts::register_account::RegisterAccount;
 use croquetscores_application::operations::accounts::reset_password::ResetPassword;
+use croquetscores_application::operations::accounts::sign_in_with_google::SignInWithGoogle;
 use croquetscores_application::operations::commentaries::add_comment::AddComment;
 use croquetscores_application::operations::commentaries::delete_comment::DeleteComment;
 use croquetscores_application::operations::commentaries::edit_comment::EditComment;
@@ -1069,10 +1070,12 @@ const WEBSITE: &str = "croquetscores.com";
 // password `"password"` says where that is written and not blank, as the import brings one over,
 // since no page of the site's makes such an account. It is confirmed whatever `"confirmed"` says,
 // since the old site's accounts all were, and the TypeScript control reads it first and nothing
-// after.
+// after. Where `"noPassword"` is `true` instead, it is made the one way the site makes an account
+// with no password, by signing in with Google, with an address Google has verified, as the
+// TypeScript control reads it second.
 //
 // What else the TypeScript control's body can say of an account (the password of one made the
-// site's way, that it has no password, the roles it holds) comes with the rules that say it. An
+// site's way, the roles it holds) comes with the rules that say it. An
 // account the site refuses to make is refused with the reason, as the TypeScript control refuses
 // it, since a scenario that asked for one wrongly is told why. A fault of the site's, such as its
 // database out of reach, is answered as one, where the TypeScript control answers it as a refusal
@@ -1105,6 +1108,7 @@ async fn make_an_account(
             .unwrap_or(PASSWORD),
         confirmed: said.get("confirmed").and_then(Value::as_bool) != Some(false),
         from_the_old_site: said.get("fromTheOldSite").and_then(Value::as_bool) == Some(true),
+        no_password: said.get("noPassword").and_then(Value::as_bool) == Some(true),
     };
     match make(&mediator, accounts.as_ref(), &to_make).await {
         Ok(()) => StatusCode::CREATED.into_response(),
@@ -1119,6 +1123,7 @@ struct AccountToMake<'a> {
     password: &'a str,
     confirmed: bool,
     from_the_old_site: bool,
+    no_password: bool,
 }
 
 async fn make(
@@ -1139,6 +1144,18 @@ async fn make(
                 by_the_machine()?,
             )
             .await;
+    }
+    if to_make.no_password {
+        mediator
+            .send(SignInWithGoogle::new(
+                format!("google-{address}"),
+                address,
+                true,
+                Some(to_make.name),
+                by_the_machine()?,
+            ))
+            .await?;
+        return Ok(());
     }
     mediator
         .send(RegisterAccount::new(

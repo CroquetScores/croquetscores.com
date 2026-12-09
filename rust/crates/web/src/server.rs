@@ -101,6 +101,9 @@ use croquetscores_application::operations::accounts::send_confirmation_link_agai
     SendConfirmationLinkAgainHandler, SendingAgainWith,
 };
 use croquetscores_application::operations::accounts::sign_in::SignInHandler;
+use croquetscores_application::operations::accounts::sign_in_with_google::{
+    SignInWithGoogleHandler, SigningInWithGoogleWith,
+};
 use croquetscores_application::operations::accounts::what_a_confirmation_link_is_worth::WhatAConfirmationLinkIsWorthHandler;
 use croquetscores_application::operations::commentaries::add_comment::{
     AddCommentHandler, AddCommentValidator,
@@ -656,14 +659,15 @@ pub fn signing_in(application: &Application) -> SigningIn {
 /// registered with the application's mediator, over its event store, the links signed with the
 /// site's token signing key, and the email queue, which seals with the accounts' keys and would
 /// write with `writer` and send with `sender`. Registering and confirming are the pages', and are
-/// on every site ([`give_the_accounts_their_operations`]), so they are given first. The control
-/// makes an account, asks one to forget itself, forgets one, and asks for a way back in to one, by
-/// sending those, registering and confirming, as the site's own pages send them, and finds the
-/// link the registering queued, what else is queued, whether an address has an account, and
-/// whether a password is an account's, brings an account over from the old site, records emails
-/// as written to an account, gives an account a role or takes one away, and starts a session for
-/// one in the sessions the site keeps, through what it is handed here. Nothing is done to a site
-/// given no token, whose mediator gets no handler that nothing would send.
+/// on every site ([`give_the_accounts_their_operations`]), so they are given first. Signing in
+/// with Google is given here too, since it is the one way an account with no password is made.
+/// The control makes an account, asks one to forget itself, forgets one, and asks for a way back
+/// in to one, by sending those, registering and confirming, as the site's own pages send them,
+/// and finds the link the registering queued, what else is queued, whether an address has an
+/// account, and whether a password is an account's, brings an account over from the old site,
+/// records emails as written to an account, gives an account a role or takes one away, and starts
+/// a session for one in the sessions the site keeps, through what it is handed here. Nothing is
+/// done to a site given no token, whose mediator gets no handler that nothing would send.
 ///
 /// The writer and the sender are those the site is served with, which what serves it chooses, as
 /// it chooses them for the error report ([`report_failures`]). Nothing sends the queue here yet
@@ -677,7 +681,7 @@ pub fn signing_in(application: &Application) -> SigningIn {
 ///
 /// # Errors
 ///
-/// When any of the three commands already has a handler, or asking for a way back in a validator,
+/// When any of the four commands already has a handler, or asking for a way back in a validator,
 /// or the mediator has been shared and takes no more.
 pub fn give_the_control_accounts(
     application: &mut Application,
@@ -708,6 +712,21 @@ pub fn give_the_control_accounts(
     let written = Arc::new(PostgresEmailsWritten::new(Arc::clone(unit_of_work)));
     let (passwords, old_site) = passwords_of(config);
 
+    // The one way the site makes an account with no password, which the control makes one by as
+    // the TypeScript control does. Here until the way in by Google comes with its page.
+    application
+        .mediator
+        .handle_command(SignInWithGoogleHandler::new(SigningInWithGoogleWith {
+            accounts: Arc::clone(&accounts),
+            by_address: Arc::clone(&by_address) as _,
+            by_google: Arc::new(AccountsByGoogleAccount::new(
+                Arc::clone(unit_of_work),
+                &config.account_email_address_hash_key,
+            )),
+            addresses: Arc::new(KeyedEmailAddressHasher::new(
+                &config.account_email_address_hash_key,
+            )),
+        }))?;
     application
         .mediator
         .handle_command(ResetPasswordHandler::new(ResettingWith {

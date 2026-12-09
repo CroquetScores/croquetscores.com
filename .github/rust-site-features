@@ -44,3 +44,4 @@ specs/web/common/dialog/dialog.feature
 specs/web/public/confirm-email-address/confirmEmailAddress.feature
 specs/web/public/new-confirmation-link/newConfirmationLink.feature
 specs/web/common/session/session.feature
+specs/web/common/account-menu/accountMenu.feature

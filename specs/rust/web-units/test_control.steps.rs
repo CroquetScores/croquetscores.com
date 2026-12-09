@@ -374,6 +374,12 @@ async fn an_account_brought_over(world: &mut TestControlSite, address: String, p
     made_through_the_control(world, body).await;
 }
 
+#[given(expr = "an account for {string} with no password made through the control")]
+async fn an_account_with_no_password(world: &mut TestControlSite, address: String) {
+    let body = json!({ "emailAddress": address, "noPassword": true });
+    made_through_the_control(world, body).await;
+}
+
 // An account the control is asked to bring over, with nothing asserted of the answer, since the
 // scenario says what it is, as the TypeScript step leaves it to.
 #[when(
