@@ -10,10 +10,12 @@
 //! for by another site, the site's files, which an error page names its stylesheet from, the route
 //! of the API that errors.feature sends a body it cannot read to, the health check, the sign in
 //! page, which unknownHost.feature asks for and signIn.feature signs in on, the sessions it starts,
-//! which tell who the reader is and are ended by signing out (session.feature), the robots file and what every answer tells search
-//! engines, which searchEngines.feature asks for, the welcome page, which welcome.feature asks
-//! for, the choices of theme and of language, which theme.feature and each language's feature
-//! ask for, the pages of the help, read from `dist/help`, which helpPages.feature asks for, with
+//! which tell who the reader is and are ended by signing out (session.feature), the pages a reader
+//! who cannot sign in asks for a way back in on and sets a new password on
+//! (forgotPassword.feature), the robots file and what every answer tells search engines, which
+//! searchEngines.feature asks for, the welcome page, which welcome.feature asks for, the choices
+//! of theme and of language, which theme.feature and each language's feature ask for, the pages of
+//! the help, read from `dist/help`, which helpPages.feature asks for, with
 //! those that have addresses of their own, which privacy.feature, termsOfUse.feature and
 //! dataDeletionPolicy.feature ask for, the test locale, offered only beside the test control, the
 //! sitemap, which sitemap.feature asks for, and the test control, which the specs set the site up

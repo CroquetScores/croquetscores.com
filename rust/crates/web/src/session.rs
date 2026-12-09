@@ -70,6 +70,23 @@ pub async fn start_session(
     Ok(kept(&id))
 }
 
+/// The cookie taken away, with the path it was kept with and the date that has gone, as the
+/// TypeScript site's clearing writes it.
+pub const SESSION_GONE: &str = "session=; Max-Age=0; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT";
+
+/// Ends the session the request with `headers` came with, if it came with one, in `sessions`. The
+/// cookie is the caller's to take away, with [`SESSION_GONE`].
+///
+/// # Errors
+///
+/// Whatever the sessions failed with.
+pub async fn end_session(sessions: &dyn Sessions, headers: &HeaderMap) -> Result<(), Failure> {
+    match cookie_of(headers, SESSION_COOKIE).filter(|held| !held.is_empty()) {
+        Some(held) => sessions.end(&held).await,
+        None => Ok(()),
+    }
+}
+
 // The cookie that keeps the session `id`, for its whole 90 days.
 fn kept(id: &str) -> String {
     format!("{SESSION_COOKIE}={id}; Max-Age={LASTS_SECONDS}; {KEPT_BY_THE_SERVER}")
@@ -165,24 +182,17 @@ where
     router.route(
         SIGN_OUT_PATH,
         post(move |request: Request| async move {
-            let held = cookie_of(request.headers(), SESSION_COOKIE).filter(|id| !id.is_empty());
-            if let Some(held) = held {
-                transactions
-                    .in_transaction(Box::pin(async { sessions.end(&held).await }))
-                    .await
-                    .map_err(Failed)?;
-            }
-            // Taken away with the path it was kept with, and the date that has gone, as the
-            // TypeScript site's clearing writes it.
-            let gone = HeaderValue::from_static(
-                "session=; Max-Age=0; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT",
-            );
+            let headers = request.headers();
+            transactions
+                .in_transaction(Box::pin(end_session(sessions.as_ref(), headers)))
+                .await
+                .map_err(Failed)?;
             Ok::<_, Failed>(
                 (
                     StatusCode::SEE_OTHER,
                     [
                         (LOCATION, HeaderValue::from_static("/")),
-                        (SET_COOKIE, gone),
+                        (SET_COOKIE, HeaderValue::from_static(SESSION_GONE)),
                     ],
                 )
                     .into_response(),

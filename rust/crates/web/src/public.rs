@@ -24,6 +24,7 @@ use crate::site::{served_as_of, site_name_of, website_of};
 use crate::theme::theme_of;
 
 pub mod confirm_email_address;
+pub mod forgot_password;
 pub mod help;
 pub mod help_search_panel;
 pub mod java_script_required;
@@ -31,6 +32,7 @@ pub mod language;
 pub mod new_confirmation_link;
 pub mod register;
 pub mod registrations_suspended;
+pub mod set_new_password;
 pub mod sign_in;
 pub mod terms_of_use;
 pub mod theme;
@@ -64,6 +66,8 @@ pub fn register_public_pages(
     pages: &Arc<PublicPages>,
 ) -> Router<Arc<Mediator>> {
     let router = sign_in::register_sign_in_page(router, Arc::clone(pages));
+    let router = forgot_password::register_forgot_password_page(router, Arc::clone(pages));
+    let router = set_new_password::register_set_new_password_page(router, Arc::clone(pages));
     let router = register_sign_out(
         router,
         Arc::clone(&pages.signing_in.sessions),
