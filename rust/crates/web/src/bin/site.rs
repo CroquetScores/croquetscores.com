@@ -57,6 +57,7 @@ use croquetscores_infrastructure::build_version::read_built_version;
 use croquetscores_infrastructure::config::load_config;
 use croquetscores_infrastructure::file_email_sender::FileEmailSender;
 use croquetscores_infrastructure::log_lines::LogLines;
+use croquetscores_web::api::moved_from_v0::register_moved_from_v0;
 use croquetscores_web::api::site::register_api_site;
 use croquetscores_web::api::v1::rate_limit::{Allowances, REQUESTS_A_DAY_WITH_NO_KEY_USUALLY};
 use croquetscores_web::api::v1::register_api_v1;
@@ -255,7 +256,10 @@ async fn main() -> ExitCode {
         limit_questions(
             register_sitemap(
                 register_public_pages(
-                    register_api_site(register_api_v1(Router::new(), allowances)),
+                    register_api_site(register_api_v1(
+                        register_moved_from_v0(Router::new()),
+                        allowances,
+                    )),
                     &public_pages,
                 ),
                 config.search_engines_welcome,
