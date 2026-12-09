@@ -17,9 +17,10 @@
 //! anything else of these addresses is answered as an address nothing is at, as Fastify answers it.
 //!
 //! A tournament's teams are listed to its managers here too, as the website's page that manages
-//! them lists them, each flag as the reader sees it; teamActions.feature reads them so to see a team
-//! moved, archived or restored through `/api/v1`. Adding a team and changing one come with the
-//! features that ask them; until then they are answered as an address nothing is at.
+//! them lists them, each flag as the reader sees it; teamActions.feature reads them so to see a
+//! team moved, archived or restored through `/api/v1`, and a team's players are listed so for
+//! teamPlayerActions.feature. Adding a team or a player and changing one come with the features
+//! that ask them; until then they are answered as an address nothing is at.
 
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -36,6 +37,7 @@ use croquetscores_application::operations::help::search_help::SearchHelp;
 use croquetscores_application::operations::tournaments::managers_of_tournament::{
     ManagersListed, ManagersOfTournament,
 };
+use croquetscores_application::operations::tournaments::players_of_team::PlayersOfTeam;
 use croquetscores_application::operations::tournaments::scorers_of_tournament::ScorersOfTournament;
 use croquetscores_application::operations::tournaments::teams_of_tournament::TeamsOfTournament;
 use croquetscores_domain::accounts::account::AccountId;
@@ -78,6 +80,10 @@ pub fn register_api_site(
                 },
             )
             .fallback(|| async { not_there() }),
+        )
+        .route(
+            "/api/site/tournaments/{id}/teams/{team}/players",
+            get(players_of_team).fallback(|| async { not_there() }),
         )
 }
 
@@ -189,6 +195,42 @@ async fn teams(
         .collect();
     Ok(listed_as(&object(&[(
         "teams",
+        format!("[{}]", listed.join(",")),
+    )])))
+}
+
+// A team's players, as its manager lists them, in the order the TypeScript site writes them, a
+// world ranking name only where the player has one.
+async fn players_of_team(
+    State(mediator): State<Arc<Mediator>>,
+    Path((id, team)): Path<(String, String)>,
+    request: Request,
+) -> Result<Response, Failed> {
+    let reader = match signed_in_or_refused(request.extensions()) {
+        Ok(reader) => reader,
+        Err(refused) => return Ok(refused),
+    };
+    let players = mediator
+        .query(PlayersOfTeam {
+            account: reader.value().to_owned(),
+            tournament: format!("tournament/{id}"),
+            team: format!("team/{team}"),
+        })
+        .await?;
+    let listed: Vec<String> = players
+        .iter()
+        .map(|player| {
+            let mut fields = vec![("id", text(&player.id)), ("name", text(&player.name))];
+            if let Some(name) = &player.world_ranking_name {
+                fields.push(("worldRankingName", text(name)));
+            }
+            fields.push(("archived", player.archived.to_string()));
+            fields.push(("hasPlayed", player.has_played.to_string()));
+            object(&fields)
+        })
+        .collect();
+    Ok(listed_as(&object(&[(
+        "players",
         format!("[{}]", listed.join(",")),
     )])))
 }
