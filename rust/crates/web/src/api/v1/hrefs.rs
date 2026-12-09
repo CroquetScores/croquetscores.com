@@ -21,3 +21,14 @@ pub fn bare(id: &str) -> &str {
 pub fn tournament_href(tournament: &str) -> String {
     format!("/api/v1/tournaments/{}", bare(tournament))
 }
+
+/// Where the API tells of the competition with the id `competition` of the tournament with the id
+/// `tournament`.
+#[must_use]
+pub fn competition_href(tournament: &str, competition: &str) -> String {
+    format!(
+        "{}/competitions/{}",
+        tournament_href(tournament),
+        bare(competition)
+    )
+}

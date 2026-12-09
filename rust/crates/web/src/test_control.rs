@@ -70,9 +70,13 @@ use croquetscores_application::operations::competitions::enter_player::EnterPlay
 use croquetscores_application::operations::competitions::withdraw_game::WithdrawGame;
 use croquetscores_application::operations::competitions::withdraw_player::WithdrawPlayer;
 use croquetscores_application::operations::tournaments::add_block::{AddBlock, BlockRequest};
+use croquetscores_application::operations::tournaments::add_knockout::{
+    AddKnockout, KnockoutRequest,
+};
 use croquetscores_application::operations::tournaments::add_manager::AddManager;
 use croquetscores_application::operations::tournaments::add_player::{AddPlayer, PlayerRequest};
 use croquetscores_application::operations::tournaments::add_scorer::AddScorer;
+use croquetscores_application::operations::tournaments::add_swiss::{AddSwiss, SwissRequest};
 use croquetscores_application::operations::tournaments::add_team::{AddTeam, TeamRequest};
 use croquetscores_application::operations::tournaments::add_team_player::{
     AddTeamPlayer, TeamPlayerRequest,
@@ -1735,11 +1739,10 @@ async fn delete_a_comment(
 }
 
 // What a tournament holds, made and changed by the routes beneath: archiving the tournament, its
-// players, blocks and tests, archiving a player, archiving and restoring a competition, the players
-// entered in a block, and its games, each sent as the account `"manager"` names, as the site's own
-// dialogs send them, and stamped as a tournament is made. What else the TypeScript control reads of each body, the
-// moment `"at"` names, is read by no scenario converted yet, so it comes with the rules that say
-// it, as it does for making a tournament.
+// players, blocks, Swisses, knockouts and tests, archiving a player, archiving and restoring a
+// competition, the players entered in a block, and its games, each sent as the account `"manager"`
+// names, as the site's own dialogs send them, and stamped at the moment `"at"` names, as a
+// tournament is made (`stamped`).
 fn tournament_contents(
     mediator: &Arc<Mediator>,
     accounts: &Arc<dyn AccountsToControl>,
@@ -1752,6 +1755,7 @@ fn tournament_contents(
     let (entered, game, archive_game) = (with(), with(), with());
     let (game_withdrawn, player_withdrawn) = (with(), with());
     let (retired, player_retired, tested) = (with(), with(), with());
+    let (swiss, knockout) = (with(), with());
     let restored = with();
     Router::new()
         .route(
@@ -1780,6 +1784,20 @@ fn tournament_contents(
             post(move |request: Request| {
                 let (mediator, accounts, clock) = block.clone();
                 add_a_block(mediator, accounts, clock, request)
+            }),
+        )
+        .route(
+            &format!("{PREFIX}/tournaments/swisses"),
+            post(move |request: Request| {
+                let (mediator, accounts, clock) = swiss.clone();
+                add_a_swiss(mediator, accounts, clock, request)
+            }),
+        )
+        .route(
+            &format!("{PREFIX}/tournaments/knockouts"),
+            post(move |request: Request| {
+                let (mediator, accounts, clock) = knockout.clone();
+                add_a_knockout(mediator, accounts, clock, request)
             }),
         )
         .route(
@@ -1874,11 +1892,88 @@ async fn archive_a_tournament(
         let manager = manager_named(accounts.as_ref(), &said).await?;
         let id = needed(&said, "id", "A tournament")?;
         mediator
-            .send(ArchiveTournament::new(manager, id, moment_of(&clock())))
+            .send(ArchiveTournament::new(manager, id, stamped(&said, &clock)?))
             .await
     };
     match archived.await {
         Ok(()) => StatusCode::OK.into_response(),
+        Err(failure) => not_carried_out(failure),
+    }
+}
+
+// A Swiss added to the tournament `"tournament"` names, called what `"name"` says, each of its
+// matches the best of `"bestOf"`, one where the body says none, as the TypeScript control has it,
+// and played by the rules `"rules"` says ([`rules_said`]). Answered with its id, as `{"id": "…"}`.
+async fn add_a_swiss(
+    mediator: Arc<Mediator>,
+    accounts: Arc<dyn AccountsToControl>,
+    clock: Clock,
+    request: Request,
+) -> Response {
+    let said = body_of(request).await.unwrap_or(Value::Null);
+    let added = async {
+        let manager = manager_named(accounts.as_ref(), &said).await?;
+        let (tournament, name) = (
+            needed(&said, "tournament", "A tournament")?,
+            needed(&said, "name", "A name")?,
+        );
+        mediator
+            .send(AddSwiss::new(
+                manager,
+                tournament,
+                SwissRequest {
+                    name: name.to_owned(),
+                    best_of: said.get("bestOf").and_then(Value::as_f64).unwrap_or(1.0),
+                    rules: said.get("rules").and_then(rules_said),
+                },
+                stamped(&said, &clock)?,
+            ))
+            .await
+    };
+    match added.await {
+        Ok(id) => made_as(&serde_json::json!({ "id": id.value() })),
+        Err(failure) => not_carried_out(failure),
+    }
+}
+
+// A knockout added to the tournament `"tournament"` names, called what `"name"` says, of `"places"`
+// places, four where the body says none, each round the best of the games `"rounds"` says, one
+// each of two rounds where it says none, as the TypeScript control has it, played by the rules
+// `"rules"` says. With no losers' knockouts, which are added after it. Answered with its id.
+async fn add_a_knockout(
+    mediator: Arc<Mediator>,
+    accounts: Arc<dyn AccountsToControl>,
+    clock: Clock,
+    request: Request,
+) -> Response {
+    let said = body_of(request).await.unwrap_or(Value::Null);
+    let added = async {
+        let manager = manager_named(accounts.as_ref(), &said).await?;
+        let (tournament, name) = (
+            needed(&said, "tournament", "A tournament")?,
+            needed(&said, "name", "A name")?,
+        );
+        let rounds = said.get("rounds").and_then(Value::as_array).map_or_else(
+            || vec![1.0, 1.0],
+            |rounds| rounds.iter().filter_map(Value::as_f64).collect(),
+        );
+        mediator
+            .send(AddKnockout::new(
+                manager,
+                tournament,
+                KnockoutRequest {
+                    name: name.to_owned(),
+                    places: said.get("places").and_then(Value::as_f64).unwrap_or(4.0),
+                    rounds,
+                    rules: said.get("rules").and_then(rules_said),
+                    losers: Vec::new(),
+                },
+                stamped(&said, &clock)?,
+            ))
+            .await
+    };
+    match added.await {
+        Ok(id) => made_as(&serde_json::json!({ "id": id.value() })),
         Err(failure) => not_carried_out(failure),
     }
 }
@@ -1917,7 +2012,7 @@ async fn add_a_test(
                     group: text("group"),
                     rules: test.get("rules").and_then(rules_said),
                 },
-                moment_of(&clock()),
+                stamped(&said, &clock)?,
             ))
             .await
     };
@@ -1948,7 +2043,7 @@ async fn archive_a_player(
                 manager,
                 tournament,
                 player,
-                moment_of(&clock()),
+                stamped(&said, &clock)?,
             ))
             .await
     };
@@ -1979,7 +2074,7 @@ async fn archive_a_competition(
                 manager,
                 tournament,
                 competition,
-                moment_of(&clock()),
+                stamped(&said, &clock)?,
             ))
             .await
     };
@@ -2010,7 +2105,7 @@ async fn restore_a_competition(
                 manager,
                 tournament,
                 competition,
-                moment_of(&clock()),
+                stamped(&said, &clock)?,
             ))
             .await
     };
@@ -2066,7 +2161,7 @@ async fn add_a_player(
                     flag: text("flag"),
                     world_ranking_name: text("worldRankingName"),
                 },
-                moment_of(&clock()),
+                stamped(&said, &clock)?,
             ))
             .await
     };
@@ -2110,7 +2205,7 @@ async fn add_a_block(
                         .and_then(Value::as_str)
                         .map(str::to_owned),
                 },
-                moment_of(&clock()),
+                stamped(&said, &clock)?,
             ))
             .await
     };
@@ -2143,7 +2238,7 @@ async fn enter_a_player(
                 tournament,
                 competition,
                 player,
-                moment_of(&clock()),
+                stamped(&said, &clock)?,
             ))
             .await
     };
@@ -2194,7 +2289,7 @@ async fn add_a_game(
                         loser_target: typed("loserTarget"),
                     },
                 },
-                moment_of(&clock()),
+                stamped(&said, &clock)?,
             ))
             .await
     };
@@ -2232,7 +2327,7 @@ async fn in_a_competition<C: Command<Answer = ()>>(
                 tournament,
                 competition,
                 which,
-                moment_of(&clock()),
+                stamped(&said, &clock)?,
             ))
             .await
     };
