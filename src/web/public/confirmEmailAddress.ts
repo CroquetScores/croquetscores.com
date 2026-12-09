@@ -23,7 +23,6 @@
 // It needs no scripting and nobody signed in, and confirming signs nobody in:
 // the link is often opened on another device from the one registered on, and
 // whoever follows it has shown only that they read mail at the address.
-import { randomUUID } from "node:crypto";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 
 import { ConfirmEmailAddress } from "../../application/operations/accounts/ConfirmEmailAddress.js";
@@ -46,6 +45,7 @@ import { render } from "../common/layout.js";
 import { hasPassword, signedIn } from "../common/reader.js";
 import { themeOf } from "../common/theme.js";
 import { reportUnreachable } from "../common/unreachableServices.js";
+import { mintRequestId, requestIdFrom } from "../common/requestId.js";
 
 export const confirmEmailAddressPath = "/account/confirm-email-address";
 
@@ -251,7 +251,7 @@ export const registerConfirmEmailAddressPage = (
           pageOf(
             assets,
             request,
-            renderDialog(formFor(speaking, carried, randomUUID(), {})),
+            renderDialog(formFor(speaking, carried, mintRequestId(), {})),
             speaking.say("confirmEmailAddress.title"),
             "bare",
           ),
@@ -266,16 +266,9 @@ export const registerConfirmEmailAddressPage = (
       const typed = typedFrom(request.body);
       const link = linkFollowed(request);
       const carried = carriedIn(request) ?? "";
-      // A submission that arrived without the id the form was shown with is one
-      // that did not come from the form. It is not refused for that — there is
-      // nothing wrong with what was typed — but it gets an id of its own, and
-      // so is nobody's retry. An id given twice arrives as both of them, which
-      // is not an id either, and neither is a blank one: the command refuses
-      // that where it is made, and a refusal made there is the site's own code
-      // breaking rather than an answer the reader was owed.
-      const given = request.query.request;
-      const requestId =
-        typeof given === "string" && given.trim() !== "" ? given : randomUUID();
+      // An id that is not one the page made is nobody's retry, and the
+      // confirmation gets an id of its own (`requestIdFrom` says why).
+      const requestId = requestIdFrom(request.query.request);
       const dialog = formFor(speaking, carried, requestId, typed);
 
       try {

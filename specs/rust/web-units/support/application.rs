@@ -63,8 +63,9 @@ use croquetscores_web::public::{PublicPages, register_public_pages};
 use croquetscores_web::reader::{NobodySignedIn, Reader};
 use croquetscores_web::server::{
     Application, Serving, build_application, build_application_with,
-    give_the_accounts_their_operations, give_the_control_accounts, give_the_control_tournaments,
-    report_failures, repository_root, router, signed_links, signing_in, tell_of_outages,
+    give_the_accounts_their_operations, give_the_admin_its_tournaments, give_the_control_accounts,
+    give_the_control_tournaments, report_failures, repository_root, router, signed_links,
+    signing_in, tell_of_outages,
 };
 use croquetscores_web::session::ReaderFromSessions;
 use serde_json::{Value, json};
@@ -423,6 +424,12 @@ impl Built<SiteEvents> {
             Arc::clone(&sender),
         )
         .expect("The accounts could not be given their operations");
+        give_the_admin_its_tournaments(
+            &mut built.application,
+            Arc::clone(&writer),
+            Arc::clone(&sender),
+        )
+        .expect("The admin could not be given its tournaments");
         give_the_control_accounts(
             &mut built.application,
             Arc::clone(&writer),

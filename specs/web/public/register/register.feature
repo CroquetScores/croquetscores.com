@@ -175,6 +175,23 @@ Feature: Registering an account
       When the form is sent twice for "someone@example.com"
       Then "someone@example.com" is sent one email
 
+  Rule: A request id the page did not make is put aside for one of its own
+
+    The request id travels in the address the form is sent to, where anything
+    can be written over it. One that is not in the shape the page makes is put
+    aside, and the registration is carried out under an id of its own, as though
+    it carried none. Kept as it came, an id of any length would be written down
+    at that length, and one in the shape of something else the site writes down
+    could be taken for it.
+
+    Scenario: A registration sent with a request id the page did not make sends a link
+      Given a viewport 1200 pixels wide
+      And the register page is open with scripting on
+      And the register form is filled in for "someone@example.com"
+      And the form's request id is written over with one 10000 characters long
+      When the dialog is submitted
+      Then a link to confirm the email address is emailed to "someone@example.com"
+
   Rule: reCAPTCHA must judge the reader a person
 
     Scenario: The form carries the token reCAPTCHA's script fills in

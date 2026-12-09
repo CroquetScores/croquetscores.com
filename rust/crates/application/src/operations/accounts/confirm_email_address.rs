@@ -29,7 +29,7 @@ use crate::command_validator::CommandValidator;
 use crate::event_store::EventStore;
 use crate::failure::{Failure, as_refusal};
 use crate::handled_requests::HandledRequests;
-use crate::links::Links;
+use crate::links::{LinkPurpose, Links};
 use crate::operations::accounts::confirmation_links::{
     ConfirmationLinkJudged, ConfirmationLinkRefusal, worth_of_confirmation_link,
 };
@@ -200,15 +200,38 @@ impl<E: EventStore<Event = Event>> ConfirmEmailAddressHandler<E> {
     // begins, so what it saw may have changed, and the writing asks it all again where the answer
     // has to hold.
     async fn already_confirmed(&self, command: &ConfirmEmailAddress) -> Result<bool, Failure> {
-        if self
-            .handled
-            .was_handled(command.request_id(), command.stamp().requested_at())
-            .await?
+        if let Some(asked) = self.asked(command)
+            && self
+                .handled
+                .was_handled(&asked, command.stamp().requested_at())
+                .await?
         {
             return Ok(true);
         }
         self.account_the_link_names(command).await?;
         Ok(false)
+    }
+
+    // What the confirmation is remembered as: the request id together with the account the link
+    // names, so that it is a retry only of a confirmation of that same account. The id is whatever
+    // the address the form was sent to says, and one claimed by a registration, or by a
+    // confirmation of another account, must not pass for this one kept. Nothing where the link
+    // names no account to confirm, since no confirmation with it can have been kept, and judging it
+    // refuses it. Read from the link rather than from the account it loads, because a retry has to
+    // be found before the link is judged: a confirmation kept has confirmed the account, and the
+    // link judged now would be refused as one for an account already confirmed. The TypeScript
+    // site writes it the same way.
+    fn asked(&self, command: &ConfirmEmailAddress) -> Option<String> {
+        self.links
+            .read(&command.link)
+            .filter(|carried| carried.purpose == LinkPurpose::ConfirmEmailAddress)
+            .map(|carried| {
+                format!(
+                    "confirm-email-address:{}#{}",
+                    carried.account.value(),
+                    command.request_id()
+                )
+            })
     }
 
     async fn write(
@@ -219,11 +242,13 @@ impl<E: EventStore<Event = Event>> ConfirmEmailAddressHandler<E> {
     ) -> Result<(), Failure> {
         // Claimed inside the transaction that keeps the work, so that the id is remembered if and
         // only if the confirmation was. A confirmation already kept is answered as the first was,
-        // which is by answering nothing.
-        if !self
-            .handled
-            .claim(command.request_id(), command.stamp().requested_at())
-            .await?
+        // which is by answering nothing. A link that names no account to confirm has nothing to
+        // claim, and is refused by the judging below.
+        if let Some(asked) = self.asked(command)
+            && !self
+                .handled
+                .claim(&asked, command.stamp().requested_at())
+                .await?
         {
             return Ok(());
         }

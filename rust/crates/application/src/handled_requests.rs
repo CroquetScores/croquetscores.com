@@ -8,6 +8,12 @@
 //! Only commands that mint something new need this. One that changes a thing already there is
 //! caught by the event store, which refuses a second append expecting the version the first moved
 //! past.
+//!
+//! What a request is remembered as is the handler's to say, and the bare id is not always enough.
+//! The id is whatever the address a form was sent to says, so an id claimed by one kind of request
+//! can be carried by another, and a handler that must not take that for a retry remembers the id
+//! together with what it was asked about: confirming an address, for one, remembers the account its
+//! link names as well.
 
 use async_trait::async_trait;
 use croquetscores_domain::read_only_date::ReadOnlyDate;

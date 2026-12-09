@@ -63,6 +63,7 @@ specs/web/api/v1/tournament-people/tournamentPeople.feature
 specs/web/api/v1/errors/errors.feature
 specs/web/public/year/year.feature
 specs/web/api/site/my-tournaments/myTournaments.feature
+specs/web/api/site/tournament-at-address/tournamentAtAddress.feature
 specs/web/api/v1/team-actions/teamActions.feature
 specs/web/api/v1/team-player-actions/teamPlayerActions.feature
 specs/web/public/year-months/yearMonths.feature

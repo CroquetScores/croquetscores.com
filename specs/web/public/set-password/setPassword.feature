@@ -164,6 +164,24 @@ Feature: A reader whose account has no password can have a link sent to set one
       When the reader goes back and asks for a link to set a password again
       Then one link to set a password has been sent to "someone@example.com"
 
+  Rule: A request id the page did not make is put aside for one of its own
+
+    The request id travels in the address the form is sent to, where anything
+    can be written over it. One that is not in the shape the page makes is put
+    aside, and the asking is carried out under an id of its own, as though it
+    carried none. Kept as it came, an id of any length would be written down at
+    that length, and one in the shape of something else the site writes down
+    could be taken for it.
+
+    Scenario: An asking sent with a request id the page did not make sends a link
+      Given a viewport 1200 pixels wide
+      And "someone@example.com" has an account, confirmed, with no password
+      And a reader signed in as "someone@example.com"
+      And the set password page is open
+      And the form's request id is written over with one 10000 characters long
+      When the reader asks for a link to set a password
+      Then "someone@example.com" is sent a link to set a password
+
   Rule: The page needs no scripting
 
     Scenario: The set password page does not send a reader without scripting away

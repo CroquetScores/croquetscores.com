@@ -38,7 +38,8 @@ impl Accounts {
     async fn ask_for(&mut self, address: &str) {
         self.confirmations.address_in_hand = Some(address.to_owned());
         let account = self.id_for(address).await;
-        self.ask(a_key(), account).await;
+        let request_id = self.next_request_id.take().unwrap_or_else(a_key);
+        self.ask(request_id, account).await;
     }
 }
 
@@ -110,4 +111,16 @@ async fn asked_again(world: &mut Accounts) {
         .clone()
         .expect("Nothing has been asked.");
     world.ask(request_id, account).await;
+}
+
+// The next asking carries the id the last one did, whatever it asks for: a retry only where it asks
+// for what the last one asked for.
+#[given(expr = "the next asking carries the same request id")]
+fn the_next_carries_the_same_id(world: &mut Accounts) {
+    let (request_id, _) = world
+        .confirmations
+        .asking
+        .clone()
+        .expect("Nothing has been asked.");
+    world.next_request_id = Some(request_id);
 }

@@ -85,9 +85,11 @@ When(
     // Named for the scenario's later steps, so that "that email" is this
     // account's.
     this.addressInHand = address;
+    const requestId = carriedNext.get(this) ?? `a-sending-${minted}`;
+    carriedNext.delete(this);
     await ask(this, {
       account: await accountIdOf(this, address),
-      requestId: `a-sending-${minted}`,
+      requestId,
     });
   },
 );
@@ -100,5 +102,18 @@ When(
     const before = asked.get(this);
     assert.ok(before !== undefined, "Nothing has been asked for.");
     await ask(this, before);
+  },
+);
+
+// The next asking carries the id the last one did, whatever it asks for: a
+// retry only where it asks for what the last one asked for.
+const carriedNext = new WeakMap<SpecWorld, string>();
+
+Given(
+  "the next asking carries the same request id",
+  function (this: SpecWorld) {
+    const before = asked.get(this);
+    assert.ok(before !== undefined, "Nothing has been asked for.");
+    carriedNext.set(this, before.requestId);
   },
 );
