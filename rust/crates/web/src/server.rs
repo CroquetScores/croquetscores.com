@@ -707,6 +707,8 @@ pub fn give_the_accounts_their_operations(
             Arc::clone(&accounts),
             Arc::clone(&links) as _,
         ))?;
+    // No validator for asking to forget or for forgetting, since neither command has one: what
+    // each carries is read where it is handled.
     let by_role = Arc::new(AccountsByRole::new(Arc::clone(unit_of_work)));
     application
         .mediator
