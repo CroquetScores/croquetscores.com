@@ -19,7 +19,8 @@
 //!
 //! What an app reads besides the tournaments: what its key may do in a tournament (permissions.rs),
 //! which countries there are and the regions of each (countries.rs), which sports the site offers
-//! (sports.rs), and which formats a tournament may be played in (formats.rs).
+//! (sports.rs), which formats a tournament may be played in (formats.rs), and a tournament, its
+//! competitions, its players and its teams (tournament.rs).
 
 pub mod actions;
 pub mod api_key;
@@ -33,6 +34,7 @@ pub mod rate_limit;
 pub mod sports;
 pub mod team_actions;
 pub mod team_player_actions;
+pub mod tournament;
 pub mod tournament_people;
 pub mod tournament_player_actions;
 pub mod tournaments;
@@ -75,6 +77,10 @@ pub fn register_api_v1(
         .route(
             &format!("{API_V1_PATH}/tournaments/{{id}}/permissions"),
             counted_only_by(get(permissions::permissions)),
+        )
+        .route(
+            &format!("{API_V1_PATH}/tournaments/{{id}}"),
+            counted_only_by(get(tournament::tournament)),
         )
         .route(
             &format!("{API_V1_PATH}/tournaments/formats"),
