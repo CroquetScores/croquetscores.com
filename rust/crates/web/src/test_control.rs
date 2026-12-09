@@ -75,9 +75,11 @@ use croquetscores_application::operations::tournaments::add_team_player::{
     AddTeamPlayer, TeamPlayerRequest,
 };
 use croquetscores_application::operations::tournaments::archive_competition::ArchiveCompetition;
+use croquetscores_application::operations::tournaments::archive_player::ArchivePlayer;
 use croquetscores_application::operations::tournaments::archive_team::ArchiveTeam;
 use croquetscores_application::operations::tournaments::archive_tournament::ArchiveTournament;
 use croquetscores_application::operations::tournaments::create_tournament::CreateTournament;
+use croquetscores_application::operations::tournaments::restore_competition::RestoreCompetition;
 use croquetscores_application::operations::tournaments::start_commentary::StartCommentary;
 use croquetscores_application::operations::tournaments::tournament_operations::TournamentRequest;
 use croquetscores_application::operations::tournaments::update_tournament::UpdateTournament;
@@ -1731,8 +1733,9 @@ async fn delete_a_comment(
 }
 
 // What a tournament holds, made and changed by the routes beneath: archiving the tournament, its
-// players and blocks, archiving a competition, the players entered in a block, and its games, each sent as the account
-// `"manager"` names, as the site's own dialogs send them, and stamped as a tournament is made. What
+// players and blocks, archiving a player, archiving and restoring a competition, the players
+// entered in a block, and its games, each sent as the account `"manager"` names, as the site's own
+// dialogs send them, and stamped as a tournament is made. What
 // else the TypeScript control reads of each body, the moment `"at"` names, is read by no scenario
 // converted yet, so it comes with the rules that say it, as it does for making a tournament.
 fn tournament_contents(
@@ -1745,8 +1748,22 @@ fn tournament_contents(
     let with = || (Arc::clone(mediator), Arc::clone(accounts), clock.clock());
     let (archive, player, block) = (with(), with(), with());
     let (entered, game, archive_game) = (with(), with(), with());
-    let retired = with();
+    let (retired, restored, player_archived) = (with(), with(), with());
     Router::new()
+        .route(
+            &format!("{PREFIX}/tournaments/players/archive"),
+            post(move |request: Request| {
+                let (mediator, accounts, clock) = player_archived.clone();
+                archive_a_player(mediator, accounts, clock, request)
+            }),
+        )
+        .route(
+            &format!("{PREFIX}/tournaments/competitions/restore"),
+            post(move |request: Request| {
+                let (mediator, accounts, clock) = restored.clone();
+                restore_a_competition(mediator, accounts, clock, request)
+            }),
+        )
         .route(
             &format!("{PREFIX}/tournaments/archive"),
             post(move |request: Request| {
@@ -1841,6 +1858,68 @@ async fn archive_a_competition(
                 manager,
                 tournament,
                 competition,
+                moment_of(&clock()),
+            ))
+            .await
+    };
+    match archived.await {
+        Ok(()) => StatusCode::OK.into_response(),
+        Err(failure) => not_carried_out(failure),
+    }
+}
+
+// A competition restored, as its manager restores it: the competition `{"competition": "…"}`
+// names, of the tournament `{"tournament": "…"}` names, by the account `"manager"` names.
+// Answered with nothing, as the TypeScript control answers it.
+async fn restore_a_competition(
+    mediator: Arc<Mediator>,
+    accounts: Arc<dyn AccountsToControl>,
+    clock: Clock,
+    request: Request,
+) -> Response {
+    let said = body_of(request).await.unwrap_or(Value::Null);
+    let restored = async {
+        let manager = manager_named(accounts.as_ref(), &said).await?;
+        let (tournament, competition) = (
+            needed(&said, "tournament", "A tournament")?,
+            needed(&said, "competition", "A competition")?,
+        );
+        mediator
+            .send(RestoreCompetition::new(
+                manager,
+                tournament,
+                competition,
+                moment_of(&clock()),
+            ))
+            .await
+    };
+    match restored.await {
+        Ok(()) => StatusCode::OK.into_response(),
+        Err(failure) => not_carried_out(failure),
+    }
+}
+
+// A tournament's player archived, as its manager archives one: the player `{"player": "…"}`
+// names, of the tournament `{"tournament": "…"}` names, by the account `"manager"` names.
+// Answered with nothing, as the TypeScript control answers it.
+async fn archive_a_player(
+    mediator: Arc<Mediator>,
+    accounts: Arc<dyn AccountsToControl>,
+    clock: Clock,
+    request: Request,
+) -> Response {
+    let said = body_of(request).await.unwrap_or(Value::Null);
+    let archived = async {
+        let manager = manager_named(accounts.as_ref(), &said).await?;
+        let (tournament, player) = (
+            needed(&said, "tournament", "A tournament")?,
+            needed(&said, "player", "A player")?,
+        );
+        mediator
+            .send(ArchivePlayer::new(
+                manager,
+                tournament,
+                player,
                 moment_of(&clock()),
             ))
             .await

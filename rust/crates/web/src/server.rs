@@ -195,10 +195,12 @@ use croquetscores_application::operations::tournaments::players_of_tournament::P
 use croquetscores_application::operations::tournaments::recent_results::RecentResultsHandler;
 use croquetscores_application::operations::tournaments::remove_manager::RemoveManagerHandler;
 use croquetscores_application::operations::tournaments::remove_scorer::RemoveScorerHandler;
+use croquetscores_application::operations::tournaments::restore_competition::RestoreCompetitionHandler;
 use croquetscores_application::operations::tournaments::restore_player::RestorePlayerHandler;
 use croquetscores_application::operations::tournaments::restore_team::RestoreTeamHandler;
 use croquetscores_application::operations::tournaments::restore_team_player::RestoreTeamPlayerHandler;
 use croquetscores_application::operations::tournaments::scorers_of_tournament::ScorersOfTournamentHandler;
+use croquetscores_application::operations::tournaments::search::SearchHandler;
 use croquetscores_application::operations::tournaments::start_commentary::{
     StartCommentaryHandler, StartCommentaryValidator,
 };
@@ -1054,12 +1056,12 @@ pub fn give_the_control_accounts(
 /// Gives the test control of a site given a token what it makes tournaments, their players, blocks
 /// and games, their commentaries and comments, and their teams and their teams' players, with, as
 /// `server.ts` puts their operations together: creating and archiving a tournament, adding a
-/// player and a block to one, archiving a competition, entering a player in a competition, adding
-/// a game to it and archiving one, starting a commentary, adding, editing and deleting a comment,
-/// and adding a team and a team's player, registered with the application's mediator over its
-/// event store, with their validators.
+/// player and a block to one, archiving and restoring a competition, entering a player in a
+/// competition, adding a game to it and archiving one, starting a commentary, adding, editing and
+/// deleting a comment, and adding a team and a team's player, registered with the application's
+/// mediator over its event store, with their validators.
 /// Updating a tournament, which the control sends too, is the admin's, on every site
-/// ([`give_the_admin_its_tournaments`]), and archiving a team is the API's
+/// ([`give_the_admin_its_tournaments`]), and archiving a team and a player is the API's
 /// ([`give_the_api_its_operations`]). A tournament is created at the first address nobody has
 /// had, as the read model of addresses says, and the administrator is told of one that is notable
 /// or looks like a test, in the email queue, which seals with the accounts' keys and would write
@@ -1073,7 +1075,7 @@ pub fn give_the_control_accounts(
 ///
 /// # Errors
 ///
-/// When any of the fourteen commands already has a handler, or any of the nine with a validator
+/// When any of the fifteen commands already has a handler, or any of the nine with a validator
 /// already has one, or the mediator has been shared and takes no more.
 pub fn give_the_control_tournaments(
     application: &mut Application,
@@ -1162,8 +1164,15 @@ pub fn give_the_control_tournaments(
             Arc::clone(&accounts),
             Arc::new(GamesKeptByCompetitions::new(
                 Arc::clone(&tournaments),
-                competitions,
+                Arc::clone(&competitions),
             )),
+        ))?;
+    application
+        .mediator
+        .handle_command(RestoreCompetitionHandler::new(
+            Arc::clone(&tournaments),
+            Arc::clone(&accounts),
+            competitions,
         ))?;
     application
         .mediator
@@ -1372,6 +1381,22 @@ pub fn give_the_home_page_its_operations(application: &mut Application) -> Resul
     application
         .mediator
         .handle_query(TournamentsInDaysHandler::new(by_website))
+}
+
+/// Gives the search of the website (public/search.rs) what it asks, as `server.ts` puts it
+/// together: the tournaments, players and competitions found by their names, registered with the
+/// application's mediator over the read model kept for searching. On every site, since the search
+/// box is in the header of every page.
+///
+/// # Errors
+///
+/// When the query already has a handler, or the mediator has been shared and takes no more.
+pub fn give_the_search_its_operations(application: &mut Application) -> Result<(), Refused> {
+    application
+        .mediator
+        .handle_query(SearchHandler::new(Arc::new(SearchByWebsite::new(
+            Arc::clone(&application.unit_of_work),
+        ))))
 }
 
 /// Gives the help its search, as `server.ts` puts it together: searching the help, registered
