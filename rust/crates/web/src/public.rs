@@ -50,6 +50,8 @@ pub struct PublicPages {
     /// What reads the signed links the site emails, which a page takes the account a link is for
     /// out of once the link has been judged sound.
     pub links: Arc<dyn Links>,
+    /// What signing in keeps besides the account, and counts by.
+    pub signing_in: sign_in::SigningIn,
 }
 
 /// The router given, with every page of the public site the Rust site has so far on it, each

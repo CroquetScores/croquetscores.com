@@ -23,6 +23,8 @@
 
 use std::net::IpAddr;
 
+use axum::http::HeaderMap;
+
 /// The proxies whose word for where a request came from is followed back, or none where the
 /// site was told of none.
 ///
@@ -152,6 +154,17 @@ impl Range {
             }
         }
     }
+}
+
+/// What `headers` say a request was forwarded for, each header in the order it arrived, as
+/// [`counted_from`] reads them. A header that is not text is no address, and is passed over.
+#[must_use]
+pub fn forwarded_for(headers: &HeaderMap) -> Vec<&str> {
+    headers
+        .get_all("x-forwarded-for")
+        .iter()
+        .filter_map(|written| written.to_str().ok())
+        .collect()
 }
 
 /// The IP address a request is counted as coming from, given the address its connection came in

@@ -1,18 +1,23 @@
 // The world and the steps of the failed sign ins' feature. What stands behind "a record of failed
-// sign ins" is not for these steps to say, since the feature is written for any record: it is for
-// whatever the runner puts beside them (failed_sign_ins_in_memory.rs, until the port has a record
-// of its own).
+// sign ins" is for the infrastructure's steps to say
+// (specs/rust/infrastructure/support/postgres_failed_sign_ins.rs), since the feature is written for
+// any record and these steps may name none.
 use std::sync::Arc;
 
 use croquetscores_application::failed_sign_ins::{FailedSignIns, MostAnHour, SignInAttempt};
+use croquetscores_application::transactions::Transactions;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use cucumber::{World, given, then, when};
 
-use crate::opaque::Opaque;
+use crate::opaque::{Behind, Opaque};
 
 #[derive(Debug, Default, World)]
 pub struct Counting {
     pub failed_sign_ins: Option<Opaque<Arc<dyn FailedSignIns>>>,
+    // Where a request's transaction is begun, which an attempt is counted in, as the sign in page
+    // counts it.
+    pub transactions: Option<Opaque<Arc<dyn Transactions>>>,
+    pub behind: Behind,
     most_by_email_address: Option<u32>,
     most_by_ip_address: Option<u32>,
     moment: Option<ReadOnlyDate>,
@@ -21,6 +26,16 @@ pub struct Counting {
 }
 
 impl Counting {
+    fn transactions(&self) -> Arc<dyn Transactions> {
+        Arc::clone(
+            &self
+                .transactions
+                .as_ref()
+                .expect("There is nothing to begin a request's transaction with.")
+                .0,
+        )
+    }
+
     fn failed_sign_ins(&self) -> Arc<dyn FailedSignIns> {
         Arc::clone(
             &self
@@ -46,13 +61,23 @@ impl Counting {
         self.moment.expect("No moment has been named.")
     }
 
+    // Counted as the page counts it: inside a transaction of its own, kept when it answers.
     async fn attempt(&mut self, email_address: &str, ip_address: &str, at: ReadOnlyDate) {
-        let made = self
-            .failed_sign_ins()
-            .attempt(email_address, ip_address, at, self.most_an_hour())
+        let failed_sign_ins = self.failed_sign_ins();
+        let most_an_hour = self.most_an_hour();
+        let mut made = None;
+        self.transactions()
+            .in_transaction(Box::pin(async {
+                made = Some(
+                    failed_sign_ins
+                        .attempt(email_address, ip_address, at, most_an_hour)
+                        .await?,
+                );
+                Ok(())
+            }))
             .await
             .expect("counted");
-        self.attempts.push(made);
+        self.attempts.push(made.expect("counted"));
     }
 
     // The last attempt the scenario made, which is the one it is asking about.
@@ -103,9 +128,12 @@ async fn that_attempt_worked(world: &mut Counting) {
     let SignInAttempt::Written(written) = world.last_attempt().clone() else {
         panic!("That attempt was not written down.");
     };
+    let failed_sign_ins = world.failed_sign_ins();
     world
-        .failed_sign_ins()
-        .it_worked(&written)
+        .transactions()
+        .in_transaction(Box::pin(async {
+            failed_sign_ins.it_worked(&written).await
+        }))
         .await
         .expect("forgotten");
 }
@@ -118,16 +146,43 @@ async fn is_made(world: &mut Counting, email_address: String, ip_address: String
     world.attempt(&email_address, &ip_address, at).await;
 }
 
-// Both begun before either is answered, so that they race rather than one waiting for the other to
-// be done with.
+// Each in a transaction of its own, the second begun once the first has been counted and before the
+// first is kept, so that the second meets the first's attempt before it is anybody's to see: only
+// attempts counted one after another can tell the second there is no room left.
 #[when(expr = "two attempts are made at once as {string} from {string}")]
 async fn two_at_once(world: &mut Counting, email_address: String, ip_address: String) {
     let failed_sign_ins = world.failed_sign_ins();
+    let transactions = world.transactions();
     let (at, most_an_hour) = (world.moment(), world.most_an_hour());
-    let (first, second) = futures::join!(
-        failed_sign_ins.attempt(&email_address, &ip_address, at, most_an_hour),
-        failed_sign_ins.attempt(&email_address, &ip_address, at, most_an_hour),
-    );
+    let counted = tokio::sync::Notify::new();
+    let (mut first, mut second) = (None, None);
+    let first_attempt = transactions.in_transaction(Box::pin(async {
+        first = Some(
+            failed_sign_ins
+                .attempt(&email_address, &ip_address, at, most_an_hour)
+                .await?,
+        );
+        counted.notify_one();
+        // Held open a moment, so that the second is counted while this one is not yet kept.
+        tokio::time::sleep(std::time::Duration::from_millis(200)).await;
+        Ok(())
+    }));
+    let second_attempt = async {
+        counted.notified().await;
+        transactions
+            .in_transaction(Box::pin(async {
+                second = Some(
+                    failed_sign_ins
+                        .attempt(&email_address, &ip_address, at, most_an_hour)
+                        .await?,
+                );
+                Ok(())
+            }))
+            .await
+    };
+    let (first_attempt, second_attempt) = tokio::join!(first_attempt, second_attempt);
+    first_attempt.expect("counted");
+    second_attempt.expect("counted");
     world.attempts.push(first.expect("counted"));
     world.attempts.push(second.expect("counted"));
 }

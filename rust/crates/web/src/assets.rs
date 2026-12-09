@@ -21,7 +21,7 @@ use croquetscores_application::failure::Failure;
 use sha2::{Digest, Sha256};
 
 use crate::errors::{Failed, not_there};
-use crate::trusted_proxy::{Believed, counted_from};
+use crate::trusted_proxy::{Believed, counted_from, forwarded_for};
 
 /// Where the site's own files are served from. Named here, where the addresses are made, rather
 /// than spelled again wherever something has to know whether a request is for one.
@@ -392,12 +392,7 @@ async fn limited(State(limit): State<Arc<Limit>>, request: Request, next: Next) 
         .into_response();
     };
     let connection = connection.ip();
-    let forwarded: Vec<&str> = request
-        .headers()
-        .get_all("x-forwarded-for")
-        .iter()
-        .filter_map(|written| written.to_str().ok())
-        .collect();
+    let forwarded = forwarded_for(request.headers());
     let address = counted_from(connection, &forwarded, limit.believed.as_ref());
 
     let wait = limit

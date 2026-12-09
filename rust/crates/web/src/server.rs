@@ -99,6 +99,7 @@ use croquetscores_application::operations::accounts::reset_password::{
 use croquetscores_application::operations::accounts::send_confirmation_link_again::{
     SendConfirmationLinkAgainHandler, SendingAgainWith,
 };
+use croquetscores_application::operations::accounts::sign_in::SignInHandler;
 use croquetscores_application::operations::accounts::what_a_confirmation_link_is_worth::WhatAConfirmationLinkIsWorthHandler;
 use croquetscores_application::operations::commentaries::add_comment::{
     AddCommentHandler, AddCommentValidator,
@@ -159,6 +160,7 @@ use croquetscores_infrastructure::pool::{PoolSettings, create_pool};
 use croquetscores_infrastructure::postgres_email_queue::PostgresEmailQueue;
 use croquetscores_infrastructure::postgres_emails_written::PostgresEmailsWritten;
 use croquetscores_infrastructure::postgres_event_store::PostgresEventStore;
+use croquetscores_infrastructure::postgres_failed_sign_ins::PostgresFailedSignIns;
 use croquetscores_infrastructure::postgres_handled_requests::PostgresHandledRequests;
 use croquetscores_infrastructure::postgres_sessions::{PostgresSessions, hash_of};
 use croquetscores_infrastructure::read_only_transaction_behaviour::ReadOnlyTransactionBehaviour;
@@ -183,6 +185,7 @@ use crate::database_outage::{DatabaseOutage, TellingTheAdministrator};
 use crate::error_report::{EmailedErrorReport, TellingOfFailures};
 use crate::errors::{ErrorMapping, map_errors, not_there};
 use crate::language::{Language, speak_to_requests};
+use crate::public::sign_in::SigningIn;
 use crate::reader::{Reader, know_the_reader};
 use crate::reader_check::{Judgement, ReaderCheck};
 use crate::requested_at::{Clock, machine_clock, moment_of, stamp_requests};
@@ -196,6 +199,7 @@ use crate::test_control::{
 use crate::test_control_event_store::{ReadsRefusable, Work};
 use crate::test_control_reader_check::StandInReaderCheck;
 use crate::theme::read_themes;
+use crate::trusted_proxy::Believed;
 
 /// Where every event is kept, with every projection given each as it is appended.
 pub type ApplicationEventStore<R> = SiteEventStore<ProjectingEventStore<PostgresEventStore<R>>>;
@@ -521,10 +525,9 @@ fn handled_requests(
 }
 
 /// Gives the pages of accounts what they send, as `server.ts` puts an account's operations
-/// together: registering and confirming, with their validators, what a confirmation link is worth,
-/// sending the link again, and telling the administrator that a service a page needed could not be
-/// reached, registered
-/// with the application's mediator over its event store,
+/// together: signing in, registering and confirming, with their validators, what a confirmation
+/// link is worth, sending the link again, and telling the administrator that a service a page
+/// needed could not be reached, registered with the application's mediator over its event store,
 /// the links signed with the site's token signing key, and the email queue, which seals with the
 /// accounts' keys and would write with `writer` and send with `sender`, and with the passwords
 /// hashed as the control's are, and whether one has been breached asked of what the application
@@ -540,7 +543,7 @@ fn handled_requests(
 ///
 /// # Errors
 ///
-/// When any of the four commands or the query already has a handler, or registering or confirming
+/// When any of the five commands or the query already has a handler, or registering or confirming
 /// a validator, or the mediator has been shared and takes no more.
 pub fn give_the_accounts_their_operations(
     application: &mut Application,
@@ -561,16 +564,22 @@ pub fn give_the_accounts_their_operations(
     let links = signed_links(config);
     let handled = handled_requests(unit_of_work, application.test_control.as_ref());
     let (passwords, _) = passwords_of(config);
+    let by_address = Arc::new(AccountsByEmailAddress::new(
+        Arc::clone(unit_of_work),
+        Arc::new(KeyedEmailAddressHasher::new(
+            &config.account_email_address_hash_key,
+        )),
+    ));
+    application.mediator.handle_command(SignInHandler::new(
+        Arc::clone(&accounts),
+        Arc::clone(&by_address) as _,
+        Arc::clone(&passwords) as _,
+    ))?;
     application
         .mediator
         .handle_command(RegisterAccountHandler::new(RegisteringWith {
             accounts: Arc::clone(&accounts),
-            by_address: Arc::new(AccountsByEmailAddress::new(
-                Arc::clone(unit_of_work),
-                Arc::new(KeyedEmailAddressHasher::new(
-                    &config.account_email_address_hash_key,
-                )),
-            )),
+            by_address,
             addresses: Arc::new(KeyedEmailAddressHasher::new(
                 &config.account_email_address_hash_key,
             )),
@@ -621,6 +630,20 @@ pub fn give_the_accounts_their_operations(
             written,
             config.administrator_email_address.clone(),
         ))
+}
+
+/// What the sign in page keeps besides the account, as `server.ts` gives it: the sessions and the
+/// attempts at signing in kept in Postgres, each written in a transaction of the page's own on the
+/// application's unit of work, and the proxies whose word is taken for where an attempt came from.
+#[must_use]
+pub fn signing_in(application: &Application) -> SigningIn {
+    let unit_of_work = &application.unit_of_work;
+    SigningIn {
+        sessions: Arc::new(PostgresSessions::new(Arc::clone(unit_of_work))),
+        failed_sign_ins: Arc::new(PostgresFailedSignIns::new(Arc::clone(unit_of_work))),
+        transactions: Arc::clone(unit_of_work) as _,
+        believed: Believed::of(&application.config.trusted_proxies),
+    }
 }
 
 /// Gives the test control of a site given a token what it makes accounts with, as `server.ts` puts
