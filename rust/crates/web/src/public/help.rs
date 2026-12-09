@@ -24,7 +24,7 @@ use std::sync::Arc;
 
 use axum::Router;
 use axum::extract::rejection::PathRejection;
-use axum::extract::{Path, Request};
+use axum::extract::{FromRef, Path, Request, State};
 use axum::http::header::{
     CACHE_CONTROL, CONTENT_TYPE, ETAG, IF_NONE_MATCH, X_CONTENT_TYPE_OPTIONS,
 };
@@ -33,13 +33,16 @@ use axum::response::{IntoResponse, Response};
 use axum::routing::get;
 use base64::Engine as _;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
+use croquetscores_application::mediator::Mediator;
+use croquetscores_application::operations::help::search_help::SearchHelp;
 use sha2::{Digest, Sha256};
 
 use crate::errors::{Failed, not_there};
 use crate::escape::escape;
 use crate::help_pages::{HELP_IMAGES_PATH, HELP_PATH};
+use crate::help_search::{answer_help_question, help_address, is_javascript_space, question_asked};
 use crate::language::{direction_attribute, speaking_of};
-use crate::public::help_search_panel::help_search_panel;
+use crate::public::help_search_panel::{HelpSearched, help_search_panel};
 use crate::public::{PublicPages, words_in_the_shell};
 use crate::site::site_name_of;
 
@@ -73,11 +76,22 @@ const OWN_ADDRESSES: [(&str, &str, Option<&str>); 4] = [
     ),
 ];
 
+/// Where the help puts the page called `name`: its own address if it has one.
+#[must_use]
+pub fn help_address_of(name: &str) -> String {
+    OWN_ADDRESSES
+        .iter()
+        .find(|(own, _, _)| *own == name)
+        .map_or_else(|| help_address(name), |(_, path, _)| (*path).to_owned())
+}
+
 /// The router given, with the help on it: each page that has an address of its own at that
-/// address, and every other beneath /help.
+/// address, and every other beneath /help. The first page answers a question sent by its form,
+/// which it asks of the mediator the router holds.
 pub fn register_help_pages<S>(router: Router<S>, pages: &Arc<PublicPages>) -> Router<S>
 where
     S: Clone + Send + Sync + 'static,
+    Arc<Mediator>: FromRef<S>,
 {
     let router = OWN_ADDRESSES
         .into_iter()
@@ -86,7 +100,7 @@ where
             router.route(
                 path,
                 get(move |request: Request| async move {
-                    show(&pages, request.extensions(), name, path, contact).await
+                    show(&pages, request.extensions(), name, path, contact, None).await
                 }),
             )
         });
@@ -111,17 +125,35 @@ where
         )
         .route(
             HELP_PATH,
-            get(move |request: Request| async move {
-                show_beneath(&first, request.extensions(), "").await
-            }),
+            get(
+                move |State(mediator): State<Arc<Mediator>>, request: Request| async move {
+                    show_beneath(
+                        &first,
+                        &mediator,
+                        request.extensions(),
+                        request.uri().query(),
+                        "",
+                    )
+                    .await
+                },
+            ),
         )
         // The address with nothing after the slash is the first page, as Fastify's wildcard reads
         // it for the TypeScript site, where axum's reads nothing at all.
         .route(
             &format!("{HELP_PATH}/"),
-            get(move |request: Request| async move {
-                show_beneath(&bare, request.extensions(), "").await
-            }),
+            get(
+                move |State(mediator): State<Arc<Mediator>>, request: Request| async move {
+                    show_beneath(
+                        &bare,
+                        &mediator,
+                        request.extensions(),
+                        request.uri().query(),
+                        "",
+                    )
+                    .await
+                },
+            ),
         )
         .route(
             &format!("{HELP_PATH}/{{*name}}"),
@@ -131,9 +163,20 @@ where
             // the address, a 400 in JSON sent before any route of the site's is reached, which is
             // not the site speaking and not worth copying; no feature asks either.
             get(
-                move |name: Result<Path<String>, PathRejection>, request: Request| async move {
+                move |State(mediator): State<Arc<Mediator>>,
+                      name: Result<Path<String>, PathRejection>,
+                      request: Request| async move {
                     match name {
-                        Ok(Path(name)) => show_beneath(&beneath, request.extensions(), &name).await,
+                        Ok(Path(name)) => {
+                            show_beneath(
+                                &beneath,
+                                &mediator,
+                                request.extensions(),
+                                request.uri().query(),
+                                &name,
+                            )
+                            .await
+                        }
                         Err(_) => Ok(not_there()),
                     }
                 },
@@ -151,16 +194,43 @@ where
 // language. No page is named so, and axum has decoded a slash or a dot written in percents by
 // here, so such a name is refused here, where it is still the name the reader asked for. The
 // TypeScript site does not refuse them, which no feature asks it to; this is the stricter.
+//
+// The first page answers the question its form sent in the query of the address, `query`, which
+// is asked of `mediator`, as `help.ts` answers it at /help and at /help/ alike.
 async fn show_beneath(
     pages: &PublicPages,
+    mediator: &Mediator,
     extensions: &Extensions,
+    query: Option<&str>,
     name: &str,
 ) -> Result<Response, Failed> {
     let name = name.trim_end_matches('/');
     if (!name.is_empty() && wanders(name)) || OWN_ADDRESSES.iter().any(|(own, _, _)| *own == name) {
         return Ok(not_there());
     }
-    show(pages, extensions, name, HELP_PATH, None).await
+    let asked = if name.is_empty() {
+        question_asked(query)
+    } else {
+        String::new()
+    };
+    show(
+        pages,
+        extensions,
+        name,
+        HELP_PATH,
+        None,
+        Some(Asking {
+            mediator,
+            asked: &asked,
+        }),
+    )
+    .await
+}
+
+// What the first page is asked by its form, and what it asks the help of.
+struct Asking<'a> {
+    mediator: &'a Mediator,
+    asked: &'a str,
 }
 
 // Whether `name` has a step that is empty, or is a dot or two, which no page or picture is named
@@ -260,6 +330,7 @@ async fn show(
     name: &str,
     path: &str,
     contact: Option<&str>,
+    question: Option<Asking<'_>>,
 ) -> Result<Response, Failed> {
     let speaking = speaking_of(extensions);
     // The reader's own language's page, and the first language's where theirs has none.
@@ -284,6 +355,25 @@ async fn show(
     let mut body = String::new();
     let mut article = page.html.as_str();
     if name.is_empty() {
+        // The answer to a question sent as a form, which is how it is asked where there is no
+        // scripting, searched as the API searches it.
+        let asked = question.as_ref().map_or("", |question| question.asked);
+        let searched = match question.filter(|question| !question.asked.is_empty()) {
+            None => HelpSearched::NotAsked,
+            Some(question) => match answer_help_question(
+                Some(question.asked),
+                speaking.language.tag,
+                speaking.offered.first().map(|first| first.tag),
+                |tag, rules, query| question.mediator.query(SearchHelp { tag, rules, query }),
+                help_address_of,
+            )
+            .await?
+            {
+                Ok(answers) => HelpSearched::Answered(answers),
+                // Nothing else can be refused of a question already found to be one.
+                Err(_) => HelpSearched::TooLong,
+            },
+        };
         if let Some(rest) = after_title(article) {
             article = rest;
             body.push_str(&format!(
@@ -293,7 +383,12 @@ async fn show(
                 escape(&page.title),
             ));
         }
-        body.push_str(&help_search_panel(&speaking, site_name_of(extensions)));
+        body.push_str(&help_search_panel(
+            &speaking,
+            site_name_of(extensions),
+            asked,
+            &searched,
+        ));
     }
     // The article says which language it is in and which page it is, so that a reader's browser
     // and screen reader read it in the language it is written in even where the site around it
@@ -332,13 +427,7 @@ fn after_title(html: &str) -> Option<&str> {
     let opened = html.strip_prefix("<h1")?;
     let inside = &opened[opened.find('>')? + 1..];
     let closed = &inside[inside.find("</h1>")? + "</h1>".len()..];
-    Some(closed.trim_start_matches(is_space))
-}
-
-// A space as JavaScript's \s reads one: Unicode's white space less the next line character, and
-// the byte order mark besides.
-fn is_space(character: char) -> bool {
-    (character.is_whitespace() && character != '\u{85}') || character == '\u{feff}'
+    Some(closed.trim_start_matches(is_javascript_space))
 }
 
 fn failed(failure: std::io::Error) -> Failed {

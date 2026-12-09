@@ -131,10 +131,11 @@ fn words_in_the_shell(
     sent_as_a_page(drawn)
 }
 
-/// `drawn` sent as a public page is. Like every other public page, it depends on the theme and
-/// language cookies and on the languages the browser asks for, and on nothing else; and though it
-/// holds nothing a reader typed, it is still drawn for them alone, so it is kept by their browser
-/// and by nothing in between.
+/// `drawn` sent as a public page is. Like every other public page, it depends on its address, on
+/// the theme and language cookies and on the languages the browser asks for, and on nothing else;
+/// and it is drawn for the reader alone, so it is kept by their browser and by nothing in between.
+/// Most hold nothing a reader typed, and are kept so all the same; the first page of the help
+/// holds the question sent by its form, and the pages that answer it, which are the reader's own.
 fn sent_as_a_page(drawn: String) -> Response {
     (
         StatusCode::OK,

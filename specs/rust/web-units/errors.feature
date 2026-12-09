@@ -191,6 +191,14 @@ Feature: What a failed request is answered with is decided in one place
       Then the answer says it varies by the reader's cookies
       And the answer says it varies by the languages the browser asks for
 
+    Scenario: A page that says to wait is kept by nobody
+      The page is for the one who asked, now: a reader who has waited asks
+      again rather than going back to it.
+
+      Given an example page that says to wait
+      When the example route is asked for
+      Then the answer is kept by nobody
+
   Rule: A failed API request is kept by nobody
 
     The reasons are in `specs/web/common/errors`, where the rest of this rule is.
