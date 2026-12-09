@@ -47,6 +47,7 @@ pub mod sign_in;
 pub mod terms_of_use;
 pub mod theme;
 pub mod tournament_lists;
+pub mod tournaments_in_days;
 pub mod welcome;
 pub mod year;
 pub mod year_sport;
@@ -85,6 +86,7 @@ pub fn register_public_pages(
     let router = home::register_home_page(router, Arc::clone(pages));
     let router = year::register_year_page(router, pages);
     let router = year_sport::register_year_sport_page(router, pages);
+    let router = tournaments_in_days::register_tournaments_in_days_page(router, Arc::clone(pages));
     let router = sign_in::register_sign_in_page(router, Arc::clone(pages));
     let router = forgot_password::register_forgot_password_page(router, Arc::clone(pages));
     let router = set_new_password::register_set_new_password_page(router, Arc::clone(pages));
