@@ -93,6 +93,14 @@ Feature: Who the reader of a request is
       Then the answer carries what the way of telling said back
       And the answer carries the page's own cookie
 
+    # A browser keeps the last of two cookies of one name, so a page that
+    # takes away the session it was asked in, as signing out does, has to be
+    # read after the renewal of that session, as Fastify sends them.
+    Scenario: What the page says is sent after what the way of telling says back
+      Given the site is told who is reading by a way of telling that says something back to the browser
+      When a reader asks for a page that takes away the session cookie
+      Then the page's taking away of the session cookie comes last
+
   Rule: A database out of reach is not the same as nobody
 
     Sessions are in the database, so a database that cannot be reached leaves

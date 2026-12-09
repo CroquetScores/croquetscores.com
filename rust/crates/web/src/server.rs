@@ -535,16 +535,18 @@ fn handled_requests(
 
 /// Gives the pages of accounts what they send, as `server.ts` puts an account's operations
 /// together: signing in, and the profile the reader of a session is asked about, registering and
-/// confirming, with their validators, what a confirmation link is worth, sending the link again,
-/// and telling the administrator that a service a page needed could not be reached, registered
-/// with the application's mediator over its event store,
-/// the links signed with the site's token signing key, and the email queue, which seals with the
+/// confirming, asking for a way back in and setting a new password, with their validators, what a
+/// confirmation link and a link to set a new password are worth, sending the link again, and
+/// telling the administrator that a service a page needed could not be reached, registered with
+/// the application's mediator over its event store, the links signed with the site's token signing
+/// key, and the email queue, which seals with the
 /// accounts' keys and would write with `writer` and send with `sender`, and with the passwords
 /// hashed as the control's are, and whether one has been breached asked of what the application
 /// was built with ([`Application::breached_passwords`]). On every site, since the pages are on
-/// every site; the test control of a site given a token registers and confirms an account by
-/// sending the same commands ([`give_the_control_accounts`]). The rest of an account's operations
-/// come here from the control's as the pages that send them arrive (#1178).
+/// every site; the test control of a site given a token registers and confirms an account, and
+/// asks for a way back in to one, by sending the same commands ([`give_the_control_accounts`]).
+/// The rest of an account's operations come here from the control's as the pages that send them
+/// arrive (#1178).
 ///
 /// What a registration queues is not sent yet, since nothing sends the queue
 /// (email_queue_sending.rs); that comes with a later feature of #1178. Until then a site given no
@@ -553,8 +555,8 @@ fn handled_requests(
 ///
 /// # Errors
 ///
-/// When any of the five commands or the two queries already has a handler, or registering or
-/// confirming a validator, or the mediator has been shared and takes no more.
+/// When any of the seven commands or the three queries already has a handler, or any of the four
+/// commands with a validator already has one, or the mediator has been shared and takes no more.
 pub fn give_the_accounts_their_operations(
     application: &mut Application,
     writer: Arc<dyn EmailWriter>,
@@ -682,8 +684,9 @@ pub fn give_the_accounts_their_operations(
 }
 
 /// What the sign in page keeps besides the account, as `server.ts` gives it: the sessions, the
-/// attempts at signing in and the askings for a way back in kept in Postgres, each written in a transaction of the page's own on the
-/// application's unit of work, and the proxies whose word is taken for where an attempt came from.
+/// attempts at signing in and the askings for a way back in kept in Postgres, each written in a
+/// transaction of the page's own on the application's unit of work, and the proxies whose word is
+/// taken for where an attempt came from.
 #[must_use]
 pub fn signing_in(application: &Application) -> SigningIn {
     let unit_of_work = &application.unit_of_work;
@@ -697,11 +700,12 @@ pub fn signing_in(application: &Application) -> SigningIn {
 }
 
 /// Gives the test control of a site given a token what it makes accounts with, as `server.ts` puts
-/// an account's operations together: asking to forget, forgetting and asking for a way back in,
-/// registered with the application's mediator, over its event store, the links signed with the
+/// an account's operations together: asking to forget and forgetting, registered with the
+/// application's mediator, over its event store, the links signed with the
 /// site's token signing key, and the email queue, which seals with the accounts' keys and would
-/// write with `writer` and send with `sender`. Registering and confirming are the pages', and are
-/// on every site ([`give_the_accounts_their_operations`]), so they are given first. Signing in
+/// write with `writer` and send with `sender`. Registering, confirming and asking for a way back in
+/// are the pages', and are on every site ([`give_the_accounts_their_operations`]), so they are
+/// given first. Signing in
 /// with Google is given here too, since it is the one way an account with no password is made.
 /// The control makes an account, asks one to forget itself, forgets one, and asks for a way back
 /// in to one, by sending those, registering and confirming, as the site's own pages send them,
@@ -723,8 +727,8 @@ pub fn signing_in(application: &Application) -> SigningIn {
 ///
 /// # Errors
 ///
-/// When any of the four commands already has a handler, or asking for a way back in a validator,
-/// or the mediator has been shared and takes no more.
+/// When any of the three commands already has a handler, or the mediator has been shared and takes
+/// no more.
 pub fn give_the_control_accounts(
     application: &mut Application,
     writer: Arc<dyn EmailWriter>,

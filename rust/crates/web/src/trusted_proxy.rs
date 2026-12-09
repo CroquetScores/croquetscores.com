@@ -159,8 +159,8 @@ impl Range {
     }
 }
 
-/// The IP address the request `asked` is counted as coming from, by a limit a page keeps of its own:
-/// the connection's, or, behind a proxy `believed`, the one it says it forwarded for.
+/// The IP address the request `asked` is counted as coming from, by a limit a page keeps of its
+/// own: the connection's, or, behind a proxy `believed`, the one it says it forwarded for.
 ///
 /// # Errors
 ///

@@ -127,17 +127,23 @@ async fn told_by(reader: &dyn Reader, request: Request, next: Next) -> Response 
         Err(failure) => not_found(failure),
     };
     // Added to what the page said rather than in place of it, since both may set a cookie: a
-    // renewed session's beside a page's own, such as signing out or choosing a theme. Sent with a
-    // failure too, as Fastify sends what a hook said before it threw.
+    // renewed session's beside a page's own, such as signing out or choosing a theme. What was said
+    // here goes first, as Fastify sends what a hook set before what the handler set, so that where
+    // both set the same cookie the page's, read last by the browser, is the one kept: signing out
+    // takes away the cookie the session was just renewed in. Sent with a failure too, as Fastify
+    // sends what a hook said before it threw.
+    let page_said = std::mem::take(response.headers_mut());
     let headers = response.headers_mut();
-    let mut name = None;
-    for (named, value) in said_back {
-        // A name is given only with the first of its values, and the rest are under it.
-        if named.is_some() {
-            name = named;
-        }
-        if let Some(name) = &name {
-            headers.append(name.clone(), value);
+    for said in [said_back, page_said] {
+        let mut name = None;
+        for (named, value) in said {
+            // A name is given only with the first of its values, and the rest are under it.
+            if named.is_some() {
+                name = named;
+            }
+            if let Some(name) = &name {
+                headers.append(name.clone(), value);
+            }
         }
     }
     response

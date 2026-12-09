@@ -33,6 +33,8 @@ use reader::{ReaderTheScenariosSet, signed_in as signed_in_cookies, somebody};
 const SAID_BACK: &str = "session=renewed";
 // What the page that sets a cookie of its own sets, as choosing a theme would.
 const ITS_OWN: &str = "theme=dark";
+// What the page that takes away the session cookie sets, as signing out would.
+const TAKEN_AWAY: &str = "session=; Max-Age=0";
 
 // The ways of telling a scenario can give the site.
 #[derive(Debug, Clone, Copy, Default)]
@@ -177,6 +179,10 @@ async fn asked(world: &mut Asking, address: &str) {
             get(|| async { [(SET_COOKIE, HeaderValue::from_static(ITS_OWN))] }),
         )
         .route(
+            "/takes-the-session-away",
+            get(|| async { [(SET_COOKIE, HeaderValue::from_static(TAKEN_AWAY))] }),
+        )
+        .route(
             "/asks-twice",
             get(move |request: Request| async move {
                 let _first = Seen::of(request.extensions());
@@ -280,6 +286,11 @@ async fn a_reader_asks_for_a_page_setting_its_own_cookie(world: &mut Asking) {
     asked(world, "/sets-its-own-cookie").await;
 }
 
+#[when(expr = "a reader asks for a page that takes away the session cookie")]
+async fn a_reader_asks_for_a_page_taking_the_session_away(world: &mut Asking) {
+    asked(world, "/takes-the-session-away").await;
+}
+
 #[when(expr = "a reader asks for a page that asks who its reader is twice")]
 async fn a_reader_asks_for_a_page_asking_twice(world: &mut Asking) {
     asked(world, "/asks-twice").await;
@@ -371,6 +382,12 @@ fn the_answer_carries_the_pages_own_cookie(world: &mut Asking) {
         sets(world, ITS_OWN),
         "The answer does not carry the page's own."
     );
+}
+
+#[then(expr = "the page's taking away of the session cookie comes last")]
+fn the_taking_away_comes_last(world: &mut Asking) {
+    let set: Vec<_> = answer(world).headers().get_all(SET_COOKIE).iter().collect();
+    assert_eq!(set, [SAID_BACK, TAKEN_AWAY]);
 }
 
 #[then(expr = "the page is not shown")]
