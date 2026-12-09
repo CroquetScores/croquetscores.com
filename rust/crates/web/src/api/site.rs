@@ -18,13 +18,16 @@
 //!
 //! What the admin's first page asks follows: the tournaments the reader looks after in a year, the
 //! years they have any in, and the names of the website's tournaments for the form that creates
-//! one to suggest from (myTournaments.feature).
+//! one to suggest from (myTournaments.feature). A tournament, a competition and a team found by
+//! the tournament's address are in `at_address`.
 //!
 //! A tournament's teams are listed to its managers here too, as the website's page that manages
 //! them lists them, each flag as the reader sees it; teamActions.feature reads them so to see a
 //! team moved, archived or restored through `/api/v1`, and a team's players are listed so for
 //! teamPlayerActions.feature. Adding a team or a player and changing one come with the features
 //! that ask them; until then they are answered as an address nothing is at.
+
+mod at_address;
 
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -64,14 +67,15 @@ use crate::reader::{is_administrator, reader_of};
 use crate::request_body::{number_of, said_in, text_of};
 use crate::requested_at::RequestedAt;
 use crate::site::website_of;
+use at_address::register_at_address;
 
 /// The router given, with the routes of `/api/site` on it, each sending what it is asked to the
-/// mediator the router holds, and each flag it lists drawn from `assets`.
+/// mediator the router holds. A flag is answered with where its image is among `assets`.
 pub fn register_api_site(
     router: Router<Arc<Mediator>>,
     assets: Arc<Assets>,
 ) -> Router<Arc<Mediator>> {
-    router
+    register_at_address(router, Arc::clone(&assets))
         .route("/api/site/health", get(health))
         .route("/api/site/api-keys/limits", post(change_api_key_limits))
         .route(HELP_SEARCH_API_PATH, post(search_help))

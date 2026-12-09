@@ -74,6 +74,8 @@ use croquetscores_application::operations::tournaments::add_team::{AddTeam, Team
 use croquetscores_application::operations::tournaments::add_team_player::{
     AddTeamPlayer, TeamPlayerRequest,
 };
+use croquetscores_application::operations::tournaments::archive_competition::ArchiveCompetition;
+use croquetscores_application::operations::tournaments::archive_team::ArchiveTeam;
 use croquetscores_application::operations::tournaments::archive_tournament::ArchiveTournament;
 use croquetscores_application::operations::tournaments::create_tournament::CreateTournament;
 use croquetscores_application::operations::tournaments::start_commentary::StartCommentary;
@@ -84,8 +86,10 @@ use croquetscores_application::server_log::Severity;
 use croquetscores_domain::accounts::account::AccountId;
 use croquetscores_domain::accounts::value_objects::email_address::EmailAddress;
 use croquetscores_domain::accounts::value_objects::role::Role;
+use croquetscores_domain::events::Maybe;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::refused::Refused;
+use croquetscores_domain::tournaments::tournament::CompetitionRulesSaid;
 use croquetscores_domain::validation::Code;
 use jiff::{SignedDuration, Timestamp};
 use serde_json::Value;
@@ -511,11 +515,9 @@ impl TestControl {
                 let (managing, managed_by) = (Arc::clone(accounts), Arc::clone(mediator));
                 let (scoring, scored_by) = (Arc::clone(accounts), Arc::clone(mediator));
                 let (managed_at, scored_at) = (self.clock.clone(), self.clock.clone());
-                let (teaming, teamed_by, teamed_at) = (
-                    Arc::clone(accounts),
-                    Arc::clone(mediator),
-                    self.clock.clone(),
-                );
+                let (teaming, teamed_by) = (Arc::clone(accounts), Arc::clone(mediator));
+                let (retiring, retired_by) = (Arc::clone(accounts), Arc::clone(mediator));
+                let (teamed_at, retired_at) = (self.clock.clone(), self.clock.clone());
                 let (joining, joined_by, joined_at) = (
                     Arc::clone(accounts),
                     Arc::clone(mediator),
@@ -523,6 +525,28 @@ impl TestControl {
                 );
                 routes
                     .merge(tournament_contents(mediator, accounts, &self.clock))
+                    .route(
+                        &format!("{PREFIX}/tournaments/teams"),
+                        post(move |request: Request| {
+                            add_a_team(
+                                Arc::clone(&teamed_by),
+                                Arc::clone(&teaming),
+                                teamed_at.clock(),
+                                request,
+                            )
+                        }),
+                    )
+                    .route(
+                        &format!("{PREFIX}/tournaments/teams/archive"),
+                        post(move |request: Request| {
+                            archive_a_team(
+                                Arc::clone(&retired_by),
+                                Arc::clone(&retiring),
+                                retired_at.clock(),
+                                request,
+                            )
+                        }),
+                    )
                     .route(
                         &format!("{PREFIX}/tournaments"),
                         post(move |request: Request| {
@@ -609,17 +633,6 @@ impl TestControl {
                                 Arc::clone(&deleted_by),
                                 Arc::clone(&deleting),
                                 deleted_at.clock(),
-                                request,
-                            )
-                        }),
-                    )
-                    .route(
-                        &format!("{PREFIX}/tournaments/teams"),
-                        post(move |request: Request| {
-                            add_a_team(
-                                Arc::clone(&teamed_by),
-                                Arc::clone(&teaming),
-                                teamed_at.clock(),
                                 request,
                             )
                         }),
@@ -1514,6 +1527,37 @@ async fn give_a_part(
     }
 }
 
+// A team archived, as the site's own tab archives one: the team `"team"` names by its id, of the
+// tournament `"tournament"` names, by the account `"manager"` names. Answered with nothing, as the
+// TypeScript control answers it, and stamped as a tournament is made.
+async fn archive_a_team(
+    mediator: Arc<Mediator>,
+    accounts: Arc<dyn AccountsToControl>,
+    clock: Clock,
+    request: Request,
+) -> Response {
+    let said = body_of(request).await.unwrap_or(Value::Null);
+    let archived = async {
+        let manager = manager_named(accounts.as_ref(), &said).await?;
+        let (tournament, team) = (
+            needed(&said, "tournament", "A tournament")?,
+            needed(&said, "team", "A team")?,
+        );
+        mediator
+            .send(ArchiveTeam::new(
+                manager,
+                tournament,
+                team,
+                moment_of(&clock()),
+            ))
+            .await
+    };
+    match archived.await {
+        Ok(()) => StatusCode::OK.into_response(),
+        Err(failure) => not_carried_out(failure),
+    }
+}
+
 // What `{"tournament": {…}}` says a tournament is, in the form's own words: its `name`, `starts`,
 // `finishes`, `format`, `sport`, `country`, and where they are said its `region`, `subtitle`,
 // `levelTestsDrawn`, `national` and `international`; or nothing, where it says no tournament. A
@@ -1687,7 +1731,7 @@ async fn delete_a_comment(
 }
 
 // What a tournament holds, made and changed by the routes beneath: archiving the tournament, its
-// players and blocks, the players entered in a block, and its games, each sent as the account
+// players and blocks, archiving a competition, the players entered in a block, and its games, each sent as the account
 // `"manager"` names, as the site's own dialogs send them, and stamped as a tournament is made. What
 // else the TypeScript control reads of each body, the moment `"at"` names, is read by no scenario
 // converted yet, so it comes with the rules that say it, as it does for making a tournament.
@@ -1701,6 +1745,7 @@ fn tournament_contents(
     let with = || (Arc::clone(mediator), Arc::clone(accounts), clock.clock());
     let (archive, player, block) = (with(), with(), with());
     let (entered, game, archive_game) = (with(), with(), with());
+    let retired = with();
     Router::new()
         .route(
             &format!("{PREFIX}/tournaments/archive"),
@@ -1721,6 +1766,13 @@ fn tournament_contents(
             post(move |request: Request| {
                 let (mediator, accounts, clock) = block.clone();
                 add_a_block(mediator, accounts, clock, request)
+            }),
+        )
+        .route(
+            &format!("{PREFIX}/tournaments/competitions/archive"),
+            post(move |request: Request| {
+                let (mediator, accounts, clock) = retired.clone();
+                archive_a_competition(mediator, accounts, clock, request)
             }),
         )
         .route(
@@ -1768,6 +1820,56 @@ async fn archive_a_tournament(
     }
 }
 
+// A competition archived, as its manager archives it: the competition `{"competition": "…"}`
+// names, of the tournament `{"tournament": "…"}` names, by the account `"manager"` names.
+// Answered with nothing, as the TypeScript control answers it.
+async fn archive_a_competition(
+    mediator: Arc<Mediator>,
+    accounts: Arc<dyn AccountsToControl>,
+    clock: Clock,
+    request: Request,
+) -> Response {
+    let said = body_of(request).await.unwrap_or(Value::Null);
+    let archived = async {
+        let manager = manager_named(accounts.as_ref(), &said).await?;
+        let (tournament, competition) = (
+            needed(&said, "tournament", "A tournament")?,
+            needed(&said, "competition", "A competition")?,
+        );
+        mediator
+            .send(ArchiveCompetition::new(
+                manager,
+                tournament,
+                competition,
+                moment_of(&clock()),
+            ))
+            .await
+    };
+    match archived.await {
+        Ok(()) => StatusCode::OK.into_response(),
+        Err(failure) => not_carried_out(failure),
+    }
+}
+
+// The rules a competition is made with, as the dialog says them, which the TypeScript control
+// passes on as they were sent: whether it is played with handicaps, allows draws, counts to the
+// world rankings or is Advantage, each left unsaid where it is not a yes or a no, and its most
+// hoops, which a null says there is no most of. Nothing at all where nothing, or a null, is sent.
+fn rules_said(rules: &Value) -> Option<CompetitionRulesSaid> {
+    let yes_or_no = |name: &str| rules.get(name).and_then(Value::as_bool);
+    rules.is_object().then(|| CompetitionRulesSaid {
+        handicap: yes_or_no("handicap"),
+        draws_allowed: yes_or_no("drawsAllowed"),
+        world_rankings: yes_or_no("worldRankings"),
+        maximum_hoops: match rules.get("maximumHoops") {
+            None => Maybe::Absent,
+            Some(Value::Null) => Maybe::Null,
+            Some(hoops) => hoops.as_f64().map_or(Maybe::Absent, Maybe::Value),
+        },
+        advantage: yes_or_no("advantage"),
+    })
+}
+
 // A player added to the tournament `{"tournament": "…"}` names by its id, who is not yet in any
 // competition, as `{"player": {…}}` says them in the dialog's own words: their `name`, and where
 // they are said their `representing`, `handicap`, `flag` and `worldRankingName`. Answered with
@@ -1809,10 +1911,8 @@ async fn add_a_player(
 // with no players until some are entered. Each of its matches is the best of `"bestOf"` and each
 // pair meets `"rounds"` times, one of each where the body says nothing, as the TypeScript control
 // has it, and its players level on matches won are told apart as `"tieBreak"` says, where it says.
-// What else that control reads of a block, the rules it is played by, is read by no scenario
-// converted yet, so it comes with the rules that say it; until then a body that says them is
-// refused, rather than a block made by other rules than it said. Answered with its id, as
-// `{"id": "…"}`.
+// It is played by the rules `"rules"` says ([`rules_said`]), and by the tournament's where it says
+// none. Answered with its id, as `{"id": "…"}`.
 async fn add_a_block(
     mediator: Arc<Mediator>,
     accounts: Arc<dyn AccountsToControl>,
@@ -1820,9 +1920,6 @@ async fn add_a_block(
     request: Request,
 ) -> Response {
     let said = body_of(request).await.unwrap_or(Value::Null);
-    if said.get("rules").is_some_and(|rules| !rules.is_null()) {
-        return wrong_request("The rules of a block are not read yet.");
-    }
     let added = async {
         let manager = manager_named(accounts.as_ref(), &said).await?;
         let (tournament, name) = (
@@ -1838,7 +1935,7 @@ async fn add_a_block(
                     name: name.to_owned(),
                     best_of: number("bestOf"),
                     rounds: number("rounds"),
-                    rules: None,
+                    rules: said.get("rules").and_then(rules_said),
                     tie_break: said
                         .get("tieBreak")
                         .and_then(Value::as_str)
