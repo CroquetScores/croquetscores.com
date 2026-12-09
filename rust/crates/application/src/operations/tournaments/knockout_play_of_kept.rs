@@ -68,14 +68,12 @@ pub fn matches_of_kept(kept: &GamesKept) -> Result<Vec<Match>, Failure> {
         return Ok(Vec::new());
     };
     let players = players_of_kept(kept)?;
-    // A player who withdraws from a knockout keeps their place in the draw, and the read models keep
-    // no order of withdrawing, so those withdrawn are given in the order of the draw. It matters only
-    // where both sides of a match have withdrawn, which the TypeScript answers the same way.
-    let withdrawals: Vec<CompetitionPlayerId> = players
-        .iter()
-        .filter(|player| player.withdrawn() && !player.is_bye())
-        .map(|player| player.id().clone())
-        .collect();
+    // A player who withdraws from a knockout keeps their place in the draw, so the order they
+    // withdrew in is kept apart from it, and it decides a match both sides of which have withdrawn.
+    let mut withdrawals = Vec::with_capacity(kept.withdrawals.len());
+    for id in &kept.withdrawals {
+        withdrawals.push(CompetitionPlayerId::read(id).map_err(as_refusal)?);
+    }
     let mut counting = Vec::new();
     for game in kept
         .games

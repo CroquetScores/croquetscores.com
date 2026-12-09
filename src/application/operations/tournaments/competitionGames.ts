@@ -52,6 +52,8 @@ export interface GamesKept {
   /** Every game, archived ones among them, in the order they are shown. */
   readonly games: readonly GameKept[];
   readonly entries: readonly EntryKept[];
+  /** The ids of its players who have withdrawn, in the order they withdrew. */
+  readonly withdrawals: readonly string[];
   /** The order of each of a knockout's byes. */
   readonly byes: readonly number[];
   /** A knockout's draw, and nothing for any other competition. */

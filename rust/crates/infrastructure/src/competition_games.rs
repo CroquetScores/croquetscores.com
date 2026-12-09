@@ -119,7 +119,8 @@ impl CompetitionGames {
     /// The database's own failure, or an event that cannot be kept, and where it was not emptied
     /// first in this transaction.
     pub async fn rebuild_from_stream(&self, stream: &str, events: &[Event]) -> Result<(), Failure> {
-        self.project_events(stream, events, true).await
+        // A rebuild hands over every event of a stream, from its first.
+        self.project_events(stream, 1, events, true).await
     }
 
     // What the events of a competition say, and then its standings, once for all of them rather
@@ -128,14 +129,15 @@ impl CompetitionGames {
     async fn project_events(
         &self,
         stream: &str,
+        first_event: u64,
         events: &[Event],
         rebuilding: bool,
     ) -> Result<(), Failure> {
         if !stream.starts_with("competition/") {
             return Ok(());
         }
-        for event in events {
-            self.write(stream, event).await?;
+        for (version, event) in (first_event..).zip(events) {
+            self.write(stream, event, version).await?;
             if let Some(game) = game_of(event) {
                 // Every event about a game, whatever it did, is the game's last change.
                 sqlx::query(
@@ -162,7 +164,7 @@ impl CompetitionGames {
     }
 
     #[allow(clippy::too_many_lines)]
-    async fn write(&self, stream: &str, event: &Event) -> Result<(), Failure> {
+    async fn write(&self, stream: &str, event: &Event, version: u64) -> Result<(), Failure> {
         let mut connection = self.unit_of_work.connection()?;
         let bye = CompetitionPlayerId::bye();
         match event {
@@ -254,23 +256,30 @@ impl CompetitionGames {
                         .await?;
                 }
             }
+            // The event's number in its stream, which puts the withdrawals in the order they were
+            // made: a knockout's order does not, since a player who withdraws keeps their place.
+            // Counting the withdrawals kept was tried, and projecting the stream again counted on
+            // from where it had got to.
             Event::CompetitionPlayerWithdrawn(withdrawn) => {
                 sqlx::query(
                     "update competition_entries
                         set withdrawn = true, position = $2,
-                            changed_at = least(to_timestamp($3 / 1000.0), now())
+                            changed_at = least(to_timestamp($3 / 1000.0), now()),
+                            withdrawal = $4
                       where entry_id = $1",
                 )
                 .bind(&withdrawn.player_id)
                 .bind(position(&withdrawn.order)?)
                 .bind(millis_of(&withdrawn.occurred_at)?)
+                .bind(i32::try_from(version)?)
                 .execute(connection.get())
                 .await?;
             }
             Event::CompetitionPlayerWithdrawalReversed(reversed) => {
                 sqlx::query(
                     "update competition_entries
-                        set withdrawn = false, changed_at = least(to_timestamp($2 / 1000.0), now())
+                        set withdrawn = false, withdrawal = null,
+                            changed_at = least(to_timestamp($2 / 1000.0), now())
                       where entry_id = $1",
                 )
                 .bind(&reversed.player_id)
@@ -479,10 +488,11 @@ impl Projection<Event> for CompetitionGames {
     async fn project(
         &self,
         stream: &str,
-        _first_event: u64,
+        first_event: u64,
         events: &[Event],
     ) -> Result<(), Failure> {
-        self.project_events(stream, events, false).await
+        self.project_events(stream, first_event, events, false)
+            .await
     }
 }
 
@@ -525,6 +535,14 @@ impl Asked for CompetitionGames {
                     coalesce(carry_hoops_for, 0), coalesce(carry_hoops_against, 0)
                from competition_entries where competition_id = $1
               order by position",
+        )
+        .bind(competition)
+        .fetch_all(connection.get())
+        .await?;
+        let withdrawals: Vec<(String,)> = sqlx::query_as(
+            "select entry_id from competition_entries
+              where competition_id = $1 and withdrawn
+              order by withdrawal",
         )
         .bind(competition)
         .fetch_all(connection.get())
@@ -617,6 +635,7 @@ impl Asked for CompetitionGames {
                     },
                 )
                 .collect(),
+            withdrawals: withdrawals.into_iter().map(|(id,)| id).collect(),
             byes: byes.into_iter().map(|(order,)| i64::from(order)).collect(),
             draw,
         })
