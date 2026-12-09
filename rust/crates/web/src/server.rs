@@ -666,8 +666,8 @@ pub fn signing_in(application: &Application) -> SigningIn {
 /// and finds the link the registering queued, what else is queued, whether an address has an
 /// account, and whether a password is an account's, brings an account over from the old site,
 /// records emails as written to an account, gives an account a role or takes one away, and starts
-/// a session for one in the sessions the site keeps, through what it is handed here. Nothing is done to a site
-/// given no token, whose mediator gets no handler that nothing would send.
+/// a session for one in the sessions the site keeps, through what it is handed here. Nothing is
+/// done to a site given no token, whose mediator gets no handler that nothing would send.
 ///
 /// The writer and the sender are those the site is served with, which what serves it chooses, as
 /// it chooses them for the error report ([`report_failures`]). Nothing sends the queue here yet
