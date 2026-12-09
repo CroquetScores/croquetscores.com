@@ -1119,15 +1119,15 @@ pub fn give_the_control_accounts(
 /// their validators.
 /// Updating a tournament, which the control sends too, is the admin's, on every site
 /// ([`give_the_admin_its_tournaments`]), and archiving a team, withdrawing a competition's player,
-/// and archiving and withdrawing a game are the API's ([`give_the_api_its_operations`]). A tournament is created at the first
-/// address nobody has had, as the read model of addresses says, and the administrator is told of
-/// one that is notable or looks like a test, in the email queue, which seals with the accounts'
-/// keys and would write with `writer` and send with `sender`, as for the accounts
-/// ([`give_the_control_accounts`]). A commentary is started under a title none of the tournament's
-/// others has, as the read model of commentaries says. The control sends those as the site's own
-/// pages and dialogs send them, as the account a scenario names, which it finds by what it was
-/// given to find accounts with, so it has the routes for them only where it was given that too.
-/// Nothing is done to a site given no token, whose mediator gets no handler that nothing would
+/// and archiving and withdrawing a game are the API's ([`give_the_api_its_operations`]). A
+/// tournament is created at the first address nobody has had, as the read model of addresses says,
+/// and the administrator is told of one that is notable or looks like a test, in the email queue,
+/// which seals with the accounts' keys and would write with `writer` and send with `sender`, as for
+/// the accounts ([`give_the_control_accounts`]). A commentary is started under a title none of the
+/// tournament's others has, as the read model of commentaries says. The control sends those as the
+/// site's own pages and dialogs send them, as the account a scenario names, which it finds by what
+/// it was given to find accounts with, so it has the routes for them only where it was given that
+/// too. Nothing is done to a site given no token, whose mediator gets no handler that nothing would
 /// send.
 ///
 /// # Errors
@@ -1741,7 +1741,8 @@ pub fn give_the_api_its_operations(application: &mut Application) -> Result<(), 
 // through `/api/v1`, over the tournaments, the accounts and the competitions of the event store.
 // They are listed by the admin's routes ([`give_the_admin_its_competitions`]). Archiving and
 // withdrawing one are here and not with the control, which does both through them, since every
-// site answers the routes that send them.
+// site answers the routes that send them. Only moving has a validator, of its direction: what the
+// other four carry is read where they are handled.
 fn give_the_api_its_games(application: &mut Application) -> Result<(), Refused> {
     let tournaments = tournaments_of(&application.event_store);
     let accounts = accounts_of(&application.event_store);

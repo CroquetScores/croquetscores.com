@@ -86,26 +86,19 @@ async fn game_changed(
     let (_, competition, game) = &asked.segments;
     let (competition, game) = (format!("competition/{competition}"), format!("game/{game}"));
     let sent = match action {
-        GameAction::Up => {
+        GameAction::Up | GameAction::Down => {
+            let direction = if action == GameAction::Up {
+                "up"
+            } else {
+                "down"
+            };
             mediator
                 .send(MoveGame::new(
                     writer,
                     tournament,
                     competition,
                     game,
-                    "up",
-                    at,
-                ))
-                .await
-        }
-        GameAction::Down => {
-            mediator
-                .send(MoveGame::new(
-                    writer,
-                    tournament,
-                    competition,
-                    game,
-                    "down",
+                    direction,
                     at,
                 ))
                 .await
