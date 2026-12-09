@@ -359,6 +359,7 @@ pub(crate) async fn month_of(
                     column: Column::Date,
                     order: Order::Up,
                 }),
+                with_year: false,
                 after: "",
             },
             &asked,

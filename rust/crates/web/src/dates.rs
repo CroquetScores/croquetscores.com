@@ -373,3 +373,26 @@ pub fn dated(starts: &str, finishes: &str, language: &str) -> String {
         month(finishes, language)
     )
 }
+
+/// The day `day` alone, as "03 Oct", with its month named in the language tagged `language`.
+#[must_use]
+pub fn day_written(day: &str, language: &str) -> String {
+    dated(day, day, language)
+}
+
+/// The days from `starts` to `finishes` with their year, as "03-05 Oct 2026" or
+/// "30 Dec 2027-02 Jan 2028", for a list that is of tournaments of more than one year, where the
+/// home page's lists are of one.
+#[must_use]
+pub fn dated_with_year(starts: &str, finishes: &str, language: &str) -> String {
+    let start_year = starts.get(0..4).unwrap_or_default();
+    let finish_year = finishes.get(0..4).unwrap_or_default();
+    if start_year == finish_year {
+        return format!("{} {finish_year}", dated(starts, finishes, language));
+    }
+    format!(
+        "{} {start_year}-{} {finish_year}",
+        day_written(starts, language),
+        day_written(finishes, language)
+    )
+}
