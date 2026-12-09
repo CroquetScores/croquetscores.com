@@ -54,3 +54,4 @@ specs/web/public/forgot-password/forgotPassword.feature
 specs/web/common/trusted-proxy/trustedProxy.feature
 specs/web/public/set-password/setPassword.feature
 specs/web/public/profile/profile.feature
+specs/web/public/change-password/changePassword.feature
