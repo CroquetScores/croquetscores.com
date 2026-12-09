@@ -190,6 +190,9 @@ use croquetscores_infrastructure::event_store_with_refusable_reads::EventStoreWi
 use croquetscores_infrastructure::file_database_access::{
     FileDatabaseAccess, FileDatabaseAccessOptions,
 };
+use croquetscores_infrastructure::google_open_id_connect::{
+    Asking as GoogleAsking, GoogleOpenIdConnect, Returned as GoogleReturned,
+};
 use croquetscores_infrastructure::have_i_been_pwned_passwords::{
     self, HaveIBeenPwnedPasswords, PWNED_PASSWORDS_RANGE,
 };
@@ -205,12 +208,14 @@ use croquetscores_infrastructure::postgres_failed_sign_ins::PostgresFailedSignIn
 use croquetscores_infrastructure::postgres_handled_requests::PostgresHandledRequests;
 use croquetscores_infrastructure::postgres_help_search_index::PostgresHelpSearchIndex;
 use croquetscores_infrastructure::postgres_password_reset_askings::PostgresPasswordResetAskings;
+use croquetscores_infrastructure::postgres_server_log::level_of;
 use croquetscores_infrastructure::postgres_sessions::{PostgresSessions, hash_of};
 use croquetscores_infrastructure::read_only_transaction_behaviour::ReadOnlyTransactionBehaviour;
 use croquetscores_infrastructure::recaptcha_reader_check::{
     self, RECAPTCHA_SITE_VERIFY, RecaptchaReaderCheck,
 };
 use croquetscores_infrastructure::search_by_website::SearchByWebsite;
+use croquetscores_infrastructure::server_log_stream::{LogRow, LogTable, PostgresLogTable};
 use croquetscores_infrastructure::sha256_help_fingerprinter::Sha256HelpFingerprinter;
 use croquetscores_infrastructure::signed_links::SignedLinks;
 use croquetscores_infrastructure::site_events::SiteEvents;
@@ -224,6 +229,7 @@ use croquetscores_infrastructure::unit_of_work::UnitOfWork;
 use sha2::{Digest, Sha256};
 use sqlx::PgPool;
 
+use crate::auth::google::{Asking, GoogleIdentity, GoogleRoutes, GoogleSignIn, Returned};
 use crate::cross_site::refuse_cross_site;
 use crate::database_outage::{DatabaseOutage, TellingTheAdministrator};
 use crate::error_report::{EmailedErrorReport, TellingOfFailures};
@@ -239,8 +245,8 @@ use crate::search_engines::{ask_search_engines, register_robots_file};
 use crate::security_headers::register_security_headers;
 use crate::site::place_requests;
 use crate::test_control::{
-    AccountAsKept, AccountsToControl, EmailAsQueued, RoleChange, SettableClock, TestControl,
-    register_test_control,
+    AccountAsKept, AccountsToControl, EmailAsQueued, LogEntryToAdd, RoleChange, SettableClock,
+    TestControl, register_test_control,
 };
 use crate::test_control_event_store::{ReadsRefusable, Work};
 use crate::test_control_reader_check::StandInReaderCheck;
@@ -557,6 +563,11 @@ impl ReaderCheck for EveryReaderAPerson {
 /// `control`, a scenario that says time has passed sets the clock requests are stamped by ahead of
 /// the database's, and a request stamped by it is not from a clock gone wrong, so the database's now
 /// is moved on with it.
+///
+/// A clock set back is not moved back with it. A request stamped by it is behind the database's
+/// now already, and what the control makes an account with is stamped by the machine's clock
+/// (test_control.rs), which is the database's: moving now back would refuse that as asked in the
+/// future, and a scenario that set the clock into the past could make no account.
 fn handled_requests(
     unit_of_work: &Arc<UnitOfWork>,
     control: Option<&TestControl>,
@@ -564,15 +575,20 @@ fn handled_requests(
     let unit_of_work = Arc::clone(unit_of_work);
     Arc::new(match control {
         Some(control) => {
-            PostgresHandledRequests::with_clock_set_ahead(unit_of_work, control.set_ahead())
+            let set_ahead = control.set_ahead();
+            PostgresHandledRequests::with_clock_set_ahead(
+                unit_of_work,
+                Arc::new(move || set_ahead().max(0)),
+            )
         }
         None => PostgresHandledRequests::new(unit_of_work),
     })
 }
 
 /// Gives the pages of accounts what they send, as `server.ts` puts an account's operations
-/// together: signing in, and the profile the reader of a session is asked about, registering and
-/// confirming, asking for a way back in and setting a new password, with their validators, asking
+/// together: signing in, with a password and with Google, and the profile the reader of a session
+/// is asked about, registering and confirming, asking for a way back in and setting a new
+/// password, with their validators, asking
 /// for a link to set a password on an account with none, changing one, changing the name, and
 /// asking to move to another address, each with its validator, moving there and what a link to
 /// move is worth, asking to forget the account, forgetting it and what a link to forget is worth,
@@ -596,7 +612,7 @@ fn handled_requests(
 ///
 /// # Errors
 ///
-/// When any of the fourteen commands or the five queries already has a handler, or any of the seven
+/// When any of the fifteen commands or the five queries already has a handler, or any of the seven
 /// commands with a validator already has one, or the mediator has been shared and takes no more.
 pub fn give_the_accounts_their_operations(
     application: &mut Application,
@@ -750,6 +766,21 @@ pub fn give_the_accounts_their_operations(
         Arc::clone(&by_address) as _,
         Arc::clone(&passwords) as _,
     ))?;
+    // The way in by Google sends it, on a site given Google's credentials, and so does the test
+    // control, which makes an account with no password by it, as the TypeScript control does.
+    application
+        .mediator
+        .handle_command(SignInWithGoogleHandler::new(SigningInWithGoogleWith {
+            accounts: Arc::clone(&accounts),
+            by_address: Arc::clone(&by_address) as _,
+            by_google: Arc::new(AccountsByGoogleAccount::new(
+                Arc::clone(unit_of_work),
+                &config.account_email_address_hash_key,
+            )),
+            addresses: Arc::new(KeyedEmailAddressHasher::new(
+                &config.account_email_address_hash_key,
+            )),
+        }))?;
     application
         .mediator
         .handle_command(RegisterAccountHandler::new(RegisteringWith {
@@ -823,13 +854,74 @@ pub fn signing_in(application: &Application) -> SigningIn {
     }
 }
 
+// Google's sign-in as the way in by Google wants it, over the OpenID Connect client the
+// infrastructure offers, as `googleAsASignIn` is in `server.ts`. Its refusals are passed on as
+// they are, Google being unreachable among them, which is the one the way in tells a reader of.
+struct GoogleAsASignIn(GoogleOpenIdConnect);
+
+#[async_trait]
+impl GoogleSignIn for GoogleAsASignIn {
+    fn where_to_send(&self, asking: Asking<'_>) -> Result<String, Failure> {
+        self.0.where_to_send(GoogleAsking {
+            redirect_uri: asking.redirect_uri,
+            state: asking.state,
+            nonce: asking.nonce,
+            code_challenge: asking.code_challenge,
+        })
+    }
+
+    async fn who_came_back(&self, returned: Returned<'_>) -> Result<GoogleIdentity, Failure> {
+        let claims = self
+            .0
+            .who_came_back(GoogleReturned {
+                code: returned.code,
+                code_verifier: returned.code_verifier,
+                redirect_uri: returned.redirect_uri,
+                nonce: returned.nonce,
+            })
+            .await?;
+        Ok(GoogleIdentity {
+            subject: claims.subject,
+            email_address: claims.email_address,
+            email_address_verified: claims.email_address_verified,
+            name: claims.name,
+        })
+    }
+}
+
+/// The way in by Google, as `server.ts` puts it together, where the site has been given Google's
+/// credentials, and nothing where it has not: without them there is nothing to send a reader to
+/// Google with. Google is asked where the settings say it answers, which is its own unless the
+/// site has the test control and the specs stand another in its place. A reader signed in by it is
+/// given a session where the sign in page gives one (`signing_in`), and the cookie they are sent
+/// to Google with is signed with the site's secret for its cookies.
+///
+/// # Errors
+///
+/// The client for Google's sign-in failing to be made.
+pub fn google_routes(
+    application: &Application,
+    signing_in: &SigningIn,
+) -> Result<Option<Arc<GoogleRoutes>>, Failure> {
+    let config = &application.config;
+    let Some(credentials) = config.google.clone() else {
+        return Ok(None);
+    };
+    let google = GoogleOpenIdConnect::new(credentials, config.google_endpoints.clone())?;
+    Ok(Some(Arc::new(GoogleRoutes {
+        google: Arc::new(GoogleAsASignIn(google)),
+        sessions: Arc::clone(&signing_in.sessions),
+        transactions: Arc::clone(&signing_in.transactions),
+        cookie_secret: config.session_cookie_secret.clone(),
+    })))
+}
+
 /// Gives the test control of a site given a token what it makes accounts with, as `server.ts` puts
 /// an account's operations together, over the application's event store, with the email queue,
 /// which seals with the accounts' keys and would write with `writer` and send with `sender`.
 /// Registering, confirming, asking for a way back in, asking to forget and forgetting are the
 /// pages', and are on every site ([`give_the_accounts_their_operations`]), so they are given
-/// first. Signing in with Google is given here, since it is the one way an account with no
-/// password is made.
+/// first, and so is signing in with Google, the one way an account with no password is made.
 /// The control makes an account, asks one to forget itself, forgets one, and asks for a way back
 /// in to one, by sending those, registering and confirming, as the site's own pages send them,
 /// and finds the link the registering queued, what else is queued, whether an address has an
@@ -879,22 +971,6 @@ pub fn give_the_control_accounts(
     let written = Arc::new(PostgresEmailsWritten::new(Arc::clone(unit_of_work)));
     let (passwords, old_site) = passwords_of(config);
 
-    // The one way the site makes an account with no password, which the control makes one by as
-    // the TypeScript control does. Here until the way in by Google comes with its page.
-    application
-        .mediator
-        .handle_command(SignInWithGoogleHandler::new(SigningInWithGoogleWith {
-            accounts: Arc::clone(&accounts),
-            by_address: Arc::clone(&by_address) as _,
-            by_google: Arc::new(AccountsByGoogleAccount::new(
-                Arc::clone(unit_of_work),
-                &config.account_email_address_hash_key,
-            )),
-            addresses: Arc::new(KeyedEmailAddressHasher::new(
-                &config.account_email_address_hash_key,
-            )),
-        }))?;
-
     control.find_accounts_with(Arc::new(KeptAccounts {
         unit_of_work: Arc::clone(unit_of_work),
         accounts,
@@ -905,6 +981,7 @@ pub fn give_the_control_accounts(
         old_site,
         written,
         sessions: Arc::new(PostgresSessions::new(Arc::clone(unit_of_work))),
+        log: PostgresLogTable::new(application.pool.clone()),
     }));
     Ok(())
 }
@@ -1207,6 +1284,7 @@ struct KeptAccounts {
     old_site: Option<OldSite>,
     written: Arc<PostgresEmailsWritten>,
     sessions: Arc<PostgresSessions>,
+    log: PostgresLogTable,
 }
 
 /// The links the site emails, signed and read with the token signing key the settings give, as
@@ -1504,6 +1582,25 @@ impl AccountsToControl for KeptAccounts {
                 fill: email.fill,
             })
             .collect())
+    }
+
+    // Kept as the server's log keeps a line it wrote, as `server.ts` keeps one for the TypeScript
+    // control: the line is what the logger would have written, its severity in the log's number,
+    // what it said, and the reference a reader was given where there is one.
+    async fn add_log_entry(&self, entry: &LogEntryToAdd) -> Result<(), Failure> {
+        let level = level_of(entry.severity);
+        let mut line = serde_json::json!({ "level": level, "msg": entry.message });
+        if let Some(reference) = &entry.reference {
+            line["correlationId"] = serde_json::Value::from(reference.as_str());
+        }
+        self.log
+            .keep(&[LogRow {
+                written_at: entry.written_at,
+                level,
+                message: entry.message.clone(),
+                details: line.to_string(),
+            }])
+            .await
     }
 }
 

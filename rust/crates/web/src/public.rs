@@ -29,6 +29,7 @@ pub mod change_password;
 pub mod confirm_email_address;
 pub mod forget_account;
 pub mod forgot_password;
+pub mod google_offer;
 pub mod help;
 pub mod help_search_panel;
 pub mod java_script_required;
@@ -62,6 +63,10 @@ pub struct PublicPages {
     pub links: Arc<dyn Links>,
     /// What signing in keeps besides the account, and counts by.
     pub signing_in: sign_in::SigningIn,
+    /// Whether the register page and the sign in page offer the way in by Google, which they do
+    /// only where the site has been given Google's credentials: without them there is nothing to
+    /// send a reader to Google with, and a button that could only fail is worse than none.
+    pub google_offered: bool,
 }
 
 /// The router given, with every page of the public site the Rust site has so far on it, each
@@ -171,6 +176,17 @@ pub(crate) fn given_once(address: &Uri, name: &str) -> Option<String> {
     });
     let first = given.next()?;
     given.next().is_none().then_some(first)
+}
+
+/// Whether the query's field `name` is given at all, once or more than once, as Fastify reads a
+/// field that is there whatever it holds.
+pub(crate) fn given_at_all(address: &Uri, name: &str) -> bool {
+    address.query().is_some_and(|query| {
+        query.split('&').any(|pair| {
+            let field = pair.split_once('=').map_or(pair, |(field, _)| field);
+            decoded(field) == name
+        })
+    })
 }
 
 // A part of a query as Fastify's reader of queries decodes it: a plus is a space, and the

@@ -552,3 +552,56 @@ Feature: The settings the site is started with
       And the old site's salt for its passwords is "  the old site's site-wide salt  "
       When the settings are loaded
       Then the old site's salt for its passwords is "the old site's site-wide salt"
+
+  Rule: Google's credentials are read where both are set, and there are none where either is not
+
+    The site's name to Google and its secret are used together or not at all:
+    a name with no secret cannot exchange the code a reader comes back with,
+    and a secret with no name has nobody to be. A site without them offers no
+    way in by Google (the TypeScript site's `google.feature`), so having
+    neither is a site that works, and is what development has.
+
+    Scenario: A site told both has Google's credentials
+      Given the administrator's email address is "administrator@example.com"
+      And the site's name to Google is "the-sites-client"
+      And the site's secret with Google is "the site's client secret"
+      When the settings are loaded
+      Then the site's name to Google is read as "the-sites-client"
+
+    Scenario: The secret is read with the name
+      Given the administrator's email address is "administrator@example.com"
+      And the site's name to Google is "the-sites-client"
+      And the site's secret with Google is "the site's client secret"
+      When the settings are loaded
+      Then the site's secret with Google is read as "the site's client secret"
+
+    Scenario: A site told nothing of Google has no credentials
+      Given the administrator's email address is "administrator@example.com"
+      When the settings are loaded
+      Then the site has no credentials for Google
+
+    Scenario: A site told only its name to Google has no credentials
+      Given the administrator's email address is "administrator@example.com"
+      And the site's name to Google is "the-sites-client"
+      When the settings are loaded
+      Then the site has no credentials for Google
+
+    Scenario: A site told only its secret with Google has no credentials
+      Given the administrator's email address is "administrator@example.com"
+      And the site's secret with Google is "the site's client secret"
+      When the settings are loaded
+      Then the site has no credentials for Google
+
+    Scenario: A name of nothing but spaces is none
+      Given the administrator's email address is "administrator@example.com"
+      And the site's name to Google is "   "
+      And the site's secret with Google is "the site's client secret"
+      When the settings are loaded
+      Then the site has no credentials for Google
+
+    Scenario: A name told with spaces round it is read without them
+      Given the administrator's email address is "administrator@example.com"
+      And the site's name to Google is "  the-sites-client  "
+      And the site's secret with Google is "the site's client secret"
+      When the settings are loaded
+      Then the site's name to Google is read as "the-sites-client"

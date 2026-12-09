@@ -474,6 +474,46 @@ fn the_site_has_no_old_salt(world: &mut Starting) {
     );
 }
 
+// Google's credentials -------------------------------------------------------
+
+#[given(expr = "the site's name to Google is {string}")]
+fn the_sites_name_to_google_is(world: &mut Starting, name: String) {
+    world.set("GOOGLE_CLIENT_ID", name);
+}
+
+#[given(expr = "the site's secret with Google is {string}")]
+fn the_sites_secret_with_google_is(world: &mut Starting, secret: String) {
+    world.set("GOOGLE_CLIENT_SECRET", secret);
+}
+
+#[then(expr = "the site's name to Google is read as {string}")]
+fn the_sites_name_to_google_read_is(world: &mut Starting, name: String) {
+    let google = world.config().google.as_ref();
+    assert_eq!(
+        google.map(|credentials| credentials.client_id.as_str()),
+        Some(name.as_str())
+    );
+}
+
+// Compared rather than shown, since a secret is not written in a failure, for the reason the old
+// site's salt is not.
+#[then(expr = "the site's secret with Google is read as {string}")]
+fn the_sites_secret_with_google_read_is(world: &mut Starting, secret: String) {
+    let google = world.config().google.as_ref();
+    assert!(
+        google.is_some_and(|credentials| credentials.client_secret == secret),
+        "The site's secret with Google is not the one told."
+    );
+}
+
+#[then(expr = "the site has no credentials for Google")]
+fn the_site_has_no_credentials_for_google(world: &mut Starting) {
+    assert!(
+        world.config().google.is_none(),
+        "The site has credentials for Google."
+    );
+}
+
 #[tokio::main]
 async fn main() {
     // Run to the end and say what happened, and fail when a step has no definition, since a
