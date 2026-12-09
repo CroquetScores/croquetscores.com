@@ -32,3 +32,4 @@ specs/web/languages/spanish/spanish.feature
 specs/web/languages/swedish/swedish.feature
 specs/web/languages/welsh/welsh.feature
 specs/web/public/privacy/privacy.feature
+specs/web/public/terms-of-use/termsOfUse.feature
