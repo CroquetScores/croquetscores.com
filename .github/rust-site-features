@@ -76,3 +76,4 @@ specs/web/api/site/tournament-players/tournamentPlayers.feature
 specs/web/api/v1/sports/sports.feature
 specs/web/api/v1/formats/formats.feature
 specs/web/public/home/home.feature
+specs/web/public/tournaments-in-days/tournamentsInDays.feature
