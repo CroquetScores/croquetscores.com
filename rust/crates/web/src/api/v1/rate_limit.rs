@@ -23,10 +23,11 @@
 //! kept the same as the site's other limits since forgetting by the moment a count began is what
 //! finds the counts that are over without looking at all of them.
 //!
-//! The TypeScript site lets a reader signed in to the website through uncounted where they change
-//! something, or ask for a list a form of the website chooses from, with no key: the website's own
-//! pages at work. Neither kind of route is in Rust yet, so neither is let through here; that comes
-//! with the first of them.
+//! A reader signed in to the website who sends no key is let through uncounted where they change
+//! something, as the TypeScript site lets them: the website's own pages at work, which `/api/site`
+//! was never counted for, so a route moved here does not start being counted. An address there is
+//! nothing at is counted whoever asks. The TypeScript site lets the lists a form of the website
+//! chooses from through the same way; none of them is in Rust yet, so that comes with the first.
 
 use std::sync::{Mutex, PoisonError};
 use std::time::{Duration, Instant};
@@ -42,6 +43,7 @@ use croquetscores_application::operations::accounts::identify_api_key::{
 use crate::api::v1::api_key::key_of;
 use crate::assets::Counts;
 use crate::errors::{Failed, WithStatus};
+use crate::reader::reader_of;
 use crate::trusted_proxy::{Believed, address_of};
 
 /// What a caller with no key may ask for in a minute.
@@ -77,6 +79,16 @@ pub struct Counted {
     pub headers: HeaderMap,
 }
 
+/// What a route asks of the site, which decides whether a reader signed in to the website is
+/// counted.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Asks {
+    /// To read, or what answers an address there is nothing at, which any caller is counted for.
+    Read,
+    /// To change something.
+    Change,
+}
+
 /// The counts of every caller, and what one with no key is allowed.
 pub struct Allowances {
     believed: Option<Believed>,
@@ -105,7 +117,9 @@ impl Allowances {
 }
 
 /// The request with `parts` counted against the allowances of whoever sent it, found first, so that
-/// the counts and the route agree about who it is and the key is looked up once.
+/// the counts and the route agree about who it is and the key is looked up once. One that
+/// [`Asks::Change`], from a reader signed in who sends no key, is let through uncounted, with no
+/// headers to say an allowance.
 ///
 /// # Errors
 ///
@@ -115,9 +129,19 @@ pub async fn counted(
     mediator: &Mediator,
     allowances: &Allowances,
     parts: &Parts,
+    asks: Asks,
 ) -> Result<Counted, Response> {
     let sent = key_of(&parts.headers);
     let carried_key = sent.is_some();
+    if asks == Asks::Change && !carried_key && reader_of(&parts.extensions).is_some() {
+        return Ok(Counted {
+            caller: Caller {
+                key: None,
+                carried_key,
+            },
+            headers: HeaderMap::new(),
+        });
+    }
     let key = match sent {
         None => None,
         Some(key) => mediator
