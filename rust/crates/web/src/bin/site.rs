@@ -70,9 +70,9 @@ use croquetscores_web::languages::welsh::WELSH;
 use croquetscores_web::public::{PublicPages, register_public_pages};
 use croquetscores_web::reader::NobodySignedIn;
 use croquetscores_web::server::{
-    Serving, build_application, give_the_api_its_operations, give_the_control_accounts,
-    give_the_control_tournaments, give_the_sitemap_its_operations, report_failures,
-    repository_root, router, tell_of_outages,
+    Serving, build_application, give_the_accounts_their_operations, give_the_api_its_operations,
+    give_the_control_accounts, give_the_control_tournaments, give_the_sitemap_its_operations,
+    report_failures, repository_root, router, tell_of_outages,
 };
 use croquetscores_web::sitemap::register_sitemap;
 use croquetscores_web::test_locale::TEST_LOCALE;
@@ -156,19 +156,21 @@ async fn main() -> ExitCode {
             .clone()
             .unwrap_or_else(|| root.join("temp").join("emails")),
     ));
-    // The test control of a site given a token makes accounts and tournaments by the commands the
-    // site's own pages send, which the sitemap's scenarios set a site up with. A site given no
-    // token is given nothing by either.
-    if let Err(refused) =
+    // Registering, which the register page sends, on every site. The test control of a site given
+    // a token makes accounts and tournaments by the commands the site's own pages send, which the
+    // sitemap's scenarios set a site up with, registering among them. A site given no token is
+    // given nothing by either.
+    if let Err(refused) = give_the_accounts_their_operations(
+        &mut application,
+        Arc::clone(&writer),
+        Arc::clone(&sender),
+    )
+    .and_then(|()| {
         give_the_control_accounts(&mut application, Arc::clone(&writer), Arc::clone(&sender))
-            .and_then(|()| {
-                give_the_control_tournaments(
-                    &mut application,
-                    Arc::clone(&writer),
-                    Arc::clone(&sender),
-                )
-            })
-    {
+    })
+    .and_then(|()| {
+        give_the_control_tournaments(&mut application, Arc::clone(&writer), Arc::clone(&sender))
+    }) {
         eprintln!("The site could not be put together: {refused}");
         return ExitCode::FAILURE;
     }
@@ -201,6 +203,7 @@ async fn main() -> ExitCode {
                 .clone()
                 .unwrap_or_else(|| root.join("dist").join("help")),
         ),
+        reader_check: Arc::clone(&application.reader_check),
     });
     // The site's files are routes like any other, so that the layers the composition root lays
     // over the routes, the security headers among them, are laid over the files too.
