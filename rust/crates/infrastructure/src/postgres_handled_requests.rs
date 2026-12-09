@@ -27,17 +27,43 @@ const REMEMBERED_FOR: i64 = 24 * 60 * 60 * 1000;
 /// without anything being wrong.
 const ALLOWED_AHEAD: i64 = 60 * 1000;
 
+/// How far, in milliseconds, the clock stamping requests has been set from the machine's on
+/// purpose, read as each request claims, since it can be set again while the site runs.
+pub type SetAhead = Arc<dyn Fn() -> i64 + Send + Sync>;
+
 /// The handled requests, in the table the first migration made.
-#[derive(Debug)]
 pub struct PostgresHandledRequests {
     unit_of_work: Arc<UnitOfWork>,
+    set_ahead: SetAhead,
+}
+
+impl std::fmt::Debug for PostgresHandledRequests {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("PostgresHandledRequests")
+            .field("set_ahead", &(self.set_ahead)())
+            .finish_non_exhaustive()
+    }
 }
 
 impl PostgresHandledRequests {
     /// The handled requests, on the connection of the request `unit_of_work` is serving.
     #[must_use]
     pub fn new(unit_of_work: Arc<UnitOfWork>) -> Self {
-        Self { unit_of_work }
+        Self::with_clock_set_ahead(unit_of_work, Arc::new(|| 0))
+    }
+
+    /// The handled requests, on the connection of the request `unit_of_work` is serving, for a site
+    /// whose clock has been set `set_ahead` of the machine's on purpose, as a scenario sets it when
+    /// it says time has passed. Now is the database's now moved on by as much, since the database's
+    /// clock cannot be set, and a request stamped by the clock that was is not from a clock gone
+    /// wrong.
+    #[must_use]
+    pub fn with_clock_set_ahead(unit_of_work: Arc<UnitOfWork>, set_ahead: SetAhead) -> Self {
+        Self {
+            unit_of_work,
+            set_ahead,
+        }
     }
 }
 
@@ -62,7 +88,7 @@ impl HandledRequests for PostgresHandledRequests {
         let now: i64 = sqlx::query_scalar("select (extract(epoch from now()) * 1000)::bigint")
             .fetch_one(connection.get())
             .await?;
-        if at > now + ALLOWED_AHEAD {
+        if at > now + (self.set_ahead)() + ALLOWED_AHEAD {
             return Err(Box::new(Refused::new(
                 "HandledRequests.AskedInTheFuture",
                 "A request was asked for later than now, so it cannot claim.",

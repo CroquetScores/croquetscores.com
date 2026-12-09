@@ -151,6 +151,18 @@ impl SettableClock {
         })
     }
 
+    /// How far, in milliseconds, this has been set from the clock beneath it, as it is when asked.
+    #[must_use]
+    pub fn set_ahead(&self) -> Arc<dyn Fn() -> i64 + Send + Sync> {
+        let distance = Arc::clone(&self.distance);
+        Arc::new(move || {
+            let distance = *distance
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner);
+            i64::try_from(distance.as_millis()).unwrap_or(i64::MAX)
+        })
+    }
+
     /// Sets the time to `moment`, from which it goes on.
     pub fn set(&self, moment: Timestamp) {
         let distance = moment.duration_since(self.beneath().timestamp());
@@ -280,6 +292,13 @@ impl TestControl {
     #[must_use]
     pub fn clock(&self) -> Clock {
         self.clock.clock()
+    }
+
+    /// How far, in milliseconds, the control has set the clock from the machine's, as it is when
+    /// asked.
+    #[must_use]
+    pub fn set_ahead(&self) -> Arc<dyn Fn() -> i64 + Send + Sync> {
+        self.clock.set_ahead()
     }
 
     // What the control answers, beneath its prefix. Asked only by a call that carried the token.

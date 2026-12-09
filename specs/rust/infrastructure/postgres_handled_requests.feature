@@ -100,6 +100,12 @@ Feature: Keeping handled requests in Postgres
     stamped where it arrives, so one from later than now is a mistake, and its
     claim is refused rather than made.
 
+    Now is the database's, since it is where the claims are kept. A site whose
+    clock was set ahead on purpose, as a scenario of the website sets it when
+    it says time has passed, stamps its requests by that clock, and the
+    database's clock cannot be set with it, so now is moved on by as much as
+    the site's clock was. A request from later than that is still a mistake.
+
     Scenario: A request asked for later than now is refused
       When the request "a-request" is claimed as asked for at "2100-01-01T00:00:00Z"
       Then claiming it is refused with "HandledRequests.AskedInTheFuture"
@@ -108,3 +114,13 @@ Feature: Keeping handled requests in Postgres
       Given the request "a-recent-request" was claimed at "2026-09-19T09:00:00Z"
       When the request "a-request" is claimed as asked for at "2100-01-01T00:00:00Z"
       Then "a-recent-request" is still remembered
+
+    Scenario: A request stamped by a clock set ahead on purpose claims
+      Given the site's clock has been set to "2100-01-01T00:00:00Z"
+      When the request "a-request" is claimed as asked for at "2100-01-01T00:00:00Z"
+      Then it is claimed
+
+    Scenario: A request later than a clock set ahead on purpose is refused
+      Given the site's clock has been set to "2100-01-01T00:00:00Z"
+      When the request "a-request" is claimed as asked for at "2200-01-01T00:00:00Z"
+      Then claiming it is refused with "HandledRequests.AskedInTheFuture"
