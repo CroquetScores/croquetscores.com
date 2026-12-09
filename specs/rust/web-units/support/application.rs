@@ -457,6 +457,9 @@ impl Built<SiteEvents> {
             reader_check: Arc::clone(&self.application.reader_check),
             links: signed_links(config),
             signing_in,
+            // No scenario served this way signs in with Google, and the way to Google is not
+            // mounted here, so the pages offer it as a site without Google's credentials does.
+            google_offered: false,
         });
         self.mount(register_public_pages(Router::new(), &pages));
     }
