@@ -144,10 +144,21 @@ use croquetscores_application::operations::commentaries::delete_comment::DeleteC
 use croquetscores_application::operations::commentaries::edit_comment::{
     EditCommentHandler, EditCommentValidator,
 };
+use croquetscores_application::operations::competitions::add_game::{
+    AddGameHandler, AddGameValidator,
+};
+use croquetscores_application::operations::competitions::archive_game::ArchiveGameHandler;
+use croquetscores_application::operations::competitions::enter_player::EnterPlayerHandler;
 use croquetscores_application::operations::help::make_help_search_index::make_help_search_index;
 use croquetscores_application::operations::help::search_help::SearchHelpHandler;
+use croquetscores_application::operations::tournaments::add_block::{
+    AddBlockHandler, AddBlockValidator,
+};
 use croquetscores_application::operations::tournaments::add_manager::{
     AddManagerHandler, AddManagerValidator,
+};
+use croquetscores_application::operations::tournaments::add_player::{
+    AddPlayerHandler, AddPlayerValidator,
 };
 use croquetscores_application::operations::tournaments::add_scorer::{
     AddScorerHandler, AddScorerValidator,
@@ -161,6 +172,7 @@ use croquetscores_application::operations::tournaments::add_team_player::{
 use croquetscores_application::operations::tournaments::addresses_of_website::AddressesOfWebsiteHandler;
 use croquetscores_application::operations::tournaments::archive_team::ArchiveTeamHandler;
 use croquetscores_application::operations::tournaments::archive_team_player::ArchiveTeamPlayerHandler;
+use croquetscores_application::operations::tournaments::archive_tournament::ArchiveTournamentHandler;
 use croquetscores_application::operations::tournaments::create_tournament::{
     CreateTournamentHandler, CreateTournamentValidator,
 };
@@ -172,6 +184,7 @@ use croquetscores_application::operations::tournaments::move_team_player::{
     MoveTeamPlayerHandler, MoveTeamPlayerValidator,
 };
 use croquetscores_application::operations::tournaments::players_of_team::PlayersOfTeamHandler;
+use croquetscores_application::operations::tournaments::recent_results::RecentResultsHandler;
 use croquetscores_application::operations::tournaments::remove_manager::RemoveManagerHandler;
 use croquetscores_application::operations::tournaments::remove_scorer::RemoveScorerHandler;
 use croquetscores_application::operations::tournaments::restore_team::RestoreTeamHandler;
@@ -186,6 +199,7 @@ use croquetscores_application::operations::tournaments::tournament_years::Tourna
 use croquetscores_application::operations::tournaments::tournaments_for_apps::TournamentsForAppsHandler;
 use croquetscores_application::operations::tournaments::tournaments_in_year::TournamentsInYearHandler;
 use croquetscores_application::operations::tournaments::tournaments_named::TournamentsNamedHandler;
+use croquetscores_application::operations::tournaments::upcoming_tournaments::UpcomingTournamentsHandler;
 use croquetscores_application::operations::tournaments::update_tournament::{
     UpdateTournamentHandler, UpdateTournamentValidator,
 };
@@ -1019,24 +1033,26 @@ pub fn give_the_control_accounts(
     Ok(())
 }
 
-/// Gives the test control of a site given a token what it makes tournaments, their commentaries and
-/// comments, and their teams, with, as `server.ts` puts their operations together: creating and
-/// updating a tournament, starting a commentary, adding, editing and deleting a comment, and adding
-/// a team and a team's player, registered with the application's mediator over its event store,
-/// with their validators. A tournament is created at the first address nobody has had, and moved to
-/// the first such address when an update changes its year or its sport, as the read model of
-/// addresses says, and the administrator is told of one that is notable or looks like a test, in
-/// the email queue, which seals with the accounts' keys and would write with `writer` and send with
-/// `sender`, as for the accounts ([`give_the_control_accounts`]). A commentary is started under a
-/// title none of the tournament's others has, as the read model of commentaries says. The control
-/// sends those as the site's own pages and dialogs send them, as the account a scenario names,
-/// which it finds by what it was given to find accounts with, so it has the routes for them only
-/// where it was given that too. Nothing is done to a site given no token, whose mediator gets no
-/// handler that nothing would send.
+/// Gives the test control of a site given a token what it makes tournaments, their players, blocks
+/// and games, their commentaries and comments, and their teams and their teams' players, with, as
+/// `server.ts` puts their operations together: creating, updating and archiving a tournament,
+/// adding a player and a block to one, entering a player in a competition, adding a game to it and
+/// archiving one, starting a commentary, adding, editing and deleting a comment, and adding a team
+/// and a team's player, registered with the application's mediator over its event store, with their
+/// validators. A tournament is created at the first address nobody has had, and moved to the first
+/// such address when an update changes its year or its sport, as the read model of addresses says,
+/// and the administrator is told of one that is notable or looks like a test, in the email queue,
+/// which seals with the accounts' keys and would write with `writer` and send with `sender`, as for
+/// the accounts ([`give_the_control_accounts`]). A commentary is started under a title none of the
+/// tournament's others has, as the read model of commentaries says. The control sends those as the
+/// site's own pages and dialogs send them, as the account a scenario names, which it finds by what
+/// it was given to find accounts with, so it has the routes for them only where it was given that
+/// too. Nothing is done to a site given no token, whose mediator gets no handler that nothing would
+/// send.
 ///
 /// # Errors
 ///
-/// When any of the eight commands already has a handler, or any of the seven with a validator
+/// When any of the fourteen commands already has a handler, or any of the ten with a validator
 /// already has one, or the mediator has been shared and takes no more.
 pub fn give_the_control_tournaments(
     application: &mut Application,
@@ -1083,6 +1099,47 @@ pub fn give_the_control_tournaments(
     application
         .validation
         .register_command(UpdateTournamentValidator)?;
+    // No validator for archiving a tournament, entering a player or archiving a game, since the
+    // commands have none: what each carries is read where it is handled.
+    application
+        .mediator
+        .handle_command(ArchiveTournamentHandler::new(
+            Arc::clone(&tournaments),
+            Arc::clone(&accounts),
+        ))?;
+    application.mediator.handle_command(AddPlayerHandler::new(
+        Arc::clone(&tournaments),
+        Arc::clone(&accounts),
+    ))?;
+    application
+        .validation
+        .register_command(AddPlayerValidator)?;
+    application.mediator.handle_command(AddBlockHandler::new(
+        Arc::clone(&tournaments),
+        Arc::clone(&accounts),
+    ))?;
+    application.validation.register_command(AddBlockValidator)?;
+    let competitions = competitions_of(&application.event_store);
+    application
+        .mediator
+        .handle_command(EnterPlayerHandler::new(
+            Arc::clone(&tournaments),
+            Arc::clone(&accounts),
+            Arc::clone(&competitions),
+        ))?;
+    application.mediator.handle_command(AddGameHandler::new(
+        Arc::clone(&tournaments),
+        Arc::clone(&accounts),
+        Arc::clone(&competitions),
+    ))?;
+    application.validation.register_command(AddGameValidator)?;
+    application
+        .mediator
+        .handle_command(ArchiveGameHandler::new(
+            Arc::clone(&tournaments),
+            Arc::clone(&accounts),
+            competitions,
+        ))?;
     application
         .mediator
         .handle_command(StartCommentaryHandler::new(
@@ -1149,6 +1206,28 @@ pub fn give_the_sitemap_its_operations(application: &mut Application) -> Result<
         .handle_query(AddressesOfWebsiteHandler::new(Arc::new(
             TournamentsByWebsite::new(Arc::clone(&application.unit_of_work)),
         )))
+}
+
+/// Gives the home page (public/home.rs) what it asks, as `server.ts` puts it together: the recent
+/// results and the upcoming tournaments, registered with the application's mediator over the read
+/// model of the tournaments of each website. On every site, since the home page is on every site.
+/// The years there are tournaments in, which the home page asks too, are registered once, with
+/// the API keys page's operations, since a query takes one handler and the API keys page asks
+/// them as well.
+///
+/// # Errors
+///
+/// When either query already has a handler, or the mediator has been shared and takes no more.
+pub fn give_the_home_page_its_operations(application: &mut Application) -> Result<(), Refused> {
+    let by_website = Arc::new(TournamentsByWebsite::new(Arc::clone(
+        &application.unit_of_work,
+    )));
+    application
+        .mediator
+        .handle_query(RecentResultsHandler::new(Arc::clone(&by_website) as _))?;
+    application
+        .mediator
+        .handle_query(UpcomingTournamentsHandler::new(by_website))
 }
 
 /// Gives the help its search, as `server.ts` puts it together: searching the help, registered
@@ -1341,7 +1420,7 @@ fn give_the_api_its_people(application: &mut Application) -> Result<(), Refused>
         .handle_query(ManagersOfTournamentHandler::new(tournaments, accounts))
 }
 
-// Made in one place, as the tournaments are.
+// Made in one place for the test control and the API alike, as the tournaments are.
 fn competitions_of(
     event_store: &Arc<ApplicationEventStore<SiteEvents>>,
 ) -> Arc<AggregateRepository<CompetitionState, Arc<ApplicationEventStore<SiteEvents>>>> {

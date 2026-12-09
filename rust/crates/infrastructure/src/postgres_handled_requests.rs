@@ -27,8 +27,10 @@ const REMEMBERED_FOR: i64 = 24 * 60 * 60 * 1000;
 /// without anything being wrong.
 const ALLOWED_AHEAD: i64 = 60 * 1000;
 
-/// How far, in milliseconds, the clock stamping requests has been set from the machine's on
-/// purpose, read as each request claims, since it can be set again while the site runs.
+/// How far, in milliseconds, the clock stamping requests has been set ahead of the machine's on
+/// purpose, read as each request claims, since it can be set again while the site runs. A clock set
+/// behind is no distance: a request stamped earlier than now is not from a clock gone wrong, so
+/// there is nothing to allow for.
 pub type SetAhead = Arc<dyn Fn() -> i64 + Send + Sync>;
 
 /// The handled requests, in the table the first migration made.
@@ -57,7 +59,7 @@ impl PostgresHandledRequests {
     /// whose clock has been set `set_ahead` of the machine's on purpose, as a scenario sets it when
     /// it says time has passed. Now is the database's now moved on by as much, since the database's
     /// clock cannot be set, and a request stamped by the clock that was is not from a clock gone
-    /// wrong.
+    /// wrong. A clock set behind moves nothing, as [`SetAhead`] says.
     #[must_use]
     pub fn with_clock_set_ahead(unit_of_work: Arc<UnitOfWork>, set_ahead: SetAhead) -> Self {
         Self {

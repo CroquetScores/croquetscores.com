@@ -33,6 +33,7 @@ pub mod forgot_password;
 pub mod google_offer;
 pub mod help;
 pub mod help_search_panel;
+pub mod home;
 pub mod java_script_required;
 pub mod language;
 pub mod new_confirmation_link;
@@ -44,6 +45,7 @@ pub mod set_password;
 pub mod sign_in;
 pub mod terms_of_use;
 pub mod theme;
+pub mod tournament_lists;
 pub mod welcome;
 
 /// What a page of the public site is drawn with besides the request: what every page in the shell
@@ -77,6 +79,7 @@ pub fn register_public_pages(
     router: Router<Arc<Mediator>>,
     pages: &Arc<PublicPages>,
 ) -> Router<Arc<Mediator>> {
+    let router = home::register_home_page(router, Arc::clone(pages));
     let router = sign_in::register_sign_in_page(router, Arc::clone(pages));
     let router = forgot_password::register_forgot_password_page(router, Arc::clone(pages));
     let router = set_new_password::register_set_new_password_page(router, Arc::clone(pages));
@@ -178,6 +181,21 @@ pub(crate) fn given_once(address: &Uri, name: &str) -> Option<String> {
     });
     let first = given.next()?;
     given.next().is_none().then_some(first)
+}
+
+/// Every field of the query of `address`, in the order it gives them, each decoded as Fastify's
+/// reader of queries decodes it, so that a field given more than once is there each time.
+pub(crate) fn fields_of(address: &Uri) -> Vec<(String, String)> {
+    address
+        .query()
+        .unwrap_or_default()
+        .split('&')
+        .filter(|pair| !pair.is_empty())
+        .map(|pair| {
+            let (field, value) = pair.split_once('=').unwrap_or((pair, ""));
+            (decoded(field), decoded(value))
+        })
+        .collect()
 }
 
 /// Whether the query's field `name` is given at all, once or more than once, as Fastify reads a

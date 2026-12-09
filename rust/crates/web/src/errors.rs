@@ -924,7 +924,7 @@ fn json_answer(parts: Parts, status: StatusCode, body: &Value) -> Response {
 // `text` as JavaScript's encodeURIComponent writes it, which is how the TypeScript site writes the
 // subject and body of the message it offers: every byte of what is not a letter, a digit or one of
 // the marks left as they are written as a percent and its two hexadecimal digits.
-fn encode_uri_component(text: &str) -> String {
+pub(crate) fn encode_uri_component(text: &str) -> String {
     const LEFT_AS_THEY_ARE: &[u8] = b"-_.!~*'()";
     let mut encoded = String::with_capacity(text.len());
     for byte in text.bytes() {
