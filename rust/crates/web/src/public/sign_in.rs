@@ -56,7 +56,7 @@ use crate::requested_at::RequestedAt;
 use crate::session::start_session;
 use crate::site::{site_name_of, website_of};
 use crate::theme::{safe_return_path, theme_of};
-use crate::trusted_proxy::{Believed, counted_from};
+use crate::trusted_proxy::{Believed, counted_from, forwarded_for};
 
 /// Where the page is.
 pub const SIGN_IN_PATH: &str = "/account/sign-in";
@@ -272,7 +272,7 @@ fn show(
 
 // The address the attempt is counted as coming from: the connection's, or, behind a proxy the site
 // believes, the one it says it forwarded for (trusted_proxy.rs).
-fn ip_address_of(asked: &Parts, believed: Option<&Believed>) -> Result<String, Failed> {
+fn attempted_from(asked: &Parts, believed: Option<&Believed>) -> Result<String, Failed> {
     // A request without the address of its connection is a server put together wrongly, and is
     // refused, so that it is noticed: counted as though from one address, every reader would
     // share one reader's allowance.
@@ -281,13 +281,11 @@ fn ip_address_of(asked: &Parts, believed: Option<&Believed>) -> Result<String, F
             "Signing in was asked for over a connection with no address.",
         )));
     };
-    let forwarded: Vec<&str> = asked
-        .headers
-        .get_all("x-forwarded-for")
-        .iter()
-        .filter_map(|written| written.to_str().ok())
-        .collect();
-    Ok(counted_from(connection.ip(), &forwarded, believed))
+    Ok(counted_from(
+        connection.ip(),
+        &forwarded_for(&asked.headers),
+        believed,
+    ))
 }
 
 async fn sign_in(
@@ -305,7 +303,7 @@ async fn sign_in(
     let signing_in = &pages.signing_in;
     let typed_address = typed.get("emailAddress").map_or("", String::as_str);
     let address = counted_as(typed_address);
-    let from = ip_address_of(&asked, signing_in.believed.as_ref())?;
+    let from = attempted_from(&asked, signing_in.believed.as_ref())?;
     let at = requested_at.moment();
 
     // Counted and written down before the password is checked: being held then costs no hash, the

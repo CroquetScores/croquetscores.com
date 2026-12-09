@@ -29,7 +29,7 @@ use crate::assets::ASSETS_PATH;
 use crate::errors::{Failed, WithStatus};
 use crate::reader::signed_in;
 use crate::requested_at::Clock;
-use crate::trusted_proxy::{Believed, counted_from};
+use crate::trusted_proxy::{Believed, counted_from, forwarded_for};
 
 /// What a refusal is named by, for a program to tell it from any other.
 pub const PAGES_PER_MINUTE: &str = "RateLimit.PagesPerMinute";
@@ -112,12 +112,7 @@ async fn limited(State(limit): State<Arc<Limit>>, request: Request, next: Next) 
         ))
         .into_response();
     };
-    let forwarded: Vec<&str> = request
-        .headers()
-        .get_all("x-forwarded-for")
-        .iter()
-        .filter_map(|written| written.to_str().ok())
-        .collect();
+    let forwarded = forwarded_for(request.headers());
     let address = counted_from(connection.ip(), &forwarded, limit.believed.as_ref());
 
     let wait = {
