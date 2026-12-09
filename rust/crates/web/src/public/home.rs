@@ -73,17 +73,19 @@ async fn home_page(
 ) -> Result<Response, Failed> {
     let (address, headers, extensions) = (&request.uri, &request.headers, &request.extensions);
     let fields = fields_of(address);
-    if let Some(sent) = send_to_days_chosen(&fields) {
+    if let Some(sent) = send_to_days_chosen(&fields, None) {
         return Ok(sent);
     }
     let website = website_of(extensions);
-    if let Some(sent) = settled_when_pressed(&fields, address, headers, website, "home", &TABLES) {
+    if let Some(sent) =
+        settled_when_pressed(&fields, address, headers, website, "home", &TABLES, true)
+    {
         return Ok(sent);
     }
     let speaking = speaking_of(extensions);
     let nothing = HashMap::new();
     let say = |key: &str| speaking.say(key, &nothing);
-    let asked = asked_of(&fields, headers, website, HOME_PATH, "home", &TABLES);
+    let asked = asked_of(&fields, headers, website, HOME_PATH, "home", &TABLES, true);
     let path = address
         .path_and_query()
         .map_or(HOME_PATH, |written| written.as_str());

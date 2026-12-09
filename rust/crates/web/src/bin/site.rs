@@ -24,8 +24,9 @@
 //! dataDeletionPolicy.feature ask for, the test locale, offered only beside the test control, the
 //! sitemap, which sitemap.feature asks for, the home page, with its recent results, its upcoming
 //! tournaments and the years there are tournaments in, which home.feature asks for, a year's page
-//! and the tournaments of each of its months, which year.feature asks for, and the test control,
-//! which the specs set the site up through before every scenario, with the accounts and the
+//! and the tournaments of each of its months, which year.feature and yearMonths.feature ask for, a
+//! sport's page in a year, which yearSport.feature asks for, and the test control, which the
+//! specs set the site up through before every scenario, with the accounts and the
 //! tournaments it makes for them, their players, blocks and games among them, which the sitemap's
 //! and the home page's scenarios are set up with. The rest of what `server.ts` serves comes with
 //! the feature that asks it, as the issue that converts them in order says (#1178), and is not
@@ -81,7 +82,7 @@ use croquetscores_web::languages::welsh::WELSH;
 use croquetscores_web::public::{PublicPages, register_public_pages};
 use croquetscores_web::server::{
     Serving, build_application, give_the_accounts_their_operations, give_the_admin_its_lists,
-    give_the_admin_its_tournaments, give_the_api_its_operations,
+    give_the_admin_its_players, give_the_admin_its_tournaments, give_the_api_its_operations,
     give_the_api_keys_their_operations, give_the_control_accounts, give_the_control_tournaments,
     give_the_help_its_search, give_the_home_page_its_operations, give_the_sitemap_its_operations,
     google_routes, make_the_help_searchable, report_failures, repository_root, router,
@@ -123,6 +124,7 @@ async fn main() -> ExitCode {
         .and_then(|()| give_the_help_its_search(&mut application))
         .and_then(|()| give_the_api_keys_their_operations(&mut application))
         .and_then(|()| give_the_admin_its_lists(&mut application))
+        .and_then(|()| give_the_admin_its_players(&mut application))
     {
         eprintln!("The site could not be put together: {refused}");
         return ExitCode::FAILURE;
