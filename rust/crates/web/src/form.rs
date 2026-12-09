@@ -24,6 +24,7 @@ use axum::response::{IntoResponse, Response};
 use croquetscores_application::broken_rule::BrokenRule;
 use croquetscores_application::failure::Failure;
 use croquetscores_application::validation_behaviour::broken_by;
+use serde_json::Value;
 
 use crate::dialog::{Dialog, Kind, Problems};
 use crate::language::Speaking;
@@ -61,6 +62,23 @@ pub fn typed_from(headers: &HeaderMap, body: &[u8]) -> Typed {
     sent.into_iter()
         .filter_map(|(name, mut values)| (values.len() == 1).then(|| (name, values.remove(0))))
         .collect()
+}
+
+/// What was typed, from what a page's form was sent with as the site's reader of bodies read it
+/// (request_body.rs): each field sent once as text, as `typedFrom` keeps it for the TypeScript
+/// site. A field sent twice is read there as the list of what it was sent, and a body that is not
+/// a form's may hold anything, and neither was typed into the form, so they count as nothing typed
+/// rather than as something for the form to fail on when writing it back.
+#[must_use]
+pub fn typed_in(said: &Value) -> Typed {
+    said.as_object()
+        .map(|fields| {
+            fields
+                .iter()
+                .filter_map(|(name, value)| Some((name.clone(), value.as_str()?.to_owned())))
+                .collect()
+        })
+        .unwrap_or_default()
 }
 
 fn said_once(list: &mut Vec<String>, text: String) {

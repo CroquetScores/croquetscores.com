@@ -14,17 +14,18 @@
 //! world rankings. Each is added here by its own item, as a part applied to the router in turn,
 //! the way the security headers are. The test control is laid over the router that way too,
 //! on a site given a token and on no other, and has so far only the parts its feature's rules have
-//! brought. One of those is the making of an account, so registering and confirming are registered
-//! here, with the email queue they write to, on a site with the control and no other, since the
-//! control is so far all that sends them ([`give_the_control_accounts`]). Another is the making of
-//! a tournament, with its commentaries and their comments, so creating and updating a tournament,
-//! starting a commentary and adding, editing and deleting a comment are registered here in the same
-//! way, for the same reason ([`give_the_control_tournaments`]).
+//! brought. One of those is the making of an account, so confirming is registered here, with the
+//! email queue it writes to, on a site with the control and no other, since the control is so far
+//! all that sends it ([`give_the_control_accounts`]). Registering is registered on every site,
+//! since the register page sends it ([`give_the_accounts_their_operations`]). Another is the
+//! making of a tournament, with its commentaries and their comments, so creating and updating a
+//! tournament, starting a commentary and adding, editing and deleting a comment are registered
+//! here in the same way, for the same reason ([`give_the_control_tournaments`]).
 //!
 //! What judges whoever is registering, and says whether a password has been breached, is chosen
 //! here too, as `server.ts` chooses them: the services themselves on a site given no token, and the
 //! test control's stand-in on a site given one (test_control_reader_check.rs), so that a site with
-//! the control never asks Google or Have I Been Pwned. No page asks the first yet.
+//! the control never asks Google or Have I Been Pwned. The register page asks the first.
 //!
 //! The errors are applied (errors.rs), and with them what an error page is drawn from: the website
 //! a request is for, the language it is spoken to in, its theme and its reader. Who the reader is
@@ -90,6 +91,7 @@ use croquetscores_application::operations::accounts::forget_account::ForgetAccou
 use croquetscores_application::operations::accounts::register_account::{
     RegisterAccountHandler, RegisterAccountValidator, RegisteringWith,
 };
+use croquetscores_application::operations::accounts::report_unreachable_service::ReportUnreachableServiceHandler;
 use croquetscores_application::operations::accounts::reset_password::{
     ResetPasswordHandler, ResetPasswordValidator, ResettingWith,
 };
@@ -257,7 +259,7 @@ pub struct Application<R: EventRegistry = SiteEvents> {
     /// What judges whether whoever is registering is a person: on a site given a token, the test
     /// control's stand-in, which never asks Google; on any other, reCAPTCHA where the settings give
     /// both its keys, and where they do not, a check that takes every reader for a person, as
-    /// `server.ts` chooses. No page asks it yet; the page for registering will.
+    /// `server.ts` chooses. The register page asks it.
     pub reader_check: Arc<dyn ReaderCheck>,
     /// What says whether a password has been breached: on a site given a token, the test control's
     /// stand-in, which never asks Have I Been Pwned, and on any other, Have I Been Pwned, as
@@ -496,18 +498,85 @@ impl ReaderCheck for EveryReaderAPerson {
     }
 }
 
+/// Gives the pages of accounts what they send, as `server.ts` puts an account's operations
+/// together: registering, with its validator, and telling the administrator that a service a page
+/// needed could not be reached, registered with the application's mediator over its event store,
+/// the links signed with the site's token signing key, and the email queue, which seals with the
+/// accounts' keys and would write with `writer` and send with `sender`. On every site, since the
+/// pages are on every site; the test control of a site given a token registers an account by
+/// sending the same command ([`give_the_control_accounts`]). The rest of an account's operations
+/// come here from the control's as the pages that send them arrive (#1178).
+///
+/// What a registration queues is not sent yet, since nothing sends the queue
+/// (email_queue_sending.rs), and the page its link opens is not served yet: both come with
+/// confirmEmailAddress.feature and the features after it. Until then a site given no token takes a
+/// registration and sends nobody the link to confirm it, so it is not fit to be deployed, which
+/// nothing deploys it to (#1178).
+///
+/// # Errors
+///
+/// When either command already has a handler, or registering a validator, or the mediator has been
+/// shared and takes no more.
+pub fn give_the_accounts_their_operations(
+    application: &mut Application,
+    writer: Arc<dyn EmailWriter>,
+    sender: Arc<dyn EmailSender>,
+) -> Result<(), Refused> {
+    let unit_of_work = &application.unit_of_work;
+    let config = &application.config;
+    let queue = Arc::new(PostgresEmailQueue::new(
+        Arc::clone(unit_of_work),
+        Arc::clone(&application.account_keys),
+        writer,
+        sender,
+        &config.administrator_email_address,
+    ));
+    let written = Arc::new(PostgresEmailsWritten::new(Arc::clone(unit_of_work)));
+    application
+        .mediator
+        .handle_command(RegisterAccountHandler::new(RegisteringWith {
+            accounts: accounts_of(&application.event_store),
+            by_address: Arc::new(AccountsByEmailAddress::new(
+                Arc::clone(unit_of_work),
+                Arc::new(KeyedEmailAddressHasher::new(
+                    &config.account_email_address_hash_key,
+                )),
+            )),
+            addresses: Arc::new(KeyedEmailAddressHasher::new(
+                &config.account_email_address_hash_key,
+            )),
+            queue: Arc::clone(&queue) as _,
+            written: Arc::clone(&written) as _,
+            handled: Arc::new(PostgresHandledRequests::new(Arc::clone(unit_of_work))),
+            links: Arc::new(SignedLinks::new(&config.token_signing_key)),
+        }))?;
+    application
+        .validation
+        .register_command(RegisterAccountValidator)?;
+    // No validator, since the command has none: the service it names is the page's, never
+    // anything a reader typed.
+    application
+        .mediator
+        .handle_command(ReportUnreachableServiceHandler::new(
+            queue,
+            written,
+            config.administrator_email_address.clone(),
+        ))
+}
+
 /// Gives the test control of a site given a token what it makes accounts with, as `server.ts` puts
-/// an account's operations together: registering, confirming, asking to forget, forgetting and
-/// asking for a way back in, registered with the application's mediator, over its event store, the
-/// links signed with the site's token signing key, and the email queue, which seals with the
-/// accounts' keys and would write with `writer` and send with `sender`. The control makes an
+/// an account's operations together: confirming, asking to forget, forgetting and asking for a way
+/// back in, registered with the application's mediator, over its event store, the links signed
+/// with the site's token signing key, and the email queue, which seals with the accounts' keys and
+/// would write with `writer` and send with `sender`. Registering is the register page's, and is on
+/// every site ([`give_the_accounts_their_operations`]), so it is given first. The control makes an
 /// account, asks one to forget itself, forgets one, and asks for a way back in to one, by sending
-/// those, as the site's own pages send them, and finds the link the registering queued, what else is
-/// queued, whether an address has an account, and whether a password is an account's, brings an
-/// account over from the old site, records emails as written to an account, gives an account a role
-/// or takes one away, and starts a session for one in the sessions the site keeps, through what it
-/// is handed here. Nothing is done to a site given no token, whose mediator gets no handler that
-/// nothing would send.
+/// those and registering, as the site's own pages send them, and finds the link the registering
+/// queued, what else is queued, whether an address has an account, and whether a password is an
+/// account's, brings an account over from the old site, records emails as written to an account,
+/// gives an account a role or takes one away, and starts a session for one in the sessions the
+/// site keeps, through what it is handed here. Nothing is done to a site given no token, whose
+/// mediator gets no handler that nothing would send.
 ///
 /// The writer and the sender are those the site is served with, which what serves it chooses, as
 /// it chooses them for the error report ([`report_failures`]). Nothing sends the queue here yet
@@ -521,8 +590,8 @@ impl ReaderCheck for EveryReaderAPerson {
 ///
 /// # Errors
 ///
-/// When any of the five commands already has a handler, or registering, confirming or asking for a
-/// way back in a validator, or the mediator has been shared and takes no more.
+/// When any of the four commands already has a handler, or confirming or asking for a way back in
+/// a validator, or the mediator has been shared and takes no more.
 pub fn give_the_control_accounts(
     application: &mut Application,
     writer: Arc<dyn EmailWriter>,
@@ -567,19 +636,6 @@ pub fn give_the_control_accounts(
 
     application
         .mediator
-        .handle_command(RegisterAccountHandler::new(RegisteringWith {
-            accounts: Arc::clone(&accounts),
-            by_address: Arc::clone(&by_address) as _,
-            addresses: Arc::new(KeyedEmailAddressHasher::new(
-                &config.account_email_address_hash_key,
-            )),
-            queue: Arc::clone(&queue) as _,
-            written: Arc::clone(&written) as _,
-            handled: Arc::clone(&handled) as _,
-            links: Arc::clone(&links) as _,
-        }))?;
-    application
-        .mediator
         .handle_command(ResetPasswordHandler::new(ResettingWith {
             accounts: Arc::clone(&accounts),
             by_address: Arc::clone(&by_address) as _,
@@ -610,9 +666,6 @@ pub fn give_the_control_accounts(
             Arc::clone(&links) as _,
             Arc::new(AccountsByRole::new(Arc::clone(unit_of_work))),
         ))?;
-    application
-        .validation
-        .register_command(RegisterAccountValidator)?;
     application
         .mediator
         .handle_command(ConfirmEmailAddressHandler::new(ConfirmingWith {

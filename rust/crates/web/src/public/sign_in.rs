@@ -22,7 +22,8 @@ use axum::routing::get;
 use crate::dialog::{Dialog, Elsewhere, Field, Kind, render_dialog};
 use crate::language::{Speaking, speaking_of};
 use crate::layout::{Frame, Shell, encoded_component, render};
-use crate::public::{PublicPages, sent_as_a_page};
+use crate::public::register::REGISTER_PATH;
+use crate::public::{PublicPages, given_once, sent_as_a_page};
 use crate::reader::{has_password, reader_known, signed_in};
 use crate::site::{site_name_of, website_of};
 use crate::theme::{safe_return_path, theme_of};
@@ -31,7 +32,6 @@ use crate::theme::{safe_return_path, theme_of};
 pub const SIGN_IN_PATH: &str = "/account/sign-in";
 
 const FORGOT_PASSWORD_PATH: &str = "/account/forgot-password";
-const REGISTER_PATH: &str = "/account/register";
 
 const HOME: &str = "/";
 const ADMIN: &str = "/admin/";
@@ -76,48 +76,6 @@ where
         SIGN_IN_PATH,
         get(move |request: Request| async move { show(&page, &request) }),
     )
-}
-
-// The value of the query's field `name` where it is given once. Fastify reads a field given more
-// than once as a list, which the TypeScript page takes as no path at all, so it is taken as
-// nothing here too.
-fn given_once(request: &Request, name: &str) -> Option<String> {
-    let query = request.uri().query()?;
-    let mut given = query.split('&').filter_map(|pair| {
-        let (field, value) = pair.split_once('=').unwrap_or((pair, ""));
-        (decoded(field) == name).then(|| decoded(value))
-    });
-    let first = given.next()?;
-    given.next().is_none().then_some(first)
-}
-
-// A part of a query as Fastify's reader of queries decodes it: a plus is a space, and the
-// escapes are read as UTF-8, and where they cannot all be, the part is kept as it was written
-// rather than with what could not be read replaced, as a form's reader would replace it. So
-// the path a reader is sent back to is the one the TypeScript site sends them to.
-fn decoded(part: &str) -> String {
-    let spaced = part.replace('+', " ");
-    let bytes = spaced.as_bytes();
-    let mut read = Vec::with_capacity(bytes.len());
-    let mut at = 0;
-    while at < bytes.len() {
-        if bytes[at] == b'%' {
-            let escaped = bytes
-                .get(at + 1..at + 3)
-                .filter(|hex| hex.iter().all(u8::is_ascii_hexdigit))
-                .and_then(|hex| std::str::from_utf8(hex).ok())
-                .and_then(|hex| u8::from_str_radix(hex, 16).ok());
-            let Some(byte) = escaped else {
-                return spaced;
-            };
-            read.push(byte);
-            at += 3;
-        } else {
-            read.push(bytes[at]);
-            at += 1;
-        }
-    }
-    String::from_utf8(read).unwrap_or(spaced)
 }
 
 fn said(speaking: &Speaking<'_>, key: &str) -> String {
@@ -180,7 +138,7 @@ fn show(page: &PublicPages, request: &Request) -> Response {
     let speaking = speaking_of(extensions);
     let dialog = form_for(
         &speaking,
-        &go_back_to(given_once(request, "return").as_deref()),
+        &go_back_to(given_once(request.uri(), "return").as_deref()),
     );
     let title = said(&speaking, "signIn.title");
     let body = render_dialog(&dialog);

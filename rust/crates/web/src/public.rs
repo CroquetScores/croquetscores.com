@@ -6,20 +6,26 @@ use std::sync::Arc;
 
 use axum::Router;
 use axum::http::header::{CACHE_CONTROL, CONTENT_TYPE, VARY};
-use axum::http::{Extensions, StatusCode};
+use axum::http::{Extensions, StatusCode, Uri};
 use axum::response::{IntoResponse, Response};
+use croquetscores_application::mediator::Mediator;
 
 use crate::assets::Assets;
 use crate::help_library::HelpLibrary;
 use crate::language::speaking_of;
 use crate::layout::{Frame, Shell, render};
 use crate::reader::{has_password, reader_known, signed_in};
+use crate::reader_check::ReaderCheck;
 use crate::site::{site_name_of, website_of};
 use crate::theme::theme_of;
 
 pub mod help;
+pub mod java_script_required;
 pub mod language;
+pub mod register;
+pub mod registrations_suspended;
 pub mod sign_in;
+pub mod terms_of_use;
 pub mod theme;
 pub mod welcome;
 
@@ -34,15 +40,23 @@ pub struct PublicPages {
     pub version: Option<u64>,
     /// The help the build wrote, which its pages are read from.
     pub help: HelpLibrary,
+    /// What judges whoever is registering, and holds the key Google's script is asked for with.
+    pub reader_check: Arc<dyn ReaderCheck>,
 }
 
-/// The router given, with every page of the public site the Rust site has so far on it, so that
-/// a page that arrives is added here and the site as a command is left as it is.
-pub fn register_public_pages<S>(router: Router<S>, pages: &Arc<PublicPages>) -> Router<S>
-where
-    S: Clone + Send + Sync + 'static,
-{
+/// The router given, with every page of the public site the Rust site has so far on it, each
+/// sending what it is asked to the mediator the router holds, so that a page that arrives is added
+/// here and the site as a command is left as it is.
+pub fn register_public_pages(
+    router: Router<Arc<Mediator>>,
+    pages: &Arc<PublicPages>,
+) -> Router<Arc<Mediator>> {
     let router = sign_in::register_sign_in_page(router, Arc::clone(pages));
+    let router = register::register_register_page(router, Arc::clone(pages));
+    let router =
+        java_script_required::register_java_script_required_page(router, Arc::clone(pages));
+    let router =
+        registrations_suspended::register_registrations_suspended_page(router, Arc::clone(pages));
     let router = welcome::register_welcome_page(router, Arc::clone(pages));
     let router = theme::register_theme_route(router);
     let router = language::register_language_route(router);
@@ -105,4 +119,46 @@ fn sent_as_a_page(drawn: String) -> Response {
         drawn,
     )
         .into_response()
+}
+
+/// The value of the query's field `name` where it is given once. Fastify reads a field given more
+/// than once as a list, which a TypeScript page takes as nothing it was given, so it is taken as
+/// nothing here too.
+pub(crate) fn given_once(address: &Uri, name: &str) -> Option<String> {
+    let query = address.query()?;
+    let mut given = query.split('&').filter_map(|pair| {
+        let (field, value) = pair.split_once('=').unwrap_or((pair, ""));
+        (decoded(field) == name).then(|| decoded(value))
+    });
+    let first = given.next()?;
+    given.next().is_none().then_some(first)
+}
+
+// A part of a query as Fastify's reader of queries decodes it: a plus is a space, and the
+// escapes are read as UTF-8, and where they cannot all be, the part is kept as it was written
+// rather than with what could not be read replaced, as a form's reader would replace it. So
+// what a page reads of its address is what the TypeScript site's reads.
+fn decoded(part: &str) -> String {
+    let spaced = part.replace('+', " ");
+    let bytes = spaced.as_bytes();
+    let mut read = Vec::with_capacity(bytes.len());
+    let mut at = 0;
+    while at < bytes.len() {
+        if bytes[at] == b'%' {
+            let escaped = bytes
+                .get(at + 1..at + 3)
+                .filter(|hex| hex.iter().all(u8::is_ascii_hexdigit))
+                .and_then(|hex| std::str::from_utf8(hex).ok())
+                .and_then(|hex| u8::from_str_radix(hex, 16).ok());
+            let Some(byte) = escaped else {
+                return spaced;
+            };
+            read.push(byte);
+            at += 3;
+        } else {
+            read.push(bytes[at]);
+            at += 1;
+        }
+    }
+    String::from_utf8(read).unwrap_or(spaced)
 }

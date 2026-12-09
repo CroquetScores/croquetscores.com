@@ -1,4 +1,4 @@
-//! What the page for registering will ask about whoever filled its form in, and what it shows them
+//! What the page for registering asks about whoever filled its form in, and what it shows them
 //! with, as `ReaderCheck` in the TypeScript site's `register.ts` is: whether they are a person, and
 //! the key Google's script is asked for with.
 //!
@@ -6,7 +6,7 @@
 //! application is never asked whether a reader is a person. The composition root hands the site
 //! one (server.rs): reCAPTCHA, where the site has its keys, the test control's stand-in, on a site
 //! given a token (test_control_reader_check.rs), and on any other a check that takes every reader
-//! for a person. No page of the Rust site asks it yet; the page for registering will.
+//! for a person.
 
 use async_trait::async_trait;
 use croquetscores_domain::refused::Refused;
