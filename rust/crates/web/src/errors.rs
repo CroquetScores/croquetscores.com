@@ -107,6 +107,40 @@ pub fn not_there() -> Response {
     response
 }
 
+/// The routes given, with an address holding a null character answered as not there before any
+/// of them is asked (errors.feature). The database refuses any text holding one, so a route that
+/// looked such an address up would fail as the server failing, and no page of the site has one in
+/// its address. Said once here so that no route has to remember to, and its query is held to the
+/// same, since a route that searches hands what it was asked to the database in the same way.
+///
+/// The escape is looked for rather than the character, as the TypeScript site does, since an
+/// address can carry the character only escaped. It is laid on the routes and their fallback,
+/// beneath what places the request on a website, since the page that says nothing is there is
+/// drawn with that.
+///
+/// It is over the limits some routes carry, the site's files' and the API's daily allowance among
+/// them, so such an address is not counted against them, where the TypeScript site counts it
+/// before its hook refuses it. That is left so on purpose: a limit is there to spare what a route
+/// does, and an address refused here reaches no route, no file and no database, so there is
+/// nothing for one to spare. Laying this beneath each limit instead would mean laying it on every
+/// route that has one, which a route added later could forget.
+pub fn not_there_with_null_characters<S>(routes: Router<S>) -> Router<S>
+where
+    S: Clone + Send + Sync + 'static,
+{
+    routes.layer(from_fn(|request: Request, next: Next| async move {
+        let holds_one = request
+            .uri()
+            .path_and_query()
+            .is_some_and(|address| address.as_str().contains("%00"));
+        if holds_one {
+            not_there()
+        } else {
+            next.run(request).await
+        }
+    }))
+}
+
 /// A failure whose status was chosen by whatever failed, which knew what it was, with a message
 /// written to be read by a program. The API passes both on.
 #[derive(Debug)]
