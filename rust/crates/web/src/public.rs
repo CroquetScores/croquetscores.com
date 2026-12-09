@@ -27,6 +27,7 @@ pub mod change_email_address;
 pub mod change_name;
 pub mod change_password;
 pub mod confirm_email_address;
+pub mod forget_account;
 pub mod forgot_password;
 pub mod help;
 pub mod help_search_panel;
@@ -79,6 +80,7 @@ pub fn register_public_pages(
     let router = change_name::register_change_name_page(router, Arc::clone(pages));
     let router =
         change_email_address::register_change_email_address_page(router, Arc::clone(pages));
+    let router = forget_account::register_forget_account_page(router, Arc::clone(pages));
     let router = register_sign_out(
         router,
         Arc::clone(&pages.signing_in.sessions),
