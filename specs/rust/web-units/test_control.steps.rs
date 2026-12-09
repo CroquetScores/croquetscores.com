@@ -23,10 +23,12 @@ mod scenario_clock;
 
 use application::{Built, start_over};
 use axum::body::{Body, Bytes, to_bytes};
-use axum::http::header::{CONTENT_LENGTH, CONTENT_TYPE};
+use axum::http::header::{CONTENT_LENGTH, CONTENT_TYPE, COOKIE};
 use axum::http::{HeaderMap, HeaderValue, Method, Request, StatusCode};
 use croquetscores_infrastructure::site_events::SiteEvents;
 use croquetscores_web::escape::escape;
+use croquetscores_web::public::profile::PROFILE_PATH;
+use croquetscores_web::session::SESSION_COOKIE;
 use croquetscores_web::test_control::TEST_CONTROL_HEADER;
 use cucumber::{World, given, then, when};
 use jiff::{SignedDuration, Timestamp};
@@ -118,6 +120,9 @@ const COMMENTS_EDITED: &str = "/__test/commentaries/comments/edit";
 
 // The control's address for deleting a comment.
 const COMMENTS_DELETED: &str = "/__test/commentaries/comments/delete";
+
+// The control's address for putting an entry in the server's log.
+const LOG_ENTRIES: &str = "/__test/log-entries";
 
 // An address the site has nothing at, to hold what the control's refusal is like to.
 const NOT_THERE: &str = "/there-is-no-page-here";
@@ -708,17 +713,18 @@ async fn forgotten_through_the_control(world: &mut TestControlSite, address: Str
 
 // Not asserted, as the TypeScript steps do not assert it, since a scenario may ask for a session
 // the site has none to give. The session given, where one is, is kept for the steps that ask
-// whose it is.
+// whose it is, and for the profile page. With the token of a site given one, and with none where
+// the site was given none, since a site given none is asked as any reader would ask it.
 #[given(expr = "a session for {string} is asked for")]
 #[when(expr = "a session for {string} is asked for")]
 async fn a_session_is_asked_for(world: &mut TestControlSite, address: String) {
-    let token = world.token();
+    let token = world.token.clone();
     let body = json!({ "emailAddress": address });
     world.asked = Some(SESSIONS.to_owned());
     // Forgotten first, so that a session refused leaves none behind it to be asked about.
     world.session = None;
     let answer = world
-        .send(Method::POST, SESSIONS, Some(&token), Some(body))
+        .send(Method::POST, SESSIONS, token.as_deref(), Some(body))
         .await;
     if answer.status == StatusCode::CREATED {
         let said: Value = serde_json::from_slice(&answer.body).expect("the answer is JSON");
@@ -728,6 +734,94 @@ async fn a_session_is_asked_for(world: &mut TestControlSite, address: String) {
         world.session = Some(session.to_owned());
     }
     world.answer = Some(answer);
+}
+
+// The profile page, which only a reader signed in is shown, asked as a browser holding `session` as
+// its cookie asks it, or holding none, as a browser the control gave no session holds none. The site serves the public pages from the first time it is
+// asked for one, with the reader told by the session their cookie names, as the site tells it.
+async fn the_profile_page_is_asked_for(world: &mut TestControlSite, session: Option<String>) {
+    world.built().serve_the_public_pages();
+    let mut request = Request::builder().method(Method::GET).uri(PROFILE_PATH);
+    if let Some(session) = session {
+        request = request.header(COOKIE, format!("{SESSION_COOKIE}={session}"));
+    }
+    let response = world
+        .built()
+        .ask(request.body(Body::empty()).expect("a request"))
+        .await;
+    let (parts, body) = response.into_parts();
+    world.answer = Some(Answer {
+        status: parts.status,
+        headers: parts.headers,
+        body: to_bytes(body, BODY_LIMIT).await.expect("the answer's body"),
+    });
+    world.asked = Some(PROFILE_PATH.to_owned());
+}
+
+#[when("the profile page is asked for with that session")]
+async fn the_profile_page_is_asked_for_with_that_session(world: &mut TestControlSite) {
+    let session = world.session.clone();
+    the_profile_page_is_asked_for(world, session).await;
+}
+
+#[when("the profile page is asked for with no session")]
+async fn the_profile_page_is_asked_for_with_no_session(world: &mut TestControlSite) {
+    the_profile_page_is_asked_for(world, None).await;
+}
+
+// Sent somewhere else, by any of the ways a site sends a reader on, as the TypeScript step holds it:
+// where to is the profile page's to say, in its own feature.
+#[then("the site sends the reader elsewhere")]
+fn the_site_sends_the_reader_elsewhere(world: &mut TestControlSite) {
+    let answer = world.answer();
+    assert!(
+        [
+            StatusCode::FOUND,
+            StatusCode::SEE_OTHER,
+            StatusCode::TEMPORARY_REDIRECT,
+            StatusCode::PERMANENT_REDIRECT,
+        ]
+        .contains(&answer.status),
+        "{answer:?}"
+    );
+}
+
+// An account the control is asked to make, with nothing asserted of the answer, since the
+// scenario says what it is.
+#[when(expr = "an account for {string} is made through the control")]
+async fn an_account_is_made_through_the_control(world: &mut TestControlSite, address: String) {
+    let token = world.token();
+    let body = json!({ "emailAddress": address });
+    world.answer = Some(
+        world
+            .send(Method::POST, ACCOUNTS, Some(&token), Some(body))
+            .await,
+    );
+    world.asked = Some(ACCOUNTS.to_owned());
+}
+
+#[then("the site answers that it was made")]
+fn the_site_answers_that_it_was_made(world: &mut TestControlSite) {
+    let answer = world.answer();
+    assert_eq!(answer.status, StatusCode::CREATED, "{answer:?}");
+}
+
+// An entry that says something, at a moment, at the severity the scenario names, as the
+// TypeScript step writes one, so that the severity is the one thing the entry can be refused for.
+#[when(expr = "a log entry of the severity {string} is written")]
+async fn a_log_entry_of_the_severity_is_written(world: &mut TestControlSite, severity: String) {
+    let token = world.token();
+    let body = json!({
+        "severity": severity,
+        "message": "Something was said.",
+        "writtenAt": "2031-03-04T05:06:07Z",
+    });
+    world.answer = Some(
+        world
+            .send(Method::POST, LOG_ENTRIES, Some(&token), Some(body))
+            .await,
+    );
+    world.asked = Some(LOG_ENTRIES.to_owned());
 }
 
 // With the token of a site given one, and the cookie written into the query of `path`, one of the
