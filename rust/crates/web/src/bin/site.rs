@@ -11,18 +11,21 @@
 //! of the API that errors.feature sends a body it cannot read to, the health check and the sign in
 //! page, which unknownHost.feature asks for, the robots file and what every answer tells search
 //! engines, which searchEngines.feature asks for, the welcome page, which welcome.feature asks
-//! for, the test locale, offered only beside the test control, the sitemap, which sitemap.feature
-//! asks for, and the test control, which the specs set the site up through before every scenario,
-//! with the accounts and the tournaments it makes for them, which the sitemap's scenarios are set
-//! up with. unknownHost.feature asks for the home page too, and reads only the shell it is drawn
-//! in, the banner of a try website and the site's name, which the page saying nothing is there is
-//! drawn in as well. searchEngines.feature asks for it and reads only the headers, which the page
+//! for, the choices of theme and of language, which theme.feature and each language's feature
+//! ask for, the pages of the help with addresses of their own, read from `dist/help`, which
+//! privacy.feature, termsOfUse.feature and dataDeletionPolicy.feature ask for, the test locale,
+//! offered only beside the test control, the sitemap, which sitemap.feature asks for, and the test
+//! control, which the specs set the site up through before every scenario, with the accounts and
+//! the tournaments it makes for them, which the sitemap's scenarios are set up with.
+//! unknownHost.feature asks for the home page too, and reads only the shell it is drawn in, the
+//! banner of a try website and the site's name, which the page saying nothing is there is drawn
+//! in as well. searchEngines.feature asks for it and reads only the headers, which the page
 //! saying nothing is there carries as a page would: what search engines are told, and that it
 //! varies by the reader's cookies. The home page itself is not served yet. The rest of what
-//! `server.ts` serves comes with the feature that asks it, as the issue that converts them in order
-//! says (#1178), and is not stood in for here: the other pages and their routes, signing in itself,
-//! the admin built into `dist/admin` and the help built into `dist/help` (staticFiles.feature and
-//! the help's features), the sessions, the switch for maintenance laid over the site
+//! `server.ts` serves comes with the feature that asks it, as the issue that converts them in
+//! order says (#1178), and is not stood in for here: the other pages and their routes, signing in
+//! itself, the admin built into `dist/admin` and the rest of the help (staticFiles.feature and the
+//! help's features), the sessions, the switch for maintenance laid over the site
 //! (maintenance.feature), the limit on pages, the email queue and its sending, the copy of the log
 //! kept in the database, and an email sent by a mail server, where the Rust site has only the
 //! writing of one to a file.
@@ -50,6 +53,7 @@ use croquetscores_web::api::site::register_api_site;
 use croquetscores_web::assets::{ASSET_REQUESTS_A_MINUTE, read_assets, register_assets};
 use croquetscores_web::email_writer::{SendingEmails, WebEmailWriter};
 use croquetscores_web::errors::{ErrorMapping, ServerLogger};
+use croquetscores_web::help_library::HelpLibrary;
 use croquetscores_web::language::Language;
 use croquetscores_web::languages::afrikaans::AFRIKAANS;
 use croquetscores_web::languages::czech::CZECH;
@@ -189,6 +193,14 @@ async fn main() -> ExitCode {
         assets: Arc::clone(&assets),
         administrator_email_address: config.administrator_email_address.clone(),
         version,
+        // Pages of the scenarios' own, where a site that has the test control is told where they
+        // are, and otherwise the help as the build wrote it, as `server.ts` reads it.
+        help: HelpLibrary::in_folder(
+            config
+                .test_help_directory
+                .clone()
+                .unwrap_or_else(|| root.join("dist").join("help")),
+        ),
     });
     // The site's files are routes like any other, so that the layers the composition root lays
     // over the routes, the security headers among them, are laid over the files too.

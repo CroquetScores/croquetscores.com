@@ -19,6 +19,7 @@ pub mod errors;
 pub mod escape;
 pub mod form;
 pub mod handicap_shown;
+pub mod help_library;
 pub mod help_pages;
 pub mod help_pages_to_search;
 pub mod help_search_configurations;
