@@ -8,7 +8,8 @@
 //! is no way round them. The first route is the list of a year's tournaments (tournaments.rs),
 //! which dayWithNoKey.feature asks with no key to see the day's allowance used up. A tournament's
 //! scorers and managers are made and taken off here too (tournament_people.rs), by whoever the
-//! request is for (writer.rs).
+//! request is for (writer.rs). The countries and their regions are listed for an app to choose
+//! from (countries.rs).
 //!
 //! Fastify counts in a hook laid over every route of the API. Here each route counts as it begins
 //! ([`counted`]), since what counts by a key asks the mediator who the key is, and the mediator is
@@ -17,6 +18,7 @@
 
 pub mod api_key;
 pub mod conditional;
+pub mod countries;
 pub mod hrefs;
 pub mod rate_limit;
 pub mod tournament_people;
@@ -50,6 +52,10 @@ pub fn register_api_v1(
         .route(
             &format!("{API_V1_PATH}/tournaments"),
             counted_only_by(get(tournaments::tournaments)),
+        )
+        .route(
+            &format!("{API_V1_PATH}/countries"),
+            counted_only_by(get(countries::countries)),
         )
         .route(
             &format!("{API_V1_PATH}/tournaments/{{id}}/scorers"),
