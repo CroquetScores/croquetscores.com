@@ -15,3 +15,4 @@ specs/web/common/cross-site/crossSite.feature
 # a null character", which asks for the home page and is answered only by a site that serves one.
 # It goes back on once the Rust site serves the home page, specs/web/public/home/home.feature, in
 # the order #1178 gives.
+specs/web/common/unknown-host/unknownHost.feature

@@ -7,6 +7,9 @@
 //! body, so that nothing here answers otherwise than the TypeScript site would. No reader can be
 //! signed in to the Rust site yet, since it has no sessions, so for now every body it can read is
 //! refused as nobody's; its own feature, apiKeys.feature, comes with signing in.
+//!
+//! The second is the health check, which unknownHost.feature asks from an address that is no
+//! website's.
 
 use std::sync::Arc;
 
@@ -15,7 +18,7 @@ use axum::extract::{Request, State};
 use axum::http::header::{CACHE_CONTROL, CONTENT_TYPE};
 use axum::http::{Extensions, StatusCode};
 use axum::response::{IntoResponse, Response};
-use axum::routing::post;
+use axum::routing::{get, post};
 use croquetscores_application::mediator::Mediator;
 use croquetscores_application::operations::accounts::change_api_key_limits::ChangeApiKeyLimits;
 use croquetscores_domain::accounts::account::AccountId;
@@ -28,7 +31,21 @@ use crate::requested_at::RequestedAt;
 /// The router given, with the routes of `/api/site` on it, each sending what it is asked to the
 /// mediator the router holds.
 pub fn register_api_site(router: Router<Arc<Mediator>>) -> Router<Arc<Mediator>> {
-    router.route("/api/site/api-keys/limits", post(change_api_key_limits))
+    router
+        .route("/api/site/health", get(health))
+        .route("/api/site/api-keys/limits", post(change_api_key_limits))
+}
+
+// That the process is up and answering, for a load balancer or an uptime probe, which call it by
+// an address that is no website's: the placing lets it through for that (site.rs). It reads
+// nothing, the database included, so that a site whose database is down is not taken for one
+// that is.
+async fn health() -> Response {
+    (
+        [(CONTENT_TYPE, "application/json; charset=utf-8")],
+        r#"{"status":"ok"}"#,
+    )
+        .into_response()
 }
 
 // Only what the reader is signed in to can be asked about, so nobody signed in is refused before

@@ -6,17 +6,20 @@
 //!
 //! The site is put together by the composition root (server.rs), and what it is served with is
 //! chosen here, as `server.ts` chooses it when it is started directly. Only what the features the
-//! Rust site passes need is served: the errors, the security headers, the refusal of changes
-//! asked for by another site, the site's files, which an error page names its stylesheet from,
-//! the one route of the API that errors.feature sends a body it cannot read to, and the test
-//! control, which the specs set the site up through before every scenario. The rest
-//! of what `server.ts` serves comes with the feature that asks it, as the issue that converts
-//! them in order says (#1178), and is not stood in for here: the pages and their routes, the
-//! admin built into `dist/admin` and the help built into `dist/help` (staticFiles.feature and
+//! Rust site passes need is served: the errors, the security headers, the refusal of changes asked
+//! for by another site, the site's files, which an error page names its stylesheet from, the route
+//! of the API that errors.feature sends a body it cannot read to, the health check and the sign in
+//! page, which unknownHost.feature asks for, and the test control, which the specs set the site up
+//! through before every scenario. That feature asks for the home page too, and reads only the shell
+//! it is drawn in, the banner of a try website and the site's name, which the page saying nothing
+//! is there is drawn in as well; the home page itself is not served yet. The rest of what
+//! `server.ts` serves comes with the feature that asks it, as the issue that converts them in order
+//! says (#1178), and is not stood in for here: the other pages and their routes, signing in itself,
+//! the admin built into `dist/admin` and the help built into `dist/help` (staticFiles.feature and
 //! the help's features), the sessions, the switch for maintenance laid over the site
-//! (maintenance.feature), the limit on pages, the email queue and its sending, the copy of the
-//! log kept in the database, the test locale, and an email sent by a mail server, where the Rust
-//! site has only the writing of one to a file.
+//! (maintenance.feature), the limit on pages, the email queue and its sending, the copy of the log
+//! kept in the database, the test locale, and an email sent by a mail server, where the Rust site
+//! has only the writing of one to a file.
 //!
 //! Read from the environment alone, and not from a `.env` beside it as `server.ts` also reads:
 //! whoever starts this tells it its settings, as the specs of the website alone do, and as a
@@ -54,6 +57,7 @@ use croquetscores_web::languages::portuguese::PORTUGUESE;
 use croquetscores_web::languages::spanish::SPANISH;
 use croquetscores_web::languages::swedish::SWEDISH;
 use croquetscores_web::languages::welsh::WELSH;
+use croquetscores_web::public::sign_in::{SignInPage, register_sign_in_page};
 use croquetscores_web::reader::NobodySignedIn;
 use croquetscores_web::server::{
     Serving, build_application, give_the_api_its_operations, report_failures, repository_root,
@@ -149,10 +153,15 @@ async fn main() -> ExitCode {
         version,
         logger: Arc::new(ServerLogger),
     };
+    let sign_in_page = Arc::new(SignInPage {
+        assets: Arc::clone(&assets),
+        administrator_email_address: config.administrator_email_address.clone(),
+        version,
+    });
     // The site's files are routes like any other, so that the layers the composition root lays
     // over the routes, the security headers among them, are laid over the files too.
     let routes = register_assets(
-        register_api_site(Router::new()),
+        register_sign_in_page(register_api_site(Router::new()), sign_in_page),
         assets,
         &config.trusted_proxies,
         ASSET_REQUESTS_A_MINUTE,
