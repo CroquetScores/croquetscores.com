@@ -11,17 +11,36 @@
 //! held: an id planted in a reader's browser before they signed in would otherwise be shared with
 //! whoever planted it.
 //!
-//! So far only starting one, which signing in does (signIn.feature). Reading one back as a request
-//! arrives, and signing out, come with session.feature.
+//! Signing out ends the session of the browser it is asked from and no other, and its row is
+//! deleted, so a copy of the cookie taken beforehand stops working too. It is asked for by a form
+//! posted to /account/sign-out rather than by a link, so that another site cannot sign a reader out
+//! by putting the link in an image.
 
-use axum::http::HeaderMap;
+use std::sync::Arc;
+
+use async_trait::async_trait;
+use axum::Router;
+use axum::extract::Request;
+use axum::http::header::{LOCATION, SET_COOKIE};
+use axum::http::request::Parts;
+use axum::http::{HeaderMap, HeaderValue, StatusCode};
+use axum::response::IntoResponse;
+use axum::routing::post;
 use croquetscores_application::failure::Failure;
+use croquetscores_application::mediator::Mediator;
+use croquetscores_application::operations::accounts::account_profile::AccountProfile;
 use croquetscores_application::sessions::Sessions;
+use croquetscores_application::transactions::Transactions;
 use croquetscores_domain::accounts::account::AccountId;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 
+use crate::account_menu::SIGN_OUT_PATH;
+use crate::assets::ASSETS_PATH;
 use crate::cookies::cookie_of;
+use crate::errors::Failed;
 use crate::public::theme::KEPT_BY_THE_SERVER;
+use crate::reader::{Reader, SignedInReader};
+use crate::requested_at::RequestedAt;
 
 /// The name of the cookie a session's id is kept in.
 pub const SESSION_COOKIE: &str = "session";
@@ -48,7 +67,126 @@ pub async fn start_session(
         sessions.end(&held).await?;
     }
     let id = sessions.start(account, at).await?;
-    Ok(format!(
-        "{SESSION_COOKIE}={id}; Max-Age={LASTS_SECONDS}; {KEPT_BY_THE_SERVER}"
-    ))
+    Ok(kept(&id))
+}
+
+// The cookie that keeps the session `id`, for its whole 90 days.
+fn kept(id: &str) -> String {
+    format!("{SESSION_COOKIE}={id}; Max-Age={LASTS_SECONDS}; {KEPT_BY_THE_SERVER}")
+}
+
+/// Whoever the session cookie of a request signs in, if anybody, as `readerFromSessions` tells
+/// for the TypeScript site.
+///
+/// A request carrying no session costs nothing: there is nothing to look up, so no connection is
+/// taken and no transaction begun. One that does is looked up in a transaction of its own, as
+/// every other read is.
+///
+/// A session found is given its 90 days again, in the table and in the cookie alike, so that a
+/// reader who keeps coming back is never asked to sign in again. The cookie has to be set afresh
+/// for that: a browser counts a cookie's life from when it was given it, and would otherwise drop
+/// it 90 days after signing in however often its reader came back.
+///
+/// Whether the account has a password, and whether it is an administrator, are asked of its
+/// profile only once a session has been found, and so only for a reader who is signed in. Both
+/// are asked on every request rather than kept with the session, so that a role taken away is gone
+/// from the next page.
+///
+/// A request for one of the site's own files is not asked at all. Nothing under /assets/ is drawn
+/// for a reader, so there is nothing there to know, and the answer is sent as public and kept for
+/// a year, so renewing the cookie on it would hang a reader's session id on a reply that a cache
+/// between the site and its readers is invited to hand to somebody else.
+pub struct ReaderFromSessions {
+    /// Where the sessions are kept.
+    pub sessions: Arc<dyn Sessions>,
+    /// Where a session is looked up, in a transaction of its own.
+    pub transactions: Arc<dyn Transactions>,
+    /// What the account's profile is asked of.
+    pub mediator: Arc<Mediator>,
+}
+
+#[async_trait]
+impl Reader for ReaderFromSessions {
+    async fn reader_of(
+        &self,
+        asked: &Parts,
+        said_back: &mut HeaderMap,
+    ) -> Result<Option<SignedInReader>, Failure> {
+        if asked.uri.path().starts_with(ASSETS_PATH) {
+            return Ok(None);
+        }
+        let Some(id) = cookie_of(&asked.headers, SESSION_COOKIE).filter(|id| !id.is_empty()) else {
+            return Ok(None);
+        };
+        let at = asked
+            .extensions
+            .get::<RequestedAt>()
+            .ok_or("A reader was asked of a request never stamped with the moment it arrived.")?
+            .moment();
+        let sessions = &self.sessions;
+        let mut found = None;
+        self.transactions
+            .in_transaction(Box::pin(async {
+                found = sessions.reader_of(&id, at).await?;
+                Ok(())
+            }))
+            .await?;
+        let Some(account) = found else {
+            return Ok(None);
+        };
+        said_back.append(SET_COOKIE, HeaderValue::from_str(&kept(&id))?);
+        let profile = self
+            .mediator
+            .query(AccountProfile {
+                account: account.value().to_owned(),
+            })
+            .await?;
+        Ok(Some(SignedInReader {
+            account,
+            has_password: profile.as_ref().is_some_and(|profile| profile.has_password),
+            is_administrator: profile
+                .as_ref()
+                .is_some_and(|profile| profile.is_administrator),
+        }))
+    }
+}
+
+/// The router given, with signing out on it: the session the request came with ended in
+/// `sessions`, in a transaction begun by `transactions`, its cookie taken away, and the reader sent
+/// to the home page.
+pub fn register_sign_out<S>(
+    router: Router<S>,
+    sessions: Arc<dyn Sessions>,
+    transactions: Arc<dyn Transactions>,
+) -> Router<S>
+where
+    S: Clone + Send + Sync + 'static,
+{
+    router.route(
+        SIGN_OUT_PATH,
+        post(move |request: Request| async move {
+            let held = cookie_of(request.headers(), SESSION_COOKIE).filter(|id| !id.is_empty());
+            if let Some(held) = held {
+                transactions
+                    .in_transaction(Box::pin(async { sessions.end(&held).await }))
+                    .await
+                    .map_err(Failed)?;
+            }
+            // Taken away with the path it was kept with, and the date that has gone, as the
+            // TypeScript site's clearing writes it.
+            let gone = HeaderValue::from_static(
+                "session=; Max-Age=0; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT",
+            );
+            Ok::<_, Failed>(
+                (
+                    StatusCode::SEE_OTHER,
+                    [
+                        (LOCATION, HeaderValue::from_static("/")),
+                        (SET_COOKIE, gone),
+                    ],
+                )
+                    .into_response(),
+            )
+        }),
+    )
 }

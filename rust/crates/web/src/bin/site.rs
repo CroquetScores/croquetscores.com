@@ -8,8 +8,9 @@
 //! chosen here, as `server.ts` chooses it when it is started directly. Only what the features the
 //! Rust site passes need is served: the errors, the security headers, the refusal of changes asked
 //! for by another site, the site's files, which an error page names its stylesheet from, the route
-//! of the API that errors.feature sends a body it cannot read to, the health check and the sign in
-//! page, which unknownHost.feature asks for, the robots file and what every answer tells search
+//! of the API that errors.feature sends a body it cannot read to, the health check, the sign in
+//! page, which unknownHost.feature asks for and signIn.feature signs in on, the sessions it starts,
+//! which tell who the reader is and are ended by signing out (session.feature), the robots file and what every answer tells search
 //! engines, which searchEngines.feature asks for, the welcome page, which welcome.feature asks
 //! for, the choices of theme and of language, which theme.feature and each language's feature
 //! ask for, the pages of the help, read from `dist/help`, which helpPages.feature asks for, with
@@ -24,9 +25,9 @@
 //! saying nothing is there carries as a page would: what search engines are told, and that it
 //! varies by the reader's cookies. The home page itself is not served yet. The rest of what
 //! `server.ts` serves comes with the feature that asks it, as the issue that converts them in
-//! order says (#1178), and is not stood in for here: the other pages and their routes, signing in
-//! itself, the admin built into `dist/admin` (staticFiles.feature), the help's pictures, its
-//! search and the alerts of what's new (the help's features), the sessions, the switch for
+//! order says (#1178), and is not stood in for here: the other pages and their routes, the admin
+//! built into `dist/admin` (staticFiles.feature), the help's pictures, its search and the alerts
+//! of what's new (the help's features), the switch for
 //! maintenance laid over the site (maintenance.feature), the limit on pages, the email queue and
 //! its sending, the copy of the log kept in the database, and an email sent by a mail server,
 //! where the Rust site has only the writing of one to a file.
@@ -69,12 +70,12 @@ use croquetscores_web::languages::spanish::SPANISH;
 use croquetscores_web::languages::swedish::SWEDISH;
 use croquetscores_web::languages::welsh::WELSH;
 use croquetscores_web::public::{PublicPages, register_public_pages};
-use croquetscores_web::reader::NobodySignedIn;
 use croquetscores_web::server::{
     Serving, build_application, give_the_accounts_their_operations, give_the_api_its_operations,
     give_the_control_accounts, give_the_control_tournaments, give_the_sitemap_its_operations,
     report_failures, repository_root, router, signed_links, signing_in, tell_of_outages,
 };
+use croquetscores_web::session::ReaderFromSessions;
 use croquetscores_web::sitemap::register_sitemap;
 use croquetscores_web::test_locale::TEST_LOCALE;
 use tokio::net::TcpListener;
@@ -223,12 +224,19 @@ async fn main() -> ExitCode {
     let search_engines_welcome = config.search_engines_welcome;
     let test_control = application.test_control();
     let pool = application.pool.clone();
+    // Shared with the routes from here on, after which nothing more is registered with it.
+    let mediator = Arc::new(application.mediator);
+    // Told by the session cookie, as `server.ts` tells it where it is given no reader of its own.
+    let reader = Arc::new(ReaderFromSessions {
+        sessions: Arc::clone(&public_pages.signing_in.sessions),
+        transactions: Arc::clone(&public_pages.signing_in.transactions),
+        mediator: Arc::clone(&mediator),
+    });
     let serving = Serving {
-        // Shared with the routes from here on, after which nothing more is registered with it.
-        mediator: Arc::new(application.mediator),
+        mediator,
         clock: application.clock,
         languages,
-        reader: Arc::new(NobodySignedIn),
+        reader,
         trusted_proxies,
         errors,
         test_control,
