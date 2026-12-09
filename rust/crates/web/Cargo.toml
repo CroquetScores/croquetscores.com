@@ -161,6 +161,13 @@ name = "help_search"
 path = "../../../specs/rust/web-units/help_search.steps.rs"
 harness = false
 
+# Every word a form and a page saying something went wrong show is in the reader's language,
+# opened in a browser on the example form form.feature has and two example pages that fail.
+[[test]]
+name = "language"
+path = "../../../specs/rust/web-units/language.steps.rs"
+harness = false
+
 # The language and the theme a request is read as, which language.rs and theme.rs each decide.
 [[test]]
 name = "language_and_theme"
