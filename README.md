@@ -13,6 +13,7 @@ npm run db:up                   # Postgres in Docker, and a .env if there is not
                                 # (or use a Postgres you have: SETUP.md §6)
 npm run dev                     # the server on http://localhost:3000
 npm run dev:admin               # the admin SPA, proxying to it
+npm run dev:rust                # the Rust site in its place, on the same address
 ```
 
 ## The specifications

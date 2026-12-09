@@ -124,6 +124,25 @@ Feature: A reader whose confirmation link has expired gets a new one
       And the button is pressed again
       Then one new link has been emailed to "someone@example.com"
 
+  Rule: A request id the page did not make is put aside for one of its own
+
+    The request id travels in the address the form is sent to, where anything
+    can be written over it. One that is not in the shape the page makes is put
+    aside, and the asking is carried out under an id of its own, as though it
+    carried none. Kept as it came, an id of any length would be written down at
+    that length, and one in the shape of something else the site writes down
+    could be taken for it.
+
+    Scenario: An asking sent with a request id the page did not make sends a new link
+      Given a viewport 1200 pixels wide
+      And "someone@example.com" has an account, not confirmed
+      And a link to confirm the email address has been sent to "someone@example.com"
+      And 24 hours and a minute have passed
+      And the new confirmation link page is opened for the link
+      And the form's request id is written over with one 10000 characters long
+      When a new link is asked for
+      Then a new link is emailed to "someone@example.com"
+
   Rule: A link that does not work gets nothing
 
     Scenario: A link that has been altered says it no longer works

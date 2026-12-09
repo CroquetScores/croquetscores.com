@@ -24,7 +24,6 @@ use croquetscores_application::mediator::Mediator;
 use croquetscores_application::operations::accounts::account_profile::AccountProfile;
 use croquetscores_application::operations::accounts::ask_to_set_password::AskToSetPassword;
 use croquetscores_domain::refused::Refused;
-use uuid::Uuid;
 
 use crate::dialog::{Dialog, render_dialog};
 use crate::errors::{Failed, not_there};
@@ -32,7 +31,7 @@ use crate::escape::escape;
 use crate::language::{Speaking, speaking_of};
 use crate::layout::{Frame, Shell, encoded_component, render};
 use crate::public::profile::{PROFILE_PATH, to_sign_in};
-use crate::public::{PublicPages, given_once};
+use crate::public::{PublicPages, minted_request_id, request_id_from};
 use crate::reader::{has_password, reader_known, reader_of};
 use crate::requested_at::RequestedAt;
 use crate::site::{served_as_of, site_name_of, website_of};
@@ -160,11 +159,7 @@ async fn show(
         return Ok(to_sign_in(&asked));
     };
     let speaking = speaking_of(extensions);
-    let dialog = form_for(
-        &speaking,
-        &Uuid::new_v4().to_string(),
-        &profile.email_address,
-    );
+    let dialog = form_for(&speaking, &minted_request_id(), &profile.email_address);
     Ok(sent(
         pages,
         extensions,
@@ -185,11 +180,9 @@ async fn ask(
         return Ok(to_sign_in(&asked));
     };
     let speaking = speaking_of(extensions);
-    // An id given blank, or twice, is not one the form minted; an asking without one is nobody's
-    // retry, and gets an id of its own.
-    let request_id = given_once(&asked.uri, "request")
-        .filter(|given| !given.trim().is_empty())
-        .unwrap_or_else(|| Uuid::new_v4().to_string());
+    // An id that is not one the page made is nobody's retry, and the asking gets an id of its
+    // own (`request_id_from` says why).
+    let request_id = request_id_from(&asked.uri);
     let command = AskToSetPassword::new(
         &request_id,
         account.value(),

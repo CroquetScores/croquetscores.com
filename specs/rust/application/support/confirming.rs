@@ -307,6 +307,29 @@ fn the_password_confirmed_as(world: &mut Accounts, password: String) {
     world.being_built().password_confirmation = password;
 }
 
+// An id something else was sent with, carried as the form's own would be: the id is whatever the
+// address the form was sent to says.
+#[given(expr = "the confirmation carries the request id of that registration")]
+fn carries_the_registrations_id(world: &mut Accounts) {
+    let (request_id, _) = world
+        .registrations
+        .last()
+        .cloned()
+        .expect("Nothing has been registered.");
+    world.being_built().request_id = request_id;
+}
+
+#[given(expr = "the confirmation carries the request id of the confirmation before it")]
+fn carries_the_id_of_the_one_before(world: &mut Accounts) {
+    let request_id = world
+        .confirmations
+        .built
+        .last()
+        .map(|before| before.request_id.clone())
+        .expect("No confirmation was built before it.");
+    world.being_built().request_id = request_id;
+}
+
 // Submitting it ---------------------------------------------------------------------------------
 
 // The same confirmation again carries the id it carried the first time: a retry, not a second

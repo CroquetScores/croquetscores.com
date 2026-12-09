@@ -429,6 +429,33 @@ Feature: Confirming an account's email address
       When the two confirmations are submitted at once
       Then the other was not refused
 
+  Rule: A request id is a retry only of a confirmation of the same account
+
+    The request id is whatever the address the form was sent to says, so it is
+    not proof of a retry on its own: the id of a registration, or of a
+    confirmation of another account, can be carried as easily as the form's
+    own. Taken for a retry, either would be answered as a confirmation kept,
+    and the reader told their address is confirmed when nothing was. So what is
+    remembered is the id together with the account the link names, and only
+    the same confirmation sent again finds it.
+
+    Scenario: A confirmation carrying the request id of a registration confirms the address
+      Given a registration for "someone@example.com" is sent an email
+      And a confirmation with the link in that email
+      And the confirmation carries the request id of that registration
+      When the confirmation is submitted
+      Then the account for "someone@example.com" is confirmed
+
+    Scenario: A confirmation carrying the request id of another account's confirmation confirms the address
+      Given a registration for "someone@example.com" is sent an email
+      And a confirmation with the link in that email
+      And the confirmation has been submitted
+      And a registration for "someone.else@example.com" is sent an email
+      And a confirmation with the link in that email
+      And the confirmation carries the request id of the confirmation before it
+      When the confirmation is submitted
+      Then the account for "someone.else@example.com" is confirmed
+
   Rule: A link for a forgotten account does not work
 
     Scenario: A link for an account that has been forgotten is refused
