@@ -27,14 +27,13 @@ use croquetscores_application::operations::accounts::confirmation_links::Confirm
 use croquetscores_application::operations::accounts::send_confirmation_link_again::SendConfirmationLinkAgain;
 use croquetscores_application::operations::accounts::what_a_confirmation_link_is_worth::WhatAConfirmationLinkIsWorth;
 use croquetscores_domain::refused::Refused;
-use uuid::Uuid;
 
 use crate::errors::Failed;
 use crate::escape::escape;
 use crate::language::{Speaking, speaking_of};
 use crate::layout::{Frame, Shell, encoded_component, render};
 use crate::public::sign_in::SIGN_IN_PATH;
-use crate::public::{PublicPages, carried_in, given_once, link_followed};
+use crate::public::{PublicPages, carried_in, link_followed, minted_request_id, request_id_from};
 use crate::reader::{has_password, reader_known, signed_in};
 use crate::requested_at::RequestedAt;
 use crate::site::{served_as_of, site_name_of, website_of};
@@ -234,7 +233,7 @@ pub fn register_new_confirmation_link_page(
                     &asked.extensions,
                     &said_for(worth, &speaking),
                     carried,
-                    &Uuid::new_v4().to_string(),
+                    &minted_request_id(),
                 ))
             },
         )
@@ -260,13 +259,9 @@ async fn send(
     };
     let extensions = &asked.extensions;
     let speaking = speaking_of(extensions);
-    // A submission that arrived without the id the button was drawn with did not come from the
-    // button. It is not refused for that, but it gets an id of its own, and so is nobody's retry. A
-    // blank one is no id either: the command refuses that where it is made, and a refusal made
-    // there is the site's own code breaking rather than an answer the reader was owed.
-    let request_id = given_once(&asked.uri, "request")
-        .filter(|given| !given.trim().is_empty())
-        .unwrap_or_else(|| Uuid::new_v4().to_string());
+    // An id that is not one the page made is nobody's retry, and the asking gets an id of its
+    // own (`request_id_from` says why).
+    let request_id = request_id_from(&asked.uri);
     let shown = |said: &Said| show(pages, extensions, said, carried, &request_id);
     // Judged again, and by the same question the page asked when it drew the button: what arrives
     // here is whatever was posted, and a link altered between the two is not the link the button

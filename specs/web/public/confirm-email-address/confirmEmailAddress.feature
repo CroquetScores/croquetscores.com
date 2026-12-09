@@ -293,6 +293,27 @@ Feature: A reader confirms their email address by the link sent to it
       When the link is followed
       Then the page has no form to fill in
 
+  Rule: A request id the page did not make is put aside for one of its own
+
+    The request id travels in the address the form is sent to, where anything
+    can be written over it. One that is not in the shape the page makes is put
+    aside, and the confirmation is carried out under an id of its own, as though
+    it carried none. Kept as it came, an id of any length would be written down
+    at that length, and one in the shape of something else the site writes down
+    could be taken for it.
+
+    Scenario: A confirmation sent with a request id the page did not make confirms the account
+      Given a viewport 1200 pixels wide
+      And "someone@example.com" has an account, not confirmed
+      And a link to confirm the email address has been sent to "someone@example.com"
+      And the link is followed
+      And the name typed as "Sam Someone"
+      And the password typed as "correct horse battery staple"
+      And the confirm password typed as "correct horse battery staple"
+      And the form's request id is written over with one 10000 characters long
+      When the dialog is submitted
+      Then the email address "someone@example.com" is confirmed
+
   Rule: The page is in the reader's language
 
     Scenario: Every word on the confirm email address page is in the test locale

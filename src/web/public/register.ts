@@ -36,7 +36,6 @@
 // did not let in is brought back here and told why, by a code in the page's
 // address; only the codes that way back sends are said, so that the address
 // cannot be made to put anything else on the page.
-import { randomUUID } from "node:crypto";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 
 import { RegisterAccount } from "../../application/operations/accounts/RegisterAccount.js";
@@ -51,6 +50,7 @@ import { render } from "../common/layout.js";
 import { hasPassword, signedIn } from "../common/reader.js";
 import { themeOf } from "../common/theme.js";
 import { reportUnreachable } from "../common/unreachableServices.js";
+import { mintRequestId, requestIdFrom } from "../common/requestId.js";
 import { googlePath, refusalsFromGoogle, withGoogle } from "./googleOffer.js";
 import { javaScriptRequiredPath } from "./javaScriptRequired.js";
 import { registrationsSuspendedPath } from "./registrationsSuspended.js";
@@ -64,9 +64,6 @@ import {
 import { welcomePath } from "./welcome.js";
 
 export const registerPath = "/account/register";
-
-const formMintedId =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** The field reCAPTCHA's script fills in, and the form sends back. */
 export const tokenField = "recaptchaToken";
@@ -251,7 +248,7 @@ export const registerRegisterPage = (
     registerPath,
     (request, reply) => {
       const speaking = speakingOf(request);
-      const dialog = formFor(speaking, randomUUID(), {}, googleOffered);
+      const dialog = formFor(speaking, mintRequestId(), {}, googleOffered);
       const refused = request.query.refused;
       // Brought back from the way to Google for not having ticked the box
       // beneath the offer, which is said beneath that box.
@@ -259,7 +256,7 @@ export const registerRegisterPage = (
         return show(
           request,
           reply,
-          formFor(speaking, randomUUID(), {}, googleOffered, true),
+          formFor(speaking, mintRequestId(), {}, googleOffered, true),
           speaking,
         );
       }
@@ -280,15 +277,9 @@ export const registerRegisterPage = (
     async (request, reply) => {
       const speaking = speakingOf(request);
       const typed = typedFrom(request.body);
-      // An id that is not a UUID, given blank, or given twice, is not one the
-      // form minted; a registration without one is nobody's retry, and gets an
-      // id of its own. Held to the form's shape so that what is kept against it
-      // is bounded and cannot be made to collide with another page's id.
-      const given = request.query.request;
-      const requestId =
-        typeof given === "string" && formMintedId.test(given)
-          ? given
-          : randomUUID();
+      // An id that is not one the page made is nobody's retry, and the
+      // registration gets an id of its own (`requestIdFrom` says why).
+      const requestId = requestIdFrom(request.query.request);
       const dialog = formFor(speaking, requestId, typed, googleOffered);
 
       let judgement: Judgement;

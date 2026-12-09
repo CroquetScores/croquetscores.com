@@ -36,7 +36,6 @@ use croquetscores_application::operations::accounts::confirm_email_address::Conf
 use croquetscores_application::operations::accounts::confirmation_links::ConfirmationLinkWorth;
 use croquetscores_application::operations::accounts::what_a_confirmation_link_is_worth::WhatAConfirmationLinkIsWorth;
 use croquetscores_domain::refused::Refused;
-use uuid::Uuid;
 
 use crate::dialog::{Dialog, Field, Kind, Problems, render_dialog};
 use crate::errors::Failed;
@@ -46,7 +45,9 @@ use crate::language::{Speaking, speaking_of};
 use crate::layout::{Frame, Shell, encoded_component, render};
 use crate::public::new_confirmation_link::NEW_CONFIRMATION_LINK_PATH;
 use crate::public::sign_in::SIGN_IN_PATH;
-use crate::public::{PublicPages, carried_in, given_once, link_followed, report_unreachable};
+use crate::public::{
+    PublicPages, carried_in, link_followed, minted_request_id, report_unreachable, request_id_from,
+};
 use crate::reader::{has_password, reader_known, signed_in};
 use crate::request_body::said_in;
 use crate::requested_at::RequestedAt;
@@ -317,12 +318,7 @@ async fn show(
     if let Some(said) = said_for(worth, &speaking, carried) {
         return Ok(telling(pages, extensions, &said));
     }
-    let dialog = form_for(
-        &speaking,
-        carried,
-        &Uuid::new_v4().to_string(),
-        &Typed::new(),
-    );
+    let dialog = form_for(&speaking, carried, &minted_request_id(), &Typed::new());
     let title = speaking.say("confirmEmailAddress.title", &HashMap::new());
     Ok(sent(
         StatusCode::OK,
@@ -348,14 +344,9 @@ async fn send(
     let speaking = speaking_of(extensions);
     let link = link_followed(&parts.uri);
     let carried = carried_in(&parts.uri).unwrap_or_default();
-    // A submission that arrived without the id the form was shown with is one that did not come
-    // from the form. It is not refused for that, since there is nothing wrong with what was typed,
-    // but it gets an id of its own, and so is nobody's retry. An id given twice is not an id
-    // either, and neither is a blank one: the command refuses that where it is made, and a refusal
-    // made there is the site's own code breaking rather than an answer the reader was owed.
-    let request_id = given_once(&parts.uri, "request")
-        .filter(|given| !given.trim().is_empty())
-        .unwrap_or_else(|| Uuid::new_v4().to_string());
+    // An id that is not one the page made is nobody's retry, and the confirmation gets an id of its
+    // own (`request_id_from` says why).
+    let request_id = request_id_from(&parts.uri);
     let dialog = form_for(&speaking, carried, &request_id, &typed);
     let title = speaking.say("confirmEmailAddress.title", &HashMap::new());
     let show = |shown: &Dialog| {

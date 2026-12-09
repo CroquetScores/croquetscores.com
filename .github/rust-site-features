@@ -68,5 +68,8 @@ specs/web/api/v1/team-actions/teamActions.feature
 specs/web/api/v1/team-player-actions/teamPlayerActions.feature
 specs/web/api/v1/tournament-player-actions/tournamentPlayerActions.feature
 specs/web/api/v1/permissions/permissions.feature
+specs/web/api/site/tournament-people/tournamentPeople.feature
 specs/web/api/v1/countries/countries.feature
+specs/web/api/v1/sports/sports.feature
+specs/web/api/v1/formats/formats.feature
 specs/web/api/v1/competition-player-actions/competitionPlayerActions.feature

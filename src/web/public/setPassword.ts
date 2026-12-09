@@ -11,7 +11,6 @@
 // posted to: what they want is the change password page.
 //
 // It needs no scripting.
-import { randomUUID } from "node:crypto";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 
 import { AccountProfile } from "../../application/operations/accounts/AccountProfile.js";
@@ -25,6 +24,7 @@ import { render } from "../common/layout.js";
 import { hasPassword, readerOf } from "../common/reader.js";
 import { siteNameOf, servedAsOf, websiteOf } from "../common/site.js";
 import { themeOf } from "../common/theme.js";
+import { mintRequestId, requestIdFrom } from "../common/requestId.js";
 import { profilePath, toSignIn } from "./profile.js";
 
 export const setPasswordPath = "/account/set-password";
@@ -101,7 +101,7 @@ export const registerSetPasswordPage = (
     return show(
       request,
       reply,
-      renderDialog(formFor(speaking, randomUUID(), emailAddress)),
+      renderDialog(formFor(speaking, mintRequestId(), emailAddress)),
       speaking,
     );
   });
@@ -113,11 +113,9 @@ export const registerSetPasswordPage = (
       if (reader === undefined) return toSignIn(request, reply);
 
       const speaking = speakingOf(request);
-      // An id given blank is not one the form minted; an asking without one is
-      // nobody's retry, and gets an id of its own.
-      const given = request.query.request;
-      const requestId =
-        typeof given === "string" && given.trim() !== "" ? given : randomUUID();
+      // An id that is not one the page made is nobody's retry, and the asking
+      // gets an id of its own (`requestIdFrom` says why).
+      const requestId = requestIdFrom(request.query.request);
 
       try {
         await request.server.mediator.send(

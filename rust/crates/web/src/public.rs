@@ -11,6 +11,7 @@ use axum::response::{IntoResponse, Response};
 use croquetscores_application::links::Links;
 use croquetscores_application::mediator::Mediator;
 use croquetscores_application::operations::accounts::report_unreachable_service::ReportUnreachableService;
+use uuid::Uuid;
 
 use crate::assets::Assets;
 use crate::help_library::HelpLibrary;
@@ -170,6 +171,37 @@ fn sent_as_a_page(drawn: String) -> Response {
         drawn,
     )
         .into_response()
+}
+
+/// An id made afresh, in the shape a form is given one: the request id a form carries in the address
+/// it is sent to, so that a form sent twice, pressed twice or gone back to and sent again, is
+/// carried out once.
+pub(crate) fn minted_request_id() -> String {
+    Uuid::new_v4().to_string()
+}
+
+/// The request id the query of `address` gives where it is one a page made, and an id of its own
+/// otherwise. The address is anybody's to write, and what is carried out is written down against
+/// the id: one of any length would be written down at that length, past what the database will
+/// keep in a key, and one in the shape of something else the site writes down, such as the link a
+/// new password was set with, could be taken for it. An id that is missing, blank, given twice, or
+/// in any other shape is nobody's retry, and the request is carried out as one of its own. The
+/// TypeScript site holds it to the same shape, so that the two answer alike.
+pub(crate) fn request_id_from(address: &Uri) -> String {
+    given_once(address, "request")
+        .filter(|given| is_minted(given))
+        .unwrap_or_else(minted_request_id)
+}
+
+// Whether `given` is in the shape of an id a page was given: hexadecimal digits in groups of eight,
+// four, four, four and twelve, joined by hyphens, in either case. The shape the TypeScript site
+// holds it to, and no more, so that a brace or a prefix a reader of UUIDs would take is not.
+fn is_minted(given: &str) -> bool {
+    let groups: Vec<&str> = given.split('-').collect();
+    groups.len() == 5
+        && groups.iter().zip([8, 4, 4, 4, 12]).all(|(group, length)| {
+            group.len() == length && group.bytes().all(|byte| byte.is_ascii_hexdigit())
+        })
 }
 
 /// The value of the query's field `name` where it is given once. Fastify reads a field given more
