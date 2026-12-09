@@ -1333,10 +1333,8 @@ async fn make(
 //
 // Made on the website accounts are made on where the body names none, as the TypeScript control
 // makes it; a website said as something other than text is taken as not said, as it is there. A
-// host that is no website's is refused by the command's own rules. What else that control reads
-// of a body, the moment `"at"` names, is read by no scenario converted yet, so it comes with the
-// rules that say it, as what else an account can be said to be does (`make_an_account`), rather
-// than read with nothing to hold it.
+// host that is no website's is refused by the command's own rules. Made at the moment `"at"`
+// names, where it names one (`stamped`).
 async fn make_a_tournament(
     mediator: Arc<Mediator>,
     accounts: Arc<dyn AccountsToControl>,
@@ -1355,13 +1353,12 @@ async fn make_a_tournament(
         .get("website")
         .and_then(Value::as_str)
         .unwrap_or(WEBSITE);
+    let at = match stamped(&said, &clock) {
+        Ok(at) => at,
+        Err(failure) => return not_carried_out(failure),
+    };
     let made = mediator
-        .send(CreateTournament::new(
-            manager,
-            website,
-            asked,
-            moment_of(&clock()),
-        ))
+        .send(CreateTournament::new(manager, website, asked, at))
         .await;
     match made {
         Ok(created) => made_as(&serde_json::json!({
@@ -1375,8 +1372,8 @@ async fn make_a_tournament(
 // A tournament, changed as the site's own form changes one, to be everything `{"tournament":
 // {…}}` says, in the words it is made with (`tournament_said`): the tournament `{"id": "…"}`
 // names, by the account `"manager"` names. Answered with nothing, as the TypeScript control
-// answers it, and stamped as a tournament is made. Its website is not among what is said, since
-// a tournament keeps the one it was made on.
+// answers it, and stamped as a tournament is made, at the moment `"at"` names where it names one.
+// Its website is not among what is said, since a tournament keeps the one it was made on.
 async fn update_a_tournament(
     mediator: Arc<Mediator>,
     accounts: Arc<dyn AccountsToControl>,
@@ -1398,7 +1395,7 @@ async fn update_a_tournament(
                 manager,
                 id,
                 asked,
-                moment_of(&clock()),
+                stamped(&said, &clock)?,
             ))
             .await
     };
@@ -2188,6 +2185,27 @@ fn needed<'a>(said: &'a Value, name: &str, what: &str) -> Result<&'a str, Failur
             Box::new(Refused::new(
                 "TestControl.NotWritable",
                 format!("{what} is needed."),
+            )) as Failure
+        })
+}
+
+// The moment `"at"` names, as the TypeScript control reads it, or the moment the site believes it
+// is where it names none. The harness sends the moment a scenario set up at with every call that
+// makes or changes a tournament, so that what is made is said to have changed exactly then and not
+// a few milliseconds after the clock was set, which a scenario asking what changed since that very
+// moment would see.
+fn stamped(said: &Value, clock: &Clock) -> Result<ReadOnlyDate, Failure> {
+    let Some(written) = said.get("at").and_then(Value::as_str) else {
+        return Ok(moment_of(&clock()));
+    };
+    written
+        .parse::<jiff::Timestamp>()
+        .ok()
+        .and_then(|moment| ReadOnlyDate::from_millis(moment.as_millisecond()).ok())
+        .ok_or_else(|| {
+            Box::new(Refused::new(
+                "TestControl.NotAMoment",
+                "The moment is not one.",
             )) as Failure
         })
 }
