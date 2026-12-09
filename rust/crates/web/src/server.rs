@@ -194,15 +194,19 @@ use croquetscores_application::operations::tournaments::start_commentary::{
     StartCommentaryHandler, StartCommentaryValidator,
 };
 use croquetscores_application::operations::tournaments::teams_of_tournament::TeamsOfTournamentHandler;
+use croquetscores_application::operations::tournaments::tournament_names_of_website::TournamentNamesOfWebsiteHandler;
 use croquetscores_application::operations::tournaments::tournament_operations::TournamentsWith;
 use croquetscores_application::operations::tournaments::tournament_years::TournamentYearsHandler;
+use croquetscores_application::operations::tournaments::tournament_years_of_account::TournamentYearsOfAccountHandler;
 use croquetscores_application::operations::tournaments::tournaments_for_apps::TournamentsForAppsHandler;
 use croquetscores_application::operations::tournaments::tournaments_in_year::TournamentsInYearHandler;
 use croquetscores_application::operations::tournaments::tournaments_named::TournamentsNamedHandler;
+use croquetscores_application::operations::tournaments::tournaments_of_account::TournamentsOfAccountHandler;
 use croquetscores_application::operations::tournaments::upcoming_tournaments::UpcomingTournamentsHandler;
 use croquetscores_application::operations::tournaments::update_tournament::{
     UpdateTournamentHandler, UpdateTournamentValidator,
 };
+use croquetscores_application::operations::tournaments::what_a_key_may_do_in_tournament::WhatAKeyMayDoInTournamentHandler;
 use croquetscores_application::password_hasher::{PasswordCheck, PasswordHasher};
 use croquetscores_application::projecting_event_store::ProjectingEventStore;
 use croquetscores_application::projection::Projection;
@@ -1208,6 +1212,38 @@ pub fn give_the_sitemap_its_operations(application: &mut Application) -> Result<
         )))
 }
 
+/// Gives the admin's first page what it asks of `/api/site` (api/site.rs), as `server.ts` puts it
+/// together: the tournaments and the years of the account the reader is signed in to, registered
+/// with the application's mediator over the read model of the tournaments of each account, as that
+/// account loaded from the event store asks them, and the names of a website's tournaments, over
+/// the read model of the tournaments of each website (myTournaments.feature). On every site, since
+/// the routes are on every site.
+///
+/// # Errors
+///
+/// When any of the three queries already has a handler, or the mediator has been shared and takes
+/// no more.
+pub fn give_the_admin_its_lists(application: &mut Application) -> Result<(), Refused> {
+    let by_account = Arc::new(TournamentsByAccount::new(Arc::clone(
+        &application.unit_of_work,
+    )));
+    let accounts = accounts_of(&application.event_store);
+    application
+        .mediator
+        .handle_query(TournamentsOfAccountHandler::new(
+            Arc::clone(&by_account) as _,
+            Arc::clone(&accounts),
+        ))?;
+    application
+        .mediator
+        .handle_query(TournamentYearsOfAccountHandler::new(by_account, accounts))?;
+    application
+        .mediator
+        .handle_query(TournamentNamesOfWebsiteHandler::new(Arc::new(
+            TournamentsByWebsite::new(Arc::clone(&application.unit_of_work)),
+        )))
+}
+
 /// Gives the home page (public/home.rs) what it asks, as `server.ts` puts it together: the recent
 /// results and the upcoming tournaments, registered with the application's mediator over the read
 /// model of the tournaments of each website. On every site, since the home page is on every site.
@@ -1244,6 +1280,23 @@ pub fn give_the_help_its_search(application: &mut Application) -> Result<(), Ref
         .handle_query(SearchHelpHandler::new(Arc::new(
             PostgresHelpSearchIndex::new(Arc::clone(&application.unit_of_work)),
         )))
+}
+
+// What `/api/v1` reads for apps beside the year's tournaments, registered apart from what it changes
+// and called first by `give_the_api_its_operations`: what a key may do in a tournament, over the
+// keys that work and the part each account has in each tournament.
+fn give_the_api_its_reads(application: &mut Application) -> Result<(), Refused> {
+    application
+        .mediator
+        .handle_query(WhatAKeyMayDoInTournamentHandler::new(
+            IdentifyApiKeyHandler::new(
+                Arc::new(AccountsByApiKey::new(Arc::clone(&application.unit_of_work))),
+                Arc::new(CryptoApiKeys),
+            ),
+            Arc::new(TournamentsByAccount::new(Arc::clone(
+                &application.unit_of_work,
+            ))),
+        ))
 }
 
 /// Makes the help searchable from the pages of the languages `tags` that the build wrote under
@@ -1285,6 +1338,7 @@ pub async fn make_the_help_searchable(
 /// When an operation already has a handler or a validator, or the mediator has been shared and
 /// takes no more.
 pub fn give_the_api_its_operations(application: &mut Application) -> Result<(), Refused> {
+    give_the_api_its_reads(application)?;
     application
         .mediator
         .handle_command(ChangeApiKeyLimitsHandler::new(

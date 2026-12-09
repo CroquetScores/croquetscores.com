@@ -548,6 +548,11 @@ pub struct Tournaments {
     >,
     // Listing the years', in support/listing_tournament_years.rs: what the last asking answered.
     pub years: Option<Vec<i32>>,
+    // Listing an account's tournaments', in support/listing_tournaments_of_account.rs: what the
+    // last asking answered.
+    pub of_account: Option<
+        Vec<croquetscores_application::operations::tournaments::tournaments_of_account::TournamentOfAccount>,
+    >,
     // Asking for the addresses of a website's tournaments', in
     // support/listing_addresses_of_website.rs: what the last asking answered.
     pub addresses_answered: Option<Vec<String>>,
