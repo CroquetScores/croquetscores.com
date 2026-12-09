@@ -8,6 +8,7 @@ use std::sync::Arc;
 
 use async_trait::async_trait;
 use croquetscores_application::failure::Failure;
+use croquetscores_application::failure::as_refusal;
 use croquetscores_application::operations::accounts::api_key_operations::{
     ApiKeyFound, FindsApiKeys,
 };
@@ -16,7 +17,6 @@ use croquetscores_domain::accounts::account::AccountId;
 use croquetscores_domain::accounts::value_objects::api_key_scope::ApiKeyScope;
 use croquetscores_domain::events::{Event, Number};
 use croquetscores_domain::read_only_date::ReadOnlyDate;
-use croquetscores_domain::validation::Code;
 use sqlx::Row;
 
 use crate::unit_of_work::UnitOfWork;
@@ -37,7 +37,7 @@ impl std::fmt::Debug for AccountsByApiKey {
 // When an event happened, as its moment is kept.
 fn millis_of(occurred_at: &str) -> Result<i64, Failure> {
     Ok(ReadOnlyDate::from_iso_string(occurred_at)
-        .map_err(|failure| failure.code())?
+        .map_err(as_refusal)?
         .to_millis())
 }
 
@@ -97,8 +97,7 @@ impl AccountsByApiKey {
                 // A scope the code does not know is refused here as the account refuses it, rather
                 // than kept as something the key may do: a key let in on a guess at its scope is
                 // worse than an append that fails.
-                let scope =
-                    ApiKeyScope::from(&made.scope).map_err(|failure| failure.code().as_str())?;
+                let scope = ApiKeyScope::from(&made.scope).map_err(as_refusal)?;
                 sqlx::query(
                     "insert into accounts_by_api_key
                        (key_hash, key_id, account_id, may_write, tournament,
@@ -179,7 +178,7 @@ impl FindsApiKeys for AccountsByApiKey {
         row.map(|row| {
             let account: String = row.get("account_id");
             Ok(ApiKeyFound {
-                account: AccountId::read(&account).map_err(|failure| failure.code())?,
+                account: AccountId::read(&account).map_err(as_refusal)?,
                 key_id: row.get("key_id"),
                 may_write: row.get("may_write"),
                 tournament: row.get("tournament"),
@@ -197,7 +196,7 @@ impl FindsApiKeys for AccountsByApiKey {
                 .fetch_optional(self.unit_of_work.connection()?.get())
                 .await?;
         account
-            .map(|account| AccountId::read(&account).map_err(|failure| failure.code().into()))
+            .map(|account| AccountId::read(&account).map_err(|failure| as_refusal(failure).into()))
             .transpose()
     }
 
@@ -207,12 +206,7 @@ impl FindsApiKeys for AccountsByApiKey {
                 .fetch_all(self.unit_of_work.connection()?.get())
                 .await?;
         rows.into_iter()
-            .map(|(account, key_id)| {
-                Ok((
-                    AccountId::read(&account).map_err(|failure| failure.code())?,
-                    key_id,
-                ))
-            })
+            .map(|(account, key_id)| Ok((AccountId::read(&account).map_err(as_refusal)?, key_id)))
             .collect()
     }
 }

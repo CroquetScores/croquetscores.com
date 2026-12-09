@@ -17,6 +17,7 @@ use async_trait::async_trait;
 use base64::Engine;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 use croquetscores_application::failure::Failure;
+use croquetscores_application::failure::as_refusal;
 use croquetscores_application::sessions::Sessions;
 use croquetscores_domain::accounts::account::AccountId;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
@@ -99,9 +100,7 @@ impl Sessions for PostgresSessions {
             .execute(connection.get())
             .await?;
         }
-        Ok(Some(
-            AccountId::read(&account).map_err(|failure| failure.code())?,
-        ))
+        Ok(Some(AccountId::read(&account).map_err(as_refusal)?))
     }
 
     // Deleted rather than marked: a row nobody can use again is a row worth nothing, and a copy of

@@ -11,6 +11,7 @@ use std::sync::Arc;
 use async_trait::async_trait;
 use croquetscores_application::email_address_hasher::EmailAddressHasher;
 use croquetscores_application::failure::Failure;
+use croquetscores_application::failure::as_refusal;
 use croquetscores_application::projection::Projection;
 use croquetscores_domain::accounts::account::AccountId;
 use croquetscores_domain::accounts::value_objects::email_address::EmailAddress;
@@ -43,12 +44,12 @@ fn taken(failure: sqlx::Error) -> Failure {
 // never are, since an event can say anything.
 fn millis_of(occurred_at: &str) -> Result<i64, Failure> {
     Ok(ReadOnlyDate::from_iso_string(occurred_at)
-        .map_err(|failure| failure.code())?
+        .map_err(as_refusal)?
         .to_millis())
 }
 
 fn account_of(written: &str) -> Result<AccountId, Failure> {
-    Ok(AccountId::read(written).map_err(|failure| failure.code())?)
+    Ok(AccountId::read(written).map_err(as_refusal)?)
 }
 
 /// The read model.

@@ -15,6 +15,7 @@ use std::sync::Arc;
 
 use async_trait::async_trait;
 use croquetscores_application::failure::Failure;
+use croquetscores_application::failure::as_refusal;
 use croquetscores_application::operations::tournaments::competition_games::{
     Carried, EntryKept, GameKept,
 };
@@ -25,7 +26,6 @@ use croquetscores_application::operations::tournaments::standings_of_block::stan
 use croquetscores_application::operations::tournaments::standings_of_swiss::stand_swiss;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::tournaments::value_objects::tie_break::TieBreak;
-use croquetscores_domain::validation::Code;
 
 use crate::unit_of_work::UnitOfWork;
 
@@ -168,7 +168,7 @@ fn whole(count: i64) -> Result<i32, Failure> {
 }
 
 fn moment(millis: i64) -> Result<ReadOnlyDate, Failure> {
-    Ok(ReadOnlyDate::from_millis(millis).map_err(|failure| failure.code())?)
+    Ok(ReadOnlyDate::from_millis(millis).map_err(as_refusal)?)
 }
 
 // The rows of several competitions, each under its own.
@@ -302,7 +302,7 @@ fn standings_of(
     if kind != "block" {
         return Ok(None);
     }
-    let tie_break = TieBreak::from(tie_break).map_err(|failure| failure.code().as_str())?;
+    let tie_break = TieBreak::from(tie_break).map_err(as_refusal)?;
     let stood = stand_block(entries, games, u32::try_from(*best_of)?, tie_break)?;
     let mut lines = Vec::with_capacity(stood.ranked.len());
     for (rank, standing) in (1..).zip(stood.ranked) {

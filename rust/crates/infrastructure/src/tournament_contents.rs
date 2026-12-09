@@ -18,6 +18,7 @@ use std::sync::Arc;
 
 use async_trait::async_trait;
 use croquetscores_application::failure::Failure;
+use croquetscores_application::failure::as_refusal;
 use croquetscores_application::operations::tournaments::tournament_contents::{
     CompetitionForApps, CompetitionHead, CompetitionOfApps, PlayerForApps, TeamForApps,
     TeamPlayerForApps, TournamentContents as Asked, TournamentForAppsRead,
@@ -35,7 +36,6 @@ use croquetscores_domain::tournaments::tournament_player::{
 };
 use croquetscores_domain::tournaments::value_objects::competition_name::CompetitionName;
 use croquetscores_domain::tournaments::value_objects::test_group::TestGroup;
-use croquetscores_domain::validation::Code;
 
 use crate::competition_standings::{StandingsToMake, stand_competition};
 use crate::unit_of_work::UnitOfWork;
@@ -56,7 +56,7 @@ impl std::fmt::Debug for TournamentContents {
 
 fn millis_of(occurred_at: &str) -> Result<i64, Failure> {
     Ok(ReadOnlyDate::from_iso_string(occurred_at)
-        .map_err(|failure| failure.code())?
+        .map_err(as_refusal)?
         .to_millis())
 }
 
@@ -65,22 +65,22 @@ fn millis_of(occurred_at: &str) -> Result<i64, Failure> {
 // which is their name where none was given. So what is kept is what the tournament says, and not
 // what was typed. Their place and their address are not asked of what is made here.
 fn player_of(id: &str, details: &TournamentPlayerDetails<'_>) -> Result<TournamentPlayer, Failure> {
-    let id = TournamentPlayerId::read(id).map_err(|failure| failure.code())?;
-    let anywhere = Slug::read("anywhere").map_err(|failure| failure.code())?;
-    Ok(TournamentPlayer::from(id, details, anywhere, 1.0).map_err(|failure| failure.code())?)
+    let id = TournamentPlayerId::read(id).map_err(as_refusal)?;
+    let anywhere = Slug::read("anywhere").map_err(as_refusal)?;
+    Ok(TournamentPlayer::from(id, details, anywhere, 1.0).map_err(as_refusal)?)
 }
 
 // The same of a team, and of a team's player.
 fn team_of(id: &str, details: &TeamDetails<'_>) -> Result<Team, Failure> {
-    let id = TeamId::read(id).map_err(|failure| failure.code())?;
-    let anywhere = Slug::read("anywhere").map_err(|failure| failure.code())?;
-    Ok(Team::from(id, details, anywhere, 1.0).map_err(|failure| failure.code())?)
+    let id = TeamId::read(id).map_err(as_refusal)?;
+    let anywhere = Slug::read("anywhere").map_err(as_refusal)?;
+    Ok(Team::from(id, details, anywhere, 1.0).map_err(as_refusal)?)
 }
 
 fn team_player_of(id: &str, details: &TeamPlayerDetails<'_>) -> Result<TeamPlayer, Failure> {
-    let id = TeamPlayerId::read(id).map_err(|failure| failure.code())?;
-    let anywhere = Slug::read("anywhere").map_err(|failure| failure.code())?;
-    Ok(TeamPlayer::from(id, details, anywhere, 1.0).map_err(|failure| failure.code())?)
+    let id = TeamPlayerId::read(id).map_err(as_refusal)?;
+    let anywhere = Slug::read("anywhere").map_err(as_refusal)?;
+    Ok(TeamPlayer::from(id, details, anywhere, 1.0).map_err(as_refusal)?)
 }
 
 const TEAM_MOVED: &str = "update tournament_teams
@@ -99,14 +99,12 @@ fn group_name(group: Option<&str>) -> Result<Option<String>, Failure> {
         return Ok(None);
     };
     Ok(TestGroup::from(group)
-        .map_err(|failure| failure.code().as_str())?
+        .map_err(as_refusal)?
         .map(|group| group.as_str().to_owned()))
 }
 
 fn competition_name(name: &str) -> Result<String, Failure> {
-    Ok(CompetitionName::from(name)
-        .map_err(|failure| failure.code().as_str())?
-        .to_string())
+    Ok(CompetitionName::from(name).map_err(as_refusal)?.to_string())
 }
 
 // An order as the table keeps it, which is a whole number however the event wrote it.
@@ -1038,7 +1036,7 @@ fn address_of(tournament: &str, kind: &str, slug: &str) -> String {
 }
 
 fn moment(millis: i64) -> Result<ReadOnlyDate, Failure> {
-    Ok(ReadOnlyDate::from_millis(millis).map_err(|failure| failure.code())?)
+    Ok(ReadOnlyDate::from_millis(millis).map_err(as_refusal)?)
 }
 
 type TournamentRow = (

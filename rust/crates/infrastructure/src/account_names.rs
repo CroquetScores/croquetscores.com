@@ -6,6 +6,7 @@ use std::sync::Arc;
 
 use async_trait::async_trait;
 use croquetscores_application::failure::Failure;
+use croquetscores_application::failure::as_refusal;
 use croquetscores_application::operations::accounts::account_names::AccountNames as Asked;
 use croquetscores_application::projection::Projection;
 use croquetscores_domain::events::Event;
@@ -80,7 +81,7 @@ impl AccountNames {
         // Never later than now, as a read model's moments never are, since an event can say
         // anything.
         let at = ReadOnlyDate::from_iso_string(occurred_at)
-            .map_err(|failure| failure.code())?
+            .map_err(as_refusal)?
             .to_millis();
         sqlx::query(
             "insert into account_names (account_id, name, changed_at)

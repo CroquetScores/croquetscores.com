@@ -5,6 +5,7 @@ use std::sync::Arc;
 
 use async_trait::async_trait;
 use croquetscores_application::failure::Failure;
+use croquetscores_application::failure::as_refusal;
 use croquetscores_application::operations::tournaments::manager_note_operations::{
     ManagerNoteHeading, ManagerNoteRead, TournamentManagerNotes,
 };
@@ -30,7 +31,7 @@ impl std::fmt::Debug for ManagerNotesByTournament {
 
 fn millis_of(occurred_at: &str) -> Result<i64, Failure> {
     Ok(ReadOnlyDate::from_iso_string(occurred_at)
-        .map_err(|failure| failure.code())?
+        .map_err(as_refusal)?
         .to_millis())
 }
 
@@ -155,10 +156,8 @@ impl TournamentManagerNotes for ManagerNotesByTournament {
                     id,
                     title,
                     slug,
-                    written_at: ReadOnlyDate::from_millis(written_at)
-                        .map_err(|failure| failure.code())?,
-                    changed_at: ReadOnlyDate::from_millis(changed_at)
-                        .map_err(|failure| failure.code())?,
+                    written_at: ReadOnlyDate::from_millis(written_at).map_err(as_refusal)?,
+                    changed_at: ReadOnlyDate::from_millis(changed_at).map_err(as_refusal)?,
                 })
             })
             .collect()
@@ -210,7 +209,7 @@ impl TournamentManagerNotes for ManagerNotesByTournament {
                     .into(),
             );
         };
-        let at = |millis| ReadOnlyDate::from_millis(millis).map_err(|failure| failure.code());
+        let at = |millis| ReadOnlyDate::from_millis(millis).map_err(as_refusal);
         Ok(Some(ManagerNoteRead {
             id,
             title,

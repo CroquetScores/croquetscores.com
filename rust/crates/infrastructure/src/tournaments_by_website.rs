@@ -11,6 +11,7 @@ use std::sync::Arc;
 
 use async_trait::async_trait;
 use croquetscores_application::failure::Failure;
+use croquetscores_application::failure::as_refusal;
 use croquetscores_application::operations::tournaments::tournaments_of_website::{
     TournamentChanged, TournamentFingerprint, TournamentOfWebsite, TournamentsByWebsite as Asked,
 };
@@ -272,8 +273,7 @@ impl Asked for TournamentsByWebsite {
                             national,
                             international,
                         },
-                        changed_at: ReadOnlyDate::from_millis(changed_at)
-                            .map_err(|failure| failure.code())?,
+                        changed_at: ReadOnlyDate::from_millis(changed_at).map_err(as_refusal)?,
                     })
                 },
             )

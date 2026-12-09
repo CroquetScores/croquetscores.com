@@ -77,6 +77,7 @@ use croquetscores_application::email_writer::EmailWriter;
 use croquetscores_application::emails_written::{EmailsWritten, WrittenTo};
 use croquetscores_application::event_store::EventStore;
 use croquetscores_application::failure::Failure;
+use croquetscores_application::failure::as_refusal;
 use croquetscores_application::mediator::Mediator;
 use croquetscores_application::operations::accounts::ask_to_forget_account::AskToForgetAccountHandler;
 use croquetscores_application::operations::accounts::change_api_key_limits::{
@@ -765,7 +766,7 @@ fn accounts_of(
     Arc::new(AggregateRepository::new(
         Arc::clone(event_store),
         |id: AccountId, events: &[Event]| {
-            Account::from_stream(id, events).map_err(|failure| failure.code().into())
+            Account::from_stream(id, events).map_err(|failure| as_refusal(failure).into())
         },
     ))
 }
@@ -875,7 +876,7 @@ impl AccountsToControl for KeptAccounts {
             })
             .await?;
         found
-            .map(|account| AccountId::read(&account).map_err(|failure| failure.code().into()))
+            .map(|account| AccountId::read(&account).map_err(|failure| as_refusal(failure).into()))
             .transpose()
     }
 

@@ -18,6 +18,7 @@ use std::sync::Arc;
 
 use async_trait::async_trait;
 use croquetscores_application::failure::Failure;
+use croquetscores_application::failure::as_refusal;
 use croquetscores_application::projection::Projection;
 use croquetscores_domain::events::Event;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
@@ -391,7 +392,7 @@ fn occurred_at(event: &Event) -> Result<i64, Failure> {
         .and_then(|moment| moment.as_str().map(str::to_owned))
         .ok_or("An event says no moment.")?;
     Ok(ReadOnlyDate::from_iso_string(&written)
-        .map_err(|failure| failure.code())?
+        .map_err(as_refusal)?
         .to_millis())
 }
 

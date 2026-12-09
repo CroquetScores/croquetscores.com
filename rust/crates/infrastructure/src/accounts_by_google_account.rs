@@ -15,6 +15,7 @@ use std::sync::Arc;
 
 use async_trait::async_trait;
 use croquetscores_application::failure::Failure;
+use croquetscores_application::failure::as_refusal;
 use croquetscores_application::operations::accounts::sign_in_with_google::AccountsByGoogleAccount as Finding;
 use croquetscores_application::projection::Projection;
 use croquetscores_domain::accounts::account::AccountId;
@@ -84,7 +85,7 @@ impl AccountsByGoogleAccount {
                 // Never later than now, as a read model's moments never are, since an event can
                 // say anything.
                 let at = ReadOnlyDate::from_iso_string(&said.occurred_at)
-                    .map_err(|failure| failure.code())?
+                    .map_err(as_refusal)?
                     .to_millis();
                 let hash = self.hash(&said.subject);
                 // Nothing written where either key is taken already, so that the transaction
@@ -161,7 +162,7 @@ impl Finding for AccountsByGoogleAccount {
         .await?;
         row.map(|row| {
             let written: String = row.try_get("account_id")?;
-            Ok(AccountId::read(&written).map_err(|failure| failure.code())?)
+            Ok(AccountId::read(&written).map_err(as_refusal)?)
         })
         .transpose()
     }

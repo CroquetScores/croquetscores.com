@@ -9,6 +9,7 @@ use std::sync::Arc;
 
 use async_trait::async_trait;
 use croquetscores_application::failure::Failure;
+use croquetscores_application::failure::as_refusal;
 use croquetscores_application::operations::tournaments::tournament_operations::TournamentAddresses;
 use croquetscores_application::projection::Projection;
 use croquetscores_domain::events::Event;
@@ -70,7 +71,7 @@ fn year_of(stream: &str, starts: &str) -> Result<i32, Failure> {
 
 fn millis_of(occurred_at: &str) -> Result<i64, Failure> {
     Ok(ReadOnlyDate::from_iso_string(occurred_at)
-        .map_err(|failure| failure.code())?
+        .map_err(as_refusal)?
         .to_millis())
 }
 

@@ -43,8 +43,7 @@ pub async fn competition_of<E: EventStore<Event = Event>>(
 ) -> Result<Competition, Failure> {
     match competitions.load(id).await? {
         Some(kept) => Ok(Competition::from(kept)),
-        None => Ok(Competition::from_stream(id.clone(), &[])
-            .map_err(|failure| failure.code().to_owned())?),
+        None => Ok(Competition::from_stream(id.clone(), &[]).map_err(as_refusal)?),
     }
 }
 

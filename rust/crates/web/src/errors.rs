@@ -341,10 +341,10 @@ const UNREADABLE: &str = "FST_ERR_CTP_";
 // store's and the database's are the server failing, and must reach the log as that.
 //
 // The TypeScript site names them by their classes. Every refusal in the Rust port is the one
-// `Refused`, and some of the infrastructure's are still handed back as their bare code, so they are
-// named by their codes here, which is all either says. The application hands back none that way. A rule a value broke once what it needed of the
-// tournament was known, which the TypeScript site's `ValidationError` carries whatever its code,
-// is a type of its own for each kind of value here, and is added as the routes that meet one are.
+// `Refused`, so they are named by their codes here, which is all one says. A rule a value broke
+// once what it needed of the tournament was known, which the TypeScript site's `ValidationError`
+// carries whatever its code, is a type of its own for each kind of value here, and is added as the
+// routes that meet one are.
 const THE_CALLERS_KINDS: &[&str] = &[
     "Tournament",
     "Team",
@@ -388,18 +388,8 @@ const THE_CALLERS_CODES: &[&str] = &["Account.NotAnAdministrator"];
 
 // The code of a refusal the caller is owed, and what it says, where `failure` is one.
 fn the_callers(failure: &Failure) -> Option<(String, String)> {
-    let (code, message) = match failure.downcast_ref::<Refused>() {
-        Some(refused) => (refused.code().to_owned(), refused.message().to_owned()),
-        // A failure that chose its own status is answered with it, whatever its message reads
-        // like.
-        None if failure.is::<WithStatus>() => return None,
-        // A bare code, as the infrastructure still hands some back: words with a full stop between
-        // and nothing else.
-        None => {
-            let text = failure.to_string();
-            (text.clone(), text)
-        }
-    };
+    let refused = failure.downcast_ref::<Refused>()?;
+    let (code, message) = (refused.code().to_owned(), refused.message().to_owned());
     let (kind, rest) = code.split_once('.')?;
     let a_code = |part: &str| !part.is_empty() && part.chars().all(|c| c.is_ascii_alphanumeric());
     let named = a_code(kind)
