@@ -18,3 +18,7 @@ specs/web/common/cross-site/crossSite.feature
 specs/web/common/unknown-host/unknownHost.feature
 specs/web/common/search-engines/searchEngines.feature
 specs/web/common/sitemap/sitemap.feature
+specs/web/public/welcome/welcome.feature
+specs/web/public/theme/theme.feature
+specs/web/languages/afrikaans/afrikaans.feature
+specs/web/languages/czech/czech.feature
