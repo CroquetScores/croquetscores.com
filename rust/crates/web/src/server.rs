@@ -83,6 +83,9 @@ use croquetscores_application::failure::as_refusal;
 use croquetscores_application::mediator::Mediator;
 use croquetscores_application::operations::accounts::account_profile::AccountProfileHandler;
 use croquetscores_application::operations::accounts::ask_to_forget_account::AskToForgetAccountHandler;
+use croquetscores_application::operations::accounts::ask_to_set_password::{
+    AskToSetPasswordHandler, AskingToSetPasswordWith,
+};
 use croquetscores_application::operations::accounts::change_api_key_limits::{
     ChangeApiKeyLimitsHandler, ChangeApiKeyLimitsValidator,
 };
@@ -535,7 +538,8 @@ fn handled_requests(
 
 /// Gives the pages of accounts what they send, as `server.ts` puts an account's operations
 /// together: signing in, and the profile the reader of a session is asked about, registering and
-/// confirming, asking for a way back in and setting a new password, with their validators, what a
+/// confirming, asking for a way back in and setting a new password, with their validators, asking
+/// for a link to set a password on an account with none, what a
 /// confirmation link and a link to set a new password are worth, sending the link again, and
 /// telling the administrator that a service a page needed could not be reached, registered with
 /// the application's mediator over its event store, the links signed with the site's token signing
@@ -555,7 +559,7 @@ fn handled_requests(
 ///
 /// # Errors
 ///
-/// When any of the seven commands or the three queries already has a handler, or any of the four
+/// When any of the eight commands or the three queries already has a handler, or any of the four
 /// commands with a validator already has one, or the mediator has been shared and takes no more.
 pub fn give_the_accounts_their_operations(
     application: &mut Application,
@@ -621,6 +625,15 @@ pub fn give_the_accounts_their_operations(
     application
         .validation
         .register_command(SetNewPasswordValidator)?;
+    application
+        .mediator
+        .handle_command(AskToSetPasswordHandler::new(AskingToSetPasswordWith {
+            accounts: Arc::clone(&accounts),
+            queue: Arc::clone(&queue) as _,
+            written: Arc::clone(&written) as _,
+            handled: Arc::clone(&handled) as _,
+            links: Arc::clone(&links) as _,
+        }))?;
     application.mediator.handle_command(SignInHandler::new(
         Arc::clone(&accounts),
         Arc::clone(&by_address) as _,

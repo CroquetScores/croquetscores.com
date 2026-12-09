@@ -33,6 +33,7 @@ pub mod new_confirmation_link;
 pub mod register;
 pub mod registrations_suspended;
 pub mod set_new_password;
+pub mod set_password;
 pub mod sign_in;
 pub mod terms_of_use;
 pub mod theme;
@@ -68,6 +69,7 @@ pub fn register_public_pages(
     let router = sign_in::register_sign_in_page(router, Arc::clone(pages));
     let router = forgot_password::register_forgot_password_page(router, Arc::clone(pages));
     let router = set_new_password::register_set_new_password_page(router, Arc::clone(pages));
+    let router = set_password::register_set_password_page(router, Arc::clone(pages));
     let router = register_sign_out(
         router,
         Arc::clone(&pages.signing_in.sessions),
