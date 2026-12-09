@@ -48,6 +48,7 @@ use axum::http::{HeaderMap, StatusCode};
 use axum::middleware::{Next, from_fn};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
+use croquetscores_application::command::Command;
 use croquetscores_application::database_access::{
     DatabaseAccess, DatabaseAccessRefused, DatabaseAccessState,
 };
@@ -66,6 +67,8 @@ use croquetscores_application::operations::competitions::add_game::{AddGame, Gam
 use croquetscores_application::operations::competitions::advantage_scores::{ScoresAsked, Typed};
 use croquetscores_application::operations::competitions::archive_game::ArchiveGame;
 use croquetscores_application::operations::competitions::enter_player::EnterPlayer;
+use croquetscores_application::operations::competitions::withdraw_game::WithdrawGame;
+use croquetscores_application::operations::competitions::withdraw_player::WithdrawPlayer;
 use croquetscores_application::operations::tournaments::add_block::{AddBlock, BlockRequest};
 use croquetscores_application::operations::tournaments::add_knockout::{
     AddKnockout, KnockoutRequest,
@@ -1748,6 +1751,7 @@ fn tournament_contents(
     let with = || (Arc::clone(mediator), Arc::clone(accounts), clock.clock());
     let (archive, player, block) = (with(), with(), with());
     let (entered, game, archive_game) = (with(), with(), with());
+    let (game_withdrawn, player_withdrawn) = (with(), with());
     let (retired, player_retired, tested) = (with(), with(), with());
     let (swiss, knockout) = (with(), with());
     Router::new()
@@ -1825,7 +1829,42 @@ fn tournament_contents(
             &format!("{PREFIX}/competitions/games/archive"),
             post(move |request: Request| {
                 let (mediator, accounts, clock) = archive_game.clone();
-                archive_a_game(mediator, accounts, clock, request)
+                in_a_competition(
+                    mediator,
+                    accounts,
+                    clock,
+                    request,
+                    ("game", "A game"),
+                    ArchiveGame::new,
+                )
+            }),
+        )
+        .route(
+            &format!("{PREFIX}/competitions/games/withdraw"),
+            post(move |request: Request| {
+                let (mediator, accounts, clock) = game_withdrawn.clone();
+                in_a_competition(
+                    mediator,
+                    accounts,
+                    clock,
+                    request,
+                    ("game", "A game"),
+                    WithdrawGame::new,
+                )
+            }),
+        )
+        .route(
+            &format!("{PREFIX}/competitions/players/withdraw"),
+            post(move |request: Request| {
+                let (mediator, accounts, clock) = player_withdrawn.clone();
+                in_a_competition(
+                    mediator,
+                    accounts,
+                    clock,
+                    request,
+                    ("player", "A player"),
+                    WithdrawPlayer::new,
+                )
             }),
         )
 }
@@ -2219,33 +2258,39 @@ async fn add_a_game(
     }
 }
 
-// A game archived: the game `{"game": "…"}` names by its id, in the competition and the tournament
-// the body names, as entering a player names them. Answered with nothing.
-async fn archive_a_game(
+// A game or a player of a competition changed, as its manager changes it from the competition's
+// page: archiving or withdrawing a game, which `{"game": "…"}` names by its id, or withdrawing a
+// player, which `{"player": "…"}` names by their id in the competition, in the competition and the
+// tournament the body names, as entering a player names them, by the account `"manager"` names.
+// `named` is which of them the body names and what it is called where it names none, and `command` makes what is sent of the four ids and
+// the moment. Answered with nothing, as the TypeScript control answers each.
+async fn in_a_competition<C: Command<Answer = ()>>(
     mediator: Arc<Mediator>,
     accounts: Arc<dyn AccountsToControl>,
     clock: Clock,
     request: Request,
+    named: (&str, &str),
+    command: fn(String, String, String, String, ReadOnlyDate) -> C,
 ) -> Response {
     let said = body_of(request).await.unwrap_or(Value::Null);
-    let archived = async {
+    let changed = async {
         let manager = manager_named(accounts.as_ref(), &said).await?;
-        let (tournament, competition, game) = (
-            needed(&said, "tournament", "A tournament")?,
-            needed(&said, "competition", "A competition")?,
-            needed(&said, "game", "A game")?,
+        let (tournament, competition, which) = (
+            needed(&said, "tournament", "A tournament")?.to_owned(),
+            needed(&said, "competition", "A competition")?.to_owned(),
+            needed(&said, named.0, named.1)?.to_owned(),
         );
         mediator
-            .send(ArchiveGame::new(
+            .send(command(
                 manager,
                 tournament,
                 competition,
-                game,
+                which,
                 stamped(&said, &clock)?,
             ))
             .await
     };
-    match archived.await {
+    match changed.await {
         Ok(()) => StatusCode::OK.into_response(),
         Err(failure) => not_carried_out(failure),
     }

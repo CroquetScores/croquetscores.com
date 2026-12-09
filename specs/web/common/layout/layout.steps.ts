@@ -242,10 +242,17 @@ Given("a site running no version", async function (this: WebWorld) {
   this.baseUrl = (await siteTold({ TEST_SITE_VERSION: "none" })).baseUrl;
 });
 
+// The Rust site says "-rust" after the version, and these steps cannot tell
+// which site they are talking to, so it is allowed and not asked for. Either
+// way the number has to be the one given, and nothing else may follow it.
 Then(
   "the footer carries the version {string}",
   async function (this: WebWorld, version: string) {
-    assert.equal((await versionInFooter(this).innerText()).trim(), version);
+    const carried = (await versionInFooter(this).innerText()).trim();
+    assert.ok(
+      carried === version || carried === `${version}-rust`,
+      `The footer carries "${carried}", not "${version}".`,
+    );
   },
 );
 

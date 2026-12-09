@@ -11,8 +11,7 @@ use std::sync::Arc;
 use axum::Router;
 use axum::extract::{Path, Request, State};
 use axum::http::StatusCode;
-use axum::http::header::CACHE_CONTROL;
-use axum::response::{IntoResponse, Response};
+use axum::response::Response;
 use axum::routing::{post, put};
 use croquetscores_application::mediator::Mediator;
 use croquetscores_application::operations::tournaments::add_pair::AddPair;
@@ -22,7 +21,7 @@ use croquetscores_application::operations::tournaments::change_player_world_rank
 use croquetscores_application::operations::tournaments::update_player::UpdatePlayer;
 use serde_json::{Value, json};
 
-use super::{not_to_keep, signed_in_or_refused};
+use super::{done, not_to_keep, signed_in_or_refused};
 use crate::errors::{Failed, not_there};
 use crate::request_body::{said_in, text_of};
 use crate::requested_at::RequestedAt;
@@ -47,11 +46,6 @@ pub fn register_players(router: Router<Arc<Mediator>>) -> Router<Arc<Mediator>> 
             "/api/site/tournaments/{id}/players/{player}/world-ranking-name",
             put(change_world_ranking_name).fallback(|| async { not_there() }),
         )
-}
-
-// What is answered for a change that has nothing to say: no body, and nothing to keep.
-fn done() -> Response {
-    (StatusCode::NO_CONTENT, [(CACHE_CONTROL, "no-store")]).into_response()
 }
 
 // Whatever is not a list of text is as good as nothing written, and is refused as that is, as

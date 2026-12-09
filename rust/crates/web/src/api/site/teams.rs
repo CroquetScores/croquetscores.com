@@ -14,9 +14,7 @@ use std::sync::Arc;
 
 use axum::Router;
 use axum::extract::{Path, Request, State};
-use axum::http::StatusCode;
-use axum::http::header::CACHE_CONTROL;
-use axum::response::{IntoResponse, Response};
+use axum::response::Response;
 use axum::routing::put;
 use croquetscores_application::mediator::Mediator;
 use croquetscores_application::operations::tournaments::add_team::TeamRequest;
@@ -28,9 +26,9 @@ use croquetscores_application::operations::tournaments::update_team_player::Upda
 use croquetscores_application::operations::tournaments::update_test::UpdateTest;
 use serde_json::Value;
 
-use super::signed_in_or_refused;
+use super::{done, said_by};
 use crate::errors::{Failed, not_there};
-use crate::request_body::{number_of, rules_of, said_in, text_of};
+use crate::request_body::{number_of, rules_of, text_of};
 use crate::requested_at::RequestedAt;
 
 /// The router given, with the routes that change a tournament's teams, their players and their
@@ -55,22 +53,9 @@ pub fn register_teams(router: Router<Arc<Mediator>>) -> Router<Arc<Mediator>> {
         )
 }
 
-// What is answered for a change that has nothing to say: no body, and nothing to keep.
-fn done() -> Response {
-    (StatusCode::NO_CONTENT, [(CACHE_CONTROL, "no-store")]).into_response()
-}
-
 // What is left empty is not said, as `requestBody.ts` reads what a dialog sends.
 fn unless_empty(body: &Value, field: &str) -> Option<String> {
     Some(text_of(body, field)).filter(|text| !text.is_empty())
-}
-
-// The body, read before the reader is asked, as Fastify reads it before any handler, and the
-// account the reader is signed in to, or the answer that refuses them.
-async fn said_by(request: Request) -> Result<Result<(Value, String), Response>, Failed> {
-    let (parts, body) = request.into_parts();
-    let said = said_in(&parts.headers, body).await?;
-    Ok(signed_in_or_refused(&parts.extensions).map(|reader| (said, reader.value().to_owned())))
 }
 
 // A team corrected, by the part of its id after `team/`, as `teamFrom` reads the dialog.
