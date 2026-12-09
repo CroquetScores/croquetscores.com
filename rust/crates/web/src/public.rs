@@ -10,12 +10,14 @@ use axum::http::{Extensions, StatusCode};
 use axum::response::{IntoResponse, Response};
 
 use crate::assets::Assets;
+use crate::help_library::HelpLibrary;
 use crate::language::speaking_of;
 use crate::layout::{Frame, Shell, render};
 use crate::reader::{has_password, reader_known, signed_in};
 use crate::site::{site_name_of, website_of};
 use crate::theme::theme_of;
 
+pub mod help;
 pub mod language;
 pub mod sign_in;
 pub mod theme;
@@ -30,6 +32,8 @@ pub struct PublicPages {
     pub administrator_email_address: String,
     /// Which version of the website this is, where it is known.
     pub version: Option<u64>,
+    /// The help the build wrote, which the pages of it with addresses of their own are read from.
+    pub help: HelpLibrary,
 }
 
 /// The router given, with every page of the public site the Rust site has so far on it, so that
@@ -41,7 +45,8 @@ where
     let router = sign_in::register_sign_in_page(router, Arc::clone(pages));
     let router = welcome::register_welcome_page(router, Arc::clone(pages));
     let router = theme::register_theme_route(router);
-    language::register_language_route(router)
+    let router = language::register_language_route(router);
+    help::register_own_help_pages(router, pages)
 }
 
 /// A page that only says something, `body` under `title`, drawn in the shell's white panel for

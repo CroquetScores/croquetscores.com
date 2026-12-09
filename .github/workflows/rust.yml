@@ -105,10 +105,14 @@ jobs:
 
       # The site and what makes its database, which the harness is told to start below. Only the
       # programs, and not the scenarios of specs/rust, which are left to whoever makes the change,
-      # as the job above leaves them. The admin and the help are not built, since nothing on the
-      # list reads them yet: each comes with the first feature on the list that needs it.
+      # as the job above leaves them. The admin is not built, since nothing on the list reads it
+      # yet: it comes with the first feature on the list that needs it.
       - run: cargo build --locked --bins
         working-directory: rust
+
+      # The help, which the site reads from where the build writes it, dist/help, for the pages of
+      # it with addresses of their own, privacy.feature the first on the list to read one.
+      - run: npm run build:help
 
       # Chromium and only Chromium, as CI installs it, for the features on the list that open a
       # page in a browser, unknownHost.feature the first of them.
