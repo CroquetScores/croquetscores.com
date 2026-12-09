@@ -30,7 +30,9 @@
 //! was asked to judge (test_control_reader_check.rs), turn database access off and on, and say
 //! which it is, and make a tournament for an account, on a website or another, change it, archive
 //! it, add players and blocks to it, enter a player in a block, add a game to that and archive
-//! one, start a commentary on it, and add, edit and delete a comment in that.
+//! one, make somebody a manager or a scorer of it, start a commentary on it, and add, edit and
+//! delete a comment in that. Making a manager or a scorer is sent to the operations the API has on
+//! every site (server.rs), as the TypeScript control sends it to the site's own.
 
 use std::collections::BTreeMap;
 use std::convert::Infallible;
@@ -64,7 +66,9 @@ use croquetscores_application::operations::competitions::advantage_scores::{Scor
 use croquetscores_application::operations::competitions::archive_game::ArchiveGame;
 use croquetscores_application::operations::competitions::enter_player::EnterPlayer;
 use croquetscores_application::operations::tournaments::add_block::{AddBlock, BlockRequest};
+use croquetscores_application::operations::tournaments::add_manager::AddManager;
 use croquetscores_application::operations::tournaments::add_player::{AddPlayer, PlayerRequest};
+use croquetscores_application::operations::tournaments::add_scorer::AddScorer;
 use croquetscores_application::operations::tournaments::archive_tournament::ArchiveTournament;
 use croquetscores_application::operations::tournaments::create_tournament::CreateTournament;
 use croquetscores_application::operations::tournaments::start_commentary::StartCommentary;
@@ -499,6 +503,9 @@ impl TestControl {
                 let (created_at, started_at) = (self.clock.clone(), self.clock.clone());
                 let (added_at, edited_at) = (self.clock.clone(), self.clock.clone());
                 let (deleted_at, updated_at) = (self.clock.clone(), self.clock.clone());
+                let (managing, managed_by) = (Arc::clone(accounts), Arc::clone(mediator));
+                let (scoring, scored_by) = (Arc::clone(accounts), Arc::clone(mediator));
+                let (managed_at, scored_at) = (self.clock.clone(), self.clock.clone());
                 routes
                     .merge(tournament_contents(mediator, accounts, &self.clock))
                     .route(
@@ -519,6 +526,30 @@ impl TestControl {
                                 Arc::clone(&updated_by),
                                 Arc::clone(&updating),
                                 updated_at.clock(),
+                                request,
+                            )
+                        }),
+                    )
+                    .route(
+                        &format!("{PREFIX}/tournaments/managers"),
+                        post(move |request: Request| {
+                            give_a_part(
+                                Arc::clone(&managed_by),
+                                Arc::clone(&managing),
+                                managed_at.clock(),
+                                Part::Manager,
+                                request,
+                            )
+                        }),
+                    )
+                    .route(
+                        &format!("{PREFIX}/tournaments/scorers"),
+                        post(move |request: Request| {
+                            give_a_part(
+                                Arc::clone(&scored_by),
+                                Arc::clone(&scoring),
+                                scored_at.clock(),
+                                Part::Scorer,
                                 request,
                             )
                         }),
@@ -1319,6 +1350,53 @@ async fn update_a_tournament(
             .await
     };
     match updated.await {
+        Ok(()) => StatusCode::OK.into_response(),
+        Err(failure) => not_carried_out(failure),
+    }
+}
+
+// Which of the two a call gives, since making a manager and making a scorer are said alike and
+// differ only in the command sent, so one route's handler serves both.
+#[derive(Clone, Copy)]
+enum Part {
+    Manager,
+    Scorer,
+}
+
+// Somebody made a manager or a scorer of the tournament `"tournament"` names, by the email address
+// `"emailAddress"` says, as the website's page for a tournament's people asks it, by the account
+// `"manager"` names. Answered with nothing, as the TypeScript control answers it, and stamped as a
+// tournament is made. The moment `"at"` names, which that control also reads, is read by no
+// scenario converted yet, so it comes with the rules that say it, as a tournament's does.
+async fn give_a_part(
+    mediator: Arc<Mediator>,
+    accounts: Arc<dyn AccountsToControl>,
+    clock: Clock,
+    part: Part,
+    request: Request,
+) -> Response {
+    let said = body_of(request).await.unwrap_or(Value::Null);
+    let given = async {
+        let manager = manager_named(accounts.as_ref(), &said).await?;
+        let (tournament, email_address) = (
+            needed(&said, "tournament", "A tournament")?,
+            needed(&said, "emailAddress", "An email address")?,
+        );
+        let at = moment_of(&clock());
+        match part {
+            Part::Manager => {
+                mediator
+                    .send(AddManager::new(manager, tournament, email_address, at))
+                    .await
+            }
+            Part::Scorer => {
+                mediator
+                    .send(AddScorer::new(manager, tournament, email_address, at))
+                    .await
+            }
+        }
+    };
+    match given.await {
         Ok(()) => StatusCode::OK.into_response(),
         Err(failure) => not_carried_out(failure),
     }
