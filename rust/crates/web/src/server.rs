@@ -96,6 +96,9 @@ use croquetscores_application::operations::accounts::report_unreachable_service:
 use croquetscores_application::operations::accounts::reset_password::{
     ResetPasswordHandler, ResetPasswordValidator, ResettingWith,
 };
+use croquetscores_application::operations::accounts::send_confirmation_link_again::{
+    SendConfirmationLinkAgainHandler, SendingAgainWith,
+};
 use croquetscores_application::operations::accounts::sign_in::SignInHandler;
 use croquetscores_application::operations::accounts::what_a_confirmation_link_is_worth::WhatAConfirmationLinkIsWorthHandler;
 use croquetscores_application::operations::commentaries::add_comment::{
@@ -504,9 +507,27 @@ impl ReaderCheck for EveryReaderAPerson {
     }
 }
 
+/// The handled requests, on the connection of the request `unit_of_work` is serving. On a site with
+/// `control`, a scenario that says time has passed sets the clock requests are stamped by ahead of
+/// the database's, and a request stamped by it is not from a clock gone wrong, so the database's now
+/// is moved on with it.
+fn handled_requests(
+    unit_of_work: &Arc<UnitOfWork>,
+    control: Option<&TestControl>,
+) -> Arc<PostgresHandledRequests> {
+    let unit_of_work = Arc::clone(unit_of_work);
+    Arc::new(match control {
+        Some(control) => {
+            PostgresHandledRequests::with_clock_set_ahead(unit_of_work, control.set_ahead())
+        }
+        None => PostgresHandledRequests::new(unit_of_work),
+    })
+}
+
 /// Gives the pages of accounts what they send, as `server.ts` puts an account's operations
 /// together: registering and confirming, with their validators, what a confirmation link is worth,
-/// and telling the administrator that a service a page needed could not be reached, registered
+/// sending the link again, and telling the administrator that a service a page needed could not be
+/// reached, registered
 /// with the application's mediator over its event store,
 /// the links signed with the site's token signing key, and the email queue, which seals with the
 /// accounts' keys and would write with `writer` and send with `sender`, and with the passwords
@@ -523,7 +544,7 @@ impl ReaderCheck for EveryReaderAPerson {
 ///
 /// # Errors
 ///
-/// When any of the three commands or the query already has a handler, or registering or confirming
+/// When any of the four commands or the query already has a handler, or registering or confirming
 /// a validator, or the mediator has been shared and takes no more.
 pub fn give_the_accounts_their_operations(
     application: &mut Application,
@@ -541,8 +562,8 @@ pub fn give_the_accounts_their_operations(
     ));
     let written = Arc::new(PostgresEmailsWritten::new(Arc::clone(unit_of_work)));
     let accounts = accounts_of(&application.event_store);
-    let links = Arc::new(SignedLinks::new(&config.token_signing_key));
-    let handled = Arc::new(PostgresHandledRequests::new(Arc::clone(unit_of_work)));
+    let links = signed_links(config);
+    let handled = handled_requests(unit_of_work, application.test_control.as_ref());
     let (passwords, _) = passwords_of(config);
     let by_address = Arc::new(AccountsByEmailAddress::new(
         Arc::clone(unit_of_work),
@@ -571,6 +592,17 @@ pub fn give_the_accounts_their_operations(
     application
         .validation
         .register_command(RegisterAccountValidator)?;
+    // No validator, since the command has none: what it carries is the page's, read from a link
+    // judged sound, and never anything a reader typed.
+    application
+        .mediator
+        .handle_command(SendConfirmationLinkAgainHandler::new(SendingAgainWith {
+            accounts: Arc::clone(&accounts),
+            queue: Arc::clone(&queue) as _,
+            written: Arc::clone(&written) as _,
+            handled: Arc::clone(&handled) as _,
+            links: Arc::clone(&links) as _,
+        }))?;
     application
         .mediator
         .handle_query(WhatAConfirmationLinkIsWorthHandler::new(
@@ -668,7 +700,7 @@ pub fn give_the_control_accounts(
         &config.administrator_email_address,
     ));
     let links = Arc::new(SignedLinks::new(&config.token_signing_key));
-    let handled = Arc::new(PostgresHandledRequests::new(Arc::clone(unit_of_work)));
+    let handled = handled_requests(unit_of_work, Some(control));
     let written = Arc::new(PostgresEmailsWritten::new(Arc::clone(unit_of_work)));
     let (passwords, old_site) = passwords_of(config);
 
@@ -902,6 +934,14 @@ struct KeptAccounts {
     old_site: Option<OldSite>,
     written: Arc<PostgresEmailsWritten>,
     sessions: Arc<PostgresSessions>,
+}
+
+/// The links the site emails, signed and read with the token signing key the settings give, as
+/// `server.ts` makes them: what the pages a link opens read the account it is for out of, and what
+/// the operations that send one make it with.
+#[must_use]
+pub fn signed_links(config: &Config) -> Arc<SignedLinks> {
+    Arc::new(SignedLinks::new(&config.token_signing_key))
 }
 
 // The passwords, hashed and checked as `server.ts` hashes and checks them: today's way, and the

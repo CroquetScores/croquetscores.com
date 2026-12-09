@@ -28,7 +28,7 @@ use axum::Router;
 use axum::extract::{Request, State};
 use axum::http::header::{CACHE_CONTROL, CONTENT_TYPE, LOCATION, VARY};
 use axum::http::request::Parts;
-use axum::http::{Extensions, StatusCode, Uri};
+use axum::http::{Extensions, StatusCode};
 use axum::response::{IntoResponse, Response};
 use axum::routing::get;
 use croquetscores_application::mediator::Mediator;
@@ -44,8 +44,9 @@ use crate::escape::escape;
 use crate::form::{Form, Submitted, Typed, submit_form, typed_in};
 use crate::language::{Speaking, speaking_of};
 use crate::layout::{Frame, Shell, encoded_component, render};
+use crate::public::new_confirmation_link::NEW_CONFIRMATION_LINK_PATH;
 use crate::public::sign_in::SIGN_IN_PATH;
-use crate::public::{PublicPages, carried_in, given_once, report_unreachable};
+use crate::public::{PublicPages, carried_in, given_once, link_followed, report_unreachable};
 use crate::reader::{has_password, reader_known, signed_in};
 use crate::request_body::said_in;
 use crate::requested_at::RequestedAt;
@@ -54,10 +55,6 @@ use crate::theme::theme_of;
 
 /// Where the page is.
 pub const CONFIRM_EMAIL_ADDRESS_PATH: &str = "/account/confirm-email-address";
-
-/// Where a reader whose link has expired is offered a new one. The page itself comes with
-/// newConfirmationLink.feature.
-pub const NEW_CONFIRMATION_LINK_PATH: &str = "/account/new-confirmation-link";
 
 /// The name Have I Been Pwned is told to the administrator by, as their email says it.
 const HAVE_I_BEEN_PWNED: &str = "Have I Been Pwned";
@@ -268,15 +265,6 @@ fn form_for(speaking: &Speaking<'_>, carried: &str, request_id: &str, typed: &Ty
         problems: None,
         alternative: None,
     }
-}
-
-// What the reader followed, as it reached the site. The whole address rather than the link's own
-// characters, because what reads a link takes the part it signed out of the address by name, and
-// is the only thing that knows how.
-fn link_followed(address: &Uri) -> String {
-    address
-        .path_and_query()
-        .map_or_else(|| address.path().to_owned(), ToString::to_string)
 }
 
 /// The router given, with the page on it: shown, and sent.
