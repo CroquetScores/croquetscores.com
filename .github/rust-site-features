@@ -17,3 +17,4 @@ specs/web/common/cross-site/crossSite.feature
 # the order #1178 gives.
 specs/web/common/unknown-host/unknownHost.feature
 specs/web/common/search-engines/searchEngines.feature
+specs/web/public/welcome/welcome.feature

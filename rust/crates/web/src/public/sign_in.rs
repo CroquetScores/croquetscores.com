@@ -16,15 +16,13 @@ use std::sync::Arc;
 
 use axum::Router;
 use axum::extract::Request;
-use axum::http::StatusCode;
-use axum::http::header::{CACHE_CONTROL, CONTENT_TYPE, VARY};
-use axum::response::{IntoResponse, Response};
+use axum::response::Response;
 use axum::routing::get;
 
-use crate::assets::Assets;
 use crate::dialog::{Dialog, Elsewhere, Field, Kind, render_dialog};
 use crate::language::{Speaking, speaking_of};
 use crate::layout::{Frame, Shell, encoded_component, render};
+use crate::public::{PublicPages, sent_as_a_page};
 use crate::reader::{has_password, reader_known, signed_in};
 use crate::site::{site_name_of, website_of};
 use crate::theme::{safe_return_path, theme_of};
@@ -37,16 +35,6 @@ const REGISTER_PATH: &str = "/account/register";
 
 const HOME: &str = "/";
 const ADMIN: &str = "/admin/";
-
-/// What the page is drawn with besides the request: what every page in the shell is drawn with.
-pub struct SignInPage {
-    /// The site's files, which the page names its stylesheet from.
-    pub assets: Arc<Assets>,
-    /// Who administers the site, which the footer reports a bug to.
-    pub administrator_email_address: String,
-    /// Which version of the website this is, where it is known.
-    pub version: Option<u64>,
-}
 
 /// Where to go once signed in: the path that sent the reader here, when it is one of ours, and
 /// the admin otherwise. A reader who came to sign in of their own accord came to use the site,
@@ -80,7 +68,7 @@ pub fn go_back_to(given: Option<&str>) -> String {
 }
 
 /// The router given, with the page on it.
-pub fn register_sign_in_page<S>(router: Router<S>, page: Arc<SignInPage>) -> Router<S>
+pub fn register_sign_in_page<S>(router: Router<S>, page: Arc<PublicPages>) -> Router<S>
 where
     S: Clone + Send + Sync + 'static,
 {
@@ -187,7 +175,7 @@ fn form_for(speaking: &Speaking<'_>, go_back: &str) -> Dialog {
     }
 }
 
-fn show(page: &SignInPage, request: &Request) -> Response {
+fn show(page: &PublicPages, request: &Request) -> Response {
     let extensions = request.extensions();
     let speaking = speaking_of(extensions);
     let dialog = form_for(
@@ -225,16 +213,5 @@ fn show(page: &SignInPage, request: &Request) -> Response {
             version: page.version,
         },
     );
-    (
-        StatusCode::OK,
-        [
-            // A page holding nothing a reader typed is still theirs alone: it is kept by their
-            // browser and by nothing in between.
-            (CACHE_CONTROL, "private, no-cache"),
-            (VARY, "Cookie, Accept-Language"),
-            (CONTENT_TYPE, "text/html; charset=utf-8"),
-        ],
-        drawn,
-    )
-        .into_response()
+    sent_as_a_page(drawn)
 }
