@@ -1096,9 +1096,12 @@ async fn make(
 ) -> Result<(), Failure> {
     let address = to_make.address;
     if to_make.from_the_old_site {
+        // An address that is not one is the scenario's mistake, refused with its code as the
+        // TypeScript control refuses it, and not a fault of the site's. Registering has no such
+        // need, since the mediator refuses it by the command's own rules before it is handled.
         return accounts
             .bring_over(
-                &EmailAddress::from(address)?,
+                &EmailAddress::from(address).map_err(as_refusal)?,
                 to_make.name,
                 to_make.password,
                 by_the_machine()?,

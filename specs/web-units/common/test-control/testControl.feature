@@ -688,6 +688,11 @@ Feature: A site over a database the specs made can be controlled by a token
       When the password "correct horse battery staple" is checked for "someone@example.com"
       Then the password is told to match and to need making again
 
+    Scenario: An account for an address that is not one is not brought over
+      Given a site given the token "open sesame"
+      When an account for "not-an-address" is brought over from the old site with the password "correct horse battery staple"
+      Then the site answers that the request was wrong
+
   Rule: A site with the control can be told who has failed to sign in, and asked how many have
 
     Scenario: Failures a few minutes ago are said to have happened, and counted
