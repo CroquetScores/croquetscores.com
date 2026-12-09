@@ -20,6 +20,8 @@
 use axum::body::{Body, Bytes, to_bytes};
 use axum::http::header::{CONTENT_LENGTH, CONTENT_TYPE, TRANSFER_ENCODING};
 use axum::http::{HeaderMap, StatusCode};
+use croquetscores_domain::events::Maybe;
+use croquetscores_domain::tournaments::tournament::CompetitionRulesSaid;
 use serde_json::{Map, Value};
 use url::form_urlencoded;
 
@@ -193,4 +195,59 @@ pub fn text_of(body: &Value, field: &str) -> String {
 #[must_use]
 pub fn number_of(body: &Value, field: &str) -> f64 {
     body.get(field).and_then(Value::as_f64).unwrap_or(f64::NAN)
+}
+
+/// What a caller sent under `field`, where it is a yes or a no, and not said where it is anything
+/// else, as `yesOrNoOf` reads it.
+#[must_use]
+pub fn yes_or_no_of(body: &Value, field: &str) -> Option<bool> {
+    body.get(field).and_then(Value::as_bool)
+}
+
+/// The most hoops a game is played to, as a dialog sends it, read as `maximumHoopsOf` reads it:
+/// left out is the usual for the sport, null is no most, a number is that number, and text is read
+/// as one where it is only digits. Anything else is no number, so that it is refused rather than
+/// taken as none.
+#[must_use]
+pub fn maximum_hoops_of(body: &Value) -> Maybe<f64> {
+    match body.get("maximumHoops") {
+        None => Maybe::Absent,
+        Some(Value::Null) => Maybe::Null,
+        Some(Value::Number(number)) => Maybe::Value(number.as_f64().unwrap_or(f64::NAN)),
+        Some(Value::String(text)) => Maybe::Value(hoops_written(text.trim())),
+        Some(_) => Maybe::Value(f64::NAN),
+    }
+}
+
+// Text that is only digits, with a sign and a fraction where it has them, as the number it says,
+// and no number where it is anything else.
+fn hoops_written(text: &str) -> f64 {
+    let digits = text.strip_prefix('-').unwrap_or(text);
+    let (whole, fraction) = digits.split_once('.').unwrap_or((digits, "0"));
+    let all_digits =
+        |part: &str| !part.is_empty() && part.bytes().all(|byte| byte.is_ascii_digit());
+    if all_digits(whole) && all_digits(fraction) {
+        text.parse().unwrap_or(f64::NAN)
+    } else {
+        f64::NAN
+    }
+}
+
+/// How a competition is played and counted, as its dialog sends it, each said or not, read as
+/// `rulesOf` reads it. Nothing where none is, which an update takes as leaving them as they were.
+#[must_use]
+pub fn rules_of(body: &Value) -> Option<CompetitionRulesSaid> {
+    let rules = CompetitionRulesSaid {
+        handicap: yes_or_no_of(body, "handicap"),
+        draws_allowed: yes_or_no_of(body, "drawsAllowed"),
+        world_rankings: yes_or_no_of(body, "worldRankings"),
+        maximum_hoops: maximum_hoops_of(body),
+        advantage: yes_or_no_of(body, "advantage"),
+    };
+    let unsaid = rules.handicap.is_none()
+        && rules.draws_allowed.is_none()
+        && rules.world_rankings.is_none()
+        && matches!(rules.maximum_hoops, Maybe::Absent)
+        && rules.advantage.is_none();
+    (!unsaid).then_some(rules)
 }

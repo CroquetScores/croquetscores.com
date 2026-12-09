@@ -405,9 +405,9 @@ const UNREADABLE: &str = "FST_ERR_CTP_";
 
 // The kinds of refusal the API passes on as the caller's to hear, by the part of the code before
 // its full stop: a tournament's, a tournament player's, a competition's and a note's, and the
-// refusals of the operations that list a tournament's players, managers and scorers, that give,
-// take or list a role, change an API key's limits, ask for emergency access, turn database access
-// off, find world ranking players and read the log. Named kind by kind rather than as any
+// refusals of the operations that list a tournament's players, managers, scorers, teams and
+// competitions and a team's players, that give, take or list a role, change an API key's limits,
+// ask for emergency access, turn database access off, find world ranking players and read the log. Named kind by kind rather than as any
 // refusal, because most refusals are not the caller's: the mediator's, the event store's and the
 // database's are the server failing, and must reach the log as that.
 //
@@ -426,6 +426,9 @@ const THE_CALLERS_KINDS: &[&str] = &[
     "PlayersOfTournament",
     "ManagersOfTournament",
     "ScorersOfTournament",
+    "TeamsOfTournament",
+    "CompetitionsOfTournament",
+    "PlayersOfTeam",
     "EventsOfTournament",
     "PlayerOfWebsite",
     "PublicBlockOfTournament",
