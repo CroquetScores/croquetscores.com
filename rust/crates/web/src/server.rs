@@ -1155,28 +1155,29 @@ pub fn give_the_control_accounts(
 /// Gives the test control of a site given a token what it makes tournaments, their players, blocks
 /// and games, their commentaries and comments, their teams and their teams' players, and their
 /// managers' notes, with, as `server.ts` puts their operations together: creating, archiving and
-/// restoring a tournament, adding a player, a block, a Swiss, a knockout and a test to one,
-/// archiving and restoring a competition, entering a player in a competition, adding a game to it,
-/// starting a commentary, adding, editing and deleting a comment, adding a team and a team's
-/// player, and adding a note, registered with the application's mediator over its event store,
-/// with their validators.
+/// restoring a tournament, adding a block, a Swiss, a knockout and a test to one, archiving and
+/// restoring a competition, entering a player in a competition, adding a game to it, starting a
+/// commentary, adding, editing and deleting a comment, adding a team and a team's player, and
+/// adding a note, registered with the application's mediator over its event store, with their
+/// validators.
 /// Updating a tournament, which the control sends too, is the admin's, on every site
 /// ([`give_the_admin_its_tournaments`]), as editing and deleting a note are
-/// ([`give_the_admin_its_notes`]), and archiving a team and a player, withdrawing a competition's
-/// player, and archiving and withdrawing a game are the API's ([`give_the_api_its_operations`]). A
-/// tournament is created at the first address nobody has had, as the read model of addresses says,
-/// and the administrator is told of one that is notable or looks like a test, in the email queue,
-/// which seals with the accounts' keys and would write with `writer` and send with `sender`, as for
-/// the accounts ([`give_the_control_accounts`]). A commentary is started under a title none of the
-/// tournament's others has, as the read model of commentaries says. The control sends those as the
-/// site's own pages and dialogs send them, as the account a scenario names, which it finds by what
-/// it was given to find accounts with, so it has the routes for them only where it was given that
-/// too. Nothing is done to a site given no token, whose mediator gets no handler that nothing would
+/// ([`give_the_admin_its_notes`]), and adding a player, archiving a team and a player, withdrawing a
+/// competition's player, and archiving and withdrawing a game are the API's
+/// ([`give_the_api_its_operations`]). A tournament is created at the first address nobody has had,
+/// as the read model of addresses says, and the administrator is told of one that is notable or
+/// looks like a test, in the email queue, which seals with the accounts' keys and would write with
+/// `writer` and send with `sender`, as for the accounts ([`give_the_control_accounts`]). A
+/// commentary is started under a title none of the tournament's others has, as the read model of
+/// commentaries says. The control sends those as the site's own pages and dialogs send them, as the
+/// account a scenario names, which it finds by what it was given to find accounts with, so it has
+/// the routes for them only where it was given that too. Nothing is done to a site given no token,
+/// whose mediator gets no handler that nothing would
 /// send.
 ///
 /// # Errors
 ///
-/// When any of the nineteen commands already has a handler, or any of the thirteen with a validator
+/// When any of the eighteen commands already has a handler, or any of the twelve with a validator
 /// already has one, or the mediator has been shared and takes no more.
 pub fn give_the_control_tournaments(
     application: &mut Application,
@@ -1231,13 +1232,6 @@ pub fn give_the_control_tournaments(
             Arc::clone(&tournaments),
             Arc::clone(&accounts),
         ))?;
-    application.mediator.handle_command(AddPlayerHandler::new(
-        Arc::clone(&tournaments),
-        Arc::clone(&accounts),
-    ))?;
-    application
-        .validation
-        .register_command(AddPlayerValidator)?;
     application.mediator.handle_command(AddBlockHandler::new(
         Arc::clone(&tournaments),
         Arc::clone(&accounts),
@@ -1996,11 +1990,12 @@ pub async fn make_the_help_searchable(
 /// over its event store and the keys that work, with its validator; knowing who a key an app sends
 /// belongs to, over the keys that work, by the hash the site makes of a key; and a year's
 /// tournaments for an app, over the tournaments of each website; a tournament's scorers and
-/// managers made, taken off and listed, with the validators of the two that are made; and its
-/// players, its teams and their players moved, archived, restored and listed, with the validators
-/// of moving each; its competitions' players moved, withdrawn, taken back and removed, with the
-/// validator of moving one; and their games moved, archived, restored, withdrawn and taken back,
-/// with the validator of moving one. On every site, since the routes are on every site.
+/// managers made, taken off and listed, with the validators of the two that are made; its players
+/// added, with the validator of adding one; its players, its teams and their players moved,
+/// archived, restored and listed, with the validators of moving each; its competitions' players
+/// moved, withdrawn, taken back and removed, with the validator of moving one; and their games
+/// moved, archived, restored, withdrawn and taken back, with the validator of moving one. On every
+/// site, since the routes are on every site.
 ///
 /// # Errors
 ///
@@ -2123,9 +2118,10 @@ fn give_the_api_its_entrants(application: &mut Application) -> Result<(), Refuse
         ))
 }
 
-// A tournament's players, moved, archived and restored through `/api/v1` and listed through
-// `/api/site`, over the tournaments, the accounts and the competitions of the event store, and
-// whether a player has played asked of the games its competitions keep, as `server.ts` asks them.
+// A tournament's players, added, moved, archived and restored through `/api/v1` and listed
+// through `/api/site`, over the tournaments, the accounts and the competitions of the event store,
+// and whether a player has played asked of the games its competitions keep, as `server.ts` asks
+// them.
 fn give_the_api_its_players(application: &mut Application) -> Result<(), Refused> {
     let tournaments = tournaments_of(&application.event_store);
     let accounts = accounts_of(&application.event_store);
@@ -2134,6 +2130,13 @@ fn give_the_api_its_players(application: &mut Application) -> Result<(), Refused
         Arc::clone(&tournaments),
         Arc::clone(&competitions),
     ));
+    application.mediator.handle_command(AddPlayerHandler::new(
+        Arc::clone(&tournaments),
+        Arc::clone(&accounts),
+    ))?;
+    application
+        .validation
+        .register_command(AddPlayerValidator)?;
     application.mediator.handle_command(MovePlayerHandler::new(
         Arc::clone(&tournaments),
         Arc::clone(&accounts),

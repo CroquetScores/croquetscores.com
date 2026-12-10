@@ -119,9 +119,10 @@ pub struct Asked<T> {
 }
 
 /// A request to change the tournament its address names, made ready to be sent: in the order the
-/// TypeScript site goes, the request counted and its ids each found one segment, then its body read, as Fastify reads it before any
-/// handler, even where the route reads nothing of it, then whose it is. An address whose segments
-/// could not be read is answered as axum answers one, after it is counted, as every request is.
+/// TypeScript site goes, the request counted and its ids each found one segment, then its body
+/// read, as Fastify reads it before any handler, even where the route reads nothing of it, then
+/// whose it is. An address whose segments could not be read is answered as axum answers one, after
+/// it is counted, as every request is.
 ///
 /// # Errors
 ///
