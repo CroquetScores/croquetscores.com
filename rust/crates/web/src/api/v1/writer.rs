@@ -13,13 +13,13 @@
 //! browser page is not.
 //!
 //! What every such route does before it sends its own command, and how it answers once it has, is
-//! here too ([`asked_to_change`], [`changed`]), so that the routes that change a tournament's
-//! people, its players, its teams and their players all go through the same steps in the same
-//! order.
+//! here too ([`asked_to_change`], [`changed`], [`made`]), so that the routes that change a
+//! tournament's people, its players, its teams and their players, and its competitions' players all
+//! go through the same steps in the same order.
 
 use axum::extract::rejection::PathRejection;
 use axum::extract::{Path, Request};
-use axum::http::header::CACHE_CONTROL;
+use axum::http::header::{CACHE_CONTROL, CONTENT_TYPE};
 use axum::http::{Extensions, HeaderMap, StatusCode};
 use axum::response::{IntoResponse, Response};
 use croquetscores_application::failure::Failure;
@@ -119,9 +119,10 @@ pub struct Asked<T> {
 }
 
 /// A request to change the tournament its address names, made ready to be sent: in the order the
-/// TypeScript site goes, the request counted and its ids each found one segment, then its body read, as Fastify reads it before any
-/// handler, even where the route reads nothing of it, then whose it is. An address whose segments
-/// could not be read is answered as axum answers one, after it is counted, as every request is.
+/// TypeScript site goes, the request counted and its ids each found one segment, then its body
+/// read, as Fastify reads it before any handler, even where the route reads nothing of it, then
+/// whose it is. An address whose segments could not be read is answered as axum answers one, after
+/// it is counted, as every request is.
 ///
 /// # Errors
 ///
@@ -162,6 +163,26 @@ pub async fn asked_to_change<T: AboutATournament>(
 pub fn changed(sent: Result<(), Failure>, headers: &HeaderMap) -> Response {
     let answer = match sent {
         Ok(()) => (StatusCode::NO_CONTENT, [(CACHE_CONTROL, "no-store")]).into_response(),
+        Err(failure) => Failed(failure).into_response(),
+    };
+    with_headers(answer, headers)
+}
+
+/// The answer to a change that made something: its id, as `{"id": "…"}`, written as Fastify writes
+/// an object it is given, and kept by nobody; what the tournament refused is answered as the API
+/// answers any refusal.
+#[must_use]
+pub fn made(sent: Result<String, Failure>, headers: &HeaderMap) -> Response {
+    let answer = match sent {
+        Ok(id) => (
+            StatusCode::CREATED,
+            [
+                (CACHE_CONTROL, "no-store"),
+                (CONTENT_TYPE, "application/json; charset=utf-8"),
+            ],
+            serde_json::json!({ "id": id }).to_string(),
+        )
+            .into_response(),
         Err(failure) => Failed(failure).into_response(),
     };
     with_headers(answer, headers)

@@ -251,6 +251,8 @@ async fn tournaments_in_days(
                     order: Order::Up,
                 }),
                 with_year: true,
+                this_year: None,
+                unsorted: false,
                 after: &turning,
             },
             &asked,

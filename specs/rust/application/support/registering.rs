@@ -38,7 +38,8 @@ impl Accounts {
     }
 
     pub fn write(&mut self, address: &str) {
-        self.registrations.push((a_key(), address.to_owned()));
+        let request_id = self.next_request_id.take().unwrap_or_else(a_key);
+        self.registrations.push((request_id, address.to_owned()));
     }
 
     async fn queued_for(&self, address: &str) -> Vec<SeenEmail> {
@@ -400,4 +401,16 @@ async fn a_registration_from_is_sent(world: &mut Accounts, address: String, webs
     world
         .send_from(world.registrations.len() - 1, &website)
         .await;
+}
+
+// The next asking carries the id the last registration was sent with: the address a form is sent to
+// can be written to carry any id.
+#[given(expr = "the next asking carries the request id of that registration")]
+fn next_asking_carries_the_registrations_id(world: &mut Accounts) {
+    let (request_id, _) = world
+        .registrations
+        .last()
+        .cloned()
+        .expect("Nothing has been registered.");
+    world.next_request_id = Some(request_id);
 }

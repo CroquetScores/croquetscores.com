@@ -464,6 +464,10 @@ const THE_CALLERS_KINDS: &[&str] = &[
     "TeamPlayer",
     "TournamentPlayer",
     "ManagerNote",
+    "ManagerNotesOfTournament",
+    "ManagerNoteToEdit",
+    "EditManagerNote",
+    "DeleteManagerNote",
 ];
 
 // A refusal named by its whole code, where the rest of its kind is not the caller's.

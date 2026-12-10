@@ -319,6 +319,7 @@ const WRITTEN: &[(&str, &str)] = &[
     ("home.recentResults", "Siste resultater"),
     ("home.recentResults.none", "Ingen partier er lagt til de siste sju dagene."),
     ("home.visitedTournaments", "Dine nylige turneringer"),
+    ("home.visitedTournaments.note", "Filteret gjelder ikke dine nylige turneringer"),
     ("home.upcomingTournaments", "Kommende turneringer"),
     ("home.upcomingTournaments.none", "Ingen turneringer starter de neste seksti dagene."),
     ("home.allTournaments", "Alle turneringer i {year}"),

@@ -7,9 +7,12 @@
 //! (rate_limit.rs), an address there is nothing at included, so that asking for what is not there
 //! is no way round them. The first route is the list of a year's tournaments (tournaments.rs),
 //! which dayWithNoKey.feature asks with no key to see the day's allowance used up. A tournament's
-//! scorers and managers are made and taken off here too (tournament_people.rs), and its players,
-//! its teams and their players moved, archived and restored (tournament_player_actions.rs,
-//! team_actions.rs, team_player_actions.rs), by whoever the request is for (writer.rs).
+//! scorers and managers are made and taken off here too (tournament_people.rs), its players, its
+//! teams and their players added (tournament_players.rs, tournament_teams.rs), and moved, archived
+//! and restored (tournament_player_actions.rs, team_actions.rs, team_player_actions.rs), its
+//! competitions' players moved, withdrawn, taken back and removed (competition_player_actions.rs),
+//! and their games moved, archived, restored, withdrawn and taken back
+//! (competition_game_actions.rs), by whoever the request is for (writer.rs).
 //!
 //! Fastify counts in a hook laid over every route of the API. Here each route counts as it begins
 //! ([`counted`]), since what counts by a key asks the mediator who the key is, and the mediator is
@@ -18,11 +21,16 @@
 //!
 //! What an app reads besides the tournaments: what its key may do in a tournament (permissions.rs),
 //! which countries there are and the regions of each (countries.rs), which sports the site offers
-//! (sports.rs), which formats a tournament may be played in (formats.rs), and a tournament, its
-//! competitions, its players and its teams (tournament.rs).
+//! (sports.rs), which formats a tournament may be played in (formats.rs), a tournament, its
+//! competitions, its players and its teams (tournament.rs), which tournaments have been archived
+//! (archived.rs), and which tournaments have come into another year (changed_year.rs).
 
 pub mod actions;
 pub mod api_key;
+pub mod archived;
+pub mod changed_year;
+pub mod competition_game_actions;
+pub mod competition_player_actions;
 pub mod conditional;
 pub mod countries;
 pub mod formats;
@@ -35,6 +43,8 @@ pub mod team_player_actions;
 pub mod tournament;
 pub mod tournament_people;
 pub mod tournament_player_actions;
+pub mod tournament_players;
+pub mod tournament_teams;
 pub mod tournaments;
 pub mod writer;
 
@@ -52,6 +62,8 @@ use croquetscores_application::mediator::Mediator;
 
 use crate::errors::{api_error, not_there};
 use actions::Action;
+use competition_game_actions::GameAction;
+use competition_player_actions::CompetitionPlayerAction;
 use rate_limit::{Allowances, Asks, Counted, counted};
 
 /// Where the API is.
@@ -74,6 +86,14 @@ pub fn register_api_v1(
         .route(
             &format!("{API_V1_PATH}/tournaments/{{id}}/permissions"),
             counted_only_by(get(permissions::permissions)),
+        )
+        .route(
+            &format!("{API_V1_PATH}/tournaments/changed-year"),
+            counted_only_by(get(changed_year::changed_year)),
+        )
+        .route(
+            &format!("{API_V1_PATH}/tournaments/archived"),
+            counted_only_by(get(archived::archived)),
         )
         .route(
             &format!("{API_V1_PATH}/tournaments/{{id}}"),
@@ -107,6 +127,18 @@ pub fn register_api_v1(
             &format!("{API_V1_PATH}/tournaments/{{id}}/managers/{{account}}/remove"),
             counted_only_by(post(tournament_people::manager_taken_off)),
         )
+        .route(
+            &format!("{API_V1_PATH}/tournaments/{{id}}/players"),
+            counted_only_by(post(tournament_players::add_player)),
+        )
+        .route(
+            &format!("{API_V1_PATH}/tournaments/{{id}}/teams"),
+            counted_only_by(post(tournament_teams::add_team)),
+        )
+        .route(
+            &format!("{API_V1_PATH}/tournaments/{{id}}/teams/{{team}}/players"),
+            counted_only_by(post(tournament_teams::add_team_player)),
+        )
         .merge(at_each_action(
             &format!("{API_V1_PATH}/tournaments/{{id}}/players/{{player}}"),
             tournament_player_actions::doing,
@@ -119,6 +151,29 @@ pub fn register_api_v1(
             &format!("{API_V1_PATH}/tournaments/{{id}}/teams/{{team}}/players/{{player}}"),
             team_player_actions::doing,
         ))
+        .merge(CompetitionPlayerAction::ALL.into_iter().fold(
+            Router::new(),
+            |routes, (action, segment)| {
+                routes.route(
+                    &format!(
+                        "{API_V1_PATH}/tournaments/{{id}}/competitions/{{competition}}/players/{{player}}/{segment}"
+                    ),
+                    counted_only_by(competition_player_actions::doing(action)),
+                )
+            },
+        ))
+        .merge(
+            GameAction::ALL
+                .into_iter()
+                .fold(Router::new(), |routes, (action, segment)| {
+                    routes.route(
+                        &format!(
+                            "{API_V1_PATH}/tournaments/{{id}}/competitions/{{competition}}/games/{{game}}/{segment}"
+                        ),
+                        counted_only_by(competition_game_actions::doing(action)),
+                    )
+                }),
+        )
         // An address nothing is at, under the API, whatever is asked of it: counted as any other
         // request is, and answered in the API's shape (errors.rs). The API's own address with
         // nothing after it is not one of these, as it is not in the TypeScript site, where the

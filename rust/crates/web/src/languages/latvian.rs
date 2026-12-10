@@ -320,6 +320,7 @@ const WRITTEN: &[(&str, &str)] = &[
     ("home.recentResults", "Nesenie rezultāti"),
     ("home.recentResults.none", "Pēdējās septiņās dienās nav pievienota neviena partija."),
     ("home.visitedTournaments", "Jūsu nesenie turnīri"),
+    ("home.visitedTournaments.note", "Filtrs neattiecas uz jūsu neseniem turnīriem"),
     ("home.upcomingTournaments", "Gaidāmie turnīri"),
     ("home.upcomingTournaments.none", "Tuvāko sešdesmit dienu laikā nesākas neviens turnīrs."),
     ("home.allTournaments", "Visi turnīri {year}. gadā"),

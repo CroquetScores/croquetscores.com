@@ -20,6 +20,9 @@
 use axum::body::{Body, Bytes, to_bytes};
 use axum::http::header::{CONTENT_LENGTH, CONTENT_TYPE, TRANSFER_ENCODING};
 use axum::http::{HeaderMap, StatusCode};
+use croquetscores_application::operations::tournaments::add_player::PlayerRequest;
+use croquetscores_application::operations::tournaments::add_team::TeamRequest;
+use croquetscores_application::operations::tournaments::add_team_player::TeamPlayerRequest;
 use croquetscores_domain::events::Maybe;
 use croquetscores_domain::tournaments::tournament::CompetitionRulesSaid;
 use serde_json::{Map, Value};
@@ -30,6 +33,13 @@ use crate::errors::{Failed, WithStatus};
 // The most a body may hold: Fastify's own limit, which the TypeScript site keeps for the API.
 const BODY_LIMIT: usize = 1024 * 1024;
 
+/// The most a note's body may hold, as `noteBodyLimit` has it: a description may be 750,000
+/// characters as a reader counts them, and a character can take several bytes to send, an accented
+/// letter typed as a letter and its accent three and one JSON escapes six. So adding and editing a
+/// note take eight MiB, room for a description at its limit of any of those. The description's own
+/// rule is still what refuses one too long.
+pub const NOTE_BODY_LIMIT: usize = 8 * 1024 * 1024;
+
 /// What a caller sent in `body`, with `headers`: the JSON it holds, the text, or the form's fields,
 /// or nothing where no body and no type of one was sent.
 ///
@@ -39,6 +49,17 @@ const BODY_LIMIT: usize = 1024 * 1024;
 /// length it declared, a 413 for one larger than the limit, and a 415 for a body of any other type
 /// or of none named.
 pub async fn said_in(headers: &HeaderMap, body: Body) -> Result<Value, Failed> {
+    said_in_up_to(headers, body, BODY_LIMIT).await
+}
+
+/// What a caller sent in `body`, as [`said_in`] reads it, where it may hold up to `limit` bytes
+/// rather than the API's own limit, as a route of the TypeScript site given a `bodyLimit` of its
+/// own reads it.
+///
+/// # Errors
+///
+/// As [`said_in`], a 413 for a body larger than `limit`.
+pub async fn said_in_up_to(headers: &HeaderMap, body: Body, limit: usize) -> Result<Value, Failed> {
     // Judged by the headers before anything is read, as Fastify judges a body: a type it has no
     // reader for is refused however large the body, and with no type, a body is only taken to be
     // none where the headers say it is none.
@@ -67,7 +88,7 @@ pub async fn said_in(headers: &HeaderMap, body: Body) -> Result<Value, Failed> {
         Some("application/x-www-form-urlencoded") => |bytes| Ok(form_in(bytes)),
         _ => return Err(unsupported()),
     };
-    read(&bytes_of(headers, body).await?)
+    read(&bytes_of(headers, body, limit).await?)
 }
 
 // The body whole, up to the limit. A length declared past the limit is refused before a byte is
@@ -75,7 +96,7 @@ pub async fn said_in(headers: &HeaderMap, body: Body) -> Result<Value, Failed> {
 // body ended short of it, which Fastify says as a length that does not match; with none declared,
 // the body was sent in pieces and went past the limit, or the connection failed, where nobody is
 // listening for the answer.
-async fn bytes_of(headers: &HeaderMap, body: Body) -> Result<Bytes, Failed> {
+async fn bytes_of(headers: &HeaderMap, body: Body, limit: usize) -> Result<Bytes, Failed> {
     let declared = headers
         .get(CONTENT_LENGTH)
         .and_then(|length| length.to_str().ok())
@@ -87,19 +108,17 @@ async fn bytes_of(headers: &HeaderMap, body: Body) -> Result<Bytes, Failed> {
             "Request body is too large",
         )
     };
-    if declared.is_some_and(|length| length > BODY_LIMIT as u64) {
+    if declared.is_some_and(|length| length > limit as u64) {
         return Err(too_large());
     }
-    to_bytes(body, BODY_LIMIT)
-        .await
-        .map_err(|_| match declared {
-            Some(_) => unreadable(
-                StatusCode::BAD_REQUEST,
-                "FST_ERR_CTP_INVALID_CONTENT_LENGTH",
-                "Request body size did not match Content-Length",
-            ),
-            None => too_large(),
-        })
+    to_bytes(body, limit).await.map_err(|_| match declared {
+        Some(_) => unreadable(
+            StatusCode::BAD_REQUEST,
+            "FST_ERR_CTP_INVALID_CONTENT_LENGTH",
+            "Request body size did not match Content-Length",
+        ),
+        None => too_large(),
+    })
 }
 
 // Read as secure-json-parse reads it for Fastify: a mark at the start saying the text is UTF-8 is
@@ -288,4 +307,39 @@ pub fn rules_of(body: &Value) -> Option<CompetitionRulesSaid> {
         && matches!(rules.maximum_hoops, Maybe::Absent)
         && rules.advantage.is_none();
     (!unsaid).then_some(rules)
+}
+
+/// What a player is to be, as the player dialog and an app send it: what is left empty is not said,
+/// as `playerFrom` reads it.
+#[must_use]
+pub fn player_from(body: &Value) -> PlayerRequest {
+    let unless_empty = |field: &str| Some(text_of(body, field)).filter(|text| !text.is_empty());
+    PlayerRequest {
+        name: text_of(body, "name"),
+        representing: unless_empty("representing"),
+        handicap: unless_empty("handicap"),
+        flag: unless_empty("flag"),
+        world_ranking_name: unless_empty("worldRankingName"),
+    }
+}
+
+/// What a team is to be, as the team dialog and an app send it: its flag is not said where it is
+/// left empty, as `teamFrom` reads it.
+#[must_use]
+pub fn team_from(body: &Value) -> TeamRequest {
+    TeamRequest {
+        name: text_of(body, "name"),
+        short_name: text_of(body, "shortName"),
+        flag: Some(text_of(body, "flag")).filter(|text| !text.is_empty()),
+    }
+}
+
+/// What a player in a team is to be, as the team player dialog and an app send them: their world
+/// ranking name is not said where it is left empty, as `teamPlayerFrom` reads it.
+#[must_use]
+pub fn team_player_from(body: &Value) -> TeamPlayerRequest {
+    TeamPlayerRequest {
+        name: text_of(body, "name"),
+        world_ranking_name: Some(text_of(body, "worldRankingName")).filter(|text| !text.is_empty()),
+    }
 }
