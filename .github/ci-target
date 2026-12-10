@@ -4,7 +4,8 @@
 #             site's (lint, typecheck, build, the scenarios in shards, the routes)
 #             are skipped.
 # typescript  the TypeScript site's checks run on every pull request, and the Rust
-#             port's only on one that changes rust/, specs/rust/ or rust.yml.
+#             port's only on one that changes rust/, rust.yml or
+#             .github/scripts/ci-target.sh.
 #
 # Change the one word below, in the pull request that should be checked the other way.
 # Read by .github/scripts/ci-target.sh, from ci.yml and rust.yml.
