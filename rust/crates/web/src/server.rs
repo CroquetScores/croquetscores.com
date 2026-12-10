@@ -181,6 +181,9 @@ use croquetscores_application::operations::tournaments::add_knockout::{
 use croquetscores_application::operations::tournaments::add_manager::{
     AddManagerHandler, AddManagerValidator,
 };
+use croquetscores_application::operations::tournaments::add_manager_note::{
+    AddManagerNoteHandler, AddManagerNoteValidator,
+};
 use croquetscores_application::operations::tournaments::add_pair::{
     AddPairHandler, AddPairValidator,
 };
@@ -223,7 +226,13 @@ use croquetscores_application::operations::tournaments::competitions_of_tourname
 use croquetscores_application::operations::tournaments::create_tournament::{
     CreateTournamentHandler, CreateTournamentValidator,
 };
+use croquetscores_application::operations::tournaments::delete_manager_note::DeleteManagerNoteHandler;
+use croquetscores_application::operations::tournaments::edit_manager_note::{
+    EditManagerNoteHandler, EditManagerNoteValidator,
+};
 use croquetscores_application::operations::tournaments::events_of_tournament::EventsOfTournamentHandler;
+use croquetscores_application::operations::tournaments::manager_note_to_edit::ManagerNoteToEditHandler;
+use croquetscores_application::operations::tournaments::manager_notes_of_tournament::ManagerNotesOfTournamentHandler;
 use croquetscores_application::operations::tournaments::managers_of_tournament::ManagersOfTournamentHandler;
 use croquetscores_application::operations::tournaments::move_player::{
     MovePlayerHandler, MovePlayerValidator,
@@ -305,6 +314,9 @@ use croquetscores_domain::refused::Refused;
 use croquetscores_domain::tournaments::commentary::{Commentary, CommentaryId};
 use croquetscores_domain::tournaments::competition::{
     Competition, CompetitionId, CompetitionState,
+};
+use croquetscores_domain::tournaments::manager_note::{
+    ManagerNote, ManagerNoteId, ManagerNoteState,
 };
 use croquetscores_domain::tournaments::tournament::{Tournament, TournamentId, TournamentState};
 use croquetscores_infrastructure::account_event_sealing::AccountEventSealing;
@@ -1123,29 +1135,30 @@ pub fn give_the_control_accounts(
 }
 
 /// Gives the test control of a site given a token what it makes tournaments, their players, blocks
-/// and games, their commentaries and comments, and their teams and their teams' players, with, as
-/// `server.ts` puts their operations together: creating, archiving and restoring a tournament,
-/// adding a player, a block, a Swiss, a knockout and a test to one, archiving and restoring a
-/// competition, entering a player in a competition, adding a game to it, starting a commentary,
-/// adding, editing and deleting a comment, and adding a team and a team's player, registered with
-/// the application's mediator over its event store, with their validators.
+/// and games, their commentaries and comments, their teams and their teams' players, and their
+/// managers' notes, with, as `server.ts` puts their operations together: creating, archiving and
+/// restoring a tournament, adding a player, a block, a Swiss, a knockout and a test to one,
+/// archiving and restoring a competition, entering a player in a competition, adding a game to it,
+/// starting a commentary, adding, editing and deleting a comment, adding a team and a team's
+/// player, and adding a note, registered with the application's mediator over its event store,
+/// with their validators.
 /// Updating a tournament, which the control sends too, is the admin's, on every site
-/// ([`give_the_admin_its_tournaments`]), and archiving a team and a player, withdrawing a
-/// competition's player, and archiving and withdrawing a game are the API's
-/// ([`give_the_api_its_operations`]). A tournament is created at the first address nobody has had,
-/// as the read model of addresses says, and the administrator is told of one that is notable or
-/// looks like a test, in the email queue, which seals with the accounts' keys and would write with
-/// `writer` and send with `sender`, as for the accounts ([`give_the_control_accounts`]). A
-/// commentary is started under a title none of the tournament's others has, as the read model of
-/// commentaries says. The control sends those as the site's own pages and dialogs send them, as the
-/// account a scenario names, which it finds by what it was given to find accounts with, so it has
-/// the routes for them only where it was given that too. Nothing is done to a site given no token,
-/// whose mediator gets no handler that nothing would
+/// ([`give_the_admin_its_tournaments`]), as editing and deleting a note are
+/// ([`give_the_admin_its_notes`]), and archiving a team and a player, withdrawing a competition's
+/// player, and archiving and withdrawing a game are the API's ([`give_the_api_its_operations`]). A
+/// tournament is created at the first address nobody has had, as the read model of addresses says,
+/// and the administrator is told of one that is notable or looks like a test, in the email queue,
+/// which seals with the accounts' keys and would write with `writer` and send with `sender`, as for
+/// the accounts ([`give_the_control_accounts`]). A commentary is started under a title none of the
+/// tournament's others has, as the read model of commentaries says. The control sends those as the
+/// site's own pages and dialogs send them, as the account a scenario names, which it finds by what
+/// it was given to find accounts with, so it has the routes for them only where it was given that
+/// too. Nothing is done to a site given no token, whose mediator gets no handler that nothing would
 /// send.
 ///
 /// # Errors
 ///
-/// When any of the eighteen commands already has a handler, or any of the twelve with a validator
+/// When any of the nineteen commands already has a handler, or any of the thirteen with a validator
 /// already has one, or the mediator has been shared and takes no more.
 pub fn give_the_control_tournaments(
     application: &mut Application,
@@ -1308,10 +1321,22 @@ pub fn give_the_control_tournaments(
     application
         .validation
         .register_command(AddTeamPlayerValidator)?;
+    application.mediator.handle_command(AddTestHandler::new(
+        Arc::clone(&tournaments),
+        Arc::clone(&accounts),
+    ))?;
+    application.validation.register_command(AddTestValidator)?;
     application
         .mediator
-        .handle_command(AddTestHandler::new(tournaments, accounts))?;
-    application.validation.register_command(AddTestValidator)?;
+        .handle_command(AddManagerNoteHandler::new(
+            tournaments,
+            accounts,
+            notes_of(&application.event_store),
+            Arc::new(ManagerNotesByTournament::new(Arc::clone(unit_of_work))),
+        ))?;
+    application
+        .validation
+        .register_command(AddManagerNoteValidator)?;
 
     control.make_tournaments();
     Ok(())
@@ -1518,6 +1543,51 @@ pub fn give_the_admin_its_competitions(application: &mut Application) -> Result<
     application
         .mediator
         .handle_query(PlayersOfTestHandler::new(tournaments, accounts))
+}
+
+/// Gives the admin what it asks and changes of a tournament's notes (api/site/notes.rs), as
+/// `server.ts` puts it together: the notes listed, over the read model of each tournament's notes;
+/// one opened to edit it, edited, with its validator, and deleted, over the notes of the event
+/// store (managerNotes.feature). On every site, since the routes are on every site; the test
+/// control of a site given a token edits and deletes notes through them too.
+///
+/// # Errors
+///
+/// When any of the four operations already has a handler, or the edit a validator, or the mediator
+/// has been shared and takes no more.
+pub fn give_the_admin_its_notes(application: &mut Application) -> Result<(), Refused> {
+    let tournaments = tournaments_of(&application.event_store);
+    let accounts = accounts_of(&application.event_store);
+    let notes = notes_of(&application.event_store);
+    application
+        .mediator
+        .handle_query(ManagerNotesOfTournamentHandler::new(
+            Arc::clone(&tournaments),
+            Arc::clone(&accounts),
+            Arc::new(ManagerNotesByTournament::new(Arc::clone(
+                &application.unit_of_work,
+            ))),
+        ))?;
+    application
+        .mediator
+        .handle_query(ManagerNoteToEditHandler::new(
+            Arc::clone(&tournaments),
+            Arc::clone(&accounts),
+            Arc::clone(&notes),
+        ))?;
+    application
+        .mediator
+        .handle_command(EditManagerNoteHandler::new(
+            Arc::clone(&tournaments),
+            Arc::clone(&accounts),
+            Arc::clone(&notes),
+        ))?;
+    application
+        .validation
+        .register_command(EditManagerNoteValidator)?;
+    application
+        .mediator
+        .handle_command(DeleteManagerNoteHandler::new(tournaments, accounts, notes))
 }
 
 /// Gives the admin what it asks of a tournament found by its address (api/site/at_address.rs), as
@@ -2055,6 +2125,18 @@ fn competitions_of(
             Competition::from_stream(id, events)
                 .map(Into::into)
                 .map_err(|failure| failure.code().into())
+        },
+    ))
+}
+
+// A tournament's notes, as the event store keeps them, for the test control and the admin alike.
+fn notes_of(
+    event_store: &Arc<ApplicationEventStore<SiteEvents>>,
+) -> Arc<AggregateRepository<ManagerNoteState, Arc<ApplicationEventStore<SiteEvents>>>> {
+    Arc::new(AggregateRepository::new(
+        Arc::clone(event_store),
+        |id: ManagerNoteId, events: &[Event]| {
+            ManagerNote::from_stream(id, events).map_err(|failure| failure.code().into())
         },
     ))
 }
