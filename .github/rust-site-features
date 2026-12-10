@@ -95,6 +95,7 @@ specs/web/api/v1/tournaments/tournaments.feature
 specs/web/api/v1/tournament/tournament.feature
 specs/web/api/v1/competition/competition.feature
 specs/web/api/v1/competition/games.feature
+specs/web/api/v1/competition/standings.feature
 specs/web/api/v1/archived/archived.feature
 specs/web/api/v1/changed-year/changedYear.feature
 specs/web/api/v1/tournament-players/tournamentPlayers.feature

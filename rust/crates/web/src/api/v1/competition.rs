@@ -4,8 +4,8 @@
 //! named by the part of their ids after their kind, and an answer says whether it has changed, by
 //! its mark or by its date.
 //!
-//! Its games (games.feature) are answered at `.../games` by the same steps ([`answering`]), as
-//! `competition.ts` answers them, and its standings come to them as standings.feature is converted.
+//! Its games (games.feature) and its standings (standings.feature) are answered at `.../games`
+//! and `.../standings` by the same steps ([`answering`]), as `competition.ts` answers them.
 
 use std::sync::Arc;
 
@@ -23,6 +23,9 @@ use croquetscores_application::operations::tournaments::games_for_apps::{
 };
 use croquetscores_application::operations::tournaments::games_to_tell::{
     SideOfGameToTell, WhoPlayed,
+};
+use croquetscores_application::operations::tournaments::standings_for_apps::{
+    StandingForApps, StandingsForApps, StandingsToTell,
 };
 use croquetscores_application::operations::tournaments::tournament_contents::CompetitionHead;
 use croquetscores_application::query::Query;
@@ -297,4 +300,66 @@ fn player_of(player: &WhoPlayed) -> String {
         ("playerId", text(&player.player_id)),
         ("name", text(&player.name)),
     ])
+}
+
+/// The standings of the block or the Swiss the address names, best first: a knockout and a test
+/// have none, and are answered so.
+pub async fn standings(
+    State(mediator): State<Arc<Mediator>>,
+    Extension(allowances): Extension<Arc<Allowances>>,
+    ids: Result<Path<(String, String)>, PathRejection>,
+    request: Request,
+) -> Response {
+    answering(
+        &mediator,
+        &allowances,
+        ids,
+        request,
+        "StandingsForApps",
+        |asking| StandingsForApps {
+            website: asking.website,
+            tournament: asking.tournament,
+            competition: asking.competition,
+        },
+        standings_said,
+    )
+    .await
+}
+
+// The standings as the API says them: the competition first, then each player's standing, with a
+// mark of itself.
+fn standings_said(read: &StandingsToTell, named: &Named) -> (String, ReadOnlyDate) {
+    let fields = vec![
+        ("competition", object(&head_of(&read.competition, named))),
+        ("standings", list(&read.standings, standing_of)),
+    ];
+    (object(&fields), read.competition.changed_at)
+}
+
+// One player's standing, in the TypeScript site's order. Only a block has matches lost, games won
+// and net games, and a Swiss says nothing of them rather than nothing for them.
+fn standing_of(standing: &StandingForApps) -> String {
+    let mut fields = vec![
+        ("playerId", text(&standing.player_id)),
+        ("name", text(&standing.name)),
+        ("withdrawn", standing.withdrawn.to_string()),
+        ("played", standing.played.to_string()),
+        ("won", standing.won.to_string()),
+    ];
+    for (name, value) in [
+        ("lost", standing.lost),
+        ("gamesWon", standing.games_won),
+        ("netGames", standing.net_games),
+    ] {
+        if let Some(value) = value {
+            fields.push((name, value.to_string()));
+        }
+    }
+    fields.push(("netHoops", standing.net_hoops.to_string()));
+    fields.push((
+        "position",
+        or_null(standing.position.map(|position| position.to_string())),
+    ));
+    fields.push(("shared", standing.shared.to_string()));
+    marked(&fields)
 }
