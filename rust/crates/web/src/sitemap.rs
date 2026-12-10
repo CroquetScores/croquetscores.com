@@ -30,7 +30,7 @@ use croquetscores_application::operations::tournaments::addresses_of_website::Ad
 use croquetscores_domain::tournaments::value_objects::website::Website;
 
 use crate::errors::{Failed, not_there};
-use crate::escape::escape;
+use crate::escape::{encode_uri, escape};
 use crate::search_engines::{self, vary_by_host};
 use crate::site::{served_as_of, website_of};
 
@@ -204,21 +204,4 @@ fn index(origin: &str, parts: usize) -> String {
     }
     written.push_str("</sitemapindex>\n");
     written
-}
-
-// `path` as JavaScript's encodeURI writes it, which is what the TypeScript site lists: every byte
-// of what is not a letter, a digit or one of the marks an address may have written as a percent
-// and its two hexadecimal digits, so that an address with a letter outside ASCII in it is listed
-// as a search engine reads one.
-fn encode_uri(path: &str) -> String {
-    const LEFT_AS_THEY_ARE: &[u8] = b"-_.!~*'();/?:@&=+$,#";
-    let mut encoded = String::with_capacity(path.len());
-    for byte in path.bytes() {
-        if byte.is_ascii_alphanumeric() || LEFT_AS_THEY_ARE.contains(&byte) {
-            encoded.push(char::from(byte));
-        } else {
-            let _ = write!(encoded, "%{byte:02X}");
-        }
-    }
-    encoded
 }

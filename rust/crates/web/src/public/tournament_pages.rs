@@ -1,0 +1,357 @@
+//! What the pages of a tournament a reader follows share, whichever of its sections they show, as
+//! `tournamentPages.ts` is for the TypeScript site: the section bar, how a player is shown, and how
+//! a game is.
+//!
+//! Notes and Commentary are not yet marked as holding something new to the reader. What a reader
+//! has read is kept in cookies of their browser that only the pages of a note and a commentary
+//! write, so the mark comes with those pages (notes.feature, commentaries.feature).
+
+use std::collections::{HashMap, HashSet};
+use std::fmt::Write;
+
+use croquetscores_application::operations::tournaments::public_swiss_of_tournament::PlayerInGame;
+use croquetscores_application::operations::tournaments::tournament_for_readers::CompetitionOfTournament;
+use croquetscores_application::operations::tournaments::tournament_of_page::TournamentHeading;
+use croquetscores_domain::read_only_date::ReadOnlyDate;
+use croquetscores_domain::tournaments::value_objects::flags::Flags;
+
+use crate::assets::Assets;
+use crate::dates::dated_with_year;
+use crate::escape::escape;
+use crate::handicap_shown::handicap_shown;
+use crate::language::Speaking;
+use crate::layout::Section;
+
+/// The tournament's sections, by the address it is found at now: Recent, which is its page, then
+/// Players, Notes and Commentary, then each of its competitions in use. A tournament played by
+/// teams has the same, with Summary after Recent, the place its teams' standing is shown, and its
+/// competitions its tests, each said as its teams' short names with "vs" between, as "AUS vs
+/// ENG", in the reader's language. A test in a group is not a section of its own: the group is,
+/// once, where the first of its tests would be, leading to the group's page, and a tournament with
+/// a group has no Summary, each group's page being where its teams' standing is shown.
+#[must_use]
+pub fn sections_of(
+    tournament: &TournamentHeading,
+    played_by_teams: bool,
+    speaking: &Speaking<'_>,
+) -> Vec<Section> {
+    let nothing = HashMap::new();
+    let say = |key: &str| speaking.say(key, &nothing);
+    let here = format!("/{}", tournament.address);
+    let grouped = tournament
+        .competitions
+        .iter()
+        .any(|competition| competition.group.is_some());
+    let section = |href: String, label: String| Section {
+        href,
+        label,
+        ..Section::default()
+    };
+    let mut sections = vec![section(here.clone(), say("tournament.recent"))];
+    if played_by_teams && !grouped {
+        sections.push(section(
+            format!("{here}/summary"),
+            say("tournament.summary"),
+        ));
+    }
+    sections.push(section(
+        format!("{here}/players"),
+        say("tournament.players"),
+    ));
+    sections.push(section(format!("{here}/notes"), say("tournament.notes")));
+    sections.push(section(
+        format!("{here}/commentaries"),
+        say("tournament.commentary"),
+    ));
+    // Each competition in use, a test in a group said as its group, once, where the first of the
+    // group's tests is.
+    let mut groups_offered = HashSet::new();
+    for competition in &tournament.competitions {
+        let (href, label) = match &competition.group {
+            None => (
+                format!("/{}", competition.address),
+                competition_named(competition, speaking),
+            ),
+            Some(group) => {
+                if !groups_offered.insert(group.slug.as_str()) {
+                    continue;
+                }
+                (
+                    group_address(&tournament.address, &group.slug),
+                    group.name.clone(),
+                )
+            }
+        };
+        sections.push(Section {
+            href,
+            label,
+            competition: true,
+            is_new: false,
+        });
+    }
+    sections
+}
+
+/// Where a group of the tournament at `tournament` is found, by its slug.
+#[must_use]
+pub fn group_address(tournament: &str, slug: &str) -> String {
+    format!("/{tournament}/groups/{slug}")
+}
+
+/// A competition as a tournament's pages say it: by its name, or a test by its two teams' short
+/// names, as "AUS vs ENG", since a test is called by them.
+#[must_use]
+pub fn competition_named(competition: &CompetitionOfTournament, speaking: &Speaking<'_>) -> String {
+    competition.teams.as_ref().map_or_else(
+        || competition.name.clone(),
+        |teams| {
+            speaking.say(
+                "tournament.test",
+                &HashMap::from([
+                    ("first", teams.first.as_str()),
+                    ("second", teams.second.as_str()),
+                ]),
+            )
+        },
+    )
+}
+
+/// A player as a tournament's pages show them, whoever they are a player of.
+#[derive(Debug, Clone, Copy)]
+pub struct PlayerShown<'a> {
+    /// What the tournament calls them.
+    pub name: &'a str,
+    /// What they represent, or nothing.
+    pub representing: Option<&'a str>,
+    /// Their handicap, or nothing.
+    pub handicap: Option<&'a str>,
+    /// The flag they fly, by its name, or nothing.
+    pub flag: Option<&'a str>,
+}
+
+impl<'a> From<&'a PlayerInGame> for PlayerShown<'a> {
+    fn from(player: &'a PlayerInGame) -> Self {
+        Self {
+            name: &player.name,
+            representing: player.representing.as_deref(),
+            handicap: player.handicap.as_deref(),
+            flag: player.flag.as_deref(),
+        }
+    }
+}
+
+/// How a player is marked beside their name where a page shows them.
+#[derive(Debug, Clone, Copy, Default)]
+pub struct Marking<'a> {
+    /// Where their name leads, or nothing where it leads nowhere.
+    pub href: Option<&'a str>,
+    /// Whether they have withdrawn from the competition being shown, which strikes them through.
+    /// Said by whoever shows a competition's player, rather than read off the player, so that a
+    /// game's players, who are answered with whether they have withdrawn on some pages and not
+    /// others, are never marked.
+    pub withdrawn: bool,
+    /// Whatever goes with the name, already escaped, as a mark that they have withdrawn, kept on
+    /// the name's row where the meta-data is put beneath it.
+    pub after: &'a str,
+}
+
+/// A player as a tournament's pages show them: their name, their handicap and what they represent
+/// in brackets, and the flag they fly, named by what it is the flag of. Nothing is left in the
+/// place of what they have none of. Each part is marked with `kind` and what it is, as
+/// "game-name", so that a page can draw its own.
+#[must_use]
+pub fn player_shown(
+    player: PlayerShown<'_>,
+    kind: &str,
+    speaking: &Speaking<'_>,
+    assets: &Assets,
+    marking: Marking<'_>,
+) -> String {
+    let flown = player.flag.and_then(|flag| Flags::there_are().find(flag));
+    // One pair of brackets for both, with a comma only between the two there are. Kept in the
+    // span that has always held what they represent, so that what styles or reads it need not know
+    // there is more in it now.
+    let about: Vec<&str> = [player.handicap.map(handicap_shown), player.representing]
+        .into_iter()
+        .flatten()
+        .collect();
+    let about = about.join(", ");
+    let about = about.trim();
+    let marked = if marking.withdrawn {
+        " data-withdrawn"
+    } else {
+        ""
+    };
+    let name = escape(player.name);
+    let shown = marking.href.map_or_else(
+        || format!(r#"<span class="{kind}-name"{marked}>{name}</span>"#),
+        |href| {
+            format!(
+                r#"<a class="{kind}-name"{marked} href="{}">{name}</a>"#,
+                escape(href)
+            )
+        },
+    );
+    let mut meta_data = Vec::new();
+    if !about.is_empty() {
+        meta_data.push(format!(
+            r#"<span class="{kind}-representing">({})</span>"#,
+            escape(about)
+        ));
+    }
+    if let Some(flag) = flown {
+        meta_data.push(format!(
+            r#"<img class="{kind}-flag" src="{}" alt="{}" />"#,
+            escape(&assets.url(&format!("images/{}", flag.relative_path()))),
+            escape(&speaking.say(&format!("country.{}", flag.name()), &HashMap::new()))
+        ));
+    }
+    // What is known of the player besides their name is one thing to the page, which keeps it
+    // whole and moves it as a piece (site.css), so that a line breaks between the name and it,
+    // and never inside either.
+    let after = marking.after;
+    if meta_data.is_empty() {
+        format!("{shown}{after}")
+    } else {
+        format!(
+            r#"{shown}{after} <span class="{kind}-meta-data"{marked}>{}</span>"#,
+            meta_data.join(" ")
+        )
+    }
+}
+
+/// How long before `now` the moment `then` was, as a reader would say it, already escaped:
+/// seconds under a minute, minutes under an hour and hours under a day, each counted down to the
+/// whole one, and from a day on the day itself, in UTC as a tournament's days are, with its month
+/// named in the reader's language. The day is marked as one, so that what reads a page for its
+/// words can tell it from them.
+#[must_use]
+pub fn ago(then: ReadOnlyDate, now: ReadOnlyDate, speaking: &Speaking<'_>) -> String {
+    const MINUTE: i64 = 60;
+    const HOUR: i64 = 60 * MINUTE;
+    const DAY: i64 = 24 * HOUR;
+    let seconds = (now.to_millis() - then.to_millis()).div_euclid(1000);
+    let counted = |key: &str, count: i64| {
+        escape(&speaking.say(key, &HashMap::from([("count", count.to_string().as_str())])))
+    };
+    if seconds < MINUTE {
+        return counted("tournament.ago.seconds", seconds);
+    }
+    if seconds < HOUR {
+        return counted("tournament.ago.minutes", seconds / MINUTE);
+    }
+    if seconds < DAY {
+        let hours = seconds / HOUR;
+        return if hours == 1 {
+            escape(&speaking.say("tournament.ago.hour", &HashMap::new()))
+        } else {
+            counted("tournament.ago.hours", hours)
+        };
+    }
+    let written = then.to_iso_string();
+    let day = written.get(0..10).unwrap_or_default();
+    format!(
+        r#"<span class="game-day">{}</span>"#,
+        escape(&dated_with_year(day, day, speaking.language.tag))
+    )
+}
+
+/// A game as a tournament's pages list it.
+#[derive(Debug, Clone, Copy)]
+pub struct GameShown<'a> {
+    /// Who won it, or of a drawn game, who was written first.
+    pub winner: &'a PlayerInGame,
+    /// The winner's score, as it was typed, as "26tp".
+    pub winner_score: &'a str,
+    /// Who lost it.
+    pub loser: &'a PlayerInGame,
+    /// The loser's score, as it was typed.
+    pub loser_score: &'a str,
+    /// Whether nobody won it.
+    pub drawn: bool,
+    /// Whether it was played but counts for nothing, so that it is struck through.
+    pub withdrawn: bool,
+    /// When it was added, or nothing where that was never kept.
+    pub added_at: Option<ReadOnlyDate>,
+}
+
+/// A game as the pages that list games show it: the winner on one line, with their score and
+/// "beat", or "drew with" where it was drawn, and the loser on the next with theirs. Beside the
+/// winner is `beside`, already escaped, where there is anything to say there, and beside the loser
+/// how long before `now` the game was added. A game is a row of a table where the page lists its
+/// games as one, as `as_row` says, and an item of a list otherwise.
+#[must_use]
+pub fn game_shown(
+    played: &GameShown<'_>,
+    beside: Option<&str>,
+    now: ReadOnlyDate,
+    speaking: &Speaking<'_>,
+    assets: &Assets,
+    as_row: bool,
+) -> String {
+    let nothing = HashMap::new();
+    let result = speaking.say(
+        if played.drawn {
+            "tournament.drewWith"
+        } else {
+            "tournament.beat"
+        },
+        &nothing,
+    );
+    // Struck through, and said to be withdrawn for whatever reads the page aloud, as a block's
+    // grid says it.
+    let withdrawn = played.withdrawn;
+    let marked = if withdrawn { " data-withdrawn" } else { "" };
+    let said = if withdrawn {
+        format!(
+            "              <p class=\"visually-hidden\">{}</p>\n",
+            escape(&speaking.say("block.gameWithdrawn", &nothing))
+        )
+    } else {
+        String::new()
+    };
+    let shown = |player: &PlayerInGame| {
+        player_shown(player.into(), "game", speaking, assets, Marking::default())
+    };
+    let winner = format!(
+        r#"<p class="game-line game-winner">{} <span class="game-score">{}</span> <span class="game-result">{}</span></p>"#,
+        shown(played.winner),
+        escape(played.winner_score),
+        escape(&result)
+    );
+    let loser = format!(
+        r#"<p class="game-line game-loser">{} <span class="game-score">{}</span></p>"#,
+        shown(played.loser),
+        escape(played.loser_score)
+    );
+    let when = format!(
+        r#"<p class="game-beside game-ago">{}</p>"#,
+        played
+            .added_at
+            .map_or_else(String::new, |added_at| ago(added_at, now, speaking))
+    );
+    if as_row {
+        let beside = beside.map_or_else(String::new, |beside| {
+            format!(r#"<p class="game-beside game-competition">{beside}</p>"#)
+        });
+        return format!(
+            r#"            <tr class="game"{marked}>
+              <td class="game-players">{winner}{beside}{loser}
+{said}              </td>
+              <td class="game-when">{when}</td>
+            </tr>"#
+        );
+    }
+    let mut item = format!("            <li class=\"game\"{marked}>\n              {winner}\n");
+    if let Some(beside) = beside {
+        let _ = writeln!(
+            item,
+            r#"              <p class="game-beside game-competition">{beside}</p>"#
+        );
+    }
+    let _ = write!(
+        item,
+        "              {loser}\n              {when}\n{said}            </li>"
+    );
+    item
+}

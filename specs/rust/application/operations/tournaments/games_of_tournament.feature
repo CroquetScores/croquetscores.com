@@ -8,7 +8,10 @@ Feature: The games of a tournament, for anybody to read
   where it is found now, its competitions in use with where each is found,
   and its manager's notes and its commentaries, each by its id with when it
   last changed. Whether it is played by teams is answered too, since a team
-  has no players' page of its own.
+  has no players' page of its own, and so are its sport, the country it is
+  played in and its first and last days, which the page is described by to
+  whatever shows a link to it (`pageDescription.feature` of the TypeScript
+  site).
 
   Each game is answered with its winner and its loser, each by the name the
   tournament calls them now, with what they represent, their handicap and the
@@ -93,6 +96,28 @@ Feature: The games of a tournament, for anybody to read
     Scenario: Where the tournament is found is answered
       When the games of the tournament at "2026/ac/spring-open" are asked for
       Then the tournament answered is found at "2026/ac/spring-open"
+
+    Scenario: The tournament's sport is answered
+      When the games of the tournament at "2026/ac/spring-open" are asked for
+      Then the tournament answered is of the sport "ac"
+
+    Scenario: The country the tournament is played in is answered
+      When the games of the tournament at "2026/ac/spring-open" are asked for
+      Then the tournament answered is played in the country "au"
+
+    Scenario: The tournament's first day is answered
+      Given the tournament is to start at "2026-11-01T00:00:00Z"
+      And the tournament is to finish at "2026-11-04T00:00:00Z"
+      And "organiser@example.com" has created the tournament "Autumn Open"
+      When the games of the tournament at "2026/ac/autumn-open" are asked for
+      Then the tournament answered starts on "2026-11-01"
+
+    Scenario: The tournament's last day is answered
+      Given the tournament is to start at "2026-11-01T00:00:00Z"
+      And the tournament is to finish at "2026-11-04T00:00:00Z"
+      And "organiser@example.com" has created the tournament "Autumn Open"
+      When the games of the tournament at "2026/ac/autumn-open" are asked for
+      Then the tournament answered finishes on "2026-11-04"
 
     Scenario: A competition is answered with where it is found
       When the games of the tournament at "2026/ac/spring-open" are asked for
