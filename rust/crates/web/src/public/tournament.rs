@@ -16,31 +16,29 @@ use std::sync::Arc;
 use axum::Router;
 use axum::extract::rejection::PathRejection;
 use axum::extract::{Path, Request, State};
-use axum::http::header::{LOCATION, SET_COOKIE};
+use axum::http::HeaderValue;
+use axum::http::header::SET_COOKIE;
 use axum::http::request::Parts;
-use axum::http::{HeaderValue, StatusCode};
-use axum::response::{IntoResponse, Response};
+use axum::response::Response;
 use axum::routing::get;
 use croquetscores_application::mediator::Mediator;
 use croquetscores_application::operations::tournaments::games_of_tournament::{
     GameOfTournament, GamesOfTournament,
 };
 use croquetscores_domain::read_only_date::ReadOnlyDate;
-use croquetscores_domain::refused::Refused;
 
 use crate::assets::Assets;
 use crate::dates::dated_with_year;
 use crate::errors::{Failed, not_there};
-use crate::escape::{encode_uri, escape};
+use crate::escape::escape;
 use crate::language::{Speaking, speaking_of};
-use crate::layout::{Frame, Shell, Tournament, render};
 use crate::public::PublicPages;
 use crate::public::tournament_lists::sent_page;
-use crate::public::tournament_pages::{GameShown, game_shown, sections_of};
-use crate::reader::{has_password, reader_known, signed_in};
+use crate::public::tournament_pages::{
+    GameShown, TournamentPage, game_shown, is_a_year, moved_on, refused_as, tournament_page_drawn,
+};
 use crate::requested_at::RequestedAt;
-use crate::site::{site_name_of, website_of};
-use crate::theme::theme_of;
+use crate::site::website_of;
 use crate::visited_tournaments::visit_remembered;
 
 // The page, by its year, its sport and its name. The year is not held to being one by the route,
@@ -74,13 +72,6 @@ pub fn register_tournament_page(
     )
 }
 
-// A year is four digits, the first not a nought, as it is in a tournament's address. Anything
-// else is not this page, as it is not the TypeScript site's.
-fn is_a_year(written: &str) -> bool {
-    let digits = written.as_bytes();
-    digits.len() == 4 && digits.iter().all(u8::is_ascii_digit) && digits.first() != Some(&b'0')
-}
-
 async fn tournament_page(
     pages: &PublicPages,
     mediator: &Mediator,
@@ -99,24 +90,18 @@ async fn tournament_page(
     {
         Ok(asked) => asked,
         // No tournament a reader is sent to is at the address, which is a page that is not there.
-        Err(failure)
-            if failure.downcast_ref::<Refused>().map(Refused::code)
-                == Some("GamesOfTournament.NoSuchTournament") =>
-        {
+        Err(failure) if refused_as(&failure, &["GamesOfTournament.NoSuchTournament"]) => {
             return Ok(not_there());
         }
         Err(failure) => return Err(Failed(failure)),
     };
     let tournament = &asked.tournament;
-    // An address the tournament has moved on from leads to where it is now, for good, so that a
-    // link kept from before still works. Encoded, since a slug keeps letters of any script.
-    if tournament.address != address {
-        return Ok(moved_to(&encode_uri(&format!("/{}", tournament.address))));
+    if let Some(moved) = moved_on(tournament, address, "") {
+        return Ok(moved);
     }
 
     let speaking = speaking_of(extensions);
     let say = |key: &str| speaking.say(key, &HashMap::new());
-    let sections = sections_of(tournament, asked.played_by_teams, &speaking);
     let now = requested_at.moment();
     let games = if asked.games.is_empty() {
         format!(
@@ -148,42 +133,17 @@ async fn tournament_page(
         .join(", "),
     );
     let here = format!("/{}", tournament.address);
-    let path = request
-        .uri
-        .path_and_query()
-        .map_or(request.uri.path(), |written| written.as_str());
-    let drawn = render(
-        &pages.assets,
-        &Shell {
+    let drawn = tournament_page_drawn(
+        pages,
+        request,
+        &TournamentPage {
+            tournament,
+            played_by_teams: asked.played_by_teams,
             title: &tournament.name,
             description: Some(&description),
-            header_title: None,
-            tournament: Some(Tournament {
-                name: &tournament.name,
-                address: &tournament.address,
-                subtitle: tournament.subtitle.as_deref(),
-            }),
-            sections: Some(&sections),
-            current_section: Some(&here),
-            secondary: None,
-            styles: None,
-            current_path: None,
-            theme: theme_of(extensions),
-            page_name: None,
-            search_text: None,
-            signed_in: signed_in(extensions),
-            has_password: has_password(extensions),
-            reader_known: reader_known(extensions),
-            speaking,
-            site_name: site_name_of(extensions),
-            try_website: website.is_try(),
-            path,
-            frame: Frame::Panel,
-            body: &body,
-            without_scripting: None,
-            administrator_email_address: &pages.administrator_email_address,
-            version: pages.version,
+            current_section: &here,
         },
+        &body,
     );
     // Remembered by the address it is found at now, once the reader is where they are going, and
     // not by the old one they followed to get here.
@@ -223,15 +183,6 @@ fn game(
         assets,
         false,
     )
-}
-
-// Sent on to `location` for good, as an address moved on from is.
-fn moved_to(location: &str) -> Response {
-    let mut response = StatusCode::MOVED_PERMANENTLY.into_response();
-    if let Ok(location) = HeaderValue::from_str(location) {
-        response.headers_mut().insert(LOCATION, location);
-    }
-    response
 }
 
 // The most characters a description has, which is as many as a search result shows whole.

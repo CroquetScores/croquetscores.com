@@ -1,6 +1,7 @@
 //! What the pages of a tournament a reader follows share, whichever of its sections they show, as
-//! `tournamentPages.ts` is for the TypeScript site: the section bar, how a player is shown, and how
-//! a game is.
+//! `tournamentPages.ts` is for the TypeScript site: the shell they are drawn in, with the section
+//! bar, what they answer an address they have moved on from with, how a player is shown, and how a
+//! game is.
 //!
 //! Notes and Commentary are not yet marked as holding something new to the reader. What a reader
 //! has read is kept in cookies of their browser that only the pages of a note and a commentary
@@ -9,18 +10,28 @@
 use std::collections::{HashMap, HashSet};
 use std::fmt::Write;
 
+use axum::http::header::LOCATION;
+use axum::http::request::Parts;
+use axum::http::{HeaderValue, StatusCode};
+use axum::response::{IntoResponse, Response};
+use croquetscores_application::failure::Failure;
 use croquetscores_application::operations::tournaments::public_swiss_of_tournament::PlayerInGame;
 use croquetscores_application::operations::tournaments::tournament_for_readers::CompetitionOfTournament;
 use croquetscores_application::operations::tournaments::tournament_of_page::TournamentHeading;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
+use croquetscores_domain::refused::Refused;
 use croquetscores_domain::tournaments::value_objects::flags::Flags;
 
 use crate::assets::Assets;
 use crate::dates::dated_with_year;
-use crate::escape::escape;
+use crate::escape::{encode_uri, escape};
 use crate::handicap_shown::handicap_shown;
-use crate::language::Speaking;
-use crate::layout::Section;
+use crate::language::{Speaking, speaking_of};
+use crate::layout::{Frame, Section, Shell, Tournament, render};
+use crate::public::PublicPages;
+use crate::reader::{has_password, reader_known, signed_in};
+use crate::site::{site_name_of, website_of};
+use crate::theme::theme_of;
 
 /// The tournament's sections, by the address it is found at now: Recent, which is its page, then
 /// Players, Notes and Commentary, then each of its competitions in use. A tournament played by
@@ -90,6 +101,107 @@ pub fn sections_of(
         });
     }
     sections
+}
+
+/// A year is four digits, the first not a nought, as it is in a tournament's address. An address
+/// of a tournament's page with anything else in its place is not one, as it is not the TypeScript
+/// site's, whose routes hold the year to that pattern.
+#[must_use]
+pub fn is_a_year(written: &str) -> bool {
+    let digits = written.as_bytes();
+    digits.len() == 4 && digits.iter().all(u8::is_ascii_digit) && digits.first() != Some(&b'0')
+}
+
+/// Whether `failure` is a refusal with one of `codes`, which a page answers as not there.
+#[must_use]
+pub fn refused_as(failure: &Failure, codes: &[&str]) -> bool {
+    failure
+        .downcast_ref::<Refused>()
+        .is_some_and(|refused| codes.contains(&refused.code()))
+}
+
+/// Where a page of the tournament asked for at `asked` is to send the reader, if anywhere: on to
+/// the same page, `rest` after the tournament's address, where the tournament is found now, for
+/// good, so that a link kept from before still works. Encoded, since a slug keeps letters of any
+/// script. Nothing where it was asked for where it is.
+#[must_use]
+pub fn moved_on(tournament: &TournamentHeading, asked: &str, rest: &str) -> Option<Response> {
+    if tournament.address == asked {
+        return None;
+    }
+    let location = encode_uri(&format!("/{}{rest}", tournament.address));
+    let mut response = StatusCode::MOVED_PERMANENTLY.into_response();
+    if let Ok(location) = HeaderValue::from_str(&location) {
+        response.headers_mut().insert(LOCATION, location);
+    }
+    Some(response)
+}
+
+/// What a page of a tournament is drawn with besides what it says.
+#[derive(Debug, Clone, Copy)]
+pub struct TournamentPage<'a> {
+    /// What every page of the tournament shows of it.
+    pub tournament: &'a TournamentHeading,
+    /// Whether it is played by teams, which its section bar is drawn by.
+    pub played_by_teams: bool,
+    /// The page's title.
+    pub title: &'a str,
+    /// What the page says of itself for a search result and a link shared, where it says.
+    pub description: Option<&'a str>,
+    /// Where the section being read leads, as "/2026/ac/spring-open/players".
+    pub current_section: &'a str,
+}
+
+/// `body` drawn in the shell as a page of the tournament `page` says, for `request`: the
+/// tournament in the header, with its subtitle beneath, and its sections in the bar.
+#[must_use]
+pub fn tournament_page_drawn(
+    pages: &PublicPages,
+    request: &Parts,
+    page: &TournamentPage<'_>,
+    body: &str,
+) -> String {
+    let extensions = &request.extensions;
+    let speaking = speaking_of(extensions);
+    let tournament = page.tournament;
+    let sections = sections_of(tournament, page.played_by_teams, &speaking);
+    let path = request
+        .uri
+        .path_and_query()
+        .map_or(request.uri.path(), |written| written.as_str());
+    render(
+        &pages.assets,
+        &Shell {
+            title: page.title,
+            description: page.description,
+            header_title: None,
+            tournament: Some(Tournament {
+                name: &tournament.name,
+                address: &tournament.address,
+                subtitle: tournament.subtitle.as_deref(),
+            }),
+            sections: Some(&sections),
+            current_section: Some(page.current_section),
+            secondary: None,
+            styles: None,
+            current_path: None,
+            theme: theme_of(extensions),
+            page_name: None,
+            search_text: None,
+            signed_in: signed_in(extensions),
+            has_password: has_password(extensions),
+            reader_known: reader_known(extensions),
+            speaking,
+            site_name: site_name_of(extensions),
+            try_website: website_of(extensions).is_try(),
+            path,
+            frame: Frame::Panel,
+            body,
+            without_scripting: None,
+            administrator_email_address: &pages.administrator_email_address,
+            version: pages.version,
+        },
+    )
 }
 
 /// Where a group of the tournament at `tournament` is found, by its slug.

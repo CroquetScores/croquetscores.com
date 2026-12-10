@@ -91,3 +91,4 @@ specs/web/api/site/manager-notes/managerNotes.feature
 specs/web/api/site/administrator/administrator.feature
 specs/web/public/tournament/tournament.feature
 specs/web/common/visited-tournaments/visitedTournaments.feature
+specs/web/public/players/players.feature
