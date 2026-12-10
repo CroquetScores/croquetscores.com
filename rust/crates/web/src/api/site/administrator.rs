@@ -1,8 +1,9 @@
 //! What an administrator reads and sets through the website's own interface
 //! (administrator.feature): every key that works, the server's log, read and pruned, the
 //! tournaments played in countries the world rankings' lists do not name, and whether the site may
-//! use its database. Ported from the routes of `src/web/api/site/index.ts` beneath `/api-keys`,
-//! `/logs`, `/countries` and `/database-access`.
+//! use its database; and a tournament judged, its notable status removed or, being a test, deleted
+//! (administratorActions.feature). Ported from the routes of `src/web/api/site/index.ts` beneath
+//! `/api-keys`, `/logs`, `/countries`, `/database-access` and `/tournaments/:id`.
 //!
 //! Each is the administrator's alone. That is the application's to decide for what is sent to the
 //! mediator, as on the TypeScript site. The switch for database access is kept outside the
@@ -13,7 +14,7 @@
 use std::sync::Arc;
 
 use axum::Router;
-use axum::extract::{Request, State};
+use axum::extract::{Path, Request, State};
 use axum::http::StatusCode;
 use axum::response::Response;
 use axum::routing::{get, post};
@@ -25,13 +26,15 @@ use croquetscores_application::mediator::Mediator;
 use croquetscores_application::operations::accounts::api_keys_of_every_account::ApiKeysOfEveryAccount;
 use croquetscores_application::operations::logs::log_entries::LogEntries;
 use croquetscores_application::operations::logs::prune_log::PruneLog;
+use croquetscores_application::operations::tournaments::delete_tournament::DeleteTournament;
+use croquetscores_application::operations::tournaments::remove_notable_status::RemoveNotableStatus;
 use croquetscores_application::operations::world_rankings::tournaments_in_unlisted_countries::TournamentsInUnlistedCountries;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::refused::Refused;
 use serde_json::{Value, json};
 use url::form_urlencoded;
 
-use super::{listed_as, not_to_keep, said_by, signed_in_or_refused};
+use super::{done, listed_as, not_to_keep, said_by, signed_in_or_refused};
 use crate::api::v1::conditional::{object, text};
 use crate::errors::{Failed, not_there};
 use crate::reader::is_administrator;
@@ -68,6 +71,14 @@ pub fn register_administrator(
         .route(
             "/api/site/countries",
             get(tournaments_in_unlisted_countries).fallback(|| async { not_there() }),
+        )
+        .route(
+            "/api/site/tournaments/{id}/remove-notable-status",
+            post(remove_notable_status).fallback(|| async { not_there() }),
+        )
+        .route(
+            "/api/site/tournaments/{id}/delete",
+            post(delete_tournament).fallback(|| async { not_there() }),
         )
         .route(
             "/api/site/database-access",
@@ -216,6 +227,53 @@ async fn tournaments_in_unlisted_countries(
         "tournaments",
         format!("[{}]", listed.join(",")),
     )])))
+}
+
+// A tournament's notable status taken away, by an administrator who judges it neither national nor
+// international (administratorActions.feature). Offered to apps for a while, and not now.
+async fn remove_notable_status(
+    State(mediator): State<Arc<Mediator>>,
+    Path(id): Path<String>,
+    requested_at: RequestedAt,
+    request: Request,
+) -> Result<Response, Failed> {
+    let reader = match said_by(request).await? {
+        Ok((_, reader)) => reader,
+        Err(refused) => return Ok(refused),
+    };
+    mediator
+        .send(RemoveNotableStatus::new(
+            reader,
+            format!("tournament/{id}"),
+            requested_at.moment(),
+        ))
+        .await?;
+    Ok(done())
+}
+
+// A test tournament deleted, as an administrator judges it: its managers told what was written, and
+// the tournament archived where `"archive"` is true and nothing else. Only the administrator's
+// words are taken from the body, and the tournament is the address's.
+async fn delete_tournament(
+    State(mediator): State<Arc<Mediator>>,
+    Path(id): Path<String>,
+    requested_at: RequestedAt,
+    request: Request,
+) -> Result<Response, Failed> {
+    let (said, reader) = match said_by(request).await? {
+        Ok(said) => said,
+        Err(refused) => return Ok(refused),
+    };
+    mediator
+        .send(DeleteTournament::new(
+            reader,
+            format!("tournament/{id}"),
+            text_of(&said, "message"),
+            said.get("archive") == Some(&Value::Bool(true)),
+            requested_at.moment(),
+        ))
+        .await?;
+    Ok(done())
 }
 
 // Whether the site may use its database, as an administrator sees it from the page for it
