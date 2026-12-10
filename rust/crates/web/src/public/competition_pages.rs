@@ -2,8 +2,9 @@
 //! finding the competition, what is not a page and where an old address leads, the heading, the
 //! section bar with the competition marked, the views offered, which view the competition's own
 //! address shows, and what is said under its results. Each view draws only what is its own: so far
-//! a block's grid (block.rs) and its summary (block_summary.rs), a Swiss's grid and its summary
-//! (swiss.rs), and every kind's order of play (order_of_play.rs). A block's, a knockout's and a
+//! a block's grid (block.rs) and its summary (block_summary.rs), a knockout's grid and its summary
+//! (knockout.rs), a Swiss's grid and its summary (swiss.rs), and every kind's order of play
+//! (order_of_play.rs). A block's, a knockout's and a
 //! Swiss's pages are under the tournament's "competitions", and a test's under its "tests".
 //!
 //! A reader keeps the view they chose until they choose another, as on the old site. Opening a
@@ -13,9 +14,8 @@
 //! (theme.rs), and it is one for every competition rather than one a competition, so that a reader
 //! who wants the summary on a phone chooses it once.
 //!
-//! Not here yet, each left for the feature that brings it: a knockout's draw and its summary
-//! (knockout.feature, knockoutSummary.feature) and a test's grid (test.feature), so that until
-//! then a knockout and a test offer only their order of play; a test in a group marking its group
+//! Not here yet, each left for the feature that brings it: a test's grid (test.feature), so that
+//! until then a test offers only its order of play; a test in a group marking its group
 //! in the section bar and leading to the group's other tests (group.feature); and the printer
 //! beside the views, with what cuts a wide grid into pieces for paper (competitionPrint.feature).
 //!
@@ -60,6 +60,7 @@ use crate::public::block::grid;
 use crate::public::block_summary::summary;
 use crate::public::fields_of;
 use crate::public::games_sorting::{PAGE as SORTING_PAGE, games_sortable};
+use crate::public::knockout::{knockout_grid, knockout_summary};
 use crate::public::order_of_play::{
     block_order_of_play, knockout_order_of_play, swiss_order_of_play, test_order_of_play,
 };
@@ -173,16 +174,19 @@ const NO_TEST: &[&str] = &[
     "PublicTestOfTournament.NotATest",
 ];
 
-// The views each kind offers, in the order offered. A knockout's draw and its summary, and a
-// test's grid, are not yet pages of the Rust site's (knockout.feature, knockoutSummary.feature,
-// test.feature), so until they are, each offers only its order of play, which its own address
-// shows.
+// The views each kind offers, in the order offered. A test's grid is not yet a page of the Rust
+// site's (test.feature), so until it is, a test offers only its order of play, which its own
+// address shows.
 const BLOCK_VIEWS: &[CompetitionView] = &[
     CompetitionView::Grid,
     CompetitionView::Summary,
     CompetitionView::OrderOfPlay,
 ];
-const KNOCKOUT_VIEWS: &[CompetitionView] = &[CompetitionView::OrderOfPlay];
+const KNOCKOUT_VIEWS: &[CompetitionView] = &[
+    CompetitionView::Grid,
+    CompetitionView::Summary,
+    CompetitionView::OrderOfPlay,
+];
 const SWISS_VIEWS: &[CompetitionView] = &[
     CompetitionView::Grid,
     CompetitionView::Summary,
@@ -286,7 +290,13 @@ impl Found {
             (Self::Swiss(asked), CompetitionView::OrderOfPlay) => {
                 swiss_order_of_play(asked, request, now, speaking, assets)
             }
-            (Self::Knockout(asked), _) => {
+            (Self::Knockout(asked), CompetitionView::Grid) => {
+                knockout_grid(asked, speaking, assets)
+            }
+            (Self::Knockout(asked), CompetitionView::Summary) => {
+                knockout_summary(asked, speaking, assets)
+            }
+            (Self::Knockout(asked), CompetitionView::OrderOfPlay) => {
                 knockout_order_of_play(asked, request, now, speaking, assets)
             }
             (Self::Test(asked, _), _) => test_order_of_play(asked, request, now, speaking, assets),

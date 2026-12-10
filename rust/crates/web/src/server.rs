@@ -421,9 +421,10 @@ use crate::security_headers::register_security_headers;
 use crate::site::place_requests;
 use crate::test_control::{
     AccountAsKept, AccountsToControl, EmailAsQueued, LogEntryToAdd, RoleChange, SettableClock,
-    TestControl, register_test_control,
+    TestControl, TournamentsToControl, register_test_control,
 };
 use crate::test_control_event_store::{ReadsRefusable, Work};
+use crate::test_control_kept::plain_tournament;
 use crate::test_control_reader_check::StandInReaderCheck;
 use crate::test_control_world_ranking_countries::ListedCountries;
 use crate::theme::read_themes;
@@ -1341,6 +1342,11 @@ pub fn give_the_control_tournaments(
         .register_command(AddManagerNoteValidator)?;
 
     control.make_tournaments();
+    control.say_what_tournaments_hold_with(Arc::new(KeptTournaments {
+        unit_of_work: Arc::clone(&application.unit_of_work),
+        tournaments: tournaments_of(&application.event_store),
+        pool: application.pool.clone(),
+    }));
     Ok(())
 }
 
@@ -2474,6 +2480,44 @@ fn account_salt_from(site_salt: &str) -> String {
 // What the test control finds of accounts, read from where the site keeps them, each in a
 // read-only transaction of its own, since the control's call is no request of the application's,
 // and an account changed in a transaction of its own that can write, for the same reason.
+// What the test control says a tournament holds by: the tournament as its events make it, found
+// by its id, or by its name in the read model of tournaments, as the TypeScript control finds it.
+struct KeptTournaments {
+    unit_of_work: Arc<UnitOfWork>,
+    tournaments: Arc<AggregateRepository<TournamentState, Arc<ApplicationEventStore<SiteEvents>>>>,
+    pool: PgPool,
+}
+
+#[async_trait]
+impl TournamentsToControl for KeptTournaments {
+    async fn kept_of(
+        &self,
+        id: &str,
+        name: Option<&str>,
+    ) -> Result<Option<serde_json::Value>, Failure> {
+        let found = match name {
+            Some(name) => {
+                sqlx::query_scalar::<_, String>(
+                    "select tournament_id from tournaments where name = $1",
+                )
+                .bind(name)
+                .fetch_optional(&self.pool)
+                .await?
+            }
+            None => Some(id.to_owned()),
+        };
+        // An id that is not one is no tournament's.
+        let Some(id) = found.and_then(|found| TournamentId::read(&found).ok()) else {
+            return Ok(None);
+        };
+        let tournament = self
+            .unit_of_work
+            .in_read_only_transaction(|| self.tournaments.load(&id))
+            .await?;
+        Ok(tournament.as_ref().map(plain_tournament))
+    }
+}
+
 struct KeptAccounts {
     unit_of_work: Arc<UnitOfWork>,
     accounts: Arc<AggregateRepository<AccountState, Arc<ApplicationEventStore<SiteEvents>>>>,
