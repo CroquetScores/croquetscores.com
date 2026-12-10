@@ -716,6 +716,8 @@ impl<R: EventRegistry> Built<R> {
             },
             test_control: self.application.test_control(),
             search_engines_welcome,
+            // Laid by the scenarios of maintenance.feature themselves, over the routes they serve.
+            maintenance: None,
         };
         self.telling.push(telling);
         serving

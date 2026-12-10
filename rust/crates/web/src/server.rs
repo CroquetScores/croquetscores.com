@@ -86,6 +86,7 @@ use croquetscores_application::mediator::Mediator;
 use croquetscores_application::operations::accounts::account_profile::AccountProfileHandler;
 use croquetscores_application::operations::accounts::accounts_by_address::FindsConfirmedAccountByAddress;
 use croquetscores_application::operations::accounts::api_keys_of_account::ApiKeysOfAccountHandler;
+use croquetscores_application::operations::accounts::api_keys_of_every_account::ApiKeysOfEveryAccountHandler;
 use croquetscores_application::operations::accounts::ask_to_change_email_address::{
     AskToChangeEmailAddressHandler, AskToChangeEmailAddressValidator, AskingToMoveWith,
 };
@@ -172,6 +173,8 @@ use croquetscores_application::operations::competitions::withdraw_game::Withdraw
 use croquetscores_application::operations::competitions::withdraw_player::WithdrawPlayerHandler;
 use croquetscores_application::operations::help::make_help_search_index::make_help_search_index;
 use croquetscores_application::operations::help::search_help::SearchHelpHandler;
+use croquetscores_application::operations::logs::log_entries::LogEntriesHandler;
+use croquetscores_application::operations::logs::prune_log::PruneLogHandler;
 use croquetscores_application::operations::tournaments::add_block::{
     AddBlockHandler, AddBlockValidator,
 };
@@ -302,11 +305,13 @@ use croquetscores_application::operations::tournaments::update_tournament::{
     UpdateTournamentHandler, UpdateTournamentValidator,
 };
 use croquetscores_application::operations::tournaments::what_a_key_may_do_in_tournament::WhatAKeyMayDoInTournamentHandler;
+use croquetscores_application::operations::world_rankings::tournaments_in_unlisted_countries::TournamentsInUnlistedCountriesHandler;
 use croquetscores_application::password_hasher::{PasswordCheck, PasswordHasher};
 use croquetscores_application::projecting_event_store::ProjectingEventStore;
 use croquetscores_application::projection::Projection;
 use croquetscores_application::sessions::Sessions;
 use croquetscores_application::validation_behaviour::ValidationBehaviour;
+use croquetscores_application::world_ranking_countries::WorldRankingCountries;
 use croquetscores_domain::accounts::account::{Account, AccountError, AccountId, AccountState};
 use croquetscores_domain::accounts::value_objects::email_address::EmailAddress;
 use croquetscores_domain::accounts::value_objects::person_name::PersonName;
@@ -340,6 +345,9 @@ use croquetscores_infrastructure::event_store_with_refusable_reads::EventStoreWi
 use croquetscores_infrastructure::file_database_access::{
     FileDatabaseAccess, FileDatabaseAccessOptions,
 };
+use croquetscores_infrastructure::file_world_ranking_countries::{
+    FileWorldRankingCountries, WorldRankingCountryFiles,
+};
 use croquetscores_infrastructure::google_open_id_connect::{
     Asking as GoogleAsking, GoogleOpenIdConnect, Returned as GoogleReturned,
 };
@@ -358,7 +366,7 @@ use croquetscores_infrastructure::postgres_failed_sign_ins::PostgresFailedSignIn
 use croquetscores_infrastructure::postgres_handled_requests::PostgresHandledRequests;
 use croquetscores_infrastructure::postgres_help_search_index::PostgresHelpSearchIndex;
 use croquetscores_infrastructure::postgres_password_reset_askings::PostgresPasswordResetAskings;
-use croquetscores_infrastructure::postgres_server_log::level_of;
+use croquetscores_infrastructure::postgres_server_log::{PostgresServerLog, level_of};
 use croquetscores_infrastructure::postgres_sessions::{PostgresSessions, hash_of};
 use croquetscores_infrastructure::postgres_tournament_events::PostgresTournamentEvents;
 use croquetscores_infrastructure::read_only_transaction_behaviour::ReadOnlyTransactionBehaviour;
@@ -389,6 +397,7 @@ use crate::error_report::{EmailedErrorReport, TellingOfFailures};
 use crate::errors::{ErrorMapping, map_errors, not_there, not_there_with_null_characters};
 use crate::help_pages_to_search::help_pages_to_search_in;
 use crate::language::{Language, speak_to_requests};
+use crate::maintenance::{Maintenance, refuse_while_database_access_is_off};
 use crate::public::sign_in::SigningIn;
 use crate::reader::{Reader, know_the_reader};
 use crate::reader_check::{Judgement, ReaderCheck};
@@ -403,6 +412,7 @@ use crate::test_control::{
 };
 use crate::test_control_event_store::{ReadsRefusable, Work};
 use crate::test_control_reader_check::StandInReaderCheck;
+use crate::test_control_world_ranking_countries::ListedCountries;
 use crate::theme::read_themes;
 use crate::trusted_proxy::Believed;
 
@@ -1595,6 +1605,82 @@ pub fn give_the_admin_its_notes(application: &mut Application) -> Result<(), Ref
         .handle_command(DeleteManagerNoteHandler::new(tournaments, accounts, notes))
 }
 
+/// Gives the admin what an administrator reads and clears (api/site/administrator.rs), as
+/// `server.ts` puts it together: every key that works, over the keys of the read model; the
+/// server's log read and pruned, over the copy of it kept in Postgres; and the tournaments played in
+/// countries the world rankings' lists do not name (administrator.feature). The lists are the test
+/// control's on a site given a token, which name none until a scenario says which, and on any other
+/// those the repository keeps, read once as the site starts. On every site, since the routes are on
+/// every site.
+///
+/// # Errors
+///
+/// When any of the four operations already has a handler, or the mediator has been shared and takes
+/// no more, and `WorldRankingCountries.UnreadableRow` or `WorldRankingCountries.Unreadable` where
+/// the repository's lists cannot be read.
+pub fn give_the_admin_its_administration(application: &mut Application) -> Result<(), Refused> {
+    let accounts = accounts_of(&application.event_store);
+    let lists: Arc<dyn WorldRankingCountries> = match application.test_control.as_mut() {
+        Some(control) => {
+            let listed = Arc::new(ListedCountries::default());
+            control.list_countries_with(Arc::clone(&listed));
+            listed
+        }
+        None => Arc::new(world_ranking_countries_kept()?),
+    };
+    let log = Arc::new(PostgresServerLog::new(Arc::clone(
+        &application.unit_of_work,
+    )));
+    application
+        .mediator
+        .handle_query(ApiKeysOfEveryAccountHandler::new(
+            Arc::clone(&accounts),
+            Arc::new(AccountsByApiKey::new(Arc::clone(&application.unit_of_work))),
+        ))?;
+    application.mediator.handle_query(LogEntriesHandler::new(
+        Arc::clone(&accounts),
+        Arc::clone(&log) as _,
+    ))?;
+    application
+        .mediator
+        .handle_command(PruneLogHandler::new(Arc::clone(&accounts), log))?;
+    application
+        .mediator
+        .handle_query(TournamentsInUnlistedCountriesHandler::new(
+            accounts,
+            Arc::new(TournamentsByWebsite::new(Arc::clone(
+                &application.unit_of_work,
+            ))),
+            lists,
+        ))
+}
+
+// The code the repository's lists of countries are refused with where a file of them cannot be
+// read at all, as against a row of one that cannot (`UNREADABLE_ROW`).
+const UNREADABLE_LISTS: &str = "WorldRankingCountries.Unreadable";
+
+// The countries the world rankings' lists name, read from where the repository keeps the lists, as
+// `server.ts` reads them, since a deploy builds in the repository.
+fn world_ranking_countries_kept() -> Result<FileWorldRankingCountries, Refused> {
+    let folder = repository_root()
+        .join("src")
+        .join("infrastructure")
+        .join("world-rankings")
+        .join("events");
+    let read = |file: &str| {
+        std::fs::read_to_string(folder.join(file)).map_err(|failure| {
+            Refused::new(
+                UNREADABLE_LISTS,
+                format!("{file} could not be read: {failure}"),
+            )
+        })
+    };
+    FileWorldRankingCountries::parse(WorldRankingCountryFiles {
+        ac_countries: &read("ac-world-ranking-countries.csv")?,
+        gc_events: &read("gc-world-ranking-events.csv")?,
+    })
+}
+
 /// Gives the admin what it asks of a tournament found by its address (api/site/at_address.rs), as
 /// `server.ts` puts it together: the tournament to change and changing it, with the update's
 /// validator; the tournament, a competition of it and a team of it as their pages show them; and
@@ -2743,15 +2829,20 @@ pub struct Serving {
     /// Whether search engines are welcome on the websites a reader is sent to
     /// (search_engines.rs).
     pub search_engines_welcome: bool,
+    /// What the site is refused with while database access is off (maintenance.rs), and nothing
+    /// for a site put together without it, such as one a feature of the web tier's own lays it
+    /// over itself.
+    pub maintenance: Option<Maintenance>,
 }
 
 /// The site as it is served: `routes`, each able to reach the mediator as the state of the router
 /// it is on, and nothing else of the application, with an address nothing answers answered as not
 /// there. Every request is stamped with the moment the clock read as it arrived
 /// (requested_at.rs), placed on the website it was sent to (site.rs), spoken to in its language
-/// (language.rs), read for its theme (theme.rs) and its reader (reader.rs), and refused where it
-/// would change something and came from another site (cross_site.rs); every failure is
-/// answered as errors.rs says, over all of those, since an error page is drawn with them; every
+/// (language.rs), read for its theme (theme.rs), refused while database access is off but for an
+/// administrator turning it on again, before its reader is asked (maintenance.rs), read for its
+/// reader (reader.rs), and refused where it would change something and came from another site
+/// (cross_site.rs); every failure is answered as errors.rs says, over all of those, since an error page is drawn with them; every
 /// answer, an error page included, tells search engines what they are asked (search_engines.rs);
 /// the security headers are laid over the whole of it (security_headers.rs); and every request is
 /// logged as it arrives and once it is answered, over all of that (request_log.rs). The robots
@@ -2774,7 +2865,11 @@ pub fn router(serving: Serving, routes: Router<Arc<Mediator>>) -> Router {
         .method_not_allowed_fallback(|| async { not_there() });
     let routes = not_there_with_null_characters(routes).with_state(Arc::clone(&serving.mediator));
     let refusing = refuse_cross_site(routes, &serving.trusted_proxies);
-    let read = read_themes(know_the_reader(refusing, serving.reader));
+    let known = know_the_reader(refusing, serving.reader);
+    let read = read_themes(match serving.maintenance {
+        Some(maintenance) => refuse_while_database_access_is_off(known, maintenance),
+        None => known,
+    });
     let placed = place_requests(
         speak_to_requests(read, serving.languages),
         &serving.trusted_proxies,
