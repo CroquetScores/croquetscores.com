@@ -71,6 +71,26 @@ fn not_played_by_teams(world: &mut Accounts) {
     assert!(!world.games_page().played_by_teams);
 }
 
+#[then(expr = "the tournament answered is of the sport {string}")]
+fn of_the_sport(world: &mut Accounts, sport: String) {
+    assert_eq!(world.games_page().sport, sport);
+}
+
+#[then(expr = "the tournament answered is played in the country {string}")]
+fn played_in_the_country(world: &mut Accounts, country: String) {
+    assert_eq!(world.games_page().country, country);
+}
+
+#[then(expr = "the tournament answered starts on {string}")]
+fn starts_on(world: &mut Accounts, day: String) {
+    assert_eq!(world.games_page().starts, day);
+}
+
+#[then(expr = "the tournament answered finishes on {string}")]
+fn finishes_on(world: &mut Accounts, day: String) {
+    assert_eq!(world.games_page().finishes, day);
+}
+
 // Its games ---------------------------------------------------------------------------------------
 
 #[then(expr = "{int} games are answered")]

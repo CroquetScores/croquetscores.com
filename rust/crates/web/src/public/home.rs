@@ -4,10 +4,10 @@
 //! navigation (home.feature). How each list is drawn, narrowed and sorted is shared with the pages
 //! that list tournaments (tournament_lists.rs).
 //!
-//! Two things the TypeScript page has are not drawn yet, since neither is asked of it by
-//! home.feature and each comes with the feature that is: the tournaments the reader's device
-//! visited lately, above the filter (visitedTournaments.feature), and the alert that there is
-//! something new in the help (whatsNew.feature).
+//! Above the filter are the tournaments the reader's device visited lately, which the filter does
+//! not narrow (visitedTournaments.feature, visited_tournaments.rs). The alert that there is
+//! something new in the help, which the TypeScript page has, is not drawn yet, since home.feature
+//! does not ask it, and it comes with the feature that does (whatsNew.feature).
 //!
 //! The page leads to pages the Rust site does not serve yet, each drawn as the TypeScript site
 //! draws its link: a year's tournaments, from the years and from "All tournaments in" this year
@@ -27,6 +27,7 @@ use croquetscores_application::failure::Failure;
 use croquetscores_application::mediator::Mediator;
 use croquetscores_application::operations::tournaments::recent_results::RecentResults;
 use croquetscores_application::operations::tournaments::tournament_years::TournamentYears;
+use croquetscores_application::operations::tournaments::tournaments_at_addresses::TournamentsAtAddresses;
 use croquetscores_application::operations::tournaments::upcoming_tournaments::UpcomingTournaments;
 
 use crate::errors::Failed;
@@ -40,6 +41,7 @@ use crate::public::tournament_lists::{
 use crate::public::{PublicPages, fields_of};
 use crate::requested_at::RequestedAt;
 use crate::site::{site_name_of, website_of};
+use crate::visited_tournaments::visited_of;
 
 /// Where the page is.
 pub const HOME_PATH: &str = "/";
@@ -126,6 +128,21 @@ async fn home_page(
             };
         }
     };
+    // The reader's own, so the filter does not narrow it. Asked of only when there is something to
+    // ask, so that a reader who has visited nothing costs the database nothing and is shown no
+    // heading over an empty list.
+    let addresses = visited_of(headers);
+    let visited = if addresses.is_empty() {
+        Vec::new()
+    } else {
+        mediator
+            .query(TournamentsAtAddresses {
+                website: website.host().to_owned(),
+                addresses,
+            })
+            .await
+            .map_err(Failed)?
+    };
     let years = mediator
         .query(TournamentYears {
             website: website.host().to_owned(),
@@ -148,8 +165,39 @@ async fn home_page(
             &HashMap::from([("year", this_year.as_str())])
         )),
     );
+    let visited = if visited.is_empty() {
+        String::new()
+    } else {
+        format!(
+            r#"
+          <div class="home-visited">
+{}
+            <p class="home-visited-note">{}</p>
+          </div>
+"#,
+            table(
+                &Listing {
+                    table: "visited",
+                    heading: &say("home.visitedTournaments"),
+                    named_by: None,
+                    none: "",
+                    listed: &visited,
+                    sorted_at_first: None,
+                    // Each can be a different year's.
+                    with_year: true,
+                    this_year: Some(&this_year),
+                    unsorted: true,
+                    after: "",
+                },
+                &asked,
+                &speaking,
+                &pages.assets,
+            ),
+            escape(&say("home.visitedTournaments.note")),
+        )
+    };
     let body = format!(
-        r#"{}
+        r#"{visited}{}
           <div class="home-lists">
 {}
 {}
@@ -165,6 +213,8 @@ async fn home_page(
                 // In the order they were played, which no column shows.
                 sorted_at_first: None,
                 with_year: false,
+                this_year: None,
+                unsorted: false,
                 after: "",
             },
             &asked,
@@ -183,6 +233,8 @@ async fn home_page(
                     order: Order::Up,
                 }),
                 with_year: false,
+                this_year: None,
+                unsorted: false,
                 // The way to every tournament this year, for a reader after one further off or
                 // long finished.
                 after: &every,

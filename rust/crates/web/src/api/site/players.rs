@@ -15,7 +15,6 @@ use axum::response::Response;
 use axum::routing::{post, put};
 use croquetscores_application::mediator::Mediator;
 use croquetscores_application::operations::tournaments::add_pair::AddPair;
-use croquetscores_application::operations::tournaments::add_player::PlayerRequest;
 use croquetscores_application::operations::tournaments::add_players::AddPlayers;
 use croquetscores_application::operations::tournaments::change_player_world_ranking_name::ChangePlayerWorldRankingName;
 use croquetscores_application::operations::tournaments::update_player::UpdatePlayer;
@@ -23,7 +22,7 @@ use serde_json::{Value, json};
 
 use super::{done, not_to_keep, signed_in_or_refused};
 use crate::errors::{Failed, not_there};
-use crate::request_body::{said_in, text_of};
+use crate::request_body::{player_from, said_in, text_of};
 use crate::requested_at::RequestedAt;
 
 /// The router given, with the routes that change a tournament's players on it. Listing them is
@@ -121,19 +120,6 @@ async fn add_pair(
         StatusCode::CREATED,
         &json!({ "id": made.id.value(), "name": made.name }),
     ))
-}
-
-// What a player is to be, as the player dialog sends it: what is left empty is not said, as
-// `playerFrom` reads it.
-fn player_from(body: &Value) -> PlayerRequest {
-    let unless_empty = |field: &str| Some(text_of(body, field)).filter(|text| !text.is_empty());
-    PlayerRequest {
-        name: text_of(body, "name"),
-        representing: unless_empty("representing"),
-        handicap: unless_empty("handicap"),
-        flag: unless_empty("flag"),
-        world_ranking_name: unless_empty("worldRankingName"),
-    }
 }
 
 // A player corrected, by the part of their id after `tournament-player/`.

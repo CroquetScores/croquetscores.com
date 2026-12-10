@@ -58,7 +58,20 @@ async fn forgotten_just_after(world: &mut Accounts, address: String) {
 #[given(expr = "a way back in is asked for {string}")]
 #[when(expr = "a way back in is asked for {string}")]
 async fn asked_for(world: &mut Accounts, address: String) {
-    world.ask_for_a_way_back_in(a_key(), address).await;
+    let request_id = world.next_request_id.take().unwrap_or_else(a_key);
+    world.ask_for_a_way_back_in(request_id, address).await;
+}
+
+// The next registration carries the id the asking was sent with: the address a form is sent to can
+// be written to carry any id.
+#[given(expr = "the next registration carries the request id of that asking")]
+fn next_registration_carries_the_askings_id(world: &mut Accounts) {
+    let (request_id, _) = world
+        .confirmations
+        .asking
+        .clone()
+        .expect("Nothing has been asked.");
+    world.next_request_id = Some(request_id);
 }
 
 // Each with a request id of its own, so that each is an asking of its own.
