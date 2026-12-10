@@ -102,6 +102,7 @@ specs/web/api/v1/tournament-players/tournamentPlayers.feature
 specs/web/api/v1/tournament-teams/tournamentTeams.feature
 specs/web/api/v1/tournament-tests/tournamentTests.feature
 specs/web/api/site/competition-players/competitionPlayers.feature
+specs/web/api/v1/competition-players/competitionPlayers.feature
 specs/web/api/v1/competition-player-actions/competitionPlayerActions.feature
 specs/web/api/v1/competition-game-actions/competitionGameActions.feature
 specs/web/api/site/manager-notes/managerNotes.feature

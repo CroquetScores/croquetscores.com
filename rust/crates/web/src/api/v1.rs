@@ -10,8 +10,8 @@
 //! scorers and managers are made and taken off here too (tournament_people.rs), its players, its
 //! teams and their players added (tournament_players.rs, tournament_teams.rs), and moved, archived
 //! and restored (tournament_player_actions.rs, team_actions.rs, team_player_actions.rs), its tests
-//! added (tournament_tests.rs), its competitions' players moved, withdrawn, taken back and removed
-//! (competition_player_actions.rs), and their games moved, archived, restored, withdrawn and taken
+//! added (tournament_tests.rs), its competitions' players entered (competition_players.rs), and
+//! moved, withdrawn, taken back and removed (competition_player_actions.rs), and their games moved, archived, restored, withdrawn and taken
 //! back (competition_game_actions.rs), by whoever the request is for (writer.rs).
 //!
 //! Fastify counts in a hook laid over every route of the API. Here each route counts as it begins
@@ -33,6 +33,7 @@ pub mod changed_year;
 pub mod competition;
 pub mod competition_game_actions;
 pub mod competition_player_actions;
+pub mod competition_players;
 pub mod conditional;
 pub mod countries;
 pub mod formats;
@@ -170,6 +171,10 @@ pub fn register_api_v1(
             &format!("{API_V1_PATH}/tournaments/{{id}}/teams/{{team}}/players/{{player}}"),
             team_player_actions::doing,
         ))
+        .route(
+            &format!("{API_V1_PATH}/tournaments/{{id}}/competitions/{{competition}}/players"),
+            counted_only_by(post(competition_players::enter_player)),
+        )
         .merge(CompetitionPlayerAction::ALL.into_iter().fold(
             Router::new(),
             |routes, (action, segment)| {
