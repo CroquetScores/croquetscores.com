@@ -79,4 +79,5 @@ pub mod unit_of_work;
 pub mod unreachable;
 pub mod without_address;
 pub mod world_ranking_ids;
+pub mod world_ranking_player_games;
 pub mod world_ranking_website;

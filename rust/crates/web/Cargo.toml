@@ -349,6 +349,11 @@ getrandom = "0.4"
 # cookies, so that a way back carrying one the site did not make is refused (auth/google.rs).
 # Already in the workspace, by way of the infrastructure.
 hmac = "0.13"
+# A number written as the reader's language writes it, with its digits grouped, as the TypeScript
+# site's Intl.NumberFormat writes one (numbers.rs): a test's totals and a team's. Of the same ICU as
+# the domain's collation, with its data compiled in, and the language read as the domain reads it.
+icu_decimal = "2.4"
+icu_locale = "2.4.0"
 # What the server's clock answers with (requested_at.rs): the moment it is now, in the zone the
 # server is in, as the domain's days are worked out with. With the machine's zone read from the
 # machine, which is what the machine's clock is read in, and the zone database bundled, as the

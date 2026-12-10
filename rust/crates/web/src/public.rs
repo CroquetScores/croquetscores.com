@@ -55,6 +55,7 @@ pub mod set_password;
 pub mod sign_in;
 pub mod swiss;
 pub mod terms_of_use;
+pub mod test;
 pub mod theme;
 pub mod tournament;
 pub mod tournament_lists;
