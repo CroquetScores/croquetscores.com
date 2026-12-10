@@ -20,6 +20,7 @@
 use axum::body::{Body, Bytes, to_bytes};
 use axum::http::header::{CONTENT_LENGTH, CONTENT_TYPE, TRANSFER_ENCODING};
 use axum::http::{HeaderMap, StatusCode};
+use croquetscores_application::operations::tournaments::add_player::PlayerRequest;
 use croquetscores_domain::events::Maybe;
 use croquetscores_domain::tournaments::tournament::CompetitionRulesSaid;
 use serde_json::{Map, Value};
@@ -304,4 +305,18 @@ pub fn rules_of(body: &Value) -> Option<CompetitionRulesSaid> {
         && matches!(rules.maximum_hoops, Maybe::Absent)
         && rules.advantage.is_none();
     (!unsaid).then_some(rules)
+}
+
+/// What a player is to be, as the player dialog and an app send it: what is left empty is not said,
+/// as `playerFrom` reads it.
+#[must_use]
+pub fn player_from(body: &Value) -> PlayerRequest {
+    let unless_empty = |field: &str| Some(text_of(body, field)).filter(|text| !text.is_empty());
+    PlayerRequest {
+        name: text_of(body, "name"),
+        representing: unless_empty("representing"),
+        handicap: unless_empty("handicap"),
+        flag: unless_empty("flag"),
+        world_ranking_name: unless_empty("worldRankingName"),
+    }
 }
