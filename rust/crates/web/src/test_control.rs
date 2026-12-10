@@ -74,6 +74,7 @@ use croquetscores_application::operations::tournaments::add_knockout::{
     AddKnockout, KnockoutRequest,
 };
 use croquetscores_application::operations::tournaments::add_manager::AddManager;
+use croquetscores_application::operations::tournaments::add_manager_note::AddManagerNote;
 use croquetscores_application::operations::tournaments::add_player::{AddPlayer, PlayerRequest};
 use croquetscores_application::operations::tournaments::add_scorer::AddScorer;
 use croquetscores_application::operations::tournaments::add_swiss::{AddSwiss, SwissRequest};
@@ -87,6 +88,9 @@ use croquetscores_application::operations::tournaments::archive_player::ArchiveP
 use croquetscores_application::operations::tournaments::archive_team::ArchiveTeam;
 use croquetscores_application::operations::tournaments::archive_tournament::ArchiveTournament;
 use croquetscores_application::operations::tournaments::create_tournament::CreateTournament;
+use croquetscores_application::operations::tournaments::delete_manager_note::DeleteManagerNote;
+use croquetscores_application::operations::tournaments::edit_manager_note::EditManagerNote;
+use croquetscores_application::operations::tournaments::restore_competition::RestoreCompetition;
 use croquetscores_application::operations::tournaments::restore_tournament::RestoreTournament;
 use croquetscores_application::operations::tournaments::start_commentary::StartCommentary;
 use croquetscores_application::operations::tournaments::test_operations::TestRequest;
@@ -1795,10 +1799,12 @@ async fn delete_a_comment(
     }
 }
 
-// What a tournament holds, made and changed by the routes beneath: archiving the tournament, its
-// players, blocks, Swisses, knockouts and tests, archiving a player or a competition, the players
-// entered in a block, and its games, each sent as the account `"manager"` names, as the site's own
-// dialogs send them, and stamped at the moment `"at"` names, as a tournament is made (`stamped`).
+// What a tournament holds, made and changed by the routes beneath: archiving the tournament; its
+// players, blocks, Swisses, knockouts, tests and managers' notes, and editing and deleting a note;
+// archiving a player, archiving and restoring a competition; the players entered in a block; and
+// its games, each sent as the account `"manager"` names, as the site's own dialogs send them, and
+// stamped at the moment `"at"` names, as a tournament is made (`stamped`), since which note is the
+// newest is read.
 fn tournament_contents(
     mediator: &Arc<Mediator>,
     accounts: &Arc<dyn AccountsToControl>,
@@ -1810,9 +1816,18 @@ fn tournament_contents(
     let (archive, player, block) = (with(), with(), with());
     let (entered, game, archive_game) = (with(), with(), with());
     let (game_withdrawn, player_withdrawn) = (with(), with());
+    let (noted, note_edited, note_deleted) = (with(), with(), with());
     let (retired, player_retired, tested) = (with(), with(), with());
     let (swiss, knockout, restore) = (with(), with(), with());
+    let restored = with();
     Router::new()
+        .route(
+            &format!("{PREFIX}/tournaments/competitions/restore"),
+            post(move |request: Request| {
+                let (mediator, accounts, clock) = restored.clone();
+                restore_a_competition(mediator, accounts, clock, request)
+            }),
+        )
         .route(
             &format!("{PREFIX}/tournaments/archive"),
             post(move |request: Request| {
@@ -1860,6 +1875,27 @@ fn tournament_contents(
             post(move |request: Request| {
                 let (mediator, accounts, clock) = tested.clone();
                 add_a_test(mediator, accounts, clock, request)
+            }),
+        )
+        .route(
+            &format!("{PREFIX}/tournaments/notes"),
+            post(move |request: Request| {
+                let (mediator, accounts, clock) = noted.clone();
+                add_a_note(mediator, accounts, clock, request)
+            }),
+        )
+        .route(
+            &format!("{PREFIX}/tournaments/notes/edit"),
+            post(move |request: Request| {
+                let (mediator, accounts, clock) = note_edited.clone();
+                edit_a_note(mediator, accounts, clock, request)
+            }),
+        )
+        .route(
+            &format!("{PREFIX}/tournaments/notes/delete"),
+            post(move |request: Request| {
+                let (mediator, accounts, clock) = note_deleted.clone();
+                delete_a_note(mediator, accounts, clock, request)
             }),
         )
         .route(
@@ -2130,6 +2166,100 @@ async fn restore_a_tournament(
     }
 }
 
+// A manager's note added to the tournament `{"tournament": "…"}` names by its id, by the account
+// `"manager"` names: its `"title"`, and what it says, `"description"`, which is nothing where it
+// is not text, as the TypeScript control reads it. Written at the moment `"at"` names, where it
+// names one (`stamped`), as the TypeScript control writes it, so that which note is the newest is
+// as the scenario set them up. Answered with its id, as `{"id": "…"}`.
+async fn add_a_note(
+    mediator: Arc<Mediator>,
+    accounts: Arc<dyn AccountsToControl>,
+    clock: Clock,
+    request: Request,
+) -> Response {
+    let said = body_of(request).await.unwrap_or(Value::Null);
+    let added = async {
+        let manager = manager_named(accounts.as_ref(), &said).await?;
+        mediator
+            .send(AddManagerNote::new(
+                manager,
+                needed(&said, "tournament", "A tournament")?,
+                needed(&said, "title", "A title")?,
+                described(&said),
+                stamped(&said, &clock)?,
+            ))
+            .await
+    };
+    match added.await {
+        Ok(id) => made_as(&serde_json::json!({ "id": id.value() })),
+        Err(failure) => not_carried_out(failure),
+    }
+}
+
+// A manager's note edited, as its manager edits it: the note `{"note": "…"}` names by its id, of
+// the tournament `{"tournament": "…"}` names, to the `"title"` and the `"description"` the body
+// says, read as adding one reads them, by the account `"manager"` names, at the moment `"at"`
+// names. Answered with nothing.
+async fn edit_a_note(
+    mediator: Arc<Mediator>,
+    accounts: Arc<dyn AccountsToControl>,
+    clock: Clock,
+    request: Request,
+) -> Response {
+    let said = body_of(request).await.unwrap_or(Value::Null);
+    let edited = async {
+        let manager = manager_named(accounts.as_ref(), &said).await?;
+        mediator
+            .send(EditManagerNote::new(
+                manager,
+                needed(&said, "tournament", "A tournament")?,
+                needed(&said, "note", "A note")?,
+                needed(&said, "title", "A title")?,
+                described(&said),
+                stamped(&said, &clock)?,
+            ))
+            .await
+    };
+    match edited.await {
+        Ok(()) => StatusCode::OK.into_response(),
+        Err(failure) => not_carried_out(failure),
+    }
+}
+
+// A manager's note deleted, for good: the note `{"note": "…"}` names by its id, of the tournament
+// `{"tournament": "…"}` names, by the account `"manager"` names, at the moment `"at"` names.
+// Answered with nothing.
+async fn delete_a_note(
+    mediator: Arc<Mediator>,
+    accounts: Arc<dyn AccountsToControl>,
+    clock: Clock,
+    request: Request,
+) -> Response {
+    let said = body_of(request).await.unwrap_or(Value::Null);
+    let deleted = async {
+        let manager = manager_named(accounts.as_ref(), &said).await?;
+        mediator
+            .send(DeleteManagerNote::new(
+                manager,
+                needed(&said, "tournament", "A tournament")?,
+                needed(&said, "note", "A note")?,
+                stamped(&said, &clock)?,
+            ))
+            .await
+    };
+    match deleted.await {
+        Ok(()) => StatusCode::OK.into_response(),
+        Err(failure) => not_carried_out(failure),
+    }
+}
+
+// What a note says, as the control is sent it: nothing where it is not text.
+fn described(said: &Value) -> &str {
+    said.get("description")
+        .and_then(Value::as_str)
+        .unwrap_or_default()
+}
+
 // A competition archived, as its manager archives it: the competition `{"competition": "…"}`
 // names, of the tournament `{"tournament": "…"}` names, by the account `"manager"` names.
 // Answered with nothing, as the TypeScript control answers it.
@@ -2156,6 +2286,37 @@ async fn archive_a_competition(
             .await
     };
     match archived.await {
+        Ok(()) => StatusCode::OK.into_response(),
+        Err(failure) => not_carried_out(failure),
+    }
+}
+
+// A competition restored, as its manager restores it: the competition `{"competition": "…"}`
+// names, of the tournament `{"tournament": "…"}` names, by the account `"manager"` names.
+// Answered with nothing, as the TypeScript control answers it.
+async fn restore_a_competition(
+    mediator: Arc<Mediator>,
+    accounts: Arc<dyn AccountsToControl>,
+    clock: Clock,
+    request: Request,
+) -> Response {
+    let said = body_of(request).await.unwrap_or(Value::Null);
+    let restored = async {
+        let manager = manager_named(accounts.as_ref(), &said).await?;
+        let (tournament, competition) = (
+            needed(&said, "tournament", "A tournament")?,
+            needed(&said, "competition", "A competition")?,
+        );
+        mediator
+            .send(RestoreCompetition::new(
+                manager,
+                tournament,
+                competition,
+                stamped(&said, &clock)?,
+            ))
+            .await
+    };
+    match restored.await {
         Ok(()) => StatusCode::OK.into_response(),
         Err(failure) => not_carried_out(failure),
     }

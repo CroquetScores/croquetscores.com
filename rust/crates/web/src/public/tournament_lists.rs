@@ -70,7 +70,7 @@ impl Column {
         }
     }
 
-    fn words(self) -> &'static str {
+    pub(crate) fn words(self) -> &'static str {
         match self {
             Self::Date => "tournamentList.column.date",
             Self::Name => "tournamentList.column.name",
@@ -95,7 +95,7 @@ impl Order {
         }
     }
 
-    fn aria_sort(self) -> &'static str {
+    pub(crate) fn aria_sort(self) -> &'static str {
         match self {
             Self::Up => "ascending",
             Self::Down => "descending",
@@ -104,7 +104,7 @@ impl Order {
 
     // Drawn as words would be, rather than as a picture, so that it takes the colour of the
     // heading it is in. Hidden from a screen reader, which is told by aria-sort instead.
-    fn arrow(self) -> &'static str {
+    pub(crate) fn arrow(self) -> &'static str {
         match self {
             Self::Up => "↑",
             Self::Down => "↓",
@@ -122,7 +122,7 @@ pub struct Sorting {
 }
 
 // Written into the address as the column and which way, as "name-up".
-fn sorting_written(sorting: Sorting) -> String {
+pub(crate) fn sorting_written(sorting: Sorting) -> String {
     format!("{}-{}", sorting.column.written(), sorting.order.written())
 }
 
@@ -145,7 +145,7 @@ pub(crate) fn sorting_read(written: Option<&str>) -> Option<Sorting> {
 }
 
 // Pressing the column sorted by turns it round, and any other sorts by it from the smallest up.
-fn pressed(column: Column, now: Option<Sorting>) -> Sorting {
+pub(crate) fn pressed(column: Column, now: Option<Sorting>) -> Sorting {
     match now {
         Some(now) if now.column == column => Sorting {
             column,
@@ -170,19 +170,36 @@ fn sorted<'a>(
     sorting: Option<Sorting>,
     language: &str,
 ) -> Vec<&'a TournamentOfWebsite> {
-    let mut rows: Vec<&TournamentOfWebsite> = listed.iter().collect();
+    sorted_by(listed, sorting, language, |tournament| {
+        (&tournament.starts, &tournament.name)
+    })
+}
+
+/// The rows of `listed` sorted as the lists of tournaments are, by `sorting`, each row's start
+/// and name being what `keys` says of it, as the search's rows are sorted by their tournament's
+/// start and their own name.
+pub(crate) fn sorted_by<'a, T>(
+    listed: &'a [T],
+    sorting: Option<Sorting>,
+    language: &str,
+    keys: impl Fn(&T) -> (&str, &str),
+) -> Vec<&'a T> {
+    let mut rows: Vec<&T> = listed.iter().collect();
     let Some(sorting) = sorting else {
         return rows;
     };
     // A language whose names cannot be put in order is put in the order of English, which every
     // reader is offered.
     let in_language = by_name_in(language).ok();
-    let by = |one: &TournamentOfWebsite, other: &TournamentOfWebsite| match sorting.column {
-        Column::Date => one.starts.cmp(&other.starts),
-        Column::Name => in_language.as_ref().map_or_else(
-            || by_name(&one.name, &other.name),
-            |by_name| by_name(&one.name, &other.name),
-        ),
+    let by = |one: &T, other: &T| {
+        let ((one_starts, one_name), (other_starts, other_name)) = (keys(one), keys(other));
+        match sorting.column {
+            Column::Date => one_starts.cmp(other_starts),
+            Column::Name => in_language.as_ref().map_or_else(
+                || by_name(one_name, other_name),
+                |by_name| by_name(one_name, other_name),
+            ),
+        }
     };
     rows.sort_by(|one, other| match sorting.order {
         Order::Up => by(one, other),
