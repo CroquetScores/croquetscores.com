@@ -921,6 +921,16 @@ Feature: The scores tab of a competition's page
         | Sam Someone | Alex Another | Withdraw |
         | Chris Third | Sam Someone  | Restore  |
 
+    Scenario Outline: The picture a score's option is drawn as can be seen on a phone
+      Given "Sam Someone" has beaten "Alex Another" 26 to 17 in "Block A" of "Spring Open"
+      When the scores of "Block A" in "Spring Open" are opened
+      Then the picture on "<option>" of the score of "Sam Someone" beating "Alex Another" can be seen
+
+      Examples:
+        | option  |
+        | Edit    |
+        | Archive |
+
     Scenario: Long names do not widen the page
       Given "organiser@example.com" has added the player "Maximilian Alexander Fitzwilliam-Worthington" to "Spring Open"
       And "organiser@example.com" has added the player "Bartholomew Montgomery Featherstonehaugh" to "Spring Open"
