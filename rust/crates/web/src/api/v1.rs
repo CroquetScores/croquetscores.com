@@ -7,15 +7,15 @@
 //! (rate_limit.rs), an address there is nothing at included, so that asking for what is not there
 //! is no way round them. The first route is the list of a year's tournaments (tournaments.rs),
 //! which dayWithNoKey.feature asks with no key to see the day's allowance used up. A tournament is
-//! created at the same address (create_tournament.rs), and its scorers and managers are made and
-//! taken off here too (tournament_people.rs), its players, its teams and their players added
-//! (tournament_players.rs, tournament_teams.rs), and moved, archived and restored
-//! (tournament_player_actions.rs, team_actions.rs, team_player_actions.rs), its tests added
-//! (tournament_tests.rs), its managers' notes added (manager_notes.rs), its competitions' players
-//! entered (competition_players.rs), and moved, withdrawn, taken back and removed
-//! (competition_player_actions.rs), and their games added and corrected (competition_games.rs),
-//! and moved, archived, restored, withdrawn and taken back (competition_game_actions.rs), by
-//! whoever the request is for (writer.rs).
+//! created at the same address (create_tournament.rs), archived and restored
+//! (tournament_actions.rs), and its scorers and managers are made and taken off here too
+//! (tournament_people.rs), its players, its teams and their players added (tournament_players.rs,
+//! tournament_teams.rs), and moved, archived and restored (tournament_player_actions.rs,
+//! team_actions.rs, team_player_actions.rs), its tests added (tournament_tests.rs), its managers'
+//! notes added (manager_notes.rs), its competitions' players entered (competition_players.rs), and
+//! moved, withdrawn, taken back and removed (competition_player_actions.rs), and their games added
+//! and corrected (competition_games.rs), and moved, archived, restored, withdrawn and taken back
+//! (competition_game_actions.rs), by whoever the request is for (writer.rs).
 //!
 //! Fastify counts in a hook laid over every route of the API. Here each route counts as it begins
 //! ([`counted`]), since what counts by a key asks the mediator who the key is, and the mediator is
@@ -52,6 +52,7 @@ pub mod sports;
 pub mod team_actions;
 pub mod team_player_actions;
 pub mod tournament;
+pub mod tournament_actions;
 pub mod tournament_people;
 pub mod tournament_player_actions;
 pub mod tournament_players;
@@ -170,6 +171,14 @@ pub fn register_api_v1(
         .route(
             &format!("{API_V1_PATH}/tournaments/{{id}}/players"),
             counted_only_by(post(tournament_players::add_player)),
+        )
+        .route(
+            &format!("{API_V1_PATH}/tournaments/{{id}}/archive"),
+            counted_only_by(post(tournament_actions::archive)),
+        )
+        .route(
+            &format!("{API_V1_PATH}/tournaments/{{id}}/restore"),
+            counted_only_by(post(tournament_actions::restore)),
         )
         .route(
             &format!("{API_V1_PATH}/tournaments/{{id}}/notes"),
