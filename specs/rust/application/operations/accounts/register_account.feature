@@ -99,6 +99,7 @@ Feature: Registering an account
 
   Background:
     Given the application's registering
+    And the application's asking for a way back in
     And the moment "2026-09-19T10:00:00Z"
 
   Rule: A registration is made with a request id, or not at all
@@ -369,3 +370,18 @@ Feature: Registering an account
       When a registration for "new@example.com" from "example.org" is sent
       And a registration for "taken@example.com" from "example.org" is sent
       Then the two answers are the same
+
+  Rule: A request id is a retry only of a registration
+
+    The request id is whatever the address the form was sent to says, so the
+    id of another kind of request can be carried as easily as the form's own.
+    Taken for a retry, it would be answered as though the registration had been done
+    when nothing had. So what is remembered is the id together with the kind of
+    request it came with, and only the same request sent again finds it.
+
+    Scenario: A registration carrying the request id of an asking for a way back in is registered
+      Given a way back in is asked for "someone.else@example.com"
+      And the next registration carries the request id of that asking
+      And a registration for "someone@example.com"
+      When it is sent
+      Then there is an account for "someone@example.com"

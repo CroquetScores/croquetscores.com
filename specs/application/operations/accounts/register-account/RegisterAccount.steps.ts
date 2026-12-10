@@ -63,7 +63,9 @@ let minted = 0;
 
 const write = (world: SpecWorld, address: string): void => {
   minted += 1;
-  theseOf(world).written.push({ requestId: `a-request-${minted}`, address });
+  const requestId = world.nextRequestId ?? `a-request-${minted}`;
+  world.nextRequestId = undefined;
+  theseOf(world).written.push({ requestId, address });
 };
 
 const commandFor = (world: SpecWorld, written: Registration): RegisterAccount =>
@@ -78,6 +80,7 @@ const commandFor = (world: SpecWorld, written: Registration): RegisterAccount =>
 // Sent, and whatever came of it kept for the scenario to look at rather than
 // thrown: a refusal is what most of these scenarios are about.
 const send = async (world: SpecWorld, written: Registration): Promise<void> => {
+  world.requestIdInHand = written.requestId;
   world.failure = undefined;
   world.brokenRules = undefined;
   world.brokenRulesChecked = 0;
