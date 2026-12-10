@@ -360,6 +360,8 @@ pub(crate) async fn month_of(
                     order: Order::Up,
                 }),
                 with_year: false,
+                this_year: None,
+                unsorted: false,
                 after: "",
             },
             &asked,

@@ -331,6 +331,7 @@ const WRITTEN: &[(&str, &str)] = &[
     ("home.recentResults", "Πρόσφατα αποτελέσματα"),
     ("home.recentResults.none", "Δεν έχουν προστεθεί παιχνίδια τις τελευταίες επτά ημέρες."),
     ("home.visitedTournaments", "Τα τελευταία σας τουρνουά"),
+    ("home.visitedTournaments.note", "Το φίλτρο δεν ισχύει για τα τελευταία σας τουρνουά"),
     ("home.upcomingTournaments", "Επερχόμενα τουρνουά"),
     ("home.upcomingTournaments.none", "Δεν ξεκινούν τουρνουά τις επόμενες εξήντα ημέρες."),
     ("home.allTournaments", "Όλα τα τουρνουά του {year}"),

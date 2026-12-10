@@ -320,6 +320,7 @@ const WRITTEN: &[(&str, &str)] = &[
     ("home.recentResults", "Nedávné výsledky"),
     ("home.recentResults.none", "Za posledních sedm dní nebyly přidány žádné hry."),
     ("home.visitedTournaments", "Vaše nedávné turnaje"),
+    ("home.visitedTournaments.note", "Filtr se nevztahuje na vaše nedávné turnaje"),
     ("home.upcomingTournaments", "Nadcházející turnaje"),
     ("home.upcomingTournaments.none", "Během příštích šedesáti dní nezačíná žádný turnaj."),
     ("home.allTournaments", "Všechny turnaje v roce {year}"),

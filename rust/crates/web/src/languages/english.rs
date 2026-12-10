@@ -489,6 +489,7 @@ const WRITTEN: &[(&str, &str)] = &[
     // The tournaments this device has visited lately, listed above the recent
     // results once there is one (visitedTournaments.feature).
     ("home.visitedTournaments", "Your Recent Tournaments"),
+    ("home.visitedTournaments.note", "Filter does not apply to Your Recent Tournaments"),
     ("home.upcomingTournaments", "Upcoming Tournaments"),
     ("home.upcomingTournaments.none", "No tournaments start in the next sixty days."),
     ("home.allTournaments", "All tournaments in {year}"),

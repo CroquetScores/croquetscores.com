@@ -7,9 +7,8 @@
 //! It needs no scripting. How long ago is worked out as the page is drawn, by the server's clock,
 //! so it is as true as the page is fresh.
 //!
-//! The TypeScript page also remembers that the reader's device visited the tournament, for the
-//! home page to list. That is not done yet, since tournament.feature does not ask it, and it comes
-//! with the feature that does (visitedTournaments.feature).
+//! Opening it remembers that the reader's device visited the tournament, for the home page to list
+//! (visited_tournaments.rs).
 
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -17,7 +16,7 @@ use std::sync::Arc;
 use axum::Router;
 use axum::extract::rejection::PathRejection;
 use axum::extract::{Path, Request, State};
-use axum::http::header::LOCATION;
+use axum::http::header::{LOCATION, SET_COOKIE};
 use axum::http::request::Parts;
 use axum::http::{HeaderValue, StatusCode};
 use axum::response::{IntoResponse, Response};
@@ -42,6 +41,7 @@ use crate::reader::{has_password, reader_known, signed_in};
 use crate::requested_at::RequestedAt;
 use crate::site::{site_name_of, website_of};
 use crate::theme::theme_of;
+use crate::visited_tournaments::visit_remembered;
 
 // The page, by its year, its sport and its name. The year is not held to being one by the route,
 // as Fastify's pattern holds it, so the page says so itself.
@@ -185,7 +185,13 @@ async fn tournament_page(
             version: pages.version,
         },
     );
-    Ok(sent_page(&request.headers, drawn))
+    // Remembered by the address it is found at now, once the reader is where they are going, and
+    // not by the old one they followed to get here.
+    let mut sent = sent_page(&request.headers, drawn);
+    if let Ok(cookie) = HeaderValue::from_str(&visit_remembered(&request.headers, address)) {
+        sent.headers_mut().append(SET_COOKIE, cookie);
+    }
+    Ok(sent)
 }
 
 // A game as every page of a tournament that lists games shows it, with the competition it was
