@@ -50,6 +50,7 @@ Feature: Asking for a link to set a password on an account that has none
   Background:
     Given the application's asking to set a password
     And the application's setting of new passwords
+    And the application's registering
     And the moment "2026-09-19T10:00:00Z"
 
   Rule: Asking sends a link to set a password to the account's own address
@@ -181,3 +182,18 @@ Feature: Asking for a link to set a password on an account that has none
     Scenario: An asking made with no request id is refused where it is made
       When an asking to set a password is made with no request id
       Then making it is refused with "AskToSetPassword.RequestIdMissing"
+
+  Rule: A request id is a retry only of an asking to set a password
+
+    The request id is whatever the address the form was sent to says, so the
+    id of another kind of request can be carried as easily as the form's own.
+    Taken for a retry, it would be answered as though the asking had been done
+    when nothing had. So what is remembered is the id together with the kind of
+    request it came with, and only the same request sent again finds it.
+
+    Scenario: An asking carrying the request id of a registration is sent its link
+      Given "someone@example.com" has an account, confirmed with Google
+      And a registration for "someone.else@example.com" is sent an email
+      And the next asking carries the request id of that registration
+      When setting a password is asked for by the reader signed in to the account for "someone@example.com"
+      Then the email "Email.SetPassword" is queued for "someone@example.com"

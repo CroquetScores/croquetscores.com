@@ -141,6 +141,7 @@ Given(
     minted += 1;
     const requestId = `a-registration-${minted}`;
     theseOf(this).registeredAs = requestId;
+    this.requestIdInHand = requestId;
     await registeringOf(this).send(
       new RegisterAccount(
         requestId,

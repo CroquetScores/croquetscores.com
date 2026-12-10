@@ -192,6 +192,14 @@ export class SpecWorld extends World {
   // where it does something with it, not again in every step after.
   public addressInHand: string | undefined;
 
+  // The request id the scenario's last request about an account was sent
+  // with, whatever kind it was, and the one the next is to carry in place of
+  // an id of its own: so that a request of one kind can be made to carry an
+  // id another kind claimed, as the address a form is sent to can be written
+  // to carry anything.
+  public requestIdInHand: string | undefined;
+  public nextRequestId: string | undefined;
+
   // The id of an account a scenario took hold of before anything happened to
   // it. A forgotten account is no longer found by its address, and steps after
   // its forgetting still have to name it.

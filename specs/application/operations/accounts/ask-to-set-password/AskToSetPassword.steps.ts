@@ -38,6 +38,7 @@ const ask = async (
   requestId: string,
 ): Promise<void> => {
   asked.set(world, { account, requestId });
+  world.requestIdInHand = requestId;
   world.failure = undefined;
   try {
     await registeringOf(world).askToSetPassword(
@@ -56,7 +57,10 @@ const ask = async (
 
 const askAfresh = async (world: SpecWorld, account: string): Promise<void> => {
   minted += 1;
-  await ask(world, account, `an-asking-to-set-a-password-${minted}`);
+  const requestId =
+    world.nextRequestId ?? `an-asking-to-set-a-password-${minted}`;
+  world.nextRequestId = undefined;
+  await ask(world, account, requestId);
 };
 
 When(

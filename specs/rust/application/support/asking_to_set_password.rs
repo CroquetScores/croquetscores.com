@@ -32,7 +32,8 @@ impl Accounts {
 )]
 async fn asked_for_the_account_for(world: &mut Accounts, address: String) {
     let account = world.the_account_at(&address).await.id().value().to_owned();
-    world.ask_to_set_password(a_key(), account).await;
+    let request_id = world.next_request_id.take().unwrap_or_else(a_key);
+    world.ask_to_set_password(request_id, account).await;
 }
 
 // Each with a request id of its own, so that each is an asking of its own.

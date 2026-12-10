@@ -1100,6 +1100,23 @@ Given(
   },
 );
 
+// The next request about an account carries the id the last one was sent with,
+// whatever kind each is: the address a form is sent to can be written to carry
+// any id. Said by what the last one was, so that a scenario reads as what it
+// borrows from.
+for (const words of [
+  "the next asking carries the request id of that registration",
+  "the next registration carries the request id of that asking",
+]) {
+  Given(words, function (this: SpecWorld) {
+    assert.ok(
+      this.requestIdInHand !== undefined,
+      "No request has been sent with an id.",
+    );
+    this.nextRequestId = this.requestIdInHand;
+  });
+}
+
 // Exported so that what stands up a tournament's operations can stand up the
 // accounts they are asked by, the same way.
 export const standUpFor = (world: SpecWorld): void => {
