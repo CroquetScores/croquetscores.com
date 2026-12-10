@@ -112,3 +112,18 @@ Feature: Asking for a link to set a password on an account that has none
       When setting a password is asked for by the reader signed in to the account for "someone@example.com"
       And the same asking to set a password is sent again
       Then one email is queued for "someone@example.com"
+
+  Rule: A request id is a retry only of an asking to set a password
+
+    The request id is whatever the address the form was sent to says, so the
+    id of another kind of request can be carried as easily as the form's own.
+    Taken for a retry, it would be answered as though the asking had been done
+    when nothing had. So what is remembered is the id together with the kind of
+    request it came with, and only the same request sent again finds it.
+
+    Scenario: An asking carrying the request id of a registration is sent its link
+      Given "someone@example.com" has an account, confirmed, with no password
+      And a registration for "someone.else@example.com" is sent an email
+      And the next asking carries the request id of that registration
+      When setting a password is asked for by the reader signed in to the account for "someone@example.com"
+      Then the email "Email.SetPassword" is queued for "someone@example.com"

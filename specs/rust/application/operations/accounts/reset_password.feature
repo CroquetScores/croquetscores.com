@@ -57,6 +57,7 @@ Feature: Asking for a way back in to an account
 
   Background:
     Given the application's asking for a way back in
+    And the application's registering
     And the moment "2026-09-19T10:00:00Z"
 
   Rule: A confirmed account is sent a link to set a new password
@@ -213,3 +214,18 @@ Feature: Asking for a way back in to an account
     Scenario: An asking made with no request id is refused where it is made
       When an asking for a way back in is made with no request id
       Then making it is refused with "ResetPassword.RequestIdMissing"
+
+  Rule: A request id is a retry only of an asking for a way back in
+
+    The request id is whatever the address the form was sent to says, so the
+    id of another kind of request can be carried as easily as the form's own.
+    Taken for a retry, it would be answered as though the asking had been done
+    when nothing had. So what is remembered is the id together with the kind of
+    request it came with, and only the same request sent again finds it.
+
+    Scenario: An asking carrying the request id of a registration is sent its link
+      Given "someone@example.com" has an account, confirmed
+      And a registration for "someone.else@example.com" is sent an email
+      And the next asking carries the request id of that registration
+      When a way back in is asked for "someone@example.com"
+      Then the email "Email.SetNewPassword" is queued for "someone@example.com"

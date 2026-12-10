@@ -73,8 +73,13 @@ export class RegisterAccountHandler extends CommandHandler<
   async handle(command: RegisterAccount): Promise<void> {
     // Claimed before anything is done, so that a retry arriving while the
     // first is still in flight waits on its row and then finds it taken,
-    // rather than both of them registering.
-    if (!(await this.handled.claim(command.requestId, command.requestedAt))) {
+    // rather than both of them registering. Remembered as a registration's,
+    // so that an id another kind of request claimed is not taken for one: the
+    // id is whatever the address the form was sent to says. The address is not
+    // in it, because nothing has asked yet whether it is an address, and what
+    // is remembered is to stay short. The Rust site writes it the same way.
+    const asked = `register-account:${command.requestId}`;
+    if (!(await this.handled.claim(asked, command.requestedAt))) {
       return;
     }
 

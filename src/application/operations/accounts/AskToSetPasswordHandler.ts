@@ -62,8 +62,13 @@ export class AskToSetPasswordHandler extends CommandHandler<
 
     // Claimed once the asking is known to be one that sends, so that an
     // asking sent twice because its answer was lost sends one email rather
-    // than two.
-    if (!(await this.handled.claim(command.requestId, command.requestedAt))) {
+    // than two. Remembered together with the account, as sending the link to
+    // confirm an address again is, so that an id another kind of request
+    // claimed, or one claimed for another account, is not taken for this
+    // asking: the id is whatever the address the form was sent to says. The
+    // Rust site writes it the same way.
+    const asked = `ask-to-set-password:${id.value}#${command.requestId}`;
+    if (!(await this.handled.claim(asked, command.requestedAt))) {
       return;
     }
 
