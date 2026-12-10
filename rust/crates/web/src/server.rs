@@ -269,6 +269,7 @@ use croquetscores_application::operations::tournaments::restore_tournament::Rest
 use croquetscores_application::operations::tournaments::scorers_of_tournament::ScorersOfTournamentHandler;
 use croquetscores_application::operations::tournaments::search::SearchHandler;
 use croquetscores_application::operations::tournaments::search_players_of_website::SearchPlayersOfWebsiteHandler;
+use croquetscores_application::operations::tournaments::standings_for_apps::StandingsForAppsHandler;
 use croquetscores_application::operations::tournaments::start_commentary::{
     StartCommentaryHandler, StartCommentaryValidator,
 };
@@ -349,6 +350,7 @@ use croquetscores_infrastructure::archived_tournaments::ArchivedTournaments;
 use croquetscores_infrastructure::argon2id::Argon2id;
 use croquetscores_infrastructure::commentaries_by_tournament::CommentariesByTournament;
 use croquetscores_infrastructure::competition_games::CompetitionGames;
+use croquetscores_infrastructure::competition_standings::CompetitionStandings;
 use croquetscores_infrastructure::config::{Config, RecaptchaKeys};
 use croquetscores_infrastructure::crypto_api_keys::CryptoApiKeys;
 use croquetscores_infrastructure::event_registry::EventRegistry;
@@ -1956,8 +1958,9 @@ pub fn give_the_help_its_search(application: &mut Application) -> Result<(), Ref
 // What `/api/v1` reads for apps beside the year's tournaments, registered apart from what it changes
 // and called first by `give_the_api_its_operations`: what a key may do in a tournament, over the
 // keys that work and the part each account has in each tournament; a tournament and a competition
-// of one, over the read model of what is in each; a competition's games, over that read model,
-// those of the tournaments' pages, which say who played, and of the competitions' games; the
+// of one, over the read model of what is in each; a competition's games and its standings, over
+// that read model, those of the tournaments' pages, which say who played, and of the competitions'
+// games and their standings; the
 // tournaments archived, over the read model of those; and the tournaments that changed year, over
 // the read model of the years each has been in.
 fn give_the_api_its_reads(application: &mut Application) -> Result<(), Refused> {
@@ -1986,10 +1989,19 @@ fn give_the_api_its_reads(application: &mut Application) -> Result<(), Refused> 
         &application.unit_of_work,
     )));
     application.mediator.handle_query(GamesForAppsHandler::new(
-        contents,
-        pages,
+        Arc::clone(&contents),
+        Arc::clone(&pages) as _,
         Arc::new(CompetitionGames::new(Arc::clone(&application.unit_of_work))),
     ))?;
+    application
+        .mediator
+        .handle_query(StandingsForAppsHandler::new(
+            contents,
+            pages,
+            Arc::new(CompetitionStandings::new(Arc::clone(
+                &application.unit_of_work,
+            ))),
+        ))?;
     application
         .mediator
         .handle_query(WhatAKeyMayDoInTournamentHandler::new(
