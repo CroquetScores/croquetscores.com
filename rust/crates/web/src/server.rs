@@ -224,6 +224,7 @@ use croquetscores_application::operations::tournaments::move_team::{
 use croquetscores_application::operations::tournaments::move_team_player::{
     MoveTeamPlayerHandler, MoveTeamPlayerValidator,
 };
+use croquetscores_application::operations::tournaments::player_of_website::PlayerOfWebsiteHandler;
 use croquetscores_application::operations::tournaments::players_of_team::PlayersOfTeamHandler;
 use croquetscores_application::operations::tournaments::players_of_tournament::PlayersOfTournamentHandler;
 use croquetscores_application::operations::tournaments::recent_results::RecentResultsHandler;
@@ -1680,14 +1681,16 @@ pub fn give_the_home_page_its_operations(application: &mut Application) -> Resul
 }
 
 /// Gives the searches of the website what they ask, as `server.ts` puts them together: the
-/// tournaments, players and competitions found by their names (public/search.rs), and the players
-/// alone (public/website_players.rs), registered with the application's mediator over the read
-/// model kept for searching. On every site, since the search box is in the header of every page
-/// and the navigation leads to the players on every site.
+/// tournaments, players and competitions found by their names (public/search.rs), the players
+/// alone (public/website_players.rs), and a player with the tournaments they are in
+/// (public/website_player.rs), registered with the application's mediator over the read model kept
+/// for searching. On every site, since the search box is in the header of every page and the
+/// navigation leads to the players on every site.
 ///
 /// # Errors
 ///
-/// When either query already has a handler, or the mediator has been shared and takes no more.
+/// When any of the three queries already has a handler, or the mediator has been shared and takes
+/// no more.
 pub fn give_the_search_its_operations(application: &mut Application) -> Result<(), Refused> {
     let searched = Arc::new(SearchByWebsite::new(Arc::clone(&application.unit_of_work)));
     application
@@ -1695,7 +1698,12 @@ pub fn give_the_search_its_operations(application: &mut Application) -> Result<(
         .handle_query(SearchHandler::new(Arc::clone(&searched) as _))?;
     application
         .mediator
-        .handle_query(SearchPlayersOfWebsiteHandler::new(searched))
+        .handle_query(SearchPlayersOfWebsiteHandler::new(
+            Arc::clone(&searched) as _
+        ))?;
+    application
+        .mediator
+        .handle_query(PlayerOfWebsiteHandler::new(searched))
 }
 
 /// Gives the help its search, as `server.ts` puts it together: searching the help, registered
