@@ -1182,10 +1182,10 @@ pub fn give_the_control_accounts(
 /// and games, their commentaries and comments, their teams and their teams' players, and their
 /// managers' notes, with, as `server.ts` puts their operations together: creating, archiving and
 /// restoring a tournament, adding a block, a Swiss and a knockout to one, archiving and restoring a
-/// competition, starting a commentary, adding, editing and deleting a comment, and adding a note,
-/// registered with the application's mediator over its event store, with their validators.
+/// competition, starting a commentary, and adding, editing and deleting a comment, registered with
+/// the application's mediator over its event store, with their validators.
 /// Updating a tournament, which the control sends too, is the admin's, on every site
-/// ([`give_the_admin_its_tournaments`]), as editing and deleting a note are
+/// ([`give_the_admin_its_tournaments`]), as adding, editing and deleting a note are
 /// ([`give_the_admin_its_notes`]), and adding a player, a team, a team's player and a test,
 /// archiving a team and a player, entering a player in a competition and withdrawing one, and
 /// adding, correcting, archiving and withdrawing a game are the API's
@@ -1202,7 +1202,7 @@ pub fn give_the_control_accounts(
 ///
 /// # Errors
 ///
-/// When any of the thirteen commands already has a handler, or any of the eight with a validator
+/// When any of the twelve commands already has a handler, or any of the seven with a validator
 /// already has one, or the mediator has been shared and takes no more.
 pub fn give_the_control_tournaments(
     application: &mut Application,
@@ -1328,20 +1328,9 @@ pub fn give_the_control_tournaments(
         .mediator
         .handle_command(DeleteCommentHandler::new(
             Arc::clone(&tournaments),
-            Arc::clone(&accounts),
+            accounts,
             commentaries,
         ))?;
-    application
-        .mediator
-        .handle_command(AddManagerNoteHandler::new(
-            tournaments,
-            accounts,
-            notes_of(&application.event_store),
-            Arc::new(ManagerNotesByTournament::new(Arc::clone(unit_of_work))),
-        ))?;
-    application
-        .validation
-        .register_command(AddManagerNoteValidator)?;
 
     control.make_tournaments();
     control.say_what_tournaments_hold_with(Arc::new(KeptTournaments {
@@ -1555,20 +1544,35 @@ pub fn give_the_admin_its_competitions(application: &mut Application) -> Result<
         .handle_query(PlayersOfTestHandler::new(tournaments, accounts))
 }
 
-/// Gives the admin what it asks and changes of a tournament's notes (api/site/notes.rs), as
-/// `server.ts` puts it together: the notes listed, over the read model of each tournament's notes;
-/// one opened to edit it, edited, with its validator, and deleted, over the notes of the event
-/// store (managerNotes.feature). On every site, since the routes are on every site; the test
-/// control of a site given a token edits and deletes notes through them too.
+/// Gives the admin what it asks and changes of a tournament's notes (api/site/notes.rs), and the API
+/// what it adds (api/v1/manager_notes.rs), as `server.ts` puts it together: the notes listed, over
+/// the read model of each tournament's notes; one added, with its validator, over the notes of the
+/// event store and that read model, which says the titles taken; and one opened to edit it, edited,
+/// with its validator, and deleted, over the notes of the event store (managerNotes.feature). On
+/// every site, since the routes are on every site; the test control of a site given a token adds,
+/// edits and deletes notes through them too.
 ///
 /// # Errors
 ///
-/// When any of the four operations already has a handler, or the edit a validator, or the mediator
-/// has been shared and takes no more.
+/// When any of the five operations already has a handler, or the addition or the edit a validator,
+/// or the mediator has been shared and takes no more.
 pub fn give_the_admin_its_notes(application: &mut Application) -> Result<(), Refused> {
     let tournaments = tournaments_of(&application.event_store);
     let accounts = accounts_of(&application.event_store);
     let notes = notes_of(&application.event_store);
+    application
+        .mediator
+        .handle_command(AddManagerNoteHandler::new(
+            Arc::clone(&tournaments),
+            Arc::clone(&accounts),
+            Arc::clone(&notes),
+            Arc::new(ManagerNotesByTournament::new(Arc::clone(
+                &application.unit_of_work,
+            ))),
+        ))?;
+    application
+        .validation
+        .register_command(AddManagerNoteValidator)?;
     application
         .mediator
         .handle_query(ManagerNotesOfTournamentHandler::new(
