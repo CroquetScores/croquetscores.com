@@ -11,7 +11,8 @@
 //! teams and their players added (tournament_players.rs, tournament_teams.rs), and moved, archived
 //! and restored (tournament_player_actions.rs, team_actions.rs, team_player_actions.rs), its tests
 //! added (tournament_tests.rs), its competitions' players entered (competition_players.rs), and
-//! moved, withdrawn, taken back and removed (competition_player_actions.rs), and their games moved, archived, restored, withdrawn and taken
+//! moved, withdrawn, taken back and removed (competition_player_actions.rs), and their games added
+//! and corrected (competition_games.rs) and moved, archived, restored, withdrawn and taken
 //! back (competition_game_actions.rs), by whoever the request is for (writer.rs).
 //!
 //! Fastify counts in a hook laid over every route of the API. Here each route counts as it begins
@@ -34,6 +35,7 @@ pub mod archived;
 pub mod changed_year;
 pub mod competition;
 pub mod competition_game_actions;
+pub mod competition_games;
 pub mod competition_player_actions;
 pub mod competition_players;
 pub mod conditional;
@@ -110,10 +112,6 @@ pub fn register_api_v1(
         .route(
             &format!("{API_V1_PATH}/tournaments/{{id}}/competitions/{{competition}}"),
             counted_only_by(get(competition::competition)),
-        )
-        .route(
-            &format!("{API_V1_PATH}/tournaments/{{id}}/competitions/{{competition}}/games"),
-            counted_only_by(get(competition::games)),
         )
         .route(
             &format!("{API_V1_PATH}/tournaments/{{id}}/competitions/{{competition}}/standings"),
@@ -194,6 +192,16 @@ pub fn register_api_v1(
         .route(
             &format!("{API_V1_PATH}/tournaments/{{id}}/competitions/{{competition}}/players"),
             counted_only_by(post(competition_players::enter_player)),
+        )
+        .route(
+            &format!("{API_V1_PATH}/tournaments/{{id}}/competitions/{{competition}}/games"),
+            counted_only_by(get(competition::games).post(competition_games::add_game)),
+        )
+        .route(
+            &format!(
+                "{API_V1_PATH}/tournaments/{{id}}/competitions/{{competition}}/games/{{game}}/correct"
+            ),
+            counted_only_by(post(competition_games::correct_game)),
         )
         .merge(CompetitionPlayerAction::ALL.into_iter().fold(
             Router::new(),
