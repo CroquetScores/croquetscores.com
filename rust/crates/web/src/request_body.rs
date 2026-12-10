@@ -23,6 +23,7 @@ use axum::http::{HeaderMap, StatusCode};
 use croquetscores_application::operations::tournaments::add_player::PlayerRequest;
 use croquetscores_application::operations::tournaments::add_team::TeamRequest;
 use croquetscores_application::operations::tournaments::add_team_player::TeamPlayerRequest;
+use croquetscores_application::operations::tournaments::test_operations::TestRequest;
 use croquetscores_domain::events::Maybe;
 use croquetscores_domain::tournaments::tournament::CompetitionRulesSaid;
 use serde_json::{Map, Value};
@@ -341,5 +342,27 @@ pub fn team_player_from(body: &Value) -> TeamPlayerRequest {
     TeamPlayerRequest {
         name: text_of(body, "name"),
         world_ranking_name: Some(text_of(body, "worldRankingName")).filter(|text| !text.is_empty()),
+    }
+}
+
+/// What a test is to be, as the test dialog and an app send it and `testFrom` reads it: its teams
+/// by the part of their ids after `team/`, nothing where none was chosen, and its rules as a
+/// competition's are.
+#[must_use]
+pub fn test_from(body: &Value) -> TestRequest {
+    let team = |field: &str| {
+        Some(text_of(body, field))
+            .filter(|said| !said.is_empty())
+            .map(|said| format!("team/{said}"))
+    };
+    TestRequest {
+        first_team: team("firstTeam"),
+        second_team: team("secondTeam"),
+        starts: text_of(body, "starts"),
+        finishes: text_of(body, "finishes"),
+        expected_matches: number_of(body, "expectedMatches"),
+        best_of: number_of(body, "bestOf"),
+        group: Some(text_of(body, "group")),
+        rules: rules_of(body),
     }
 }

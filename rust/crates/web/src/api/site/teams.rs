@@ -18,15 +18,13 @@ use axum::response::Response;
 use axum::routing::put;
 use croquetscores_application::mediator::Mediator;
 use croquetscores_application::operations::tournaments::change_team_player_world_ranking_name::ChangeTeamPlayerWorldRankingName;
-use croquetscores_application::operations::tournaments::test_operations::TestRequest;
 use croquetscores_application::operations::tournaments::update_team::UpdateTeam;
 use croquetscores_application::operations::tournaments::update_team_player::UpdateTeamPlayer;
 use croquetscores_application::operations::tournaments::update_test::UpdateTest;
-use serde_json::Value;
 
 use super::{done, said_by};
 use crate::errors::{Failed, not_there};
-use crate::request_body::{number_of, rules_of, team_from, team_player_from, text_of};
+use crate::request_body::{team_from, team_player_from, test_from, text_of};
 use crate::requested_at::RequestedAt;
 
 /// The router given, with the routes that change a tournament's teams, their players and their
@@ -49,11 +47,6 @@ pub fn register_teams(router: Router<Arc<Mediator>>) -> Router<Arc<Mediator>> {
             "/api/site/tournaments/{id}/tests/{test}",
             put(update_test).fallback(|| async { not_there() }),
         )
-}
-
-// What is left empty is not said, as `requestBody.ts` reads what a dialog sends.
-fn unless_empty(body: &Value, field: &str) -> Option<String> {
-    Some(text_of(body, field)).filter(|text| !text.is_empty())
 }
 
 // A team corrected, by the part of its id after `team/`, as `teamFrom` reads the dialog.
@@ -126,22 +119,6 @@ async fn change_world_ranking_name(
         ))
         .await?;
     Ok(done())
-}
-
-// What a test is to be, as the test dialog sends it and `testFrom` reads it: its teams by the part
-// of their ids after `team/`, nothing where none was chosen, and its rules as a competition's are.
-fn test_from(body: &Value) -> TestRequest {
-    let team = |field: &str| unless_empty(body, field).map(|said| format!("team/{said}"));
-    TestRequest {
-        first_team: team("firstTeam"),
-        second_team: team("secondTeam"),
-        starts: text_of(body, "starts"),
-        finishes: text_of(body, "finishes"),
-        expected_matches: number_of(body, "expectedMatches"),
-        best_of: number_of(body, "bestOf"),
-        group: Some(text_of(body, "group")),
-        rules: rules_of(body),
-    }
 }
 
 // A test corrected, by the part of its id after `competition/`.

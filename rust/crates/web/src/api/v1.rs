@@ -9,10 +9,10 @@
 //! which dayWithNoKey.feature asks with no key to see the day's allowance used up. A tournament's
 //! scorers and managers are made and taken off here too (tournament_people.rs), its players, its
 //! teams and their players added (tournament_players.rs, tournament_teams.rs), and moved, archived
-//! and restored (tournament_player_actions.rs, team_actions.rs, team_player_actions.rs), its
-//! competitions' players moved, withdrawn, taken back and removed (competition_player_actions.rs),
-//! and their games moved, archived, restored, withdrawn and taken back
-//! (competition_game_actions.rs), by whoever the request is for (writer.rs).
+//! and restored (tournament_player_actions.rs, team_actions.rs, team_player_actions.rs), its tests
+//! added (tournament_tests.rs), its competitions' players moved, withdrawn, taken back and removed
+//! (competition_player_actions.rs), and their games moved, archived, restored, withdrawn and taken
+//! back (competition_game_actions.rs), by whoever the request is for (writer.rs).
 //!
 //! Fastify counts in a hook laid over every route of the API. Here each route counts as it begins
 //! ([`counted`]), since what counts by a key asks the mediator who the key is, and the mediator is
@@ -45,6 +45,7 @@ pub mod tournament_people;
 pub mod tournament_player_actions;
 pub mod tournament_players;
 pub mod tournament_teams;
+pub mod tournament_tests;
 pub mod tournaments;
 pub mod writer;
 
@@ -130,6 +131,10 @@ pub fn register_api_v1(
         .route(
             &format!("{API_V1_PATH}/tournaments/{{id}}/players"),
             counted_only_by(post(tournament_players::add_player)),
+        )
+        .route(
+            &format!("{API_V1_PATH}/tournaments/{{id}}/tests"),
+            counted_only_by(post(tournament_tests::add_test)),
         )
         .route(
             &format!("{API_V1_PATH}/tournaments/{{id}}/teams"),
