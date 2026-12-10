@@ -254,10 +254,12 @@ use croquetscores_application::operations::tournaments::player_of_website::Playe
 use croquetscores_application::operations::tournaments::players_of_team::PlayersOfTeamHandler;
 use croquetscores_application::operations::tournaments::players_of_tournament::PlayersOfTournamentHandler;
 use croquetscores_application::operations::tournaments::public_block_of_tournament::PublicBlockOfTournamentHandler;
+use croquetscores_application::operations::tournaments::public_group_of_tournament::PublicGroupOfTournamentHandler;
 use croquetscores_application::operations::tournaments::public_knockout_of_tournament::PublicKnockoutOfTournamentHandler;
 use croquetscores_application::operations::tournaments::public_player_of_tournament::PublicPlayerOfTournamentHandler;
 use croquetscores_application::operations::tournaments::public_players_of_tournament::PublicPlayersOfTournamentHandler;
 use croquetscores_application::operations::tournaments::public_swiss_of_tournament::PublicSwissOfTournamentHandler;
+use croquetscores_application::operations::tournaments::public_team_summary_of_tournament::PublicTeamSummaryOfTournamentHandler;
 use croquetscores_application::operations::tournaments::public_test_of_tournament::PublicTestOfTournamentHandler;
 use croquetscores_application::operations::tournaments::recent_results::RecentResultsHandler;
 use croquetscores_application::operations::tournaments::remove_manager::RemoveManagerHandler;
@@ -1881,8 +1883,8 @@ pub fn give_the_search_its_operations(application: &mut Application) -> Result<(
 
 /// Gives the pages of a tournament a reader follows (public/tournament.rs, public/players.rs,
 /// public/player.rs, public/competition_pages.rs) what they ask, as `server.ts` puts it together:
-/// a tournament's games, its players, each player's own page and each block's, knockout's, Swiss's
-/// and test's,
+/// a tournament's games, its players, each player's own page, each block's, knockout's, Swiss's
+/// and test's, its teams' summary and each group's,
 /// registered with the application's mediator over the read models of the tournaments by address,
 /// of their pages, of their competitions' games, and of their notes and commentaries, which the
 /// section bar is drawn from. On every site, since a tournament's pages are on every site. The
@@ -1948,6 +1950,24 @@ pub fn give_the_tournament_pages_their_operations(
     application
         .mediator
         .handle_query(PublicTestOfTournamentHandler::new(
+            Arc::clone(&addresses) as _,
+            Arc::clone(&pages) as _,
+            Arc::clone(&games) as _,
+            Arc::clone(&notes) as _,
+            Arc::clone(&commentaries) as _,
+        ))?;
+    application
+        .mediator
+        .handle_query(PublicTeamSummaryOfTournamentHandler::new(
+            Arc::clone(&addresses) as _,
+            Arc::clone(&pages) as _,
+            Arc::clone(&games) as _,
+            Arc::clone(&notes) as _,
+            Arc::clone(&commentaries) as _,
+        ))?;
+    application
+        .mediator
+        .handle_query(PublicGroupOfTournamentHandler::new(
             Arc::clone(&addresses) as _,
             Arc::clone(&pages) as _,
             games,
