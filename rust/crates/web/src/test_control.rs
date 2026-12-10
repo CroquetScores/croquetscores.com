@@ -30,10 +30,10 @@
 //! was asked to judge (test_control_reader_check.rs), turn database access off and on, and say
 //! which it is, and make a tournament for an account, on a website or another, change it, archive
 //! it and restore it, add players and blocks to it, enter a player in a block, add a game to that
-//! and archive one, make somebody a manager or a scorer of it, add a team to it and a player to
-//! that, start a commentary on it, and add, edit and delete a comment in that. Making a manager or
-//! a scorer is sent to the operations the API has on every site (server.rs), as the TypeScript
-//! control sends it to the site's own.
+//! and archive one, make somebody a manager or a scorer of it, add a team to it, change that and
+//! add a player to it, start a commentary on it, and add, edit and delete a comment in that. Making
+//! a manager or a scorer is sent to the operations the API has on every site (server.rs), as the
+//! TypeScript control sends it to the site's own.
 
 use std::collections::BTreeMap;
 use std::convert::Infallible;
@@ -91,6 +91,7 @@ use croquetscores_application::operations::tournaments::restore_tournament::Rest
 use croquetscores_application::operations::tournaments::start_commentary::StartCommentary;
 use croquetscores_application::operations::tournaments::test_operations::TestRequest;
 use croquetscores_application::operations::tournaments::tournament_operations::TournamentRequest;
+use croquetscores_application::operations::tournaments::update_team::UpdateTeam;
 use croquetscores_application::operations::tournaments::update_tournament::UpdateTournament;
 use croquetscores_application::password_hasher::PasswordCheck;
 use croquetscores_application::server_log::Severity;
@@ -529,6 +530,11 @@ impl TestControl {
                 let (teaming, teamed_by) = (Arc::clone(accounts), Arc::clone(mediator));
                 let (retiring, retired_by) = (Arc::clone(accounts), Arc::clone(mediator));
                 let (teamed_at, retired_at) = (self.clock.clone(), self.clock.clone());
+                let (renaming, renamed_by, renamed_at) = (
+                    Arc::clone(accounts),
+                    Arc::clone(mediator),
+                    self.clock.clone(),
+                );
                 let (joining, joined_by, joined_at) = (
                     Arc::clone(accounts),
                     Arc::clone(mediator),
@@ -543,6 +549,17 @@ impl TestControl {
                                 Arc::clone(&teamed_by),
                                 Arc::clone(&teaming),
                                 teamed_at.clock(),
+                                request,
+                            )
+                        }),
+                    )
+                    .route(
+                        &format!("{PREFIX}/tournaments/teams/update"),
+                        post(move |request: Request| {
+                            change_a_team(
+                                Arc::clone(&renamed_by),
+                                Arc::clone(&renaming),
+                                renamed_at.clock(),
                                 request,
                             )
                         }),
@@ -1530,6 +1547,46 @@ async fn give_a_part(
         }
     };
     match given.await {
+        Ok(()) => StatusCode::OK.into_response(),
+        Err(failure) => not_carried_out(failure),
+    }
+}
+
+// A team changed, as the site's own dialog changes one: the team `"team"` names by its id, of the
+// tournament `"tournament"` names, to what `{"details": {…}}` says it is in the dialog's own words,
+// its `name`, `shortName` and where it is said its `flag`, by the account `"manager"` names.
+// Answered with nothing, as the TypeScript control answers it, and stamped as a tournament is
+// changed, at the moment `"at"` names where it names one.
+async fn change_a_team(
+    mediator: Arc<Mediator>,
+    accounts: Arc<dyn AccountsToControl>,
+    clock: Clock,
+    request: Request,
+) -> Response {
+    let said = body_of(request).await.unwrap_or(Value::Null);
+    let changed = async {
+        let manager = manager_named(accounts.as_ref(), &said).await?;
+        let (tournament, team) = (
+            needed(&said, "tournament", "A tournament")?,
+            needed(&said, "team", "A team")?,
+        );
+        let details = said.get("details").unwrap_or(&Value::Null);
+        let text = |name: &str| details.get(name).and_then(Value::as_str).map(str::to_owned);
+        mediator
+            .send(UpdateTeam::new(
+                manager,
+                tournament,
+                team,
+                TeamRequest {
+                    name: text("name").unwrap_or_default(),
+                    short_name: text("shortName").unwrap_or_default(),
+                    flag: text("flag"),
+                },
+                stamped(&said, &clock)?,
+            ))
+            .await
+    };
+    match changed.await {
         Ok(()) => StatusCode::OK.into_response(),
         Err(failure) => not_carried_out(failure),
     }

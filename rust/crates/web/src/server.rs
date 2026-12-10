@@ -224,6 +224,7 @@ use croquetscores_application::operations::tournaments::create_tournament::{
     CreateTournamentHandler, CreateTournamentValidator,
 };
 use croquetscores_application::operations::tournaments::events_of_tournament::EventsOfTournamentHandler;
+use croquetscores_application::operations::tournaments::games_of_tournament::GamesOfTournamentHandler;
 use croquetscores_application::operations::tournaments::managers_of_tournament::ManagersOfTournamentHandler;
 use croquetscores_application::operations::tournaments::move_player::{
     MovePlayerHandler, MovePlayerValidator,
@@ -354,6 +355,7 @@ use croquetscores_infrastructure::sha256_help_fingerprinter::Sha256HelpFingerpri
 use croquetscores_infrastructure::signed_links::SignedLinks;
 use croquetscores_infrastructure::site_events::SiteEvents;
 use croquetscores_infrastructure::tournament_contents::TournamentContents;
+use croquetscores_infrastructure::tournament_pages::TournamentPages as TournamentPagesKept;
 use croquetscores_infrastructure::tournaments::Tournaments;
 use croquetscores_infrastructure::tournaments_by_account::TournamentsByAccount;
 use croquetscores_infrastructure::tournaments_by_address::TournamentsByAddress;
@@ -1663,6 +1665,31 @@ pub fn give_the_home_page_its_operations(application: &mut Application) -> Resul
     application
         .mediator
         .handle_query(TournamentsInDaysHandler::new(by_website))
+}
+
+/// Gives the pages of a tournament a reader follows (public/tournament.rs) what they ask, as
+/// `server.ts` puts it together: a tournament's games, registered with the application's mediator
+/// over the read models of the tournaments by address, of their pages, of their competitions'
+/// games, and of their notes and commentaries, which the section bar is drawn from. On every site,
+/// since a tournament's pages are on every site. The other sections' pages add theirs here as
+/// they arrive.
+///
+/// # Errors
+///
+/// When a query already has a handler, or the mediator has been shared and takes no more.
+pub fn give_the_tournament_pages_their_operations(
+    application: &mut Application,
+) -> Result<(), Refused> {
+    let unit_of_work = &application.unit_of_work;
+    application
+        .mediator
+        .handle_query(GamesOfTournamentHandler::new(
+            Arc::new(TournamentsByAddress::new(Arc::clone(unit_of_work))),
+            Arc::new(TournamentPagesKept::new(Arc::clone(unit_of_work))),
+            Arc::new(CompetitionGames::new(Arc::clone(unit_of_work))),
+            Arc::new(ManagerNotesByTournament::new(Arc::clone(unit_of_work))),
+            Arc::new(CommentariesByTournament::new(Arc::clone(unit_of_work))),
+        ))
 }
 
 /// Gives the help its search, as `server.ts` puts it together: searching the help, registered

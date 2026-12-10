@@ -59,6 +59,14 @@ pub struct GameOfTournament {
 pub struct TournamentGamesToRead {
     /// What every page of the tournament shows of it.
     pub tournament: TournamentHeading,
+    /// Its sport, by its code, as "ac".
+    pub sport: String,
+    /// The country it is played in, by its code, as "au".
+    pub country: String,
+    /// The first day it is played, written "2026-03-12".
+    pub starts: String,
+    /// The last day it is played, written the same way.
+    pub finishes: String,
     /// Whether it is played by teams, which have no players' page of their own.
     pub played_by_teams: bool,
     /// Every game in use, the most recently added first.
@@ -225,6 +233,10 @@ impl QueryHandler for GamesOfTournamentHandler {
                 .await?,
             played_by_teams: format_of_page(&tournament)?.is_team_format(),
             games,
+            sport: tournament.sport,
+            country: tournament.country,
+            starts: tournament.starts,
+            finishes: tournament.finishes,
         })
     }
 }

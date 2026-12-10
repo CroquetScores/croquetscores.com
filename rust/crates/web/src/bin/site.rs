@@ -86,8 +86,8 @@ use croquetscores_web::server::{
     give_the_admin_its_teams, give_the_admin_its_tournaments, give_the_api_its_operations,
     give_the_api_keys_their_operations, give_the_control_accounts, give_the_control_tournaments,
     give_the_help_its_search, give_the_home_page_its_operations, give_the_sitemap_its_operations,
-    google_routes, make_the_help_searchable, report_failures, repository_root, router,
-    signed_links, signing_in, tell_of_outages,
+    give_the_tournament_pages_their_operations, google_routes, make_the_help_searchable,
+    report_failures, repository_root, router, signed_links, signing_in, tell_of_outages,
 };
 use croquetscores_web::session::ReaderFromSessions;
 use croquetscores_web::sitemap::register_sitemap;
@@ -122,6 +122,7 @@ async fn main() -> ExitCode {
     if let Err(refused) = give_the_api_its_operations(&mut application)
         .and_then(|()| give_the_sitemap_its_operations(&mut application))
         .and_then(|()| give_the_home_page_its_operations(&mut application))
+        .and_then(|()| give_the_tournament_pages_their_operations(&mut application))
         .and_then(|()| give_the_help_its_search(&mut application))
         .and_then(|()| give_the_api_keys_their_operations(&mut application))
         .and_then(|()| give_the_admin_its_lists(&mut application))
