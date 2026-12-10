@@ -7,9 +7,9 @@
 //! (rate_limit.rs), an address there is nothing at included, so that asking for what is not there
 //! is no way round them. The first route is the list of a year's tournaments (tournaments.rs),
 //! which dayWithNoKey.feature asks with no key to see the day's allowance used up. A tournament's
-//! scorers and managers are made and taken off here too (tournament_people.rs), its players added
-//! (tournament_players.rs), and its players, its teams and their players moved, archived and
-//! restored (tournament_player_actions.rs, team_actions.rs, team_player_actions.rs), its
+//! scorers and managers are made and taken off here too (tournament_people.rs), its players, its
+//! teams and their players added (tournament_players.rs, tournament_teams.rs), and moved, archived
+//! and restored (tournament_player_actions.rs, team_actions.rs, team_player_actions.rs), its
 //! competitions' players moved, withdrawn, taken back and removed (competition_player_actions.rs),
 //! and their games moved, archived, restored, withdrawn and taken back
 //! (competition_game_actions.rs), by whoever the request is for (writer.rs).
@@ -44,6 +44,7 @@ pub mod tournament;
 pub mod tournament_people;
 pub mod tournament_player_actions;
 pub mod tournament_players;
+pub mod tournament_teams;
 pub mod tournaments;
 pub mod writer;
 
@@ -129,6 +130,14 @@ pub fn register_api_v1(
         .route(
             &format!("{API_V1_PATH}/tournaments/{{id}}/players"),
             counted_only_by(post(tournament_players::add_player)),
+        )
+        .route(
+            &format!("{API_V1_PATH}/tournaments/{{id}}/teams"),
+            counted_only_by(post(tournament_teams::add_team)),
+        )
+        .route(
+            &format!("{API_V1_PATH}/tournaments/{{id}}/teams/{{team}}/players"),
+            counted_only_by(post(tournament_teams::add_team_player)),
         )
         .merge(at_each_action(
             &format!("{API_V1_PATH}/tournaments/{{id}}/players/{{player}}"),

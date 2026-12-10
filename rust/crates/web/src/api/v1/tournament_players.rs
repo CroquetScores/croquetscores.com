@@ -8,17 +8,12 @@ use std::sync::Arc;
 use axum::Extension;
 use axum::extract::rejection::PathRejection;
 use axum::extract::{Path, Request, State};
-use axum::http::StatusCode;
-use axum::http::header::{CACHE_CONTROL, CONTENT_TYPE};
-use axum::response::{IntoResponse, Response};
+use axum::response::Response;
 use croquetscores_application::mediator::Mediator;
 use croquetscores_application::operations::tournaments::add_player::AddPlayer;
-use serde_json::json;
 
 use crate::api::v1::rate_limit::Allowances;
-use crate::api::v1::with_headers;
-use crate::api::v1::writer::asked_to_change;
-use crate::errors::Failed;
+use crate::api::v1::writer::{asked_to_change, made};
 use crate::request_body::player_from;
 use crate::requested_at::RequestedAt;
 
@@ -42,18 +37,5 @@ pub async fn add_player(
             requested_at.moment(),
         ))
         .await;
-    let answer = match added {
-        // Written as Fastify writes an object it is given.
-        Ok(id) => (
-            StatusCode::CREATED,
-            [
-                (CACHE_CONTROL, "no-store"),
-                (CONTENT_TYPE, "application/json; charset=utf-8"),
-            ],
-            json!({ "id": id.value() }).to_string(),
-        )
-            .into_response(),
-        Err(failure) => Failed(failure).into_response(),
-    };
-    with_headers(answer, &asked.headers)
+    made(added.map(|id| id.value().to_owned()), &asked.headers)
 }

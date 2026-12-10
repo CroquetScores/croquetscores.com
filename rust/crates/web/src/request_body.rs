@@ -21,6 +21,8 @@ use axum::body::{Body, Bytes, to_bytes};
 use axum::http::header::{CONTENT_LENGTH, CONTENT_TYPE, TRANSFER_ENCODING};
 use axum::http::{HeaderMap, StatusCode};
 use croquetscores_application::operations::tournaments::add_player::PlayerRequest;
+use croquetscores_application::operations::tournaments::add_team::TeamRequest;
+use croquetscores_application::operations::tournaments::add_team_player::TeamPlayerRequest;
 use croquetscores_domain::events::Maybe;
 use croquetscores_domain::tournaments::tournament::CompetitionRulesSaid;
 use serde_json::{Map, Value};
@@ -318,5 +320,26 @@ pub fn player_from(body: &Value) -> PlayerRequest {
         handicap: unless_empty("handicap"),
         flag: unless_empty("flag"),
         world_ranking_name: unless_empty("worldRankingName"),
+    }
+}
+
+/// What a team is to be, as the team dialog and an app send it: its flag is not said where it is
+/// left empty, as `teamFrom` reads it.
+#[must_use]
+pub fn team_from(body: &Value) -> TeamRequest {
+    TeamRequest {
+        name: text_of(body, "name"),
+        short_name: text_of(body, "shortName"),
+        flag: Some(text_of(body, "flag")).filter(|text| !text.is_empty()),
+    }
+}
+
+/// What a player in a team is to be, as the team player dialog and an app send them: their world
+/// ranking name is not said where it is left empty, as `teamPlayerFrom` reads it.
+#[must_use]
+pub fn team_player_from(body: &Value) -> TeamPlayerRequest {
+    TeamPlayerRequest {
+        name: text_of(body, "name"),
+        world_ranking_name: Some(text_of(body, "worldRankingName")).filter(|text| !text.is_empty()),
     }
 }
