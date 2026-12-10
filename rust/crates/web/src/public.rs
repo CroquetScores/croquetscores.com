@@ -38,6 +38,7 @@ pub mod home;
 pub mod java_script_required;
 pub mod language;
 pub mod new_confirmation_link;
+pub mod player;
 pub mod players;
 pub mod profile;
 pub mod register;
@@ -94,6 +95,7 @@ pub fn register_public_pages(
     let router = search::register_search_page(router, Arc::clone(pages));
     let router = tournament::register_tournament_page(router, Arc::clone(pages));
     let router = players::register_players_page(router, Arc::clone(pages));
+    let router = player::register_player_page(router, Arc::clone(pages));
     let router = sign_in::register_sign_in_page(router, Arc::clone(pages));
     let router = forgot_password::register_forgot_password_page(router, Arc::clone(pages));
     let router = set_new_password::register_set_new_password_page(router, Arc::clone(pages));

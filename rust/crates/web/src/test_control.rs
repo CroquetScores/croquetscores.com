@@ -32,9 +32,9 @@
 //! which it is, and make a tournament for an account, on a website or another, change it, archive
 //! it and restore it, add players and blocks to it, enter a player in a block, add a game to that
 //! and archive one, make somebody a manager or a scorer of it, add a team to it, change that and
-//! add a player to it, start a commentary on it, and add, edit and delete a comment in that. Making
-//! a manager or a scorer is sent to the operations the API has on every site (server.rs), as the
-//! TypeScript control sends it to the site's own.
+//! add a player to it, change a test, start a commentary on it, and add, edit and delete a comment
+//! in that. Making a manager or a scorer is sent to the operations the API has on every site
+//! (server.rs), as the TypeScript control sends it to the site's own.
 
 use std::collections::BTreeMap;
 use std::convert::Infallible;
@@ -97,6 +97,7 @@ use croquetscores_application::operations::tournaments::start_commentary::StartC
 use croquetscores_application::operations::tournaments::test_operations::TestRequest;
 use croquetscores_application::operations::tournaments::tournament_operations::TournamentRequest;
 use croquetscores_application::operations::tournaments::update_team::UpdateTeam;
+use croquetscores_application::operations::tournaments::update_test::UpdateTest;
 use croquetscores_application::operations::tournaments::update_tournament::UpdateTournament;
 use croquetscores_application::password_hasher::PasswordCheck;
 use croquetscores_application::server_log::Severity;
@@ -1845,7 +1846,7 @@ fn tournament_contents(
     let (noted, note_edited, note_deleted) = (with(), with(), with());
     let (retired, player_retired, tested) = (with(), with(), with());
     let (swiss, knockout, restore) = (with(), with(), with());
-    let restored = with();
+    let (restored, retested) = (with(), with());
     Router::new()
         .route(
             &format!("{PREFIX}/tournaments/competitions/restore"),
@@ -1901,6 +1902,13 @@ fn tournament_contents(
             post(move |request: Request| {
                 let (mediator, accounts, clock) = tested.clone();
                 add_a_test(mediator, accounts, clock, request)
+            }),
+        )
+        .route(
+            &format!("{PREFIX}/tournaments/tests/update"),
+            post(move |request: Request| {
+                let (mediator, accounts, clock) = retested.clone();
+                change_a_test(mediator, accounts, clock, request)
             }),
         )
         .route(
@@ -2097,10 +2105,7 @@ async fn add_a_knockout(
 
 // A test between two of the tournament's teams, which is a competition of its own, added to the
 // tournament `{"tournament": "…"}` names by its id, by the account `"manager"` names, as
-// `{"test": {…}}` says it in the dialog's own words: its `firstTeam` and `secondTeam` by their whole
-// ids, the days it `starts` and `finishes`, its `expectedMatches` and what each match is the
-// `bestOf`, where it is said its `group`, and its `rules` ([`rules_said`]). What is not said is
-// refused by the command's own rules where they ask for it. Answered with its id, as
+// `{"test": {…}}` says it in the dialog's own words ([`test_said`]). Answered with its id, as
 // `{"id": "…"}`, as the TypeScript control answers it.
 async fn add_a_test(
     mediator: Arc<Mediator>,
@@ -2112,23 +2117,11 @@ async fn add_a_test(
     let added = async {
         let manager = manager_named(accounts.as_ref(), &said).await?;
         let tournament = needed(&said, "tournament", "A tournament")?;
-        let test = said.get("test").unwrap_or(&Value::Null);
-        let text = |name: &str| test.get(name).and_then(Value::as_str).map(str::to_owned);
-        let number = |name: &str| test.get(name).and_then(Value::as_f64).unwrap_or(f64::NAN);
         mediator
             .send(AddTest::new(
                 manager,
                 tournament,
-                TestRequest {
-                    first_team: text("firstTeam"),
-                    second_team: text("secondTeam"),
-                    starts: text("starts").unwrap_or_default(),
-                    finishes: text("finishes").unwrap_or_default(),
-                    expected_matches: number("expectedMatches"),
-                    best_of: number("bestOf"),
-                    group: text("group"),
-                    rules: test.get("rules").and_then(rules_said),
-                },
+                test_said(said.get("test").unwrap_or(&Value::Null)),
                 stamped(&said, &clock)?,
             ))
             .await
@@ -2136,6 +2129,58 @@ async fn add_a_test(
     match added.await {
         Ok(id) => made_as(&serde_json::json!({ "id": id.value() })),
         Err(failure) => not_carried_out(failure),
+    }
+}
+
+// A test changed, as the test's dialog changes one: the test `{"id": "…"}` names by its whole id,
+// of the tournament `{"tournament": "…"}` names, to be everything `{"test": {…}}` says, in the
+// words it is added with ([`test_said`]), by the account `"manager"` names. Answered with nothing,
+// as the TypeScript control answers it, and stamped at the moment `"at"` names, as a test is added.
+async fn change_a_test(
+    mediator: Arc<Mediator>,
+    accounts: Arc<dyn AccountsToControl>,
+    clock: Clock,
+    request: Request,
+) -> Response {
+    let said = body_of(request).await.unwrap_or(Value::Null);
+    let changed = async {
+        let manager = manager_named(accounts.as_ref(), &said).await?;
+        let (tournament, test) = (
+            needed(&said, "tournament", "A tournament")?,
+            needed(&said, "id", "A test")?,
+        );
+        mediator
+            .send(UpdateTest::new(
+                manager,
+                tournament,
+                test,
+                test_said(said.get("test").unwrap_or(&Value::Null)),
+                stamped(&said, &clock)?,
+            ))
+            .await
+    };
+    match changed.await {
+        Ok(()) => StatusCode::OK.into_response(),
+        Err(failure) => not_carried_out(failure),
+    }
+}
+
+// What `{"test": {…}}` says a test is, in the dialog's own words: its `firstTeam` and `secondTeam`
+// by their whole ids, the days it `starts` and `finishes`, its `expectedMatches` and what each match
+// is the `bestOf`, where it is said its `group`, and its `rules` ([`rules_said`]). What is not said
+// is refused by the command's own rules where they ask for it.
+fn test_said(test: &Value) -> TestRequest {
+    let text = |name: &str| test.get(name).and_then(Value::as_str).map(str::to_owned);
+    let number = |name: &str| test.get(name).and_then(Value::as_f64).unwrap_or(f64::NAN);
+    TestRequest {
+        first_team: text("firstTeam"),
+        second_team: text("secondTeam"),
+        starts: text("starts").unwrap_or_default(),
+        finishes: text("finishes").unwrap_or_default(),
+        expected_matches: number("expectedMatches"),
+        best_of: number("bestOf"),
+        group: text("group"),
+        rules: test.get("rules").and_then(rules_said),
     }
 }
 

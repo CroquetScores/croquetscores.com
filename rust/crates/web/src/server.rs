@@ -250,6 +250,7 @@ use croquetscores_application::operations::tournaments::move_team_player::{
 };
 use croquetscores_application::operations::tournaments::players_of_team::PlayersOfTeamHandler;
 use croquetscores_application::operations::tournaments::players_of_tournament::PlayersOfTournamentHandler;
+use croquetscores_application::operations::tournaments::public_player_of_tournament::PublicPlayerOfTournamentHandler;
 use croquetscores_application::operations::tournaments::public_players_of_tournament::PublicPlayersOfTournamentHandler;
 use croquetscores_application::operations::tournaments::recent_results::RecentResultsHandler;
 use croquetscores_application::operations::tournaments::remove_manager::RemoveManagerHandler;
@@ -1879,12 +1880,12 @@ pub fn give_the_search_its_operations(application: &mut Application) -> Result<(
         ))))
 }
 
-/// Gives the pages of a tournament a reader follows (public/tournament.rs, public/players.rs) what
-/// they ask, as `server.ts` puts it together: a tournament's games and its players, registered with
-/// the application's mediator over the read models of the tournaments by address, of their pages,
-/// of their competitions' games, and of their notes and commentaries, which the section bar is
-/// drawn from. On every site, since a tournament's pages are on every site. The other sections'
-/// pages add theirs here as they arrive.
+/// Gives the pages of a tournament a reader follows (public/tournament.rs, public/players.rs,
+/// public/player.rs) what they ask, as `server.ts` puts it together: a tournament's games, its
+/// players and each player's own page, registered with the application's mediator over the read
+/// models of the tournaments by address, of their pages, of their competitions' games, and of their
+/// notes and commentaries, which the section bar is drawn from. On every site, since a
+/// tournament's pages are on every site. The other sections' pages add theirs here as they arrive.
 ///
 /// # Errors
 ///
@@ -1897,12 +1898,22 @@ pub fn give_the_tournament_pages_their_operations(
     let pages = Arc::new(TournamentPagesKept::new(Arc::clone(unit_of_work)));
     let notes = Arc::new(ManagerNotesByTournament::new(Arc::clone(unit_of_work)));
     let commentaries = Arc::new(CommentariesByTournament::new(Arc::clone(unit_of_work)));
+    let games = Arc::new(CompetitionGames::new(Arc::clone(unit_of_work)));
     application
         .mediator
         .handle_query(GamesOfTournamentHandler::new(
             Arc::clone(&addresses) as _,
             Arc::clone(&pages) as _,
-            Arc::new(CompetitionGames::new(Arc::clone(unit_of_work))),
+            Arc::clone(&games) as _,
+            Arc::clone(&notes) as _,
+            Arc::clone(&commentaries) as _,
+        ))?;
+    application
+        .mediator
+        .handle_query(PublicPlayerOfTournamentHandler::new(
+            Arc::clone(&addresses) as _,
+            Arc::clone(&pages) as _,
+            games,
             Arc::clone(&notes) as _,
             Arc::clone(&commentaries) as _,
         ))?;
