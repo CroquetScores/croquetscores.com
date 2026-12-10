@@ -1960,9 +1960,8 @@ pub fn give_the_help_its_search(application: &mut Application) -> Result<(), Ref
 // keys that work and the part each account has in each tournament; a tournament and a competition
 // of one, over the read model of what is in each; a competition's games and its standings, over
 // that read model, those of the tournaments' pages, which say who played, and of the competitions'
-// games and their standings; the
-// tournaments archived, over the read model of those; and the tournaments that changed year, over
-// the read model of the years each has been in.
+// games and their standings; the tournaments archived, over the read model of those; and the
+// tournaments that changed year, over the read model of the years each has been in.
 fn give_the_api_its_reads(application: &mut Application) -> Result<(), Refused> {
     application
         .mediator

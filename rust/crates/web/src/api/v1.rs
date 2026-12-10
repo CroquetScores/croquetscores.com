@@ -22,9 +22,9 @@
 //! What an app reads besides the tournaments: what its key may do in a tournament (permissions.rs),
 //! which countries there are and the regions of each (countries.rs), which sports the site offers
 //! (sports.rs), which formats a tournament may be played in (formats.rs), a tournament, its
-//! competitions, its players and its teams (tournament.rs), one of its competitions, its
-//! games and its standings (competition.rs), which tournaments have been archived (archived.rs), and which tournaments have
-//! come into another year (changed_year.rs).
+//! competitions, its players and its teams (tournament.rs), one of its competitions, its games and
+//! its standings (competition.rs), which tournaments have been archived (archived.rs), and which
+//! tournaments have come into another year (changed_year.rs).
 
 pub mod actions;
 pub mod api_key;
