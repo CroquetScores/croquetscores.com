@@ -102,12 +102,17 @@ specs/web/api/v1/tournament-players/tournamentPlayers.feature
 specs/web/api/v1/tournament-teams/tournamentTeams.feature
 specs/web/api/v1/tournament-tests/tournamentTests.feature
 specs/web/api/site/competition-players/competitionPlayers.feature
+specs/web/api/v1/competition-players/competitionPlayers.feature
 specs/web/api/v1/competition-player-actions/competitionPlayerActions.feature
 specs/web/api/v1/competition-game-actions/competitionGameActions.feature
 specs/web/api/site/manager-notes/managerNotes.feature
 specs/web/api/site/administrator/administrator.feature
 specs/web/common/maintenance/maintenance.feature
 specs/web/api/site/administrator-actions/administratorActions.feature
+specs/web/api/v1/ac/world-ranking-players/worldRankingPlayers.feature
+specs/web/api/v1/gc/world-ranking-players/worldRankingPlayers.feature
+specs/web/api/v1/ac/world-ranking-player-games/worldRankingPlayerGames.feature
+specs/web/api/v1/gc/world-ranking-player-games/worldRankingPlayerGames.feature
 specs/web/public/order-of-play/orderOfPlay.feature
 specs/web/public/block/block.feature
 specs/web/public/swiss/swiss.feature

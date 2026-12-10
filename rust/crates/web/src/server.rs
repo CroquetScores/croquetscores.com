@@ -78,6 +78,7 @@ use croquetscores_application::email_address_hasher::EmailAddressHasher;
 use croquetscores_application::email_sender::EmailSender;
 use croquetscores_application::email_writer::EmailWriter;
 use croquetscores_application::emails_written::{EmailsWritten, WrittenTo};
+use croquetscores_application::error_log::ErrorLog;
 use croquetscores_application::event_store::EventStore;
 use croquetscores_application::failure::Failure;
 use croquetscores_application::failure::as_refusal;
@@ -321,7 +322,11 @@ use croquetscores_application::operations::tournaments::update_tournament::{
     UpdateTournamentHandler, UpdateTournamentValidator,
 };
 use croquetscores_application::operations::tournaments::what_a_key_may_do_in_tournament::WhatAKeyMayDoInTournamentHandler;
+use croquetscores_application::operations::world_rankings::importing_world_ranking_players::ImportParts;
+use croquetscores_application::operations::world_rankings::refresh_world_ranking_player_names::RefreshWorldRankingPlayerNamesHandler;
 use croquetscores_application::operations::world_rankings::tournaments_in_unlisted_countries::TournamentsInUnlistedCountriesHandler;
+use croquetscores_application::operations::world_rankings::world_ranking_player_games_for_apps::WorldRankingPlayerGamesForAppsHandler;
+use croquetscores_application::operations::world_rankings::world_ranking_players_for_apps::WorldRankingPlayersForAppsHandler;
 use croquetscores_application::password_hasher::{PasswordCheck, PasswordHasher};
 use croquetscores_application::projecting_event_store::ProjectingEventStore;
 use croquetscores_application::projection::Projection;
@@ -386,6 +391,7 @@ use croquetscores_infrastructure::postgres_password_reset_askings::PostgresPassw
 use croquetscores_infrastructure::postgres_server_log::{PostgresServerLog, level_of};
 use croquetscores_infrastructure::postgres_sessions::{PostgresSessions, hash_of};
 use croquetscores_infrastructure::postgres_tournament_events::PostgresTournamentEvents;
+use croquetscores_infrastructure::postgres_world_ranking_players::PostgresWorldRankingPlayers;
 use croquetscores_infrastructure::read_only_transaction_behaviour::ReadOnlyTransactionBehaviour;
 use croquetscores_infrastructure::recaptcha_reader_check::{
     self, RECAPTCHA_SITE_VERIFY, RecaptchaReaderCheck,
@@ -404,6 +410,8 @@ use croquetscores_infrastructure::tournaments_by_address::TournamentsByAddress;
 use croquetscores_infrastructure::tournaments_by_website::TournamentsByWebsite;
 use croquetscores_infrastructure::transaction_behaviour::TransactionBehaviour;
 use croquetscores_infrastructure::unit_of_work::UnitOfWork;
+use croquetscores_infrastructure::world_ranking_player_games::WorldRankingPlayerGames;
+use croquetscores_infrastructure::world_ranking_website::WorldRankingWebsite;
 use sha2::{Digest, Sha256};
 use sqlx::PgPool;
 
@@ -1171,14 +1179,14 @@ pub fn give_the_control_accounts(
 /// and games, their commentaries and comments, their teams and their teams' players, and their
 /// managers' notes, with, as `server.ts` puts their operations together: creating, archiving and
 /// restoring a tournament, adding a block, a Swiss and a knockout to one, archiving and restoring a
-/// competition, entering a player in a competition, adding a game to it, starting a commentary,
-/// adding, editing and deleting a comment, and adding a note, registered with the application's
-/// mediator over its event store, with their validators.
+/// competition, adding a game to one, starting a commentary, adding, editing and deleting a
+/// comment, and adding a note, registered with the application's mediator over its event store,
+/// with their validators.
 /// Updating a tournament, which the control sends too, is the admin's, on every site
 /// ([`give_the_admin_its_tournaments`]), as editing and deleting a note are
 /// ([`give_the_admin_its_notes`]), and adding a player, a team, a team's player and a test,
-/// archiving a team and a player, withdrawing a competition's player, and archiving and withdrawing
-/// a game are the API's ([`give_the_api_its_operations`]). A tournament is created at the first
+/// archiving a team and a player, entering a player in a competition and withdrawing one, and
+/// archiving and withdrawing a game are the API's ([`give_the_api_its_operations`]). A tournament is created at the first
 /// address nobody has had, as the read model of addresses says, and the administrator is told of
 /// one that is notable or looks like a test, in the email queue, which seals with the accounts'
 /// keys and would write with `writer` and send with `sender`, as for the accounts
@@ -1191,7 +1199,7 @@ pub fn give_the_control_accounts(
 ///
 /// # Errors
 ///
-/// When any of the fifteen commands already has a handler, or any of the nine with a validator
+/// When any of the fourteen commands already has a handler, or any of the nine with a validator
 /// already has one, or the mediator has been shared and takes no more.
 pub fn give_the_control_tournaments(
     application: &mut Application,
@@ -1232,8 +1240,8 @@ pub fn give_the_control_tournaments(
     application
         .validation
         .register_command(CreateTournamentValidator)?;
-    // No validator for archiving or restoring a tournament, archiving a competition, or entering a
-    // player, since the commands have none: what each carries is read where it is handled.
+    // No validator for archiving or restoring a tournament or archiving a competition, since the
+    // commands have none: what each carries is read where it is handled.
     application
         .mediator
         .handle_command(ArchiveTournamentHandler::new(
@@ -1266,13 +1274,6 @@ pub fn give_the_control_tournaments(
         .validation
         .register_command(AddKnockoutValidator)?;
     let competitions = competitions_of(&application.event_store);
-    application
-        .mediator
-        .handle_command(EnterPlayerHandler::new(
-            Arc::clone(&tournaments),
-            Arc::clone(&accounts),
-            Arc::clone(&competitions),
-        ))?;
     application.mediator.handle_command(AddGameHandler::new(
         Arc::clone(&tournaments),
         Arc::clone(&accounts),
@@ -2131,6 +2132,70 @@ pub fn give_the_api_its_operations(application: &mut Application) -> Result<(), 
     give_the_api_its_games(application)
 }
 
+/// Gives `/api/v1` its world ranking players and their games (api/v1/world_ranking_players.rs,
+/// api/v1/world_ranking_player_games.rs), as `server.ts` puts them together: a sport's players for
+/// an app, over the tables the rankings' players are kept in; refreshing a sport's names before
+/// the list is read from the start, over the rankings' own site where the settings say it is, with
+/// a list refused for its names said to the server's log; and a player's games for an app, over
+/// the read models of the competitions and the tournaments. On every site, since the routes are on
+/// every site. Given the email writer and sender since what keeps the players is made with the
+/// email queue, which the refresh never writes to: only the administrator's import emails.
+///
+/// # Errors
+///
+/// When any of the three operations already has a handler, or the mediator has been shared and
+/// takes no more, and `WorldRankingLists.Unmade` where what reads the rankings' site cannot be
+/// made.
+pub fn give_the_api_its_world_rankings(
+    application: &mut Application,
+    writer: Arc<dyn EmailWriter>,
+    sender: Arc<dyn EmailSender>,
+) -> Result<(), Refused> {
+    let unit_of_work = &application.unit_of_work;
+    let config = &application.config;
+    let players = Arc::new(PostgresWorldRankingPlayers::new(Arc::clone(unit_of_work)));
+    let lists = WorldRankingWebsite::new(
+        &config.world_ranking_addresses.association_croquet,
+        &config.world_ranking_addresses.golf_croquet,
+        config.world_ranking_wait,
+    )
+    .map_err(|failure| Refused::new("WorldRankingLists.Unmade", failure.to_string()))?;
+    let parts = ImportParts {
+        lists: Arc::new(lists),
+        players: Arc::clone(&players) as _,
+        transactions: Arc::clone(unit_of_work) as _,
+        errors: Arc::new(ServerErrorLog),
+        queue: Arc::new(PostgresEmailQueue::new(
+            Arc::clone(unit_of_work),
+            Arc::clone(&application.account_keys),
+            writer,
+            sender,
+            &config.administrator_email_address,
+        )),
+        administrator: config.administrator_email_address.clone(),
+    };
+    let games = Arc::new(WorldRankingPlayerGames::new(Arc::clone(unit_of_work)));
+    application
+        .mediator
+        .handle_command(RefreshWorldRankingPlayerNamesHandler::new(parts))?;
+    application
+        .mediator
+        .handle_query(WorldRankingPlayersForAppsHandler::new(players))?;
+    application
+        .mediator
+        .handle_query(WorldRankingPlayerGamesForAppsHandler::new(games))
+}
+
+// Where the world rankings' refresh says what somebody has to put right: the server's log, at
+// error, where the administrator who reads it will look, as `server.ts` writes it.
+struct ServerErrorLog;
+
+impl ErrorLog for ServerErrorLog {
+    fn error(&self, message: &str, details: &serde_json::Value) {
+        tracing::error!(details = %details, "{message}");
+    }
+}
+
 // The games of a tournament's competitions, moved, archived, restored, withdrawn and taken back
 // through `/api/v1`, over the tournaments, the accounts and the competitions of the event store.
 // They are listed by the admin's routes ([`give_the_admin_its_competitions`]). Archiving and
@@ -2177,15 +2242,23 @@ fn give_the_api_its_games(application: &mut Application) -> Result<(), Refused> 
         ))
 }
 
-// The players of a tournament's competitions, moved, withdrawn, taken back and removed through
-// `/api/v1`, over the tournaments, the accounts and the competitions of the event store. They are
-// listed by the admin's routes ([`give_the_admin_its_competitions`]). Withdrawing one is here and
-// not with the control, which withdraws a player through it, since every site answers the route
-// that sends it.
+// The players of a tournament's competitions, entered, moved, withdrawn, taken back and removed
+// through `/api/v1`, over the tournaments, the accounts and the competitions of the event store.
+// They are listed by the admin's routes ([`give_the_admin_its_competitions`]). Entering and
+// withdrawing one are here and not with the control, which enters and withdraws a player through
+// them, since every site answers the routes that send them. Entering one has no validator, since
+// what it carries is read where it is handled.
 fn give_the_api_its_entrants(application: &mut Application) -> Result<(), Refused> {
     let tournaments = tournaments_of(&application.event_store);
     let accounts = accounts_of(&application.event_store);
     let competitions = competitions_of(&application.event_store);
+    application
+        .mediator
+        .handle_command(EnterPlayerHandler::new(
+            Arc::clone(&tournaments),
+            Arc::clone(&accounts),
+            Arc::clone(&competitions),
+        ))?;
     application
         .mediator
         .handle_command(MoveCompetitionPlayerHandler::new(

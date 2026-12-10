@@ -10,8 +10,8 @@
 //! scorers and managers are made and taken off here too (tournament_people.rs), its players, its
 //! teams and their players added (tournament_players.rs, tournament_teams.rs), and moved, archived
 //! and restored (tournament_player_actions.rs, team_actions.rs, team_player_actions.rs), its tests
-//! added (tournament_tests.rs), its competitions' players moved, withdrawn, taken back and removed
-//! (competition_player_actions.rs), and their games moved, archived, restored, withdrawn and taken
+//! added (tournament_tests.rs), its competitions' players entered (competition_players.rs), and
+//! moved, withdrawn, taken back and removed (competition_player_actions.rs), and their games moved, archived, restored, withdrawn and taken
 //! back (competition_game_actions.rs), by whoever the request is for (writer.rs).
 //!
 //! Fastify counts in a hook laid over every route of the API. Here each route counts as it begins
@@ -23,8 +23,10 @@
 //! which countries there are and the regions of each (countries.rs), which sports the site offers
 //! (sports.rs), which formats a tournament may be played in (formats.rs), a tournament, its
 //! competitions, its players and its teams (tournament.rs), one of its competitions, its games and
-//! its standings (competition.rs), which tournaments have been archived (archived.rs), and which
-//! tournaments have come into another year (changed_year.rs).
+//! its standings (competition.rs), which tournaments have been archived (archived.rs), which
+//! tournaments have come into another year (changed_year.rs), and the players the world rankings
+//! know of each sport (world_ranking_players.rs) with the games of each
+//! (world_ranking_player_games.rs).
 
 pub mod actions;
 pub mod api_key;
@@ -33,6 +35,7 @@ pub mod changed_year;
 pub mod competition;
 pub mod competition_game_actions;
 pub mod competition_player_actions;
+pub mod competition_players;
 pub mod conditional;
 pub mod countries;
 pub mod formats;
@@ -49,6 +52,8 @@ pub mod tournament_players;
 pub mod tournament_teams;
 pub mod tournament_tests;
 pub mod tournaments;
+pub mod world_ranking_player_games;
+pub mod world_ranking_players;
 pub mod writer;
 
 use std::sync::Arc;
@@ -123,6 +128,22 @@ pub fn register_api_v1(
             counted_only_by(get(sports::sports)),
         )
         .route(
+            &format!("{API_V1_PATH}/ac/world-ranking-players"),
+            counted_only_by(get(world_ranking_players::association_croquet)),
+        )
+        .route(
+            &format!("{API_V1_PATH}/gc/world-ranking-players"),
+            counted_only_by(get(world_ranking_players::golf_croquet)),
+        )
+        .route(
+            &format!("{API_V1_PATH}/ac/world-ranking-players/{{id}}/games"),
+            counted_only_by(get(world_ranking_player_games::association_croquet)),
+        )
+        .route(
+            &format!("{API_V1_PATH}/gc/world-ranking-players/{{id}}/games"),
+            counted_only_by(get(world_ranking_player_games::golf_croquet)),
+        )
+        .route(
             &format!("{API_V1_PATH}/countries"),
             counted_only_by(get(countries::countries)),
         )
@@ -170,6 +191,10 @@ pub fn register_api_v1(
             &format!("{API_V1_PATH}/tournaments/{{id}}/teams/{{team}}/players/{{player}}"),
             team_player_actions::doing,
         ))
+        .route(
+            &format!("{API_V1_PATH}/tournaments/{{id}}/competitions/{{competition}}/players"),
+            counted_only_by(post(competition_players::enter_player)),
+        )
         .merge(CompetitionPlayerAction::ALL.into_iter().fold(
             Router::new(),
             |routes, (action, segment)| {
