@@ -31,8 +31,8 @@ use url::form_urlencoded;
 
 use crate::errors::{Failed, WithStatus};
 
-// The most a body may hold: Fastify's own limit, which the TypeScript site keeps for the API.
-const BODY_LIMIT: usize = 1024 * 1024;
+/// The most a body may hold: Fastify's own limit, which the TypeScript site keeps for the API.
+pub const BODY_LIMIT: usize = 1024 * 1024;
 
 /// The most a note's body may hold, as `noteBodyLimit` has it: a description may be 750,000
 /// characters as a reader counts them, and a character can take several bytes to send, an accented
