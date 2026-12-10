@@ -50,6 +50,7 @@ pub mod search;
 pub mod set_new_password;
 pub mod set_password;
 pub mod sign_in;
+pub mod swiss;
 pub mod terms_of_use;
 pub mod theme;
 pub mod tournament;
