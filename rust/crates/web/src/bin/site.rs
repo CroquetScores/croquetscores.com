@@ -79,15 +79,17 @@ use croquetscores_web::languages::portuguese::PORTUGUESE;
 use croquetscores_web::languages::spanish::SPANISH;
 use croquetscores_web::languages::swedish::SWEDISH;
 use croquetscores_web::languages::welsh::WELSH;
+use croquetscores_web::maintenance::Maintenance;
 use croquetscores_web::public::{PublicPages, register_public_pages};
 use croquetscores_web::server::{
     Serving, build_application, give_the_accounts_their_operations,
-    give_the_admin_its_competitions, give_the_admin_its_lists, give_the_admin_its_notes,
-    give_the_admin_its_players, give_the_admin_its_teams, give_the_admin_its_tournaments,
-    give_the_api_its_operations, give_the_api_keys_their_operations, give_the_control_accounts,
-    give_the_control_tournaments, give_the_help_its_search, give_the_home_page_its_operations,
-    give_the_sitemap_its_operations, google_routes, make_the_help_searchable, report_failures,
-    repository_root, router, signed_links, signing_in, tell_of_outages,
+    give_the_admin_its_administration, give_the_admin_its_competitions, give_the_admin_its_lists,
+    give_the_admin_its_notes, give_the_admin_its_players, give_the_admin_its_teams,
+    give_the_admin_its_tournaments, give_the_api_its_operations,
+    give_the_api_keys_their_operations, give_the_control_accounts, give_the_control_tournaments,
+    give_the_help_its_search, give_the_home_page_its_operations, give_the_sitemap_its_operations,
+    google_routes, make_the_help_searchable, report_failures, repository_root, router,
+    signed_links, signing_in, tell_of_outages,
 };
 use croquetscores_web::session::ReaderFromSessions;
 use croquetscores_web::sitemap::register_sitemap;
@@ -129,6 +131,7 @@ async fn main() -> ExitCode {
         .and_then(|()| give_the_admin_its_teams(&mut application))
         .and_then(|()| give_the_admin_its_competitions(&mut application))
         .and_then(|()| give_the_admin_its_notes(&mut application))
+        .and_then(|()| give_the_admin_its_administration(&mut application))
     {
         eprintln!("The site could not be put together: {refused}");
         return ExitCode::FAILURE;
@@ -279,6 +282,7 @@ async fn main() -> ExitCode {
         register_api_site(
             register_api_v1(register_moved_from_v0(Router::new()), allowances),
             Arc::clone(&assets),
+            &application.database_access,
         ),
         &public_pages,
     );
@@ -286,6 +290,8 @@ async fn main() -> ExitCode {
         Some(google) => register_google_routes(pages, google),
         None => pages,
     };
+    // The page that says the site is down for maintenance is drawn with the site's files too.
+    let drawn_with = Arc::clone(&assets);
     let routes = register_assets(
         limit_questions(
             register_sitemap(pages, config.search_engines_welcome),
@@ -298,6 +304,7 @@ async fn main() -> ExitCode {
     );
     let trusted_proxies = config.trusted_proxies.clone();
     let search_engines_welcome = config.search_engines_welcome;
+    let administrator_email_address = config.administrator_email_address.clone();
     let test_control = application.test_control();
     let pool = application.pool.clone();
     // Shared with the routes from here on, after which nothing more is registered with it.
@@ -308,6 +315,17 @@ async fn main() -> ExitCode {
         transactions: Arc::clone(&public_pages.signing_in.transactions),
         mediator: Arc::clone(&mediator),
     });
+    // Refused while database access is off, but for an administrator turning it on again, who is
+    // told by the session cookie as every reader is. The test control is laid over the site
+    // outside this (server.rs), so a scenario that turned access off reaches it to turn it on.
+    let maintenance = Maintenance {
+        access: Arc::clone(&application.database_access),
+        administrators: Arc::clone(&reader) as _,
+        also_served: Vec::new(),
+        assets: drawn_with,
+        administrator_email_address,
+        version,
+    };
     let serving = Serving {
         mediator,
         clock: application.clock,
@@ -317,6 +335,7 @@ async fn main() -> ExitCode {
         errors,
         test_control,
         search_engines_welcome,
+        maintenance: Some(maintenance),
     };
     let site = router(serving, routes);
 

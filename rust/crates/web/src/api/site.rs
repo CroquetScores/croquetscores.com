@@ -23,7 +23,8 @@
 //! pairs and corrects them, in `players`; its teams, their players and its tests, as its manager
 //! corrects them, in `teams`; and its competitions, their players and their games, as its managers
 //! list and change them, in `competitions`; and its notes, as its manager lists, opens, edits and
-//! deletes them, in `notes`.
+//! deletes them, in `notes`. What an administrator reads and sets, the keys, the log, the
+//! tournaments in unlisted countries and database access, is in `administrator`.
 //!
 //! A tournament's players and its teams are listed to its managers here too, as the website's
 //! pages that manage them list them, each flag as the reader sees it, and a team's players as well;
@@ -31,6 +32,7 @@
 //! to see one moved, archived or restored through `/api/v1`. Adding a team comes with the feature
 //! that asks it; until then it is answered as an address nothing is at.
 
+mod administrator;
 mod at_address;
 mod competitions;
 mod notes;
@@ -46,6 +48,7 @@ use axum::http::header::{CACHE_CONTROL, CONTENT_TYPE};
 use axum::http::{Extensions, StatusCode};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
+use croquetscores_application::database_access::DatabaseAccess;
 use croquetscores_application::mediator::Mediator;
 use croquetscores_application::operations::accounts::change_api_key_limits::ChangeApiKeyLimits;
 use croquetscores_application::operations::help::search_help::SearchHelp;
@@ -76,6 +79,7 @@ use crate::reader::{is_administrator, reader_of};
 use crate::request_body::{number_of, said_in, text_of};
 use crate::requested_at::RequestedAt;
 use crate::site::website_of;
+use administrator::register_administrator;
 use at_address::register_at_address;
 use competitions::register_competitions;
 use notes::register_notes;
@@ -83,12 +87,15 @@ use players::register_players;
 use teams::register_teams;
 
 /// The router given, with the routes of `/api/site` on it, each sending what it is asked to the
-/// mediator the router holds. A flag is answered with where its image is among `assets`.
+/// mediator the router holds. A flag is answered with where its image is among `assets`, and an
+/// administrator reads and sets the switch for database access `access`.
 pub fn register_api_site(
     router: Router<Arc<Mediator>>,
     assets: Arc<Assets>,
+    access: &Arc<dyn DatabaseAccess>,
 ) -> Router<Arc<Mediator>> {
     let router = register_notes(register_players(register_teams(router)));
+    let router = register_administrator(router, access);
     let router = register_competitions(router, Arc::clone(&assets));
     let of_players = Arc::clone(&assets);
     register_at_address(router, Arc::clone(&assets))
