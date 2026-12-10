@@ -224,6 +224,7 @@ use croquetscores_application::operations::tournaments::change_team_player_world
     ChangeTeamPlayerWorldRankingNameHandler, ChangeTeamPlayerWorldRankingNameValidator,
 };
 use croquetscores_application::operations::tournaments::competition_names_of_website::CompetitionNamesOfWebsiteHandler;
+use croquetscores_application::operations::tournaments::competition_of_tournament_for_apps::CompetitionOfTournamentForAppsHandler;
 use croquetscores_application::operations::tournaments::competition_page::CompetitionPageHandler;
 use croquetscores_application::operations::tournaments::competitions_of_tournament::CompetitionsOfTournamentHandler;
 use croquetscores_application::operations::tournaments::create_tournament::{
@@ -271,6 +272,7 @@ use croquetscores_application::operations::tournaments::start_commentary::{
 };
 use croquetscores_application::operations::tournaments::team_page::TeamPageHandler;
 use croquetscores_application::operations::tournaments::teams_of_tournament::TeamsOfTournamentHandler;
+use croquetscores_application::operations::tournaments::tournament_contents::TournamentContents as ContentsOfTournaments;
 use croquetscores_application::operations::tournaments::tournament_for_apps::TournamentForAppsHandler;
 use croquetscores_application::operations::tournaments::tournament_names_of_website::TournamentNamesOfWebsiteHandler;
 use croquetscores_application::operations::tournaments::tournament_operations::TournamentsWith;
@@ -1944,8 +1946,8 @@ pub fn give_the_help_its_search(application: &mut Application) -> Result<(), Ref
 
 // What `/api/v1` reads for apps beside the year's tournaments, registered apart from what it changes
 // and called first by `give_the_api_its_operations`: what a key may do in a tournament, over the
-// keys that work and the part each account has in each tournament; a tournament, over the read
-// model of what is in each; the tournaments archived, over the read model of those; and the
+// keys that work and the part each account has in each tournament; a tournament and a competition
+// of one, over the read model of what is in each; the tournaments archived, over the read model of those; and the
 // tournaments that changed year, over the read model of the years each has been in.
 fn give_the_api_its_reads(application: &mut Application) -> Result<(), Refused> {
     application
@@ -1958,11 +1960,15 @@ fn give_the_api_its_reads(application: &mut Application) -> Result<(), Refused> 
         .handle_query(TournamentsArchivedHandler::new(Arc::new(
             ArchivedTournaments::new(Arc::clone(&application.unit_of_work)),
         )))?;
+    let contents: Arc<dyn ContentsOfTournaments> = Arc::new(TournamentContents::new(Arc::clone(
+        &application.unit_of_work,
+    )));
     application
         .mediator
-        .handle_query(TournamentForAppsHandler::new(Arc::new(
-            TournamentContents::new(Arc::clone(&application.unit_of_work)),
-        )))?;
+        .handle_query(TournamentForAppsHandler::new(Arc::clone(&contents)))?;
+    application
+        .mediator
+        .handle_query(CompetitionOfTournamentForAppsHandler::new(contents))?;
     application
         .mediator
         .handle_query(WhatAKeyMayDoInTournamentHandler::new(

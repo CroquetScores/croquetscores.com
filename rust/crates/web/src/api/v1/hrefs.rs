@@ -32,3 +32,17 @@ pub fn competition_href(tournament: &str, competition: &str) -> String {
         bare(competition)
     )
 }
+
+/// Where the API tells of the games of the competition with the id `competition` of the tournament
+/// with the id `tournament`, which every competition has.
+#[must_use]
+pub fn games_href(tournament: &str, competition: &str) -> String {
+    format!("{}/games", competition_href(tournament, competition))
+}
+
+/// Where the API tells of the standings of the competition with the id `competition` of the
+/// tournament with the id `tournament`, which only a block and a Swiss have.
+#[must_use]
+pub fn standings_href(tournament: &str, competition: &str) -> String {
+    format!("{}/standings", competition_href(tournament, competition))
+}
