@@ -85,7 +85,7 @@ use croquetscores_web::server::{
     Serving, build_application, give_the_accounts_their_operations,
     give_the_admin_its_administration, give_the_admin_its_competitions, give_the_admin_its_lists,
     give_the_admin_its_notes, give_the_admin_its_players, give_the_admin_its_teams,
-    give_the_admin_its_tournaments, give_the_api_its_operations,
+    give_the_admin_its_tournaments, give_the_api_its_operations, give_the_api_its_world_rankings,
     give_the_api_keys_their_operations, give_the_control_accounts, give_the_control_tournaments,
     give_the_help_its_search, give_the_home_page_its_operations,
     give_the_notes_and_commentaries_their_operations, give_the_search_its_operations,
@@ -199,6 +199,9 @@ async fn main() -> ExitCode {
     )
     .and_then(|()| {
         give_the_admin_its_tournaments(&mut application, Arc::clone(&writer), Arc::clone(&sender))
+    })
+    .and_then(|()| {
+        give_the_api_its_world_rankings(&mut application, Arc::clone(&writer), Arc::clone(&sender))
     })
     .and_then(|()| {
         give_the_control_accounts(&mut application, Arc::clone(&writer), Arc::clone(&sender))

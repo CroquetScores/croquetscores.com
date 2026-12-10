@@ -2,8 +2,10 @@
 //! finding the competition, what is not a page and where an old address leads, the heading, the
 //! section bar with the competition marked, the views offered, which view the competition's own
 //! address shows, and what is said under its results. Each view draws only what is its own: so far
-//! a block's grid (block.rs) and its summary (block_summary.rs), and a Swiss's grid and its
-//! summary (swiss.rs).
+//! a block's grid (block.rs) and its summary (block_summary.rs), a knockout's grid and its summary
+//! (knockout.rs), a Swiss's grid and its summary (swiss.rs), and every kind's order of play
+//! (order_of_play.rs). A block's, a knockout's and a
+//! Swiss's pages are under the tournament's "competitions", and a test's under its "tests".
 //!
 //! A reader keeps the view they chose until they choose another, as on the old site. Opening a
 //! view at its own address is choosing it, and a competition's own address, where the section bar
@@ -12,12 +14,10 @@
 //! (theme.rs), and it is one for every competition rather than one a competition, so that a reader
 //! who wants the summary on a phone chooses it once.
 //!
-//! Not here yet, each left for the feature that brings it: a knockout's pages (knockout.feature),
-//! the order of play, which is offered
-//! once it is a page (orderOfPlay.feature, and with it block.feature's two rules of its views),
-//! and until then a choice of it, made on the TypeScript site, reads as none; and
-//! the printer beside the views, with what cuts a wide grid into pieces for paper
-//! (competitionPrint.feature).
+//! Not here yet, each left for the feature that brings it: a test's grid (test.feature), so that
+//! until then a test offers only its order of play; a test in a group marking its group
+//! in the section bar and leading to the group's other tests (group.feature); and the printer
+//! beside the views, with what cuts a wide grid into pieces for paper (competitionPrint.feature).
 //!
 //! An archived competition and a slug no competition has are not pages, any more than a
 //! tournament a reader is not sent to is. An address the tournament has moved on from leads to the
@@ -38,10 +38,17 @@ use croquetscores_application::mediator::Mediator;
 use croquetscores_application::operations::tournaments::public_block_of_tournament::{
     BlockToRead, PublicBlockOfTournament,
 };
+use croquetscores_application::operations::tournaments::public_knockout_of_tournament::{
+    KnockoutToRead, PublicKnockoutOfTournament,
+};
 use croquetscores_application::operations::tournaments::public_swiss_of_tournament::{
     PublicSwissOfTournament, SwissToRead,
 };
+use croquetscores_application::operations::tournaments::public_test_of_tournament::{
+    PublicTestOfTournament, TestToRead,
+};
 use croquetscores_application::operations::tournaments::tournament_of_page::TournamentHeading;
+use croquetscores_domain::read_only_date::ReadOnlyDate;
 
 use crate::assets::Assets;
 use crate::cookies::decoded_cookie_of;
@@ -51,18 +58,47 @@ use crate::language::{Speaking, speaking_of};
 use crate::public::PublicPages;
 use crate::public::block::grid;
 use crate::public::block_summary::summary;
+use crate::public::fields_of;
+use crate::public::games_sorting::{PAGE as SORTING_PAGE, games_sortable};
+use crate::public::knockout::{knockout_grid, knockout_summary};
+use crate::public::order_of_play::{
+    block_order_of_play, knockout_order_of_play, swiss_order_of_play, test_order_of_play,
+};
 use crate::public::swiss::swiss_table;
 use crate::public::tournament_lists::sent_page;
 use crate::public::tournament_pages::{
     TournamentPage, is_a_year, moved_on, refused_as, tournament_page_drawn,
 };
-use crate::remembered_sorting::kept_for_a_year;
+use crate::remembered_sorting::{kept_for_a_year, settle_what_was_pressed};
+use crate::requested_at::RequestedAt;
 use crate::site::website_of;
 
-// A competition's own address, by the tournament's year, sport and name, and the competition's
-// slug. The year is not held to being one by the route, as Fastify's pattern holds it, so the page
-// says so itself.
-const COMPETITION_PATH: &str = "/{year}/{sport}/{slug}/competitions/{competition}";
+// A competition's own address, by the tournament's year, sport and name, what the tournament keeps
+// it under, and the competition's slug. The year is not held to being one by the route, as
+// Fastify's pattern holds it, so the page says so itself.
+fn competition_path(base: Base) -> String {
+    format!(
+        "/{{year}}/{{sport}}/{{slug}}/{}/{{competition}}",
+        base.written()
+    )
+}
+
+// What a tournament keeps a competition under in its address: a block, a knockout and a Swiss
+// under its competitions, and a test under its tests.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Base {
+    Competitions,
+    Tests,
+}
+
+impl Base {
+    fn written(self) -> &'static str {
+        match self {
+            Self::Competitions => "competitions",
+            Self::Tests => "tests",
+        }
+    }
+}
 
 /// A view of a competition.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -71,6 +107,8 @@ pub enum CompetitionView {
     Grid,
     /// A short table for a phone: a block's summary.
     Summary,
+    /// Every game, the oldest first.
+    OrderOfPlay,
 }
 
 // A view as it is offered.
@@ -98,6 +136,12 @@ const VIEWS: &[Offered] = &[
         path: "/summary",
         word: "competition.view.summary",
     },
+    Offered {
+        view: CompetitionView::OrderOfPlay,
+        name: "orderOfPlay",
+        path: "/order-of-play",
+        word: "competition.view.orderOfPlay",
+    },
 ];
 
 // Named for the block, whose pages had views first, and kept so, since a reader's choice made then
@@ -110,77 +154,131 @@ const NO_BLOCK: &[&str] = &[
     "PublicBlockOfTournament.NoSuchCompetition",
 ];
 
-// What answers asking for a Swiss as there being nothing at the address. A knockout is not yet a
-// page of the Rust site's, and comes with its own (knockout.feature), so until then it is not
-// there either.
+// What answers asking for a knockout as there being nothing at the address at all.
+const NO_KNOCKOUT: &[&str] = &[
+    "PublicKnockoutOfTournament.NoSuchTournament",
+    "PublicKnockoutOfTournament.NoSuchCompetition",
+];
+
+// What answers asking for a Swiss as there being nothing at the address.
 const NO_SWISS: &[&str] = &[
     "PublicSwissOfTournament.NoSuchTournament",
     "PublicSwissOfTournament.NoSuchCompetition",
     "PublicSwissOfTournament.NotASwiss",
 ];
 
-// The views a block offers, and a Swiss, in the order offered.
-const BLOCK_VIEWS: &[CompetitionView] = &[CompetitionView::Grid, CompetitionView::Summary];
-const SWISS_VIEWS: &[CompetitionView] = &[CompetitionView::Grid, CompetitionView::Summary];
+// What answers asking for a test as there being nothing at the address.
+const NO_TEST: &[&str] = &[
+    "PublicTestOfTournament.NoSuchTournament",
+    "PublicTestOfTournament.NoSuchCompetition",
+    "PublicTestOfTournament.NotATest",
+];
 
-// A competition of any kind that has pages, as its pages are given it.
+// The views each kind offers, in the order offered. A test's grid is not yet a page of the Rust
+// site's (test.feature), so until it is, a test offers only its order of play, which its own
+// address shows.
+const BLOCK_VIEWS: &[CompetitionView] = &[
+    CompetitionView::Grid,
+    CompetitionView::Summary,
+    CompetitionView::OrderOfPlay,
+];
+const KNOCKOUT_VIEWS: &[CompetitionView] = &[
+    CompetitionView::Grid,
+    CompetitionView::Summary,
+    CompetitionView::OrderOfPlay,
+];
+const SWISS_VIEWS: &[CompetitionView] = &[
+    CompetitionView::Grid,
+    CompetitionView::Summary,
+    CompetitionView::OrderOfPlay,
+];
+const TEST_VIEWS: &[CompetitionView] = &[CompetitionView::OrderOfPlay];
+
+// A competition of any kind that has pages, as its pages are given it. A test is given the name
+// it is said by, which its teams' names make in the reader's language.
 enum Found {
     Block(BlockToRead),
+    Knockout(KnockoutToRead),
     Swiss(SwissToRead),
+    Test(TestToRead, String),
 }
 
 impl Found {
     fn tournament(&self) -> &TournamentHeading {
         match self {
             Self::Block(asked) => &asked.tournament,
+            Self::Knockout(asked) => &asked.tournament,
             Self::Swiss(asked) => &asked.tournament,
+            Self::Test(asked, _) => &asked.tournament,
         }
     }
 
     fn name(&self) -> &str {
         match self {
             Self::Block(asked) => &asked.block.name,
+            Self::Knockout(asked) => &asked.knockout.name,
             Self::Swiss(asked) => &asked.swiss.name,
+            Self::Test(_, name) => name,
         }
     }
 
     fn offered(&self) -> &'static [CompetitionView] {
         match self {
             Self::Block(_) => BLOCK_VIEWS,
+            Self::Knockout(_) => KNOCKOUT_VIEWS,
             Self::Swiss(_) => SWISS_VIEWS,
+            Self::Test(..) => TEST_VIEWS,
         }
     }
 
-    // A block's grid is as wide as it has players, so it is printed across the paper; a Swiss's
-    // table is narrow and long, so up it.
+    // A block's grid is as wide as it has players and a knockout's draw as wide as it has rounds,
+    // so they are printed across the paper; a Swiss's table and a test's are narrow and long, so
+    // up it.
     fn paper(&self) -> &'static str {
         match self {
-            Self::Block(_) => "landscape",
-            Self::Swiss(_) => "portrait",
+            Self::Block(_) | Self::Knockout(_) => "landscape",
+            Self::Swiss(_) | Self::Test(..) => "portrait",
         }
     }
 
     // The most hoops its games are played to, whether it is played as Advantage, and the most
-    // usual for its sport.
-    fn played_to(&self) -> (Option<u32>, bool, u32) {
+    // usual for its sport; nothing for a test, whose games are the teams' players' own.
+    fn played_to(&self) -> Option<(Option<u32>, bool, u32)> {
         match self {
-            Self::Block(asked) => (
+            Self::Block(asked) => Some((
                 asked.block.maximum_hoops,
                 asked.block.advantage,
                 asked.usual_maximum_hoops,
-            ),
-            Self::Swiss(asked) => (
+            )),
+            Self::Knockout(asked) => Some((
+                asked.knockout.maximum_hoops,
+                asked.knockout.advantage,
+                asked.usual_maximum_hoops,
+            )),
+            Self::Swiss(asked) => Some((
                 asked.swiss.maximum_hoops,
                 asked.swiss.advantage,
                 asked.usual_maximum_hoops,
-            ),
+            )),
+            Self::Test(..) => None,
         }
     }
 
-    fn drawn(&self, view: CompetitionView, speaking: &Speaking<'_>, assets: &Assets) -> String {
+    // Each view of the kinds that offer it. A view not offered is not asked for, since the page
+    // is not there, so it is drawn as the order of play rather than as nothing.
+    fn drawn(&self, view: CompetitionView, drawing: &Drawing<'_>) -> String {
+        let Drawing {
+            request,
+            now,
+            speaking,
+            assets,
+        } = *drawing;
         match (self, view) {
             (Self::Block(asked), CompetitionView::Grid) => grid(asked, speaking, assets),
             (Self::Block(asked), CompetitionView::Summary) => summary(asked, speaking, assets),
+            (Self::Block(asked), CompetitionView::OrderOfPlay) => {
+                block_order_of_play(asked, request, now, speaking, assets)
+            }
             (Self::Swiss(asked), CompetitionView::Grid) => {
                 swiss_table(asked, true, speaking, assets)
             }
@@ -189,13 +287,36 @@ impl Found {
             (Self::Swiss(asked), CompetitionView::Summary) => {
                 swiss_table(asked, false, speaking, assets)
             }
+            (Self::Swiss(asked), CompetitionView::OrderOfPlay) => {
+                swiss_order_of_play(asked, request, now, speaking, assets)
+            }
+            (Self::Knockout(asked), CompetitionView::Grid) => {
+                knockout_grid(asked, speaking, assets)
+            }
+            (Self::Knockout(asked), CompetitionView::Summary) => {
+                knockout_summary(asked, speaking, assets)
+            }
+            (Self::Knockout(asked), CompetitionView::OrderOfPlay) => {
+                knockout_order_of_play(asked, request, now, speaking, assets)
+            }
+            (Self::Test(asked, _), _) => test_order_of_play(asked, request, now, speaking, assets),
         }
     }
 }
 
-// The competition found at `asking`, asked of as a block, then, where it is not one, as a Swiss;
-// nothing where none is there. Each is asked in full, in the order the TypeScript site asks, since
-// the kind is only known from the answer.
+// What a view is drawn for: the request, the moment it arrived, the reader's language, and the
+// site's assets.
+#[derive(Clone, Copy)]
+struct Drawing<'a> {
+    request: &'a Parts,
+    now: ReadOnlyDate,
+    speaking: &'a Speaking<'a>,
+    assets: &'a Assets,
+}
+
+// The competition found at `asking`, asked of as a block, then, where it is not one, as a
+// knockout, and then as a Swiss; nothing where none is there. Each is asked in full, in the order
+// the TypeScript site asks, since the kind is only known from the answer.
 async fn competition_at(
     mediator: &Mediator,
     website: &str,
@@ -217,6 +338,21 @@ async fn competition_at(
         Err(_) => {}
     }
     match mediator
+        .query(PublicKnockoutOfTournament {
+            website: website.to_owned(),
+            address: asking.address.to_owned(),
+            slug: asking.competition.to_owned(),
+        })
+        .await
+    {
+        Ok(asked) => return Ok(Some(Found::Knockout(asked))),
+        Err(failure) if refused_as(&failure, NO_KNOCKOUT) => return Ok(None),
+        Err(failure) if !refused_as(&failure, &["PublicKnockoutOfTournament.NotAKnockout"]) => {
+            return Err(Failed(failure));
+        }
+        Err(_) => {}
+    }
+    match mediator
         .query(PublicSwissOfTournament {
             website: website.to_owned(),
             address: asking.address.to_owned(),
@@ -230,15 +366,51 @@ async fn competition_at(
     }
 }
 
-/// The router given, with the competitions' pages on it: each competition's own address, which
-/// shows the view chosen last and chooses nothing, then each view at its own, which chooses it.
+// The test found at `asking` among the tournament's tests; nothing where none is there, or what is
+// there is not a test. It is said by its teams' names, as "Australia vs England", in the reader's
+// language, where the section bar, which has less room, says it by their short names.
+async fn test_at(
+    mediator: &Mediator,
+    website: &str,
+    asking: &Asking<'_>,
+    speaking: &Speaking<'_>,
+) -> Result<Option<Found>, Failed> {
+    match mediator
+        .query(PublicTestOfTournament {
+            website: website.to_owned(),
+            address: asking.address.to_owned(),
+            slug: asking.competition.to_owned(),
+        })
+        .await
+    {
+        Ok(asked) => {
+            let [first, second] = &asked.test.teams;
+            let name = speaking.say(
+                "tournament.test",
+                &HashMap::from([
+                    ("first", first.name.as_str()),
+                    ("second", second.name.as_str()),
+                ]),
+            );
+            Ok(Some(Found::Test(asked, name)))
+        }
+        Err(failure) if refused_as(&failure, NO_TEST) => Ok(None),
+        Err(failure) => Err(Failed(failure)),
+    }
+}
+
+/// The router given, with the competitions' pages on it, those under the tournament's
+/// competitions and those under its tests: each competition's own address, which shows the view
+/// chosen last and chooses nothing, then each view at its own, which chooses it.
 pub fn register_competition_pages(
-    router: Router<Arc<Mediator>>,
+    mut router: Router<Arc<Mediator>>,
     pages: Arc<PublicPages>,
 ) -> Router<Arc<Mediator>> {
-    let mut router = served(router, &pages, "", None);
-    for offered in VIEWS {
-        router = served(router, &pages, offered.path, Some(offered.view));
+    for base in [Base::Competitions, Base::Tests] {
+        router = served(router, &pages, base, "", None);
+        for offered in VIEWS {
+            router = served(router, &pages, base, offered.path, Some(offered.view));
+        }
     }
     router
 }
@@ -248,15 +420,17 @@ pub fn register_competition_pages(
 fn served(
     router: Router<Arc<Mediator>>,
     pages: &Arc<PublicPages>,
+    base: Base,
     path: &'static str,
     view: Option<CompetitionView>,
 ) -> Router<Arc<Mediator>> {
     let pages = Arc::clone(pages);
     router.route(
-        &format!("{COMPETITION_PATH}{path}"),
+        &format!("{}{path}", competition_path(base)),
         get(
             move |State(mediator): State<Arc<Mediator>>,
                   asked: Result<Path<(String, String, String, String)>, PathRejection>,
+                  requested_at: RequestedAt,
                   request: Request| async move {
                 let Ok(Path((year, sport, slug, competition))) = asked else {
                     return Ok(not_there());
@@ -268,11 +442,12 @@ fn served(
                 let address = format!("{year}/{sport}/{slug}");
                 let asking = Asking {
                     address: &address,
+                    base,
                     competition: &competition,
                     path,
                     view,
                 };
-                competition_page(&pages, &mediator, &asking, &parts).await
+                competition_page(&pages, &mediator, &asking, requested_at.moment(), &parts).await
             },
         ),
     )
@@ -281,19 +456,21 @@ fn served(
 // Which competition's page is asked for, and which view of it.
 struct Asking<'a> {
     address: &'a str,
+    base: Base,
     competition: &'a str,
     path: &'a str,
     view: Option<CompetitionView>,
 }
 
-// The view the reader whose request is `request` chose last, of those `offered`, or the grid
-// where they have chosen none, or one this competition does not offer: a cookie that names no
-// view offered means as much.
+// The view the reader whose request is `request` chose last, of those `offered`, or the first
+// offered, the grid, where they have chosen none, or one this competition does not offer: a
+// cookie that names no view offered means as much.
 fn chosen_by(request: &Parts, offered: &[CompetitionView]) -> CompetitionView {
     decoded_cookie_of(&request.headers, VIEW_COOKIE)
         .and_then(|written| VIEWS.iter().find(|each| each.name == written))
         .map(|each| each.view)
         .filter(|view| offered.contains(view))
+        .or_else(|| offered.first().copied())
         .unwrap_or(CompetitionView::Grid)
 }
 
@@ -337,10 +514,16 @@ async fn competition_page(
     pages: &PublicPages,
     mediator: &Mediator,
     asking: &Asking<'_>,
+    now: ReadOnlyDate,
     request: &Parts,
 ) -> Result<Response, Failed> {
     let website = website_of(&request.extensions);
-    let Some(found) = competition_at(mediator, website.host(), asking).await? else {
+    let speaking = speaking_of(&request.extensions);
+    let found = match asking.base {
+        Base::Competitions => competition_at(mediator, website.host(), asking).await?,
+        Base::Tests => test_at(mediator, website.host(), asking, &speaking).await?,
+    };
+    let Some(found) = found else {
         return Ok(not_there());
     };
     let offered = found.offered();
@@ -349,7 +532,7 @@ async fn competition_page(
         return Ok(not_there());
     }
     let tournament = found.tournament();
-    let rest = format!("/competitions/{}", asking.competition);
+    let rest = format!("/{}/{}", asking.base.written(), asking.competition);
     // An address the tournament has moved on from leads to the same view where it is now. It
     // chooses nothing until it is followed.
     if let Some(moved) = moved_on(
@@ -359,11 +542,33 @@ async fn competition_page(
     ) {
         return Ok(moved);
     }
-    let speaking = speaking_of(&request.extensions);
+    let shown = asking.view.unwrap_or_else(|| chosen_by(request, offered));
+    // A heading of the order of play pressed is remembered, and the reader sent on to the address
+    // without it.
+    if shown == CompetitionView::OrderOfPlay {
+        let fields = fields_of(&request.uri);
+        if let Some(settled) = settle_what_was_pressed(
+            &fields,
+            &request.uri,
+            &request.headers,
+            SORTING_PAGE,
+            &[games_sortable(&fields)],
+            Vec::new(),
+        ) {
+            return Ok(settled);
+        }
+    }
     let name = found.name();
     let here = format!("/{}{rest}", tournament.address);
-    let shown = asking.view.unwrap_or_else(|| chosen_by(request, offered));
-    let drawn_view = found.drawn(shown, &speaking, &pages.assets);
+    let drawn_view = found.drawn(
+        shown,
+        &Drawing {
+            request,
+            now,
+            speaking: &speaking,
+            assets: &pages.assets,
+        },
+    );
     let body = format!(
         r#"          <h1 class="print-tournament visually-hidden">{}</h1>
           <div class="competition-heading" data-print="{}">
@@ -385,7 +590,7 @@ async fn competition_page(
         request,
         &TournamentPage {
             tournament,
-            played_by_teams: false,
+            played_by_teams: matches!(found, Found::Test(..)),
             title: name,
             description: None,
             current_section: &here,
@@ -403,12 +608,15 @@ async fn competition_page(
     Ok(sent)
 }
 
-// What a block or a Swiss says under its results: that it is played as Advantage Golf Croquet, or of how many
-// hoops its games are played to, where that is not the usual for the sport. A reader seeing every
-// winning score under 26 cannot otherwise tell a competition played to 14 from one whose games
-// were not played out. One played to the usual says nothing, as does one with no most.
+// What a block, a knockout or a Swiss says under its results: that it is played as Advantage Golf
+// Croquet, or of how many hoops its games are played to, where that is not the usual for the
+// sport. A reader seeing every winning score under 26 cannot otherwise tell a competition played
+// to 14 from one whose games were not played out. One played to the usual says nothing, as does
+// one with no most, and so does a test, since its games are the teams' players' own.
 fn played_to_note(found: &Found, speaking: &Speaking<'_>) -> String {
-    let (maximum_hoops, advantage, usual_maximum_hoops) = found.played_to();
+    let Some((maximum_hoops, advantage, usual_maximum_hoops)) = found.played_to() else {
+        return String::new();
+    };
     // An Advantage competition says it is that instead, since each of its games has its own
     // targets and there is no number of hoops it is played to.
     if advantage {

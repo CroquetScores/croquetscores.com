@@ -1,9 +1,10 @@
-# The features of specs/web the Rust site passes, which rust.yml carries out against it on every
-# pull request it runs on, so that a feature the Rust site has been brought to pass stays passing.
+# The features of specs/web the Rust site passes, for whoever changes the port to run against it
+# (AI.md §6), so that a feature the Rust site has been brought to pass stays passing. No workflow
+# runs them while the port is under way: rust.yml only builds the Rust site.
 #
-# Kept here, beside .github/ci-target, since it says what a pull request is checked against, as
-# that does, and is read by the workflow and by nothing else. Not in specs/web, which says what the
-# website does whichever site is behind it, and knows nothing of which site that is.
+# Kept here, beside .github/ci-target, since it says what a pull request is to be checked against,
+# as that does. Not in specs/web, which says what the website does whichever site is behind it,
+# and knows nothing of which site that is.
 #
 # A feature is added as the Rust site is brought to pass it, in the order #1178 gives, and the
 # file is deleted once it holds every feature, when the whole of specs/web is run against the
@@ -93,12 +94,15 @@ specs/web/api/site/competitions/competitions.feature
 specs/web/api/v1/tournaments/tournaments.feature
 specs/web/api/v1/tournament/tournament.feature
 specs/web/api/v1/competition/competition.feature
+specs/web/api/v1/competition/games.feature
+specs/web/api/v1/competition/standings.feature
 specs/web/api/v1/archived/archived.feature
 specs/web/api/v1/changed-year/changedYear.feature
 specs/web/api/v1/tournament-players/tournamentPlayers.feature
 specs/web/api/v1/tournament-teams/tournamentTeams.feature
 specs/web/api/v1/tournament-tests/tournamentTests.feature
 specs/web/api/site/competition-players/competitionPlayers.feature
+specs/web/api/v1/competition-players/competitionPlayers.feature
 specs/web/api/v1/competition-player-actions/competitionPlayerActions.feature
 specs/web/api/v1/competition-game-actions/competitionGameActions.feature
 specs/web/api/site/manager-notes/managerNotes.feature
@@ -112,3 +116,12 @@ specs/web/public/start-commentary/startCommentary.feature
 specs/web/public/commentary/commentary.feature
 specs/web/public/edit-comment/editComment.feature
 specs/web/public/change-commentary-title/changeCommentaryTitle.feature
+specs/web/api/v1/ac/world-ranking-players/worldRankingPlayers.feature
+specs/web/api/v1/gc/world-ranking-players/worldRankingPlayers.feature
+specs/web/api/v1/ac/world-ranking-player-games/worldRankingPlayerGames.feature
+specs/web/api/v1/gc/world-ranking-player-games/worldRankingPlayerGames.feature
+specs/web/public/order-of-play/orderOfPlay.feature
+specs/web/public/block/block.feature
+specs/web/public/swiss/swiss.feature
+specs/web/public/knockout/knockout.feature
+specs/web/public/knockout-summary/knockoutSummary.feature
