@@ -24,7 +24,8 @@
 //! (sports.rs), which formats a tournament may be played in (formats.rs), a tournament, its
 //! competitions, its players and its teams (tournament.rs), one of its competitions
 //! (competition.rs), which tournaments have been archived (archived.rs), and which tournaments
-//! have come into another year (changed_year.rs).
+//! have come into another year (changed_year.rs), and the players the world rankings know of each
+//! sport (world_ranking_players.rs) with the games of each (world_ranking_player_games.rs).
 
 pub mod actions;
 pub mod api_key;
@@ -49,6 +50,8 @@ pub mod tournament_players;
 pub mod tournament_teams;
 pub mod tournament_tests;
 pub mod tournaments;
+pub mod world_ranking_player_games;
+pub mod world_ranking_players;
 pub mod writer;
 
 use std::sync::Arc;
@@ -113,6 +116,22 @@ pub fn register_api_v1(
         .route(
             &format!("{API_V1_PATH}/tournaments/sports"),
             counted_only_by(get(sports::sports)),
+        )
+        .route(
+            &format!("{API_V1_PATH}/ac/world-ranking-players"),
+            counted_only_by(get(world_ranking_players::association_croquet)),
+        )
+        .route(
+            &format!("{API_V1_PATH}/gc/world-ranking-players"),
+            counted_only_by(get(world_ranking_players::golf_croquet)),
+        )
+        .route(
+            &format!("{API_V1_PATH}/ac/world-ranking-players/{{id}}/games"),
+            counted_only_by(get(world_ranking_player_games::association_croquet)),
+        )
+        .route(
+            &format!("{API_V1_PATH}/gc/world-ranking-players/{{id}}/games"),
+            counted_only_by(get(world_ranking_player_games::golf_croquet)),
         )
         .route(
             &format!("{API_V1_PATH}/countries"),

@@ -28,8 +28,9 @@
 //! to do (test_control_event_store.rs), laid beneath this one with it, take down the services the
 //! site would otherwise ask, and bring them back, and be told how reCAPTCHA judges and asked what it
 //! was asked to judge (test_control_reader_check.rs), say which countries the world rankings'
-//! lists name (test_control_world_ranking_countries.rs), turn database access off and on, and say
-//! which it is, and make a tournament for an account, on a website or another, change it, archive
+//! lists name (test_control_world_ranking_countries.rs), say which players the world rankings hold,
+//! archive one and give one another number (test_control_world_ranking_players.rs), turn database
+//! access off and on, and say which it is, and make a tournament for an account, on a website or another, change it, archive
 //! it and restore it, add players and blocks to it, enter a player in a block, add a game to that
 //! and archive one, make somebody a manager or a scorer of it, add a team to it, change that and
 //! add a player to it, change a test, move a player in a competition, start a commentary on it,
@@ -125,6 +126,7 @@ use crate::test_control_event_store::{
 };
 use crate::test_control_reader_check::{self, StandInReaderCheck};
 use crate::test_control_world_ranking_countries::{self, ListedCountries};
+use crate::test_control_world_ranking_players;
 
 /// The header a call to the test control carries its token in.
 pub const TEST_CONTROL_HEADER: &str = "x-test-control";
@@ -718,6 +720,10 @@ impl TestControl {
             Some(listed) => routes.merge(test_control_world_ranking_countries::routes(listed)),
             None => routes,
         };
+        let routes = routes.merge(test_control_world_ranking_players::routes(
+            &self.pool,
+            &self.clock.clock(),
+        ));
         routes
             .method_not_allowed_fallback(hand_on)
             .fallback(hand_on)
