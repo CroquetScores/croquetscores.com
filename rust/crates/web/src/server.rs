@@ -1179,10 +1179,11 @@ pub fn give_the_control_accounts(
 /// ([`give_the_api_its_operations`]). A tournament is created at the first address nobody has had,
 /// as the read model of addresses says, and the administrator is told of one that is notable or
 /// looks like a test, in the email queue, which seals with the accounts' keys and would write with
-/// `writer` and send with `sender`, as for the accounts ([`give_the_control_accounts`]). A commentary is started under a title none of the tournament's
-/// others has, as the read model of commentaries says. The control sends those as the site's own
-/// pages and dialogs send them, as the account a scenario names, which it finds by what it was
-/// given to find accounts with, so it has the routes for them only where it was given that too.
+/// `writer` and send with `sender`, as for the accounts ([`give_the_control_accounts`]). A
+/// commentary is started under a title none of the tournament's others has, as the read model of
+/// commentaries says. The control sends those as the site's own pages and dialogs send them, as the
+/// account a scenario names, which it finds by what it was given to find accounts with, so it has
+/// the routes for them only where it was given that too.
 /// Nothing is done to a site given no token, whose mediator gets no handler that nothing would
 /// send.
 ///
