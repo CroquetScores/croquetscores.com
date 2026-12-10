@@ -723,3 +723,27 @@ Then(
     });
   },
 );
+
+// Measured rather than looked for, since a picture can be in the button and
+// still be drawn no wider than nothing, as Edit's and Archive's once were in
+// the table's last column on a phone.
+Then(
+  /^the picture on "([^"]*)" of the score of "([^"]*)" beating "([^"]*)" can be seen$/,
+  async function (
+    this: WebWorld,
+    option: string,
+    winner: string,
+    loser: string,
+  ) {
+    await eventually(this, async () => {
+      const picture = (await optionOf(this, option, winner, loser)).locator(
+        "svg",
+      );
+      assert.equal(await picture.count(), 1, "It has no picture.");
+      const box = await picture.boundingBox();
+      assert.ok(box !== null, "It is not drawn.");
+      assert.ok(box.width > 1, `It is ${box.width} pixels wide.`);
+      assert.ok(box.height > 1, `It is ${box.height} pixels tall.`);
+    });
+  },
+);
