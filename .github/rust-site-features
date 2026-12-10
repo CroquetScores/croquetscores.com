@@ -84,6 +84,7 @@ specs/web/common/visited-tournaments/visitedTournaments.feature
 specs/web/public/players/players.feature
 specs/web/public/player/player.feature
 specs/web/public/block-summary/blockSummary.feature
+specs/web/public/swiss-summary/swissSummary.feature
 specs/web/public/search/search.feature
 specs/web/public/website-players/websitePlayers.feature
 specs/web/public/website-player/websitePlayer.feature
