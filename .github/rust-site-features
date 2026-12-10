@@ -112,3 +112,8 @@ specs/web/api/v1/ac/world-ranking-players/worldRankingPlayers.feature
 specs/web/api/v1/gc/world-ranking-players/worldRankingPlayers.feature
 specs/web/api/v1/ac/world-ranking-player-games/worldRankingPlayerGames.feature
 specs/web/api/v1/gc/world-ranking-player-games/worldRankingPlayerGames.feature
+specs/web/public/order-of-play/orderOfPlay.feature
+specs/web/public/block/block.feature
+specs/web/public/swiss/swiss.feature
+specs/web/public/knockout/knockout.feature
+specs/web/public/knockout-summary/knockoutSummary.feature

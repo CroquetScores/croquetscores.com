@@ -100,6 +100,7 @@ use croquetscores_application::operations::tournaments::restore_tournament::Rest
 use croquetscores_application::operations::tournaments::start_commentary::StartCommentary;
 use croquetscores_application::operations::tournaments::test_operations::TestRequest;
 use croquetscores_application::operations::tournaments::tournament_operations::TournamentRequest;
+use croquetscores_application::operations::tournaments::update_player::UpdatePlayer;
 use croquetscores_application::operations::tournaments::update_team::UpdateTeam;
 use croquetscores_application::operations::tournaments::update_test::UpdateTest;
 use croquetscores_application::operations::tournaments::update_tournament::UpdateTournament;
@@ -271,6 +272,8 @@ pub struct TestControl {
     // Whether the mediator has been given what makes tournaments, their commentaries and their
     // comments (server.rs).
     tournaments: bool,
+    // What says what a tournament holds, where the site has been given it (server.rs).
+    kept: Option<Arc<dyn TournamentsToControl>>,
 }
 
 // The token is left out, so that nothing that writes down the control writes it down.
@@ -297,6 +300,7 @@ impl TestControl {
             stand_in: None,
             listed_countries: None,
             tournaments: false,
+            kept: None,
         }
     }
 
@@ -309,6 +313,12 @@ impl TestControl {
     /// ([`Self::find_accounts_with`]).
     pub fn make_tournaments(&mut self) {
         self.tournaments = true;
+    }
+
+    /// The control, able from now on to say what a tournament holds, as plain data, by `kept`, as
+    /// the TypeScript control says it (test_control_kept.rs).
+    pub fn say_what_tournaments_hold_with(&mut self, kept: Arc<dyn TournamentsToControl>) {
+        self.kept = Some(kept);
     }
 
     /// The control, able from now on to turn database access off and on by `access`, the switch the
@@ -412,6 +422,19 @@ impl TestControl {
                     write_askings(asked.clone(), asked_at.clock(), request)
                 }),
             );
+        // Only where the site has been given what says what a tournament holds.
+        let routes = match &self.kept {
+            Some(kept) => {
+                let kept = Arc::clone(kept);
+                routes.route(
+                    &format!("{PREFIX}/tournaments/kept"),
+                    get(move |request: Request| {
+                        what_a_tournament_holds(Arc::clone(&kept), request)
+                    }),
+                )
+            }
+            None => routes,
+        };
         // Only where the site has been given the switch, as for the accounts below.
         let routes = match &self.database_access {
             Some(access) => {
@@ -1043,6 +1066,19 @@ fn not_an_address(broken: &str) -> Response {
         serde_json::json!({ "code": "TestControl.NotWritable", "message": broken }).to_string(),
     )
         .into_response()
+}
+
+/// What the control says what a tournament holds by, as the TypeScript control's `keptOf` says it.
+#[async_trait]
+pub trait TournamentsToControl: Send + Sync + 'static {
+    /// What the tournament whose id is `id` holds, as plain data, or where `name` is given the one
+    /// called that, which a scenario that made it through a page knows only by its name; nothing
+    /// where there is no such tournament.
+    ///
+    /// # Errors
+    ///
+    /// The failure of whatever keeps the tournaments.
+    async fn kept_of(&self, id: &str, name: Option<&str>) -> Result<Option<Value>, Failure>;
 }
 
 /// What the test control finds of accounts and their readers, which the composition root answers
@@ -1856,8 +1892,15 @@ fn tournament_contents(
     let (retired, player_retired, tested) = (with(), with(), with());
     let (swiss, knockout, restore) = (with(), with(), with());
     let (restored, retested) = (with(), with());
-    let renamed = with();
+    let (renamed, player_updated) = (with(), with());
     Router::new()
+        .route(
+            &format!("{PREFIX}/tournaments/players/update"),
+            post(move |request: Request| {
+                let (mediator, accounts, clock) = player_updated.clone();
+                change_a_player(mediator, accounts, clock, request)
+            }),
+        )
         .route(
             &format!("{PREFIX}/tournaments/players/world-ranking-name"),
             post(move |request: Request| {
@@ -2538,6 +2581,47 @@ async fn add_a_player(
     }
 }
 
+// A player of the tournament `"tournament"` names by its id corrected, as the site's own dialog
+// corrects one: the player `"player"` names by their id, said again as `"details"` says, every
+// field of them, since a correction says everything. Answered with nothing, as the TypeScript
+// control answers it.
+async fn change_a_player(
+    mediator: Arc<Mediator>,
+    accounts: Arc<dyn AccountsToControl>,
+    clock: Clock,
+    request: Request,
+) -> Response {
+    let said = body_of(request).await.unwrap_or(Value::Null);
+    let changed = async {
+        let manager = manager_named(accounts.as_ref(), &said).await?;
+        let (tournament, player) = (
+            needed(&said, "tournament", "A tournament")?,
+            needed(&said, "player", "A player")?,
+        );
+        let details = said.get("details").unwrap_or(&Value::Null);
+        let text = |name: &str| details.get(name).and_then(Value::as_str).map(str::to_owned);
+        mediator
+            .send(UpdatePlayer::new(
+                manager,
+                tournament,
+                player,
+                PlayerRequest {
+                    name: text("name").unwrap_or_default(),
+                    representing: text("representing"),
+                    handicap: text("handicap"),
+                    flag: text("flag"),
+                    world_ranking_name: text("worldRankingName"),
+                },
+                stamped(&said, &clock)?,
+            ))
+            .await
+    };
+    match changed.await {
+        Ok(()) => StatusCode::OK.into_response(),
+        Err(failure) => not_carried_out(failure),
+    }
+}
+
 // A block added to the tournament `{"tournament": "…"}` names by its id, called what `"name"` says,
 // with no players until some are entered. Each of its matches is the best of `"bestOf"` and each
 // pair meets `"rounds"` times, one of each where the body says nothing, as the TypeScript control
@@ -3119,6 +3203,31 @@ async fn count_sessions(accounts: Arc<dyn AccountsToControl>, request: Request) 
 // `{"holds": true}` or `{"holds": false}`, as the TypeScript control tells it, which ought always
 // to be the second: the site keeps a hash of it, so that
 // what is kept is not what is sent. A failure to read the sessions is a failure.
+// What the tournament `?id=…` names holds, or where no id is given the one `?name=…` names, as
+// plain data, as the TypeScript control says it; refused as `TestControl.NoTournament` where there
+// is no such tournament. A failure to read it is a failure.
+async fn what_a_tournament_holds(
+    kept: Arc<dyn TournamentsToControl>,
+    request: Request,
+) -> Response {
+    let (id, name) = (asked_in(&request, "id"), asked_in(&request, "name"));
+    let name = (id.is_empty() && !name.is_empty()).then_some(name.as_str());
+    match kept.kept_of(&id, name).await {
+        Ok(Some(plain)) => (
+            [(CONTENT_TYPE, "application/json; charset=utf-8")],
+            plain.to_string(),
+        )
+            .into_response(),
+        Ok(None) => (
+            StatusCode::NOT_FOUND,
+            [(CONTENT_TYPE, "application/json; charset=utf-8")],
+            serde_json::json!({ "code": "TestControl.NoTournament" }).to_string(),
+        )
+            .into_response(),
+        Err(failure) => Failed(failure).into_response(),
+    }
+}
+
 async fn whether_sessions_hold(accounts: Arc<dyn AccountsToControl>, request: Request) -> Response {
     let cookie = asked_in(&request, "cookie");
     match accounts.sessions_hold(&cookie).await {
