@@ -91,6 +91,7 @@ use croquetscores_application::operations::tournaments::archive_tournament::Arch
 use croquetscores_application::operations::tournaments::create_tournament::CreateTournament;
 use croquetscores_application::operations::tournaments::delete_manager_note::DeleteManagerNote;
 use croquetscores_application::operations::tournaments::edit_manager_note::EditManagerNote;
+use croquetscores_application::operations::tournaments::restore_competition::RestoreCompetition;
 use croquetscores_application::operations::tournaments::restore_tournament::RestoreTournament;
 use croquetscores_application::operations::tournaments::start_commentary::StartCommentary;
 use croquetscores_application::operations::tournaments::test_operations::TestRequest;
@@ -1769,9 +1770,10 @@ async fn delete_a_comment(
 
 // What a tournament holds, made and changed by the routes beneath: archiving the tournament; its
 // players, blocks, Swisses, knockouts, tests and managers' notes, and editing and deleting a note;
-// archiving a player or a competition; the players entered in a block; and its games, each sent as
-// the account `"manager"` names, as the site's own dialogs send them, and stamped at the moment
-// `"at"` names, as a tournament is made (`stamped`), since which note is the newest is read.
+// archiving a player, archiving and restoring a competition; the players entered in a block; and
+// its games, each sent as the account `"manager"` names, as the site's own dialogs send them, and
+// stamped at the moment `"at"` names, as a tournament is made (`stamped`), since which note is the
+// newest is read.
 fn tournament_contents(
     mediator: &Arc<Mediator>,
     accounts: &Arc<dyn AccountsToControl>,
@@ -1786,7 +1788,15 @@ fn tournament_contents(
     let (noted, note_edited, note_deleted) = (with(), with(), with());
     let (retired, player_retired, tested) = (with(), with(), with());
     let (swiss, knockout, restore) = (with(), with(), with());
+    let restored = with();
     Router::new()
+        .route(
+            &format!("{PREFIX}/tournaments/competitions/restore"),
+            post(move |request: Request| {
+                let (mediator, accounts, clock) = restored.clone();
+                restore_a_competition(mediator, accounts, clock, request)
+            }),
+        )
         .route(
             &format!("{PREFIX}/tournaments/archive"),
             post(move |request: Request| {
@@ -2245,6 +2255,37 @@ async fn archive_a_competition(
             .await
     };
     match archived.await {
+        Ok(()) => StatusCode::OK.into_response(),
+        Err(failure) => not_carried_out(failure),
+    }
+}
+
+// A competition restored, as its manager restores it: the competition `{"competition": "…"}`
+// names, of the tournament `{"tournament": "…"}` names, by the account `"manager"` names.
+// Answered with nothing, as the TypeScript control answers it.
+async fn restore_a_competition(
+    mediator: Arc<Mediator>,
+    accounts: Arc<dyn AccountsToControl>,
+    clock: Clock,
+    request: Request,
+) -> Response {
+    let said = body_of(request).await.unwrap_or(Value::Null);
+    let restored = async {
+        let manager = manager_named(accounts.as_ref(), &said).await?;
+        let (tournament, competition) = (
+            needed(&said, "tournament", "A tournament")?,
+            needed(&said, "competition", "A competition")?,
+        );
+        mediator
+            .send(RestoreCompetition::new(
+                manager,
+                tournament,
+                competition,
+                stamped(&said, &clock)?,
+            ))
+            .await
+    };
+    match restored.await {
         Ok(()) => StatusCode::OK.into_response(),
         Err(failure) => not_carried_out(failure),
     }

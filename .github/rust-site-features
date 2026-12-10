@@ -78,10 +78,12 @@ specs/web/api/v1/formats/formats.feature
 specs/web/public/home/home.feature
 specs/web/api/site/tournament-teams/tournamentTeams.feature
 specs/web/public/tournaments-in-days/tournamentsInDays.feature
+specs/web/public/search/search.feature
 specs/web/api/site/competitions/competitions.feature
 specs/web/api/v1/tournaments/tournaments.feature
 specs/web/api/v1/tournament/tournament.feature
 specs/web/api/v1/archived/archived.feature
+specs/web/api/v1/changed-year/changedYear.feature
 specs/web/api/site/competition-players/competitionPlayers.feature
 specs/web/api/v1/competition-player-actions/competitionPlayerActions.feature
 specs/web/api/v1/competition-game-actions/competitionGameActions.feature
