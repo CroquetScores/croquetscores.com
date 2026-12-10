@@ -106,6 +106,7 @@ specs/web/api/v1/competition-players/competitionPlayers.feature
 specs/web/api/v1/competition-player-actions/competitionPlayerActions.feature
 specs/web/api/v1/competition-games/competitionGames.feature
 specs/web/api/v1/manager-notes/managerNotes.feature
+specs/web/api/v1/create-tournament/createTournament.feature
 specs/web/api/v1/competition-game-actions/competitionGameActions.feature
 specs/web/api/site/manager-notes/managerNotes.feature
 specs/web/api/site/administrator/administrator.feature
@@ -128,3 +129,5 @@ specs/web/public/swiss/swiss.feature
 specs/web/public/knockout/knockout.feature
 specs/web/public/knockout-summary/knockoutSummary.feature
 specs/web/public/test/test.feature
+specs/web/public/group/group.feature
+specs/web/public/team-summary/teamSummary.feature

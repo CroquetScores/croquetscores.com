@@ -206,9 +206,8 @@ async fn main() -> ExitCode {
     .and_then(|()| {
         give_the_control_accounts(&mut application, Arc::clone(&writer), Arc::clone(&sender))
     })
-    .and_then(|()| {
-        give_the_control_tournaments(&mut application, Arc::clone(&writer), Arc::clone(&sender))
-    }) {
+    .and_then(|()| give_the_control_tournaments(&mut application))
+    {
         eprintln!("The site could not be put together: {refused}");
         return ExitCode::FAILURE;
     }
