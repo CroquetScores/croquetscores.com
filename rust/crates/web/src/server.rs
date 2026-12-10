@@ -230,6 +230,7 @@ use croquetscores_application::operations::tournaments::create_tournament::{
     CreateTournamentHandler, CreateTournamentValidator,
 };
 use croquetscores_application::operations::tournaments::delete_manager_note::DeleteManagerNoteHandler;
+use croquetscores_application::operations::tournaments::delete_tournament::DeleteTournamentHandler;
 use croquetscores_application::operations::tournaments::edit_manager_note::{
     EditManagerNoteHandler, EditManagerNoteValidator,
 };
@@ -250,6 +251,7 @@ use croquetscores_application::operations::tournaments::players_of_team::Players
 use croquetscores_application::operations::tournaments::players_of_tournament::PlayersOfTournamentHandler;
 use croquetscores_application::operations::tournaments::recent_results::RecentResultsHandler;
 use croquetscores_application::operations::tournaments::remove_manager::RemoveManagerHandler;
+use croquetscores_application::operations::tournaments::remove_notable_status::RemoveNotableStatusHandler;
 use croquetscores_application::operations::tournaments::remove_scorer::RemoveScorerHandler;
 use croquetscores_application::operations::tournaments::restore_competition::RestoreCompetitionHandler;
 use croquetscores_application::operations::tournaments::restore_player::RestorePlayerHandler;
@@ -1685,12 +1687,15 @@ fn world_ranking_countries_kept() -> Result<FileWorldRankingCountries, Refused> 
 /// read model of addresses (tournamentAtAddress.feature). An update moves a tournament to the first
 /// address nobody has had when it changes its year or its sport, and tells the administrator of
 /// one that has become notable, in the email queue, which seals with the accounts' keys and would
-/// write with `writer` and send with `sender`, as for the accounts. On every site, since the
-/// routes are on every site; the test control of a site given a token sends the update too.
+/// write with `writer` and send with `sender`, as for the accounts. An administrator's judgements
+/// of a tournament are given here too, since they change it and email its managers through the same
+/// queue: its notable status removed, and a test tournament deleted (administratorActions.feature).
+/// On every site, since the routes are on every site; the test control of a site given a token
+/// sends the update too.
 ///
 /// # Errors
 ///
-/// When any of the six operations already has a handler, or the update a validator, or the
+/// When any of the eight operations already has a handler, or the update a validator, or the
 /// mediator has been shared and takes no more.
 pub fn give_the_admin_its_tournaments(
     application: &mut Application,
@@ -1715,7 +1720,7 @@ pub fn give_the_admin_its_tournaments(
             tournaments: Arc::clone(&tournaments),
             accounts: Arc::clone(&accounts),
             addresses: Arc::clone(&addresses) as _,
-            queue,
+            queue: Arc::clone(&queue) as _,
             administrator_email_address: application.config.administrator_email_address.clone(),
         }))?;
     application
@@ -1753,6 +1758,21 @@ pub fn give_the_admin_its_tournaments(
                 Arc::clone(&tournaments),
                 competitions,
             )),
+        ))?;
+    application
+        .mediator
+        .handle_command(RemoveNotableStatusHandler::new(
+            Arc::clone(&tournaments),
+            Arc::clone(&accounts),
+            Arc::clone(&addresses) as _,
+            Arc::clone(&queue) as _,
+        ))?;
+    application
+        .mediator
+        .handle_command(DeleteTournamentHandler::new(
+            Arc::clone(&tournaments),
+            Arc::clone(&accounts),
+            queue,
         ))?;
     application
         .mediator
