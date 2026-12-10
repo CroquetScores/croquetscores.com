@@ -90,3 +90,4 @@ specs/web/api/v1/competition-game-actions/competitionGameActions.feature
 specs/web/api/site/manager-notes/managerNotes.feature
 specs/web/api/site/administrator/administrator.feature
 specs/web/common/maintenance/maintenance.feature
+specs/web/api/site/administrator-actions/administratorActions.feature
