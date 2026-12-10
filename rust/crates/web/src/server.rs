@@ -1175,11 +1175,11 @@ pub fn give_the_control_accounts(
 /// ([`give_the_admin_its_tournaments`]), as editing and deleting a note are
 /// ([`give_the_admin_its_notes`]), and adding a player, a team, a team's player and a test,
 /// archiving a team and a player, entering a player in a competition and withdrawing one, and
-/// adding, correcting, archiving and withdrawing a game are the API's ([`give_the_api_its_operations`]). A tournament is created at the first
-/// address nobody has had, as the read model of addresses says, and the administrator is told of
-/// one that is notable or looks like a test, in the email queue, which seals with the accounts'
-/// keys and would write with `writer` and send with `sender`, as for the accounts
-/// ([`give_the_control_accounts`]). A commentary is started under a title none of the tournament's
+/// adding, correcting, archiving and withdrawing a game are the API's
+/// ([`give_the_api_its_operations`]). A tournament is created at the first address nobody has had,
+/// as the read model of addresses says, and the administrator is told of one that is notable or
+/// looks like a test, in the email queue, which seals with the accounts' keys and would write with
+/// `writer` and send with `sender`, as for the accounts ([`give_the_control_accounts`]). A commentary is started under a title none of the tournament's
 /// others has, as the read model of commentaries says. The control sends those as the site's own
 /// pages and dialogs send them, as the account a scenario names, which it finds by what it was
 /// given to find accounts with, so it has the routes for them only where it was given that too.
