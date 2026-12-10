@@ -2,6 +2,8 @@
 //! public site shows it, which is its `uri`, as `hrefs.ts` says them for the TypeScript site. Held
 //! here so that a list and the thing it lists say the same of it.
 
+use croquetscores_application::world_ranking_lists::WorldRankingSport;
+
 /// Where the public site shows a thing, as the path a link to it is made from: the address the
 /// application keeps, which has no slash before it, with one.
 #[must_use]
@@ -45,4 +47,14 @@ pub fn games_href(tournament: &str, competition: &str) -> String {
 #[must_use]
 pub fn standings_href(tournament: &str, competition: &str) -> String {
     format!("{}/standings", competition_href(tournament, competition))
+}
+
+/// Where the API tells of the games of the world ranking player of `sport` with the id `player`.
+#[must_use]
+pub fn world_ranking_player_games_href(sport: WorldRankingSport, player: &str) -> String {
+    format!(
+        "/api/v1/{}/world-ranking-players/{}/games",
+        sport.code(),
+        bare(player)
+    )
 }
