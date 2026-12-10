@@ -1166,14 +1166,14 @@ pub fn give_the_control_accounts(
 /// and games, their commentaries and comments, their teams and their teams' players, and their
 /// managers' notes, with, as `server.ts` puts their operations together: creating, archiving and
 /// restoring a tournament, adding a block, a Swiss and a knockout to one, archiving and restoring a
-/// competition, entering a player in a competition, adding a game to it, starting a commentary,
-/// adding, editing and deleting a comment, and adding a note, registered with the application's
-/// mediator over its event store, with their validators.
+/// competition, adding a game to one, starting a commentary, adding, editing and deleting a
+/// comment, and adding a note, registered with the application's mediator over its event store,
+/// with their validators.
 /// Updating a tournament, which the control sends too, is the admin's, on every site
 /// ([`give_the_admin_its_tournaments`]), as editing and deleting a note are
 /// ([`give_the_admin_its_notes`]), and adding a player, a team, a team's player and a test,
-/// archiving a team and a player, withdrawing a competition's player, and archiving and withdrawing
-/// a game are the API's ([`give_the_api_its_operations`]). A tournament is created at the first
+/// archiving a team and a player, entering a player in a competition and withdrawing one, and
+/// archiving and withdrawing a game are the API's ([`give_the_api_its_operations`]). A tournament is created at the first
 /// address nobody has had, as the read model of addresses says, and the administrator is told of
 /// one that is notable or looks like a test, in the email queue, which seals with the accounts'
 /// keys and would write with `writer` and send with `sender`, as for the accounts
@@ -1186,7 +1186,7 @@ pub fn give_the_control_accounts(
 ///
 /// # Errors
 ///
-/// When any of the fifteen commands already has a handler, or any of the nine with a validator
+/// When any of the fourteen commands already has a handler, or any of the nine with a validator
 /// already has one, or the mediator has been shared and takes no more.
 pub fn give_the_control_tournaments(
     application: &mut Application,
@@ -1227,8 +1227,8 @@ pub fn give_the_control_tournaments(
     application
         .validation
         .register_command(CreateTournamentValidator)?;
-    // No validator for archiving or restoring a tournament, archiving a competition, or entering a
-    // player, since the commands have none: what each carries is read where it is handled.
+    // No validator for archiving or restoring a tournament or archiving a competition, since the
+    // commands have none: what each carries is read where it is handled.
     application
         .mediator
         .handle_command(ArchiveTournamentHandler::new(
@@ -1261,13 +1261,6 @@ pub fn give_the_control_tournaments(
         .validation
         .register_command(AddKnockoutValidator)?;
     let competitions = competitions_of(&application.event_store);
-    application
-        .mediator
-        .handle_command(EnterPlayerHandler::new(
-            Arc::clone(&tournaments),
-            Arc::clone(&accounts),
-            Arc::clone(&competitions),
-        ))?;
     application.mediator.handle_command(AddGameHandler::new(
         Arc::clone(&tournaments),
         Arc::clone(&accounts),
@@ -2130,15 +2123,23 @@ fn give_the_api_its_games(application: &mut Application) -> Result<(), Refused> 
         ))
 }
 
-// The players of a tournament's competitions, moved, withdrawn, taken back and removed through
-// `/api/v1`, over the tournaments, the accounts and the competitions of the event store. They are
-// listed by the admin's routes ([`give_the_admin_its_competitions`]). Withdrawing one is here and
-// not with the control, which withdraws a player through it, since every site answers the route
-// that sends it.
+// The players of a tournament's competitions, entered, moved, withdrawn, taken back and removed
+// through `/api/v1`, over the tournaments, the accounts and the competitions of the event store.
+// They are listed by the admin's routes ([`give_the_admin_its_competitions`]). Entering and
+// withdrawing one are here and not with the control, which enters and withdraws a player through
+// them, since every site answers the routes that send them. Entering one has no validator, since
+// what it carries is read where it is handled.
 fn give_the_api_its_entrants(application: &mut Application) -> Result<(), Refused> {
     let tournaments = tournaments_of(&application.event_store);
     let accounts = accounts_of(&application.event_store);
     let competitions = competitions_of(&application.event_store);
+    application
+        .mediator
+        .handle_command(EnterPlayerHandler::new(
+            Arc::clone(&tournaments),
+            Arc::clone(&accounts),
+            Arc::clone(&competitions),
+        ))?;
     application
         .mediator
         .handle_command(MoveCompetitionPlayerHandler::new(
