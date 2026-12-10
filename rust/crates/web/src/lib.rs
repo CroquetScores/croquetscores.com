@@ -61,3 +61,4 @@ pub mod trusted_proxy;
 pub mod visited_tournaments;
 pub mod web_app_manifest;
 pub mod whats_new;
+pub mod xlsx;
