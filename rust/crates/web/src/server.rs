@@ -236,6 +236,7 @@ use croquetscores_application::operations::tournaments::edit_manager_note::{
     EditManagerNoteHandler, EditManagerNoteValidator,
 };
 use croquetscores_application::operations::tournaments::events_of_tournament::EventsOfTournamentHandler;
+use croquetscores_application::operations::tournaments::games_for_apps::GamesForAppsHandler;
 use croquetscores_application::operations::tournaments::games_of_tournament::GamesOfTournamentHandler;
 use croquetscores_application::operations::tournaments::manager_note_to_edit::ManagerNoteToEditHandler;
 use croquetscores_application::operations::tournaments::manager_notes_of_tournament::ManagerNotesOfTournamentHandler;
@@ -1955,8 +1956,10 @@ pub fn give_the_help_its_search(application: &mut Application) -> Result<(), Ref
 // What `/api/v1` reads for apps beside the year's tournaments, registered apart from what it changes
 // and called first by `give_the_api_its_operations`: what a key may do in a tournament, over the
 // keys that work and the part each account has in each tournament; a tournament and a competition
-// of one, over the read model of what is in each; the tournaments archived, over the read model of those; and the
-// tournaments that changed year, over the read model of the years each has been in.
+// of one, over the read model of what is in each; a competition's games, over that read model,
+// those of the tournaments' pages, which say who played, and of the competitions' games; the
+// tournaments archived, over the read model of those; and the tournaments that changed year, over
+// the read model of the years each has been in.
 fn give_the_api_its_reads(application: &mut Application) -> Result<(), Refused> {
     application
         .mediator
@@ -1976,7 +1979,17 @@ fn give_the_api_its_reads(application: &mut Application) -> Result<(), Refused> 
         .handle_query(TournamentForAppsHandler::new(Arc::clone(&contents)))?;
     application
         .mediator
-        .handle_query(CompetitionOfTournamentForAppsHandler::new(contents))?;
+        .handle_query(CompetitionOfTournamentForAppsHandler::new(Arc::clone(
+            &contents,
+        )))?;
+    let pages = Arc::new(TournamentPagesKept::new(Arc::clone(
+        &application.unit_of_work,
+    )));
+    application.mediator.handle_query(GamesForAppsHandler::new(
+        contents,
+        pages,
+        Arc::new(CompetitionGames::new(Arc::clone(&application.unit_of_work))),
+    ))?;
     application
         .mediator
         .handle_query(WhatAKeyMayDoInTournamentHandler::new(
