@@ -123,3 +123,4 @@ specs/web/public/knockout-summary/knockoutSummary.feature
 specs/web/public/test/test.feature
 specs/web/public/group/group.feature
 specs/web/public/team-summary/teamSummary.feature
+specs/web/public/competition-print/competitionPrint.feature
