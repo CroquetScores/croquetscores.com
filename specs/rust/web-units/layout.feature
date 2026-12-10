@@ -626,6 +626,47 @@ Feature: The shape of every page the public side serves
       When the page is drawn
       Then the subject of the link "Fehler melden" is "Croquet Scores 1234 Bug"
 
+  Rule: The administrator's name in the copyright writes to them
+
+    For a reader with a question that is not a bug. The subject, the site's
+    name and the word Enquiry, is the administrator's to read, and so not in
+    the reader's language.
+
+    Scenario: The name in the copyright writes to the administrator
+      Given a page titled "Players"
+      And the administrator's email address is "admin@example.com"
+      When the page is drawn
+      Then the name "Tim Murphy" in the copyright writes to "admin@example.com"
+
+    Scenario: The email's subject is an enquiry about the site
+      Given a page titled "Players"
+      When the page is drawn
+      Then the name "Tim Murphy" in the copyright has the subject "Croquet Scores Enquiry"
+
+    Scenario: The enquiry names the site as it is called
+      Given a page titled "Players"
+      And the site is called "Gateball Scores"
+      When the page is drawn
+      Then the name "Tim Murphy" in the copyright has the subject "Gateball Scores Enquiry"
+
+    Scenario: The enquiry's subject is the same in every language
+      Given a page titled "Spieler"
+      And the page is in German
+      When the page is drawn
+      Then the name "Tim Murphy" in the copyright has the subject "Croquet Scores Enquiry"
+
+    # The name alone does not say that following it opens an email.
+    Scenario: The name says that it writes an email
+      Given a page titled "Players"
+      When the page is drawn
+      Then the name "Tim Murphy" in the copyright is announced as "Send an email to Tim Murphy"
+
+    Scenario: What the name says it does is in the reader's language
+      Given a page titled "Spieler"
+      And the page is in German
+      When the page is drawn
+      Then the name "Tim Murphy" in the copyright is announced as "E-Mail an Tim Murphy senden"
+
   Rule: The footer offers to install the site, except on a try website
 
     # Hidden until the browser says it can install the site, so that it is
@@ -727,3 +768,9 @@ Feature: The shape of every page the public side serves
       Given a page titled "Admin"
       When the footer is drawn alone
       Then the footer offers "Privacy" leading to "/privacy"
+
+    Scenario: A footer drawn alone writes to the administrator from the name in the copyright
+      Given a page titled "Admin"
+      And the administrator's email address is "admin@example.com"
+      When the footer is drawn alone
+      Then the name "Tim Murphy" in the copyright writes to "admin@example.com"

@@ -7,6 +7,13 @@ import { strict as assert } from "node:assert";
 import type { WebWorld } from "./world.js";
 import { closes, opens } from "./languages.js";
 
+// A phrase still holding a place for something is a stray too, though it is
+// marked at both ends like any other: what a reader sees is {siteName}, which
+// is nobody's language, and the marks would otherwise say it came from a
+// catalogue and leave it at that.
+/** Whether `text` still holds a place for something, as {owner}. */
+export const leftToFill = (text: string): boolean => /\{[A-Za-z]+\}/.test(text);
+
 /** Whether `text` is marked at both ends, as a phrase from a catalogue is. */
 export const isMarked = (text: string): boolean =>
   text.startsWith(opens) && text.endsWith(closes);
@@ -61,12 +68,7 @@ export const unmarkedWithin = async (
   );
   assert.ok(found.length > 0, `There are no words in ${selector}.`);
 
-  // A phrase still holding a place for something is a stray too, though it is
-  // marked at both ends like any other: what a reader sees is {siteName}, which
-  // is nobody's language, and the marks would otherwise say it came from a
-  // catalogue and leave it at that.
-  const leftToFill = /\{[A-Za-z]+\}/;
-  return found.filter((text) => leftToFill.test(text) || !isMarked(text));
+  return found.filter((text) => leftToFill(text) || !isMarked(text));
 };
 
 // What a reader who cannot see something hears it announced as, which is an

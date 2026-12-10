@@ -32,6 +32,7 @@ export const czech: Language = {
     "footer.plea":
       "Líbí se vám {siteName}? Přispějte prosím a pomozte nám s dalším vývojem.",
     "footer.copyright": "© Copyright {years}, {owner}",
+    "footer.writeToOwner": "Napsat e-mail: {owner}",
     "footer.privacy": "Soukromí",
     "footer.termsOfUse": "Podmínky použití",
     "footer.reportBug": "Nahlásit chybu",

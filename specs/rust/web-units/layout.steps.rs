@@ -1140,6 +1140,39 @@ fn the_subject_of_the_link_is(page: &mut Page, words: String, subject: String) {
     assert_eq!(subjects, vec![subject]);
 }
 
+// The name in the copyright line, as the address it writes to, found by the name it shows.
+fn name_writes_to(page: &Page, name: &str) -> Url {
+    let drawn = page.drawn();
+    let link = saying(&drawn, &format!("{FOOTER} .copyright a"), name);
+    let address = attribute(link, "href").expect("A link leads somewhere.");
+    Url::parse(address).expect("The link's address is one.")
+}
+
+#[then(expr = "the name {string} in the copyright writes to {string}")]
+fn the_name_in_the_copyright_writes_to(page: &mut Page, name: String, address: String) {
+    let written = name_writes_to(page, &name);
+    assert_eq!(written.scheme(), "mailto");
+    assert_eq!(written.path(), address);
+}
+
+#[then(expr = "the name {string} in the copyright has the subject {string}")]
+fn the_name_in_the_copyright_has_the_subject(page: &mut Page, name: String, subject: String) {
+    let written = name_writes_to(page, &name);
+    let subjects: Vec<String> = written
+        .query_pairs()
+        .filter(|(name, _)| name == "subject")
+        .map(|(_, value)| value.into_owned())
+        .collect();
+    assert_eq!(subjects, vec![subject]);
+}
+
+#[then(expr = "the name {string} in the copyright is announced as {string}")]
+fn the_name_in_the_copyright_is_announced_as(page: &mut Page, name: String, announced: String) {
+    let drawn = page.drawn();
+    let link = saying(&drawn, &format!("{FOOTER} .copyright a"), &name);
+    assert_eq!(attribute(link, "aria-label"), Some(announced.as_str()));
+}
+
 const THEMES: &str = "footer.site-footer form.theme button";
 
 #[then(expr = "the footer offers the theme {string}")]

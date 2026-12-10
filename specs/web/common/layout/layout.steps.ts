@@ -342,6 +342,49 @@ Then(
   },
 );
 
+// The administrator's name in the footer's copyright line --------------------
+
+// The name as an address, a mailto: as the bug report's is, found by the name
+// it shows.
+const nameAddress = async (world: WebWorld, name: string): Promise<URL> => {
+  const link = world.browserPage
+    .locator("footer.site-footer .copyright a")
+    .filter({ hasText: name });
+  assert.equal(await link.count(), 1, `The copyright does not link ${name}.`);
+  const href = await link.getAttribute("href");
+  assert.ok(href !== null, "The link has no address.");
+  return new URL(href);
+};
+
+Then(
+  "the name {string} in the copyright writes to {string}",
+  async function (this: WebWorld, name: string, emailAddress: string) {
+    const address = await nameAddress(this, name);
+    assert.equal(address.protocol, "mailto:");
+    assert.equal(decodeURIComponent(address.pathname), emailAddress);
+  },
+);
+
+Then(
+  "the name {string} in the copyright has the subject {string}",
+  async function (this: WebWorld, name: string, subject: string) {
+    assert.equal(
+      (await nameAddress(this, name)).searchParams.get("subject"),
+      subject,
+    );
+  },
+);
+
+Then(
+  "the name {string} in the copyright is announced as {string}",
+  async function (this: WebWorld, name: string, announced: string) {
+    const link = this.browserPage
+      .locator("footer.site-footer .copyright a")
+      .filter({ hasText: name });
+    assert.equal(await link.getAttribute("aria-label"), announced);
+  },
+);
+
 // Where the footer's links are ---------------------------------------------------
 
 const footerLinks = (world: WebWorld): Locator =>

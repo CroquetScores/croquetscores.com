@@ -36,6 +36,7 @@ const WRITTEN: &[(&str, &str)] = &[
     ("footer.donate", "Spenden"),
     ("footer.plea", "Gefällt Ihnen {siteName}? Bitte spenden Sie, um die Weiterentwicklung zu unterstützen."),
     ("footer.copyright", "© Copyright {years}, {owner}"),
+    ("footer.writeToOwner", "E-Mail an {owner} senden"),
     ("footer.privacy", "Datenschutz"),
     ("footer.termsOfUse", "Nutzungsbedingungen"),
     ("footer.reportBug", "Fehler melden"),

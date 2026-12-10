@@ -27,6 +27,7 @@ export const welsh: Language = {
     "footer.plea":
       "Ydych chi'n mwynhau {siteName}? Rhowch rodd i helpu i'w ddatblygu ymhellach.",
     "footer.copyright": "© Hawlfraint {years}, {owner}",
+    "footer.writeToOwner": "Anfon e-bost at {owner}",
     "footer.privacy": "Preifatrwydd",
     "footer.termsOfUse": "Telerau defnyddio",
     "footer.reportBug": "Adrodd am nam",

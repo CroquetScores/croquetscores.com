@@ -697,6 +697,46 @@ fn bug_report(footer: &SiteFooter<'_>) -> String {
     )
 }
 
+// A new email to the administrator from a reader with a question, headed with which site it is
+// about. The subject is the administrator's to read, as a bug report's is, and so not in the
+// reader's language.
+fn enquiry(footer: &SiteFooter<'_>) -> String {
+    format!(
+        "mailto:{}?subject={}",
+        footer.administrator_email_address,
+        encoded_component(&format!("{} Enquiry", footer.site_name))
+    )
+}
+
+// Where the owner's name goes in the copyright line, as said in the reader's language, before the
+// name is made a link: a mark no phrase holds and escaping leaves as it is, so that the link is
+// put in after the words around it are escaped, and is not escaped itself.
+const OWNER_MARK: &str = "\0owner\0";
+
+// The copyright line, with its owner, who administers the site, a link that writes to them. The
+// link is named by what it does as well as by whom, since the name alone does not say that it
+// opens an email, and the name is in the words it is named by, so that a reader who says what they
+// see can follow it. Every mark is replaced, should a language name the owner twice, so that none
+// is left in the page.
+fn copyright(footer: &SiteFooter<'_>) -> String {
+    let write_to = escape(&footer.speaking.say(
+        "footer.writeToOwner",
+        &HashMap::from([("owner", COPYRIGHT_OWNER)]),
+    ));
+    let said = footer.speaking.say(
+        "footer.copyright",
+        &HashMap::from([("years", COPYRIGHT_YEARS), ("owner", OWNER_MARK)]),
+    );
+    escape(&said).replace(
+        OWNER_MARK,
+        &format!(
+            r#"<a href="{}" aria-label="{write_to}" title="{write_to}">{}</a>"#,
+            escape(&enquiry(footer)),
+            escape(COPYRIGHT_OWNER)
+        ),
+    )
+}
+
 /// The footer. The admin's page draws it too, for the reason it draws the header.
 #[must_use]
 pub fn site_footer(footer: &SiteFooter<'_>) -> String {
@@ -704,10 +744,6 @@ pub fn site_footer(footer: &SiteFooter<'_>) -> String {
     let plea = speaking.say(
         "footer.plea",
         &HashMap::from([("siteName", footer.site_name)]),
-    );
-    let copyright = speaking.say(
-        "footer.copyright",
-        &HashMap::from([("years", COPYRIGHT_YEARS), ("owner", COPYRIGHT_OWNER)]),
     );
     // The TypeScript site's footer says the number alone, so while both are run, this says which
     // of the two drew the page.
@@ -753,7 +789,7 @@ pub fn site_footer(footer: &SiteFooter<'_>) -> String {
     </footer>"#,
         said(speaking, "footer.donate"),
         escape(&plea),
-        escape(&copyright),
+        copyright(footer),
         said(speaking, "footer.privacy"),
         said(speaking, "footer.termsOfUse"),
         escape(&bug_report(footer)),
