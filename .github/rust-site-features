@@ -105,3 +105,6 @@ specs/web/api/site/manager-notes/managerNotes.feature
 specs/web/api/site/administrator/administrator.feature
 specs/web/common/maintenance/maintenance.feature
 specs/web/api/site/administrator-actions/administratorActions.feature
+specs/web/public/order-of-play/orderOfPlay.feature
+specs/web/public/block/block.feature
+specs/web/public/swiss/swiss.feature
