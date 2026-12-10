@@ -27,7 +27,8 @@
 //! server's log, tell the API it may not read the events, which is the control of the event store's
 //! to do (test_control_event_store.rs), laid beneath this one with it, take down the services the
 //! site would otherwise ask, and bring them back, and be told how reCAPTCHA judges and asked what it
-//! was asked to judge (test_control_reader_check.rs), turn database access off and on, and say
+//! was asked to judge (test_control_reader_check.rs), say which countries the world rankings'
+//! lists name (test_control_world_ranking_countries.rs), turn database access off and on, and say
 //! which it is, and make a tournament for an account, on a website or another, change it, archive
 //! it and restore it, add players and blocks to it, enter a player in a block, add a game to that
 //! and archive one, make somebody a manager or a scorer of it, add a team to it, change that and
@@ -119,6 +120,7 @@ use crate::test_control_event_store::{
     ReadsRefusable, mark_requests_to_the_api, register_test_control_event_store,
 };
 use crate::test_control_reader_check::{self, StandInReaderCheck};
+use crate::test_control_world_ranking_countries::{self, ListedCountries};
 
 /// The header a call to the test control carries its token in.
 pub const TEST_CONTROL_HEADER: &str = "x-test-control";
@@ -257,6 +259,9 @@ pub struct TestControl {
     // What the site judges readers and asks about passwords with in place of reCAPTCHA and Have I
     // Been Pwned, where it has been given it (server.rs).
     stand_in: Option<Arc<StandInReaderCheck>>,
+    // The countries the world rankings' lists are said to name, where the site has been given them
+    // (server.rs).
+    listed_countries: Option<Arc<ListedCountries>>,
     // Whether the mediator has been given what makes tournaments, their commentaries and their
     // comments (server.rs).
     tournaments: bool,
@@ -284,6 +289,7 @@ impl TestControl {
             reads: None,
             database_access: None,
             stand_in: None,
+            listed_countries: None,
             tournaments: false,
         }
     }
@@ -312,6 +318,13 @@ impl TestControl {
     /// forgets what it kept (test_control_reader_check.rs).
     pub fn stand_in_for_services_with(&mut self, stand_in: Arc<StandInReaderCheck>) {
         self.stand_in = Some(stand_in);
+    }
+
+    /// The control, able from now on to say which countries the world rankings' lists name, by
+    /// `listed`, which the site asks in place of the lists themselves, and to say they name none
+    /// again when the site forgets what it kept (test_control_world_ranking_countries.rs).
+    pub fn list_countries_with(&mut self, listed: Arc<ListedCountries>) {
+        self.listed_countries = Some(listed);
     }
 
     /// The control, able from now on to tell the API it may not read the events, by `reads`, the
@@ -359,6 +372,7 @@ impl TestControl {
         let (pool, written, counted) = (self.pool.clone(), self.pool.clone(), self.pool.clone());
         let asked = self.pool.clone();
         let (reads, stand_in) = (self.reads.clone(), self.stand_in.clone());
+        let listed = self.listed_countries.clone();
         let routes = Router::new()
             .route(
                 &format!("{PREFIX}/clock"),
@@ -368,7 +382,15 @@ impl TestControl {
             )
             .route(
                 &format!("{PREFIX}/reset"),
-                post(move || forget(pool.clone(), reset.clone(), reads.clone(), stand_in.clone())),
+                post(move || {
+                    forget(
+                        pool.clone(),
+                        reset.clone(),
+                        reads.clone(),
+                        stand_in.clone(),
+                        listed.clone(),
+                    )
+                }),
             )
             .route(
                 &format!("{PREFIX}/signins/failed"),
@@ -686,6 +708,10 @@ impl TestControl {
         // Only where the site has been given the stand-in, for the same reason.
         let routes = match &self.stand_in {
             Some(stand_in) => routes.merge(test_control_reader_check::routes(stand_in)),
+            None => routes,
+        };
+        let routes = match &self.listed_countries {
+            Some(listed) => routes.merge(test_control_world_ranking_countries::routes(listed)),
             None => routes,
         };
         routes
@@ -3199,9 +3225,10 @@ async fn emails_queued(accounts: Arc<dyn AccountsToControl>, request: Request) -
 }
 
 // Forgets what the site kept, then puts the clock back, the stand-in for the services back as it
-// was made, and lets the API read the events again, in that order, as the TypeScript site does: a
-// scenario begins by having the site forget what the last one left, the time it set, the services
-// it took down and what it refused included. What else the TypeScript site puts back with them
+// was made, the world rankings' lists back to naming no country, and lets the API read the events
+// again, in that order, as the TypeScript site does: a scenario begins by having the site forget
+// what the last one left, the time it set, the services it took down, the countries it listed and
+// what it refused included. What else the TypeScript site puts back with them
 // (its `onReset`) is what other parts of its control can change, which come to this one with the
 // rules that say them.
 async fn forget(
@@ -3209,6 +3236,7 @@ async fn forget(
     clock: SettableClock,
     reads: Option<Arc<dyn ReadsRefusable>>,
     stand_in: Option<Arc<StandInReaderCheck>>,
+    listed: Option<Arc<ListedCountries>>,
 ) -> Response {
     if let Err(failure) = forget_everything(&pool).await {
         return Failed(failure).into_response();
@@ -3216,6 +3244,9 @@ async fn forget(
     clock.reset();
     if let Some(stand_in) = stand_in {
         stand_in.reset();
+    }
+    if let Some(listed) = listed {
+        listed.reset();
     }
     if let Some(reads) = reads {
         reads.refuse(false);
