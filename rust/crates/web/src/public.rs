@@ -25,9 +25,11 @@ use crate::site::{served_as_of, site_name_of, website_of};
 use crate::theme::theme_of;
 
 pub mod api_keys;
+pub mod block;
 pub mod change_email_address;
 pub mod change_name;
 pub mod change_password;
+pub mod competition_pages;
 pub mod confirm_email_address;
 pub mod forget_account;
 pub mod forgot_password;
@@ -96,6 +98,7 @@ pub fn register_public_pages(
     let router = tournament::register_tournament_page(router, Arc::clone(pages));
     let router = players::register_players_page(router, Arc::clone(pages));
     let router = player::register_player_page(router, Arc::clone(pages));
+    let router = competition_pages::register_competition_pages(router, Arc::clone(pages));
     let router = sign_in::register_sign_in_page(router, Arc::clone(pages));
     let router = forgot_password::register_forgot_password_page(router, Arc::clone(pages));
     let router = set_new_password::register_set_new_password_page(router, Arc::clone(pages));
