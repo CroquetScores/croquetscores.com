@@ -173,6 +173,45 @@ pub async fn asked_to_change_up_to<T: AboutATournament>(
     })
 }
 
+/// What a request to make something that is about no tournament yet has found before it sends its
+/// own command, as creating a tournament is.
+pub struct AskedToCreate {
+    /// Whose change it is, as the account's id is written.
+    pub writer: String,
+    /// The body, as the TypeScript site reads it; nothing where none was sent.
+    pub said: Value,
+    /// What the count says of the allowance, which every answer carries.
+    pub headers: HeaderMap,
+}
+
+/// A request to make something about no tournament, made ready to be sent, as
+/// [`asked_to_change`] makes one about a tournament ready: counted, its body read, then whose it
+/// is. A key made for one tournament may not make another (`writer_of`).
+///
+/// # Errors
+///
+/// As [`asked_to_change`].
+pub async fn asked_to_create(
+    mediator: &Mediator,
+    allowances: &Allowances,
+    request: Request,
+) -> Result<AskedToCreate, Response> {
+    let (mut parts, body) = request.into_parts();
+    let Counted { caller, headers } =
+        admitted(mediator, allowances, &mut parts, Asks::Change).await?;
+    let said = match said_in_up_to(&parts.headers, body, BODY_LIMIT).await {
+        Ok(said) => said,
+        Err(refused) => return Err(with_headers(refused.into_response(), &headers)),
+    };
+    let writer = writer_of(&caller, &parts.extensions, None)
+        .map_err(|refused| with_headers(refused, &headers))?;
+    Ok(AskedToCreate {
+        writer,
+        said,
+        headers,
+    })
+}
+
 /// The answer to a change: nothing to say where it was made, and kept by nobody; what the
 /// tournament refused is answered as the API answers any refusal.
 #[must_use]
