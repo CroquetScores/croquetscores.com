@@ -82,4 +82,6 @@ specs/web/public/search/search.feature
 specs/web/api/site/competitions/competitions.feature
 specs/web/api/v1/tournaments/tournaments.feature
 specs/web/api/v1/tournament/tournament.feature
+specs/web/api/v1/archived/archived.feature
 specs/web/api/site/competition-players/competitionPlayers.feature
+specs/web/api/v1/competition-player-actions/competitionPlayerActions.feature
