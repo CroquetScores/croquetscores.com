@@ -22,9 +22,9 @@
 //! What an app reads besides the tournaments: what its key may do in a tournament (permissions.rs),
 //! which countries there are and the regions of each (countries.rs), which sports the site offers
 //! (sports.rs), which formats a tournament may be played in (formats.rs), a tournament, its
-//! competitions, its players and its teams (tournament.rs), one of its competitions
-//! (competition.rs), which tournaments have been archived (archived.rs), and which tournaments
-//! have come into another year (changed_year.rs).
+//! competitions, its players and its teams (tournament.rs), one of its competitions and its games
+//! (competition.rs), which tournaments have been archived (archived.rs), and which tournaments have
+//! come into another year (changed_year.rs).
 
 pub mod actions;
 pub mod api_key;
@@ -105,6 +105,10 @@ pub fn register_api_v1(
         .route(
             &format!("{API_V1_PATH}/tournaments/{{id}}/competitions/{{competition}}"),
             counted_only_by(get(competition::competition)),
+        )
+        .route(
+            &format!("{API_V1_PATH}/tournaments/{{id}}/competitions/{{competition}}/games"),
+            counted_only_by(get(competition::games)),
         )
         .route(
             &format!("{API_V1_PATH}/tournaments/formats"),

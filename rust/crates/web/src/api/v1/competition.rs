@@ -4,8 +4,8 @@
 //! named by the part of their ids after their kind, and an answer says whether it has changed, by
 //! its mark or by its date.
 //!
-//! `competition.ts` answers a competition's games and its standings by the same steps
-//! ([`answering`]), and they come here as games.feature and standings.feature are converted.
+//! Its games (games.feature) are answered at `.../games` by the same steps ([`answering`]), as
+//! `competition.ts` answers them, and its standings come to them as standings.feature is converted.
 
 use std::sync::Arc;
 
@@ -18,13 +18,19 @@ use croquetscores_application::mediator::Mediator;
 use croquetscores_application::operations::tournaments::competition_of_tournament_for_apps::{
     CompetitionOfTournamentForApps, CompetitionToTell,
 };
+use croquetscores_application::operations::tournaments::games_for_apps::{
+    GameForApps, GamesForApps, GamesOfCompetition, GamesToTell,
+};
+use croquetscores_application::operations::tournaments::games_to_tell::{
+    SideOfGameToTell, WhoPlayed,
+};
 use croquetscores_application::operations::tournaments::tournament_contents::CompetitionHead;
 use croquetscores_application::query::Query;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::refused::Refused;
 
 use crate::api::v1::api_key::refuse_key;
-use crate::api::v1::conditional::{object, send_conditionally_by_date, text};
+use crate::api::v1::conditional::{marked, object, or_null, send_conditionally_by_date, text};
 use crate::api::v1::hrefs::{competition_href, games_href, standings_href, uri_of};
 use crate::api::v1::rate_limit::{Allowances, Asks, Counted};
 use crate::api::v1::{admitted, refusal, with_headers};
@@ -204,4 +210,91 @@ fn competition_said(read: &CompetitionToTell, named: &Named) -> (String, ReadOnl
         ));
     }
     (object(&fields), read.competition.changed_at)
+}
+
+/// The games of the competition the address names: every one of a block, a Swiss or a knockout in
+/// the order they were added, and a test's under the match each is in.
+pub async fn games(
+    State(mediator): State<Arc<Mediator>>,
+    Extension(allowances): Extension<Arc<Allowances>>,
+    ids: Result<Path<(String, String)>, PathRejection>,
+    request: Request,
+) -> Response {
+    answering(
+        &mediator,
+        &allowances,
+        ids,
+        request,
+        "GamesForApps",
+        |asking| GamesForApps {
+            website: asking.website,
+            tournament: asking.tournament,
+            competition: asking.competition,
+        },
+        games_said,
+    )
+    .await
+}
+
+// The games as the API says them: the competition first, then its games, or a test's matches, each
+// with a mark of itself.
+fn games_said(read: &GamesToTell, named: &Named) -> (String, ReadOnlyDate) {
+    let competition = object(&head_of(&read.competition, named));
+    let fields = match &read.games {
+        GamesOfCompetition::Games(games) => {
+            vec![
+                ("competition", competition),
+                ("games", list(games, game_of)),
+            ]
+        }
+        GamesOfCompetition::Matches(matches) => vec![
+            ("competition", competition),
+            (
+                "matches",
+                list(matches, |each| {
+                    marked(&[
+                        ("players", list(&each.players, player_of)),
+                        ("games", list(&each.games, game_of)),
+                    ])
+                }),
+            ),
+        ],
+    };
+    (object(&fields), read.competition.changed_at)
+}
+
+// Each of `items` as `each` writes it, as a JSON array.
+fn list<T>(items: &[T], each: impl Fn(&T) -> String) -> String {
+    let written: Vec<String> = items.iter().map(each).collect();
+    format!("[{}]", written.join(","))
+}
+
+// A game, in the TypeScript site's order, with a mark of itself.
+fn game_of(game: &GameForApps) -> String {
+    marked(&[
+        ("id", text(&game.id)),
+        ("winner", side_of(&game.winner)),
+        ("loser", side_of(&game.loser)),
+        ("drawn", game.drawn.to_string()),
+        ("withdrawn", game.withdrawn.to_string()),
+        ("round", or_null(game.round.map(|round| round.to_string()))),
+        ("changedAt", text(&game.changed_at.to_iso_string())),
+    ])
+}
+
+// One side of a game: the player, and their score as it was typed.
+fn side_of(side: &SideOfGameToTell) -> String {
+    object(&[
+        ("playerId", text(&side.player_id)),
+        ("name", text(&side.name)),
+        ("score", text(&side.score)),
+    ])
+}
+
+// One of the two players of a test's match.
+fn player_of(player: &WhoPlayed) -> String {
+    object(&[
+        ("playerId", text(&player.player_id)),
+        ("name", text(&player.name)),
+    ])
 }
