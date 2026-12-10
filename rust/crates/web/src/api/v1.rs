@@ -6,12 +6,13 @@
 //! Every request to it is counted against the caller's allowances, a minute's and then a day's
 //! (rate_limit.rs), an address there is nothing at included, so that asking for what is not there
 //! is no way round them. The first route is the list of a year's tournaments (tournaments.rs),
-//! which dayWithNoKey.feature asks with no key to see the day's allowance used up. A tournament's
-//! scorers and managers are made and taken off here too (tournament_people.rs), its players, its
-//! teams and their players added (tournament_players.rs, tournament_teams.rs), and moved, archived
-//! and restored (tournament_player_actions.rs, team_actions.rs, team_player_actions.rs), its tests
-//! added (tournament_tests.rs), its managers' notes added (manager_notes.rs), its competitions'
-//! players entered (competition_players.rs), and moved, withdrawn, taken back and removed
+//! which dayWithNoKey.feature asks with no key to see the day's allowance used up. A tournament is
+//! created at the same address (create_tournament.rs), and its scorers and managers are made and
+//! taken off here too (tournament_people.rs), its players, its teams and their players added
+//! (tournament_players.rs, tournament_teams.rs), and moved, archived and restored
+//! (tournament_player_actions.rs, team_actions.rs, team_player_actions.rs), its tests added
+//! (tournament_tests.rs), its managers' notes added (manager_notes.rs), its competitions' players
+//! entered (competition_players.rs), and moved, withdrawn, taken back and removed
 //! (competition_player_actions.rs), and their games added and corrected (competition_games.rs),
 //! and moved, archived, restored, withdrawn and taken back (competition_game_actions.rs), by
 //! whoever the request is for (writer.rs).
@@ -41,6 +42,7 @@ pub mod competition_player_actions;
 pub mod competition_players;
 pub mod conditional;
 pub mod countries;
+pub mod create_tournament;
 pub mod formats;
 pub mod hrefs;
 pub mod manager_notes;
@@ -93,7 +95,9 @@ pub fn register_api_v1(
     let api = Router::new()
         .route(
             &format!("{API_V1_PATH}/tournaments"),
-            counted_only_by(get(tournaments::tournaments)),
+            counted_only_by(
+                get(tournaments::tournaments).post(create_tournament::create_tournament),
+            ),
         )
         .route(
             &format!("{API_V1_PATH}/tournaments/{{id}}/permissions"),

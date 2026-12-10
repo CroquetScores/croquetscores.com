@@ -24,6 +24,7 @@ use croquetscores_application::operations::tournaments::add_player::PlayerReques
 use croquetscores_application::operations::tournaments::add_team::TeamRequest;
 use croquetscores_application::operations::tournaments::add_team_player::TeamPlayerRequest;
 use croquetscores_application::operations::tournaments::test_operations::TestRequest;
+use croquetscores_application::operations::tournaments::tournament_operations::TournamentRequest;
 use croquetscores_domain::events::Maybe;
 use croquetscores_domain::tournaments::tournament::CompetitionRulesSaid;
 use serde_json::{Map, Value};
@@ -364,5 +365,27 @@ pub fn test_from(body: &Value) -> TestRequest {
         best_of: number_of(body, "bestOf"),
         group: Some(text_of(body, "group")),
         rules: rules_of(body),
+    }
+}
+
+/// What a tournament is to be, as the forms that create one and change one send it: a region or a
+/// subtitle left empty is none, and a choice that is not a yes or a no is not said, as
+/// `tournamentFrom` reads it.
+#[must_use]
+pub fn tournament_from(body: &Value) -> TournamentRequest {
+    let unless_empty = |field: &str| Some(text_of(body, field)).filter(|text| !text.is_empty());
+    let yes_or_no = |field: &str| body.get(field).and_then(Value::as_bool);
+    TournamentRequest {
+        name: text_of(body, "name"),
+        starts: text_of(body, "starts"),
+        finishes: text_of(body, "finishes"),
+        format: text_of(body, "format"),
+        sport: text_of(body, "sport"),
+        country: text_of(body, "country"),
+        region: unless_empty("region"),
+        subtitle: unless_empty("subtitle"),
+        level_tests_drawn: yes_or_no("levelTestsDrawn"),
+        national: yes_or_no("national"),
+        international: yes_or_no("international"),
     }
 }

@@ -436,7 +436,7 @@ impl Built<SiteEvents> {
             Arc::clone(&sender),
         )
         .expect("The control could not be given accounts");
-        give_the_control_tournaments(&mut built.application, writer, sender)
+        give_the_control_tournaments(&mut built.application)
             .expect("The control could not be given tournaments");
         built
     }

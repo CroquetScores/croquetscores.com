@@ -20,7 +20,6 @@ use croquetscores_application::operations::tournaments::competition_page::{
 };
 use croquetscores_application::operations::tournaments::events_of_tournament::EventsOfTournament;
 use croquetscores_application::operations::tournaments::team_page::TeamPage;
-use croquetscores_application::operations::tournaments::tournament_operations::TournamentRequest;
 use croquetscores_application::operations::tournaments::tournament_page::{
     PartInTournament, TournamentPage,
 };
@@ -33,7 +32,7 @@ use serde_json::{Map, Value, json};
 use super::{flag_as_seen, not_to_keep, signed_in_or_refused};
 use crate::assets::Assets;
 use crate::errors::{Failed, not_there};
-use crate::request_body::{said_in, text_of};
+use crate::request_body::{said_in, tournament_from};
 use crate::requested_at::RequestedAt;
 
 const AT: &str = "/api/site/tournaments/at/{year}/{sport}/{slug}";
@@ -134,26 +133,6 @@ async fn tournament_to_change(
         })
         .await?;
     Ok(not_to_keep(StatusCode::OK, &changing(&tournament)))
-}
-
-// What a tournament is to be, as the form that changes one sends it: a region or a subtitle left
-// empty is none, and a choice that is not a yes or a no is not said, as `tournamentFrom` reads it.
-fn tournament_from(body: &Value) -> TournamentRequest {
-    let unless_empty = |field: &str| Some(text_of(body, field)).filter(|text| !text.is_empty());
-    let yes_or_no = |field: &str| body.get(field).and_then(Value::as_bool);
-    TournamentRequest {
-        name: text_of(body, "name"),
-        starts: text_of(body, "starts"),
-        finishes: text_of(body, "finishes"),
-        format: text_of(body, "format"),
-        sport: text_of(body, "sport"),
-        country: text_of(body, "country"),
-        region: unless_empty("region"),
-        subtitle: unless_empty("subtitle"),
-        level_tests_drawn: yes_or_no("levelTestsDrawn"),
-        national: yes_or_no("national"),
-        international: yes_or_no("international"),
-    }
 }
 
 // The tournament found at an address changed, and answered with where it is found afterwards,
