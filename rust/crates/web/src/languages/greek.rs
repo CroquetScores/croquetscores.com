@@ -39,6 +39,7 @@ const WRITTEN: &[(&str, &str)] = &[
     ("footer.donate", "Δωρεά"),
     ("footer.plea", "Σας αρέσει το {siteName}; Κάντε μια δωρεά για να βοηθήσετε στη συνέχιση της ανάπτυξής του."),
     ("footer.copyright", "© Copyright {years}, {owner}"),
+    ("footer.writeToOwner", "Αποστολή email: {owner}"),
     ("footer.privacy", "Απόρρητο"),
     ("footer.termsOfUse", "Όροι χρήσης"),
     ("footer.reportBug", "Αναφορά σφάλματος"),

@@ -378,6 +378,61 @@ Feature: What every page is set in
       When the sign in page is opened
       Then the bug report has the subject "Croquet Scores 276 Bug"
 
+  Rule: The administrator's name in the footer writes to them
+
+    The copyright line names the person whose site it is, who administers it,
+    and the name is a link that opens a new email to the administrator's email
+    address, for a reader with a question that is not a bug. Nothing is sent
+    from the site, as with Report a bug.
+
+    The email has a subject already, the site's name and the word Enquiry, as
+    "Croquet Scores Enquiry", so that whoever reads it knows which site it is
+    about. Like a bug report's, the subject is the administrator's to read,
+    and is the same in every language.
+
+    The name alone does not say that following it opens an email, so the link
+    is announced, and shown on hover, as sending one to the administrator, in
+    the reader's language.
+
+    Scenario: The name in the copyright writes to the administrator
+      Given a viewport 1200 pixels wide
+      And a site whose administrator is "admin@example.com"
+      When the sign in page is opened
+      Then the name "Tim Murphy" in the copyright writes to "admin@example.com"
+
+    Scenario: The email's subject is an enquiry about the site
+      Given a viewport 1200 pixels wide
+      And a site whose administrator is "admin@example.com"
+      When the sign in page is opened
+      Then the name "Tim Murphy" in the copyright has the subject "Croquet Scores Enquiry"
+
+    Scenario: The enquiry names the site as it is called
+      Given a viewport 1200 pixels wide
+      And a site whose administrator is "admin@example.com"
+      And a site served as "gateballscores.com"
+      When the sign in page is opened
+      Then the name "Tim Murphy" in the copyright has the subject "Gateball Scores Enquiry"
+
+    Scenario: The enquiry's subject is the same in every language
+      Given a viewport 1200 pixels wide
+      And a site whose administrator is "admin@example.com"
+      And a browser that asks for "en-XA"
+      When the sign in page is opened
+      Then the name "Tim Murphy" in the copyright has the subject "Croquet Scores Enquiry"
+
+    Scenario: The admin's footer offers it too
+      Given a viewport 1200 pixels wide
+      And a site whose administrator is "admin@example.com"
+      And a reader signed in as "someone@example.com"
+      When the admin is opened
+      Then the name "Tim Murphy" in the copyright writes to "admin@example.com"
+
+    Scenario: The name says that it writes an email
+      Given a viewport 1200 pixels wide
+      And a site whose administrator is "admin@example.com"
+      When the sign in page is opened
+      Then the name "Tim Murphy" in the copyright is announced as "Send an email to Tim Murphy"
+
   Rule: The footer's links are on a row of their own, at the right
 
     The footer's first row is for the donation, the plea and the copyright,

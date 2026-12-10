@@ -5,7 +5,7 @@ import { Then } from "@cucumber/cucumber";
 import { strict as assert } from "node:assert";
 
 import { unmarked } from "./languages.js";
-import { announcedAs, isMarked, unmarkedWithin } from "./marks.js";
+import { announcedAs, isMarked, leftToFill, unmarkedWithin } from "./marks.js";
 import type { WebWorld } from "./world.js";
 
 // The site's name is not a word of the reader's language, so it is left out of
@@ -26,15 +26,27 @@ Then(
 
 // Each language in the list is named in its own language, which is the point of
 // the list, so those names are left out with the site's. So is the version,
-// which is a number and in no language.
+// which is a number and in no language. The copyright line is one phrase with
+// the owner's name in it made a link, so its text is in three pieces, none of
+// them marked at both ends: it is read whole instead, as the reader reads it.
 Then(
   "every word in the footer is in the test locale",
   async function (this: WebWorld) {
     const stray = await unmarkedWithin(this, "footer.site-footer", [
       "#language-choice option",
       ".site-version",
+      ".copyright",
     ]);
     assert.deepEqual(stray, [], "Words in the footer came from elsewhere.");
+    const copyright = (
+      await this.browserPage
+        .locator("footer.site-footer .copyright")
+        .innerText()
+    ).trim();
+    assert.ok(
+      isMarked(copyright) && !leftToFill(copyright),
+      `The copyright says ${copyright}.`,
+    );
   },
 );
 

@@ -34,6 +34,7 @@ export const spanish: Language = {
     "footer.plea":
       "¿Te gusta {siteName}? Por favor, haz una donación para ayudar a seguir desarrollándolo.",
     "footer.copyright": "© Copyright {years}, {owner}",
+    "footer.writeToOwner": "Enviar un correo electrónico a {owner}",
     "footer.privacy": "Privacidad",
     "footer.termsOfUse": "Condiciones de uso",
     "footer.reportBug": "Informar de un error",

@@ -32,6 +32,7 @@ export const latvian: Language = {
     "footer.plea":
       "Vai jums patīk {siteName}? Lūdzu, ziedojiet, lai palīdzētu to turpināt attīstīt.",
     "footer.copyright": "© Copyright {years}, {owner}",
+    "footer.writeToOwner": "Sūtīt e-pastu: {owner}",
     "footer.privacy": "Privātums",
     "footer.termsOfUse": "Lietošanas noteikumi",
     "footer.reportBug": "Ziņot par kļūdu",

@@ -523,6 +523,42 @@ const bugReport = (footer: SiteFooter): string => {
   return `mailto:${footer.administratorEmailAddress}?subject=${encodeURIComponent(subject)}`;
 };
 
+// A new email to the administrator from a reader with a question, headed with
+// which site it is about. The subject is the administrator's to read, as a bug
+// report's is, and so not in the reader's language.
+const enquiry = (footer: SiteFooter): string =>
+  `mailto:${footer.administratorEmailAddress}?subject=${encodeURIComponent(`${footer.siteName} Enquiry`)}`;
+
+// Where the owner's name goes in the copyright line, as said in the reader's
+// language, before the name is made a link: a mark no phrase holds and
+// escaping leaves as it is, so that the link is put in after the words around
+// it are escaped, and is not escaped itself.
+const ownerMark = "\u0000owner\u0000";
+
+// The copyright line, with its owner, who administers the site, a link that
+// writes to them. The link is named by what it does as well as by whom, since
+// the name alone does not say that it opens an email, and the name is in the
+// words it is named by, so that a reader who says what they see can follow it.
+const copyright = (footer: SiteFooter): string => {
+  const writeTo = escape(
+    footer.speaking.say("footer.writeToOwner", { owner: copyrightOwner }),
+  );
+  const link = `<a href="${escape(enquiry(footer))}" aria-label="${writeTo}" title="${writeTo}">${escape(copyrightOwner)}</a>`;
+  return escape(
+    footer.speaking.say("footer.copyright", {
+      years: copyrightYears,
+      owner: ownerMark,
+    }),
+  ).replaceAll(
+    ownerMark,
+    // Every one, should a language name the owner twice, so that no mark is
+    // left in the page; and given as a function, so that a $ in the
+    // administrator's email address is put in as it is rather than read as one
+    // of replace's patterns.
+    () => link,
+  );
+};
+
 // Said by the admin's page too, for the reason the header is.
 export const siteFooter = (footer: SiteFooter): string => `
     <footer class="site-footer">
@@ -539,12 +575,7 @@ export const siteFooter = (footer: SiteFooter): string => `
           <button type="submit">${escape(footer.speaking.say("footer.donate"))}</button>
         </form>
         <p>${escape(footer.speaking.say("footer.plea", { siteName: footer.siteName }))}</p>
-          <p class="copyright">${escape(
-            footer.speaking.say("footer.copyright", {
-              years: copyrightYears,
-              owner: copyrightOwner,
-            }),
-          )}</p>${
+          <p class="copyright">${copyright(footer)}</p>${
             footer.version === undefined
               ? ""
               : `
