@@ -32,6 +32,7 @@ pub mod languages;
 pub mod layout;
 pub mod maintenance;
 pub mod markdown;
+pub mod numbers;
 pub mod page_limit;
 pub mod public;
 pub mod reader;

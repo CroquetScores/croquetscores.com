@@ -16,7 +16,9 @@ use axum::http::{HeaderValue, StatusCode};
 use axum::response::{IntoResponse, Response};
 use croquetscores_application::failure::Failure;
 use croquetscores_application::operations::tournaments::public_swiss_of_tournament::PlayerInGame;
-use croquetscores_application::operations::tournaments::tournament_for_readers::CompetitionOfTournament;
+use croquetscores_application::operations::tournaments::tournament_for_readers::{
+    CompetitionOfTournament, GroupOfTest,
+};
 use croquetscores_application::operations::tournaments::tournament_of_page::TournamentHeading;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::refused::Refused;
@@ -248,6 +250,52 @@ pub fn tournament_page_drawn_at(
             administrator_email_address: &pages.administrator_email_address,
             version: pages.version,
         },
+    )
+}
+
+/// A group's Summary and tests, in a row of their own above the page's heading on the group's page
+/// and on each of its tests' pages, as the old site offered them: Summary leading to the group's
+/// page, then each test in use, said as the section bar says a test, with the one at `current`
+/// marked as the one being read. Named for the group, for a reader who cannot see it.
+#[must_use]
+pub fn group_links(
+    tournament: &str,
+    group: &GroupOfTest,
+    tests: &[&CompetitionOfTournament],
+    current: &str,
+    speaking: &Speaking<'_>,
+) -> String {
+    let link = |href: &str, label: &str| {
+        format!(
+            r#"              <li><a class="group-link" href="{}"{}>{}</a></li>"#,
+            escape(href),
+            if href == current {
+                r#" aria-current="page""#
+            } else {
+                ""
+            },
+            escape(label)
+        )
+    };
+    let summary = group_address(tournament, &group.slug);
+    let mut links = vec![link(
+        &summary,
+        &speaking.say("tournament.summary", &HashMap::new()),
+    )];
+    links.extend(tests.iter().map(|test| {
+        link(
+            &format!("/{}", test.address),
+            &competition_named(test, speaking),
+        )
+    }));
+    format!(
+        r#"          <nav class="group-links" aria-label="{}">
+            <ul>
+{}
+            </ul>
+          </nav>"#,
+        escape(&group.name),
+        links.join("\n")
     )
 }
 
