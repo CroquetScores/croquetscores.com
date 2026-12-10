@@ -22,7 +22,8 @@
 //! the tournament's address are in `at_address`; a tournament's players, as its manager adds,
 //! pairs and corrects them, in `players`; its teams, their players and its tests, as its manager
 //! corrects them, in `teams`; and its competitions, their players and their games, as its managers
-//! list and change them, in `competitions`.
+//! list and change them, in `competitions`; and its notes, as its manager lists, opens, edits and
+//! deletes them, in `notes`.
 //!
 //! A tournament's players and its teams are listed to its managers here too, as the website's
 //! pages that manage them list them, each flag as the reader sees it, and a team's players as well;
@@ -32,6 +33,7 @@
 
 mod at_address;
 mod competitions;
+mod notes;
 mod players;
 mod teams;
 
@@ -76,6 +78,7 @@ use crate::requested_at::RequestedAt;
 use crate::site::website_of;
 use at_address::register_at_address;
 use competitions::register_competitions;
+use notes::register_notes;
 use players::register_players;
 use teams::register_teams;
 
@@ -85,7 +88,7 @@ pub fn register_api_site(
     router: Router<Arc<Mediator>>,
     assets: Arc<Assets>,
 ) -> Router<Arc<Mediator>> {
-    let router = register_players(register_teams(router));
+    let router = register_notes(register_players(register_teams(router)));
     let router = register_competitions(router, Arc::clone(&assets));
     let of_players = Arc::clone(&assets);
     register_at_address(router, Arc::clone(&assets))

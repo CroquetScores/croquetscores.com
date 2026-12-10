@@ -30,6 +30,13 @@ use crate::errors::{Failed, WithStatus};
 // The most a body may hold: Fastify's own limit, which the TypeScript site keeps for the API.
 const BODY_LIMIT: usize = 1024 * 1024;
 
+/// The most a note's body may hold, as `noteBodyLimit` has it: a description may be 750,000
+/// characters as a reader counts them, and a character can take several bytes to send, an accented
+/// letter typed as a letter and its accent three and one JSON escapes six. So adding and editing a
+/// note take eight MiB, room for a description at its limit of any of those. The description's own
+/// rule is still what refuses one too long.
+pub const NOTE_BODY_LIMIT: usize = 8 * 1024 * 1024;
+
 /// What a caller sent in `body`, with `headers`: the JSON it holds, the text, or the form's fields,
 /// or nothing where no body and no type of one was sent.
 ///
@@ -39,6 +46,17 @@ const BODY_LIMIT: usize = 1024 * 1024;
 /// length it declared, a 413 for one larger than the limit, and a 415 for a body of any other type
 /// or of none named.
 pub async fn said_in(headers: &HeaderMap, body: Body) -> Result<Value, Failed> {
+    said_in_up_to(headers, body, BODY_LIMIT).await
+}
+
+/// What a caller sent in `body`, as [`said_in`] reads it, where it may hold up to `limit` bytes
+/// rather than the API's own limit, as a route of the TypeScript site given a `bodyLimit` of its
+/// own reads it.
+///
+/// # Errors
+///
+/// As [`said_in`], a 413 for a body larger than `limit`.
+pub async fn said_in_up_to(headers: &HeaderMap, body: Body, limit: usize) -> Result<Value, Failed> {
     // Judged by the headers before anything is read, as Fastify judges a body: a type it has no
     // reader for is refused however large the body, and with no type, a body is only taken to be
     // none where the headers say it is none.
@@ -67,7 +85,7 @@ pub async fn said_in(headers: &HeaderMap, body: Body) -> Result<Value, Failed> {
         Some("application/x-www-form-urlencoded") => |bytes| Ok(form_in(bytes)),
         _ => return Err(unsupported()),
     };
-    read(&bytes_of(headers, body).await?)
+    read(&bytes_of(headers, body, limit).await?)
 }
 
 // The body whole, up to the limit. A length declared past the limit is refused before a byte is
@@ -75,7 +93,7 @@ pub async fn said_in(headers: &HeaderMap, body: Body) -> Result<Value, Failed> {
 // body ended short of it, which Fastify says as a length that does not match; with none declared,
 // the body was sent in pieces and went past the limit, or the connection failed, where nobody is
 // listening for the answer.
-async fn bytes_of(headers: &HeaderMap, body: Body) -> Result<Bytes, Failed> {
+async fn bytes_of(headers: &HeaderMap, body: Body, limit: usize) -> Result<Bytes, Failed> {
     let declared = headers
         .get(CONTENT_LENGTH)
         .and_then(|length| length.to_str().ok())
@@ -87,19 +105,17 @@ async fn bytes_of(headers: &HeaderMap, body: Body) -> Result<Bytes, Failed> {
             "Request body is too large",
         )
     };
-    if declared.is_some_and(|length| length > BODY_LIMIT as u64) {
+    if declared.is_some_and(|length| length > limit as u64) {
         return Err(too_large());
     }
-    to_bytes(body, BODY_LIMIT)
-        .await
-        .map_err(|_| match declared {
-            Some(_) => unreadable(
-                StatusCode::BAD_REQUEST,
-                "FST_ERR_CTP_INVALID_CONTENT_LENGTH",
-                "Request body size did not match Content-Length",
-            ),
-            None => too_large(),
-        })
+    to_bytes(body, limit).await.map_err(|_| match declared {
+        Some(_) => unreadable(
+            StatusCode::BAD_REQUEST,
+            "FST_ERR_CTP_INVALID_CONTENT_LENGTH",
+            "Request body size did not match Content-Length",
+        ),
+        None => too_large(),
+    })
 }
 
 // Read as secure-json-parse reads it for Fastify: a mark at the start saying the text is UTF-8 is

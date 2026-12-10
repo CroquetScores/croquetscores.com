@@ -85,3 +85,5 @@ specs/web/api/v1/archived/archived.feature
 specs/web/api/v1/changed-year/changedYear.feature
 specs/web/api/site/competition-players/competitionPlayers.feature
 specs/web/api/v1/competition-player-actions/competitionPlayerActions.feature
+specs/web/api/v1/competition-game-actions/competitionGameActions.feature
+specs/web/api/site/manager-notes/managerNotes.feature
