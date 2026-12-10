@@ -723,3 +723,45 @@ Then(
     });
   },
 );
+
+// Measured rather than looked for, since a picture can be in the button and
+// still be drawn no wider than nothing, as Edit's and Archive's once were in
+// the table's last column on a phone. Its outline is drawn on a square, so it
+// is seen whole only as wide as it is tall, and a squeezed one is caught as
+// well as one squeezed to nothing; and it is no smaller than the text beside
+// it, the root font's size, so that it is still one a reader can make out.
+Then(
+  /^the picture on "([^"]*)" of the score of "([^"]*)" beating "([^"]*)" can be seen$/,
+  async function (
+    this: WebWorld,
+    option: string,
+    winner: string,
+    loser: string,
+  ) {
+    await eventually(this, async () => {
+      const picture = (await optionOf(this, option, winner, loser)).locator(
+        "svg",
+      );
+      assert.equal(await picture.count(), 1, "It has no picture.");
+      const box = await picture.boundingBox();
+      assert.ok(box !== null, "It is not drawn.");
+      // Read in the page, as a string, since the specs are not typed with the
+      // browser's names.
+      const text = parseFloat(
+        await picture
+          .page()
+          .evaluate<string>(
+            "getComputedStyle(document.documentElement).fontSize",
+          ),
+      );
+      assert.ok(
+        Math.abs(box.width - box.height) < 0.5,
+        `It is ${box.width} pixels wide and ${box.height} tall.`,
+      );
+      assert.ok(
+        box.height >= text,
+        `It is ${box.height} pixels tall, smaller than the ${text} of the text.`,
+      );
+    });
+  },
+);
