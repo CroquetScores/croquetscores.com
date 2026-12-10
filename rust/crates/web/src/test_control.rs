@@ -32,9 +32,10 @@
 //! which it is, and make a tournament for an account, on a website or another, change it, archive
 //! it and restore it, add players and blocks to it, enter a player in a block, add a game to that
 //! and archive one, make somebody a manager or a scorer of it, add a team to it, change that and
-//! add a player to it, change a test, start a commentary on it, and add, edit and delete a comment
-//! in that. Making a manager or a scorer is sent to the operations the API has on every site
-//! (server.rs), as the TypeScript control sends it to the site's own.
+//! add a player to it, change a test, move a player in a competition, start a commentary on it,
+//! and add, edit and delete a comment in that. Making a manager or a scorer is sent to the
+//! operations the API has on every site (server.rs), as the TypeScript control sends it to the
+//! site's own.
 
 use std::collections::BTreeMap;
 use std::convert::Infallible;
@@ -68,6 +69,7 @@ use croquetscores_application::operations::competitions::add_game::{AddGame, Gam
 use croquetscores_application::operations::competitions::advantage_scores::{ScoresAsked, Typed};
 use croquetscores_application::operations::competitions::archive_game::ArchiveGame;
 use croquetscores_application::operations::competitions::enter_player::EnterPlayer;
+use croquetscores_application::operations::competitions::move_competition_player::MoveCompetitionPlayer;
 use croquetscores_application::operations::competitions::withdraw_game::WithdrawGame;
 use croquetscores_application::operations::competitions::withdraw_player::WithdrawPlayer;
 use croquetscores_application::operations::tournaments::add_block::{AddBlock, BlockRequest};
@@ -1842,7 +1844,7 @@ fn tournament_contents(
     let with = || (Arc::clone(mediator), Arc::clone(accounts), clock.clock());
     let (archive, player, block) = (with(), with(), with());
     let (entered, game, archive_game) = (with(), with(), with());
-    let (game_withdrawn, player_withdrawn) = (with(), with());
+    let (game_withdrawn, player_withdrawn, player_moved) = (with(), with(), with());
     let (noted, note_edited, note_deleted) = (with(), with(), with());
     let (retired, player_retired, tested) = (with(), with(), with());
     let (swiss, knockout, restore) = (with(), with(), with());
@@ -2002,6 +2004,44 @@ fn tournament_contents(
                 )
             }),
         )
+        .route(
+            &format!("{PREFIX}/competitions/players/move"),
+            post(move |request: Request| {
+                let (mediator, accounts, clock) = player_moved.clone();
+                move_an_entered_player(mediator, accounts, clock, request)
+            }),
+        )
+}
+
+// One of a competition's players moved up or down a place, as its manager moves them: the player
+// `"player"` names, in the competition and tournament `"competition"` and `"tournament"` name, the
+// way `"direction"` says, by the account `"manager"` names. Answered with nothing, as the
+// TypeScript control answers it.
+async fn move_an_entered_player(
+    mediator: Arc<Mediator>,
+    accounts: Arc<dyn AccountsToControl>,
+    clock: Clock,
+    request: Request,
+) -> Response {
+    let said = body_of(request).await.unwrap_or(Value::Null);
+    let moved = async {
+        let manager = manager_named(accounts.as_ref(), &said).await?;
+        mediator
+            .send(MoveCompetitionPlayer::new(
+                manager,
+                needed(&said, "tournament", "A tournament")?,
+                needed(&said, "competition", "A competition")?,
+                needed(&said, "player", "A player")?,
+                needed(&said, "direction", "A direction")?,
+                None,
+                stamped(&said, &clock)?,
+            ))
+            .await
+    };
+    match moved.await {
+        Ok(()) => StatusCode::OK.into_response(),
+        Err(failure) => not_carried_out(failure),
+    }
 }
 
 // A tournament archived, as its manager archives it: the tournament `{"id": "…"}` names, by the
