@@ -26,6 +26,7 @@ use crate::theme::theme_of;
 
 pub mod api_keys;
 pub mod block;
+pub mod block_summary;
 pub mod change_email_address;
 pub mod change_name;
 pub mod change_password;
