@@ -78,6 +78,7 @@ use croquetscores_application::email_address_hasher::EmailAddressHasher;
 use croquetscores_application::email_sender::EmailSender;
 use croquetscores_application::email_writer::EmailWriter;
 use croquetscores_application::emails_written::{EmailsWritten, WrittenTo};
+use croquetscores_application::error_log::ErrorLog;
 use croquetscores_application::event_store::EventStore;
 use croquetscores_application::failure::Failure;
 use croquetscores_application::failure::as_refusal;
@@ -322,7 +323,11 @@ use croquetscores_application::operations::tournaments::update_tournament::{
     UpdateTournamentHandler, UpdateTournamentValidator,
 };
 use croquetscores_application::operations::tournaments::what_a_key_may_do_in_tournament::WhatAKeyMayDoInTournamentHandler;
+use croquetscores_application::operations::world_rankings::importing_world_ranking_players::ImportParts;
+use croquetscores_application::operations::world_rankings::refresh_world_ranking_player_names::RefreshWorldRankingPlayerNamesHandler;
 use croquetscores_application::operations::world_rankings::tournaments_in_unlisted_countries::TournamentsInUnlistedCountriesHandler;
+use croquetscores_application::operations::world_rankings::world_ranking_player_games_for_apps::WorldRankingPlayerGamesForAppsHandler;
+use croquetscores_application::operations::world_rankings::world_ranking_players_for_apps::WorldRankingPlayersForAppsHandler;
 use croquetscores_application::password_hasher::{PasswordCheck, PasswordHasher};
 use croquetscores_application::projecting_event_store::ProjectingEventStore;
 use croquetscores_application::projection::Projection;
@@ -387,6 +392,7 @@ use croquetscores_infrastructure::postgres_password_reset_askings::PostgresPassw
 use croquetscores_infrastructure::postgres_server_log::{PostgresServerLog, level_of};
 use croquetscores_infrastructure::postgres_sessions::{PostgresSessions, hash_of};
 use croquetscores_infrastructure::postgres_tournament_events::PostgresTournamentEvents;
+use croquetscores_infrastructure::postgres_world_ranking_players::PostgresWorldRankingPlayers;
 use croquetscores_infrastructure::read_only_transaction_behaviour::ReadOnlyTransactionBehaviour;
 use croquetscores_infrastructure::recaptcha_reader_check::{
     self, RECAPTCHA_SITE_VERIFY, RecaptchaReaderCheck,
@@ -405,6 +411,8 @@ use croquetscores_infrastructure::tournaments_by_address::TournamentsByAddress;
 use croquetscores_infrastructure::tournaments_by_website::TournamentsByWebsite;
 use croquetscores_infrastructure::transaction_behaviour::TransactionBehaviour;
 use croquetscores_infrastructure::unit_of_work::UnitOfWork;
+use croquetscores_infrastructure::world_ranking_player_games::WorldRankingPlayerGames;
+use croquetscores_infrastructure::world_ranking_website::WorldRankingWebsite;
 use sha2::{Digest, Sha256};
 use sqlx::PgPool;
 
@@ -2103,6 +2111,70 @@ pub fn give_the_api_its_operations(application: &mut Application) -> Result<(), 
     give_the_api_its_teams(application)?;
     give_the_api_its_entrants(application)?;
     give_the_api_its_games(application)
+}
+
+/// Gives `/api/v1` its world ranking players and their games (api/v1/world_ranking_players.rs,
+/// api/v1/world_ranking_player_games.rs), as `server.ts` puts them together: a sport's players for
+/// an app, over the tables the rankings' players are kept in; refreshing a sport's names before
+/// the list is read from the start, over the rankings' own site where the settings say it is, with
+/// a list refused for its names said to the server's log; and a player's games for an app, over
+/// the read models of the competitions and the tournaments. On every site, since the routes are on
+/// every site. Given the email writer and sender since what keeps the players is made with the
+/// email queue, which the refresh never writes to: only the administrator's import emails.
+///
+/// # Errors
+///
+/// When any of the three operations already has a handler, or the mediator has been shared and
+/// takes no more, and `WorldRankingLists.Unmade` where what reads the rankings' site cannot be
+/// made.
+pub fn give_the_api_its_world_rankings(
+    application: &mut Application,
+    writer: Arc<dyn EmailWriter>,
+    sender: Arc<dyn EmailSender>,
+) -> Result<(), Refused> {
+    let unit_of_work = &application.unit_of_work;
+    let config = &application.config;
+    let players = Arc::new(PostgresWorldRankingPlayers::new(Arc::clone(unit_of_work)));
+    let lists = WorldRankingWebsite::new(
+        &config.world_ranking_addresses.association_croquet,
+        &config.world_ranking_addresses.golf_croquet,
+        config.world_ranking_wait,
+    )
+    .map_err(|failure| Refused::new("WorldRankingLists.Unmade", failure.to_string()))?;
+    let parts = ImportParts {
+        lists: Arc::new(lists),
+        players: Arc::clone(&players) as _,
+        transactions: Arc::clone(unit_of_work) as _,
+        errors: Arc::new(ServerErrorLog),
+        queue: Arc::new(PostgresEmailQueue::new(
+            Arc::clone(unit_of_work),
+            Arc::clone(&application.account_keys),
+            writer,
+            sender,
+            &config.administrator_email_address,
+        )),
+        administrator: config.administrator_email_address.clone(),
+    };
+    let games = Arc::new(WorldRankingPlayerGames::new(Arc::clone(unit_of_work)));
+    application
+        .mediator
+        .handle_command(RefreshWorldRankingPlayerNamesHandler::new(parts))?;
+    application
+        .mediator
+        .handle_query(WorldRankingPlayersForAppsHandler::new(players))?;
+    application
+        .mediator
+        .handle_query(WorldRankingPlayerGamesForAppsHandler::new(games))
+}
+
+// Where the world rankings' refresh says what somebody has to put right: the server's log, at
+// error, where the administrator who reads it will look, as `server.ts` writes it.
+struct ServerErrorLog;
+
+impl ErrorLog for ServerErrorLog {
+    fn error(&self, message: &str, details: &serde_json::Value) {
+        tracing::error!(details = %details, "{message}");
+    }
 }
 
 // The games of a tournament's competitions, added, corrected, moved, archived, restored, withdrawn
