@@ -1696,7 +1696,7 @@ fn tournament_said(said: &Value) -> Option<TournamentRequest> {
 // A commentary, started as the site's own dialog starts one, on the tournament
 // `{"tournament": "…"}` names by its id, called what `"title"` says, by the account `"manager"`
 // names. Answered with its id, as `{"id": "…"}`, as the TypeScript control answers it, and stamped
-// with the moment the site believes it is, as a tournament is made.
+// at the moment `"at"` names, as a tournament is made.
 async fn start_a_commentary(
     mediator: Arc<Mediator>,
     accounts: Arc<dyn AccountsToControl>,
@@ -1715,7 +1715,7 @@ async fn start_a_commentary(
                 manager,
                 tournament,
                 title,
-                moment_of(&clock()),
+                stamped(&said, &clock)?,
             ))
             .await
     };
@@ -1728,8 +1728,8 @@ async fn start_a_commentary(
 // A comment, added as the site's own commentary page adds one, to the commentary
 // `{"commentary": "…"}` names on the tournament `"tournament"` names, both by their ids, saying
 // what `"text"` says, by the account `"manager"` names, which has to be the commentary's writer.
-// Answered with its id, as `{"id": "…"}`, as the TypeScript control answers it, and stamped as a
-// tournament is made.
+// Answered with its id, as `{"id": "…"}`, as the TypeScript control answers it, and stamped at the
+// moment `"at"` names, as a tournament is made.
 async fn add_a_comment(
     mediator: Arc<Mediator>,
     accounts: Arc<dyn AccountsToControl>,
@@ -1750,7 +1750,7 @@ async fn add_a_comment(
                 tournament,
                 commentary,
                 text,
-                moment_of(&clock()),
+                stamped(&said, &clock)?,
             ))
             .await
     };
@@ -1763,7 +1763,7 @@ async fn add_a_comment(
 // A comment, edited as the site's own commentary page edits one, to say what `"text"` says: the
 // comment `{"comment": "…"}` names in the commentary and on the tournament the body names, as
 // adding one names them, by the account `"manager"` names. Answered with nothing, as the
-// TypeScript control answers it, and stamped as a tournament is made.
+// TypeScript control answers it, and stamped at the moment `"at"` names, as a tournament is made.
 async fn edit_a_comment(
     mediator: Arc<Mediator>,
     accounts: Arc<dyn AccountsToControl>,
@@ -1786,7 +1786,7 @@ async fn edit_a_comment(
                 commentary,
                 comment,
                 text,
-                moment_of(&clock()),
+                stamped(&said, &clock)?,
             ))
             .await
     };
@@ -1798,7 +1798,7 @@ async fn edit_a_comment(
 
 // A comment, deleted as the site's own commentary page deletes one: the comment the body names, as
 // editing one names it, by the account `"manager"` names. Answered with nothing, as the TypeScript
-// control answers it, and stamped as a tournament is made.
+// control answers it, and stamped at the moment `"at"` names, as a tournament is made.
 async fn delete_a_comment(
     mediator: Arc<Mediator>,
     accounts: Arc<dyn AccountsToControl>,
@@ -1819,7 +1819,7 @@ async fn delete_a_comment(
                 tournament,
                 commentary,
                 comment,
-                moment_of(&clock()),
+                stamped(&said, &clock)?,
             ))
             .await
     };

@@ -3,9 +3,9 @@
 //! bar, what they answer an address they have moved on from with, how a player is shown, and how a
 //! game is.
 //!
-//! Notes and Commentary are not yet marked as holding something new to the reader. What a reader
-//! has read is kept in cookies of their browser that only the pages of a note and a commentary
-//! write, so the mark comes with those pages (notes.feature, commentaries.feature).
+//! Notes and Commentary are marked as holding something new to the reader while any note or
+//! commentary is one they have not read as it is now, which their browser says (read.rs), on every
+//! page of the tournament (notes.feature, commentaries.feature).
 
 use std::collections::{HashMap, HashSet};
 use std::fmt::Write;
@@ -29,6 +29,7 @@ use crate::handicap_shown::handicap_shown;
 use crate::language::{Speaking, speaking_of};
 use crate::layout::{Frame, Section, Shell, Tournament, render};
 use crate::public::PublicPages;
+use crate::public::read::{Reads, reads_of};
 use crate::reader::{has_password, reader_known, signed_in};
 use crate::site::{site_name_of, website_of};
 use crate::theme::theme_of;
@@ -39,12 +40,15 @@ use crate::theme::theme_of;
 /// competitions its tests, each said as its teams' short names with "vs" between, as "AUS vs
 /// ENG", in the reader's language. A test in a group is not a section of its own: the group is,
 /// once, where the first of its tests would be, leading to the group's page, and a tournament with
-/// a group has no Summary, each group's page being where its teams' standing is shown.
+/// a group has no Summary, each group's page being where its teams' standing is shown. Notes and
+/// Commentary are marked as new where any of the tournament's notes or commentaries is one `reads`
+/// says the reader has not read as it is now.
 #[must_use]
 pub fn sections_of(
     tournament: &TournamentHeading,
     played_by_teams: bool,
     speaking: &Speaking<'_>,
+    reads: &Reads,
 ) -> Vec<Section> {
     let nothing = HashMap::new();
     let say = |key: &str| speaking.say(key, &nothing);
@@ -69,11 +73,24 @@ pub fn sections_of(
         format!("{here}/players"),
         say("tournament.players"),
     ));
-    sections.push(section(format!("{here}/notes"), say("tournament.notes")));
-    sections.push(section(
-        format!("{here}/commentaries"),
-        say("tournament.commentary"),
-    ));
+    sections.push(Section {
+        is_new: reads.notes.any_unread(
+            tournament
+                .manager_notes
+                .iter()
+                .map(|note| (note.id.as_str(), note.changed_at)),
+        ),
+        ..section(format!("{here}/notes"), say("tournament.notes"))
+    });
+    sections.push(Section {
+        is_new: reads.commentaries.any_unread(
+            tournament
+                .commentaries_changed
+                .iter()
+                .map(|commentary| (commentary.id.as_str(), commentary.changed_at)),
+        ),
+        ..section(format!("{here}/commentaries"), say("tournament.commentary"))
+    });
     // Each competition in use, a test in a group said as its group, once, where the first of the
     // group's tests is.
     let mut groups_offered = HashSet::new();
@@ -153,7 +170,8 @@ pub struct TournamentPage<'a> {
 }
 
 /// `body` drawn in the shell as a page of the tournament `page` says, for `request`: the
-/// tournament in the header, with its subtitle beneath, and its sections in the bar.
+/// tournament in the header, with its subtitle beneath, and its sections in the bar, marked by what
+/// the reader's browser says they have read.
 #[must_use]
 pub fn tournament_page_drawn(
     pages: &PublicPages,
@@ -161,14 +179,43 @@ pub fn tournament_page_drawn(
     page: &TournamentPage<'_>,
     body: &str,
 ) -> String {
-    let extensions = &request.extensions;
-    let speaking = speaking_of(extensions);
-    let tournament = page.tournament;
-    let sections = sections_of(tournament, page.played_by_teams, &speaking);
+    tournament_page_drawn_having_read(pages, request, page, body, &reads_of(&request.headers))
+}
+
+/// As [`tournament_page_drawn`], with the sections marked by `reads`, for a page that is itself
+/// the reading of a note or a commentary, so that the bar is drawn as what the reader has read is
+/// once they have read it.
+#[must_use]
+pub fn tournament_page_drawn_having_read(
+    pages: &PublicPages,
+    request: &Parts,
+    page: &TournamentPage<'_>,
+    body: &str,
+    reads: &Reads,
+) -> String {
     let path = request
         .uri
         .path_and_query()
         .map_or(request.uri.path(), |written| written.as_str());
+    tournament_page_drawn_at(pages, request, page, body, reads, path)
+}
+
+/// As [`tournament_page_drawn_having_read`], with `path` as the address the theme and the
+/// language chosen on the page come back to, for a page drawn at an address that is no page to
+/// come back to, as a commentary is drawn again where a comment sent to it was refused.
+#[must_use]
+pub fn tournament_page_drawn_at(
+    pages: &PublicPages,
+    request: &Parts,
+    page: &TournamentPage<'_>,
+    body: &str,
+    reads: &Reads,
+    path: &str,
+) -> String {
+    let extensions = &request.extensions;
+    let speaking = speaking_of(extensions);
+    let tournament = page.tournament;
+    let sections = sections_of(tournament, page.played_by_teams, &speaking, reads);
     render(
         &pages.assets,
         &Shell {

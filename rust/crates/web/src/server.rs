@@ -217,6 +217,9 @@ use croquetscores_application::operations::tournaments::archive_player::ArchiveP
 use croquetscores_application::operations::tournaments::archive_team::ArchiveTeamHandler;
 use croquetscores_application::operations::tournaments::archive_team_player::ArchiveTeamPlayerHandler;
 use croquetscores_application::operations::tournaments::archive_tournament::ArchiveTournamentHandler;
+use croquetscores_application::operations::tournaments::change_commentary_title::{
+    ChangeCommentaryTitleHandler, ChangeCommentaryTitleValidator,
+};
 use croquetscores_application::operations::tournaments::change_player_world_ranking_name::{
     ChangePlayerWorldRankingNameHandler, ChangePlayerWorldRankingNameValidator,
 };
@@ -253,6 +256,10 @@ use croquetscores_application::operations::tournaments::player_of_website::Playe
 use croquetscores_application::operations::tournaments::players_of_team::PlayersOfTeamHandler;
 use croquetscores_application::operations::tournaments::players_of_tournament::PlayersOfTournamentHandler;
 use croquetscores_application::operations::tournaments::public_block_of_tournament::PublicBlockOfTournamentHandler;
+use croquetscores_application::operations::tournaments::public_commentaries_of_tournament::PublicCommentariesOfTournamentHandler;
+use croquetscores_application::operations::tournaments::public_commentary_of_tournament::PublicCommentaryOfTournamentHandler;
+use croquetscores_application::operations::tournaments::public_manager_note_of_tournament::PublicManagerNoteOfTournamentHandler;
+use croquetscores_application::operations::tournaments::public_manager_notes_of_tournament::PublicManagerNotesOfTournamentHandler;
 use croquetscores_application::operations::tournaments::public_player_of_tournament::PublicPlayerOfTournamentHandler;
 use croquetscores_application::operations::tournaments::public_players_of_tournament::PublicPlayersOfTournamentHandler;
 use croquetscores_application::operations::tournaments::public_swiss_of_tournament::PublicSwissOfTournamentHandler;
@@ -1163,19 +1170,18 @@ pub fn give_the_control_accounts(
 /// and games, their commentaries and comments, their teams and their teams' players, and their
 /// managers' notes, with, as `server.ts` puts their operations together: creating, archiving and
 /// restoring a tournament, adding a block, a Swiss and a knockout to one, archiving and restoring a
-/// competition, entering a player in a competition, adding a game to it, starting a commentary,
-/// adding, editing and deleting a comment, and adding a note, registered with the application's
-/// mediator over its event store, with their validators.
+/// competition, entering a player in a competition, adding a game to it, and adding a note,
+/// registered with the application's mediator over its event store, with their validators.
 /// Updating a tournament, which the control sends too, is the admin's, on every site
 /// ([`give_the_admin_its_tournaments`]), as editing and deleting a note are
-/// ([`give_the_admin_its_notes`]), and adding a player, a team, a team's player and a test,
+/// ([`give_the_admin_its_notes`]), starting a commentary and adding, editing and deleting a comment
+/// are a tournament's public pages' ([`give_the_notes_and_commentaries_their_operations`]), and adding a player, a team, a team's player and a test,
 /// archiving a team and a player, withdrawing a competition's player, and archiving and withdrawing
 /// a game are the API's ([`give_the_api_its_operations`]). A tournament is created at the first
 /// address nobody has had, as the read model of addresses says, and the administrator is told of
 /// one that is notable or looks like a test, in the email queue, which seals with the accounts'
 /// keys and would write with `writer` and send with `sender`, as for the accounts
-/// ([`give_the_control_accounts`]). A commentary is started under a title none of the tournament's
-/// others has, as the read model of commentaries says. The control sends those as the site's own
+/// ([`give_the_control_accounts`]). The control sends those as the site's own
 /// pages and dialogs send them, as the account a scenario names, which it finds by what it was
 /// given to find accounts with, so it has the routes for them only where it was given that too.
 /// Nothing is done to a site given no token, whose mediator gets no handler that nothing would
@@ -1183,7 +1189,7 @@ pub fn give_the_control_accounts(
 ///
 /// # Errors
 ///
-/// When any of the fifteen commands already has a handler, or any of the nine with a validator
+/// When any of the eleven commands already has a handler, or any of the six with a validator
 /// already has one, or the mediator has been shared and takes no more.
 pub fn give_the_control_tournaments(
     application: &mut Application,
@@ -1197,12 +1203,6 @@ pub fn give_the_control_tournaments(
     let config = &application.config;
     let accounts = accounts_of(&application.event_store);
     let tournaments = tournaments_of(&application.event_store);
-    let commentaries = Arc::new(AggregateRepository::new(
-        Arc::clone(&application.event_store),
-        |id: CommentaryId, events: &[Event]| {
-            Commentary::from_stream(id, events).map_err(|failure| failure.code().into())
-        },
-    ));
     let queue = Arc::new(PostgresEmailQueue::new(
         Arc::clone(unit_of_work),
         Arc::clone(&application.account_keys),
@@ -1287,43 +1287,6 @@ pub fn give_the_control_tournaments(
             Arc::clone(&tournaments),
             Arc::clone(&accounts),
             competitions,
-        ))?;
-    application
-        .mediator
-        .handle_command(StartCommentaryHandler::new(
-            Arc::clone(&tournaments),
-            Arc::clone(&accounts),
-            Arc::clone(&commentaries),
-            Arc::new(CommentariesByTournament::new(Arc::clone(unit_of_work))),
-        ))?;
-    application
-        .validation
-        .register_command(StartCommentaryValidator)?;
-    application.mediator.handle_command(AddCommentHandler::new(
-        Arc::clone(&tournaments),
-        Arc::clone(&accounts),
-        Arc::clone(&commentaries),
-    ))?;
-    application
-        .validation
-        .register_command(AddCommentValidator)?;
-    application
-        .mediator
-        .handle_command(EditCommentHandler::new(
-            Arc::clone(&tournaments),
-            Arc::clone(&accounts),
-            Arc::clone(&commentaries),
-        ))?;
-    application
-        .validation
-        .register_command(EditCommentValidator)?;
-    // No validator, since the command has none: what it carries is read where it is handled.
-    application
-        .mediator
-        .handle_command(DeleteCommentHandler::new(
-            Arc::clone(&tournaments),
-            Arc::clone(&accounts),
-            commentaries,
         ))?;
     application
         .mediator
@@ -1932,6 +1895,129 @@ pub fn give_the_tournament_pages_their_operations(
             addresses,
             pages,
             notes,
+            commentaries,
+        ))
+}
+
+/// Gives a tournament's pages of its notes and commentaries what they read (public/notes.rs,
+/// public/note.rs, public/commentaries.rs), as `server.ts` puts it together: a tournament's notes,
+/// one of them, its commentaries and one of them, by the names of their writers, for a reader,
+/// registered with the application's mediator over the read models of the tournaments by address,
+/// of what each tournament's pages show, of its notes and commentaries, and of the accounts' names;
+/// and starting a commentary, changing its title, and adding, editing and deleting a comment, with
+/// their validators. On every site, since the pages are on every site.
+///
+/// # Errors
+///
+/// When an operation already has a handler, or the mediator has been shared and takes no more.
+pub fn give_the_notes_and_commentaries_their_operations(
+    application: &mut Application,
+) -> Result<(), Refused> {
+    let unit_of_work = &application.unit_of_work;
+    let addresses = Arc::new(TournamentsByAddress::new(Arc::clone(unit_of_work)));
+    let pages = Arc::new(TournamentPagesKept::new(Arc::clone(unit_of_work)));
+    let notes = Arc::new(ManagerNotesByTournament::new(Arc::clone(unit_of_work)));
+    let commentaries = Arc::new(CommentariesByTournament::new(Arc::clone(unit_of_work)));
+    application
+        .mediator
+        .handle_query(PublicManagerNotesOfTournamentHandler::new(
+            Arc::clone(&addresses) as _,
+            Arc::clone(&pages) as _,
+            Arc::clone(&notes) as _,
+            Arc::clone(&commentaries) as _,
+        ))?;
+    application
+        .mediator
+        .handle_query(PublicManagerNoteOfTournamentHandler::new(
+            Arc::clone(&addresses) as _,
+            Arc::clone(&pages) as _,
+            Arc::clone(&notes) as _,
+            Arc::clone(&commentaries) as _,
+        ))?;
+    application
+        .mediator
+        .handle_query(PublicCommentariesOfTournamentHandler::new(
+            Arc::new(AccountNames::new(Arc::clone(unit_of_work))),
+            Arc::clone(&addresses) as _,
+            Arc::clone(&pages) as _,
+            Arc::clone(&notes) as _,
+            Arc::clone(&commentaries) as _,
+        ))?;
+    application
+        .mediator
+        .handle_query(PublicCommentaryOfTournamentHandler::new(
+            Arc::new(AccountNames::new(Arc::clone(unit_of_work))),
+            addresses,
+            pages,
+            notes,
+            Arc::clone(&commentaries) as _,
+        ))?;
+    give_the_commentaries_their_commands(application, commentaries)
+}
+
+// Starting a commentary, changing its title, and adding, editing and deleting a comment, as the
+// pages of the commentaries send them, registered with the application's mediator over its event
+// store, with their validators. A commentary is started, or given a title, that none of the
+// tournament's others has, as `listed`, the read model of commentaries, says. The test control
+// sends the same, as the account a scenario names.
+fn give_the_commentaries_their_commands(
+    application: &mut Application,
+    listed: Arc<CommentariesByTournament>,
+) -> Result<(), Refused> {
+    let accounts = accounts_of(&application.event_store);
+    let tournaments = tournaments_of(&application.event_store);
+    let commentaries = Arc::new(AggregateRepository::new(
+        Arc::clone(&application.event_store),
+        |id: CommentaryId, events: &[Event]| {
+            Commentary::from_stream(id, events).map_err(|failure| failure.code().into())
+        },
+    ));
+    application
+        .mediator
+        .handle_command(StartCommentaryHandler::new(
+            Arc::clone(&tournaments),
+            Arc::clone(&accounts),
+            Arc::clone(&commentaries),
+            Arc::clone(&listed) as _,
+        ))?;
+    application
+        .validation
+        .register_command(StartCommentaryValidator)?;
+    application
+        .mediator
+        .handle_command(ChangeCommentaryTitleHandler::new(
+            Arc::clone(&tournaments),
+            Arc::clone(&accounts),
+            Arc::clone(&commentaries),
+            listed,
+        ))?;
+    application
+        .validation
+        .register_command(ChangeCommentaryTitleValidator)?;
+    application.mediator.handle_command(AddCommentHandler::new(
+        Arc::clone(&tournaments),
+        Arc::clone(&accounts),
+        Arc::clone(&commentaries),
+    ))?;
+    application
+        .validation
+        .register_command(AddCommentValidator)?;
+    application
+        .mediator
+        .handle_command(EditCommentHandler::new(
+            Arc::clone(&tournaments),
+            Arc::clone(&accounts),
+            Arc::clone(&commentaries),
+        ))?;
+    application
+        .validation
+        .register_command(EditCommentValidator)?;
+    // No validator, since the command has none: what it carries is read where it is handled.
+    application
+        .mediator
+        .handle_command(DeleteCommentHandler::new(
+            tournaments,
+            accounts,
             commentaries,
         ))
 }

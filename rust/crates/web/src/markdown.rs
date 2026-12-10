@@ -1,6 +1,6 @@
 //! How the site reads Markdown as markdown-it reads it for the TypeScript site, and draws what
-//! its writers write in it: a tournament's subtitle (layout.rs), and a commentary's comments
-//! once they are here (markdown.feature).
+//! its writers write in it: a tournament's subtitle (layout.rs), a manager's note (note.rs) and a
+//! commentary's comments (commentary.rs, markdown.feature).
 //!
 //! The help is read by the same reader (help_pages.rs), and both are made to read as markdown-it
 //! does in the same ways, which is why that reading is here and shared rather than in either.
@@ -186,7 +186,67 @@ const NOT_VOUCHED_FOR: &str = "nofollow ugc noopener noreferrer";
 /// it needs when it comes.
 #[must_use]
 pub fn markdown_without_html(markdown: &str) -> String {
-    let source = with_web_addresses_kept_whole(&as_markdown_it_reads(markdown));
+    drawn_without_html(&as_markdown_it_reads(markdown))
+}
+
+/// What a commentary's comment says, drawn as [`markdown_without_html`] draws, but that a line
+/// beginning with a number and a full stop or a bracket, as "5. Sam roquets Alex", begins no
+/// numbered list, as the old site had it: a commentator numbers turns, and a list would number
+/// "5." and "7." as 5 and 6 (commentary.feature). Where a numbered list would begin is told as
+/// Markdown tells it, so that a line in a block of code, in a list's item or a quotation as
+/// anywhere, is drawn exactly as it was written.
+#[must_use]
+pub fn comment_drawn(text: &str) -> String {
+    drawn_without_html(&with_turns_numbered_as_written(&as_markdown_it_reads(text)))
+}
+
+/// `source` with a backslash written before the full stop or the bracket of each numbered list's
+/// item, so that it is read as the words it is and begins no list, as the TypeScript site keeps
+/// markdown-it's rule for lists from a line that begins with a turn's number. The reader is asked
+/// where each item is, so a line in a block of code is never one, and one is escaped at a time and
+/// the whole read again, since a line that no longer begins a list can be read otherwise, as the
+/// lines that follow it can.
+fn with_turns_numbered_as_written(source: &str) -> String {
+    let mut source = source.to_owned();
+    loop {
+        let mut in_numbered: Vec<bool> = Vec::new();
+        let mut item = None;
+        for (event, range) in Parser::new_ext(&source, OPTIONS).into_offset_iter() {
+            match event {
+                Event::Start(Tag::List(first)) => in_numbered.push(first.is_some()),
+                Event::End(TagEnd::List(_)) => {
+                    in_numbered.pop();
+                }
+                Event::Start(Tag::Item) if in_numbered.last() == Some(&true) => {
+                    item = Some(range.start);
+                    break;
+                }
+                _ => {}
+            }
+        }
+        let Some(start) = item else {
+            return source;
+        };
+        // The item begins with its number, after whatever the line holds before it.
+        let line = &source[start..];
+        let Some(digits) = line.find(|each: char| each.is_ascii_digit()) else {
+            return source;
+        };
+        let after = digits
+            + line[digits..]
+                .find(|each: char| !each.is_ascii_digit())
+                .unwrap_or(line.len() - digits);
+        if !matches!(line.as_bytes().get(after), Some(b'.' | b')')) {
+            return source;
+        }
+        source.insert(start + after, '\\');
+    }
+}
+
+// What `source`, already read as markdown-it reads it, draws as HTML, as
+// [`markdown_without_html`] says.
+fn drawn_without_html(source: &str) -> String {
+    let source = with_web_addresses_kept_whole(source);
     let mut events: Vec<Event<'_>> = Vec::new();
     // Words already in a link, or in a block of code, are not looked through for addresses,
     // as markdown-it does not look through them. Nor is what a picture is described as, which
