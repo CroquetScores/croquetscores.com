@@ -122,11 +122,11 @@ pub fn is_whole_number(written: &str) -> bool {
 // The page size where none is asked for: the most a page holds, which is a hundred and so is
 // exactly a double.
 #[allow(clippy::cast_precision_loss)]
-const MOST_ASKED: f64 = MOST_IN_A_PAGE as f64;
+pub(crate) const MOST_ASKED: f64 = MOST_IN_A_PAGE as f64;
 
 // A whole number as JavaScript's `Number` reads it, which is a double: one too large to be counted
 // exactly is read as near as a double comes, and the application refuses it as not whole.
-fn number_of(written: &str) -> f64 {
+pub(crate) fn number_of(written: &str) -> f64 {
     written.parse().unwrap_or(f64::NAN)
 }
 
