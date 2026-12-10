@@ -111,3 +111,4 @@ specs/web/public/block/block.feature
 specs/web/public/swiss/swiss.feature
 specs/web/public/knockout/knockout.feature
 specs/web/public/knockout-summary/knockoutSummary.feature
+specs/web/public/test/test.feature

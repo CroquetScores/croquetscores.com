@@ -3,8 +3,8 @@
 //! section bar with the competition marked, the views offered, which view the competition's own
 //! address shows, and what is said under its results. Each view draws only what is its own: so far
 //! a block's grid (block.rs) and its summary (block_summary.rs), a knockout's grid and its summary
-//! (knockout.rs), a Swiss's grid and its summary (swiss.rs), and every kind's order of play
-//! (order_of_play.rs). A block's, a knockout's and a
+//! (knockout.rs), a Swiss's grid and its summary (swiss.rs), a test's grid (test.rs), and every
+//! kind's order of play (order_of_play.rs). A block's, a knockout's and a
 //! Swiss's pages are under the tournament's "competitions", and a test's under its "tests".
 //!
 //! A reader keeps the view they chose until they choose another, as on the old site. Opening a
@@ -14,10 +14,11 @@
 //! (theme.rs), and it is one for every competition rather than one a competition, so that a reader
 //! who wants the summary on a phone chooses it once.
 //!
-//! Not here yet, each left for the feature that brings it: a test's grid (test.feature), so that
-//! until then a test offers only its order of play; a test in a group marking its group
-//! in the section bar and leading to the group's other tests (group.feature); and the printer
-//! beside the views, with what cuts a wide grid into pieces for paper (competitionPrint.feature).
+//! A test in a group marks its group in the section bar, and offers the group's Summary and tests
+//! above its heading.
+//!
+//! Not here yet, left for the feature that brings it: the printer beside the views, with what cuts
+//! a wide grid into pieces for paper (competitionPrint.feature).
 //!
 //! An archived competition and a slug no competition has are not pages, any more than a
 //! tournament a reader is not sent to is. An address the tournament has moved on from leads to the
@@ -47,6 +48,7 @@ use croquetscores_application::operations::tournaments::public_swiss_of_tourname
 use croquetscores_application::operations::tournaments::public_test_of_tournament::{
     PublicTestOfTournament, TestToRead,
 };
+use croquetscores_application::operations::tournaments::tournament_for_readers::CompetitionOfTournament;
 use croquetscores_application::operations::tournaments::tournament_of_page::TournamentHeading;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 
@@ -65,9 +67,11 @@ use crate::public::order_of_play::{
     block_order_of_play, knockout_order_of_play, swiss_order_of_play, test_order_of_play,
 };
 use crate::public::swiss::swiss_table;
+use crate::public::test::test_grid;
 use crate::public::tournament_lists::sent_page;
 use crate::public::tournament_pages::{
-    TournamentPage, is_a_year, moved_on, refused_as, tournament_page_drawn,
+    TournamentPage, group_address, group_links, is_a_year, moved_on, refused_as,
+    tournament_page_drawn,
 };
 use crate::remembered_sorting::{kept_for_a_year, settle_what_was_pressed};
 use crate::requested_at::RequestedAt;
@@ -174,9 +178,7 @@ const NO_TEST: &[&str] = &[
     "PublicTestOfTournament.NotATest",
 ];
 
-// The views each kind offers, in the order offered. A test's grid is not yet a page of the Rust
-// site's (test.feature), so until it is, a test offers only its order of play, which its own
-// address shows.
+// The views each kind offers, in the order offered.
 const BLOCK_VIEWS: &[CompetitionView] = &[
     CompetitionView::Grid,
     CompetitionView::Summary,
@@ -192,7 +194,8 @@ const SWISS_VIEWS: &[CompetitionView] = &[
     CompetitionView::Summary,
     CompetitionView::OrderOfPlay,
 ];
-const TEST_VIEWS: &[CompetitionView] = &[CompetitionView::OrderOfPlay];
+// A test has no summary, its grid being already as short as one.
+const TEST_VIEWS: &[CompetitionView] = &[CompetitionView::Grid, CompetitionView::OrderOfPlay];
 
 // A competition of any kind that has pages, as its pages are given it. A test is given the name
 // it is said by, which its teams' names make in the reader's language.
@@ -299,7 +302,10 @@ impl Found {
             (Self::Knockout(asked), CompetitionView::OrderOfPlay) => {
                 knockout_order_of_play(asked, request, now, speaking, assets)
             }
-            (Self::Test(asked, _), _) => test_order_of_play(asked, request, now, speaking, assets),
+            (Self::Test(asked, _), CompetitionView::OrderOfPlay) => {
+                test_order_of_play(asked, request, now, speaking, assets)
+            }
+            (Self::Test(asked, _), _) => test_grid(asked, speaking),
         }
     }
 }
@@ -569,8 +575,31 @@ async fn competition_page(
             assets: &pages.assets,
         },
     );
+    // A test in a group is one of its group's, so its page marks the group rather than itself, and
+    // offers the group's Summary and tests above its heading, as the group's page does.
+    let group = tournament
+        .competitions
+        .iter()
+        .find(|each| format!("/{}", each.address) == here)
+        .and_then(|each| each.group.as_ref());
+    let group_here = group.map(|group| group_address(&tournament.address, &group.slug));
+    let links = group.map_or_else(String::new, |group| {
+        let tests: Vec<&CompetitionOfTournament> = tournament
+            .competitions
+            .iter()
+            .filter(|each| {
+                each.group
+                    .as_ref()
+                    .is_some_and(|theirs| theirs.slug == group.slug)
+            })
+            .collect();
+        format!(
+            "{}\n",
+            group_links(&tournament.address, group, &tests, &here, &speaking)
+        )
+    });
     let body = format!(
-        r#"          <h1 class="print-tournament visually-hidden">{}</h1>
+        r#"{links}          <h1 class="print-tournament visually-hidden">{}</h1>
           <div class="competition-heading" data-print="{}">
             <h2 id="competition-heading">{}</h2>
             <div class="competition-actions">
@@ -593,7 +622,7 @@ async fn competition_page(
             played_by_teams: matches!(found, Found::Test(..)),
             title: name,
             description: None,
-            current_section: &here,
+            current_section: group_here.as_deref().unwrap_or(&here),
         },
         &body,
     );
