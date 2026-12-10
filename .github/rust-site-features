@@ -76,6 +76,7 @@ specs/web/api/site/tournament-players/tournamentPlayers.feature
 specs/web/api/v1/sports/sports.feature
 specs/web/api/v1/formats/formats.feature
 specs/web/public/home/home.feature
+specs/web/common/database-unavailable/databaseUnavailable.feature
 specs/web/api/site/tournament-teams/tournamentTeams.feature
 specs/web/public/tournaments-in-days/tournamentsInDays.feature
 specs/web/public/tournament/tournament.feature
@@ -93,4 +94,5 @@ specs/web/api/v1/competition-player-actions/competitionPlayerActions.feature
 specs/web/api/v1/competition-game-actions/competitionGameActions.feature
 specs/web/api/site/manager-notes/managerNotes.feature
 specs/web/api/site/administrator/administrator.feature
+specs/web/common/maintenance/maintenance.feature
 specs/web/api/site/administrator-actions/administratorActions.feature
