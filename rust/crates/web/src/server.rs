@@ -252,6 +252,7 @@ use croquetscores_application::operations::tournaments::tournament_to_change::To
 use croquetscores_application::operations::tournaments::tournament_years::TournamentYearsHandler;
 use croquetscores_application::operations::tournaments::tournament_years_of_account::TournamentYearsOfAccountHandler;
 use croquetscores_application::operations::tournaments::tournaments_archived::TournamentsArchivedHandler;
+use croquetscores_application::operations::tournaments::tournaments_changed_year::TournamentsChangedYearHandler;
 use croquetscores_application::operations::tournaments::tournaments_for_apps::TournamentsForAppsHandler;
 use croquetscores_application::operations::tournaments::tournaments_in_days::TournamentsInDaysHandler;
 use croquetscores_application::operations::tournaments::tournaments_in_year::TournamentsInYearHandler;
@@ -349,6 +350,7 @@ use croquetscores_infrastructure::sha256_help_fingerprinter::Sha256HelpFingerpri
 use croquetscores_infrastructure::signed_links::SignedLinks;
 use croquetscores_infrastructure::site_events::SiteEvents;
 use croquetscores_infrastructure::tournament_contents::TournamentContents;
+use croquetscores_infrastructure::tournament_year_changes::TournamentYearChanges;
 use croquetscores_infrastructure::tournaments::Tournaments;
 use croquetscores_infrastructure::tournaments_by_account::TournamentsByAccount;
 use croquetscores_infrastructure::tournaments_by_address::TournamentsByAddress;
@@ -1694,8 +1696,14 @@ pub fn give_the_help_its_search(application: &mut Application) -> Result<(), Ref
 // What `/api/v1` reads for apps beside the year's tournaments, registered apart from what it changes
 // and called first by `give_the_api_its_operations`: what a key may do in a tournament, over the
 // keys that work and the part each account has in each tournament; a tournament, over the read
-// model of what is in each; and the tournaments archived, over the read model of those.
+// model of what is in each; the tournaments archived, over the read model of those; and the
+// tournaments that changed year, over the read model of the years each has been in.
 fn give_the_api_its_reads(application: &mut Application) -> Result<(), Refused> {
+    application
+        .mediator
+        .handle_query(TournamentsChangedYearHandler::new(Arc::new(
+            TournamentYearChanges::new(Arc::clone(&application.unit_of_work)),
+        )))?;
     application
         .mediator
         .handle_query(TournamentsArchivedHandler::new(Arc::new(
