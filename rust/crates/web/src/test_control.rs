@@ -90,6 +90,7 @@ use croquetscores_application::operations::tournaments::archive_competition::Arc
 use croquetscores_application::operations::tournaments::archive_player::ArchivePlayer;
 use croquetscores_application::operations::tournaments::archive_team::ArchiveTeam;
 use croquetscores_application::operations::tournaments::archive_tournament::ArchiveTournament;
+use croquetscores_application::operations::tournaments::change_player_world_ranking_name::ChangePlayerWorldRankingName;
 use croquetscores_application::operations::tournaments::create_tournament::CreateTournament;
 use croquetscores_application::operations::tournaments::delete_manager_note::DeleteManagerNote;
 use croquetscores_application::operations::tournaments::edit_manager_note::EditManagerNote;
@@ -1830,10 +1831,10 @@ async fn delete_a_comment(
 
 // What a tournament holds, made and changed by the routes beneath: archiving the tournament; its
 // players, blocks, Swisses, knockouts, tests and managers' notes, and editing and deleting a note;
-// archiving a player, archiving and restoring a competition; the players entered in a block; and
-// its games, each sent as the account `"manager"` names, as the site's own dialogs send them, and
-// stamped at the moment `"at"` names, as a tournament is made (`stamped`), since which note is the
-// newest is read.
+// archiving a player and changing their world ranking name, archiving and restoring a competition;
+// the players entered in a block; and its games, each sent as the account `"manager"` names, as the
+// site's own dialogs send them, and stamped at the moment `"at"` names, as a tournament is made
+// (`stamped`), since which note is the newest is read.
 fn tournament_contents(
     mediator: &Arc<Mediator>,
     accounts: &Arc<dyn AccountsToControl>,
@@ -1849,7 +1850,15 @@ fn tournament_contents(
     let (retired, player_retired, tested) = (with(), with(), with());
     let (swiss, knockout, restore) = (with(), with(), with());
     let (restored, retested) = (with(), with());
+    let renamed = with();
     Router::new()
+        .route(
+            &format!("{PREFIX}/tournaments/players/world-ranking-name"),
+            post(move |request: Request| {
+                let (mediator, accounts, clock) = renamed.clone();
+                change_a_world_ranking_name(mediator, accounts, clock, request)
+            }),
+        )
         .route(
             &format!("{PREFIX}/tournaments/competitions/restore"),
             post(move |request: Request| {
@@ -2369,6 +2378,40 @@ fn described(said: &Value) -> &str {
     said.get("description")
         .and_then(Value::as_str)
         .unwrap_or_default()
+}
+
+// A player's world ranking name changed, as the player dialog changes it alone: to the name
+// `{"name": "…"}` gives, of the player `{"player": "…"}` names, of the tournament
+// `{"tournament": "…"}` names, by the account `"manager"` names. Answered with nothing, as the
+// TypeScript control answers it.
+async fn change_a_world_ranking_name(
+    mediator: Arc<Mediator>,
+    accounts: Arc<dyn AccountsToControl>,
+    clock: Clock,
+    request: Request,
+) -> Response {
+    let said = body_of(request).await.unwrap_or(Value::Null);
+    let changed = async {
+        let manager = manager_named(accounts.as_ref(), &said).await?;
+        let (tournament, player, name) = (
+            needed(&said, "tournament", "A tournament")?,
+            needed(&said, "player", "A player")?,
+            needed(&said, "name", "A name")?,
+        );
+        mediator
+            .send(ChangePlayerWorldRankingName::new(
+                manager,
+                tournament,
+                player,
+                name,
+                stamped(&said, &clock)?,
+            ))
+            .await
+    };
+    match changed.await {
+        Ok(()) => StatusCode::OK.into_response(),
+        Err(failure) => not_carried_out(failure),
+    }
 }
 
 // A competition archived, as its manager archives it: the competition `{"competition": "…"}`

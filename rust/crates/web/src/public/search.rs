@@ -72,7 +72,7 @@ pub fn register_search_page(
 
 // What the address gives `name`, as one piece of text, or nothing where it gives none. Given
 // twice, it is no text at all, as the TypeScript site reads a field the address gives as a list.
-fn typed_in(fields: &[(String, String)], name: &str) -> String {
+pub(crate) fn typed_in(fields: &[(String, String)], name: &str) -> String {
     let mut given = fields.iter().filter(|(field, _)| field == name);
     match (given.next(), given.next()) {
         (Some((_, value)), None) => value.clone(),
@@ -252,7 +252,7 @@ async fn search_page(
                     ))
                     .collect::<Vec<_>>()
                     .join("\n"),
-                more(&speaking, players.len(), found.more_players),
+                more(&speaking, players.len(), found.more_players, "            "),
             )
         };
         [
@@ -319,21 +319,22 @@ async fn search_page(
 }
 
 // `one` and `other` in the order of the reader's language, or of English where it has none.
-fn named(speaking: &Speaking<'_>, one: &str, other: &str) -> Ordering {
+pub(crate) fn named(speaking: &Speaking<'_>, one: &str, other: &str) -> Ordering {
     by_name_in(speaking.language.tag).map_or_else(
         |_| by_name(one, other),
         |in_language| in_language(one, other),
     )
 }
 
-// The blurb beneath the end of a list that was cut, and nothing beneath one that was not.
-fn more(speaking: &Speaking<'_>, items: usize, cut: bool) -> String {
+// The blurb beneath the end of a list that was cut, on a line of its own indented by `indent`
+// to sit level with the list, and nothing beneath one that was not.
+pub(crate) fn more(speaking: &Speaking<'_>, items: usize, cut: bool, indent: &str) -> String {
     if !cut {
         return String::new();
     }
     let count = items.to_string();
     format!(
-        "\n            <p class=\"search-more\">{}</p>",
+        "\n{indent}<p class=\"search-more\">{}</p>",
         escape(&speaking.say("search.more", &HashMap::from([("count", count.as_str())])))
     )
 }
@@ -496,6 +497,6 @@ fn table(
 "#,
         escape(heading),
         headings.join("\n"),
-        more(speaking, rows.len(), cut),
+        more(speaking, rows.len(), cut, "            "),
     )
 }

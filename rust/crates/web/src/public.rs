@@ -57,6 +57,7 @@ pub mod tournament;
 pub mod tournament_lists;
 pub mod tournament_pages;
 pub mod tournaments_in_days;
+pub mod website_players;
 pub mod welcome;
 pub mod year;
 pub mod year_sport;
@@ -97,6 +98,7 @@ pub fn register_public_pages(
     let router = year_sport::register_year_sport_page(router, pages);
     let router = tournaments_in_days::register_tournaments_in_days_page(router, Arc::clone(pages));
     let router = search::register_search_page(router, Arc::clone(pages));
+    let router = website_players::register_website_players_page(router, Arc::clone(pages));
     let router = tournament::register_tournament_page(router, Arc::clone(pages));
     let router = players::register_players_page(router, Arc::clone(pages));
     let router = player::register_player_page(router, Arc::clone(pages));

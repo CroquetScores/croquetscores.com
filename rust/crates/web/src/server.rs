@@ -265,6 +265,7 @@ use croquetscores_application::operations::tournaments::restore_team_player::Res
 use croquetscores_application::operations::tournaments::restore_tournament::RestoreTournamentHandler;
 use croquetscores_application::operations::tournaments::scorers_of_tournament::ScorersOfTournamentHandler;
 use croquetscores_application::operations::tournaments::search::SearchHandler;
+use croquetscores_application::operations::tournaments::search_players_of_website::SearchPlayersOfWebsiteHandler;
 use croquetscores_application::operations::tournaments::start_commentary::{
     StartCommentaryHandler, StartCommentaryValidator,
 };
@@ -1845,20 +1846,23 @@ pub fn give_the_home_page_its_operations(application: &mut Application) -> Resul
         .handle_query(TournamentsInDaysHandler::new(by_website))
 }
 
-/// Gives the search of the website (public/search.rs) what it asks, as `server.ts` puts it
-/// together: the tournaments, players and competitions found by their names, registered with the
-/// application's mediator over the read model kept for searching. On every site, since the search
-/// box is in the header of every page.
+/// Gives the searches of the website what they ask, as `server.ts` puts them together: the
+/// tournaments, players and competitions found by their names (public/search.rs), and the players
+/// alone (public/website_players.rs), registered with the application's mediator over the read
+/// model kept for searching. On every site, since the search box is in the header of every page
+/// and the navigation leads to the players on every site.
 ///
 /// # Errors
 ///
-/// When the query already has a handler, or the mediator has been shared and takes no more.
+/// When either query already has a handler, or the mediator has been shared and takes no more.
 pub fn give_the_search_its_operations(application: &mut Application) -> Result<(), Refused> {
+    let searched = Arc::new(SearchByWebsite::new(Arc::clone(&application.unit_of_work)));
     application
         .mediator
-        .handle_query(SearchHandler::new(Arc::new(SearchByWebsite::new(
-            Arc::clone(&application.unit_of_work),
-        ))))
+        .handle_query(SearchHandler::new(Arc::clone(&searched) as _))?;
+    application
+        .mediator
+        .handle_query(SearchPlayersOfWebsiteHandler::new(searched))
 }
 
 /// Gives the pages of a tournament a reader follows (public/tournament.rs, public/players.rs,
