@@ -17,8 +17,6 @@ use axum::extract::{Path, Request, State};
 use axum::response::Response;
 use axum::routing::put;
 use croquetscores_application::mediator::Mediator;
-use croquetscores_application::operations::tournaments::add_team::TeamRequest;
-use croquetscores_application::operations::tournaments::add_team_player::TeamPlayerRequest;
 use croquetscores_application::operations::tournaments::change_team_player_world_ranking_name::ChangeTeamPlayerWorldRankingName;
 use croquetscores_application::operations::tournaments::test_operations::TestRequest;
 use croquetscores_application::operations::tournaments::update_team::UpdateTeam;
@@ -28,7 +26,7 @@ use serde_json::Value;
 
 use super::{done, said_by};
 use crate::errors::{Failed, not_there};
-use crate::request_body::{number_of, rules_of, text_of};
+use crate::request_body::{number_of, rules_of, team_from, team_player_from, text_of};
 use crate::requested_at::RequestedAt;
 
 /// The router given, with the routes that change a tournament's teams, their players and their
@@ -74,11 +72,7 @@ async fn update_team(
             reader,
             format!("tournament/{id}"),
             format!("team/{team}"),
-            TeamRequest {
-                name: text_of(&said, "name"),
-                short_name: text_of(&said, "shortName"),
-                flag: unless_empty(&said, "flag"),
-            },
+            team_from(&said),
             requested_at.moment(),
         ))
         .await?;
@@ -103,10 +97,7 @@ async fn update_team_player(
             format!("tournament/{id}"),
             format!("team/{team}"),
             format!("team-player/{player}"),
-            TeamPlayerRequest {
-                name: text_of(&said, "name"),
-                world_ranking_name: unless_empty(&said, "worldRankingName"),
-            },
+            team_player_from(&said),
             requested_at.moment(),
         ))
         .await?;
