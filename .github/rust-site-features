@@ -83,6 +83,7 @@ specs/web/public/tournament/tournament.feature
 specs/web/common/visited-tournaments/visitedTournaments.feature
 specs/web/public/players/players.feature
 specs/web/public/player/player.feature
+specs/web/public/block-summary/blockSummary.feature
 specs/web/public/search/search.feature
 specs/web/public/website-players/websitePlayers.feature
 specs/web/api/site/competitions/competitions.feature
@@ -91,6 +92,7 @@ specs/web/api/v1/tournament/tournament.feature
 specs/web/api/v1/archived/archived.feature
 specs/web/api/v1/changed-year/changedYear.feature
 specs/web/api/v1/tournament-players/tournamentPlayers.feature
+specs/web/api/v1/tournament-teams/tournamentTeams.feature
 specs/web/api/site/competition-players/competitionPlayers.feature
 specs/web/api/v1/competition-player-actions/competitionPlayerActions.feature
 specs/web/api/v1/competition-game-actions/competitionGameActions.feature
