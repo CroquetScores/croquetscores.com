@@ -29,11 +29,11 @@
 //! site would otherwise ask, and bring them back, and be told how reCAPTCHA judges and asked what it
 //! was asked to judge (test_control_reader_check.rs), turn database access off and on, and say
 //! which it is, and make a tournament for an account, on a website or another, change it, archive
-//! it, add players and blocks to it, enter a player in a block, add a game to that and archive one,
-//! make somebody a manager or a scorer of it, add a team to it and a player to that, start a
-//! commentary on it, and add, edit and delete a comment in that. Making a manager or a scorer is
-//! sent to the operations the API has on every site (server.rs), as the TypeScript control sends it
-//! to the site's own.
+//! it and restore it, add players and blocks to it, enter a player in a block, add a game to that
+//! and archive one, make somebody a manager or a scorer of it, add a team to it and a player to
+//! that, start a commentary on it, and add, edit and delete a comment in that. Making a manager or
+//! a scorer is sent to the operations the API has on every site (server.rs), as the TypeScript
+//! control sends it to the site's own.
 
 use std::collections::BTreeMap;
 use std::convert::Infallible;
@@ -90,6 +90,7 @@ use croquetscores_application::operations::tournaments::archive_tournament::Arch
 use croquetscores_application::operations::tournaments::create_tournament::CreateTournament;
 use croquetscores_application::operations::tournaments::delete_manager_note::DeleteManagerNote;
 use croquetscores_application::operations::tournaments::edit_manager_note::EditManagerNote;
+use croquetscores_application::operations::tournaments::restore_tournament::RestoreTournament;
 use croquetscores_application::operations::tournaments::start_commentary::StartCommentary;
 use croquetscores_application::operations::tournaments::test_operations::TestRequest;
 use croquetscores_application::operations::tournaments::tournament_operations::TournamentRequest;
@@ -1758,13 +1759,20 @@ fn tournament_contents(
     let (game_withdrawn, player_withdrawn) = (with(), with());
     let (noted, note_edited, note_deleted) = (with(), with(), with());
     let (retired, player_retired, tested) = (with(), with(), with());
-    let (swiss, knockout) = (with(), with());
+    let (swiss, knockout, restore) = (with(), with(), with());
     Router::new()
         .route(
             &format!("{PREFIX}/tournaments/archive"),
             post(move |request: Request| {
                 let (mediator, accounts, clock) = archive.clone();
                 archive_a_tournament(mediator, accounts, clock, request)
+            }),
+        )
+        .route(
+            &format!("{PREFIX}/tournaments/restore"),
+            post(move |request: Request| {
+                let (mediator, accounts, clock) = restore.clone();
+                restore_a_tournament(mediator, accounts, clock, request)
             }),
         )
         .route(
@@ -2064,6 +2072,28 @@ async fn archive_a_player(
             .await
     };
     match archived.await {
+        Ok(()) => StatusCode::OK.into_response(),
+        Err(failure) => not_carried_out(failure),
+    }
+}
+
+// A tournament archived restored, as its manager restores it: the tournament `{"id": "…"}` names,
+// by the account `"manager"` names. Answered with nothing, as the TypeScript control answers it.
+async fn restore_a_tournament(
+    mediator: Arc<Mediator>,
+    accounts: Arc<dyn AccountsToControl>,
+    clock: Clock,
+    request: Request,
+) -> Response {
+    let said = body_of(request).await.unwrap_or(Value::Null);
+    let restored = async {
+        let manager = manager_named(accounts.as_ref(), &said).await?;
+        let id = needed(&said, "id", "A tournament")?;
+        mediator
+            .send(RestoreTournament::new(manager, id, stamped(&said, &clock)?))
+            .await
+    };
+    match restored.await {
         Ok(()) => StatusCode::OK.into_response(),
         Err(failure) => not_carried_out(failure),
     }
