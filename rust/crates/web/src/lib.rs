@@ -49,6 +49,7 @@ pub mod site;
 pub mod sitemap;
 pub mod test_control;
 pub mod test_control_event_store;
+pub mod test_control_kept;
 pub mod test_control_reader_check;
 pub mod test_control_world_ranking_countries;
 pub mod test_locale;

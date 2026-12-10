@@ -40,6 +40,7 @@ pub mod help;
 pub mod help_search_panel;
 pub mod home;
 pub mod java_script_required;
+pub mod knockout;
 pub mod language;
 pub mod new_confirmation_link;
 pub mod order_of_play;

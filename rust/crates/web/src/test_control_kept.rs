@@ -1,0 +1,156 @@
+//! What a tournament holds, said in plain data for the test control, as `testControlKept.ts` says
+//! it for the TypeScript site: names and ids and the few facts about each that a scenario says
+//! were kept. No domain type leaves the site, so the specs that ask need to know none. The fields
+//! are named as the TypeScript control names them, since the same steps read both.
+
+use croquetscores_domain::tournaments::tournament::{CompetitionShape, Tournament};
+use serde_json::{Value, json};
+
+/// The tournament `tournament`, as plain data.
+#[must_use]
+pub fn plain_tournament(tournament: &Tournament) -> Value {
+    let players: Vec<Value> = tournament
+        .players()
+        .into_iter()
+        .map(|player| {
+            without_nothing(json!({
+                "id": player.id().value(),
+                "name": player.name().to_string(),
+                "representing": player.representing(),
+                "handicap": player.handicap(),
+                "flag": player.flag().map(ToString::to_string),
+                "worldRankingName": player.world_ranking_name().map(ToString::to_string),
+                "slug": player.slug().to_string(),
+                "order": player.order(),
+                "archived": player.archived(),
+            }))
+        })
+        .collect();
+    let teams: Vec<Value> = tournament
+        .teams()
+        .into_iter()
+        .map(|team| {
+            let players: Vec<Value> = team
+                .players()
+                .into_iter()
+                .map(|player| {
+                    without_nothing(json!({
+                        "id": player.id().value(),
+                        "name": player.name().to_string(),
+                        "worldRankingName": player.world_ranking_name().map(ToString::to_string),
+                    }))
+                })
+                .collect();
+            without_nothing(json!({
+                "id": team.id().value(),
+                "name": team.name().to_string(),
+                "shortName": team.short_name().to_string(),
+                "flag": team.flag().map(ToString::to_string),
+                "slug": team.slug().to_string(),
+                "order": team.order(),
+                "archived": team.archived(),
+                "players": players,
+            }))
+        })
+        .collect();
+    let competitions: Vec<Value> = tournament
+        .competitions()
+        .into_iter()
+        .map(|competition| {
+            let reference = &competition.reference;
+            let rules = &competition.rules;
+            let mut plain = json!({
+                "id": reference.id().value(),
+                "name": reference.name().to_string(),
+                "slug": reference.slug().to_string(),
+                "order": reference.order(),
+                "archived": reference.archived(),
+                "rules": {
+                    "handicap": rules.handicap,
+                    "drawsAllowed": rules.draws_allowed,
+                    "worldRankings": rules.world_rankings,
+                    "maximumHoops": rules.maximum_hoops,
+                    "advantage": rules.advantage,
+                },
+            });
+            let shaped = match &competition.shape {
+                CompetitionShape::Block {
+                    best_of,
+                    rounds,
+                    tie_break,
+                } => json!({
+                    "kind": "block",
+                    "bestOf": best_of.count(),
+                    "rounds": rounds.count(),
+                    "tieBreak": tie_break.code(),
+                }),
+                CompetitionShape::Knockout { draw, losers_of } => json!({
+                    "kind": "knockout",
+                    "places": draw.places(),
+                    "drawRounds": draw.rounds().iter().map(|round| round.count()).collect::<Vec<_>>(),
+                    "losersOf": losers_of.as_ref().map(|losers_of| json!({
+                        "competitionId": losers_of.competition_id.value(),
+                        "round": losers_of.round,
+                    })),
+                }),
+                CompetitionShape::Swiss { best_of } => json!({
+                    "kind": "swiss",
+                    "bestOf": best_of.count(),
+                }),
+                CompetitionShape::Test {
+                    first_team,
+                    second_team,
+                    starts,
+                    finishes,
+                    expected_matches,
+                    best_of,
+                    group,
+                } => json!({
+                    "kind": "test",
+                    "firstTeam": first_team.value(),
+                    "secondTeam": second_team.value(),
+                    "expectedMatches": expected_matches.count(),
+                    "bestOf": best_of.count(),
+                    "group": group.as_ref().map(|group| group.as_str()),
+                    "starts": starts.to_iso_string(),
+                    "finishes": finishes.to_iso_string(),
+                }),
+            };
+            if let (Value::Object(plain), Value::Object(shaped)) = (&mut plain, shaped) {
+                plain.extend(shaped);
+            }
+            without_nothing(plain)
+        })
+        .collect();
+    without_nothing(json!({
+        "id": tournament.id().value(),
+        "address": tournament.address().to_string(),
+        "name": tournament.name().to_string(),
+        "archived": tournament.archived(),
+        "format": tournament.format().name(),
+        "sport": tournament.sport().code(),
+        "country": tournament.country().code(),
+        "region": tournament.region().map(|region| region.code()),
+        "subtitle": tournament.subtitle().map(|subtitle| subtitle.markdown()),
+        "starts": tournament.starts().to_iso_string(),
+        "finishes": tournament.finishes().to_iso_string(),
+        "national": tournament.national(),
+        "international": tournament.international(),
+        "levelTestsDrawn": tournament.level_tests_drawn(),
+        "managers": tournament.managers().iter().map(|each| each.value()).collect::<Vec<_>>(),
+        "scorers": tournament.scorers().iter().map(|each| each.value()).collect::<Vec<_>>(),
+        "players": players,
+        "teams": teams,
+        "competitions": competitions,
+    }))
+}
+
+// `plain` without the fields it has nothing for, as the TypeScript control leaves out what is
+// undefined, rather than saying they are nothing. A most of hoops that is nothing is said, since
+// the TypeScript control says it as null, and it is in the rules, which this does not reach into.
+fn without_nothing(mut plain: Value) -> Value {
+    if let Value::Object(fields) = &mut plain {
+        fields.retain(|_, value| !value.is_null());
+    }
+    plain
+}

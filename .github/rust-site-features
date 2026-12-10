@@ -111,3 +111,5 @@ specs/web/api/site/administrator-actions/administratorActions.feature
 specs/web/public/order-of-play/orderOfPlay.feature
 specs/web/public/block/block.feature
 specs/web/public/swiss/swiss.feature
+specs/web/public/knockout/knockout.feature
+specs/web/public/knockout-summary/knockoutSummary.feature
