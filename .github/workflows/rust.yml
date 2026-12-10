@@ -14,9 +14,9 @@ name: Rust
 # features of specs/web the Rust site has been brought to pass (.github/rust-site-features) nor
 # those under specs/rust, and neither rustfmt nor Clippy is run. While the port is under way they
 # are left to whoever makes the change (AI.md), so that a pull request is told quickly whether the
-# workspace still builds rather than waiting on a run of the website's features. CodeQL is not
-# here either: GitHub's default setup for the repository analyses the Rust code, with the
-# TypeScript and the workflows, on every pull request.
+# workspace still builds rather than waiting on a run of the website's features. Nor is the Rust
+# code analysed by CodeQL: it was taken out of GitHub's default setup for the repository, which
+# analyses only the TypeScript and the workflows, until the port is done.
 #
 # This is not one of the checks a pull request must pass. It could be made one now: what skips
 # it is a condition on its job and not a filter on the trigger, and a job that is skipped by a
