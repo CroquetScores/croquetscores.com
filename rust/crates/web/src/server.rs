@@ -274,6 +274,7 @@ use croquetscores_application::operations::tournaments::tournament_to_change::To
 use croquetscores_application::operations::tournaments::tournament_years::TournamentYearsHandler;
 use croquetscores_application::operations::tournaments::tournament_years_of_account::TournamentYearsOfAccountHandler;
 use croquetscores_application::operations::tournaments::tournaments_archived::TournamentsArchivedHandler;
+use croquetscores_application::operations::tournaments::tournaments_at_addresses::TournamentsAtAddressesHandler;
 use croquetscores_application::operations::tournaments::tournaments_changed_year::TournamentsChangedYearHandler;
 use croquetscores_application::operations::tournaments::tournaments_for_apps::TournamentsForAppsHandler;
 use croquetscores_application::operations::tournaments::tournaments_in_days::TournamentsInDaysHandler;
@@ -1828,8 +1829,9 @@ pub fn give_the_admin_its_players(application: &mut Application) -> Result<(), R
 }
 
 /// Gives the home page (public/home.rs) what it asks, as `server.ts` puts it together: the recent
-/// results and the upcoming tournaments, and the tournaments from one day to another that its
-/// filter's days lead to (public/tournaments_in_days.rs), registered with the application's
+/// results and the upcoming tournaments, the tournaments at the addresses the reader's device
+/// visited lately, and the tournaments from one day to another that its filter's days lead to
+/// (public/tournaments_in_days.rs), registered with the application's
 /// mediator over the read model of the tournaments of each website. On every site, since the
 /// home page is on every site. The years there are tournaments in, which the home page asks too,
 /// and the tournaments of a year's month, which a year's page asks (public/year.rs), are
@@ -1838,7 +1840,7 @@ pub fn give_the_admin_its_players(application: &mut Application) -> Result<(), R
 ///
 /// # Errors
 ///
-/// When any of the three queries already has a handler, or the mediator has been shared and takes
+/// When any of the four queries already has a handler, or the mediator has been shared and takes
 /// no more.
 pub fn give_the_home_page_its_operations(application: &mut Application) -> Result<(), Refused> {
     let by_website = Arc::new(TournamentsByWebsite::new(Arc::clone(
@@ -1850,6 +1852,11 @@ pub fn give_the_home_page_its_operations(application: &mut Application) -> Resul
     application
         .mediator
         .handle_query(UpcomingTournamentsHandler::new(Arc::clone(&by_website) as _))?;
+    application
+        .mediator
+        .handle_query(TournamentsAtAddressesHandler::new(
+            Arc::clone(&by_website) as _
+        ))?;
     application
         .mediator
         .handle_query(TournamentsInDaysHandler::new(by_website))

@@ -55,5 +55,6 @@ pub mod test_locale;
 pub mod text_size_script;
 pub mod theme;
 pub mod trusted_proxy;
+pub mod visited_tournaments;
 pub mod web_app_manifest;
 pub mod whats_new;

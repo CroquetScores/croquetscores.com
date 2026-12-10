@@ -34,7 +34,7 @@ use sha2::{Digest, Sha256};
 
 use crate::assets::Assets;
 use crate::country_order::{CountryToChoose, in_country_groups};
-use crate::dates::{dated, dated_with_year};
+use crate::dates::{dated, dated_with_year, day_written};
 use crate::escape::escape;
 use crate::language::{Speaking, speaking_of};
 use crate::layout::{Frame, Shell, render};
@@ -501,6 +501,13 @@ pub struct Listing<'a> {
     pub sorted_at_first: Option<Sorting>,
     /// Whether each row's dates say their year, for a list over more than one.
     pub with_year: bool,
+    /// This year, where a list whose dates say their year marks the ones that are it, which a phone
+    /// leaves out to give the names the room (assets/site.css); nothing where none is marked.
+    pub this_year: Option<&'a str>,
+    /// Whether the list is in the order it was given and is not one to sort, as the tournaments a
+    /// reader visited are, latest first. It has no column headings to press and no way back to a
+    /// usual order.
+    pub unsorted: bool,
     /// Anything said beneath the table, already escaped.
     pub after: &'a str,
 }
@@ -522,6 +529,46 @@ fn dates_broken(written: &str) -> String {
     }
 }
 
+// The dates of `tournament` as `listing` says them: with their year where it is a list over more
+// than one, each year marked where it is this year, so that a phone can leave out the year a
+// reader is in and put any other on a line of its own.
+fn dates_of(listing: &Listing<'_>, tournament: &TournamentOfWebsite, language: &str) -> String {
+    let (starts, finishes) = (&tournament.starts, &tournament.finishes);
+    if !listing.with_year {
+        return dates_broken(&dated(starts, finishes, language));
+    }
+    let Some(this_year) = listing.this_year else {
+        return dates_broken(&dated_with_year(starts, finishes, language));
+    };
+    let year = |said: &str| {
+        format!(
+            r#"<span class="date-year{}"> {}</span>"#,
+            if said == this_year {
+                " date-year-current"
+            } else {
+                ""
+            },
+            escape(said)
+        )
+    };
+    let start_year = starts.get(0..4).unwrap_or_default();
+    let finish_year = finishes.get(0..4).unwrap_or_default();
+    if start_year == finish_year {
+        return format!(
+            "{}{}",
+            dates_broken(&dated(starts, finishes, language)),
+            year(start_year)
+        );
+    }
+    format!(
+        r#"<span class="date-part">{}</span>{}<wbr><span class="date-part">-{}</span>{}"#,
+        escape(&day_written(starts, language)),
+        year(start_year),
+        escape(&day_written(finishes, language)),
+        year(finish_year)
+    )
+}
+
 /// `listing`, as a table of its tournaments under its heading, for `asked`, in the reader's
 /// language.
 #[must_use]
@@ -539,11 +586,27 @@ pub fn table(
         .find(|(table, _)| table == listing.table)
         .and_then(|(_, written)| written.as_deref());
     // What the address says, then what the device remembers, then the order the list begins in.
-    let remembered = sorting_read(asked.remembered.get(listing.table).map(String::as_str));
-    let sorting = sorting_read(in_address)
-        .or(remembered)
-        .or(listing.sorted_at_first);
+    let remembered = if listing.unsorted {
+        None
+    } else {
+        sorting_read(asked.remembered.get(listing.table).map(String::as_str))
+    };
+    let sorting = if listing.unsorted {
+        None
+    } else {
+        sorting_read(in_address)
+            .or(remembered)
+            .or(listing.sorted_at_first)
+    };
     let heading = |column: Column| {
+        // Said in words and not pressed, since the list is in the order it was given. The headings
+        // are still drawn, as they are what the columns' widths and colours are set on.
+        if listing.unsorted {
+            return format!(
+                r#"                <th scope="col">{}</th>"#,
+                escape(&say(column.words()))
+            );
+        }
         let marked = sorting
             .filter(|sorting| sorting.column == column)
             .map(|sorting| sorting.order);
@@ -624,19 +687,7 @@ pub fn table(
                 } else {
                     ""
                 },
-                dates_broken(&if listing.with_year {
-                    dated_with_year(
-                        &tournament.starts,
-                        &tournament.finishes,
-                        speaking.language.tag,
-                    )
-                } else {
-                    dated(
-                        &tournament.starts,
-                        &tournament.finishes,
-                        speaking.language.tag,
-                    )
-                }),
+                dates_of(listing, tournament, speaking.language.tag),
                 escape(&tournament.sport),
                 escape(&tournament.sport.to_uppercase()),
                 flag_of(tournament),

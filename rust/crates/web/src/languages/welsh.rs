@@ -310,6 +310,7 @@ const WRITTEN: &[(&str, &str)] = &[
     ("home.recentResults", "Canlyniadau diweddar"),
     ("home.recentResults.none", "Ni ychwanegwyd unrhyw gemau yn ystod y saith diwrnod diwethaf."),
     ("home.visitedTournaments", "Eich twrnameintiau diweddar"),
+    ("home.visitedTournaments.note", "Nid yw'r hidlo yn berthnasol i'ch twrnameintiau diweddar"),
     ("home.upcomingTournaments", "Twrnameintiau i ddod"),
     ("home.upcomingTournaments.none", "Nid oes unrhyw dwrnameintiau'n dechrau yn ystod y chwe deg diwrnod nesaf."),
     ("home.allTournaments", "Pob twrnamaint yn {year}"),
