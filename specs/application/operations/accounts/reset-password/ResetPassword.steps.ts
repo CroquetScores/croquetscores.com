@@ -52,9 +52,11 @@ const ask = async (
     requestId = had;
   } else {
     minted += 1;
-    requestId = `an-asking-${minted}`;
+    requestId = world.nextRequestId ?? `an-asking-${minted}`;
+    world.nextRequestId = undefined;
     ids.set(world, requestId);
   }
+  world.requestIdInHand = requestId;
 
   world.failure = undefined;
   world.brokenRules = undefined;

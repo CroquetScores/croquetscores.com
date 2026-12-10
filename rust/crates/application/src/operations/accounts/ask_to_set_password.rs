@@ -181,9 +181,18 @@ impl<E: EventStore<Event = Event>> CommandHandler for AskToSetPasswordHandler<E>
         }
 
         // Claimed once the asking is known to be one that sends, so that an asking sent twice
-        // because its answer was lost sends one email rather than two.
+        // because its answer was lost sends one email rather than two. Remembered together with
+        // the account, as sending the link to confirm an address again is, so that an id another
+        // kind of request claimed, or one claimed for another account, is not taken for this
+        // asking: the id is whatever the address the form was sent to says. The TypeScript site
+        // writes it the same way.
         let at = command.stamp().requested_at();
-        if !self.handled.claim(command.request_id(), at).await? {
+        let asked = format!(
+            "ask-to-set-password:{}#{}",
+            id.value(),
+            command.request_id()
+        );
+        if !self.handled.claim(&asked, at).await? {
             return Ok(());
         }
 

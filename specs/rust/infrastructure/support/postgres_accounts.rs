@@ -971,6 +971,10 @@ impl FindsConfirmedAccountByAddress for WatchedAddress {
 
 // Standing each part up ----------------------------------------------------------------------------
 
+// Registering, asking for a way back in and asking to set a password each stand up the mediator
+// when nothing has yet, and are put in the one already there when something has, so that a
+// scenario can send a request of one kind carrying the id another kind claimed.
+
 #[given(expr = "the application's registering")]
 async fn the_applications_registering(world: &mut Accounts) {
     let postgres = stood_up(world).await;
@@ -986,7 +990,10 @@ async fn the_applications_registering(world: &mut Accounts) {
         handled: postgres.handled(),
         links: world.links(),
     });
-    a_mediator(world, &postgres)
+    if world.mediator.is_none() {
+        a_mediator(world, &postgres);
+    }
+    mediator(world, "registering")
         .handle_command(handler)
         .expect("registered");
     validation(world, "registering")
@@ -1089,7 +1096,10 @@ async fn the_applications_asking_to_set_a_password(world: &mut Accounts) {
         handled: postgres.handled(),
         links: world.links(),
     });
-    a_mediator(world, &postgres)
+    if world.mediator.is_none() {
+        a_mediator(world, &postgres);
+    }
+    mediator(world, "asking to set a password")
         .handle_command(handler)
         .expect("registered");
 }
@@ -1111,7 +1121,10 @@ async fn the_applications_asking_for_a_way_back_in(world: &mut Accounts) {
         handled: postgres.handled(),
         links: world.links(),
     });
-    a_mediator(world, &postgres)
+    if world.mediator.is_none() {
+        a_mediator(world, &postgres);
+    }
+    mediator(world, "asking for a way back in")
         .handle_command(handler)
         .expect("registered");
     validation(world, "asking for a way back in")

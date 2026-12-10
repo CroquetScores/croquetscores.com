@@ -360,3 +360,18 @@ Feature: Registering an account
       And another registration for "Someone@Example.com"
       When the two are sent at once
       Then neither answer names "AccountsByEmailAddress.AddressTaken"
+
+  Rule: A request id is a retry only of a registration
+
+    The request id is whatever the address the form was sent to says, so the
+    id of another kind of request can be carried as easily as the form's own.
+    Taken for a retry, it would be answered as though the registration had been done
+    when nothing had. So what is remembered is the id together with the kind of
+    request it came with, and only the same request sent again finds it.
+
+    Scenario: A registration carrying the request id of an asking for a way back in is registered
+      Given a way back in is asked for "someone.else@example.com"
+      And the next registration carries the request id of that asking
+      And a registration for "someone@example.com"
+      When it is sent
+      Then there is an account for "someone@example.com"
