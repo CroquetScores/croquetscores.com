@@ -31,7 +31,7 @@ use crate::api::v1::rate_limit::{Allowances, Asks, Caller, Counted};
 use crate::api::v1::{admitted, refusal, with_headers};
 use crate::errors::Failed;
 use crate::reader::reader_of;
-use crate::request_body::said_in;
+use crate::request_body::{BODY_LIMIT, said_in_up_to};
 
 /// The account, as its id is written, that a request from `caller` changes things for, the
 /// reader signed in being in `extensions`. `tournament` is the id of the one the request is about,
@@ -134,6 +134,22 @@ pub async fn asked_to_change<T: AboutATournament>(
     segments: Result<Path<T>, PathRejection>,
     request: Request,
 ) -> Result<Asked<T>, Response> {
+    asked_to_change_up_to(mediator, allowances, segments, request, BODY_LIMIT).await
+}
+
+/// As [`asked_to_change`], for a route whose body may hold up to `limit` bytes rather than the
+/// API's own limit, as a route of the TypeScript site given a `bodyLimit` of its own reads it.
+///
+/// # Errors
+///
+/// As [`asked_to_change`].
+pub async fn asked_to_change_up_to<T: AboutATournament>(
+    mediator: &Mediator,
+    allowances: &Allowances,
+    segments: Result<Path<T>, PathRejection>,
+    request: Request,
+    limit: usize,
+) -> Result<Asked<T>, Response> {
     let (mut parts, body) = request.into_parts();
     let Counted { caller, headers } =
         admitted(mediator, allowances, &mut parts, Asks::Change).await?;
@@ -141,7 +157,7 @@ pub async fn asked_to_change<T: AboutATournament>(
         Ok(Path(segments)) => segments,
         Err(rejection) => return Err(with_headers(rejection.into_response(), &headers)),
     };
-    let said = match said_in(&parts.headers, body).await {
+    let said = match said_in_up_to(&parts.headers, body, limit).await {
         Ok(said) => said,
         Err(refused) => return Err(with_headers(refused.into_response(), &headers)),
     };
