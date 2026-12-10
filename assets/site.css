@@ -210,6 +210,15 @@ svg {
   max-width: 100%;
 }
 
+/* An icon, such as Edit's pencil, Archive's trash can or the printer, is kept
+   at the size it is given rather than as wide as what holds it, as every other
+   svg is. Where what holds it is in a column made as narrow as it can go, as a
+   score's buttons are in the Scores tab's table on a phone, that width is read
+   as nothing and the icon would be drawn no wider than nothing. */
+.icon {
+  max-width: none;
+}
+
 input,
 button,
 textarea,
