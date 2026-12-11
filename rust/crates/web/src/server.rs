@@ -243,6 +243,7 @@ use croquetscores_application::operations::tournaments::edit_manager_note::{
 use croquetscores_application::operations::tournaments::events_of_tournament::EventsOfTournamentHandler;
 use croquetscores_application::operations::tournaments::games_for_apps::GamesForAppsHandler;
 use croquetscores_application::operations::tournaments::games_of_tournament::GamesOfTournamentHandler;
+use croquetscores_application::operations::tournaments::manager_note_operations::TournamentManagerNotes;
 use croquetscores_application::operations::tournaments::manager_note_to_edit::ManagerNoteToEditHandler;
 use croquetscores_application::operations::tournaments::manager_notes_of_tournament::ManagerNotesOfTournamentHandler;
 use croquetscores_application::operations::tournaments::managers_of_tournament::ManagersOfTournamentHandler;
@@ -266,6 +267,7 @@ use croquetscores_application::operations::tournaments::public_group_of_tourname
 use croquetscores_application::operations::tournaments::public_knockout_of_tournament::PublicKnockoutOfTournamentHandler;
 use croquetscores_application::operations::tournaments::public_player_of_tournament::PublicPlayerOfTournamentHandler;
 use croquetscores_application::operations::tournaments::public_players_of_tournament::PublicPlayersOfTournamentHandler;
+use croquetscores_application::operations::tournaments::public_rankings_of_tournament::PublicRankingsOfTournamentHandler;
 use croquetscores_application::operations::tournaments::public_swiss_of_tournament::PublicSwissOfTournamentHandler;
 use croquetscores_application::operations::tournaments::public_team_summary_of_tournament::PublicTeamSummaryOfTournamentHandler;
 use croquetscores_application::operations::tournaments::public_test_of_tournament::PublicTestOfTournamentHandler;
@@ -410,6 +412,7 @@ use croquetscores_infrastructure::signed_links::SignedLinks;
 use croquetscores_infrastructure::site_events::SiteEvents;
 use croquetscores_infrastructure::tournament_contents::TournamentContents;
 use croquetscores_infrastructure::tournament_pages::TournamentPages as TournamentPagesKept;
+use croquetscores_infrastructure::tournament_rankings::TournamentRankings as TournamentRankingsKept;
 use croquetscores_infrastructure::tournament_year_changes::TournamentYearChanges;
 use croquetscores_infrastructure::tournaments::Tournaments;
 use croquetscores_infrastructure::tournaments_by_account::TournamentsByAccount;
@@ -443,7 +446,7 @@ use crate::test_control::{
     TestControl, TournamentsToControl, register_test_control,
 };
 use crate::test_control_event_store::{ReadsRefusable, Work};
-use crate::test_control_kept::plain_tournament;
+use crate::test_control_kept::{plain_competition, plain_note, plain_tournament};
 use crate::test_control_reader_check::StandInReaderCheck;
 use crate::test_control_world_ranking_countries::ListedCountries;
 use crate::theme::read_themes;
@@ -1186,13 +1189,14 @@ pub fn give_the_control_accounts(
 /// and games, their commentaries and comments, their teams and their teams' players, and their
 /// managers' notes, with, as `server.ts` puts their operations together: starting a commentary, and
 /// adding, editing and deleting a comment, registered with the application's mediator over its
-/// event store, with their validators.
+/// event store, with their validators. It is given what a competition holds and a tournament's
+/// notes too, to say them as plain data.
 /// Creating and updating a tournament, which the control sends too, are the admin's, on every site
 /// ([`give_the_admin_its_tournaments`]), as adding, editing and deleting a note are
 /// ([`give_the_admin_its_notes`]), and archiving and restoring a tournament, adding a block, a
-/// Swiss and a knockout to one, archiving and restoring a competition, adding a player, a team, a
-/// team's player and a test, archiving a team and a player, entering a player in a competition and
-/// withdrawing one, and adding, correcting, archiving and withdrawing a game are the API's
+/// Swiss and a knockout to one, archiving, restoring and moving a competition, adding a player, a
+/// team, a team's player and a test, archiving a team and a player, entering a player in a
+/// competition and withdrawing one, and adding, correcting, archiving and withdrawing a game are the API's
 /// ([`give_the_api_its_operations`]). A commentary is started under a title none of the
 /// tournament's others has, as the read model of commentaries says. The control sends those as the
 /// site's own pages and dialogs send them, as the account a scenario names, which it finds by what
@@ -1259,6 +1263,9 @@ pub fn give_the_control_tournaments(application: &mut Application) -> Result<(),
     control.say_what_tournaments_hold_with(Arc::new(KeptTournaments {
         unit_of_work: Arc::clone(&application.unit_of_work),
         tournaments: tournaments_of(&application.event_store),
+        competitions: competitions_of(&application.event_store),
+        notes: notes_of(&application.event_store),
+        headings: ManagerNotesByTournament::new(Arc::clone(&application.unit_of_work)),
         pool: application.pool.clone(),
     }));
     Ok(())
@@ -1905,6 +1912,14 @@ pub fn give_the_tournament_pages_their_operations(
             Arc::clone(&games) as _,
             Arc::clone(&notes) as _,
             Arc::clone(&commentaries) as _,
+        ))?;
+    application
+        .mediator
+        .handle_query(PublicRankingsOfTournamentHandler::new(
+            Arc::clone(&addresses) as _,
+            Arc::clone(&pages) as _,
+            Arc::new(TournamentRankingsKept::new(Arc::clone(unit_of_work))) as _,
+            Arc::clone(&games) as _,
         ))?;
     application
         .mediator
@@ -2627,10 +2642,16 @@ fn account_salt_from(site_salt: &str) -> String {
 // read-only transaction of its own, since the control's call is no request of the application's,
 // and an account changed in a transaction of its own that can write, for the same reason.
 // What the test control says a tournament holds by: the tournament as its events make it, found
-// by its id, or by its name in the read model of tournaments, as the TypeScript control finds it.
+// by its id, or by its name in the read model of tournaments, as the TypeScript control finds it,
+// and a competition and a note as theirs make them, the notes found by the read model of each
+// tournament's.
 struct KeptTournaments {
     unit_of_work: Arc<UnitOfWork>,
     tournaments: Arc<AggregateRepository<TournamentState, Arc<ApplicationEventStore<SiteEvents>>>>,
+    competitions:
+        Arc<AggregateRepository<CompetitionState, Arc<ApplicationEventStore<SiteEvents>>>>,
+    notes: Arc<AggregateRepository<ManagerNoteState, Arc<ApplicationEventStore<SiteEvents>>>>,
+    headings: ManagerNotesByTournament,
     pool: PgPool,
 }
 
@@ -2661,6 +2682,39 @@ impl TournamentsToControl for KeptTournaments {
             .in_read_only_transaction(|| self.tournaments.load(&id))
             .await?;
         Ok(tournament.as_ref().map(plain_tournament))
+    }
+
+    async fn competition_of(&self, id: &str) -> Result<Option<serde_json::Value>, Failure> {
+        // An id that is not one is no competition's.
+        let Ok(id) = CompetitionId::read(id) else {
+            return Ok(None);
+        };
+        let competition = self
+            .unit_of_work
+            .in_read_only_transaction(|| self.competitions.load(&id))
+            .await?;
+        Ok(competition.map(|kept| plain_competition(&Competition::from(kept))))
+    }
+
+    async fn notes_of(&self, id: &str) -> Result<Vec<serde_json::Value>, Failure> {
+        // An id that is not one is no tournament's, and has no notes.
+        let Ok(id) = TournamentId::read(id) else {
+            return Ok(Vec::new());
+        };
+        self.unit_of_work
+            .in_read_only_transaction(|| async {
+                let mut notes = Vec::new();
+                for heading in self.headings.of(&id).await? {
+                    let Ok(note) = ManagerNoteId::read(&heading.id) else {
+                        continue;
+                    };
+                    if let Some(note) = self.notes.load(&note).await? {
+                        notes.push(plain_note(&note));
+                    }
+                }
+                Ok(notes)
+            })
+            .await
     }
 }
 

@@ -3,7 +3,11 @@
 //! were kept. No domain type leaves the site, so the specs that ask need to know none. The fields
 //! are named as the TypeScript control names them, since the same steps read both.
 
+use croquetscores_domain::tournaments::competition::Competition;
+use croquetscores_domain::tournaments::competition::value_objects::carry_forward::CarryForwardCount;
+use croquetscores_domain::tournaments::manager_note::ManagerNote;
 use croquetscores_domain::tournaments::tournament::{CompetitionShape, Tournament};
+use croquetscores_domain::validation::Field;
 use serde_json::{Value, json};
 
 /// The tournament `tournament`, as plain data.
@@ -142,6 +146,64 @@ pub fn plain_tournament(tournament: &Tournament) -> Value {
         "players": players,
         "teams": teams,
         "competitions": competitions,
+    }))
+}
+
+/// What the competition `competition` holds, as plain data: its players, byes among them, and its
+/// games by the ids of those who played them, as `plainCompetition` says it.
+#[must_use]
+pub fn plain_competition(competition: &Competition) -> Value {
+    let players: Vec<Value> = competition
+        .all_players()
+        .iter()
+        .map(|player| {
+            // Only the counts carried, by the names the dialog gives them.
+            let carried: serde_json::Map<String, Value> = CarryForwardCount::ALL
+                .into_iter()
+                .filter_map(|count| {
+                    player
+                        .carry_forward()
+                        .of(count)
+                        .map(|value| (count.name().to_owned(), Value::from(value)))
+                })
+                .collect();
+            json!({
+                "id": player.id().value(),
+                "tournamentPlayer": player.tournament_player().value(),
+                "order": player.order(),
+                "withdrawn": player.withdrawn(),
+                "bye": player.is_bye(),
+                "carryForward": carried,
+            })
+        })
+        .collect();
+    let games: Vec<Value> = competition
+        .games()
+        .iter()
+        .map(|game| {
+            json!({
+                "winner": game.winner().value(),
+                "loser": game.loser().value(),
+                "winnerScore": game.winner_score().points(),
+                "loserScore": game.loser_score().points(),
+                "winnerWritten": game.winner_score().to_string(),
+                "loserWritten": game.loser_score().to_string(),
+                "marked": game.winner_score().marked(),
+                "archived": game.archived(),
+                "withdrawn": game.withdrawn(),
+            })
+        })
+        .collect();
+    json!({ "players": players, "games": games })
+}
+
+/// The note `note`, as plain data, as the TypeScript control's `notesOf` says each.
+#[must_use]
+pub fn plain_note(note: &ManagerNote) -> Value {
+    without_nothing(json!({
+        "title": note.title().to_string(),
+        "description": note.description().map(ToString::to_string),
+        "deleted": note.deleted(),
     }))
 }
 
