@@ -1,0 +1,156 @@
+//! The players the world rankings know, imported as an administrator asks from the page for it
+//! (importWorldRankingPlayers.feature). Ported from the route of `src/web/api/site/index.ts` at
+//! `/world-ranking-players/import`.
+//!
+//! It is answered as it goes, a line of JSON for each thing the import says, so that the page can
+//! show each as it comes rather than all of them once both lists have been read. A refusal before
+//! the import says anything is answered as any refusal is. A failure after that can only be a last
+//! line, since what has been answered cannot be taken back.
+
+use std::sync::Arc;
+
+use axum::Router;
+use axum::body::Body;
+use axum::extract::{Request, State};
+use axum::http::StatusCode;
+use axum::http::header::{CACHE_CONTROL, CONTENT_TYPE};
+use axum::response::{IntoResponse, Response};
+use axum::routing::post;
+use croquetscores_application::failure::Failure;
+use croquetscores_application::mediator::Mediator;
+use croquetscores_application::operations::world_rankings::import_world_ranking_players::ImportWorldRankingPlayers;
+use croquetscores_application::operations::world_rankings::importing_world_ranking_players::{
+    ImportReport, Report,
+};
+use futures_util::stream;
+use serde_json::json;
+use tokio::sync::mpsc;
+use tokio::task::JoinHandle;
+
+use super::signed_in_or_refused;
+use crate::errors::{Failed, not_there};
+use crate::request_body::said_in;
+use crate::requested_at::RequestedAt;
+use crate::site::website_of;
+
+/// The router given, with the route the import is asked at on it.
+pub fn register_world_ranking_import(router: Router<Arc<Mediator>>) -> Router<Arc<Mediator>> {
+    router.route(
+        "/api/site/world-ranking-players/import",
+        post(import).fallback(|| async { not_there() }),
+    )
+}
+
+// The import run apart from the answer, so that the answer can begin with its first line while
+// the rest of the lists are still being read. An import whose reader has gone carries on to the
+// end, since every list it keeps is kept whole, and says no more.
+async fn import(
+    State(mediator): State<Arc<Mediator>>,
+    requested_at: RequestedAt,
+    request: Request,
+) -> Result<Response, Failed> {
+    // The body read before the reader is asked, as Fastify reads it before any handler.
+    let (parts, body) = request.into_parts();
+    said_in(&parts.headers, body).await?;
+    let reader = match signed_in_or_refused(&parts.extensions) {
+        Ok(reader) => reader,
+        Err(refused) => return Ok(refused),
+    };
+    let (lines, mut said) = mpsc::unbounded_channel::<String>();
+    // A reader that has gone has dropped the other end, and the line is then said to nobody.
+    let report: Report = Arc::new(move |report| {
+        let _ = lines.send(line_of(&report));
+    });
+    let command = ImportWorldRankingPlayers::new(
+        reader.value(),
+        report,
+        requested_at.moment(),
+        website_of(&parts.extensions).host(),
+    );
+    let mut importing = tokio::spawn(async move { mediator.send(command).await });
+    // Whichever comes first, a line or the end, with a line preferred, since an import that ended
+    // with something said is answered with what it said.
+    let first = tokio::select! {
+        biased;
+        line = said.recv() => line,
+        ended = &mut importing => match ended {
+            Ok(Err(failure)) => return Err(Failed(failure)),
+            Ok(Ok(())) => said.recv().await,
+            Err(panicked) => return Err(Failed(Box::new(panicked))),
+        },
+    };
+    let lines = stream::unfold(
+        Following {
+            first,
+            said,
+            importing: Some(importing),
+        },
+        |mut following| async move {
+            let line = match following.first.take() {
+                Some(line) => Some(line),
+                None => following.said.recv().await,
+            };
+            if let Some(line) = line {
+                return Some((Ok::<_, std::convert::Infallible>(line), following));
+            }
+            // Every line said, since the import has let go of what it says them with: a last line
+            // where it failed, so that the page never stops without saying why.
+            let importing = following.importing.take()?;
+            let failure: Option<Failure> = match importing.await {
+                Ok(Ok(())) => None,
+                Ok(Err(failure)) => Some(failure),
+                Err(panicked) => Some(Box::new(panicked)),
+            };
+            let failure = failure?;
+            tracing::error!(error = %failure, "The import failed partway");
+            let last = format!("{}\n", json!({ "kind": "failed", "code": "Unknown" }));
+            Some((Ok(last), following))
+        },
+    );
+    // Told to whatever stands in front of the site not to hold the answer back until it is whole,
+    // as nginx and much else does unless told, which would leave the page saying nothing until
+    // both lists were read.
+    Ok((
+        StatusCode::OK,
+        [
+            (CACHE_CONTROL, "no-store"),
+            (CONTENT_TYPE, "application/x-ndjson; charset=utf-8"),
+        ],
+        [("x-accel-buffering", "no")],
+        Body::from_stream(lines),
+    )
+        .into_response())
+}
+
+// What is left to answer once the first line is known: it, if it has not yet been answered, the
+// lines still to come, and the import, until it has been asked how it ended.
+struct Following {
+    first: Option<String>,
+    said: mpsc::UnboundedReceiver<String>,
+    importing: Option<JoinHandle<Result<(), Failure>>>,
+}
+
+// A thing the import says, as the TypeScript site writes it: a line of JSON.
+fn line_of(report: &ImportReport) -> String {
+    let said = match report {
+        ImportReport::Reading { sport } => json!({ "kind": "reading", "sport": sport.code() }),
+        ImportReport::Read { sport, players } => {
+            json!({ "kind": "read", "sport": sport.code(), "players": players })
+        }
+        ImportReport::Kept { sport, players } => {
+            json!({ "kind": "kept", "sport": sport.code(), "players": players })
+        }
+        ImportReport::Refused {
+            sport,
+            code,
+            message,
+        } => json!({
+            "kind": "refused",
+            "sport": sport.code(),
+            "code": code,
+            "message": message,
+        }),
+        ImportReport::Finished => json!({ "kind": "finished" }),
+    };
+    format!("{said}\n")
+}

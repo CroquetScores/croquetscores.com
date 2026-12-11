@@ -82,7 +82,7 @@ use croquetscores_web::languages::welsh::WELSH;
 use croquetscores_web::maintenance::Maintenance;
 use croquetscores_web::public::{PublicPages, register_public_pages};
 use croquetscores_web::server::{
-    Serving, build_application, give_the_accounts_their_operations,
+    Serving, build_application, give_the_accounts_their_operations, give_the_admin_its_accounts,
     give_the_admin_its_administration, give_the_admin_its_competitions, give_the_admin_its_lists,
     give_the_admin_its_notes, give_the_admin_its_players, give_the_admin_its_teams,
     give_the_admin_its_tournaments, give_the_api_its_operations, give_the_api_its_world_rankings,
@@ -197,6 +197,9 @@ async fn main() -> ExitCode {
     )
     .and_then(|()| {
         give_the_admin_its_tournaments(&mut application, Arc::clone(&writer), Arc::clone(&sender))
+    })
+    .and_then(|()| {
+        give_the_admin_its_accounts(&mut application, Arc::clone(&writer), Arc::clone(&sender))
     })
     .and_then(|()| {
         give_the_api_its_world_rankings(&mut application, Arc::clone(&writer), Arc::clone(&sender))
