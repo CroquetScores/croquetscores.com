@@ -16,13 +16,14 @@ import { join, resolve } from "node:path";
 
 import { loggedSince } from "./site.js";
 
-// Beside the other reports, which are not kept in the repository.
+// Beside the other reports, which are not kept in the repository, wherever
+// scripts/cucumber.mjs was told to put them.
 const folder = resolve(
   import.meta.dirname,
   "..",
   "..",
   "..",
-  "reports",
+  process.env.CUCUMBER_REPORTS_FOLDER ?? "reports",
   "route-hits",
 );
 
