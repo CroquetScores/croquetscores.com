@@ -152,3 +152,4 @@ specs/web/common/canonical-link/canonicalLink.feature
 specs/web/common/page-description/pageDescription.feature
 specs/web/api/site/advantage/advantage.feature
 specs/web/common/whats-new/whatsNew.feature
+specs/web/common/web-app-manifest/webAppManifest.feature
