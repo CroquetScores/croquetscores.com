@@ -68,9 +68,9 @@ use croquetscores_web::server::{
     give_the_admin_its_players, give_the_admin_its_teams, give_the_admin_its_tournaments,
     give_the_api_its_operations, give_the_api_keys_their_operations, give_the_control_accounts,
     give_the_control_tournaments, give_the_help_its_search, give_the_home_page_its_operations,
-    give_the_search_its_operations, give_the_sitemap_its_operations,
-    give_the_tournament_pages_their_operations, report_failures, repository_root, router,
-    signed_links, signing_in, tell_of_outages,
+    give_the_notes_and_commentaries_their_operations, give_the_search_its_operations,
+    give_the_sitemap_its_operations, give_the_tournament_pages_their_operations, report_failures,
+    repository_root, router, signed_links, signing_in, tell_of_outages,
 };
 use croquetscores_web::session::ReaderFromSessions;
 use croquetscores_web::test_locale::offered_with;
@@ -444,6 +444,11 @@ impl Built<SiteEvents> {
         .expect("The control could not be given accounts");
         give_the_control_tournaments(&mut built.application)
             .expect("The control could not be given tournaments");
+        // Starting a commentary and adding, editing and deleting a comment are the public pages',
+        // which the control sends as they do, so a site with the control has them even where it is
+        // given none of the rest of the site's operations.
+        give_the_notes_and_commentaries_their_operations(&mut built.application)
+            .expect("The notes and commentaries could not be given their operations");
         built
     }
 
@@ -458,7 +463,13 @@ impl Built<SiteEvents> {
             "The site has been served, and nothing more can be registered with its mediator."
         );
         let application = &mut self.application;
-        // Every one the site is given, in the order it is given them.
+        // A site with the control was given the notes' and commentaries' when it was built, and
+        // one without is given them here, so that every site has them, as every site does.
+        if application.test_control().is_none() {
+            give_the_notes_and_commentaries_their_operations(application)
+                .expect("The notes and commentaries could not be given their operations");
+        }
+        // Every other one the site is given, in the order it is given them.
         give_the_api_its_operations(application)
             .and_then(|()| give_the_sitemap_its_operations(application))
             .and_then(|()| give_the_home_page_its_operations(application))

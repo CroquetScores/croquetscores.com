@@ -1,6 +1,6 @@
 //! How the site reads Markdown as markdown-it reads it for the TypeScript site, and draws what
-//! its writers write in it: a tournament's subtitle (layout.rs), and a commentary's comments
-//! once they are here (markdown.feature).
+//! its writers write in it: a tournament's subtitle (layout.rs), a manager's note (note.rs) and a
+//! commentary's comments (commentary.rs, markdown.feature).
 //!
 //! The help is read by the same reader (help_pages.rs), and both are made to read as markdown-it
 //! does in the same ways, which is why that reading is here and shared rather than in either.
@@ -50,38 +50,60 @@ pub(crate) fn is_dangerous(address: &str) -> bool {
 /// One is escaped at a time and the whole read again, since what follows may be read differently
 /// once what came before it is words: a backtick within a tag, once the tag is words, can begin
 /// code that a later tag is then inside, and a backslash written there would be shown. Markdown
-/// with many tags is read many times over, as many as it has tags. The help, with none, never
-/// asks for that, and a subtitle is kept with its markup taken out and is no longer than 2,000
-/// characters. What draws a commentary's comments, which are neither, will need a bound of its
-/// own before it is drawn by this.
+/// with many tags is read many times over, as many as it has tags, and so is bounded: after
+/// [`READ_ONE_AT_A_TIME`] readings, every one a reading finds is escaped at once. A comment of a
+/// commentary may be 100,000 characters long and anybody signed in may write one, and read one
+/// at a time its tags would take seconds to draw at every refresh of the page. Escaped together,
+/// a tag that only the escaping of one before it would have put in code is shown with its
+/// backslash, which Markdown written to be read never asks for.
 pub(crate) fn as_markdown_it_reads(source: &str) -> String {
     let mut source = source.to_owned();
-    loop {
+    for reading in 0.. {
         let mut read = Parser::new_ext(&source, OPTIONS).into_offset_iter();
-        let tag = read.by_ref().find_map(|(event, range)| {
-            matches!(event, Event::Start(Tag::HtmlBlock) | Event::InlineHtml(_)).then_some(range)
-        });
-        let at = match tag {
-            Some(tag) => tag.start + source[tag].find('<').expect("Markup begins with a tag."),
-            None => {
-                let refused = read
-                    .reference_definitions()
-                    .iter()
-                    .filter(|(_, definition)| is_dangerous(&definition.dest))
-                    .map(|(_, definition)| definition.span.clone())
-                    .min_by_key(|span| span.start);
-                let Some(definition) = refused else {
-                    return source;
-                };
-                definition.start
-                    + source[definition]
-                        .find('[')
-                        .expect("A definition of a link begins with its label.")
-            }
+        let tags: Vec<usize> = read
+            .by_ref()
+            .filter_map(|(event, range)| {
+                matches!(event, Event::Start(Tag::HtmlBlock) | Event::InlineHtml(_)).then(|| {
+                    range.start + source[range].find('<').expect("Markup begins with a tag.")
+                })
+            })
+            .collect();
+        let mut at = if tags.is_empty() {
+            let mut refused: Vec<usize> = read
+                .reference_definitions()
+                .iter()
+                .filter(|(_, definition)| is_dangerous(&definition.dest))
+                .map(|(_, definition)| {
+                    definition.span.start
+                        + source[definition.span.clone()]
+                            .find('[')
+                            .expect("A definition of a link begins with its label.")
+                })
+                .collect();
+            refused.sort_unstable();
+            refused
+        } else {
+            tags
         };
-        source.insert(at, '\\');
+        if at.is_empty() {
+            break;
+        }
+        if reading < READ_ONE_AT_A_TIME {
+            at.truncate(1);
+        }
+        at.dedup();
+        // From the last, so that each is still where it was found.
+        for each in at.into_iter().rev() {
+            source.insert(each, '\\');
+        }
     }
+    source
 }
+
+/// How many times what is written is read again, a backslash written each time, before every
+/// place a reading finds is escaped at once (`as_markdown_it_reads`,
+/// `with_turns_numbered_as_written`). Markdown written to be read has far fewer than this.
+const READ_ONE_AT_A_TIME: usize = 100;
 
 /// What is written in `source`, each with where it was written, and each run of words as one,
 /// since the reader may hand a run over in pieces and what is looked for in words, a bookmark at
@@ -186,7 +208,101 @@ const NOT_VOUCHED_FOR: &str = "nofollow ugc noopener noreferrer";
 /// it needs when it comes.
 #[must_use]
 pub fn markdown_without_html(markdown: &str) -> String {
-    let source = with_web_addresses_kept_whole(&as_markdown_it_reads(markdown));
+    drawn_without_html(&as_markdown_it_reads(markdown))
+}
+
+/// What a commentary's comment says, drawn as [`markdown_without_html`] draws, but that a line
+/// beginning with a number and a full stop or a bracket, as "5. Sam roquets Alex", begins no
+/// numbered list, as the old site had it: a commentator numbers turns, and a list would number
+/// "5." and "7." as 5 and 6 (commentary.feature). Where a numbered list would begin is told as
+/// Markdown tells it, so that a line in a block of code, in a list's item or a quotation as
+/// anywhere, is drawn exactly as it was written.
+#[must_use]
+pub fn comment_drawn(text: &str) -> String {
+    drawn_without_html(&with_turns_numbered_as_written(&as_markdown_it_reads(text)))
+}
+
+/// `source` with a backslash written before the full stop or the bracket of each numbered list's
+/// item, so that it is read as the words it is and begins no list, as the TypeScript site keeps
+/// markdown-it's rule for lists from a line that begins with a turn's number. The reader is asked
+/// where each item is, so a line in a block of code is never one, and the whole is read again
+/// after each is escaped, since a line that no longer begins a list can be read otherwise, as the
+/// lines that follow it can: a line indented beneath an item can begin a block of code once the
+/// item is words.
+///
+/// Items of one line each, one after another with nothing but blank lines between them, are
+/// escaped together, since each is then a line of words that begins with a number, and nothing
+/// that comes after it can be read otherwise for it. That is how a commentator lists turns, so a
+/// game's worth of them is read once. Anything else is escaped one at a time, bounded as
+/// [`as_markdown_it_reads`] is.
+fn with_turns_numbered_as_written(source: &str) -> String {
+    let mut source = source.to_owned();
+    for reading in 0.. {
+        let mut items = numbered_items(&source);
+        if items.is_empty() {
+            break;
+        }
+        if reading < READ_ONE_AT_A_TIME {
+            let together = items
+                .windows(2)
+                .take_while(|pair| {
+                    let (before, after) = (&pair[0], &pair[1]);
+                    !source[before.clone()].trim_end().contains('\n')
+                        && !source[after.clone()].trim_end().contains('\n')
+                        && source[before.end..after.start].trim().is_empty()
+                })
+                .count();
+            items.truncate(together + 1);
+        }
+        let marks: Vec<usize> = items
+            .iter()
+            .filter_map(|item| mark_of(&source, item.start))
+            .collect();
+        if marks.is_empty() {
+            break;
+        }
+        // From the last, so that each is still where it was found.
+        for mark in marks.into_iter().rev() {
+            source.insert(mark, '\\');
+        }
+    }
+    source
+}
+
+// Where each item of a numbered list in `source` is written, at whatever depth, in the order the
+// reader finds them, which is the order they are written in.
+fn numbered_items(source: &str) -> Vec<Range<usize>> {
+    let mut in_numbered: Vec<bool> = Vec::new();
+    let mut items = Vec::new();
+    for (event, range) in Parser::new_ext(source, OPTIONS).into_offset_iter() {
+        match event {
+            Event::Start(Tag::List(first)) => in_numbered.push(first.is_some()),
+            Event::End(TagEnd::List(_)) => {
+                in_numbered.pop();
+            }
+            Event::Start(Tag::Item) if in_numbered.last() == Some(&true) => items.push(range),
+            _ => {}
+        }
+    }
+    items
+}
+
+// Where the full stop or the bracket after the number an item at `start` begins with is, which is
+// after whatever the line holds before it.
+fn mark_of(source: &str, start: usize) -> Option<usize> {
+    let line = &source[start..];
+    let digits = line.find(|each: char| each.is_ascii_digit())?;
+    let after = digits
+        + line[digits..]
+            .find(|each: char| !each.is_ascii_digit())
+            .unwrap_or(line.len() - digits);
+    matches!(line.as_bytes().get(after), Some(b'.' | b')')).then_some(start + after)
+}
+
+// What `source`, already read as markdown-it reads it, draws as HTML, as
+// [`markdown_without_html`] says.
+fn drawn_without_html(source: &str) -> String {
+    let source = with_web_addresses_kept_whole(source);
     let mut events: Vec<Event<'_>> = Vec::new();
     // Words already in a link, or in a block of code, are not looked through for addresses,
     // as markdown-it does not look through them. Nor is what a picture is described as, which

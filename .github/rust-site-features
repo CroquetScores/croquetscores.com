@@ -118,6 +118,13 @@ specs/web/api/site/manager-notes/managerNotes.feature
 specs/web/api/site/administrator/administrator.feature
 specs/web/common/maintenance/maintenance.feature
 specs/web/api/site/administrator-actions/administratorActions.feature
+specs/web/public/notes/notes.feature
+specs/web/public/note/note.feature
+specs/web/public/commentaries/commentaries.feature
+specs/web/public/start-commentary/startCommentary.feature
+specs/web/public/commentary/commentary.feature
+specs/web/public/edit-comment/editComment.feature
+specs/web/public/change-commentary-title/changeCommentaryTitle.feature
 specs/web/api/v1/ac/world-ranking-players/worldRankingPlayers.feature
 specs/web/api/v1/gc/world-ranking-players/worldRankingPlayers.feature
 specs/web/api/v1/ac/world-ranking-player-games/worldRankingPlayerGames.feature
