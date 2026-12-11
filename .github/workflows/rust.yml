@@ -47,9 +47,8 @@ jobs:
           BASE: ${{ github.base_ref }}
         run: .github/scripts/ci-target.sh
 
-  # The workspace on its own: how it is written, what Clippy says of it, and the features under
-  # specs/rust. Beside the jobs for the site's features, so that the two builds of the workspace
-  # are made at once rather than one after the other.
+  # The workspace on its own: how it is written and what Clippy says of it. Beside the jobs for
+  # the features, so that it says so without waiting on them.
   check:
     needs: target
     if: needs.target.outputs.rust_changed == 'true'
@@ -57,21 +56,14 @@ jobs:
     # Pinned for the same reason CI's runner is.
     runs-on: ubuntu-24.04
 
-    # A build of the workspace from nothing, for Clippy and again for the features, is most of
-    # it. A run that hangs would hold a runner for GitHub's default six hours, as browser.yml
-    # says of its own.
+    # A build of the workspace from nothing, for Clippy, is most of it. A run that hangs would
+    # hold a runner for GitHub's default six hours, as browser.yml says of its own.
     timeout-minutes: 60
 
     permissions:
       contents: read
 
     steps:
-      # The features under specs/rust are each a program of their own, linked with all they use,
-      # and a few hundred of them come to more than the runner has free beside Clippy's build. The
-      # runner's toolchains for other languages, which nothing here uses, are taken away to make
-      # room.
-      - run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup /usr/share/swift && df -h /
-
       - uses: actions/checkout@v7
 
       # The toolchain is the one rust/rust-toolchain.toml names, so that the
@@ -88,6 +80,49 @@ jobs:
       - run: cargo clippy --all-targets --locked -- -D warnings
         working-directory: rust
 
+  # Every feature under specs/rust, in eight shards side by side. Each feature is a test target,
+  # a program of its own linked with all it uses, and building and running them is nearly all of
+  # the time it takes, so each shard builds only its own and runs them: every eighth target in
+  # the order of their names, which interleaves the crates, so that each shard has a share of the
+  # infrastructure's features over Postgres and of the web's in a browser. A shard that fails
+  # does not stop the others, so that a run names every feature that failed.
+  specs:
+    needs: target
+    if: needs.target.outputs.rust_changed == 'true'
+
+    runs-on: ubuntu-24.04
+
+    # A build of the workspace's dependencies from nothing is most of it.
+    timeout-minutes: 60
+
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
+
+    permissions:
+      contents: read
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - run: rustup show active-toolchain
+        working-directory: rust
+
+      # The shard's targets, from what cargo says the workspace has, so that a feature added to a
+      # crate's Cargo.toml is run without this being told of it. One to a line, for the steps
+      # below to read.
+      - env:
+          SHARD: ${{ matrix.shard }}
+        run: |
+          cargo metadata --no-deps --format-version 1 --locked \
+            | jq -r '.packages[].targets[] | select(.kind == ["test"]) | .name' \
+            | LC_ALL=C sort \
+            | awk -v shard="$SHARD" '(NR - 1) % 8 == shard - 1' > shard-tests.txt
+          wc -l < shard-tests.txt
+          test -s shard-tests.txt
+        working-directory: rust
+
       # playwright-rs's driver and the Chromium it drives, kept between runs as SETUP.md §8.2
       # asks. Keyed on Cargo.lock, which says the crate's version and so the driver's and the
       # browser's.
@@ -100,15 +135,24 @@ jobs:
 
       # Built before the browser is installed, since playwright-rs's build script is what fetches
       # the driver that installs it.
-      - run: cargo test --locked --no-run
+      - run: |
+          mapfile -t tests < shard-tests.txt
+          cargo test --locked --no-run "${tests[@]/#/--test=}"
         working-directory: rust
 
       # Chromium with the driver's own command, and the libraries it wants from the system, as
       # SETUP.md §8.2 installs it, rather than with npm's Playwright, whose version is not tied
       # to the crate's. The driver's folder is named for its version and Node's, so it is found
-      # rather than written out, and there is only ever one.
+      # rather than written out, and there is only ever one. A shard given none of the web
+      # crate's features has built no driver and opens no browser, so it installs none.
       - run: |
-          driver=$(echo ~/.cache/playwright-rust/*/playwright-*/)
+          shopt -s nullglob
+          drivers=(~/.cache/playwright-rust/*/playwright-*/)
+          if (( ${#drivers[@]} == 0 )); then
+            echo "No driver was built, so no browser is wanted."
+            exit 0
+          fi
+          driver=${drivers[0]}
           "${driver}node" "${driver}package/cli.js" install --with-deps chromium
 
       # Node for db:up, which fills in .env as a developer's does; the features of specs/rust
@@ -123,7 +167,11 @@ jobs:
       # Postgres, from the same compose.yaml a developer uses, as CI's is.
       - run: npm run db:up
 
-      - run: npm run test:rust
+      # As npm run test:rust runs them, but only the shard's.
+      - run: |
+          mapfile -t tests < shard-tests.txt
+          cargo test --locked "${tests[@]/#/--test=}"
+        working-directory: rust
 
       - if: always()
         run: npm run db:down
@@ -161,7 +209,7 @@ jobs:
           retention-days: 1
 
   # The Rust site against every feature of specs/web it has been brought to pass, @browser
-  # scenarios included, in four shards side by side, as CI splits the TypeScript site's: the
+  # scenarios included, in eight shards side by side, as CI splits the TypeScript site's: the
   # browser scenarios are nearly all of the time it takes. A shard that fails does not stop the
   # others, so that a run names every scenario that failed.
   site:
@@ -174,7 +222,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
 
     permissions:
       contents: read
@@ -209,13 +257,13 @@ jobs:
       - run: npm run db:up
 
       # Every feature the list names, read past its comments, run as AI.md §6 runs them by hand,
-      # and a quarter of their scenarios to a shard. Two workers, as CI's shards have.
+      # and an eighth of their scenarios to a shard. Two workers, as CI's shards have.
       - env:
           WEB_SPECS_SITE_COMMAND: rust/target/debug/croquetscores-site
           WEB_SPECS_MIGRATE_COMMAND: rust/target/debug/croquetscores-migrate
         run: |
           mapfile -t features < <(grep -v '^[[:space:]]*#' .github/rust-site-features | grep -v '^[[:space:]]*$')
-          node scripts/run-cucumber.mjs changed --parallel 2 --shard ${{ matrix.shard }}/4 "${features[@]}"
+          node scripts/run-cucumber.mjs changed --parallel 2 --shard ${{ matrix.shard }}/8 "${features[@]}"
 
       - if: always()
         run: npm run db:down
