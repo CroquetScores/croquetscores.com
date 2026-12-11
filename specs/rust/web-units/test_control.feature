@@ -342,10 +342,20 @@ Feature: A site over a database the specs made can be controlled by a token
       When the golf croquet world ranking player "Keith Aiton" is given through the control
       Then the site answers that it was made
 
-    # "The site can be told it was deployed again" comes here, in its order, and
-    # is not yet in Rust, since what it stands on is not: the build the site
-    # names is the admin's, which every answer of the API names
-    # (newerBuild.feature), and the Rust site has no admin yet.
+    Scenario: The site can be told it was deployed again
+      Given a site given the token "open sesame"
+      When the build the site names is asked for
+      And the site is told it was deployed again through the control
+      And the build the site names is asked for again
+      Then the build named is not the one named before
+
+    Scenario: Forgetting what the site kept forgets that it was deployed again
+      Given a site given the token "open sesame"
+      When the build the site names is asked for
+      And the site is told it was deployed again through the control
+      And the site is told to forget what it kept
+      And the build the site names is asked for again
+      Then the build named is the one named before
 
     # "Database access is told as it is, and a switch that says nothing is
     # refused" comes here in the TypeScript feature. It is said below, under

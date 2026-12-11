@@ -155,3 +155,4 @@ specs/web/common/whats-new/whatsNew.feature
 specs/web/api/site/advantage/advantageGames.feature
 specs/web/common/language/language.feature
 specs/web/common/web-app-manifest/webAppManifest.feature
+specs/web/admin/newerBuild.feature
