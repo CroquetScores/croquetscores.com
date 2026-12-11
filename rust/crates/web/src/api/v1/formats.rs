@@ -30,7 +30,7 @@ pub async fn formats(
 ) -> Response {
     let (parts, _) = request.into_parts();
     let Counted { caller, headers } =
-        match counted(&mediator, &allowances, &parts, Asks::Read).await {
+        match counted(&mediator, &allowances, &parts, Asks::Choices).await {
             Ok(counted) => counted,
             Err(refused) => return refused,
         };
