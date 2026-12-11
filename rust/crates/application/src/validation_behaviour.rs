@@ -91,6 +91,11 @@ impl ValidationBehaviour {
     ///
     /// `Validation.AlreadyValidated` when that kind already has a validator: a request has at most
     /// one, since two would leave which rules apply, and in what order, to registration.
+    ///
+    /// # Panics
+    ///
+    /// Where a validator has panicked while it was asked, since it is asked with the validators
+    /// locked, and the lock it left poisoned is not taken again.
     pub fn register_command<V: CommandValidator>(&self, validator: V) -> Result<(), Refused> {
         self.insert::<V::Command>(move |request| {
             validator.validate(
@@ -106,6 +111,10 @@ impl ValidationBehaviour {
     /// # Errors
     ///
     /// `Validation.AlreadyValidated` when that kind already has a validator.
+    ///
+    /// # Panics
+    ///
+    /// Where a validator has panicked while it was asked, as `register_command` does.
     pub fn register_query<V: QueryValidator>(&self, validator: V) -> Result<(), Refused> {
         self.insert::<V::Query>(move |request| {
             validator.validate(

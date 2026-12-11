@@ -502,7 +502,7 @@ impl DetailsGiven {
     ///
     /// The first rule a value breaks, which the validator refused it for before it got here, so
     /// that a request that reaches the handler breaks none.
-    pub fn from(request: &TournamentRequest) -> Result<Self, Failure> {
+    pub fn new(request: &TournamentRequest) -> Result<Self, Failure> {
         Ok(Self {
             name: TournamentName::new(&request.name).map_err(as_refusal)?,
             starts: moment_written(&request.starts).map_err(as_refusal)?,

@@ -2,6 +2,8 @@
 //! asked: what asking to set a password and asking for a way back in send, and what setting a new
 //! password follows.
 
+use std::fmt;
+
 use croquetscores_domain::accounts::account::{Account, AccountState};
 use croquetscores_domain::events::Event;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
@@ -84,6 +86,14 @@ impl SetNewPasswordLinkRefusal {
         }
     }
 }
+
+impl fmt::Display for SetNewPasswordLinkRefusal {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str(self.code())
+    }
+}
+
+impl std::error::Error for SetNewPasswordLinkRefusal {}
 
 /// What a link to set a new password was judged to be worth: the account it would set one on, or
 /// why it would not.

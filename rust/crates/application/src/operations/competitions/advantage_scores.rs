@@ -141,11 +141,13 @@ pub fn scores_of_request(
         if names_hoops_or_targets(asked) {
             return Err("Game.HoopsAndTargetsNotAdvantage");
         }
-        let read = |typed: &Option<String>| {
-            Score::read(typed.as_deref().unwrap_or(""), website)
-                .map_err(|failure| failure.code().as_str())
+        let read = |typed: Option<&str>| {
+            Score::read(typed.unwrap_or(""), website).map_err(|failure| failure.code().as_str())
         };
-        return Ok((read(&asked.winner_score)?, read(&asked.loser_score)?));
+        return Ok((
+            read(asked.winner_score.as_deref())?,
+            read(asked.loser_score.as_deref())?,
+        ));
     }
     if given(asked.winner_score.as_deref()) || given(asked.loser_score.as_deref()) {
         return Err("Game.AdvantageScoreTyped");
@@ -153,9 +155,9 @@ pub fn scores_of_request(
     // Each is there, once the validator has let it in. A "w" after either of a side's two is that
     // side declared the winner. A loser's is refused by the game, as a loser's score marked is in
     // any other competition.
-    let fraction = |hoops: &Option<Typed>, target: &Option<Typed>| {
-        let hoops = read_typed(hoops.as_ref());
-        let target = read_typed(target.as_ref());
+    let fraction = |hoops: Option<&Typed>, target: Option<&Typed>| {
+        let hoops = read_typed(hoops);
+        let target = read_typed(target);
         ScoringFraction::new(
             hoops.count.unwrap_or(f64::NAN),
             target.count.unwrap_or(f64::NAN),
@@ -163,8 +165,8 @@ pub fn scores_of_request(
         )
         .map_err(|failure| failure.code().as_str())
     };
-    let winner = fraction(&asked.winner_hoops, &asked.winner_target)?;
-    let loser = fraction(&asked.loser_hoops, &asked.loser_target)?;
+    let winner = fraction(asked.winner_hoops.as_ref(), asked.winner_target.as_ref())?;
+    let loser = fraction(asked.loser_hoops.as_ref(), asked.loser_target.as_ref())?;
     // Level is as the published tables have it: the whole percentage each side's scoring fraction
     // is, which is also what decides every game and ranks every block. A game on the same whole
     // percentage is level to the game and is refused without a mark, so comparing the exact

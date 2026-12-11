@@ -148,10 +148,9 @@ impl<E: EventStore<Event = Event>> CommandHandler for CorrectGameHandler<E> {
         )
         .map_err(as_refusal)?;
         let id = game_written(&command.game)?;
-        let player =
-            |written: &Option<String>| written.as_deref().map(game_player_written).transpose();
-        let winner = player(&command.corrected.winner)?;
-        let loser = player(&command.corrected.loser)?;
+        let player = |written: Option<&str>| written.map(game_player_written).transpose();
+        let winner = player(command.corrected.winner.as_deref())?;
+        let loser = player(command.corrected.loser.as_deref())?;
         // The competition takes both players or neither, so one not given is filled from the game
         // as it is. A game it does not have is left for it to refuse.
         let players = if winner.is_none() && loser.is_none() {

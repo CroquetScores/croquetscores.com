@@ -98,7 +98,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for UpdateTournamentHandler<E>
             "UpdateTournament.NoSuchTournament",
         )
         .await?;
-        let given = DetailsGiven::from(&command.details)?;
+        let given = DetailsGiven::new(&command.details)?;
         let taken = taken_for(
             self.with.addresses.as_ref(),
             &given.details(),
