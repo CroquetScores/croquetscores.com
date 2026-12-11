@@ -147,3 +147,5 @@ specs/web/admin/administrator/notable-tournament/notableTournament.feature
 specs/web/admin/administrator/logs/logs.feature
 specs/web/admin/administrator/database-status/databaseStatus.feature
 specs/web/admin/in-case-of-emergency/inCaseOfEmergency.feature
+specs/web/common/canonical-link/canonicalLink.feature
+specs/web/common/page-description/pageDescription.feature
