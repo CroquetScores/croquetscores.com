@@ -429,6 +429,7 @@ use crate::errors::{ErrorMapping, map_errors, not_there, not_there_with_null_cha
 use crate::help_pages_to_search::help_pages_to_search_in;
 use crate::language::{Language, speak_to_requests};
 use crate::maintenance::{Maintenance, refuse_while_database_access_is_off};
+use crate::page_preview::preview_pages;
 use crate::public::sign_in::SigningIn;
 use crate::reader::{Reader, know_the_reader};
 use crate::reader_check::{Judgement, ReaderCheck};
@@ -3150,7 +3151,9 @@ pub struct Serving {
 /// (language.rs), read for its theme (theme.rs), refused while database access is off but for an
 /// administrator turning it on again, before its reader is asked (maintenance.rs), read for its
 /// reader (reader.rs), and refused where it would change something and came from another site
-/// (cross_site.rs); every failure is answered as errors.rs says, over all of those, since an error page is drawn with them; every
+/// (cross_site.rs); every page a reader is sent to is given its canonical link and its preview as
+/// it leaves all of those (page_preview.rs); every failure is answered as errors.rs says, over all
+/// of those, since an error page is drawn with them; every
 /// answer, an error page included, tells search engines what they are asked (search_engines.rs);
 /// the security headers are laid over the whole of it (security_headers.rs); and every request is
 /// logged as it arrives and once it is answered, over all of that (request_log.rs). The robots
@@ -3178,10 +3181,10 @@ pub fn router(serving: Serving, routes: Router<Arc<Mediator>>) -> Router {
         Some(maintenance) => refuse_while_database_access_is_off(known, maintenance),
         None => known,
     });
-    let placed = place_requests(
+    let placed = preview_pages(place_requests(
         speak_to_requests(read, serving.languages),
         &serving.trusted_proxies,
-    );
+    ));
     let controlled = match &serving.test_control {
         Some(control) => register_test_control(placed, control, &serving.mediator),
         None => placed,
