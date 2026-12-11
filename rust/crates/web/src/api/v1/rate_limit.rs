@@ -26,8 +26,9 @@
 //! A reader signed in to the website who sends no key is let through uncounted where they change
 //! something, as the TypeScript site lets them: the website's own pages at work, which `/api/site`
 //! was never counted for, so a route moved here does not start being counted. An address there is
-//! nothing at is counted whoever asks. The TypeScript site lets the lists a form of the website
-//! chooses from through the same way; none of them is in Rust yet, so that comes with the first.
+//! nothing at is counted whoever asks. The lists a form of the website chooses from are let through
+//! the same way ([`Asks::Choices`]), as the TypeScript site lets them, since a form asks for them
+//! each time it is opened, as it asked `/api/site` before; no other read is.
 
 use std::sync::{Mutex, PoisonError};
 use std::time::{Duration, Instant};
@@ -87,6 +88,9 @@ pub enum Asks {
     Read,
     /// To change something.
     Change,
+    /// To read one of the lists a form of the website chooses from: the sports, the formats or the
+    /// countries.
+    Choices,
 }
 
 /// The counts of every caller, and what one with no key is allowed.
@@ -118,8 +122,8 @@ impl Allowances {
 
 /// The request with `parts` counted against the allowances of whoever sent it, found first, so that
 /// the counts and the route agree about who it is and the key is looked up once. One that
-/// [`Asks::Change`], from a reader signed in who sends no key, is let through uncounted, with no
-/// headers to say an allowance.
+/// [`Asks::Change`] or [`Asks::Choices`], from a reader signed in who sends no key, is let through
+/// uncounted, with no headers to say an allowance.
 ///
 /// # Errors
 ///
@@ -133,7 +137,7 @@ pub async fn counted(
 ) -> Result<Counted, Response> {
     let sent = key_of(&parts.headers);
     let carried_key = sent.is_some();
-    if asks == Asks::Change && !carried_key && reader_of(&parts.extensions).is_some() {
+    if asks != Asks::Read && !carried_key && reader_of(&parts.extensions).is_some() {
         return Ok(Counted {
             caller: Caller {
                 key: None,
