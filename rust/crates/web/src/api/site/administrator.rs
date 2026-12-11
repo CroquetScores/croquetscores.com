@@ -1,9 +1,10 @@
 //! What an administrator reads and sets through the website's own interface
 //! (administrator.feature): every key that works, the server's log, read and pruned, the
 //! tournaments played in countries the world rankings' lists do not name, and whether the site may
-//! use its database; and a tournament judged, its notable status removed or, being a test, deleted
+//! use its database; the accounts holding each role, a role given and a role taken away
+//! (accounts.feature); and a tournament judged, its notable status removed or, being a test, deleted
 //! (administratorActions.feature). Ported from the routes of `src/web/api/site/index.ts` beneath
-//! `/api-keys`, `/logs`, `/countries`, `/database-access` and `/tournaments/:id`.
+//! `/api-keys`, `/logs`, `/countries`, `/database-access`, `/roles` and `/tournaments/:id`.
 //!
 //! Each is the administrator's alone. That is the application's to decide for what is sent to the
 //! mediator, as on the TypeScript site. The switch for database access is kept outside the
@@ -23,7 +24,10 @@ use croquetscores_application::database_access::{
 };
 use croquetscores_application::failure::Failure;
 use croquetscores_application::mediator::Mediator;
+use croquetscores_application::operations::accounts::accounts_with_role::AccountsWithRole;
+use croquetscores_application::operations::accounts::add_role::AddRole;
 use croquetscores_application::operations::accounts::api_keys_of_every_account::ApiKeysOfEveryAccount;
+use croquetscores_application::operations::accounts::remove_role::RemoveRole;
 use croquetscores_application::operations::logs::log_entries::LogEntries;
 use croquetscores_application::operations::logs::prune_log::PruneLog;
 use croquetscores_application::operations::tournaments::delete_tournament::DeleteTournament;
@@ -69,6 +73,16 @@ pub fn register_administrator(
             post(prune_log).fallback(|| async { not_there() }),
         )
         .route(
+            "/api/site/roles/{role}/accounts",
+            get(accounts_with_role)
+                .post(add_role)
+                .fallback(|| async { not_there() }),
+        )
+        .route(
+            "/api/site/roles/{role}/accounts/{account}/remove",
+            post(remove_role).fallback(|| async { not_there() }),
+        )
+        .route(
             "/api/site/countries",
             get(tournaments_in_unlisted_countries).fallback(|| async { not_there() }),
         )
@@ -108,6 +122,81 @@ pub fn register_administrator(
             })
             .fallback(|| async { not_there() }),
         )
+}
+
+// The accounts holding a role, as an administrator lists them, the role named as one is kept:
+// "administrator", "ac-world-ranking-officer" or "gc-world-ranking-officer". Somebody who is not
+// an administrator is refused by the application, as any refusal is, rather than told the address
+// is not there as the administrator's pages are: the addresses are written in the admin's script,
+// which every reader signed in is sent, so not being there would hide nothing.
+async fn accounts_with_role(
+    State(mediator): State<Arc<Mediator>>,
+    Path(role): Path<String>,
+    request: Request,
+) -> Result<Response, Failed> {
+    let reader = match signed_in_or_refused(request.extensions()) {
+        Ok(reader) => reader,
+        Err(refused) => return Ok(refused),
+    };
+    let accounts = mediator
+        .query(AccountsWithRole {
+            account: reader.value().to_owned(),
+            role,
+        })
+        .await?;
+    let listed: Vec<String> = accounts
+        .iter()
+        .map(|account| object(&[("id", text(&account.id)), ("name", text(&account.name))]))
+        .collect();
+    Ok(listed_as(&object(&[(
+        "accounts",
+        format!("[{}]", listed.join(",")),
+    )])))
+}
+
+// Somebody given a role, by their email address.
+async fn add_role(
+    State(mediator): State<Arc<Mediator>>,
+    Path(role): Path<String>,
+    requested_at: RequestedAt,
+    request: Request,
+) -> Result<Response, Failed> {
+    let (said, reader) = match said_by(request).await? {
+        Ok(said) => said,
+        Err(refused) => return Ok(refused),
+    };
+    mediator
+        .send(AddRole::new(
+            reader,
+            role,
+            text_of(&said, "emailAddress"),
+            requested_at.moment(),
+        ))
+        .await?;
+    Ok(done())
+}
+
+// A role taken from somebody, by the part of their account's id after "account/", since the whole
+// of it has a slash in it and an address has no place for one.
+async fn remove_role(
+    State(mediator): State<Arc<Mediator>>,
+    Path((role, account)): Path<(String, String)>,
+    requested_at: RequestedAt,
+    request: Request,
+) -> Result<Response, Failed> {
+    let reader = match said_by(request).await? {
+        Ok((_, reader)) => reader,
+        Err(refused) => return Ok(refused),
+    };
+    mediator
+        .send(RemoveRole::new(
+            reader,
+            role,
+            format!("account/{account}"),
+            requested_at.moment(),
+        ))
+        .await?;
+    Ok(done())
 }
 
 // The keys that work, of every account, as an administrator lists them to change the limits of
