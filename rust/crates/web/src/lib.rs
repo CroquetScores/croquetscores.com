@@ -6,6 +6,7 @@ pub mod account_menu;
 pub mod address_to_log;
 pub mod admin_page;
 pub mod advantage_golf_croquet;
+pub mod answered_to_the_end;
 pub mod api;
 pub mod assets;
 pub mod auth;

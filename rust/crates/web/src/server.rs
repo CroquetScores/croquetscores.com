@@ -280,6 +280,7 @@ use croquetscores_application::operations::tournaments::recent_results::RecentRe
 use croquetscores_application::operations::tournaments::remove_manager::RemoveManagerHandler;
 use croquetscores_application::operations::tournaments::remove_notable_status::RemoveNotableStatusHandler;
 use croquetscores_application::operations::tournaments::remove_scorer::RemoveScorerHandler;
+use croquetscores_application::operations::tournaments::representing_matching::RepresentingMatchingHandler;
 use croquetscores_application::operations::tournaments::restore_competition::RestoreCompetitionHandler;
 use croquetscores_application::operations::tournaments::restore_player::RestorePlayerHandler;
 use croquetscores_application::operations::tournaments::restore_team::RestoreTeamHandler;
@@ -342,6 +343,7 @@ use croquetscores_application::operations::world_rankings::refresh_world_ranking
 use croquetscores_application::operations::world_rankings::tournaments_in_unlisted_countries::TournamentsInUnlistedCountriesHandler;
 use croquetscores_application::operations::world_rankings::world_ranking_player_games_for_apps::WorldRankingPlayerGamesForAppsHandler;
 use croquetscores_application::operations::world_rankings::world_ranking_players_for_apps::WorldRankingPlayersForAppsHandler;
+use croquetscores_application::operations::world_rankings::world_ranking_players_matching::WorldRankingPlayersMatchingHandler;
 use croquetscores_application::password_hasher::{PasswordCheck, PasswordHasher};
 use croquetscores_application::projecting_event_store::ProjectingEventStore;
 use croquetscores_application::projection::Projection;
@@ -435,6 +437,7 @@ use sha2::{Digest, Sha256};
 use sqlx::PgPool;
 
 use crate::admin_page::AdminBuild;
+use crate::answered_to_the_end::answer_to_the_end;
 use crate::auth::google::{Asking, GoogleIdentity, GoogleRoutes, GoogleSignIn, Returned};
 use crate::cross_site::refuse_cross_site;
 use crate::database_outage::{DatabaseOutage, TellingTheAdministrator};
@@ -1921,13 +1924,14 @@ pub fn give_the_home_page_its_operations(application: &mut Application) -> Resul
 /// Gives the searches of the website what they ask, as `server.ts` puts them together: the
 /// tournaments, players and competitions found by their names (public/search.rs), the players
 /// alone (public/website_players.rs), and a player with the tournaments they are in
-/// (public/website_player.rs), registered with the application's mediator over the read model kept
-/// for searching. On every site, since the search box is in the header of every page and the
-/// navigation leads to the players on every site.
+/// (public/website_player.rs), and what players already added represent, as the admin's player
+/// dialog offers it as it is typed (api/site/offered.rs), registered with the application's
+/// mediator over the read model kept for searching. On every site, since the search box is in the
+/// header of every page and the navigation leads to the players on every site.
 ///
 /// # Errors
 ///
-/// When any of the three queries already has a handler, or the mediator has been shared and takes
+/// When any of the four queries already has a handler, or the mediator has been shared and takes
 /// no more.
 pub fn give_the_search_its_operations(application: &mut Application) -> Result<(), Refused> {
     let searched = Arc::new(SearchByWebsite::new(Arc::clone(&application.unit_of_work)));
@@ -1941,7 +1945,10 @@ pub fn give_the_search_its_operations(application: &mut Application) -> Result<(
         ))?;
     application
         .mediator
-        .handle_query(PlayerOfWebsiteHandler::new(searched))
+        .handle_query(PlayerOfWebsiteHandler::new(Arc::clone(&searched) as _))?;
+    application
+        .mediator
+        .handle_query(RepresentingMatchingHandler::new(searched))
 }
 
 /// Gives the pages of a tournament a reader follows (public/tournament.rs, public/players.rs,
@@ -2212,13 +2219,14 @@ pub fn give_the_api_its_operations(application: &mut Application) -> Result<(), 
 /// kept in; refreshing a sport's names before the list is read from the start, over the rankings'
 /// own site where the settings say it is, with a list refused for its names said to the server's
 /// log; and a player's games for an app, over the read models of the competitions and the
-/// tournaments. On every site, since the routes are on
-/// every site. Given the email writer and sender for the email queue, which the refresh never
-/// writes to: only the administrator's import emails.
+/// tournaments; and the players of a sport a name typed may be, as the admin's player dialogs offer
+/// them as it is typed (api/site/offered.rs). On every site, since the routes are on every site.
+/// Given the email writer and sender for the email queue, which the refresh never writes to: only
+/// the administrator's import emails.
 ///
 /// # Errors
 ///
-/// When any of the four operations already has a handler, or the mediator has been shared and
+/// When any of the five operations already has a handler, or the mediator has been shared and
 /// takes no more, and `WorldRankingLists.Unmade` where what reads the rankings' site cannot be
 /// made.
 pub fn give_the_api_its_world_rankings(
@@ -2261,7 +2269,12 @@ pub fn give_the_api_its_world_rankings(
         .handle_command(RefreshWorldRankingPlayerNamesHandler::new(parts))?;
     application
         .mediator
-        .handle_query(WorldRankingPlayersForAppsHandler::new(players))?;
+        .handle_query(WorldRankingPlayersForAppsHandler::new(
+            Arc::clone(&players) as _
+        ))?;
+    application
+        .mediator
+        .handle_query(WorldRankingPlayersMatchingHandler::new(players))?;
     application
         .mediator
         .handle_query(WorldRankingPlayerGamesForAppsHandler::new(games))
@@ -3383,7 +3396,7 @@ pub fn router(serving: Serving, routes: Router<Arc<Mediator>>) -> Router {
     let mapped = link_the_manifest(map_errors(controlled, serving.errors), assets);
     let asked = ask_search_engines(mapped, serving.search_engines_welcome);
     let headed = register_security_headers(stamp_requests(asked, serving.clock));
-    log_requests(headed, &serving.trusted_proxies)
+    answer_to_the_end(log_requests(headed, &serving.trusted_proxies))
 }
 
 // The store whose reads the test control can refuse, as the web tier asks it of one

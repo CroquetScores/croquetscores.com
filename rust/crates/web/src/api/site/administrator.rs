@@ -36,9 +36,8 @@ use croquetscores_application::operations::world_rankings::tournaments_in_unlist
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::refused::Refused;
 use serde_json::{Value, json};
-use url::form_urlencoded;
 
-use super::{done, listed_as, not_to_keep, said_by, signed_in_or_refused};
+use super::{asked_once, done, listed_as, not_to_keep, said_by, signed_in_or_refused};
 use crate::api::v1::conditional::{object, text};
 use crate::errors::{Failed, not_there};
 use crate::reader::is_administrator;
@@ -499,16 +498,6 @@ async fn status_of(access: &dyn DatabaseAccess, now: ReadOnlyDate) -> Response {
         fields.push(("words", text(&words)));
     }
     listed_as(&object(&fields))
-}
-
-// What the address asks under `name`, where it asks it once. Asked more than once, it arrives at
-// the TypeScript site as a list, which is no text and so asks for nothing.
-fn asked_once(query: Option<&str>, name: &str) -> Option<String> {
-    let mut asked = form_urlencoded::parse(query.unwrap_or_default().as_bytes())
-        .filter(|(field, _)| field == name)
-        .map(|(_, value)| value.into_owned());
-    let first = asked.next()?;
-    asked.next().is_none().then_some(first)
 }
 
 // A number as JavaScript writes one, which is how the TypeScript site answers it: a whole number
