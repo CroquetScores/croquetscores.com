@@ -64,7 +64,7 @@ The issue is public, and the email was sent privately, so show the title and the
 Once the answer is yes, and where the label is missing, create it first, so that the issue is not given a bare label of GitHub's making or none at all:
 
 ```bash
-gh label create pending-human-review --repo CroquetScores/croquetscores.com --description "Made from an email; a person has yet to decide whether it is to be done"
+gh label create pending-human-review --repo CroquetScores/croquetscores.com --description "A person has to review the issue and remove the label when done so."
 ```
 
 Then create the issue from a JSON file in the scratchpad holding the title, the body and the label, `{"title": "…", "body": "…", "labels": ["pending-human-review"]}`, written with the Write tool, so that nothing from the email passes through the shell, where a `$`, a quote or a backtick in it would be read:
