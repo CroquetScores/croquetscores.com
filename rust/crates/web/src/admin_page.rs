@@ -18,6 +18,7 @@ use std::collections::{BTreeMap, HashMap};
 use std::io;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::UNIX_EPOCH;
 
 use axum::Router;
@@ -55,6 +56,58 @@ pub const ADMIN_BUILD_HEADER: &str = "x-admin-build";
 
 /// What the build is named where the admin has not been built.
 const NOT_BUILT: &str = "not built";
+
+/// What the build is named once the test control has said the site was deployed again: anything
+/// that is not what the admin was built to, as `server.ts` names it.
+const BUILT_AGAIN: &str = "built-again-by-the-control";
+
+/// The build the site is serving, which the admin's page is named as and every answer of the API
+/// names: what the admin was built to, unless the test control has said the site has been deployed
+/// again since, which is how a scenario deploys it without building anything (newerBuild.feature).
+#[derive(Debug)]
+pub struct AdminBuild {
+    built: String,
+    deployed_again: AtomicBool,
+}
+
+impl AdminBuild {
+    /// The build of an admin that was built to `built`.
+    #[must_use]
+    pub fn built_to(built: String) -> Self {
+        Self {
+            built,
+            deployed_again: AtomicBool::new(false),
+        }
+    }
+
+    /// The build of a site whose admin has not been built.
+    #[must_use]
+    pub fn not_built() -> Self {
+        Self::built_to(NOT_BUILT.to_owned())
+    }
+
+    /// What the build is named now.
+    #[must_use]
+    pub fn named(&self) -> &str {
+        if self.deployed_again.load(Ordering::Relaxed) {
+            BUILT_AGAIN
+        } else {
+            &self.built
+        }
+    }
+
+    /// Says the site has been deployed again since the admin was built.
+    pub fn deploy_again(&self) {
+        self.deployed_again.store(true, Ordering::Relaxed);
+    }
+
+    /// Says it has not, as it is when the site starts: a deploy is something one scenario says
+    /// happened, and left standing, the next scenario's page would be sent as the build the site
+    /// now names, and a deploy of its own would change nothing for it to be offered.
+    pub fn forget_deploying_again(&self) {
+        self.deployed_again.store(false, Ordering::Relaxed);
+    }
+}
 
 /// Where the files Vite built are served from.
 const ADMIN_ASSETS_PATH: &str = "/admin/assets/";
@@ -125,8 +178,9 @@ pub struct AdminPage {
     built: String,
     /// Where in it each thing is said into.
     places: Places,
-    /// What the admin was built to ([`build_of`]).
-    build: String,
+    /// What the admin was built to ([`build_of`]), unless the site has been said to be deployed
+    /// again since.
+    build: Arc<AdminBuild>,
     /// The files Vite put in `assets/`, by the name each is asked for by.
     files: HashMap<String, PathBuf>,
     /// Who administers the site, which the footer offers a bug to be reported to.
@@ -156,8 +210,8 @@ struct Places {
 impl AdminPage {
     /// The build the admin's page is named as, and every answer of the API names.
     #[must_use]
-    pub fn build(&self) -> &str {
-        &self.build
+    pub fn build(&self) -> Arc<AdminBuild> {
+        Arc::clone(&self.build)
     }
 }
 
@@ -197,7 +251,7 @@ pub fn read_admin(
         }
     }
     Ok(Some(AdminPage {
-        build: build_of(&built),
+        build: Arc::new(AdminBuild::built_to(build_of(&built))),
         built,
         places,
         files,
@@ -326,26 +380,24 @@ where
 /// `/api/site`, since the website's own pages call it to change things and an admin learns of a
 /// deploy from any answer. Laid over the routes once they are all on the router, so that an answer
 /// that is not there or failed names it too, as the TypeScript site's hook on every answer does.
-/// Where the admin has not been built, the build is named as not built, as `server.ts` names it.
-pub fn name_the_build<S>(router: Router<S>, admin: Option<&AdminPage>) -> Router<S>
+/// The build is asked as each answer is sent, since the test control can say the site has been
+/// deployed again since it started.
+pub fn name_the_build<S>(router: Router<S>, build: Arc<AdminBuild>) -> Router<S>
 where
     S: Clone + Send + Sync + 'static,
 {
-    let named = admin.map_or(NOT_BUILT, AdminPage::build);
-    // Made of hexadecimal digits, or of the words above, either of which a header can carry.
-    let Ok(build) = HeaderValue::from_str(named) else {
-        return router;
-    };
     router.layer(from_fn(move |request: Request, next: Next| {
-        let build = build.clone();
+        let build = Arc::clone(&build);
         async move {
             let path = request.uri().path();
             let of_the_api = path.starts_with("/api/site/") || path.starts_with("/api/v1/");
             let mut answer = next.run(request).await;
-            if of_the_api {
+            // Made of hexadecimal digits, or is NOT_BUILT or BUILT_AGAIN, any of which a header
+            // can carry.
+            if of_the_api && let Ok(named) = HeaderValue::from_str(build.named()) {
                 answer
                     .headers_mut()
-                    .insert(HeaderName::from_static(ADMIN_BUILD_HEADER), build);
+                    .insert(HeaderName::from_static(ADMIN_BUILD_HEADER), named);
             }
             answer
         }
@@ -627,7 +679,7 @@ pub fn admin_page(
             &try_address_of(website),
             website.is_try()
         ),
-        as_data(ADMIN_BUILD_ID, &serde_json::json!(admin.build())),
+        as_data(ADMIN_BUILD_ID, &serde_json::json!(admin.build.named())),
     );
     // Back to the address the admin was opened at, as a choice made on a public page returns to
     // that page.
