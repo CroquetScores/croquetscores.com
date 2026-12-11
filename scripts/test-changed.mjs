@@ -68,6 +68,16 @@ const changedIn = (...pathspec) =>
     ...git("ls-files", "--others", "--exclude-standard", "--", ...pathspec),
   ]);
 
+// A feature said as run-cucumber.mjs says it, from the root of the repository
+// whatever way it was written, so that "./specs/rust/..." and a path with
+// backslashes are the same feature here as they are there, and the lines on
+// the end are let go.
+const fromRoot = (feature) =>
+  relative(root, resolve(root, feature.replace(/(:\d+)+$/, ""))).replaceAll(
+    "\\",
+    "/",
+  );
+
 // Anything named on the command line, for a change under /src that no feature
 // file changed alongside. A switch is not a feature file, and passing one on as
 // though it were leaves cucumber to refuse it several lines later: it is
@@ -89,7 +99,7 @@ if (switches.length > 0) {
 // exists to stop: a run of nothing must not read as passing. A path with a
 // line number on the end names the same file.
 const missing = named.filter(
-  (feature) => !existsSync(join(root, feature.replace(/:\d+$/, ""))),
+  (feature) => !existsSync(resolve(root, feature.replace(/(:\d+)+$/, ""))),
 );
 if (missing.length > 0) {
   console.error(
@@ -112,15 +122,23 @@ if (missing.length > 0) {
 // scenario, not to work out for itself what cucumber would make of every line.
 const namesAScenario =
   /^\s*((Scenario|Scenario Outline|Scenario Template|Example):|\|)/;
+// Cucumber takes several lines to a path, "x.feature:12:30", and each is held
+// to that.
 const namesNoScenario = named.filter((feature) => {
-  const numbered = /:(\d+)$/.exec(feature);
+  const numbered = /(:\d+)+$/.exec(feature);
   if (numbered === null) return false;
-  const wanted = Number(numbered[1]);
   const lines = readFileSync(
-    join(root, feature.replace(/:\d+$/, "")),
+    resolve(root, feature.replace(/(:\d+)+$/, "")),
     "utf8",
   ).split(/\r?\n/);
-  return wanted > lines.length || !namesAScenario.test(lines[wanted - 1] ?? "");
+  return numbered[0]
+    .slice(1)
+    .split(":")
+    .map(Number)
+    .some(
+      (wanted) =>
+        wanted > lines.length || !namesAScenario.test(lines[wanted - 1] ?? ""),
+    );
 });
 if (namesNoScenario.length > 0) {
   console.error(
@@ -142,9 +160,14 @@ if (namesNoScenario.length > 0) {
 //
 // Dropped rather than refused, because the branch plainly meant it to go. What
 // is left, and whether running none of it may pass, is decided below.
+//
+// A feature named by hand with lines is run for those scenarios alone, so the
+// same file changed on the branch is not sent on whole beside it.
+const namedFiles = new Set(named.map(fromRoot));
 const changed = new Set([
-  ...[...changedIn("*.feature")].filter((feature) =>
-    existsSync(join(root, feature)),
+  ...[...changedIn("*.feature")].filter(
+    (feature) =>
+      existsSync(join(root, feature)) && !namedFiles.has(fromRoot(feature)),
   ),
   ...named,
 ]);
@@ -154,13 +177,7 @@ const changed = new Set([
 // out of what is sent on, and said so, with the one command that does run them:
 // this script does not start cargo, so each kind of run stays one tool's.
 //
-// Said as run-cucumber.mjs says it, from the root of the repository whatever way
-// it was written, so that "./specs/rust/..." and a path with backslashes are the
-// same feature here as they are there, and a line number on the end is let go.
-const isRust = (feature) =>
-  relative(root, resolve(root, feature.replace(/:\d+$/, "")))
-    .replaceAll("\\", "/")
-    .startsWith("specs/rust/");
+const isRust = (feature) => fromRoot(feature).startsWith("specs/rust/");
 const rustFeatures = [...changed].filter(isRust);
 for (const feature of rustFeatures) changed.delete(feature);
 if (rustFeatures.length > 0) {

@@ -45,14 +45,17 @@ const web = {
 // Each profile writes its reports under its own name, so running one script
 // does not overwrite what another last reported. The summary is how long the
 // run took as a whole, which the progress bar prints and then scrolls away.
+// They go in reports/ unless CUCUMBER_REPORTS_FOLDER names another, which a
+// run started inside another run is given so as not to write over its reports.
+const folder = process.env.CUCUMBER_REPORTS_FOLDER ?? "reports";
 const reports = (name) => [
   "progress-bar",
-  `html:reports/${name}.html`,
-  `summary:reports/${name}-summary.txt`,
+  `html:${folder}/${name}.html`,
+  `summary:${folder}/${name}-summary.txt`,
   // Fails a run that has stopped, naming what it stopped on. Sent to a file
   // because it writes nothing, and a formatter given standard output has it to
   // itself, which left the progress bar with none.
-  "./scripts/stallWatch.mjs:reports/stall-watch.txt",
+  `./scripts/stallWatch.mjs:${folder}/stall-watch.txt`,
 ];
 
 const unitFeatures = [

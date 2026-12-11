@@ -18,6 +18,8 @@ import { fileURLToPath } from "node:url";
 import { startMinutes, stallMinutes } from "./stallLimit.mjs";
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
+// Where the reports go, as scripts/cucumber.mjs says.
+const reports = resolve(root, process.env.CUCUMBER_REPORTS_FOLDER ?? "reports");
 const require = createRequire(import.meta.url);
 
 const [kind = "default", ...rest] = process.argv.slice(2);
@@ -45,12 +47,6 @@ try {
   process.exit(1);
 }
 
-// What the last run's sites were asked, which npm run test:routes reads, is
-// emptied before this one begins, so that a route whose only scenario has gone
-// is not still counted as asked. The workers write it as they end, and a run of
-// some of the features leaves what that run reached and no more.
-rmSync(join(root, "reports", "route-hits"), { recursive: true, force: true });
-
 // Node is spawned against tsx's own entry point, for the reason in
 // scripts/test-changed.mjs.
 const tsx = require.resolve("tsx/cli");
@@ -63,14 +59,21 @@ const cucumber = join(
 const changed = kind.startsWith("changed");
 // Rust features are carried out by cargo (npm run test:rust), and Cucumber for
 // JavaScript has no steps for them, so they are said and left out, whichever
-// kind of run it is. A path may end in :line to name one scenario, which is not
-// a path that ends in .feature and is told apart here for that reason.
-const namesAFeature = (argument) => /\.feature(:\d+)?$/.test(argument);
+// kind of run it is. A path may end in :line, or in several, to name scenarios,
+// which is not a path that ends in .feature and is told apart here for that
+// reason.
+const namesAFeature = (argument) => /\.feature(:\d+)*$/.test(argument);
+// Said from the root of the repository whatever way it was given, and without
+// a line, since a path written "./specs/web/..." or in full is the same feature
+// and must be run by the same family: the other would not load its steps, and
+// would report that nothing was wrong.
+const fromRoot = (feature) =>
+  relative(root, resolve(root, feature.replace(/(:\d+)+$/, ""))).replaceAll(
+    "\\",
+    "/",
+  );
 const namesARustFeature = (argument) =>
-  namesAFeature(argument) &&
-  relative(root, resolve(root, argument.replace(/:\d+$/, "")))
-    .replaceAll("\\", "/")
-    .startsWith("specs/rust/");
+  namesAFeature(argument) && fromRoot(argument).startsWith("specs/rust/");
 const skippedRust = rest.filter(namesARustFeature);
 const given = rest.filter((argument) => !namesARustFeature(argument));
 if (skippedRust.length > 0) {
@@ -87,16 +90,22 @@ if (skippedRust.length > 0) {
     process.exit(1);
   }
 }
-const features = given.filter((argument) => argument.endsWith(".feature"));
-const options = given.filter((argument) => !argument.endsWith(".feature"));
-// Said from the root of the repository whatever way it was given, since a path
-// written "./specs/web/..." or in full is the same feature and must be run by
-// the same family: the other would not load its steps, and would report that
-// nothing was wrong.
-const isWeb = (feature) =>
-  relative(root, resolve(root, feature))
-    .replaceAll("\\", "/")
-    .startsWith("specs/web/");
+const features = given.filter(namesAFeature);
+const options = given.filter((argument) => !namesAFeature(argument));
+// A changed run runs the features it names and no others, so one that names
+// none would run nothing and read as passing.
+if (changed && features.length === 0) {
+  console.error("No feature file was given, so nothing was run here.");
+  process.exit(1);
+}
+const isWeb = (feature) => fromRoot(feature).startsWith("specs/web/");
+
+// What the last run's sites were asked, which npm run test:routes reads, is
+// emptied before this one begins, so that a route whose only scenario has gone
+// is not still counted as asked. The workers write it as they end, and a run of
+// some of the features leaves what that run reached and no more. A run refused
+// above has begun nothing, and leaves the last one's as they were.
+rmSync(join(reports, "route-hits"), { recursive: true, force: true });
 
 // The profile and the arguments of each run. A kind of run over every feature
 // has Cucumber find them; a changed one names them, and the browser kind of it
@@ -204,9 +213,9 @@ const lines = results.map(
 const total = `Total ${taken(Date.now() - started)}: ${worst === 0 ? "passed" : "FAILED"}`;
 console.log(`\n${[...lines, total].join("\n")}`);
 try {
-  mkdirSync(join(root, "reports"), { recursive: true });
+  mkdirSync(reports, { recursive: true });
   appendFileSync(
-    join(root, "reports", "test-times.txt"),
+    join(reports, "test-times.txt"),
     `${new Date().toISOString()}  ${kind}  ${results
       .map(
         ({ family, passed, time }) =>

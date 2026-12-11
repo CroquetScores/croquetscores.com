@@ -23,7 +23,7 @@
 import dc from "node:diagnostics_channel";
 import { randomBytes } from "node:crypto";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import FindMyWay from "find-my-way";
@@ -34,7 +34,16 @@ const root = dirname(dirname(fileURLToPath(import.meta.url)));
 // of such files, or files, so that the shards of a run in CI can be put
 // together by naming each.
 const given = process.argv.slice(2);
-const places = given.length > 0 ? given : [join(root, "reports", "route-hits")];
+// Where scripts/cucumber.mjs was told to put the reports, as the run was.
+const places =
+  given.length > 0
+    ? given
+    : [
+        join(
+          resolve(root, process.env.CUCUMBER_REPORTS_FOLDER ?? "reports"),
+          "route-hits",
+        ),
+      ];
 
 const hitFiles = places.flatMap((place) => {
   if (!existsSync(place)) return [];
