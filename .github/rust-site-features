@@ -153,3 +153,4 @@ specs/web/common/page-description/pageDescription.feature
 specs/web/api/site/advantage/advantage.feature
 specs/web/common/whats-new/whatsNew.feature
 specs/web/api/site/advantage/advantageGames.feature
+specs/web/common/language/language.feature
