@@ -59,6 +59,12 @@ Feature: A competition's games are recorded and changed through the API
       Then the API answers 422
       And the API says the field at fault is "winner"
 
+    Scenario: A score of more points than a number holds exactly is refused
+      Given the caller is signed in as "organiser@example.com"
+      When the game of "Ann Archer" beating "Bob Bowler" 99999999999999999999 to 10 is recorded in "Block A" of "Spring Open"
+      Then the API answers 422
+      And the API's code is "Score.NoPoints"
+
     Scenario: A reader who is not signed in may not record one
       When the game of "Ann Archer" beating "Bob Bowler" 26 to 10 is recorded in "Block A" of "Spring Open"
       Then the API answers 401
