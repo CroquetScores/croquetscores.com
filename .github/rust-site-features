@@ -148,3 +148,4 @@ specs/web/admin/administrator/logs/logs.feature
 specs/web/admin/administrator/database-status/databaseStatus.feature
 specs/web/admin/in-case-of-emergency/inCaseOfEmergency.feature
 specs/web/api/site/advantage/advantage.feature
+specs/web/api/site/advantage/advantageGames.feature
