@@ -19,10 +19,11 @@
 //! other, since the control is so far all that sends them ([`give_the_control_accounts`]).
 //! Registering and confirming are registered on every site, since the register page and the page
 //! the link opens send them ([`give_the_accounts_their_operations`]). Another is the
-//! making of a tournament, with its commentaries and their comments and its teams, so creating and
-//! updating a tournament, starting a commentary, adding, editing and deleting a comment and adding
-//! a team and a team's player are registered here in the same way, for the same reason
-//! ([`give_the_control_tournaments`]).
+//! making of a tournament, with its commentaries and their comments and its teams, which the
+//! control sends as the site's own pages and dialogs do, so it registers none of those itself
+//! ([`give_the_control_tournaments`]): starting a commentary, changing its title and adding,
+//! editing and deleting a comment are registered on every site, since a tournament's public pages
+//! send them ([`give_the_notes_and_commentaries_their_operations`]).
 //!
 //! What judges whoever is registering, and says whether a password has been breached, is chosen
 //! here too, as `server.ts` chooses them: the services themselves on a site given no token, and the
@@ -1262,8 +1263,8 @@ pub fn give_the_control_accounts(
 ///
 /// # Errors
 ///
-/// None now that it registers nothing; it answers as the other `give_the_` functions do, so the
-/// site puts them together alike.
+/// None, since it registers nothing with the mediator; it answers as the other `give_the_`
+/// functions do, so that the site puts them together alike.
 pub fn give_the_control_tournaments(application: &mut Application) -> Result<(), Refused> {
     let Some(control) = application.test_control.as_mut() else {
         return Ok(());

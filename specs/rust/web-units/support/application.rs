@@ -463,8 +463,13 @@ impl Built<SiteEvents> {
             "The site has been served, and nothing more can be registered with its mediator."
         );
         let application = &mut self.application;
-        // Every one the site is given, in the order it is given them, but the notes' and
-        // commentaries', which a site with the control was given when it was built.
+        // A site with the control was given the notes' and commentaries' when it was built, and
+        // one without is given them here, so that every site has them, as every site does.
+        if application.test_control().is_none() {
+            give_the_notes_and_commentaries_their_operations(application)
+                .expect("The notes and commentaries could not be given their operations");
+        }
+        // Every other one the site is given, in the order it is given them.
         give_the_api_its_operations(application)
             .and_then(|()| give_the_sitemap_its_operations(application))
             .and_then(|()| give_the_home_page_its_operations(application))
