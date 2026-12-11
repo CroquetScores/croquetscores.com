@@ -72,9 +72,21 @@ Feature: A site over a database the specs made can be controlled by a token
       And the clock is asked for with the token "open sesame"
       Then the clock reads a time within 5 seconds of now
 
-  # Rule 5 of the TypeScript feature comes here, in its order, and is not yet in
-  # Rust, since what it stands on is not: "A site with the control offers the
-  # test locale" asks for the home page.
+  Rule: A site with the control offers the test locale
+
+    The test locale is English with every phrase marked, so that a word on a
+    page that came from somewhere other than a catalogue can be found. It is
+    made for the specs and is offered to nobody else.
+
+    Scenario: A site given a token offers the test locale
+      Given a site given the token "open sesame"
+      When the home page is asked for in "en-XA"
+      Then the page is in the test locale
+
+    Scenario: A site given no token does not offer it
+      Given a site given no token
+      When the home page is asked for in "en-XA"
+      Then the page is not in the test locale
 
   Rule: A site with the control can be given accounts and readers
 
@@ -128,17 +140,482 @@ Feature: A site over a database the specs made can be controlled by a token
       When a session for "someone@example.com" is asked for
       Then the site answers that there is no such page
 
-  # Rules 7 and 8 of the TypeScript feature come here, in its order, and are not
-  # yet in Rust, since what each stands on is not:
-  # - "A site with the control can be given tournaments": a tournament's page, at
-  #   the address the control gives, which its first scenario asks for. Every
-  #   command the rest of it sends is in Rust.
-  # - "A site with the control can be given competitions, players and games": a
-  #   tournament's page, at the address the control gives, which its scenario of a
-  #   game added at a moment reads. Every command the rest of it sends is in Rust,
-  #   and every read model it reads. Its scenario of database access is the one
-  #   rule of it said already, below, since the specs of the website alone turn
-  #   access on before every scenario.
+  Rule: A site with the control can be given tournaments
+
+    A scenario about a page of tournaments should not have to sign in and fill
+    in the form that makes one every time, so the site makes the tournament the
+    way it makes one from its own form, for an account that is there, and says
+    where the tournament is found. What the tournament is said in the words the
+    form uses, and the site makes the rest of what a tournament needs.
+
+    Scenario: A tournament is made for an account and found at its address
+      Given a site given the token "open sesame"
+      And an account for "manager@example.com" made through the control
+      When "manager@example.com" is made the manager of a tournament called "Spring Open" through the control
+      Then the site answers that it was made
+      And the tournament is found at the address it gave
+
+    Scenario: A tournament for an address with no account is refused
+      Given a site given the token "open sesame"
+      When "nobody@example.com" is made the manager of a tournament called "Spring Open" through the control
+      Then the site answers that the request was wrong
+
+    Scenario: A tournament that was made can be archived
+      Given a site given the token "open sesame"
+      And an account for "manager@example.com" made through the control
+      And "manager@example.com" is made the manager of a tournament called "Spring Open" through the control
+      When the tournament is archived through the control
+      Then the site answers that it is fine
+
+    Scenario: A site given no token has no tournaments control
+      Given a site given no token
+      When "manager@example.com" is made the manager of a tournament called "Spring Open" through the control
+      Then the site answers that there is no such page
+
+  Rule: A site with the control can be given competitions, players and games
+
+    A scenario about a block's page, or about what a tournament lists of its
+    games, should not have to fill in a dialog for each of them. The site adds
+    them as its own dialogs do, as an account that manages the tournament, and
+    hands back the id each is given, which the scenario holds to name it by.
+
+    Scenario: A block is added to a tournament, and players are entered and play
+      Given a site given the token "open sesame"
+      And an account for "manager@example.com" made through the control
+      And "manager@example.com" is made the manager of a tournament called "Spring Open" through the control
+      When the block "Block A" is added to the tournament through the control
+      And the players "Ann" and "Bea" are added and entered in the block through the control
+      And Ann is made to have beaten Bea 26 to 20 in the block through the control
+      Then the site answers that it was made
+
+    Scenario: A score and a player can be withdrawn
+      Given a site given the token "open sesame"
+      And an account for "manager@example.com" made through the control
+      And "manager@example.com" is made the manager of a tournament called "Spring Open" through the control
+      And the block "Block A" is added to the tournament through the control
+      And the players "Ann" and "Bea" are added and entered in the block through the control
+      And Ann is made to have beaten Bea 26 to 20 in the block through the control
+      When the score is withdrawn through the control
+      And Bea is withdrawn from the block through the control
+      Then the site answers that it is fine
+
+    Scenario: A block can be given rules, and players moved, and a score and the block archived
+      Given a site given the token "open sesame"
+      And an account for "manager@example.com" made through the control
+      And "manager@example.com" is made the manager of a tournament called "Spring Open" through the control
+      And the block "Block A" with draws allowed is added to the tournament through the control
+      And the players "Ann" and "Bea" are added and entered in the block through the control
+      And Ann is made to have beaten Bea 26 to 20 in the block through the control
+      When Bea is moved up in the block through the control
+      And the score is archived through the control
+      And the block is archived through the control
+      Then the site answers that it is fine
+
+    Scenario: Teams are added with players, and play a test, and one can be archived
+      Given a site given the token "open sesame"
+      And an account for "manager@example.com" made through the control
+      And "manager@example.com" is made the manager of a tournament called "Spring Tests" played by teams through the control
+      When the teams "England" and "Australia" are added through the control
+      And a player is added to the team "England" through the control
+      And a test between the two teams is added and given 2 expected matches through the control
+      And the team "England" is given the short name "england" through the control
+      And the teams "New Zealand" and "Fiji" are added through the control
+      And the team "Fiji" is archived through the control
+      Then the site answers that it is fine
+
+    Scenario: A player of the tournament can be archived
+      Given a site given the token "open sesame"
+      And an account for "manager@example.com" made through the control
+      And "manager@example.com" is made the manager of a tournament called "Spring Open" through the control
+      And the players "Ann" and "Bea" are added through the control
+      When "Ann" is archived through the control
+      Then the site answers that it is fine
+
+    Scenario: A knockout and a Swiss can be added, and a bye entered
+      Given a site given the token "open sesame"
+      And an account for "manager@example.com" made through the control
+      And "manager@example.com" is made the manager of a tournament called "Spring Open" through the control
+      When a knockout of 4 places is added through the control
+      And a bye is entered in the knockout through the control
+      And a Swiss is added through the control
+      Then the site answers that it was made
+
+    Scenario: A game added at a moment is said to have been added then
+      Given a site given the token "open sesame"
+      And an account for "manager@example.com" made through the control
+      And "manager@example.com" is made the manager of a tournament called "Spring Open" through the control
+      And the block "Block A" is added to the tournament through the control
+      And the players "Ann" and "Bea" are added and entered in the block through the control
+      And Ann is made to have beaten Bea 26 to 20 in the block at "2026-10-03T10:00:00Z" through the control
+      And the clock is set to "2026-10-03T10:12:00Z"
+      When the tournament's page is asked for
+      Then the tournament's page says "12 min"
+
+    Scenario: A player's world ranking name can be changed
+      Given a site given the token "open sesame"
+      And an account for "manager@example.com" made through the control
+      And "manager@example.com" is made the manager of a tournament called "Spring Open" through the control
+      And the players "Ann" and "Bea" are added through the control
+      When the world ranking name of "Ann" is changed to "Ann Smith" through the control
+      Then the site answers that it is fine
+
+    Scenario: A manager's note can be added, edited and deleted
+      Given a site given the token "open sesame"
+      And an account for "manager@example.com" made through the control
+      And "manager@example.com" is made the manager of a tournament called "Spring Open" through the control
+      And a note called "Lunch" saying "At noon" is added through the control
+      When the note is edited to be called "Lunch" saying "At one" through the control
+      And the note is deleted through the control
+      Then the site answers that it is fine
+
+    Scenario: What a tournament's notes hold is told as plain data
+      Given a site given the token "open sesame"
+      And an account for "manager@example.com" made through the control
+      And "manager@example.com" is made the manager of a tournament called "Spring Open" through the control
+      And a note called "Lunch" saying "At noon" is added through the control
+      When the notes the tournament holds are asked for
+      Then it is told to hold the note "Lunch" saying "At noon"
+
+    Scenario: A player can be moved, renamed and paired
+      Given a site given the token "open sesame"
+      And an account for "manager@example.com" made through the control
+      And "manager@example.com" is made the manager of a tournament called "Spring Open" through the control
+      And the players "Ann" and "Bea" are added through the control
+      When "Bea" is moved up in the tournament through the control
+      And "Ann" is renamed to "Anne" through the control
+      And "Anne" and "Bea" are paired through the control
+      Then the site answers that it is fine
+
+    Scenario: A team and its players can be moved, renamed and archived
+      Given a site given the token "open sesame"
+      And an account for "manager@example.com" made through the control
+      And "manager@example.com" is made the manager of a tournament called "Spring Tests" played by teams through the control
+      And the teams "England" and "Australia" are added through the control
+      And the players "Kim" and "Lee" are added to the team "England" through the control
+      When the team "Australia" is moved up through the control
+      And the player "Lee" of the team "England" is moved up through the control
+      And the player "Kim" of the team "England" is renamed to "Kimberley" through the control
+      And the player "Lee" of the team "England" is archived through the control
+      Then the site answers that it is fine
+
+    Scenario: A competition can be moved
+      Given a site given the token "open sesame"
+      And an account for "manager@example.com" made through the control
+      And "manager@example.com" is made the manager of a tournament called "Spring Open" through the control
+      And the blocks "Block A" and "Block B" are added through the control
+      When the block "Block B" is moved up through the control
+      Then the site answers that it is fine
+
+    Scenario: A manager and a scorer can be added
+      Given a site given the token "open sesame"
+      And an account for "manager@example.com" made through the control
+      And an account for "helper@example.com" made through the control
+      And an account for "scorer@example.com" made through the control
+      And "manager@example.com" is made the manager of a tournament called "Spring Open" through the control
+      When "helper@example.com" is made a manager of the tournament through the control
+      And "scorer@example.com" is made a scorer of the tournament through the control
+      Then the site answers that it is fine
+
+    Scenario: A knockout can be given a losers knockout
+      Given a site given the token "open sesame"
+      And an account for "manager@example.com" made through the control
+      And "manager@example.com" is made the manager of a tournament called "Spring Open" through the control
+      And a knockout of 4 places is added through the control
+      When a losers knockout of the first round of the knockout is added through the control
+      Then the site answers that it was made
+
+    Scenario: A player's carry forward can be changed and the player removed from a competition
+      Given a site given the token "open sesame"
+      And an account for "manager@example.com" made through the control
+      And "manager@example.com" is made the manager of a tournament called "Spring Open" through the control
+      And the block "Block A" is added to the tournament through the control
+      And the players "Ann" and "Bea" are added and entered in the block through the control
+      When Ann is given a carry forward of 3 match wins through the control
+      And Bea is removed from the block through the control
+      And what the tournament holds is asked for
+      And the games of the block are asked for
+      Then it is told to hold 1 player
+      And it is told that a player carries forward 3 match wins
+
+    Scenario: A world ranking player can be given to the lists the site holds
+      Given a site given the token "open sesame"
+      When the golf croquet world ranking player "Keith Aiton" is given through the control
+      Then the site answers that it was made
+
+    # "The site can be told it was deployed again" comes here, in its order, and
+    # is not yet in Rust, since what it stands on is not: the build the site
+    # names is the admin's, which every answer of the API names
+    # (newerBuild.feature), and the Rust site has no admin yet.
+
+    # "Database access is told as it is, and a switch that says nothing is
+    # refused" comes here in the TypeScript feature. It is said below, under
+    # turning database access off and on.
+
+    Scenario: An entry can be put in the server's log as if it had been written then
+      Given a site given the token "open sesame"
+      When an entry "Something happened" at the severity Warn written at "2026-10-03T10:00:00Z" is put in the log through the control
+      Then the site answers that it was made
+
+    Scenario: An entry at a severity there is none of is refused
+      Given a site given the token "open sesame"
+      When an entry "Something happened" at the severity Loud written at "2026-10-03T10:00:00Z" is put in the log through the control
+      Then the site answers that the request was wrong
+
+    Scenario: A country can be said to be listed by the world rankings
+      Given a site given the token "open sesame"
+      When the Golf Croquet world rankings list is said to name the country "New Zealand" through the control
+      Then the site answers that it was made
+
+    Scenario: A country there is none of is refused
+      Given a site given the token "open sesame"
+      When the Golf Croquet world rankings list is said to name the country "Atlantis" through the control
+      Then the site answers that the request was wrong
+
+    Scenario: The world ranking players a site holds are told
+      Given a site given the token "open sesame"
+      And the golf croquet world ranking player "Keith Aiton" is given through the control
+      When the golf croquet world ranking players are asked for
+      Then the players told are "Keith Aiton"
+
+    # Golf croquet's players are kept as association croquet's are, by the
+    # number the rankings give them and by an id of the site's own, with the
+    # moments they changed and were archived.
+    Scenario: A golf croquet world ranking player is given an id of the site's own
+      Given a site given the token "open sesame"
+      When the golf croquet world ranking player "Gus Golfer" is given through the control
+      Then the site tells the golf croquet id it gave the player
+
+    Scenario: A golf croquet world ranking player can be given with its number
+      Given a site given the token "open sesame"
+      When the golf croquet world ranking player "Gus Golfer" with the world ranking number 21 is given through the control
+      Then the site tells the golf croquet id it gave the player
+
+    Scenario: The golf croquet world ranking players a site holds are told with their numbers
+      Given a site given the token "open sesame"
+      And the golf croquet world ranking player "Gus Golfer" with the world ranking number 21 is given through the control
+      When the golf croquet world ranking players are asked for
+      Then the world ranking number told for "Gus Golfer" is 21
+
+    Scenario: A golf croquet world ranking player can be given a country
+      Given a site given the token "open sesame"
+      And the golf croquet world ranking player "Gus Golfer" from "nz" is given through the control
+      When the golf croquet world ranking players are asked for
+      Then the country told for "Gus Golfer" is "nz"
+
+    Scenario: An association croquet world ranking player can be given a country
+      Given a site given the token "open sesame"
+      And the association croquet world ranking player "Ann Archer" with the world ranking number 11 from "nz" is given through the control
+      When the association croquet world ranking players are asked for
+      Then the country told for "Ann Archer" is "nz"
+
+    Scenario: A golf croquet world ranking player given no country is from England
+      Given a site given the token "open sesame"
+      And the golf croquet world ranking player "Gus Golfer" is given through the control
+      When the golf croquet world ranking players are asked for
+      Then the country told for "Gus Golfer" is "england"
+
+    Scenario: A golf croquet world ranking player's number can be changed
+      Given a site given the token "open sesame"
+      And the golf croquet world ranking player "Gus Golfer" with the world ranking number 21 is given through the control
+      When the golf croquet world ranking player "Gus Golfer" is given the world ranking number 99 through the control
+      And the golf croquet world ranking players are asked for
+      Then the world ranking number told for "Gus Golfer" is 99
+
+    Scenario: A golf croquet world ranking player is given the moment the site's clock reads as the moment it changed
+      Given a site given the token "open sesame"
+      And the clock is set to "2026-03-01T10:00:00Z"
+      And the golf croquet world ranking player "Gus Golfer" is given through the control
+      When the golf croquet world ranking players are asked for
+      Then the moment told that "Gus Golfer" changed is "2026-03-01T10:00:00.000Z"
+
+    Scenario: A golf croquet world ranking player can be archived
+      Given a site given the token "open sesame"
+      And the golf croquet world ranking player "Gus Golfer" is given through the control
+      When the golf croquet world ranking player "Gus Golfer" is archived through the control
+      Then the site answers that it is fine
+
+    Scenario: A golf croquet world ranking player archived is told archived at the moment the site's clock reads
+      Given a site given the token "open sesame"
+      And the golf croquet world ranking player "Gus Golfer" is given through the control
+      And the clock is set to "2026-03-02T10:00:00Z"
+      And the golf croquet world ranking player "Gus Golfer" is archived through the control
+      When the golf croquet world ranking players are asked for
+      Then the moment told that "Gus Golfer" was archived is "2026-03-02T10:00:00.000Z"
+      And the moment told that "Gus Golfer" changed is "2026-03-02T10:00:00.000Z"
+
+    Scenario: Archiving a golf croquet world ranking player does not archive the association croquet player of that name
+      Given a site given the token "open sesame"
+      And the association croquet world ranking player "Ann Archer" with the world ranking number 11 is given through the control
+      And the golf croquet world ranking player "Ann Archer" is given through the control
+      And the golf croquet world ranking player "Ann Archer" is archived through the control
+      When the association croquet world ranking players are asked for
+      Then the moment told that "Ann Archer" was archived is nothing
+
+    Scenario: A golf croquet world ranking player the site does not hold cannot be archived
+      Given a site given the token "open sesame"
+      When the golf croquet world ranking player "Nobody" is archived through the control
+      Then the site answers that the request was wrong
+
+    # The association croquet players are kept by the number the rankings give
+    # them and by an id of the site's own, with the moments they changed and
+    # were archived, so a scenario about what an app is told of them has to be
+    # able to say each of those.
+    Scenario: An association croquet world ranking player can be given with its number
+      Given a site given the token "open sesame"
+      When the association croquet world ranking player "Ann Archer" with the world ranking number 11 is given through the control
+      Then the site answers that it was made
+      And the site tells the id it gave the player
+
+    Scenario: The association croquet world ranking players a site holds are told with their numbers
+      Given a site given the token "open sesame"
+      And the association croquet world ranking player "Ann Archer" with the world ranking number 11 is given through the control
+      When the association croquet world ranking players are asked for
+      Then the players told are "Ann Archer"
+      And the world ranking number told for "Ann Archer" is 11
+
+    Scenario: A player is given the moment the site's clock reads as the moment it changed
+      Given a site given the token "open sesame"
+      And the clock is set to "2026-03-01T10:00:00Z"
+      And the association croquet world ranking player "Ann Archer" with the world ranking number 11 is given through the control
+      When the association croquet world ranking players are asked for
+      Then the moment told that "Ann Archer" changed is "2026-03-01T10:00:00.000Z"
+
+    Scenario: A player can be archived
+      Given a site given the token "open sesame"
+      And the association croquet world ranking player "Ann Archer" with the world ranking number 11 is given through the control
+      And the clock is set to "2026-03-02T10:00:00Z"
+      When the association croquet world ranking player "Ann Archer" is archived through the control
+      Then the site answers that it is fine
+
+    Scenario: A player archived is told archived at the moment the site's clock reads
+      Given a site given the token "open sesame"
+      And the association croquet world ranking player "Ann Archer" with the world ranking number 11 is given through the control
+      And the clock is set to "2026-03-02T10:00:00Z"
+      And the association croquet world ranking player "Ann Archer" is archived through the control
+      When the association croquet world ranking players are asked for
+      Then the moment told that "Ann Archer" was archived is "2026-03-02T10:00:00.000Z"
+      And the moment told that "Ann Archer" changed is "2026-03-02T10:00:00.000Z"
+
+    Scenario: A player's number can be changed
+      Given a site given the token "open sesame"
+      And the association croquet world ranking player "Ann Archer" with the world ranking number 11 is given through the control
+      And the clock is set to "2026-03-02T10:00:00Z"
+      When the association croquet world ranking player "Ann Archer" is given the world ranking number 99 through the control
+      And the association croquet world ranking players are asked for
+      Then the world ranking number told for "Ann Archer" is 99
+      And the moment told that "Ann Archer" changed is "2026-03-02T10:00:00.000Z"
+
+    Scenario: A player's number changed leaves the id it was given
+      Given a site given the token "open sesame"
+      And the association croquet world ranking player "Ann Archer" with the world ranking number 11 is given through the control
+      And the association croquet world ranking players are asked for
+      And the id told for "Ann Archer" is kept
+      When the association croquet world ranking player "Ann Archer" is given the world ranking number 99 through the control
+      And the association croquet world ranking players are asked for
+      Then the id told for "Ann Archer" is the one kept
+
+    Scenario: A player archived again keeps the moment it was first archived
+      Given a site given the token "open sesame"
+      And the association croquet world ranking player "Ann Archer" with the world ranking number 11 is given through the control
+      And the clock is set to "2026-03-02T10:00:00Z"
+      And the association croquet world ranking player "Ann Archer" is archived through the control
+      And the clock is set to "2026-03-09T10:00:00Z"
+      And the association croquet world ranking player "Ann Archer" is archived through the control
+      When the association croquet world ranking players are asked for
+      Then the moment told that "Ann Archer" was archived is "2026-03-02T10:00:00.000Z"
+
+    Scenario: A player cannot be given again with another number
+      Given a site given the token "open sesame"
+      And the association croquet world ranking player "Ann Archer" with the world ranking number 11 is given through the control
+      When the association croquet world ranking player "Ann Archer" with the world ranking number 12 is given through the control
+      Then the site answers that the request was wrong
+
+    Scenario: A player cannot be given the number another has
+      Given a site given the token "open sesame"
+      And the association croquet world ranking player "Ann Archer" with the world ranking number 11 is given through the control
+      When the association croquet world ranking player "Bea Bishop" with the world ranking number 11 is given through the control
+      Then the site answers that the request was wrong
+
+    Scenario: A player cannot be given the number another has by changing it
+      Given a site given the token "open sesame"
+      And the association croquet world ranking player "Ann Archer" with the world ranking number 11 is given through the control
+      And the association croquet world ranking player "Bea Bishop" with the world ranking number 12 is given through the control
+      When the association croquet world ranking player "Bea Bishop" is given the world ranking number 11 through the control
+      Then the site answers that the request was wrong
+
+    Scenario: A player who is not there cannot be archived
+      Given a site given the token "open sesame"
+      When the association croquet world ranking player "Nobody" is archived through the control
+      Then the site answers that the request was wrong
+
+    Scenario: A player who is not there cannot be given another number
+      Given a site given the token "open sesame"
+      When the association croquet world ranking player "Nobody" is given the world ranking number 99 through the control
+      Then the site answers that the request was wrong
+
+    Scenario: A block that was archived can be restored
+      Given a site given the token "open sesame"
+      And an account for "manager@example.com" made through the control
+      And "manager@example.com" is made the manager of a tournament called "Spring Open" through the control
+      And the block "Block A" is added to the tournament through the control
+      And the block is archived through the control
+      When the block is restored through the control
+      Then the site answers that it is fine
+
+    Scenario: What a tournament holds is told as plain data
+      Given a site given the token "open sesame"
+      And an account for "manager@example.com" made through the control
+      And "manager@example.com" is made the manager of a tournament called "Spring Open" through the control
+      And the block "Block A" is added to the tournament through the control
+      And the players "Ann" and "Bea" are added and entered in the block through the control
+      When what the tournament holds is asked for
+      Then it is told to hold the block "Block A"
+      And it is told to hold the player "Ann"
+      And it is told not to be archived
+
+    Scenario: Whether a competition is played as Advantage is told as plain data
+      Given a site given the token "open sesame"
+      And an account for "manager@example.com" made through the control
+      And "manager@example.com" is made the manager of a golf croquet tournament called "Spring Open" through the control
+      And the block "Block A" played as Advantage is added to the tournament through the control
+      When what the tournament holds is asked for
+      Then it is told to hold the block "Block A" played as Advantage
+
+    Scenario: A game in an Advantage competition is added from hoops and targets
+      Given a site given the token "open sesame"
+      And an account for "manager@example.com" made through the control
+      And "manager@example.com" is made the manager of a golf croquet tournament called "Spring Open" through the control
+      And the block "Block A" played as Advantage is added to the tournament through the control
+      And the players "Ann" and "Bea" are added and entered in the block through the control
+      And Ann is made to have beaten Bea 5 of 6 to 5 of 8 in the block through the control
+      When what the tournament holds is asked for
+      And the games of the block are asked for
+      Then it is told to hold a game written "83% (5/6)" to "63% (5/8)"
+
+    Scenario: The games of a competition are told as plain data
+      Given a site given the token "open sesame"
+      And an account for "manager@example.com" made through the control
+      And "manager@example.com" is made the manager of a tournament called "Spring Open" through the control
+      And the block "Block A" is added to the tournament through the control
+      And the players "Ann" and "Bea" are added and entered in the block through the control
+      And Ann is made to have beaten Bea 26 to 20 in the block through the control
+      When what the tournament holds is asked for
+      And the games of the block are asked for
+      Then it is told to hold a game won 26 to 20
+      And it is told to hold 2 players
+
+    Scenario: A game between players who are not in the block is refused
+      Given a site given the token "open sesame"
+      And an account for "manager@example.com" made through the control
+      And "manager@example.com" is made the manager of a tournament called "Spring Open" through the control
+      When the block "Block A" is added to the tournament through the control
+      And a game between two players who are not in the block is added through the control
+      Then the site answers that the request was wrong
+
+    Scenario: A site given no token has no competitions control
+      Given a site given no token
+      When the block "Block A" is added to the tournament through the control
+      Then the site answers that there is no such page
 
   Rule: A site with the control can be given commentaries and comments
 

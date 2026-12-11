@@ -4,9 +4,8 @@
 //! them, archived as the import archives a player the rankings no longer list, and given another
 //! number as the rankings give one when they find two players of one name. So the API's lists of
 //! the players and their games (api/v1/world_ranking_players.rs) have something to list that no
-//! scenario has to bring over from the rankings' site. And what a sport's table holds, as
-//! `worldRankingPlayers` and `keptWorldRankingPlayers` read it, so that a scenario sees what an
-//! import kept (importWorldRankingPlayers.feature).
+//! scenario has to bring over from the rankings' site. What a sport's table holds is told as plain
+//! data too, as `keptWorldRankingPlayers` tells it, so that a scenario can say what was kept.
 //!
 //! Part of the test control, and guarded as it is: put among the control's own routes
 //! (test_control.rs), which answer only to the token.
@@ -24,7 +23,7 @@ use serde_json::Value;
 use sqlx::{AssertSqlSafe, PgPool};
 
 use crate::requested_at::{Clock, moment_of};
-use crate::test_control::{body_of, refused};
+use crate::test_control::{asked_in, body_of, refused};
 
 // Statements here are built with `AssertSqlSafe`, since a table's name cannot be a bound value.
 // Every name in one is written out below and chosen by the sport's enum, so nothing a caller sends
@@ -47,13 +46,13 @@ const fn identifier_of(sport: WorldRankingSport) -> &'static str {
 /// control puts among its own (test_control.rs), so that they answer only to its token.
 pub(crate) fn routes(pool: &PgPool, clock: &Clock) -> Router {
     let (adding, added_at) = (pool.clone(), clock.clone());
-    let reading = pool.clone();
+    let listing = pool.clone();
     let (archiving, archived_at) = (pool.clone(), clock.clone());
     let (renumbering, renumbered_at) = (pool.clone(), clock.clone());
     Router::new()
         .route(
             "/__test/world-ranking-players",
-            get(move |request: Request| kept(reading.clone(), request))
+            get(move |request: Request| list(listing.clone(), request))
                 .post(move |request: Request| add(adding.clone(), added_at.clone(), request)),
         )
         .route(
@@ -69,6 +68,10 @@ pub(crate) fn routes(pool: &PgPool, clock: &Clock) -> Router {
 }
 
 const NOT_WRITABLE: &str = "TestControl.NotWritable";
+
+// A player as a sport's table holds them: their name, the site's id for them, the rankings'
+// number, their country where one is kept, and when they changed and were archived, written.
+type HeldPlayer = (String, String, i64, Option<String>, String, Option<String>);
 
 // The sport `"sport"` names by its code, or association croquet's where it names none and
 // `defaulted` says that is what nothing means, as the TypeScript control reads it.
@@ -115,30 +118,22 @@ fn failed(failure: impl Into<Failure>) -> Response {
     crate::errors::Failed(failure.into()).into_response()
 }
 
-// A player as a sport's table holds them: their name, their id, their number, where they are from,
-// and when they changed and were archived, in milliseconds.
-type KeptRow = (String, String, i64, Option<String>, i64, Option<i64>);
-
-// Every player of the sport `?sport=` names by its code, by name: the names alone, and each with
-// the id the site gave them, the number the rankings give them, where they are from where it is
-// known, and the moments they changed and were archived. Refused where no sport is named, since
-// there is no telling which table is asked.
-async fn kept(pool: PgPool, request: Request) -> Response {
-    let sport = url::form_urlencoded::parse(request.uri().query().unwrap_or_default().as_bytes())
-        .find(|(field, _)| field == "sport")
-        .and_then(|(_, code)| WorldRankingSport::from_code(&code));
-    let Some(sport) = sport else {
+// The players a sport's table holds, the sport `?sport=…` names by its code, as
+// `{"names": ["…"], "players": [{"name": "…", "id": "…", "worldRankingId": 11, "country": "nz",
+// "changedAt": "…", "archivedAt": null}]}`, in the order of their names, as the TypeScript control
+// tells them: the country left out where none is kept, and each moment written as the TypeScript
+// control writes one, to the millisecond. A sport the rankings have no list of is refused.
+async fn list(pool: PgPool, request: Request) -> Response {
+    let Some(sport) = WorldRankingSport::from_code(&asked_in(&request, "sport")) else {
         return refused(NOT_WRITABLE);
     };
-    // The moments read as milliseconds, so that they are written as the TypeScript control writes
-    // a date, and not as Postgres writes one.
-    let held: Vec<KeptRow> = match sqlx::query_as(AssertSqlSafe(format!(
-        "select name, {}::text, world_ranking_id::bigint, country,
-                    (extract(epoch from changed_at) * 1000)::bigint,
-                    (extract(epoch from archived_at) * 1000)::bigint
-               from {} order by name",
-        identifier_of(sport),
-        table_of(sport)
+    let (table, id) = (table_of(sport), identifier_of(sport));
+    let held: Vec<HeldPlayer> = match sqlx::query_as(AssertSqlSafe(format!(
+        "select name, {id}, world_ranking_id::bigint, country,
+                    {changed}, {archived}
+               from {table} order by name",
+        changed = iso_of("changed_at"),
+        archived = iso_of("archived_at"),
     )))
     .fetch_all(&pool)
     .await
@@ -146,11 +141,7 @@ async fn kept(pool: PgPool, request: Request) -> Response {
         Ok(held) => held,
         Err(failure) => return failed(failure),
     };
-    let written = |millis: i64| {
-        ReadOnlyDate::from_millis(millis)
-            .map_or(Value::Null, |moment| moment.to_iso_string().into())
-    };
-    let names: Vec<&String> = held.iter().map(|(name, ..)| name).collect();
+    let names: Vec<&str> = held.iter().map(|(name, ..)| name.as_str()).collect();
     let players: Vec<Value> = held
         .iter()
         .map(|(name, id, number, country, changed_at, archived_at)| {
@@ -158,11 +149,11 @@ async fn kept(pool: PgPool, request: Request) -> Response {
                 "name": name,
                 "id": id,
                 "worldRankingId": number,
-                "changedAt": written(*changed_at),
-                "archivedAt": archived_at.map_or(Value::Null, written),
+                "changedAt": changed_at,
+                "archivedAt": archived_at,
             });
-            if let Some(country) = country {
-                player["country"] = Value::from(country.as_str());
+            if let (Some(country), Value::Object(fields)) = (country, &mut player) {
+                fields.insert("country".to_owned(), Value::from(country.as_str()));
             }
             player
         })
@@ -171,6 +162,12 @@ async fn kept(pool: PgPool, request: Request) -> Response {
         StatusCode::OK,
         &serde_json::json!({ "names": names, "players": players }),
     )
+}
+
+// The column `column`, a moment, written as the TypeScript control writes one, to the millisecond
+// in UTC, or nothing where it holds none. Only ever given a name written out above.
+fn iso_of(column: &str) -> String {
+    format!(r#"to_char({column} at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')"#)
 }
 
 // A player the rankings are said to hold, as `{"sport": "ac", "name": "Ann Archer",

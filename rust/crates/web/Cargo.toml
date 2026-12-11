@@ -398,6 +398,10 @@ unicode-normalization = "0.1"
 # letters, and a script whose vowels are marks would be cut in pieces by them. Already in the
 # workspace, by way of what the infrastructure signs in to Postgres with (stringprep).
 unicode-properties = { version = "0.1", default-features = false, features = ["general-category"] }
+# The pictures a manager puts in a name, as a flag or a ball, which the rankings files leave out
+# (plain_rankings.rs) by the same Unicode properties as the TypeScript site's pattern. Already in
+# the workspace, by way of the domain.
+regex = "1"
 # What the test control's token is compared with (test_control.rs), in a time that does not depend
 # on how much of it is right. Already in the workspace, by way of the TLS the infrastructure
 # asks outside services over (rustls).
