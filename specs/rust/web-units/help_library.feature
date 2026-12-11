@@ -56,6 +56,22 @@ Feature: The help is read from the pages the build wrote
       When the "cy" page "../en/privacy" is read
       Then the page read is called "Privacy"
 
+  Rule: A page of what's new says when it was released
+
+    The alert that announces a page of what's new goes by when the page says
+    it was released, which the build writes beside the page.
+
+    Scenario: A page that says when it was released is read with it
+      Given the built help has the "en" page "whats-new" called "What's new"
+      And the "en" page "whats-new" says it was released on "2026-10-13"
+      When the "en" page "whats-new" is read
+      Then the page read says it was released on "2026-10-13"
+
+    Scenario: A page that does not say is read without it
+      Given the built help has the "en" page "whats-new" called "What's new"
+      When the "en" page "whats-new" is read
+      Then the page read does not say when it was released
+
   Rule: A help that was never built has no pages
 
     Scenario: No folder at all

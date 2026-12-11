@@ -136,3 +136,4 @@ specs/web/public/rankings-workbook/rankingsWorkbook.feature
 specs/web/admin/App.feature
 specs/web/common/text-size/textSize.feature
 specs/web/common/static-files/staticFiles.feature
+specs/web/common/whats-new/whatsNew.feature
