@@ -1,6 +1,6 @@
 ---
 name: issue-from-email
-description: Create a GitHub issue on CroquetScores/croquetscores.com from an email sent to croquetscores@gmail.com, then draft a reply to the sender with a link to it. The issue quotes the email, says who asked for it, and adds notes for implementing it later. Use when asked to make a task or issue from an email, with the email named by its subject, its sender or its date.
+description: Create a GitHub issue on CroquetScores/croquetscores.com from an email sent to croquetscores@gmail.com, then draft a reply to the sender with a link to it. The issue quotes the email, says who asked for it, adds notes for implementing it later, and is labelled pending-human-review, a label the skill creates in the repository where it is missing. Use when asked to make a task or issue from an email, with the email named by its subject, its sender or its date.
 argument-hint: <the email, by subject, sender or date>
 ---
 
@@ -53,15 +53,33 @@ Nothing else goes in the body: no other heading, and not the sender's email addr
 
 ## 3. Ask, then create it
 
-The issue is public, and the email was sent privately, so show the title and the body as they will appear and ask whether to create it. Wait for the answer, and make any change asked for.
+Every issue made here carries the label `pending-human-review`, which says that a person has yet to read it and decide whether it is to be done: it was written from an email, and its notes were worked out by Claude, not agreed. Find out whether the repository has the label:
 
-Once the answer is yes, create it from a JSON file in the scratchpad holding both the title and the body, `{"title": "…", "body": "…"}`, written with the Write tool, so that nothing from the email passes through the shell, where a `$`, a quote or a backtick in it would be read:
+```bash
+gh label list --repo CroquetScores/croquetscores.com --search pending-human-review --json name --jq '.[].name'
+```
+
+The issue is public, and the email was sent privately, so show the title and the body as they will appear, say that it will be labelled `pending-human-review`, and, where the repository has no such label yet, that the label will be created in the repository too. Then ask whether to create it. Wait for the answer, and make any change asked for.
+
+Once the answer is yes, and where the label is missing, create it first, so that the issue is not given a bare label of GitHub's making or none at all:
+
+```bash
+gh label create pending-human-review --repo CroquetScores/croquetscores.com --description "A person has to review the issue and remove the label when done so."
+```
+
+Then create the issue from a JSON file in the scratchpad holding the title, the body and the label, `{"title": "…", "body": "…", "labels": ["pending-human-review"]}`, written with the Write tool, so that nothing from the email passes through the shell, where a `$`, a quote or a backtick in it would be read:
 
 ```bash
 gh api repos/CroquetScores/croquetscores.com/issues --input <JSON file>
 ```
 
-Give the issue's address from the response (`html_url`) as a link.
+Give the issue's address from the response (`html_url`) as a link. Check that the response's `labels` has `pending-human-review`: GitHub leaves a label off, without saying so, for somebody who may not label issues. Where it is missing, add it:
+
+```bash
+gh issue edit <number> --repo CroquetScores/croquetscores.com --add-label pending-human-review
+```
+
+and where that is refused too, say that the issue is unlabelled and that a person with the right to label it has to add the label.
 
 ## 4. Draft a reply to the sender
 
