@@ -155,3 +155,9 @@ specs/web/common/whats-new/whatsNew.feature
 specs/web/api/site/advantage/advantageGames.feature
 specs/web/common/language/language.feature
 specs/web/common/web-app-manifest/webAppManifest.feature
+specs/web/admin/{year}/{sport}/{slug}/view/tabs/competitions/competitions-tab.feature
+specs/web/admin/{year}/{sport}/{slug}/view/modal-dialogs/competition/competition.feature
+specs/web/admin/{year}/{sport}/{slug}/competitions/{competition-slug}/view/view.feature
+specs/web/admin/{year}/{sport}/{slug}/competitions/{competition-slug}/view/tabs/players/competition-players-tab.feature
+specs/web/admin/{year}/{sport}/{slug}/competitions/{competition-slug}/view/modal-dialogs/add-players/add-players.feature
+specs/web/admin/{year}/{sport}/{slug}/competitions/{competition-slug}/view/modal-dialogs/carry-forward/carry-forward.feature
