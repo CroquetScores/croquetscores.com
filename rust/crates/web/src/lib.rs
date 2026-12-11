@@ -4,6 +4,7 @@
 
 pub mod account_menu;
 pub mod address_to_log;
+pub mod admin_page;
 pub mod advantage_golf_croquet;
 pub mod api;
 pub mod assets;
