@@ -21,9 +21,11 @@ mod scenario_database;
 #[allow(dead_code)]
 mod scenario_clock;
 
+use std::collections::HashMap;
+
 use application::{Built, start_over};
 use axum::body::{Body, Bytes, to_bytes};
-use axum::http::header::{CONTENT_LENGTH, CONTENT_TYPE, COOKIE};
+use axum::http::header::{ACCEPT_LANGUAGE, CONTENT_LENGTH, CONTENT_TYPE, COOKIE};
 use axum::http::{HeaderMap, HeaderValue, Method, Request, StatusCode};
 use croquetscores_infrastructure::site_events::SiteEvents;
 use croquetscores_web::escape::escape;
@@ -109,6 +111,9 @@ const DATABASE_ACCESS: &str = "/__test/database-access";
 // The control's address for making a tournament.
 const TOURNAMENTS: &str = "/__test/tournaments";
 
+// The control's address for archiving a tournament.
+const TOURNAMENTS_ARCHIVED: &str = "/__test/tournaments/archive";
+
 // The control's address for starting a commentary on a tournament.
 const COMMENTARIES: &str = "/__test/tournaments/commentaries";
 
@@ -124,6 +129,79 @@ const COMMENTS_DELETED: &str = "/__test/commentaries/comments/delete";
 // The control's address for putting an entry in the server's log.
 const LOG_ENTRIES: &str = "/__test/log-entries";
 
+// The control's address for what a tournament holds, as plain data.
+const TOURNAMENTS_KEPT: &str = "/__test/tournaments/kept";
+
+// The control's address for a tournament's notes, as plain data.
+const NOTES_KEPT: &str = "/__test/tournaments/notes/kept";
+
+// The control's address for what a competition holds, as plain data.
+const COMPETITIONS_KEPT: &str = "/__test/competitions/kept";
+
+// The control's addresses for adding a player to a tournament, moving one, changing one, giving one
+// a world ranking name, archiving one, and pairing two.
+const PLAYERS: &str = "/__test/tournaments/players";
+const PLAYERS_MOVED: &str = "/__test/tournaments/players/move";
+const PLAYERS_UPDATED: &str = "/__test/tournaments/players/update";
+const WORLD_RANKING_NAMES: &str = "/__test/tournaments/players/world-ranking-name";
+const PLAYERS_ARCHIVED: &str = "/__test/tournaments/players/archive";
+const PAIRS: &str = "/__test/tournaments/pairs";
+
+// The control's addresses for adding a block, a Swiss, a knockout and a losers knockout to a
+// tournament, and for moving, archiving and restoring a competition.
+const BLOCKS: &str = "/__test/tournaments/blocks";
+const SWISSES: &str = "/__test/tournaments/swisses";
+const KNOCKOUTS: &str = "/__test/tournaments/knockouts";
+const LOSERS_KNOCKOUTS: &str = "/__test/tournaments/losers-knockouts";
+const COMPETITIONS_MOVED: &str = "/__test/tournaments/competitions/move";
+const COMPETITIONS_ARCHIVED: &str = "/__test/tournaments/competitions/archive";
+const COMPETITIONS_RESTORED: &str = "/__test/tournaments/competitions/restore";
+
+// The control's addresses for a competition's players: entering one, moving one, withdrawing one,
+// changing what one carries forward, and removing one.
+const ENTERED: &str = "/__test/competitions/players";
+const ENTERED_MOVED: &str = "/__test/competitions/players/move";
+const WITHDRAWN: &str = "/__test/competitions/players/withdraw";
+const CARRIED_FORWARD: &str = "/__test/competitions/players/carry-forward";
+const REMOVED: &str = "/__test/competitions/players/remove";
+
+// The control's addresses for a competition's games: adding one, withdrawing one and archiving one.
+const GAMES: &str = "/__test/competitions/games";
+const GAMES_WITHDRAWN: &str = "/__test/competitions/games/withdraw";
+const GAMES_ARCHIVED: &str = "/__test/competitions/games/archive";
+
+// The control's addresses for a tournament's teams: adding one, changing one, moving one and
+// archiving one, and adding a player to one, moving one, changing one and archiving one.
+const TEAMS: &str = "/__test/tournaments/teams";
+const TEAMS_UPDATED: &str = "/__test/tournaments/teams/update";
+const TEAMS_MOVED: &str = "/__test/tournaments/teams/move";
+const TEAMS_ARCHIVED: &str = "/__test/tournaments/teams/archive";
+const TEAM_PLAYERS: &str = "/__test/tournaments/teams/players";
+const TEAM_PLAYERS_MOVED: &str = "/__test/tournaments/teams/players/move";
+const TEAM_PLAYERS_UPDATED: &str = "/__test/tournaments/teams/players/update";
+const TEAM_PLAYERS_ARCHIVED: &str = "/__test/tournaments/teams/players/archive";
+
+// The control's addresses for adding a test between two teams, and changing one.
+const TESTS: &str = "/__test/tournaments/tests";
+const TESTS_UPDATED: &str = "/__test/tournaments/tests/update";
+
+// The control's addresses for making somebody a manager or a scorer of a tournament.
+const MANAGERS: &str = "/__test/tournaments/managers";
+const SCORERS: &str = "/__test/tournaments/scorers";
+
+// The control's addresses for adding a manager's note to a tournament, editing one and deleting
+// one.
+const NOTES: &str = "/__test/tournaments/notes";
+const NOTES_EDITED: &str = "/__test/tournaments/notes/edit";
+const NOTES_DELETED: &str = "/__test/tournaments/notes/delete";
+
+// The control's addresses for the players the world rankings hold: giving one, archiving one and
+// giving one another number, and the countries their lists name.
+const WORLD_RANKING_PLAYERS: &str = "/__test/world-ranking-players";
+const WORLD_RANKING_PLAYERS_ARCHIVED: &str = "/__test/world-ranking-players/archive";
+const WORLD_RANKING_PLAYERS_RENUMBERED: &str = "/__test/world-ranking-players/renumber";
+const WORLD_RANKING_COUNTRIES: &str = "/__test/world-ranking-countries";
+
 // An address the site has nothing at, to hold what the control's refusal is like to.
 const NOT_THERE: &str = "/there-is-no-page-here";
 
@@ -136,6 +214,14 @@ struct Answer {
     status: StatusCode,
     headers: HeaderMap,
     body: Bytes,
+}
+
+// A player the control added to the tournament: the id it was given there, and the one it was
+// given when it was entered in the block, where it was.
+#[derive(Debug, Clone, Default)]
+struct Played {
+    tournament: String,
+    entered: Option<String>,
 }
 
 #[derive(Debug, Default, World)]
@@ -157,6 +243,25 @@ struct TestControlSite {
     tournament: Option<String>,
     commentary: Option<String>,
     comment: Option<String>,
+    // Where the tournament the control made is found, as the control told it.
+    address: Option<String>,
+    // The block, or the knockout, the control added last, and the game it added to it, each by the
+    // id the control told.
+    block: Option<String>,
+    game: Option<String>,
+    // The tournament's players the control added, by their names, each with the id it was given in
+    // the tournament and the one it was given when entered in the block, where it was.
+    players: HashMap<String, Played>,
+    // The teams the control added, in the order it added them, by their names.
+    teams: Vec<(String, String)>,
+    // The players the control added to a team, by their names.
+    team_players: HashMap<String, String>,
+    // The blocks the control added together, by their names.
+    blocks: HashMap<String, String>,
+    // The note the control added.
+    note: Option<String>,
+    // The ids told of world ranking players, kept by their names.
+    ids_kept: HashMap<String, String>,
 }
 
 impl TestControlSite {
@@ -173,6 +278,17 @@ impl TestControlSite {
     // The token the site was given, which a call that sets it up carries.
     fn token(&self) -> String {
         self.token.clone().expect("The site was given no token.")
+    }
+
+    // `request` asked of the site as it is, read whole.
+    async fn asked_as_a_reader(&mut self, request: Request<Body>) -> Answer {
+        let response = self.built().ask(request).await;
+        let (parts, body) = response.into_parts();
+        Answer {
+            status: parts.status,
+            headers: parts.headers,
+            body: to_bytes(body, BODY_LIMIT).await.expect("the answer's body"),
+        }
     }
 
     async fn ask(&mut self, method: Method, path: &str, token: Option<&str>) -> Answer {
@@ -198,27 +314,26 @@ impl TestControlSite {
             }
             None => Body::empty(),
         };
-        let response = self
-            .built()
-            .ask(request.body(body).expect("a request"))
-            .await;
-        let (parts, body) = response.into_parts();
-        Answer {
-            status: parts.status,
-            headers: parts.headers,
-            body: to_bytes(body, BODY_LIMIT).await.expect("the answer's body"),
-        }
+        self.asked_as_a_reader(request.body(body).expect("a request"))
+            .await
     }
 }
 
+// Given what the site's pages, its API and its admin send and ask when it is stood up, as the site
+// is given them, since a scenario that asks for a page has asked the control for something first,
+// and nothing can be registered once the site is served.
 #[given("a site given no token")]
 async fn a_site_given_no_token(world: &mut TestControlSite) {
-    world.built = Some(Built::stand_up_as_the_site().await);
+    let mut built = Built::stand_up_as_the_site().await;
+    built.give_the_site_its_operations();
+    world.built = Some(built);
 }
 
 #[given(expr = "a site given the token {string}")]
 async fn a_site_given_the_token(world: &mut TestControlSite, token: String) {
-    world.built = Some(Built::stand_up_as_the_site_given_the_token(&token).await);
+    let mut built = Built::stand_up_as_the_site_given_the_token(&token).await;
+    built.give_the_site_its_operations();
+    world.built = Some(built);
     world.token = Some(token);
 }
 
@@ -282,6 +397,39 @@ async fn the_clock_is_set_to(world: &mut TestControlSite, moment: String) {
             .await,
     );
     world.asked = Some(THE_CLOCK.to_owned());
+}
+
+// Asked as a browser that reads `language` first asks for it, and asserted, as the TypeScript step
+// asserts it, since a page that was not served would be in no language at all.
+#[when(expr = "the home page is asked for in {string}")]
+async fn the_home_page_is_asked_for_in(world: &mut TestControlSite, language: String) {
+    world.built().serve_the_public_pages();
+    let request = Request::builder()
+        .method(Method::GET)
+        .uri("/")
+        .header(ACCEPT_LANGUAGE, language)
+        .body(Body::empty())
+        .expect("a request");
+    let answer = world.asked_as_a_reader(request).await;
+    assert_eq!(answer.status, StatusCode::OK, "{answer:?}");
+    world.answer = Some(answer);
+    world.asked = Some("/".to_owned());
+}
+
+// The page's own element names the language it is in, which is where a page says it is in the test
+// locale, as the TypeScript step reads it.
+#[then("the page is in the test locale")]
+fn the_page_is_in_the_test_locale(world: &mut TestControlSite) {
+    let page = String::from_utf8_lossy(&world.answer().body).into_owned();
+    let opened = page.find("<html").expect("a page");
+    let tag = &page[opened..opened + page[opened..].find('>').expect("the tag closed")];
+    assert!(tag.contains(r#"lang="en-XA""#), "{tag}");
+}
+
+#[then("the page is not in the test locale")]
+fn the_page_is_not_in_the_test_locale(world: &mut TestControlSite) {
+    let page = String::from_utf8_lossy(&world.answer().body).into_owned();
+    assert!(!page.contains(r#"lang="en-XA""#), "{page}");
 }
 
 // Written straight into the site's database, as the TypeScript step writes it, since what is said
@@ -434,12 +582,18 @@ const MANAGER: &str = "manager@example.com";
 // What the tournament is said to be besides its name, in the form's own words, as the TypeScript
 // step says it.
 fn a_tournament_called(name: &str) -> Value {
+    a_tournament_of(name, "ac", "Standard")
+}
+
+// A tournament called `name` of the sport `sport`, played in the format `format`, both by their
+// codes, as the form says them.
+fn a_tournament_of(name: &str, sport: &str, format: &str) -> Value {
     json!({
         "name": name,
         "starts": "2026-10-03T00:00:00Z",
         "finishes": "2026-10-05T00:00:00Z",
-        "format": "Standard",
-        "sport": "ac",
+        "format": format,
+        "sport": sport,
         "country": "au",
         "region": "vic",
     })
@@ -454,8 +608,71 @@ async fn a_tournament_is_made_through_the_control(
     manager: String,
     name: String,
 ) {
+    a_tournament_is_asked_for_through_the_control(world, manager, name).await;
+    let answer = world.answer();
+    assert_eq!(answer.status, StatusCode::CREATED, "{answer:?}");
+}
+
+// Not asserted here, since whether it was made is the scenario's own Then. Asked with the token of
+// a site given one, and with none where the site was given none, as any reader would ask it.
+#[when(expr = "{string} is made the manager of a tournament called {string} through the control")]
+async fn a_tournament_is_asked_for_through_the_control(
+    world: &mut TestControlSite,
+    manager: String,
+    name: String,
+) {
     let body = json!({ "manager": manager, "tournament": a_tournament_called(&name) });
-    world.tournament = Some(made_by_the_control(world, TOURNAMENTS, body).await);
+    let token = world.token.clone();
+    let answer = world
+        .send(Method::POST, TOURNAMENTS, token.as_deref(), Some(body))
+        .await;
+    if answer.status == StatusCode::CREATED {
+        let told: Value = serde_json::from_slice(&answer.body).expect("the answer as JSON");
+        world.tournament = Some(told["id"].as_str().expect("an id told").to_owned());
+        world.address = Some(
+            told["address"]
+                .as_str()
+                .expect("an address told")
+                .to_owned(),
+        );
+    }
+    world.answer = Some(answer);
+    world.asked = Some(TOURNAMENTS.to_owned());
+}
+
+// Not asserted here, since what the site answers is for the scenario's own Then.
+#[when("the tournament is archived through the control")]
+async fn the_tournament_is_archived_through_the_control(world: &mut TestControlSite) {
+    let body = json!({
+        "manager": MANAGER,
+        "id": world.tournament.clone().expect("No tournament was made."),
+    });
+    let token = world.token();
+    world.answer = Some(
+        world
+            .send(Method::POST, TOURNAMENTS_ARCHIVED, Some(&token), Some(body))
+            .await,
+    );
+    world.asked = Some(TOURNAMENTS_ARCHIVED.to_owned());
+}
+
+#[then("the tournament is found at the address it gave")]
+async fn the_tournament_is_found_at_the_address_it_gave(world: &mut TestControlSite) {
+    let answer = the_tournaments_page(world).await;
+    assert_eq!(answer.status, StatusCode::OK, "{answer:?}");
+}
+
+// The tournament's own page, at the address the control told, asked for as a reader asks for it,
+// among the public pages the site serves.
+async fn the_tournaments_page(world: &mut TestControlSite) -> Answer {
+    let address = world.address.clone().expect("No tournament was made.");
+    world.built().serve_the_public_pages();
+    let request = Request::builder()
+        .method(Method::GET)
+        .uri(format!("/{address}"))
+        .body(Body::empty())
+        .expect("a request");
+    world.asked_as_a_reader(request).await
 }
 
 #[given(expr = "a commentary called {string} is started through the control")]
@@ -745,16 +962,10 @@ async fn the_profile_page_is_asked_for(world: &mut TestControlSite, session: Opt
     if let Some(session) = session {
         request = request.header(COOKIE, format!("{SESSION_COOKIE}={session}"));
     }
-    let response = world
-        .built()
-        .ask(request.body(Body::empty()).expect("a request"))
+    let answer = world
+        .asked_as_a_reader(request.body(Body::empty()).expect("a request"))
         .await;
-    let (parts, body) = response.into_parts();
-    world.answer = Some(Answer {
-        status: parts.status,
-        headers: parts.headers,
-        body: to_bytes(body, BODY_LIMIT).await.expect("the answer's body"),
-    });
+    world.answer = Some(answer);
     world.asked = Some(PROFILE_PATH.to_owned());
 }
 
@@ -1362,6 +1573,1152 @@ fn the_site_refuses_to_start(world: &mut TestControlSite) {
 fn the_refusal_names_the_token(world: &mut TestControlSite) {
     let refusal = world.refusal.as_deref().expect("The site started.");
     assert!(refusal.contains("TEST_CONTROL_TOKEN"), "{refusal}");
+}
+
+// The control asked to do what `body` says at `path`, with the site's token where it was given one
+// and with none where it was given none, as any reader would ask it. Not asserted, since a step
+// that asserts says so itself.
+async fn controlled(world: &mut TestControlSite, path: &str, body: Value) {
+    let token = world.token.clone();
+    let answer = world
+        .send(Method::POST, path, token.as_deref(), Some(body))
+        .await;
+    world.answer = Some(answer);
+    world.asked = Some(path.to_owned());
+}
+
+// What the control answered, held to have been `status`, as the TypeScript steps hold what sets a
+// scenario up, since what the scenario goes on to do is done to what was made.
+fn answered_with(world: &TestControlSite, status: StatusCode) {
+    let answer = world.answer();
+    assert_eq!(answer.status, status, "{answer:?}");
+}
+
+// The id the control told of what it made last.
+fn told_id(world: &TestControlSite) -> String {
+    let told: Value = serde_json::from_slice(&world.answer().body).expect("the answer as JSON");
+    told["id"].as_str().expect("an id told").to_owned()
+}
+
+// What the control's last answer told, read as JSON.
+fn read_whole(world: &TestControlSite) -> Value {
+    serde_json::from_slice(&world.answer().body).expect("the answer as JSON")
+}
+
+// The tournament the control made, by its id, which every call about what is in it names.
+fn the_tournament(world: &TestControlSite) -> Value {
+    world.tournament.clone().map_or(Value::Null, Value::from)
+}
+
+// The block the control added last, by its id.
+fn the_block(world: &TestControlSite) -> Value {
+    world.block.clone().map_or(Value::Null, Value::from)
+}
+
+// The player called `name`, by the id it was given in the tournament.
+fn in_the_tournament(world: &TestControlSite, name: &str) -> Value {
+    world
+        .players
+        .get(name)
+        .map_or(Value::Null, |played| Value::from(played.tournament.clone()))
+}
+
+// The player called `name`, by the id it was given when entered in the block.
+fn in_the_block(world: &TestControlSite, name: &str) -> Value {
+    world
+        .players
+        .get(name)
+        .and_then(|played| played.entered.clone())
+        .map_or(Value::Null, Value::from)
+}
+
+// The team called `name`, by its id.
+fn the_team(world: &TestControlSite, name: &str) -> Value {
+    world
+        .teams
+        .iter()
+        .find(|(each, _)| each == name)
+        .map_or(Value::Null, |(_, id)| Value::from(id.clone()))
+}
+
+// Asserted, as the TypeScript step asserts it, since what is added to the tournament after is
+// added to this one.
+#[given(
+    expr = "{string} is made the manager of a golf croquet tournament called {string} through the control"
+)]
+async fn a_golf_croquet_tournament_is_made(
+    world: &mut TestControlSite,
+    manager: String,
+    name: String,
+) {
+    tournament_of(world, &manager, a_tournament_of(&name, "gc", "Standard")).await;
+}
+
+#[given(
+    expr = "{string} is made the manager of a tournament called {string} played by teams through the control"
+)]
+async fn a_tournament_of_teams_is_made(world: &mut TestControlSite, manager: String, name: String) {
+    tournament_of(world, &manager, a_tournament_of(&name, "ac", "Teams")).await;
+}
+
+// A tournament made as `tournament` says, for `manager`, and held to have been made.
+async fn tournament_of(world: &mut TestControlSite, manager: &str, tournament: Value) {
+    let body = json!({ "manager": manager, "tournament": tournament });
+    controlled(world, TOURNAMENTS, body).await;
+    answered_with(world, StatusCode::CREATED);
+    let made = read_whole(world);
+    world.tournament = Some(made["id"].as_str().expect("an id told").to_owned());
+    world.address = Some(
+        made["address"]
+            .as_str()
+            .expect("an address told")
+            .to_owned(),
+    );
+}
+
+// Not asserted, since whether it was added is the scenario's own Then, and named by no tournament
+// where none was made, as the TypeScript step names it.
+#[given(expr = "the block {string} is added to the tournament through the control")]
+#[when(expr = "the block {string} is added to the tournament through the control")]
+async fn the_block_is_added(world: &mut TestControlSite, name: String) {
+    let tournament = world
+        .tournament
+        .clone()
+        .unwrap_or_else(|| "no-tournament".to_owned());
+    let body = json!({ "manager": MANAGER, "tournament": tournament, "name": name });
+    controlled(world, BLOCKS, body).await;
+    if world.answer().status == StatusCode::CREATED {
+        world.block = Some(told_id(world));
+    }
+}
+
+#[given(
+    expr = "the block {string} played as Advantage is added to the tournament through the control"
+)]
+async fn the_block_played_as_advantage_is_added(world: &mut TestControlSite, name: String) {
+    a_block_by_its_rules(world, &name, json!({ "advantage": true })).await;
+}
+
+#[given(
+    expr = "the block {string} with draws allowed is added to the tournament through the control"
+)]
+async fn the_block_with_draws_allowed_is_added(world: &mut TestControlSite, name: String) {
+    a_block_by_its_rules(world, &name, json!({ "drawsAllowed": true })).await;
+}
+
+// A block called `name` played by the rules `rules` says, held to have been added.
+async fn a_block_by_its_rules(world: &mut TestControlSite, name: &str, rules: Value) {
+    let body = json!({
+        "manager": MANAGER,
+        "tournament": the_tournament(world),
+        "name": name,
+        "rules": rules,
+    });
+    controlled(world, BLOCKS, body).await;
+    answered_with(world, StatusCode::CREATED);
+    world.block = Some(told_id(world));
+}
+
+#[given(expr = "the blocks {string} and {string} are added through the control")]
+async fn the_blocks_are_added(world: &mut TestControlSite, first: String, second: String) {
+    for name in [first, second] {
+        let body = json!({ "manager": MANAGER, "tournament": the_tournament(world), "name": name });
+        controlled(world, BLOCKS, body).await;
+        answered_with(world, StatusCode::CREATED);
+        let id = told_id(world);
+        world.blocks.insert(name, id);
+    }
+}
+
+#[when(expr = "the block {string} is moved up through the control")]
+async fn the_block_is_moved_up(world: &mut TestControlSite, name: String) {
+    let competition = world.blocks.get(&name).cloned();
+    let body = json!({
+        "manager": MANAGER,
+        "tournament": the_tournament(world),
+        "competition": competition,
+        "direction": "up",
+    });
+    controlled(world, COMPETITIONS_MOVED, body).await;
+    answered_with(world, StatusCode::OK);
+}
+
+// Each added to the tournament and entered in the block, and held to have been both.
+#[given(
+    expr = "the players {string} and {string} are added and entered in the block through the control"
+)]
+#[when(
+    expr = "the players {string} and {string} are added and entered in the block through the control"
+)]
+async fn the_players_are_added_and_entered(
+    world: &mut TestControlSite,
+    first: String,
+    second: String,
+) {
+    for name in [first, second] {
+        let tournament_player = a_player_is_added(world, &name).await;
+        let body = json!({
+            "manager": MANAGER,
+            "tournament": the_tournament(world),
+            "competition": the_block(world),
+            "player": tournament_player,
+        });
+        controlled(world, ENTERED, body).await;
+        answered_with(world, StatusCode::CREATED);
+        let entered = told_id(world);
+        world.players.insert(
+            name,
+            Played {
+                tournament: tournament_player,
+                entered: Some(entered),
+            },
+        );
+    }
+}
+
+#[given(expr = "the players {string} and {string} are added through the control")]
+async fn the_players_are_added(world: &mut TestControlSite, first: String, second: String) {
+    for name in [first, second] {
+        let tournament = a_player_is_added(world, &name).await;
+        world.players.insert(
+            name,
+            Played {
+                tournament,
+                entered: None,
+            },
+        );
+    }
+}
+
+// A player called `name` added to the tournament, held to have been added, and the id it was given.
+async fn a_player_is_added(world: &mut TestControlSite, name: &str) -> String {
+    let body = json!({
+        "manager": MANAGER,
+        "tournament": the_tournament(world),
+        "player": { "name": name },
+    });
+    controlled(world, PLAYERS, body).await;
+    answered_with(world, StatusCode::CREATED);
+    told_id(world)
+}
+
+// Not asserted, since what the site answers is the scenario's own Then where it is a When, and
+// the game is kept to be withdrawn or archived where it was added.
+#[given(expr = "Ann is made to have beaten Bea {int} to {int} in the block through the control")]
+#[when(expr = "Ann is made to have beaten Bea {int} to {int} in the block through the control")]
+async fn ann_beat_bea(world: &mut TestControlSite, winner: u32, loser: u32) {
+    let body = a_game(world, winner, loser);
+    controlled(world, GAMES, body).await;
+    if world.answer().status == StatusCode::CREATED {
+        world.game = Some(told_id(world));
+    }
+}
+
+// Added at the moment `at`, which the site is told, and held to have been added.
+#[given(
+    expr = "Ann is made to have beaten Bea {int} to {int} in the block at {string} through the control"
+)]
+async fn ann_beat_bea_at(world: &mut TestControlSite, winner: u32, loser: u32, at: String) {
+    let mut body = a_game(world, winner, loser);
+    body["at"] = Value::from(at);
+    controlled(world, GAMES, body).await;
+    answered_with(world, StatusCode::CREATED);
+}
+
+// Each side said as the hoops it made of its target, as an Advantage game is, and held to have been
+// added.
+#[given(
+    expr = "Ann is made to have beaten Bea {int} of {int} to {int} of {int} in the block through the control"
+)]
+async fn ann_beat_bea_by_advantage(
+    world: &mut TestControlSite,
+    winner_hoops: u32,
+    winner_target: u32,
+    loser_hoops: u32,
+    loser_target: u32,
+) {
+    let body = json!({
+        "manager": MANAGER,
+        "tournament": the_tournament(world),
+        "competition": the_block(world),
+        "winner": in_the_block(world, "Ann"),
+        "winnerHoops": winner_hoops,
+        "winnerTarget": winner_target,
+        "loser": in_the_block(world, "Bea"),
+        "loserHoops": loser_hoops,
+        "loserTarget": loser_target,
+    });
+    controlled(world, GAMES, body).await;
+    answered_with(world, StatusCode::CREATED);
+}
+
+// A game Ann won from Bea in the block, each score written as the dialog writes it.
+fn a_game(world: &TestControlSite, winner: u32, loser: u32) -> Value {
+    json!({
+        "manager": MANAGER,
+        "tournament": the_tournament(world),
+        "competition": the_block(world),
+        "winner": in_the_block(world, "Ann"),
+        "winnerScore": winner.to_string(),
+        "loser": in_the_block(world, "Bea"),
+        "loserScore": loser.to_string(),
+    })
+}
+
+// Between two made-up players, which no block has.
+#[when("a game between two players who are not in the block is added through the control")]
+async fn a_game_between_players_not_in_the_block(world: &mut TestControlSite) {
+    let body = json!({
+        "manager": MANAGER,
+        "tournament": the_tournament(world),
+        "competition": the_block(world),
+        "winner": "11111111-1111-4111-8111-111111111111",
+        "winnerScore": "26",
+        "loser": "22222222-2222-4222-8222-222222222222",
+        "loserScore": "20",
+    });
+    controlled(world, GAMES, body).await;
+}
+
+#[when("the score is withdrawn through the control")]
+async fn the_score_is_withdrawn(world: &mut TestControlSite) {
+    let body = the_game(world);
+    controlled(world, GAMES_WITHDRAWN, body).await;
+    answered_with(world, StatusCode::OK);
+}
+
+#[when("the score is archived through the control")]
+async fn the_score_is_archived(world: &mut TestControlSite) {
+    let body = the_game(world);
+    controlled(world, GAMES_ARCHIVED, body).await;
+    answered_with(world, StatusCode::OK);
+}
+
+// The game the control added last, named as withdrawing or archiving it names it.
+fn the_game(world: &TestControlSite) -> Value {
+    json!({
+        "manager": MANAGER,
+        "tournament": the_tournament(world),
+        "competition": the_block(world),
+        "game": world.game.clone().expect("No game was added."),
+    })
+}
+
+#[when("Bea is withdrawn from the block through the control")]
+async fn bea_is_withdrawn(world: &mut TestControlSite) {
+    let body = bea_in_the_block(world);
+    controlled(world, WITHDRAWN, body).await;
+}
+
+#[when("Bea is moved up in the block through the control")]
+async fn bea_is_moved_up_in_the_block(world: &mut TestControlSite) {
+    let mut body = bea_in_the_block(world);
+    body["direction"] = Value::from("up");
+    controlled(world, ENTERED_MOVED, body).await;
+    answered_with(world, StatusCode::OK);
+}
+
+#[when("Bea is removed from the block through the control")]
+async fn bea_is_removed(world: &mut TestControlSite) {
+    let body = bea_in_the_block(world);
+    controlled(world, REMOVED, body).await;
+    answered_with(world, StatusCode::OK);
+}
+
+#[when(expr = "Ann is given a carry forward of {int} match wins through the control")]
+async fn ann_is_given_a_carry_forward(world: &mut TestControlSite, wins: u32) {
+    let body = json!({
+        "manager": MANAGER,
+        "tournament": the_tournament(world),
+        "competition": the_block(world),
+        "player": in_the_block(world, "Ann"),
+        "counts": { "matchWins": wins },
+    });
+    controlled(world, CARRIED_FORWARD, body).await;
+    answered_with(world, StatusCode::OK);
+}
+
+// Bea as the block knows her.
+fn bea_in_the_block(world: &TestControlSite) -> Value {
+    json!({
+        "manager": MANAGER,
+        "tournament": the_tournament(world),
+        "competition": the_block(world),
+        "player": in_the_block(world, "Bea"),
+    })
+}
+
+#[given("the block is archived through the control")]
+#[when("the block is archived through the control")]
+async fn the_block_is_archived(world: &mut TestControlSite) {
+    let body = the_block_named(world);
+    controlled(world, COMPETITIONS_ARCHIVED, body).await;
+}
+
+#[when("the block is restored through the control")]
+async fn the_block_is_restored(world: &mut TestControlSite) {
+    let body = the_block_named(world);
+    controlled(world, COMPETITIONS_RESTORED, body).await;
+}
+
+// The block the control added last, named as archiving or restoring it names it.
+fn the_block_named(world: &TestControlSite) -> Value {
+    json!({
+        "manager": MANAGER,
+        "tournament": the_tournament(world),
+        "competition": the_block(world),
+    })
+}
+
+#[given(expr = "the teams {string} and {string} are added through the control")]
+#[when(expr = "the teams {string} and {string} are added through the control")]
+async fn the_teams_are_added(world: &mut TestControlSite, first: String, second: String) {
+    for name in [first, second] {
+        let short_name: String = name.chars().take(3).collect::<String>().to_uppercase();
+        let body = json!({
+            "manager": MANAGER,
+            "tournament": the_tournament(world),
+            "team": { "name": name, "shortName": short_name },
+        });
+        controlled(world, TEAMS, body).await;
+        answered_with(world, StatusCode::CREATED);
+        let id = told_id(world);
+        world.teams.push((name, id));
+    }
+}
+
+#[when(expr = "a player is added to the team {string} through the control")]
+async fn a_player_is_added_to_the_team(world: &mut TestControlSite, team: String) {
+    let body = json!({
+        "manager": MANAGER,
+        "tournament": the_tournament(world),
+        "team": the_team(world, &team),
+        "player": { "name": "Kim Keeper" },
+    });
+    controlled(world, TEAM_PLAYERS, body).await;
+    answered_with(world, StatusCode::CREATED);
+}
+
+#[given(
+    expr = "the players {string} and {string} are added to the team {string} through the control"
+)]
+async fn the_players_are_added_to_the_team(
+    world: &mut TestControlSite,
+    first: String,
+    second: String,
+    team: String,
+) {
+    for name in [first, second] {
+        let body = json!({
+            "manager": MANAGER,
+            "tournament": the_tournament(world),
+            "team": the_team(world, &team),
+            "player": { "name": name },
+        });
+        controlled(world, TEAM_PLAYERS, body).await;
+        answered_with(world, StatusCode::CREATED);
+        let id = told_id(world);
+        world.team_players.insert(name, id);
+    }
+}
+
+// Added with one expected match, and then given `expected` of them, both held to have been done, as
+// the TypeScript step does both.
+#[when(
+    expr = "a test between the two teams is added and given {int} expected matches through the control"
+)]
+async fn a_test_is_added_and_changed(world: &mut TestControlSite, expected: u32) {
+    let teams: Vec<String> = world.teams.iter().map(|(_, id)| id.clone()).collect();
+    let [first, second, ..] = teams.as_slice() else {
+        panic!("Two teams were not added.");
+    };
+    let mut test = json!({
+        "firstTeam": first,
+        "secondTeam": second,
+        "starts": "2026-10-03",
+        "finishes": "2026-10-03",
+        "expectedMatches": 1,
+        "bestOf": 1,
+    });
+    let body = json!({ "manager": MANAGER, "tournament": the_tournament(world), "test": test });
+    controlled(world, TESTS, body).await;
+    answered_with(world, StatusCode::CREATED);
+    let id = told_id(world);
+    test["expectedMatches"] = Value::from(expected);
+    let body = json!({
+        "manager": MANAGER,
+        "tournament": the_tournament(world),
+        "id": id,
+        "test": test,
+    });
+    controlled(world, TESTS_UPDATED, body).await;
+    answered_with(world, StatusCode::OK);
+}
+
+#[when(expr = "the team {string} is given the short name {string} through the control")]
+async fn the_team_is_given_a_short_name(world: &mut TestControlSite, team: String, short: String) {
+    let body = json!({
+        "manager": MANAGER,
+        "tournament": the_tournament(world),
+        "team": the_team(world, &team),
+        "details": { "name": team, "shortName": short },
+    });
+    controlled(world, TEAMS_UPDATED, body).await;
+    answered_with(world, StatusCode::OK);
+}
+
+#[when(expr = "the team {string} is archived through the control")]
+async fn the_team_is_archived(world: &mut TestControlSite, team: String) {
+    let body = json!({
+        "manager": MANAGER,
+        "tournament": the_tournament(world),
+        "team": the_team(world, &team),
+    });
+    controlled(world, TEAMS_ARCHIVED, body).await;
+}
+
+#[when(expr = "the team {string} is moved up through the control")]
+async fn the_team_is_moved_up(world: &mut TestControlSite, team: String) {
+    let body = json!({
+        "manager": MANAGER,
+        "tournament": the_tournament(world),
+        "team": the_team(world, &team),
+        "direction": "up",
+    });
+    controlled(world, TEAMS_MOVED, body).await;
+    answered_with(world, StatusCode::OK);
+}
+
+#[when(expr = "the player {string} of the team {string} is moved up through the control")]
+async fn the_team_player_is_moved_up(world: &mut TestControlSite, player: String, team: String) {
+    let more = json!({ "direction": "up" });
+    to_a_team_player(world, TEAM_PLAYERS_MOVED, &team, &player, more).await;
+}
+
+#[when(
+    expr = "the player {string} of the team {string} is renamed to {string} through the control"
+)]
+async fn the_team_player_is_renamed(
+    world: &mut TestControlSite,
+    player: String,
+    team: String,
+    renamed: String,
+) {
+    let more = json!({ "details": { "name": renamed } });
+    to_a_team_player(world, TEAM_PLAYERS_UPDATED, &team, &player, more).await;
+}
+
+#[when(expr = "the player {string} of the team {string} is archived through the control")]
+async fn the_team_player_is_archived(world: &mut TestControlSite, player: String, team: String) {
+    to_a_team_player(world, TEAM_PLAYERS_ARCHIVED, &team, &player, json!({})).await;
+}
+
+// The team's player called `player` changed at `path` as `more` says, held to have been changed.
+async fn to_a_team_player(
+    world: &mut TestControlSite,
+    path: &str,
+    team: &str,
+    player: &str,
+    more: Value,
+) {
+    let mut body = json!({
+        "manager": MANAGER,
+        "tournament": the_tournament(world),
+        "team": the_team(world, team),
+        "player": world.team_players.get(player).cloned(),
+    });
+    if let (Value::Object(body), Value::Object(more)) = (&mut body, more) {
+        body.extend(more);
+    }
+    controlled(world, path, body).await;
+    answered_with(world, StatusCode::OK);
+}
+
+#[when(expr = "{string} is archived through the control")]
+async fn a_player_is_archived(world: &mut TestControlSite, name: String) {
+    let body = json!({
+        "manager": MANAGER,
+        "tournament": the_tournament(world),
+        "player": in_the_tournament(world, &name),
+    });
+    controlled(world, PLAYERS_ARCHIVED, body).await;
+}
+
+#[when(expr = "{string} is moved up in the tournament through the control")]
+async fn a_player_is_moved_up(world: &mut TestControlSite, name: String) {
+    let body = json!({
+        "manager": MANAGER,
+        "tournament": the_tournament(world),
+        "player": in_the_tournament(world, &name),
+        "direction": "up",
+    });
+    controlled(world, PLAYERS_MOVED, body).await;
+    answered_with(world, StatusCode::OK);
+}
+
+// Known by the new name from then on, as the TypeScript step knows it.
+#[when(expr = "{string} is renamed to {string} through the control")]
+async fn a_player_is_renamed(world: &mut TestControlSite, name: String, renamed: String) {
+    let body = json!({
+        "manager": MANAGER,
+        "tournament": the_tournament(world),
+        "player": in_the_tournament(world, &name),
+        "details": { "name": renamed },
+    });
+    controlled(world, PLAYERS_UPDATED, body).await;
+    answered_with(world, StatusCode::OK);
+    if let Some(played) = world.players.get(&name).cloned() {
+        world.players.insert(renamed, played);
+    }
+}
+
+#[when(expr = "{string} and {string} are paired through the control")]
+async fn two_players_are_paired(world: &mut TestControlSite, first: String, second: String) {
+    let body = json!({
+        "manager": MANAGER,
+        "tournament": the_tournament(world),
+        "first": in_the_tournament(world, &first),
+        "second": in_the_tournament(world, &second),
+    });
+    controlled(world, PAIRS, body).await;
+    answered_with(world, StatusCode::OK);
+}
+
+#[when(expr = "the world ranking name of {string} is changed to {string} through the control")]
+async fn the_world_ranking_name_is_changed(world: &mut TestControlSite, name: String, to: String) {
+    let body = json!({
+        "manager": MANAGER,
+        "tournament": the_tournament(world),
+        "player": in_the_tournament(world, &name),
+        "name": to,
+    });
+    controlled(world, WORLD_RANKING_NAMES, body).await;
+}
+
+#[when(expr = "{string} is made a manager of the tournament through the control")]
+async fn made_a_manager(world: &mut TestControlSite, address: String) {
+    made_a(world, MANAGERS, &address).await;
+}
+
+#[when(expr = "{string} is made a scorer of the tournament through the control")]
+async fn made_a_scorer(world: &mut TestControlSite, address: String) {
+    made_a(world, SCORERS, &address).await;
+}
+
+// The account for `address` made one of those `path` makes, and held to have been made one.
+async fn made_a(world: &mut TestControlSite, path: &str, address: &str) {
+    let body = json!({
+        "manager": MANAGER,
+        "tournament": the_tournament(world),
+        "emailAddress": address,
+    });
+    controlled(world, path, body).await;
+    answered_with(world, StatusCode::OK);
+}
+
+// With a round for each halving of its places, each the best of one, as the TypeScript step adds
+// it, and held to have been added.
+#[when(expr = "a knockout of {int} places is added through the control")]
+#[given(expr = "a knockout of {int} places is added through the control")]
+async fn a_knockout_is_added(world: &mut TestControlSite, places: u32) {
+    let rounds: Vec<u32> = (0..places.ilog2()).map(|_| 1).collect();
+    let body = json!({
+        "manager": MANAGER,
+        "tournament": the_tournament(world),
+        "name": "Knockout A",
+        "places": places,
+        "rounds": rounds,
+    });
+    controlled(world, KNOCKOUTS, body).await;
+    answered_with(world, StatusCode::CREATED);
+    world.block = Some(told_id(world));
+}
+
+// The bye is the tournament player no tournament has, as the TypeScript step names it.
+#[when("a bye is entered in the knockout through the control")]
+async fn a_bye_is_entered(world: &mut TestControlSite) {
+    let body = json!({
+        "manager": MANAGER,
+        "tournament": the_tournament(world),
+        "competition": the_block(world),
+        "player": "tournament-player/00000000-0000-0000-0000-000000000000",
+    });
+    controlled(world, ENTERED, body).await;
+    answered_with(world, StatusCode::CREATED);
+}
+
+#[when("a Swiss is added through the control")]
+async fn a_swiss_is_added(world: &mut TestControlSite) {
+    let body =
+        json!({ "manager": MANAGER, "tournament": the_tournament(world), "name": "Swiss A" });
+    controlled(world, SWISSES, body).await;
+}
+
+#[when("a losers knockout of the first round of the knockout is added through the control")]
+async fn a_losers_knockout_is_added(world: &mut TestControlSite) {
+    let body = json!({
+        "manager": MANAGER,
+        "tournament": the_tournament(world),
+        "name": "Losers A",
+        "from": the_block(world),
+        "round": 0,
+    });
+    controlled(world, LOSERS_KNOCKOUTS, body).await;
+}
+
+// Not asserted, since what the page says is the scenario's own Then.
+#[when("the tournament's page is asked for")]
+async fn the_tournaments_page_is_asked_for(world: &mut TestControlSite) {
+    let answer = the_tournaments_page(world).await;
+    world.asked = world.address.as_ref().map(|address| format!("/{address}"));
+    world.answer = Some(answer);
+}
+
+#[then(expr = "the tournament's page says {string}")]
+fn the_tournaments_page_says(world: &mut TestControlSite, words: String) {
+    let page = String::from_utf8_lossy(&world.answer().body).into_owned();
+    assert!(page.contains(&words), "The page does not say {words}.");
+}
+
+#[given(expr = "a note called {string} saying {string} is added through the control")]
+async fn a_note_is_added(world: &mut TestControlSite, title: String, description: String) {
+    let body = json!({
+        "manager": MANAGER,
+        "tournament": the_tournament(world),
+        "title": title,
+        "description": description,
+    });
+    controlled(world, NOTES, body).await;
+    answered_with(world, StatusCode::CREATED);
+    world.note = Some(told_id(world));
+}
+
+#[when(expr = "the note is edited to be called {string} saying {string} through the control")]
+async fn the_note_is_edited(world: &mut TestControlSite, title: String, description: String) {
+    let mut body = the_note(world);
+    body["title"] = Value::from(title);
+    body["description"] = Value::from(description);
+    controlled(world, NOTES_EDITED, body).await;
+    answered_with(world, StatusCode::OK);
+}
+
+#[when("the note is deleted through the control")]
+async fn the_note_is_deleted(world: &mut TestControlSite) {
+    let body = the_note(world);
+    controlled(world, NOTES_DELETED, body).await;
+}
+
+// The note the control added, named as editing or deleting it names it.
+fn the_note(world: &TestControlSite) -> Value {
+    json!({
+        "manager": MANAGER,
+        "tournament": the_tournament(world),
+        "note": world.note.clone().expect("No note was added."),
+    })
+}
+
+// Asked with the site's token, and asserted, as the TypeScript steps assert what they ask, since
+// what the scenario then says is said of what was told.
+async fn asked_of_the_control(world: &mut TestControlSite, path: String) {
+    let token = world.token();
+    let answer = world.ask(Method::GET, &path, Some(&token)).await;
+    assert_eq!(answer.status, StatusCode::OK, "{answer:?}");
+    world.answer = Some(answer);
+    world.asked = Some(path);
+}
+
+// `path` with the field `name` of its query saying `value`, written as a form's field is.
+fn with_the_field(path: &str, name: &str, value: &str) -> String {
+    format!(
+        "{path}?{}",
+        url::form_urlencoded::Serializer::new(String::new())
+            .append_pair(name, value)
+            .finish()
+    )
+}
+
+#[when("what the tournament holds is asked for")]
+async fn what_the_tournament_holds_is_asked_for(world: &mut TestControlSite) {
+    let id = world.tournament.clone().unwrap_or_default();
+    asked_of_the_control(world, with_the_field(TOURNAMENTS_KEPT, "id", &id)).await;
+}
+
+// The first block among what the tournament was told to hold, as the TypeScript step finds it.
+#[when("the games of the block are asked for")]
+async fn the_games_of_the_block_are_asked_for(world: &mut TestControlSite) {
+    let held = read_whole(world);
+    let block = held["competitions"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .find(|each| each["kind"] == "block")
+        .expect("The tournament holds no block.");
+    let id = block["id"].as_str().expect("an id told").to_owned();
+    asked_of_the_control(world, with_the_field(COMPETITIONS_KEPT, "id", &id)).await;
+}
+
+#[when("the notes the tournament holds are asked for")]
+async fn the_notes_are_asked_for(world: &mut TestControlSite) {
+    let id = world.tournament.clone().unwrap_or_default();
+    asked_of_the_control(world, with_the_field(NOTES_KEPT, "id", &id)).await;
+}
+
+#[then(expr = "it is told to hold the block {string}")]
+fn it_is_told_to_hold_the_block(world: &mut TestControlSite, name: String) {
+    let held = read_whole(world);
+    let competitions = held["competitions"].as_array().cloned().unwrap_or_default();
+    assert!(
+        competitions
+            .iter()
+            .any(|each| each["name"] == name.as_str() && each["kind"] == "block"),
+        "{held}"
+    );
+}
+
+#[then(expr = "it is told to hold the block {string} played as Advantage")]
+fn it_is_told_to_hold_the_block_played_as_advantage(world: &mut TestControlSite, name: String) {
+    let held = read_whole(world);
+    let competitions = held["competitions"].as_array().cloned().unwrap_or_default();
+    assert!(
+        competitions.iter().any(|each| each["name"] == name.as_str()
+            && each["kind"] == "block"
+            && each["rules"]["advantage"] == true),
+        "{held}"
+    );
+}
+
+#[then(expr = "it is told to hold the player {string}")]
+fn it_is_told_to_hold_the_player(world: &mut TestControlSite, name: String) {
+    let held = read_whole(world);
+    let players = held["players"].as_array().cloned().unwrap_or_default();
+    assert!(
+        players.iter().any(|each| each["name"] == name.as_str()),
+        "{held}"
+    );
+}
+
+#[then("it is told not to be archived")]
+fn it_is_told_not_to_be_archived(world: &mut TestControlSite) {
+    let held = read_whole(world);
+    assert_eq!(held["archived"], false, "{held}");
+}
+
+#[then(expr = "it is told to hold a game written {string} to {string}")]
+fn it_is_told_to_hold_a_game_written(world: &mut TestControlSite, winner: String, loser: String) {
+    let held = read_whole(world);
+    let games = held["games"].as_array().cloned().unwrap_or_default();
+    assert!(
+        games
+            .iter()
+            .any(|game| game["winnerWritten"] == winner.as_str()
+                && game["loserWritten"] == loser.as_str()),
+        "{held}"
+    );
+}
+
+#[then(expr = "it is told to hold a game won {int} to {int}")]
+fn it_is_told_to_hold_a_game_won(world: &mut TestControlSite, winner: u64, loser: u64) {
+    let held = read_whole(world);
+    let games = held["games"].as_array().cloned().unwrap_or_default();
+    assert!(
+        games
+            .iter()
+            .any(|game| game["winnerScore"] == winner && game["loserScore"] == loser),
+        "{held}"
+    );
+}
+
+#[then(regex = r"^it is told to hold (\d+) players?$")]
+fn it_is_told_to_hold_players(world: &mut TestControlSite, count: usize) {
+    let held = read_whole(world);
+    let players = held["players"].as_array().map_or(0, Vec::len);
+    assert_eq!(players, count, "{held}");
+}
+
+#[then(expr = "it is told that a player carries forward {int} match wins")]
+fn a_player_carries_forward(world: &mut TestControlSite, wins: u64) {
+    let held = read_whole(world);
+    let players = held["players"].as_array().cloned().unwrap_or_default();
+    assert!(
+        players
+            .iter()
+            .any(|player| player["carryForward"]["matchWins"] == wins),
+        "{held}"
+    );
+}
+
+#[then(expr = "it is told to hold the note {string} saying {string}")]
+fn it_is_told_to_hold_the_note(world: &mut TestControlSite, title: String, description: String) {
+    let held = read_whole(world);
+    let notes = held.as_array().cloned().unwrap_or_default();
+    assert!(
+        notes
+            .iter()
+            .any(|note| note["title"] == title.as_str()
+                && note["description"] == description.as_str()),
+        "{held}"
+    );
+}
+
+// A world ranking player given as `body` says, of the sport it names. Not asserted, as the
+// TypeScript steps do not assert it, since whether it was given is the scenario's own Then where
+// it is a When.
+async fn a_world_ranking_player(world: &mut TestControlSite, body: Value) {
+    controlled(world, WORLD_RANKING_PLAYERS, body).await;
+}
+
+#[given(expr = "the golf croquet world ranking player {string} is given through the control")]
+#[when(expr = "the golf croquet world ranking player {string} is given through the control")]
+async fn a_golf_croquet_player_is_given(world: &mut TestControlSite, name: String) {
+    a_world_ranking_player(world, json!({ "sport": "gc", "name": name })).await;
+}
+
+#[given(
+    expr = "the golf croquet world ranking player {string} with the world ranking number {int} is given through the control"
+)]
+#[when(
+    expr = "the golf croquet world ranking player {string} with the world ranking number {int} is given through the control"
+)]
+async fn a_golf_croquet_player_is_given_with_a_number(
+    world: &mut TestControlSite,
+    name: String,
+    number: i64,
+) {
+    let body = json!({ "sport": "gc", "name": name, "worldRankingId": number });
+    a_world_ranking_player(world, body).await;
+}
+
+#[given(
+    expr = "the golf croquet world ranking player {string} from {string} is given through the control"
+)]
+async fn a_golf_croquet_player_is_given_from(
+    world: &mut TestControlSite,
+    name: String,
+    country: String,
+) {
+    let body = json!({ "sport": "gc", "name": name, "country": country });
+    a_world_ranking_player(world, body).await;
+}
+
+#[given(
+    expr = "the association croquet world ranking player {string} with the world ranking number {int} is given through the control"
+)]
+#[when(
+    expr = "the association croquet world ranking player {string} with the world ranking number {int} is given through the control"
+)]
+async fn an_association_croquet_player_is_given(
+    world: &mut TestControlSite,
+    name: String,
+    number: i64,
+) {
+    let body = json!({ "sport": "ac", "name": name, "worldRankingId": number });
+    a_world_ranking_player(world, body).await;
+}
+
+#[given(
+    expr = "the association croquet world ranking player {string} with the world ranking number {int} from {string} is given through the control"
+)]
+async fn an_association_croquet_player_is_given_from(
+    world: &mut TestControlSite,
+    name: String,
+    number: i64,
+    country: String,
+) {
+    let body = json!({
+        "sport": "ac",
+        "name": name,
+        "worldRankingId": number,
+        "country": country,
+    });
+    a_world_ranking_player(world, body).await;
+}
+
+#[given(expr = "the golf croquet world ranking player {string} is archived through the control")]
+#[when(expr = "the golf croquet world ranking player {string} is archived through the control")]
+async fn a_golf_croquet_player_is_archived(world: &mut TestControlSite, name: String) {
+    let body = json!({ "sport": "gc", "name": name });
+    controlled(world, WORLD_RANKING_PLAYERS_ARCHIVED, body).await;
+}
+
+// Association croquet's, which the control takes a call that names no sport to mean, as the
+// TypeScript step calls it.
+#[given(
+    expr = "the association croquet world ranking player {string} is archived through the control"
+)]
+#[when(
+    expr = "the association croquet world ranking player {string} is archived through the control"
+)]
+async fn an_association_croquet_player_is_archived(world: &mut TestControlSite, name: String) {
+    controlled(
+        world,
+        WORLD_RANKING_PLAYERS_ARCHIVED,
+        json!({ "name": name }),
+    )
+    .await;
+}
+
+#[when(
+    expr = "the golf croquet world ranking player {string} is given the world ranking number {int} through the control"
+)]
+async fn a_golf_croquet_player_is_renumbered(
+    world: &mut TestControlSite,
+    name: String,
+    number: i64,
+) {
+    let body = json!({ "sport": "gc", "name": name, "worldRankingId": number });
+    controlled(world, WORLD_RANKING_PLAYERS_RENUMBERED, body).await;
+}
+
+#[when(
+    expr = "the association croquet world ranking player {string} is given the world ranking number {int} through the control"
+)]
+async fn an_association_croquet_player_is_renumbered(
+    world: &mut TestControlSite,
+    name: String,
+    number: i64,
+) {
+    let body = json!({ "name": name, "worldRankingId": number });
+    controlled(world, WORLD_RANKING_PLAYERS_RENUMBERED, body).await;
+}
+
+#[given("the golf croquet world ranking players are asked for")]
+#[when("the golf croquet world ranking players are asked for")]
+async fn the_golf_croquet_players_are_asked_for(world: &mut TestControlSite) {
+    let path = with_the_field(WORLD_RANKING_PLAYERS, "sport", "gc");
+    asked_of_the_control(world, path).await;
+}
+
+#[given("the association croquet world ranking players are asked for")]
+#[when("the association croquet world ranking players are asked for")]
+async fn the_association_croquet_players_are_asked_for(world: &mut TestControlSite) {
+    let path = with_the_field(WORLD_RANKING_PLAYERS, "sport", "ac");
+    asked_of_the_control(world, path).await;
+}
+
+#[then(expr = "the players told are {string}")]
+fn the_players_told_are(world: &mut TestControlSite, names: String) {
+    let held = read_whole(world);
+    let expected: Vec<&str> = names.split(", ").collect();
+    let names: Vec<&str> = held["names"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(Value::as_str)
+        .collect();
+    assert_eq!(names, expected, "{held}");
+}
+
+// The player called `name` among those the control told.
+fn player_told(world: &TestControlSite, name: &str) -> Value {
+    let held = read_whole(world);
+    held["players"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .find(|each| each["name"] == name)
+        .cloned()
+        .unwrap_or_else(|| panic!("{name} was not told: {held}"))
+}
+
+// Only that it is one of the site's own, since which one is not the control's to say.
+#[then("the site tells the id it gave the player")]
+fn the_site_tells_the_id(world: &mut TestControlSite) {
+    let id = told_id(world);
+    assert!(
+        id.starts_with("ac-world-ranking-id/") && id.len() > 20,
+        "{id}"
+    );
+}
+
+#[then("the site tells the golf croquet id it gave the player")]
+fn the_site_tells_the_golf_croquet_id(world: &mut TestControlSite) {
+    let id = told_id(world);
+    assert!(
+        id.starts_with("gc-world-ranking-id/") && id.len() > 20,
+        "{id}"
+    );
+}
+
+#[then(expr = "the country told for {string} is {string}")]
+fn the_country_told(world: &mut TestControlSite, name: String, country: String) {
+    let player = player_told(world, &name);
+    assert_eq!(player["country"], country.as_str(), "{player}");
+}
+
+#[then(expr = "the world ranking number told for {string} is {int}")]
+fn the_number_told(world: &mut TestControlSite, name: String, number: i64) {
+    let player = player_told(world, &name);
+    assert_eq!(player["worldRankingId"], number, "{player}");
+}
+
+#[then(expr = "the moment told that {string} was archived is nothing")]
+fn archived_at_nothing(world: &mut TestControlSite, name: String) {
+    let player = player_told(world, &name);
+    assert!(player["archivedAt"].is_null(), "{player}");
+}
+
+#[then(expr = "the moment told that {string} changed is {string}")]
+fn the_moment_changed(world: &mut TestControlSite, name: String, moment: String) {
+    let player = player_told(world, &name);
+    within_seconds(&player["changedAt"], &moment);
+}
+
+#[then(expr = "the moment told that {string} was archived is {string}")]
+fn the_moment_archived(world: &mut TestControlSite, name: String, moment: String) {
+    let player = player_told(world, &name);
+    within_seconds(&player["archivedAt"], &moment);
+}
+
+// Not to the millisecond, since the clock a scenario sets goes on from there, as a clock does, and
+// a call is made a few milliseconds after it was set, as the TypeScript step allows.
+fn within_seconds(told: &Value, moment: &str) {
+    let told = told.as_str().expect("No moment was told.");
+    let (was, expected) = (
+        told.parse::<Timestamp>().expect("a moment told"),
+        moment.parse::<Timestamp>().expect("a moment expected"),
+    );
+    assert!(
+        was.duration_since(expected).abs() < SignedDuration::from_secs(5),
+        "Told {told}, expected near {moment}."
+    );
+}
+
+#[given(expr = "the id told for {string} is kept")]
+fn the_id_told_is_kept(world: &mut TestControlSite, name: String) {
+    let player = player_told(world, &name);
+    let id = player["id"].as_str().expect("an id told").to_owned();
+    world.ids_kept.insert(name, id);
+}
+
+#[then(expr = "the id told for {string} is the one kept")]
+fn the_id_told_is_the_one_kept(world: &mut TestControlSite, name: String) {
+    let player = player_told(world, &name);
+    assert_eq!(
+        player["id"].as_str(),
+        world.ids_kept.get(&name).map(String::as_str),
+        "{player}"
+    );
+}
+
+#[when(
+    expr = "the Golf Croquet world rankings list is said to name the country {string} through the control"
+)]
+async fn the_list_names_the_country(world: &mut TestControlSite, country: String) {
+    let body = json!({ "sport": "gc", "country": country });
+    controlled(world, WORLD_RANKING_COUNTRIES, body).await;
+}
+
+#[when(
+    expr = "an entry {string} at the severity {word} written at {string} is put in the log through the control"
+)]
+async fn an_entry_is_put_in_the_log(
+    world: &mut TestControlSite,
+    message: String,
+    severity: String,
+    written_at: String,
+) {
+    let body = json!({ "message": message, "severity": severity, "writtenAt": written_at });
+    controlled(world, LOG_ENTRIES, body).await;
 }
 
 #[tokio::main]

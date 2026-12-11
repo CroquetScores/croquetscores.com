@@ -95,7 +95,7 @@ use croquetscores_web::server::{
 };
 use croquetscores_web::session::ReaderFromSessions;
 use croquetscores_web::sitemap::register_sitemap;
-use croquetscores_web::test_locale::TEST_LOCALE;
+use croquetscores_web::test_locale::offered_with;
 use tokio::net::TcpListener;
 use tracing_subscriber::layer::SubscriberExt;
 
@@ -151,7 +151,6 @@ async fn main() -> ExitCode {
     // Every language the site is written in, English first as the one it falls back to, in the
     // order `server.ts` offers them, and after them the test locale, which is offered only to a
     // site that has the test control, as `server.ts` offers it.
-    let test_locale = application.test_control().map(|_| &*TEST_LOCALE);
     let languages: Vec<Language> = [
         &ENGLISH,
         &AFRIKAANS,
@@ -167,10 +166,9 @@ async fn main() -> ExitCode {
         &WELSH,
     ]
     .into_iter()
-    .map(|language| &**language)
-    .chain(test_locale)
-    .cloned()
+    .map(|language| (**language).clone())
     .collect();
+    let languages = offered_with(languages, application.test_control().is_some());
     let writer: Arc<dyn EmailWriter> = Arc::new(WebEmailWriter::new(
         languages.clone(),
         SendingEmails {
