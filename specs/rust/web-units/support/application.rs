@@ -63,11 +63,17 @@ use croquetscores_web::public::{PublicPages, register_public_pages};
 use croquetscores_web::reader::{NobodySignedIn, Reader};
 use croquetscores_web::server::{
     Application, Serving, build_application, build_application_with,
-    give_the_accounts_their_operations, give_the_admin_its_tournaments, give_the_control_accounts,
-    give_the_control_tournaments, report_failures, repository_root, router, signed_links,
-    signing_in, tell_of_outages,
+    give_the_accounts_their_operations, give_the_admin_its_administration,
+    give_the_admin_its_competitions, give_the_admin_its_lists, give_the_admin_its_notes,
+    give_the_admin_its_players, give_the_admin_its_teams, give_the_admin_its_tournaments,
+    give_the_api_its_operations, give_the_api_keys_their_operations, give_the_control_accounts,
+    give_the_control_tournaments, give_the_help_its_search, give_the_home_page_its_operations,
+    give_the_search_its_operations, give_the_sitemap_its_operations,
+    give_the_tournament_pages_their_operations, report_failures, repository_root, router,
+    signed_links, signing_in, tell_of_outages,
 };
 use croquetscores_web::session::ReaderFromSessions;
+use croquetscores_web::test_locale::offered_with;
 use serde_json::{Value, json};
 use sqlx::{AssertSqlSafe, Connection, PgConnection};
 use tower::ServiceExt;
@@ -441,6 +447,34 @@ impl Built<SiteEvents> {
         built
     }
 
+    /// Gives the site the operations its pages, its API and its admin send and ask, as the site
+    /// gives them (src/bin/site.rs), for a scenario that asks for the home page or a tournament's
+    /// page, or has the test control send what the site's own dialogs send. Given before anything
+    /// is asked of the site, since nothing can be registered once it is served.
+    #[allow(dead_code)]
+    pub fn give_the_site_its_operations(&mut self) {
+        assert!(
+            self.served.is_none(),
+            "The site has been served, and nothing more can be registered with its mediator."
+        );
+        let application = &mut self.application;
+        // Every one the site is given, in the order it is given them.
+        give_the_api_its_operations(application)
+            .and_then(|()| give_the_sitemap_its_operations(application))
+            .and_then(|()| give_the_home_page_its_operations(application))
+            .and_then(|()| give_the_search_its_operations(application))
+            .and_then(|()| give_the_tournament_pages_their_operations(application))
+            .and_then(|()| give_the_help_its_search(application))
+            .and_then(|()| give_the_api_keys_their_operations(application))
+            .and_then(|()| give_the_admin_its_lists(application))
+            .and_then(|()| give_the_admin_its_players(application))
+            .and_then(|()| give_the_admin_its_teams(application))
+            .and_then(|()| give_the_admin_its_competitions(application))
+            .and_then(|()| give_the_admin_its_notes(application))
+            .and_then(|()| give_the_admin_its_administration(application))
+            .expect("The site could not be given its operations");
+    }
+
     /// Serves the site's public pages beside whatever was mounted, as the site serves them, with
     /// the reader of each request told by the session their cookie names, as the site tells it.
     /// Served once: asked again, nothing more is done.
@@ -703,7 +737,12 @@ impl<R: EventRegistry> Built<R> {
         let serving = Serving {
             mediator,
             clock: Arc::clone(&self.application.clock),
-            languages: vec![ENGLISH.clone()],
+            // English, and the test locale beside it where the site has the test control, as the
+            // site offers it.
+            languages: offered_with(
+                vec![ENGLISH.clone()],
+                self.application.test_control().is_some(),
+            ),
             reader,
             trusted_proxies,
             errors: ErrorMapping {

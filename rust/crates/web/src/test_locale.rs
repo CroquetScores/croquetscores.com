@@ -36,6 +36,18 @@ pub static TEST_LOCALE: LazyLock<Language> = LazyLock::new(|| Language {
     ),
 });
 
+/// `languages`, the site's own, with the test locale after them where the site has the test
+/// control, and as they are where it has not. Decided here rather than where the site is put
+/// together, so that a scenario of the control holds the site to the same choice
+/// (test_control.feature).
+#[must_use]
+pub fn offered_with(mut languages: Vec<Language>, test_control: bool) -> Vec<Language> {
+    if test_control {
+        languages.push(TEST_LOCALE.clone());
+    }
+    languages
+}
+
 /// `text` marked as the test locale marks it. A value the site holds as markup, an email's body
 /// and nothing else, is marked inside its tags rather than around them. What a reader sees is
 /// then marked, as it is on a page, while the markup stays markup: marking the whole value would
