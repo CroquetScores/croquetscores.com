@@ -109,6 +109,7 @@ specs/web/api/v1/manager-notes/managerNotes.feature
 specs/web/api/v1/create-tournament/createTournament.feature
 specs/web/api/v1/tournament-actions/tournamentActions.feature
 specs/web/api/v1/add-competition/addCompetition.feature
+specs/web/api/v1/read-models-only/readModelsOnly.feature
 specs/web/api/v1/competition-game-actions/competitionGameActions.feature
 specs/web/api/site/manager-notes/managerNotes.feature
 specs/web/api/site/administrator/administrator.feature
