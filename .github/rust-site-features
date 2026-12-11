@@ -185,3 +185,4 @@ specs/web/admin/{year}/{sport}/{slug}/competitions/{competition-slug}/view/view.
 specs/web/admin/{year}/{sport}/{slug}/competitions/{competition-slug}/view/tabs/players/competition-players-tab.feature
 specs/web/admin/{year}/{sport}/{slug}/competitions/{competition-slug}/view/modal-dialogs/add-players/add-players.feature
 specs/web/admin/{year}/{sport}/{slug}/competitions/{competition-slug}/view/modal-dialogs/carry-forward/carry-forward.feature
+specs/web/common/layout/layout.feature
