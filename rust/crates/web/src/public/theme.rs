@@ -77,15 +77,20 @@ pub(crate) fn unrecognised(code: &str) -> Response {
 /// The reader sent back to where the form `said` they were, with `cookie` kept. A 303, so the
 /// browser follows with a GET and the back button does not offer to post the form again.
 pub(crate) fn sent_back(said: &Value, cookie: &str) -> Response {
+    sent_back_keeping(said, Some(cookie))
+}
+
+/// The same, with `cookie` kept where there is one to keep.
+pub(crate) fn sent_back_keeping(said: &Value, cookie: Option<&str>) -> Response {
     let back = safe_return_path(said.get("return").and_then(Value::as_str));
     // Resolved as a browser resolves an address, which escapes whatever a header cannot hold, so
     // the home page is only a guard against what cannot happen.
     let back = HeaderValue::from_str(&back).unwrap_or(HeaderValue::from_static("/"));
-    let cookie = HeaderValue::from_str(cookie)
-        .expect("A cookie is made of names the site chose, which a header can hold.");
-    (
-        StatusCode::SEE_OTHER,
-        [(LOCATION, back), (SET_COOKIE, cookie)],
-    )
-        .into_response()
+    let mut response = (StatusCode::SEE_OTHER, [(LOCATION, back)]).into_response();
+    if let Some(cookie) = cookie {
+        let cookie = HeaderValue::from_str(cookie)
+            .expect("A cookie is made of names the site chose, which a header can hold.");
+        response.headers_mut().insert(SET_COOKIE, cookie);
+    }
+    response
 }

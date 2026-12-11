@@ -74,6 +74,18 @@ fn the_built_help_has(built: &mut Built, tag: String, name: String, title: Strin
     );
 }
 
+#[given(expr = "the {string} page {string} says it was released on {string}")]
+fn the_page_says_it_was_released(built: &mut Built, tag: String, name: String, released: String) {
+    let file = built.help().join(tag).join(format!("{name}.json"));
+    let mut page: serde_json::Value = serde_json::from_str(
+        &fs::read_to_string(&file)
+            .expect("The page is written before it says when it was released."),
+    )
+    .expect("A page written by these steps is JSON.");
+    page["released"] = json!(released);
+    write(&file, &page.to_string());
+}
+
 #[given(expr = "a file {string} beside the built help")]
 fn a_file_beside_the_built_help(built: &mut Built, name: String) {
     let page = json!({ "title": "Secret", "html": "<h1>Secret</h1>" });
@@ -101,6 +113,20 @@ fn the_page_read_is_called(built: &mut Built, title: String) {
         built.page_read().map(|page| page.title.as_str()),
         Some(title.as_str())
     );
+}
+
+#[then(expr = "the page read says it was released on {string}")]
+fn the_page_read_says_it_was_released(built: &mut Built, released: String) {
+    assert_eq!(
+        built.page_read().and_then(|page| page.released.as_deref()),
+        Some(released.as_str())
+    );
+}
+
+#[then("the page read does not say when it was released")]
+fn the_page_read_does_not_say_when(built: &mut Built) {
+    let page = built.page_read().expect("A page was read.");
+    assert_eq!(page.released, None);
 }
 
 #[then("no page is read")]

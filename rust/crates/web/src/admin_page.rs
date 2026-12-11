@@ -34,6 +34,7 @@ use crate::account_menu::AccountMenu;
 use crate::assets::content_type_of;
 use crate::errors::{Failed, WithStatus, not_there};
 use crate::escape::escape;
+use crate::help_library::HelpLibrary;
 use crate::language::{Speaking, direction_attribute, speaking_of};
 use crate::layout::{SiteBar, SiteFooter, site_bar, site_footer, try_website_banner};
 use crate::public::profile::to_sign_in;
@@ -41,6 +42,7 @@ use crate::reader::{has_password, is_administrator, reader_known, signed_in};
 use crate::site::{site_name_of, website_of};
 use crate::text_size_script::TEXT_SIZE_SCRIPT;
 use crate::theme::{Theme, theme_of};
+use crate::whats_new::{AlertKind, release_of, whats_new_alert};
 
 /// Where the admin finds its words, in the page it is served in.
 pub const ADMIN_WORDS_ID: &str = "admin-words";
@@ -133,6 +135,9 @@ pub struct AdminPage {
     pub administrator_name: String,
     /// Which version of the website this is, where it is known.
     pub version: Option<u64>,
+    /// The help, whose page of what's new for the people who run tournaments the admin's first
+    /// page announces.
+    pub help: HelpLibrary,
 }
 
 /// Where in the built page each thing is said into, found once, as the site starts.
@@ -168,6 +173,7 @@ pub fn read_admin(
     administrator_email_address: String,
     administrator_name: String,
     version: Option<u64>,
+    help: HelpLibrary,
 ) -> io::Result<Option<AdminPage>> {
     let page = root.join("index.html");
     if !page.exists() {
@@ -198,6 +204,7 @@ pub fn read_admin(
         administrator_email_address,
         administrator_name,
         version,
+        help,
     }))
 }
 
@@ -369,7 +376,26 @@ async fn served(admin: &AdminPage, request: Request) -> Response {
     if administrators_only(path) && !is_administrator(extensions) {
         return not_there();
     }
-    let drawn = admin_page(admin, &asked.extensions, &address_of(&asked.uri));
+    let address = address_of(&asked.uri);
+    // Only the admin's first page tells a reader of what's new: a reader going somewhere deeper has
+    // said where they are going.
+    let alert = if path == "/admin/" {
+        let speaking = speaking_of(extensions);
+        let first = speaking.offered.first().map(|first| first.tag);
+        match release_of(&admin.help, first, AlertKind::Admin).await {
+            Ok(released) => whats_new_alert(
+                &asked.headers,
+                &speaking,
+                AlertKind::Admin,
+                released.as_deref(),
+                &address,
+            ),
+            Err(failure) => return Failed(Box::new(failure)).into_response(),
+        }
+    } else {
+        String::new()
+    };
+    let drawn = admin_page(admin, &asked.extensions, &address, &alert);
     (
         StatusCode::OK,
         [
@@ -527,7 +553,13 @@ fn alert_bar(alert: &str) -> String {
 
 /// The admin's page as it is sent to whoever the request with `extensions` at `address` is from.
 #[must_use]
-pub fn admin_page(admin: &AdminPage, extensions: &axum::http::Extensions, address: &str) -> String {
+pub fn admin_page(
+    admin: &AdminPage,
+    extensions: &axum::http::Extensions,
+    address: &str,
+    // The alert about what's new, already drawn, where the reader is to be told.
+    alert: &str,
+) -> String {
     let site_name = site_name_of(extensions);
     let theme = theme_of(extensions);
     let speaking = speaking_of(extensions);
@@ -587,10 +619,7 @@ pub fn admin_page(admin: &AdminPage, extensions: &axum::http::Extensions, addres
     let body = format!(
         "{}{banner}{bar}{}{}{}",
         &built[body_start..=body_end],
-        // The admin's first page is where a reader is told of what's new, which is not carried
-        // over yet: it comes with the alerts themselves (whatsNew.feature), and no page has one
-        // until then.
-        alert_bar(""),
+        alert_bar(alert),
         admin_words(
             &speaking,
             admin,
