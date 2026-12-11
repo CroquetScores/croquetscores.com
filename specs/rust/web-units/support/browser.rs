@@ -61,9 +61,9 @@ pub async fn serve_apart(site: Router) -> String {
 }
 
 // The browser every scenario opens a context of its own in, with the driver that runs it, which
-// has to be kept for as long as the browser is.
+// has to be kept for as long as the browser is, and shut down by `stop` once the run is over.
 struct Started {
-    _playwright: Playwright,
+    playwright: Playwright,
     browser: Browser,
 }
 
@@ -134,12 +134,24 @@ async fn browser() -> &'static Browser {
                     )
                 });
             Started {
-                _playwright: playwright,
+                playwright,
                 browser,
             }
         })
         .await;
     &started.browser
+}
+
+/// Closes the browser and shuts its driver down, where a scenario started them, for a feature's
+/// runner to call once its scenarios are over, whether they passed or not. They are kept in a
+/// static, which is never dropped, and on Windows a driver that is not shut down leaves Tokio
+/// waiting on the driver's pipes when `main` returns, so the run passes and never ends.
+pub async fn stop() {
+    if let Some(started) = STARTED.get() {
+        // A browser or driver that will not close is no reason to fail a run that has finished.
+        let _ = started.browser.close().await;
+        let _ = started.playwright.shutdown().await;
+    }
 }
 
 // How the page last arrived at the page it shows, for a step that asks with what status: by a
