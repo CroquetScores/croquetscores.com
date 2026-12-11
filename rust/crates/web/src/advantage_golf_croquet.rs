@@ -1,10 +1,18 @@
-//! Whether a website offers Advantage Golf Croquet (`advantage_golf_croquet.feature`).
-//!
-//! Only the one answer is here. Giving a manager the choice of it, and refusing a request that
-//! would make a competition Advantage where it is not offered, as `advantageOffered.ts` does for
-//! the TypeScript site, wait for the pages and the requests they are written for.
+//! Whether a website offers Advantage Golf Croquet (`advantage_golf_croquet.feature`), and whether
+//! a request would make a competition Advantage where it does not, which is refused
+//! (advantage.feature), as `advantageOffered.ts` holds them for the TypeScript site. Held once for
+//! `/api/site` and `/api/v1`, so that a route moved from the one to the other is refused as it
+//! was. How the refusal is said is each API's own.
 
+use axum::http::Extensions;
+use croquetscores_application::failure::Failure;
+use croquetscores_application::mediator::Mediator;
+use croquetscores_application::operations::tournaments::competitions_of_tournament::CompetitionsOfTournament;
 use croquetscores_domain::tournaments::value_objects::website::{Site, Website};
+use serde_json::Value;
+
+use crate::request_body::yes_or_no_of;
+use crate::site::served_as_of;
 
 /// Whether `website` offers Advantage Golf Croquet: a manager is given the choice of it, and a
 /// request that says a competition is Advantage is answered.
@@ -22,4 +30,64 @@ pub fn advantage_golf_croquet_is_offered(website: Website, setting: bool) -> boo
     // told apart from croquetscores.com, whose tournaments it keeps and reads, by being the
     // website it is and not by where it is served.
     website.is_try() || website == Website::Development || setting
+}
+
+/// What the site was told of Advantage Golf Croquet, given to the routes that answer whether it is
+/// offered and that refuse a competition made Advantage where it is not.
+#[derive(Clone, Copy, Debug)]
+pub struct AdvantageOffered {
+    setting: bool,
+}
+
+impl AdvantageOffered {
+    /// As the site is told by its `ADVANTAGE_GOLF_CROQUET` setting.
+    #[must_use]
+    pub const fn new(setting: bool) -> Self {
+        Self { setting }
+    }
+
+    /// Whether Advantage Golf Croquet is offered to the request whose `extensions` these are: by
+    /// the address it was served as and not the website it is for, since development is for
+    /// croquetscores.com and is told apart from it here, as it offers what is being worked on.
+    #[must_use]
+    pub fn to(self, extensions: &Extensions) -> bool {
+        advantage_golf_croquet_is_offered(served_as_of(extensions), self.setting)
+    }
+}
+
+/// Whether a request that said `said`, to a website that offers Advantage where `offered`, would
+/// make `competition` of `tournament` Advantage, as `reader` asks, where it is not offered: added,
+/// where `competition` is `None`, or changed.
+///
+/// Leaving a competition as it is, or switching Advantage off, is not refused: a site that offered
+/// Advantage and no longer does still has its Advantage competitions, and the dialog that changes
+/// one says what it is as it says its other rules, so refusing that would leave a manager unable to
+/// rename a competition they had already made. A competition being added is not Advantage yet.
+///
+/// # Errors
+///
+/// What the tournament refused when asked for its competitions, as the reader may not have them.
+pub async fn makes_advantage_not_offered(
+    mediator: &Mediator,
+    offered: bool,
+    said: &Value,
+    reader: &str,
+    tournament: &str,
+    competition: Option<&str>,
+) -> Result<bool, Failure> {
+    if yes_or_no_of(said, "advantage") != Some(true) || offered {
+        return Ok(false);
+    }
+    let Some(competition) = competition else {
+        return Ok(true);
+    };
+    let listed = mediator
+        .query(CompetitionsOfTournament {
+            account: reader.to_owned(),
+            tournament: tournament.to_owned(),
+        })
+        .await?;
+    Ok(!listed
+        .iter()
+        .any(|each| each.id == competition && each.advantage))
 }

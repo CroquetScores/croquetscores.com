@@ -77,6 +77,7 @@ use axum::response::{IntoResponse, Response};
 use axum::routing::{MethodRouter, any, get, post};
 use croquetscores_application::mediator::Mediator;
 
+use crate::advantage_golf_croquet::AdvantageOffered;
 use crate::errors::{api_error, not_there};
 use actions::Action;
 use competition_game_actions::GameAction;
@@ -90,10 +91,12 @@ pub const API_V1_PATH: &str = "/api/v1";
 const REST: &str = "rest";
 
 /// The router given, with the routes of `/api/v1` on it, each counted against `allowances` and
-/// sending what it is asked to the mediator the router holds.
+/// sending what it is asked to the mediator the router holds. A competition or a test made
+/// Advantage is refused where `advantage` says it is not offered.
 pub fn register_api_v1(
     router: Router<Arc<Mediator>>,
     allowances: Arc<Allowances>,
+    advantage: AdvantageOffered,
 ) -> Router<Arc<Mediator>> {
     let api = Router::new()
         .route(
@@ -257,7 +260,8 @@ pub fn register_api_v1(
         // wildcard needs a slash to match.
         .route(&format!("{API_V1_PATH}/"), any(nothing_here))
         .route(&format!("{API_V1_PATH}/{{*{REST}}}"), any(nothing_here))
-        .layer(Extension(allowances));
+        .layer(Extension(allowances))
+        .layer(Extension(advantage));
     router.merge(api)
 }
 

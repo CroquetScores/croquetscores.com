@@ -31,6 +31,10 @@
 //! tournamentPlayerActions.feature, teamActions.feature and teamPlayerActions.feature read them so
 //! to see one moved, archived or restored through `/api/v1`. Adding a team comes with the feature
 //! that asks it; until then it is answered as an address nothing is at.
+//!
+//! Whether the website offers Advantage Golf Croquet is asked here by the admin, so that its
+//! dialogs offer the choice only where a request that makes it would be answered; a competition or
+//! a test changed to Advantage where it is not offered is refused (advantage.feature).
 
 mod administrator;
 mod at_address;
@@ -68,6 +72,7 @@ use croquetscores_domain::accounts::account::AccountId;
 use croquetscores_domain::tournaments::value_objects::flags::Flags;
 use serde_json::{Map, Value, json};
 
+use crate::advantage_golf_croquet::AdvantageOffered;
 use crate::api::v1::conditional::{object, text};
 use crate::api::v1::tournaments::asked_in;
 use crate::assets::Assets;
@@ -87,19 +92,26 @@ use players::register_players;
 use teams::register_teams;
 
 /// The router given, with the routes of `/api/site` on it, each sending what it is asked to the
-/// mediator the router holds. A flag is answered with where its image is among `assets`, and an
-/// administrator reads and sets the switch for database access `access`.
+/// mediator the router holds. A flag is answered with where its image is among `assets`, an
+/// administrator reads and sets the switch for database access `access`, and a competition or a
+/// test made Advantage is refused where `advantage` says it is not offered.
 pub fn register_api_site(
     router: Router<Arc<Mediator>>,
     assets: Arc<Assets>,
     access: &Arc<dyn DatabaseAccess>,
+    advantage: AdvantageOffered,
 ) -> Router<Arc<Mediator>> {
-    let router = register_notes(register_players(register_teams(router)));
+    let router = register_notes(register_players(register_teams(router, advantage)));
     let router = register_administrator(router, access);
-    let router = register_competitions(router, Arc::clone(&assets));
+    let router = register_competitions(router, Arc::clone(&assets), advantage);
     let of_players = Arc::clone(&assets);
     register_at_address(router, Arc::clone(&assets))
         .route("/api/site/health", get(health))
+        .route(
+            "/api/site/advantage-golf-croquet",
+            get(move |request: Request| async move { advantage_offered(advantage, &request) })
+                .fallback(|| async { not_there() }),
+        )
         .route("/api/site/api-keys/limits", post(change_api_key_limits))
         .route(HELP_SEARCH_API_PATH, post(search_help))
         .route(
@@ -363,6 +375,25 @@ fn flag_as_seen(extensions: &Extensions, assets: &Assets, code: &str) -> Option<
             text(&assets.url(&format!("images/{}", flag.relative_path()))),
         ),
     ]))
+}
+
+// Whether the website offers Advantage Golf Croquet, so that the competition dialog and the test
+// dialog offer the choice only where a request that makes it is answered. Open to anybody, as the
+// answer is the same for every reader of a website.
+fn advantage_offered(advantage: AdvantageOffered, request: &Request) -> Response {
+    not_to_keep(
+        StatusCode::OK,
+        &json!({ "offered": advantage.to(request.extensions()) }),
+    )
+}
+
+// The refusal of a request that would make a competition Advantage where the website does not
+// offer Advantage Golf Croquet, said as this API says a refusal.
+fn advantage_not_offered() -> Response {
+    not_to_keep(
+        StatusCode::UNPROCESSABLE_ENTITY,
+        &json!({ "error": "Advantage.NotOffered" }),
+    )
 }
 
 // What is answered for a change that has nothing to say: no body, and nothing to keep.

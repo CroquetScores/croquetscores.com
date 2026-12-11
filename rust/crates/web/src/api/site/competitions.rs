@@ -10,9 +10,9 @@
 //! A competition and a player in it are named in the address by the part of their ids after the
 //! slash. Who may ask and change what is the tournament's to decide, as on the TypeScript site.
 //!
-//! The TypeScript site refuses a competition said to be Advantage where the website does not offer
-//! it, before it is changed. That comes with advantage.feature, which says it, with the same
-//! refusal for a test.
+//! A competition changed to Advantage where the website does not offer Advantage Golf Croquet is
+//! refused before it is changed, and one already Advantage may still be changed (advantage.feature),
+//! as a test is (teams.rs).
 
 use std::sync::Arc;
 
@@ -48,7 +48,11 @@ use croquetscores_domain::tournaments::competition::value_objects::carry_forward
 use croquetscores_domain::validation::Field;
 use serde_json::{Value, json};
 
-use super::{done, flag_as_seen, listed_as, not_to_keep, said_by, signed_in_or_refused};
+use super::{
+    advantage_not_offered, done, flag_as_seen, listed_as, not_to_keep, said_by,
+    signed_in_or_refused,
+};
+use crate::advantage_golf_croquet::{AdvantageOffered, makes_advantage_not_offered};
 use crate::api::v1::conditional::{object, or_null, text};
 use crate::assets::Assets;
 use crate::errors::{Failed, not_there};
@@ -59,10 +63,12 @@ use crate::site::website_of;
 const COMPETITIONS: &str = "/api/site/tournaments/{id}/competitions";
 
 /// The router given, with the routes of a tournament's competitions on it, each flag of a
-/// competition's players answered with where its image is among `assets`.
+/// competition's players answered with where its image is among `assets`, and a competition
+/// changed to Advantage refused where `advantage` says it is not offered.
 pub fn register_competitions(
     router: Router<Arc<Mediator>>,
     assets: Arc<Assets>,
+    advantage: AdvantageOffered,
 ) -> Router<Arc<Mediator>> {
     router
         .route(
@@ -75,7 +81,15 @@ pub fn register_competitions(
         )
         .route(
             &format!("{COMPETITIONS}/{{competition}}"),
-            put(change_competition).fallback(|| async { not_there() }),
+            put(
+                move |mediator: State<Arc<Mediator>>,
+                      ids: Path<(String, String)>,
+                      requested_at: RequestedAt,
+                      request: Request| {
+                    change_competition(mediator, ids, advantage, requested_at, request)
+                },
+            )
+            .fallback(|| async { not_there() }),
         )
         .route(
             &format!("{COMPETITIONS}/{{competition}}/players"),
@@ -261,9 +275,11 @@ async fn competition_names(
 async fn change_competition(
     State(mediator): State<Arc<Mediator>>,
     Path((id, competition)): Path<(String, String)>,
+    advantage: AdvantageOffered,
     requested_at: RequestedAt,
     request: Request,
 ) -> Result<Response, Failed> {
+    let offered = advantage.to(request.extensions());
     let (said, reader) = match said_by(request).await? {
         Ok(read) => read,
         Err(refused) => return Ok(refused),
@@ -272,6 +288,18 @@ async fn change_competition(
         format!("tournament/{id}"),
         format!("competition/{competition}"),
     );
+    if makes_advantage_not_offered(
+        &mediator,
+        offered,
+        &said,
+        &reader,
+        &tournament,
+        Some(&competition),
+    )
+    .await?
+    {
+        return Ok(advantage_not_offered());
+    }
     let name = text_of(&said, "name");
     let at = requested_at.moment();
     match text_of(&said, "kind").as_str() {
