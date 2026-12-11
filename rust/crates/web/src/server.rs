@@ -86,6 +86,8 @@ use croquetscores_application::games::{Games, GamesKeptByCompetitions};
 use croquetscores_application::mediator::Mediator;
 use croquetscores_application::operations::accounts::account_profile::AccountProfileHandler;
 use croquetscores_application::operations::accounts::accounts_by_address::FindsConfirmedAccountByAddress;
+use croquetscores_application::operations::accounts::accounts_with_role::AccountsWithRoleHandler;
+use croquetscores_application::operations::accounts::add_role::{AddRoleHandler, AddRoleValidator};
 use croquetscores_application::operations::accounts::api_keys_of_account::ApiKeysOfAccountHandler;
 use croquetscores_application::operations::accounts::api_keys_of_every_account::ApiKeysOfEveryAccountHandler;
 use croquetscores_application::operations::accounts::ask_to_change_email_address::{
@@ -118,6 +120,7 @@ use croquetscores_application::operations::accounts::identify_api_key::IdentifyA
 use croquetscores_application::operations::accounts::register_account::{
     RegisterAccountHandler, RegisterAccountValidator, RegisteringWith,
 };
+use croquetscores_application::operations::accounts::remove_role::RemoveRoleHandler;
 use croquetscores_application::operations::accounts::report_unreachable_service::ReportUnreachableServiceHandler;
 use croquetscores_application::operations::accounts::reset_password::{
     ResetPasswordHandler, ResetPasswordValidator, ResettingWith,
@@ -175,6 +178,8 @@ use croquetscores_application::operations::competitions::reverse_game_withdrawal
 use croquetscores_application::operations::competitions::reverse_withdrawal::ReverseWithdrawalHandler;
 use croquetscores_application::operations::competitions::withdraw_game::WithdrawGameHandler;
 use croquetscores_application::operations::competitions::withdraw_player::WithdrawPlayerHandler;
+use croquetscores_application::operations::emergency::ask_for_emergency_access::AskForEmergencyAccessHandler;
+use croquetscores_application::operations::emergency::when_emergency_access_may_be_asked_again::WhenEmergencyAccessMayBeAskedAgainHandler;
 use croquetscores_application::operations::help::make_help_search_index::make_help_search_index;
 use croquetscores_application::operations::help::search_help::SearchHelpHandler;
 use croquetscores_application::operations::logs::log_entries::LogEntriesHandler;
@@ -331,6 +336,7 @@ use croquetscores_application::operations::tournaments::update_tournament::{
     UpdateTournamentHandler, UpdateTournamentValidator,
 };
 use croquetscores_application::operations::tournaments::what_a_key_may_do_in_tournament::WhatAKeyMayDoInTournamentHandler;
+use croquetscores_application::operations::world_rankings::import_world_ranking_players::ImportWorldRankingPlayersHandler;
 use croquetscores_application::operations::world_rankings::importing_world_ranking_players::ImportParts;
 use croquetscores_application::operations::world_rankings::refresh_world_ranking_player_names::RefreshWorldRankingPlayerNamesHandler;
 use croquetscores_application::operations::world_rankings::tournaments_in_unlisted_countries::TournamentsInUnlistedCountriesHandler;
@@ -1584,6 +1590,69 @@ pub fn give_the_admin_its_administration(application: &mut Application) -> Resul
         ))
 }
 
+/// Gives the admin what its pages of accounts send, as `server.ts` puts it together among an
+/// account's operations: the accounts holding a role listed, a role given by an email address with
+/// its validator, and a role taken away (accounts.feature), over the accounts of the event store
+/// and the read models that find them by role and by address; and when an account may next ask for
+/// emergency access, and the asking itself (inCaseOfEmergency.feature), over what the site has
+/// written and the email queue, which seals with the accounts' keys and would write with `writer`
+/// and send with `sender`, to the emergency contacts the settings name. On every site, since the
+/// routes are on every site.
+///
+/// # Errors
+///
+/// When any of the five operations already has a handler, giving a role a validator, or the
+/// mediator has been shared and takes no more.
+pub fn give_the_admin_its_accounts(
+    application: &mut Application,
+    writer: Arc<dyn EmailWriter>,
+    sender: Arc<dyn EmailSender>,
+) -> Result<(), Refused> {
+    let unit_of_work = &application.unit_of_work;
+    let config = &application.config;
+    let accounts = accounts_of(&application.event_store);
+    let by_role = Arc::new(AccountsByRole::new(Arc::clone(unit_of_work)));
+    let by_address = Arc::new(AccountsByEmailAddress::new(
+        Arc::clone(unit_of_work),
+        Arc::new(KeyedEmailAddressHasher::new(
+            &config.account_email_address_hash_key,
+        )),
+    ));
+    let queue = Arc::new(PostgresEmailQueue::new(
+        Arc::clone(unit_of_work),
+        Arc::clone(&application.account_keys),
+        writer,
+        sender,
+        &config.administrator_email_address,
+    ));
+    let written = Arc::new(PostgresEmailsWritten::new(Arc::clone(unit_of_work)));
+    let contacts = config.emergency_contact_email_addresses.clone();
+    application
+        .mediator
+        .handle_query(AccountsWithRoleHandler::new(
+            Arc::clone(&accounts),
+            Arc::clone(&by_role) as _,
+        ))?;
+    application.mediator.handle_command(AddRoleHandler::new(
+        Arc::clone(&accounts),
+        by_address as Arc<dyn FindsConfirmedAccountByAddress>,
+    ))?;
+    application.validation.register_command(AddRoleValidator)?;
+    application
+        .mediator
+        .handle_command(RemoveRoleHandler::new(Arc::clone(&accounts), by_role))?;
+    application
+        .mediator
+        .handle_query(WhenEmergencyAccessMayBeAskedAgainHandler::new(
+            Arc::clone(&written) as _,
+        ))?;
+    application
+        .mediator
+        .handle_command(AskForEmergencyAccessHandler::new(
+            accounts, queue, written, contacts,
+        ))
+}
+
 // The code the repository's lists of countries are refused with where a file of them cannot be
 // read at all, as against a row of one that cannot (`UNREADABLE_ROW`).
 const UNREADABLE_LISTS: &str = "WorldRankingCountries.Unreadable";
@@ -2090,17 +2159,20 @@ pub fn give_the_api_its_operations(application: &mut Application) -> Result<(), 
 }
 
 /// Gives `/api/v1` its world ranking players and their games (api/v1/world_ranking_players.rs,
-/// api/v1/world_ranking_player_games.rs), as `server.ts` puts them together: a sport's players for
-/// an app, over the tables the rankings' players are kept in; refreshing a sport's names before
-/// the list is read from the start, over the rankings' own site where the settings say it is, with
-/// a list refused for its names said to the server's log; and a player's games for an app, over
-/// the read models of the competitions and the tournaments. On every site, since the routes are on
-/// every site. Given the email writer and sender since what keeps the players is made with the
-/// email queue, which the refresh never writes to: only the administrator's import emails.
+/// api/v1/world_ranking_player_games.rs), and the admin the import of both sports' players an
+/// administrator asks for (api/site/world_ranking_import.rs), as `server.ts` puts them together:
+/// the import, over the same lists and tables as the refresh, emailing the administrator of a list
+/// refused for its names; a sport's players for an app, over the tables the rankings' players are
+/// kept in; refreshing a sport's names before the list is read from the start, over the rankings'
+/// own site where the settings say it is, with a list refused for its names said to the server's
+/// log; and a player's games for an app, over the read models of the competitions and the
+/// tournaments. On every site, since the routes are on
+/// every site. Given the email writer and sender for the email queue, which the refresh never
+/// writes to: only the administrator's import emails.
 ///
 /// # Errors
 ///
-/// When any of the three operations already has a handler, or the mediator has been shared and
+/// When any of the four operations already has a handler, or the mediator has been shared and
 /// takes no more, and `WorldRankingLists.Unmade` where what reads the rankings' site cannot be
 /// made.
 pub fn give_the_api_its_world_rankings(
@@ -2132,6 +2204,12 @@ pub fn give_the_api_its_world_rankings(
         administrator: config.administrator_email_address.clone(),
     };
     let games = Arc::new(WorldRankingPlayerGames::new(Arc::clone(unit_of_work)));
+    application
+        .mediator
+        .handle_command(ImportWorldRankingPlayersHandler::new(
+            accounts_of(&application.event_store),
+            parts.clone(),
+        ))?;
     application
         .mediator
         .handle_command(RefreshWorldRankingPlayerNamesHandler::new(parts))?;

@@ -24,7 +24,10 @@
 //! corrects them, in `teams`; and its competitions, their players and their games, as its managers
 //! list and change them, in `competitions`; and its notes, as its manager lists, opens, edits and
 //! deletes them, in `notes`. What an administrator reads and sets, the keys, the log, the
-//! tournaments in unlisted countries and database access, is in `administrator`.
+//! tournaments in unlisted countries, the roles and database access, is in `administrator`, and
+//! the import of the world rankings' players, which is answered as it goes, in
+//! `world_ranking_import`. Asking for emergency access, which any reader signed in may, is in
+//! `emergency_access`.
 //!
 //! A tournament's players and its teams are listed to its managers here too, as the website's
 //! pages that manage them list them, each flag as the reader sees it, and a team's players as well;
@@ -39,9 +42,11 @@
 mod administrator;
 mod at_address;
 mod competitions;
+mod emergency_access;
 mod notes;
 mod players;
 mod teams;
+mod world_ranking_import;
 
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -87,9 +92,11 @@ use crate::site::website_of;
 use administrator::register_administrator;
 use at_address::register_at_address;
 use competitions::register_competitions;
+use emergency_access::register_emergency_access;
 use notes::register_notes;
 use players::register_players;
 use teams::register_teams;
+use world_ranking_import::register_world_ranking_import;
 
 /// The router given, with the routes of `/api/site` on it, each sending what it is asked to the
 /// mediator the router holds. A flag is answered with where its image is among `assets`, an
@@ -103,6 +110,7 @@ pub fn register_api_site(
 ) -> Router<Arc<Mediator>> {
     let router = register_notes(register_players(register_teams(router, advantage)));
     let router = register_administrator(router, access);
+    let router = register_emergency_access(register_world_ranking_import(router));
     let router = register_competitions(router, Arc::clone(&assets), advantage);
     let of_players = Arc::clone(&assets);
     register_at_address(router, Arc::clone(&assets))
