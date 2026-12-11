@@ -185,3 +185,16 @@ specs/web/admin/{year}/{sport}/{slug}/competitions/{competition-slug}/view/view.
 specs/web/admin/{year}/{sport}/{slug}/competitions/{competition-slug}/view/tabs/players/competition-players-tab.feature
 specs/web/admin/{year}/{sport}/{slug}/competitions/{competition-slug}/view/modal-dialogs/add-players/add-players.feature
 specs/web/admin/{year}/{sport}/{slug}/competitions/{competition-slug}/view/modal-dialogs/carry-forward/carry-forward.feature
+specs/web/admin/{year}/{sport}/{slug}/view/tabs/players/players-tab.feature
+specs/web/admin/{year}/{sport}/{slug}/view/modal-dialogs/player/player.feature
+specs/web/admin/{year}/{sport}/{slug}/view/modal-dialogs/players/players.feature
+specs/web/admin/{year}/{sport}/{slug}/view/modal-dialogs/pair/pair.feature
+specs/web/admin/{year}/{sport}/{slug}/view/tabs/teams/teams-tab.feature
+specs/web/admin/{year}/{sport}/{slug}/view/modal-dialogs/team/team.feature
+specs/web/admin/{year}/{sport}/{slug}/view/tabs/tests/tests-tab.feature
+specs/web/admin/{year}/{sport}/{slug}/view/modal-dialogs/test/test.feature
+specs/web/admin/{year}/{sport}/{slug}/teams/{team-slug}/view/view.feature
+specs/web/admin/{year}/{sport}/{slug}/teams/{team-slug}/view/players/team-players.feature
+specs/web/admin/{year}/{sport}/{slug}/teams/{team-slug}/view/modal-dialogs/team-player/team-player.feature
+specs/web/admin/{year}/{sport}/{slug}/tests/{test-slug}/view/view.feature
+specs/web/admin/{year}/{sport}/{slug}/tests/{test-slug}/view/modal-dialogs/test-score/test-score.feature
