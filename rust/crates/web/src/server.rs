@@ -408,6 +408,9 @@ use croquetscores_infrastructure::postgres_sessions::{PostgresSessions, hash_of}
 use croquetscores_infrastructure::postgres_tournament_events::PostgresTournamentEvents;
 use croquetscores_infrastructure::postgres_world_ranking_players::PostgresWorldRankingPlayers;
 use croquetscores_infrastructure::read_only_transaction_behaviour::ReadOnlyTransactionBehaviour;
+use croquetscores_infrastructure::rebuild_read_models::{
+    ReadModelsRebuild, RebuildProgress, Rebuilding,
+};
 use croquetscores_infrastructure::recaptcha_reader_check::{
     self, RECAPTCHA_SITE_VERIFY, RecaptchaReaderCheck,
 };
@@ -572,6 +575,46 @@ impl<R: EventRegistry> Application<R> {
         self.unit_of_work
             .in_transaction(|| self.account_keys.change_site_key(new_site_key))
             .await
+    }
+}
+
+impl Application {
+    /// Makes every read model again from the events the site keeps, telling `progress` how far it
+    /// has got, and answers how many events it read (rebuilding_read_models.feature). What the
+    /// maintenance script that rebuilds the read models runs, as `rebuildReadModels` is for the
+    /// TypeScript site's (scripts/rebuild-read-models.mjs).
+    ///
+    /// The events are read as the site reads them, opened with the account keys it seals them
+    /// with, and email addresses and Google accounts are hashed with the key its own read models
+    /// hash them with, so that what is made again is what the site made as each was appended. One
+    /// transaction, so that a rebuild that fails leaves every read model as it was
+    /// ([`ReadModelsRebuild`]).
+    ///
+    /// # Errors
+    ///
+    /// Whatever stopped it, having changed nothing.
+    pub async fn rebuild_read_models(
+        &self,
+        progress: &mut dyn RebuildProgress,
+    ) -> Result<u64, Failure> {
+        let sealing = AccountEventSealing::new(
+            Arc::clone(&self.account_keys),
+            Arc::clone(&self.unit_of_work),
+        );
+        let events = PostgresEventStore::sealed(
+            Arc::clone(&self.unit_of_work),
+            SiteEvents,
+            Arc::new(sealing),
+        );
+        let hash_key = &self.config.account_email_address_hash_key;
+        ReadModelsRebuild::new(
+            Arc::clone(&self.unit_of_work),
+            events,
+            Arc::new(KeyedEmailAddressHasher::new(hash_key)),
+            hash_key,
+        )
+        .rebuild(progress)
+        .await
     }
 }
 
@@ -3190,7 +3233,9 @@ fn put_together(unit_of_work: &Arc<UnitOfWork>) -> (Mediator, ValidationBehaviou
 // again and this is of what is projected, and the two traits are not one. server.ts keeps them in
 // one list so that a read model is never projected and left out of a rebuild; here nothing holds
 // that yet, so a read model added to either is added to both. The rebuild through the site
-// (rebuildingReadModels.feature, still to be converted) is where it will be held.
+// (`Application::rebuild_read_models`, rebuilding_read_models.feature) empties every table a
+// rebuild fills before it makes them again, so one left out of the rebuild is left empty there,
+// though only a scenario that reads it would say so.
 fn read_models(unit_of_work: &Arc<UnitOfWork>, hash_key: &str) -> Vec<Box<dyn Projection<Event>>> {
     let on = || Arc::clone(unit_of_work);
     vec![
