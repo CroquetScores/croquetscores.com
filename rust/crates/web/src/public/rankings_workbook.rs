@@ -86,7 +86,11 @@ fn sheet_name_of(name: &str) -> String {
 // The days from the first of March of the year 0 to `day`, by the proleptic Gregorian calendar,
 // from which the days between two days are worked out.
 fn days_from_civil(day: Day) -> i64 {
-    let year = if day.month <= 2 { day.year - 1 } else { day.year };
+    let year = if day.month <= 2 {
+        day.year - 1
+    } else {
+        day.year
+    };
     let era = year.div_euclid(400);
     let of_era = year - era * 400;
     let month = (day.month + 9) % 12;

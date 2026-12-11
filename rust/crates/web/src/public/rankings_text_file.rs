@@ -107,7 +107,7 @@ fn winner_of(competition: &CompetitionOfRanking, kind: &str, played_by_teams: bo
         });
         wins[place].1 += 1;
     }
-    wins.sort_by(|one, other| other.1.cmp(&one.1));
+    wins.sort_by_key(|&(_, count)| std::cmp::Reverse(count));
     match (wins.first(), wins.get(1)) {
         (None, _) => String::new(),
         (Some(first), None) => first.0.to_owned(),
@@ -116,11 +116,23 @@ fn winner_of(competition: &CompetitionOfRanking, kind: &str, played_by_teams: bo
     }
 }
 
-fn block_of(rankings: &RankingsToRead, competition: &CompetitionOfRanking, several: bool) -> Vec<String> {
+fn block_of(
+    rankings: &RankingsToRead,
+    competition: &CompetitionOfRanking,
+    several: bool,
+) -> Vec<String> {
     let results = &competition.results;
     let kind = type_of(results);
-    let winners = results.iter().map(|result| result.winner.len()).max().unwrap_or(0);
-    let losers = results.iter().map(|result| result.loser.len()).max().unwrap_or(0);
+    let winners = results
+        .iter()
+        .map(|result| result.winner.len())
+        .max()
+        .unwrap_or(0);
+    let losers = results
+        .iter()
+        .map(|result| result.loser.len())
+        .max()
+        .unwrap_or(0);
     let mut lines = vec![
         format!(
             "Event {}{}",
