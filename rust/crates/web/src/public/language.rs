@@ -44,5 +44,5 @@ async fn choose(request: Request) -> Result<Response, Failed> {
         "{LANGUAGE_COOKIE}={}; Max-Age={A_YEAR}; {KEPT_BY_THE_SERVER}",
         language.tag
     );
-    Ok(sent_back(&said, &cookie))
+    Ok(sent_back(&said, Some(&cookie)))
 }

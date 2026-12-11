@@ -26,14 +26,16 @@
 //! A reader signed in to the website who sends no key is let through uncounted where they change
 //! something, as the TypeScript site lets them: the website's own pages at work, which `/api/site`
 //! was never counted for, so a route moved here does not start being counted. An address there is
-//! nothing at is counted whoever asks. The TypeScript site lets the lists a form of the website
-//! chooses from through the same way; none of them is in Rust yet, so that comes with the first.
+//! nothing at is counted whoever asks. The lists a form of the website chooses from, the sports, the
+//! formats and the countries, are the one read let through the same way, since a form asks for them
+//! each time it is opened, as it asked `/api/site` before, and the admin opens one on every page
+//! that has a form; no other read is.
 
 use std::sync::{Mutex, PoisonError};
 use std::time::{Duration, Instant};
 
 use axum::http::request::Parts;
-use axum::http::{HeaderMap, HeaderName, HeaderValue, StatusCode};
+use axum::http::{HeaderMap, HeaderName, HeaderValue, Method, StatusCode};
 use axum::response::{IntoResponse, Response};
 use croquetscores_application::mediator::Mediator;
 use croquetscores_application::operations::accounts::identify_api_key::{
@@ -87,6 +89,9 @@ pub enum Asks {
     Read,
     /// To change something.
     Change,
+    /// To read a list a form of the website chooses from, which it asks for each time it is
+    /// opened.
+    Choices,
 }
 
 /// The counts of every caller, and what one with no key is allowed.
@@ -118,7 +123,7 @@ impl Allowances {
 
 /// The request with `parts` counted against the allowances of whoever sent it, found first, so that
 /// the counts and the route agree about who it is and the key is looked up once. One that
-/// [`Asks::Change`], from a reader signed in who sends no key, is let through uncounted, with no
+/// [`Asks::Change`] or [`Asks::Choices`], from a reader signed in who sends no key, is let through uncounted, with no
 /// headers to say an allowance.
 ///
 /// # Errors
@@ -133,7 +138,14 @@ pub async fn counted(
 ) -> Result<Counted, Response> {
     let sent = key_of(&parts.headers);
     let carried_key = sent.is_some();
-    if asks == Asks::Change && !carried_key && reader_of(&parts.extensions).is_some() {
+    // A list is let through when it is read, as a form reads it, and not when only its headers
+    // are asked, as the TypeScript site lets it through.
+    let uncounted = match asks {
+        Asks::Change => true,
+        Asks::Choices => parts.method == Method::GET,
+        Asks::Read => false,
+    };
+    if uncounted && !carried_key && reader_of(&parts.extensions).is_some() {
         return Ok(Counted {
             caller: Caller {
                 key: None,

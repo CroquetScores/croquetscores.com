@@ -26,9 +26,9 @@ use axum::Router;
 use axum::extract::rejection::PathRejection;
 use axum::extract::{FromRef, Path, Request, State};
 use axum::http::header::{
-    CACHE_CONTROL, CONTENT_TYPE, ETAG, IF_NONE_MATCH, X_CONTENT_TYPE_OPTIONS,
+    CACHE_CONTROL, CONTENT_TYPE, ETAG, IF_NONE_MATCH, SET_COOKIE, X_CONTENT_TYPE_OPTIONS,
 };
-use axum::http::{Extensions, HeaderMap, StatusCode};
+use axum::http::{Extensions, HeaderMap, HeaderValue, StatusCode};
 use axum::response::{IntoResponse, Response};
 use axum::routing::get;
 use base64::Engine as _;
@@ -45,6 +45,7 @@ use crate::language::{direction_attribute, speaking_of};
 use crate::public::help_search_panel::{HelpSearched, help_search_panel};
 use crate::public::{PublicPages, words_in_the_shell};
 use crate::site::site_name_of;
+use crate::whats_new::{alert_kind_of_page, release_of, remembered_read};
 
 /// Where the privacy statement is, linked to from every page.
 pub const PRIVACY_PATH: &str = "/privacy";
@@ -131,6 +132,7 @@ where
                         &first,
                         &mediator,
                         request.extensions(),
+                        request.headers(),
                         request.uri().query(),
                         "",
                     )
@@ -148,6 +150,7 @@ where
                         &bare,
                         &mediator,
                         request.extensions(),
+                        request.headers(),
                         request.uri().query(),
                         "",
                     )
@@ -172,6 +175,7 @@ where
                                 &beneath,
                                 &mediator,
                                 request.extensions(),
+                                request.headers(),
                                 request.uri().query(),
                                 &name,
                             )
@@ -201,6 +205,7 @@ async fn show_beneath(
     pages: &PublicPages,
     mediator: &Mediator,
     extensions: &Extensions,
+    headers: &HeaderMap,
     query: Option<&str>,
     name: &str,
 ) -> Result<Response, Failed> {
@@ -213,7 +218,7 @@ async fn show_beneath(
     } else {
         String::new()
     };
-    show(
+    let mut shown = show(
         pages,
         extensions,
         name,
@@ -224,7 +229,27 @@ async fn show_beneath(
             asked: &asked,
         }),
     )
-    .await
+    .await?;
+    // Being shown a page of what's new is what has the alert go quiet, however the reader came to
+    // it. By the release the first language's page names, which is the one the alert goes by.
+    if shown.status().is_success()
+        && let Some(kind) = alert_kind_of_page(name)
+    {
+        let first = speaking_of(extensions)
+            .offered
+            .first()
+            .map(|first| first.tag);
+        let released = release_of(&pages.help, first, kind).await.map_err(failed)?;
+        if let Some(cookie) = released
+            .as_deref()
+            .and_then(|released| remembered_read(headers, kind, released))
+        {
+            let cookie = HeaderValue::from_str(&cookie)
+                .expect("A cookie is made of names the site chose, which a header can hold.");
+            shown.headers_mut().append(SET_COOKIE, cookie);
+        }
+    }
+    Ok(shown)
 }
 
 // What the first page is asked by its form, and what it asks the help of.

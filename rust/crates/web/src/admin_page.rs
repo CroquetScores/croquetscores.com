@@ -34,6 +34,7 @@ use crate::account_menu::AccountMenu;
 use crate::assets::content_type_of;
 use crate::errors::{Failed, WithStatus, not_there};
 use crate::escape::escape;
+use crate::help_library::HelpLibrary;
 use crate::language::{Speaking, direction_attribute, speaking_of};
 use crate::layout::{SiteBar, SiteFooter, site_bar, site_footer, try_website_banner};
 use crate::public::profile::to_sign_in;
@@ -41,6 +42,7 @@ use crate::reader::{has_password, is_administrator, reader_known, signed_in};
 use crate::site::{site_name_of, website_of};
 use crate::text_size_script::TEXT_SIZE_SCRIPT;
 use crate::theme::{Theme, theme_of};
+use crate::whats_new::{AlertKind, release_of, whats_new_alert};
 
 /// Where the admin finds its words, in the page it is served in.
 pub const ADMIN_WORDS_ID: &str = "admin-words";
@@ -279,8 +281,14 @@ fn title_at(page: &str) -> Option<(usize, usize)> {
 }
 
 /// The router given, with the admin on it: its files, and its page at every other address beneath
-/// `/admin/`, or where it has not been built, an answer that says so at every one of them.
-pub fn register_admin<S>(router: Router<S>, admin: Option<Arc<AdminPage>>) -> Router<S>
+/// `/admin/`, or where it has not been built, an answer that says so at every one of them. The
+/// first page tells a reader of what's new for the admin, as the page of it in `help` says was
+/// released.
+pub fn register_admin<S>(
+    router: Router<S>,
+    admin: Option<Arc<AdminPage>>,
+    help: HelpLibrary,
+) -> Router<S>
 where
     S: Clone + Send + Sync + 'static,
 {
@@ -299,6 +307,8 @@ where
             .route("/admin/{*rest}", get(not_built));
     };
     let page = Arc::clone(&admin);
+    let help = Arc::new(help);
+    let first_help = Arc::clone(&help);
     router
         .route(
             "/admin",
@@ -306,11 +316,11 @@ where
         )
         .route(
             "/admin/",
-            get(move |request: Request| async move { served(&page, request).await }),
+            get(move |request: Request| async move { served(&page, &first_help, request).await }),
         )
         .route(
             "/admin/{*rest}",
-            get(move |request: Request| async move { served(&admin, request).await }),
+            get(move |request: Request| async move { served(&admin, &help, request).await }),
         )
 }
 
@@ -347,7 +357,7 @@ where
 
 // A file Vite built, or else the page; the page for a reader signed in, and the administrator's
 // pages for an administrator.
-async fn served(admin: &AdminPage, request: Request) -> Response {
+async fn served(admin: &AdminPage, help: &HelpLibrary, request: Request) -> Response {
     let (asked, _) = request.into_parts();
     let path = asked.uri.path();
     if let Some(file) = path
@@ -369,7 +379,26 @@ async fn served(admin: &AdminPage, request: Request) -> Response {
     if administrators_only(path) && !is_administrator(extensions) {
         return not_there();
     }
-    let drawn = admin_page(admin, &asked.extensions, &address_of(&asked.uri));
+    let address = address_of(&asked.uri);
+    // Only the admin's first page tells a reader of what's new: a reader going somewhere deeper
+    // has said where they are going.
+    let alert = if path == "/admin/" {
+        let speaking = speaking_of(extensions);
+        let first = speaking.offered.first().map(|first| first.tag);
+        match release_of(help, first, AlertKind::Admin).await {
+            Ok(released) => whats_new_alert(
+                &asked.headers,
+                &speaking,
+                AlertKind::Admin,
+                released.as_deref(),
+                &address,
+            ),
+            Err(failure) => return Failed(Box::new(failure)).into_response(),
+        }
+    } else {
+        String::new()
+    };
+    let drawn = admin_page(admin, &asked.extensions, &address, &alert);
     (
         StatusCode::OK,
         [
@@ -525,9 +554,15 @@ fn alert_bar(alert: &str) -> String {
     }
 }
 
-/// The admin's page as it is sent to whoever the request with `extensions` at `address` is from.
+/// The admin's page as it is sent to whoever the request with `extensions` at `address` is from,
+/// with `alert` beneath the header, the alert of what's new where the reader is to be told.
 #[must_use]
-pub fn admin_page(admin: &AdminPage, extensions: &axum::http::Extensions, address: &str) -> String {
+pub fn admin_page(
+    admin: &AdminPage,
+    extensions: &axum::http::Extensions,
+    address: &str,
+    alert: &str,
+) -> String {
     let site_name = site_name_of(extensions);
     let theme = theme_of(extensions);
     let speaking = speaking_of(extensions);
@@ -587,10 +622,7 @@ pub fn admin_page(admin: &AdminPage, extensions: &axum::http::Extensions, addres
     let body = format!(
         "{}{banner}{bar}{}{}{}",
         &built[body_start..=body_end],
-        // The admin's first page is where a reader is told of what's new, which is not carried
-        // over yet: it comes with the alerts themselves (whatsNew.feature), and no page has one
-        // until then.
-        alert_bar(""),
+        alert_bar(alert),
         admin_words(
             &speaking,
             admin,

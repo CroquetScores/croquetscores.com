@@ -12,8 +12,8 @@
 //! The pictures are read here too, from the folder of each language's beneath images/, which is
 //! where the build puts them, the screenshots showing the site in that language.
 //!
-//! Of each page only what a page of the help is drawn with is read so far, its title and its
-//! markup. What a page of what's new says of when it was released comes with whatsNew.feature.
+//! Of each page what a page of the help is drawn with is read, its title and its markup, and what
+//! a page of what's new says of when it was released (whats_new.rs).
 
 use std::ffi::OsStr;
 use std::io::ErrorKind;
@@ -31,6 +31,8 @@ pub struct HelpPage {
     pub title: String,
     /// The page, as markup.
     pub html: String,
+    /// When a page of what's new was released, as "2026-10-13", where it says.
+    pub released: Option<String>,
 }
 
 /// The help the build wrote under a folder.
@@ -150,5 +152,9 @@ fn page_of(found: &[u8]) -> std::io::Result<HelpPage> {
     Ok(HelpPage {
         title: text("title")?,
         html: text("html")?,
+        released: read
+            .get("released")
+            .and_then(Value::as_str)
+            .map(str::to_owned),
     })
 }

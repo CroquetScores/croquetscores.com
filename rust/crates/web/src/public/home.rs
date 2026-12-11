@@ -5,9 +5,9 @@
 //! that list tournaments (tournament_lists.rs).
 //!
 //! Above the filter are the tournaments the reader's device visited lately, which the filter does
-//! not narrow (visitedTournaments.feature, visited_tournaments.rs). The alert that there is
-//! something new in the help, which the TypeScript page has, is not drawn yet, since home.feature
-//! does not ask it, and it comes with the feature that does (whatsNew.feature).
+//! not narrow (visitedTournaments.feature, visited_tournaments.rs), and above those the alert that
+//! there is something new in the help for everybody, where the reader has not been told of it
+//! (whatsNew.feature, whats_new.rs).
 //!
 //! The page leads to pages the Rust site does not serve yet, each drawn as the TypeScript site
 //! draws its link: a year's tournaments, from the years and from "All tournaments in" this year
@@ -42,6 +42,7 @@ use crate::public::{PublicPages, fields_of};
 use crate::requested_at::RequestedAt;
 use crate::site::{site_name_of, website_of};
 use crate::visited_tournaments::visited_of;
+use crate::whats_new::{AlertKind, release_of, whats_new_alert};
 
 /// Where the page is.
 pub const HOME_PATH: &str = "/";
@@ -196,8 +197,22 @@ async fn home_page(
             escape(&say("home.visitedTournaments.note")),
         )
     };
+    let released = release_of(
+        &pages.help,
+        speaking.offered.first().map(|first| first.tag),
+        AlertKind::Public,
+    )
+    .await
+    .map_err(|failure| Failed(Box::new(failure)))?;
+    let alert = whats_new_alert(
+        headers,
+        &speaking,
+        AlertKind::Public,
+        released.as_deref(),
+        path,
+    );
     let body = format!(
-        r#"{visited}{}
+        r#"{alert}{visited}{}
           <div class="home-lists">
 {}
 {}

@@ -61,7 +61,7 @@ async fn choose(headers: HeaderMap, body: Body) -> Result<Response, Failed> {
             chosen.name()
         ),
     };
-    Ok(sent_back(&said, &cookie))
+    Ok(sent_back(&said, Some(&cookie)))
 }
 
 /// What a choice that names nothing offered is answered with, `code` saying which choice it was.
@@ -74,18 +74,19 @@ pub(crate) fn unrecognised(code: &str) -> Response {
         .into_response()
 }
 
-/// The reader sent back to where the form `said` they were, with `cookie` kept. A 303, so the
-/// browser follows with a GET and the back button does not offer to post the form again.
-pub(crate) fn sent_back(said: &Value, cookie: &str) -> Response {
+/// The reader sent back to where the form `said` they were, with `cookie` kept where there is one.
+/// A 303, so the browser follows with a GET and the back button does not offer to post the form
+/// again.
+pub(crate) fn sent_back(said: &Value, cookie: Option<&str>) -> Response {
     let back = safe_return_path(said.get("return").and_then(Value::as_str));
     // Resolved as a browser resolves an address, which escapes whatever a header cannot hold, so
     // the home page is only a guard against what cannot happen.
     let back = HeaderValue::from_str(&back).unwrap_or(HeaderValue::from_static("/"));
-    let cookie = HeaderValue::from_str(cookie)
-        .expect("A cookie is made of names the site chose, which a header can hold.");
-    (
-        StatusCode::SEE_OTHER,
-        [(LOCATION, back), (SET_COOKIE, cookie)],
-    )
-        .into_response()
+    let mut sent = (StatusCode::SEE_OTHER, [(LOCATION, back)]).into_response();
+    if let Some(cookie) = cookie {
+        let cookie = HeaderValue::from_str(cookie)
+            .expect("A cookie is made of names the site chose, which a header can hold.");
+        sent.headers_mut().insert(SET_COOKIE, cookie);
+    }
+    sent
 }

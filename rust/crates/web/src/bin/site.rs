@@ -96,6 +96,7 @@ use croquetscores_web::server::{
 use croquetscores_web::session::ReaderFromSessions;
 use croquetscores_web::sitemap::register_sitemap;
 use croquetscores_web::test_locale::offered_with;
+use croquetscores_web::whats_new::register_whats_new_route;
 use tokio::net::TcpListener;
 use tracing_subscriber::layer::SubscriberExt;
 
@@ -307,7 +308,14 @@ async fn main() -> ExitCode {
         Some(google) => register_google_routes(pages, google),
         None => pages,
     };
-    let pages = register_admin(pages, admin.clone());
+    let pages = register_admin(pages, admin.clone(), public_pages.help.clone());
+    // The choices the alerts of what's new offer, which go by the release the first language's
+    // page names.
+    let pages = register_whats_new_route(
+        pages,
+        public_pages.help.clone(),
+        languages.first().map(|language| language.tag),
+    );
     // The page that says the site is down for maintenance is drawn with the site's files too.
     let drawn_with = Arc::clone(&assets);
     let routes = register_assets(
