@@ -198,3 +198,4 @@ specs/web/admin/{year}/{sport}/{slug}/teams/{team-slug}/view/players/team-player
 specs/web/admin/{year}/{sport}/{slug}/teams/{team-slug}/view/modal-dialogs/team-player/team-player.feature
 specs/web/admin/{year}/{sport}/{slug}/tests/{test-slug}/view/view.feature
 specs/web/admin/{year}/{sport}/{slug}/tests/{test-slug}/view/modal-dialogs/test-score/test-score.feature
+specs/web/common/layout/layout.feature
