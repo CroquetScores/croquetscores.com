@@ -73,10 +73,21 @@ macro_rules! rebuildable {
         $(
             #[async_trait]
             impl RebuildableReadModel for $read_model {
+                /// Empties the read model, to be rebuilt from the events.
+                ///
+                /// # Panics
+                ///
+                /// Where the read model's own `clear` does, which is never in practice.
                 async fn clear(&self) -> Result<(), Failure> {
                     <$read_model>::clear(self).await
                 }
 
+                /// Makes the rows of `stream` again from `events`, in the order they were kept.
+                ///
+                /// # Panics
+                ///
+                /// Where the read model's own `rebuild_from_stream` does, which is never in
+                /// practice.
                 async fn rebuild_from_stream(
                     &self,
                     stream: &str,
@@ -111,10 +122,21 @@ macro_rules! rebuildable_and_finished {
         $(
             #[async_trait]
             impl RebuildableReadModel for $read_model {
+                /// Empties the read model, to be rebuilt from the events.
+                ///
+                /// # Panics
+                ///
+                /// Where the read model's own `clear` does, which is never in practice.
                 async fn clear(&self) -> Result<(), Failure> {
                     <$read_model>::clear(self).await
                 }
 
+                /// Makes the rows of `stream` again from `events`, in the order they were kept.
+                ///
+                /// # Panics
+                ///
+                /// Where the read model's own `rebuild_from_stream` does, which is never in
+                /// practice.
                 async fn rebuild_from_stream(
                     &self,
                     stream: &str,
@@ -123,6 +145,11 @@ macro_rules! rebuildable_and_finished {
                     <$read_model>::rebuild_from_stream(self, stream, events).await
                 }
 
+                /// Does what is left once every stream has been handed over.
+                ///
+                /// # Panics
+                ///
+                /// Where the read model's own `finish_rebuild` does, which is never in practice.
                 async fn finish_rebuild(&self) -> Result<(), Failure> {
                     <$read_model>::finish_rebuild(self).await
                 }
@@ -305,6 +332,11 @@ impl Rebuilding for ReadModelsRebuild {
     // are sent. No read model the Rust site has writes that way yet: each asks for the connection
     // and writes on it, so for now nothing is kept back, and a read model gains from it as it is
     // changed to write through the unit of work.
+    /// Makes the read models again, telling `progress` how far it has got.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over.
     async fn rebuild(&self, progress: &mut dyn RebuildProgress) -> Result<u64, Failure> {
         self.unit_of_work
             .in_transaction(|| {

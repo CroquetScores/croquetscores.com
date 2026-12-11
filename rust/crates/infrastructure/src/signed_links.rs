@@ -68,6 +68,11 @@ impl SignedLinks {
 }
 
 impl Links for SignedLinks {
+    /// A link to the page for `purpose` on `website`, for `account`, working until `until`.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: an HMAC takes a key of any length.
     fn make(
         &self,
         website: Website,
@@ -100,6 +105,11 @@ impl Links for SignedLinks {
         ))
     }
 
+    /// What `link` carries, or nothing where the site did not make it.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: an HMAC takes a key of any length.
     fn read(&self, link: &str) -> Option<LinkCarried> {
         let (_, query) = link.split_once('?')?;
         let carried = query

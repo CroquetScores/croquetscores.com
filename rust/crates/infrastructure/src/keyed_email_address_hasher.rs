@@ -31,6 +31,11 @@ impl KeyedEmailAddressHasher {
 }
 
 impl EmailAddressHasher for KeyedEmailAddressHasher {
+    /// The hash of `address`, the same for the address in any case.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: an HMAC takes a key of any length.
     fn hash(&self, address: &EmailAddress) -> String {
         let mut mac = <Hmac<Sha256> as KeyInit>::new_from_slice(self.key.as_bytes())
             .expect("an HMAC takes any key");

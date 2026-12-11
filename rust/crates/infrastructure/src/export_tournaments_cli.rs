@@ -1180,6 +1180,10 @@ impl Failing<'_> {
 /// the commit and the push, and keeps no record, and says it was a test. A failure is said, and
 /// emailed to the administrator, but not a mistake in what the script is told, which is said only
 /// to whoever typed it.
+///
+/// # Panics
+///
+/// Where a query sent to the mediator panics, as `Mediator::query` says it can.
 pub async fn run_export_tournaments(
     args: &[String],
     settings: &ExportSettings,

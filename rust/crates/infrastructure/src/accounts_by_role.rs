@@ -49,6 +49,10 @@ impl AccountsByRole {
     /// # Errors
     ///
     /// The database's failure.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over.
     pub async fn clear(&self) -> Result<(), Failure> {
         sqlx::query("truncate accounts_by_role")
             .execute(self.unit_of_work.connection()?.get())
@@ -64,6 +68,10 @@ impl AccountsByRole {
     /// # Errors
     ///
     /// As projecting them does.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over.
     pub async fn rebuild_from_stream(&self, stream: &str, events: &[Event]) -> Result<(), Failure> {
         for event in events {
             self.project_one(stream, event).await?;
@@ -114,6 +122,12 @@ impl AccountsByRole {
 
 #[async_trait]
 impl Projection<Event> for AccountsByRole {
+    /// Writes what `events` mean for the read model, the first of them being event `first_event` of
+    /// `stream`.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over.
     async fn project(
         &self,
         stream: &str,
@@ -129,6 +143,11 @@ impl Projection<Event> for AccountsByRole {
 
 #[async_trait]
 impl Finding for AccountsByRole {
+    /// Every account holding `role`, in no order.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over.
     async fn holding(&self, role: Role) -> Result<Vec<AccountId>, Failure> {
         let written: Vec<String> =
             sqlx::query_scalar("select account_id from accounts_by_role where role = $1")
@@ -142,6 +161,12 @@ impl Finding for AccountsByRole {
     // them again once the first is done, and finds any the first deleted gone. Locked in the order
     // of their ids, so that two requests take them in the same order and one waits for the other,
     // rather than each holding a row the other wants and both being stopped as a deadlock.
+    /// Every account holding `role`, in no order, each held until the request is kept: whoever else
+    /// takes hold of them waits until then, and finds them as this request left them.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over.
     async fn hold_every(&self, role: Role) -> Result<Vec<AccountId>, Failure> {
         let written: Vec<String> = sqlx::query_scalar(
             "select account_id from accounts_by_role where role = $1

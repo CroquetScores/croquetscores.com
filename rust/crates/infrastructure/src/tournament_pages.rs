@@ -118,6 +118,11 @@ type EntryPageRow = (
 
 #[async_trait]
 impl Asked for TournamentPages {
+    /// The tournament `id`, as it is written, or nothing where there is none.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over.
     async fn tournament(&self, id: &str) -> Result<Option<TournamentOfPage>, Failure> {
         let mut connection = self.unit_of_work.connection()?;
         // The days cast to text, since they are kept as dates and a page shows the day as it was
@@ -196,6 +201,13 @@ impl Asked for TournamentPages {
         }))
     }
 
+    /// What the tournament `tournament` calls each of its own players, archived or not, by their
+    /// ids as they are written: as a line of a standing names a player, which asks nothing else of
+    /// them, so a player kept with no slug is named too.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over.
     async fn names_of_players(&self, tournament: &str) -> Result<HashMap<String, String>, Failure> {
         let mut connection = self.unit_of_work.connection()?;
         let names: Vec<(String, String)> = sqlx::query_as(
@@ -207,6 +219,13 @@ impl Asked for TournamentPages {
         Ok(names.into_iter().collect())
     }
 
+    /// Every player of the tournament `tournament`, and of each of its teams, archived or not: an
+    /// archived one is not found by a reader but is still named as the opponent in a game that was
+    /// played.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over.
     async fn people_of(&self, tournament: &str) -> Result<PeopleOfTournament, Failure> {
         let mut connection = self.unit_of_work.connection()?;
         let players: Vec<(
@@ -300,6 +319,11 @@ impl Asked for TournamentPages {
         Ok(PeopleOfTournament { players, teams })
     }
 
+    /// Every competition in use of the tournament `tournament`, in the tournament's order.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over.
     async fn competitions_in_use(
         &self,
         tournament: &str,
@@ -336,6 +360,12 @@ impl Asked for TournamentPages {
             .collect()
     }
 
+    /// The competition of the tournament `tournament` found by `slug`, or nothing where it has none
+    /// in use: an archived one is none, since a reader is not sent to it.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over.
     async fn competition(
         &self,
         tournament: &str,
@@ -377,6 +407,11 @@ impl Asked for TournamentPages {
         }))
     }
 
+    /// The players entered in the competition `competition`, in its order.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over.
     async fn players_of(&self, competition: &str) -> Result<Vec<PlayerOfPage>, Failure> {
         let mut connection = self.unit_of_work.connection()?;
         let found: Vec<EntryPageRow> = sqlx::query_as(

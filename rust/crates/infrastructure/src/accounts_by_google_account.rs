@@ -59,6 +59,10 @@ impl AccountsByGoogleAccount {
     /// # Errors
     ///
     /// The database's failure.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over.
     pub async fn clear(&self) -> Result<(), Failure> {
         sqlx::query("truncate accounts_by_google_account")
             .execute(self.unit_of_work.connection()?.get())
@@ -73,6 +77,11 @@ impl AccountsByGoogleAccount {
     /// # Errors
     ///
     /// As projecting them does.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over; and an
+    /// HMAC takes a key of any length.
     pub async fn rebuild_from_stream(&self, stream: &str, events: &[Event]) -> Result<(), Failure> {
         for event in events {
             self.project_one(stream, event).await?;
@@ -139,6 +148,13 @@ impl AccountsByGoogleAccount {
 impl Projection<Event> for AccountsByGoogleAccount {
     // Safe to run twice: a linking projected again finds its own row, and a forgetting deletes
     // nothing the second time.
+    /// Writes what `events` mean for the read model, the first of them being event `first_event` of
+    /// `stream`.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over; and an
+    /// HMAC takes a key of any length.
     async fn project(
         &self,
         stream: &str,
@@ -154,6 +170,12 @@ impl Projection<Event> for AccountsByGoogleAccount {
 
 #[async_trait]
 impl Finding for AccountsByGoogleAccount {
+    /// The account the Google account `subject` is linked to, where it is linked to one.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over; and an
+    /// HMAC takes a key of any length.
     async fn find(&self, subject: &str) -> Result<Option<AccountId>, Failure> {
         let row = sqlx::query(
             "select account_id from accounts_by_google_account where subject_hash = $1",

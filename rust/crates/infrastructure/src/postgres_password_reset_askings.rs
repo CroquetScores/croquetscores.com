@@ -33,6 +33,10 @@ impl PasswordResetAskings for PostgresPasswordResetAskings {
     /// the first is kept or given up and then counts it, rather than both counting before either
     /// is written and both finding room. Counted after the last hour began, not from it: an asking
     /// made exactly an hour before is already out of it.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over.
     async fn ask(&self, ip_address: &str, at: ReadOnlyDate, most: u32) -> Result<bool, Failure> {
         let at = at.to_millis();
         let mut connection = self.unit_of_work.connection()?;

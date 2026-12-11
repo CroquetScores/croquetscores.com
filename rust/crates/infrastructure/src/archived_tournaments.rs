@@ -61,6 +61,13 @@ fn moment_from(milliseconds: i64) -> Result<ReadOnlyDate, Failure> {
 impl Asked for ArchivedTournaments {
     // Counted apart from the page, so that a page past the last still says how many there are and
     // when the latest was.
+    /// `count` of those on `website` that are archived, after `since` where that is given, the
+    /// first archived first, from the `skip`th; and how many there are in all and when the latest
+    /// was archived, whichever part is asked for.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over.
     async fn archived_since(
         &self,
         website: Website,

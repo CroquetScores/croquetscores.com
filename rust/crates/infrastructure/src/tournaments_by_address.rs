@@ -88,6 +88,10 @@ impl TournamentsByAddress {
     /// # Errors
     ///
     /// The database's failure.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over.
     pub async fn clear(&self) -> Result<(), Failure> {
         sqlx::query("truncate tournaments_by_address, tournament_years")
             .execute(self.unit_of_work.connection()?.get())
@@ -102,6 +106,10 @@ impl TournamentsByAddress {
     /// # Errors
     ///
     /// As projecting them does.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over.
     pub async fn rebuild_from_stream(&self, stream: &str, events: &[Event]) -> Result<(), Failure> {
         for event in events {
             self.hold_addresses(stream, std::slice::from_ref(event))
@@ -198,6 +206,12 @@ impl TournamentsByAddress {
 
 #[async_trait]
 impl Projection<Event> for TournamentsByAddress {
+    /// Writes what `events` mean for the read model, the first of them being event `first_event` of
+    /// `stream`.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over.
     async fn project(
         &self,
         stream: &str,
@@ -212,6 +226,12 @@ impl Projection<Event> for TournamentsByAddress {
 
 #[async_trait]
 impl TournamentAddresses for TournamentsByAddress {
+    /// The tournament found at `address`, written as "2026/ac/spring-open", now or before, or
+    /// nothing where no tournament has ever been found there.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over.
     async fn tournament_at(&self, address: &str) -> Result<Option<TournamentId>, Failure> {
         let found: Option<String> = sqlx::query_scalar(
             "select tournament_id from tournaments_by_address where address = $1",
@@ -232,6 +252,12 @@ impl TournamentAddresses for TournamentsByAddress {
             .transpose()
     }
 
+    /// Every address in `year` and `sport` that a tournament other than `tournament` has ever been
+    /// found at, written as "2026/ac/spring-open".
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over.
     async fn taken_in(
         &self,
         year: i64,

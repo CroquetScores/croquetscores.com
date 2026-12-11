@@ -140,6 +140,12 @@ fn listed(rows: Vec<Row>) -> Vec<TournamentOfWebsite> {
 
 #[async_trait]
 impl Asked for TournamentsByWebsite {
+    /// Every tournament of every website, each with its sport, the soonest first and those starting
+    /// on the same day by name.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over.
     async fn with_sports(&self) -> Result<Vec<TournamentOfWebsite>, Failure> {
         let rows: Vec<Row> = sqlx::query_as(AssertSqlSafe(format!(
             "select {COLUMNS}
@@ -154,6 +160,13 @@ impl Asked for TournamentsByWebsite {
 
     // The moment is bound as milliseconds and made a moment as the games' read model makes the
     // ones it keeps, so that a game changed at `since` to the millisecond is with them.
+    /// Those on `website` the filter lets through with a game in use, in a competition in use, last
+    /// changed at `since` or after: the one played most lately first, and those last played at the
+    /// same moment by name.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over.
     async fn played_since(
         &self,
         website: Website,
@@ -186,6 +199,13 @@ impl Asked for TournamentsByWebsite {
         Ok(listed(rows))
     }
 
+    /// Those on `website` the filter lets through starting from the day `first` to the day `last`,
+    /// both written as the year, the month and the day, and both ends with them: the soonest first,
+    /// and those starting on the same day by name.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over.
     async fn starting_between(
         &self,
         website: Website,
@@ -219,6 +239,13 @@ impl Asked for TournamentsByWebsite {
     // its competitions', so it is read from there and never from the events. Read as milliseconds,
     // as a moment is held, and the microseconds Postgres keeps dropped rather than rounded, as the
     // TypeScript site's driver drops them, so that both say the same moment to an app.
+    /// As `starting_between`, each with when anything was last kept of it or of any of its
+    /// competitions, and those starting on the same day with the same name by their ids, so that a
+    /// list cut into pages cuts it in the same place each time.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over.
     async fn starting_between_with_change(
         &self,
         website: Website,
@@ -281,6 +308,14 @@ impl Asked for TournamentsByWebsite {
     }
 
     // Both ends count, since a tournament is played on its start day and on its finish day.
+    /// Those on `website` the filter lets through that are played on some day from `first` to
+    /// `last` and started no earlier than `started_from`, every day written as the year, the month
+    /// and the day, and every end with them: the soonest started first, and those starting on the
+    /// same day by name.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over.
     async fn underway_or_starting_between(
         &self,
         website: Website,
@@ -314,6 +349,12 @@ impl Asked for TournamentsByWebsite {
 
     // Asked for in the order the addresses are given, which `unnest ... with ordinality` keeps,
     // since the order a device remembers them in is the order they are shown in.
+    /// Those on `website`, none archived, found at `addresses` now, each written as
+    /// `2026/ac/spring-open`, in the order the addresses are given.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over.
     async fn at_addresses(
         &self,
         website: Website,
@@ -339,6 +380,12 @@ impl Asked for TournamentsByWebsite {
 
     // Read from the tournaments and not from `tournaments_by_address`, which keeps every address a
     // tournament has ever had: the tournaments hold only the one it has now, so each is read once.
+    /// Where each tournament of `website`, none archived, is found now, each written as
+    /// `2026/ac/spring-open`, in the order of the addresses.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over.
     async fn addresses_of(&self, website: Website) -> Result<Vec<String>, Failure> {
         Ok(sqlx::query_scalar(
             "select address from tournaments
@@ -350,6 +397,12 @@ impl Asked for TournamentsByWebsite {
         .await?)
     }
 
+    /// What the tournaments of `website`, none archived, are called now, each name once, in the
+    /// order of the names.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over.
     async fn names_of(&self, website: Website) -> Result<Vec<String>, Failure> {
         Ok(sqlx::query_scalar(
             "select distinct name from tournaments
@@ -361,6 +414,12 @@ impl Asked for TournamentsByWebsite {
         .await?)
     }
 
+    /// The years `website` has a tournament starting in, of `sport` where one is given, the newest
+    /// first, each once.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over.
     async fn years_of(&self, website: Website, sport: Option<Sport>) -> Result<Vec<i32>, Failure> {
         Ok(sqlx::query_scalar(
             "select distinct extract(year from starts)::int as year
@@ -379,6 +438,12 @@ impl Asked for TournamentsByWebsite {
     // so that anything kept of any of them changes the mark; read from the events themselves and
     // not from a moment, so that something kept late, or at the same moment as another, still
     // changes it.
+    /// A mark for each tournament of `website`, none archived, that changes whenever anything is
+    /// kept of the tournament or of any of its competitions, and not otherwise.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over.
     async fn fingerprints_of(
         &self,
         website: Website,

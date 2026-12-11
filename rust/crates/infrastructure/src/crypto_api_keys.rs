@@ -16,6 +16,11 @@ pub const PREFIX: &str = "cs_";
 pub struct CryptoApiKeys;
 
 impl ApiKeys for CryptoApiKeys {
+    /// A new key, nothing else's, and its hash.
+    ///
+    /// # Panics
+    ///
+    /// Where the system has no random numbers to give.
     fn make(&self) -> MadeApiKey {
         let mut bytes = [0_u8; 32];
         getrandom::fill(&mut bytes).expect("the system's random numbers");

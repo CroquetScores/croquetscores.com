@@ -316,6 +316,10 @@ const AC_COUNTRY_ALIASES: &[(&str, &str)] = &[
 ];
 
 /// The country the association croquet list calls `name`, if the site has it.
+///
+/// # Panics
+///
+/// Never in practice: the tables of countries make countries, as `Countries::there_are` says.
 #[must_use]
 pub fn country_named_in_list(name: &str) -> Option<&'static Country> {
     let lower = name.trim().to_lowercase();
@@ -335,6 +339,10 @@ pub fn country_named_in_list(name: &str) -> Option<&'static Country> {
 const GOLF_CROQUET_LETTERS: &[(&str, &str)] = &[("den", "dk"), ("imn", "im"), ("pse", "ps")];
 
 /// The country the golf croquet list gives as `letters`, if the site has it.
+///
+/// # Panics
+///
+/// Never in practice: the tables of countries make countries, as `Countries::there_are` says.
 #[must_use]
 pub fn country_of_letters(letters: &str) -> Option<&'static Country> {
     let trimmed = letters.trim();

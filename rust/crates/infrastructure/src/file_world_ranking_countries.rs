@@ -62,6 +62,10 @@ impl FileWorldRankingCountries {
     ///
     /// `WorldRankingCountries.UnreadableRow`, by the file and the line of a row that cannot be
     /// read.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: the tables of countries make countries, as `Countries::there_are` says.
     pub fn parse(files: WorldRankingCountryFiles<'_>) -> Result<Self, Refused> {
         let ac = rows_of(AC_COUNTRIES, files.ac_countries, 5)?
             .iter()
@@ -83,6 +87,11 @@ impl FileWorldRankingCountries {
 }
 
 impl WorldRankingCountries for FileWorldRankingCountries {
+    /// The codes of the site's countries the list of `sport` names.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: the countries are read for both sports, the only two there are.
     fn countries_of(&self, sport: WorldRankingSport) -> HashSet<String> {
         self.countries[&sport].clone()
     }

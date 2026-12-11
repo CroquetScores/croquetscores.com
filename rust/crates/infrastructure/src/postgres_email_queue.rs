@@ -134,6 +134,10 @@ impl PostgresEmailQueue {
     /// # Errors
     ///
     /// The database's failure, or a failure that is not the email's own.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over.
     pub async fn send_due(&self, at: ReadOnlyDate) -> Result<(), Failure> {
         let oldest = at.to_millis() - KEPT_WHEN_GIVEN_UP;
         self.unit_of_work
@@ -160,6 +164,10 @@ impl PostgresEmailQueue {
     /// # Errors
     ///
     /// The database's failure.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over.
     pub async fn emails(&self) -> Result<Vec<QueuedEmail>, Failure> {
         let rows = sqlx::query(concat!(
             "select ",
@@ -368,6 +376,12 @@ fn cannot_be_opened(failure: &Failure) -> bool {
 
 #[async_trait]
 impl EmailQueue for PostgresEmailQueue {
+    /// Puts `email` in the queue, in the transaction of the request being served.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over; and a key
+    /// is the 32 bytes AES-256 takes.
     async fn queue(&self, email: EmailToQueue) -> Result<(), Failure> {
         let mut said = json!({ "to": email.to, "website": email.website, "fill": email.fill });
         if let Some(reply_to) = &email.reply_to {

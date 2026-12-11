@@ -13,6 +13,11 @@ pub struct SiteEvents;
 impl EventRegistry for SiteEvents {
     type Event = Event;
 
+    /// `event` as it is kept.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: an event is made of what JSON can say, as `Event::data` says.
     fn write_down(&self, event: &Event) -> Result<KeptEvent, Refused> {
         Ok(KeptEvent {
             name: event.name().to_owned(),
