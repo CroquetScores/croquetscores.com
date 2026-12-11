@@ -71,7 +71,7 @@ Give the pull request's address as a link, and say:
 - what the review found, and which findings were fixed and which were found to be wrong;
 - which files the fixes changed;
 - which checks were run, with what they said, and which were not;
-- that CI will run on the pull request, and that while `.github/ci-target` says `rust` it only builds the Rust site, so the scenarios run here are the only ones run.
+- that CI will run on the pull request, and that while `.github/ci-target` says `rust` it runs every scenario of the Rust port and of the features the Rust site passes, `@browser` ones included, and no scenario of the TypeScript site, so the TypeScript scenarios run here are the only ones run.
 - where `--max-findings` was passed on, that `/code-review` keeps it for later reviews, and that `/code-review --max-findings default` puts it back.
 
 Then, as `AI.md` §7 asks, give the line that reviews the pull request again, with its number filled in, for whoever wants a second review of the fixes, and say to wait for CI to go green before running it:

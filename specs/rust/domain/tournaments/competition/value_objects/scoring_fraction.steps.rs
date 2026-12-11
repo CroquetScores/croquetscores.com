@@ -38,7 +38,7 @@ impl Worlds {
 
 #[when(expr = "the scoring fraction of {float} hoops with a target of {float} is worked out")]
 fn the_scoring_fraction_is_worked_out(world: &mut Worlds, hoops: f64, target: f64) {
-    world.made = Some(ScoringFraction::from(hoops, target, false));
+    world.made = Some(ScoringFraction::new(hoops, target, false));
 }
 
 #[when(
@@ -49,7 +49,7 @@ fn the_scoring_fraction_declared_the_winner_is_worked_out(
     hoops: f64,
     target: f64,
 ) {
-    world.made = Some(ScoringFraction::from(hoops, target, true));
+    world.made = Some(ScoringFraction::new(hoops, target, true));
 }
 
 #[when(expr = "{string} is read as a scoring fraction")]

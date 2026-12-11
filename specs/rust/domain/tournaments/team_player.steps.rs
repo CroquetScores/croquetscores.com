@@ -1,6 +1,8 @@
 // The steps of team_player.feature, carried out against
 // rust/crates/domain/src/tournaments/team_player.rs. Not a harness of cargo's: cucumber reads the
 // feature and calls these, and there are no tests besides (AI.md section 1).
+use std::str::FromStr;
+
 use croquetscores_domain::text::Slug;
 use croquetscores_domain::tournaments::team_player::{
     TeamPlayer, TeamPlayerDetails, TeamPlayerError, TeamPlayerId,
@@ -34,13 +36,13 @@ fn make(
     order: f64,
     world_ranking_name: Option<&str>,
 ) -> Result<TeamPlayer, TeamPlayerError> {
-    TeamPlayer::from(
+    TeamPlayer::new(
         TeamPlayerId::mint(),
         &TeamPlayerDetails {
             name,
             world_ranking_name,
         },
-        Slug::read("a-player").expect("a slug"),
+        Slug::from_str("a-player").expect("a slug"),
         order,
     )
 }
@@ -112,13 +114,13 @@ fn a_team_player_named_who_is_archived(world: &mut Players, name: String) {
 #[given(expr = "another team player with the same id named {string}")]
 fn another_team_player_with_the_same_id(world: &mut Players, name: String) {
     let id = world.player().id().clone();
-    let other = TeamPlayer::from(
+    let other = TeamPlayer::new(
         id,
         &TeamPlayerDetails {
             name: &unescape(&name),
             world_ranking_name: None,
         },
-        Slug::read("a-player").expect("a slug"),
+        Slug::from_str("a-player").expect("a slug"),
         AN_ORDER,
     )
     .expect("a team player");

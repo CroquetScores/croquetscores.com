@@ -1,5 +1,6 @@
 //! Archiving a player in one of a tournament's teams, unless they have played.
 
+use std::str::FromStr;
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -109,10 +110,10 @@ impl<E: EventStore<Event = Event>> CommandHandler for ArchiveTeamPlayerHandler<E
             "ArchiveTeamPlayer.NoSuchTournament",
         )
         .await?;
-        let team = TeamId::read(&command.team).map_err(|failure| {
+        let team = TeamId::from_str(&command.team).map_err(|failure| {
             Refused::new(failure.code(), "The team asked about is not a team's id.")
         })?;
-        let player = TeamPlayerId::read(&command.player).map_err(|failure| {
+        let player = TeamPlayerId::from_str(&command.player).map_err(|failure| {
             Refused::new(
                 failure.code(),
                 "The player asked about is not a team player's id.",

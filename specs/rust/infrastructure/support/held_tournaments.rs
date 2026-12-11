@@ -6,6 +6,7 @@
 // stands that read model up, with its steps in support/parts_in_tournaments.rs. Included by the
 // steps of the features about the tournaments read models.
 use std::collections::HashMap;
+use std::str::FromStr;
 use std::sync::Arc;
 
 use croquetscores_application::operations::tournaments::competition_games::GamesKept;
@@ -462,7 +463,7 @@ impl HeldTournaments {
     // Whoever manages, where nothing turns on it.
     #[allow(dead_code)]
     pub fn manager() -> AccountId {
-        AccountId::read(MANAGER).expect("an account")
+        AccountId::from_str(MANAGER).expect("an account")
     }
 
     // The account for `address`, made the first time it is named.
@@ -481,7 +482,7 @@ impl HeldTournaments {
             .iter()
             .find(|(each, _, _)| each == called)
             .unwrap_or_else(|| panic!("No tournament called {called} was created."));
-        AccountId::read(
+        AccountId::from_str(
             events[0]
                 .data()
                 .get("createdBy")
@@ -607,7 +608,7 @@ impl HeldTournaments {
 
     #[allow(dead_code)]
     pub fn the_competition_id(&mut self, name: &str, tournament: &str) -> CompetitionId {
-        CompetitionId::read(&self.the_competition_made(name, tournament).id).expect("an id")
+        CompetitionId::from_str(&self.the_competition_made(name, tournament).id).expect("an id")
     }
 
     // The order after every competition the scenario gave the tournament `called`, as the tournament
@@ -1666,7 +1667,7 @@ fn a_filter_of_the_sport(world: &mut HeldTournaments, sport: String) {
 // Those of `website` starting from `first` to `last`, narrowed by the filter the scenario chose,
 // made as the application makes it.
 async fn starting_looked_for(world: &mut HeldTournaments, website: &str, first: &str, last: &str) {
-    let website = Website::from(website).expect("a website");
+    let website = Website::from_str(website).expect("a website");
     let filter = filter_for(website, &world.filter_chosen, "NoSuchCountry").expect("a filter");
     let standing = world.standing().await;
     let by_website = Arc::clone(&standing.by_website);
@@ -1707,7 +1708,7 @@ async fn underway_or_starting_looked_for(
     last: String,
     started_from: String,
 ) {
-    let website = Website::from("croquetscores.com").expect("a website");
+    let website = Website::from_str("croquetscores.com").expect("a website");
     let filter = filter_for(website, &world.filter_chosen, "NoSuchCountry").expect("a filter");
     let standing = world.standing().await;
     let by_website = Arc::clone(&standing.by_website);
@@ -1729,7 +1730,7 @@ async fn underway_or_starting_looked_for(
 // where it has named none.
 async fn played_since(world: &mut HeldTournaments, since: i64) -> Vec<TournamentOfWebsite> {
     let website = world.played_on.as_deref().unwrap_or("croquetscores.com");
-    let website = Website::from(website).expect("a website");
+    let website = Website::from_str(website).expect("a website");
     let filter = filter_for(website, &world.filter_chosen, "NoSuchCountry").expect("a filter");
     let since = ReadOnlyDate::from_millis(since).expect("a moment");
     let standing = world.standing().await;
@@ -1799,8 +1800,8 @@ fn found_at_the_address(world: &mut HeldTournaments, name: String, address: Stri
 
 // The years of a website, of one sport where the scenario says, asked as the application asks.
 async fn years_looked_for(world: &mut HeldTournaments, website: &str, sport: Option<&str>) {
-    let website = Website::from(website).expect("a website");
-    let sport = sport.map(|code| Sport::from(code).expect("a sport"));
+    let website = Website::from_str(website).expect("a website");
+    let sport = sport.map(|code| Sport::from_str(code).expect("a sport"));
     let standing = world.standing().await;
     let by_website = Arc::clone(&standing.by_website);
     let years = standing

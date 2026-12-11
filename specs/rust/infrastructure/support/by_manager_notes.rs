@@ -2,6 +2,7 @@
 // names them, projected into the read model on a database of the scenario's own, each append in a
 // request of its own, as the projecting store makes one; and what it answers read back. Included
 // by the steps of the read model's feature.
+use std::str::FromStr;
 use std::sync::Arc;
 
 use croquetscores_application::operations::tournaments::manager_note_operations::{
@@ -197,7 +198,7 @@ async fn added(world: &mut ManagerNotes, title: String, name: String) {
 
 #[given(expr = "the manager note {string} is added to the tournament {string} as {string}")]
 async fn added_as(world: &mut ManagerNotes, title: String, name: String, id: String) {
-    let id = ManagerNoteId::read(&id).expect("a note's id");
+    let id = ManagerNoteId::from_str(&id).expect("a note's id");
     world.add(&title, &name, id).await;
 }
 

@@ -4,6 +4,7 @@
 // operations that do it; the games asked, as an operation asks them; and what they said. Whatever
 // was done last is what the next thing is done to: the tournament looked at, the competition and
 // the team added last. Included by the steps of asking whether games have been played.
+use std::str::FromStr;
 use std::sync::Arc;
 
 use croquetscores_application::games::Games;
@@ -279,11 +280,11 @@ async fn has_the_block(world: &mut Accounts, name: String) {
             tournament
                 .add_block(
                     &id,
-                    &CompetitionName::from(&name).expect("a name"),
-                    BestOf::from(1.0).expect("a best-of"),
-                    Rounds::from(1.0).expect("rounds"),
+                    &CompetitionName::new(&name).expect("a name"),
+                    BestOf::new(1.0).expect("a best-of"),
+                    Rounds::new(1.0).expect("rounds"),
                     None,
-                    Some(TieBreak::from("who-beat-who").expect("a tie-break")),
+                    Some(TieBreak::from_str("who-beat-who").expect("a tie-break")),
                     by,
                     at,
                 )
@@ -303,8 +304,8 @@ async fn has_the_knockout(world: &mut Accounts, name: String) {
             tournament
                 .add_knockout(
                     &id,
-                    &CompetitionName::from(&name).expect("a name"),
-                    &KnockoutDraw::from(4.0, &[1.0, 1.0]).expect("a draw"),
+                    &CompetitionName::new(&name).expect("a name"),
+                    &KnockoutDraw::new(4.0, &[1.0, 1.0]).expect("a draw"),
                     None,
                     by,
                     at,
@@ -336,7 +337,7 @@ async fn round_made_the_best_of(world: &mut Accounts, ordinal: String, games: u3
                 .map(|each| each.count() as f64)
                 .collect();
             rounds[round_index(&ordinal)] = f64::from(games);
-            let draw = KnockoutDraw::from(draw.places() as f64, &rounds).expect("a draw");
+            let draw = KnockoutDraw::new(draw.places() as f64, &rounds).expect("a draw");
             let name = found.reference.name().clone();
             tournament
                 .update_knockout(
@@ -423,8 +424,8 @@ async fn has_a_test(world: &mut Accounts) {
                 second_team: &teams[1],
                 starts: tournament.starts(),
                 finishes: tournament.starts(),
-                expected_matches: ExpectedMatches::from(expected).expect("expected matches"),
-                best_of: BestOf::from(best_of).expect("a best-of"),
+                expected_matches: ExpectedMatches::new(expected).expect("expected matches"),
+                best_of: BestOf::new(best_of).expect("a best-of"),
                 group: None,
                 rules: None,
             };
@@ -615,7 +616,7 @@ async fn has_beaten_by_fractions(
     loser_target: u32,
 ) {
     let fraction = |hoops: u32, target: u32| {
-        let fraction = ScoringFraction::from(f64::from(hoops), f64::from(target), false)
+        let fraction = ScoringFraction::new(f64::from(hoops), f64::from(target), false)
             .expect("a scoring fraction");
         Score::kept(&fraction.to_string(), false).expect("a score")
     };
@@ -849,7 +850,7 @@ async fn asked_which_players_played(world: &mut Accounts) {
 )]
 async fn asked_whether_places_move(world: &mut Accounts, places: u32) {
     let rounds = vec![1.0; places.trailing_zeros() as usize];
-    let draw = KnockoutDraw::from(f64::from(places), &rounds).expect("a draw");
+    let draw = KnockoutDraw::new(f64::from(places), &rounds).expect("a draw");
     let tournament = world.tournament_looked_at();
     let competition = world.competition_looked_at();
     let moves = world
@@ -866,7 +867,7 @@ async fn asked_whether_places_move(world: &mut Accounts, places: u32) {
     expr = "the games are asked whether making the final of the competition the best of {int} moves a player who has played"
 )]
 async fn asked_whether_best_of_moves(world: &mut Accounts, games: u32) {
-    let draw = KnockoutDraw::from(4.0, &[1.0, f64::from(games)]).expect("a draw");
+    let draw = KnockoutDraw::new(4.0, &[1.0, f64::from(games)]).expect("a draw");
     let tournament = world.tournament_looked_at();
     let competition = world.competition_looked_at();
     let moves = world

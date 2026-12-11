@@ -1,6 +1,8 @@
 // The steps of team.feature, carried out against rust/crates/domain/src/tournaments/team.rs. Not a
 // harness of cargo's: cucumber reads the feature and calls these, and there are no tests besides
 // (AI.md section 1).
+use std::str::FromStr;
+
 use croquetscores_domain::text::Slug;
 use croquetscores_domain::tournaments::team::{Team, TeamDetails, TeamError, TeamId};
 use croquetscores_domain::tournaments::team_player::{TeamPlayer, TeamPlayerDetails, TeamPlayerId};
@@ -51,14 +53,14 @@ fn make(id: TeamId, said: &Said<'_>, order: f64) -> Result<Team, TeamError> {
     let short_name = said
         .short_name
         .map_or_else(|| short_name_for(name), str::to_owned);
-    Team::from(
+    Team::new(
         id,
         &TeamDetails {
             name,
             short_name: &short_name,
             flag: said.flag,
         },
-        Slug::read("a-team").expect("a slug"),
+        Slug::from_str("a-team").expect("a slug"),
         order,
     )
 }
@@ -145,13 +147,13 @@ fn a_team_named_that_is_archived(world: &mut Teams, name: String) {
 
 #[given(expr = "the player {string} is one of the team's")]
 fn the_player_is_one_of_the_teams(world: &mut Teams, name: String) {
-    let player = TeamPlayer::from(
+    let player = TeamPlayer::new(
         TeamPlayerId::mint(),
         &TeamPlayerDetails {
             name: &unescape(&name),
             world_ranking_name: None,
         },
-        Slug::read("a-player").expect("a slug"),
+        Slug::from_str("a-player").expect("a slug"),
         AN_ORDER,
     )
     .expect("a team player");
@@ -159,13 +161,13 @@ fn the_player_is_one_of_the_teams(world: &mut Teams, name: String) {
 }
 
 fn a_team_player(name: &str, order: f64, archived: bool) -> TeamPlayer {
-    let player = TeamPlayer::from(
+    let player = TeamPlayer::new(
         TeamPlayerId::mint(),
         &TeamPlayerDetails {
             name: &unescape(name),
             world_ranking_name: None,
         },
-        Slug::read("a-player").expect("a slug"),
+        Slug::from_str("a-player").expect("a slug"),
         order,
     )
     .expect("a team player");

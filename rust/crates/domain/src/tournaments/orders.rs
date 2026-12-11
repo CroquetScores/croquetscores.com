@@ -12,6 +12,8 @@
 //! site's do not give it: it is for whoever keeps the order to check it, and a
 //! list that has reached the end of the numbers gives one that is refused.
 
+use std::fmt;
+
 /// How far apart things are put in a list ordered by number, so that one can
 /// later be put between two others without either of them moving.
 pub const ORDER_STEP: i64 = 10_000;
@@ -41,6 +43,14 @@ impl OrderError {
         }
     }
 }
+
+impl fmt::Display for OrderError {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str(self.code())
+    }
+}
+
+impl std::error::Error for OrderError {}
 
 /// The order `order` is, once it is known to be one.
 ///

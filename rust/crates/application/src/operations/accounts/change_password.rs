@@ -6,6 +6,7 @@
 //! with can change another account's password.
 
 use std::collections::BTreeMap;
+use std::str::FromStr;
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -105,7 +106,7 @@ impl CommandValidator for ChangePasswordValidator {
     type Command = ChangePassword;
 
     fn validate(&self, command: &ChangePassword) -> Vec<BrokenRule> {
-        match Password::from(&command.password) {
+        match Password::new(&command.password) {
             Err(failure) => vec![BrokenRule {
                 code: failure.code().as_str(),
                 fields: vec!["password".into()],
@@ -257,7 +258,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for ChangePasswordHandler<E> {
                 "Changing a password was asked from a website that is not the site's.",
             )
         })?;
-        let id = AccountId::read(&command.account).map_err(|failure| {
+        let id = AccountId::from_str(&command.account).map_err(|failure| {
             Refused::new(
                 failure.code(),
                 "The account asked about is not an account's id.",
@@ -278,7 +279,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for ChangePasswordHandler<E> {
 
         // Hashed before the transaction is begun, for the reason the asking is. Made from what the
         // validator has already found sound, so it does not refuse here.
-        let password = Password::from(&command.password).map_err(as_refusal)?;
+        let password = Password::new(&command.password).map_err(as_refusal)?;
         let hash = self.passwords.hash(password.reveal()).await?;
 
         let mut answer = None;

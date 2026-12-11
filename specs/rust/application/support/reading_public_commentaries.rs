@@ -3,6 +3,8 @@
 // tournaments are stood up in, by the tournament's address, with nobody signed in, and what they
 // answered, each commentary named by its title. What every page says of its tournament is in
 // reading_tournament_pages.rs. Included by the steps of reading a tournament's commentaries.
+use std::str::FromStr;
+
 use croquetscores_application::operations::tournaments::public_commentaries_of_tournament::{
     PublicCommentariesOfTournament, PublicCommentaryListed, TournamentCommentariesToRead,
 };
@@ -74,7 +76,8 @@ fn so_many(world: &mut Accounts, count: usize) {
 // than any id at all.
 #[then(expr = "the commentary {string} is answered with the id it was started with")]
 async fn with_its_id(world: &mut Accounts, title: String) {
-    let tournament = TournamentId::read(&world.commentaries_page().id).expect("a tournament's id");
+    let tournament =
+        TournamentId::from_str(&world.commentaries_page().id).expect("a tournament's id");
     let kept = world.commentary_in(&tournament, &title).await;
     assert_eq!(world.commentary_answered(&title).id, kept.value());
 }

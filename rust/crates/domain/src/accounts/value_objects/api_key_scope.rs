@@ -4,6 +4,8 @@
 //! good, since a stream written years ago has to be read back as it was written. It is read from
 //! what was kept exactly as it is written, in the same case and the same words.
 
+use std::str::FromStr;
+
 use crate::validation::{Code, ValidationError};
 
 /// Every rule a key's scope can break.
@@ -34,19 +36,6 @@ impl ApiKeyScope {
     /// Every scope there is.
     pub const ALL: [Self; 2] = [Self::Read, Self::ReadAndWrite];
 
-    /// The scope written as `written`: found among the scopes there are by how each is spelled,
-    /// which is the one place that says what a scope is.
-    ///
-    /// # Errors
-    ///
-    /// `ApiKeyScope.Unknown` where it is none.
-    pub fn from(written: &str) -> Result<Self, ValidationError<ApiKeyScopeCode>> {
-        Self::ALL
-            .into_iter()
-            .find(|scope| scope.code() == written)
-            .ok_or_else(|| ValidationError::of(ApiKeyScopeCode::Unknown))
-    }
-
     /// Every key may read.
     #[must_use]
     pub fn may_read(self) -> bool {
@@ -66,5 +55,22 @@ impl ApiKeyScope {
             Self::Read => "read",
             Self::ReadAndWrite => "read-and-write",
         }
+    }
+}
+
+impl FromStr for ApiKeyScope {
+    type Err = ValidationError<ApiKeyScopeCode>;
+
+    /// The scope written as `written`: found among the scopes there are by how each is spelled,
+    /// which is the one place that says what a scope is.
+    ///
+    /// # Errors
+    ///
+    /// `ApiKeyScope.Unknown` where it is none.
+    fn from_str(written: &str) -> Result<Self, Self::Err> {
+        Self::ALL
+            .into_iter()
+            .find(|scope| scope.code() == written)
+            .ok_or_else(|| ValidationError::of(ApiKeyScopeCode::Unknown))
     }
 }

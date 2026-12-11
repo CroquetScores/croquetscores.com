@@ -6,6 +6,7 @@
 //! with can move another account.
 
 use std::collections::BTreeMap;
+use std::str::FromStr;
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -97,7 +98,7 @@ impl CommandValidator for AskToChangeEmailAddressValidator {
     type Command = AskToChangeEmailAddress;
 
     fn validate(&self, command: &AskToChangeEmailAddress) -> Vec<BrokenRule> {
-        match EmailAddress::from(&command.email_address) {
+        match EmailAddress::new(&command.email_address) {
             Ok(_) => Vec::new(),
             Err(broken) => vec![BrokenRule {
                 code: broken.code().as_str(),
@@ -254,7 +255,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for AskToChangeEmailAddressHan
                 "Moving an account was asked from a website that is not the site's.",
             )
         })?;
-        let id = AccountId::read(&command.account).map_err(|failure| {
+        let id = AccountId::from_str(&command.account).map_err(|failure| {
             Refused::new(
                 failure.code(),
                 "The account asked about is not an account's id.",
@@ -263,7 +264,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for AskToChangeEmailAddressHan
         let mut account = self.account_whose_password_is(command, &id).await?;
 
         // Made from what the validator has already found sound, so it does not refuse here.
-        let address = EmailAddress::from(&command.email_address).map_err(as_refusal)?;
+        let address = EmailAddress::new(&command.email_address).map_err(as_refusal)?;
         if address == *account.email_address() {
             return Err(refused(
                 "ChangeEmailAddress.Unchanged",

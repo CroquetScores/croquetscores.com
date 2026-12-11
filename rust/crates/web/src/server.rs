@@ -65,6 +65,7 @@
 //! the sending asks of it, and starts it there.
 
 use std::path::{Path, PathBuf};
+use std::str::FromStr;
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -2893,7 +2894,7 @@ impl TournamentsToControl for KeptTournaments {
             None => Some(id.to_owned()),
         };
         // An id that is not one is no tournament's.
-        let Some(id) = found.and_then(|found| TournamentId::read(&found).ok()) else {
+        let Some(id) = found.and_then(|found| TournamentId::from_str(&found).ok()) else {
             return Ok(None);
         };
         let tournament = self
@@ -2905,7 +2906,7 @@ impl TournamentsToControl for KeptTournaments {
 
     async fn competition_of(&self, id: &str) -> Result<Option<serde_json::Value>, Failure> {
         // An id that is not one is no competition's.
-        let Ok(id) = CompetitionId::read(id) else {
+        let Ok(id) = CompetitionId::from_str(id) else {
             return Ok(None);
         };
         let competition = self
@@ -2917,14 +2918,14 @@ impl TournamentsToControl for KeptTournaments {
 
     async fn notes_of(&self, id: &str) -> Result<Vec<serde_json::Value>, Failure> {
         // An id that is not one is no tournament's, and has no notes.
-        let Ok(id) = TournamentId::read(id) else {
+        let Ok(id) = TournamentId::from_str(id) else {
             return Ok(Vec::new());
         };
         self.unit_of_work
             .in_read_only_transaction(|| async {
                 let mut notes = Vec::new();
                 for heading in self.headings.of(&id).await? {
-                    let Ok(note) = ManagerNoteId::read(&heading.id) else {
+                    let Ok(note) = ManagerNoteId::from_str(&heading.id) else {
                         continue;
                     };
                     if let Some(note) = self.notes.load(&note).await? {
@@ -3017,7 +3018,7 @@ impl AccountsToControl for KeptAccounts {
                     && email
                         .to
                         .as_deref()
-                        .is_some_and(|to| EmailAddress::from(to).is_ok_and(|to| &to == address))
+                        .is_some_and(|to| EmailAddress::new(to).is_ok_and(|to| &to == address))
             })
             .and_then(|email| email.link))
     }
@@ -3059,7 +3060,9 @@ impl AccountsToControl for KeptAccounts {
             })
             .await?;
         found
-            .map(|account| AccountId::read(&account).map_err(|failure| as_refusal(failure).into()))
+            .map(|account| {
+                AccountId::from_str(&account).map_err(|failure| as_refusal(failure).into())
+            })
             .transpose()
     }
 
@@ -3173,7 +3176,7 @@ impl AccountsToControl for KeptAccounts {
         );
         let mut account = Account::bring_over(
             AccountId::mint(),
-            &PersonName::from(name)?,
+            &PersonName::new(name)?,
             address,
             &self.addresses.hash(address),
             &self.passwords.import(&kept).await?,

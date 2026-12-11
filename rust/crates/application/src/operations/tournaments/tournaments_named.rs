@@ -1,6 +1,7 @@
 //! What tournaments are called (`tournaments_named.feature`).
 
 use std::collections::HashSet;
+use std::str::FromStr;
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -66,7 +67,7 @@ impl<E: EventStore<Event = Event>> QueryHandler for TournamentsNamedHandler<E> {
             if !seen.insert(written.as_str()) {
                 continue;
             }
-            let Ok(id) = TournamentId::read(written) else {
+            let Ok(id) = TournamentId::from_str(written) else {
                 continue;
             };
             let Some(tournament) = self.tournaments.load(&id).await? else {

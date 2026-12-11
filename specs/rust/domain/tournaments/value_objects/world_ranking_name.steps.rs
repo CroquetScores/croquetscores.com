@@ -27,12 +27,12 @@ impl WorldRankingNames {
 
 #[when(expr = "the world ranking name {string} is made")]
 fn the_world_ranking_name_is_made(world: &mut WorldRankingNames, written: String) {
-    world.made = Some(WorldRankingName::from(&unescape(&written)));
+    world.made = Some(WorldRankingName::new(&unescape(&written)));
 }
 
 #[when(expr = "a world ranking name of {int} characters is made")]
 fn a_world_ranking_name_of_characters_is_made(world: &mut WorldRankingNames, length: usize) {
-    world.made = Some(WorldRankingName::from(&"a".repeat(length)));
+    world.made = Some(WorldRankingName::new(&"a".repeat(length)));
 }
 
 // Each accented letter written as the letter and then its accent, which is how
@@ -41,7 +41,7 @@ fn a_world_ranking_name_of_characters_is_made(world: &mut WorldRankingNames, len
     expr = "a world ranking name of {int} accented letters is made with each accent typed after its letter"
 )]
 fn a_world_ranking_name_of_accented_letters_is_made(world: &mut WorldRankingNames, length: usize) {
-    world.made = Some(WorldRankingName::from(&"e\u{301}".repeat(length)));
+    world.made = Some(WorldRankingName::new(&"e\u{301}".repeat(length)));
 }
 
 #[when(expr = "a world ranking name of {int} characters with spaces around it is made")]
@@ -49,7 +49,7 @@ fn a_world_ranking_name_with_spaces_around_it_is_made(
     world: &mut WorldRankingNames,
     length: usize,
 ) {
-    world.made = Some(WorldRankingName::from(&format!(
+    world.made = Some(WorldRankingName::new(&format!(
         "  {}  ",
         "a".repeat(length)
     )));

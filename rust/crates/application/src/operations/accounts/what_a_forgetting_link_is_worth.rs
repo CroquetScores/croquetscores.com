@@ -3,6 +3,7 @@
 //! says the link no longer works, or tells the site's last administrator what would let them be
 //! forgotten.
 
+use std::str::FromStr;
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -101,7 +102,7 @@ impl<E: EventStore<Event = Event>> QueryHandler for WhatAForgettingLinkIsWorthHa
         &self,
         query: &WhatAForgettingLinkIsWorth,
     ) -> Result<ForgettingLinkWorth, Failure> {
-        let reader = AccountId::read(&query.reader).map_err(|failure| {
+        let reader = AccountId::from_str(&query.reader).map_err(|failure| {
             Refused::new(
                 failure.code(),
                 "The account asked about is not an account's id.",

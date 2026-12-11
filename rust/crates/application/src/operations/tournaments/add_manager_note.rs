@@ -125,8 +125,8 @@ impl<E: EventStore<Event = Event>> CommandHandler for AddManagerNoteHandler<E> {
             .allow_writing_manager_notes(&by)
             .map_err(as_refusal)?;
         let id = ManagerNoteId::mint();
-        let title = ManagerNoteTitle::from(&command.title).map_err(as_refusal)?;
-        let description = ManagerNoteDescription::from(&command.description).map_err(as_refusal)?;
+        let title = ManagerNoteTitle::new(&command.title).map_err(as_refusal)?;
+        let description = ManagerNoteDescription::new(&command.description).map_err(as_refusal)?;
         // Found at a slug none of the tournament's other notes has, deleted or not, which the
         // read model of its notes knows.
         let taken = self.headings.slugs_taken_in(tournament.id()).await?;

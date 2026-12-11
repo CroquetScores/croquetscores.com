@@ -4,6 +4,7 @@
 //! It names the account the reader is signed in to, never one they chose, so nothing anybody asks
 //! with can read another account's name or address. It changes nothing.
 
+use std::str::FromStr;
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -66,7 +67,7 @@ impl<E: EventStore<Event = Event>> QueryHandler for AccountProfileHandler<E> {
     type Query = AccountProfile;
 
     async fn handle(&self, query: &AccountProfile) -> Result<Option<Profile>, Failure> {
-        let id = AccountId::read(&query.account).map_err(|failure| {
+        let id = AccountId::from_str(&query.account).map_err(|failure| {
             Refused::new(
                 failure.code(),
                 "The account asked about is not an account's id.",

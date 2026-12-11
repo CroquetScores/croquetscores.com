@@ -1,6 +1,8 @@
 //! What every operation on a commentary's comments shares: who asks, the tournament asked first,
 //! since a commentary does not know whether its tournament is archived, and the commentary found.
 
+use std::str::FromStr;
+
 use croquetscores_domain::accounts::account::AccountState;
 use croquetscores_domain::accounts::asker::Asker;
 use croquetscores_domain::events::Event;
@@ -39,7 +41,7 @@ pub async fn commentary_asked_by<E: EventStore<Event = Event>>(
         ))
     };
     let tournament = tournament_for(tournaments, tournament, no_such_commentary).await?;
-    let id = CommentaryId::read(commentary).map_err(as_refusal)?;
+    let id = CommentaryId::from_str(commentary).map_err(as_refusal)?;
     // Found under the tournament it is on, so that a commentary of another tournament is not one
     // this tournament has.
     let commentary = commentaries

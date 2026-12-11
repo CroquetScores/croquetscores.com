@@ -1,6 +1,7 @@
 //! What the tournaments of a website are called, for the form that creates a tournament to suggest
 //! a name from (`tournament_names_of_website.feature`).
 
+use std::str::FromStr;
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -43,7 +44,7 @@ impl QueryHandler for TournamentNamesOfWebsiteHandler {
     type Query = TournamentNamesOfWebsite;
 
     async fn handle(&self, query: &TournamentNamesOfWebsite) -> Result<Vec<String>, Failure> {
-        let website = Website::from(&query.website).map_err(as_refusal)?;
+        let website = Website::from_str(&query.website).map_err(as_refusal)?;
         self.by_website.names_of(website).await
     }
 }

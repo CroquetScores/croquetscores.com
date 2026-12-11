@@ -2,6 +2,8 @@
 // the world of the application's features about accounts: askings and forgettings sent through the
 // mediator forgetting is stood up in, the link read out of the email the queue holds, as confirming
 // reads one. Included by the steps of forgetting and of asking.
+use std::str::FromStr;
+
 use croquetscores_application::failure::Failure;
 use croquetscores_application::operations::accounts::ask_to_forget_account::AskToForgetAccount;
 use croquetscores_application::operations::accounts::forget_account::ForgetAccount;
@@ -25,7 +27,7 @@ impl Accounts {
 
     async fn ask_to_forget(&mut self, account: &str) {
         // The address whose emails "that email" means, where the account has one.
-        if let Ok(id) = AccountId::read(account)
+        if let Ok(id) = AccountId::from_str(account)
             && let Ok(asked) = self.read_back(&id).await
         {
             self.confirmations.address_in_hand = Some(asked.email_address().as_str().to_owned());

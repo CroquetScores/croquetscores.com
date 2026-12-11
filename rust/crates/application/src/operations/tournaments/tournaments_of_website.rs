@@ -217,7 +217,7 @@ pub fn filter_for(
         ),
         None => None,
     };
-    TournamentFilter::from(
+    TournamentFilter::new(
         website,
         &Chosen {
             country,

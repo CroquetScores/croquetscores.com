@@ -93,7 +93,7 @@ pub struct SigningIn {
 /// The email address as it is counted: trimmed, and in lower case.
 #[must_use]
 pub fn counted_as(typed: &str) -> String {
-    EmailAddress::from(typed).map_or_else(
+    EmailAddress::new(typed).map_or_else(
         // Not an address at all. Counted as what was typed, trimmed and lowered, so that the same
         // nonsense typed again counts with it.
         |_| typed.trim().to_lowercase(),

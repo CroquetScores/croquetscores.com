@@ -2,6 +2,7 @@
 //! and the readings of each kind of event that the tournament makes of it.
 
 use std::fmt;
+use std::str::FromStr;
 
 use unicode_normalization::UnicodeNormalization;
 
@@ -141,7 +142,7 @@ pub(super) fn moment(written: &str) -> Result<ReadOnlyDate, TournamentError> {
 }
 
 pub(super) fn account(written: &str) -> Result<AccountId, TournamentError> {
-    AccountId::read(written).map_err(|why| unreadable("the account", why.code()))
+    AccountId::from_str(written).map_err(|why| unreadable("the account", why.code()))
 }
 
 impl TournamentState {
@@ -164,22 +165,22 @@ impl TournamentState {
                     .clone(),
             ),
         };
-        let address = TournamentAddress::read(&written.address)
+        let address = TournamentAddress::from_str(&written.address)
             .map_err(|why| unreadable("the address", why.code()))?;
         Ok(Settled {
             website,
-            name: TournamentName::from(&written.name).map_err(|why| unreadable("the name", why))?,
+            name: TournamentName::new(&written.name).map_err(|why| unreadable("the name", why))?,
             starts: moment(&written.starts)?,
             finishes: moment(&written.finishes)?,
-            format: TournamentFormat::from(&written.format)
+            format: TournamentFormat::from_str(&written.format)
                 .map_err(|why| unreadable("the format", why))?,
-            sport: Sport::from(&written.sport).map_err(|why| unreadable("the sport", why))?,
+            sport: Sport::from_str(&written.sport).map_err(|why| unreadable("the sport", why))?,
             country: country.clone(),
             region,
             subtitle: match &written.subtitle {
                 None => None,
                 Some(text) => {
-                    TournamentSubtitle::from(text).map_err(|why| unreadable("the subtitle", why))?
+                    TournamentSubtitle::new(text).map_err(|why| unreadable("the subtitle", why))?
                 }
             },
             level_tests_drawn: written.level_tests_drawn,
@@ -220,7 +221,7 @@ impl TournamentState {
         order: &Number,
     ) -> Result<CompetitionReference, TournamentError> {
         let id = competition_id(id)?;
-        CompetitionReference::from(
+        CompetitionReference::new(
             id,
             &CompetitionReferenceDetails {
                 name,
@@ -352,7 +353,7 @@ impl TournamentState {
         else {
             return Err(TournamentError::NoSuchTeam);
         };
-        CompetitionName::from(&format!("{} v {}", first.short_name(), second.short_name()))
+        CompetitionName::new(&format!("{} v {}", first.short_name(), second.short_name()))
             .map_err(|why| unreadable("the test's name", why.code().as_str()))
     }
 
@@ -408,7 +409,7 @@ impl State for TournamentState {
         // event that cannot be applied leaves it as it was.
         match event {
             Event::TournamentCreated(created) => {
-                let website = Website::from(&created.website)
+                let website = Website::from_str(&created.website)
                     .map_err(|why| unreadable("the website", why.code()))?;
                 let settled = self.settle_from(website, &written_by(created))?;
                 moment(&created.occurred_at)?;
@@ -460,11 +461,11 @@ impl State for TournamentState {
                     .retain(|scorer| scorer.value() != removed.account);
             }
             Event::TournamentPlayerAdded(added) => {
-                let id = TournamentPlayerId::read(&added.player_id)
+                let id = TournamentPlayerId::from_str(&added.player_id)
                     .map_err(|why| unreadable("the player", why.code()))?;
-                let slug =
-                    Slug::read(&added.slug).map_err(|why| unreadable("the slug", why.code()))?;
-                let player = TournamentPlayer::from(
+                let slug = Slug::from_str(&added.slug)
+                    .map_err(|why| unreadable("the slug", why.code()))?;
+                let player = TournamentPlayer::new(
                     id,
                     &TournamentPlayerDetails {
                         name: &added.name,
@@ -552,9 +553,9 @@ impl State for TournamentState {
                 )?;
                 let shape = CompetitionShape::Block {
                     best_of: best_of_of(&added.best_of)?,
-                    rounds: Rounds::from(written_number(&added.rounds))
+                    rounds: Rounds::new(written_number(&added.rounds))
                         .map_err(|why| unreadable("the rounds", why))?,
-                    tie_break: TieBreak::from(&added.tie_break)
+                    tie_break: TieBreak::from_str(&added.tie_break)
                         .map_err(|why| unreadable("the tie break", why))?,
                 };
                 let rules = self.rules_of(
@@ -626,9 +627,9 @@ impl State for TournamentState {
             Event::BlockUpdated(updated) => {
                 let shape = CompetitionShape::Block {
                     best_of: best_of_of(&updated.best_of)?,
-                    rounds: Rounds::from(written_number(&updated.rounds))
+                    rounds: Rounds::new(written_number(&updated.rounds))
                         .map_err(|why| unreadable("the rounds", why))?,
-                    tie_break: TieBreak::from(&updated.tie_break)
+                    tie_break: TieBreak::from_str(&updated.tie_break)
                         .map_err(|why| unreadable("the tie break", why))?,
                 };
                 let rules = self.rules_of(
@@ -791,11 +792,11 @@ impl State for TournamentState {
                 }
             }
             Event::TeamAdded(added) => {
-                let id = TeamId::read(&added.team_id)
+                let id = TeamId::from_str(&added.team_id)
                     .map_err(|why| unreadable("the team", why.code()))?;
-                let slug =
-                    Slug::read(&added.slug).map_err(|why| unreadable("the slug", why.code()))?;
-                let team = Team::from(
+                let slug = Slug::from_str(&added.slug)
+                    .map_err(|why| unreadable("the slug", why.code()))?;
+                let team = Team::new(
                     id,
                     &TeamDetails {
                         name: &added.name,
@@ -875,11 +876,11 @@ impl State for TournamentState {
             Event::TeamPlayerAdded(added) => {
                 moment(&added.occurred_at)?;
                 if let Some(had) = self.team_written(&added.team_id) {
-                    let id = TeamPlayerId::read(&added.player_id)
+                    let id = TeamPlayerId::from_str(&added.player_id)
                         .map_err(|why| unreadable("the player", why.code()))?;
-                    let slug = Slug::read(&added.slug)
+                    let slug = Slug::from_str(&added.slug)
                         .map_err(|why| unreadable("the slug", why.code()))?;
-                    let player = TeamPlayer::from(
+                    let player = TeamPlayer::new(
                         id,
                         &TeamPlayerDetails {
                             name: &added.name,
@@ -944,16 +945,16 @@ impl State for TournamentState {
 }
 
 pub(super) fn competition_id(written: &str) -> Result<CompetitionId, TournamentError> {
-    CompetitionId::read(written).map_err(|why| unreadable("the competition", why.code()))
+    CompetitionId::from_str(written).map_err(|why| unreadable("the competition", why.code()))
 }
 
 pub(super) fn best_of_of(written: &Number) -> Result<BestOf, TournamentError> {
-    BestOf::from(written_number(written)).map_err(|why| unreadable("the best of", why))
+    BestOf::new(written_number(written)).map_err(|why| unreadable("the best of", why))
 }
 
 pub(super) fn draw_of(places: &Number, rounds: &[Number]) -> Result<KnockoutDraw, TournamentError> {
     let rounds: Vec<f64> = rounds.iter().map(written_number).collect();
-    KnockoutDraw::from(written_number(places), &rounds)
+    KnockoutDraw::new(written_number(places), &rounds)
         .map_err(|why| unreadable("the draw", why.code()))
 }
 
@@ -967,7 +968,7 @@ pub(super) fn reference_with(
 ) -> Result<CompetitionReference, TournamentError> {
     #[allow(clippy::cast_precision_loss)]
     let was = reference.order() as f64;
-    CompetitionReference::from(
+    CompetitionReference::new(
         reference.id().clone(),
         &CompetitionReferenceDetails {
             name: name.unwrap_or_else(|| reference.name().as_str()),
@@ -1018,16 +1019,18 @@ pub(super) fn test_shape_of(
     group: Option<&str>,
 ) -> Result<CompetitionShape, TournamentError> {
     Ok(CompetitionShape::Test {
-        first_team: TeamId::read(first_team).map_err(|why| unreadable("the team", why.code()))?,
-        second_team: TeamId::read(second_team).map_err(|why| unreadable("the team", why.code()))?,
+        first_team: TeamId::from_str(first_team)
+            .map_err(|why| unreadable("the team", why.code()))?,
+        second_team: TeamId::from_str(second_team)
+            .map_err(|why| unreadable("the team", why.code()))?,
         starts: day_written(starts)?,
         finishes: day_written(finishes)?,
-        expected_matches: ExpectedMatches::from(written_number(expected_matches))
+        expected_matches: ExpectedMatches::new(written_number(expected_matches))
             .map_err(|why| unreadable("the expected matches", why))?,
         best_of: best_of_of(best_of)?,
         group: match group {
             Some(written) => {
-                TestGroup::from(written).map_err(|why| unreadable("the test's group", why))?
+                TestGroup::new(written).map_err(|why| unreadable("the test's group", why))?
             }
             None => None,
         },
@@ -1273,7 +1276,7 @@ pub(super) fn address_for(
     let mut last = None;
     for candidate in slugs_for(&slug, id) {
         let address =
-            TournamentAddress::from(year, sport, candidate).map_err(TournamentError::Address)?;
+            TournamentAddress::new(year, sport, candidate).map_err(TournamentError::Address)?;
         if !taken(&address) {
             return Ok(address);
         }

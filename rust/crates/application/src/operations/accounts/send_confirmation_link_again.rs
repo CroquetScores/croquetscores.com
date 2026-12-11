@@ -10,6 +10,7 @@
 //! was lost sends one email rather than two.
 
 use std::collections::BTreeMap;
+use std::str::FromStr;
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -155,7 +156,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for SendConfirmationLinkAgainH
                 "Sending the link again was asked from a website that is not the site's.",
             )
         })?;
-        let id = AccountId::read(&command.account).map_err(|failure| {
+        let id = AccountId::from_str(&command.account).map_err(|failure| {
             refused(
                 failure.code(),
                 "The account asked about is not an account's id.",

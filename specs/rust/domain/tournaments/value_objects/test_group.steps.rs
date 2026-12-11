@@ -31,12 +31,12 @@ impl Worlds {
 
 #[when(expr = "the test group {string} is made")]
 fn the_test_group_is_made(world: &mut Worlds, written: String) {
-    world.made = Some(TestGroup::from(&unescape(&written)));
+    world.made = Some(TestGroup::new(&unescape(&written)));
 }
 
 #[when(expr = "a test group of {int} characters is made")]
 fn a_test_group_of_characters_is_made(world: &mut Worlds, length: usize) {
-    world.made = Some(TestGroup::from(&"a".repeat(length)));
+    world.made = Some(TestGroup::new(&"a".repeat(length)));
 }
 
 #[then(expr = "the test group is written {string}")]

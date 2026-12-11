@@ -4,6 +4,8 @@
 // section 1).
 #[path = "../../support/aggregate_features.rs"]
 mod aggregate_features;
+use std::str::FromStr;
+
 use croquetscores_domain::accounts::account::AccountId;
 use croquetscores_domain::events::{Event, ManagerNoteDeleted};
 use croquetscores_domain::read_only_date::ReadOnlyDate;
@@ -94,8 +96,8 @@ fn title_and_description(
     description: &str,
 ) -> Result<(ManagerNoteTitle, Option<ManagerNoteDescription>), String> {
     let title =
-        ManagerNoteTitle::from(title).map_err(|refusal| refusal.code().as_str().to_owned())?;
-    let description = ManagerNoteDescription::from(description)
+        ManagerNoteTitle::new(title).map_err(|refusal| refusal.code().as_str().to_owned())?;
+    let description = ManagerNoteDescription::new(description)
         .map_err(|refusal| refusal.code().as_str().to_owned())?;
     Ok((title, description))
 }
@@ -104,7 +106,7 @@ fn title_and_description(
 
 #[given(expr = "the account {string}")]
 fn the_account(world: &mut Notes, written: String) {
-    world.account = Some(AccountId::read(&written).expect("an account"));
+    world.account = Some(AccountId::from_str(&written).expect("an account"));
 }
 
 #[given(expr = "the moment {int} milliseconds after the start of 1970")]
@@ -114,12 +116,12 @@ fn the_moment(world: &mut Notes, count: i64) {
 
 #[given(expr = "the manager note id {string}")]
 fn the_manager_note_id(world: &mut Notes, written: String) {
-    world.note_id = Some(ManagerNoteId::read(&written).expect("a manager note id"));
+    world.note_id = Some(ManagerNoteId::from_str(&written).expect("a manager note id"));
 }
 
 #[given(expr = "the manager note is to be added to the tournament {string}")]
 fn the_manager_note_is_to_be_added_to(world: &mut Notes, written: String) {
-    world.tournament = Some(TournamentId::read(&written).expect("a tournament id"));
+    world.tournament = Some(TournamentId::from_str(&written).expect("a tournament id"));
 }
 
 #[given(expr = "the tournament's other notes are found at {string}")]

@@ -102,10 +102,10 @@ impl<E: EventStore<Event = Event>> SignInHandler<E> {
         &self,
         given: &str,
     ) -> Result<(Option<EmailAddress>, Option<Account>), Failure> {
-        let address = EmailAddress::from(given).ok();
+        let address = EmailAddress::new(given).ok();
         let looked_up = match &address {
             Some(address) => address.clone(),
-            None => EmailAddress::from(NOBODYS).map_err(as_refusal)?,
+            None => EmailAddress::new(NOBODYS).map_err(as_refusal)?,
         };
         let id = self
             .by_address

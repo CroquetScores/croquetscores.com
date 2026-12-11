@@ -116,7 +116,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for AddCommentHandler<E> {
         )
         .await?;
         let id = CommentId::mint();
-        let text = CommentText::from(&command.text).map_err(as_refusal)?;
+        let text = CommentText::new(&command.text).map_err(as_refusal)?;
         commentary
             .add_comment(&id, &text, by.account(), command.stamp().requested_at())
             .map_err(as_refusal)?;

@@ -1,5 +1,6 @@
 //! Deleting a comment from a commentary, by its writer.
 
+use std::str::FromStr;
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -99,7 +100,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for DeleteCommentHandler<E> {
             "DeleteComment.NoSuchCommentary",
         )
         .await?;
-        let comment = CommentId::read(&command.comment).map_err(as_refusal)?;
+        let comment = CommentId::from_str(&command.comment).map_err(as_refusal)?;
         commentary
             .delete_comment(&comment, by.account(), command.stamp().requested_at())
             .map_err(as_refusal)?;

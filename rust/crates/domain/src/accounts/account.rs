@@ -15,6 +15,7 @@ pub use api_key_id::{ApiKeyId, ApiKeyKind};
 pub use id::{AccountId, AccountKind};
 
 use std::fmt;
+use std::str::FromStr;
 
 use super::asker::Asker;
 use super::value_objects::api_key_label::ApiKeyLabel;
@@ -129,11 +130,11 @@ fn unreadable(what: &str, why: impl fmt::Display) -> AccountError {
 }
 
 fn address(written: &str) -> Result<EmailAddress, AccountError> {
-    EmailAddress::from(written).map_err(|why| unreadable("the email address", why))
+    EmailAddress::new(written).map_err(|why| unreadable("the email address", why))
 }
 
 fn name(written: &str) -> Result<PersonName, AccountError> {
-    PersonName::from(written).map_err(|why| unreadable("the name", why))
+    PersonName::new(written).map_err(|why| unreadable("the name", why))
 }
 
 fn moment(written: &str) -> Result<ReadOnlyDate, AccountError> {
@@ -147,7 +148,7 @@ fn role(written: &str) -> Result<Role, AccountError> {
 // A number as the old site's language holds it, which is what limits are made of.
 fn limits_of(per_minute: &Number, per_day: &Number) -> Result<ApiKeyLimits, AccountError> {
     let as_number = |number: &Number| number.as_f64().unwrap_or(f64::NAN);
-    ApiKeyLimits::from(as_number(per_minute), as_number(per_day))
+    ApiKeyLimits::new(as_number(per_minute), as_number(per_day))
         .map_err(|why| unreadable("the limits", why))
 }
 
@@ -244,7 +245,7 @@ impl State for AccountState {
             // as on the old site the later says what the key is, and it is as unrevoked as a key
             // is when it is made.
             Event::ApiKeyCreated(created) => {
-                let scope = ApiKeyScope::from(&created.scope)
+                let scope = ApiKeyScope::from_str(&created.scope)
                     .map_err(|why| unreadable("the scope", why))?;
                 let limits = limits_of(&created.per_minute, &created.per_day)?;
                 let made_at = moment(&created.occurred_at)?;

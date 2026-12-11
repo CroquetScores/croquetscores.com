@@ -3,6 +3,8 @@
 //! put in it, or is no link of the site's. Made and read as the TypeScript site makes and reads them,
 //! so that a link sent by either is followed on the other.
 
+use std::str::FromStr;
+
 use base64::Engine as _;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 use croquetscores_application::failure::Failure;
@@ -118,7 +120,7 @@ impl Links for SignedLinks {
         let until: i64 = parts[2].parse().ok()?;
         Some(LinkCarried {
             purpose,
-            account: AccountId::read(parts[1]).ok()?,
+            account: AccountId::from_str(parts[1]).ok()?,
             works_until: ReadOnlyDate::from_millis(until).ok()?,
             reference: parts.get(3).map(|reference| (*reference).to_owned()),
         })

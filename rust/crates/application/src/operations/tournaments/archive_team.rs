@@ -1,6 +1,7 @@
 //! Archiving one of a tournament's teams. Whether it plays in a test in use is the tournament's own
 //! to know, since its tests are its competitions.
 
+use std::str::FromStr;
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -91,7 +92,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for ArchiveTeamHandler<E> {
             "ArchiveTeam.NoSuchTournament",
         )
         .await?;
-        let team = TeamId::read(&command.team).map_err(|failure| {
+        let team = TeamId::from_str(&command.team).map_err(|failure| {
             Refused::new(failure.code(), "The team asked about is not a team's id.")
         })?;
         tournament

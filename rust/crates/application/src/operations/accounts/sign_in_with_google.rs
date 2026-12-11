@@ -163,7 +163,7 @@ impl<E: EventStore<Event = Event>> SignInWithGoogleHandler<E> {
                 "Google gave no name, and the account needs one.",
             ));
         }
-        PersonName::from(given).map_err(|broken| as_refusal(broken).into())
+        PersonName::new(given).map_err(|broken| as_refusal(broken).into())
     }
 }
 
@@ -203,7 +203,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for SignInWithGoogleHandler<E>
             return Ok(signed_in);
         }
 
-        let address = EmailAddress::from(&command.email_address).map_err(as_refusal)?;
+        let address = EmailAddress::new(&command.email_address).map_err(as_refusal)?;
         let id = AccountId::mint();
         let holder = self.by_address.reserve(&address, &id).await?;
         let mut account = if holder == id {

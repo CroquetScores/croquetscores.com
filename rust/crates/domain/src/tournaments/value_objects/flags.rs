@@ -2,6 +2,7 @@
 //! names.
 
 use std::collections::HashMap;
+use std::fmt;
 use std::sync::LazyLock;
 
 use super::flag::{Flag, FlagCode};
@@ -47,6 +48,14 @@ impl FlagsError {
     }
 }
 
+impl fmt::Display for FlagsError {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str(self.code())
+    }
+}
+
+impl std::error::Error for FlagsError {}
+
 /// The flags there are.
 #[derive(Debug, Clone)]
 pub struct Flags {
@@ -60,7 +69,7 @@ impl Flags {
     /// # Errors
     ///
     /// The first image that cannot be a flag, or the first name two images share.
-    pub fn from(relative_paths: &[&str]) -> Result<Self, FlagsError> {
+    pub fn new(relative_paths: &[&str]) -> Result<Self, FlagsError> {
         let mut by_name = HashMap::new();
         for path in relative_paths {
             if !path.ends_with(IMAGE) {
@@ -70,7 +79,7 @@ impl Flags {
             // Refused rather than passed over: a flag that silently went missing would be
             // found only by the tournament that could not fly it.
             let flag =
-                Flag::from(&file[..file.len() - IMAGE.len()], path).map_err(FlagsError::Flag)?;
+                Flag::new(&file[..file.len() - IMAGE.len()], path).map_err(FlagsError::Flag)?;
             if by_name.contains_key(flag.name()) {
                 return Err(FlagsError::Flags(ValidationError::of(
                     FlagsCode::SameNameTwice,
@@ -93,7 +102,7 @@ impl Flags {
     #[must_use]
     pub fn there_are() -> &'static Self {
         static THERE_ARE: LazyLock<Flags> =
-            LazyLock::new(|| Flags::from(&FLAG_IMAGES).expect("the images there are make flags"));
+            LazyLock::new(|| Flags::new(&FLAG_IMAGES).expect("the images there are make flags"));
         &THERE_ARE
     }
 

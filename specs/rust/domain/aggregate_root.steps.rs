@@ -1,6 +1,8 @@
 // The steps of aggregate_root.feature, carried out against
 // rust/crates/domain/src/aggregate_root.rs. Not a harness of cargo's: cucumber reads
 // the feature and calls these, and there are no tests besides (AI.md section 1).
+use std::str::FromStr;
+
 use croquetscores_domain::accounts::account::AccountId;
 use croquetscores_domain::aggregate_root::{AggregateRoot, State};
 use croquetscores_domain::id::{Id, IdKind};
@@ -136,7 +138,7 @@ impl Things {
     // What a stream's events say they were caused by and happened at: someone and a
     // moment, which the scenarios of rebuilding do not look at.
     fn kept_by() -> AccountId {
-        AccountId::read("account/123e4567-e89b-42d3-a456-426614174000").expect("an account")
+        AccountId::from_str("account/123e4567-e89b-42d3-a456-426614174000").expect("an account")
     }
 
     fn kept_at() -> ReadOnlyDate {
@@ -148,7 +150,7 @@ impl Things {
 
 #[given(expr = "the account {string}")]
 fn the_account(world: &mut Things, written: String) {
-    world.account = Some(AccountId::read(&written).expect("an account"));
+    world.account = Some(AccountId::from_str(&written).expect("an account"));
 }
 
 #[given(expr = "the moment {int} milliseconds after the start of 1970")]
@@ -187,7 +189,7 @@ fn a_new_example_thing_is_opened_as(world: &mut Things, name: String) {
 
 #[when(expr = "a new example thing is opened as {string} with the id {string}")]
 fn a_new_example_thing_is_opened_as_with_the_id(world: &mut Things, name: String, id: String) {
-    let id = Id::read(&id).expect("an id of a thing");
+    let id = Id::from_str(&id).expect("an id of a thing");
     world.thing = Some(open(id, &name, world.who(), world.when()));
 }
 
@@ -206,7 +208,7 @@ fn the_example_thing_is_rebuilt_from_the_stream(world: &mut Things) {
 
 #[when(expr = "the example thing is rebuilt from the stream {string}")]
 fn the_example_thing_is_rebuilt_from_the_stream_named(world: &mut Things, id: String) {
-    rebuild(world, Id::read(&id).expect("an id of a thing"));
+    rebuild(world, Id::from_str(&id).expect("an id of a thing"));
 }
 
 #[given(expr = "it is renamed {string}")]

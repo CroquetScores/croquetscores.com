@@ -86,12 +86,12 @@ async fn give_an_account(world: &mut Accounts, name: &str, address: &str, begun:
     world.people.push((name.to_owned(), address.to_owned()));
     let account = Account::register(
         AccountId::mint(),
-        &EmailAddress::from(address).expect("an email address"),
+        &EmailAddress::new(address).expect("an email address"),
         &world.hash(address),
         shifted_by(world.moment(), -begun),
     );
     world.keep(account, Some(address)).await;
-    let called = PersonName::from(name).expect("a name");
+    let called = PersonName::new(name).expect("a name");
     world
         .change(|account, at| {
             account
@@ -116,8 +116,8 @@ async fn an_account_from_the_old_site(world: &mut Accounts, name: String, addres
     world.people.push((name.clone(), address.clone()));
     let account = Account::bring_over(
         AccountId::mint(),
-        &PersonName::from(&name).expect("a name"),
-        &EmailAddress::from(&address).expect("an email address"),
+        &PersonName::new(&name).expect("a name"),
+        &EmailAddress::new(&address).expect("an email address"),
         &world.hash(&address),
         // Nobody signs in as this account, so what it is kept with is only a placeholder.
         "a password hash",

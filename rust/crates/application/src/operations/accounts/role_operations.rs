@@ -1,6 +1,8 @@
 //! What giving a role, taking one, and listing who holds one share: that only an administrator may
 //! ask, finding the role a request names, and where the accounts holding each role are found.
 
+use std::str::FromStr;
+
 use async_trait::async_trait;
 use croquetscores_domain::accounts::account::{AccountId, AccountState};
 use croquetscores_domain::accounts::value_objects::role::Role;
@@ -53,7 +55,7 @@ pub async fn administrator_asking<E: EventStore<Event = Event>>(
     accounts: &AggregateRepository<AccountState, E>,
     written: &str,
 ) -> Result<AccountId, Failure> {
-    let id = AccountId::read(written).map_err(|failure| {
+    let id = AccountId::from_str(written).map_err(|failure| {
         Refused::new(failure.code(), "The account asking is not an account's id.")
     })?;
     let asking = accounts.load(&id).await?;

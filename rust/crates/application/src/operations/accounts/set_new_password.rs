@@ -111,7 +111,7 @@ impl CommandValidator for SetNewPasswordValidator {
     type Command = SetNewPassword;
 
     fn validate(&self, command: &SetNewPassword) -> Vec<BrokenRule> {
-        match Password::from(&command.password) {
+        match Password::new(&command.password) {
             Err(failure) => vec![BrokenRule {
                 code: failure.code().as_str(),
                 fields: vec!["password".into()],
@@ -330,7 +330,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for SetNewPasswordHandler<E> {
         // Hashed before the transaction is begun, for the reason the asking is: a hash takes as long
         // as it is made to, and a transaction open across it holds a connection doing nothing. Made
         // from what the validator has already found sound, so it does not refuse here.
-        let password = Password::from(&command.password).map_err(as_refusal)?;
+        let password = Password::new(&command.password).map_err(as_refusal)?;
         let hash = self.passwords.hash(password.reveal()).await?;
 
         let mut answer = None;

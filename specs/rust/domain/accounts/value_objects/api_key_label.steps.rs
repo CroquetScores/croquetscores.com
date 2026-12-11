@@ -25,24 +25,24 @@ impl Labels {
 
 #[when(expr = "the api key label {string} is made")]
 fn the_api_key_label_is_made(world: &mut Labels, written: String) {
-    world.made = Some(ApiKeyLabel::from(&unescape(&written)));
+    world.made = Some(ApiKeyLabel::new(&unescape(&written)));
 }
 
 #[when(expr = "an api key label of {int} characters is made")]
 fn an_api_key_label_of_characters_is_made(world: &mut Labels, length: usize) {
-    world.made = Some(ApiKeyLabel::from(&"a".repeat(length)));
+    world.made = Some(ApiKeyLabel::new(&"a".repeat(length)));
 }
 
 #[when(
     expr = "an api key label of {int} accented letters is made with each accent typed after its letter"
 )]
 fn an_api_key_label_of_accented_letters_is_made(world: &mut Labels, length: usize) {
-    world.made = Some(ApiKeyLabel::from(&"e\u{301}".repeat(length)));
+    world.made = Some(ApiKeyLabel::new(&"e\u{301}".repeat(length)));
 }
 
 #[when(expr = "an api key label of {int} characters with spaces around it is made")]
 fn an_api_key_label_with_spaces_around_it_is_made(world: &mut Labels, length: usize) {
-    world.made = Some(ApiKeyLabel::from(&format!("  {}  ", "a".repeat(length))));
+    world.made = Some(ApiKeyLabel::new(&format!("  {}  ", "a".repeat(length))));
 }
 
 #[then(expr = "the api key label is written {string}")]

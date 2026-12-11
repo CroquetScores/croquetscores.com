@@ -145,7 +145,7 @@ impl Rebuilding {
                 &application.config.account_email_address_hash_key,
             )),
         );
-        let address = EmailAddress::from(address).expect("an email address");
+        let address = EmailAddress::new(address).expect("an email address");
         application
             .unit_of_work
             .in_read_only_transaction(|| read_model.find(&address))

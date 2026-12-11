@@ -1,6 +1,8 @@
 //! A player in a competition: one of the tournament's players, given a place in one of its
 //! competitions, and what they carry forward into it.
 
+use std::fmt;
+
 use super::CompetitionPlayerId;
 use super::value_objects::carry_forward::CarryForward;
 use crate::tournaments::orders::{OrderError, check_order};
@@ -32,6 +34,14 @@ impl CompetitionPlayerError {
     }
 }
 
+impl fmt::Display for CompetitionPlayerError {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str(self.code())
+    }
+}
+
+impl std::error::Error for CompetitionPlayerError {}
+
 impl From<OrderError> for CompetitionPlayerError {
     fn from(why: OrderError) -> Self {
         match why {
@@ -60,7 +70,7 @@ impl CompetitionPlayer {
     ///
     /// `CompetitionPlayer.OrderNotWhole` or `CompetitionPlayer.OrderTooSmall`, the first rule the
     /// order breaks.
-    pub fn from(
+    pub fn new(
         id: CompetitionPlayerId,
         tournament_player: TournamentPlayerId,
         order: f64,

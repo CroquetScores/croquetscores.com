@@ -33,6 +33,8 @@ use crate::tournaments::team_player::TeamPlayerId;
 use crate::tournaments::tournament_player::TournamentPlayerId;
 use crate::tournaments::value_objects::knockout_draw::KnockoutDraw;
 use crate::validation::Code;
+use std::fmt;
+use std::str::FromStr;
 use value_objects::carry_forward::{CarryForward, CarryForwardCount, CarryForwardCounts};
 use value_objects::score::Score;
 
@@ -220,6 +222,14 @@ impl CompetitionError {
     }
 }
 
+impl fmt::Display for CompetitionError {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str(self.code())
+    }
+}
+
+impl std::error::Error for CompetitionError {}
+
 impl From<CompetitionPlayerError> for CompetitionError {
     fn from(refusal: CompetitionPlayerError) -> Self {
         Self::Player(refusal)
@@ -238,7 +248,7 @@ fn written_order(number: &Number) -> Result<i64, CompetitionError> {
 }
 
 fn written_player(written: &str) -> Result<CompetitionPlayerId, CompetitionError> {
-    CompetitionPlayerId::read(written).map_err(|why| unreadable("the player", why.code()))
+    CompetitionPlayerId::from_str(written).map_err(|why| unreadable("the player", why.code()))
 }
 
 // A game's player: a player entered in the competition, or, in a test, a player of a team by their
@@ -247,32 +257,33 @@ fn written_player(written: &str) -> Result<CompetitionPlayerId, CompetitionError
 // was never added by either site. One written as a player of a team that is not a team player's id
 // is unreadable for what is wrong with it, and not for being of the wrong kind.
 fn written_game_player(written: &str) -> Result<CompetitionPlayerId, CompetitionError> {
-    match TeamPlayerId::read(written) {
+    match TeamPlayerId::from_str(written) {
         Ok(player) => Ok(CompetitionPlayerId::from(&player)),
-        Err(IdError::WrongKind) => CompetitionPlayerId::read(written),
+        Err(IdError::WrongKind) => CompetitionPlayerId::from_str(written),
         Err(other) => Err(other),
     }
     .map_err(|why| unreadable("the player", why.code()))
 }
 
 fn written_tournament_player(written: &str) -> Result<TournamentPlayerId, CompetitionError> {
-    TournamentPlayerId::read(written).map_err(|why| unreadable("the tournament player", why.code()))
+    TournamentPlayerId::from_str(written)
+        .map_err(|why| unreadable("the tournament player", why.code()))
 }
 
 fn written_game(written: &str) -> Result<GameId, CompetitionError> {
-    GameId::read(written).map_err(|why| unreadable("the game", why.code()))
+    GameId::from_str(written).map_err(|why| unreadable("the game", why.code()))
 }
 
 fn carry_forward_of(
-    match_wins: &Option<Number>,
-    match_losses: &Option<Number>,
-    game_wins: &Option<Number>,
-    game_losses: &Option<Number>,
-    hoops_for: &Option<Number>,
-    hoops_against: &Option<Number>,
+    match_wins: Option<&Number>,
+    match_losses: Option<&Number>,
+    game_wins: Option<&Number>,
+    game_losses: Option<&Number>,
+    hoops_for: Option<&Number>,
+    hoops_against: Option<&Number>,
 ) -> Result<CarryForward, CompetitionError> {
-    let counted = |number: &Option<Number>| number.as_ref().and_then(Number::as_f64);
-    CarryForward::from(CarryForwardCounts {
+    let counted = |number: Option<&Number>| number.and_then(Number::as_f64);
+    CarryForward::new(CarryForwardCounts {
         match_wins: counted(match_wins),
         match_losses: counted(match_losses),
         game_wins: counted(game_wins),
@@ -558,12 +569,12 @@ impl State for CompetitionState {
             Event::CompetitionPlayerCarryForwardChanged(changed) => {
                 let id = written_player(&changed.player_id)?;
                 let carry_forward = carry_forward_of(
-                    &changed.match_wins,
-                    &changed.match_losses,
-                    &changed.game_wins,
-                    &changed.game_losses,
-                    &changed.hoops_for,
-                    &changed.hoops_against,
+                    changed.match_wins.as_ref(),
+                    changed.match_losses.as_ref(),
+                    changed.game_wins.as_ref(),
+                    changed.game_losses.as_ref(),
+                    changed.hoops_for.as_ref(),
+                    changed.hoops_against.as_ref(),
                 )?;
                 if let Some(had) = self.player_mut(&id) {
                     let changed = had
@@ -1173,7 +1184,7 @@ impl Competition {
             return Err(CompetitionError::NoStandings);
         }
         let player = self.player_found(id)?;
-        let carry_forward = CarryForward::from(counts)
+        let carry_forward = CarryForward::new(counts)
             .map_err(|why| CompetitionError::CarryForward(why.code().as_str()))?;
         let changed = player.with_carry_forward(carry_forward)?;
         if &changed == player {

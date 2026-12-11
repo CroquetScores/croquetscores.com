@@ -5,6 +5,7 @@
 //! else there is. The tournament asks.
 
 use std::fmt;
+use std::str::FromStr;
 
 use super::sport::{Sport, SportCode};
 use crate::read_only_date::ReadOnlyDate;
@@ -76,6 +77,14 @@ impl TournamentAddressError {
     }
 }
 
+impl fmt::Display for TournamentAddressError {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str(self.code())
+    }
+}
+
+impl std::error::Error for TournamentAddressError {}
+
 type YearRule = FieldRule<f64, TournamentAddressField, TournamentAddressCode>;
 
 static YEARS: Validator<f64, TournamentAddressField, TournamentAddressCode> = Validator::new(
@@ -139,7 +148,7 @@ impl TournamentAddress {
     /// # Errors
     ///
     /// `TournamentAddress.YearOutOfRange` when the year is not written in four digits.
-    pub fn from(
+    pub fn new(
         year: f64,
         sport: Sport,
         slug: Slug,
@@ -163,27 +172,6 @@ impl TournamentAddress {
         starts.utc_year()
     }
 
-    /// The address written as `written`, as it was kept.
-    ///
-    /// # Errors
-    ///
-    /// The first rule it breaks, or the first its sport or its slug breaks.
-    pub fn read(written: &str) -> Result<Self, TournamentAddressError> {
-        WRITINGS
-            .ensure_valid(&written.to_owned())
-            .map_err(TournamentAddressError::Address)?;
-        let mut parts = written.split('/');
-        let (year, sport, slug) = (
-            parts.next().unwrap_or_default(),
-            parts.next().unwrap_or_default(),
-            parts.next().unwrap_or_default(),
-        );
-        let year: f64 = year.parse().unwrap_or(f64::NAN);
-        let sport = Sport::from(sport).map_err(TournamentAddressError::Sport)?;
-        let slug = Slug::read(slug).map_err(TournamentAddressError::Slug)?;
-        Self::from(year, sport, slug).map_err(TournamentAddressError::Address)
-    }
-
     /// The year it starts in.
     #[must_use]
     pub fn year(&self) -> u16 {
@@ -200,6 +188,31 @@ impl TournamentAddress {
     #[must_use]
     pub fn slug(&self) -> &Slug {
         &self.slug
+    }
+}
+
+impl FromStr for TournamentAddress {
+    type Err = TournamentAddressError;
+
+    /// The address written as `written`, as it was kept.
+    ///
+    /// # Errors
+    ///
+    /// The first rule it breaks, or the first its sport or its slug breaks.
+    fn from_str(written: &str) -> Result<Self, Self::Err> {
+        WRITINGS
+            .ensure_valid(&written.to_owned())
+            .map_err(TournamentAddressError::Address)?;
+        let mut parts = written.split('/');
+        let (year, sport, slug) = (
+            parts.next().unwrap_or_default(),
+            parts.next().unwrap_or_default(),
+            parts.next().unwrap_or_default(),
+        );
+        let year: f64 = year.parse().unwrap_or(f64::NAN);
+        let sport = Sport::from_str(sport).map_err(TournamentAddressError::Sport)?;
+        let slug = Slug::from_str(slug).map_err(TournamentAddressError::Slug)?;
+        Self::new(year, sport, slug).map_err(TournamentAddressError::Address)
     }
 }
 

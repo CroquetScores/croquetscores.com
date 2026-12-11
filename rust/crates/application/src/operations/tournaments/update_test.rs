@@ -1,6 +1,7 @@
 //! Correcting one of a tournament's tests: everything it is, said again together. Once it has games
 //! in use, what they were played as is fixed.
 
+use std::str::FromStr;
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -134,7 +135,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for UpdateTestHandler<E> {
             "UpdateTest.NoSuchTournament",
         )
         .await?;
-        let id = CompetitionId::read(&command.competition).map_err(|failure| {
+        let id = CompetitionId::from_str(&command.competition).map_err(|failure| {
             Refused::new(
                 failure.code(),
                 "The competition asked about is not a competition's id.",

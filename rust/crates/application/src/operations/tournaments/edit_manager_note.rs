@@ -129,8 +129,8 @@ impl<E: EventStore<Event = Event>> CommandHandler for EditManagerNoteHandler<E> 
             "EditManagerNote.NoSuchManagerNote",
         )
         .await?;
-        let title = ManagerNoteTitle::from(&command.title).map_err(as_refusal)?;
-        let description = ManagerNoteDescription::from(&command.description).map_err(as_refusal)?;
+        let title = ManagerNoteTitle::new(&command.title).map_err(as_refusal)?;
+        let description = ManagerNoteDescription::new(&command.description).map_err(as_refusal)?;
         note.edit(
             &title,
             description.as_ref(),

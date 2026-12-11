@@ -2,6 +2,7 @@
 //! games.
 
 use std::collections::HashMap;
+use std::str::FromStr;
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -218,7 +219,7 @@ impl QueryHandler for PublicKnockoutOfTournamentHandler {
         )
         .await?;
         let kept = self.games.games_kept(&knockout.id).await?;
-        let usual = Sport::from(&tournament.sport)
+        let usual = Sport::from_str(&tournament.sport)
             .map_err(as_refusal)?
             .usual_maximum_hoops();
         // Each player of the knockout as its pages show them, by the id its games name them by. A

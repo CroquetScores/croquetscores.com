@@ -76,6 +76,14 @@ impl TeamPlayerError {
     }
 }
 
+impl fmt::Display for TeamPlayerError {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str(self.code())
+    }
+}
+
+impl std::error::Error for TeamPlayerError {}
+
 fn order_of(order: f64) -> Result<i64, TeamPlayerError> {
     check_order(order).map_err(|refusal| {
         TeamPlayerError::Player(match refusal {
@@ -118,7 +126,7 @@ impl TeamPlayer {
     /// # Errors
     ///
     /// The first rule broken: the name first, then the world ranking name, then the order.
-    pub fn from(
+    pub fn new(
         id: TeamPlayerId,
         details: &TeamPlayerDetails<'_>,
         slug: Slug,
@@ -150,11 +158,11 @@ impl TeamPlayer {
     // is never a bye in one kind of tournament and a name in another. What is a bye is what it is
     // for a tournament's player, so "Bye 2" is a bye and "Bye / Bassett" is a name.
     fn named_of(details: &TeamPlayerDetails<'_>) -> Result<Named, TeamPlayerError> {
-        let name = PersonName::from(details.name).map_err(TeamPlayerError::Name)?;
+        let name = PersonName::new(details.name).map_err(TeamPlayerError::Name)?;
         if is_named_bye(details.name) {
             return Err(TeamPlayerError::Player(TeamPlayerCode::NamedBye));
         }
-        let world_ranking_name = WorldRankingName::from(details.world_ranking_name.unwrap_or(""))
+        let world_ranking_name = WorldRankingName::new(details.world_ranking_name.unwrap_or(""))
             .map_err(TeamPlayerError::WorldRankingName)?;
         Ok(Named {
             name,

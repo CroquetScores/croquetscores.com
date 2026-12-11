@@ -112,7 +112,7 @@ impl CommandValidator for ResetPasswordValidator {
     type Command = ResetPassword;
 
     fn validate(&self, command: &ResetPassword) -> Vec<BrokenRule> {
-        match EmailAddress::from(&command.email_address) {
+        match EmailAddress::new(&command.email_address) {
             Ok(_) => Vec::new(),
             Err(broken) => vec![BrokenRule {
                 code: broken.code().as_str(),
@@ -266,7 +266,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for ResetPasswordHandler<E> {
         }
 
         // Valid by now: the validation behaviour refused anything else before it got here.
-        let address = EmailAddress::from(&command.email_address).map_err(as_refusal)?;
+        let address = EmailAddress::new(&command.email_address).map_err(as_refusal)?;
         // An address with no account has an account nobody has loaded, counted and linked to, so
         // that it does what an address with one does.
         let found = self.by_address.find(&address).await?;

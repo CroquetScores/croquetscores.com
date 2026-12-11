@@ -4,6 +4,8 @@
 //! There is no making a format of any other name, so the five are the only ones there
 //! are, and a name that is none of them is refused rather than taken as the nearest.
 
+use std::str::FromStr;
+
 use crate::validation::{Code, Field, FieldRule, ValidationError, Validator};
 
 /// The one thing a format is made of, which its rules read.
@@ -101,23 +103,6 @@ impl TournamentFormat {
         Self::GC_WORLD_TEAM_CHAMPIONSHIP,
     ];
 
-    /// The format named `name`, exactly as it is written.
-    ///
-    /// Not trimmed or lowered: a format is picked from a list rather than typed, so a
-    /// name written any other way is a mistake in whatever gave it.
-    ///
-    /// # Errors
-    ///
-    /// `TournamentFormat.Missing` where there is no name, and `TournamentFormat.Unknown`
-    /// where no format has it.
-    pub fn from(name: &str) -> Result<Self, ValidationError<TournamentFormatCode>> {
-        NAMES.ensure_valid(&name.to_owned())?;
-        Self::ALL
-            .into_iter()
-            .find(|known| known.name == name)
-            .ok_or_else(|| ValidationError::of(TournamentFormatCode::Unknown))
-    }
-
     /// What a reader calls it.
     #[must_use]
     pub fn name(self) -> &'static str {
@@ -159,5 +144,26 @@ impl TournamentFormat {
     #[must_use]
     pub fn ranks_by_net_matches(self) -> bool {
         self == Self::INTERSTATE_SHIELD
+    }
+}
+
+impl FromStr for TournamentFormat {
+    type Err = ValidationError<TournamentFormatCode>;
+
+    /// The format named `name`, exactly as it is written.
+    ///
+    /// Not trimmed or lowered: a format is picked from a list rather than typed, so a
+    /// name written any other way is a mistake in whatever gave it.
+    ///
+    /// # Errors
+    ///
+    /// `TournamentFormat.Missing` where there is no name, and `TournamentFormat.Unknown`
+    /// where no format has it.
+    fn from_str(name: &str) -> Result<Self, Self::Err> {
+        NAMES.ensure_valid(&name.to_owned())?;
+        Self::ALL
+            .into_iter()
+            .find(|known| known.name == name)
+            .ok_or_else(|| ValidationError::of(TournamentFormatCode::Unknown))
     }
 }

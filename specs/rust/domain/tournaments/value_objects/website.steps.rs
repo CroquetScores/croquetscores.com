@@ -1,6 +1,8 @@
 // The steps of website.feature, carried out against
 // rust/crates/domain/src/tournaments/value_objects/website.rs. Not a harness of cargo's: cucumber reads
 // the feature and calls these, and there are no tests besides (AI.md section 1).
+use std::str::FromStr;
+
 use croquetscores_domain::tournaments::value_objects::website::{Site, Website, WebsiteError};
 use cucumber::{World, given, then, when};
 
@@ -24,13 +26,13 @@ impl Websites {
 }
 
 fn made(host: &str) -> Website {
-    Website::from(host)
+    Website::from_str(host)
         .unwrap_or_else(|refusal| panic!("{host} was refused for breaking {}", refusal.code()))
 }
 
 #[when(expr = "the website {string} is made")]
 fn the_website_is_made(world: &mut Websites, host: String) {
-    world.result = Some(Website::from(&host));
+    world.result = Some(Website::from_str(&host));
 }
 
 #[when(expr = "a request addressed to {string} is placed")]

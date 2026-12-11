@@ -3,6 +3,8 @@
 // name the scenario gave them, which is all a player is here, and the players are in the order they
 // were named, which is the block's order. Not a harness of cargo's: cucumber reads the feature and
 // calls these, and there are no tests besides (AI.md section 1).
+use std::str::FromStr;
+
 use croquetscores_application::operations::tournaments::placings_of_block::{
     DecidedMatch, PlacedPlayers, PlayerToPlace, TellsApartBy, place_players,
 };
@@ -50,7 +52,7 @@ fn best_of(world: &mut Placings, games: u32) {
 
 #[given(expr = "the tie break {string}")]
 fn tie_break(world: &mut Placings, code: String) {
-    world.tie_break = Some(TieBreak::from(&code).expect("a tie break"));
+    world.tie_break = Some(TieBreak::from_str(&code).expect("a tie break"));
 }
 
 // Its players, and what they have done ------------------------------------------------------------

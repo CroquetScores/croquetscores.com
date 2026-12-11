@@ -27,12 +27,12 @@ impl CompetitionNames {
 
 #[when(expr = "the competition name {string} is made")]
 fn the_competition_name_is_made(world: &mut CompetitionNames, written: String) {
-    world.made = Some(CompetitionName::from(&unescape(&written)));
+    world.made = Some(CompetitionName::new(&unescape(&written)));
 }
 
 #[when(expr = "a competition name of {int} characters is made")]
 fn a_competition_name_of_characters_is_made(world: &mut CompetitionNames, length: usize) {
-    world.made = Some(CompetitionName::from(&"a".repeat(length)));
+    world.made = Some(CompetitionName::new(&"a".repeat(length)));
 }
 
 // Each accented letter written as the letter and then its accent, which is how
@@ -41,15 +41,12 @@ fn a_competition_name_of_characters_is_made(world: &mut CompetitionNames, length
     expr = "a competition name of {int} accented letters is made with each accent typed after its letter"
 )]
 fn a_competition_name_of_accented_letters_is_made(world: &mut CompetitionNames, length: usize) {
-    world.made = Some(CompetitionName::from(&"e\u{301}".repeat(length)));
+    world.made = Some(CompetitionName::new(&"e\u{301}".repeat(length)));
 }
 
 #[when(expr = "a competition name of {int} characters with spaces around it is made")]
 fn a_competition_name_with_spaces_around_it_is_made(world: &mut CompetitionNames, length: usize) {
-    world.made = Some(CompetitionName::from(&format!(
-        "  {}  ",
-        "a".repeat(length)
-    )));
+    world.made = Some(CompetitionName::new(&format!("  {}  ", "a".repeat(length))));
 }
 
 #[then(expr = "the competition name is written {string}")]
@@ -62,19 +59,19 @@ fn the_competition_name_is_written(world: &mut CompetitionNames, written: String
 
 #[given(expr = "the competition name {string}")]
 fn given_the_competition_name(world: &mut CompetitionNames, written: String) {
-    world.made = Some(CompetitionName::from(&unescape(&written)));
+    world.made = Some(CompetitionName::new(&unescape(&written)));
 }
 
 #[given(expr = "a competition name of {int} characters")]
 fn given_a_competition_name_of_characters(world: &mut CompetitionNames, length: usize) {
-    world.made = Some(CompetitionName::from(&"a".repeat(length)));
+    world.made = Some(CompetitionName::new(&"a".repeat(length)));
 }
 
 #[given(
     expr = "a competition name of {int} accented letters with each accent typed after its letter"
 )]
 fn given_a_competition_name_of_accented_letters(world: &mut CompetitionNames, length: usize) {
-    world.made = Some(CompetitionName::from(&"e\u{301}".repeat(length)));
+    world.made = Some(CompetitionName::new(&"e\u{301}".repeat(length)));
 }
 
 // Where the room for the number runs out, so that the cut falls just after a space.
@@ -86,7 +83,7 @@ fn given_a_competition_name_with_a_space(
 ) {
     let mut name: Vec<char> = "a".repeat(length).chars().collect();
     name[place - 1] = ' ';
-    world.made = Some(CompetitionName::from(&name.into_iter().collect::<String>()));
+    world.made = Some(CompetitionName::new(&name.into_iter().collect::<String>()));
 }
 
 #[when(expr = "the competition name is given the number {int}")]

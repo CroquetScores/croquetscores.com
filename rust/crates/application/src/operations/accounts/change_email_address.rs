@@ -5,6 +5,7 @@
 //! It answers with the account moved.
 
 use std::collections::BTreeMap;
+use std::str::FromStr;
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -131,7 +132,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for ChangeEmailAddressHandler<
                 "Moving an account was asked from a website that is not the site's.",
             )
         })?;
-        let reader = AccountId::read(&command.reader).map_err(|failure| {
+        let reader = AccountId::from_str(&command.reader).map_err(|failure| {
             Refused::new(
                 failure.code(),
                 "The account asked about is not an account's id.",

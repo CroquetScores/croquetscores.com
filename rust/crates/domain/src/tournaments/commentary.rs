@@ -16,6 +16,7 @@ pub use comment_id::{CommentId, CommentKind};
 pub use id::{CommentaryId, CommentaryKind};
 
 use std::fmt;
+use std::str::FromStr;
 
 use crate::accounts::account::AccountId;
 use crate::aggregate_root::{AggregateRoot, State};
@@ -142,15 +143,15 @@ fn moment(written: &str) -> Result<ReadOnlyDate, CommentaryError> {
 }
 
 fn comment_id(written: &str) -> Result<CommentId, CommentaryError> {
-    CommentId::read(written).map_err(|why| unreadable("the comment", why.code()))
+    CommentId::from_str(written).map_err(|why| unreadable("the comment", why.code()))
 }
 
 fn comment_text(written: &str) -> Result<CommentText, CommentaryError> {
-    CommentText::from(written).map_err(|why| unreadable("the text", why))
+    CommentText::new(written).map_err(|why| unreadable("the text", why))
 }
 
 fn commentary_title(written: &str) -> Result<CommentaryTitle, CommentaryError> {
-    CommentaryTitle::from(written).map_err(|why| unreadable("the title", why))
+    CommentaryTitle::new(written).map_err(|why| unreadable("the title", why))
 }
 
 impl State for CommentaryState {
@@ -163,12 +164,12 @@ impl State for CommentaryState {
         // an event that cannot be applied leaves it as it was.
         match event {
             Event::CommentaryStarted(started) => {
-                let tournament = TournamentId::read(&started.tournament_id)
+                let tournament = TournamentId::from_str(&started.tournament_id)
                     .map_err(|why| unreadable("the tournament", why.code()))?;
                 let title = commentary_title(&started.title)?;
-                let slug =
-                    Slug::read(&started.slug).map_err(|why| unreadable("the slug", why.code()))?;
-                let writer = AccountId::read(&started.writer)
+                let slug = Slug::from_str(&started.slug)
+                    .map_err(|why| unreadable("the slug", why.code()))?;
+                let writer = AccountId::from_str(&started.writer)
                     .map_err(|why| unreadable("the writer", why.code()))?;
                 moment(&started.occurred_at)?;
                 self.tournament = Some(tournament);

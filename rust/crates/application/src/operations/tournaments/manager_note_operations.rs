@@ -1,6 +1,8 @@
 //! What the operations on a tournament's notes share: what a note must be, asked on the way in, and
 //! the read model that finds a tournament's notes without reading what they say.
 
+use std::str::FromStr;
+
 use async_trait::async_trait;
 use croquetscores_domain::events::Event;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
@@ -23,13 +25,13 @@ use crate::failure::Failure;
 #[must_use]
 pub fn broken_by_manager_note(title: &str, description: &str) -> Vec<BrokenRule> {
     let mut broken = Vec::new();
-    if let Err(rule) = ManagerNoteTitle::from(title) {
+    if let Err(rule) = ManagerNoteTitle::new(title) {
         broken.push(BrokenRule {
             code: rule.code().as_str(),
             fields: vec!["title".into()],
         });
     }
-    if let Err(rule) = ManagerNoteDescription::from(description) {
+    if let Err(rule) = ManagerNoteDescription::new(description) {
         broken.push(BrokenRule {
             code: rule.code().as_str(),
             fields: vec!["description".into()],
@@ -128,7 +130,7 @@ pub async fn manager_note_of<E: EventStore<Event = Event>>(
             "The tournament has no such note.",
         ))
     };
-    let id = ManagerNoteId::read(written).map_err(|_| no_such())?;
+    let id = ManagerNoteId::from_str(written).map_err(|_| no_such())?;
     notes
         .load(&id)
         .await?

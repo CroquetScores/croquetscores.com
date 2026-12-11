@@ -1,6 +1,7 @@
 //! Restoring one of a tournament's archived competitions, of whatever kind. A losers knockout
 //! restored is brought into step with the knockout it takes losers from.
 
+use std::str::FromStr;
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -100,7 +101,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for RestoreCompetitionHandler<
             "RestoreCompetition.NoSuchTournament",
         )
         .await?;
-        let id = CompetitionId::read(&command.competition).map_err(|failure| {
+        let id = CompetitionId::from_str(&command.competition).map_err(|failure| {
             Refused::new(
                 failure.code(),
                 "The competition asked about is not a competition's id.",

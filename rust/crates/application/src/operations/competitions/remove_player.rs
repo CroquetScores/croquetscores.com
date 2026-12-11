@@ -1,6 +1,7 @@
 //! Removing a player entered in one of a tournament's competitions by mistake. A player removed is
 //! gone, and can be entered again.
 
+use std::str::FromStr;
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -113,7 +114,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for RemovePlayerHandler<E> {
             "RemovePlayer.NoSuchTournament",
         )
         .await?;
-        let id = CompetitionPlayerId::read(&command.player).map_err(|failure| {
+        let id = CompetitionPlayerId::from_str(&command.player).map_err(|failure| {
             Refused::new(
                 failure.code(),
                 "The player asked about is not a competition player's id.",

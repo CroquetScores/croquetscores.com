@@ -3,6 +3,7 @@
 // append in a request of its own, as the projecting store makes one; and what it answers and keeps
 // read back. Included by the steps of the read model's feature.
 use std::collections::HashSet;
+use std::str::FromStr;
 use std::sync::Arc;
 
 use croquetscores_application::operations::tournaments::tournament_operations::TournamentAddresses as _;
@@ -156,7 +157,7 @@ impl Addresses {
         let by = by.unwrap_or_else(TournamentId::mint);
         let standing = self.standing().await;
         let read_model = Arc::clone(&standing.read_model);
-        let sport = Sport::from(sport).expect("a sport");
+        let sport = Sport::from_str(sport).expect("a sport");
         let taken = standing
             .unit_of_work
             .in_transaction(|| async { read_model.taken_in(year, sport, &by).await })

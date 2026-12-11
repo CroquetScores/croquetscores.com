@@ -2,6 +2,7 @@
 //! what a request carries into what the tournament is given.
 
 use std::collections::HashSet;
+use std::str::FromStr;
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -132,7 +133,7 @@ pub async fn asked_by<E: EventStore<Event = Event>>(
     accounts: &AggregateRepository<AccountState, E>,
     written: &str,
 ) -> Result<Asker, Failure> {
-    let id = AccountId::read(written).map_err(|failure| {
+    let id = AccountId::from_str(written).map_err(|failure| {
         Refused::new(failure.code(), "The account asking is not an account's id.")
     })?;
     let account = accounts
@@ -160,7 +161,7 @@ pub async fn tournament_for<E: EventStore<Event = Event>>(
     written: &str,
     no_such_tournament: &'static str,
 ) -> Result<Tournament, Failure> {
-    let id = TournamentId::read(written).map_err(|failure| {
+    let id = TournamentId::from_str(written).map_err(|failure| {
         Refused::new(
             failure.code(),
             "The tournament asked about is not a tournament's id.",
@@ -225,7 +226,7 @@ pub async fn reader_as<E: EventStore<Event = Event>>(
     accounts: &AggregateRepository<AccountState, E>,
     written: &str,
 ) -> Result<Asker, Failure> {
-    let id = AccountId::read(written).map_err(|failure| {
+    let id = AccountId::from_str(written).map_err(|failure| {
         Refused::new(failure.code(), "The account asking is not an account's id.")
     })?;
     Ok(accounts
@@ -419,7 +420,7 @@ pub async fn account_that_can_be_given<E: EventStore<Event = Event>>(
             "The address has no account that can be given a part in the tournament.",
         ))
     };
-    let address = EmailAddress::from(written).map_err(as_refusal)?;
+    let address = EmailAddress::new(written).map_err(as_refusal)?;
     let found = by_address
         .find_confirmed(&address)
         .await?
@@ -439,7 +440,7 @@ pub async fn account_that_can_be_given<E: EventStore<Event = Event>>(
 ///
 /// The id's own code, where it is written as no account's id: a mistake in whatever asked.
 pub fn account_named(written: &str) -> Result<AccountId, Failure> {
-    AccountId::read(written).map_err(|failure| -> Failure {
+    AccountId::from_str(written).map_err(|failure| -> Failure {
         Box::new(Refused::new(
             failure.code(),
             "The account named is not an account's id.",
@@ -453,7 +454,7 @@ pub fn account_named(written: &str) -> Result<AccountId, Failure> {
 pub fn broken_by_email_address(written: &str) -> Vec<BrokenRule> {
     broken_as(
         "emailAddress",
-        EmailAddress::from(written).map_err(|broken| broken.code().as_str()),
+        EmailAddress::new(written).map_err(|broken| broken.code().as_str()),
     )
 }
 
@@ -463,7 +464,7 @@ pub fn broken_by_email_address(written: &str) -> Vec<BrokenRule> {
 pub fn broken_by_comment_text(written: &str) -> Vec<BrokenRule> {
     broken_as(
         "text",
-        CommentText::from(written).map_err(|broken| broken.code().as_str()),
+        CommentText::new(written).map_err(|broken| broken.code().as_str()),
     )
 }
 
@@ -473,7 +474,7 @@ pub fn broken_by_comment_text(written: &str) -> Vec<BrokenRule> {
 pub fn broken_by_commentary_title(written: &str) -> Vec<BrokenRule> {
     broken_as(
         "title",
-        CommentaryTitle::from(written).map_err(|broken| broken.code().as_str()),
+        CommentaryTitle::new(written).map_err(|broken| broken.code().as_str()),
     )
 }
 
@@ -503,11 +504,11 @@ impl DetailsGiven {
     /// that a request that reaches the handler breaks none.
     pub fn from(request: &TournamentRequest) -> Result<Self, Failure> {
         Ok(Self {
-            name: TournamentName::from(&request.name).map_err(as_refusal)?,
+            name: TournamentName::new(&request.name).map_err(as_refusal)?,
             starts: moment_written(&request.starts).map_err(as_refusal)?,
             finishes: moment_written(&request.finishes).map_err(as_refusal)?,
-            format: TournamentFormat::from(&request.format).map_err(as_refusal)?,
-            sport: Sport::from(&request.sport).map_err(as_refusal)?,
+            format: TournamentFormat::from_str(&request.format).map_err(as_refusal)?,
+            sport: Sport::from_str(&request.sport).map_err(as_refusal)?,
             country: Countries::there_are()
                 .find(&request.country)
                 .ok_or_else(|| format!("There is no country {}.", request.country))?,
@@ -515,7 +516,7 @@ impl DetailsGiven {
             subtitle: request
                 .subtitle
                 .as_deref()
-                .map(TournamentSubtitle::from)
+                .map(TournamentSubtitle::new)
                 .transpose()
                 .map_err(as_refusal)?
                 .flatten(),
@@ -588,7 +589,7 @@ pub fn broken_by_tournament(
     let mut broken = Vec::new();
     broken.extend(broken_as(
         "name",
-        TournamentName::from(&request.name).map_err(|broken| broken.code().as_str()),
+        TournamentName::new(&request.name).map_err(|broken| broken.code().as_str()),
     ));
     broken.extend(broken_as(
         "starts",
@@ -600,11 +601,11 @@ pub fn broken_by_tournament(
     ));
     broken.extend(broken_as(
         "format",
-        TournamentFormat::from(&request.format).map_err(|broken| broken.code().as_str()),
+        TournamentFormat::from_str(&request.format).map_err(|broken| broken.code().as_str()),
     ));
     broken.extend(broken_as(
         "sport",
-        Sport::from(&request.sport).map_err(|broken| broken.code().as_str()),
+        Sport::from_str(&request.sport).map_err(|broken| broken.code().as_str()),
     ));
     if Countries::there_are().find(&request.country).is_none() {
         broken.push(BrokenRule {
@@ -615,7 +616,7 @@ pub fn broken_by_tournament(
     if let Some(subtitle) = &request.subtitle {
         broken.extend(broken_as(
             "subtitle",
-            TournamentSubtitle::from(subtitle).map_err(|broken| broken.code().as_str()),
+            TournamentSubtitle::new(subtitle).map_err(|broken| broken.code().as_str()),
         ));
     }
     broken

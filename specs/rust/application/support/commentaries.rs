@@ -4,6 +4,7 @@
 // afterwards, read back from where they are kept through `KeepsCommentaries`. Each operation's own
 // steps are beside this, in support/starting_commentaries.rs and the rest. Included by the steps of
 // every feature of the application about commentaries.
+use std::str::FromStr;
 use std::sync::Arc;
 
 use croquetscores_application::operations::commentaries::add_comment::AddComment;
@@ -48,7 +49,7 @@ impl Accounts {
             .into_iter()
             .find(|listed| listed.title == title)
             .map_or_else(CommentaryId::mint, |listed| {
-                CommentaryId::read(&listed.id).expect("a commentary's id")
+                CommentaryId::from_str(&listed.id).expect("a commentary's id")
             })
     }
 

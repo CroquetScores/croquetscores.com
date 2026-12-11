@@ -203,7 +203,7 @@ impl CarryForward {
     /// # Errors
     ///
     /// The first count broken, in the order the counts are named.
-    pub fn from(given: CarryForwardCounts) -> Result<Self, ValidationError<CarryForwardCode>> {
+    pub fn new(given: CarryForwardCounts) -> Result<Self, ValidationError<CarryForwardCode>> {
         COUNTS.ensure_valid(&given)?;
         // Whole numbers from 0 up that are exactly held, or nothing, so they fit.
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]

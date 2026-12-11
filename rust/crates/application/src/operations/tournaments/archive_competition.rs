@@ -1,6 +1,7 @@
 //! Archiving one of a tournament's competitions, of whatever kind, whether or not it has games,
 //! which are kept with it.
 
+use std::str::FromStr;
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -109,7 +110,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for ArchiveCompetitionHandler<
             "ArchiveCompetition.NoSuchTournament",
         )
         .await?;
-        let id = CompetitionId::read(&command.competition).map_err(|failure| {
+        let id = CompetitionId::from_str(&command.competition).map_err(|failure| {
             Refused::new(
                 failure.code(),
                 "The competition asked about is not a competition's id.",

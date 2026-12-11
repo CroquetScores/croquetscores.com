@@ -1,6 +1,7 @@
 //! Taking a role from somebody, named by their account's id, since they are chosen from those
 //! holding it rather than typed.
 
+use std::str::FromStr;
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -97,7 +98,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for RemoveRoleHandler<E> {
         let role = role_named(&command.role, "RemoveRole.NoSuchRole")?;
         // Chosen from those holding the role, so one that is no account's id is no account there
         // is.
-        let holder = AccountId::read(&command.holder).map_err(|_| no_such_account())?;
+        let holder = AccountId::from_str(&command.holder).map_err(|_| no_such_account())?;
         if role == Role::Administrator && holder == by {
             return Err(Box::new(Refused::new(
                 "RemoveRole.Yourself",

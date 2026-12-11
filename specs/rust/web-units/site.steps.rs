@@ -3,6 +3,7 @@
 // section 1).
 use std::net::{IpAddr, SocketAddr};
 use std::panic::{AssertUnwindSafe, catch_unwind};
+use std::str::FromStr;
 use std::sync::{Arc, Mutex, PoisonError};
 
 use axum::Router;
@@ -104,7 +105,7 @@ impl Scene {
 }
 
 fn website(host: &str) -> Website {
-    Website::from(host).expect("a website")
+    Website::from_str(host).expect("a website")
 }
 
 #[given(expr = "a site")]

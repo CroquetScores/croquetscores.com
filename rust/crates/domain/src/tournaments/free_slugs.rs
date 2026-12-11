@@ -10,6 +10,8 @@
 //! to it never leads to another thing. That is for whatever adds the thing, which is
 //! told which slugs the tournament's other things have: this is only the search.
 
+use std::str::FromStr;
+
 use crate::id::{Id, IdKind};
 use crate::text::Slug;
 
@@ -29,7 +31,7 @@ const MOST_NUMBERED: u32 = 99;
 /// `Slug` ever limits its length, that stops being so, and this is where it is found.
 pub fn slugs_for<'a, K: IdKind>(slug: &'a Slug, id: &'a Id<K>) -> impl Iterator<Item = Slug> + 'a {
     let followed_by = move |ending: String| {
-        Slug::read(&format!("{slug}-{ending}")).expect("a slug followed by more is a slug")
+        Slug::from_str(&format!("{slug}-{ending}")).expect("a slug followed by more is a slug")
     };
     std::iter::once(slug.clone())
         .chain((1..=MOST_NUMBERED).map(move |number| followed_by(format!("{number:02}"))))

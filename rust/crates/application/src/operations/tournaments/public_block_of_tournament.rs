@@ -2,6 +2,7 @@
 //! with their totals and places, and its games.
 
 use std::collections::HashSet;
+use std::str::FromStr;
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -198,13 +199,13 @@ impl QueryHandler for PublicBlockOfTournamentHandler {
         )
         .await?;
         let kept = self.games.games_kept(&block.id).await?;
-        let usual = Sport::from(&tournament.sport)
+        let usual = Sport::from_str(&tournament.sport)
             .map_err(as_refusal)?
             .usual_maximum_hoops();
         let best_of = block.best_of.unwrap_or(1);
         // A block whose rules are not kept yet is played as an ordinary one.
         let tie_break = match &block.tie_break {
-            Some(code) => TieBreak::from(code).map_err(as_refusal)?,
+            Some(code) => TieBreak::from_str(code).map_err(as_refusal)?,
             None => TieBreak::UNLESS_TOLD,
         };
         // Standings are worked out by what each match is the best of and by the tie break, so a

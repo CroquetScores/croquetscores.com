@@ -158,7 +158,7 @@ impl Tournament {
             .collect();
         let slug = first_free(&short, id, &taken);
         #[allow(clippy::cast_precision_loss)]
-        let team = Team::from(
+        let team = Team::new(
             id.clone(),
             details,
             slug.clone(),
@@ -419,7 +419,7 @@ impl Tournament {
             .collect();
         let slug = first_free(&name, id, &taken);
         #[allow(clippy::cast_precision_loss)]
-        let player = TeamPlayer::from(
+        let player = TeamPlayer::new(
             id.clone(),
             &details,
             slug.clone(),

@@ -1,6 +1,7 @@
 //! Where each tournament of a website is found, for the sitemap to list
 //! (`addresses_of_website.feature`).
 
+use std::str::FromStr;
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -43,7 +44,7 @@ impl QueryHandler for AddressesOfWebsiteHandler {
     type Query = AddressesOfWebsite;
 
     async fn handle(&self, query: &AddressesOfWebsite) -> Result<Vec<String>, Failure> {
-        let website = Website::from(&query.website).map_err(as_refusal)?;
+        let website = Website::from_str(&query.website).map_err(as_refusal)?;
         self.by_website.addresses_of(website).await
     }
 }

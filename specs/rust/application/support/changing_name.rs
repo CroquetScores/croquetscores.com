@@ -1,6 +1,8 @@
 // The steps of changing what an account is called, over the world of the application's features
 // about accounts: changes sent through the mediator changing is stood up in. Included by the steps
 // of changing a name.
+use std::str::FromStr;
+
 use croquetscores_application::operations::accounts::change_name::ChangeName;
 use croquetscores_application::validation_behaviour::broken_by;
 use croquetscores_domain::accounts::account::AccountId;
@@ -14,7 +16,7 @@ impl Accounts {
         let command = ChangeName::new(&account, &name, self.moment());
         // How many events the account had before, so that what the change recorded can be told
         // from what was there already.
-        self.events_before = match AccountId::read(&account) {
+        self.events_before = match AccountId::from_str(&account) {
             Ok(id) => self.events_of(&id).await.len(),
             Err(_) => 0,
         };

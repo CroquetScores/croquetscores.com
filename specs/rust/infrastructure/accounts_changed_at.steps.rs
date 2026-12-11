@@ -44,7 +44,7 @@ async fn is_given_the_role(world: &mut Accounts, address: String, role: String) 
 
 #[when(expr = "the account for {string} makes an API key")]
 async fn makes_an_api_key(world: &mut Accounts, address: String) {
-    let label = ApiKeyLabel::from("A key").expect("a label");
+    let label = ApiKeyLabel::new("A key").expect("a label");
     world.the_account_for(&address).await;
     world
         .change(|account, at| {

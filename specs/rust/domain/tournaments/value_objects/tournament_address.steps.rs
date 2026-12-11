@@ -1,6 +1,8 @@
 // The steps of tournament_address.feature, carried out against
 // rust/crates/domain/src/tournaments/value_objects/tournament_address.rs. Not a harness of cargo's: cucumber reads the feature
 // and calls these, and there are no tests besides (AI.md section 1).
+use std::str::FromStr;
+
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::text::Slug;
 use croquetscores_domain::tournaments::value_objects::sport::Sport;
@@ -52,25 +54,25 @@ fn the_slug(world: &mut Worlds, slug: String) {
 #[given(expr = "the tournament address {string}")]
 #[when(expr = "a tournament address is read from {string}")]
 fn a_tournament_address_is_read_from(world: &mut Worlds, written: String) {
-    world.made = Some(TournamentAddress::read(&written));
+    world.made = Some(TournamentAddress::from_str(&written));
 }
 
 #[when("a tournament address is made from them")]
 fn a_tournament_address_is_made_from_them(world: &mut Worlds) {
     let year = world.year.expect("no year was given");
     let made = (|| {
-        let sport = Sport::from(world.sport.as_deref().expect("no sport was given"))
+        let sport = Sport::from_str(world.sport.as_deref().expect("no sport was given"))
             .map_err(TournamentAddressError::Sport)?;
-        let slug = Slug::read(world.slug.as_deref().expect("no slug was given"))
+        let slug = Slug::from_str(world.slug.as_deref().expect("no slug was given"))
             .map_err(TournamentAddressError::Slug)?;
-        TournamentAddress::from(year, sport, slug).map_err(TournamentAddressError::Address)
+        TournamentAddress::new(year, sport, slug).map_err(TournamentAddressError::Address)
     })();
     world.made = Some(made);
 }
 
 #[when(expr = "it is compared with the tournament address {string}")]
 fn it_is_compared_with(world: &mut Worlds, written: String) {
-    let other = TournamentAddress::read(&written);
+    let other = TournamentAddress::from_str(&written);
     world.same = Some(Some(world.address()) == other.as_ref().ok());
     world.other = Some(other);
 }

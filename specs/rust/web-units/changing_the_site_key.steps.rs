@@ -155,13 +155,13 @@ async fn has_an_account_confirmed_called(world: &mut Changing, address: String, 
     let id = AccountId::mint();
     let mut account = Account::register(
         id.clone(),
-        &EmailAddress::from(&address).expect("an email address"),
+        &EmailAddress::new(&address).expect("an email address"),
         &format!("a hash of {address}"),
         at,
     );
     account
         .confirm(
-            &PersonName::from(&name).expect("a name"),
+            &PersonName::new(&name).expect("a name"),
             Some("a password hash"),
             at,
         )

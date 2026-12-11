@@ -92,7 +92,7 @@ impl TeamShortName {
     /// # Errors
     ///
     /// The first rule it breaks, `TeamShortName.Missing`, `.TooLong` or `.NoLetterOrDigit`.
-    pub fn from(given: &str) -> Result<Self, ValidationError<TeamShortNameCode>> {
+    pub fn new(given: &str) -> Result<Self, ValidationError<TeamShortNameCode>> {
         let given = trim(given).to_owned();
         SHORT_NAMES.ensure_valid(&given)?;
         Ok(Self { given })

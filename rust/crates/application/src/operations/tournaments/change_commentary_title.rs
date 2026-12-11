@@ -1,5 +1,6 @@
 //! Changing a commentary's title, by its writer. The commentary keeps its slug.
 
+use std::str::FromStr;
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -127,7 +128,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for ChangeCommentaryTitleHandl
                 "There is no such commentary.",
             ))
         };
-        let id = CommentaryId::read(&command.commentary).map_err(as_refusal)?;
+        let id = CommentaryId::from_str(&command.commentary).map_err(as_refusal)?;
         // Found under the tournament it is on, so that a commentary of another tournament is not
         // one this tournament has.
         let mut commentary = self
@@ -136,7 +137,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for ChangeCommentaryTitleHandl
             .await?
             .filter(|found| found.tournament() == tournament.id())
             .ok_or_else(no_such_commentary)?;
-        let title = CommentaryTitle::from(&command.title).map_err(as_refusal)?;
+        let title = CommentaryTitle::new(&command.title).map_err(as_refusal)?;
         // The other commentaries' titles, from the read model of them.
         let others = self.listed.taken(tournament.id(), Some(&id)).await?.titles;
         commentary

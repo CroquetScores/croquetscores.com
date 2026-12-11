@@ -9,6 +9,8 @@
 //! There is no making a tie break of any other code, so a code that is none of the three
 //! is refused rather than taken as the nearest.
 
+use std::str::FromStr;
+
 use crate::validation::{Code, Field, FieldRule, ValidationError, Validator};
 
 /// The one thing a tie break is made of, which its rules read.
@@ -85,6 +87,16 @@ impl TieBreak {
     /// `other` rather than this.
     pub const UNLESS_TOLD: Self = Self::NET_GAMES_NET_HOOPS_WHO_BEAT_WHO;
 
+    /// What anything that is not a reader goes by.
+    #[must_use]
+    pub fn code(self) -> &'static str {
+        self.code
+    }
+}
+
+impl FromStr for TieBreak {
+    type Err = ValidationError<TieBreakCode>;
+
     /// The tie break known by `code`, exactly as it is written.
     ///
     /// Not trimmed or lowered: a tie break is picked from a list rather than typed, so a
@@ -94,17 +106,11 @@ impl TieBreak {
     ///
     /// `TieBreak.Missing` where there is no code, and `TieBreak.Unknown` where no tie
     /// break has it.
-    pub fn from(code: &str) -> Result<Self, ValidationError<TieBreakCode>> {
+    fn from_str(code: &str) -> Result<Self, Self::Err> {
         CODES.ensure_valid(&code.to_owned())?;
         Self::ALL
             .into_iter()
             .find(|known| known.code == code)
             .ok_or_else(|| ValidationError::of(TieBreakCode::Unknown))
-    }
-
-    /// What anything that is not a reader goes by.
-    #[must_use]
-    pub fn code(self) -> &'static str {
-        self.code
     }
 }

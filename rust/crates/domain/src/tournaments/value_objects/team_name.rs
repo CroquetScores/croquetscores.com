@@ -75,7 +75,7 @@ impl TeamName {
     /// # Errors
     ///
     /// The first rule it breaks, `TeamName.Missing` or `TeamName.TooLong`.
-    pub fn from(given: &str) -> Result<Self, ValidationError<TeamNameCode>> {
+    pub fn new(given: &str) -> Result<Self, ValidationError<TeamNameCode>> {
         let given = trim(given).to_owned();
         NAMES.ensure_valid(&given)?;
         Ok(Self { given })

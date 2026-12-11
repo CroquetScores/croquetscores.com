@@ -1,5 +1,7 @@
 //! What a player in a competition is known by.
 
+use std::str::FromStr;
+
 use crate::id::{Id, IdKind};
 use crate::tournaments::team_player::TeamPlayerId;
 
@@ -26,9 +28,13 @@ impl From<&TeamPlayerId> for CompetitionPlayerId {
 
 impl CompetitionPlayerId {
     /// The id every bye has: a bye is nobody, so it is the same id in every knockout.
+    ///
+    /// # Panics
+    ///
+    /// Where the bye's id, written here once, is not written as an id.
     #[must_use]
     pub fn bye() -> Self {
-        CompetitionPlayerId::read("competition-player/00000000-0000-0000-0000-000000000000")
+        CompetitionPlayerId::from_str("competition-player/00000000-0000-0000-0000-000000000000")
             .expect("the bye's id is an id")
     }
 }

@@ -25,12 +25,12 @@ impl TeamNames {
 
 #[when(expr = "the team name {string} is made")]
 fn the_team_name_is_made(world: &mut TeamNames, written: String) {
-    world.made = Some(TeamName::from(&unescape(&written)));
+    world.made = Some(TeamName::new(&unescape(&written)));
 }
 
 #[when(expr = "a team name of {int} characters is made")]
 fn a_team_name_of_characters_is_made(world: &mut TeamNames, length: usize) {
-    world.made = Some(TeamName::from(&"a".repeat(length)));
+    world.made = Some(TeamName::new(&"a".repeat(length)));
 }
 
 // Each accented letter written as the letter and then its accent, which is how
@@ -39,12 +39,12 @@ fn a_team_name_of_characters_is_made(world: &mut TeamNames, length: usize) {
     expr = "a team name of {int} accented letters is made with each accent typed after its letter"
 )]
 fn a_team_name_of_accented_letters_is_made(world: &mut TeamNames, length: usize) {
-    world.made = Some(TeamName::from(&"e\u{301}".repeat(length)));
+    world.made = Some(TeamName::new(&"e\u{301}".repeat(length)));
 }
 
 #[when(expr = "a team name of {int} characters with spaces around it is made")]
 fn a_team_name_with_spaces_around_it_is_made(world: &mut TeamNames, length: usize) {
-    world.made = Some(TeamName::from(&format!("  {}  ", "a".repeat(length))));
+    world.made = Some(TeamName::new(&format!("  {}  ", "a".repeat(length))));
 }
 
 #[then(expr = "the team name is written {string}")]

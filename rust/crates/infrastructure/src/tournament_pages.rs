@@ -43,7 +43,7 @@ impl TournamentPages {
 // page, and says none.
 fn group_of(name: Option<String>) -> Option<GroupOfTest> {
     let name = name?;
-    let slug = TestGroup::from(&name).ok()??.slug()?.to_string();
+    let slug = TestGroup::new(&name).ok()??.slug()?.to_string();
     Some(GroupOfTest { name, slug })
 }
 

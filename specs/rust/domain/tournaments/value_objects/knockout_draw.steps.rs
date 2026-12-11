@@ -66,7 +66,7 @@ fn the_knockout_draw_is_made(world: &mut Worlds) {
         .enumerate()
         .map(|(round, games)| games.unwrap_or_else(|| panic!("round {round} was not given")))
         .collect();
-    world.made = Some(KnockoutDraw::from(places, &rounds));
+    world.made = Some(KnockoutDraw::new(places, &rounds));
 }
 
 #[then(expr = "the draw has {int} places")]

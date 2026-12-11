@@ -1,6 +1,7 @@
 //! Adding a doubles pair to a tournament, made from two of its players. It is answered with the
 //! pair's id, which is a player's id, and the name it was given.
 
+use std::str::FromStr;
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -127,7 +128,7 @@ fn player_to_pair<'a>(
     tournament: &'a Tournament,
     written: &str,
 ) -> Result<&'a TournamentPlayer, Failure> {
-    let player = TournamentPlayerId::read(written)
+    let player = TournamentPlayerId::from_str(written)
         .ok()
         .and_then(|id| {
             tournament

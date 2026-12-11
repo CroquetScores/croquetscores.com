@@ -133,7 +133,7 @@ impl TournamentName {
     /// # Errors
     ///
     /// The first rule it breaks, in the order of `TournamentNameCode`.
-    pub fn from(given: &str) -> Result<Self, ValidationError<TournamentNameCode>> {
+    pub fn new(given: &str) -> Result<Self, ValidationError<TournamentNameCode>> {
         let given = trim(given).to_owned();
         NAMES.ensure_valid(&given)?;
         Ok(Self { given })

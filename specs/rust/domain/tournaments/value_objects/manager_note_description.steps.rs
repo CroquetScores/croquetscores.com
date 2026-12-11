@@ -29,12 +29,12 @@ impl Descriptions {
 
 #[when(expr = "the manager note description {string} is made")]
 fn the_manager_note_description_is_made(world: &mut Descriptions, written: String) {
-    world.made = Some(ManagerNoteDescription::from(&unescape(&written)));
+    world.made = Some(ManagerNoteDescription::new(&unescape(&written)));
 }
 
 #[when(expr = "a manager note description of {int} characters is made")]
 fn a_manager_note_description_of_characters_is_made(world: &mut Descriptions, length: usize) {
-    world.made = Some(ManagerNoteDescription::from(&"a".repeat(length)));
+    world.made = Some(ManagerNoteDescription::new(&"a".repeat(length)));
 }
 
 // Each accented letter written as the letter and then its accent, which is how
@@ -43,7 +43,7 @@ fn a_manager_note_description_of_characters_is_made(world: &mut Descriptions, le
     expr = "a manager note description of {int} accented letters is made with each accent typed after its letter"
 )]
 fn a_manager_note_description_of_accented_letters_is_made(world: &mut Descriptions, length: usize) {
-    world.made = Some(ManagerNoteDescription::from(&"e\u{301}".repeat(length)));
+    world.made = Some(ManagerNoteDescription::new(&"e\u{301}".repeat(length)));
 }
 
 #[then(expr = "the manager note description is written {string}")]

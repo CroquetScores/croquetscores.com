@@ -2,6 +2,7 @@
 //! Called so, rather than moving a player, so that it is not taken for moving a tournament's
 //! player, which puts the player in the tournament's order and not in a competition's.
 
+use std::str::FromStr;
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -141,7 +142,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for MoveCompetitionPlayerHandl
             "MoveCompetitionPlayer.NoSuchTournament",
         )
         .await?;
-        let id = CompetitionPlayerId::read(&command.player).map_err(|failure| {
+        let id = CompetitionPlayerId::from_str(&command.player).map_err(|failure| {
             Refused::new(
                 failure.code(),
                 "The player asked about is not a competition player's id.",

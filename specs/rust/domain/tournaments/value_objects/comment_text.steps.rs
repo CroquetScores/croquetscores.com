@@ -27,12 +27,12 @@ impl Texts {
 
 #[when(expr = "the comment {string} is made")]
 fn the_comment_text_is_made(world: &mut Texts, written: String) {
-    world.made = Some(CommentText::from(&unescape(&written)));
+    world.made = Some(CommentText::new(&unescape(&written)));
 }
 
 #[when(expr = "a comment of {int} characters is made")]
 fn a_comment_text_of_characters_is_made(world: &mut Texts, length: usize) {
-    world.made = Some(CommentText::from(&"a".repeat(length)));
+    world.made = Some(CommentText::new(&"a".repeat(length)));
 }
 
 // Each accented letter written as the letter and then its accent, which is how
@@ -41,7 +41,7 @@ fn a_comment_text_of_characters_is_made(world: &mut Texts, length: usize) {
     expr = "a comment of {int} accented letters is made with each accent typed after its letter"
 )]
 fn a_comment_text_of_accented_letters_is_made(world: &mut Texts, length: usize) {
-    world.made = Some(CommentText::from(&"e\u{301}".repeat(length)));
+    world.made = Some(CommentText::new(&"e\u{301}".repeat(length)));
 }
 
 #[then(expr = "the comment is written {string}")]

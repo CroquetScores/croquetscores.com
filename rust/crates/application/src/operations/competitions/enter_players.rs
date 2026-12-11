@@ -3,6 +3,7 @@
 //! who were not entered, each with why.
 
 use std::borrow::Cow;
+use std::str::FromStr;
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -185,7 +186,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for EnterPlayersHandler<E> {
         let mut entered = Vec::new();
         let mut refused = Vec::new();
         for (place, written) in command.players.iter().enumerate() {
-            let outcome = TournamentPlayerId::read(written)
+            let outcome = TournamentPlayerId::from_str(written)
                 .map_err(as_refusal)
                 .and_then(|player| {
                     let id = CompetitionPlayerId::mint();

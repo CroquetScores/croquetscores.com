@@ -2,6 +2,7 @@
 //! app, a page at a time (`tournaments_changed_year.feature`). Answered in the terms of a year's
 //! tournaments (`tournaments_for_apps`), so that an app reads both the same way.
 
+use std::str::FromStr;
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -126,7 +127,7 @@ impl QueryHandler for TournamentsChangedYearHandler {
         query: &TournamentsChangedYear,
     ) -> Result<TournamentsForAppsPage<TournamentYearChanged>, Failure> {
         checked(query)?;
-        let website = Website::from(&query.website).map_err(as_refusal)?;
+        let website = Website::from_str(&query.website).map_err(as_refusal)?;
         let all = self
             .years
             .changed_year(website, query.changed_since)

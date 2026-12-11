@@ -1,6 +1,8 @@
 // The steps of tournament_player.feature, carried out against
 // rust/crates/domain/src/tournaments/tournament_player.rs. Not a harness of cargo's: cucumber
 // reads the feature and calls these, and there are no tests besides (AI.md section 1).
+use std::str::FromStr;
+
 use croquetscores_domain::text::Slug;
 use croquetscores_domain::tournaments::tournament_player::{
     TournamentPlayer, TournamentPlayerDetails, TournamentPlayerError, TournamentPlayerId,
@@ -55,10 +57,10 @@ fn make(
     said: &Said,
     order: f64,
 ) -> Result<TournamentPlayer, TournamentPlayerError> {
-    TournamentPlayer::from(
+    TournamentPlayer::new(
         id,
         &said.details(),
-        Slug::read("a-player").expect("a slug"),
+        Slug::from_str("a-player").expect("a slug"),
         order,
     )
 }

@@ -1,5 +1,6 @@
 //! The tournaments about to start (`upcoming_tournaments.feature`).
 
+use std::str::FromStr;
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -70,7 +71,7 @@ impl QueryHandler for UpcomingTournamentsHandler {
         &self,
         query: &UpcomingTournaments,
     ) -> Result<Vec<TournamentOfWebsite>, Failure> {
-        let website = Website::from(&query.website).map_err(as_refusal)?;
+        let website = Website::from_str(&query.website).map_err(as_refusal)?;
         let filter = filter_for(website, &query.chose, "UpcomingTournaments.NoSuchCountry")?;
         // Today is the day of the moment in UTC, as a tournament's days are.
         let today = query.at;

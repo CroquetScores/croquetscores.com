@@ -96,7 +96,7 @@ impl ApiKeyLimits {
     /// # Errors
     ///
     /// The first rule broken, `ApiKeyLimits.NoneAMinute` or `ApiKeyLimits.NoneADay`.
-    pub fn from(per_minute: f64, per_day: f64) -> Result<Self, ValidationError<ApiKeyLimitsCode>> {
+    pub fn new(per_minute: f64, per_day: f64) -> Result<Self, ValidationError<ApiKeyLimitsCode>> {
         LIMITS.ensure_valid(&Given {
             per_minute,
             per_day,

@@ -114,7 +114,7 @@ impl Tournament {
     ) -> Result<Self, TournamentError> {
         #[allow(clippy::cast_precision_loss)]
         let settled = settle(website, details, at, true, |year, sport| {
-            TournamentAddress::from(year as f64, sport, slug.clone())
+            TournamentAddress::new(year as f64, sport, slug.clone())
                 .map_err(TournamentError::Address)
         })?;
         let mut tournament = Self::new(id, TournamentState::default());

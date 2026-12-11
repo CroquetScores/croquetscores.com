@@ -50,7 +50,7 @@ fn the_limit_of_requests_a_day(world: &mut Limits, written: String) {
 fn the_limits_are_made(world: &mut Limits) {
     let per_minute = world.per_minute.expect("no limit a minute was given");
     let per_day = world.per_day.expect("no limit a day was given");
-    world.made = Some(ApiKeyLimits::from(per_minute, per_day));
+    world.made = Some(ApiKeyLimits::new(per_minute, per_day));
 }
 
 #[when("the usual limits are asked for")]

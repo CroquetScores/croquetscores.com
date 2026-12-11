@@ -79,11 +79,11 @@ pub fn broken_by_swiss(swiss: &SwissRequest) -> Vec<BrokenRule> {
     [
         broken_as(
             "name",
-            CompetitionName::from(&swiss.name).map_err(|broken| broken.code().as_str()),
+            CompetitionName::new(&swiss.name).map_err(|broken| broken.code().as_str()),
         ),
         broken_as(
             "bestOf",
-            BestOf::from(swiss.best_of).map_err(|broken| broken.code().as_str()),
+            BestOf::new(swiss.best_of).map_err(|broken| broken.code().as_str()),
         ),
     ]
     .concat()
@@ -97,8 +97,8 @@ pub fn broken_by_swiss(swiss: &SwissRequest) -> Vec<BrokenRule> {
 /// in practice.
 pub fn swiss_values(swiss: &SwissRequest) -> Result<(CompetitionName, BestOf), &'static str> {
     Ok((
-        CompetitionName::from(&swiss.name).map_err(|broken| broken.code().as_str())?,
-        BestOf::from(swiss.best_of).map_err(|broken| broken.code().as_str())?,
+        CompetitionName::new(&swiss.name).map_err(|broken| broken.code().as_str())?,
+        BestOf::new(swiss.best_of).map_err(|broken| broken.code().as_str())?,
     ))
 }
 

@@ -89,7 +89,7 @@ impl CommentText {
     /// # Errors
     ///
     /// The first rule it breaks, `CommentText.Missing` or `CommentText.TooLong`.
-    pub fn from(typed: &str) -> Result<Self, ValidationError<CommentTextCode>> {
+    pub fn new(typed: &str) -> Result<Self, ValidationError<CommentTextCode>> {
         let given = trim(typed).to_owned();
         TEXTS.ensure_valid(&given)?;
         Ok(Self { given })

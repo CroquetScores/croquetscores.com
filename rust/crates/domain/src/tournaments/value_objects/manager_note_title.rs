@@ -98,7 +98,7 @@ impl ManagerNoteTitle {
     ///
     /// The first rule it breaks, `ManagerNoteTitle.Missing`, `.TooLong` or
     /// `.NoLetterOrDigit`.
-    pub fn from(typed: &str) -> Result<Self, ValidationError<ManagerNoteTitleCode>> {
+    pub fn new(typed: &str) -> Result<Self, ValidationError<ManagerNoteTitleCode>> {
         let given = trim(typed).to_owned();
         TITLES.ensure_valid(&given)?;
         Ok(Self { given })

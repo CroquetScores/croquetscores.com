@@ -1,6 +1,6 @@
 # The features of specs/web the Rust site passes, for whoever changes the port to run against it
-# (AI.md §6), so that a feature the Rust site has been brought to pass stays passing. No workflow
-# runs them while the port is under way: rust.yml only builds the Rust site.
+# (AI.md §6), so that a feature the Rust site has been brought to pass stays passing. rust.yml runs
+# every one of them on a pull request, @browser scenarios included.
 #
 # Kept here, beside .github/ci-target, since it says what a pull request is to be checked against,
 # as that does. Not in specs/web, which says what the website does whichever site is behind it,

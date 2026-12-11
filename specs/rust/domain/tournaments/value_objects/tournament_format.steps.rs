@@ -1,6 +1,8 @@
 // The steps of tournament_format.feature, carried out against
 // rust/crates/domain/src/tournaments/value_objects/tournament_format.rs. Not a harness of cargo's: cucumber reads the feature
 // and calls these, and there are no tests besides (AI.md section 1).
+use std::str::FromStr;
+
 use croquetscores_domain::tournaments::value_objects::tournament_format::{
     TournamentFormat, TournamentFormatCode,
 };
@@ -34,12 +36,12 @@ impl Worlds {
 #[given(expr = "the format {string}")]
 #[when(expr = "the format {string} is made")]
 fn the_format_is_made(world: &mut Worlds, name: String) {
-    world.made = Some(TournamentFormat::from(&name));
+    world.made = Some(TournamentFormat::from_str(&name));
 }
 
 #[when(expr = "it is compared with the format {string}")]
 fn it_is_compared_with(world: &mut Worlds, name: String) {
-    world.other = Some(TournamentFormat::from(&name));
+    world.other = Some(TournamentFormat::from_str(&name));
 }
 
 #[then(expr = "the format's name is {string}")]

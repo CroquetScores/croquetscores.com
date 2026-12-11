@@ -84,7 +84,7 @@ async fn the_password_is(world: &mut Accounts, address: String, password: String
 #[given(expr = "{string} has an account, confirmed with Google")]
 async fn confirmed_with_google(world: &mut Accounts, address: String) {
     world.register(&address, AccountId::mint()).await;
-    let name = PersonName::from("Sam Someone").expect("a name");
+    let name = PersonName::new("Sam Someone").expect("a name");
     world
         .change(|account, at| account.confirm(&name, None, at).expect("confirmed"))
         .await;
@@ -108,8 +108,8 @@ async fn brought_over_from_the_old_site(world: &mut Accounts, address: String) {
     let imported = world.keeping().brought_over_with(&password).await;
     let account = Account::bring_over(
         AccountId::mint(),
-        &PersonName::from("Sam Someone").expect("a name"),
-        &EmailAddress::from(&address).expect("an email address"),
+        &PersonName::new("Sam Someone").expect("a name"),
+        &EmailAddress::new(&address).expect("an email address"),
         &world.hash(&address),
         &imported,
         world.moment(),
@@ -120,7 +120,7 @@ async fn brought_over_from_the_old_site(world: &mut Accounts, address: String) {
 #[given(expr = "the account for {string} is moved to {string} while a password is checked")]
 async fn moved_while_checking(world: &mut Accounts, address: String, to: String) {
     let hash = world.hash(&to);
-    let moved_to = EmailAddress::from(&to).expect("an email address");
+    let moved_to = EmailAddress::new(&to).expect("an email address");
     world
         .changed_while_checking(&address, |account, at| {
             account

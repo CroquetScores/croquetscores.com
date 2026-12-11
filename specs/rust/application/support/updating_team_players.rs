@@ -4,6 +4,8 @@
 // the player again as they are but for what the scenario says the update changes, and the player
 // updated, read back from where the tournament is kept. Included by the steps of correcting a
 // team's player, and of each feature that needs one corrected.
+use std::str::FromStr;
+
 use croquetscores_application::operations::tournaments::add_team_player::TeamPlayerRequest;
 use croquetscores_application::operations::tournaments::update_team_player::UpdateTeamPlayer;
 use croquetscores_domain::tournaments::team_player::{TeamPlayer, TeamPlayerId};
@@ -47,7 +49,7 @@ impl Accounts {
         // Only an update that was not refused has a player updated to read back.
         self.tournaments.team_player_updated = self
             .answered_or_refused(outcome)
-            .and_then(|()| TeamPlayerId::read(&player).ok());
+            .and_then(|()| TeamPlayerId::from_str(&player).ok());
     }
 
     async fn the_team_player_updated(&self) -> TeamPlayer {

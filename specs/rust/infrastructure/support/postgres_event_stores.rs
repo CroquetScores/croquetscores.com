@@ -4,6 +4,7 @@
 // are the application's (specs/rust/application/support/event_stores.rs). Included by the steps of
 // both features.
 use std::fmt;
+use std::str::FromStr;
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -72,7 +73,7 @@ impl EventRegistry for Examples {
                 .ok_or_else(|| unreadable(key))
         };
         let called = text("called")?.to_owned();
-        let by = AccountId::read(text("createdBy")?).map_err(|_| unreadable("createdBy"))?;
+        let by = AccountId::from_str(text("createdBy")?).map_err(|_| unreadable("createdBy"))?;
         let at = ReadOnlyDate::from_iso_string(text("occurredAt")?)
             .map_err(|_| unreadable("occurredAt"))?;
         match kept.name.as_str() {

@@ -4,6 +4,7 @@
 //! key may do, the tournament it is limited to, and its limits.
 //!
 //! It holds the hash of each key, which the event holds too, and never a key.
+use std::str::FromStr;
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -97,7 +98,7 @@ impl AccountsByApiKey {
                 // A scope the code does not know is refused here as the account refuses it, rather
                 // than kept as something the key may do: a key let in on a guess at its scope is
                 // worse than an append that fails.
-                let scope = ApiKeyScope::from(&made.scope).map_err(as_refusal)?;
+                let scope = ApiKeyScope::from_str(&made.scope).map_err(as_refusal)?;
                 sqlx::query(
                     "insert into accounts_by_api_key
                        (key_hash, key_id, account_id, may_write, tournament,
@@ -178,7 +179,7 @@ impl FindsApiKeys for AccountsByApiKey {
         row.map(|row| {
             let account: String = row.get("account_id");
             Ok(ApiKeyFound {
-                account: AccountId::read(&account).map_err(as_refusal)?,
+                account: AccountId::from_str(&account).map_err(as_refusal)?,
                 key_id: row.get("key_id"),
                 may_write: row.get("may_write"),
                 tournament: row.get("tournament"),
@@ -196,7 +197,9 @@ impl FindsApiKeys for AccountsByApiKey {
                 .fetch_optional(self.unit_of_work.connection()?.get())
                 .await?;
         account
-            .map(|account| AccountId::read(&account).map_err(|failure| as_refusal(failure).into()))
+            .map(|account| {
+                AccountId::from_str(&account).map_err(|failure| as_refusal(failure).into())
+            })
             .transpose()
     }
 
@@ -206,7 +209,9 @@ impl FindsApiKeys for AccountsByApiKey {
                 .fetch_all(self.unit_of_work.connection()?.get())
                 .await?;
         rows.into_iter()
-            .map(|(account, key_id)| Ok((AccountId::read(&account).map_err(as_refusal)?, key_id)))
+            .map(|(account, key_id)| {
+                Ok((AccountId::from_str(&account).map_err(as_refusal)?, key_id))
+            })
             .collect()
     }
 }

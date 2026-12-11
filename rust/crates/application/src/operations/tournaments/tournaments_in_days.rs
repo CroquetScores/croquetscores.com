@@ -2,6 +2,7 @@
 //! (`tournaments_in_days.feature`).
 
 use std::cmp::Ordering;
+use std::str::FromStr;
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -158,7 +159,7 @@ impl QueryHandler for TournamentsInDaysHandler {
                 "There is no such page.",
             ));
         }
-        let website = Website::from(&query.website).map_err(as_refusal)?;
+        let website = Website::from_str(&query.website).map_err(as_refusal)?;
         let filter = filter_for(website, &query.chose, "TournamentsInDays.NoSuchCountry")?;
         let mut every = self
             .by_website

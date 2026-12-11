@@ -122,7 +122,7 @@ impl Flag {
     /// # Errors
     ///
     /// The first rule it breaks.
-    pub fn from(name: &str, relative_path: &str) -> Result<Self, ValidationError<FlagCode>> {
+    pub fn new(name: &str, relative_path: &str) -> Result<Self, ValidationError<FlagCode>> {
         let candidate = Candidate {
             name: lowercase(trim(name)),
             relative_path: relative_path.to_owned(),

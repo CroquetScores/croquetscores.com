@@ -1,5 +1,6 @@
 //! A player of the website, with the tournaments they are in (`player_of_website.feature`).
 
+use std::str::FromStr;
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -41,7 +42,7 @@ impl QueryHandler for PlayerOfWebsiteHandler {
     type Query = PlayerOfWebsite;
 
     async fn handle(&self, query: &PlayerOfWebsite) -> Result<PlayerOfWebsiteFound, Failure> {
-        let website = Website::from(&query.website).map_err(as_refusal)?;
+        let website = Website::from_str(&query.website).map_err(as_refusal)?;
         // A person with no tournament that has them in use is no player of the website, so one
         // whose every place is archived is refused as one nobody ever added is.
         self.searched

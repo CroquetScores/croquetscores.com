@@ -122,13 +122,13 @@ impl CommandValidator for ConfirmEmailAddressValidator {
 
     fn validate(&self, command: &ConfirmEmailAddress) -> Vec<BrokenRule> {
         let mut broken = Vec::new();
-        if let Err(failure) = PersonName::from(&command.name) {
+        if let Err(failure) = PersonName::new(&command.name) {
             broken.push(BrokenRule {
                 code: failure.code().as_str(),
                 fields: vec!["name".into()],
             });
         }
-        match Password::from(&command.password) {
+        match Password::new(&command.password) {
             Err(failure) => broken.push(BrokenRule {
                 code: failure.code().as_str(),
                 fields: vec!["password".into()],
@@ -344,8 +344,8 @@ impl<E: EventStore<Event = Event>> CommandHandler for ConfirmEmailAddressHandler
         // a hash takes as long as it is made to, and a transaction open across it holds a
         // connection doing nothing. Made from what the validator has already found sound, so
         // neither refuses here.
-        let name = PersonName::from(&command.name).map_err(as_refusal)?;
-        let password = Password::from(&command.password).map_err(as_refusal)?;
+        let name = PersonName::new(&command.name).map_err(as_refusal)?;
+        let password = Password::new(&command.password).map_err(as_refusal)?;
         let hash = self.passwords.hash(password.reveal()).await?;
 
         self.transactions

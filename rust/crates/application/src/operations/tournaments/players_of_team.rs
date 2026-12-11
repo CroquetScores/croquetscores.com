@@ -1,6 +1,7 @@
 //! The players of one of a tournament's teams, as a manager lists them: to find one, correct them,
 //! put them in order, archive them and restore them.
 
+use std::str::FromStr;
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -92,7 +93,7 @@ impl<E: EventStore<Event = Event>> QueryHandler for PlayersOfTeamHandler<E> {
             "PlayersOfTeam.NoSuchTournament",
         )
         .await?;
-        let id = TeamId::read(&query.team).map_err(|failure| {
+        let id = TeamId::from_str(&query.team).map_err(|failure| {
             Refused::new(failure.code(), "The team asked about is not a team's id.")
         })?;
         let team = tournament

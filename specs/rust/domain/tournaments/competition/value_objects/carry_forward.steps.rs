@@ -78,7 +78,7 @@ fn the_carry_forward_is_to_have_no_counts(world: &mut Worlds) {
 )]
 fn a_carry_forward_made_with(world: &mut Worlds, count: String, value: String) {
     let counts = counts_of(count_called(&count), value.parse().expect("a number"));
-    world.one = Some(CarryForward::from(counts).expect("a carry forward"));
+    world.one = Some(CarryForward::new(counts).expect("a carry forward"));
 }
 
 #[given(
@@ -86,7 +86,7 @@ fn a_carry_forward_made_with(world: &mut Worlds, count: String, value: String) {
 )]
 fn another_carry_forward_made_with(world: &mut Worlds, count: String, value: String) {
     let counts = counts_of(count_called(&count), value.parse().expect("a number"));
-    world.other = Some(CarryForward::from(counts).expect("a carry forward"));
+    world.other = Some(CarryForward::new(counts).expect("a carry forward"));
 }
 
 #[given("another carry forward made with no counts")]
@@ -96,13 +96,13 @@ fn another_carry_forward_made_with_no_counts(world: &mut Worlds) {
 
 #[when("the carry forward is made")]
 fn the_carry_forward_is_made(world: &mut Worlds) {
-    world.made = Some(CarryForward::from(world.counts));
+    world.made = Some(CarryForward::new(world.counts));
 }
 
 #[when("a carry forward of no counts is made")]
 fn a_carry_forward_of_no_counts_is_made(world: &mut Worlds) {
     world.counts = CarryForwardCounts::default();
-    world.made = Some(CarryForward::from(world.counts));
+    world.made = Some(CarryForward::new(world.counts));
 }
 
 #[when("the carry forwards are compared")]

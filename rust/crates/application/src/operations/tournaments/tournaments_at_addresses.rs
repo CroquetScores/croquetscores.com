@@ -1,6 +1,7 @@
 //! The tournaments at some addresses (`tournaments_at_addresses.feature`).
 
 use std::collections::HashSet;
+use std::str::FromStr;
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -50,7 +51,7 @@ impl QueryHandler for TournamentsAtAddressesHandler {
         &self,
         query: &TournamentsAtAddresses,
     ) -> Result<Vec<TournamentOfWebsite>, Failure> {
-        let website = Website::from(&query.website).map_err(as_refusal)?;
+        let website = Website::from_str(&query.website).map_err(as_refusal)?;
         // Each once, in the order first given, so that an address asked about twice does not put
         // its tournament in the list twice.
         let mut seen = HashSet::new();

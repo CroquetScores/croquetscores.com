@@ -4,6 +4,7 @@
 // it is asked with; the lists of an account's tournaments and their years, and the part an
 // account has in one tournament, as the read model answers them; and the rows it keeps read back.
 // Included by the steps of tournaments_by_account.feature.
+use std::str::FromStr;
 use std::sync::Arc;
 
 use croquetscores_application::operations::tournaments::tournaments_of_account::{
@@ -117,7 +118,7 @@ impl HeldTournaments {
 }
 
 fn website(host: &str) -> Website {
-    Website::from(host).expect("a website")
+    Website::from_str(host).expect("a website")
 }
 
 fn ranked() -> Vec<String> {

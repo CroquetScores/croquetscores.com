@@ -90,7 +90,7 @@ impl CompetitionName {
     /// # Errors
     ///
     /// The first rule it breaks, `CompetitionName.Missing`, `.TooLong` or `.NoLetterOrDigit`.
-    pub fn from(given: &str) -> Result<Self, ValidationError<CompetitionNameCode>> {
+    pub fn new(given: &str) -> Result<Self, ValidationError<CompetitionNameCode>> {
         let given = trim(given).to_owned();
         NAMES.ensure_valid(&given)?;
         Ok(Self { given })
@@ -125,7 +125,7 @@ impl CompetitionName {
         let kept: String = self.given.graphemes(true).take(room).collect();
         // Cutting can leave a space before the number that would be doubled.
         // As the old site's trimEnd, which is not the standard library's (trim.rs).
-        Self::from(&format!("{}{suffix}", kept.trim_end_matches(is_whitespace)))
+        Self::new(&format!("{}{suffix}", kept.trim_end_matches(is_whitespace)))
     }
 }
 

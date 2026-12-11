@@ -85,7 +85,7 @@ fn the_countries_are_made(world: &mut Worlds) {
         .zip(&lists)
         .map(|((country, _), list)| (country.as_str(), list.as_slice()))
         .collect();
-    world.countries = Some(Countries::from(Flags::there_are(), &names, &regions));
+    world.countries = Some(Countries::new(Flags::there_are(), &names, &regions));
 }
 
 #[when(expr = "the country {string} is found")]

@@ -7,6 +7,7 @@
 //! forgotten account is called, encrypted as before. The key is kept, so the account reads back as
 //! the forgotten account its events now say it is.
 
+use std::str::FromStr;
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -59,7 +60,7 @@ fn forgotten(field: &str, account: &AccountId) -> String {
 }
 
 fn account_of(stream: &str) -> Result<AccountId, Failure> {
-    AccountId::read(stream).map_err(|failure| {
+    AccountId::from_str(stream).map_err(|failure| {
         Box::new(Refused::new(
             failure.code(),
             format!("{stream} is not an account's stream."),

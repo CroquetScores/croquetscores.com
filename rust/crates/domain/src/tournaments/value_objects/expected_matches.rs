@@ -67,7 +67,7 @@ impl ExpectedMatches {
     /// # Errors
     ///
     /// `ExpectedMatches.NotWhole` or `ExpectedMatches.TooSmall`, the first it breaks.
-    pub fn from(given: f64) -> Result<Self, ValidationError<ExpectedMatchesCode>> {
+    pub fn new(given: f64) -> Result<Self, ValidationError<ExpectedMatchesCode>> {
         NUMBERS.ensure_valid(&given)?;
         // A whole number from 1 up that is exactly held, so it is a count.
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]

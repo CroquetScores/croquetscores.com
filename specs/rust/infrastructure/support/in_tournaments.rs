@@ -30,11 +30,11 @@ use crate::held_tournaments::{HeldTournaments, TeamMade, TeamPlayerMade, quoted}
 const ITS_WEBSITE: &str = "croquetscores.com";
 
 fn one() -> BestOf {
-    BestOf::from(1.0).expect("a best of")
+    BestOf::new(1.0).expect("a best of")
 }
 
 fn named(name: &str) -> CompetitionName {
-    CompetitionName::from(name).expect("a name")
+    CompetitionName::new(name).expect("a name")
 }
 
 impl HeldTournaments {
@@ -363,7 +363,7 @@ async fn competition_added(
                     &id,
                     &called,
                     one(),
-                    Rounds::from(1.0).expect("rounds"),
+                    Rounds::new(1.0).expect("rounds"),
                     None,
                     None,
                     by,
@@ -371,7 +371,7 @@ async fn competition_added(
                 ),
                 "Swiss" => each.add_swiss(&id, &called, one(), None, by, at),
                 _ => {
-                    let draw = KnockoutDraw::from(2.0, &[1.0]).expect("a draw");
+                    let draw = KnockoutDraw::new(2.0, &[1.0]).expect("a draw");
                     each.add_knockout(&id, &called, &draw, None, by, at)
                 }
             }
@@ -399,7 +399,7 @@ async fn test_added(
                 second_team: &second.id,
                 starts: each.starts(),
                 finishes: each.finishes(),
-                expected_matches: ExpectedMatches::from(10.0).expect("matches"),
+                expected_matches: ExpectedMatches::new(10.0).expect("matches"),
                 best_of: one(),
                 group: None,
                 rules: None,
@@ -423,7 +423,7 @@ async fn block_renamed(
                 &id,
                 &named(&renamed),
                 one(),
-                Rounds::from(1.0).expect("rounds"),
+                Rounds::new(1.0).expect("rounds"),
                 false,
                 None,
                 None,

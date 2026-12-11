@@ -32,6 +32,7 @@ mod scenario_database;
 
 use std::collections::HashMap;
 use std::num::NonZeroU32;
+use std::str::FromStr;
 use std::sync::{Arc, LazyLock, Mutex, PoisonError};
 
 use application::Built;
@@ -196,7 +197,7 @@ impl Reader for ProfileOfTheAccount {
             })
             .await?;
         Ok(profile.map(|profile| SignedInReader {
-            account: AccountId::read(account).expect("an account's id"),
+            account: AccountId::from_str(account).expect("an account's id"),
             has_password: profile.has_password,
             is_administrator: profile.is_administrator,
         }))
@@ -535,13 +536,13 @@ async fn has_an_account_confirmed(world: &mut Maintained, address: String) {
     let id = AccountId::mint();
     let mut account = Account::register(
         id.clone(),
-        &EmailAddress::from(&address).expect("an email address"),
+        &EmailAddress::new(&address).expect("an email address"),
         &format!("a hash of {address}"),
         at,
     );
     account
         .confirm(
-            &PersonName::from("Sam Someone").expect("a name"),
+            &PersonName::new("Sam Someone").expect("a name"),
             Some("a password hash"),
             at,
         )

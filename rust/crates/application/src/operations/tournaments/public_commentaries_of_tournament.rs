@@ -1,5 +1,6 @@
 //! The commentaries on a tournament, as its commentaries page shows them to anybody.
 
+use std::str::FromStr;
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -112,7 +113,7 @@ impl QueryHandler for PublicCommentariesOfTournamentHandler {
             "PublicCommentariesOfTournament.NoSuchTournament",
         )
         .await?;
-        let id = TournamentId::read(&tournament.id).map_err(as_refusal)?;
+        let id = TournamentId::from_str(&tournament.id).map_err(as_refusal)?;
         // From the read model of its commentaries, which reads no comment.
         let listed = self.commentaries.listed(&id).await?;
         // A forgotten writer has no name to be read, and the read model leaves them out, which is

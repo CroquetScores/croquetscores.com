@@ -39,7 +39,7 @@ struct Said {
 }
 
 fn make(id: CompetitionId, said: &Said) -> Result<CompetitionReference, CompetitionReferenceError> {
-    CompetitionReference::from(
+    CompetitionReference::new(
         id,
         &CompetitionReferenceDetails {
             name: said.name.as_deref().unwrap_or(A_NAME),

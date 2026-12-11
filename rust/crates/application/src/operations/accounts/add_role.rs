@@ -69,7 +69,7 @@ impl CommandValidator for AddRoleValidator {
     type Command = AddRole;
 
     fn validate(&self, command: &AddRole) -> Vec<BrokenRule> {
-        match EmailAddress::from(&command.email_address) {
+        match EmailAddress::new(&command.email_address) {
             Ok(_) => Vec::new(),
             Err(broken) => vec![BrokenRule {
                 code: broken.code().as_str(),
@@ -120,7 +120,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for AddRoleHandler<E> {
         let by = administrator_asking(&self.accounts, &command.account).await?;
         let role = role_named(&command.role, "AddRole.NoSuchRole")?;
         // Valid by now: the validation behaviour refused anything else before it got here.
-        let address = EmailAddress::from(&command.email_address).map_err(as_refusal)?;
+        let address = EmailAddress::new(&command.email_address).map_err(as_refusal)?;
         let Some(found) = self.by_address.find_confirmed(&address).await? else {
             return Err(no_such_account());
         };

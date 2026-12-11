@@ -34,20 +34,20 @@ const SOME_IMAGE: &str = "famfamfam/flags/au.png";
 #[when(expr = "the flag {string} is made")]
 fn the_flag_is_made(world: &mut Worlds, name: String) {
     world.name = Some(name.clone());
-    world.made = Some(Flag::from(&name, SOME_IMAGE));
+    world.made = Some(Flag::new(&name, SOME_IMAGE));
 }
 
 #[when(expr = "a flag is made with the relative path {string}")]
 #[given(expr = "a flag with the relative path {string}")]
 fn a_flag_is_made_with_the_relative_path(world: &mut Worlds, path: String) {
-    world.made = Some(Flag::from("au", &path));
+    world.made = Some(Flag::new("au", &path));
 }
 
 #[given(expr = "its image is at {string}")]
 fn its_image_is_at(world: &mut Worlds, path: String) {
     world.path = Some(path);
     let name = world.name.clone().expect("no flag was named");
-    world.made = Some(Flag::from(
+    world.made = Some(Flag::new(
         &name,
         world.path.as_deref().unwrap_or(SOME_IMAGE),
     ));
@@ -62,7 +62,7 @@ fn another_flag(world: &mut Worlds, name: String) {
 fn the_other_flags_image_is_at(world: &mut Worlds, path: String) {
     world.other_path = Some(path);
     let name = world.other_name.clone().expect("no other flag was named");
-    world.other = Some(Flag::from(
+    world.other = Some(Flag::new(
         &name,
         world.other_path.as_deref().unwrap_or(SOME_IMAGE),
     ));
@@ -70,7 +70,7 @@ fn the_other_flags_image_is_at(world: &mut Worlds, path: String) {
 
 #[when(expr = "it is compared with the flag {string}")]
 fn it_is_compared_with_the_flag(world: &mut Worlds, name: String) {
-    world.other = Some(Flag::from(&name, SOME_IMAGE));
+    world.other = Some(Flag::new(&name, SOME_IMAGE));
     compare(world);
 }
 
