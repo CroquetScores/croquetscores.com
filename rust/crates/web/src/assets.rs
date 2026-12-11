@@ -35,9 +35,16 @@ const CODE_BYTES: usize = 4;
 /// What a file is, by the end of its name, as a browser is told it. Anything else is served as
 /// bytes of no kind in particular, which a browser told not to guess (`security_headers.rs`)
 /// will not run or show as a page.
-const CONTENT_TYPES: [(&str, &str); 13] = [
+const CONTENT_TYPES: [(&str, &str); 18] = [
     (".css", "text/css; charset=utf-8"),
     (".js", "text/javascript; charset=utf-8"),
+    // What Vite may build the admin's own files as besides its script and stylesheet
+    // (admin_page.rs), which a browser told not to guess would refuse as bytes of no kind.
+    (".mjs", "text/javascript; charset=utf-8"),
+    (".map", "application/json; charset=utf-8"),
+    (".wasm", "application/wasm"),
+    (".woff", "font/woff"),
+    (".ttf", "font/ttf"),
     (".json", "application/json; charset=utf-8"),
     (".svg", "image/svg+xml"),
     (".png", "image/png"),
@@ -125,10 +132,7 @@ pub fn read_assets(root: &Path) -> io::Result<Assets> {
     let mut by_name = HashMap::new();
     for (name, path) in files {
         let public_name = with_code(&name, &code_of(&path)?);
-        let content_type = CONTENT_TYPES
-            .iter()
-            .find(|(extension, _)| has_extension(&name, extension))
-            .map_or("application/octet-stream", |(_, content_type)| content_type);
+        let content_type = content_type_of(&name);
         by_name.insert(
             name,
             Asset {
@@ -139,6 +143,15 @@ pub fn read_assets(root: &Path) -> io::Result<Assets> {
         );
     }
     Ok(Assets { by_name })
+}
+
+/// What the file `name` is, by the end of its name, as a browser is told it. The admin's files are
+/// told it the same way (admin_page.rs).
+pub(crate) fn content_type_of(name: &str) -> &'static str {
+    CONTENT_TYPES
+        .iter()
+        .find(|(extension, _)| has_extension(name, extension))
+        .map_or("application/octet-stream", |(_, content_type)| content_type)
 }
 
 fn files_under(folder: &Path, prefix: &str, found: &mut Vec<(String, PathBuf)>) -> io::Result<()> {

@@ -25,13 +25,13 @@
 //! sitemap, which sitemap.feature asks for, the home page, with its recent results, its upcoming
 //! tournaments and the years there are tournaments in, which home.feature asks for, a year's page
 //! and the tournaments of each of its months, which year.feature and yearMonths.feature ask for, a
-//! sport's page in a year, which yearSport.feature asks for, and the test control, which the
-//! specs set the site up through before every scenario, with the accounts and the
+//! sport's page in a year, which yearSport.feature asks for, the admin built into
+//! `dist/admin`, served with what the site says into its page (App.feature), and the test
+//! control, which the specs set the site up through before every scenario, with the accounts and the
 //! tournaments it makes for them, their players, blocks and games among them, which the sitemap's
 //! and the home page's scenarios are set up with. The rest of what `server.ts` serves comes with
 //! the feature that asks it, as the issue that converts them in order says (#1178), and is not
-//! stood in for here: the other pages and their routes, the admin
-//! built into `dist/admin` (staticFiles.feature), the help's pictures, its search and the alerts
+//! stood in for here: the other pages and their routes, the help's pictures, its search and the alerts
 //! of what's new (the help's features), the switch for
 //! maintenance laid over the site (maintenance.feature), the limit on pages, the email queue and
 //! its sending, the copy of the log kept in the database, and an email sent by a mail server,
@@ -56,6 +56,7 @@ use croquetscores_infrastructure::build_version::read_built_version;
 use croquetscores_infrastructure::config::load_config;
 use croquetscores_infrastructure::file_email_sender::FileEmailSender;
 use croquetscores_infrastructure::log_lines::LogLines;
+use croquetscores_web::admin_page::{name_the_build, read_admin, register_admin};
 use croquetscores_web::api::moved_from_v0::register_moved_from_v0;
 use croquetscores_web::api::site::register_api_site;
 use croquetscores_web::api::v1::rate_limit::{Allowances, REQUESTS_A_DAY_WITH_NO_KEY_USUALLY};
@@ -82,7 +83,7 @@ use croquetscores_web::languages::welsh::WELSH;
 use croquetscores_web::maintenance::Maintenance;
 use croquetscores_web::public::{PublicPages, register_public_pages};
 use croquetscores_web::server::{
-    Serving, build_application, give_the_accounts_their_operations,
+    Serving, build_application, give_the_accounts_their_operations, give_the_admin_its_accounts,
     give_the_admin_its_administration, give_the_admin_its_competitions, give_the_admin_its_lists,
     give_the_admin_its_notes, give_the_admin_its_players, give_the_admin_its_teams,
     give_the_admin_its_tournaments, give_the_api_its_operations, give_the_api_its_world_rankings,
@@ -199,6 +200,9 @@ async fn main() -> ExitCode {
         give_the_admin_its_tournaments(&mut application, Arc::clone(&writer), Arc::clone(&sender))
     })
     .and_then(|()| {
+        give_the_admin_its_accounts(&mut application, Arc::clone(&writer), Arc::clone(&sender))
+    })
+    .and_then(|()| {
         give_the_api_its_world_rankings(&mut application, Arc::clone(&writer), Arc::clone(&sender))
     })
     .and_then(|()| {
@@ -280,6 +284,19 @@ async fn main() -> ExitCode {
             .test_requests_a_day_with_no_key
             .unwrap_or(u64::from(REQUESTS_A_DAY_WITH_NO_KEY_USUALLY)),
     ));
+    // The admin as Vite built it into `dist/admin`, where it has been built, as `server.ts` reads it.
+    let admin = match read_admin(
+        &root.join("dist").join("admin"),
+        config.administrator_email_address.clone(),
+        config.administrator_email_from_name.clone(),
+        version,
+    ) {
+        Ok(admin) => admin.map(Arc::new),
+        Err(failure) => {
+            eprintln!("The admin could not be read: {failure}");
+            return ExitCode::FAILURE;
+        }
+    };
     // The site's files are routes like any other, so that the layers the composition root lays
     // over the routes, the security headers among them, are laid over the files too. The questions
     // to the help are counted over the help and the API, which are where they are asked.
@@ -295,6 +312,7 @@ async fn main() -> ExitCode {
         Some(google) => register_google_routes(pages, google),
         None => pages,
     };
+    let pages = register_admin(pages, admin.clone());
     // The page that says the site is down for maintenance is drawn with the site's files too.
     let drawn_with = Arc::clone(&assets);
     let routes = register_assets(
@@ -342,7 +360,9 @@ async fn main() -> ExitCode {
         search_engines_welcome,
         maintenance: Some(maintenance),
     };
-    let site = router(serving, routes);
+    // Outside everything else, so that every answer of the API names the build, one that failed
+    // as well, as the TypeScript site's hook on every answer names it.
+    let site = name_the_build(router(serving, routes), admin.as_deref());
 
     let listener = match TcpListener::bind(("0.0.0.0", port)).await {
         Ok(listener) => listener,
