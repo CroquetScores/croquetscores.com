@@ -6,6 +6,7 @@
 //! no address, so it is never found again and its address can be registered afresh. A moved account
 //! is found by its new address, and its old one is free.
 
+use std::str::FromStr;
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -49,7 +50,7 @@ fn millis_of(occurred_at: &str) -> Result<i64, Failure> {
 }
 
 fn account_of(written: &str) -> Result<AccountId, Failure> {
-    Ok(AccountId::read(written).map_err(as_refusal)?)
+    Ok(AccountId::from_str(written).map_err(as_refusal)?)
 }
 
 /// The read model.

@@ -1,6 +1,7 @@
 //! The keys of the account the reader is signed in to, as its owner sees them: never the keys
 //! themselves, which the site does not keep.
 
+use std::str::FromStr;
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -68,7 +69,7 @@ impl<E: EventStore<Event = Event>> QueryHandler for ApiKeysOfAccountHandler<E> {
     type Query = ApiKeysOfAccount;
 
     async fn handle(&self, query: &ApiKeysOfAccount) -> Result<Vec<ApiKeyShown>, Failure> {
-        let id = AccountId::read(&query.account).map_err(|failure| {
+        let id = AccountId::from_str(&query.account).map_err(|failure| {
             Refused::new(
                 failure.code(),
                 "The account asked about is not an account's id.",

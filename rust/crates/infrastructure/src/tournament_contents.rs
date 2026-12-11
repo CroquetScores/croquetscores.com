@@ -14,6 +14,7 @@
 //! it is about, and no stream has to come before another when the read model is made again. Each
 //! event is written so that writing it twice leaves what writing it once did.
 
+use std::str::FromStr;
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -65,22 +66,22 @@ fn millis_of(occurred_at: &str) -> Result<i64, Failure> {
 // which is their name where none was given. So what is kept is what the tournament says, and not
 // what was typed. Their place and their address are not asked of what is made here.
 fn player_of(id: &str, details: &TournamentPlayerDetails<'_>) -> Result<TournamentPlayer, Failure> {
-    let id = TournamentPlayerId::read(id).map_err(as_refusal)?;
-    let anywhere = Slug::read("anywhere").map_err(as_refusal)?;
-    Ok(TournamentPlayer::from(id, details, anywhere, 1.0).map_err(as_refusal)?)
+    let id = TournamentPlayerId::from_str(id).map_err(as_refusal)?;
+    let anywhere = Slug::from_str("anywhere").map_err(as_refusal)?;
+    Ok(TournamentPlayer::new(id, details, anywhere, 1.0).map_err(as_refusal)?)
 }
 
 // The same of a team, and of a team's player.
 fn team_of(id: &str, details: &TeamDetails<'_>) -> Result<Team, Failure> {
-    let id = TeamId::read(id).map_err(as_refusal)?;
-    let anywhere = Slug::read("anywhere").map_err(as_refusal)?;
-    Ok(Team::from(id, details, anywhere, 1.0).map_err(as_refusal)?)
+    let id = TeamId::from_str(id).map_err(as_refusal)?;
+    let anywhere = Slug::from_str("anywhere").map_err(as_refusal)?;
+    Ok(Team::new(id, details, anywhere, 1.0).map_err(as_refusal)?)
 }
 
 fn team_player_of(id: &str, details: &TeamPlayerDetails<'_>) -> Result<TeamPlayer, Failure> {
-    let id = TeamPlayerId::read(id).map_err(as_refusal)?;
-    let anywhere = Slug::read("anywhere").map_err(as_refusal)?;
-    Ok(TeamPlayer::from(id, details, anywhere, 1.0).map_err(as_refusal)?)
+    let id = TeamPlayerId::from_str(id).map_err(as_refusal)?;
+    let anywhere = Slug::from_str("anywhere").map_err(as_refusal)?;
+    Ok(TeamPlayer::new(id, details, anywhere, 1.0).map_err(as_refusal)?)
 }
 
 const TEAM_MOVED: &str = "update tournament_teams
@@ -98,13 +99,13 @@ fn group_name(group: Option<&str>) -> Result<Option<String>, Failure> {
     let Some(group) = group else {
         return Ok(None);
     };
-    Ok(TestGroup::from(group)
+    Ok(TestGroup::new(group)
         .map_err(as_refusal)?
         .map(|group| group.as_str().to_owned()))
 }
 
 fn competition_name(name: &str) -> Result<String, Failure> {
-    Ok(CompetitionName::from(name).map_err(as_refusal)?.to_string())
+    Ok(CompetitionName::new(name).map_err(as_refusal)?.to_string())
 }
 
 // An order as the table keeps it, which is a whole number however the event wrote it.

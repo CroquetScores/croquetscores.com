@@ -80,6 +80,14 @@ impl TeamError {
     }
 }
 
+impl fmt::Display for TeamError {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str(self.code())
+    }
+}
+
+impl std::error::Error for TeamError {}
+
 fn order_of(order: f64) -> Result<i64, TeamError> {
     check_order(order).map_err(|refusal| {
         TeamError::Team(match refusal {
@@ -128,7 +136,7 @@ impl Team {
     ///
     /// The first rule broken: the name, the short name, the two together, the flag, then the
     /// order.
-    pub fn from(
+    pub fn new(
         id: TeamId,
         details: &TeamDetails<'_>,
         slug: Slug,
@@ -159,8 +167,8 @@ impl Team {
     }
 
     fn named_from(details: &TeamDetails<'_>) -> Result<Named, TeamError> {
-        let name = TeamName::from(details.name).map_err(TeamError::Name)?;
-        let short_name = TeamShortName::from(details.short_name).map_err(TeamError::ShortName)?;
+        let name = TeamName::new(details.name).map_err(TeamError::Name)?;
+        let short_name = TeamShortName::new(details.short_name).map_err(TeamError::ShortName)?;
         // A short name longer than the name it shortens is the two typed the wrong way round. One
         // as long is a name that is short already.
         if short_name.length() > name.length() {

@@ -1,6 +1,8 @@
 // The steps of slug.feature, carried out against rust/crates/domain/src/text/slug.rs.
 // Not a harness of cargo's: cucumber reads the feature and calls these, and
 // there are no tests besides (AI.md section 1).
+use std::str::FromStr;
+
 use croquetscores_domain::text::{Slug, SlugError};
 use cucumber::{World, then, when};
 
@@ -16,7 +18,7 @@ fn a_slug_is_made_from_the_name(world: &mut Slugs, name: String) {
 
 #[when(expr = "a slug is read from {string}")]
 fn a_slug_is_read_from(world: &mut Slugs, written: String) {
-    world.made = Some(Slug::read(&written));
+    world.made = Some(Slug::from_str(&written));
 }
 
 #[then(expr = "the slug is written {string}")]

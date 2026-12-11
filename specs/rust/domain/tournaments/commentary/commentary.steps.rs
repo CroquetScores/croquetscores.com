@@ -4,6 +4,8 @@
 // tests besides (AI.md section 1).
 #[path = "../../support/aggregate_features.rs"]
 mod aggregate_features;
+use std::str::FromStr;
+
 use croquetscores_domain::accounts::account::AccountId;
 use croquetscores_domain::events::{CommentaryCommentAdded, CommentaryCommentEdited, Event};
 use croquetscores_domain::read_only_date::ReadOnlyDate;
@@ -100,18 +102,18 @@ impl Commentaries {
 }
 
 fn title_from(title: &str) -> Result<CommentaryTitle, String> {
-    CommentaryTitle::from(title).map_err(|refusal| refusal.code().as_str().to_owned())
+    CommentaryTitle::new(title).map_err(|refusal| refusal.code().as_str().to_owned())
 }
 
 fn text_from(text: &str) -> Result<CommentText, String> {
-    CommentText::from(text).map_err(|refusal| refusal.code().as_str().to_owned())
+    CommentText::new(text).map_err(|refusal| refusal.code().as_str().to_owned())
 }
 
 // The stream ----------------------------------------------------------------
 
 #[given(expr = "the account {string}")]
 fn the_account(world: &mut Commentaries, written: String) {
-    world.account = Some(AccountId::read(&written).expect("an account"));
+    world.account = Some(AccountId::from_str(&written).expect("an account"));
 }
 
 // Said again in the middle of a scenario, to move the clock on: what is asked afterwards
@@ -123,24 +125,24 @@ fn the_moment(world: &mut Commentaries, count: i64) {
 
 #[given(expr = "the commentary id {string}")]
 fn the_commentary_id(world: &mut Commentaries, written: String) {
-    world.commentary_id = Some(CommentaryId::read(&written).expect("a commentary id"));
+    world.commentary_id = Some(CommentaryId::from_str(&written).expect("a commentary id"));
 }
 
 #[given(expr = "the comment id {string}")]
 fn the_comment_id(world: &mut Commentaries, written: String) {
-    world.comment_id = Some(CommentId::read(&written).expect("a comment id"));
+    world.comment_id = Some(CommentId::from_str(&written).expect("a comment id"));
 }
 
 #[given(expr = "the commentary is to be started on the tournament {string}")]
 fn the_commentary_is_to_be_started_on(world: &mut Commentaries, written: String) {
-    world.tournament = Some(TournamentId::read(&written).expect("a tournament id"));
+    world.tournament = Some(TournamentId::from_str(&written).expect("a tournament id"));
 }
 
 // Said of whoever asks, after a stream may have been made by another: the account that
 // asks is the one that is said last.
 #[given(expr = "it is asked for by {string}")]
 fn it_is_asked_for_by(world: &mut Commentaries, written: String) {
-    world.account = Some(AccountId::read(&written).expect("an account"));
+    world.account = Some(AccountId::from_str(&written).expect("an account"));
 }
 
 #[given(expr = "the tournament's other commentaries are called {string}")]
@@ -184,7 +186,7 @@ fn a_stream_where_the_commentary_was_started(world: &mut Commentaries, title: St
 
 #[given(expr = "a stream where a commentary was started by {string}")]
 fn a_stream_where_a_commentary_was_started_by(world: &mut Commentaries, written: String) {
-    let by = AccountId::read(&written).expect("an account");
+    let by = AccountId::from_str(&written).expect("an account");
     let mut commentary = world
         .started("Day one", &by)
         .expect("a commentary that can be started");
@@ -227,7 +229,7 @@ fn the_comment_was_added_to_it(world: &mut Commentaries, text: String) {
 fn the_comment_was_added_to_it_as(world: &mut Commentaries, text: String, id: String) {
     let (text, id) = (
         text_from(&text).expect("a comment"),
-        CommentId::read(&id).expect("a comment id"),
+        CommentId::from_str(&id).expect("a comment id"),
     );
     happened(world, |commentary, by, at| {
         commentary
@@ -248,7 +250,7 @@ fn id_of_the_comment_saying(world: &Commentaries, text: &str) -> CommentId {
             Event::CommentaryCommentEdited(said) if said.text == text => Some(&said.comment_id),
             _ => None,
         })
-        .map(|id| CommentId::read(id).expect("a comment id"))
+        .map(|id| CommentId::from_str(id).expect("a comment id"))
         .unwrap_or_else(|| panic!("no comment was ever said to say {text:?}"))
 }
 
@@ -455,7 +457,7 @@ fn the_comment_is_edited_to(world: &mut Commentaries, text: String, edited: Stri
 
 #[when(expr = "the comment known by {string} is edited to {string}")]
 fn the_comment_known_by_is_edited_to(world: &mut Commentaries, id: String, edited: String) {
-    let id = CommentId::read(&id).expect("a comment id");
+    let id = CommentId::from_str(&id).expect("a comment id");
     edit(world, &id, &edited);
 }
 
@@ -475,7 +477,7 @@ fn the_comment_is_deleted(world: &mut Commentaries, text: String) {
 
 #[when(expr = "the comment known by {string} is deleted")]
 fn the_comment_known_by_is_deleted(world: &mut Commentaries, id: String) {
-    let id = CommentId::read(&id).expect("a comment id");
+    let id = CommentId::from_str(&id).expect("a comment id");
     delete(world, &id);
 }
 

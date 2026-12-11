@@ -4,6 +4,7 @@
 // back from where they are kept through `KeepsManagerNotes`. Each operation's own steps are beside
 // this, in support/adding_manager_notes.rs and the rest. Included by the steps of every feature of
 // the application about manager notes.
+use std::str::FromStr;
 use std::sync::Arc;
 
 use croquetscores_application::operations::tournaments::add_manager_note::AddManagerNote;
@@ -49,7 +50,7 @@ impl Accounts {
             .into_iter()
             .find(|heading| heading.title == title);
         if let Some(heading) = listed {
-            return ManagerNoteId::read(&heading.id).expect("a note's id");
+            return ManagerNoteId::from_str(&heading.id).expect("a note's id");
         }
         self.manager_notes
             .known

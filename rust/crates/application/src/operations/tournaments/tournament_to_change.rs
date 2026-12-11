@@ -1,6 +1,7 @@
 //! A tournament as a form to change it begins (`tournament_to_change.feature`): everything it is,
 //! written as the form writes it, and where it is found now.
 
+use std::str::FromStr;
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -124,7 +125,7 @@ impl<E: EventStore<Event = Event>> QueryHandler for TournamentToChangeHandler<E>
                 "No tournament has been found at that address.",
             ))
         })?;
-        let id = AccountId::read(&query.account).map_err(|failure| {
+        let id = AccountId::from_str(&query.account).map_err(|failure| {
             Refused::new(failure.code(), "The account asking is not an account's id.")
         })?;
         let reader = match self.accounts.load(&id).await? {

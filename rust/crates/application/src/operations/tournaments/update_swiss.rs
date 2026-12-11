@@ -1,6 +1,7 @@
 //! Correcting one of a tournament's Swisses: its name and what each of its matches is the best of,
 //! said again, and how it is played and counted, where that is said.
 
+use std::str::FromStr;
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -125,7 +126,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for UpdateSwissHandler<E> {
             "UpdateSwiss.NoSuchTournament",
         )
         .await?;
-        let id = CompetitionId::read(&command.competition).map_err(|failure| {
+        let id = CompetitionId::from_str(&command.competition).map_err(|failure| {
             Refused::new(
                 failure.code(),
                 "The competition asked about is not a competition's id.",

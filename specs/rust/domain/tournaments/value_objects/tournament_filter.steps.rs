@@ -1,6 +1,8 @@
 // The steps of tournament_filter.feature, carried out against
 // rust/crates/domain/src/tournaments/value_objects/tournament_filter.rs. Not a harness of cargo's: cucumber reads the feature
 // and calls these, and there are no tests besides (AI.md section 1).
+use std::str::FromStr;
+
 use croquetscores_domain::tournaments::value_objects::countries::Countries;
 use croquetscores_domain::tournaments::value_objects::country::Country;
 use croquetscores_domain::tournaments::value_objects::tournament_filter::{
@@ -31,7 +33,7 @@ impl Worlds {
 
 #[given(expr = "the website {string}")]
 fn the_website(world: &mut Worlds, host: String) {
-    world.website = Some(Website::from(&host).expect("a website"));
+    world.website = Some(Website::from_str(&host).expect("a website"));
 }
 
 #[given(expr = "the country {string}")]
@@ -65,7 +67,7 @@ fn the_filter_is_made(world: &mut Worlds) {
     // A website is the one that offers croquet unless the scenario names another.
     let website = world
         .website
-        .unwrap_or_else(|| Website::from("croquetscores.com").expect("a website"));
+        .unwrap_or_else(|| Website::from_str("croquetscores.com").expect("a website"));
     let chosen = Chosen {
         country: world.country.as_ref(),
         region: world.region.as_deref(),
@@ -73,7 +75,7 @@ fn the_filter_is_made(world: &mut Worlds) {
         first_day: world.first_day.as_deref(),
         last_day: world.last_day.as_deref(),
     };
-    world.made = Some(TournamentFilter::from(website, &chosen));
+    world.made = Some(TournamentFilter::new(website, &chosen));
 }
 
 #[then(expr = "it filters by the country {string}")]

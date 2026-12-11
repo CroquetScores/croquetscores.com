@@ -1,6 +1,7 @@
 //! The tournaments starting in a year, or in a month of it, for the year's page
 //! (`tournaments_in_year.feature`).
 
+use std::str::FromStr;
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -111,7 +112,7 @@ impl QueryHandler for TournamentsInYearHandler {
                 ));
             }
         }
-        let website = Website::from(&query.website).map_err(as_refusal)?;
+        let website = Website::from_str(&query.website).map_err(as_refusal)?;
         let year = query.year as i64;
         let (first, last) = match query.month.map(|month| month as i64) {
             None => (format!("{year:04}-01-01"), format!("{year:04}-12-31")),

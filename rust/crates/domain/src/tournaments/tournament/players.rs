@@ -122,7 +122,7 @@ impl Tournament {
             .collect();
         let slug = first_free(&slug, &id, &taken);
         #[allow(clippy::cast_precision_loss)]
-        let player = TournamentPlayer::from(id, &details, slug, self.next_player_order() as f64)
+        let player = TournamentPlayer::new(id, &details, slug, self.next_player_order() as f64)
             .map_err(TournamentError::Player)?;
         if self.player_found(player.id()).is_ok() {
             return Err(TournamentError::PlayerAlreadyAdded);

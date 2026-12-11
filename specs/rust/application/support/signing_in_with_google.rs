@@ -36,7 +36,7 @@ async fn was_linked(world: &mut Accounts, address: String, subject: String) {
 async fn is_called(world: &mut Accounts, address: String, name: String) {
     let account = world.the_account_at(&address).await;
     world.account = Some(account);
-    let name = PersonName::from(&name).expect("a name");
+    let name = PersonName::new(&name).expect("a name");
     world
         .change(|account, at| account.change_name(&name, at).expect("named"))
         .await;

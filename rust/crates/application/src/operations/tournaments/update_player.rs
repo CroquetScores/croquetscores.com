@@ -1,5 +1,6 @@
 //! Correcting one of a tournament's players: everything they are, said again.
 
+use std::str::FromStr;
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -112,7 +113,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for UpdatePlayerHandler<E> {
             "UpdatePlayer.NoSuchTournament",
         )
         .await?;
-        let player = TournamentPlayerId::read(&command.player).map_err(|failure| {
+        let player = TournamentPlayerId::from_str(&command.player).map_err(|failure| {
             Refused::new(
                 failure.code(),
                 "The player asked about is not a tournament player's id.",

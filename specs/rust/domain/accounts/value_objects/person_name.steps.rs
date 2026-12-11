@@ -27,7 +27,7 @@ impl Names {
 #[given(expr = "the name {string} is made")]
 #[when(expr = "the name {string} is made")]
 fn the_name_is_made(world: &mut Names, written: String) {
-    world.made = Some(PersonName::from(&unescape(&written)));
+    world.made = Some(PersonName::new(&unescape(&written)));
 }
 
 // Each accent typed after its letter, which is how some keyboards type it.
@@ -35,22 +35,22 @@ fn the_name_is_made(world: &mut Names, written: String) {
 fn the_name_is_made_with_its_accent_typed_after_the_letter(world: &mut Names, written: String) {
     let typed: String = unescape(&written).nfd().collect();
     assert_ne!(typed, written, "{written} has no accent to type after");
-    world.made = Some(PersonName::from(&typed));
+    world.made = Some(PersonName::new(&typed));
 }
 
 #[when(expr = "a name of {int} characters is made")]
 fn a_name_of_characters_is_made(world: &mut Names, length: usize) {
-    world.made = Some(PersonName::from(&"a".repeat(length)));
+    world.made = Some(PersonName::new(&"a".repeat(length)));
 }
 
 #[when(expr = "a name of {int} accented letters is made with each accent typed after its letter")]
 fn a_name_of_accented_letters_is_made(world: &mut Names, length: usize) {
-    world.made = Some(PersonName::from(&"e\u{301}".repeat(length)));
+    world.made = Some(PersonName::new(&"e\u{301}".repeat(length)));
 }
 
 #[when(expr = "a name of {int} characters with spaces around it is made")]
 fn a_name_with_spaces_around_it_is_made(world: &mut Names, length: usize) {
-    world.made = Some(PersonName::from(&format!("  {}  ", "a".repeat(length))));
+    world.made = Some(PersonName::new(&format!("  {}  ", "a".repeat(length))));
 }
 
 #[then(expr = "the name is written {string}")]

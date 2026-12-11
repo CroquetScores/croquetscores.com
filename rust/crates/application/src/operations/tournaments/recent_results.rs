@@ -1,5 +1,6 @@
 //! The tournaments with recent results (`recent_results.feature`).
 
+use std::str::FromStr;
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -53,7 +54,7 @@ impl QueryHandler for RecentResultsHandler {
     type Query = RecentResults;
 
     async fn handle(&self, query: &RecentResults) -> Result<Vec<TournamentOfWebsite>, Failure> {
-        let website = Website::from(&query.website).map_err(as_refusal)?;
+        let website = Website::from_str(&query.website).map_err(as_refusal)?;
         let filter = filter_for(website, &query.chose, "RecentResults.NoSuchCountry")?;
         let since =
             ReadOnlyDate::from_millis(query.at.to_millis() - SEVEN_DAYS).map_err(as_refusal)?;

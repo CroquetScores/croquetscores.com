@@ -27,12 +27,12 @@ impl Titles {
 
 #[when(expr = "the commentary title {string} is made")]
 fn the_commentary_title_is_made(world: &mut Titles, written: String) {
-    world.made = Some(CommentaryTitle::from(&unescape(&written)));
+    world.made = Some(CommentaryTitle::new(&unescape(&written)));
 }
 
 #[when(expr = "a commentary title of {int} characters is made")]
 fn a_commentary_title_of_characters_is_made(world: &mut Titles, length: usize) {
-    world.made = Some(CommentaryTitle::from(&"a".repeat(length)));
+    world.made = Some(CommentaryTitle::new(&"a".repeat(length)));
 }
 
 // Each accented letter written as the letter and then its accent, which is how
@@ -41,15 +41,12 @@ fn a_commentary_title_of_characters_is_made(world: &mut Titles, length: usize) {
     expr = "a commentary title of {int} accented letters is made with each accent typed after its letter"
 )]
 fn a_commentary_title_of_accented_letters_is_made(world: &mut Titles, length: usize) {
-    world.made = Some(CommentaryTitle::from(&"e\u{301}".repeat(length)));
+    world.made = Some(CommentaryTitle::new(&"e\u{301}".repeat(length)));
 }
 
 #[when(expr = "a commentary title of {int} characters with spaces around it is made")]
 fn a_commentary_title_with_spaces_around_it_is_made(world: &mut Titles, length: usize) {
-    world.made = Some(CommentaryTitle::from(&format!(
-        "  {}  ",
-        "a".repeat(length)
-    )));
+    world.made = Some(CommentaryTitle::new(&format!("  {}  ", "a".repeat(length))));
 }
 
 #[then(expr = "the commentary title is written {string}")]
@@ -62,7 +59,7 @@ fn the_commentary_title_is_written(world: &mut Titles, written: String) {
 
 #[when(expr = "a commentary title of {int} characters with no letter or digit is made")]
 fn a_commentary_title_with_no_letter_or_digit_is_made(world: &mut Titles, length: usize) {
-    world.made = Some(CommentaryTitle::from(&"?".repeat(length)));
+    world.made = Some(CommentaryTitle::new(&"?".repeat(length)));
 }
 
 #[then("it is not refused")]

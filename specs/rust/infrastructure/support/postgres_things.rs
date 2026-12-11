@@ -2,6 +2,7 @@
 // things" keeps them in the Postgres store, on a database of the scenario's own, written down as
 // "opened" and "renamed". The world and the steps are the application's
 // (specs/rust/application/support/things.rs). Included by the steps of the feature.
+use std::str::FromStr;
 use std::sync::Arc;
 
 use croquetscores_domain::accounts::account::AccountId;
@@ -49,7 +50,7 @@ impl EventRegistry for ThingEvents {
                 .ok_or_else(|| unreadable(key))
         };
         let name = text("name")?.to_owned();
-        let by = AccountId::read(text("createdBy")?).map_err(|_| unreadable("createdBy"))?;
+        let by = AccountId::from_str(text("createdBy")?).map_err(|_| unreadable("createdBy"))?;
         let at = ReadOnlyDate::from_iso_string(text("occurredAt")?)
             .map_err(|_| unreadable("occurredAt"))?;
         match kept.name.as_str() {

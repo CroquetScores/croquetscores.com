@@ -1,5 +1,6 @@
 //! Searching the website for tournaments, players and competitions (`search.feature`).
 
+use std::str::FromStr;
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -50,7 +51,7 @@ impl QueryHandler for SearchHandler {
         if words.is_empty() {
             return Ok(SearchFound::default());
         }
-        let website = Website::from(&query.website).map_err(as_refusal)?;
+        let website = Website::from_str(&query.website).map_err(as_refusal)?;
         // One after another, not together: a request has one database connection, and a
         // connection runs one statement at a time.
         let tournaments = self

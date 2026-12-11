@@ -1,6 +1,8 @@
 // The steps of sport.feature, carried out against
 // rust/crates/domain/src/tournaments/value_objects/sport.rs. Not a harness of cargo's: cucumber reads the feature
 // and calls these, and there are no tests besides (AI.md section 1).
+use std::str::FromStr;
+
 use croquetscores_domain::tournaments::value_objects::sport::{Sport, SportCode};
 use croquetscores_domain::validation::{Code, ValidationError};
 use cucumber::{World, given, then, when};
@@ -32,12 +34,12 @@ impl Worlds {
 #[given(expr = "the sport {string}")]
 #[when(expr = "the sport {string} is made")]
 fn the_sport_is_made(world: &mut Worlds, code: String) {
-    world.made = Some(Sport::from(&code));
+    world.made = Some(Sport::from_str(&code));
 }
 
 #[when(expr = "it is compared with the sport {string}")]
 fn it_is_compared_with(world: &mut Worlds, code: String) {
-    world.other = Some(Sport::from(&code));
+    world.other = Some(Sport::from_str(&code));
 }
 
 #[then(expr = "the sport's name is {string}")]

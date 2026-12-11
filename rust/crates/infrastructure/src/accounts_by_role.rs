@@ -2,6 +2,7 @@
 //! without leaving the site with none: nothing can replay every account's events to find out, so
 //! this keeps the answer as roles are given and taken, and as accounts are forgotten, which takes
 //! every role they held.
+use std::str::FromStr;
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -32,7 +33,7 @@ impl std::fmt::Debug for AccountsByRole {
 fn accounts(written: Vec<String>) -> Result<Vec<AccountId>, Failure> {
     written
         .iter()
-        .map(|id| AccountId::read(id).map_err(|failure| as_refusal(failure).into()))
+        .map(|id| AccountId::from_str(id).map_err(|failure| as_refusal(failure).into()))
         .collect()
 }
 

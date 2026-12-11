@@ -4,6 +4,7 @@
 //! It names the account the reader is signed in to, never one they chose, so nothing anybody asks
 //! with can rename another account.
 
+use std::str::FromStr;
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -65,7 +66,7 @@ impl CommandValidator for ChangeNameValidator {
     type Command = ChangeName;
 
     fn validate(&self, command: &ChangeName) -> Vec<BrokenRule> {
-        match PersonName::from(&command.name) {
+        match PersonName::new(&command.name) {
             Ok(_) => Vec::new(),
             Err(broken) => vec![BrokenRule {
                 code: broken.code().as_str(),
@@ -98,7 +99,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for ChangeNameHandler<E> {
     type Command = ChangeName;
 
     async fn handle(&self, command: &ChangeName) -> Result<AccountId, Failure> {
-        let id = AccountId::read(&command.account).map_err(|failure| {
+        let id = AccountId::from_str(&command.account).map_err(|failure| {
             Refused::new(
                 failure.code(),
                 "The account asked about is not an account's id.",
@@ -115,7 +116,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for ChangeNameHandler<E> {
         };
         // Found sound by the validator in front of this, and refused here by the name's own rule
         // where nothing stood in front of it to ask.
-        let name = PersonName::from(&command.name)
+        let name = PersonName::new(&command.name)
             .map_err(|broken| Refused::new(broken.code().as_str(), "The name breaks its rules."))?;
         account
             .change_name(&name, command.stamp().requested_at())

@@ -2,6 +2,7 @@
 //! rounds it is played in, how its players level on matches won are told apart, and how it is
 //! played and counted. It is answered with the new competition's id.
 
+use std::str::FromStr;
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -87,20 +88,20 @@ pub fn broken_by_block(block: &BlockRequest) -> Vec<BrokenRule> {
     [
         broken_as(
             "name",
-            CompetitionName::from(&block.name).map_err(|broken| broken.code().as_str()),
+            CompetitionName::new(&block.name).map_err(|broken| broken.code().as_str()),
         ),
         broken_as(
             "bestOf",
-            BestOf::from(block.best_of).map_err(|broken| broken.code().as_str()),
+            BestOf::new(block.best_of).map_err(|broken| broken.code().as_str()),
         ),
         broken_as(
             "rounds",
-            Rounds::from(block.rounds).map_err(|broken| broken.code().as_str()),
+            Rounds::new(block.rounds).map_err(|broken| broken.code().as_str()),
         ),
         block.tie_break.as_deref().map_or_else(Vec::new, |written| {
             broken_as(
                 "tieBreak",
-                TieBreak::from(written).map_err(|broken| broken.code().as_str()),
+                TieBreak::from_str(written).map_err(|broken| broken.code().as_str()),
             )
         }),
     ]
@@ -129,13 +130,13 @@ pub fn block_values(
     block: &BlockRequest,
 ) -> Result<(CompetitionName, BestOf, Rounds, Option<TieBreak>), &'static str> {
     Ok((
-        CompetitionName::from(&block.name).map_err(|broken| broken.code().as_str())?,
-        BestOf::from(block.best_of).map_err(|broken| broken.code().as_str())?,
-        Rounds::from(block.rounds).map_err(|broken| broken.code().as_str())?,
+        CompetitionName::new(&block.name).map_err(|broken| broken.code().as_str())?,
+        BestOf::new(block.best_of).map_err(|broken| broken.code().as_str())?,
+        Rounds::new(block.rounds).map_err(|broken| broken.code().as_str())?,
         block
             .tie_break
             .as_deref()
-            .map(TieBreak::from)
+            .map(TieBreak::from_str)
             .transpose()
             .map_err(|broken| broken.code().as_str())?,
     ))

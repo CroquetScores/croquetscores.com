@@ -2,6 +2,7 @@
 //! the rounds it is played in, said again, and the tie break it goes by and how it is played and
 //! counted, where they are said.
 
+use std::str::FromStr;
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -127,7 +128,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for UpdateBlockHandler<E> {
             "UpdateBlock.NoSuchTournament",
         )
         .await?;
-        let id = CompetitionId::read(&command.competition).map_err(|failure| {
+        let id = CompetitionId::from_str(&command.competition).map_err(|failure| {
             Refused::new(
                 failure.code(),
                 "The competition asked about is not a competition's id.",

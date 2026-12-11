@@ -2,6 +2,7 @@
 //! them, as a tournament player's is changed: what a world ranking officer may do to any team player
 //! of their sport, and a manager to their tournament's.
 
+use std::str::FromStr;
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -79,7 +80,7 @@ impl CommandValidator for ChangeTeamPlayerWorldRankingNameValidator {
     type Command = ChangeTeamPlayerWorldRankingName;
 
     fn validate(&self, command: &ChangeTeamPlayerWorldRankingName) -> Vec<BrokenRule> {
-        match WorldRankingName::from(&command.world_ranking_name) {
+        match WorldRankingName::new(&command.world_ranking_name) {
             Ok(_) => Vec::new(),
             Err(broken) => vec![BrokenRule {
                 code: broken.code().as_str(),
@@ -125,10 +126,10 @@ impl<E: EventStore<Event = Event>> CommandHandler for ChangeTeamPlayerWorldRanki
             "ChangeTeamPlayerWorldRankingName.NoSuchTournament",
         )
         .await?;
-        let team = TeamId::read(&command.team).map_err(|failure| {
+        let team = TeamId::from_str(&command.team).map_err(|failure| {
             Refused::new(failure.code(), "The team asked about is not a team's id.")
         })?;
-        let player = TeamPlayerId::read(&command.player).map_err(|failure| {
+        let player = TeamPlayerId::from_str(&command.player).map_err(|failure| {
             Refused::new(
                 failure.code(),
                 "The player asked about is not a team player's id.",

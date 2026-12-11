@@ -1127,7 +1127,7 @@ impl Accounts {
 
     pub fn hash(&self, address: &str) -> String {
         self.keeping()
-            .hash(&EmailAddress::from(address).expect("an email address"))
+            .hash(&EmailAddress::new(address).expect("an email address"))
     }
 
     // Keeps what `account` recorded, as a command would, and notes it among the accounts kept. A
@@ -1145,7 +1145,7 @@ impl Accounts {
                 if !self.kept.contains(&id) {
                     self.kept.push(id.clone());
                     if let Some(address) = registered_at {
-                        let comparable = EmailAddress::from(address)
+                        let comparable = EmailAddress::new(address)
                             .expect("an email address")
                             .comparable();
                         match self
@@ -1175,7 +1175,7 @@ impl Accounts {
         let at = self.moment();
         let account = Account::register(
             id,
-            &EmailAddress::from(address).expect("an email address"),
+            &EmailAddress::new(address).expect("an email address"),
             &self.hash(address),
             at,
         );
@@ -1205,7 +1205,7 @@ impl Accounts {
     }
 
     pub fn registered_for(&self, address: &str) -> Vec<AccountId> {
-        let comparable = EmailAddress::from(address)
+        let comparable = EmailAddress::new(address)
             .expect("an email address")
             .comparable();
         self.registered_at
@@ -1227,7 +1227,7 @@ impl Accounts {
 
     // The account found at `address`, in any case, read back.
     pub async fn account_at(&self, address: &str) -> Option<Account> {
-        let address = EmailAddress::from(address).expect("an email address");
+        let address = EmailAddress::new(address).expect("an email address");
         let id = self.keeping().find(&address).await?;
         Some(self.read_back(&id).await.expect("read back"))
     }
@@ -1281,8 +1281,8 @@ fn the_moment(world: &mut Accounts, written: String) {
 async fn the_account_for_is_moved(world: &mut Accounts, from: String, to: String) {
     world.the_account_for(&from).await;
     let hash = world.hash(&to);
-    let address = EmailAddress::from(&to).expect("an email address");
-    let name = PersonName::from("Sam Someone").expect("a name");
+    let address = EmailAddress::new(&to).expect("an email address");
+    let name = PersonName::new("Sam Someone").expect("a name");
     // Only a confirmed account is moved, so one that is not is confirmed first.
     world
         .change(|account, at| {

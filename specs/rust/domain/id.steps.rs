@@ -1,6 +1,8 @@
 // The steps of id.feature, carried out against rust/crates/domain/src/id.rs.
 // Not a harness of cargo's: cucumber reads the feature and calls these, and
 // there are no tests besides (AI.md section 1).
+use std::str::FromStr;
+
 use croquetscores_domain::id::{Id, IdError, IdKind, uuid_of};
 use cucumber::{World, given, then, when};
 
@@ -30,7 +32,7 @@ impl Ids {
     }
 
     fn read(&mut self, written: &str) -> Option<ExampleId> {
-        match ExampleId::read(written) {
+        match ExampleId::from_str(written) {
             Ok(id) => Some(id),
             Err(refusal) => {
                 self.refusal = Some(refusal);

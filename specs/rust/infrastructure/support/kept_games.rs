@@ -338,8 +338,8 @@ async fn competition_made(
     let id = world.competition_remembered(&name, &tournament);
     world
         .done_to(&tournament, |each, by, at| {
-            let called = CompetitionName::from(&name).expect("a name");
-            let draw = KnockoutDraw::from(4.0, &[1.0, 1.0]).expect("a draw");
+            let called = CompetitionName::new(&name).expect("a name");
+            let draw = KnockoutDraw::new(4.0, &[1.0, 1.0]).expect("a draw");
             each.add_knockout(&id, &called, &draw, None, by, at)
         })
         .await;
@@ -357,8 +357,8 @@ async fn block_made(
     let id = world.competition_remembered(name, tournament);
     world
         .done_to_at(tournament, at, |each, by, at| {
-            let called = CompetitionName::from(name).expect("a name");
-            let one = BestOf::from(1.0).expect("a best of");
+            let called = CompetitionName::new(name).expect("a name");
+            let one = BestOf::new(1.0).expect("a best of");
             let rules = CompetitionRulesSaid {
                 draws_allowed: Some(true),
                 ..CompetitionRulesSaid::default()
@@ -367,7 +367,7 @@ async fn block_made(
                 &id,
                 &called,
                 one,
-                Rounds::from(1.0).expect("rounds"),
+                Rounds::new(1.0).expect("rounds"),
                 draws.then_some(&rules),
                 None,
                 by,
@@ -738,9 +738,9 @@ async fn competition_of_kind_added(
             let id = world.competition_remembered(&name, &tournament);
             world
                 .done_to(&tournament, |each, by, at| {
-                    let called = |name: &str| CompetitionName::from(name).expect("a name");
+                    let called = |name: &str| CompetitionName::new(name).expect("a name");
                     let source = CompetitionId::mint();
-                    let draw = KnockoutDraw::from(4.0, &[1.0, 1.0]).expect("a draw");
+                    let draw = KnockoutDraw::new(4.0, &[1.0, 1.0]).expect("a draw");
                     let source_called = called(&format!("{name} source"));
                     each.add_knockout(&source, &source_called, &draw, None, by, at)?;
                     each.add_losers_knockout(&id, &called(&name), &source, 0.0, None, by, at)
@@ -1038,8 +1038,8 @@ async fn test_between(
                 second_team: &ids[1],
                 starts: each.starts(),
                 finishes: each.finishes(),
-                expected_matches: ExpectedMatches::from(10.0).expect("matches"),
-                best_of: BestOf::from(1.0).expect("a best of"),
+                expected_matches: ExpectedMatches::new(10.0).expect("matches"),
+                best_of: BestOf::new(1.0).expect("a best of"),
                 group: None,
                 rules: None,
             };

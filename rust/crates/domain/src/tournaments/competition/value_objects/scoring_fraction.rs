@@ -113,7 +113,7 @@ impl ScoringFraction {
     /// # Errors
     ///
     /// The first rule broken.
-    pub fn from(
+    pub fn new(
         hoops: f64,
         target: f64,
         won: bool,
@@ -147,7 +147,7 @@ impl ScoringFraction {
                 .then(|| text.parse::<f64>().ok())
                 .flatten()
         };
-        let fraction = Self::from(digits(hoops)?, digits(target)?, won).ok()?;
+        let fraction = Self::new(digits(hoops)?, digits(target)?, won).ok()?;
         (fraction.percentage() == digits(percentage)?).then_some(fraction)
     }
 

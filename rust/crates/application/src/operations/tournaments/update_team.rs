@@ -1,6 +1,7 @@
 //! Correcting one of a tournament's teams: its name, its short name and the flag it flies, said
 //! again together.
 
+use std::str::FromStr;
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -111,7 +112,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for UpdateTeamHandler<E> {
             "UpdateTeam.NoSuchTournament",
         )
         .await?;
-        let team = TeamId::read(&command.team).map_err(|failure| {
+        let team = TeamId::from_str(&command.team).map_err(|failure| {
             Refused::new(failure.code(), "The team asked about is not a team's id.")
         })?;
         tournament

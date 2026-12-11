@@ -92,6 +92,14 @@ impl TournamentPlayerError {
     }
 }
 
+impl fmt::Display for TournamentPlayerError {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str(self.code())
+    }
+}
+
+impl std::error::Error for TournamentPlayerError {}
+
 fn order_of(order: f64) -> Result<i64, TournamentPlayerError> {
     check_order(order).map_err(|refusal| {
         TournamentPlayerError::Player(match refusal {
@@ -146,7 +154,7 @@ impl TournamentPlayer {
     ///
     /// The first rule broken: the name first, then the handicap, then the flag, then the world
     /// ranking name, then the order.
-    pub fn from(
+    pub fn new(
         id: TournamentPlayerId,
         details: &TournamentPlayerDetails<'_>,
         slug: Slug,
@@ -191,7 +199,7 @@ impl TournamentPlayer {
 
     fn given_of(details: &TournamentPlayerDetails<'_>) -> Result<Given, TournamentPlayerError> {
         let refuse = |code| TournamentPlayerError::Player(code);
-        let name = PersonName::from(details.name).map_err(TournamentPlayerError::Name)?;
+        let name = PersonName::new(details.name).map_err(TournamentPlayerError::Name)?;
         // A knockout's byes are entered as byes, so a player standing in for one would be drawn,
         // and played, as a person.
         if is_named_bye(details.name) {
@@ -213,7 +221,7 @@ impl TournamentPlayer {
             .map(str::to_owned);
         let handicap = Self::handicap_written(details.handicap)?;
         let flag = Self::flag_named(details.flag)?;
-        let world_ranking_name = WorldRankingName::from(details.world_ranking_name.unwrap_or(""))
+        let world_ranking_name = WorldRankingName::new(details.world_ranking_name.unwrap_or(""))
             .map_err(TournamentPlayerError::WorldRankingName)?;
         Ok(Given {
             name,

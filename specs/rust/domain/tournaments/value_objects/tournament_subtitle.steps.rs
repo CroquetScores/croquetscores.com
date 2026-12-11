@@ -40,12 +40,12 @@ fn lines_of(step: &cucumber::gherkin::Step) -> String {
 
 #[when(expr = "the subtitle {string} is made")]
 fn the_subtitle_is_made(world: &mut Worlds, written: String) {
-    world.made = Some(TournamentSubtitle::from(&unescape(&written)));
+    world.made = Some(TournamentSubtitle::new(&unescape(&written)));
 }
 
 #[when("the subtitle is made from:")]
 fn the_subtitle_is_made_from(world: &mut Worlds, step: &cucumber::gherkin::Step) {
-    world.made = Some(TournamentSubtitle::from(&lines_of(step)));
+    world.made = Some(TournamentSubtitle::new(&lines_of(step)));
 }
 
 // What the scenario has said of the subtitle so far, which is made when it says to.
@@ -78,7 +78,7 @@ fn follows_it(world: &mut Worlds, then: String) {
 
 #[when("the subtitle is made")]
 fn the_subtitle_is_made_as_said(world: &mut Worlds) {
-    world.made = Some(TournamentSubtitle::from(&world.text));
+    world.made = Some(TournamentSubtitle::new(&world.text));
 }
 
 #[then(expr = "the subtitle is {string}")]

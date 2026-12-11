@@ -6,6 +6,7 @@
 // database (infrastructure/support/kept_accounts.rs). Included by the steps of those features.
 use std::collections::BTreeMap;
 use std::fmt;
+use std::str::FromStr;
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
 
@@ -175,7 +176,7 @@ impl Accounts {
 
     pub fn hash(&self, address: &str) -> String {
         self.postgres()
-            .hash(&EmailAddress::from(address).expect("an email address"))
+            .hash(&EmailAddress::new(address).expect("an email address"))
     }
 
     // Everything that keeps accounts, on a database of the scenario's own, made the first time
@@ -213,7 +214,7 @@ impl Accounts {
                 if !self.kept.contains(&id) {
                     self.kept.push(id.clone());
                     if let Some(address) = registered_at {
-                        let comparable = EmailAddress::from(address)
+                        let comparable = EmailAddress::new(address)
                             .expect("an email address")
                             .comparable();
                         match self
@@ -236,7 +237,7 @@ impl Accounts {
         let at = self.moment();
         let account = Account::register(
             id,
-            &EmailAddress::from(address).expect("an email address"),
+            &EmailAddress::new(address).expect("an email address"),
             &self.hash(address),
             at,
         );
@@ -266,7 +267,7 @@ impl Accounts {
     }
 
     pub fn registered_for(&self, address: &str) -> Vec<AccountId> {
-        let comparable = EmailAddress::from(address)
+        let comparable = EmailAddress::new(address)
             .expect("an email address")
             .comparable();
         self.registered_at
@@ -401,7 +402,7 @@ async fn an_account_is_registered(world: &mut Accounts, address: String) {
 #[when(expr = "an account {string} is registered at {string}")]
 async fn an_account_with_its_id_is_registered(world: &mut Accounts, id: String, address: String) {
     world
-        .register(&address, AccountId::read(&id).expect("an account's id"))
+        .register(&address, AccountId::from_str(&id).expect("an account's id"))
         .await;
 }
 
@@ -415,8 +416,8 @@ async fn brought_over(world: &mut Accounts, address: String) {
     world.ensure().await;
     let account = Account::bring_over(
         AccountId::mint(),
-        &PersonName::from("Sam Someone").expect("a name"),
-        &EmailAddress::from(&address).expect("an email address"),
+        &PersonName::new("Sam Someone").expect("a name"),
+        &EmailAddress::new(&address).expect("an email address"),
         &world.hash(&address),
         "the old site's hash",
         world.moment(),
@@ -428,7 +429,7 @@ async fn brought_over(world: &mut Accounts, address: String) {
 async fn registered_expecting_more(world: &mut Accounts) {
     world.ensure().await;
     let id = AccountId::mint();
-    let address = EmailAddress::from("someone@example.com").expect("an email address");
+    let address = EmailAddress::new("someone@example.com").expect("an email address");
     let account = Account::register(
         id.clone(),
         &address,
@@ -446,7 +447,7 @@ async fn registered_expecting_more(world: &mut Accounts) {
 #[given(expr = "the account's email address is confirmed as {string}")]
 #[when(expr = "the account's email address is confirmed as {string}")]
 async fn confirmed_as(world: &mut Accounts, name: String) {
-    let name = PersonName::from(&name).expect("a name");
+    let name = PersonName::new(&name).expect("a name");
     world
         .change(|account, at| account.confirm(&name, None, at).expect("confirmed"))
         .await;
@@ -456,7 +457,7 @@ async fn confirmed_as(world: &mut Accounts, name: String) {
 #[when(expr = "the account for {string} confirms its address")]
 async fn the_account_for_confirms(world: &mut Accounts, address: String) {
     world.the_account_for(&address).await;
-    let name = PersonName::from("Sam Someone").expect("a name");
+    let name = PersonName::new("Sam Someone").expect("a name");
     world
         .change(|account, at| account.confirm(&name, None, at).expect("confirmed"))
         .await;
@@ -465,7 +466,7 @@ async fn the_account_for_confirms(world: &mut Accounts, address: String) {
 #[given(expr = "the account's name is changed to {string}")]
 #[when(expr = "the account's name is changed to {string}")]
 async fn name_changed(world: &mut Accounts, name: String) {
-    let name = PersonName::from(&name).expect("a name");
+    let name = PersonName::new(&name).expect("a name");
     world
         .change(|account, at| account.change_name(&name, at).expect("renamed"))
         .await;
@@ -474,7 +475,7 @@ async fn name_changed(world: &mut Accounts, name: String) {
 #[given(expr = "moving the account to {string} is asked for, as {string}")]
 #[when(expr = "moving the account to {string} is asked for, as {string}")]
 async fn moving_asked(world: &mut Accounts, address: String, reference: String) {
-    let address = EmailAddress::from(&address).expect("an email address");
+    let address = EmailAddress::new(&address).expect("an email address");
     world
         .change(|account, at| {
             account
@@ -487,7 +488,7 @@ async fn moving_asked(world: &mut Accounts, address: String, reference: String) 
 #[given(expr = "the account is moved to {string} with the email address hash {string}")]
 #[when(expr = "the account is moved to {string} with the email address hash {string}")]
 async fn moved_with_hash(world: &mut Accounts, address: String, hash: String) {
-    let address = EmailAddress::from(&address).expect("an email address");
+    let address = EmailAddress::new(&address).expect("an email address");
     world
         .change(|account, at| {
             account
@@ -502,8 +503,8 @@ async fn moved_with_hash(world: &mut Accounts, address: String, hash: String) {
 async fn the_account_for_is_moved(world: &mut Accounts, from: String, to: String) {
     world.the_account_for(&from).await;
     let hash = world.hash(&to);
-    let address = EmailAddress::from(&to).expect("an email address");
-    let name = PersonName::from("Sam Someone").expect("a name");
+    let address = EmailAddress::new(&to).expect("an email address");
+    let name = PersonName::new("Sam Someone").expect("a name");
     // Only a confirmed account is moved, so one that is not is confirmed first.
     world
         .change(|account, at| {
@@ -529,7 +530,7 @@ async fn google_linked(world: &mut Accounts, subject: String) {
 
 #[given(expr = "the account makes a key labelled {string}")]
 async fn makes_a_key(world: &mut Accounts, label: String) {
-    let label = ApiKeyLabel::from(&label).expect("a label");
+    let label = ApiKeyLabel::new(&label).expect("a label");
     world
         .change(|account, at| {
             account
@@ -1001,7 +1002,7 @@ fn nothing_is_named(world: &mut Accounts) {
 async fn looked_for(world: &mut Accounts, address: String) {
     world.ensure().await;
     let by_address = world.by_address();
-    let address = EmailAddress::from(&address).expect("an email address");
+    let address = EmailAddress::new(&address).expect("an email address");
     world.found = Some(
         world
             .request(|| async { by_address.find(&address).await })
@@ -1013,7 +1014,7 @@ async fn looked_for(world: &mut Accounts, address: String) {
 #[when(expr = "the confirmed account for {string} is looked for")]
 async fn confirmed_looked_for(world: &mut Accounts, address: String) {
     let by_address = world.by_address();
-    let address = EmailAddress::from(&address).expect("an email address");
+    let address = EmailAddress::new(&address).expect("an email address");
     world.found = Some(
         world
             .request(|| async { by_address.find_confirmed(&address).await })
@@ -1610,7 +1611,7 @@ async fn given_up(world: &mut Accounts, kind: String, to: String) {
 async fn two_appends_register_at_once(world: &mut Accounts) {
     world.ensure().await;
     let id = AccountId::mint();
-    let address = EmailAddress::from("someone@example.com").expect("an email address");
+    let address = EmailAddress::new("someone@example.com").expect("an email address");
     let events = Account::register(
         id.clone(),
         &address,
@@ -1712,7 +1713,7 @@ impl Accounts {
 #[given(expr = "the account's name is changed to {string}, not yet kept")]
 async fn renamed_not_kept(world: &mut Accounts, name: String) {
     let mut account = world.holding().await;
-    let name = PersonName::from(&name).expect("a name");
+    let name = PersonName::new(&name).expect("a name");
     account.change_name(&name, world.moment()).expect("renamed");
     world.holding = Some(account);
 }
@@ -1762,7 +1763,7 @@ async fn reserved_for_a_new_account(world: &mut Accounts, address: String) {
     world.ensure().await;
     let id = AccountId::mint();
     let by_address = world.by_address();
-    let reserved = EmailAddress::from(&address).expect("an email address");
+    let reserved = EmailAddress::new(&address).expect("an email address");
     world
         .request(|| async { by_address.reserve(&reserved, &id).await })
         .await
@@ -1775,8 +1776,8 @@ async fn that_account_brought_over(world: &mut Accounts, address: String) {
     let id = world.reserved.clone().expect("No address was reserved.");
     let account = Account::bring_over(
         id,
-        &PersonName::from("Sam Someone").expect("a name"),
-        &EmailAddress::from(&address).expect("an email address"),
+        &PersonName::new("Sam Someone").expect("a name"),
+        &EmailAddress::new(&address).expect("an email address"),
         &world.hash(&address),
         "the old site's hash",
         world.moment(),
@@ -1808,7 +1809,7 @@ async fn the_change_of_name_reads_back_as(world: &mut Accounts, name: String) {
 #[given(expr = "a key was made for the account {string}")]
 async fn a_key_left_behind(world: &mut Accounts, id: String) {
     world.ensure().await;
-    let id = AccountId::read(&id).expect("an account's id");
+    let id = AccountId::from_str(&id).expect("an account's id");
     let keys = Arc::clone(&world.keeping().keys);
     world
         .request(|| async { keys.make_for(id.value()).await })

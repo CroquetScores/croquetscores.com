@@ -37,12 +37,12 @@ fn name_of(length: usize, capital: &str, rest: &str) -> String {
 
 #[when(expr = "the tournament name {string} is made")]
 fn the_tournament_name_is_made(world: &mut TournamentNames, written: String) {
-    world.made = Some(TournamentName::from(&unescape(&written)));
+    world.made = Some(TournamentName::new(&unescape(&written)));
 }
 
 #[when(expr = "a tournament name of {int} characters is made")]
 fn a_tournament_name_of_characters_is_made(world: &mut TournamentNames, length: usize) {
-    world.made = Some(TournamentName::from(&name_of(length, "A", "a")));
+    world.made = Some(TournamentName::new(&name_of(length, "A", "a")));
 }
 
 // Each accented letter written as the letter and then its accent, which is how
@@ -51,14 +51,14 @@ fn a_tournament_name_of_characters_is_made(world: &mut TournamentNames, length: 
     expr = "a tournament name of {int} accented letters is made with each accent typed after its letter"
 )]
 fn a_tournament_name_of_accented_letters_is_made(world: &mut TournamentNames, length: usize) {
-    world.made = Some(TournamentName::from(&name_of(
+    world.made = Some(TournamentName::new(&name_of(
         length, "E\u{301}", "e\u{301}",
     )));
 }
 
 #[when(expr = "a tournament name of {int} characters with spaces around it is made")]
 fn a_tournament_name_with_spaces_around_it_is_made(world: &mut TournamentNames, length: usize) {
-    world.made = Some(TournamentName::from(&format!(
+    world.made = Some(TournamentName::new(&format!(
         "  {}  ",
         name_of(length, "A", "a")
     )));

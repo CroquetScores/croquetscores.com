@@ -1,6 +1,7 @@
 //! Moving one of a tournament's teams up or down a place among those in use. Where it goes and what
 //! order it is given are the tournament's to say.
 
+use std::str::FromStr;
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -128,7 +129,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for MoveTeamHandler<E> {
             "MoveTeam.NoSuchTournament",
         )
         .await?;
-        let team = TeamId::read(&command.team).map_err(|failure| {
+        let team = TeamId::from_str(&command.team).map_err(|failure| {
             Refused::new(failure.code(), "The team asked about is not a team's id.")
         })?;
         // Up or down, and nothing else, once the validator has let it in; refused as it would have

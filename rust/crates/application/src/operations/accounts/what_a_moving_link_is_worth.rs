@@ -2,6 +2,7 @@
 //! so that the page the link opens can say where the account will move to before anybody presses
 //! anything.
 
+use std::str::FromStr;
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -64,7 +65,7 @@ impl<E: EventStore<Event = Event>> QueryHandler for WhatAMovingLinkIsWorthHandle
     type Query = WhatAMovingLinkIsWorth;
 
     async fn handle(&self, query: &WhatAMovingLinkIsWorth) -> Result<MovingLinkWorth, Failure> {
-        let reader = AccountId::read(&query.reader).map_err(|failure| {
+        let reader = AccountId::from_str(&query.reader).map_err(|failure| {
             Refused::new(
                 failure.code(),
                 "The account asked about is not an account's id.",

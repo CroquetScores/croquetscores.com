@@ -10,6 +10,8 @@
 #[allow(dead_code)]
 mod examples;
 
+use std::str::FromStr;
+
 use croquetscores_application::command::{Command, Stamp};
 use croquetscores_domain::accounts::account::AccountId;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
@@ -41,7 +43,7 @@ impl Commands {
 
 #[given(expr = "the account {string}")]
 fn the_account(world: &mut Commands, written: String) {
-    world.account = Some(AccountId::read(&written).expect("an account"));
+    world.account = Some(AccountId::from_str(&written).expect("an account"));
 }
 
 #[given(expr = "the moment {string}")]

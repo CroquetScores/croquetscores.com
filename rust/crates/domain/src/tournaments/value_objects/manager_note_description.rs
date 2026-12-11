@@ -85,7 +85,7 @@ impl ManagerNoteDescription {
     /// # Errors
     ///
     /// `ManagerNoteDescription.TooLong` where it is more than 750,000 characters.
-    pub fn from(typed: &str) -> Result<Option<Self>, ValidationError<ManagerNoteDescriptionCode>> {
+    pub fn new(typed: &str) -> Result<Option<Self>, ValidationError<ManagerNoteDescriptionCode>> {
         let given = trim(typed).to_owned();
         DESCRIPTIONS.ensure_valid(&given)?;
         Ok((!given.is_empty()).then_some(Self { given }))

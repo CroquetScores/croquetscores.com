@@ -78,7 +78,7 @@ fn the_flags_there_are(world: &mut Worlds) {
 #[when("the flags are made")]
 fn the_flags_are_made(world: &mut Worlds) {
     let files: Vec<&str> = world.files.iter().map(String::as_str).collect();
-    world.made = Some(Flags::from(&files));
+    world.made = Some(Flags::new(&files));
 }
 
 #[when(expr = "the flag {string} is found")]

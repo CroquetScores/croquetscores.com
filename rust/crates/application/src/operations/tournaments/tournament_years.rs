@@ -1,6 +1,7 @@
 //! The years a website has tournaments in, for the home page's secondary navigation and the pages
 //! of a sport's tournaments in a year (`tournament_years.feature`).
 
+use std::str::FromStr;
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -48,11 +49,11 @@ impl QueryHandler for TournamentYearsHandler {
     type Query = TournamentYears;
 
     async fn handle(&self, query: &TournamentYears) -> Result<Vec<i32>, Failure> {
-        let website = Website::from(&query.website).map_err(as_refusal)?;
+        let website = Website::from_str(&query.website).map_err(as_refusal)?;
         let Some(written) = &query.sport else {
             return self.by_website.years_of(website, None).await;
         };
-        let sport = Sport::from(written).map_err(as_refusal)?;
+        let sport = Sport::from_str(written).map_err(as_refusal)?;
         if !sports_offered(website.site()).contains(&sport) {
             return Err(Box::new(Refused::new(
                 "TournamentYears.SportNotOffered",

@@ -141,7 +141,7 @@ impl EmailAddress {
     /// # Errors
     ///
     /// The first rule it breaks, in the order of `EmailAddressCode`.
-    pub fn from(given: &str) -> Result<Self, ValidationError<EmailAddressCode>> {
+    pub fn new(given: &str) -> Result<Self, ValidationError<EmailAddressCode>> {
         let given = trim(given).to_owned();
         ADDRESSES.ensure_valid(&given)?;
         Ok(Self { given })

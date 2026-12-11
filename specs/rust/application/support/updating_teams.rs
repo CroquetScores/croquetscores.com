@@ -3,6 +3,8 @@
 // stood up in, of the team the scenario names, in the tournament it looks at, saying the team again
 // as it is but for what the scenario says the update changes, and the team updated, read back from
 // where the tournament is kept. Included by the steps of correcting a team.
+use std::str::FromStr;
+
 use croquetscores_application::operations::tournaments::add_team::TeamRequest;
 use croquetscores_application::operations::tournaments::update_team::UpdateTeam;
 use croquetscores_domain::tournaments::team::{Team, TeamId};
@@ -58,7 +60,7 @@ impl Accounts {
         // read back as a change.
         self.tournaments.team_updated = self
             .answered_or_refused(outcome)
-            .and_then(|()| TeamId::read(&team).ok());
+            .and_then(|()| TeamId::from_str(&team).ok());
     }
 
     async fn the_team_updated(&self) -> Team {

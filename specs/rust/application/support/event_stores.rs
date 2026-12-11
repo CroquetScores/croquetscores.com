@@ -3,6 +3,7 @@
 // once, here. What stands behind "an event store" is for the infrastructure's steps to say
 // (specs/rust/infrastructure/support/postgres_event_stores.rs), since the feature is written for any
 // store and these steps may name none. Included by the steps of both features.
+use std::str::FromStr;
 use std::sync::Arc;
 
 use croquetscores_application::event_store::EventStore;
@@ -39,7 +40,7 @@ const CAUSED_BY: &str = "account/123e4567-e89b-42d3-a456-426614174000";
 const HAPPENED_AT: &str = "2026-09-17T09:00:00.000Z";
 
 pub fn caused_by() -> AccountId {
-    AccountId::read(CAUSED_BY).expect("an account")
+    AccountId::from_str(CAUSED_BY).expect("an account")
 }
 
 pub fn happened_at() -> ReadOnlyDate {

@@ -1,5 +1,6 @@
 //! Adding a player to one of a tournament's teams. It is answered with the new player's id.
 
+use std::str::FromStr;
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -147,7 +148,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for AddTeamPlayerHandler<E> {
             "AddTeamPlayer.NoSuchTournament",
         )
         .await?;
-        let team = TeamId::read(&command.team).map_err(|failure| {
+        let team = TeamId::from_str(&command.team).map_err(|failure| {
             Refused::new(failure.code(), "The team asked about is not a team's id.")
         })?;
         let id = TeamPlayerId::mint();

@@ -1,6 +1,8 @@
 // The steps of api_key_scope.feature, carried out against
 // rust/crates/domain/src/accounts/value_objects/api_key_scope.rs. Not a harness of cargo's:
 // cucumber reads the feature and calls these, and there are no tests besides (AI.md section 1).
+use std::str::FromStr;
+
 use croquetscores_domain::accounts::value_objects::api_key_scope::{ApiKeyScope, ApiKeyScopeCode};
 use croquetscores_domain::validation::{Code, ValidationError};
 use cucumber::{World, then, when};
@@ -27,7 +29,7 @@ impl Scopes {
 
 #[when(expr = "the api key scope {string} is made")]
 fn the_api_key_scope_is_made(world: &mut Scopes, written: String) {
-    world.made = Some(ApiKeyScope::from(&unescape(&written)));
+    world.made = Some(ApiKeyScope::from_str(&unescape(&written)));
 }
 
 #[then("the key may read")]

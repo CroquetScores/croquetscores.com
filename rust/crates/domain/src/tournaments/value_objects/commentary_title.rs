@@ -98,7 +98,7 @@ impl CommentaryTitle {
     ///
     /// The first rule it breaks, `CommentaryTitle.Missing`, `.TooLong` or
     /// `.NoLetterOrDigit`.
-    pub fn from(typed: &str) -> Result<Self, ValidationError<CommentaryTitleCode>> {
+    pub fn new(typed: &str) -> Result<Self, ValidationError<CommentaryTitleCode>> {
         let given = trim(typed).to_owned();
         TITLES.ensure_valid(&given)?;
         Ok(Self { given })

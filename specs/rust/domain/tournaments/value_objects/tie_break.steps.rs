@@ -1,6 +1,8 @@
 // The steps of tie_break.feature, carried out against
 // rust/crates/domain/src/tournaments/value_objects/tie_break.rs. Not a harness of cargo's: cucumber reads the feature
 // and calls these, and there are no tests besides (AI.md section 1).
+use std::str::FromStr;
+
 use croquetscores_domain::tournaments::value_objects::tie_break::{TieBreak, TieBreakCode};
 use croquetscores_domain::validation::{Code, ValidationError};
 use cucumber::{World, given, then, when};
@@ -32,12 +34,12 @@ impl Worlds {
 #[given(expr = "the tie break {string}")]
 #[when(expr = "the tie break {string} is made")]
 fn the_tie_break_is_made(world: &mut Worlds, code: String) {
-    world.made = Some(TieBreak::from(&code));
+    world.made = Some(TieBreak::from_str(&code));
 }
 
 #[when(expr = "it is compared with the tie break {string}")]
 fn it_is_compared_with(world: &mut Worlds, code: String) {
-    world.other = Some(TieBreak::from(&code));
+    world.other = Some(TieBreak::from_str(&code));
 }
 
 #[when("the tie break a block goes by unless told otherwise is asked for")]

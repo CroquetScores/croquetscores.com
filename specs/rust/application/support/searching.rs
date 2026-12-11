@@ -5,6 +5,8 @@
 // here too: the tournaments created as any is, and the players and the blocks through the domain,
 // as support/asking_games.rs puts them in, a hundred at a time in one change. Included by the
 // steps of searching a website.
+use std::str::FromStr;
+
 use croquetscores_application::operations::tournaments::search::Search;
 use croquetscores_application::operations::tournaments::searching::{
     CompetitionFound, PlayerFound, SearchFound, TournamentFoundByName,
@@ -124,11 +126,11 @@ async fn so_many_blocks(world: &mut Accounts, count: usize, name: String) {
                 tournament
                     .add_block(
                         &CompetitionId::mint(),
-                        &CompetitionName::from(&format!("{name} {each}")).expect("a name"),
-                        BestOf::from(1.0).expect("a best-of"),
-                        Rounds::from(1.0).expect("rounds"),
+                        &CompetitionName::new(&format!("{name} {each}")).expect("a name"),
+                        BestOf::new(1.0).expect("a best-of"),
+                        Rounds::new(1.0).expect("rounds"),
                         None,
-                        Some(TieBreak::from("who-beat-who").expect("a tie-break")),
+                        Some(TieBreak::from_str("who-beat-who").expect("a tie-break")),
                         by,
                         at,
                     )

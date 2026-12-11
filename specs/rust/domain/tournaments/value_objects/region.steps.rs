@@ -28,7 +28,7 @@ impl Worlds {
 
 #[when(expr = "the region {string} is made")]
 fn the_region_is_made(world: &mut Worlds, code: String) {
-    world.made = Some(Region::from(&unescape(&code), "Victoria"));
+    world.made = Some(Region::new(&unescape(&code), "Victoria"));
 }
 
 // Each accent typed after its letter, which is how some keyboards type it.
@@ -37,12 +37,12 @@ fn the_region_is_made_with_its_accent_typed_after_the_letter(world: &mut Worlds,
     let code = unescape(&code);
     let typed: String = code.nfd().collect();
     assert_ne!(typed, code, "{code} has no accent to type after");
-    world.made = Some(Region::from(&typed, "Victoria"));
+    world.made = Some(Region::new(&typed, "Victoria"));
 }
 
 #[when(expr = "a region named {string} is made")]
 fn a_region_named_is_made(world: &mut Worlds, name: String) {
-    world.made = Some(Region::from("vic", &unescape(&name)));
+    world.made = Some(Region::new("vic", &unescape(&name)));
 }
 
 #[then(expr = "the region's code is {string}")]

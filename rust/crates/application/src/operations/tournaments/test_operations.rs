@@ -1,6 +1,8 @@
 //! What adding a test and correcting one share: what a request says a test is, as it was chosen
 //! and typed, what it breaks of its own values' rules, and what the tournament is given of it.
 
+use std::str::FromStr;
+
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::refused::Refused;
 use croquetscores_domain::tournaments::team::TeamId;
@@ -62,20 +64,20 @@ fn team_of(team: Option<&String>, missing: &'static str) -> Result<TeamId, Refus
     let written = team
         .filter(|_| chosen(team).is_some())
         .ok_or_else(|| Refused::new(missing, "A team of the test was not chosen."))?;
-    TeamId::read(written)
+    TeamId::from_str(written)
         .map_err(|failure| Refused::new(failure.code(), "A team asked about is not a team's id."))
 }
 
 fn expected_matches_of(request: &TestRequest) -> Result<ExpectedMatches, &'static str> {
-    ExpectedMatches::from(request.expected_matches).map_err(|broken| broken.code().as_str())
+    ExpectedMatches::new(request.expected_matches).map_err(|broken| broken.code().as_str())
 }
 
 fn best_of_of(request: &TestRequest) -> Result<BestOf, &'static str> {
-    BestOf::from(request.best_of).map_err(|broken| broken.code().as_str())
+    BestOf::new(request.best_of).map_err(|broken| broken.code().as_str())
 }
 
 fn group_of(request: &TestRequest) -> Result<Option<TestGroup>, &'static str> {
-    TestGroup::from(request.group.as_deref().unwrap_or("")).map_err(|broken| broken.code().as_str())
+    TestGroup::new(request.group.as_deref().unwrap_or("")).map_err(|broken| broken.code().as_str())
 }
 
 /// Every rule `request` breaks of its values' own, in the order a form asks them. A team not

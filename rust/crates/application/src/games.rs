@@ -3,6 +3,7 @@
 //! count, or the players who have played. What to do about it is the tournament's to say.
 
 use std::collections::{BTreeSet, HashMap, HashSet};
+use std::str::FromStr;
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -353,7 +354,7 @@ impl<E: EventStore<Event = Event>> Games for GamesKeptByCompetitions<E> {
             .flat_map(Competition::games)
             .filter(|game| !game.archived())
             .flat_map(|game| [game.winner().value(), game.loser().value()])
-            .filter_map(|written| TeamPlayerId::read(written).ok())
+            .filter_map(|written| TeamPlayerId::from_str(written).ok())
             .collect())
     }
 

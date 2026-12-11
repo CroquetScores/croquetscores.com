@@ -2,6 +2,8 @@
 //! the best of, the first round first. Which player is in which place, and where the byes
 //! go, are the draw's own and not its shape's.
 
+use std::fmt;
+
 use super::best_of::{BestOf, BestOfCode};
 use crate::validation::{
     Code, Field, FieldRule, SpanningRule, ValidationError, Validator, is_safe_integer,
@@ -71,6 +73,14 @@ impl KnockoutDrawError {
     }
 }
 
+impl fmt::Display for KnockoutDrawError {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str(self.code())
+    }
+}
+
+impl std::error::Error for KnockoutDrawError {}
+
 struct Candidate {
     places: f64,
     rounds: Vec<BestOf>,
@@ -130,10 +140,10 @@ impl KnockoutDraw {
     /// # Errors
     ///
     /// The first rule a round's best-of breaks, or else the first rule the draw breaks.
-    pub fn from(places: f64, rounds: &[f64]) -> Result<Self, KnockoutDrawError> {
+    pub fn new(places: f64, rounds: &[f64]) -> Result<Self, KnockoutDrawError> {
         let rounds = rounds
             .iter()
-            .map(|games| BestOf::from(*games).map_err(KnockoutDrawError::BestOf))
+            .map(|games| BestOf::new(*games).map_err(KnockoutDrawError::BestOf))
             .collect::<Result<Vec<_>, _>>()?;
         let candidate = Candidate { places, rounds };
         DRAWS

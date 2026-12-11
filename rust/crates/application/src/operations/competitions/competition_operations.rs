@@ -4,6 +4,7 @@
 
 use std::future::Future;
 use std::pin::Pin;
+use std::str::FromStr;
 
 use croquetscores_domain::accounts::account::{AccountId, AccountState};
 use croquetscores_domain::accounts::asker::Asker;
@@ -318,7 +319,7 @@ async fn competition_in_use<E: EventStore<Event = Event>>(
     tournament: Tournament,
     written: &str,
 ) -> Result<ManagedCompetition, Failure> {
-    let id = CompetitionId::read(written).map_err(|failure| {
+    let id = CompetitionId::from_str(written).map_err(|failure| {
         Refused::new(
             failure.code(),
             "The competition asked about is not a competition's id.",
@@ -347,7 +348,7 @@ async fn competition_in_use<E: EventStore<Event = Event>>(
 ///
 /// The id's own code for one written as no game's id could be.
 pub fn game_written(written: &str) -> Result<GameId, Refused> {
-    GameId::read(written)
+    GameId::from_str(written)
         .map_err(|failure| Refused::new(failure.code(), "The game asked about is not a game's id."))
 }
 
@@ -360,9 +361,9 @@ pub fn game_written(written: &str) -> Result<GameId, Refused> {
 ///
 /// The id's own code for one written as neither could be.
 pub fn game_player_written(written: &str) -> Result<CompetitionPlayerId, Refused> {
-    match TeamPlayerId::read(written) {
+    match TeamPlayerId::from_str(written) {
         Ok(player) => Ok(CompetitionPlayerId::from(&player)),
-        Err(IdError::WrongKind) => CompetitionPlayerId::read(written),
+        Err(IdError::WrongKind) => CompetitionPlayerId::from_str(written),
         Err(other) => Err(other),
     }
     .map_err(|failure| {

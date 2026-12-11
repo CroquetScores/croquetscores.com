@@ -9,6 +9,7 @@
 //! back after a rollback and refuses what making one would not have given.
 
 use std::fmt;
+use std::str::FromStr;
 
 use unicode_normalization::UnicodeNormalization;
 
@@ -38,6 +39,14 @@ impl SlugError {
         }
     }
 }
+
+impl fmt::Display for SlugError {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str(self.code())
+    }
+}
+
+impl std::error::Error for SlugError {}
 
 // What lower case and taking apart give is the standard library's and the
 // normalization crate's own Unicode, which is the toolchain's and not the old
@@ -124,8 +133,18 @@ impl Slug {
     ///
     /// `Slug.Empty` when the name has no letter or digit in it.
     pub fn from_name(name: &str) -> Result<Self, SlugError> {
-        Self::read(&slug_of(name))
+        Self::from_str(&slug_of(name))
     }
+
+    /// The slug as it is written.
+    #[must_use]
+    pub fn as_str(&self) -> &str {
+        &self.0
+    }
+}
+
+impl FromStr for Slug {
+    type Err = SlugError;
 
     /// The slug written as `written`, which is a slug when making a slug from it
     /// gives it back: so what is read is only ever what making one would have
@@ -136,7 +155,7 @@ impl Slug {
     ///
     /// `Slug.Empty` where it is empty, and `Slug.Malformed` where making a slug
     /// from it would give something else.
-    pub fn read(written: &str) -> Result<Self, SlugError> {
+    fn from_str(written: &str) -> Result<Self, Self::Err> {
         if written.is_empty() {
             Err(SlugError::Empty)
         } else if slug_of(written) == written {
@@ -144,12 +163,6 @@ impl Slug {
         } else {
             Err(SlugError::Malformed)
         }
-    }
-
-    /// The slug as it is written.
-    #[must_use]
-    pub fn as_str(&self) -> &str {
-        &self.0
     }
 }
 

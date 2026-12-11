@@ -4,6 +4,7 @@
 //! It names the account the reader is signed in to, never one they chose, so nothing anybody asks
 //! with can make a key for another account.
 
+use std::str::FromStr;
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -88,19 +89,19 @@ impl CommandValidator for CreateApiKeyValidator {
 
     fn validate(&self, command: &CreateApiKey) -> Vec<BrokenRule> {
         let mut broken = Vec::new();
-        if let Err(failure) = ApiKeyLabel::from(&command.label) {
+        if let Err(failure) = ApiKeyLabel::new(&command.label) {
             broken.push(BrokenRule {
                 code: failure.code().as_str(),
                 fields: vec!["label".into()],
             });
         }
-        if let Err(failure) = ApiKeyScope::from(&command.scope) {
+        if let Err(failure) = ApiKeyScope::from_str(&command.scope) {
             broken.push(BrokenRule {
                 code: failure.code().as_str(),
                 fields: vec!["scope".into()],
             });
         }
-        if let Some(Err(failure)) = command.tournament.as_deref().map(TournamentId::read) {
+        if let Some(Err(failure)) = command.tournament.as_deref().map(TournamentId::from_str) {
             broken.push(BrokenRule {
                 code: failure.code(),
                 fields: vec!["tournament".into()],
@@ -135,7 +136,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for CreateApiKeyHandler<E> {
     type Command = CreateApiKey;
 
     async fn handle(&self, command: &CreateApiKey) -> Result<CreatedApiKey, Failure> {
-        let id = AccountId::read(&command.account).map_err(|failure| {
+        let id = AccountId::from_str(&command.account).map_err(|failure| {
             Refused::new(
                 failure.code(),
                 "The account asked about is not an account's id.",
@@ -149,12 +150,12 @@ impl<E: EventStore<Event = Event>> CommandHandler for CreateApiKeyHandler<E> {
             ))
         })?;
         // Made from what the validator has already found sound, so none of these refuses here.
-        let label = ApiKeyLabel::from(&command.label).map_err(as_refusal)?;
-        let scope = ApiKeyScope::from(&command.scope).map_err(as_refusal)?;
+        let label = ApiKeyLabel::new(&command.label).map_err(as_refusal)?;
+        let scope = ApiKeyScope::from_str(&command.scope).map_err(as_refusal)?;
         let tournament = command
             .tournament
             .as_deref()
-            .map(TournamentId::read)
+            .map(TournamentId::from_str)
             .transpose()
             .map_err(as_refusal)?;
         let key_id = ApiKeyId::mint();

@@ -1,5 +1,6 @@
 //! Withdrawing a competition's player, who will play no more of it.
 
+use std::str::FromStr;
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -106,7 +107,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for WithdrawPlayerHandler<E> {
             "WithdrawPlayer.NoSuchTournament",
         )
         .await?;
-        let id = CompetitionPlayerId::read(&command.player).map_err(|failure| {
+        let id = CompetitionPlayerId::from_str(&command.player).map_err(|failure| {
             Refused::new(
                 failure.code(),
                 "The player asked about is not a competition player's id.",

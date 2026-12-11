@@ -106,7 +106,7 @@ impl CommandValidator for RegisterAccountValidator {
     type Command = RegisterAccount;
 
     fn validate(&self, command: &RegisterAccount) -> Vec<BrokenRule> {
-        match EmailAddress::from(&command.email_address) {
+        match EmailAddress::new(&command.email_address) {
             Ok(_) => Vec::new(),
             Err(broken) => vec![BrokenRule {
                 code: broken.code().as_str(),
@@ -291,7 +291,7 @@ impl<E: EventStore<Event = croquetscores_domain::events::Event>> CommandHandler
             return Ok(());
         }
         // Valid by now: the validation behaviour refused anything else before it got here.
-        let address = EmailAddress::from(&command.email_address).map_err(as_refusal)?;
+        let address = EmailAddress::new(&command.email_address).map_err(as_refusal)?;
         let id = AccountId::mint();
         let holder = self.by_address.reserve(&address, &id).await?;
         if holder == id {

@@ -2,6 +2,8 @@
 // application's features about accounts and the steps of making keys: keys made through the
 // application, presented to it as an app presents one, and changed as an administrator asks.
 // Included by the steps of knowing who a key belongs to and of changing a key's limits.
+use std::str::FromStr;
+
 use croquetscores_application::operations::accounts::change_api_key_limits::ChangeApiKeyLimits;
 use croquetscores_application::operations::accounts::identify_api_key::{
     ApiKeyIdentified, IdentifyApiKey,
@@ -52,7 +54,7 @@ impl Accounts {
         ),
     ) {
         let (id, _) = self.that_key();
-        let id = ApiKeyId::read(&id).expect("a key's id");
+        let id = ApiKeyId::from_str(&id).expect("a key's id");
         // The account that made it, among those kept.
         let mut made_it = None;
         for kept in self.kept.clone() {
@@ -124,7 +126,7 @@ fn new_fractional_a_minute(world: &mut Accounts, limit: f64) {
 
 #[given(expr = "that key's limits have been changed")]
 async fn limits_changed(world: &mut Accounts) {
-    let limits = ApiKeyLimits::from(
+    let limits = ApiKeyLimits::new(
         world
             .new_per_minute
             .expect("No new limit a minute was given."),

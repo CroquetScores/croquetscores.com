@@ -3,6 +3,7 @@
 //! answered in the same terms, so the page and what it holds are public for them to answer with,
 //! and the page is cut here for the year's and the changed years'.
 
+use std::str::FromStr;
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -150,7 +151,7 @@ impl QueryHandler for TournamentsForAppsHandler {
     #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
     async fn handle(&self, query: &TournamentsForApps) -> Result<TournamentsForAppsPage, Failure> {
         checked(query)?;
-        let website = Website::from(&query.website).map_err(as_refusal)?;
+        let website = Website::from_str(&query.website).map_err(as_refusal)?;
         let year = query.year as i64;
         // No country is ever chosen here, so the code for one there is not is never used. It is the
         // year's page's code, as the TypeScript handler passes it.

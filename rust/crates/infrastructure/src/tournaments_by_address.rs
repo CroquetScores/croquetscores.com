@@ -5,6 +5,7 @@
 //! It keeps the year each tournament is in beside them, and the one it was in before, since the
 //! addresses cannot say what came before the last one when a tournament moves back to one it had.
 use std::collections::HashSet;
+use std::str::FromStr;
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -220,7 +221,7 @@ impl TournamentAddresses for TournamentsByAddress {
         .await?;
         found
             .map(|id| {
-                TournamentId::read(&id).map_err(|failure| -> Failure {
+                TournamentId::from_str(&id).map_err(|failure| -> Failure {
                     format!(
                         "The tournament at {address} is held as {id}, which is not a tournament's id: {}.",
                         failure.code()

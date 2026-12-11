@@ -34,12 +34,12 @@ impl Passwords {
 #[given(expr = "the password {string} is made")]
 #[when(expr = "the password {string} is made")]
 fn the_password_is_made(world: &mut Passwords, written: String) {
-    world.made = Some(Password::from(&unescape(&written)));
+    world.made = Some(Password::new(&unescape(&written)));
 }
 
 #[when(expr = "a password of {int} characters is made")]
 fn a_password_of_characters_is_made(world: &mut Passwords, length: usize) {
-    world.made = Some(Password::from(&"a".repeat(length)));
+    world.made = Some(Password::new(&"a".repeat(length)));
 }
 
 // Each accent typed after its letter, which is how some keyboards type it.
@@ -47,7 +47,7 @@ fn a_password_of_characters_is_made(world: &mut Passwords, length: usize) {
     expr = "a password of {int} accented letters is made with each accent typed after its letter"
 )]
 fn a_password_of_accented_letters_is_made(world: &mut Passwords, length: usize) {
-    world.made = Some(Password::from(&"o\u{308}".repeat(length)));
+    world.made = Some(Password::new(&"o\u{308}".repeat(length)));
 }
 
 // Every way a password is ordinarily written down: made into text, sent as JSON alone or

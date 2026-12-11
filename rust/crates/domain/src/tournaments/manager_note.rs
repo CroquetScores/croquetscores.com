@@ -14,6 +14,7 @@ mod id;
 pub use id::{ManagerNoteId, ManagerNoteKind};
 
 use std::fmt;
+use std::str::FromStr;
 
 use crate::accounts::account::AccountId;
 use crate::aggregate_root::{AggregateRoot, State};
@@ -89,13 +90,13 @@ impl State for ManagerNoteState {
         // event that cannot be applied leaves it as it was.
         match event {
             Event::ManagerNoteAdded(added) => {
-                let tournament = TournamentId::read(&added.tournament_id)
+                let tournament = TournamentId::from_str(&added.tournament_id)
                     .map_err(|why| unreadable("the tournament", why.code()))?;
-                let title = ManagerNoteTitle::from(&added.title)
+                let title = ManagerNoteTitle::new(&added.title)
                     .map_err(|why| unreadable("the title", why))?;
-                let slug =
-                    Slug::read(&added.slug).map_err(|why| unreadable("the slug", why.code()))?;
-                let description = ManagerNoteDescription::from(&added.description)
+                let slug = Slug::from_str(&added.slug)
+                    .map_err(|why| unreadable("the slug", why.code()))?;
+                let description = ManagerNoteDescription::new(&added.description)
                     .map_err(|why| unreadable("the description", why))?;
                 let written_at = ReadOnlyDate::from_iso_string(&added.occurred_at)
                     .map_err(|why| unreadable("the moment", why.code()))?;
@@ -106,9 +107,9 @@ impl State for ManagerNoteState {
                 self.written_at = Some(written_at);
             }
             Event::ManagerNoteEdited(edited) => {
-                let title = ManagerNoteTitle::from(&edited.title)
+                let title = ManagerNoteTitle::new(&edited.title)
                     .map_err(|why| unreadable("the title", why))?;
-                let description = ManagerNoteDescription::from(&edited.description)
+                let description = ManagerNoteDescription::new(&edited.description)
                     .map_err(|why| unreadable("the description", why))?;
                 let last_edited_at = ReadOnlyDate::from_iso_string(&edited.occurred_at)
                     .map_err(|why| unreadable("the moment", why.code()))?;

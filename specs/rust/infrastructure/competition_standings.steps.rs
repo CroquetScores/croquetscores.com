@@ -40,8 +40,8 @@ async fn swiss_made(world: &mut HeldTournaments, name: String, tournament: Strin
     let id = world.competition_remembered(&name, &tournament);
     world
         .done_to(&tournament, |each, by, at| {
-            let called = CompetitionName::from(&name).expect("a name");
-            let one = BestOf::from(1.0).expect("a best of");
+            let called = CompetitionName::new(&name).expect("a name");
+            let one = BestOf::new(1.0).expect("a best of");
             each.add_swiss(&id, &called, one, None, by, at)
         })
         .await;
@@ -56,9 +56,9 @@ async fn tie_break_changed(world: &mut HeldTournaments, competition: String, tou
         .done_to(&tournament, |each, by, at| {
             each.update_block(
                 &id,
-                &CompetitionName::from(&competition).expect("a name"),
-                BestOf::from(1.0).expect("a best of"),
-                Rounds::from(1.0).expect("rounds"),
+                &CompetitionName::new(&competition).expect("a name"),
+                BestOf::new(1.0).expect("a best of"),
+                Rounds::new(1.0).expect("rounds"),
                 true,
                 None,
                 Some(TieBreak::WHO_BEAT_WHO),

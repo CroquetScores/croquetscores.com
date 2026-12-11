@@ -4,6 +4,7 @@
 #[path = "../../support/aggregate_features.rs"]
 mod aggregate_features;
 use std::collections::{HashMap, HashSet};
+use std::str::FromStr;
 
 use croquetscores_domain::accounts::account::AccountId;
 use croquetscores_domain::accounts::asker::Asker;
@@ -110,7 +111,7 @@ fn code_of<C: Code>(refusal: croquetscores_domain::validation::ValidationError<C
 // Victoria. A tournament whose start is said and whose finish is not finishes when it starts,
 // so that saying one never makes the other wrong.
 fn made_of(said: &Said) -> Result<Made, String> {
-    let website = Website::from(said.website.as_deref().unwrap_or("croquetscores.com"))
+    let website = Website::from_str(said.website.as_deref().unwrap_or("croquetscores.com"))
         .map_err(|why| why.code().to_owned())?;
     let country = Countries::there_are()
         .find(said.country.as_deref().unwrap_or("au"))
@@ -136,17 +137,17 @@ fn made_of(said: &Said) -> Result<Made, String> {
     };
     Ok(Made {
         website,
-        name: TournamentName::from(said.name.as_deref().unwrap_or("Spring Open"))
+        name: TournamentName::new(said.name.as_deref().unwrap_or("Spring Open"))
             .map_err(code_of)?,
         starts: ReadOnlyDate::from_millis(starts).expect("a moment"),
         finishes: ReadOnlyDate::from_millis(finishes).expect("a moment"),
-        format: TournamentFormat::from(said.format.as_deref().unwrap_or("Standard"))
+        format: TournamentFormat::from_str(said.format.as_deref().unwrap_or("Standard"))
             .map_err(code_of)?,
-        sport: Sport::from(said.sport.as_deref().unwrap_or(default_sport)).map_err(code_of)?,
+        sport: Sport::from_str(said.sport.as_deref().unwrap_or(default_sport)).map_err(code_of)?,
         country,
         region,
         subtitle: match &said.subtitle {
-            Some(Some(text)) => TournamentSubtitle::from(text).map_err(code_of)?,
+            Some(Some(text)) => TournamentSubtitle::new(text).map_err(code_of)?,
             _ => None,
         },
         level_tests_drawn: said.level_tests_drawn,
@@ -260,7 +261,7 @@ impl Tournaments {
                 id,
                 made.website,
                 &made.details(),
-                &Slug::read(slug).expect("a slug"),
+                &Slug::from_str(slug).expect("a slug"),
                 &by,
                 at,
             ),
@@ -411,7 +412,7 @@ impl Tournaments {
 
 #[given(expr = "the account {string}")]
 fn the_account(world: &mut Tournaments, written: String) {
-    world.account = Some(AccountId::read(&written).expect("an account"));
+    world.account = Some(AccountId::from_str(&written).expect("an account"));
 }
 
 #[given(expr = "the moment {int} milliseconds after the start of 1970")]
@@ -421,13 +422,13 @@ fn the_moment(world: &mut Tournaments, count: i64) {
 
 #[given(expr = "the tournament id {string}")]
 fn the_tournament_id(world: &mut Tournaments, written: String) {
-    world.id = Some(TournamentId::read(&written).expect("a tournament id"));
+    world.id = Some(TournamentId::from_str(&written).expect("a tournament id"));
 }
 
 #[given(expr = "it is asked for by {string}")]
 fn it_is_asked_for_by(world: &mut Tournaments, written: String) {
     world.asker = Some(Asker::Account(
-        AccountId::read(&written).expect("an account"),
+        AccountId::from_str(&written).expect("an account"),
     ));
 }
 
@@ -560,7 +561,7 @@ fn a_stream_where_a_tournament_was_created_as(world: &mut Tournaments, name: Str
 // slug: the Spring Open is found at "spring-open".
 #[given(expr = "a stream where a tournament was created at {string}")]
 fn a_stream_where_a_tournament_was_created_at(world: &mut Tournaments, written: String) {
-    let address = TournamentAddress::read(&written).expect("an address");
+    let address = TournamentAddress::from_str(&written).expect("an address");
     let year = i64::from(address.year());
     let moment = |day: &str| {
         ReadOnlyDate::from_iso_string(&format!("{year}-{day}T00:00:00.000Z"))
@@ -721,7 +722,7 @@ fn it_was_restored(world: &mut Tournaments) {
 
 #[given(expr = "the account {string} was made a manager of it")]
 fn the_account_was_made_a_manager_of_it(world: &mut Tournaments, written: String) {
-    let account = AccountId::read(&written).expect("an account");
+    let account = AccountId::from_str(&written).expect("an account");
     world.happened(|tournament, by, at| {
         tournament
             .add_manager(&account, by, at)
@@ -731,7 +732,7 @@ fn the_account_was_made_a_manager_of_it(world: &mut Tournaments, written: String
 
 #[given(expr = "the account {string} was taken off its managers")]
 fn the_account_was_taken_off_its_managers(world: &mut Tournaments, written: String) {
-    let account = AccountId::read(&written).expect("an account");
+    let account = AccountId::from_str(&written).expect("an account");
     world.happened(|tournament, by, at| {
         tournament
             .remove_manager(&account, by, at)
@@ -741,7 +742,7 @@ fn the_account_was_taken_off_its_managers(world: &mut Tournaments, written: Stri
 
 #[given(expr = "the account {string} was made a scorer of it")]
 fn the_account_was_made_a_scorer_of_it(world: &mut Tournaments, written: String) {
-    let account = AccountId::read(&written).expect("an account");
+    let account = AccountId::from_str(&written).expect("an account");
     world.happened(|tournament, by, at| {
         tournament
             .add_scorer(&account, by, at)
@@ -751,7 +752,7 @@ fn the_account_was_made_a_scorer_of_it(world: &mut Tournaments, written: String)
 
 #[given(expr = "the account {string} was taken off its scorers")]
 fn the_account_was_taken_off_its_scorers(world: &mut Tournaments, written: String) {
-    let account = AccountId::read(&written).expect("an account");
+    let account = AccountId::from_str(&written).expect("an account");
     world.happened(|tournament, by, at| {
         tournament
             .remove_scorer(&account, by, at)
@@ -927,7 +928,7 @@ fn a_tournament_is_brought_over_at_the_slug(world: &mut Tournaments, slug: Strin
     let made = made_of(&world.said_of_bringing_over());
     let (id, by, at) = (world.id(), Asker::Account(world.creator()), world.at());
     let made = made.and_then(|made| {
-        let slug = Slug::read(&slug).map_err(|refusal| refusal.code().to_owned())?;
+        let slug = Slug::from_str(&slug).map_err(|refusal| refusal.code().to_owned())?;
         Tournament::bring_over(id, made.website, &made.details(), &slug, &by, at)
             .map_err(|refusal| refusal.code().to_owned())
     });
@@ -972,7 +973,7 @@ fn the_tournament_is_restored(world: &mut Tournaments) {
 
 #[when(expr = "the account {string} is made a manager")]
 fn the_account_is_made_a_manager(world: &mut Tournaments, written: String) {
-    let account = AccountId::read(&written).expect("an account");
+    let account = AccountId::from_str(&written).expect("an account");
     world.ask(|tournament, by, at| {
         tournament
             .add_manager(&account, by, at)
@@ -982,7 +983,7 @@ fn the_account_is_made_a_manager(world: &mut Tournaments, written: String) {
 
 #[when(expr = "the account {string} is taken off the managers")]
 fn the_account_is_taken_off_the_managers(world: &mut Tournaments, written: String) {
-    let account = AccountId::read(&written).expect("an account");
+    let account = AccountId::from_str(&written).expect("an account");
     world.ask(|tournament, by, at| {
         tournament
             .remove_manager(&account, by, at)
@@ -992,7 +993,7 @@ fn the_account_is_taken_off_the_managers(world: &mut Tournaments, written: Strin
 
 #[when(expr = "the account {string} is made a scorer")]
 fn the_account_is_made_a_scorer(world: &mut Tournaments, written: String) {
-    let account = AccountId::read(&written).expect("an account");
+    let account = AccountId::from_str(&written).expect("an account");
     world.ask(|tournament, by, at| {
         tournament
             .add_scorer(&account, by, at)
@@ -1002,7 +1003,7 @@ fn the_account_is_made_a_scorer(world: &mut Tournaments, written: String) {
 
 #[when(expr = "the account {string} is taken off the scorers")]
 fn the_account_is_taken_off_the_scorers(world: &mut Tournaments, written: String) {
-    let account = AccountId::read(&written).expect("an account");
+    let account = AccountId::from_str(&written).expect("an account");
     world.ask(|tournament, by, at| {
         tournament
             .remove_scorer(&account, by, at)
@@ -1230,7 +1231,7 @@ fn the_account_manages_the_tournament(world: &mut Tournaments, written: String) 
     assert!(
         world
             .tournament()
-            .manages(&AccountId::read(&written).expect("an account"))
+            .manages(&AccountId::from_str(&written).expect("an account"))
     );
 }
 
@@ -1239,7 +1240,7 @@ fn the_account_does_not_manage_the_tournament(world: &mut Tournaments, written: 
     assert!(
         !world
             .tournament()
-            .manages(&AccountId::read(&written).expect("an account"))
+            .manages(&AccountId::from_str(&written).expect("an account"))
     );
 }
 
@@ -1248,7 +1249,7 @@ fn the_account_scores_the_tournament(world: &mut Tournaments, written: String) {
     assert!(
         world
             .tournament()
-            .scores(&AccountId::read(&written).expect("an account"))
+            .scores(&AccountId::from_str(&written).expect("an account"))
     );
 }
 
@@ -1257,7 +1258,7 @@ fn the_account_does_not_score_the_tournament(world: &mut Tournaments, written: S
     assert!(
         !world
             .tournament()
-            .scores(&AccountId::read(&written).expect("an account"))
+            .scores(&AccountId::from_str(&written).expect("an account"))
     );
 }
 
@@ -1296,7 +1297,7 @@ fn player_named(tournament: &Tournament, name: &str) -> TournamentPlayer {
 }
 
 fn player_id(written: &str) -> TournamentPlayerId {
-    TournamentPlayerId::read(written).expect("a tournament player id")
+    TournamentPlayerId::from_str(written).expect("a tournament player id")
 }
 
 fn code(refusal: &croquetscores_domain::tournaments::tournament::TournamentError) -> String {
@@ -2005,15 +2006,15 @@ fn competition_named(tournament: &Tournament, name: &str) -> CompetitionInTourna
 }
 
 fn competition_id(written: &str) -> CompetitionId {
-    CompetitionId::read(written).expect("a competition id")
+    CompetitionId::from_str(written).expect("a competition id")
 }
 
 fn name_of(name: &str) -> Result<CompetitionName, String> {
-    CompetitionName::from(name).map_err(code_of)
+    CompetitionName::new(name).map_err(code_of)
 }
 
 fn best_of_of(games: f64) -> Result<BestOf, String> {
-    BestOf::from(games).map_err(code_of)
+    BestOf::new(games).map_err(code_of)
 }
 
 // The draw a scenario gave, or `otherwise` when it gave none. A draw given its places and not
@@ -2024,7 +2025,7 @@ fn draw_of(
 ) -> Result<KnockoutDraw, String> {
     let Some(places) = said.draw_places else {
         return Ok(otherwise
-            .unwrap_or_else(|| KnockoutDraw::from(4.0, &[1.0, 1.0]).expect("the usual draw")));
+            .unwrap_or_else(|| KnockoutDraw::new(4.0, &[1.0, 1.0]).expect("the usual draw")));
     };
     let rounds: Vec<f64> = if said.draw_rounds.is_empty() {
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
@@ -2035,7 +2036,7 @@ fn draw_of(
             .map(|each| each.unwrap_or(f64::NAN))
             .collect()
     };
-    KnockoutDraw::from(places, &rounds).map_err(|refusal| refusal.code().to_owned())
+    KnockoutDraw::new(places, &rounds).map_err(|refusal| refusal.code().to_owned())
 }
 
 fn rules_said(said: &mut CompetitionSaid) -> &mut CompetitionRulesSaid {
@@ -2074,13 +2075,13 @@ fn add_competition(
             let tie_break = said
                 .tie_break
                 .as_deref()
-                .map(|code| TieBreak::from(code).map_err(code_of))
+                .map(|code| TieBreak::from_str(code).map_err(code_of))
                 .transpose()?;
             tournament.add_block(
                 &id,
                 &name,
                 best_of_of(said.best_of.unwrap_or(1.0))?,
-                Rounds::from(said.rounds.unwrap_or(1.0)).map_err(code_of)?,
+                Rounds::new(said.rounds.unwrap_or(1.0)).map_err(code_of)?,
                 rules,
                 tie_break,
                 by,
@@ -2377,13 +2378,13 @@ fn the_block_was_updated_to_be_called(world: &mut Tournaments, name: String, cal
         } => (best_of, rounds),
         _ => (
             best_of_of(1.0).expect("a best-of"),
-            Rounds::from(1.0).expect("rounds"),
+            Rounds::new(1.0).expect("rounds"),
         ),
     };
     let rounds = world
         .competition_update
         .rounds
-        .map_or(rounds, |said| Rounds::from(said).expect("rounds"));
+        .map_or(rounds, |said| Rounds::new(said).expect("rounds"));
     world.happened(|tournament, by, at| {
         tournament
             .update_block(
@@ -2410,18 +2411,18 @@ fn the_block_was_updated(world: &mut Tournaments, name: String) {
         } => (best_of, rounds),
         _ => (
             best_of_of(1.0).expect("a best-of"),
-            Rounds::from(1.0).expect("rounds"),
+            Rounds::new(1.0).expect("rounds"),
         ),
     };
     let rounds = world
         .competition_update
         .rounds
-        .map_or(rounds, |said| Rounds::from(said).expect("rounds"));
+        .map_or(rounds, |said| Rounds::new(said).expect("rounds"));
     let tie_break = world
         .competition_update
         .tie_break
         .as_deref()
-        .map(|code| TieBreak::from(code).expect("a tie break"));
+        .map(|code| TieBreak::from_str(code).expect("a tie break"));
     let called = found.reference.name().clone();
     world.happened(|tournament, by, at| {
         tournament
@@ -2775,10 +2776,10 @@ fn rounds_of(
     found: Option<&CompetitionInTournament>,
 ) -> Result<Rounds, String> {
     match world.competition_update.rounds {
-        Some(said) => Rounds::from(said).map_err(code_of),
+        Some(said) => Rounds::new(said).map_err(code_of),
         None => Ok(match found.map(|found| &found.shape) {
             Some(CompetitionShape::Block { rounds, .. }) => *rounds,
-            _ => Rounds::from(1.0).map_err(code_of)?,
+            _ => Rounds::new(1.0).map_err(code_of)?,
         }),
     }
 }
@@ -2795,7 +2796,7 @@ fn update_block(
         .competition_update
         .tie_break
         .as_deref()
-        .map(|code| TieBreak::from(code).map_err(code_of));
+        .map(|code| TieBreak::from_str(code).map_err(code_of));
     let details = name_and_best_of(world, found.as_ref())
         .and_then(|(name, best_of)| Ok((name, best_of, rounds_of(world, found.as_ref())?)));
     world.ask(|tournament, by, at| {
@@ -3377,15 +3378,15 @@ fn team_player_or_new(team: Option<&Team>, name: &str) -> TeamPlayerId {
 
 // The team a written reference is: its id where it is one, or else the team of that name.
 fn team_ref_of(tournament: &Tournament, written: &str) -> TeamId {
-    TeamId::read(written).unwrap_or_else(|_| team_or_new(tournament, written).0)
+    TeamId::from_str(written).unwrap_or_else(|_| team_or_new(tournament, written).0)
 }
 
 fn team_id_of(written: &str) -> TeamId {
-    TeamId::read(written).expect("a team id")
+    TeamId::from_str(written).expect("a team id")
 }
 
 fn team_player_id_of(written: &str) -> TeamPlayerId {
-    TeamPlayerId::read(written).expect("a team player id")
+    TeamPlayerId::from_str(written).expect("a team player id")
 }
 
 fn add_team_now(
@@ -4594,10 +4595,10 @@ fn test_details_of<'a>(
         second_team: &base.second,
         starts: day_moment(&base.starts),
         finishes: day_moment(&base.finishes),
-        expected_matches: ExpectedMatches::from(base.expected).map_err(code_of)?,
+        expected_matches: ExpectedMatches::new(base.expected).map_err(code_of)?,
         best_of: best_of_of(base.best_of)?,
         group: match &base.group {
-            Some(name) => TestGroup::from(name).map_err(code_of)?,
+            Some(name) => TestGroup::new(name).map_err(code_of)?,
             None => None,
         },
         rules,

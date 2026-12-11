@@ -12,6 +12,8 @@
 //! ones the TypeScript site's registry reads and its class writes, which agree
 //! for every kind, and nothing here adds, renames or drops one.
 
+use std::fmt;
+
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
@@ -68,6 +70,14 @@ impl ReadError {
         }
     }
 }
+
+impl fmt::Display for ReadError {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str(self.code())
+    }
+}
+
+impl std::error::Error for ReadError {}
 
 /// The struct for one kind of event, built a field at a time so that each can
 /// say how it is read and written by its kind of field, which a derive cannot

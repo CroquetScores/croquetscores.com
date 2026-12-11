@@ -429,9 +429,9 @@ impl HeldTournaments {
         self.done_to(tournament, |each, by, at| {
             each.add_block(
                 &id,
-                &CompetitionName::from(name).expect("a name"),
-                BestOf::from(best_of).expect("a best of"),
-                Rounds::from(rounds).expect("rounds"),
+                &CompetitionName::new(name).expect("a name"),
+                BestOf::new(best_of).expect("a best of"),
+                Rounds::new(rounds).expect("rounds"),
                 rules,
                 None,
                 by,

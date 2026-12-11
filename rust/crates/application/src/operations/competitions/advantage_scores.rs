@@ -156,7 +156,7 @@ pub fn scores_of_request(
     let fraction = |hoops: &Option<Typed>, target: &Option<Typed>| {
         let hoops = read_typed(hoops.as_ref());
         let target = read_typed(target.as_ref());
-        ScoringFraction::from(
+        ScoringFraction::new(
             hoops.count.unwrap_or(f64::NAN),
             target.count.unwrap_or(f64::NAN),
             hoops.marked || target.marked,

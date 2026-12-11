@@ -2,6 +2,7 @@
 //! can tell the reader they are not a manager or a scorer before they send a score and not after a
 //! write is refused.
 
+use std::str::FromStr;
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -79,7 +80,7 @@ impl QueryHandler for WhatAKeyMayDoInTournamentHandler {
         };
         // The account is the one the key was made by, as the read model of keys holds it: one that
         // is no account's id is something having gone wrong there, with no code to answer it with.
-        let account = AccountId::read(&identified.account).map_err(as_refusal)?;
+        let account = AccountId::from_str(&identified.account).map_err(as_refusal)?;
         let found = self
             .parts
             .part_in(&query.tournament, &account)

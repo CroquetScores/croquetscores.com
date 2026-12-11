@@ -85,7 +85,7 @@ impl PersonName {
     /// # Errors
     ///
     /// The first rule it breaks, `PersonName.Missing`, `.TooShort` or `.TooLong`.
-    pub fn from(given: &str) -> Result<Self, ValidationError<PersonNameCode>> {
+    pub fn new(given: &str) -> Result<Self, ValidationError<PersonNameCode>> {
         let given = trim(given).to_owned();
         NAMES.ensure_valid(&given)?;
         Ok(Self { given })

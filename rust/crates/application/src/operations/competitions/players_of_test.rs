@@ -1,6 +1,7 @@
 //! The players of a test, as its tournament's managers and scorers list them to choose who won a
 //! game in it and who lost.
 
+use std::str::FromStr;
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -103,7 +104,7 @@ impl<E: EventStore<Event = Event>> QueryHandler for PlayersOfTestHandler<E> {
         if tournament.archived() {
             return Err(as_refusal(TournamentError::Archived).into());
         }
-        let id = CompetitionId::read(&query.test).map_err(|failure| {
+        let id = CompetitionId::from_str(&query.test).map_err(|failure| {
             Refused::new(
                 failure.code(),
                 "The test asked about is not a competition's id.",

@@ -4,6 +4,7 @@
 //! was archived as when the list last changed. The page is cut by the read model and not by
 //! `page_of`, since a website can have many tournaments archived and anybody may ask.
 
+use std::str::FromStr;
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -134,7 +135,7 @@ impl QueryHandler for TournamentsArchivedHandler {
         query: &TournamentsArchived,
     ) -> Result<TournamentsForAppsPage<TournamentArchived>, Failure> {
         checked(query)?;
-        let website = Website::from(&query.website).map_err(as_refusal)?;
+        let website = Website::from_str(&query.website).map_err(as_refusal)?;
         let page = query.page as usize;
         let page_size = (query.page_size as usize).min(MOST_IN_A_PAGE);
         // Saturating, since a page far past the last is still a page of none and not a failure.

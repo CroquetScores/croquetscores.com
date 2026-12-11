@@ -1,6 +1,7 @@
 //! Correcting one of a tournament's knockouts: its name and the shape of its draw, said again, and
 //! how it is played and counted, where that is said.
 
+use std::str::FromStr;
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -147,7 +148,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for UpdateKnockoutHandler<E> {
             "UpdateKnockout.NoSuchTournament",
         )
         .await?;
-        let id = CompetitionId::read(&command.competition).map_err(|failure| {
+        let id = CompetitionId::from_str(&command.competition).map_err(|failure| {
             Refused::new(
                 failure.code(),
                 "The competition asked about is not a competition's id.",

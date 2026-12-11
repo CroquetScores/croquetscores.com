@@ -5,6 +5,9 @@
 //! could match is a mistake in whatever asked for it rather than a question whose answer
 //! is nothing.
 
+use std::fmt;
+use std::str::FromStr;
+
 use super::country::Country;
 use super::region::Region;
 use super::sport::{Sport, SportCode};
@@ -65,6 +68,14 @@ impl TournamentFilterError {
         }
     }
 }
+
+impl fmt::Display for TournamentFilterError {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str(self.code())
+    }
+}
+
+impl std::error::Error for TournamentFilterError {}
 
 /// What a reader chose: each of the three, or nothing where they chose none.
 #[derive(Debug, Clone, Copy, Default)]
@@ -129,7 +140,7 @@ impl TournamentFilter {
     /// # Errors
     ///
     /// The first rule it breaks.
-    pub fn from(website: Website, chosen: &Chosen<'_>) -> Result<Self, TournamentFilterError> {
+    pub fn new(website: Website, chosen: &Chosen<'_>) -> Result<Self, TournamentFilterError> {
         let mut region = None;
         if let Some(code) = chosen.region {
             // A region is only a region of some country, and two countries can each have
@@ -146,7 +157,7 @@ impl TournamentFilter {
         }
         let mut sport = None;
         if let Some(code) = chosen.sport {
-            let named = Sport::from(code).map_err(TournamentFilterError::Sport)?;
+            let named = Sport::from_str(code).map_err(TournamentFilterError::Sport)?;
             if !sports_offered(website.site()).contains(&named) {
                 return Err(refuse(TournamentFilterCode::SportNotOffered));
             }

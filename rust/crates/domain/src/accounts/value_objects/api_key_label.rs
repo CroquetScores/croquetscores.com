@@ -76,7 +76,7 @@ impl ApiKeyLabel {
     /// # Errors
     ///
     /// The first rule it breaks, `ApiKeyLabel.Missing` or `ApiKeyLabel.TooLong`.
-    pub fn from(given: &str) -> Result<Self, ValidationError<ApiKeyLabelCode>> {
+    pub fn new(given: &str) -> Result<Self, ValidationError<ApiKeyLabelCode>> {
         let given = trim(given).to_owned();
         LABELS.ensure_valid(&given)?;
         Ok(Self { given })

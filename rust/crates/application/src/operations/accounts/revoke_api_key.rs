@@ -4,6 +4,7 @@
 //! It names the account the reader is signed in to, never one they chose: a key of another account
 //! is not found, as if there were none, so that nobody can tell by asking which keys exist.
 
+use std::str::FromStr;
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -62,7 +63,7 @@ impl CommandValidator for RevokeApiKeyValidator {
     type Command = RevokeApiKey;
 
     fn validate(&self, command: &RevokeApiKey) -> Vec<BrokenRule> {
-        match ApiKeyId::read(&command.key_id) {
+        match ApiKeyId::from_str(&command.key_id) {
             Ok(_) => Vec::new(),
             Err(failure) => vec![BrokenRule {
                 code: failure.code(),
@@ -96,7 +97,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for RevokeApiKeyHandler<E> {
     type Command = RevokeApiKey;
 
     async fn handle(&self, command: &RevokeApiKey) -> Result<AccountId, Failure> {
-        let id = AccountId::read(&command.account).map_err(|failure| {
+        let id = AccountId::from_str(&command.account).map_err(|failure| {
             Refused::new(
                 failure.code(),
                 "The account asked about is not an account's id.",
@@ -110,7 +111,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for RevokeApiKeyHandler<E> {
             ))
         })?;
         // Made from what the validator has already found sound, so it does not refuse here.
-        let key = ApiKeyId::read(&command.key_id).map_err(as_refusal)?;
+        let key = ApiKeyId::from_str(&command.key_id).map_err(as_refusal)?;
         account
             .revoke_api_key(&key, command.stamp().requested_at())
             .map_err(as_refusal)?;

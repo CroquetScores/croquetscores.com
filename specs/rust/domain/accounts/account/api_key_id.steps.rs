@@ -1,6 +1,8 @@
 // The steps of api_key_id.feature, carried out against
 // rust/crates/domain/src/accounts/account/api_key_id.rs. Not a harness of cargo's: cucumber reads
 // the feature and calls these, and there are no tests besides (AI.md section 1).
+use std::str::FromStr;
+
 use croquetscores_domain::accounts::account::ApiKeyId;
 use croquetscores_domain::id::IdError;
 use cucumber::{World, given, then, when};
@@ -30,7 +32,7 @@ fn a_new_id_is_minted(world: &mut Ids) {
 
 #[when(expr = "an id is read from {string}")]
 fn an_id_is_read_from(world: &mut Ids, written: String) {
-    match ApiKeyId::read(&written) {
+    match ApiKeyId::from_str(&written) {
         Ok(id) => world.id = Some(id),
         Err(refusal) => world.refusal = Some(refusal),
     }

@@ -96,7 +96,7 @@ impl Password {
     ///
     /// The first rule it breaks, `Password.Missing` or `Password.TooShort`; the refusal
     /// names the rule and never the password.
-    pub fn from(given: &str) -> Result<Self, ValidationError<PasswordCode>> {
+    pub fn new(given: &str) -> Result<Self, ValidationError<PasswordCode>> {
         let given = trim(given).to_owned();
         PASSWORDS.ensure_valid(&given)?;
         Ok(Self { given })

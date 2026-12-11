@@ -1,6 +1,8 @@
 // The steps of account_id.feature, carried out against rust/crates/domain/src/accounts/account/id.rs.
 // Not a harness of cargo's: cucumber reads the feature and calls these, and
 // there are no tests besides (AI.md section 1).
+use std::str::FromStr;
+
 use croquetscores_domain::accounts::account::AccountId;
 use croquetscores_domain::id::IdError;
 use cucumber::{World, then, when};
@@ -18,7 +20,7 @@ fn a_new_account_id_is_minted(world: &mut Accounts) {
 
 #[when(expr = "an account id is read from {string}")]
 fn an_account_id_is_read_from(world: &mut Accounts, written: String) {
-    match AccountId::read(&written) {
+    match AccountId::from_str(&written) {
         Ok(id) => world.id = Some(id),
         Err(refusal) => world.refusal = Some(refusal),
     }

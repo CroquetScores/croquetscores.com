@@ -2,6 +2,7 @@
 //! code and kept in order of their names.
 
 use std::collections::HashMap;
+use std::fmt;
 use std::sync::LazyLock;
 
 use super::country::{Country, CountryError};
@@ -54,6 +55,14 @@ impl CountriesError {
     }
 }
 
+impl fmt::Display for CountriesError {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str(self.code())
+    }
+}
+
+impl std::error::Error for CountriesError {}
+
 /// A region's code and name, as they are given.
 pub type RegionGiven<'a> = (&'a str, &'a str);
 
@@ -77,7 +86,7 @@ impl Countries {
     ///
     /// The first code no flag has, the first code named twice, the first regions given for
     /// a code no country has, or the first name or region that cannot be a country's.
-    pub fn from(
+    pub fn new(
         flags: &Flags,
         names: &[(&str, &str)],
         regions: &[(&str, &[RegionGiven<'_>])],
@@ -105,7 +114,7 @@ impl Countries {
                 .iter()
                 .find(|(key, _)| key == flag.name())
                 .map_or(&[][..], |(_, together)| together.as_slice());
-            let country = Country::from(flag, name, own).map_err(CountriesError::Country)?;
+            let country = Country::new(flag, name, own).map_err(CountriesError::Country)?;
             if by_code.contains_key(country.code()) {
                 return Err(refuse(CountriesCode::SameCodeTwice));
             }
@@ -140,7 +149,7 @@ impl Countries {
     #[must_use]
     pub fn there_are() -> &'static Self {
         static THERE_ARE: LazyLock<Countries> = LazyLock::new(|| {
-            Countries::from(Flags::there_are(), &COUNTRY_NAMES, &COUNTRY_REGIONS)
+            Countries::new(Flags::there_are(), &COUNTRY_NAMES, &COUNTRY_REGIONS)
                 .expect("the countries there are are countries")
         });
         &THERE_ARE

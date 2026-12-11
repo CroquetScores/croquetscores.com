@@ -83,7 +83,7 @@ async fn has_an_account(world: &mut Accounts, address: &str, confirmed: bool) {
 async fn has_an_account_called(world: &mut Accounts, address: &str, called: Option<&str>) {
     world.register(address, AccountId::mint()).await;
     if let Some(called) = called {
-        let name = PersonName::from(called).expect("a name");
+        let name = PersonName::new(called).expect("a name");
         world
             .change(|account, at| {
                 account
@@ -268,7 +268,7 @@ async fn there_is_no_account(world: &mut Accounts, address: String) {
 
 #[then(expr = "there is one account for {string}")]
 async fn there_is_one_account(world: &mut Accounts, address: String) {
-    let address = EmailAddress::from(&address).expect("an email address");
+    let address = EmailAddress::new(&address).expect("an email address");
     assert_eq!(world.keeping().accounts_at(&address).await, 1);
 }
 

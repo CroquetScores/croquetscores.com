@@ -1,5 +1,6 @@
 //! Searching the website for players alone (`search_players_of_website.feature`).
 
+use std::str::FromStr;
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -50,7 +51,7 @@ impl QueryHandler for SearchPlayersOfWebsiteHandler {
         if words.is_empty() {
             return Ok(PlayersFound::default());
         }
-        let website = Website::from(&query.website).map_err(as_refusal)?;
+        let website = Website::from_str(&query.website).map_err(as_refusal)?;
         let found = self.searched.players(website, &words, MOST_FOUND).await?;
         Ok(PlayersFound {
             players: found.found,

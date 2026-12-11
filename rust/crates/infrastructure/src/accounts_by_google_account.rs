@@ -11,6 +11,7 @@
 //! refused here, where the table would otherwise break its own key and fail the whole request with
 //! it.
 
+use std::str::FromStr;
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -162,7 +163,7 @@ impl Finding for AccountsByGoogleAccount {
         .await?;
         row.map(|row| {
             let written: String = row.try_get("account_id")?;
-            Ok(AccountId::read(&written).map_err(as_refusal)?)
+            Ok(AccountId::from_str(&written).map_err(as_refusal)?)
         })
         .transpose()
     }

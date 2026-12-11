@@ -1,6 +1,7 @@
 //! Adding a knockout to a tournament that takes the losers of a round of another of its knockouts:
 //! its name, the knockout, and the round. It is answered with the new competition's id.
 
+use std::str::FromStr;
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -69,7 +70,7 @@ impl Command for AddLosersKnockout {
 }
 
 fn from_of(written: &str) -> Result<CompetitionId, &'static str> {
-    CompetitionId::read(written).map_err(|failure| failure.code())
+    CompetitionId::from_str(written).map_err(|failure| failure.code())
 }
 
 /// What a losers knockout to be added must carry, asked on the way in: a competition's name, and

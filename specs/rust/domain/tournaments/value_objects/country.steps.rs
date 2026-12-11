@@ -32,12 +32,12 @@ impl Worlds {
             .iter()
             .map(|(code, name)| (code.as_str(), name.as_str()))
             .collect();
-        Country::from(flag, name, &regions)
+        Country::new(flag, name, &regions)
     }
 }
 
 fn a_flag(name: &str) -> Flag {
-    Flag::from(name, "famfamfam/flags/image.png").expect("a flag")
+    Flag::new(name, "famfamfam/flags/image.png").expect("a flag")
 }
 
 fn region_at(world: &mut Worlds, position: usize, code: &str) {
@@ -74,7 +74,7 @@ fn given_the_country_named(world: &mut Worlds, name: String) {
 #[given(expr = "the other country named {string}")]
 fn the_other_country_named(world: &mut Worlds, name: String) {
     let flag = world.other_flag.clone().expect("no other flag was made");
-    world.other_country = Some(Country::from(&flag, &name, &[]).expect("a country"));
+    world.other_country = Some(Country::new(&flag, &name, &[]).expect("a country"));
 }
 
 #[when(expr = "the country named {string} is made")]

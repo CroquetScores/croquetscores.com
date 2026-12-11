@@ -1,5 +1,6 @@
 //! The manager's notes of a tournament, as its Notes page lists them to anybody.
 
+use std::str::FromStr;
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -104,7 +105,7 @@ impl QueryHandler for PublicManagerNotesOfTournamentHandler {
             "PublicManagerNotesOfTournament.NoSuchTournament",
         )
         .await?;
-        let id = TournamentId::read(&tournament.id).map_err(as_refusal)?;
+        let id = TournamentId::from_str(&tournament.id).map_err(as_refusal)?;
         let manager_notes = self
             .notes
             .of(&id)

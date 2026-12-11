@@ -2,6 +2,7 @@
 //! partner's can be raised without anybody else's changing with it. Only an administrator changes
 //! them: a key's maker is not the one to say how much of the site's work they may use.
 
+use std::str::FromStr;
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -73,13 +74,13 @@ impl CommandValidator for ChangeApiKeyLimitsValidator {
     type Command = ChangeApiKeyLimits;
 
     fn validate(&self, command: &ChangeApiKeyLimits) -> Vec<BrokenRule> {
-        if let Err(failure) = ApiKeyId::read(&command.key_id) {
+        if let Err(failure) = ApiKeyId::from_str(&command.key_id) {
             return vec![BrokenRule {
                 code: failure.code(),
                 fields: vec!["keyId".into()],
             }];
         }
-        match ApiKeyLimits::from(command.per_minute, command.per_day) {
+        match ApiKeyLimits::new(command.per_minute, command.per_day) {
             Ok(_) => Vec::new(),
             Err(failure) => vec![BrokenRule {
                 code: failure.code().as_str(),
@@ -125,8 +126,8 @@ impl<E: EventStore<Event = Event>> CommandHandler for ChangeApiKeyLimitsHandler<
         // Asked first, so that nobody else learns by asking which keys there are.
         let by = administrator_asking(&self.accounts, &command.account).await?;
         // Made from what the validator has already found sound, so neither refuses here.
-        let id = ApiKeyId::read(&command.key_id).map_err(as_refusal)?;
-        let limits = ApiKeyLimits::from(command.per_minute, command.per_day).map_err(as_refusal)?;
+        let id = ApiKeyId::from_str(&command.key_id).map_err(as_refusal)?;
+        let limits = ApiKeyLimits::new(command.per_minute, command.per_day).map_err(as_refusal)?;
         let Some(found) = self.keys.account_of(id.value()).await? else {
             return Err(no_such_api_key());
         };

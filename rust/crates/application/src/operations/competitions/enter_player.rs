@@ -1,6 +1,7 @@
 //! Entering a tournament's player in one of its competitions, or a bye in a knockout. It is
 //! answered with the id the player is given in the competition.
 
+use std::str::FromStr;
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -111,7 +112,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for EnterPlayerHandler<E> {
             "EnterPlayer.NoSuchTournament",
         )
         .await?;
-        let player = TournamentPlayerId::read(&command.player).map_err(|failure| {
+        let player = TournamentPlayerId::from_str(&command.player).map_err(|failure| {
             Refused::new(
                 failure.code(),
                 "The player asked about is not a tournament player's id.",

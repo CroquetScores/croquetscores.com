@@ -107,7 +107,7 @@ impl Region {
     /// # Errors
     ///
     /// The first rule it breaks.
-    pub fn from(code: &str, name: &str) -> Result<Self, ValidationError<RegionCode>> {
+    pub fn new(code: &str, name: &str) -> Result<Self, ValidationError<RegionCode>> {
         let candidate = Candidate {
             code: as_region_code(code),
             name: trim(name).to_owned(),

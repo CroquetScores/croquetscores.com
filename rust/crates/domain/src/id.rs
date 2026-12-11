@@ -14,6 +14,7 @@
 use std::fmt;
 use std::hash::{Hash, Hasher};
 use std::marker::PhantomData;
+use std::str::FromStr;
 
 /// What an id names, as it begins: the word before the slash.
 pub trait IdKind {
@@ -41,6 +42,14 @@ impl IdError {
         }
     }
 }
+
+impl fmt::Display for IdError {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str(self.code())
+    }
+}
+
+impl std::error::Error for IdError {}
 
 /// Whether `written` is a uuid in its plain form: lowercase hex and hyphens in
 /// the places they go, thirty-six characters. A copy in capitals would be a
@@ -82,24 +91,6 @@ impl<K: IdKind> Id<K> {
         Self::of(format!("{}/{uuid}", K::KIND))
     }
 
-    /// The id written as `written`, once it is known to be an id of the kind.
-    ///
-    /// # Errors
-    ///
-    /// `Id.WrongKind` where it does not begin with the kind and a slash, and
-    /// `Id.Malformed` where what follows is not a uuid in its plain form.
-    pub fn read(written: &str) -> Result<Self, IdError> {
-        let uuid = written
-            .strip_prefix(K::KIND)
-            .and_then(|rest| rest.strip_prefix('/'))
-            .ok_or(IdError::WrongKind)?;
-        if is_plain_uuid(uuid) {
-            Ok(Self::of(written.to_owned()))
-        } else {
-            Err(IdError::Malformed)
-        }
-    }
-
     // Only within the domain, where an id of one kind stands for a thing of another, as a player of
     // a team stands in a test's games for a player of the competition.
     pub(crate) fn of(value: String) -> Self {
@@ -120,6 +111,28 @@ impl<K: IdKind> Id<K> {
     #[must_use]
     pub fn uuid(&self) -> &str {
         uuid_of(&self.value)
+    }
+}
+
+impl<K: IdKind> FromStr for Id<K> {
+    type Err = IdError;
+
+    /// The id written as `written`, once it is known to be an id of the kind.
+    ///
+    /// # Errors
+    ///
+    /// `Id.WrongKind` where it does not begin with the kind and a slash, and
+    /// `Id.Malformed` where what follows is not a uuid in its plain form.
+    fn from_str(written: &str) -> Result<Self, Self::Err> {
+        let uuid = written
+            .strip_prefix(K::KIND)
+            .and_then(|rest| rest.strip_prefix('/'))
+            .ok_or(IdError::WrongKind)?;
+        if is_plain_uuid(uuid) {
+            Ok(Self::of(written.to_owned()))
+        } else {
+            Err(IdError::Malformed)
+        }
     }
 }
 

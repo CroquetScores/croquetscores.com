@@ -1,6 +1,7 @@
 //! Changing what a competition's player carries forward into it: what they won and lost before
 //! it, counted in its standings.
 
+use std::str::FromStr;
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -131,7 +132,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for ChangeCarryForwardHandler<
             "ChangeCarryForward.NoSuchTournament",
         )
         .await?;
-        let id = CompetitionPlayerId::read(&command.player).map_err(|failure| {
+        let id = CompetitionPlayerId::from_str(&command.player).map_err(|failure| {
             Refused::new(
                 failure.code(),
                 "The player asked about is not a competition player's id.",

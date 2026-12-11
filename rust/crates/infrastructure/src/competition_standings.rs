@@ -11,6 +11,7 @@
 //! The TypeScript site keeps the same rows of the same database the same way, so a competition
 //! changed through either site is stood as the other would have stood it.
 use std::collections::HashMap;
+use std::str::FromStr;
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -302,7 +303,7 @@ fn standings_of(
     if kind != "block" {
         return Ok(None);
     }
-    let tie_break = TieBreak::from(tie_break).map_err(as_refusal)?;
+    let tie_break = TieBreak::from_str(tie_break).map_err(as_refusal)?;
     let stood = stand_block(entries, games, u32::try_from(*best_of)?, tie_break)?;
     let mut lines = Vec::with_capacity(stood.ranked.len());
     for (rank, standing) in (1..).zip(stood.ranked) {

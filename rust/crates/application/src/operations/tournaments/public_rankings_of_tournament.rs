@@ -1,6 +1,7 @@
 //! A tournament's results, as the world rankings are sent them, for anybody to read.
 
 use std::collections::HashMap;
+use std::str::FromStr;
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -210,7 +211,7 @@ impl QueryHandler for PublicRankingsOfTournamentHandler {
             .iter()
             .filter(|competition| competition.world_rankings)
             .collect();
-        let sport = Sport::from(&page.sport).map_err(as_refusal)?;
+        let sport = Sport::from_str(&page.sport).map_err(as_refusal)?;
         if !sport.counts_towards_world_rankings() {
             return Ok(answered(Rankings::NotAvailable(WhyNoRankings::Sport)));
         }
@@ -327,7 +328,7 @@ impl QueryHandler for PublicRankingsOfTournamentHandler {
                         &kept.entries,
                         &kept.games,
                         best_of,
-                        TieBreak::from(tie_break).map_err(as_refusal)?,
+                        TieBreak::from_str(tie_break).map_err(as_refusal)?,
                     )?),
                     _ => None,
                 };

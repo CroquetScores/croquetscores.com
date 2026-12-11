@@ -45,6 +45,7 @@
 
 use std::collections::BTreeMap;
 use std::convert::Infallible;
+use std::str::FromStr;
 use std::sync::{Arc, Mutex};
 
 use async_trait::async_trait;
@@ -997,7 +998,7 @@ async fn write_failed_sign_ins(pool: PgPool, clock: Clock, request: Request) -> 
     if email_address.is_none() && ip_address.is_none() {
         return refused("TestControl.NotWritable");
     }
-    let comparable = match email_address.map(EmailAddress::from).transpose() {
+    let comparable = match email_address.map(EmailAddress::new).transpose() {
         Ok(address) => address
             .map(|address| address.comparable())
             .unwrap_or_default(),
@@ -1084,7 +1085,7 @@ async fn write_askings(pool: PgPool, clock: Clock, request: Request) -> Response
 // however long ago, as the TypeScript site counts them.
 async fn count_failed_sign_ins(pool: PgPool, request: Request) -> Response {
     let named = address_asked(&request);
-    let address = match EmailAddress::from(&named) {
+    let address = match EmailAddress::new(&named) {
         Ok(address) => address,
         Err(broken) => return not_an_address(broken.code().as_str()),
     };
@@ -1452,7 +1453,7 @@ async fn make(
         // need, since the mediator refuses it by the command's own rules before it is handled.
         return accounts
             .bring_over(
-                &EmailAddress::from(address).map_err(as_refusal)?,
+                &EmailAddress::new(address).map_err(as_refusal)?,
                 to_make.name,
                 to_make.password,
                 by_the_machine()?,
@@ -1484,7 +1485,7 @@ async fn make(
         return Ok(());
     }
     let link = accounts
-        .newest_link_to(&EmailAddress::from(address)?, None)
+        .newest_link_to(&EmailAddress::new(address)?, None)
         .await?
         .ok_or_else(|| {
             Refused::new(
@@ -2881,7 +2882,7 @@ pub(crate) async fn manager_named(
 ) -> Result<String, Failure> {
     let written = needed(said, "manager", "A manager")?;
     let id = accounts
-        .account_at(&EmailAddress::from(written).map_err(as_refusal)?)
+        .account_at(&EmailAddress::new(written).map_err(as_refusal)?)
         .await?
         .ok_or_else(|| {
             Refused::new(
@@ -2978,7 +2979,7 @@ fn wrong_request(reason: &str) -> Response {
 // TypeScript control counts that as none too: a fault answered as nothing being there would let a
 // scenario that asks whether an account is gone pass on a site that could not tell.
 async fn count_accounts(accounts: Arc<dyn AccountsToControl>, request: Request) -> Response {
-    let found = match EmailAddress::from(&address_asked(&request)) {
+    let found = match EmailAddress::new(&address_asked(&request)) {
         Ok(address) => accounts.account_at(&address).await,
         Err(_) => Ok(None),
     };
@@ -3000,7 +3001,7 @@ async fn count_accounts(accounts: Arc<dyn AccountsToControl>, request: Request) 
 // is a failure.
 async fn name_an_account(accounts: Arc<dyn AccountsToControl>, request: Request) -> Response {
     let asked = address_asked(&request);
-    let address = match EmailAddress::from(&asked) {
+    let address = match EmailAddress::new(&asked) {
         Ok(address) => address,
         Err(broken) => return not_an_address(broken.code().as_str()),
     };
@@ -3045,7 +3046,7 @@ async fn change_a_role(accounts: Arc<dyn AccountsToControl>, request: Request) -
         .get("emailAddress")
         .and_then(Value::as_str)
         .unwrap_or_default();
-    let address = match EmailAddress::from(written) {
+    let address = match EmailAddress::new(written) {
         Ok(address) => address,
         Err(broken) => return wrong_request(broken.code().as_str()),
     };
@@ -3081,7 +3082,7 @@ async fn link_a_google_account(accounts: Arc<dyn AccountsToControl>, request: Re
         .get("emailAddress")
         .and_then(Value::as_str)
         .unwrap_or_default();
-    let address = match EmailAddress::from(written) {
+    let address = match EmailAddress::new(written) {
         Ok(address) => address,
         Err(broken) => return wrong_request(broken.code().as_str()),
     };
@@ -3119,7 +3120,7 @@ async fn ask_to_forget(
         .get("emailAddress")
         .and_then(Value::as_str)
         .unwrap_or_default();
-    let address = match EmailAddress::from(written) {
+    let address = match EmailAddress::new(written) {
         Ok(address) => address,
         Err(broken) => return wrong_request(broken.code().as_str()),
     };
@@ -3165,7 +3166,7 @@ async fn forget_an_account(
         .get("emailAddress")
         .and_then(Value::as_str)
         .unwrap_or_default();
-    let address = match EmailAddress::from(written) {
+    let address = match EmailAddress::new(written) {
         Ok(address) => address,
         Err(broken) => return wrong_request(broken.code().as_str()),
     };
@@ -3229,7 +3230,7 @@ async fn start_a_session(
         .get("emailAddress")
         .and_then(Value::as_str)
         .unwrap_or_default();
-    let started = match EmailAddress::from(written) {
+    let started = match EmailAddress::new(written) {
         Ok(address) => match ReadOnlyDate::from_millis(clock().timestamp().as_millisecond()) {
             Ok(at) => accounts.start_session(&address, at).await,
             Err(failure) => Err(failure.into()),
@@ -3259,12 +3260,12 @@ async fn start_a_session(
 // accounts or the sessions is a failure.
 async fn count_sessions(accounts: Arc<dyn AccountsToControl>, request: Request) -> Response {
     let account = match field_in(&request, "accountId") {
-        Some(id) => match AccountId::read(&id) {
+        Some(id) => match AccountId::from_str(&id) {
             Ok(account) => account,
             Err(broken) => return not_an_address(broken.code()),
         },
         None => {
-            let address = match EmailAddress::from(&address_asked(&request)) {
+            let address = match EmailAddress::new(&address_asked(&request)) {
                 Ok(address) => address,
                 Err(broken) => return not_an_address(broken.code().as_str()),
             };
@@ -3423,7 +3424,7 @@ async fn check_a_password(accounts: Arc<dyn AccountsToControl>, request: Request
         .and_then(Value::as_str)
         .unwrap_or_default();
     let (Ok(address), Some(password)) = (
-        EmailAddress::from(written),
+        EmailAddress::new(written),
         said.get("password").and_then(Value::as_str),
     ) else {
         return no_account();
@@ -3511,7 +3512,7 @@ async fn write_emails(
         .get("emailAddress")
         .and_then(Value::as_str)
         .unwrap_or_default();
-    let address = match EmailAddress::from(written) {
+    let address = match EmailAddress::new(written) {
         Ok(address) => address,
         Err(broken) => return not_an_address(broken.code().as_str()),
     };

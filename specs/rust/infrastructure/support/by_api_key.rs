@@ -83,7 +83,7 @@ async fn makes_the_key(world: &mut Accounts, address: String, name: String) {
     world.the_account_for(&address).await;
     let id = ApiKeyId::mint();
     let usual = ApiKeyLimits::usual();
-    let limits = ApiKeyLimits::from(
+    let limits = ApiKeyLimits::new(
         world.keys_made.per_minute.unwrap_or(usual.per_minute()),
         world.keys_made.per_day.unwrap_or(usual.per_day()),
     )
@@ -95,7 +95,7 @@ async fn makes_the_key(world: &mut Accounts, address: String, name: String) {
     match account.create_api_key(
         &id,
         &hash,
-        &ApiKeyLabel::from(&name).expect("a label"),
+        &ApiKeyLabel::new(&name).expect("a label"),
         scope,
         tournament.as_deref(),
         &limits,
@@ -125,7 +125,7 @@ fn new_limit_a_day(world: &mut Accounts, count: u32) {
 #[when(expr = "the limits of the key {string} are changed")]
 async fn limits_changed(world: &mut Accounts, name: String) {
     let id = world.key_id(&name);
-    let limits = ApiKeyLimits::from(
+    let limits = ApiKeyLimits::new(
         world
             .keys_made
             .new_per_minute

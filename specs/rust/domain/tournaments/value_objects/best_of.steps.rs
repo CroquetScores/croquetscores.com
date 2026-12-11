@@ -24,7 +24,7 @@ impl Worlds {
 #[given(expr = "a best-of of {float}")]
 #[when(expr = "a best-of of {float} is made")]
 fn a_best_of_is_made(world: &mut Worlds, games: f64) {
-    world.made = Some(BestOf::from(games));
+    world.made = Some(BestOf::new(games));
 }
 
 #[then(expr = "the best-of is {float}")]

@@ -5,6 +5,7 @@
 //! of the account the reader is signed in to is here too (`tournaments_of_account.feature`), as
 //! `TournamentsOfAccount.ts` holds both for the TypeScript site.
 
+use std::str::FromStr;
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -248,7 +249,7 @@ impl<E: EventStore<Event = Event>> QueryHandler for TournamentsOfAccountHandler<
     ) -> Result<Vec<TournamentOfAccount>, Failure> {
         // Not `asked_by`, which refuses a forgotten account and one with no events, for the reason
         // asking for the account's years gives (tournament_years_of_account.rs).
-        let id = AccountId::read(&query.account).map_err(|broken| {
+        let id = AccountId::from_str(&query.account).map_err(|broken| {
             Refused::new(broken.code(), "The account asking is not an account's id.")
         })?;
         let asker = self
@@ -258,7 +259,7 @@ impl<E: EventStore<Event = Event>> QueryHandler for TournamentsOfAccountHandler<
             .map_or(Asker::Account(id), |account| account.asker());
         // After the account, as the TypeScript site does, so that a request wrong in both is
         // refused for the account in both.
-        let website = Website::from(&query.website).map_err(as_refusal)?;
+        let website = Website::from_str(&query.website).map_err(as_refusal)?;
         match asker {
             Asker::Administrator(_) => self.by_account.every_tournament(website, query.year).await,
             Asker::WorldRankingOfficer { account, sports } => {

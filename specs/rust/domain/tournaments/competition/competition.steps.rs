@@ -5,6 +5,7 @@
 #[path = "../../support/aggregate_features.rs"]
 mod aggregate_features;
 use std::collections::HashMap;
+use std::str::FromStr;
 
 use croquetscores_domain::accounts::account::AccountId;
 use croquetscores_domain::events::{CompetitionGameAdded, CompetitionPlayerMoved, Event, Number};
@@ -62,7 +63,7 @@ fn counts_of(name: &str, number: f64) -> CarryForwardCounts {
 fn knockout(places: u64, bests: &[u64], losers: bool) -> CompetitionType {
     let rounds: Vec<f64> = bests.iter().map(|best| *best as f64).collect();
     CompetitionType::Knockout {
-        draw: KnockoutDraw::from(places as f64, &rounds).expect("a knockout draw"),
+        draw: KnockoutDraw::new(places as f64, &rounds).expect("a knockout draw"),
         losers,
     }
 }
@@ -176,7 +177,7 @@ impl Competitions {
     fn by(&self) -> AccountId {
         self.account
             .clone()
-            .unwrap_or_else(|| AccountId::read(DEFAULT_ACCOUNT).expect("a default account"))
+            .unwrap_or_else(|| AccountId::from_str(DEFAULT_ACCOUNT).expect("a default account"))
     }
 
     fn at(&self) -> ReadOnlyDate {
@@ -193,7 +194,7 @@ impl Competitions {
     // The tournament player a name is for: the one a scenario has given the name, or a new one. A
     // name that is an id is that id, as the feature gives it.
     fn tournament_player_called(&self, name: &str) -> TournamentPlayerId {
-        if let Ok(id) = TournamentPlayerId::read(name) {
+        if let Ok(id) = TournamentPlayerId::from_str(name) {
             return id;
         }
         self.tournament_players
@@ -203,7 +204,7 @@ impl Competitions {
     }
 
     fn name_tournament_player(&mut self, name: &str) -> TournamentPlayerId {
-        if let Ok(id) = TournamentPlayerId::read(name) {
+        if let Ok(id) = TournamentPlayerId::from_str(name) {
             return id;
         }
         if !self.named_order.iter().any(|each| each == name) {
@@ -336,7 +337,7 @@ impl Competitions {
 
 #[given(expr = "the account {string}")]
 fn the_account(world: &mut Competitions, written: String) {
-    world.account = Some(AccountId::read(&written).expect("an account"));
+    world.account = Some(AccountId::from_str(&written).expect("an account"));
 }
 
 #[given(expr = "the moment {int} milliseconds after the start of 1970")]
@@ -561,7 +562,7 @@ fn the_player_is_withdrawn(world: &mut Competitions, name: String) {
 
 #[when(regex = r#"^the player "([^"]*)" is withdrawn by their id$"#)]
 fn the_player_is_withdrawn_by_their_id(world: &mut Competitions, written: String) {
-    let id = CompetitionPlayerId::read(&written).expect("a competition player id");
+    let id = CompetitionPlayerId::from_str(&written).expect("a competition player id");
     let told = world.told();
     world.ask(|competition, by, at| competition.withdraw_player(&id, &told, by, at));
 }
@@ -582,7 +583,7 @@ fn the_withdrawal_is_reversed(world: &mut Competitions, name: String) {
 
 #[when(regex = r#"^the withdrawal of the player "([^"]*)" is reversed by their id$"#)]
 fn the_withdrawal_is_reversed_by_their_id(world: &mut Competitions, written: String) {
-    let id = CompetitionPlayerId::read(&written).expect("a competition player id");
+    let id = CompetitionPlayerId::from_str(&written).expect("a competition player id");
     let told = world.told();
     world.ask(|competition, by, at| competition.reverse_withdrawal(&id, &told, by, at));
 }
@@ -614,7 +615,7 @@ fn the_player_is_moved(world: &mut Competitions, name: String, direction: String
 
 #[when(regex = r#"^the player "([^"]*)" is moved (up|down) by their id$"#)]
 fn the_player_is_moved_by_their_id(world: &mut Competitions, written: String, direction: String) {
-    let id = CompetitionPlayerId::read(&written).expect("a competition player id");
+    let id = CompetitionPlayerId::from_str(&written).expect("a competition player id");
     let direction = if direction == "up" {
         Direction::Up
     } else {
@@ -645,7 +646,7 @@ fn the_player_is_removed(world: &mut Competitions, name: String) {
 
 #[when(regex = r#"^the player "([^"]*)" is removed by their id$"#)]
 fn the_player_is_removed_by_their_id(world: &mut Competitions, written: String) {
-    let id = CompetitionPlayerId::read(&written).expect("a competition player id");
+    let id = CompetitionPlayerId::from_str(&written).expect("a competition player id");
     let told = world.told();
     world.ask(|competition, by, at| competition.remove_player(&id, &told, by, at));
 }
@@ -703,7 +704,7 @@ fn the_player_is_given_the_carry_forward(world: &mut Competitions, name: String)
 
 #[when(regex = r#"^the player "([^"]*)" is given the carry forward by their id$"#)]
 fn the_player_is_given_the_carry_forward_by_their_id(world: &mut Competitions, written: String) {
-    let id = CompetitionPlayerId::read(&written).expect("a competition player id");
+    let id = CompetitionPlayerId::from_str(&written).expect("a competition player id");
     let counts = world.counts;
     let told = world.told();
     world.ask(|competition, by, at| competition.change_carry_forward(&id, counts, &told, by, at));
@@ -794,7 +795,7 @@ fn the_game_is_added_beating_a_bye(
 fn score_of(typed: &str) -> Score {
     Score::read(
         typed,
-        Website::from("croquetscores.com").expect("a website"),
+        Website::from_str("croquetscores.com").expect("a website"),
     )
     .expect("a score")
 }
@@ -1012,7 +1013,7 @@ fn the_games_withdrawal_is_reversed(
 
 #[when(regex = r#"^the withdrawal of the game "([^"]*)" is reversed by its id$"#)]
 fn the_games_withdrawal_is_reversed_by_its_id(world: &mut Competitions, written: String) {
-    let game = GameId::read(&written).expect("a game id");
+    let game = GameId::from_str(&written).expect("a game id");
     let told = world.told();
     world.ask(|competition, by, at| competition.reverse_game_withdrawal(&game, &told, by, at));
 }
@@ -1042,7 +1043,7 @@ fn a_player_in_a_competition_who_carries_forward(
     count: String,
     number: f64,
 ) {
-    let carry_forward = CarryForward::from(counts_of(&count, number)).expect("a carry forward");
+    let carry_forward = CarryForward::new(counts_of(&count, number)).expect("a carry forward");
     world.player = Some(
         standalone_player(TournamentPlayerId::mint(), 10_000)
             .with_carry_forward(carry_forward)
@@ -1081,7 +1082,7 @@ fn another_player_with_the_same_id(world: &mut Competitions, order: i64) {
         .id()
         .clone();
     world.other_player = Some(
-        CompetitionPlayer::from(id, TournamentPlayerId::mint(), order as f64).expect("an order"),
+        CompetitionPlayer::new(id, TournamentPlayerId::mint(), order as f64).expect("an order"),
     );
 }
 
@@ -1121,7 +1122,7 @@ fn a_player_in_the_order_who_has_withdrawn(world: &mut Competitions, order: i64)
 
 // A player made on its own, of the tournament player `tournament_player`, at `order`.
 fn standalone_player(tournament_player: TournamentPlayerId, order: i64) -> CompetitionPlayer {
-    CompetitionPlayer::from(CompetitionPlayerId::mint(), tournament_player, order as f64)
+    CompetitionPlayer::new(CompetitionPlayerId::mint(), tournament_player, order as f64)
         .expect("an order that is whole and from 1 up")
 }
 
@@ -1141,7 +1142,7 @@ fn a_player_in_a_competition_is_made_for_them(world: &mut Competitions) {
 
 #[when(regex = r#"^a player in a competition with the order (-?\d+(?:\.\d+)?) is made$"#)]
 fn a_player_in_a_competition_with_the_order_is_made(world: &mut Competitions, order: f64) {
-    match CompetitionPlayer::from(
+    match CompetitionPlayer::new(
         CompetitionPlayerId::mint(),
         TournamentPlayerId::mint(),
         order,
@@ -1169,7 +1170,7 @@ fn the_standalone_player_withdraws(world: &mut Competitions) {
 fn the_standalone_player_is_given_the_carry_forward(world: &mut Competitions) {
     let player = world.player.clone().expect("a player in a competition");
     world.player_before = Some(player.clone());
-    let carry_forward = CarryForward::from(world.counts).expect("a carry forward");
+    let carry_forward = CarryForward::new(world.counts).expect("a carry forward");
     match player.with_carry_forward(carry_forward) {
         Ok(changed) => world.player = Some(changed),
         Err(refusal) => world.refusal = Some(refusal.code().to_owned()),
@@ -1684,14 +1685,14 @@ fn the_game_is_restored(
 
 #[when(regex = r#"^the game "([^"]*)" is restored by its id$"#)]
 fn the_game_is_restored_by_its_id(world: &mut Competitions, written: String) {
-    let game = GameId::read(&written).expect("a game id");
+    let game = GameId::from_str(&written).expect("a game id");
     let told = world.told();
     world.ask(|competition, by, at| competition.restore_game(&game, &told, by, at));
 }
 
 #[when(regex = r#"^the game "([^"]*)" is archived by its id$"#)]
 fn the_game_is_archived_by_its_id(world: &mut Competitions, written: String) {
-    let game = GameId::read(&written).expect("a game id");
+    let game = GameId::from_str(&written).expect("a game id");
     let told = world.told();
     world.ask(|competition, by, at| competition.archive_game(&game, &told, by, at));
 }
@@ -1728,7 +1729,7 @@ fn the_game_is_moved(
 
 #[when(regex = r#"^the game "([^"]*)" is moved (up|down) by its id$"#)]
 fn the_game_is_moved_by_its_id(world: &mut Competitions, written: String, direction: String) {
-    let game = GameId::read(&written).expect("a game id");
+    let game = GameId::from_str(&written).expect("a game id");
     let told = world.told();
     let direction = direction_named(&direction);
     world.ask(|competition, by, at| competition.move_game(&game, direction, &told, by, at));
@@ -1839,7 +1840,7 @@ fn the_game_is_corrected_by_its_id(
     won: String,
     lost: String,
 ) {
-    let game = GameId::read(&written).expect("a game id");
+    let game = GameId::from_str(&written).expect("a game id");
     let told = world.told();
     let draws_allowed = world.draws_allowed;
     world.ask(|competition, by, at| {

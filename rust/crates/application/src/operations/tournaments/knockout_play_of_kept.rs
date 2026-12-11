@@ -3,6 +3,8 @@
 //! `knockout_play`, so that a knockout's page and the competition cannot say two different things
 //! about who played whom in which round.
 
+use std::str::FromStr;
+
 use croquetscores_domain::tournaments::competition::value_objects::carry_forward::CarryForward;
 use croquetscores_domain::tournaments::competition::value_objects::score::Score;
 use croquetscores_domain::tournaments::competition::{
@@ -20,9 +22,9 @@ use crate::operations::tournaments::competition_games::{GameKept, GamesKept};
 fn game_of(kept: &GameKept) -> Result<Game, Failure> {
     let score = |points: &str| Score::kept(points, false).map_err(as_refusal);
     Ok(Game::kept(
-        GameId::read(&kept.id).map_err(as_refusal)?,
-        CompetitionPlayerId::read(&kept.winner).map_err(as_refusal)?,
-        CompetitionPlayerId::read(&kept.loser).map_err(as_refusal)?,
+        GameId::from_str(&kept.id).map_err(as_refusal)?,
+        CompetitionPlayerId::from_str(&kept.winner).map_err(as_refusal)?,
+        CompetitionPlayerId::from_str(&kept.loser).map_err(as_refusal)?,
         (score("1")?, score("0")?),
     ))
 }
@@ -37,8 +39,8 @@ pub fn players_of_kept(kept: &GamesKept) -> Result<Vec<CompetitionPlayer>, Failu
     let mut players = Vec::with_capacity(kept.entries.len() + kept.byes.len());
     for entry in &kept.entries {
         players.push(CompetitionPlayer::kept(
-            CompetitionPlayerId::read(&entry.id).map_err(as_refusal)?,
-            TournamentPlayerId::read(&entry.tournament_player_id).map_err(as_refusal)?,
+            CompetitionPlayerId::from_str(&entry.id).map_err(as_refusal)?,
+            TournamentPlayerId::from_str(&entry.tournament_player_id).map_err(as_refusal)?,
             entry.order,
             entry.withdrawn,
             CarryForward::default(),
@@ -72,7 +74,7 @@ pub fn matches_of_kept(kept: &GamesKept) -> Result<Vec<Match>, Failure> {
     // withdrew in is kept apart from it, and it decides a match both sides of which have withdrawn.
     let mut withdrawals = Vec::with_capacity(kept.withdrawals.len());
     for id in &kept.withdrawals {
-        withdrawals.push(CompetitionPlayerId::read(id).map_err(as_refusal)?);
+        withdrawals.push(CompetitionPlayerId::from_str(id).map_err(as_refusal)?);
     }
     let mut counting = Vec::new();
     for game in kept
@@ -83,7 +85,7 @@ pub fn matches_of_kept(kept: &GamesKept) -> Result<Vec<Match>, Failure> {
         counting.push(game_of(game)?);
     }
     let rounds: Vec<f64> = draw.rounds.iter().map(|games| f64::from(*games)).collect();
-    let shape = KnockoutDraw::from(f64::from(draw.places), &rounds).map_err(as_refusal)?;
+    let shape = KnockoutDraw::new(f64::from(draw.places), &rounds).map_err(as_refusal)?;
     Ok(knockout_play(
         &shape,
         &players,

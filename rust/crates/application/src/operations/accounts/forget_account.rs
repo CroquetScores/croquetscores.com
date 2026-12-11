@@ -4,6 +4,7 @@
 //!
 //! It answers with the account forgotten, so that whoever asked can end every session it has.
 
+use std::str::FromStr;
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -92,7 +93,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for ForgetAccountHandler<E> {
     type Command = ForgetAccount;
 
     async fn handle(&self, command: &ForgetAccount) -> Result<AccountId, Failure> {
-        let reader = AccountId::read(&command.reader).map_err(|failure| {
+        let reader = AccountId::from_str(&command.reader).map_err(|failure| {
             Refused::new(
                 failure.code(),
                 "The account asked about is not an account's id.",

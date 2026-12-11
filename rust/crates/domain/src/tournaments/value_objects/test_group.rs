@@ -60,7 +60,7 @@ impl TestGroup {
     /// # Errors
     ///
     /// `TestGroup.TooLong` where it is more than 254 characters.
-    pub fn from(given: &str) -> Result<Option<Self>, ValidationError<TestGroupCode>> {
+    pub fn new(given: &str) -> Result<Option<Self>, ValidationError<TestGroupCode>> {
         let given = trim(given).to_owned();
         if given.is_empty() {
             return Ok(None);

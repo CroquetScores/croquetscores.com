@@ -27,12 +27,12 @@ impl Titles {
 
 #[when(expr = "the manager note title {string} is made")]
 fn the_manager_note_title_is_made(world: &mut Titles, written: String) {
-    world.made = Some(ManagerNoteTitle::from(&unescape(&written)));
+    world.made = Some(ManagerNoteTitle::new(&unescape(&written)));
 }
 
 #[when(expr = "a manager note title of {int} characters is made")]
 fn a_manager_note_title_of_characters_is_made(world: &mut Titles, length: usize) {
-    world.made = Some(ManagerNoteTitle::from(&"a".repeat(length)));
+    world.made = Some(ManagerNoteTitle::new(&"a".repeat(length)));
 }
 
 // Each accented letter written as the letter and then its accent, which is how
@@ -41,12 +41,12 @@ fn a_manager_note_title_of_characters_is_made(world: &mut Titles, length: usize)
     expr = "a manager note title of {int} accented letters is made with each accent typed after its letter"
 )]
 fn a_manager_note_title_of_accented_letters_is_made(world: &mut Titles, length: usize) {
-    world.made = Some(ManagerNoteTitle::from(&"e\u{301}".repeat(length)));
+    world.made = Some(ManagerNoteTitle::new(&"e\u{301}".repeat(length)));
 }
 
 #[when(expr = "a manager note title of {int} characters with spaces around it is made")]
 fn a_manager_note_title_with_spaces_around_it_is_made(world: &mut Titles, length: usize) {
-    world.made = Some(ManagerNoteTitle::from(&format!(
+    world.made = Some(ManagerNoteTitle::new(&format!(
         "  {}  ",
         "a".repeat(length)
     )));

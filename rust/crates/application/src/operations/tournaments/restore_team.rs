@@ -1,5 +1,6 @@
 //! Restoring one of a tournament's archived teams, with every player it had.
 
+use std::str::FromStr;
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -90,7 +91,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for RestoreTeamHandler<E> {
             "RestoreTeam.NoSuchTournament",
         )
         .await?;
-        let team = TeamId::read(&command.team).map_err(|failure| {
+        let team = TeamId::from_str(&command.team).map_err(|failure| {
             Refused::new(failure.code(), "The team asked about is not a team's id.")
         })?;
         tournament

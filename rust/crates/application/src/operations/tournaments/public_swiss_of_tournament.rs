@@ -2,6 +2,7 @@
 //! with their totals and results, and its games.
 
 use std::collections::{HashMap, HashSet};
+use std::str::FromStr;
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -216,7 +217,7 @@ impl QueryHandler for PublicSwissOfTournamentHandler {
         )
         .await?;
         let kept = self.games.games_kept(&swiss.id).await?;
-        let usual = Sport::from(&tournament.sport)
+        let usual = Sport::from_str(&tournament.sport)
             .map_err(as_refusal)?
             .usual_maximum_hoops();
         // Worked out of the games as the page is read, as a block's are, where the TypeScript

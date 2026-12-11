@@ -1,6 +1,8 @@
 //! What the pages of a tournament share: the tournament found by the address a reader's browser
 //! names, read of the read models, and what every page shows of it above its own section.
 
+use std::str::FromStr;
+
 use croquetscores_domain::refused::Refused;
 use croquetscores_domain::tournaments::tournament::TournamentId;
 use croquetscores_domain::tournaments::value_objects::tournament_format::TournamentFormat;
@@ -45,8 +47,8 @@ pub async fn tournament_of_page(
     // The website asked from is read only once a tournament is found, as the TypeScript site reads
     // it, so that an address no tournament has is refused as that whatever website asked.
     let tournament = found.ok_or_else(refused)?;
-    let asked = Website::from(website).map_err(as_refusal)?;
-    if Website::from(&tournament.website).ok() != Some(asked) || tournament.archived {
+    let asked = Website::from_str(website).map_err(as_refusal)?;
+    if Website::from_str(&tournament.website).ok() != Some(asked) || tournament.archived {
         return Err(refused());
     }
     Ok(tournament)
@@ -110,7 +112,7 @@ pub fn format_of_page(tournament: &TournamentOfPage) -> Result<TournamentFormat,
             tournament.id
         )
     })?;
-    Ok(TournamentFormat::from(format).map_err(as_refusal)?)
+    Ok(TournamentFormat::from_str(format).map_err(as_refusal)?)
 }
 
 /// Where a player's page is found. A player with no slug is an archived one kept before it was
@@ -155,7 +157,7 @@ pub async fn heading_of(
     notes: &dyn TournamentManagerNotes,
     commentaries: &dyn TournamentCommentaries,
 ) -> Result<TournamentHeading, Failure> {
-    let id = TournamentId::read(&tournament.id).map_err(as_refusal)?;
+    let id = TournamentId::from_str(&tournament.id).map_err(as_refusal)?;
     Ok(TournamentHeading {
         name: tournament.name.clone(),
         address: tournament.address.clone(),

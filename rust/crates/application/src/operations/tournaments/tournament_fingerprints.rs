@@ -1,6 +1,7 @@
 //! A mark for each tournament of a website, so that whoever copies the tournaments somewhere can
 //! tell which have changed since they last did (`export_tournaments_cli.feature`).
 
+use std::str::FromStr;
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -48,7 +49,7 @@ impl QueryHandler for TournamentFingerprintsHandler {
         &self,
         query: &TournamentFingerprints,
     ) -> Result<Vec<TournamentFingerprint>, Failure> {
-        let website = Website::from(&query.website).map_err(as_refusal)?;
+        let website = Website::from_str(&query.website).map_err(as_refusal)?;
         self.by_website.fingerprints_of(website).await
     }
 }

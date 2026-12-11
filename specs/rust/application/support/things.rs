@@ -6,6 +6,7 @@
 // feature.
 use std::collections::HashMap;
 use std::fmt;
+use std::str::FromStr;
 use std::sync::Arc;
 
 use croquetscores_application::aggregate_repository::AggregateRepository;
@@ -158,7 +159,7 @@ impl Things {
 
 #[given(expr = "the account {string}")]
 fn the_account(world: &mut Things, written: String) {
-    world.account = Some(AccountId::read(&written).expect("an account"));
+    world.account = Some(AccountId::from_str(&written).expect("an account"));
 }
 
 #[given(expr = "the moment {string}")]

@@ -3,6 +3,7 @@
 //! game.
 
 use std::collections::HashMap;
+use std::str::FromStr;
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -122,7 +123,7 @@ impl<E: EventStore<Event = Event>> QueryHandler for PlayersOfCompetitionHandler<
         .await?;
         // A scorer lists them too, to choose who won and who lost a game.
         refuse_unless_managed_or_scored_by(&tournament, &by)?;
-        let id = CompetitionId::read(&query.competition).map_err(|failure| {
+        let id = CompetitionId::from_str(&query.competition).map_err(|failure| {
             Refused::new(
                 failure.code(),
                 "The competition asked about is not a competition's id.",

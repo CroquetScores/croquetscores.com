@@ -1,6 +1,7 @@
 //! Changing one of a tournament's players' world ranking name, and nothing else about them: what a
 //! world ranking officer may do to any player of their sport, and a manager to their tournament's.
 
+use std::str::FromStr;
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -73,7 +74,7 @@ impl CommandValidator for ChangePlayerWorldRankingNameValidator {
     type Command = ChangePlayerWorldRankingName;
 
     fn validate(&self, command: &ChangePlayerWorldRankingName) -> Vec<BrokenRule> {
-        match WorldRankingName::from(&command.world_ranking_name) {
+        match WorldRankingName::new(&command.world_ranking_name) {
             Ok(_) => Vec::new(),
             Err(broken) => vec![BrokenRule {
                 code: broken.code().as_str(),
@@ -119,7 +120,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for ChangePlayerWorldRankingNa
             "ChangePlayerWorldRankingName.NoSuchTournament",
         )
         .await?;
-        let player = TournamentPlayerId::read(&command.player).map_err(|failure| {
+        let player = TournamentPlayerId::from_str(&command.player).map_err(|failure| {
             Refused::new(
                 failure.code(),
                 "The player asked about is not a tournament player's id.",

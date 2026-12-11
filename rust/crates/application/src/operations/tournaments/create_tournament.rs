@@ -2,6 +2,8 @@
 //! request came to, and what the tournament is to be. It is answered with the new tournament's id
 //! and the address it is found at, so that the reader can be taken to it.
 
+use std::str::FromStr;
+
 use async_trait::async_trait;
 use croquetscores_domain::events::Event;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
@@ -107,7 +109,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for CreateTournamentHandler<E>
         let by = asked_by(&self.with.accounts, &command.account).await?;
         let id = TournamentId::mint();
         let given = DetailsGiven::from(&command.tournament)?;
-        let website = Website::from(&command.website).map_err(|failure| {
+        let website = Website::from_str(&command.website).map_err(|failure| {
             Refused::new(
                 failure.code(),
                 "A tournament was asked for from no website of the site's.",

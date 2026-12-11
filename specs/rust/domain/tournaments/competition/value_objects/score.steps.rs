@@ -1,6 +1,8 @@
 // The steps of score.feature, carried out against
 // rust/crates/domain/src/tournaments/competition/value_objects/score.rs. Not a harness of cargo's: cucumber reads the feature
 // and calls these, and there are no tests besides (AI.md section 1).
+use std::str::FromStr;
+
 use croquetscores_domain::tournaments::competition::value_objects::score::{Score, ScoreCode};
 use croquetscores_domain::tournaments::value_objects::website::Website;
 use croquetscores_domain::validation::{Code, ValidationError};
@@ -35,7 +37,7 @@ impl Worlds {
 
 #[given(expr = "the website {string}")]
 fn the_website(world: &mut Worlds, host: String) {
-    world.website = Some(Website::from(&host).expect("a website"));
+    world.website = Some(Website::from_str(&host).expect("a website"));
 }
 
 #[given(expr = "the score {string}")]

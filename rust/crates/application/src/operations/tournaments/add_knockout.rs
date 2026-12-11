@@ -87,11 +87,11 @@ impl Command for AddKnockout {
 }
 
 pub(crate) fn name_of(written: &str) -> Result<CompetitionName, &'static str> {
-    CompetitionName::from(written).map_err(|broken| broken.code().as_str())
+    CompetitionName::new(written).map_err(|broken| broken.code().as_str())
 }
 
 pub(crate) fn draw_of(places: f64, rounds: &[f64]) -> Result<KnockoutDraw, &'static str> {
-    KnockoutDraw::from(places, rounds).map_err(|broken| broken.code())
+    KnockoutDraw::new(places, rounds).map_err(|broken| broken.code())
 }
 
 /// What a knockout to be added must carry, asked on the way in: a competition's name, a draw's

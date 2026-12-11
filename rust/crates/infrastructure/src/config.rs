@@ -252,7 +252,7 @@ fn read_emergency_contacts(
         if trim(typed).is_empty() {
             continue;
         }
-        let Ok(address) = EmailAddress::from(typed) else {
+        let Ok(address) = EmailAddress::new(typed) else {
             problems.push(format!("{key} has something that is not an email address."));
             return Vec::new();
         };

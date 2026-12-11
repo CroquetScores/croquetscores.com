@@ -17,7 +17,7 @@ struct Worlds {
 #[given(expr = "the expected matches {float} are made")]
 #[when(expr = "the expected matches {float} are made")]
 fn it_is_made(world: &mut Worlds, number: f64) {
-    world.made = Some(ExpectedMatches::from(number));
+    world.made = Some(ExpectedMatches::new(number));
 }
 
 #[then(expr = "the expected matches are {float}")]

@@ -8,6 +8,7 @@
 mod aggregate_features;
 use std::collections::hash_map::DefaultHasher;
 use std::hash::{Hash, Hasher};
+use std::str::FromStr;
 
 use croquetscores_domain::accounts::account::{Account, AccountError, AccountId, ApiKeyId};
 use croquetscores_domain::accounts::asker::Asker;
@@ -76,7 +77,7 @@ fn role_named(name: &str) -> Role {
 }
 
 fn id_of(written: &str) -> AccountId {
-    AccountId::read(written).expect("an account id")
+    AccountId::from_str(written).expect("an account id")
 }
 
 fn moment(count: i64) -> ReadOnlyDate {
@@ -167,11 +168,11 @@ impl Accounts {
 }
 
 fn address(written: &str) -> EmailAddress {
-    EmailAddress::from(written).expect("an email address")
+    EmailAddress::new(written).expect("an email address")
 }
 
 fn name(written: &str) -> PersonName {
-    PersonName::from(written).expect("a name")
+    PersonName::new(written).expect("a name")
 }
 
 // Who asks ---------------------------------------------------------------------------------
@@ -636,10 +637,10 @@ fn the_account_makes_a_key_labelled(world: &mut Accounts, label: String) {
     let at = world.now();
     world.ask(|account, _| {
         account.create_api_key(
-            &ApiKeyId::read(A_KEY_ID).expect("a key id"),
+            &ApiKeyId::from_str(A_KEY_ID).expect("a key id"),
             A_KEY_HASH,
-            &ApiKeyLabel::from(&label).expect("a label"),
-            ApiKeyScope::from("read-and-write").expect("a scope"),
+            &ApiKeyLabel::new(&label).expect("a label"),
+            ApiKeyScope::from_str("read-and-write").expect("a scope"),
             None,
             &ApiKeyLimits::usual(),
             at,
@@ -650,21 +651,22 @@ fn the_account_makes_a_key_labelled(world: &mut Accounts, label: String) {
 #[when("the account revokes the key")]
 fn the_account_revokes_the_key(world: &mut Accounts) {
     let at = world.now();
-    world
-        .ask(|account, _| account.revoke_api_key(&ApiKeyId::read(A_KEY_ID).expect("a key id"), at));
+    world.ask(|account, _| {
+        account.revoke_api_key(&ApiKeyId::from_str(A_KEY_ID).expect("a key id"), at)
+    });
 }
 
 #[when("the limits of the key are changed")]
 fn the_limits_of_the_key_are_changed(world: &mut Accounts) {
     let at = world.now();
     world.ask(|account, world| {
-        let limits = ApiKeyLimits::from(
+        let limits = ApiKeyLimits::new(
             world.per_minute.expect("no limit a minute was given"),
             world.per_day.expect("no limit a day was given"),
         )
         .expect("limits");
         account.change_api_key_limits(
-            &ApiKeyId::read(A_KEY_ID).expect("a key id"),
+            &ApiKeyId::from_str(A_KEY_ID).expect("a key id"),
             &limits,
             &id_of(THE_ADMINISTRATOR),
             at,

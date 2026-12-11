@@ -1,6 +1,8 @@
 // The steps of forgotten_account.feature, carried out against
 // rust/crates/domain/src/accounts/forgotten_account.rs. Not a harness of cargo's: cucumber reads
 // the feature and calls these, and there are no tests besides (AI.md section 1).
+use std::str::FromStr;
+
 use croquetscores_domain::accounts::account::AccountId;
 use croquetscores_domain::accounts::forgotten_account::{
     forgotten_api_key_label_of, forgotten_email_address_of, forgotten_google_subject_of,
@@ -24,7 +26,7 @@ impl Accounts {
 
 #[given(expr = "the account {string}")]
 fn the_account(world: &mut Accounts, written: String) {
-    world.account = Some(AccountId::read(&written).expect("an account"));
+    world.account = Some(AccountId::from_str(&written).expect("an account"));
 }
 
 #[then(expr = "a forgotten account is called {string}")]
@@ -49,17 +51,17 @@ fn a_forgotten_accounts_key_is_labelled(world: &mut Accounts, label: String) {
 
 #[then("the name a forgotten account is called is a name")]
 fn the_name_is_a_name(world: &mut Accounts) {
-    assert!(PersonName::from(&forgotten_name_of(world.account())).is_ok());
+    assert!(PersonName::new(&forgotten_name_of(world.account())).is_ok());
 }
 
 #[then("the address a forgotten account is reached at is an address")]
 fn the_address_is_an_address(world: &mut Accounts) {
-    assert!(EmailAddress::from(&forgotten_email_address_of(world.account())).is_ok());
+    assert!(EmailAddress::new(&forgotten_email_address_of(world.account())).is_ok());
 }
 
 #[then("the label a forgotten account's key has is a label")]
 fn the_label_is_a_label(world: &mut Accounts) {
-    assert!(ApiKeyLabel::from(&forgotten_api_key_label_of(world.account())).is_ok());
+    assert!(ApiKeyLabel::new(&forgotten_api_key_label_of(world.account())).is_ok());
 }
 
 fn main() {

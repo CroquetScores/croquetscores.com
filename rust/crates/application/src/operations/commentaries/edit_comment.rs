@@ -1,5 +1,6 @@
 //! Editing a comment in a commentary, by its writer.
 
+use std::str::FromStr;
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -119,8 +120,8 @@ impl<E: EventStore<Event = Event>> CommandHandler for EditCommentHandler<E> {
             "EditComment.NoSuchCommentary",
         )
         .await?;
-        let comment = CommentId::read(&command.comment).map_err(as_refusal)?;
-        let text = CommentText::from(&command.text).map_err(as_refusal)?;
+        let comment = CommentId::from_str(&command.comment).map_err(as_refusal)?;
+        let text = CommentText::new(&command.text).map_err(as_refusal)?;
         commentary
             .edit_comment(
                 &comment,

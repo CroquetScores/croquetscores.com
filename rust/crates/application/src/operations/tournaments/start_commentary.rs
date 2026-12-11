@@ -117,7 +117,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for StartCommentaryHandler<E> 
         )
         .await?;
         tournament.allow_writing_commentary().map_err(as_refusal)?;
-        let title = CommentaryTitle::from(&command.title).map_err(as_refusal)?;
+        let title = CommentaryTitle::new(&command.title).map_err(as_refusal)?;
         let id = CommentaryId::mint();
         // Told the titles and slugs the tournament's other commentaries have, a forgotten
         // writer's among them, by the read model of them.

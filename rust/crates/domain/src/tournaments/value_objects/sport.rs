@@ -5,6 +5,8 @@
 //! forms players already use, and those follow no rule: American 6 Wicket is "a6w", and
 //! Ricochet is "rc".
 
+use std::str::FromStr;
+
 use crate::validation::{Code, Field, FieldRule, ValidationError, Validator};
 
 /// The one thing a sport is made of, which its rules read.
@@ -110,22 +112,6 @@ impl Sport {
         Self::GATEBALL,
     ];
 
-    /// The sport whose code is `code`, exactly as it is written.
-    ///
-    /// Not trimmed or lowered: a code is read from an address or a record rather than
-    /// typed, so one written any other way is a mistake in whatever gave it.
-    ///
-    /// # Errors
-    ///
-    /// `Sport.Missing` where there is no code, and `Sport.Unknown` where no sport has it.
-    pub fn from(code: &str) -> Result<Self, ValidationError<SportCode>> {
-        CODES.ensure_valid(&code.to_owned())?;
-        Self::ALL
-            .into_iter()
-            .find(|known| known.code == code)
-            .ok_or_else(|| ValidationError::of(SportCode::Unknown))
-    }
-
     /// Whether it is ranked across the world, so that its players have a name the world
     /// rankings know them by to ask for.
     #[must_use]
@@ -159,5 +145,25 @@ impl Sport {
     #[must_use]
     pub fn name(self) -> &'static str {
         self.name
+    }
+}
+
+impl FromStr for Sport {
+    type Err = ValidationError<SportCode>;
+
+    /// The sport whose code is `code`, exactly as it is written.
+    ///
+    /// Not trimmed or lowered: a code is read from an address or a record rather than
+    /// typed, so one written any other way is a mistake in whatever gave it.
+    ///
+    /// # Errors
+    ///
+    /// `Sport.Missing` where there is no code, and `Sport.Unknown` where no sport has it.
+    fn from_str(code: &str) -> Result<Self, Self::Err> {
+        CODES.ensure_valid(&code.to_owned())?;
+        Self::ALL
+            .into_iter()
+            .find(|known| known.code == code)
+            .ok_or_else(|| ValidationError::of(SportCode::Unknown))
     }
 }

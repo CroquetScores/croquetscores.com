@@ -2,6 +2,8 @@
 // rust/crates/domain/src/tournaments/free_slugs.rs. Not a harness of cargo's:
 // cucumber reads the feature and calls these, and there are no tests besides (AI.md
 // section 1).
+use std::str::FromStr;
+
 use croquetscores_domain::text::Slug;
 use croquetscores_domain::tournaments::free_slugs::{first_free, slugs_for};
 use croquetscores_domain::tournaments::manager_note::ManagerNoteId;
@@ -28,12 +30,12 @@ impl Searching {
 
 #[given(expr = "the slug {string}")]
 fn the_slug(world: &mut Searching, written: String) {
-    world.slug = Some(Slug::read(&written).expect("a slug"));
+    world.slug = Some(Slug::from_str(&written).expect("a slug"));
 }
 
 #[given(expr = "the id {string}")]
 fn the_id(world: &mut Searching, written: String) {
-    world.id = Some(ManagerNoteId::read(&written).expect("an id of a manager note"));
+    world.id = Some(ManagerNoteId::from_str(&written).expect("an id of a manager note"));
 }
 
 #[given(expr = "{string} is taken")]

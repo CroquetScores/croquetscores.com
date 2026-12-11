@@ -10,6 +10,7 @@
 //! competition whose name is corrected is still the one whose games were played.
 
 use std::fmt;
+use std::str::FromStr;
 
 use crate::text::{Slug, SlugError};
 use crate::tournaments::competition::CompetitionId;
@@ -60,6 +61,14 @@ impl CompetitionReferenceError {
     }
 }
 
+impl fmt::Display for CompetitionReferenceError {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str(self.code())
+    }
+}
+
+impl std::error::Error for CompetitionReferenceError {}
+
 /// What a reference is, as it is given, before anything is asked of it.
 #[derive(Debug, Clone, Copy)]
 pub struct CompetitionReferenceDetails<'a> {
@@ -89,12 +98,12 @@ impl CompetitionReference {
     /// # Errors
     ///
     /// The first rule the details break: the name first, then the slug, then the order.
-    pub fn from(
+    pub fn new(
         id: CompetitionId,
         details: &CompetitionReferenceDetails<'_>,
     ) -> Result<Self, CompetitionReferenceError> {
-        let name = CompetitionName::from(details.name).map_err(CompetitionReferenceError::Name)?;
-        let slug = Slug::read(details.slug).map_err(CompetitionReferenceError::Slug)?;
+        let name = CompetitionName::new(details.name).map_err(CompetitionReferenceError::Name)?;
+        let slug = Slug::from_str(details.slug).map_err(CompetitionReferenceError::Slug)?;
         let order = check_order(details.order).map_err(|refusal| {
             CompetitionReferenceError::Order(match refusal {
                 OrderError::NotWhole => CompetitionReferenceCode::OrderNotWhole,

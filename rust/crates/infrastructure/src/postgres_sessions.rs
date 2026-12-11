@@ -11,6 +11,7 @@
 //! reading a page is a read and not a write: the 90 days are counted from within an hour of the last
 //! visit, which is as exact as this needs to be.
 
+use std::str::FromStr;
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -100,7 +101,7 @@ impl Sessions for PostgresSessions {
             .execute(connection.get())
             .await?;
         }
-        Ok(Some(AccountId::read(&account).map_err(as_refusal)?))
+        Ok(Some(AccountId::from_str(&account).map_err(as_refusal)?))
     }
 
     // Deleted rather than marked: a row nobody can use again is a row worth nothing, and a copy of

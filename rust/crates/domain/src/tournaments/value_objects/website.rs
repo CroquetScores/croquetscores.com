@@ -13,6 +13,7 @@
 //! website of an event is kept with it and read by the old site after a rollback.
 
 use std::fmt;
+use std::str::FromStr;
 
 /// Which of the two sites built from this code a website serves. Not the site's
 /// name, which is a word of the web layer's and not the domain's.
@@ -93,32 +94,6 @@ impl Website {
         }
     }
 
-    /// The website whose host is `host`, however it is capitalised.
-    ///
-    /// Lowered, because a browser takes a host the same way however it is
-    /// capitalised. Not trimmed or reduced from an address: a host is set by
-    /// whoever deploys the site, and one written any other way is a mistake to be
-    /// told about rather than guessed at.
-    ///
-    /// It does not spell the host as a request's is spelled: `croquetscores.com:443`
-    /// is no website's host, though a request addressed to it is for one
-    /// (`addressed_to`), since a host that is set up is written as it is.
-    ///
-    /// # Errors
-    ///
-    /// `Website.Missing` where there is no host, and `Website.Unknown` where no
-    /// website has it.
-    pub fn from(host: &str) -> Result<Self, WebsiteError> {
-        let lowered = host.to_lowercase();
-        if lowered.is_empty() {
-            return Err(WebsiteError::Missing);
-        }
-        Self::ALL
-            .into_iter()
-            .find(|website| website.host() == lowered)
-            .ok_or(WebsiteError::Unknown)
-    }
-
     /// The website a request addressed to `host` is for: the website with that
     /// host, or development where `host` is `localhost` or `127.0.0.1` or `[::1]`
     /// on any port.
@@ -144,13 +119,13 @@ impl Website {
         if matches!(name, "localhost" | "127.0.0.1" | "[::1]") {
             return Ok(Self::Development);
         }
-        Self::from(&lowered)
+        Self::from_str(&lowered)
     }
 
     /// `host` as one spelling of it: lower case, without the dot that ends a fully
     /// qualified name and without the port a browser leaves off, so that every way
     /// of writing a host is the one way it is compared. It is how a request's host
-    /// is spelled, and not how `from` reads one: see there.
+    /// is spelled, and not how `from_str` reads one: see there.
     #[must_use]
     pub fn spelled(host: &str) -> String {
         let lowered = host.to_lowercase();
@@ -205,6 +180,36 @@ impl Website {
     #[must_use]
     pub fn is_try(self) -> bool {
         matches!(self, Self::TryCroquetScores | Self::TryGateballScores)
+    }
+}
+
+impl FromStr for Website {
+    type Err = WebsiteError;
+
+    /// The website whose host is `host`, however it is capitalised.
+    ///
+    /// Lowered, because a browser takes a host the same way however it is
+    /// capitalised. Not trimmed or reduced from an address: a host is set by
+    /// whoever deploys the site, and one written any other way is a mistake to be
+    /// told about rather than guessed at.
+    ///
+    /// It does not spell the host as a request's is spelled: `croquetscores.com:443`
+    /// is no website's host, though a request addressed to it is for one
+    /// (`addressed_to`), since a host that is set up is written as it is.
+    ///
+    /// # Errors
+    ///
+    /// `Website.Missing` where there is no host, and `Website.Unknown` where no
+    /// website has it.
+    fn from_str(host: &str) -> Result<Self, Self::Err> {
+        let lowered = host.to_lowercase();
+        if lowered.is_empty() {
+            return Err(WebsiteError::Missing);
+        }
+        Self::ALL
+            .into_iter()
+            .find(|website| website.host() == lowered)
+            .ok_or(WebsiteError::Unknown)
     }
 }
 

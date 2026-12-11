@@ -4,6 +4,8 @@
 // reader signed in, and what they answered, each comment named by what it says. What every page
 // says of its tournament is in reading_tournament_pages.rs. Included by the steps of reading a
 // commentary.
+use std::str::FromStr;
+
 use croquetscores_application::operations::tournaments::public_commentary_of_tournament::{
     PublicComment, PublicCommentary, PublicCommentaryOfTournament, TournamentCommentaryToRead,
 };
@@ -98,7 +100,8 @@ fn found_at(world: &mut Accounts, address: String) {
 // Checked against the tournament the answer names, which its own scenario checks.
 #[then(expr = "the commentary answered has the id {string} was started with")]
 async fn with_its_id(world: &mut Accounts, title: String) {
-    let tournament = TournamentId::read(&world.commentary_page().id).expect("a tournament's id");
+    let tournament =
+        TournamentId::from_str(&world.commentary_page().id).expect("a tournament's id");
     let kept = world.commentary_in(&tournament, &title).await;
     assert_eq!(world.the_commentary_answered().id, kept.value());
 }

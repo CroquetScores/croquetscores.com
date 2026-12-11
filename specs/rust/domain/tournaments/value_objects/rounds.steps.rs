@@ -15,7 +15,7 @@ struct Worlds {
 #[given(expr = "a number of rounds of {float} is made")]
 #[when(expr = "a number of rounds of {float} is made")]
 fn it_is_made(world: &mut Worlds, number: f64) {
-    world.made = Some(Rounds::from(number));
+    world.made = Some(Rounds::new(number));
 }
 
 #[then(expr = "the number of rounds is {float}")]

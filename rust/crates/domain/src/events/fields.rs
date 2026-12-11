@@ -2,6 +2,8 @@
 //! moment, an account, a role, and so on. Each reads what the old site's registry reads, and
 //! refuses what that would refuse, so that an event is read back as what it was kept as.
 
+use std::str::FromStr;
+
 use serde::de::Error as _;
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
@@ -93,7 +95,7 @@ pub(crate) fn account<'de, D: Deserializer<'de>>(deserializer: D) -> Result<Stri
     let written = String::deserialize(deserializer)?;
     // The id is read to be checked and the writing is kept as it was: an event
     // is written back as the text it was kept as.
-    match AccountId::read(&written) {
+    match AccountId::from_str(&written) {
         Ok(_) => Ok(written),
         Err(_) => Err(D::Error::custom(format!("{written:?} is not an account"))),
     }

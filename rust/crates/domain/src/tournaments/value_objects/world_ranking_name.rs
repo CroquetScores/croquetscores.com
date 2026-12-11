@@ -77,7 +77,7 @@ impl WorldRankingName {
     /// # Errors
     ///
     /// The first rule it breaks, `WorldRankingName.TooShort` or `.TooLong`.
-    pub fn from(given: &str) -> Result<Option<Self>, ValidationError<WorldRankingNameCode>> {
+    pub fn new(given: &str) -> Result<Option<Self>, ValidationError<WorldRankingNameCode>> {
         let given = trim(given).to_owned();
         if given.is_empty() {
             return Ok(None);

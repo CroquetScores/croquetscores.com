@@ -49,7 +49,7 @@ impl Addresses {
 
 #[given(expr = "the email address {string}")]
 fn given_the_email_address(world: &mut Addresses, written: String) {
-    world.made = Some(EmailAddress::from(&unescape(&written)));
+    world.made = Some(EmailAddress::new(&unescape(&written)));
 }
 
 // Each accent typed after its letter, which is how some keyboards type it.
@@ -61,22 +61,22 @@ fn given_the_email_address_with_its_accent_typed_after_the_letter(
     let written = unescape(&written);
     let typed: String = written.nfd().collect();
     assert_ne!(typed, written, "{written} has no accent to type after");
-    world.made = Some(EmailAddress::from(&typed));
+    world.made = Some(EmailAddress::new(&typed));
 }
 
 #[when(expr = "the email address {string} is made")]
 fn the_email_address_is_made(world: &mut Addresses, written: String) {
-    world.made = Some(EmailAddress::from(&unescape(&written)));
+    world.made = Some(EmailAddress::new(&unescape(&written)));
 }
 
 #[when(expr = "an email address of {int} characters is made")]
 fn an_email_address_of_characters_is_made(world: &mut Addresses, length: usize) {
-    world.made = Some(EmailAddress::from(&address_of(length)));
+    world.made = Some(EmailAddress::new(&address_of(length)));
 }
 
 #[when(expr = "an email address of {int} characters with spaces around it is made")]
 fn an_email_address_with_spaces_around_it_is_made(world: &mut Addresses, length: usize) {
-    world.made = Some(EmailAddress::from(&format!("  {}  ", address_of(length))));
+    world.made = Some(EmailAddress::new(&format!("  {}  ", address_of(length))));
 }
 
 // Each accented letter written as one character, two bytes in UTF-8, so the address is
@@ -84,12 +84,12 @@ fn an_email_address_with_spaces_around_it_is_made(world: &mut Addresses, length:
 #[when(expr = "an email address of {int} accented letters before the @ is made")]
 fn an_email_address_of_accented_letters_is_made(world: &mut Addresses, letters: usize) {
     let composed: String = "\u{e9}".repeat(letters);
-    world.made = Some(EmailAddress::from(&format!("{composed}{DOMAIN}")));
+    world.made = Some(EmailAddress::new(&format!("{composed}{DOMAIN}")));
 }
 
 #[when(expr = "it is compared with {string}")]
 fn it_is_compared_with(world: &mut Addresses, written: String) {
-    world.other = Some(EmailAddress::from(&unescape(&written)));
+    world.other = Some(EmailAddress::new(&unescape(&written)));
 }
 
 impl Addresses {

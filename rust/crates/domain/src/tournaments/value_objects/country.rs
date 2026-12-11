@@ -72,6 +72,14 @@ impl CountryError {
     }
 }
 
+impl fmt::Display for CountryError {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str(self.code())
+    }
+}
+
+impl std::error::Error for CountryError {}
+
 type NameRule = FieldRule<String, CountryField, CountryCode>;
 
 // Nothing is asked of a name but that there is one. The names of countries are not a shape
@@ -102,7 +110,7 @@ impl Country {
     /// # Errors
     ///
     /// The first rule it, or one of its regions, breaks.
-    pub fn from(flag: &Flag, name: &str, regions: &[(&str, &str)]) -> Result<Self, CountryError> {
+    pub fn new(flag: &Flag, name: &str, regions: &[(&str, &str)]) -> Result<Self, CountryError> {
         let name = trim(name).to_owned();
         NAMES.ensure_valid(&name).map_err(CountryError::Country)?;
         // A country that is not divided, or whose regions nobody has listed, is coded and
@@ -111,7 +119,7 @@ impl Country {
         let given: &[(&str, &str)] = if regions.is_empty() { &own } else { regions };
         let mut made: Vec<Region> = Vec::new();
         for (code, region_name) in given {
-            let region = Region::from(code, region_name).map_err(CountryError::Region)?;
+            let region = Region::new(code, region_name).map_err(CountryError::Region)?;
             if made.iter().any(|known| known.code() == region.code()) {
                 return Err(CountryError::Country(ValidationError::of(
                     CountryCode::SameRegionTwice,
