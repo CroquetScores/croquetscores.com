@@ -9,7 +9,8 @@
 //! Only what the feature holds is here: the page, what it is called, and its headings and words
 //! for the help to be searched. The pages a page links to, the pictures it shows and the date a
 //! page of what's new says it was released, which `helpPages.ts` also gives, are for the build
-//! of the help and for what's new, and wait for those.
+//! of the help, which is still the TypeScript one's, and wait for it. What's new reads the date
+//! the build wrote (help_library.rs).
 
 use pulldown_cmark::{CowStr, Event, LinkType, Tag, TagEnd};
 

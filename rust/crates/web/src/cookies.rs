@@ -1,6 +1,7 @@
 //! How a cookie the site keeps for a reader is read back from a request: the language they chose
-//! (language.rs), the theme (theme.rs), and what the lists of tournaments were narrowed and sorted
-//! by (remembered_filter.rs, remembered_sorting.rs).
+//! (language.rs), the theme (theme.rs), what the lists of tournaments were narrowed and sorted
+//! by (remembered_filter.rs, remembered_sorting.rs), and what they said of the alerts of what's
+//! new (whats_new.rs).
 //!
 //! Read here rather than by a crate of cookies, since all that is wanted is one value by its name,
 //! and axum reads none of its own. It reads as the `cookie` package Fastify's reads with: the
