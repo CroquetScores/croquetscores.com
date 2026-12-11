@@ -159,3 +159,13 @@ specs/web/admin/newerBuild.feature
 specs/web/admin/(home)/admin.feature
 specs/web/admin/(home)/tournaments.feature
 specs/web/admin/tournaments/new/new.feature
+specs/web/admin/{year}/{sport}/{slug}/view/view.feature
+specs/web/admin/{year}/{sport}/{slug}/TournamentSections.feature
+specs/web/admin/{year}/{sport}/{slug}/edit/edit.feature
+specs/web/admin/{year}/{sport}/{slug}/view/modal-dialogs/delete/delete.feature
+specs/web/admin/{year}/{sport}/{slug}/events/events.feature
+specs/web/admin/{year}/{sport}/{slug}/view/tabs/managers/managers-tab.feature
+specs/web/admin/{year}/{sport}/{slug}/view/tabs/scorers/scorers-tab.feature
+specs/web/admin/{year}/{sport}/{slug}/view/tabs/notes/notes-tab.feature
+specs/web/admin/{year}/{sport}/{slug}/view/tabs/notes/notePanel.feature
+specs/web/admin/{year}/{sport}/{slug}/view/tabs/rankings/rankings-tab.feature
