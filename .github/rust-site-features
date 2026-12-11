@@ -157,3 +157,5 @@ specs/web/common/language/language.feature
 specs/web/admin/{year}/{sport}/{slug}/competitions/{competition-slug}/view/tabs/scores/scores-tab.feature
 specs/web/admin/{year}/{sport}/{slug}/competitions/{competition-slug}/view/modal-dialogs/score-modal-dialog.feature
 specs/web/admin/{year}/{sport}/{slug}/competitions/{competition-slug}/view/tabs/losers/losers-tab.feature
+specs/web/common/web-app-manifest/webAppManifest.feature
+specs/web/admin/newerBuild.feature

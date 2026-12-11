@@ -434,6 +434,7 @@ use croquetscores_infrastructure::world_ranking_website::WorldRankingWebsite;
 use sha2::{Digest, Sha256};
 use sqlx::PgPool;
 
+use crate::admin_page::AdminBuild;
 use crate::auth::google::{Asking, GoogleIdentity, GoogleRoutes, GoogleSignIn, Returned};
 use crate::cross_site::refuse_cross_site;
 use crate::database_outage::{DatabaseOutage, TellingTheAdministrator};
@@ -461,6 +462,7 @@ use crate::test_control_reader_check::StandInReaderCheck;
 use crate::test_control_world_ranking_countries::ListedCountries;
 use crate::theme::read_themes;
 use crate::trusted_proxy::Believed;
+use crate::web_app_manifest::link_the_manifest;
 
 /// Where every event is kept, with every projection given each as it is appended.
 pub type ApplicationEventStore<R> = SiteEventStore<ProjectingEventStore<PostgresEventStore<R>>>;
@@ -3323,6 +3325,14 @@ pub struct Serving {
     pub maintenance: Option<Maintenance>,
 }
 
+/// The test control, where the site has one, able from now on to say the site has been deployed
+/// again, by `build`, the one the site names: the admin's (newerBuild.feature).
+pub fn give_the_control_the_build(application: &mut Application, build: Arc<AdminBuild>) {
+    if let Some(control) = application.test_control.as_mut() {
+        control.name_the_build_with(build);
+    }
+}
+
 /// The site as it is served: `routes`, each able to reach the mediator as the state of the router
 /// it is on, and nothing else of the application, with an address nothing answers answered as not
 /// there. Every request is stamped with the moment the clock read as it arrived
@@ -3332,7 +3342,8 @@ pub struct Serving {
 /// reader (reader.rs), and refused where it would change something and came from another site
 /// (cross_site.rs); every page a reader is sent to is given its canonical link and its preview as
 /// it leaves all of those (page_preview.rs); every failure is answered as errors.rs says, over all
-/// of those, since an error page is drawn with them; every
+/// of those, since an error page is drawn with them; every page, an error page included, is given
+/// the links to the manifest and to the website's pictures (web_app_manifest.rs); every
 /// answer, an error page included, tells search engines what they are asked (search_engines.rs);
 /// the security headers are laid over the whole of it (security_headers.rs); and every request is
 /// logged as it arrives and once it is answered, over all of that (request_log.rs). The robots
@@ -3368,7 +3379,8 @@ pub fn router(serving: Serving, routes: Router<Arc<Mediator>>) -> Router {
         Some(control) => register_test_control(placed, control, &serving.mediator),
         None => placed,
     };
-    let mapped = map_errors(controlled, serving.errors);
+    let assets = Arc::clone(&serving.errors.assets);
+    let mapped = link_the_manifest(map_errors(controlled, serving.errors), assets);
     let asked = ask_search_engines(mapped, serving.search_engines_welcome);
     let headed = register_security_headers(stamp_requests(asked, serving.clock));
     log_requests(headed, &serving.trusted_proxies)
