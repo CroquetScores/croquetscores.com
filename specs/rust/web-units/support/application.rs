@@ -679,20 +679,25 @@ impl<R: EventRegistry> Built<R> {
     /// site answers only a host that is one of its websites', and what a scenario asks of it is
     /// seldom which website it was.
     pub async fn ask(&mut self, mut request: Request<Body>) -> Response {
-        if self.site.is_none() {
-            let serving = self.serving();
-            self.site = Some(router(serving, self.routes.clone()));
-        }
         request
             .headers_mut()
             .entry(HOST)
             .or_insert(HeaderValue::from_static("localhost"));
-        self.site
-            .clone()
-            .expect("The site was put together above.")
+        self.site()
             .oneshot(request)
             .await
             .expect("A router does not fail to answer.")
+    }
+
+    /// The site as it is served, put together the first time it is asked for, for a scenario
+    /// that serves it on a socket for a browser to open as well as asking it in process: the one
+    /// site either way, so that what is decided as it is put together is decided once.
+    pub fn site(&mut self) -> Router {
+        if self.site.is_none() {
+            let serving = self.serving();
+            self.site = Some(router(serving, self.routes.clone()));
+        }
+        self.site.clone().expect("The site was put together above.")
     }
 
     // What the site writes its emails with: in English, from the name its settings give.
