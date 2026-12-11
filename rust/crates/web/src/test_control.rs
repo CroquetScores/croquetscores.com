@@ -29,12 +29,17 @@
 //! site would otherwise ask, and bring them back, and be told how reCAPTCHA judges and asked what it
 //! was asked to judge (test_control_reader_check.rs), say which countries the world rankings'
 //! lists name (test_control_world_ranking_countries.rs), say which players the world rankings hold,
-//! archive one and give one another number (test_control_world_ranking_players.rs), turn database
-//! access off and on, and say which it is, and make a tournament for an account, on a website or another, change it, archive
-//! it and restore it, add players and blocks to it, enter a player in a block, add a game to that
-//! and archive one, make somebody a manager or a scorer of it, add a team to it, change that and
-//! add a player to it, change a test, move a player in a competition, start a commentary on it,
-//! and add, edit and delete a comment in that. Making a manager or a scorer is sent to the
+//! archive one, give one another number and tell which they hold
+//! (test_control_world_ranking_players.rs), turn database access off and on, and say which it is,
+//! and make a tournament for an account, on a website or another, change it, archive it and restore
+//! it, add players and blocks to it, enter a player in a block, add a game to that and archive one,
+//! make somebody a manager or a scorer of it, add a team to it, change that and add a player to it,
+//! change a test, move a player in a competition, start a commentary on it, and add, edit and
+//! delete a comment in that, and say what a competition holds and what notes a tournament has. What
+//! its manager does to what is already there, moving a player, a team, a team's player or a
+//! competition, pairing two players, renaming or archiving a team's player, changing what a player
+//! carries forward, removing a player from a competition and adding a losers knockout, is the
+//! control's too (test_control_rearranging.rs). Making a manager or a scorer is sent to the
 //! operations the API has on every site (server.rs), as the TypeScript control sends it to the
 //! site's own.
 
@@ -126,6 +131,7 @@ use crate::test_control_event_store::{
     ReadsRefusable, mark_requests_to_the_api, register_test_control_event_store,
 };
 use crate::test_control_reader_check::{self, StandInReaderCheck};
+use crate::test_control_rearranging;
 use crate::test_control_world_ranking_countries::{self, ListedCountries};
 use crate::test_control_world_ranking_players;
 
@@ -425,13 +431,26 @@ impl TestControl {
         // Only where the site has been given what says what a tournament holds.
         let routes = match &self.kept {
             Some(kept) => {
-                let kept = Arc::clone(kept);
-                routes.route(
-                    &format!("{PREFIX}/tournaments/kept"),
-                    get(move |request: Request| {
-                        what_a_tournament_holds(Arc::clone(&kept), request)
-                    }),
-                )
+                let (kept, noted, played) = (Arc::clone(kept), Arc::clone(kept), Arc::clone(kept));
+                routes
+                    .route(
+                        &format!("{PREFIX}/tournaments/kept"),
+                        get(move |request: Request| {
+                            what_a_tournament_holds(Arc::clone(&kept), request)
+                        }),
+                    )
+                    .route(
+                        &format!("{PREFIX}/tournaments/notes/kept"),
+                        get(move |request: Request| {
+                            what_notes_a_tournament_holds(Arc::clone(&noted), request)
+                        }),
+                    )
+                    .route(
+                        &format!("{PREFIX}/competitions/kept"),
+                        get(move |request: Request| {
+                            what_a_competition_holds(Arc::clone(&played), request)
+                        }),
+                    )
             }
             None => routes,
         };
@@ -597,6 +616,11 @@ impl TestControl {
                 );
                 routes
                     .merge(tournament_contents(mediator, accounts, &self.clock))
+                    .merge(test_control_rearranging::routes(
+                        mediator,
+                        accounts,
+                        &self.clock.clock(),
+                    ))
                     .route(
                         &format!("{PREFIX}/tournaments/teams"),
                         post(move |request: Request| {
@@ -1042,7 +1066,7 @@ fn address_asked(request: &Request) -> String {
 }
 
 // What the query's field `name` says, as a form's field is written, or nothing where it says none.
-fn asked_in(request: &Request, name: &str) -> String {
+pub(crate) fn asked_in(request: &Request, name: &str) -> String {
     field_in(request, name).unwrap_or_default()
 }
 
@@ -1079,6 +1103,22 @@ pub trait TournamentsToControl: Send + Sync + 'static {
     ///
     /// The failure of whatever keeps the tournaments.
     async fn kept_of(&self, id: &str, name: Option<&str>) -> Result<Option<Value>, Failure>;
+
+    /// What the competition whose id is `id` holds, its players and its games, as plain data;
+    /// nothing where there is no such competition.
+    ///
+    /// # Errors
+    ///
+    /// The failure of whatever keeps the competitions.
+    async fn competition_of(&self, id: &str) -> Result<Option<Value>, Failure>;
+
+    /// The notes of the tournament whose id is `id`, none of them deleted, each as plain data,
+    /// the most recently written first; none where there is no such tournament.
+    ///
+    /// # Errors
+    ///
+    /// The failure of whatever keeps the notes.
+    async fn notes_of(&self, id: &str) -> Result<Vec<Value>, Failure>;
 }
 
 /// What the test control finds of accounts and their readers, which the composition root answers
@@ -2792,7 +2832,10 @@ async fn in_a_competition<C: Command<Answer = ()>>(
 // control sends a command as. An address that is not written, that breaks the rules for one, or
 // that has no account, is refused, as the TypeScript control refuses each, so that the scenario
 // that named it is told why.
-async fn manager_named(accounts: &dyn AccountsToControl, said: &Value) -> Result<String, Failure> {
+pub(crate) async fn manager_named(
+    accounts: &dyn AccountsToControl,
+    said: &Value,
+) -> Result<String, Failure> {
     let written = needed(said, "manager", "A manager")?;
     let id = accounts
         .account_at(&EmailAddress::from(written).map_err(as_refusal)?)
@@ -2808,7 +2851,7 @@ async fn manager_named(accounts: &dyn AccountsToControl, said: &Value) -> Result
 
 // What the field `name` of `said` says, as text that is not blank, or refused as `what` being
 // needed, as the TypeScript control refuses a field it needs and is not given.
-fn needed<'a>(said: &'a Value, name: &str, what: &str) -> Result<&'a str, Failure> {
+pub(crate) fn needed<'a>(said: &'a Value, name: &str, what: &str) -> Result<&'a str, Failure> {
     said.get(name)
         .and_then(Value::as_str)
         .filter(|written| !written.trim().is_empty())
@@ -2825,7 +2868,7 @@ fn needed<'a>(said: &'a Value, name: &str, what: &str) -> Result<&'a str, Failur
 // makes or changes a tournament, so that what is made is said to have changed exactly then and not
 // a few milliseconds after the clock was set, which a scenario asking what changed since that very
 // moment would see.
-fn stamped(said: &Value, clock: &Clock) -> Result<ReadOnlyDate, Failure> {
+pub(crate) fn stamped(said: &Value, clock: &Clock) -> Result<ReadOnlyDate, Failure> {
     let Some(written) = said.get("at").and_then(Value::as_str) else {
         return Ok(moment_of(&clock()));
     };
@@ -2842,7 +2885,7 @@ fn stamped(said: &Value, clock: &Clock) -> Result<ReadOnlyDate, Failure> {
 }
 
 // What the control made, answered as made, with `told` of it, as the TypeScript control answers.
-fn made_as(told: &Value) -> Response {
+pub(crate) fn made_as(told: &Value) -> Response {
     (
         StatusCode::CREATED,
         [(CONTENT_TYPE, "application/json; charset=utf-8")],
@@ -2869,7 +2912,7 @@ fn by_the_machine() -> Result<ReadOnlyDate, Failure> {
 // the reason, as the TypeScript control answers it, since a scenario that asked wrongly is told
 // why. A fault of the site's, such as its database out of reach, is answered as one, where the
 // TypeScript control answers it as a refusal too, so that it is not read as the scenario's mistake.
-fn not_carried_out(failure: Failure) -> Response {
+pub(crate) fn not_carried_out(failure: Failure) -> Response {
     match failure.downcast_ref::<Refused>() {
         Some(refusal) => wrong_request(refusal.message()),
         None => Failed(failure).into_response(),
@@ -3222,6 +3265,42 @@ async fn what_a_tournament_holds(
             StatusCode::NOT_FOUND,
             [(CONTENT_TYPE, "application/json; charset=utf-8")],
             serde_json::json!({ "code": "TestControl.NoTournament" }).to_string(),
+        )
+            .into_response(),
+        Err(failure) => Failed(failure).into_response(),
+    }
+}
+
+// The notes of the tournament `?id=…` names, as a list of `{"title": "…", "description": "…"}`, as
+// the TypeScript control tells them: none where it names no tournament. A failure to read them is
+// a failure.
+async fn what_notes_a_tournament_holds(
+    kept: Arc<dyn TournamentsToControl>,
+    request: Request,
+) -> Response {
+    match kept.notes_of(&asked_in(&request, "id")).await {
+        Ok(notes) => (
+            [(CONTENT_TYPE, "application/json; charset=utf-8")],
+            Value::from(notes).to_string(),
+        )
+            .into_response(),
+        Err(failure) => Failed(failure).into_response(),
+    }
+}
+
+// What the competition `?id=…` names holds, its players and its games, as plain data, as the
+// TypeScript control tells it: one nobody has entered or played in has kept nothing yet, and is
+// told as holding nothing. A failure to read it is a failure.
+async fn what_a_competition_holds(
+    kept: Arc<dyn TournamentsToControl>,
+    request: Request,
+) -> Response {
+    match kept.competition_of(&asked_in(&request, "id")).await {
+        Ok(plain) => (
+            [(CONTENT_TYPE, "application/json; charset=utf-8")],
+            plain
+                .unwrap_or_else(|| serde_json::json!({ "players": [], "games": [] }))
+                .to_string(),
         )
             .into_response(),
         Err(failure) => Failed(failure).into_response(),

@@ -110,6 +110,8 @@ specs/web/api/v1/create-tournament/createTournament.feature
 specs/web/api/v1/tournament-actions/tournamentActions.feature
 specs/web/api/v1/add-competition/addCompetition.feature
 specs/web/api/v1/read-models-only/readModelsOnly.feature
+specs/web/api/v1/writer/writer.feature
+specs/web/api/v1/competition-actions/competitionActions.feature
 specs/web/api/v1/competition-game-actions/competitionGameActions.feature
 specs/web/api/site/manager-notes/managerNotes.feature
 specs/web/api/site/administrator/administrator.feature
@@ -132,5 +134,8 @@ specs/web/common/remembered-sorting/rememberedSorting.feature
 specs/web/public/rankings/rankings.feature
 specs/web/public/rankings-text-file/rankingsTextFile.feature
 specs/web/public/rankings-workbook/rankingsWorkbook.feature
+specs/web/admin/App.feature
+specs/web/common/text-size/textSize.feature
+specs/web/common/static-files/staticFiles.feature
 specs/web/common/canonical-link/canonicalLink.feature
 specs/web/common/page-description/pageDescription.feature
