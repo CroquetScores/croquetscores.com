@@ -227,6 +227,13 @@ name = "reader"
 path = "../../../specs/rust/web-units/reader.steps.rs"
 harness = false
 
+# The read models made again through the site, from the events a site of the scenario's own
+# keeps, with its pages opened in a browser on a socket of the scenario's own.
+[[test]]
+name = "rebuilding_read_models"
+path = "../../../specs/rust/web-units/rebuilding_read_models.steps.rs"
+harness = false
+
 [[test]]
 name = "request_log"
 path = "../../../specs/rust/web-units/request_log.steps.rs"

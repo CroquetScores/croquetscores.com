@@ -12,7 +12,7 @@ use async_trait::async_trait;
 use croquetscores_application::email_address_hasher::EmailAddressHasher;
 use croquetscores_application::failure::Failure;
 use croquetscores_domain::events::Event;
-use sqlx::AssertSqlSafe;
+use sqlx::{AssertSqlSafe, PgConnection};
 
 use crate::account_names::AccountNames;
 use crate::accounts_by_api_key::AccountsByApiKey;
@@ -257,31 +257,43 @@ impl ReadModelsRebuild {
     }
 
     async fn analyse_what_is_filled(&self) -> Result<(), Failure> {
-        let not_made_again: Vec<String> =
-            NOT_MADE_AGAIN.iter().map(|&each| each.to_owned()).collect();
-        let tables: Vec<String> = sqlx::query_scalar(
-            "select tablename::text from pg_tables
-              where schemaname = 'public'
-                and tablename <> all($1)
-                and tablename not like 'import%'
-                and tablename not like 'help%'",
-        )
-        .bind(&not_made_again)
-        .fetch_all(self.unit_of_work.connection_after_sending().await?.get())
-        .await?;
-        if tables.is_empty() {
+        let names =
+            tables_made_again(self.unit_of_work.connection_after_sending().await?.get()).await?;
+        if names.is_empty() {
             return Ok(());
         }
-        // The names are the database's own, read just now, and each is quoted.
-        let names: Vec<String> = tables
-            .iter()
-            .map(|table| format!("\"{}\"", table.replace('"', "\"\"")))
-            .collect();
         sqlx::raw_sql(AssertSqlSafe(format!("analyze {}", names.join(", "))))
             .execute(self.unit_of_work.connection_after_sending().await?.get())
             .await?;
         Ok(())
     }
+}
+
+/// The tables a rebuild fills, read from the database `connection` is to, each quoted, ready to be
+/// written into a statement: every table but those a rebuild leaves alone, so that a table added
+/// later is counted among them until it is named as one of those. Public so that a scenario that
+/// empties every read model empties these and no others (rebuilding_read_models.feature).
+///
+/// # Errors
+///
+/// The database's failure.
+pub async fn tables_made_again(connection: &mut PgConnection) -> Result<Vec<String>, Failure> {
+    let not_made_again: Vec<String> = NOT_MADE_AGAIN.iter().map(|&each| each.to_owned()).collect();
+    let tables: Vec<String> = sqlx::query_scalar(
+        "select tablename::text from pg_tables
+          where schemaname = 'public'
+            and tablename <> all($1)
+            and tablename not like 'import%'
+            and tablename not like 'help%'",
+    )
+    .bind(&not_made_again)
+    .fetch_all(connection)
+    .await?;
+    // The names are the database's own, read just now, and each is quoted.
+    Ok(tables
+        .iter()
+        .map(|table| format!("\"{}\"", table.replace('"', "\"\"")))
+        .collect())
 }
 
 #[async_trait]
