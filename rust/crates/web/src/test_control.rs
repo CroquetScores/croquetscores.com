@@ -125,6 +125,7 @@ use sqlx::{AssertSqlSafe, PgPool};
 use subtle::ConstantTimeEq;
 use tower::ServiceExt;
 
+use crate::admin_page::AdminBuild;
 use crate::errors::Failed;
 use crate::requested_at::{Clock, moment_of};
 use crate::test_control_event_store::{
@@ -280,6 +281,9 @@ pub struct TestControl {
     tournaments: bool,
     // What says what a tournament holds, where the site has been given it (server.rs).
     kept: Option<Arc<dyn TournamentsToControl>>,
+    // The build the site names, which the control can say has been deployed again: the admin's,
+    // where the site has been given it (server.rs), and otherwise one not built.
+    build: Arc<AdminBuild>,
 }
 
 // The token is left out, so that nothing that writes down the control writes it down.
@@ -307,7 +311,15 @@ impl TestControl {
             listed_countries: None,
             tournaments: false,
             kept: None,
+            build: Arc::new(AdminBuild::not_built()),
         }
+    }
+
+    /// The control, able from now on to say what the site's build is named, and that the site has
+    /// been deployed again, by `build`, the one the admin's page and the API name, and to say it
+    /// has not again when the site forgets what it kept (newerBuild.feature).
+    pub fn name_the_build_with(&mut self, build: Arc<AdminBuild>) {
+        self.build = build;
     }
 
     /// The control, able from now on to make a tournament for an account and to change it, to start
@@ -395,6 +407,11 @@ impl TestControl {
         let asked = self.pool.clone();
         let (reads, stand_in) = (self.reads.clone(), self.stand_in.clone());
         let listed = self.listed_countries.clone();
+        let (named, deployed, built) = (
+            Arc::clone(&self.build),
+            Arc::clone(&self.build),
+            Arc::clone(&self.build),
+        );
         let routes = Router::new()
             .route(
                 &format!("{PREFIX}/clock"),
@@ -411,7 +428,33 @@ impl TestControl {
                         reads.clone(),
                         stand_in.clone(),
                         listed.clone(),
+                        Arc::clone(&built),
                     )
+                }),
+            )
+            // What the site's build is named now, and the site said to have been deployed again,
+            // as a deploy would leave it: naming a build the admin open in a browser was not
+            // loaded as.
+            .route(
+                &format!("{PREFIX}/build"),
+                get(move || {
+                    let named = Arc::clone(&named);
+                    async move {
+                        (
+                            [(CONTENT_TYPE, "application/json; charset=utf-8")],
+                            serde_json::json!({ "build": named.named() }).to_string(),
+                        )
+                    }
+                })
+                .post(move || {
+                    let deployed = Arc::clone(&deployed);
+                    async move {
+                        deployed.deploy_again();
+                        (
+                            [(CONTENT_TYPE, "application/json; charset=utf-8")],
+                            serde_json::json!({ "build": deployed.named() }).to_string(),
+                        )
+                    }
                 }),
             )
             .route(
@@ -3547,10 +3590,11 @@ async fn emails_queued(accounts: Arc<dyn AccountsToControl>, request: Request) -
 }
 
 // Forgets what the site kept, then puts the clock back, the stand-in for the services back as it
-// was made, the world rankings' lists back to naming no country, and lets the API read the events
-// again, in that order, as the TypeScript site does: a scenario begins by having the site forget
-// what the last one left, the time it set, the services it took down, the countries it listed and
-// what it refused included. What else the TypeScript site puts back with them
+// was made, the world rankings' lists back to naming no country, the build back to the one the
+// admin was built to, and lets the API read the events again, in that order, as the TypeScript
+// site does: a scenario begins by having the site forget what the last one left, the time it set,
+// the services it took down, the countries it listed, the deploy it said happened and what it
+// refused included. What else the TypeScript site puts back with them
 // (its `onReset`) is what other parts of its control can change, which come to this one with the
 // rules that say them.
 async fn forget(
@@ -3559,6 +3603,7 @@ async fn forget(
     reads: Option<Arc<dyn ReadsRefusable>>,
     stand_in: Option<Arc<StandInReaderCheck>>,
     listed: Option<Arc<ListedCountries>>,
+    build: Arc<AdminBuild>,
 ) -> Response {
     if let Err(failure) = forget_everything(&pool).await {
         return Failed(failure).into_response();
@@ -3570,6 +3615,7 @@ async fn forget(
     if let Some(listed) = listed {
         listed.reset();
     }
+    build.forget_deploying_again();
     if let Some(reads) = reads {
         reads.refuse(false);
     }

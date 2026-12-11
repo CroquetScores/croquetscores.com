@@ -56,7 +56,7 @@ use croquetscores_infrastructure::build_version::read_built_version;
 use croquetscores_infrastructure::config::load_config;
 use croquetscores_infrastructure::file_email_sender::FileEmailSender;
 use croquetscores_infrastructure::log_lines::LogLines;
-use croquetscores_web::admin_page::{name_the_build, read_admin, register_admin};
+use croquetscores_web::admin_page::{AdminBuild, name_the_build, read_admin, register_admin};
 use croquetscores_web::advantage_golf_croquet::AdvantageOffered;
 use croquetscores_web::api::moved_from_v0::register_moved_from_v0;
 use croquetscores_web::api::site::register_api_site;
@@ -88,11 +88,11 @@ use croquetscores_web::server::{
     give_the_admin_its_administration, give_the_admin_its_competitions, give_the_admin_its_lists,
     give_the_admin_its_notes, give_the_admin_its_players, give_the_admin_its_teams,
     give_the_admin_its_tournaments, give_the_api_its_operations, give_the_api_its_world_rankings,
-    give_the_api_keys_their_operations, give_the_control_accounts, give_the_control_tournaments,
-    give_the_help_its_search, give_the_home_page_its_operations, give_the_search_its_operations,
-    give_the_sitemap_its_operations, give_the_tournament_pages_their_operations, google_routes,
-    make_the_help_searchable, report_failures, repository_root, router, signed_links, signing_in,
-    tell_of_outages,
+    give_the_api_keys_their_operations, give_the_control_accounts, give_the_control_the_build,
+    give_the_control_tournaments, give_the_help_its_search, give_the_home_page_its_operations,
+    give_the_search_its_operations, give_the_sitemap_its_operations,
+    give_the_tournament_pages_their_operations, google_routes, make_the_help_searchable,
+    report_failures, repository_root, router, signed_links, signing_in, tell_of_outages,
 };
 use croquetscores_web::session::ReaderFromSessions;
 use croquetscores_web::sitemap::register_sitemap;
@@ -331,6 +331,11 @@ async fn main() -> ExitCode {
     let trusted_proxies = config.trusted_proxies.clone();
     let search_engines_welcome = config.search_engines_welcome;
     let administrator_email_address = config.administrator_email_address.clone();
+    // The build the site names, which the test control can say has been deployed again.
+    let build = admin
+        .as_ref()
+        .map_or_else(|| Arc::new(AdminBuild::not_built()), |admin| admin.build());
+    give_the_control_the_build(&mut application, Arc::clone(&build));
     let test_control = application.test_control();
     let pool = application.pool.clone();
     // Shared with the routes from here on, after which nothing more is registered with it.
@@ -365,7 +370,7 @@ async fn main() -> ExitCode {
     };
     // Outside everything else, so that every answer of the API names the build, one that failed
     // as well, as the TypeScript site's hook on every answer names it.
-    let site = name_the_build(router(serving, routes), admin.as_deref());
+    let site = name_the_build(router(serving, routes), build);
 
     let listener = match TcpListener::bind(("0.0.0.0", port)).await {
         Ok(listener) => listener,
