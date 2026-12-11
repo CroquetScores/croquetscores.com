@@ -41,6 +41,8 @@ const THE_CLOCK: &str = "/__test/clock";
 
 // The control's address for forgetting what the site kept.
 const THE_RESET: &str = "/__test/reset";
+// Where the control says what the site's build is named, and is told it was deployed again.
+const THE_BUILD: &str = "/__test/build";
 
 // The control's address for the sign ins that failed.
 const FAILED_SIGN_INS: &str = "/__test/signins/failed";
@@ -262,6 +264,8 @@ struct TestControlSite {
     note: Option<String>,
     // The ids told of world ranking players, kept by their names.
     ids_kept: HashMap<String, String>,
+    // Each build the site named when asked, in the order it was asked.
+    builds: Vec<String>,
 }
 
 impl TestControlSite {
@@ -1009,6 +1013,52 @@ async fn an_account_is_made_through_the_control(world: &mut TestControlSite, add
             .await,
     );
     world.asked = Some(ACCOUNTS.to_owned());
+}
+
+// The build the site names, as the control says it, kept with those asked before it.
+async fn asked_for_the_build(world: &mut TestControlSite) {
+    let token = world.token();
+    let answer = world.ask(Method::GET, THE_BUILD, Some(&token)).await;
+    assert_eq!(answer.status, StatusCode::OK, "{answer:?}");
+    let said: Value = serde_json::from_slice(&answer.body).expect("The control answers in JSON.");
+    let named = said["build"]
+        .as_str()
+        .expect("The control names the build.")
+        .to_owned();
+    world.builds.push(named);
+}
+
+#[when("the build the site names is asked for")]
+async fn the_build_is_asked_for(world: &mut TestControlSite) {
+    asked_for_the_build(world).await;
+}
+
+#[when("the build the site names is asked for again")]
+async fn the_build_is_asked_for_again(world: &mut TestControlSite) {
+    asked_for_the_build(world).await;
+}
+
+#[when("the site is told it was deployed again through the control")]
+async fn the_site_is_told_it_was_deployed_again(world: &mut TestControlSite) {
+    let token = world.token();
+    let answer = world.ask(Method::POST, THE_BUILD, Some(&token)).await;
+    assert_eq!(answer.status, StatusCode::OK, "{answer:?}");
+}
+
+#[then("the build named is not the one named before")]
+fn the_build_named_is_not_the_one_before(world: &mut TestControlSite) {
+    let [before, now] = world.builds.as_slice() else {
+        panic!("The build was not asked for twice: {:?}", world.builds);
+    };
+    assert_ne!(now, before);
+}
+
+#[then("the build named is the one named before")]
+fn the_build_named_is_the_one_before(world: &mut TestControlSite) {
+    let [before, now] = world.builds.as_slice() else {
+        panic!("The build was not asked for twice: {:?}", world.builds);
+    };
+    assert_eq!(now, before);
 }
 
 #[then("the site answers that it was made")]

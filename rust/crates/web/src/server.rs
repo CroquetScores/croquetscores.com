@@ -434,6 +434,7 @@ use croquetscores_infrastructure::world_ranking_website::WorldRankingWebsite;
 use sha2::{Digest, Sha256};
 use sqlx::PgPool;
 
+use crate::admin_page::AdminBuild;
 use crate::auth::google::{Asking, GoogleIdentity, GoogleRoutes, GoogleSignIn, Returned};
 use crate::cross_site::refuse_cross_site;
 use crate::database_outage::{DatabaseOutage, TellingTheAdministrator};
@@ -3322,6 +3323,14 @@ pub struct Serving {
     /// for a site put together without it, such as one a feature of the web tier's own lays it
     /// over itself.
     pub maintenance: Option<Maintenance>,
+}
+
+/// The test control, where the site has one, able from now on to say the site has been deployed
+/// again, by `build`, the one the site names: the admin's (newerBuild.feature).
+pub fn give_the_control_the_build(application: &mut Application, build: Arc<AdminBuild>) {
+    if let Some(control) = application.test_control.as_mut() {
+        control.name_the_build_with(build);
+    }
 }
 
 /// The site as it is served: `routes`, each able to reach the mediator as the state of the router
