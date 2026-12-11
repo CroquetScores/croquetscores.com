@@ -166,7 +166,8 @@ const profiles = await import("./cucumber.mjs");
 const reportOf = (profile) =>
   (profiles[profile] ?? profiles.default).format
     .find((format) => format.startsWith("html:"))
-    ?.slice("html:".length);
+    ?.slice("html:".length)
+    .replace(/^"(.*)"$/, "$1");
 
 const results = [];
 const started = Date.now();
