@@ -16,6 +16,10 @@ pub const EMAILS_AN_HOUR: u64 = 3;
 /// # Errors
 ///
 /// The record's own failure.
+///
+/// # Panics
+///
+/// Where an hour before `now` is earlier than a moment can be, as `shifted_by` says.
 pub async fn inbox_is_full(
     written: &dyn EmailsWritten,
     whom: &WrittenTo,
@@ -31,6 +35,10 @@ pub async fn inbox_is_full(
 /// # Errors
 ///
 /// The record's own failure.
+///
+/// # Panics
+///
+/// Where an hour before `now` is earlier than a moment can be, as `shifted_by` says.
 pub async fn inboxes_are_full(
     written: &dyn EmailsWritten,
     whoms: &[&WrittenTo],

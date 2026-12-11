@@ -108,7 +108,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for CreateTournamentHandler<E>
     async fn handle(&self, command: &CreateTournament) -> Result<CreatedTournament, Failure> {
         let by = asked_by(&self.with.accounts, &command.account).await?;
         let id = TournamentId::mint();
-        let given = DetailsGiven::from(&command.tournament)?;
+        let given = DetailsGiven::new(&command.tournament)?;
         let website = Website::from_str(&command.website).map_err(|failure| {
             Refused::new(
                 failure.code(),
