@@ -1,0 +1,117 @@
+//! `POST /api/v1/tournaments/{id}/competitions`: a competition added to a tournament
+//! (addCompetition.feature), as `addCompetition.ts` answers it for the TypeScript site, as the
+//! competition dialog sends it: its kind, its name, and the shape its kind has. Answered with its
+//! id. It was at `/api/site/tournaments/{id}/competitions`, and is only here now.
+//!
+//! Refusing one made Advantage where the website does not offer Advantage Golf Croquet, as
+//! `addCompetition.ts` refuses it, is advantage.feature's, and comes with the rest of that refusal
+//! (advantage_golf_croquet.rs), as it does for a test (tournament_tests.rs).
+
+use std::sync::Arc;
+
+use axum::Extension;
+use axum::extract::rejection::PathRejection;
+use axum::extract::{Path, Request, State};
+use axum::response::Response;
+use croquetscores_application::mediator::Mediator;
+use croquetscores_application::operations::tournaments::add_block::{AddBlock, BlockRequest};
+use croquetscores_application::operations::tournaments::add_knockout::{
+    AddKnockout, KnockoutRequest, LosersKnockoutRequest,
+};
+use croquetscores_application::operations::tournaments::add_losers_knockout::AddLosersKnockout;
+use croquetscores_application::operations::tournaments::add_swiss::{AddSwiss, SwissRequest};
+use serde_json::Value;
+
+use crate::api::v1::rate_limit::Allowances;
+use crate::api::v1::writer::{asked_to_change, made};
+use crate::request_body::{number_of, numbers_of, optional_text_of, rules_of, text_of};
+use crate::requested_at::RequestedAt;
+
+/// A competition added, of the kind the body names, a block where it names none of the others, as
+/// whoever the request is for adds one, and answered with its id.
+pub async fn add_competition(
+    State(mediator): State<Arc<Mediator>>,
+    Extension(allowances): Extension<Arc<Allowances>>,
+    requested_at: RequestedAt,
+    id: Result<Path<String>, PathRejection>,
+    request: Request,
+) -> Response {
+    let asked = match asked_to_change(&mediator, &allowances, id, request).await {
+        Ok(asked) => asked,
+        Err(answer) => return answer,
+    };
+    let (writer, tournament, at, body) = (
+        asked.writer,
+        asked.tournament,
+        requested_at.moment(),
+        &asked.said,
+    );
+    let name = text_of(body, "name");
+    let added = match text_of(body, "kind").as_str() {
+        // The knockout whose losers it takes is named by its bare id, as the competitions of a
+        // tournament are everywhere in this API.
+        "losers-knockout" => {
+            mediator
+                .send(AddLosersKnockout::new(
+                    writer,
+                    tournament,
+                    name,
+                    format!("competition/{}", text_of(body, "from")),
+                    number_of(body, "round"),
+                    at,
+                ))
+                .await
+        }
+        "knockout" => {
+            let knockout = KnockoutRequest {
+                name,
+                places: number_of(body, "places"),
+                rounds: numbers_of(body, "rounds"),
+                rules: rules_of(body),
+                losers: losers_of(body),
+            };
+            mediator
+                .send(AddKnockout::new(writer, tournament, knockout, at))
+                .await
+        }
+        "swiss" => {
+            let swiss = SwissRequest {
+                name,
+                best_of: number_of(body, "bestOf"),
+                rules: rules_of(body),
+            };
+            mediator
+                .send(AddSwiss::new(writer, tournament, swiss, at))
+                .await
+        }
+        _ => {
+            let block = BlockRequest {
+                name,
+                best_of: number_of(body, "bestOf"),
+                rounds: number_of(body, "rounds"),
+                rules: rules_of(body),
+                tie_break: optional_text_of(body, "tieBreak"),
+            };
+            mediator
+                .send(AddBlock::new(writer, tournament, block, at))
+                .await
+        }
+    };
+    made(added.map(|id| id.value().to_owned()), &asked.headers)
+}
+
+// The losers knockouts a knockout is added with, each its name and the round it takes losers from,
+// as `losersOf` reads them: none where no list was sent.
+fn losers_of(body: &Value) -> Vec<LosersKnockoutRequest> {
+    body.get("losers")
+        .and_then(Value::as_array)
+        .map(|each| {
+            each.iter()
+                .map(|losers| LosersKnockoutRequest {
+                    name: text_of(losers, "name"),
+                    round: number_of(losers, "round"),
+                })
+                .collect()
+        })
+        .unwrap_or_default()
+}
