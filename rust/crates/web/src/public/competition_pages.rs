@@ -17,8 +17,8 @@
 //! A test in a group marks its group in the section bar, and offers the group's Summary and tests
 //! above its heading.
 //!
-//! Not here yet, left for the feature that brings it: the printer beside the views, with what cuts
-//! a wide grid into pieces for paper (competitionPrint.feature).
+//! Beside the views is a printer, which prints the page, with what cuts a grid or a draw wider than
+//! the paper into pieces that fit it (print_pieces.rs).
 //!
 //! An archived competition and a slug no competition has are not pages, any more than a
 //! tournament a reader is not sent to is. An address the tournament has moved on from leads to the
@@ -66,6 +66,7 @@ use crate::public::knockout::{knockout_grid, knockout_summary};
 use crate::public::order_of_play::{
     block_order_of_play, knockout_order_of_play, swiss_order_of_play, test_order_of_play,
 };
+use crate::public::print_pieces::PRINT_PIECES_SCRIPT;
 use crate::public::swiss::swiss_table;
 use crate::public::test::test_grid;
 use crate::public::tournament_lists::sent_page;
@@ -480,6 +481,34 @@ fn chosen_by(request: &Parts, offered: &[CompetitionView]) -> CompetitionView {
         .unwrap_or(CompetitionView::Grid)
 }
 
+// The printer's path, as `iconPaths.ts` draws it.
+const PRINTER_PATH: &str = "M19 8H5a3 3 0 0 0-3 3v6h4v4h12v-4h4v-6a3 3 0 0 0-3-3Zm-3 11H8v-5h8v5Zm3-7a1 1 0 1 1 0-2 1 1 0 0 1 0 2ZM18 3H6v4h12V3Z";
+
+// A printer, pressed to print the page. It is drawn hidden and shown by the script beside it, since
+// without scripting pressing it does nothing, and a button that does nothing is worse than none.
+// The script is written beside the button, as the search's is (layout.rs), so that the button is
+// never seen and then taken away. The button is looked for in the script's parent, which is the
+// group of the views and the printer, so the script has to stay in the group with the button;
+// anything else put between them is passed over.
+fn print_button(speaking: &Speaking<'_>) -> String {
+    format!(
+        r#"            <button type="button" class="print-button" hidden>
+              <svg class="icon icon-printer" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="{PRINTER_PATH}" /></svg>
+              <span class="visually-hidden">{}</span>
+            </button>
+            <script>
+              (function () {{
+                var button = document.currentScript.parentElement.querySelector(".print-button");
+                button.hidden = false;
+                button.addEventListener("click", function () {{
+                  window.print();
+                }});
+              }})();
+            </script>"#,
+        escape(&speaking.say("competition.print", &HashMap::new()))
+    )
+}
+
 // The views `offered`, each leading to its own address after `here`, the one being read marked as
 // such.
 fn views_offered(
@@ -604,14 +633,17 @@ async fn competition_page(
             <h2 id="competition-heading">{}</h2>
             <div class="competition-actions">
 {}
+{}
             </div>
           </div>
 {drawn_view}
-{}"#,
+{}
+{PRINT_PIECES_SCRIPT}"#,
         escape(&tournament.name),
         found.paper(),
         escape(name),
         views_offered(&here, offered, shown, &speaking),
+        print_button(&speaking),
         played_to_note(&found, &speaking),
     );
     let drawn = tournament_page_drawn(
