@@ -69,14 +69,18 @@ async fn import(
     );
     let mut importing = tokio::spawn(async move { mediator.send(command).await });
     // Whichever comes first, a line or the end, with a line preferred, since an import that ended
-    // with something said is answered with what it said.
-    let first = tokio::select! {
+    // with something said is answered with what it said. The lines also end when the import does,
+    // since it lets go of what it says them with, so an end with nothing said is the import's own
+    // refusal, answered as any refusal is.
+    let (first, importing) = tokio::select! {
         biased;
-        line = said.recv() => line,
-        ended = &mut importing => match ended {
-            Ok(Err(failure)) => return Err(Failed(failure)),
-            Ok(Ok(())) => said.recv().await,
-            Err(panicked) => return Err(Failed(Box::new(panicked))),
+        Some(line) = said.recv() => (Some(line), Importing::Running(importing)),
+        ended = &mut importing => {
+            let ended = ended.unwrap_or_else(|panicked| Err(Box::new(panicked)));
+            match (said.recv().await, ended) {
+                (None, Err(failure)) => return Err(Failed(failure)),
+                (line, ended) => (line, Importing::Ended(ended)),
+            }
         },
     };
     let lines = stream::unfold(
@@ -95,13 +99,13 @@ async fn import(
             }
             // Every line said, since the import has let go of what it says them with: a last line
             // where it failed, so that the page never stops without saying why.
-            let importing = following.importing.take()?;
-            let failure: Option<Failure> = match importing.await {
-                Ok(Ok(())) => None,
-                Ok(Err(failure)) => Some(failure),
-                Err(panicked) => Some(Box::new(panicked)),
+            let ended = match following.importing.take()? {
+                Importing::Running(running) => running
+                    .await
+                    .unwrap_or_else(|panicked| Err(Box::new(panicked))),
+                Importing::Ended(ended) => ended,
             };
-            let failure = failure?;
+            let failure = ended.err()?;
             tracing::error!(error = %failure, "The import failed partway");
             let last = format!("{}\n", json!({ "kind": "failed", "code": "Unknown" }));
             Some((Ok(last), following))
@@ -127,7 +131,14 @@ async fn import(
 struct Following {
     first: Option<String>,
     said: mpsc::UnboundedReceiver<String>,
-    importing: Option<JoinHandle<Result<(), Failure>>>,
+    importing: Option<Importing>,
+}
+
+// The import, still running, or how it ended where that was known before the first line was
+// answered, since a task that has ended cannot be asked again.
+enum Importing {
+    Running(JoinHandle<Result<(), Failure>>),
+    Ended(Result<(), Failure>),
 }
 
 // A thing the import says, as the TypeScript site writes it: a line of JSON.
