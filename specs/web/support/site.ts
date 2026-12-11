@@ -441,12 +441,39 @@ export const site = (): Promise<RunningSite> => {
   return starting;
 };
 
+// Whether a request failed because the site closed its connection before
+// answering, which undici says with a socket error as the cause.
+const closedBeforeAnswering = (failure: unknown): boolean =>
+  failure instanceof TypeError &&
+  failure.cause instanceof Error &&
+  "code" in failure.cause &&
+  failure.cause.code === "UND_ERR_SOCKET";
+
+// Sent again where the site closed the connection before answering. Node's
+// fetch sends a request on a connection it kept open from an earlier one, and a
+// site that closes that connection as the request goes out leaves it with no
+// answer, which says nothing of what the site would have answered. Only for a
+// call that does the same however many times it is made, since the site may
+// have done it before the connection closed.
+const sentUntilAnswered = async (
+  url: string,
+  init: RequestInit,
+): Promise<Response> => {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await fetch(url, init);
+    } catch (failure) {
+      if (attempt === 3 || !closedBeforeAnswering(failure)) throw failure;
+    }
+  }
+};
+
 /** Tells the site to forget what the last scenario left, and its clock too. */
 export const forget = async (): Promise<void> => {
   const { baseUrl, token } = await site();
   // Access off is outside the database, so resetting its tables does not turn
   // it on. A scenario that follows one using maintenance must begin normally.
-  const on = await fetch(`${baseUrl}/__test/database-access`, {
+  const on = await sentUntilAnswered(`${baseUrl}/__test/database-access`, {
     method: "POST",
     headers: { "x-test-control": token, "content-type": "application/json" },
     body: JSON.stringify({ off: false }),
@@ -459,7 +486,7 @@ export const forget = async (): Promise<void> => {
   // Asked again a few times: a request the last scenario's browser left in flight
   // can hold a table the reset needs, and is over in a moment.
   for (let attempt = 1; ; attempt++) {
-    const answer = await fetch(`${baseUrl}/__test/reset`, {
+    const answer = await sentUntilAnswered(`${baseUrl}/__test/reset`, {
       method: "POST",
       headers: { "x-test-control": token },
     });
