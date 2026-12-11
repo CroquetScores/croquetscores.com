@@ -23,6 +23,7 @@ use crate::requested_at::RequestedAt;
 use crate::session::register_sign_out;
 use crate::site::{served_as_of, site_name_of, website_of};
 use crate::theme::theme_of;
+use crate::web_app_manifest::register_web_app_manifest;
 
 pub mod api_keys;
 pub mod block;
@@ -78,6 +79,7 @@ pub mod tournaments_in_days;
 pub mod website_player;
 pub mod website_players;
 pub mod welcome;
+pub mod whats_new;
 pub mod year;
 pub mod year_sport;
 
@@ -159,6 +161,8 @@ pub fn register_public_pages(
         new_confirmation_link::register_new_confirmation_link_page(router, Arc::clone(pages));
     let router = welcome::register_welcome_page(router, Arc::clone(pages));
     let router = theme::register_theme_route(router);
+    let router = register_web_app_manifest(router, Arc::clone(&pages.assets));
+    let router = whats_new::register_whats_new_route(router, Arc::clone(pages));
     let router = language::register_language_route(router);
     help::register_help_pages(router, pages)
 }

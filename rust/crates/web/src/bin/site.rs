@@ -26,13 +26,13 @@
 //! tournaments and the years there are tournaments in, which home.feature asks for, a year's page
 //! and the tournaments of each of its months, which year.feature and yearMonths.feature ask for, a
 //! sport's page in a year, which yearSport.feature asks for, the admin built into
-//! `dist/admin`, served with what the site says into its page (App.feature), and the test
+//! `dist/admin`, served with what the site says into its page (App.feature), the alerts of what's
+//! new on the home page and the admin, with the choices made of them (whatsNew.feature), and the test
 //! control, which the specs set the site up through before every scenario, with the accounts and the
 //! tournaments it makes for them, their players, blocks and games among them, which the sitemap's
 //! and the home page's scenarios are set up with. The rest of what `server.ts` serves comes with
 //! the feature that asks it, as the issue that converts them in order says (#1178), and is not
-//! stood in for here: the other pages and their routes, the help's pictures, its search and the alerts
-//! of what's new (the help's features), the switch for
+//! stood in for here: the other pages and their routes, the switch for
 //! maintenance laid over the site (maintenance.feature), the limit on pages, the email queue and
 //! its sending, the copy of the log kept in the database, and an email sent by a mail server,
 //! where the Rust site has only the writing of one to a file.
@@ -57,6 +57,7 @@ use croquetscores_infrastructure::config::load_config;
 use croquetscores_infrastructure::file_email_sender::FileEmailSender;
 use croquetscores_infrastructure::log_lines::LogLines;
 use croquetscores_web::admin_page::{name_the_build, read_admin, register_admin};
+use croquetscores_web::advantage_golf_croquet::AdvantageOffered;
 use croquetscores_web::api::moved_from_v0::register_moved_from_v0;
 use croquetscores_web::api::site::register_api_site;
 use croquetscores_web::api::v1::rate_limit::{Allowances, REQUESTS_A_DAY_WITH_NO_KEY_USUALLY};
@@ -284,12 +285,15 @@ async fn main() -> ExitCode {
             .test_requests_a_day_with_no_key
             .unwrap_or(u64::from(REQUESTS_A_DAY_WITH_NO_KEY_USUALLY)),
     ));
+    // Whether a competition may be made Advantage, which both APIs are asked.
+    let advantage = AdvantageOffered::new(config.advantage_golf_croquet);
     // The admin as Vite built it into `dist/admin`, where it has been built, as `server.ts` reads it.
     let admin = match read_admin(
         &root.join("dist").join("admin"),
         config.administrator_email_address.clone(),
         config.administrator_email_from_name.clone(),
         version,
+        public_pages.help.clone(),
     ) {
         Ok(admin) => admin.map(Arc::new),
         Err(failure) => {
@@ -302,9 +306,10 @@ async fn main() -> ExitCode {
     // to the help are counted over the help and the API, which are where they are asked.
     let pages = register_public_pages(
         register_api_site(
-            register_api_v1(register_moved_from_v0(Router::new()), allowances),
+            register_api_v1(register_moved_from_v0(Router::new()), allowances, advantage),
             Arc::clone(&assets),
             &application.database_access,
+            advantage,
         ),
         &public_pages,
     );

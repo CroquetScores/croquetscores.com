@@ -408,10 +408,11 @@ const UNREADABLE: &str = "FST_ERR_CTP_";
 // refusals of the operations that list a tournament's players, managers, scorers, teams and
 // competitions, a team's players, and a competition's players and games and a test's teams, that
 // give, take or list a role, change an API key's limits, ask for emergency access, turn database
-// access off, find world ranking players and read the log, and an id sent that is not one of the
-// kind asked for. Named kind by kind rather than as any refusal, because most refusals are not the
-// caller's: the mediator's, the event store's and the database's are the server failing, and must
-// reach the log as that.
+// access off, find world ranking players and read the log, an id sent that is not one of the
+// kind asked for, and hoops and a target of a game in an Advantage competition that cannot make a
+// scoring fraction, which the dialog says beside the field it is about. Named kind by kind rather
+// than as any refusal, because most refusals are not the caller's: the mediator's, the event
+// store's and the database's are the server failing, and must reach the log as that.
 //
 // The TypeScript site names them by their classes. Every refusal in the Rust port is the one
 // `Refused`, so they are named by their codes here, which is all one says. A rule a value broke
@@ -470,6 +471,7 @@ const THE_CALLERS_KINDS: &[&str] = &[
     "EditManagerNote",
     "DeleteManagerNote",
     "Id",
+    "ScoringFraction",
 ];
 
 // A refusal named by its whole code, where the rest of its kind is not the caller's.

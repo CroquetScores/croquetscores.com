@@ -415,6 +415,9 @@ use croquetscores_infrastructure::postgres_sessions::{PostgresSessions, hash_of}
 use croquetscores_infrastructure::postgres_tournament_events::PostgresTournamentEvents;
 use croquetscores_infrastructure::postgres_world_ranking_players::PostgresWorldRankingPlayers;
 use croquetscores_infrastructure::read_only_transaction_behaviour::ReadOnlyTransactionBehaviour;
+use croquetscores_infrastructure::rebuild_read_models::{
+    ReadModelsRebuild, RebuildProgress, Rebuilding,
+};
 use croquetscores_infrastructure::recaptcha_reader_check::{
     self, RECAPTCHA_SITE_VERIFY, RecaptchaReaderCheck,
 };
@@ -446,6 +449,7 @@ use crate::errors::{ErrorMapping, map_errors, not_there, not_there_with_null_cha
 use crate::help_pages_to_search::help_pages_to_search_in;
 use crate::language::{Language, speak_to_requests};
 use crate::maintenance::{Maintenance, refuse_while_database_access_is_off};
+use crate::page_preview::preview_pages;
 use crate::public::sign_in::SigningIn;
 use crate::reader::{Reader, know_the_reader};
 use crate::reader_check::{Judgement, ReaderCheck};
@@ -464,6 +468,7 @@ use crate::test_control_reader_check::StandInReaderCheck;
 use crate::test_control_world_ranking_countries::ListedCountries;
 use crate::theme::read_themes;
 use crate::trusted_proxy::Believed;
+use crate::web_app_manifest::link_the_manifest;
 
 /// Where every event is kept, with every projection given each as it is appended.
 pub type ApplicationEventStore<R> = SiteEventStore<ProjectingEventStore<PostgresEventStore<R>>>;
@@ -579,6 +584,46 @@ impl<R: EventRegistry> Application<R> {
         self.unit_of_work
             .in_transaction(|| self.account_keys.change_site_key(new_site_key))
             .await
+    }
+}
+
+impl Application {
+    /// Makes every read model again from the events the site keeps, telling `progress` how far it
+    /// has got, and answers how many events it read (rebuilding_read_models.feature). What the
+    /// maintenance script that rebuilds the read models runs, as `rebuildReadModels` is for the
+    /// TypeScript site's (scripts/rebuild-read-models.mjs).
+    ///
+    /// The events are read as the site reads them, opened with the account keys it seals them
+    /// with, and email addresses and Google accounts are hashed with the key its own read models
+    /// hash them with, so that what is made again is what the site made as each was appended. One
+    /// transaction, so that a rebuild that fails leaves every read model as it was
+    /// ([`ReadModelsRebuild`]).
+    ///
+    /// # Errors
+    ///
+    /// Whatever stopped it, having changed nothing.
+    pub async fn rebuild_read_models(
+        &self,
+        progress: &mut dyn RebuildProgress,
+    ) -> Result<u64, Failure> {
+        let sealing = AccountEventSealing::new(
+            Arc::clone(&self.account_keys),
+            Arc::clone(&self.unit_of_work),
+        );
+        let events = PostgresEventStore::sealed(
+            Arc::clone(&self.unit_of_work),
+            SiteEvents,
+            Arc::new(sealing),
+        );
+        let hash_key = &self.config.account_email_address_hash_key;
+        ReadModelsRebuild::new(
+            Arc::clone(&self.unit_of_work),
+            events,
+            Arc::new(KeyedEmailAddressHasher::new(hash_key)),
+            hash_key,
+        )
+        .rebuild(progress)
+        .await
     }
 }
 
@@ -3271,7 +3316,9 @@ fn put_together(unit_of_work: &Arc<UnitOfWork>) -> (Mediator, ValidationBehaviou
 // again and this is of what is projected, and the two traits are not one. server.ts keeps them in
 // one list so that a read model is never projected and left out of a rebuild; here nothing holds
 // that yet, so a read model added to either is added to both. The rebuild through the site
-// (rebuildingReadModels.feature, still to be converted) is where it will be held.
+// (`Application::rebuild_read_models`, rebuilding_read_models.feature) empties every table a
+// rebuild fills before it makes them again, so one left out of the rebuild is left empty there,
+// though only a scenario that reads it would say so.
 fn read_models(unit_of_work: &Arc<UnitOfWork>, hash_key: &str) -> Vec<Box<dyn Projection<Event>>> {
     let on = || Arc::clone(unit_of_work);
     vec![
@@ -3365,7 +3412,10 @@ pub struct Serving {
 /// (language.rs), read for its theme (theme.rs), refused while database access is off but for an
 /// administrator turning it on again, before its reader is asked (maintenance.rs), read for its
 /// reader (reader.rs), and refused where it would change something and came from another site
-/// (cross_site.rs); every failure is answered as errors.rs says, over all of those, since an error page is drawn with them; every
+/// (cross_site.rs); every page a reader is sent to is given its canonical link and its preview as
+/// it leaves all of those (page_preview.rs); every failure is answered as errors.rs says, over all
+/// of those, since an error page is drawn with them; every page, an error page included, is given
+/// the links to the manifest and to the website's pictures (web_app_manifest.rs); every
 /// answer, an error page included, tells search engines what they are asked (search_engines.rs);
 /// the security headers are laid over the whole of it (security_headers.rs); and every request is
 /// logged as it arrives and once it is answered, over all of that (request_log.rs). The robots
@@ -3393,15 +3443,16 @@ pub fn router(serving: Serving, routes: Router<Arc<Mediator>>) -> Router {
         Some(maintenance) => refuse_while_database_access_is_off(known, maintenance),
         None => known,
     });
-    let placed = place_requests(
+    let placed = preview_pages(place_requests(
         speak_to_requests(read, serving.languages),
         &serving.trusted_proxies,
-    );
+    ));
     let controlled = match &serving.test_control {
         Some(control) => register_test_control(placed, control, &serving.mediator),
         None => placed,
     };
-    let mapped = map_errors(controlled, serving.errors);
+    let assets = Arc::clone(&serving.errors.assets);
+    let mapped = link_the_manifest(map_errors(controlled, serving.errors), assets);
     let asked = ask_search_engines(mapped, serving.search_engines_welcome);
     let headed = register_security_headers(stamp_requests(asked, serving.clock));
     log_requests(headed, &serving.trusted_proxies)

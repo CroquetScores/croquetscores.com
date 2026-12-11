@@ -56,6 +56,7 @@ specs/web/public/change-name/changeName.feature
 specs/web/public/change-email-address/changeEmailAddress.feature
 specs/web/public/forget-account/forgetAccount.feature
 specs/web/api/v1/rate-limit/dayWithNoKey.feature
+specs/web/api/v1/rate-limit/rateLimit.feature
 specs/web/api/v1/moved-from-v0/movedFromV0.feature
 specs/web/auth/google/google.feature
 specs/web/auth/signing-in-with-google/signingInWithGoogle.feature
@@ -154,3 +155,10 @@ specs/web/admin/administrator/notable-tournament/notableTournament.feature
 specs/web/admin/administrator/logs/logs.feature
 specs/web/admin/administrator/database-status/databaseStatus.feature
 specs/web/admin/in-case-of-emergency/inCaseOfEmergency.feature
+specs/web/common/canonical-link/canonicalLink.feature
+specs/web/common/page-description/pageDescription.feature
+specs/web/api/site/advantage/advantage.feature
+specs/web/common/whats-new/whatsNew.feature
+specs/web/api/site/advantage/advantageGames.feature
+specs/web/common/language/language.feature
+specs/web/common/web-app-manifest/webAppManifest.feature
