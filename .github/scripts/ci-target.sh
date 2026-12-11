@@ -4,7 +4,7 @@
 #   target        rust or typescript, from the first line of .github/ci-target that is not a
 #                 comment (see the file for what each means)
 #   rust_changed  true when the pull request changes the Rust workspace, which is all the
-#                 Rust workflow builds: rust/, the workflow itself, and this script
+#                 Rust workflow checks: rust/, the workflow itself, and this script
 #
 # Written to $GITHUB_OUTPUT, and to the log. Run from the root of a checkout of the pull
 # request, with BASE set to the branch it is for.
