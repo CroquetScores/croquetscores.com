@@ -115,6 +115,10 @@ fn failed(failure: impl Into<Failure>) -> Response {
     crate::errors::Failed(failure.into()).into_response()
 }
 
+// A player as a sport's table holds them: their name, their id, their number, where they are from,
+// and when they changed and were archived, in milliseconds.
+type KeptRow = (String, String, i64, Option<String>, i64, Option<i64>);
+
 // Every player of the sport `?sport=` names by its code, by name: the names alone, and each with
 // the id the site gave them, the number the rankings give them, where they are from where it is
 // known, and the moments they changed and were archived. Refused where no sport is named, since
@@ -128,21 +132,20 @@ async fn kept(pool: PgPool, request: Request) -> Response {
     };
     // The moments read as milliseconds, so that they are written as the TypeScript control writes
     // a date, and not as Postgres writes one.
-    let held: Vec<(String, String, i64, Option<String>, i64, Option<i64>)> =
-        match sqlx::query_as(AssertSqlSafe(format!(
-            "select name, {}::text, world_ranking_id::bigint, country,
+    let held: Vec<KeptRow> = match sqlx::query_as(AssertSqlSafe(format!(
+        "select name, {}::text, world_ranking_id::bigint, country,
                     (extract(epoch from changed_at) * 1000)::bigint,
                     (extract(epoch from archived_at) * 1000)::bigint
                from {} order by name",
-            identifier_of(sport),
-            table_of(sport)
-        )))
-        .fetch_all(&pool)
-        .await
-        {
-            Ok(held) => held,
-            Err(failure) => return failed(failure),
-        };
+        identifier_of(sport),
+        table_of(sport)
+    )))
+    .fetch_all(&pool)
+    .await
+    {
+        Ok(held) => held,
+        Err(failure) => return failed(failure),
+    };
     let written = |millis: i64| {
         ReadOnlyDate::from_millis(millis)
             .map_or(Value::Null, |moment| moment.to_iso_string().into())
