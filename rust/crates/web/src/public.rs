@@ -53,6 +53,7 @@ pub mod notes;
 pub mod order_of_play;
 pub mod player;
 pub mod players;
+pub mod print_pieces;
 pub mod profile;
 pub mod read;
 pub mod register;
