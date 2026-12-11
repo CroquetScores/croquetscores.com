@@ -35,6 +35,9 @@
 //! to see one moved, archived or restored through `/api/v1`. Adding a team comes with the feature
 //! that asks it; until then it is answered as an address nothing is at.
 //!
+//! What the player dialogs offer as a manager types, the world ranking players a name may be and
+//! what players already added represent, and the flags a player can fly, are in `offered`.
+//!
 //! Whether the website offers Advantage Golf Croquet is asked here by the admin, so that its
 //! dialogs offer the choice only where a request that makes it would be answered; a competition or
 //! a test changed to Advantage where it is not offered is refused (advantage.feature).
@@ -44,6 +47,7 @@ mod at_address;
 mod competitions;
 mod emergency_access;
 mod notes;
+mod offered;
 mod players;
 mod teams;
 mod world_ranking_import;
@@ -76,6 +80,7 @@ use croquetscores_application::operations::tournaments::tournaments_of_account::
 use croquetscores_domain::accounts::account::AccountId;
 use croquetscores_domain::tournaments::value_objects::flags::Flags;
 use serde_json::{Map, Value, json};
+use url::form_urlencoded;
 
 use crate::advantage_golf_croquet::AdvantageOffered;
 use crate::api::v1::conditional::{object, text};
@@ -94,6 +99,7 @@ use at_address::register_at_address;
 use competitions::register_competitions;
 use emergency_access::register_emergency_access;
 use notes::register_notes;
+use offered::register_offered;
 use players::register_players;
 use teams::register_teams;
 use world_ranking_import::register_world_ranking_import;
@@ -112,6 +118,7 @@ pub fn register_api_site(
     let router = register_administrator(router, access);
     let router = register_emergency_access(register_world_ranking_import(router));
     let router = register_competitions(router, Arc::clone(&assets), advantage);
+    let router = register_offered(router, Arc::clone(&assets));
     let of_players = Arc::clone(&assets);
     register_at_address(router, Arc::clone(&assets))
         .route("/api/site/health", get(health))
@@ -415,6 +422,16 @@ async fn said_by(request: Request) -> Result<Result<(Value, String), Response>, 
     let (parts, body) = request.into_parts();
     let said = said_in(&parts.headers, body).await?;
     Ok(signed_in_or_refused(&parts.extensions).map(|reader| (said, reader.value().to_owned())))
+}
+
+// What the address asks under `name`, where it asks it once. Asked more than once, it arrives at
+// the TypeScript site as a list, which is no text and so asks for nothing.
+fn asked_once(query: Option<&str>, name: &str) -> Option<String> {
+    let mut asked = form_urlencoded::parse(query.unwrap_or_default().as_bytes())
+        .filter(|(field, _)| field == name)
+        .map(|(_, value)| value.into_owned());
+    let first = asked.next()?;
+    asked.next().is_none().then_some(first)
 }
 
 // A list, kept by nobody, since it is the reader's and changes as they change it.
