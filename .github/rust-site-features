@@ -132,3 +132,4 @@ specs/web/common/remembered-sorting/rememberedSorting.feature
 specs/web/public/rankings/rankings.feature
 specs/web/public/rankings-text-file/rankingsTextFile.feature
 specs/web/public/rankings-workbook/rankingsWorkbook.feature
+specs/web/common/language/language.feature
