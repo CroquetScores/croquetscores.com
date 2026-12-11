@@ -6,9 +6,9 @@
 //! A tournament, a team, a player and a test are named in the address by the part of their ids
 //! after the slash. Who may change what is the tournament's to decide, as on the TypeScript site.
 //!
-//! The TypeScript site refuses a test said to be Advantage where the website does not offer it,
-//! before it is changed. That comes with advantage.feature, which says it, with the same refusal
-//! for a competition.
+//! A test changed to Advantage where the website does not offer Advantage Golf Croquet is refused
+//! before it is changed, and one already Advantage may still be changed (advantage.feature), as a
+//! competition is (competitions.rs).
 
 use std::sync::Arc;
 
@@ -22,14 +22,18 @@ use croquetscores_application::operations::tournaments::update_team::UpdateTeam;
 use croquetscores_application::operations::tournaments::update_team_player::UpdateTeamPlayer;
 use croquetscores_application::operations::tournaments::update_test::UpdateTest;
 
-use super::{done, said_by};
+use super::{advantage_not_offered, done, said_by};
+use crate::advantage_golf_croquet::{AdvantageOffered, makes_advantage_not_offered};
 use crate::errors::{Failed, not_there};
 use crate::request_body::{team_from, team_player_from, test_from, text_of};
 use crate::requested_at::RequestedAt;
 
 /// The router given, with the routes that change a tournament's teams, their players and their
-/// tests on it.
-pub fn register_teams(router: Router<Arc<Mediator>>) -> Router<Arc<Mediator>> {
+/// tests on it, a test changed to Advantage refused where `advantage` says it is not offered.
+pub fn register_teams(
+    router: Router<Arc<Mediator>>,
+    advantage: AdvantageOffered,
+) -> Router<Arc<Mediator>> {
     router
         .route(
             "/api/site/tournaments/{id}/teams/{team}",
@@ -45,7 +49,15 @@ pub fn register_teams(router: Router<Arc<Mediator>>) -> Router<Arc<Mediator>> {
         )
         .route(
             "/api/site/tournaments/{id}/tests/{test}",
-            put(update_test).fallback(|| async { not_there() }),
+            put(
+                move |mediator: State<Arc<Mediator>>,
+                      ids: Path<(String, String)>,
+                      requested_at: RequestedAt,
+                      request: Request| {
+                    update_test(mediator, ids, advantage, requested_at, request)
+                },
+            )
+            .fallback(|| async { not_there() }),
         )
 }
 
@@ -125,18 +137,26 @@ async fn change_world_ranking_name(
 async fn update_test(
     State(mediator): State<Arc<Mediator>>,
     Path((id, test)): Path<(String, String)>,
+    advantage: AdvantageOffered,
     requested_at: RequestedAt,
     request: Request,
 ) -> Result<Response, Failed> {
+    let offered = advantage.to(request.extensions());
     let (said, reader) = match said_by(request).await? {
         Ok(read) => read,
         Err(refused) => return Ok(refused),
     };
+    let (tournament, test) = (format!("tournament/{id}"), format!("competition/{test}"));
+    if makes_advantage_not_offered(&mediator, offered, &said, &reader, &tournament, Some(&test))
+        .await?
+    {
+        return Ok(advantage_not_offered());
+    }
     mediator
         .send(UpdateTest::new(
             reader,
-            format!("tournament/{id}"),
-            format!("competition/{test}"),
+            tournament,
+            test,
             test_from(&said),
             requested_at.moment(),
         ))

@@ -3,16 +3,18 @@
 //! competition dialog sends it: its kind, its name, and the shape its kind has. Answered with its
 //! id. It was at `/api/site/tournaments/{id}/competitions`, and is only here now.
 //!
-//! Refusing one made Advantage where the website does not offer Advantage Golf Croquet, as
-//! `addCompetition.ts` refuses it, is advantage.feature's, and comes with the rest of that refusal
-//! (advantage_golf_croquet.rs), as it does for a test (tournament_tests.rs).
+//! One made Advantage where the website does not offer Advantage Golf Croquet is refused, and
+//! nothing is kept (advantage.feature), as `addCompetition.ts` refuses it, once it is known whose
+//! request it is, as a test is (tournament_tests.rs). A losers knockout is not asked, since it
+//! takes its rules from the knockout whose losers it takes.
 
 use std::sync::Arc;
 
 use axum::Extension;
 use axum::extract::rejection::PathRejection;
 use axum::extract::{Path, Request, State};
-use axum::response::Response;
+use axum::http::StatusCode;
+use axum::response::{IntoResponse, Response};
 use croquetscores_application::mediator::Mediator;
 use croquetscores_application::operations::tournaments::add_block::{AddBlock, BlockRequest};
 use croquetscores_application::operations::tournaments::add_knockout::{
@@ -22,8 +24,11 @@ use croquetscores_application::operations::tournaments::add_losers_knockout::Add
 use croquetscores_application::operations::tournaments::add_swiss::{AddSwiss, SwissRequest};
 use serde_json::Value;
 
+use crate::advantage_golf_croquet::{AdvantageOffered, makes_advantage_not_offered};
 use crate::api::v1::rate_limit::Allowances;
 use crate::api::v1::writer::{asked_to_change, made};
+use crate::api::v1::{refusal, with_headers};
+use crate::errors::Failed;
 use crate::request_body::{number_of, numbers_of, optional_text_of, rules_of, text_of};
 use crate::requested_at::RequestedAt;
 
@@ -32,14 +37,33 @@ use crate::requested_at::RequestedAt;
 pub async fn add_competition(
     State(mediator): State<Arc<Mediator>>,
     Extension(allowances): Extension<Arc<Allowances>>,
+    Extension(advantage): Extension<AdvantageOffered>,
     requested_at: RequestedAt,
     id: Result<Path<String>, PathRejection>,
     request: Request,
 ) -> Response {
+    let offered = advantage.to(request.extensions());
     let asked = match asked_to_change(&mediator, &allowances, id, request).await {
         Ok(asked) => asked,
         Err(answer) => return answer,
     };
+    let kind = text_of(&asked.said, "kind");
+    if kind != "losers-knockout" {
+        match makes_advantage_not_offered(
+            &mediator,
+            offered,
+            &asked.said,
+            &asked.writer,
+            &asked.tournament,
+            None,
+        )
+        .await
+        {
+            Ok(false) => {}
+            Ok(true) => return with_headers(not_offered(), &asked.headers),
+            Err(failure) => return with_headers(Failed(failure).into_response(), &asked.headers),
+        }
+    }
     let (writer, tournament, at, body) = (
         asked.writer,
         asked.tournament,
@@ -47,7 +71,7 @@ pub async fn add_competition(
         &asked.said,
     );
     let name = text_of(body, "name");
-    let added = match text_of(body, "kind").as_str() {
+    let added = match kind.as_str() {
         // The knockout whose losers it takes is named by its bare id, as the competitions of a
         // tournament are everywhere in this API.
         "losers-knockout" => {
@@ -114,4 +138,16 @@ fn losers_of(body: &Value) -> Vec<LosersKnockoutRequest> {
                 .collect()
         })
         .unwrap_or_default()
+}
+
+/// The refusal of a request that would make a competition Advantage where the website does not
+/// offer Advantage Golf Croquet, in the API's one shape, as a test is refused (tournament_tests.rs).
+#[must_use]
+pub fn not_offered() -> Response {
+    refusal(
+        StatusCode::UNPROCESSABLE_ENTITY,
+        "Advantage.NotOffered",
+        "The website does not offer Advantage Golf Croquet.",
+        Some("advantage"),
+    )
 }

@@ -57,6 +57,7 @@ use croquetscores_infrastructure::config::load_config;
 use croquetscores_infrastructure::file_email_sender::FileEmailSender;
 use croquetscores_infrastructure::log_lines::LogLines;
 use croquetscores_web::admin_page::{name_the_build, read_admin, register_admin};
+use croquetscores_web::advantage_golf_croquet::AdvantageOffered;
 use croquetscores_web::api::moved_from_v0::register_moved_from_v0;
 use croquetscores_web::api::site::register_api_site;
 use croquetscores_web::api::v1::rate_limit::{Allowances, REQUESTS_A_DAY_WITH_NO_KEY_USUALLY};
@@ -282,6 +283,8 @@ async fn main() -> ExitCode {
             .test_requests_a_day_with_no_key
             .unwrap_or(u64::from(REQUESTS_A_DAY_WITH_NO_KEY_USUALLY)),
     ));
+    // Whether a competition may be made Advantage, which both APIs are asked.
+    let advantage = AdvantageOffered::new(config.advantage_golf_croquet);
     // The admin as Vite built it into `dist/admin`, where it has been built, as `server.ts` reads it.
     let admin = match read_admin(
         &root.join("dist").join("admin"),
@@ -300,9 +303,10 @@ async fn main() -> ExitCode {
     // to the help are counted over the help and the API, which are where they are asked.
     let pages = register_public_pages(
         register_api_site(
-            register_api_v1(register_moved_from_v0(Router::new()), allowances),
+            register_api_v1(register_moved_from_v0(Router::new()), allowances, advantage),
             Arc::clone(&assets),
             &application.database_access,
+            advantage,
         ),
         &public_pages,
     );
