@@ -270,6 +270,7 @@ use croquetscores_application::operations::tournaments::public_manager_note_of_t
 use croquetscores_application::operations::tournaments::public_manager_notes_of_tournament::PublicManagerNotesOfTournamentHandler;
 use croquetscores_application::operations::tournaments::public_player_of_tournament::PublicPlayerOfTournamentHandler;
 use croquetscores_application::operations::tournaments::public_players_of_tournament::PublicPlayersOfTournamentHandler;
+use croquetscores_application::operations::tournaments::public_rankings_of_tournament::PublicRankingsOfTournamentHandler;
 use croquetscores_application::operations::tournaments::public_swiss_of_tournament::PublicSwissOfTournamentHandler;
 use croquetscores_application::operations::tournaments::public_team_summary_of_tournament::PublicTeamSummaryOfTournamentHandler;
 use croquetscores_application::operations::tournaments::public_test_of_tournament::PublicTestOfTournamentHandler;
@@ -414,6 +415,7 @@ use croquetscores_infrastructure::signed_links::SignedLinks;
 use croquetscores_infrastructure::site_events::SiteEvents;
 use croquetscores_infrastructure::tournament_contents::TournamentContents;
 use croquetscores_infrastructure::tournament_pages::TournamentPages as TournamentPagesKept;
+use croquetscores_infrastructure::tournament_rankings::TournamentRankings as TournamentRankingsKept;
 use croquetscores_infrastructure::tournament_year_changes::TournamentYearChanges;
 use croquetscores_infrastructure::tournaments::Tournaments;
 use croquetscores_infrastructure::tournaments_by_account::TournamentsByAccount;
@@ -1883,6 +1885,14 @@ pub fn give_the_tournament_pages_their_operations(
             Arc::clone(&games) as _,
             Arc::clone(&notes) as _,
             Arc::clone(&commentaries) as _,
+        ))?;
+    application
+        .mediator
+        .handle_query(PublicRankingsOfTournamentHandler::new(
+            Arc::clone(&addresses) as _,
+            Arc::clone(&pages) as _,
+            Arc::new(TournamentRankingsKept::new(Arc::clone(unit_of_work))) as _,
+            Arc::clone(&games) as _,
         ))?;
     application
         .mediator
