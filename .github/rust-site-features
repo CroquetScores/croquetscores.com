@@ -111,6 +111,7 @@ specs/web/api/v1/tournament-actions/tournamentActions.feature
 specs/web/api/v1/add-competition/addCompetition.feature
 specs/web/api/v1/read-models-only/readModelsOnly.feature
 specs/web/api/v1/writer/writer.feature
+specs/web/api/v1/competition-actions/competitionActions.feature
 specs/web/api/v1/competition-game-actions/competitionGameActions.feature
 specs/web/api/site/manager-notes/managerNotes.feature
 specs/web/api/site/administrator/administrator.feature
@@ -136,4 +137,14 @@ specs/web/public/rankings-workbook/rankingsWorkbook.feature
 specs/web/admin/App.feature
 specs/web/common/text-size/textSize.feature
 specs/web/common/static-files/staticFiles.feature
+specs/web/admin/administrator/administrator.feature
+specs/web/admin/administrator/AdministratorSections.feature
+specs/web/admin/administrator/accounts/accounts.feature
+specs/web/admin/administrator/api-keys/apiKeys.feature
+specs/web/admin/administrator/countries/countries.feature
+specs/web/admin/administrator/import-world-ranking-players/importWorldRankingPlayers.feature
+specs/web/admin/administrator/notable-tournament/notableTournament.feature
+specs/web/admin/administrator/logs/logs.feature
+specs/web/admin/administrator/database-status/databaseStatus.feature
+specs/web/admin/in-case-of-emergency/inCaseOfEmergency.feature
 specs/web/common/whats-new/whatsNew.feature
