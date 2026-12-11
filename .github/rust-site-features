@@ -129,3 +129,6 @@ specs/web/public/group/group.feature
 specs/web/public/team-summary/teamSummary.feature
 specs/web/public/competition-print/competitionPrint.feature
 specs/web/common/remembered-sorting/rememberedSorting.feature
+specs/web/public/rankings/rankings.feature
+specs/web/public/rankings-text-file/rankingsTextFile.feature
+specs/web/public/rankings-workbook/rankingsWorkbook.feature
