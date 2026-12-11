@@ -156,3 +156,6 @@ specs/web/api/site/advantage/advantageGames.feature
 specs/web/common/language/language.feature
 specs/web/common/web-app-manifest/webAppManifest.feature
 specs/web/admin/newerBuild.feature
+specs/web/admin/(home)/admin.feature
+specs/web/admin/(home)/tournaments.feature
+specs/web/admin/tournaments/new/new.feature
