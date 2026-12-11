@@ -527,6 +527,8 @@ async fn main() {
         ))
         .await;
     scenario_database::finish().await;
+    // Stopped whatever the run said, for the reason in support/browser.rs.
+    browser::stop().await;
     if cucumber::writer::Stats::execution_has_failed(&writer) {
         std::process::exit(1);
     }
