@@ -86,6 +86,8 @@ use croquetscores_application::games::{Games, GamesKeptByCompetitions};
 use croquetscores_application::mediator::Mediator;
 use croquetscores_application::operations::accounts::account_profile::AccountProfileHandler;
 use croquetscores_application::operations::accounts::accounts_by_address::FindsConfirmedAccountByAddress;
+use croquetscores_application::operations::accounts::accounts_with_role::AccountsWithRoleHandler;
+use croquetscores_application::operations::accounts::add_role::{AddRoleHandler, AddRoleValidator};
 use croquetscores_application::operations::accounts::api_keys_of_account::ApiKeysOfAccountHandler;
 use croquetscores_application::operations::accounts::api_keys_of_every_account::ApiKeysOfEveryAccountHandler;
 use croquetscores_application::operations::accounts::ask_to_change_email_address::{
@@ -118,6 +120,7 @@ use croquetscores_application::operations::accounts::identify_api_key::IdentifyA
 use croquetscores_application::operations::accounts::register_account::{
     RegisterAccountHandler, RegisterAccountValidator, RegisteringWith,
 };
+use croquetscores_application::operations::accounts::remove_role::RemoveRoleHandler;
 use croquetscores_application::operations::accounts::report_unreachable_service::ReportUnreachableServiceHandler;
 use croquetscores_application::operations::accounts::reset_password::{
     ResetPasswordHandler, ResetPasswordValidator, ResettingWith,
@@ -175,6 +178,8 @@ use croquetscores_application::operations::competitions::reverse_game_withdrawal
 use croquetscores_application::operations::competitions::reverse_withdrawal::ReverseWithdrawalHandler;
 use croquetscores_application::operations::competitions::withdraw_game::WithdrawGameHandler;
 use croquetscores_application::operations::competitions::withdraw_player::WithdrawPlayerHandler;
+use croquetscores_application::operations::emergency::ask_for_emergency_access::AskForEmergencyAccessHandler;
+use croquetscores_application::operations::emergency::when_emergency_access_may_be_asked_again::WhenEmergencyAccessMayBeAskedAgainHandler;
 use croquetscores_application::operations::help::make_help_search_index::make_help_search_index;
 use croquetscores_application::operations::help::search_help::SearchHelpHandler;
 use croquetscores_application::operations::logs::log_entries::LogEntriesHandler;
@@ -331,6 +336,7 @@ use croquetscores_application::operations::tournaments::update_tournament::{
     UpdateTournamentHandler, UpdateTournamentValidator,
 };
 use croquetscores_application::operations::tournaments::what_a_key_may_do_in_tournament::WhatAKeyMayDoInTournamentHandler;
+use croquetscores_application::operations::world_rankings::import_world_ranking_players::ImportWorldRankingPlayersHandler;
 use croquetscores_application::operations::world_rankings::importing_world_ranking_players::ImportParts;
 use croquetscores_application::operations::world_rankings::refresh_world_ranking_player_names::RefreshWorldRankingPlayerNamesHandler;
 use croquetscores_application::operations::world_rankings::tournaments_in_unlisted_countries::TournamentsInUnlistedCountriesHandler;
@@ -402,6 +408,9 @@ use croquetscores_infrastructure::postgres_sessions::{PostgresSessions, hash_of}
 use croquetscores_infrastructure::postgres_tournament_events::PostgresTournamentEvents;
 use croquetscores_infrastructure::postgres_world_ranking_players::PostgresWorldRankingPlayers;
 use croquetscores_infrastructure::read_only_transaction_behaviour::ReadOnlyTransactionBehaviour;
+use croquetscores_infrastructure::rebuild_read_models::{
+    ReadModelsRebuild, RebuildProgress, Rebuilding,
+};
 use croquetscores_infrastructure::recaptcha_reader_check::{
     self, RECAPTCHA_SITE_VERIFY, RecaptchaReaderCheck,
 };
@@ -433,6 +442,7 @@ use crate::errors::{ErrorMapping, map_errors, not_there, not_there_with_null_cha
 use crate::help_pages_to_search::help_pages_to_search_in;
 use crate::language::{Language, speak_to_requests};
 use crate::maintenance::{Maintenance, refuse_while_database_access_is_off};
+use crate::page_preview::preview_pages;
 use crate::public::sign_in::SigningIn;
 use crate::reader::{Reader, know_the_reader};
 use crate::reader_check::{Judgement, ReaderCheck};
@@ -566,6 +576,46 @@ impl<R: EventRegistry> Application<R> {
         self.unit_of_work
             .in_transaction(|| self.account_keys.change_site_key(new_site_key))
             .await
+    }
+}
+
+impl Application {
+    /// Makes every read model again from the events the site keeps, telling `progress` how far it
+    /// has got, and answers how many events it read (rebuilding_read_models.feature). What the
+    /// maintenance script that rebuilds the read models runs, as `rebuildReadModels` is for the
+    /// TypeScript site's (scripts/rebuild-read-models.mjs).
+    ///
+    /// The events are read as the site reads them, opened with the account keys it seals them
+    /// with, and email addresses and Google accounts are hashed with the key its own read models
+    /// hash them with, so that what is made again is what the site made as each was appended. One
+    /// transaction, so that a rebuild that fails leaves every read model as it was
+    /// ([`ReadModelsRebuild`]).
+    ///
+    /// # Errors
+    ///
+    /// Whatever stopped it, having changed nothing.
+    pub async fn rebuild_read_models(
+        &self,
+        progress: &mut dyn RebuildProgress,
+    ) -> Result<u64, Failure> {
+        let sealing = AccountEventSealing::new(
+            Arc::clone(&self.account_keys),
+            Arc::clone(&self.unit_of_work),
+        );
+        let events = PostgresEventStore::sealed(
+            Arc::clone(&self.unit_of_work),
+            SiteEvents,
+            Arc::new(sealing),
+        );
+        let hash_key = &self.config.account_email_address_hash_key;
+        ReadModelsRebuild::new(
+            Arc::clone(&self.unit_of_work),
+            events,
+            Arc::new(KeyedEmailAddressHasher::new(hash_key)),
+            hash_key,
+        )
+        .rebuild(progress)
+        .await
     }
 }
 
@@ -1584,6 +1634,69 @@ pub fn give_the_admin_its_administration(application: &mut Application) -> Resul
         ))
 }
 
+/// Gives the admin what its pages of accounts send, as `server.ts` puts it together among an
+/// account's operations: the accounts holding a role listed, a role given by an email address with
+/// its validator, and a role taken away (accounts.feature), over the accounts of the event store
+/// and the read models that find them by role and by address; and when an account may next ask for
+/// emergency access, and the asking itself (inCaseOfEmergency.feature), over what the site has
+/// written and the email queue, which seals with the accounts' keys and would write with `writer`
+/// and send with `sender`, to the emergency contacts the settings name. On every site, since the
+/// routes are on every site.
+///
+/// # Errors
+///
+/// When any of the five operations already has a handler, giving a role a validator, or the
+/// mediator has been shared and takes no more.
+pub fn give_the_admin_its_accounts(
+    application: &mut Application,
+    writer: Arc<dyn EmailWriter>,
+    sender: Arc<dyn EmailSender>,
+) -> Result<(), Refused> {
+    let unit_of_work = &application.unit_of_work;
+    let config = &application.config;
+    let accounts = accounts_of(&application.event_store);
+    let by_role = Arc::new(AccountsByRole::new(Arc::clone(unit_of_work)));
+    let by_address = Arc::new(AccountsByEmailAddress::new(
+        Arc::clone(unit_of_work),
+        Arc::new(KeyedEmailAddressHasher::new(
+            &config.account_email_address_hash_key,
+        )),
+    ));
+    let queue = Arc::new(PostgresEmailQueue::new(
+        Arc::clone(unit_of_work),
+        Arc::clone(&application.account_keys),
+        writer,
+        sender,
+        &config.administrator_email_address,
+    ));
+    let written = Arc::new(PostgresEmailsWritten::new(Arc::clone(unit_of_work)));
+    let contacts = config.emergency_contact_email_addresses.clone();
+    application
+        .mediator
+        .handle_query(AccountsWithRoleHandler::new(
+            Arc::clone(&accounts),
+            Arc::clone(&by_role) as _,
+        ))?;
+    application.mediator.handle_command(AddRoleHandler::new(
+        Arc::clone(&accounts),
+        by_address as Arc<dyn FindsConfirmedAccountByAddress>,
+    ))?;
+    application.validation.register_command(AddRoleValidator)?;
+    application
+        .mediator
+        .handle_command(RemoveRoleHandler::new(Arc::clone(&accounts), by_role))?;
+    application
+        .mediator
+        .handle_query(WhenEmergencyAccessMayBeAskedAgainHandler::new(
+            Arc::clone(&written) as _,
+        ))?;
+    application
+        .mediator
+        .handle_command(AskForEmergencyAccessHandler::new(
+            accounts, queue, written, contacts,
+        ))
+}
+
 // The code the repository's lists of countries are refused with where a file of them cannot be
 // read at all, as against a row of one that cannot (`UNREADABLE_ROW`).
 const UNREADABLE_LISTS: &str = "WorldRankingCountries.Unreadable";
@@ -2090,17 +2203,20 @@ pub fn give_the_api_its_operations(application: &mut Application) -> Result<(), 
 }
 
 /// Gives `/api/v1` its world ranking players and their games (api/v1/world_ranking_players.rs,
-/// api/v1/world_ranking_player_games.rs), as `server.ts` puts them together: a sport's players for
-/// an app, over the tables the rankings' players are kept in; refreshing a sport's names before
-/// the list is read from the start, over the rankings' own site where the settings say it is, with
-/// a list refused for its names said to the server's log; and a player's games for an app, over
-/// the read models of the competitions and the tournaments. On every site, since the routes are on
-/// every site. Given the email writer and sender since what keeps the players is made with the
-/// email queue, which the refresh never writes to: only the administrator's import emails.
+/// api/v1/world_ranking_player_games.rs), and the admin the import of both sports' players an
+/// administrator asks for (api/site/world_ranking_import.rs), as `server.ts` puts them together:
+/// the import, over the same lists and tables as the refresh, emailing the administrator of a list
+/// refused for its names; a sport's players for an app, over the tables the rankings' players are
+/// kept in; refreshing a sport's names before the list is read from the start, over the rankings'
+/// own site where the settings say it is, with a list refused for its names said to the server's
+/// log; and a player's games for an app, over the read models of the competitions and the
+/// tournaments. On every site, since the routes are on
+/// every site. Given the email writer and sender for the email queue, which the refresh never
+/// writes to: only the administrator's import emails.
 ///
 /// # Errors
 ///
-/// When any of the three operations already has a handler, or the mediator has been shared and
+/// When any of the four operations already has a handler, or the mediator has been shared and
 /// takes no more, and `WorldRankingLists.Unmade` where what reads the rankings' site cannot be
 /// made.
 pub fn give_the_api_its_world_rankings(
@@ -2132,6 +2248,12 @@ pub fn give_the_api_its_world_rankings(
         administrator: config.administrator_email_address.clone(),
     };
     let games = Arc::new(WorldRankingPlayerGames::new(Arc::clone(unit_of_work)));
+    application
+        .mediator
+        .handle_command(ImportWorldRankingPlayersHandler::new(
+            accounts_of(&application.event_store),
+            parts.clone(),
+        ))?;
     application
         .mediator
         .handle_command(RefreshWorldRankingPlayerNamesHandler::new(parts))?;
@@ -3112,7 +3234,9 @@ fn put_together(unit_of_work: &Arc<UnitOfWork>) -> (Mediator, ValidationBehaviou
 // again and this is of what is projected, and the two traits are not one. server.ts keeps them in
 // one list so that a read model is never projected and left out of a rebuild; here nothing holds
 // that yet, so a read model added to either is added to both. The rebuild through the site
-// (rebuildingReadModels.feature, still to be converted) is where it will be held.
+// (`Application::rebuild_read_models`, rebuilding_read_models.feature) empties every table a
+// rebuild fills before it makes them again, so one left out of the rebuild is left empty there,
+// though only a scenario that reads it would say so.
 fn read_models(unit_of_work: &Arc<UnitOfWork>, hash_key: &str) -> Vec<Box<dyn Projection<Event>>> {
     let on = || Arc::clone(unit_of_work);
     vec![
@@ -3206,7 +3330,9 @@ pub struct Serving {
 /// (language.rs), read for its theme (theme.rs), refused while database access is off but for an
 /// administrator turning it on again, before its reader is asked (maintenance.rs), read for its
 /// reader (reader.rs), and refused where it would change something and came from another site
-/// (cross_site.rs); every failure is answered as errors.rs says, over all of those, since an error page is drawn with them; every
+/// (cross_site.rs); every page a reader is sent to is given its canonical link and its preview as
+/// it leaves all of those (page_preview.rs); every failure is answered as errors.rs says, over all
+/// of those, since an error page is drawn with them; every
 /// answer, an error page included, tells search engines what they are asked (search_engines.rs);
 /// the security headers are laid over the whole of it (security_headers.rs); and every request is
 /// logged as it arrives and once it is answered, over all of that (request_log.rs). The robots
@@ -3234,10 +3360,10 @@ pub fn router(serving: Serving, routes: Router<Arc<Mediator>>) -> Router {
         Some(maintenance) => refuse_while_database_access_is_off(known, maintenance),
         None => known,
     });
-    let placed = place_requests(
+    let placed = preview_pages(place_requests(
         speak_to_requests(read, serving.languages),
         &serving.trusted_proxies,
-    );
+    ));
     let controlled = match &serving.test_control {
         Some(control) => register_test_control(placed, control, &serving.mediator),
         None => placed,

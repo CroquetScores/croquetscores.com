@@ -35,6 +35,14 @@ static SITE: OnceLock<String> = OnceLock::new();
 /// Served with the address of each connection, which what serves the site's files counts its
 /// readers by (assets.rs). Served until the run ends, which is when the process does.
 pub async fn serve(site: Router) {
+    let address = serve_apart(site).await;
+    SITE.set(address).expect("the site is served once");
+}
+
+/// Serves `site` as [`serve`] does, and answers where, with no slash after, without having every
+/// scenario's browser open it there: for a feature whose scenarios each serve a site of their
+/// own, over a database of their own, and open it with [`Browsing::opened_on`].
+pub async fn serve_apart(site: Router) -> String {
     let listener = TcpListener::bind("127.0.0.1:0")
         .await
         .expect("a port to serve the site on");
@@ -49,8 +57,7 @@ pub async fn serve(site: Router) {
         .await
         .expect("the site served");
     });
-    SITE.set(format!("http://{address}"))
-        .expect("the site is served once");
+    format!("http://{address}")
 }
 
 // The browser every scenario opens a context of its own in, with the driver that runs it, which
@@ -171,6 +178,12 @@ impl Browsing {
             .get()
             .expect("The runner serves the site before any scenario runs.")
             .clone();
+        Self::opened_on(site).await
+    }
+
+    /// A scenario in a browser that opens the site served at `site`, with no slash after, in place
+    /// of the one the runner served.
+    pub async fn opened_on(site: String) -> Self {
         let context = browser()
             .await
             .new_context_with_options(

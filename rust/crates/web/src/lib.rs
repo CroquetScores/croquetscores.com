@@ -35,6 +35,7 @@ pub mod maintenance;
 pub mod markdown;
 pub mod numbers;
 pub mod page_limit;
+pub mod page_preview;
 pub mod public;
 pub mod reader;
 pub mod reader_check;
