@@ -53,8 +53,8 @@ impl Accounts {
     ///
     /// # Panics
     ///
-    /// Where no part of the application has been stood up, or a behaviour or the handler of the
-    /// asking panics, as `Mediator::send` says.
+    /// Where no part of the application has been stood up or the asking panics in the mediator, as
+    /// `Mediator::send` says.
     async fn ask_for_emergency_access(&mut self, by: Option<AccountId>) {
         let command = AskForEmergencyAccess::new(
             self.emergency_message.clone(),
@@ -98,7 +98,7 @@ impl Accounts {
     /// # Panics
     ///
     /// Where not exactly one email is queued for `address`, no part of the application keeps
-    /// accounts, or reading the queue fails, or it is filled with no `key`.
+    /// accounts, reading the queue fails, or it is filled with no `key`.
     async fn what_the_email_is_filled_with(&self, address: &str, key: &str) -> String {
         self.the_email_for(address)
             .await
@@ -117,7 +117,7 @@ impl Accounts {
 /// # Panics
 ///
 /// Where `address` is not an email address, `name` is not a name, no part of the application keeps
-/// accounts, or reading the account back fails, or confirming it is refused.
+/// accounts, reading the account back fails, or confirming it is refused.
 async fn give_an_account(world: &mut Accounts, name: &str, address: &str, begun: i64) {
     world.people.push((name.to_owned(), address.to_owned()));
     let account = Account::register(
@@ -142,7 +142,7 @@ async fn give_an_account(world: &mut Accounts, name: &str, address: &str, begun:
 /// # Panics
 ///
 /// Where `address` is not an email address, `name` is not a name, no part of the application keeps
-/// accounts, or reading the account back fails, or confirming it is refused.
+/// accounts, reading the account back fails, or confirming it is refused.
 #[given(expr = "an account {string} at {string}")]
 async fn an_account(world: &mut Accounts, name: String, address: String) {
     give_an_account(world, &name, &address, 0).await;
@@ -153,7 +153,7 @@ async fn an_account(world: &mut Accounts, name: String, address: String) {
 /// # Panics
 ///
 /// Where `address` is not an email address, `name` is not a name, no part of the application keeps
-/// accounts, or reading the account back fails, confirming it is refused, or the moment moved to is
+/// accounts, reading the account back fails, confirming it is refused, or the moment moved to is
 /// further from the start of 1970 than a moment can be, as `shifted_by` says, which no number a
 /// feature gives comes near.
 #[given(expr = "an account {string} at {string} begun {int} day(s) ago")]
@@ -306,8 +306,8 @@ fn hours_and_minutes(world: &mut Accounts, hours: i64, minutes: i64) {
 /// # Panics
 ///
 /// Where the scenario gave nobody an account called `name`, no account was registered at its email
-/// address, or no part of the application has been stood up, or a behaviour or the handler of the
-/// asking panics, as `Mediator::query` says.
+/// address, or no part of the application has been stood up or the asking panics in the mediator,
+/// as `Mediator::query` says.
 #[when(expr = "{string} is asked when they may ask again")]
 async fn asked_when(world: &mut Accounts, name: String) {
     let query = WhenEmergencyAccessMayBeAskedAgain {
@@ -330,7 +330,7 @@ async fn asked_when(world: &mut Accounts, name: String) {
 ///
 /// # Panics
 ///
-/// Where the asking was refused, or nothing was asked yet, or the account may ask only later.
+/// Where the asking was refused, nothing was asked yet, or the account may ask only later.
 #[then(expr = "they may ask now")]
 fn they_may_ask_now(world: &mut Accounts) {
     assert_eq!(world.failure, None, "It was refused.");
@@ -341,7 +341,7 @@ fn they_may_ask_now(world: &mut Accounts) {
 ///
 /// # Panics
 ///
-/// Where the asking was refused, or nothing was asked yet, the account may ask at another moment or
+/// Where the asking was refused, nothing was asked yet, the account may ask at another moment or
 /// now, or `at` is not a moment.
 #[then(expr = "they may ask again at {string}")]
 fn they_may_ask_again_at(world: &mut Accounts, at: String) {
@@ -366,8 +366,8 @@ async fn emails_are_queued(world: &mut Accounts, count: usize) {
 ///
 /// # Panics
 ///
-/// Where it is filled with something else, not exactly one email is queued for `address`, no part
-/// of the application keeps accounts, or reading the queue fails, or it is filled with no message.
+/// Where it is filled with something else or with no message, not exactly one email is queued for
+/// `address`, no part of the application keeps accounts, or reading the queue fails.
 #[then(expr = "the email queued for {string} is filled with the message {string}")]
 async fn filled_with_the_message(world: &mut Accounts, address: String, message: String) {
     assert_eq!(
@@ -382,9 +382,8 @@ async fn filled_with_the_message(world: &mut Accounts, address: String, message:
 ///
 /// # Panics
 ///
-/// Where it is filled with something else, not exactly one email is queued for `address`, no part
-/// of the application keeps accounts, or reading the queue fails, or it is filled with no sender's
-/// name.
+/// Where it is filled with something else or with no sender's name, not exactly one email is queued
+/// for `address`, no part of the application keeps accounts, or reading the queue fails.
 #[then(expr = "the email queued for {string} names the sender {string}")]
 async fn names_the_sender(world: &mut Accounts, address: String, name: String) {
     assert_eq!(
@@ -399,9 +398,8 @@ async fn names_the_sender(world: &mut Accounts, address: String, name: String) {
 ///
 /// # Panics
 ///
-/// Where it is filled with something else, not exactly one email is queued for `address`, no part
-/// of the application keeps accounts, or reading the queue fails, or it is filled with no sender's
-/// email address.
+/// Where it is filled with something else or with no sender's email address, not exactly one email
+/// is queued for `address`, no part of the application keeps accounts, or reading the queue fails.
 #[then(expr = "the email queued for {string} gives the sender's address {string}")]
 async fn gives_the_senders_address(world: &mut Accounts, address: String, sender: String) {
     assert_eq!(
@@ -416,9 +414,9 @@ async fn gives_the_senders_address(world: &mut Accounts, address: String, sender
 ///
 /// # Panics
 ///
-/// Where `at` is not a moment, or it is filled with something else, not exactly one email is queued
-/// for `address`, no part of the application keeps accounts, or reading the queue fails, or it is
-/// filled with no moment.
+/// Where `at` is not a moment, it is filled with something else or with no moment, not exactly one
+/// email is queued for `address`, no part of the application keeps accounts, or reading the queue
+/// fails.
 #[then(expr = "the email queued for {string} gives the moment {string}")]
 async fn gives_the_moment(world: &mut Accounts, address: String, at: String) {
     assert_eq!(
@@ -431,8 +429,8 @@ async fn gives_the_moment(world: &mut Accounts, address: String, at: String) {
 ///
 /// # Panics
 ///
-/// Where it is filled with something else, not exactly one email is queued for `address`, no part
-/// of the application keeps accounts, or reading the queue fails, or it is filled with no age.
+/// Where it is filled with something else or with no age, not exactly one email is queued for
+/// `address`, no part of the application keeps accounts, or reading the queue fails.
 #[then(expr = "the email queued for {string} gives the age of the account as {string}")]
 async fn gives_the_age(world: &mut Accounts, address: String, age: String) {
     assert_eq!(
@@ -447,8 +445,8 @@ async fn gives_the_age(world: &mut Accounts, address: String, age: String) {
 ///
 /// # Panics
 ///
-/// Where it goes elsewhere, or nowhere, or not exactly one email is queued for `address`, no part
-/// of the application keeps accounts, or reading the queue fails.
+/// Where it goes elsewhere or nowhere, not exactly one email is queued for `address`, no part of
+/// the application keeps accounts, or reading the queue fails.
 #[then(expr = "a reply to the email queued for {string} goes to {string}")]
 async fn a_reply_goes_to(world: &mut Accounts, address: String, replies_to: String) {
     assert_eq!(

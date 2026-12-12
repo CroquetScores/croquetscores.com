@@ -1,7 +1,7 @@
 //! The game a request about one of a competition's games names, over the world of the application's
 //! features about accounts and tournaments: the one in which one player beat another, as it is
 //! kept, one the competition does not have, or one written as the scenario wrote it. The games the
-//! competition has are adding a game's, in support/adding_games.rs. Included by the steps of each
+//! competition has are adding a game's, in `support/adding_games.rs`. Included by the steps of each
 //! feature that asks something of a game already added.
 use croquetscores_domain::tournaments::competition::GameId;
 

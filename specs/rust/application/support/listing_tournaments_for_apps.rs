@@ -119,7 +119,7 @@ fn pages_of(world: &mut Accounts, size: f64) {
 
 // Any number is a year for these steps, and a page, so that one that cannot be asked for can be
 // asked for and refused.
-/// Asks for the first page of the tournaments for apps on croquetscores.com in `year`.
+/// Asks for the first page of the tournaments for apps on `croquetscores.com` in `year`.
 ///
 /// # Panics
 ///
@@ -143,7 +143,7 @@ async fn asked_for_on(world: &mut Accounts, website: String, year: f64) {
         .await;
 }
 
-/// Asks for page `page` of the tournaments for apps on croquetscores.com in `year`.
+/// Asks for page `page` of the tournaments for apps on `croquetscores.com` in `year`.
 ///
 /// # Panics
 ///

@@ -18,8 +18,8 @@ impl Accounts {
     ///
     /// # Panics
     ///
-    /// Where no part of the application has been stood up, or a behaviour or the handler of the
-    /// question panics, as `Mediator::query` says.
+    /// Where no part of the application has been stood up or the question panics in the mediator,
+    /// as `Mediator::query` says.
     async fn ask_for_the_tournament_for_apps(&mut self, tournament: String) {
         let website = self.website_asked_from();
         let outcome = self
@@ -84,8 +84,8 @@ async fn asks_for_written(world: &mut Accounts, written: String) {
 ///
 /// # Panics
 ///
-/// Where it is called something else, or nothing was answered, the tournament not having been asked
-/// for or the question having been refused.
+/// Where it is called something else, or where nothing was answered, the tournament not having been
+/// asked for or the question having been refused.
 #[then(expr = "the tournament answered for the app is called {string}")]
 fn is_called(world: &mut Accounts, name: String) {
     assert_eq!(world.the_tournament_for_apps().name, name);
@@ -95,8 +95,8 @@ fn is_called(world: &mut Accounts, name: String) {
 ///
 /// # Panics
 ///
-/// Where it is at another, or nothing was answered, the tournament not having been asked for or the
-/// question having been refused.
+/// Where it is at another, or where nothing was answered, the tournament not having been asked for
+/// or the question having been refused.
 #[then(expr = "the tournament answered for the app is at the address {string}")]
 fn is_at(world: &mut Accounts, address: String) {
     assert_eq!(world.the_tournament_for_apps().address, address);
@@ -106,8 +106,8 @@ fn is_at(world: &mut Accounts, address: String) {
 ///
 /// # Panics
 ///
-/// Where it does not, or nothing was answered, the tournament not having been asked for or the
-/// question having been refused.
+/// Where it does not, or where nothing was answered, the tournament not having been asked for or
+/// the question having been refused.
 #[then(expr = "the tournament answered for the app has the competition {string}")]
 fn has_the_competition(world: &mut Accounts, name: String) {
     let names: Vec<&str> = world
@@ -126,7 +126,7 @@ fn has_the_competition(world: &mut Accounts, name: String) {
 ///
 /// # Panics
 ///
-/// Where it has one, or nothing was answered, the tournament not having been asked for or the
+/// Where it has one, or where nothing was answered, the tournament not having been asked for or the
 /// question having been refused.
 #[then(expr = "the tournament answered for the app has no competitions")]
 fn has_no_competitions(world: &mut Accounts) {
@@ -143,8 +143,8 @@ fn has_no_competitions(world: &mut Accounts) {
 ///
 /// # Panics
 ///
-/// Where it does not, or nothing was answered, the tournament not having been asked for or the
-/// question having been refused.
+/// Where it does not, or where nothing was answered, the tournament not having been asked for or
+/// the question having been refused.
 #[then(expr = "the tournament answered for the app has the player {string}")]
 fn has_the_player(world: &mut Accounts, name: String) {
     let names: Vec<&str> = world
@@ -163,8 +163,8 @@ fn has_the_player(world: &mut Accounts, name: String) {
 ///
 /// # Panics
 ///
-/// Where it does not, or nothing was answered, the tournament not having been asked for or the
-/// question having been refused.
+/// Where it does not, or where nothing was answered, the tournament not having been asked for or
+/// the question having been refused.
 #[then(expr = "the tournament answered for the app has the team {string}")]
 fn has_the_team(world: &mut Accounts, name: String) {
     let names: Vec<&str> = world

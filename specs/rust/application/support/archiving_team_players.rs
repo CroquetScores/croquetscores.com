@@ -18,8 +18,8 @@ impl Accounts {
     /// Where the scenario neither wrote the tournament's id nor looks at a tournament, the scenario
     /// wrote no team's id and looks at no team, it wrote no player's id and the team looked at has
     /// no player called `name`, the application's tournaments are not stood up or cannot be read,
-    /// or no part of the application has been stood up, or a behaviour or the handler of the
-    /// archiving panics, as `Mediator::send` says.
+    /// or no part of the application has been stood up or the archiving panics in the mediator, as
+    /// `Mediator::send` says.
     async fn archive_the_team_player(&mut self, account: &str, name: &str) {
         let tournament = self.tournament_asked_about().await;
         let team = self.team_of_players_asked_about();
@@ -83,7 +83,7 @@ async fn that_account_archives(world: &mut Accounts, name: String) {
 ///
 /// # Panics
 ///
-/// Where they are not archived, or the scenario looks at no team, no tournament it created has that
+/// Where they are not archived, the scenario looks at no team, no tournament it created has that
 /// team, the team has no player called `name`, or the application's tournaments are not stood up or
 /// cannot be read.
 #[then(expr = "the team's player {string} is archived")]
@@ -98,8 +98,8 @@ async fn player_is_archived(world: &mut Accounts, name: String) {
 ///
 /// # Panics
 ///
-/// Where they are archived, or the scenario looks at no team, no tournament it created has that
-/// team, the team has no player called `name`, or the application's tournaments are not stood up or
+/// Where they are archived, the scenario looks at no team, no tournament it created has that team,
+/// the team has no player called `name`, or the application's tournaments are not stood up or
 /// cannot be read.
 #[then(expr = "the team's player {string} is not archived")]
 async fn player_is_not_archived(world: &mut Accounts, name: String) {

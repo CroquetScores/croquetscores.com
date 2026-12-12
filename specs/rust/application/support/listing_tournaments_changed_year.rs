@@ -70,7 +70,7 @@ impl Accounts {
     }
 }
 
-/// Asks for the first page of the tournaments that changed year on croquetscores.com.
+/// Asks for the first page of the tournaments that changed year on `croquetscores.com`.
 ///
 /// # Panics
 ///
@@ -96,7 +96,7 @@ async fn asked_for_on(world: &mut Accounts, website: String) {
 
 // Any number is a page for this step, so that one that cannot be asked for can be asked for and
 // refused.
-/// Asks for page `page` of the tournaments that changed year on croquetscores.com.
+/// Asks for page `page` of the tournaments that changed year on `croquetscores.com`.
 ///
 /// # Panics
 ///

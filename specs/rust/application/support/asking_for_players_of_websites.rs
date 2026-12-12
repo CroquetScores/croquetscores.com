@@ -30,8 +30,8 @@ impl Accounts {
     ///
     /// # Panics
     ///
-    /// Where the player is not in the tournament `name`, or nothing was answered, the player not
-    /// having been asked for or the question having been refused.
+    /// Where the player is not in the tournament `name`, or where nothing was answered, the player
+    /// not having been asked for or the question having been refused.
     fn tournament_of_the_player(&self, name: &str) -> &TournamentOfPlayer {
         let player = self.the_player_of_the_website();
         player
@@ -60,8 +60,8 @@ impl Accounts {
 ///
 /// # Panics
 ///
-/// Where no part of the application has been stood up, or a behaviour or the handler of the
-/// question panics, as `Mediator::query` says.
+/// Where no part of the application has been stood up or the question panics in the mediator, as
+/// `Mediator::query` says.
 #[when(expr = "the player {string} of the website is asked for")]
 async fn asked_for(world: &mut Accounts, slug: String) {
     let outcome = world
@@ -78,8 +78,8 @@ async fn asked_for(world: &mut Accounts, slug: String) {
 ///
 /// # Panics
 ///
-/// Where they are called something else, or nothing was answered, the player not having been asked
-/// for or the question having been refused.
+/// Where they are called something else, or where nothing was answered, the player not having been
+/// asked for or the question having been refused.
 #[then(expr = "the player of the website is called {string}")]
 fn is_called(world: &mut Accounts, name: String) {
     assert_eq!(world.the_player_of_the_website().name, name);
@@ -89,8 +89,8 @@ fn is_called(world: &mut Accounts, name: String) {
 ///
 /// # Panics
 ///
-/// Where the player is not in the tournament `name`, or nothing was answered, the player not having
-/// been asked for or the question having been refused.
+/// Where the player is not in the tournament `name`, or where nothing was answered, the player not
+/// having been asked for or the question having been refused.
 #[then(expr = "the player of the website is in the tournament {string}")]
 fn is_in(world: &mut Accounts, name: String) {
     world.tournament_of_the_player(&name);
@@ -100,7 +100,7 @@ fn is_in(world: &mut Accounts, name: String) {
 ///
 /// # Panics
 ///
-/// Where they are in it, or nothing was answered, the player not having been asked for or the
+/// Where they are in it, or where nothing was answered, the player not having been asked for or the
 /// question having been refused.
 #[then(expr = "the player of the website is not in the tournament {string}")]
 fn is_not_in(world: &mut Accounts, name: String) {
@@ -115,8 +115,8 @@ fn is_not_in(world: &mut Accounts, name: String) {
 ///
 /// # Panics
 ///
-/// Where they are in another number, or nothing was answered, the player not having been asked for
-/// or the question having been refused.
+/// Where they are in another number, or where nothing was answered, the player not having been
+/// asked for or the question having been refused.
 #[then(regex = r"^the player of the website is in (\d+) tournaments?$")]
 fn is_in_so_many(world: &mut Accounts, count: usize) {
     let names = world.tournaments_of_the_player();
@@ -127,7 +127,7 @@ fn is_in_so_many(world: &mut Accounts, count: usize) {
 ///
 /// # Panics
 ///
-/// Where it is found at another, or the player is not in the tournament `name`, or nothing was
+/// Where it is found at another, the player is not in the tournament `name`, or where nothing was
 /// answered, the player not having been asked for or the question having been refused.
 #[then(expr = "the player's tournament {string} is found at the address {string}")]
 fn tournament_found_at(world: &mut Accounts, name: String, address: String) {
@@ -138,7 +138,7 @@ fn tournament_found_at(world: &mut Accounts, name: String, address: String) {
 ///
 /// # Panics
 ///
-/// Where it starts on another day, or the player is not in the tournament `name`, or nothing was
+/// Where it starts on another day, the player is not in the tournament `name`, or where nothing was
 /// answered, the player not having been asked for or the question having been refused.
 #[then(expr = "the player's tournament {string} starts on {string}")]
 fn tournament_starts_on(world: &mut Accounts, name: String, day: String) {
@@ -149,8 +149,8 @@ fn tournament_starts_on(world: &mut Accounts, name: String, day: String) {
 ///
 /// # Panics
 ///
-/// Where it finishes on another day, or the player is not in the tournament `name`, or nothing was
-/// answered, the player not having been asked for or the question having been refused.
+/// Where it finishes on another day, the player is not in the tournament `name`, or where nothing
+/// was answered, the player not having been asked for or the question having been refused.
 #[then(expr = "the player's tournament {string} finishes on {string}")]
 fn tournament_finishes_on(world: &mut Accounts, name: String, day: String) {
     assert_eq!(world.tournament_of_the_player(&name).finishes, day);
@@ -160,7 +160,7 @@ fn tournament_finishes_on(world: &mut Accounts, name: String, day: String) {
 ///
 /// # Panics
 ///
-/// Where it is found at another, or the player is not in the tournament `name`, or nothing was
+/// Where it is found at another, the player is not in the tournament `name`, or where nothing was
 /// answered, the player not having been asked for or the question having been refused.
 #[then(expr = "the player's page in the tournament {string} is found at the address {string}")]
 fn page_found_at(world: &mut Accounts, name: String, address: String) {
@@ -174,8 +174,8 @@ fn page_found_at(world: &mut Accounts, name: String, address: String) {
 ///
 /// # Panics
 ///
-/// Where it is not as the step says, or the player is not in the tournament `name`, or nothing was
-/// answered, the player not having been asked for or the question having been refused.
+/// Where it is not as the step says, the player is not in the tournament `name`, or where nothing
+/// was answered, the player not having been asked for or the question having been refused.
 #[then(regex = r#"^the player's tournament "(.*)" is (not )?(national|international)$"#)]
 fn tournament_is(world: &mut Accounts, name: String, not: String, which: String) {
     let tournament = world.tournament_of_the_player(&name);
@@ -191,8 +191,8 @@ fn tournament_is(world: &mut Accounts, name: String, not: String, which: String)
 ///
 /// # Panics
 ///
-/// Where another is there, or none, or nothing was answered, the player not having been asked for
-/// or the question having been refused.
+/// Where another is there or none, or where nothing was answered, the player not having been asked
+/// for or the question having been refused.
 #[then(regex = r#"^the (first|second|third) tournament of the player of the website is "(.*)"$"#)]
 fn the_place_is(world: &mut Accounts, place: String, name: String) {
     let at = match place.as_str() {

@@ -20,10 +20,10 @@ impl Accounts {
     /// # Panics
     ///
     /// Where the scenario neither wrote the tournament's id nor looks at a tournament, the
-    /// tournament looked at is kept and has no competition called `competition`, or no game of it
+    /// tournament looked at is kept and has no competition called `competition` or no game of it
     /// the scenario names, the application's tournaments are not stood up or cannot be read, or no
-    /// part of the application has been stood up, or a behaviour or the handler of the archiving
-    /// panics, as `Mediator::send` says.
+    /// part of the application has been stood up or the archiving panics in the mediator, as
+    /// `Mediator::send` says.
     async fn archive_the_game(&mut self, account: &str, competition: &str, asked: GameAsked<'_>) {
         let tournament = self.tournament_asked_about().await;
         let game = self.game_written(competition, asked).await;
@@ -191,9 +191,9 @@ async fn archives_written(
 ///
 /// # Panics
 ///
-/// Where it is not archived, or the competition `competition` of the tournament looked at has no
-/// game of `winner` beating `loser`, either is not entered in it, or the application's tournaments
-/// are not stood up or cannot be read.
+/// Where it is not archived, the competition `competition` of the tournament looked at has no game
+/// of `winner` beating `loser`, either is not entered in it, or the application's tournaments are
+/// not stood up or cannot be read.
 #[then(expr = "the game of {string} beating {string} in {string} is archived")]
 async fn is_archived(world: &mut Accounts, winner: String, loser: String, competition: String) {
     assert!(world.game_archived(&competition, &winner, &loser).await);
@@ -203,9 +203,9 @@ async fn is_archived(world: &mut Accounts, winner: String, loser: String, compet
 ///
 /// # Panics
 ///
-/// Where it is archived, or the competition `competition` of the tournament looked at has no game
-/// of `winner` beating `loser`, either is not entered in it, or the application's tournaments are
-/// not stood up or cannot be read.
+/// Where it is archived, the competition `competition` of the tournament looked at has no game of
+/// `winner` beating `loser`, either is not entered in it, or the application's tournaments are not
+/// stood up or cannot be read.
 #[then(expr = "the game of {string} beating {string} in {string} is not archived")]
 async fn is_not_archived(world: &mut Accounts, winner: String, loser: String, competition: String) {
     assert!(!world.game_archived(&competition, &winner, &loser).await);

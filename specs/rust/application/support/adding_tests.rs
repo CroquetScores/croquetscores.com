@@ -70,7 +70,7 @@ impl Accounts {
     /// Where the scenario neither wrote the tournament's id nor looks at a tournament, it said no
     /// team for the test and no tournament it created has Australia or England, the application's
     /// tournaments are not stood up or cannot be read, or no part of the application has been stood
-    /// up, or a behaviour or the handler of the adding panics, as `Mediator::send` says.
+    /// up or the adding panics in the mediator, as `Mediator::send` says.
     async fn add_the_test(&mut self, account: &str) {
         let tournament = self.tournament_asked_about().await;
         let test = self.test_to_add().await;

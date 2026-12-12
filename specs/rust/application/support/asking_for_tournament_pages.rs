@@ -17,7 +17,7 @@ impl Accounts {
     /// # Panics
     ///
     /// Where no account was registered at `address`, or no part of the application has been stood
-    /// up, or a behaviour or the handler of the asking panics, as `Mediator::query` says.
+    /// up or the asking panics in the mediator, as `Mediator::query` says.
     async fn ask_for_the_page(&mut self, address: &str, at: String) {
         let account = self.account_id_for(address);
         let outcome = self
@@ -81,8 +81,8 @@ async fn asks_for_the_page_at(world: &mut Accounts, address: String, at: String)
 ///
 /// # Panics
 ///
-/// Where another is answered, no tournament called `name` was created, or nothing was answered, the
-/// page not having been asked for or the asking having been refused.
+/// Where another is answered, no tournament called `name` was created, or where nothing was
+/// answered, the page not having been asked for or the asking having been refused.
 #[then(expr = "the tournament answered is {string}")]
 fn the_tournament_answered_is(world: &mut Accounts, name: String) {
     let id = world.tournament_named(&name);
@@ -93,8 +93,8 @@ fn the_tournament_answered_is(world: &mut Accounts, name: String) {
 ///
 /// # Panics
 ///
-/// Where it is found at another, or nothing was answered, the page not having been asked for or the
-/// asking having been refused.
+/// Where it is found at another, or where nothing was answered, the page not having been asked for
+/// or the asking having been refused.
 #[then(expr = "the tournament answered is found at {string}")]
 fn found_at(world: &mut Accounts, address: String) {
     assert_eq!(world.the_page_answered().address, address);
@@ -104,8 +104,8 @@ fn found_at(world: &mut Accounts, address: String) {
 ///
 /// # Panics
 ///
-/// Where it is called something else, or nothing was answered, the page not having been asked for
-/// or the asking having been refused.
+/// Where it is called something else, or where nothing was answered, the page not having been asked
+/// for or the asking having been refused.
 #[then(expr = "the tournament answered is called {string}")]
 fn called(world: &mut Accounts, name: String) {
     assert_eq!(world.the_page_answered().name, name);
@@ -115,8 +115,8 @@ fn called(world: &mut Accounts, name: String) {
 ///
 /// # Panics
 ///
-/// Where it is for another, or nothing was answered, the page not having been asked for or the
-/// asking having been refused.
+/// Where it is for another, or where nothing was answered, the page not having been asked for or
+/// the asking having been refused.
 #[then(expr = "the tournament answered is for the sport {string}")]
 fn for_the_sport(world: &mut Accounts, sport: String) {
     assert_eq!(world.the_page_answered().sport, sport);
@@ -127,8 +127,8 @@ fn for_the_sport(world: &mut Accounts, sport: String) {
 ///
 /// # Panics
 ///
-/// Where they are answered as another, or nothing was answered, the page not having been asked for
-/// or the asking having been refused.
+/// Where they are answered as another, or where nothing was answered, the page not having been
+/// asked for or the asking having been refused.
 #[then(
     regex = r"^the reader is answered as a (manager|scorer|world ranking officer) of the tournament$"
 )]
@@ -145,8 +145,8 @@ fn answered_as_a(world: &mut Accounts, part: String) {
 ///
 /// # Panics
 ///
-/// Where it asks them in another sport, or does not ask them, or nothing was answered, the page not
-/// having been asked for or the asking having been refused.
+/// Where it asks them in another sport or does not ask them, or where nothing was answered, the
+/// page not having been asked for or the asking having been refused.
 #[then(
     expr = "the tournament answered asks its players' world ranking names in the sport {string}"
 )]
@@ -161,8 +161,8 @@ fn asks_world_ranking_names_in(world: &mut Accounts, sport: String) {
 ///
 /// # Panics
 ///
-/// Where it asks them, or nothing was answered, the page not having been asked for or the asking
-/// having been refused.
+/// Where it asks them, or where nothing was answered, the page not having been asked for or the
+/// asking having been refused.
 #[then(expr = "the tournament answered does not ask its players' world ranking names")]
 fn does_not_ask_world_ranking_names(world: &mut Accounts) {
     assert_eq!(world.the_page_answered().world_ranking_sport, None);
@@ -172,8 +172,8 @@ fn does_not_ask_world_ranking_names(world: &mut Accounts) {
 ///
 /// # Panics
 ///
-/// Where it does not as the step says, or nothing was answered, the page not having been asked for
-/// or the asking having been refused.
+/// Where it does not as the step says, or where nothing was answered, the page not having been
+/// asked for or the asking having been refused.
 #[then(regex = r"^the tournament answered (counts|does not count) towards the world rankings$")]
 fn counts_towards_the_world_rankings(world: &mut Accounts, counts: String) {
     assert_eq!(
@@ -186,8 +186,8 @@ fn counts_towards_the_world_rankings(world: &mut Accounts, counts: String) {
 ///
 /// # Panics
 ///
-/// Where it is usually played to another number, or nothing was answered, the page not having been
-/// asked for or the asking having been refused.
+/// Where it is usually played to another number, or where nothing was answered, the page not having
+/// been asked for or the asking having been refused.
 #[then(expr = "the tournament answered is usually played to {int} hoops")]
 fn usually_played_to(world: &mut Accounts, hoops: u32) {
     assert_eq!(world.the_page_answered().usual_maximum_hoops, hoops);
@@ -197,8 +197,8 @@ fn usually_played_to(world: &mut Accounts, hoops: u32) {
 ///
 /// # Panics
 ///
-/// Where it is not as the step says, or nothing was answered, the page not having been asked for or
-/// the asking having been refused.
+/// Where it is not as the step says, or where nothing was answered, the page not having been asked
+/// for or the asking having been refused.
 #[then(regex = r"^the tournament answered is (not )?played by teams$")]
 fn played_by_teams(world: &mut Accounts, not: String) {
     assert_eq!(world.the_page_answered().played_by_teams, not.is_empty());
@@ -208,8 +208,8 @@ fn played_by_teams(world: &mut Accounts, not: String) {
 ///
 /// # Panics
 ///
-/// Where they are not as the step says, or nothing was answered, the page not having been asked for
-/// or the asking having been refused.
+/// Where they are not as the step says, or where nothing was answered, the page not having been
+/// asked for or the asking having been refused.
 #[then(
     regex = r"^the reader is answered as (able|unable) to change its players' world ranking names$"
 )]
@@ -224,8 +224,8 @@ fn able_to_change_world_ranking_names(world: &mut Accounts, able: String) {
 ///
 /// # Panics
 ///
-/// Where they are not as the step says, or nothing was answered, the page not having been asked for
-/// or the asking having been refused.
+/// Where they are not as the step says, or where nothing was answered, the page not having been
+/// asked for or the asking having been refused.
 #[then(regex = r"^the reader is answered as (able|unable) to write to its managers$")]
 fn able_to_write_to_managers(world: &mut Accounts, able: String) {
     assert_eq!(
@@ -238,8 +238,8 @@ fn able_to_write_to_managers(world: &mut Accounts, able: String) {
 ///
 /// # Panics
 ///
-/// Where they are not as the step says, or nothing was answered, the page not having been asked for
-/// or the asking having been refused.
+/// Where they are not as the step says, or where nothing was answered, the page not having been
+/// asked for or the asking having been refused.
 #[then(regex = r"^the reader is answered as (able|unable) to delete it$")]
 fn able_to_delete(world: &mut Accounts, able: String) {
     assert_eq!(world.the_page_answered().may_delete, able == "able");

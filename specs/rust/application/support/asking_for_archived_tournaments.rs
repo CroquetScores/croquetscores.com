@@ -18,8 +18,8 @@ impl Accounts {
     ///
     /// # Panics
     ///
-    /// Where no part of the application has been stood up, or a behaviour or the handler of the
-    /// asking panics, as `Mediator::query` says.
+    /// Where no part of the application has been stood up or the asking panics in the mediator, as
+    /// `Mediator::query` says.
     async fn ask_for_the_archived_tournaments(&mut self, website: &str, page: f64) {
         let outcome = self
             .mediator()
@@ -126,7 +126,7 @@ async fn page_asked_for(world: &mut Accounts, page: f64) {
 ///
 /// # Panics
 ///
-/// Where it is not answered, or is answered more than once, or no tournament called `name` was
+/// Where it is not answered or is answered more than once, or no tournament called `name` was
 /// created, nothing was answered, the archived tournaments not having been asked for or the asking
 /// having been refused.
 #[then(expr = "{string} is answered as archived")]
@@ -163,9 +163,8 @@ fn archived_at(world: &mut Accounts, name: String, written: String) {
 ///
 /// # Panics
 ///
-/// Where another is answered there, or none, or no tournament called `name` was created, nothing
-/// was answered, the archived tournaments not having been asked for or the asking having been
-/// refused.
+/// Where another is answered there or none, or no tournament called `name` was created, nothing was
+/// answered, the archived tournaments not having been asked for or the asking having been refused.
 #[then(regex = r#"^the (first|second) archived tournament answered is "(.*)"$"#)]
 fn in_place(world: &mut Accounts, which: String, name: String) {
     let place = usize::from(which != "first");
@@ -183,8 +182,8 @@ fn in_place(world: &mut Accounts, which: String, name: String) {
 ///
 /// # Panics
 ///
-/// Where another number are answered, or nothing was answered, the archived tournaments not having
-/// been asked for or the asking having been refused.
+/// Where another number are answered, or where nothing was answered, the archived tournaments not
+/// having been asked for or the asking having been refused.
 #[then(regex = r"^(\d+) archived tournaments? (?:is|are) answered$")]
 fn how_many(world: &mut Accounts, count: usize) {
     assert_eq!(world.the_archived_answered().len(), count);

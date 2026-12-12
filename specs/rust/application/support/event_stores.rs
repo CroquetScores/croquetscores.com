@@ -1,8 +1,8 @@
 //! The world and the steps of the event store's feature, which the Postgres store's is held to as
 //! well, adding steps of its own: so they are written in the same words, and each step is defined
 //! once, here. What stands behind "an event store" is for the infrastructure's steps to say
-//! (specs/rust/infrastructure/support/postgres_event_stores.rs), since the feature is written for any
-//! store and these steps may name none. Included by the steps of both features.
+//! (`specs/rust/infrastructure/support/postgres_event_stores.rs`), since the feature is written for
+//! any store and these steps may name none. Included by the steps of both features.
 use std::str::FromStr;
 use std::sync::Arc;
 

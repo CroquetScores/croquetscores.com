@@ -15,8 +15,8 @@ impl Accounts {
     ///
     /// # Panics
     ///
-    /// Where no part of the application has been stood up, or a behaviour or the handler of the
-    /// asking panics, as `Mediator::query` says.
+    /// Where no part of the application has been stood up or the asking panics in the mediator, as
+    /// `Mediator::query` says.
     async fn ask_for_a_manager_note_to_edit(
         &mut self,
         account: &str,
@@ -113,8 +113,8 @@ async fn asks_for_one_there_is_not(world: &mut Accounts, address: String, name: 
 /// # Panics
 ///
 /// Where no account was registered at `address`, no tournament called `name` was created, or no
-/// part of the application has been stood up, or a behaviour or the handler of the asking panics,
-/// as `Mediator::query` says.
+/// part of the application has been stood up or the asking panics in the mediator, as
+/// `Mediator::query` says.
 #[when(
     expr = "the reader signed in to the account for {string} asks for a manager note of {string} written as {string} to edit"
 )]
@@ -188,8 +188,8 @@ async fn asks_in_a_tournament_there_is_not(world: &mut Accounts, address: String
 ///
 /// # Panics
 ///
-/// Where it is called something else, or nothing was answered, the note not having been asked for
-/// or the asking having been refused.
+/// Where it is called something else, or where nothing was answered, the note not having been asked
+/// for or the asking having been refused.
 #[then(expr = "the manager note answered is called {string}")]
 fn answered_is_called(world: &mut Accounts, title: String) {
     assert_eq!(world.the_manager_note_answered().title, title);
@@ -199,7 +199,7 @@ fn answered_is_called(world: &mut Accounts, title: String) {
 ///
 /// # Panics
 ///
-/// Where it says something else, or nothing, or nothing was answered, the note not having been
+/// Where it says something else or nothing, or where nothing was answered, the note not having been
 /// asked for or the asking having been refused.
 #[then(expr = "the manager note answered says {string}")]
 fn answered_says(world: &mut Accounts, said: String) {
@@ -213,8 +213,8 @@ fn answered_says(world: &mut Accounts, said: String) {
 ///
 /// # Panics
 ///
-/// Where it says something, or nothing was answered, the note not having been asked for or the
-/// asking having been refused.
+/// Where it says something, or where nothing was answered, the note not having been asked for or
+/// the asking having been refused.
 #[then(expr = "the manager note answered says nothing more")]
 fn answered_says_nothing_more(world: &mut Accounts) {
     assert_eq!(world.the_manager_note_answered().description, None);

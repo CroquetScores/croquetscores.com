@@ -14,8 +14,8 @@ impl Accounts {
     ///
     /// # Panics
     ///
-    /// Where no part of the application has been stood up, or a behaviour or the handler of the
-    /// asking panics, as `Mediator::query` says.
+    /// Where no part of the application has been stood up or the asking panics in the mediator, as
+    /// `Mediator::query` says.
     async fn ask_for_the_fingerprints(&mut self, website: &str) {
         let outcome = self
             .mediator()
@@ -64,7 +64,7 @@ impl Accounts {
     /// # Panics
     ///
     /// Where the fingerprints were not asked for before, `name` was not given one then or is not
-    /// given one now, no tournament called `name` was created, or nothing was answered, the
+    /// given one now, no tournament called `name` was created, or where nothing was answered, the
     /// fingerprints not having been asked for or the asking having been refused.
     fn before_and_now(&self, name: &str) -> (String, String) {
         let earlier = self
@@ -125,7 +125,7 @@ async fn asked_for_on(world: &mut Accounts, website: String) {
 ///
 /// # Panics
 ///
-/// Where it is not, no tournament called `name` was created, or nothing was answered, the
+/// Where it is not, no tournament called `name` was created, or where nothing was answered, the
 /// fingerprints not having been asked for or the asking having been refused.
 #[then(expr = "{string} is given a fingerprint")]
 fn is_given(world: &mut Accounts, name: String) {
@@ -142,8 +142,8 @@ fn is_given(world: &mut Accounts, name: String) {
 ///
 /// # Panics
 ///
-/// Where it is, no tournament called `name` was created, or nothing was answered, the fingerprints
-/// not having been asked for or the asking having been refused.
+/// Where it is, no tournament called `name` was created, or where nothing was answered, the
+/// fingerprints not having been asked for or the asking having been refused.
 #[then(expr = "{string} is not given a fingerprint")]
 fn is_not_given(world: &mut Accounts, name: String) {
     assert!(
@@ -159,8 +159,8 @@ fn is_not_given(world: &mut Accounts, name: String) {
 ///
 /// # Panics
 ///
-/// Where another number are answered, or nothing was answered, the fingerprints not having been
-/// asked for or the asking having been refused.
+/// Where another number are answered, or where nothing was answered, the fingerprints not having
+/// been asked for or the asking having been refused.
 #[then(expr = "{int} fingerprints are answered")]
 fn so_many_answered(world: &mut Accounts, count: usize) {
     assert_eq!(
@@ -175,8 +175,8 @@ fn so_many_answered(world: &mut Accounts, count: usize) {
 ///
 /// # Panics
 ///
-/// Where it has changed, or the fingerprints were not asked for before, `name` was not given one
-/// then or is not given one now, no tournament called `name` was created, or nothing was answered,
+/// Where it has changed, the fingerprints were not asked for before, `name` was not given one then
+/// or is not given one now, no tournament called `name` was created, or where nothing was answered,
 /// the fingerprints not having been asked for or the asking having been refused.
 #[then(expr = "the fingerprint of {string} is as it was")]
 fn is_as_it_was(world: &mut Accounts, name: String) {
@@ -188,8 +188,8 @@ fn is_as_it_was(world: &mut Accounts, name: String) {
 ///
 /// # Panics
 ///
-/// Where it is as it was, or the fingerprints were not asked for before, `name` was not given one
-/// then or is not given one now, no tournament called `name` was created, or nothing was answered,
+/// Where it is as it was, the fingerprints were not asked for before, `name` was not given one then
+/// or is not given one now, no tournament called `name` was created, or where nothing was answered,
 /// the fingerprints not having been asked for or the asking having been refused.
 #[then(expr = "the fingerprint of {string} has changed")]
 fn has_changed(world: &mut Accounts, name: String) {

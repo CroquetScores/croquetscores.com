@@ -31,8 +31,8 @@ impl Accounts {
 /// # Panics
 ///
 /// Where the scenario neither wrote the tournament's id nor looks at a tournament, neither wrote
-/// the competition's id nor looks at a competition, or no part of the application has been stood
-/// up, or a behaviour or the handler of the asking panics, as `Mediator::query` says.
+/// the competition's id nor looks at a competition, or no part of the application has been stood up
+/// or the asking panics in the mediator, as `Mediator::query` says.
 #[when(expr = "an app asks for the competition")]
 async fn asks(world: &mut Accounts) {
     let tournament = world

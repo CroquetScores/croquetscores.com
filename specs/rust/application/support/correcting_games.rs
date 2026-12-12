@@ -1,13 +1,13 @@
-// The steps of correcting a game's score, over the world of the application's features about
-// accounts and tournaments: correctings sent through the mediator the application's tournaments are
-// stood up in, of the game the scenario names, in the competition it names, in the tournament it
-// asks about, to the scores or the hoops and targets it typed, and to the players it names where it
-// names any, less any part it said to leave out. What is typed, the parts left out, the players a
-// request names, and the games the competition has, are adding a game's, in
-// support/adding_games.rs, and the game it names is game_requests.rs's; the competition a request
-// asks about is found as correcting a competition finds it, in support/updating_competitions.rs;
-// and what the competition recorded before is counted as competition_requests.rs counts it.
-// Included by the steps of each feature that corrects a game.
+//! The steps of correcting a game's score, over the world of the application's features about
+//! accounts and tournaments: correctings sent through the mediator the application's tournaments
+//! are stood up in, of the game the scenario names, in the competition it names, in the tournament
+//! it asks about, to the scores or the hoops and targets it typed, and to the players it names
+//! where it names any, less any part it said to leave out. What is typed, the parts left out, the
+//! players a request names, and the games the competition has, are adding a game's, in
+//! `support/adding_games.rs`, and the game it names is `game_requests.rs`'s; the competition a
+//! request asks about is found as correcting a competition finds it, in
+//! `support/updating_competitions.rs`; and what the competition recorded before is counted as
+//! `competition_requests.rs` counts it. Included by the steps of each feature that corrects a game.
 use croquetscores_application::operations::competitions::add_game::GameRequest;
 use croquetscores_application::operations::competitions::correct_game::CorrectGame;
 use cucumber::{then, when};
@@ -17,8 +17,16 @@ use crate::adding_games::{Side, Typing, leave_out, scores_typed};
 use crate::game_requests::GameAsked;
 
 impl Accounts {
-    // Sent with what the scenario typed, and the players it named where it named any, less what
-    // it said to leave out, which is then forgotten so that the next correcting says its own.
+    /// Sent with what the scenario typed, and the players it named where it named any, less what
+    /// it said to leave out, which is then forgotten so that the next correcting says its own.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario neither wrote a tournament nor looks at one, the application's
+    /// tournaments are not stood up or cannot be read, or the scenario said to leave out something
+    /// that is not a part of a game; where the tournament is kept and has no competition called
+    /// `competition`, no game `asked` in it, or a player named does not play it; or where sending
+    /// the correcting panics, as `Mediator::send` says.
     async fn correct_the_game(
         &mut self,
         account: &str,
@@ -58,8 +66,14 @@ impl Accounts {
         self.answered_or_refused(outcome);
     }
 
-    // That the competition `competition` has no game in which `winner` beat `loser` with the
-    // scores `scores` as they are kept; both ways a scenario says a game's scores read alike.
+    /// That the competition `competition` has no game in which `winner` beat `loser` with the
+    /// scores `scores` as they are kept; both ways a scenario says a game's scores read alike.
+    ///
+    /// # Panics
+    ///
+    /// Where it has one, the scenario looks at no tournament, the application's tournaments are not
+    /// stood up or cannot be read, the tournament has no competition called `competition`, or
+    /// `winner` or `loser` does not play it.
     async fn lacks_game_scored(
         &self,
         competition: &str,
@@ -89,6 +103,13 @@ impl Accounts {
 
 // Correcting -------------------------------------------------------------------------------------
 
+/// Corrects, as the account at `address`, the game of `winner` beating `loser` to the scores
+/// typed.
+///
+/// # Panics
+///
+/// Where no account was registered at `address`, or correcting panics, as
+/// `Accounts::correct_the_game` says.
 #[when(
     regex = r#"^the reader signed in to the account for "([^"]*)" corrects the game of "([^"]*)" beating "([^"]*)" in "([^"]*)" to (\S+) to (\S+)$"#
 )]
@@ -113,6 +134,13 @@ async fn corrects(
         .await;
 }
 
+/// Corrects, as the account taken hold of, the game of `winner` beating `loser` to the scores
+/// typed.
+///
+/// # Panics
+///
+/// Where no account has been taken hold of, or correcting panics, as
+/// `Accounts::correct_the_game` says.
 #[when(
     regex = r#"^the reader signed in to that account corrects the game of "([^"]*)" beating "([^"]*)" in "([^"]*)" to (\S+) to (\S+)$"#
 )]
@@ -136,6 +164,12 @@ async fn that_account_corrects(
         .await;
 }
 
+/// Corrects, as the account written as `written`, the game of `winner` beating `loser` to the
+/// scores typed.
+///
+/// # Panics
+///
+/// Where correcting panics, as `Accounts::correct_the_game` says.
 #[when(
     regex = r#"^the reader signed in to the account written as "([^"]*)" corrects the game of "([^"]*)" beating "([^"]*)" in "([^"]*)" to (\S+) to (\S+)$"#
 )]
@@ -159,6 +193,13 @@ async fn written_account_corrects(
         .await;
 }
 
+/// Corrects, as the account at `address`, the game of `winner` beating `loser` to one of
+/// `new_winner` beating `new_loser` with the scores typed.
+///
+/// # Panics
+///
+/// Where no account was registered at `address`, or correcting panics, as
+/// `Accounts::correct_the_game` says.
 #[when(
     regex = r#"^the reader signed in to the account for "([^"]*)" corrects the game of "([^"]*)" beating "([^"]*)" in "([^"]*)" to the game of "([^"]*)" beating "([^"]*)" (\S+) to (\S+)$"#
 )]
@@ -186,6 +227,13 @@ async fn corrects_to_players(
         .await;
 }
 
+/// Corrects, as the account at `address`, the game of `winner` beating `loser` to one won by
+/// the player written as `written`, with the scores typed.
+///
+/// # Panics
+///
+/// Where no account was registered at `address`, or correcting panics, as
+/// `Accounts::correct_the_game` says.
 #[when(
     regex = r#"^the reader signed in to the account for "([^"]*)" corrects the game of "([^"]*)" beating "([^"]*)" in "([^"]*)" to one won by the player written as "([^"]*)" (\S+) to (\S+)$"#
 )]
@@ -212,6 +260,13 @@ async fn corrects_to_written_winner(
         .await;
 }
 
+/// Corrects, as the account at `address`, the Advantage game of `winner` beating `loser` to
+/// the hoops and targets typed.
+///
+/// # Panics
+///
+/// Where no account was registered at `address`, or correcting panics, as
+/// `Accounts::correct_the_game` says.
 #[when(
     regex = r#"^the reader signed in to the account for "([^"]*)" corrects the Advantage game of "([^"]*)" beating "([^"]*)" in "([^"]*)" to (\S+) of (\S+) to (\S+) of (\S+)$"#
 )]
@@ -239,6 +294,12 @@ async fn corrects_advantage(
         .await;
 }
 
+/// Corrects, as the account at `address`, a game `competition` does not have.
+///
+/// # Panics
+///
+/// Where no account was registered at `address`, or correcting panics, as
+/// `Accounts::correct_the_game` says.
 #[when(
     regex = r#"^the reader signed in to the account for "([^"]*)" corrects a game "([^"]*)" does not have to (\S+) to (\S+)$"#
 )]
@@ -261,6 +322,12 @@ async fn corrects_one_not_had(
         .await;
 }
 
+/// Corrects, as the account at `address`, the game written as `written`.
+///
+/// # Panics
+///
+/// Where no account was registered at `address`, or correcting panics, as
+/// `Accounts::correct_the_game` says.
 #[when(
     regex = r#"^the reader signed in to the account for "([^"]*)" corrects the game written as "([^"]*)" in "([^"]*)" to (\S+) to (\S+)$"#
 )]
@@ -286,6 +353,12 @@ async fn corrects_written(
 
 // Then -------------------------------------------------------------------------------------------
 
+/// Checks `competition` does not have the game of `winner` beating `loser` with the scores
+/// given.
+///
+/// # Panics
+///
+/// Where it has, or the game's players cannot be found, as `Accounts::lacks_game_scored` says.
 #[then(
     regex = r#"^the competition "([^"]*)" does not have the game of "([^"]*)" beating "([^"]*)" (\S+) to (\S+)$"#
 )]
@@ -306,6 +379,12 @@ async fn does_not_have_the_game(
         .await;
 }
 
+/// Checks `competition` does not have the game of `winner` beating `loser` with the scores
+/// kept as given.
+///
+/// # Panics
+///
+/// Where it has, or the game's players cannot be found, as `Accounts::lacks_game_scored` says.
 #[then(
     expr = "the competition {string} does not have the game of {string} beating {string} kept as {string} to {string}"
 )]

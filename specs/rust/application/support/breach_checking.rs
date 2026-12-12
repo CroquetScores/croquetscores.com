@@ -57,8 +57,8 @@ impl Checking {
             .as_ref()
     }
 
-    /// Checks `password`, keeping whether it was found to have been breached or what the check failed
-    /// with.
+    /// Checks `password`, keeping whether it was found to have been breached or what the check
+    /// failed with.
     ///
     /// # Panics
     ///

@@ -1,8 +1,8 @@
-// The steps of signing in with Google, over the world of the application's features about accounts
-// and signing in's steps: its handler is put in the mediator signing in is stood up in, as the
-// application has the two, over accounts found by their Google account, which the scenario can
-// have look too early or find an account about to be forgotten. Included by the steps of signing
-// in and of signing in with Google.
+//! The steps of signing in with Google, over the world of the application's features about accounts
+//! and signing in's steps: its handler is put in the mediator signing in is stood up in, as the
+//! application has the two, over accounts found by their Google account, which the scenario can
+//! have look too early or find an account about to be forgotten. Included by the steps of signing
+//! in and of signing in with Google.
 use croquetscores_application::operations::accounts::sign_in_with_google::SignInWithGoogle;
 use croquetscores_domain::accounts::value_objects::person_name::PersonName;
 use cucumber::{given, then, when};
@@ -10,6 +10,7 @@ use cucumber::{given, then, when};
 use crate::accounts::{Accounts, GoogleFinding};
 
 impl Accounts {
+    /// A signing in with what the scenario says Google gives, at the scenario's moment.
     pub fn sign_in_with_google(&self) -> SignInWithGoogle {
         SignInWithGoogle::new(
             &self.google.subject,
@@ -23,6 +24,11 @@ impl Accounts {
 
 // What is there already -----------------------------------------------------------------------
 
+/// Links the account at `address` to the Google account `subject`.
+///
+/// # Panics
+///
+/// Where linking is refused, or no account is found at `address`, or nothing keeps accounts.
 #[given(expr = "the account for {string} was linked to the Google account {string}")]
 async fn was_linked(world: &mut Accounts, address: String, subject: String) {
     let account = world.the_account_at(&address).await;
@@ -32,6 +38,12 @@ async fn was_linked(world: &mut Accounts, address: String, subject: String) {
         .await;
 }
 
+/// Calls the account at `address` `name`.
+///
+/// # Panics
+///
+/// Where `name` is not a person's name, or the account refuses it; or where no account is found at
+/// `address`, or nothing keeps accounts.
 #[given(expr = "the account for {string} is called {string}")]
 async fn is_called(world: &mut Accounts, address: String, name: String) {
     let account = world.the_account_at(&address).await;
@@ -77,11 +89,24 @@ fn google_gives_no_name(world: &mut Accounts) {
 // What the next finding does besides. The account it finds is the one the scenario last did
 // something to, which is the one it linked. -----------------------------------------------------
 
+/// Has the next signing in with Google look for its Google account too early.
+///
+/// # Panics
+///
+/// Where the lock on what the next finding does is poisoned.
 #[given(expr = "the next signing in with Google looks for its Google account before it is linked")]
 fn looks_too_early(world: &mut Accounts) {
     *world.google_finding.lock().expect("what the next does") = Some(GoogleFinding::TooEarly);
 }
 
+/// Has the account the scenario last did something to forgotten just after the next signing in
+/// with Google finds it.
+///
+/// # Panics
+///
+/// Where the scenario has done nothing to an account yet, or the lock on what the next finding
+/// does is poisoned; or where the account cannot be read back, as `changed_later` says. What is
+/// kept later panics where keeping it fails.
 #[given(expr = "the next signing in with Google finds its account before it is forgotten")]
 async fn finds_before_forgotten(world: &mut Accounts) {
     let address = world
@@ -100,6 +125,12 @@ async fn finds_before_forgotten(world: &mut Accounts) {
 
 // Signing in ----------------------------------------------------------------------------------
 
+/// Sends a signing in with Google.
+///
+/// # Panics
+///
+/// Where no part of the application has been stood up, or a behaviour or the handler panics on the
+/// request, as `Mediator::send` says.
 #[given(expr = "signing in with Google has been sent")]
 #[when(expr = "signing in with Google is sent")]
 async fn signing_in_with_google_is_sent(world: &mut Accounts) {
@@ -115,18 +146,35 @@ fn signings_in_with_google(world: &mut Accounts, many: usize) {
 
 // What came of it -----------------------------------------------------------------------------
 
+/// Checks the account at `address` is linked to the Google account `subject`.
+///
+/// # Panics
+///
+/// Where it is linked to another, or to none; or where no account is found at `address`, or nothing
+/// keeps accounts.
 #[then(expr = "the account for {string} is linked to the Google account {string}")]
 async fn is_linked_to(world: &mut Accounts, address: String, subject: String) {
     let account = world.the_account_at(&address).await;
     assert_eq!(account.google_subject(), Some(subject.as_str()));
 }
 
+/// Checks the account at `address` is linked to no Google account.
+///
+/// # Panics
+///
+/// Where it is linked to one; or where no account is found at `address`, or nothing keeps accounts.
 #[then(expr = "the account for {string} is linked to no Google account")]
 async fn is_linked_to_none(world: &mut Accounts, address: String) {
     let account = world.the_account_at(&address).await;
     assert_eq!(account.google_subject(), None);
 }
 
+/// Checks no account is found at `address`.
+///
+/// # Panics
+///
+/// Where one is, or `address` is not an email address; or where nothing keeps accounts, or looking
+/// for the account or reading it back fails.
 #[then(expr = "{string} has no account")]
 async fn has_no_account(world: &mut Accounts, address: String) {
     assert!(
@@ -135,7 +183,12 @@ async fn has_no_account(world: &mut Accounts, address: String) {
     );
 }
 
-// An account at the address that is none of those the scenario kept before.
+/// An account at the address that is none of those the scenario kept before.
+///
+/// # Panics
+///
+/// Where the last signing in was answered with another account, one kept before, or refused; or
+/// where no account is found at `address`, or nothing keeps accounts.
 #[then(expr = "it is answered with a new account for {string}")]
 async fn answered_with_a_new_account(world: &mut Accounts, address: String) {
     let id = world.the_account_at(&address).await.id().clone();

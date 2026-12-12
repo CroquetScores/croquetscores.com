@@ -1,8 +1,8 @@
-// The steps of importing the players the world rankings know, over the world of the application's
-// features about accounts and the rankings (support/world_rankings.rs): imports sent through the
-// mediator the import is stood up in, as an administrator sends them from the page for it, and what
-// the import reported, logged and emailed looked at. What the import reports is kept in the order it
-// reports it. Included by the steps of the features about importing the players.
+//! The steps of importing the players the world rankings know, over the world of the application's
+//! features about accounts and the rankings (`support/world_rankings.rs`): imports sent through the
+//! mediator the import is stood up in, as an administrator sends them from the page for it, and
+//! what the import reported, logged and emailed looked at. What the import reports is kept in the
+//! order it reports it. Included by the steps of the features about importing the players.
 use std::sync::Arc;
 
 use croquetscores_application::operations::world_rankings::import_world_ranking_players::ImportWorldRankingPlayers;
@@ -14,14 +14,21 @@ use cucumber::{given, then, when};
 use crate::accounts::Accounts;
 use crate::world_rankings::sport_called;
 
-// The administrator every scenario's Background names, who imports where a scenario says only that
-// the players have been imported.
+/// The administrator every scenario's Background names, who imports where a scenario says only that
+/// the players have been imported.
 const ADMINISTRATOR: &str = "admin@example.com";
 
-// Where the site's own administrator is told, which the scenarios' Background says.
+/// Where the site's own administrator is told, which the scenarios' Background says.
 const SITE_ADMINISTRATOR: &str = "administrator@example.com";
 
 impl Accounts {
+    /// Sends an import as the account at `address`, keeping what it reports, and what it was
+    /// answered with.
+    ///
+    /// # Panics
+    ///
+    /// Where there is no account at `address`, the lock on what was reported is poisoned, something
+    /// having panicked while it held it, or the mediator panics, as `Mediator::send` says.
     async fn import_as(&mut self, address: &str) {
         let reports = Arc::clone(&self.world_rankings.reports);
         reports.lock().expect("what was reported").clear();
@@ -37,6 +44,11 @@ impl Accounts {
         self.answered_or_refused(outcome);
     }
 
+    /// What the last import reported, in the order it reported it.
+    ///
+    /// # Panics
+    ///
+    /// Where the lock on what was reported is poisoned, something having panicked while it held it.
     fn reported(&self) -> Vec<ImportReport> {
         self.world_rankings
             .reports
@@ -45,6 +57,11 @@ impl Accounts {
             .clone()
     }
 
+    /// The emails queued for the site's administrator telling of `about`.
+    ///
+    /// # Panics
+    ///
+    /// Where `about` is neither "duplicate names" nor "a name taken", or nothing keeps accounts.
     async fn told_of(&self, about: &str) -> Vec<crate::accounts::SeenEmail> {
         let kind = match about {
             "duplicate names" => "Email.WorldRankingDuplicateNames",
@@ -59,30 +76,60 @@ impl Accounts {
     }
 }
 
+/// Imports the world ranking players, as the account at `reader`.
+///
+/// # Panics
+///
+/// Where there is no account at `reader`, the lock on what was reported is poisoned, something
+/// having panicked while it held it, or the mediator panics on the import.
 #[when(expr = "the reader signed in to the account for {string} imports the world ranking players")]
 async fn imports(world: &mut Accounts, reader: String) {
     world.import_as(&reader).await;
 }
 
+/// Imports the world ranking players, as the administrator, and expects it done.
+///
+/// # Panics
+///
+/// Where the import was refused, there is no account at the administrator's address, the lock on
+/// what was reported is poisoned, something having panicked while it held it, or the mediator
+/// panics on the import.
 #[given(expr = "the world ranking players have been imported")]
 async fn have_been_imported(world: &mut Accounts) {
     world.import_as(ADMINISTRATOR).await;
     assert_eq!(world.failure, None, "The import was refused.");
 }
 
+/// Checks the last import was refused with `code`.
+///
+/// # Panics
+///
+/// Where it was refused with another code, or not refused.
 #[then(expr = "the import is refused with {string}")]
 fn the_import_is_refused_with(world: &mut Accounts, code: String) {
     assert_eq!(world.failure.as_deref(), Some(code.as_str()));
 }
 
+/// Checks the last import reported nothing.
+///
+/// # Panics
+///
+/// Where it reported something, or the lock on what was reported is poisoned, something having
+/// panicked while it held it.
 #[then(expr = "the import made no reports")]
 fn the_import_made_no_reports(world: &mut Accounts) {
     assert_eq!(world.reported(), Vec::new());
 }
 
-// A report by its place, as a scenario names it.
+/// A report by its place, as a scenario names it.
 const PLACES: [&str; 6] = ["first", "second", "third", "fourth", "fifth", "sixth"];
 
+/// The report at `place`, as a scenario names it, of those the last import made.
+///
+/// # Panics
+///
+/// Where there is no report at `place`, or the lock on what was reported is poisoned, something
+/// having panicked while it held it.
 fn report_at(world: &Accounts, place: &str) -> ImportReport {
     let reports = world.reported();
     let report = if place == "last" {
@@ -98,6 +145,12 @@ fn report_at(world: &Accounts, place: &str) -> ImportReport {
         .clone()
 }
 
+/// Checks the report at `place` is that the list of `sport` is being read.
+///
+/// # Panics
+///
+/// Where it is another report, there is no report at `place`, or the lock on what was reported is
+/// poisoned, something having panicked while it held it.
 #[then(
     regex = r"^the import's (first|second|third|fourth|fifth|sixth|last) report is that the (association croquet|golf croquet) list is being read$"
 )]
@@ -110,6 +163,12 @@ fn report_is_reading(world: &mut Accounts, place: String, sport: String) {
     );
 }
 
+/// Checks the report at `place` is that so many players of `sport` were read, or kept.
+///
+/// # Panics
+///
+/// Where it is another report, there is no report at `place`, or the lock on what was reported is
+/// poisoned, something having panicked while it held it.
 #[then(
     regex = r"^the import's (first|second|third|fourth|fifth|sixth|last) report is that (\d+) (association croquet|golf croquet) players? (?:was|were) (read|kept)$"
 )]
@@ -130,6 +189,12 @@ fn report_is_read_or_kept(
 }
 
 // The message is for a log, and its words are nobody's contract.
+/// Checks the report at `place` is that the list of `sport` was refused with `code`.
+///
+/// # Panics
+///
+/// Where it is another report or another refusal, there is no report at `place`, or the lock on
+/// what was reported is poisoned, something having panicked while it held it.
 #[then(
     regex = r#"^the import's (first|second|third|fourth|fifth|sixth|last) report is that the (association croquet|golf croquet) list was refused with "([^"]*)"$"#
 )]
@@ -144,6 +209,12 @@ fn report_is_refused(world: &mut Accounts, place: String, sport: String, code: S
     }
 }
 
+/// Checks the report at `place` is that the import has finished.
+///
+/// # Panics
+///
+/// Where it is another report, there is no report at `place`, or the lock on what was reported is
+/// poisoned, something having panicked while it held it.
 #[then(
     regex = r"^the import's (first|second|third|fourth|fifth|sixth|last) report is that it has finished$"
 )]
@@ -151,6 +222,12 @@ fn report_is_finished(world: &mut Accounts, place: String) {
     assert_eq!(report_at(world, &place), ImportReport::Finished);
 }
 
+/// Checks an error the import logged names `name`.
+///
+/// # Panics
+///
+/// Where none does, or the lock on what was logged is poisoned, something having panicked while it
+/// held it.
 #[then(expr = "an error was logged naming {string}")]
 fn an_error_was_logged_naming(world: &mut Accounts, name: String) {
     let logged = world
@@ -165,6 +242,11 @@ fn an_error_was_logged_naming(world: &mut Accounts, name: String) {
     );
 }
 
+/// Checks how many emails telling of `about` are queued for the site's administrator.
+///
+/// # Panics
+///
+/// Where another number are, or nothing keeps accounts.
 #[then(
     regex = r"^the administrator of the site was emailed (once|twice) about (duplicate names|a name taken)$"
 )]
@@ -173,6 +255,11 @@ async fn the_administrator_was_emailed(world: &mut Accounts, times: String, abou
     assert_eq!(told.len(), if times == "once" { 1 } else { 2 }, "{told:?}");
 }
 
+/// Checks no email telling of duplicate names is queued for the site's administrator.
+///
+/// # Panics
+///
+/// Where one is, or nothing keeps accounts.
 #[then(expr = "the administrator of the site was not emailed about duplicate names")]
 async fn the_administrator_was_not_emailed(world: &mut Accounts) {
     assert_eq!(world.told_of("duplicate names").await.len(), 0);
@@ -180,6 +267,11 @@ async fn the_administrator_was_not_emailed(world: &mut Accounts) {
 
 // What the email says is what fills it, which is what the application decides, and not how it is
 // written out, which is the site's email writer's.
+/// The names the emails queued for the site's administrator are filled with, one email to a line.
+///
+/// # Panics
+///
+/// Where nothing keeps accounts.
 async fn names_told(world: &Accounts) -> String {
     world
         .emails()
@@ -191,6 +283,11 @@ async fn names_told(world: &Accounts) -> String {
         .join("\n")
 }
 
+/// Checks an email to the site's administrator names `name`.
+///
+/// # Panics
+///
+/// Where none does, or nothing keeps accounts.
 #[then(expr = "the email to the administrator names {string}")]
 async fn the_email_names(world: &mut Accounts, name: String) {
     let told = names_told(world).await;
@@ -200,7 +297,11 @@ async fn the_email_names(world: &mut Accounts, name: String) {
     );
 }
 
-// Told as a number is written beside a name: in brackets and after a comma and a space.
+/// Told as a number is written beside a name: in brackets and after a comma and a space.
+///
+/// # Panics
+///
+/// Where no email to the site's administrator names `number` so, or nothing keeps accounts.
 #[then(expr = "the email to the administrator names the world ranking number {int}")]
 async fn the_email_names_the_number(world: &mut Accounts, number: i32) {
     let told = names_told(world).await;
@@ -213,7 +314,7 @@ async fn the_email_names_the_number(world: &mut Accounts, number: i32) {
     assert!(named, "The email does not name {number}: {told}");
 }
 
-// The queue refusing what the import gives it, as an administrator who cannot be reached is.
+/// The queue refusing what the import gives it, as an administrator who cannot be reached is.
 #[given(expr = "the administrator cannot be emailed")]
 fn the_administrator_cannot_be_emailed(world: &mut Accounts) {
     world

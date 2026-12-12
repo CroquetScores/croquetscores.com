@@ -1,5 +1,5 @@
 //! The steps of finding the world ranking players a name typed may be, over the world of the
-//! application's features about the world rankings (support/world_rankings.rs): the players put
+//! application's features about the world rankings (`support/world_rankings.rs`): the players put
 //! straight into what keeps them, as an import would have left them, since what is found among them
 //! is the scenario's subject and not how they came to be there, and what was found, or what finding
 //! was refused with. Included by the steps of the feature about finding them.

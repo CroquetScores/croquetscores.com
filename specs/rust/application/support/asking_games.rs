@@ -1050,7 +1050,7 @@ fn game_between(
 ///
 /// Where the tournament has no player called `name`, the scenario looks at no tournament, nothing
 /// is kept of it, the application's tournaments are not stood up or cannot be read, or the
-/// application's games are not stood up, or they fail to answer.
+/// application's games are not stood up or fail to answer.
 #[when(expr = "the games are asked whether {string} has played")]
 async fn asked_whether_played(world: &mut Accounts, name: String) {
     let tournament = world.the_tournament().await;
@@ -1069,7 +1069,7 @@ async fn asked_whether_played(world: &mut Accounts, name: String) {
 ///
 /// Where no team of the tournament has a player called `name`, the scenario looks at no tournament,
 /// nothing is kept of it, the application's tournaments are not stood up or cannot be read, or the
-/// application's games are not stood up, or they fail to answer.
+/// application's games are not stood up or fail to answer.
 #[when(expr = "the games are asked whether {string} of a team has played")]
 async fn asked_whether_team_player_played(world: &mut Accounts, name: String) {
     let tournament = world.the_tournament().await;
@@ -1087,7 +1087,7 @@ async fn asked_whether_team_player_played(world: &mut Accounts, name: String) {
 /// # Panics
 ///
 /// Where the scenario looks at no tournament, nothing is kept of it, the application's tournaments
-/// are not stood up or cannot be read, or the application's games are not stood up, or they fail to
+/// are not stood up or cannot be read, or the application's games are not stood up or fail to
 /// answer.
 #[when(expr = "the games are asked which players in teams have played")]
 async fn asked_which_team_players_played(world: &mut Accounts) {
@@ -1107,7 +1107,7 @@ async fn asked_which_team_players_played(world: &mut Accounts) {
 /// # Panics
 ///
 /// Where the scenario looks at no tournament, nothing is kept of it, the application's tournaments
-/// are not stood up or cannot be read, or the application's games are not stood up, or they fail to
+/// are not stood up or cannot be read, or the application's games are not stood up or fail to
 /// answer.
 #[when(expr = "the games are asked which players have played")]
 async fn asked_which_players_played(world: &mut Accounts) {
@@ -1126,8 +1126,8 @@ async fn asked_which_players_played(world: &mut Accounts) {
 ///
 /// # Panics
 ///
-/// Where `places` makes no draw, the scenario looks at no tournament, the scenario looks at no
-/// competition, or the application's games are not stood up, or they fail to answer.
+/// Where `places` makes no draw, the scenario looks at no tournament or no competition, or the
+/// application's games are not stood up or fail to answer.
 #[when(
     expr = "the games are asked whether changing the competition to {int} places moves a player who has played"
 )]
@@ -1149,8 +1149,8 @@ async fn asked_whether_places_move(world: &mut Accounts, places: u32) {
 ///
 /// # Panics
 ///
-/// Where `games` makes no draw, the scenario looks at no tournament, the scenario looks at no
-/// competition, or the application's games are not stood up, or they fail to answer.
+/// Where `games` makes no draw, the scenario looks at no tournament or no competition, or the
+/// application's games are not stood up or fail to answer.
 #[when(
     expr = "the games are asked whether making the final of the competition the best of {int} moves a player who has played"
 )]
@@ -1171,8 +1171,8 @@ impl Accounts {
     ///
     /// # Panics
     ///
-    /// Where the scenario looks at no tournament, the scenario looks at no competition, or the
-    /// application's games are not stood up, or they fail to answer.
+    /// Where the scenario looks at no tournament or no competition, or the application's games are
+    /// not stood up or fail to answer.
     async fn knockout_rounds_played(&self) -> KnockoutRoundsPlayed {
         self.games()
             .knockout_rounds_played(&self.tournament_looked_at(), &self.competition_looked_at())
@@ -1185,8 +1185,8 @@ impl Accounts {
 ///
 /// # Panics
 ///
-/// Where the scenario looks at no tournament, the scenario looks at no competition, or the
-/// application's games are not stood up, or they fail to answer.
+/// Where the scenario looks at no tournament or no competition, or the application's games are not
+/// stood up or fail to answer.
 #[when(expr = "the games are asked which rounds of the competition have a decided match")]
 async fn asked_rounds_decided(world: &mut Accounts) {
     let played = world.knockout_rounds_played().await;
@@ -1197,8 +1197,8 @@ async fn asked_rounds_decided(world: &mut Accounts) {
 ///
 /// # Panics
 ///
-/// Where the scenario looks at no tournament, the scenario looks at no competition, or the
-/// application's games are not stood up, or they fail to answer.
+/// Where the scenario looks at no tournament or no competition, or the application's games are not
+/// stood up or fail to answer.
 #[when(expr = "the games are asked which rounds of the competition have a game")]
 async fn asked_rounds_with_games(world: &mut Accounts) {
     let played = world.knockout_rounds_played().await;
@@ -1210,8 +1210,8 @@ impl Accounts {
     ///
     /// # Panics
     ///
-    /// Where the scenario looks at no tournament, the scenario looks at no competition, or the
-    /// application's games are not stood up, or they fail to answer.
+    /// Where the scenario looks at no tournament or no competition, or the application's games are
+    /// not stood up or fail to answer.
     async fn played_in_the_test(&self) -> TestPlayed {
         self.games()
             .played_in(&self.tournament_looked_at(), &self.competition_looked_at())
@@ -1241,8 +1241,8 @@ impl Accounts {
 ///
 /// # Panics
 ///
-/// Where the scenario looks at no tournament, the scenario looks at no competition, or the
-/// application's games are not stood up, or they fail to answer.
+/// Where the scenario looks at no tournament or no competition, or the application's games are not
+/// stood up or fail to answer.
 #[when(expr = "the games are asked whether the competition has any games in use")]
 async fn asked_whether_any_in_use(world: &mut Accounts) {
     let played = world.played_in_the_test().await;
@@ -1253,8 +1253,8 @@ async fn asked_whether_any_in_use(world: &mut Accounts) {
 ///
 /// # Panics
 ///
-/// Where the scenario looks at no tournament, the scenario looks at no competition, or the
-/// application's games are not stood up, or they fail to answer.
+/// Where the scenario looks at no tournament or no competition, or the application's games are not
+/// stood up or fail to answer.
 #[when(expr = "the games are asked whether the competition has any game kept")]
 async fn asked_whether_any_kept(world: &mut Accounts) {
     let played = world.played_in_the_test().await;
@@ -1265,8 +1265,8 @@ async fn asked_whether_any_kept(world: &mut Accounts) {
 ///
 /// # Panics
 ///
-/// Where the scenario looks at no tournament, the scenario looks at no competition, or the
-/// application's games are not stood up, or they fail to answer.
+/// Where the scenario looks at no tournament or no competition, or the application's games are not
+/// stood up or fail to answer.
 #[when(expr = "the games are asked whether the competition keeps any game")]
 async fn asked_whether_it_keeps_any(world: &mut Accounts) {
     let kept = world
@@ -1284,8 +1284,8 @@ async fn asked_whether_it_keeps_any(world: &mut Accounts) {
 ///
 /// # Panics
 ///
-/// Where the scenario looks at no tournament, the scenario looks at no competition, or the
-/// application's games are not stood up, or they fail to answer.
+/// Where the scenario looks at no tournament or no competition, or the application's games are not
+/// stood up or fail to answer.
 #[when(expr = "the games are asked how many matches of the competition have started")]
 async fn asked_how_many_started(world: &mut Accounts) {
     let played = world.played_in_the_test().await;
@@ -1296,8 +1296,8 @@ async fn asked_how_many_started(world: &mut Accounts) {
 ///
 /// # Panics
 ///
-/// Where the scenario looks at no tournament, the scenario looks at no competition, or the
-/// application's games are not stood up, or they fail to answer.
+/// Where the scenario looks at no tournament or no competition, or the application's games are not
+/// stood up or fail to answer.
 #[when(expr = "the games are asked the most games two players have played in the competition")]
 async fn asked_most_games(world: &mut Accounts) {
     let played = world.played_in_the_test().await;
@@ -1310,7 +1310,7 @@ async fn asked_most_games(world: &mut Accounts) {
 ///
 /// # Panics
 ///
-/// Where they said no, or something else, or the games have not been asked.
+/// Where they said no or something else, or the games have not been asked.
 #[then(expr = "they say yes")]
 fn yes(world: &mut Accounts) {
     assert_eq!(world.tournaments.games_said, Some(GamesSaid::YesOrNo(true)));
@@ -1320,7 +1320,7 @@ fn yes(world: &mut Accounts) {
 ///
 /// # Panics
 ///
-/// Where they said yes, or something else, or the games have not been asked.
+/// Where they said yes or something else, or the games have not been asked.
 #[then(expr = "they say no")]
 fn no(world: &mut Accounts) {
     assert_eq!(
@@ -1333,7 +1333,7 @@ fn no(world: &mut Accounts) {
 ///
 /// # Panics
 ///
-/// Where they said another number, or something else, or the games have not been asked.
+/// Where they said another number or something else, or the games have not been asked.
 #[then(expr = "they say {int}")]
 fn so_many(world: &mut Accounts, count: u64) {
     assert_eq!(world.tournaments.games_said, Some(GamesSaid::Count(count)));
@@ -1371,7 +1371,7 @@ impl Accounts {
 ///
 /// # Panics
 ///
-/// Where they named one, or named no rounds at all, or the games have not been asked.
+/// Where they named one or named no rounds at all, or the games have not been asked.
 #[then(expr = "they name no round")]
 fn name_no_round(world: &mut Accounts) {
     assert_eq!(world.rounds_named(), &[] as &[u64]);
@@ -1381,7 +1381,7 @@ fn name_no_round(world: &mut Accounts) {
 ///
 /// # Panics
 ///
-/// Where they did not, `ordinal` is not a round a scenario says, or they named no rounds at all, or
+/// Where they did not, `ordinal` is not a round a scenario says, they named no rounds at all, or
 /// the games have not been asked.
 #[then(expr = "they name the {word} round")]
 fn name_the_round(world: &mut Accounts, ordinal: String) {
@@ -1396,7 +1396,7 @@ fn name_the_round(world: &mut Accounts, ordinal: String) {
 ///
 /// # Panics
 ///
-/// Where they named others, or not it, `ordinal` is not a round a scenario says, or they named no
+/// Where they named others or not it, `ordinal` is not a round a scenario says, they named no
 /// rounds at all, or the games have not been asked.
 #[then(expr = "they name the {word} round alone")]
 fn name_the_round_alone(world: &mut Accounts, ordinal: String) {
@@ -1407,7 +1407,7 @@ fn name_the_round_alone(world: &mut Accounts, ordinal: String) {
 ///
 /// # Panics
 ///
-/// Where they named somebody, or named no players at all, or the games have not been asked.
+/// Where they named somebody or named no players at all, or the games have not been asked.
 #[then(expr = "they name nobody")]
 fn name_nobody(world: &mut Accounts) {
     assert!(world.players_named().is_empty());

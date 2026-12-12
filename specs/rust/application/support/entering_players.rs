@@ -3,9 +3,9 @@
 //! application's tournaments are stood up in, of the player the scenario names, or of a bye, in the
 //! competition it names, in the tournament it asks about; and who the competition has, and in what
 //! order, read back from where the competition is kept. The competition a request asks about is
-//! found as correcting one finds it, in support/updating_competitions.rs, and a player written as
+//! found as correcting one finds it, in `support/updating_competitions.rs`, and a player written as
 //! the scenario says as changing a world ranking name writes one, in
-//! support/changing_world_ranking_names.rs. Included by the steps of each feature that enters a
+//! `support/changing_world_ranking_names.rs`. Included by the steps of each feature that enters a
 //! player in a competition, or asks who a competition has.
 use croquetscores_application::operations::competitions::enter_player::EnterPlayer;
 use croquetscores_domain::tournaments::competition::{Competition, CompetitionPlayerId};

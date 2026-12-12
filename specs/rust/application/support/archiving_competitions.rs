@@ -19,8 +19,7 @@ impl Accounts {
     /// Where the scenario neither wrote the tournament's id nor looks at a tournament, the scenario
     /// wrote no competition's id and the tournament looked at has no competition called `name`, the
     /// application's tournaments are not stood up or cannot be read, or no part of the application
-    /// has been stood up, or a behaviour or the handler of the archiving panics, as
-    /// `Mediator::send` says.
+    /// has been stood up or the archiving panics in the mediator, as `Mediator::send` says.
     async fn archive_the_competition(&mut self, account: &str, name: &str) {
         let tournament = self.tournament_asked_about().await;
         let (competition, _, _) = self.competition_to_update(name).await;

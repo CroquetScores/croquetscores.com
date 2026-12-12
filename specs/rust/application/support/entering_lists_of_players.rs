@@ -3,7 +3,7 @@
 //! writes, one player at a time, each as their id is written; enterings of it sent through the
 //! mediator the application's tournaments are stood up in, in the competition it names, in the
 //! tournament it asks about; and what the answer said of who was entered and who was not. Who the
-//! competition has is read back as entering one player reads it, in support/entering_players.rs.
+//! competition has is read back as entering one player reads it, in `support/entering_players.rs`.
 //! Included by the steps of entering a list of players.
 use croquetscores_application::operations::competitions::enter_players::{
     EnterPlayers, EnterPlayersAnswer,

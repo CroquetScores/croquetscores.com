@@ -32,7 +32,7 @@ impl Accounts {
 
 // Any number is a year for these steps, so that one a tournament cannot start in can be asked for
 // and refused.
-/// Asks for the tournaments on croquetscores.com in `year`.
+/// Asks for the tournaments on `croquetscores.com` in `year`.
 ///
 /// # Panics
 ///
@@ -54,7 +54,7 @@ async fn asked_for_on(world: &mut Accounts, website: String, year: f64) {
     world.ask_for_the_tournaments_in(&website, year, None).await;
 }
 
-/// Asks for the tournaments on croquetscores.com in `month` of `year`.
+/// Asks for the tournaments on `croquetscores.com` in `month` of `year`.
 ///
 /// # Panics
 ///

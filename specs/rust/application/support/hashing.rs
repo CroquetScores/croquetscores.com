@@ -1,9 +1,9 @@
 //! The world and the steps of the password hasher's feature, which the argon2 hasher's and the
-//! imported hasher's features are held to as well, adding steps of their own: so they are written in
-//! the same words, and each step is defined once, here. What stands behind "a password hasher" is
-//! for the infrastructure's steps to say (specs/rust/infrastructure/support/hashers.rs), since the
-//! feature is written for any hasher and these steps may name none. Included by the steps of all
-//! three features.
+//! imported hasher's features are held to as well, adding steps of their own: so they are written
+//! in the same words, and each step is defined once, here. What stands behind "a password hasher"
+//! is for the infrastructure's steps to say (`specs/rust/infrastructure/support/hashers.rs`), since
+//! the feature is written for any hasher and these steps may name none. Included by the steps of
+//! all three features.
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 

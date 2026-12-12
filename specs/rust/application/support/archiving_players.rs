@@ -18,8 +18,8 @@ impl Accounts {
     /// Where the scenario neither wrote the tournament's id nor looks at a tournament, the scenario
     /// wrote no player's id and the tournament looked at is kept and has no player called `name`,
     /// the application's tournaments are not stood up or cannot be read, or no part of the
-    /// application has been stood up, or a behaviour or the handler of the archiving panics, as
-    /// `Mediator::send` says.
+    /// application has been stood up or the archiving panics in the mediator, as `Mediator::send`
+    /// says.
     async fn archive_the_player(&mut self, account: &str, name: &str) {
         let tournament = self.tournament_asked_about().await;
         let player = self.player_asked_about(Some(name)).await;
@@ -98,9 +98,8 @@ async fn that_account_archives(world: &mut Accounts, name: String) {
 ///
 /// # Panics
 ///
-/// Where they are not archived, or the scenario looks at no tournament, nothing is kept of it, it
-/// has no player called `name`, or the application's tournaments are not stood up or cannot be
-/// read.
+/// Where they are not archived, the scenario looks at no tournament, nothing is kept of it, it has
+/// no player called `name`, or the application's tournaments are not stood up or cannot be read.
 #[then(expr = "the tournament's player {string} is archived")]
 async fn is_archived(world: &mut Accounts, name: String) {
     assert!(
@@ -113,8 +112,8 @@ async fn is_archived(world: &mut Accounts, name: String) {
 ///
 /// # Panics
 ///
-/// Where they are archived, or the scenario looks at no tournament, nothing is kept of it, it has
-/// no player called `name`, or the application's tournaments are not stood up or cannot be read.
+/// Where they are archived, the scenario looks at no tournament, nothing is kept of it, it has no
+/// player called `name`, or the application's tournaments are not stood up or cannot be read.
 #[then(expr = "the tournament's player {string} is not archived")]
 async fn is_not_archived(world: &mut Accounts, name: String) {
     assert!(

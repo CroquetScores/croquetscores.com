@@ -56,7 +56,8 @@ impl Accounts {
     }
 }
 
-/// Asks for the tournaments on croquetscores.com in `year` of the account registered at `address`.
+/// Asks for the tournaments on `croquetscores.com` in `year` of the account registered at
+/// `address`.
 ///
 /// # Panics
 ///
@@ -86,7 +87,7 @@ async fn asked_for_on(world: &mut Accounts, address: String, website: String, ye
 
 // A forgotten account is no longer found by its address, so it is named by the id taken hold of
 // before it was forgotten.
-/// Asks for the tournaments on croquetscores.com in `year` of the account taken hold of.
+/// Asks for the tournaments on `croquetscores.com` in `year` of the account taken hold of.
 ///
 /// # Panics
 ///
@@ -100,7 +101,7 @@ async fn asked_for_the_one_held(world: &mut Accounts, year: i32) {
         .await;
 }
 
-/// Asks for the tournaments on croquetscores.com in `year` of the account written as `written`.
+/// Asks for the tournaments on `croquetscores.com` in `year` of the account written as `written`.
 ///
 /// # Panics
 ///
@@ -112,7 +113,7 @@ async fn asked_for_written_as(world: &mut Accounts, written: String, year: i32) 
         .await;
 }
 
-/// Asks for the tournaments on croquetscores.com in `year` of an account there is not.
+/// Asks for the tournaments on `croquetscores.com` in `year` of an account there is not.
 ///
 /// # Panics
 ///

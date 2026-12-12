@@ -10,6 +10,13 @@ use futures::future::BoxFuture;
 use crate::accounts::{Accounts, code_of};
 
 impl Accounts {
+    /// Adds the manager note `title` to `tournament`, as the account written as `account`, and
+    /// remembers it by its title where it is added.
+    ///
+    /// # Panics
+    ///
+    /// Where no part of the application has been stood up, or the mediator panics in sending the
+    /// adding, as `Mediator::send` says.
     async fn add_a_manager_note(&mut self, account: &str, tournament: &str, title: &str) {
         let command = self.adding_of(account, tournament, title);
         let outcome = self.mediator().send(command).await;
@@ -20,6 +27,14 @@ impl Accounts {
     }
 }
 
+/// Adds the manager note `title` to the tournament `name`, as the account at `address`, and looks
+/// at the tournament.
+///
+/// # Panics
+///
+/// Where no account was registered at `address`, no tournament called `name` was created, no part
+/// of the application has been stood up, or the mediator panics in sending the adding, as
+/// `Mediator::send` says.
 #[when(
     expr = "the reader signed in to the account for {string} adds the manager note {string} to {string}"
 )]
@@ -32,6 +47,14 @@ async fn adds(world: &mut Accounts, address: String, title: String, name: String
         .await;
 }
 
+/// Adds the manager note `title` to the tournament `name`, as the account the scenario took hold
+/// of, and looks at the tournament.
+///
+/// # Panics
+///
+/// Where no account has been taken hold of, no tournament called `name` was created, no part of the
+/// application has been stood up, or the mediator panics in sending the adding, as `Mediator::send`
+/// says.
 #[when(expr = "the reader signed in to that account adds the manager note {string} to {string}")]
 async fn that_account_adds(world: &mut Accounts, title: String, name: String) {
     let account = world.account_held();
@@ -42,6 +65,12 @@ async fn that_account_adds(world: &mut Accounts, title: String, name: String) {
         .await;
 }
 
+/// Adds the manager note `title` to a tournament there is not, as the account at `address`.
+///
+/// # Panics
+///
+/// Where no account was registered at `address`, no part of the application has been stood up, or
+/// the mediator panics in sending the adding, as `Mediator::send` says.
 #[when(
     expr = "the reader signed in to the account for {string} adds the manager note {string} to a tournament there is not"
 )]
@@ -53,6 +82,13 @@ async fn adds_to_none(world: &mut Accounts, address: String, title: String) {
         .await;
 }
 
+/// Checks the last adding was answered with the id of the manager note `title` of the tournament
+/// looked at.
+///
+/// # Panics
+///
+/// Where it was refused or answered with another id, the scenario looks at no tournament, the
+/// application's tournaments are not stood up, or reading the notes fails.
 #[then(expr = "it is answered with the id of the tournament's manager note {string}")]
 async fn answered_with_the_id(world: &mut Accounts, title: String) {
     let answered = world
@@ -67,6 +103,10 @@ async fn answered_with_the_id(world: &mut Accounts, title: String) {
 // Two at once -------------------------------------------------------------------------------------
 
 /// Asked for with another at once, each in a request of its own.
+///
+/// # Panics
+///
+/// Where no account was registered at `address`, or no tournament called `name` was created.
 #[given(
     expr = "the reader signed in to the account for {string} is to add the manager note {string} to {string}"
 )]
@@ -80,6 +120,12 @@ fn is_to_add(world: &mut Accounts, address: String, title: String, name: String)
 /// Each held just after it reads what it decides by, until the other has read it too, so that the
 /// two are at once and not one done before the other begins. One that cannot read until the other
 /// is done goes on alone after a moment, as it would had nothing held it.
+///
+/// # Panics
+///
+/// Where other than two addings are waiting, a lock on what holds them has been poisoned by a panic
+/// while it was held, no part of the application has been stood up, or the mediator panics in
+/// sending either, as `Mediator::send` says.
 #[when(expr = "both are asked for at once")]
 async fn both_at_once(world: &mut Accounts) {
     let adding = std::mem::take(&mut world.manager_notes.adding);
@@ -99,6 +145,11 @@ async fn both_at_once(world: &mut Accounts) {
         .collect();
 }
 
+/// Checks neither of the two asked for at once was refused.
+///
+/// # Panics
+///
+/// Where either was.
 #[then(expr = "neither is refused")]
 fn neither_is_refused(world: &mut Accounts) {
     assert_eq!(
