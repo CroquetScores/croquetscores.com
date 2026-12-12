@@ -8,7 +8,7 @@
 //! whatever its sender wrote.
 //!
 //! Whether a website is found is decided as the robots file and the header decide it, from the
-//! setting and the website the request was placed on (search_engines.rs).
+//! setting and the website the request was placed on (`search_engines.rs`).
 //!
 //! The site as a command (bin/site.rs) mounts it among its routes, beneath the placing of
 //! requests, and the composition root registers what it asks
@@ -69,6 +69,11 @@ pub fn pages_of(addresses: &[String]) -> Vec<String> {
 /// The router given, with the sitemap at `/sitemap.xml` and, where it is an index, the sitemaps
 /// it names at `/sitemap-1.xml` and on. Each reads the website from where the request was placed,
 /// so [`crate::site::place_requests`] is laid over it.
+///
+/// # Panics
+///
+/// Never in practice: only where a route it adds is at an address already on the router, as
+/// `Router::route` says, and no two of the site's routes share one.
 pub fn register_sitemap(
     router: Router<Arc<Mediator>>,
     search_engines_welcome: bool,

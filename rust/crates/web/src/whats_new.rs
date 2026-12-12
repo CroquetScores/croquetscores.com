@@ -11,6 +11,8 @@
 //! to leave them out (`help_pages_to_search.rs`).
 
 use std::collections::HashMap;
+use std::fmt;
+use std::str::FromStr;
 
 use axum::http::HeaderMap;
 
@@ -42,6 +44,7 @@ impl AlertKind {
 
     /// Where the page of what's new for this alert is among the help's, as the help's address for
     /// it names it.
+    #[must_use]
     pub fn page(self) -> &'static str {
         match self {
             Self::Public => "whats-new",
@@ -56,12 +59,6 @@ impl AlertKind {
             Self::Public => "public",
             Self::Admin => "admin",
         }
-    }
-
-    /// The alert called `name`, if one is.
-    #[must_use]
-    pub fn named(name: &str) -> Option<Self> {
-        Self::ALL.into_iter().find(|kind| kind.name() == name)
     }
 
     // The words that say what is new on the alert's page.
@@ -85,6 +82,30 @@ impl AlertKind {
     }
 }
 
+/// What refuses to be read as a kind of alert.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct NotAnAlert;
+
+impl fmt::Display for NotAnAlert {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str("not a kind of alert of what's new")
+    }
+}
+
+impl std::error::Error for NotAnAlert {}
+
+impl FromStr for AlertKind {
+    type Err = NotAnAlert;
+
+    /// The alert called `name`, as its form and its cookies write it.
+    fn from_str(name: &str) -> Result<Self, Self::Err> {
+        Self::ALL
+            .into_iter()
+            .find(|kind| kind.name() == name)
+            .ok_or(NotAnAlert)
+    }
+}
+
 /// What a reader can choose of an alert.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Choice {
@@ -94,14 +115,27 @@ pub enum Choice {
     Never,
 }
 
-impl Choice {
-    /// The choice called `name` in the alert's form, if one is.
-    #[must_use]
-    pub fn named(name: &str) -> Option<Self> {
+/// What refuses to be read as a choice of an alert.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct NotAChoice;
+
+impl fmt::Display for NotAChoice {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str("not a choice of an alert of what's new")
+    }
+}
+
+impl std::error::Error for NotAChoice {}
+
+impl FromStr for Choice {
+    type Err = NotAChoice;
+
+    /// The choice called `name` in the alert's form.
+    fn from_str(name: &str) -> Result<Self, Self::Err> {
         match name {
-            "later" => Some(Self::Later),
-            "never" => Some(Self::Never),
-            _ => None,
+            "later" => Ok(Self::Later),
+            "never" => Ok(Self::Never),
+            _ => Err(NotAChoice),
         }
     }
 }
@@ -156,7 +190,7 @@ pub fn is_to_be_told(headers: &HeaderMap, kind: AlertKind, released: Option<&str
         return false;
     }
     let later = decoded_cookie_of(headers, &kind.for_the_visit());
-    !release(later.as_deref()).is_some_and(|later| released <= later)
+    release(later.as_deref()).is_none_or(|later| released > later)
 }
 
 /// The cookie that keeps that the reader whose request carried `headers` has read `released`,
@@ -197,6 +231,11 @@ pub fn remembering_choice(
 
 /// The alert for `kind`, or nothing where the reader whose request carried `headers` is not to be
 /// told. `path` is the page it is drawn on, which the choices bring the reader back to.
+///
+/// # Panics
+///
+/// Where the reader's language, and the one it falls back to, have no words for a key it says, as
+/// `Speaking::say` does.
 #[must_use]
 pub fn whats_new_alert(
     headers: &HeaderMap,
@@ -235,6 +274,7 @@ pub fn whats_new_alert(
 }
 
 /// Which alert a page of the help is the page of, if it is one.
+#[must_use]
 pub fn alert_kind_of_page(name: &str) -> Option<AlertKind> {
     AlertKind::ALL.into_iter().find(|kind| kind.page() == name)
 }

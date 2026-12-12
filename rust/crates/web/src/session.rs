@@ -3,7 +3,7 @@
 //!
 //! Signing in starts a session: a cookie holding an id that means nothing by itself, and a row kept
 //! against the account with a hash of that id (the hashing and the keeping are the session
-//! store's). The cookie is HttpOnly, Secure and SameSite=Lax, for the reasons the theme's cookie
+//! store's). The cookie is `HttpOnly`, Secure and SameSite=Lax, for the reasons the theme's cookie
 //! is, and is given the session's own 90 days each time it is set, so that it outlives closing the
 //! browser and goes when the session does.
 //!
@@ -16,6 +16,7 @@
 //! posted to /account/sign-out rather than by a link, so that another site cannot sign a reader out
 //! by putting the link in an image.
 
+use std::fmt;
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -113,6 +114,9 @@ fn kept(id: &str) -> String {
 /// for a reader, so there is nothing there to know, and the answer is sent as public and kept for
 /// a year, so renewing the cookie on it would hang a reader's session id on a reply that a cache
 /// between the site and its readers is invited to hand to somebody else.
+///
+/// Its `Debug` writes out its name alone, since what it holds are the ports it asks and the
+/// mediator.
 pub struct ReaderFromSessions {
     /// Where the sessions are kept.
     pub sessions: Arc<dyn Sessions>,
@@ -122,8 +126,21 @@ pub struct ReaderFromSessions {
     pub mediator: Arc<Mediator>,
 }
 
+impl fmt::Debug for ReaderFromSessions {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter
+            .debug_struct("ReaderFromSessions")
+            .finish_non_exhaustive()
+    }
+}
+
 #[async_trait]
 impl Reader for ReaderFromSessions {
+    /// The account the request's session cookie is of, where it is one the site keeps.
+    ///
+    /// # Panics
+    ///
+    /// Where the mediator does, as `Mediator::query` says.
     async fn reader_of(
         &self,
         asked: &Parts,
@@ -171,6 +188,11 @@ impl Reader for ReaderFromSessions {
 /// The router given, with signing out on it: the session the request came with ended in
 /// `sessions`, in a transaction begun by `transactions`, its cookie taken away, and the reader sent
 /// to the home page.
+///
+/// # Panics
+///
+/// Never in practice: only where a route it adds is at an address already on the router, as
+/// `Router::route` says, and no two of the site's routes share one.
 pub fn register_sign_out<S>(
     router: Router<S>,
     sessions: Arc<dyn Sessions>,

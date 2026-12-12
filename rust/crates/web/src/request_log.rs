@@ -1,15 +1,15 @@
 //! Every request logged as it arrives and once it is answered, as Fastify logs each request of
-//! the TypeScript site (address_to_log.feature).
+//! the TypeScript site (`address_to_log.feature`).
 //!
 //! Two lines a request, at Info: `incoming request`, with what it asked under `req`, and
 //! `request completed`, with the status it was answered with under `res` and how long that took
 //! in milliseconds. Both name the request by `reqId`, as every other line a request writes does
 //! (errors.rs), so that what one request did can be found among the rest.
 //!
-//! The address is written without what lets somebody act as a reader (address_to_log.rs): the log
+//! The address is written without what lets somebody act as a reader (`address_to_log.rs`): the log
 //! is kept for longer than a link is good for, and read by whoever looks after the site, none of
 //! whom need it. The address the request came from is the one it is counted as coming from
-//! (trusted_proxy.rs), as Fastify writes the address it believes.
+//! (`trusted_proxy.rs`), as Fastify writes the address it believes.
 
 use std::net::SocketAddr;
 use std::sync::Arc;

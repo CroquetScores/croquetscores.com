@@ -150,6 +150,11 @@ pub fn go_back_to(given: Option<&str>) -> String {
 }
 
 /// The router given, with the page on it: shown, and signed in with.
+///
+/// # Panics
+///
+/// Never in practice: only where a route it adds is at an address already on the router, as
+/// `Router::route` says, and no two of the site's routes share one.
 pub fn register_sign_in_page(
     router: Router<Arc<Mediator>>,
     pages: Arc<PublicPages>,

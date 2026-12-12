@@ -9,6 +9,12 @@ use std::sync::LazyLock;
 
 use crate::language::{Direction, Language, words};
 
+/// Egyptian Arabic, and its catalogue.
+///
+/// # Panics
+///
+/// On first use, where its catalogue has two entries for the same thing, as `words` says. Its
+/// feature reads it, so one that has fails there before a page could.
 pub static EGYPTIAN: LazyLock<Language> = LazyLock::new(|| Language {
     tag: "ar-EG",
     name: "العربية (مصر)",

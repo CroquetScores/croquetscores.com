@@ -89,6 +89,11 @@ pub fn help_address_of(name: &str) -> String {
 /// The router given, with the help on it: each page that has an address of its own at that
 /// address, and every other beneath /help. The first page answers a question sent by its form,
 /// which it asks of the mediator the router holds.
+///
+/// # Panics
+///
+/// Never in practice: only where a route it adds is at an address already on the router, as
+/// `Router::route` says, and no two of the site's routes share one.
 pub fn register_help_pages<S>(router: Router<S>, pages: &Arc<PublicPages>) -> Router<S>
 where
     S: Clone + Send + Sync + 'static,

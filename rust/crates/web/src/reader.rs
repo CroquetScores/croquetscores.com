@@ -55,6 +55,10 @@ pub trait Reader: Send + Sync + 'static {
     ///
     /// Whatever stopped it finding out, `Database.Unreachable` among them. The request is then
     /// answered with the failure rather than shown.
+    ///
+    /// # Panics
+    ///
+    /// An implementation may, and says when.
     async fn reader_of(
         &self,
         asked: &Parts,

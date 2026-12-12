@@ -1,6 +1,6 @@
 //! What a reader narrowed the lists of tournaments by, which the next visit to a page of them
 //! begins from: the country, a region of it and a sport, as `rememberedFilter.ts` keeps it for the
-//! TypeScript site. It is kept as the sorting is (remembered_sorting.rs), in a cookie the server
+//! TypeScript site. It is kept as the sorting is (`remembered_sorting.rs`), in a cookie the server
 //! reads before it draws the page, and for the same reason: with it kept where only a script could
 //! read it, the reader would be shown everything first and watch it narrow.
 //!
@@ -41,6 +41,11 @@ pub struct Filter {
 
 /// Whether `region` is a region of the country whose code is `country`: a region is only a region
 /// of the country it is in.
+///
+/// # Panics
+///
+/// Where the domain's tables of countries are at fault, as `Countries::there_are` says, which is
+/// never so in practice.
 #[must_use]
 pub fn is_region_of(country: Option<&str>, region: &str) -> bool {
     country
@@ -74,13 +79,12 @@ fn meaningful(website: Website, chosen: Filter) -> Filter {
 // The first of each field is taken, as reading the address takes it, so that a cookie written by
 // hand with a field twice narrows as the same address would.
 fn written(headers: &HeaderMap) -> Filter {
-    let kept: Vec<(String, String)> = decoded_cookie_of(headers, FILTER_COOKIE)
-        .map(|written| {
+    let kept: Vec<(String, String)> =
+        decoded_cookie_of(headers, FILTER_COOKIE).map_or_default(|written| {
             form_urlencoded::parse(written.as_bytes())
                 .into_owned()
                 .collect()
-        })
-        .unwrap_or_default();
+        });
     let first = |name: &str| {
         kept.iter()
             .find(|(field, _)| field == name)
@@ -95,6 +99,11 @@ fn written(headers: &HeaderMap) -> Filter {
 
 /// The filter the device whose request carried `headers` remembers, less what `website` no longer
 /// offers. Whether the sport is one the page honours is for the page to say.
+///
+/// # Panics
+///
+/// Where the domain's tables of countries are at fault, as `Countries::there_are` says, which is
+/// never so in practice.
 #[must_use]
 pub fn remembered_filter_of(headers: &HeaderMap, website: Website) -> Filter {
     meaningful(website, written(headers))
@@ -122,6 +131,11 @@ pub fn asks_to_remember_filter(fields: &[(String, String)], headers: &HeaderMap)
 /// in it to remember: "any" is not recorded, so a field left at it forgets what was remembered of
 /// it. A page that has no sport to choose passes `keeps_sport` and leaves what was remembered of
 /// the sport, which the device whose request carried `headers` keeps, as it was.
+///
+/// # Panics
+///
+/// Where the domain's tables of countries are at fault, as `Countries::there_are` says, which is
+/// never so in practice.
 #[must_use]
 pub fn remember_filter(
     headers: &HeaderMap,

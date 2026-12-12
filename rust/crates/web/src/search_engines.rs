@@ -12,6 +12,8 @@
 //! layer over everything that answers, the errors included, so that a page that is not there and
 //! a failure say it as much as a page does.
 
+use std::fmt::Write as _;
+
 use axum::Router;
 use axum::http::header::{CACHE_CONTROL, CONTENT_TYPE, VARY};
 use axum::http::request::Parts;
@@ -78,6 +80,11 @@ pub fn vary_by_host(headers: &mut HeaderMap) {
 
 /// The router given, with the robots file at `/robots.txt`. It reads the website from where the
 /// request was placed, so [`crate::site::place_requests`] is laid over it.
+///
+/// # Panics
+///
+/// Never in practice: only where a route it adds is at an address already on the router, as
+/// `Router::route` says, and no two of the site's routes share one.
 pub fn register_robots_file<S>(router: Router<S>, search_engines_welcome: bool) -> Router<S>
 where
     S: Clone + Send + Sync + 'static,
@@ -95,7 +102,7 @@ fn robots_file(parts: &Parts, search_engines_welcome: bool) -> Response {
     // A website that is found says where its pages are listed. The address is the website's own
     // and never the request's host, which is whatever its sender wrote.
     if found {
-        written.push_str(&format!("Sitemap: {}/sitemap.xml\n", served_as.address()));
+        let _ = writeln!(written, "Sitemap: {}/sitemap.xml", served_as.address());
     }
     let mut response = (
         [

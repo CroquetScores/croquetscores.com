@@ -20,6 +20,11 @@ use crate::site::site_name_of;
 pub const JAVA_SCRIPT_REQUIRED_PATH: &str = "/account/java-script-required";
 
 /// The router given, with the page on it.
+///
+/// # Panics
+///
+/// Never in practice: only where a route it adds is at an address already on the router, as
+/// `Router::route` says, and no two of the site's routes share one.
 pub fn register_java_script_required_page<S>(
     router: Router<S>,
     pages: Arc<PublicPages>,

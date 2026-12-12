@@ -218,6 +218,11 @@ fn telling(
 }
 
 /// The router given, with the page on it: asked for, and confirmed.
+///
+/// # Panics
+///
+/// Never in practice: only where a route it adds is at an address already on the router, as
+/// `Router::route` says, and no two of the site's routes share one.
 pub fn register_forget_account_page(
     router: Router<Arc<Mediator>>,
     pages: Arc<PublicPages>,

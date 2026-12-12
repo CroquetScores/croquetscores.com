@@ -64,10 +64,6 @@
 //! listens and does not start it yet: the item that brings it has the Postgres queue answer what
 //! the sending asks of it, and starts it there.
 
-// Held to pedantic Clippy, and to documenting and debugging every public item, a module at a
-// time until the whole crate is (#1498's conventions).
-#![warn(clippy::pedantic, missing_docs, missing_debug_implementations)]
-
 use std::fmt;
 use std::path::{Path, PathBuf};
 use std::str::FromStr;

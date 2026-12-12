@@ -7,10 +7,6 @@
 //! given a token (server.rs), and told only by the control's own routes, which answer only to the
 //! token (`test_control.rs`). A site given no token has none, and asks the services themselves.
 
-// Held to pedantic Clippy, and to documenting and debugging every public item, a module at a
-// time until the whole crate is (#1498's conventions).
-#![warn(clippy::pedantic, missing_docs, missing_debug_implementations)]
-
 use std::fmt;
 use std::str::FromStr;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};

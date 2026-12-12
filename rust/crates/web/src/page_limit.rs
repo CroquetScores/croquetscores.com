@@ -120,7 +120,7 @@ async fn limited(State(limit): State<Arc<Limit>>, request: Request, next: Next) 
         // Read under the lock, so that the counts are begun in the order of the moments they
         // began at, which is what forgetting the ones that are over relies on.
         let now = (limit.clock)().timestamp().as_millisecond();
-        counts.ask(address, now, limit.most)
+        counts.ask(&address, now, limit.most)
     };
     match wait {
         None => next.run(request).await,
@@ -164,7 +164,7 @@ struct Count {
 impl Counts {
     /// Counts one page asked for from `address` at `now`, and says how many whole seconds it has
     /// to wait where it has asked for more than `most` this minute.
-    fn ask(&mut self, address: String, now: i64, most: u32) -> Option<i64> {
+    fn ask(&mut self, address: &str, now: i64, most: u32) -> Option<i64> {
         while self
             .begun
             .front()
@@ -176,25 +176,25 @@ impl Counts {
         // set back leaves a count that is over behind one that is not.
         let over = self
             .by_address
-            .get(&address)
+            .get(address)
             .is_none_or(|count| count.began.saturating_add(A_MINUTE) <= now);
         if over {
-            self.by_address.remove(&address);
+            self.by_address.remove(address);
             // Still full: every address is within its minute. The oldest goes, which is the one
             // nearest to being forgotten anyway.
             while self.by_address.len() >= ADDRESSES_COUNTED {
                 self.forget_oldest();
             }
-            self.begun.push_back((now, address.clone()));
+            self.begun.push_back((now, address.to_owned()));
             self.by_address.insert(
-                address.clone(),
+                address.to_owned(),
                 Count {
                     began: now,
                     asked: 0,
                 },
             );
         }
-        let count = self.by_address.get_mut(&address)?;
+        let count = self.by_address.get_mut(address)?;
         count.asked = count.asked.saturating_add(1);
         // In whole seconds, rounded up, and never nought, so that a reader who waits as long as
         // they are told is let through.

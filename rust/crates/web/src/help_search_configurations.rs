@@ -11,20 +11,30 @@
 /// one that has none: words are cut at what is not a letter and matched as written.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum HelpSearchRules {
+    /// No rules: words are cut at what is not a letter and matched as written.
     Simple,
+    /// English's: words are matched by their stems, so that "played" finds "playing".
     English,
+    /// German's, which matches words by their stems as English's does.
     German,
+    /// Spanish's, which matches words by their stems as English's does.
     Spanish,
+    /// Swedish's, which matches words by their stems as English's does.
     Swedish,
+    /// Norwegian's, which matches words by their stems as English's does.
     Norwegian,
+    /// Portuguese's, which matches words by their stems as English's does.
     Portuguese,
+    /// Greek's, which matches words by their stems as English's does.
     Greek,
+    /// Arabic's, which matches words by their stems as English's does.
     Arabic,
 }
 
 impl HelpSearchRules {
     /// The rules by the name Postgres knows them by, which is what the index of the help is
     /// handed (`HelpPageToSearch::rules` in the application).
+    #[must_use]
     pub fn as_str(self) -> &'static str {
         match self {
             Self::Simple => "simple",
@@ -50,6 +60,7 @@ impl HelpSearchRules {
 ///
 /// Egyptian is searched by the rules of Arabic, the nearest Postgres has; the help is written in
 /// Arabic script and the endings it strips are Arabic's.
+#[must_use]
 pub fn help_search_rules_of(tag: &str) -> Option<HelpSearchRules> {
     match tag {
         "en" => Some(HelpSearchRules::English),

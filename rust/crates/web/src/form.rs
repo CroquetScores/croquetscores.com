@@ -17,6 +17,7 @@
 //! is the form, which only the route that showed it can draw (SETUP.md section 7.8).
 
 use std::collections::HashMap;
+use std::fmt;
 
 use axum::http::header::{CACHE_CONTROL, CONTENT_TYPE};
 use axum::http::{HeaderMap, HeaderValue, StatusCode};
@@ -65,20 +66,18 @@ pub fn typed_from(headers: &HeaderMap, body: &[u8]) -> Typed {
 }
 
 /// What was typed, from what a page's form was sent with as the site's reader of bodies read it
-/// (request_body.rs): each field sent once as text, as `typedFrom` keeps it for the TypeScript
+/// (`request_body.rs`): each field sent once as text, as `typedFrom` keeps it for the TypeScript
 /// site. A field sent twice is read there as the list of what it was sent, and a body that is not
 /// a form's may hold anything, and neither was typed into the form, so they count as nothing typed
 /// rather than as something for the form to fail on when writing it back.
 #[must_use]
 pub fn typed_in(said: &Value) -> Typed {
-    said.as_object()
-        .map(|fields| {
-            fields
-                .iter()
-                .filter_map(|(name, value)| Some((name.clone(), value.as_str()?.to_owned())))
-                .collect()
-        })
-        .unwrap_or_default()
+    said.as_object().map_or_default(|fields| {
+        fields
+            .iter()
+            .filter_map(|(name, value)| Some((name.clone(), value.as_str()?.to_owned())))
+            .collect()
+    })
 }
 
 fn said_once(list: &mut Vec<String>, text: String) {
@@ -90,6 +89,11 @@ fn said_once(list: &mut Vec<String>, text: String) {
 /// The form as it is shown again once refused for breaking `broken`: what was typed back in its
 /// fields, each rule beneath the field it reads, and the reader taken to the first field that
 /// needs attention, or, when only the form as a whole does, to what is said above the fields.
+///
+/// # Panics
+///
+/// Where the reader's language, and the one it falls back to, have no words for a key it says, as
+/// `Speaking::say` does.
 #[must_use]
 pub fn refused_form(
     dialog: &Dialog,
@@ -155,16 +159,31 @@ pub fn refused_form(
 
 /// A form a route shows, as it is when opened fresh, with what was typed into it and how the
 /// whole page around it is drawn.
+///
+/// Its `Debug` writes out the form, and leaves out what was typed, which may be a password, and how
+/// the page is drawn, which is a function.
 pub struct Form<'a> {
+    /// The form, as it is when opened fresh.
     pub dialog: Dialog,
+    /// What was typed into it.
     pub typed: Typed,
     /// The whole page around a dialog, as the route shows it.
     pub show: &'a (dyn Fn(&Dialog) -> String + Send + Sync),
 }
 
+impl fmt::Debug for Form<'_> {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter
+            .debug_struct("Form")
+            .field("dialog", &self.dialog)
+            .finish_non_exhaustive()
+    }
+}
+
 /// What became of a form sent: what the request answered, or the form shown again, refused.
 #[derive(Debug)]
 pub enum Submitted<T> {
+    /// What the request answered.
     Sent(T),
     /// The answer to send the reader: the form, shown again with what was wrong.
     Refused(Response),
@@ -177,6 +196,11 @@ pub enum Submitted<T> {
 /// # Errors
 ///
 /// Whatever `send` failed with, other than the refusal of a request that broke its rules.
+///
+/// # Panics
+///
+/// Where the reader's language, and the one it falls back to, have no words for a key it says, as
+/// `Speaking::say` does.
 pub async fn submit_form<T>(
     form: Form<'_>,
     speaking: &Speaking<'_>,

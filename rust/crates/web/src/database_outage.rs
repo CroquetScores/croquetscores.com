@@ -1,4 +1,4 @@
-//! Telling the administrator that the database cannot be reached (database_outage.feature).
+//! Telling the administrator that the database cannot be reached (`database_outage.feature`).
 //!
 //! Every email the site sends otherwise goes through the email queue, which is in the database,
 //! so this one cannot: it is written and handed straight to whatever sends email. And how long
@@ -16,6 +16,7 @@
 //! while the database is down, which is when the site can least afford it.
 
 use std::collections::BTreeMap;
+use std::fmt;
 use std::num::NonZeroU32;
 use std::sync::{Arc, Mutex, PoisonError};
 
@@ -48,6 +49,9 @@ pub trait Log: Send + Sync + 'static {
 }
 
 /// What telling the administrator is done with.
+///
+/// Its `Debug` writes out how often the administrator is told, and leaves out the addresses, which
+/// are people's, and the ports it asks.
 pub struct TellingTheAdministrator {
     /// Who is told, or nobody where the site has no administrator.
     pub administrator: Option<String>,
@@ -63,9 +67,21 @@ pub struct TellingTheAdministrator {
     pub sender: Arc<dyn EmailSender>,
 }
 
+impl fmt::Debug for TellingTheAdministrator {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter
+            .debug_struct("TellingTheAdministrator")
+            .field("interval_minutes", &self.interval_minutes)
+            .finish_non_exhaustive()
+    }
+}
+
 /// Tells the administrator of each request that found the database gone, if it is time, and
 /// waits for what it has told when asked to. Shared by every request, since what it counts is
 /// across them all.
+///
+/// Its `Debug` writes out its name alone, since what it holds is when it last told and what it
+/// tells with.
 pub struct DatabaseOutage {
     telling: Arc<TellingTheAdministrator>,
     // The moment of the request the administrator was last told of, as milliseconds since 1970.
@@ -75,6 +91,14 @@ pub struct DatabaseOutage {
     // caller only: a second would find nothing to wait on, and a caller that gave up waiting
     // would take the handles it held with it, leaving the next to return while they still ran.
     sending: Arc<watch::Sender<usize>>,
+}
+
+impl fmt::Debug for DatabaseOutage {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter
+            .debug_struct("DatabaseOutage")
+            .finish_non_exhaustive()
+    }
 }
 
 // One email being written or sent, counted for as long as this is held. Let go of however the

@@ -31,6 +31,7 @@ use axum::http::response::Parts;
 use axum::http::{Extensions, HeaderValue, Method, StatusCode};
 use axum::middleware::{Next, from_fn};
 use axum::response::{IntoResponse, Response};
+use croquetscores_application::broken_rule::BrokenRule;
 use croquetscores_application::database_busy::{DATABASE_BUSY, PoolStanding};
 use croquetscores_application::database_unreachable::DATABASE_UNREACHABLE;
 use croquetscores_application::failure::Failure;
@@ -272,10 +273,22 @@ impl Logger for ServerLogger {
 
 /// The log of one request: every line says which request it was about, as Fastify's logger of a
 /// request does, so that what one request logged can be found among the rest.
+///
+/// Its `Debug` writes out the request it names, and leaves out the logger, which has nothing to
+/// show.
 #[derive(Clone)]
 pub struct RequestLog {
     logger: Arc<dyn Logger>,
     request: String,
+}
+
+impl fmt::Debug for RequestLog {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter
+            .debug_struct("RequestLog")
+            .field("request", &self.request)
+            .finish_non_exhaustive()
+    }
 }
 
 impl RequestLog {
@@ -315,6 +328,9 @@ fn written(failure: &Failure) -> Value {
 }
 
 /// What the mapping draws a failure with and tells of it.
+///
+/// Its `Debug` writes out the version, and leaves out the administrator's address, which is a
+/// person's, and what it draws and tells with.
 pub struct ErrorMapping {
     /// The site's files, which an error page names its stylesheet from.
     pub assets: Arc<Assets>,
@@ -329,6 +345,15 @@ pub struct ErrorMapping {
     pub version: Option<u64>,
     /// Where what is logged is written.
     pub logger: Arc<dyn Logger>,
+}
+
+impl fmt::Debug for ErrorMapping {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter
+            .debug_struct("ErrorMapping")
+            .field("version", &self.version)
+            .finish_non_exhaustive()
+    }
 }
 
 struct Mapping {
@@ -563,28 +588,77 @@ impl Mapping {
         page_answer(parts, StatusCode::NOT_FOUND, page)
     }
 
+    // Every connection in use, warned of with how the pool stood, where the refusal says.
+    fn busy(&self, asked: &Asked, failure: &Failure, parts: Parts, log: &RequestLog) -> Response {
+        let mut said = details([("code", Value::from(DATABASE_BUSY))]);
+        if let Some(standing) = standing_of(failure) {
+            for (name, count) in [
+                ("connections", standing.connections),
+                ("free", standing.free),
+                ("waiting", standing.waiting),
+            ] {
+                said.insert(name.to_owned(), Value::from(count));
+            }
+        }
+        log.write(
+            Severity::Warn,
+            "Every connection to the database was in use.",
+            said,
+        );
+        self.unavailable(asked, DATABASE_BUSY, parts)
+    }
+
+    // Every rule the request broke, by code, logged as information and answered to the caller.
+    fn broke_rules(
+        &self,
+        asked: &Asked,
+        rules: &[BrokenRule],
+        parts: Parts,
+        log: &RequestLog,
+    ) -> Response {
+        let broken: Vec<Value> = rules
+            .iter()
+            .map(|rule| json!({ "code": rule.code, "fields": rule.fields }))
+            .collect();
+        log.write(
+            Severity::Info,
+            "Request refused",
+            details([("broken", Value::from(broken.clone()))]),
+        );
+        if asked.wants_json() {
+            let first = rules.first();
+            let said = Said {
+                code: first.map_or("Request.Invalid", |rule| rule.code),
+                message: "The request broke a rule.",
+                field: first
+                    .and_then(|rule| rule.fields.first())
+                    .map(|field| &**field),
+            };
+            let body = said_to(
+                asked,
+                &said,
+                json!({ "error": "Request.Invalid", "broken": broken }),
+                details([("broken", Value::from(broken.clone()))]),
+            );
+            return json_answer(parts, StatusCode::UNPROCESSABLE_ENTITY, &body);
+        }
+        let page = self.page(
+            &parts.extensions,
+            asked,
+            "errors.refused",
+            Some(("errors.refusedDetail", &HashMap::new())),
+            "",
+        );
+        page_answer(parts, StatusCode::UNPROCESSABLE_ENTITY, page)
+    }
+
     fn failed(&self, asked: &Asked, failure: &Failure, parts: Parts, log: &RequestLog) -> Response {
         // Every connection busy is the site being asked for more than it holds connections for,
         // and the database is there. A warning, and no email to the administrator: it is for
         // whoever reads the log to see whether the limit is too low or something is holding them,
         // which is what how the pool stood tells them, where the refusal says it.
         if code_of(failure) == Some(DATABASE_BUSY) {
-            let mut said = details([("code", Value::from(DATABASE_BUSY))]);
-            if let Some(standing) = standing_of(failure) {
-                for (name, count) in [
-                    ("connections", standing.connections),
-                    ("free", standing.free),
-                    ("waiting", standing.waiting),
-                ] {
-                    said.insert(name.to_owned(), Value::from(count));
-                }
-            }
-            log.write(
-                Severity::Warn,
-                "Every connection to the database was in use.",
-                said,
-            );
-            return self.unavailable(asked, DATABASE_BUSY, parts);
+            return self.busy(asked, failure, parts, log);
         }
         // The database being out of reach is the site being unable to answer, and is said as
         // that: not the caller's mistake, and not the server having been built wrongly, which is
@@ -614,40 +688,7 @@ impl Mapping {
         // are mistakes in how the application was put together, which the caller could have done
         // nothing about, so they fall through to be the server's own failure below.
         if let Some(rules) = broken_by(failure) {
-            let broken: Vec<Value> = rules
-                .iter()
-                .map(|rule| json!({ "code": rule.code, "fields": rule.fields }))
-                .collect();
-            log.write(
-                Severity::Info,
-                "Request refused",
-                details([("broken", Value::from(broken.clone()))]),
-            );
-            if asked.wants_json() {
-                let first = rules.first();
-                let said = Said {
-                    code: first.map_or("Request.Invalid", |rule| rule.code),
-                    message: "The request broke a rule.",
-                    field: first
-                        .and_then(|rule| rule.fields.first())
-                        .map(|field| &**field),
-                };
-                let body = said_to(
-                    asked,
-                    &said,
-                    json!({ "error": "Request.Invalid", "broken": broken }),
-                    details([("broken", Value::from(broken.clone()))]),
-                );
-                return json_answer(parts, StatusCode::UNPROCESSABLE_ENTITY, &body);
-            }
-            let page = self.page(
-                &parts.extensions,
-                asked,
-                "errors.refused",
-                Some(("errors.refusedDetail", &HashMap::new())),
-                "",
-            );
-            return page_answer(parts, StatusCode::UNPROCESSABLE_ENTITY, page);
+            return self.broke_rules(asked, rules, parts, log);
         }
 
         // A tournament's refusal is as much the caller's to hear as a broken rule: a tournament

@@ -3,7 +3,7 @@
 //! cookie that the server reads on the way back out, and the form says which page it was posted
 //! from.
 //!
-//! The cookie is read once, as a request arrives (language_and_theme.feature), by a layer that
+//! The cookie is read once, as a request arrives (`language_and_theme.feature`), by a layer that
 //! keeps what it read in the request's extensions, and the answer's, where [`theme_of`] reads it,
 //! so that what answers a failure, which sees only the answer, draws its page in the same theme
 //! as the page would have been. The TypeScript site reads the cookie wherever it is asked, since
@@ -22,8 +22,11 @@ use crate::cookies::cookie_of;
 /// is also what a reader who has asked for nothing has.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum Theme {
+    /// Light, whatever the machine prefers.
     Light,
+    /// Dark, whatever the machine prefers.
     Dark,
+    /// What the reader's machine prefers.
     #[default]
     System,
 }
@@ -103,6 +106,11 @@ const NOWHERE: &str = "http://return.invalid";
 /// browser then reads as another host. So what was resolved is judged as well as where it
 /// landed. Only two slashes need looking for: under http the parser has already made every
 /// backslash in a path a slash.
+///
+/// # Panics
+///
+/// Never in practice: only where the origin a return is resolved against is not a URL, which it is.
+#[must_use]
 pub fn safe_return_path(value: Option<&str>) -> String {
     let home = || "/".to_owned();
     let Some(value) = value else {

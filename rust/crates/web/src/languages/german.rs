@@ -12,6 +12,12 @@ use std::sync::LazyLock;
 
 use crate::language::{Direction, Language, words};
 
+/// German, and its catalogue.
+///
+/// # Panics
+///
+/// On first use, where its catalogue has two entries for the same thing, as `words` says. Its
+/// feature reads it, so one that has fails there before a page could.
 pub static GERMAN: LazyLock<Language> = LazyLock::new(|| Language {
     tag: "de",
     name: "Deutsch",

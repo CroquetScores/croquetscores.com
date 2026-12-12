@@ -49,6 +49,10 @@ impl AdvantageOffered {
     /// Whether Advantage Golf Croquet is offered to the request whose `extensions` these are: by
     /// the address it was served as and not the website it is for, since development is for
     /// croquetscores.com and is told apart from it here, as it offers what is being worked on.
+    ///
+    /// # Panics
+    ///
+    /// Where the request was never placed on a website, as `served_as_of` says.
     #[must_use]
     pub fn to(self, extensions: &Extensions) -> bool {
         advantage_golf_croquet_is_offered(served_as_of(extensions), self.setting)
@@ -67,6 +71,10 @@ impl AdvantageOffered {
 /// # Errors
 ///
 /// What the tournament refused when asked for its competitions, as the reader may not have them.
+///
+/// # Panics
+///
+/// Where the mediator does, as `Mediator::query` says.
 pub async fn makes_advantage_not_offered(
     mediator: &Mediator,
     offered: bool,

@@ -19,6 +19,11 @@ use crate::request_body::said_in;
 use crate::whats_new::{AlertKind, Choice, WHATS_NEW_CHOICE_PATH, release_of, remembering_choice};
 
 /// The router given, with the alert's choices on it.
+///
+/// # Panics
+///
+/// Never in practice: only where a route it adds is at an address already on the router, as
+/// `Router::route` says, and no two of the site's routes share one.
 pub fn register_whats_new_route<S>(router: Router<S>, pages: Arc<PublicPages>) -> Router<S>
 where
     S: Clone + Send + Sync + 'static,
@@ -34,8 +39,8 @@ async fn choose(pages: &PublicPages, request: Request) -> Result<Response, Faile
     let said = said_in(&parts.headers, body).await?;
     let field = |name: &str| said.get(name).and_then(Value::as_str);
     let (Some(kind), Some(choice)) = (
-        field("alert").and_then(AlertKind::named),
-        field("choice").and_then(Choice::named),
+        field("alert").and_then(|name| name.parse::<AlertKind>().ok()),
+        field("choice").and_then(|name| name.parse::<Choice>().ok()),
     ) else {
         return Ok(unrecognised("WhatsNew.Unrecognised"));
     };

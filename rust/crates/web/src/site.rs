@@ -4,7 +4,7 @@
 //! where it needs them.
 //!
 //! What the site is called is the site's own name rather than a word of anybody's language: it
-//! is in no catalogue, and the site's pages and its emails (email_writer.rs) both call it this.
+//! is in no catalogue, and the site's pages and its emails (`email_writer.rs`) both call it this.
 //! A catalogue that spelled it out would be a second place the site is called something, and
 //! the two would come to disagree.
 //!
@@ -167,7 +167,7 @@ async fn placing(believed: Option<&Believed>, mut request: Request, next: Next) 
 /// The host `request` was addressed to: the one forwarded to the site, where it came from a
 /// proxy the site believes and one was, and otherwise its own. Its own is in its Host header,
 /// or, for a request sent over HTTP/2, which has none, in its address. The refusal of changes
-/// asked for by another site reads it too (cross_site.rs), so that an origin is judged against
+/// asked for by another site reads it too (`cross_site.rs`), so that an origin is judged against
 /// the host the request was placed by and not against one read another way.
 pub(crate) fn host_of(request: &Request, believed: Option<&Believed>) -> Option<String> {
     // The address of the connection is put on every request by the server that listens for

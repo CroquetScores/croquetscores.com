@@ -36,6 +36,11 @@ use crate::site::website_of;
 const COMMENTARIES_PATH: &str = "/{year}/{sport}/{slug}/commentaries";
 
 /// The router given, with the page on it.
+///
+/// # Panics
+///
+/// Never in practice: only where a route it adds is at an address already on the router, as
+/// `Router::route` says, and no two of the site's routes share one.
 pub fn register_commentaries_page(
     router: Router<Arc<Mediator>>,
     pages: Arc<PublicPages>,

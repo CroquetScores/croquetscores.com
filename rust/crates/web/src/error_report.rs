@@ -1,4 +1,4 @@
-//! Telling the administrator that the site failed on a request (error_report.feature).
+//! Telling the administrator that the site failed on a request (`error_report.feature`).
 //!
 //! The reader is shown a reference and the log has the cause, but nobody reads the log until they
 //! are told something is in it. So the administrator is emailed, but not about every failure: a
@@ -6,7 +6,7 @@
 //! risk the mail provider stopping the site's sending altogether, and say no more after the first
 //! few than before.
 //!
-//! As with the database being unreachable (database_outage.rs), the email goes straight to
+//! As with the database being unreachable (`database_outage.rs`), the email goes straight to
 //! whatever sends email and the count is kept in the running site's memory. A failure can be the
 //! database, which the email queue is in, and a queue that was failing could not say that it was.
 //! A site that is restarted forgets, and where more than one copy is running each counts for
@@ -23,6 +23,7 @@
 //! try, so that a mail server that is down is not asked again by every request that fails.
 
 use std::collections::BTreeMap;
+use std::fmt;
 use std::sync::{Arc, Mutex, PoisonError};
 
 use croquetscores_application::email_sender::{EmailSender, OutgoingEmail};
@@ -47,6 +48,9 @@ const AN_HOUR_IN_MILLISECONDS: u64 = 60 * 60 * 1000;
 pub const COULD_NOT_TELL: &str = "Could not tell the administrator the site failed.";
 
 /// What telling the administrator is done with.
+///
+/// Its `Debug` writes out its name alone, leaving out the addresses, which are people's, and the
+/// ports it asks.
 pub struct TellingOfFailures {
     /// Who is told.
     pub administrator: String,
@@ -58,9 +62,20 @@ pub struct TellingOfFailures {
     pub sender: Arc<dyn EmailSender>,
 }
 
+impl fmt::Debug for TellingOfFailures {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter
+            .debug_struct("TellingOfFailures")
+            .finish_non_exhaustive()
+    }
+}
+
 /// Tells the administrator of each request the site failed on, if the hour has room, and waits
 /// for what it has told when asked to. Shared by every request, since what it counts is across
 /// them all.
+///
+/// Its `Debug` writes out its name alone, since what it holds is when it told and what it tells
+/// with.
 pub struct EmailedErrorReport {
     telling: Arc<TellingOfFailures>,
     // The moments of the requests the administrator was told of, as milliseconds since 1970: those
@@ -69,6 +84,14 @@ pub struct EmailedErrorReport {
     // How many emails are being written or sent, which a wait waits to see come to nothing, as
     // the database outage counts its own.
     sending: Arc<watch::Sender<usize>>,
+}
+
+impl fmt::Debug for EmailedErrorReport {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter
+            .debug_struct("EmailedErrorReport")
+            .finish_non_exhaustive()
+    }
 }
 
 impl EmailedErrorReport {

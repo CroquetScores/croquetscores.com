@@ -9,6 +9,7 @@
 //! A kind is named here and not just left out of the other catalogues, so that an email
 //! somebody forgot to translate is still a failure.
 
+/// The kinds of email written in English alone.
 pub const WRITTEN_IN_ENGLISH_ONLY: [&str; 8] = [
     "Email.NotableTournament",
     "Email.WorldRankingDuplicateNames",
@@ -54,6 +55,7 @@ const ADMINISTRATORS_PAGES: [&str; 18] = [
 ];
 
 /// Whether the catalogue entry `key` is one written in English only.
+#[must_use]
 pub fn is_written_in_english_only(key: &str) -> bool {
     WRITTEN_IN_ENGLISH_ONLY.iter().any(|kind| {
         key.strip_prefix(kind)

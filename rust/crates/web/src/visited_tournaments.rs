@@ -3,7 +3,7 @@
 //! kept by its address, as "2026/ac/spring-open", and not by its name, so that what the page says
 //! is what the tournament is called now, and a tournament since archived is left out rather than
 //! shown stale. It is kept in a cookie for the reason the sorting and the filter are
-//! (remembered_sorting.rs): the server draws the home page before any script could read it.
+//! (`remembered_sorting.rs`): the server draws the home page before any script could read it.
 //!
 //! Unlike the filter it is remembered from any request that opens a tournament's page, however the
 //! reader came to it, since a link followed from an email is a tournament visited all the same.

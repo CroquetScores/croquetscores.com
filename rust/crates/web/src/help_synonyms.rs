@@ -36,6 +36,7 @@ pub struct ExpandedQuestion {
 /// The synonyms kept for the language with `tag`; none at all if it is not one. By the tag the
 /// site knows each language by, as the rules a language is searched by are
 /// (`help_search_configurations.rs`).
+#[must_use]
 pub fn help_synonyms_of(tag: &str) -> Option<&'static HelpSynonyms> {
     match tag {
         "en" => Some(ENGLISH),
@@ -83,6 +84,7 @@ fn add(words: &mut Vec<String>, found: &mut HashSet<String>, word: String) {
 }
 
 /// `question` and what in it means the same, ready to be searched for.
+#[must_use]
 pub fn expand_question(question: &str, synonyms: &[(&str, &str)]) -> ExpandedQuestion {
     let mut words = Vec::new();
     let mut found = HashSet::new();

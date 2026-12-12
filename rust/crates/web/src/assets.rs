@@ -4,6 +4,7 @@
 //! changes changes its name, and a name that has not changed cannot have changed its file.
 
 use std::collections::{BTreeMap, HashMap, VecDeque};
+use std::fmt::Write as _;
 use std::io;
 use std::net::SocketAddr;
 use std::path::{Path, PathBuf};
@@ -63,6 +64,7 @@ const CONTENT_TYPES: [(&str, &str); 18] = [
 pub struct Asset {
     /// Where the file is on disk.
     pub path: PathBuf,
+    /// What it is sent as.
     pub content_type: &'static str,
     /// The name it is published under, carrying its code.
     pub public_name: String,
@@ -71,6 +73,7 @@ pub struct Asset {
 /// A file as a reader asked for it.
 #[derive(Debug)]
 pub struct Resolved<'assets> {
+    /// The file the name was found to be, whether or not the name is its current one.
     pub asset: &'assets Asset,
     /// False where the reader asked by a name whose code is not the current one, or that carries
     /// none.
@@ -146,7 +149,7 @@ pub fn read_assets(root: &Path) -> io::Result<Assets> {
 }
 
 /// What the file `name` is, by the end of its name, as a browser is told it. The admin's files are
-/// told it the same way (admin_page.rs).
+/// told it the same way (`admin_page.rs`).
 pub(crate) fn content_type_of(name: &str) -> &'static str {
     CONTENT_TYPES
         .iter()
@@ -266,11 +269,13 @@ fn code_of(path: &Path) -> io::Result<String> {
         return Ok(kept.code.clone());
     }
 
-    let code: String = Sha256::digest(std::fs::read(path)?)
+    let code = Sha256::digest(std::fs::read(path)?)
         .iter()
         .take(CODE_BYTES)
-        .map(|byte| format!("{byte:02x}"))
-        .collect();
+        .fold(String::new(), |mut code, byte| {
+            let _ = write!(code, "{byte:02x}");
+            code
+        });
     KEPT.lock().unwrap_or_else(PoisonError::into_inner).insert(
         path.to_owned(),
         Kept {
@@ -326,7 +331,9 @@ const ADDRESSES_COUNTED: usize = 100_000;
 /// # Panics
 ///
 /// Where one of `trusted_proxies` is neither an address nor a range, which the loader of the
-/// site's settings refuses before anything is built.
+/// site's settings refuses before anything is built. Or where the route it adds is at an address
+/// already on the router, as `Router::merge` says, which is never so in practice, since no two of
+/// the site's routes share one.
 pub fn register_assets<S>(
     router: Router<S>,
     assets: Arc<Assets>,
@@ -438,8 +445,8 @@ fn told_to_wait(wait: Duration) -> Response {
 
 /// Each address's count, which begins with the address's first request and is forgotten a minute
 /// after, or after the window it was made with, as the TypeScript site's rate limiter counts.
-/// Shared with the limit on questions to the help (help_search.rs), which counts by the machine's
-/// clock as this does, and with the allowances of the public API (api/v1/rate_limit.rs), which
+/// Shared with the limit on questions to the help (`help_search.rs`), which counts by the machine's
+/// clock as this does, and with the allowances of the public API (`api/v1/rate_limit.rs`), which
 /// count a day as well as a minute and by a key as well as by an address.
 pub(crate) struct Counts {
     window: Duration,

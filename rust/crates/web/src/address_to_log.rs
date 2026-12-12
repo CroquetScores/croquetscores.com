@@ -1,4 +1,4 @@
-//! The address a request is logged with (address_to_log.feature).
+//! The address a request is logged with (`address_to_log.feature`).
 
 /// What in an address lets whoever holds it act as a reader: a signed link sent in an email,
 /// and the state and code a reader brings back from Google. Nothing else the site answers is
@@ -44,6 +44,7 @@ fn lets_somebody_act_as_a_reader(name: &str) -> bool {
 /// `url` with the value of every name that lets somebody act as a reader written as taken out,
 /// whatever the path and however the name was spelt, and the rest of it as it was. Said as
 /// taken out rather than left out, so that whoever reads the log knows there was one.
+#[must_use]
 pub fn address_to_log(url: &str) -> String {
     let Some((path, question)) = url.split_once('?') else {
         return url.to_owned();

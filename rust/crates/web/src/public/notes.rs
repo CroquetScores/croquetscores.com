@@ -35,6 +35,11 @@ use crate::site::website_of;
 const NOTES_PATH: &str = "/{year}/{sport}/{slug}/notes";
 
 /// The router given, with the page on it.
+///
+/// # Panics
+///
+/// Never in practice: only where a route it adds is at an address already on the router, as
+/// `Router::route` says, and no two of the site's routes share one.
 pub fn register_notes_page(
     router: Router<Arc<Mediator>>,
     pages: Arc<PublicPages>,

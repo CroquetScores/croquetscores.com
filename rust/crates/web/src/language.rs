@@ -3,8 +3,8 @@
 //! by nothing else.
 //!
 //! What a catalogue is made of is here, and the saying of a word in a language with what fills
-//! it in, which an email is written with (email_writer.rs), and which language a request is
-//! answered in (language_and_theme.feature).
+//! it in, which an email is written with (`email_writer.rs`), and which language a request is
+//! answered in (`language_and_theme.feature`).
 //!
 //! Which language is the browser's to say until the reader says otherwise. A browser lists the
 //! languages its reader reads, best first, and the reader gets the first the site has, a regional
@@ -35,17 +35,22 @@ pub type Words = HashMap<String, String>;
 /// Which way a language is written.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Direction {
+    /// From left to right, as English is.
     LeftToRight,
+    /// From right to left, as Arabic is.
     RightToLeft,
 }
 
+/// A language the site is written in, and its words.
 #[derive(Debug, Clone)]
 pub struct Language {
     /// Its tag, as a page's lang attribute and a browser's Accept-Language say it.
     pub tag: &'static str,
     /// Its name, written in itself, which is how a reader looks for it.
     pub name: &'static str,
+    /// Which way it is written.
     pub direction: Direction,
+    /// Its words, by what each is for.
     pub words: Words,
 }
 
@@ -96,7 +101,9 @@ pub fn name_direction_attribute(language: &Language) -> &'static str {
 /// the first being the one it falls back to.
 #[derive(Debug, Clone, Copy)]
 pub struct Speaking<'a> {
+    /// The language spoken.
     pub language: &'a Language,
+    /// Every language the site offers, the first being the one it falls back to.
     pub offered: &'a [Language],
 }
 

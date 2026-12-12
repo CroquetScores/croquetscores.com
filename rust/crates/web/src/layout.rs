@@ -8,6 +8,7 @@
 //! enough about.
 
 use std::collections::HashMap;
+use std::fmt::Write as _;
 
 use crate::account_menu::{AccountMenu, account_items, account_menu};
 use crate::assets::Assets;
@@ -23,7 +24,9 @@ use crate::web_app_manifest::install_offer;
 /// the site writes these and a page writes those.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct NavigationLink {
+    /// Where it goes.
     pub href: &'static str,
+    /// The name the catalogue keeps its words under.
     pub words: &'static str,
     /// Drawn in place of the words, which stay in the link hidden from the eye so that a screen
     /// reader still says them. Markup, written into the page as it is, so it is only ever the
@@ -34,7 +37,9 @@ pub struct NavigationLink {
 /// A part of what is being read, in the bar of sections beneath the header.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Section {
+    /// Where it leads.
     pub href: String,
+    /// The words it says.
     pub label: String,
     /// Whether it is one of a tournament's competitions, whose names run long and so are drawn
     /// as tiles as wide as their names, wrapped where too long.
@@ -55,6 +60,11 @@ fn said(speaking: &Speaking<'_>, key: &str) -> String {
 
 /// The red asterisk that marks something new to the reader. A colour and a shape are not read
 /// out, so it is said to a screen reader in words.
+///
+/// # Panics
+///
+/// Where the reader's language, and the one it falls back to, have no words for a key it says, as
+/// `Speaking::say` does.
 #[must_use]
 pub fn new_mark(speaking: &Speaking<'_>) -> String {
     format!(
@@ -68,6 +78,7 @@ pub fn new_mark(speaking: &Speaking<'_>) -> String {
 /// than its own.
 #[derive(Debug, Clone, Copy)]
 pub struct Tournament<'a> {
+    /// Its name, as the bar shows it.
     pub name: &'a str,
     /// Where it is found, as "2026/ac/spring-open".
     pub address: &'a str,
@@ -80,7 +91,9 @@ pub struct Tournament<'a> {
 /// and leading to itself, as a tournament's is: the search's and the players'.
 #[derive(Debug, Clone, Copy)]
 pub struct PageName<'a> {
+    /// The page's name.
     pub name: &'a str,
+    /// Where the page is.
     pub href: &'a str,
 }
 
@@ -101,6 +114,10 @@ pub enum Frame {
 /// reader who is signed in the ways in instead of their own pages, or leave a try website
 /// without its banner, and nothing would say so.
 #[derive(Debug, Clone, Copy)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "a field to each thing a page shows or leaves out, as the page is asked for them"
+)]
 pub struct Shell<'a> {
     /// The title, which is not always what the header shows.
     pub title: &'a str,
@@ -110,6 +127,7 @@ pub struct Shell<'a> {
     pub description: Option<&'a str>,
     /// A second line in the green header. Long names wrap; they are not cut.
     pub header_title: Option<&'a str>,
+    /// The tournament the page is of, where it is of one.
     pub tournament: Option<Tournament<'a>>,
     /// The dark green bar. None, rather than an empty list, when a page has nowhere to move
     /// between, though an empty list draws no bar either.
@@ -129,6 +147,7 @@ pub struct Shell<'a> {
     pub current_path: Option<&'a str>,
     /// Which theme the reader has asked for.
     pub theme: Theme,
+    /// The name of a page that is of no one tournament, where it has one.
     pub page_name: Option<PageName<'a>>,
     /// What was typed in the search box of the header, put back in it where a page is the
     /// answer to a search.
@@ -139,7 +158,7 @@ pub struct Shell<'a> {
     /// account menu offers the pages that ask for it.
     pub has_password: bool,
     /// False where the site could not find out who the reader is, which leaves the account menu
-    /// out rather than saying either thing about them (account_menu.rs).
+    /// out rather than saying either thing about them (`account_menu.rs`).
     pub reader_known: bool,
     /// The language the page is in, and the others it could be in.
     pub speaking: Speaking<'a>,
@@ -152,6 +171,7 @@ pub struct Shell<'a> {
     /// The path the theme and language forms return to, so a choice keeps the reader where they
     /// were.
     pub path: &'a str,
+    /// How what the page says is set.
     pub frame: Frame,
     /// What the page says, already escaped.
     pub body: &'a str,
@@ -331,6 +351,11 @@ fn menu(bar: &SiteBar<'_>, search: &str) -> String {
 /// yellow so that it reads as a warning, and outside the pinned bar, so that it scrolls away
 /// once read instead of taking a line of every screen for as long as the reader stays. The
 /// admin's page says it too.
+///
+/// # Panics
+///
+/// Where the reader's language, and the one it falls back to, have no words for a key it says, as
+/// `Speaking::say` does.
 #[must_use]
 pub fn try_website_banner(speaking: &Speaking<'_>, site_name: &str) -> String {
     let banner = speaking.say(
@@ -531,9 +556,13 @@ pub struct SiteBar<'a> {
     /// Who the reader is, and where in the navigation they are, which the navigation and the
     /// account menu are both drawn by.
     pub account: AccountMenu<'a>,
+    /// What the site is called.
     pub site_name: &'a str,
+    /// The tournament the page is of, where it is of one.
     pub tournament: Option<Tournament<'a>>,
+    /// The name of a page that is of no one tournament, where it has one.
     pub page_name: Option<PageName<'a>>,
+    /// What was typed in the search box, put back in it.
     pub search_text: Option<&'a str>,
     /// Whether the header has the site's search box, which every public page has and the admin,
     /// a page of its own kind, does not.
@@ -609,6 +638,11 @@ fn search_box(bar: &SiteBar<'_>) -> String {
 
 /// The header. The admin's page draws it too, so that there is one header rather than a copy of
 /// it that drifts.
+///
+/// # Panics
+///
+/// Where the reader's language, and the one it falls back to, have no words for a key it says, as
+/// `Speaking::say` does.
 #[must_use]
 pub fn site_bar(bar: &SiteBar<'_>) -> String {
     let tournament = bar.tournament.map_or_else(String::new, |tournament| {
@@ -649,8 +683,11 @@ pub fn site_bar(bar: &SiteBar<'_>) -> String {
 /// What the footer needs of the page it is drawn on.
 #[derive(Debug, Clone, Copy)]
 pub struct SiteFooter<'a> {
+    /// The language the page is in, and the others it could be in.
     pub speaking: Speaking<'a>,
+    /// What the site is called.
     pub site_name: &'a str,
+    /// Which theme the reader has asked for.
     pub theme: Theme,
     /// The path the theme and language forms return to.
     pub path: &'a str,
@@ -673,7 +710,7 @@ pub(crate) fn encoded_component(text: &str) -> String {
         if byte.is_ascii_alphanumeric() || b"-_.!~*'()".contains(&byte) {
             encoded.push(char::from(byte));
         } else {
-            encoded.push_str(&format!("%{byte:02X}"));
+            let _ = write!(encoded, "%{byte:02X}");
         }
     }
     encoded
@@ -738,6 +775,11 @@ fn copyright(footer: &SiteFooter<'_>) -> String {
 }
 
 /// The footer. The admin's page draws it too, for the reason it draws the header.
+///
+/// # Panics
+///
+/// Where the reader's language, and the one it falls back to, have no words for a key it says, as
+/// `Speaking::say` does.
 #[must_use]
 pub fn site_footer(footer: &SiteFooter<'_>) -> String {
     let speaking = &footer.speaking;
@@ -818,6 +860,13 @@ const WEB_ANALYTICS: &str = r#"
     <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "e5c9fe0f3518475ab45bdce40da2bcaf"}'></script>"#;
 
 /// The page, drawn in the shell, as HTML.
+///
+/// # Panics
+///
+/// Where the reader's language, and the one it falls back to, have no words for a key it says, as
+/// `Speaking::say` does, or a file it names is not among the site's, as `Assets::url` does. Where
+/// the Markdown it draws holds markup that does not begin with a tag, as `markdown_without_html`
+/// says, which is never so in practice.
 #[must_use]
 pub fn render(assets: &Assets, shell: &Shell<'_>) -> String {
     let speaking = &shell.speaking;

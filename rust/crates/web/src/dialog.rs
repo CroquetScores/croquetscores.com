@@ -7,19 +7,25 @@
 //! reader should announce, and "dialog" is what the shape looks like rather than a role it claims.
 //! A dialog laid over the page it was asked from is the exception (`render_modal_dialog`).
 
+use std::fmt::Write as _;
+
 use crate::escape::escape;
 
 /// One thing a list or a set of choices offers: what is sent, and the words it is shown as.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SelectOption {
+    /// What is sent.
     pub value: String,
+    /// The words it is shown as.
     pub label: String,
 }
 
 /// Words of a label that lead somewhere, found in the label as written.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Link {
+    /// The words of the label that lead there.
     pub words: String,
+    /// Where they lead.
     pub href: String,
 }
 
@@ -36,25 +42,34 @@ pub enum Kind {
     /// words the browser offers to finish what is typed with, as it offers what it remembers.
     /// They are only offered: anything else may be typed.
     Text {
+        /// What it holds when the page is drawn.
         value: Option<String>,
+        /// What the browser offers to finish what is typed with.
         suggestions: Option<Vec<String>>,
     },
     /// An email address, held and offered as text is.
     EmailAddress {
+        /// What it holds when the page is drawn.
         value: Option<String>,
+        /// What the browser offers to finish what is typed with.
         suggestions: Option<Vec<String>>,
     },
+    /// A password, which is never written back into the page.
     Password,
     /// What can be chosen, one of which is chosen, with the value of the one chosen, as it was
     /// when the form was refused.
     Radio {
+        /// What can be chosen.
         options: Vec<SelectOption>,
+        /// The value of the one chosen.
         value: Option<String>,
     },
     /// What can be chosen, the first being what stands where nothing was said, with the value of
     /// the one chosen, as it was when the form was refused.
     Select {
+        /// What can be chosen.
         options: Vec<SelectOption>,
+        /// The value of the one chosen.
         value: Option<String>,
     },
     /// A box to tick.
@@ -73,15 +88,20 @@ pub enum Kind {
 /// whatever takes the form must leave it alone where the answer is another.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct OnlyWhen {
+    /// The name of the field whose answer shows this one.
     pub field: String,
+    /// The answer of it this field is for.
     pub value: String,
 }
 
 /// A field of the form.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Field {
+    /// What it is sent as.
     pub name: String,
+    /// The words it is labelled with.
     pub label: String,
+    /// What kind of field it is, and what it holds.
     pub kind: Kind,
     /// What a browser or password manager should offer to fill in.
     pub autocomplete: String,
@@ -94,12 +114,14 @@ pub struct Field {
     pub invalid: bool,
     /// Whether the reader is taken here when the page arrives.
     pub autofocus: bool,
+    /// The answer of another field it is for alone, where it is.
     pub only_when: Option<OnlyWhen>,
 }
 
 /// What needs saying above the fields, about no one of them.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Problems {
+    /// One sentence for each.
     pub messages: Vec<String>,
     /// Whether the reader is taken here when the page arrives.
     pub autofocus: bool,
@@ -120,6 +142,7 @@ impl Agreeing {
         matches!(field.kind, Kind::Checkbox { .. }).then_some(Self(field))
     }
 
+    /// The field drawn as the box, which `new` has seen is a box to tick.
     #[must_use]
     pub const fn field(&self) -> &Field {
         &self.0
@@ -130,7 +153,9 @@ impl Agreeing {
 /// rather than by email address, say.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Alternative {
+    /// The words of its link.
     pub label: String,
+    /// Where its link leads.
     pub href: String,
     /// Drawn before the label. Markup, written into the page as it is, so it is only ever the
     /// page's own and never anything a reader sent.
@@ -144,15 +169,20 @@ pub struct Alternative {
 /// Somewhere else to go instead of filling the form in.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Elsewhere {
+    /// The words of its link.
     pub label: String,
+    /// Where its link leads.
     pub href: String,
 }
 
+/// A form that is a page's purpose, as every one is shown.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Dialog {
+    /// What the title bar says it is for.
     pub title: String,
     /// Where the form posts.
     pub action: String,
+    /// The fields, in the order they are shown.
     pub fields: Vec<Field>,
     /// The label on the button that does what the form is for.
     pub submit: String,
@@ -245,6 +275,49 @@ fn wrapper(given: &Field) -> String {
     )
 }
 
+// Each choice of a set, side by side with its words, the one chosen ticked.
+fn radio_choices(id: &str, name: &str, options: &[SelectOption], value: Option<&String>) -> String {
+    options
+        .iter()
+        .enumerate()
+        .map(|(place, option)| {
+            let choice = format!("{id}-{}", place + 1);
+            let chosen = if value == Some(&option.value) {
+                " checked"
+            } else {
+                ""
+            };
+            format!(
+                r#"                  <div class="field-tick-row">
+                    <input id="{choice}" name="{name}" type="radio" value="{}"{chosen} />
+                    <label class="field-tick-label" for="{choice}">{}</label>
+                  </div>"#,
+                escape(&option.value),
+                escape(&option.label)
+            )
+        })
+        .collect::<Vec<_>>()
+        .join("\n")
+}
+
+// Each option of a list, the one chosen selected.
+fn select_options(options: &[SelectOption], value: Option<&String>) -> String {
+    options.iter().fold(String::new(), |mut listed, option| {
+        let chosen = if value == Some(&option.value) {
+            " selected"
+        } else {
+            ""
+        };
+        let _ = write!(
+            listed,
+            r#"<option value="{}"{chosen}>{}</option>"#,
+            escape(&option.value),
+            escape(&option.label)
+        );
+        listed
+    })
+}
+
 fn field(given: &Field) -> String {
     // Escaped, because these are attribute values like any other and a field's name is the
     // caller's. The same escaping on both ends of a reference keeps the two spellings identical,
@@ -303,27 +376,7 @@ fn field(given: &Field) -> String {
         // Choices side by side with their words, as a box to tick is: a group named by its legend,
         // which is what a screen reader announces with each.
         Kind::Radio { options, value } => {
-            let choices = options
-                .iter()
-                .enumerate()
-                .map(|(place, option)| {
-                    let choice = format!("{id}-{}", place + 1);
-                    let chosen = if value.as_ref() == Some(&option.value) {
-                        " checked"
-                    } else {
-                        ""
-                    };
-                    format!(
-                        r#"                  <div class="field-tick-row">
-                    <input id="{choice}" name="{name}" type="radio" value="{}"{chosen} />
-                    <label class="field-tick-label" for="{choice}">{}</label>
-                  </div>"#,
-                        escape(&option.value),
-                        escape(&option.label)
-                    )
-                })
-                .collect::<Vec<_>>()
-                .join("\n");
+            let choices = radio_choices(&id, &name, options, value.as_ref());
             return format!(
                 r#"              {wrapper}
                 <fieldset class="field-radios"{described}>
@@ -337,21 +390,7 @@ fn field(given: &Field) -> String {
         // once it holds something; the stylesheet lifts it for the class, where an input would be
         // asked whether its placeholder is shown.
         Kind::Select { options, value } => {
-            let options = options
-                .iter()
-                .map(|option| {
-                    let chosen = if value.as_ref() == Some(&option.value) {
-                        " selected"
-                    } else {
-                        ""
-                    };
-                    format!(
-                        r#"<option value="{}"{chosen}>{}</option>"#,
-                        escape(&option.value),
-                        escape(&option.label)
-                    )
-                })
-                .collect::<String>();
+            let options = select_options(options, value.as_ref());
             return format!(
                 r#"              {wrapper}
                 <label class="field-box field-box-select" for="{id}">
@@ -377,10 +416,10 @@ fn field(given: &Field) -> String {
         String::new()
     };
     let suggestions = offered.map_or_else(String::new, |offered| {
-        let options = offered
-            .iter()
-            .map(|each| format!(r#"<option value="{}"></option>"#, escape(each)))
-            .collect::<String>();
+        let options = offered.iter().fold(String::new(), |mut options, each| {
+            let _ = write!(options, r#"<option value="{}"></option>"#, escape(each));
+            options
+        });
         format!(
             r#"
                 <datalist id="{id}-suggestions">{options}</datalist>"#
@@ -481,15 +520,16 @@ fn buttons(dialog: &Dialog) -> String {
     let elsewhere = dialog
         .elsewhere
         .iter()
-        .map(|link| {
-            format!(
+        .fold(String::new(), |mut elsewhere, link| {
+            let _ = write!(
+                elsewhere,
                 r#"
               <a class="button" href="{}">{}</a>"#,
                 escape(&link.href),
                 escape(&link.label)
-            )
-        })
-        .collect::<String>();
+            );
+            elsewhere
+        });
     format!(
         r#"              <button class="button button-submit" type="submit">{}</button>{elsewhere}"#,
         escape(&dialog.submit)
@@ -516,15 +556,16 @@ fn attention_asked_for(dialog: &Dialog) -> bool {
 fn hidden(values: &[(String, String)]) -> String {
     values
         .iter()
-        .map(|(name, value)| {
-            format!(
+        .fold(String::new(), |mut hidden, (name, value)| {
+            let _ = write!(
+                hidden,
                 r#"
             <input type="hidden" name="{}" value="{}" />"#,
                 escape(name),
                 escape(value)
-            )
+            );
+            hidden
         })
-        .collect()
 }
 
 // A form opened fresh has nothing needing attention, so the reader is taken to where the typing
@@ -558,11 +599,12 @@ pub fn render_dialog(dialog: &Dialog) -> String {
 }
 
 /// A dialog laid over the page it was asked from rather than being a page (STYLE.md section 5c):
-/// a <dialog> that the page's own script opens with showModal(), and that stays out of sight where
-/// there is none. It has a Cancel button of its own, since the page's ways out cannot be reached
-/// while it is open.
+/// a `<dialog>` that the page's own script opens with `showModal()`, and that stays out of sight
+/// where there is none. It has a Cancel button of its own, since the page's ways out cannot be
+/// reached while it is open.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Modal {
+    /// The id the page's script opens it by.
     pub id: String,
     /// The words on the button that closes it.
     pub cancel: String,

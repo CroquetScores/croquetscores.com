@@ -15,8 +15,11 @@ use crate::language::Speaking;
 /// Which accounts an item is offered to, where it is not offered to all.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum OfferedTo {
+    /// Every account.
     Every,
+    /// An account with a password, which can change it.
     WithAPassword,
+    /// An account without one, which can set one.
     WithoutAPassword,
 }
 
@@ -82,6 +85,7 @@ pub const SIGN_OUT_PATH: &str = "/account/sign-out";
 /// What the menu needs of the page it is drawn on.
 #[derive(Debug, Clone, Copy)]
 pub struct AccountMenu<'a> {
+    /// The reader's language, which the menu is in.
     pub speaking: Speaking<'a>,
     /// Whether the reader is signed in, which decides what it opens on.
     pub signed_in: bool,
@@ -139,6 +143,11 @@ fn item(each: &MenuItem, speaking: &Speaking<'_>, current_path: Option<&str>) ->
 /// The list items the menu offers, as markup. Drawn once here for both places the account is
 /// offered, the person beside the navigation and the group at the foot of the navigation's
 /// button, so that a page added to one is in the other.
+///
+/// # Panics
+///
+/// Where the reader's language, and the one it falls back to, have no words for a key it says, as
+/// `Speaking::say` does.
 #[must_use]
 pub fn account_items(menu: &AccountMenu<'_>) -> Vec<String> {
     let shown = |each: &MenuItem| item(each, &menu.speaking, menu.current_path);
@@ -170,6 +179,11 @@ const CLOSING_SCRIPT: &str = r#"          <script>
           </script>"#;
 
 /// The menu, as the reader of the page it is drawn on sees it.
+///
+/// # Panics
+///
+/// Where the reader's language, and the one it falls back to, have no words for a key it says, as
+/// `Speaking::say` does.
 #[must_use]
 pub fn account_menu(menu: &AccountMenu<'_>) -> String {
     if !menu.reader_known {

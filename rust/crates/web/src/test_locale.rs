@@ -3,9 +3,10 @@
 //! word on a page in it that is not marked came from somewhere other than a catalogue.
 //!
 //! Made from the English catalogue rather than written by hand, so a word with no English entry
-//! cannot be in it either. A site offers it only when it has the test control (test_control.rs),
+//! cannot be in it either. A site offers it only when it has the test control (`test_control.rs`),
 //! which the site as a command decides (src/bin/site.rs); nobody else is offered it.
 
+use std::fmt::Write as _;
 use std::sync::LazyLock;
 
 use crate::language::{Language, words};
@@ -39,7 +40,7 @@ pub static TEST_LOCALE: LazyLock<Language> = LazyLock::new(|| Language {
 /// `languages`, the site's own, with the test locale after them where the site has the test
 /// control, and as they are where it has not. Decided here rather than where the site is put
 /// together, so that a scenario of the control holds the site to the same choice
-/// (test_control.feature).
+/// (`test_control.feature`).
 #[must_use]
 pub fn offered_with(mut languages: Vec<Language>, test_control: bool) -> Vec<Language> {
     if test_control {
@@ -82,7 +83,7 @@ fn marked_between_tags(markup: &str) -> String {
         } else {
             let before = &between[..between.len() - between.trim_start().len()];
             let behind = &between[between.trim_end().len()..];
-            written.push_str(&format!("{before}{OPENS}{words}{CLOSES}{behind}"));
+            let _ = write!(written, "{before}{OPENS}{words}{CLOSES}{behind}");
         }
         written.push('<');
         rest = &after[opened + 1..];

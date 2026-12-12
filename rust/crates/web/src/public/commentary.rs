@@ -560,6 +560,11 @@ fn page_of(
 
 /// The router given, with the commentary's page on it, the comments it asks for again, and where
 /// a comment is sent.
+///
+/// # Panics
+///
+/// Never in practice: only where a route it adds is at an address already on the router, as
+/// `Router::route` says, and no two of the site's routes share one.
 pub fn register_commentary_page(
     router: Router<Arc<Mediator>>,
     pages: Arc<PublicPages>,
