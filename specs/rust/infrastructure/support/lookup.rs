@@ -30,6 +30,20 @@ impl<T> Lookup<T> {
         }
     }
 
+    /// What was found, if anything, once it has been looked for.
+    ///
+    /// # Panics
+    ///
+    /// Where nothing has been looked for, saying `not_looked_for`.
+    #[track_caller]
+    pub fn expect_looked_for(&self, not_looked_for: &str) -> Option<&T> {
+        match self {
+            Self::NotLookedFor => panic!("{not_looked_for}"),
+            Self::NothingFound => None,
+            Self::Found(found) => Some(found),
+        }
+    }
+
     /// What was found.
     ///
     /// # Panics

@@ -5,7 +5,11 @@
 #[path = "support/database.rs"]
 #[allow(dead_code)]
 mod database;
+#[path = "support/lookup.rs"]
+#[allow(dead_code)]
+mod lookup;
 
+use lookup::Lookup;
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -26,18 +30,6 @@ fn moment(written: &str) -> ReadOnlyDate {
     ReadOnlyDate::from_iso_string(&written.replace('Z', ".000Z")).expect("a moment")
 }
 
-/// What asking when the latest email was written answered.
-#[derive(Debug, Default, PartialEq)]
-enum Latest {
-    /// Nothing has been asked.
-    #[default]
-    NotAsked,
-    /// Asked, and nothing has been written.
-    NeverWritten,
-    /// Asked, and the latest was written at this moment.
-    WrittenAt(ReadOnlyDate),
-}
-
 #[derive(Debug, Default, World)]
 struct Written {
     database: Option<database::ScenarioDatabase>,
@@ -45,7 +37,7 @@ struct Written {
     moment: Option<ReadOnlyDate>,
     account: Option<AccountId>,
     counted: Option<u64>,
-    latest: Latest,
+    latest: Lookup<ReadOnlyDate>,
 }
 
 impl Written {
@@ -187,7 +179,7 @@ async fn latest_asked(world: &mut Written) {
         .in_transaction(|| async { record.latest_at(&whom).await })
         .await
         .expect("asked");
-    world.latest = latest.map_or(Latest::NeverWritten, Latest::WrittenAt);
+    world.latest = latest.into();
 }
 
 /// Checks the latest email was written at `at`.
@@ -202,7 +194,7 @@ async fn latest_asked(world: &mut Written) {
 )]
 #[then(expr = "it was written at {string}")]
 fn written_at(world: &mut Written, at: String) {
-    assert_eq!(world.latest, Latest::WrittenAt(moment(&at)));
+    assert_eq!(world.latest, Lookup::Found(moment(&at)));
 }
 
 // The first counts, says so, takes a moment and then writes; the second counts once the first has
