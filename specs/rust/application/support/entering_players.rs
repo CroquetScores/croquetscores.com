@@ -50,7 +50,7 @@ impl Accounts {
     ///
     /// Where the scenario looks at no tournament, the tournament it looks at has no competition
     /// called `competition` or no player called `player`, the application's tournaments are not
-    /// stood up, or the mediator panics on the entering.
+    /// stood up, reading the tournament's events fails, or the mediator panics on the entering.
     async fn enter_in(&mut self, account: &str, player: Option<&str>, competition: &str) {
         let tournament = self.tournament_asked_about().await;
         let (competition, _, _) = self.competition_to_update(competition).await;
@@ -160,10 +160,10 @@ impl Accounts {
 ///
 /// # Panics
 ///
-/// Where entering them was refused, no account was registered at `address`, or the scenario looks
-/// at no tournament, the tournament it looks at has no competition called `competition` or no
-/// player called `name`, the application's tournaments are not stood up, or the mediator panics on
-/// the entering.
+/// Where entering them was refused, `address` is not an email address or no account was registered
+/// at it, or the scenario looks at no tournament, the tournament it looks at has no competition
+/// called `competition` or no player called `name`, the application's tournaments are not stood up,
+/// reading the tournament's events fails, or the mediator panics on the entering.
 #[given(expr = "{string} has entered the player {string} in {string}")]
 async fn has_entered(world: &mut Accounts, address: String, name: String, competition: String) {
     let account = world.account_id_for(&address);
@@ -177,9 +177,10 @@ async fn has_entered(world: &mut Accounts, address: String, name: String, compet
 ///
 /// # Panics
 ///
-/// Where entering the bye was refused, no account was registered at `address`, or the scenario
-/// looks at no tournament, the tournament it looks at has no competition called `competition`, the
-/// application's tournaments are not stood up, or the mediator panics on the entering.
+/// Where entering the bye was refused, `address` is not an email address or no account was
+/// registered at it, or the scenario looks at no tournament, the tournament it looks at has no
+/// competition called `competition`, the application's tournaments are not stood up, reading the
+/// tournament's events fails, or the mediator panics on the entering.
 #[given(expr = "{string} has entered a bye in {string}")]
 async fn has_entered_a_bye(world: &mut Accounts, address: String, competition: String) {
     let account = world.account_id_for(&address);
@@ -193,9 +194,10 @@ async fn has_entered_a_bye(world: &mut Accounts, address: String, competition: S
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, or the scenario looks at no tournament, the
-/// tournament it looks at has no competition called `competition` or no player called `name`, the
-/// application's tournaments are not stood up, or the mediator panics on the entering.
+/// Where `address` is not an email address or no account was registered at it, or the scenario
+/// looks at no tournament, the tournament it looks at has no competition called `competition` or no
+/// player called `name`, the application's tournaments are not stood up, reading the tournament's
+/// events fails, or the mediator panics on the entering.
 #[when(
     expr = "the reader signed in to the account for {string} enters the player {string} in {string}"
 )]
@@ -212,7 +214,8 @@ async fn enters(world: &mut Accounts, address: String, name: String, competition
 ///
 /// Where no account has been taken hold of, or the scenario looks at no tournament, the tournament
 /// it looks at has no competition called `competition` or no player called `name`, the
-/// application's tournaments are not stood up, or the mediator panics on the entering.
+/// application's tournaments are not stood up, reading the tournament's events fails, or the
+/// mediator panics on the entering.
 #[when(expr = "the reader signed in to that account enters the player {string} in {string}")]
 async fn that_account_enters(world: &mut Accounts, name: String, competition: String) {
     let account = world.account_held();
@@ -224,8 +227,8 @@ async fn that_account_enters(world: &mut Accounts, name: String, competition: St
 /// # Panics
 ///
 /// Where the scenario looks at no tournament, the tournament it looks at has no competition called
-/// `competition` or no player called `name`, the application's tournaments are not stood up, or the
-/// mediator panics on the entering.
+/// `competition` or no player called `name`, the application's tournaments are not stood up,
+/// reading the tournament's events fails, or the mediator panics on the entering.
 #[when(
     expr = "the reader signed in to the account written as {string} enters the player {string} in {string}"
 )]
@@ -242,9 +245,10 @@ async fn the_account_written_as_enters(
 ///
 /// # Panics
 ///
-/// Where no player has been asked about, no account was registered at `address`, or the scenario
-/// looks at no tournament, the tournament it looks at has no competition called `competition`, the
-/// application's tournaments are not stood up, or the mediator panics on the entering.
+/// Where no player has been asked about, `address` is not an email address or no account was
+/// registered at it, or the scenario looks at no tournament, the tournament it looks at has no
+/// competition called `competition`, the application's tournaments are not stood up, reading the
+/// tournament's events fails, or the mediator panics on the entering.
 #[when(
     expr = "the reader signed in to the account for {string} enters the player asked about in {string}"
 )]
@@ -261,9 +265,10 @@ async fn enters_the_player_asked_about(world: &mut Accounts, address: String, co
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, or the scenario looks at no tournament, the
-/// tournament it looks at has no competition called `competition`, the application's tournaments
-/// are not stood up, or the mediator panics on the entering.
+/// Where `address` is not an email address or no account was registered at it, or the scenario
+/// looks at no tournament, the tournament it looks at has no competition called `competition`, the
+/// application's tournaments are not stood up, reading the tournament's events fails, or the
+/// mediator panics on the entering.
 #[when(expr = "the reader signed in to the account for {string} enters a bye in {string}")]
 async fn enters_a_bye(world: &mut Accounts, address: String, competition: String) {
     let account = world.account_id_for(&address);

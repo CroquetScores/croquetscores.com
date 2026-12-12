@@ -14,9 +14,10 @@ use crate::accounts::Accounts;
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, the scenario looks at no tournament, nothing keeps
-/// tournaments or reading its events fails, no part of the application has been stood up, or
-/// sending the removal through the mediator panics, as `Mediator::send` says.
+/// Where `address` is not an email address or no account was registered at it, the scenario looks
+/// at no tournament, nothing keeps tournaments or reading its events fails, no part of the
+/// application has been stood up, or sending the removal through the mediator panics, as
+/// `Mediator::send` says.
 #[when(
     expr = "the reader signed in to the account for {string} removes the notable status of the tournament"
 )]

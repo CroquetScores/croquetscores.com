@@ -33,8 +33,9 @@ impl Accounts {
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, no tournament called `name` was created, the
-/// application's tournaments are not stood up, or the mediator panics on the deleting.
+/// Where `address` is not an email address or no account was registered at it, no tournament called
+/// `name` was created, the application's tournaments are not stood up, or the mediator panics on
+/// the deleting.
 #[when(
     expr = "the reader signed in to the account for {string} deletes the manager note {string} of {string}"
 )]
@@ -68,8 +69,8 @@ async fn that_account_deletes(world: &mut Accounts, title: String, name: String)
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, no tournament called `name` was created, or the
-/// mediator panics on the deleting.
+/// Where `address` is not an email address or no account was registered at it, no tournament called
+/// `name` was created, or the mediator panics on the deleting.
 #[when(
     expr = "the reader signed in to the account for {string} deletes a manager note {string} does not have"
 )]
@@ -85,8 +86,9 @@ async fn deletes_one_there_is_not(world: &mut Accounts, address: String, name: S
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, no tournament called `name` was created, no part
-/// of the application has been stood up, or the mediator panics on the deleting.
+/// Where `address` is not an email address or no account was registered at it, no tournament called
+/// `name` was created, no part of the application has been stood up, or the mediator panics on the
+/// deleting.
 #[when(
     expr = "the reader signed in to the account for {string} deletes a manager note of {string} written as {string}"
 )]
@@ -112,7 +114,8 @@ async fn deletes_one_written_as(
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, or the mediator panics on the deleting.
+/// Where `address` is not an email address or no account was registered at it, or the mediator
+/// panics on the deleting.
 #[when(
     expr = "the reader signed in to the account for {string} deletes a manager note of a tournament there is not"
 )]

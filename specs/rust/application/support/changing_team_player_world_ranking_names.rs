@@ -48,8 +48,8 @@ impl Accounts {
 ///
 /// # Panics
 ///
-/// Where the changing is refused, no account was registered at `address`, or changing panics, as
-/// `Accounts::change_the_team_player_world_ranking_name` says.
+/// Where the changing is refused, `address` is not an email address or no account was registered at
+/// it, or changing panics, as `Accounts::change_the_team_player_world_ranking_name` says.
 #[given(expr = "{string} has changed the world ranking name of the team's player {string}")]
 async fn has_changed(world: &mut Accounts, address: String, name: String) {
     let account = world.account_id_for(&address);
@@ -65,8 +65,8 @@ async fn has_changed(world: &mut Accounts, address: String, name: String) {
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, or changing panics, as
-/// `Accounts::change_the_team_player_world_ranking_name` says.
+/// Where `address` is not an email address or no account was registered at it, or changing panics,
+/// as `Accounts::change_the_team_player_world_ranking_name` says.
 #[when(
     expr = "the reader signed in to the account for {string} changes the world ranking name of the team's player {string}"
 )]

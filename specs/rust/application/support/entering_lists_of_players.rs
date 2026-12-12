@@ -22,8 +22,8 @@ impl Accounts {
     /// # Panics
     ///
     /// Where the scenario looks at no tournament, the tournament it looks at has no competition
-    /// called `competition`, the application's tournaments are not stood up, or the mediator panics
-    /// on the entering.
+    /// called `competition`, the application's tournaments are not stood up, reading the
+    /// tournament's events fails, or the mediator panics on the entering.
     async fn enter_the_list(&mut self, account: &str, competition: &str, enter_what_can: bool) {
         let tournament = self.tournament_asked_about().await;
         let (competition, _, _) = self.competition_to_update(competition).await;
@@ -124,9 +124,10 @@ fn many_to_be_entered(world: &mut Accounts, count: usize) {
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, the scenario looks at no tournament, the
-/// tournament it looks at has no competition called `competition`, the application's tournaments
-/// are not stood up, or the mediator panics on the entering.
+/// Where `address` is not an email address or no account was registered at it, the scenario looks
+/// at no tournament, the tournament it looks at has no competition called `competition`, the
+/// application's tournaments are not stood up, reading the tournament's events fails, or the
+/// mediator panics on the entering.
 #[when(
     expr = "the reader signed in to the account for {string} enters the players to be entered in {string}"
 )]
@@ -141,9 +142,10 @@ async fn enters_the_list(world: &mut Accounts, address: String, competition: Str
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, the scenario looks at no tournament, the
-/// tournament it looks at has no competition called `competition`, the application's tournaments
-/// are not stood up, or the mediator panics on the entering.
+/// Where `address` is not an email address or no account was registered at it, the scenario looks
+/// at no tournament, the tournament it looks at has no competition called `competition`, the
+/// application's tournaments are not stood up, reading the tournament's events fails, or the
+/// mediator panics on the entering.
 #[when(
     expr = "the reader signed in to the account for {string} enters what can be entered of the players to be entered in {string}"
 )]

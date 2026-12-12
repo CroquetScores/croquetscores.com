@@ -23,8 +23,9 @@ impl Accounts {
     ///
     /// # Panics
     ///
-    /// Where no account was registered at `address`, the scenario looks at no tournament, the
-    /// application's tournaments are not stood up, or the mediator panics on the deleting.
+    /// Where `address` is not an email address or no account was registered at it, the scenario
+    /// looks at no tournament, the application's tournaments are not stood up, or the mediator
+    /// panics on the deleting.
     async fn delete_the_tournament(&mut self, address: &str) {
         let account = self.account_id_for(address);
         let message = self
@@ -54,9 +55,9 @@ fn archiving_too(world: &mut Accounts) {
 ///
 /// # Panics
 ///
-/// As `Accounts::delete_the_tournament` does: where no account was registered at `address`, the
-/// scenario looks at no tournament, the application's tournaments are not stood up, or the mediator
-/// panics on the deleting.
+/// As `Accounts::delete_the_tournament` does: where `address` is not an email address or no account
+/// was registered at it, the scenario looks at no tournament, the application's tournaments are not
+/// stood up, or the mediator panics on the deleting.
 #[when(
     expr = "the reader signed in to the account for {string} emails the managers of the tournament that it is deleted"
 )]

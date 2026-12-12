@@ -35,10 +35,11 @@ impl Accounts {
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, the tournament or the competition asked about
-/// cannot be found, as `tournament_asked_about` and `competition_to_update` say, no part of the
-/// application has been stood up, or sending the restoring through the mediator panics, as
-/// `Mediator::send` says; or where the restoring was refused.
+/// Where `address` is not an email address or no account was registered at it, the tournament or
+/// the competition asked about cannot be found, as `tournament_asked_about` and
+/// `competition_to_update` say, no part of the application has been stood up, or sending the
+/// restoring through the mediator panics, as `Mediator::send` says; or where the restoring was
+/// refused.
 #[given(expr = "{string} has restored the competition {string}")]
 async fn has_restored(world: &mut Accounts, address: String, name: String) {
     let account = world.account_id_for(&address);
@@ -53,10 +54,10 @@ async fn has_restored(world: &mut Accounts, address: String, name: String) {
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, or the tournament or the competition asked about
-/// cannot be found, as `tournament_asked_about` and `competition_to_update` say, no part of the
-/// application has been stood up, or sending the restoring through the mediator panics, as
-/// `Mediator::send` says.
+/// Where `address` is not an email address or no account was registered at it, or the tournament or
+/// the competition asked about cannot be found, as `tournament_asked_about` and
+/// `competition_to_update` say, no part of the application has been stood up, or sending the
+/// restoring through the mediator panics, as `Mediator::send` says.
 #[when(expr = "the reader signed in to the account for {string} restores the competition {string}")]
 async fn restores(world: &mut Accounts, address: String, name: String) {
     let account = world.account_id_for(&address);

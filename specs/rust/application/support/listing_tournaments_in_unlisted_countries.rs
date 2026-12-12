@@ -82,8 +82,8 @@ fn the_list_names_the_country(world: &mut Accounts, which: String, name: String)
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, no part of the application has been stood up, or
-/// the mediator panics on the listing.
+/// Where `address` is not an email address or no account was registered at it, no part of the
+/// application has been stood up, or the mediator panics on the listing.
 #[when(
     expr = "the reader signed in to the account for {string} lists the tournaments in unlisted countries"
 )]

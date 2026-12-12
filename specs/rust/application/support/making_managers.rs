@@ -28,9 +28,9 @@ impl Accounts {
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, the scenario looks at no tournament, the
-/// application's tournaments are not stood up or reading its events fails, or the mediator panics
-/// on the request.
+/// Where `address` is not an email address or no account was registered at it, the scenario looks
+/// at no tournament, the application's tournaments are not stood up or reading its events fails, or
+/// the mediator panics on the request.
 #[when(
     expr = "the reader signed in to the account for {string} makes the address typed a manager of the tournament"
 )]

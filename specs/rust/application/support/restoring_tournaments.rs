@@ -12,8 +12,8 @@ use crate::accounts::Accounts;
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, or the restoring cannot be sent, as
-/// `ask_about_the_tournament` says.
+/// Where `address` is not an email address or no account was registered at it, or the restoring
+/// cannot be sent, as `ask_about_the_tournament` says.
 #[when(expr = "the reader signed in to the account for {string} restores the tournament")]
 async fn restores(world: &mut Accounts, address: String) {
     let account = world.account_id_for(&address);
@@ -64,8 +64,9 @@ async fn the_account_written_as_restores(world: &mut Accounts, written: String) 
 ///
 /// # Panics
 ///
-/// Where restoring is refused, no account was registered at `address`, or no tournament called
-/// `name` was created; or where the restoring cannot be sent, as `ask_about_the_tournament` says.
+/// Where restoring is refused, `address` is not an email address or no account was registered at
+/// it, or no tournament called `name` was created; or where the restoring cannot be sent, as
+/// `ask_about_the_tournament` says.
 #[given(expr = "{string} has restored the tournament {string}")]
 async fn has_restored_the_named_tournament(world: &mut Accounts, address: String, name: String) {
     let account = world.account_id_for(&address);

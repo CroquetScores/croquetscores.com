@@ -56,9 +56,9 @@ impl Accounts {
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, no tournament called `name` was created, the
-/// application's tournaments are not stood up or their notes cannot be read, or the asking could
-/// not be sent, as `Accounts::ask_for_a_manager_note_to_edit` says.
+/// Where `address` is not an email address or no account was registered at it, no tournament called
+/// `name` was created, the application's tournaments are not stood up or their notes cannot be
+/// read, or the asking could not be sent, as `Accounts::ask_for_a_manager_note_to_edit` says.
 #[when(
     expr = "the reader signed in to the account for {string} asks for the manager note {string} of {string} to edit"
 )]
@@ -95,8 +95,9 @@ async fn that_account_asks(world: &mut Accounts, title: String, name: String) {
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, no tournament called `name` was created, or the
-/// asking could not be sent, as `Accounts::ask_for_a_manager_note_to_edit` says.
+/// Where `address` is not an email address or no account was registered at it, no tournament called
+/// `name` was created, or the asking could not be sent, as
+/// `Accounts::ask_for_a_manager_note_to_edit` says.
 #[when(
     expr = "the reader signed in to the account for {string} asks for a manager note {string} does not have to edit"
 )]
@@ -112,9 +113,9 @@ async fn asks_for_one_there_is_not(world: &mut Accounts, address: String, name: 
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, no tournament called `name` was created, or no
-/// part of the application has been stood up or the asking panics in the mediator, as
-/// `Mediator::query` says.
+/// Where `address` is not an email address or no account was registered at it, no tournament called
+/// `name` was created, or no part of the application has been stood up or the asking panics in the
+/// mediator, as `Mediator::query` says.
 #[when(
     expr = "the reader signed in to the account for {string} asks for a manager note of {string} written as {string} to edit"
 )]
@@ -141,9 +142,10 @@ async fn asks_for_one_written_as(
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, no tournament called `of` or `asked_as` was
-/// created, the application's tournaments are not stood up or their notes cannot be read, or the
-/// asking could not be sent, as `Accounts::ask_for_a_manager_note_to_edit` says.
+/// Where `address` is not an email address or no account was registered at it, no tournament called
+/// `of` or `asked_as` was created, the application's tournaments are not stood up or their notes
+/// cannot be read, or the asking could not be sent, as `Accounts::ask_for_a_manager_note_to_edit`
+/// says.
 #[when(
     expr = "the reader signed in to the account for {string} asks for the manager note {string} of {string} as a note of {string} to edit"
 )]
@@ -168,8 +170,8 @@ async fn asks_as_a_note_of(
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, or the asking could not be sent, as
-/// `Accounts::ask_for_a_manager_note_to_edit` says.
+/// Where `address` is not an email address or no account was registered at it, or the asking could
+/// not be sent, as `Accounts::ask_for_a_manager_note_to_edit` says.
 #[when(
     expr = "the reader signed in to the account for {string} asks for a manager note of a tournament there is not to edit"
 )]

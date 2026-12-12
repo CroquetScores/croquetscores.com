@@ -49,9 +49,9 @@ impl Accounts {
     ///
     /// # Panics
     ///
-    /// Where the application's tournaments are not stood up, the scenario looks at no tournament or
-    /// no team and wrote none, the team has no player called `name`, as `team_player_update_of`
-    /// says, or the mediator panics on the update.
+    /// Where the application's tournaments are not stood up, reading the tournament's events fails,
+    /// the scenario looks at no tournament or no team and wrote none, the team has no player called
+    /// `name`, as `team_player_update_of` says, or the mediator panics on the update.
     async fn update_the_team_player(&mut self, account: &str, name: &str) {
         let tournament = self.tournament_asked_about().await;
         let team = self.team_of_players_asked_about();
@@ -110,8 +110,8 @@ fn update_gives_no_world_ranking_name(world: &mut Accounts) {
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, or the update was refused or cannot be sent, as
-/// `update_the_team_player` says.
+/// Where `address` is not an email address or no account was registered at it, or the update was
+/// refused or cannot be sent, as `update_the_team_player` says.
 #[given(expr = "{string} has updated the team's player {string}")]
 async fn has_updated(world: &mut Accounts, address: String, name: String) {
     let account = world.account_id_for(&address);
@@ -126,8 +126,8 @@ async fn has_updated(world: &mut Accounts, address: String, name: String) {
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, or the update cannot be sent, as
-/// `update_the_team_player` says.
+/// Where `address` is not an email address or no account was registered at it, or the update cannot
+/// be sent, as `update_the_team_player` says.
 #[when(
     expr = "the reader signed in to the account for {string} updates the team's player {string}"
 )]

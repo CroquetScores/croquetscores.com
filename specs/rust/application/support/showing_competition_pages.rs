@@ -73,9 +73,9 @@ impl Accounts {
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, or the tournament looked at has no competition
-/// called `name` or cannot be read back, as `slug_of` says; or where the page cannot be asked for,
-/// as `ask_for_the_page` says.
+/// Where `address` is not an email address or no account was registered at it, or the tournament
+/// looked at has no competition called `name` or cannot be read back, as `slug_of` says; or where
+/// the page cannot be asked for, as `ask_for_the_page` says.
 #[when(expr = "the reader signed in to the account for {string} asks for the page of {string}")]
 async fn asks(world: &mut Accounts, address: String, name: String) {
     let account = world.account_id_for(&address).value().to_owned();
@@ -106,9 +106,9 @@ async fn asks_held(world: &mut Accounts, name: String) {
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, or the tournament looked at has no competition
-/// called `name` or cannot be read back, as `slug_of` says; or where the page cannot be asked for,
-/// as `ask_for_the_page` says.
+/// Where `address` is not an email address or no account was registered at it, or the tournament
+/// looked at has no competition called `name` or cannot be read back, as `slug_of` says; or where
+/// the page cannot be asked for, as `ask_for_the_page` says.
 #[when(
     expr = "the reader signed in to the account for {string} asks for the page of {string} at {string}"
 )]
@@ -122,9 +122,9 @@ async fn asks_at(world: &mut Accounts, address: String, name: String, at: String
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, or the scenario looks at no tournament, nothing
-/// keeps tournaments, or nothing is kept of the tournament; or where the page cannot be asked for,
-/// as `ask_for_the_page` says.
+/// Where `address` is not an email address or no account was registered at it, or the scenario
+/// looks at no tournament, nothing keeps tournaments, or nothing is kept of the tournament; or
+/// where the page cannot be asked for, as `ask_for_the_page` says.
 #[when(
     expr = "the reader signed in to the account for {string} asks for the page at the slug {string}"
 )]

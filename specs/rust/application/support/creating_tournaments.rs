@@ -67,8 +67,8 @@ impl Accounts {
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, or creating panics, as
-/// `Accounts::create_the_tournament` says.
+/// Where `address` is not an email address or no account was registered at it, or creating panics,
+/// as `Accounts::create_the_tournament` says.
 #[when(expr = "the reader signed in to the account for {string} creates the tournament")]
 async fn creates(world: &mut Accounts, address: String) {
     let account = world.account_id_for(&address);
@@ -127,8 +127,8 @@ async fn answered_with_is_kept(world: &mut Accounts) {
 ///
 /// # Panics
 ///
-/// Where another account caused it, no account was registered at `address`, or the creation
-/// cannot be read back, as `Accounts::the_creation` says.
+/// Where another account caused it, `address` is not an email address or no account was registered
+/// at it, or the creation cannot be read back, as `Accounts::the_creation` says.
 #[then(expr = "the tournament's creation was caused by the account for {string}")]
 async fn creation_caused_by(world: &mut Accounts, address: String) {
     let account: AccountId = world.account_id_for(&address);

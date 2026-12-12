@@ -134,9 +134,9 @@ impl Accounts {
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, no tournament called `name` was created, no
-/// part of the application has been stood up, or starting it fails or panics, as
-/// `Mediator::send` says.
+/// Where `address` is not an email address or no account was registered at it, no tournament called
+/// `name` was created, no part of the application has been stood up, or starting it fails or
+/// panics, as `Mediator::send` says.
 #[given(expr = "{string} has started the commentary {string} on {string}")]
 async fn has_started_the_commentary(
     world: &mut Accounts,
@@ -157,8 +157,9 @@ async fn has_started_the_commentary(
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, no tournament called `name` was created, its
-/// commentaries cannot be read, or adding the comment fails or panics, as `Mediator::send` says.
+/// Where `address` is not an email address or no account was registered at it, no tournament called
+/// `name` was created, its commentaries cannot be read, or adding the comment fails or panics, as
+/// `Mediator::send` says.
 #[given(expr = "{string} has added the comment {string} to {string} of {string}")]
 async fn has_added_the_comment(
     world: &mut Accounts,
@@ -189,8 +190,9 @@ async fn has_added_the_comment(
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, no tournament called `name` was created, its
-/// commentaries cannot be read, or editing the comment fails or panics, as `Mediator::send` says.
+/// Where `address` is not an email address or no account was registered at it, no tournament called
+/// `name` was created, its commentaries cannot be read, or editing the comment fails or panics, as
+/// `Mediator::send` says.
 #[given(expr = "{string} has edited the comment {string} in {string} of {string} to {string}")]
 async fn has_edited_the_comment(
     world: &mut Accounts,
@@ -222,8 +224,9 @@ async fn has_edited_the_comment(
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, no tournament called `name` was created, its
-/// commentaries cannot be read, or deleting the comment fails or panics, as `Mediator::send` says.
+/// Where `address` is not an email address or no account was registered at it, no tournament called
+/// `name` was created, its commentaries cannot be read, or deleting the comment fails or panics, as
+/// `Mediator::send` says.
 #[given(expr = "{string} has deleted the comment {string} in {string} of {string}")]
 async fn has_deleted_the_comment(
     world: &mut Accounts,
@@ -252,8 +255,8 @@ async fn has_deleted_the_comment(
 ///
 /// # Panics
 ///
-/// Where another account wrote it, no account was registered at `address`, or the commentary
-/// cannot be found, as `Accounts::commentary_called` says.
+/// Where another account wrote it, `address` is not an email address or no account was registered
+/// at it, or the commentary cannot be found, as `Accounts::commentary_called` says.
 #[then(expr = "the writer of the commentary {string} of {string} is the account for {string}")]
 async fn the_writer_is(world: &mut Accounts, title: String, name: String, address: String) {
     let commentary = world.commentary_called(&title, &name).await;

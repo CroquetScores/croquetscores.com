@@ -29,9 +29,10 @@ impl Accounts {
     ///
     /// # Panics
     ///
-    /// Where the application's tournaments are not stood up, the scenario looks at no tournament
-    /// and wrote none, the tournament is kept but has no competition called `competition`, even
-    /// where the scenario wrote the competition's id, or the mediator panics on the request.
+    /// Where the application's tournaments are not stood up, reading the tournament's events fails,
+    /// the scenario looks at no tournament and wrote none, the tournament is kept but has no
+    /// competition called `competition`, even where the scenario wrote the competition's id, or the
+    /// mediator panics on the request.
     async fn ask_about_withdrawal(
         &mut self,
         asked: Asked,
@@ -65,9 +66,9 @@ impl Accounts {
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, the tournament is kept and `name` is not in its
-/// competition `competition`, or the withdrawal was refused or cannot be sent, as
-/// `ask_about_withdrawal` says.
+/// Where `address` is not an email address or no account was registered at it, the tournament is
+/// kept and `name` is not in its competition `competition`, or the withdrawal was refused or cannot
+/// be sent, as `ask_about_withdrawal` says.
 #[given(expr = "{string} has withdrawn the player {string} from {string}")]
 async fn has_withdrawn(world: &mut Accounts, address: String, name: String, competition: String) {
     let account = world.account_id_for(&address);
@@ -88,8 +89,9 @@ async fn has_withdrawn(world: &mut Accounts, address: String, name: String, comp
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, the tournament is kept and `name` is not in its
-/// competition `competition`, or the request cannot be sent, as `ask_about_withdrawal` says.
+/// Where `address` is not an email address or no account was registered at it, the tournament is
+/// kept and `name` is not in its competition `competition`, or the request cannot be sent, as
+/// `ask_about_withdrawal` says.
 #[when(
     expr = "the reader signed in to the account for {string} withdraws the player {string} in {string}"
 )]
@@ -120,8 +122,8 @@ async fn that_account_withdraws(world: &mut Accounts, name: String, competition:
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, or the request cannot be sent, as
-/// `ask_about_withdrawal` says.
+/// Where `address` is not an email address or no account was registered at it, or the request
+/// cannot be sent, as `ask_about_withdrawal` says.
 #[when(
     expr = "the reader signed in to the account for {string} withdraws a player the competition {string} does not have"
 )]
@@ -138,8 +140,8 @@ async fn withdraws_one_not_had(world: &mut Accounts, address: String, competitio
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, or the request cannot be sent, as
-/// `ask_about_withdrawal` says.
+/// Where `address` is not an email address or no account was registered at it, or the request
+/// cannot be sent, as `ask_about_withdrawal` says.
 #[when(
     expr = "the reader signed in to the account for {string} withdraws the player written as {string} in {string}"
 )]
@@ -162,8 +164,9 @@ async fn withdraws_one_written_as(
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, the tournament is kept and `name` is not in its
-/// competition `competition`, or the request cannot be sent, as `ask_about_withdrawal` says.
+/// Where `address` is not an email address or no account was registered at it, the tournament is
+/// kept and `name` is not in its competition `competition`, or the request cannot be sent, as
+/// `ask_about_withdrawal` says.
 #[when(
     expr = "the reader signed in to the account for {string} reverses the withdrawal of the player {string} in {string}"
 )]
@@ -198,8 +201,8 @@ async fn that_account_reverses(world: &mut Accounts, name: String, competition: 
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, or the request cannot be sent, as
-/// `ask_about_withdrawal` says.
+/// Where `address` is not an email address or no account was registered at it, or the request
+/// cannot be sent, as `ask_about_withdrawal` says.
 #[when(
     expr = "the reader signed in to the account for {string} reverses the withdrawal of a player the competition {string} does not have"
 )]
@@ -216,8 +219,8 @@ async fn reverses_one_not_had(world: &mut Accounts, address: String, competition
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, or the request cannot be sent, as
-/// `ask_about_withdrawal` says.
+/// Where `address` is not an email address or no account was registered at it, or the request
+/// cannot be sent, as `ask_about_withdrawal` says.
 #[when(
     expr = "the reader signed in to the account for {string} reverses the withdrawal of the player written as {string} in {string}"
 )]

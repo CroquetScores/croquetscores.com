@@ -28,8 +28,8 @@ impl Accounts {
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, or the taking off cannot be sent, as
-/// `take_a_scorer_off` says.
+/// Where `address` is not an email address or no account was registered at it, or the taking off
+/// cannot be sent, as `take_a_scorer_off` says.
 #[when(
     expr = "the reader signed in to the account for {string} takes the account named off the scorers of the tournament"
 )]

@@ -32,8 +32,8 @@ impl Accounts {
     /// # Panics
     ///
     /// Where the scenario looks at no tournament and has written none, looks at no team and has
-    /// written none, the application's tournaments are not stood up, or the mediator panics in
-    /// sending the adding, as `Mediator::send` says.
+    /// written none, the application's tournaments are not stood up, reading the tournament's
+    /// events fails, or the mediator panics in sending the adding, as `Mediator::send` says.
     async fn add_the_team_player(&mut self, account: &str, player: TeamPlayerRequest) {
         let tournament = self.tournament_asked_about().await;
         let team = self.team_of_players_asked_about();
@@ -72,10 +72,11 @@ impl Accounts {
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, adding the player is refused, the scenario looks
-/// at no tournament and has written none, looks at no team and has written none, the application's
-/// tournaments are not stood up, or the mediator panics in sending the adding, as `Mediator::send`
-/// says.
+/// Where `address` is not an email address or no account was registered at it, adding the player is
+/// refused, the scenario looks at no tournament and has written none, looks at no team and has
+/// written none, the application's tournaments are not stood up, reading the tournament's events
+/// fails, reading the tournament's events fails, or the mediator panics in sending the adding, as
+/// `Mediator::send` says.
 #[given(expr = "{string} has added the player {string} to the team")]
 async fn has_added(world: &mut Accounts, address: String, name: String) {
     let account = world.account_id_for(&address);
@@ -91,10 +92,11 @@ async fn has_added(world: &mut Accounts, address: String, name: String) {
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, adding the player is refused, the scenario looks
-/// at no tournament and has written none, looks at no team and has written none, the application's
-/// tournaments are not stood up, or the mediator panics in sending the adding, as `Mediator::send`
-/// says.
+/// Where `address` is not an email address or no account was registered at it, adding the player is
+/// refused, the scenario looks at no tournament and has written none, looks at no team and has
+/// written none, the application's tournaments are not stood up, reading the tournament's events
+/// fails, reading the tournament's events fails, or the mediator panics in sending the adding, as
+/// `Mediator::send` says.
 #[given(expr = "{string} has added the player described to the team")]
 async fn has_added_the_player_described(world: &mut Accounts, address: String) {
     let account = world.account_id_for(&address);
@@ -109,9 +111,10 @@ async fn has_added_the_player_described(world: &mut Accounts, address: String) {
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, the scenario looks at no tournament and has
-/// written none, looks at no team and has written none, the application's tournaments are not stood
-/// up, or the mediator panics in sending the adding, as `Mediator::send` says.
+/// Where `address` is not an email address or no account was registered at it, the scenario looks
+/// at no tournament and has written none, looks at no team and has written none, the application's
+/// tournaments are not stood up, reading the tournament's events fails, or the mediator panics in
+/// sending the adding, as `Mediator::send` says.
 #[when(expr = "the reader signed in to the account for {string} adds the player to the team")]
 async fn adds(world: &mut Accounts, address: String) {
     let account = world.account_id_for(&address);
@@ -124,8 +127,9 @@ async fn adds(world: &mut Accounts, address: String) {
 /// # Panics
 ///
 /// Where no account has been taken hold of, the scenario looks at no tournament and has written
-/// none, looks at no team and has written none, the application's tournaments are not stood up, or
-/// the mediator panics in sending the adding, as `Mediator::send` says.
+/// none, looks at no team and has written none, the application's tournaments are not stood up,
+/// reading the tournament's events fails, or the mediator panics in sending the adding, as
+/// `Mediator::send` says.
 #[when(expr = "the reader signed in to that account adds the player to the team")]
 async fn that_account_adds(world: &mut Accounts) {
     let account = world.account_held();
@@ -138,8 +142,8 @@ async fn that_account_adds(world: &mut Accounts) {
 /// # Panics
 ///
 /// Where the scenario looks at no tournament and has written none, looks at no team and has written
-/// none, the application's tournaments are not stood up, or the mediator panics in sending the
-/// adding, as `Mediator::send` says.
+/// none, the application's tournaments are not stood up, reading the tournament's events fails, or
+/// the mediator panics in sending the adding, as `Mediator::send` says.
 #[when(
     expr = "the reader signed in to the account written as {string} adds the player to the team"
 )]

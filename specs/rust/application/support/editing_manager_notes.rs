@@ -41,8 +41,9 @@ impl Accounts {
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, no tournament called `name` was created, the
-/// application's tournaments are not stood up, or the mediator panics on the editing.
+/// Where `address` is not an email address or no account was registered at it, no tournament called
+/// `name` was created, the application's tournaments are not stood up, or the mediator panics on
+/// the editing.
 #[when(
     expr = "the reader signed in to the account for {string} edits the manager note {string} of {string} to {string}"
 )]
@@ -78,8 +79,8 @@ async fn that_account_edits(world: &mut Accounts, title: String, name: String, t
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, no tournament called `name` was created, or the
-/// mediator panics on the editing.
+/// Where `address` is not an email address or no account was registered at it, no tournament called
+/// `name` was created, or the mediator panics on the editing.
 #[when(
     expr = "the reader signed in to the account for {string} edits a manager note {string} does not have"
 )]
@@ -100,8 +101,9 @@ async fn edits_one_there_is_not(world: &mut Accounts, address: String, name: Str
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, no tournament called `name` was created, no part
-/// of the application has been stood up, or the mediator panics on the editing.
+/// Where `address` is not an email address or no account was registered at it, no tournament called
+/// `name` was created, no part of the application has been stood up, or the mediator panics on the
+/// editing.
 #[when(
     expr = "the reader signed in to the account for {string} edits a manager note of {string} written as {string}"
 )]
@@ -129,8 +131,9 @@ async fn edits_one_written_as(
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, no tournament called `of` or `asked_as` was
-/// created, the application's tournaments are not stood up, or the mediator panics on the editing.
+/// Where `address` is not an email address or no account was registered at it, no tournament called
+/// `of` or `asked_as` was created, the application's tournaments are not stood up, or the mediator
+/// panics on the editing.
 #[when(
     expr = "the reader signed in to the account for {string} edits the manager note {string} of {string} as a note of {string}"
 )]
@@ -155,7 +158,8 @@ async fn edits_as_a_note_of(
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, or the mediator panics on the editing.
+/// Where `address` is not an email address or no account was registered at it, or the mediator
+/// panics on the editing.
 #[when(
     expr = "the reader signed in to the account for {string} edits a manager note of a tournament there is not"
 )]

@@ -13,8 +13,9 @@ impl Accounts {
     ///
     /// # Panics
     ///
-    /// Where no account was registered at `reader`, or no part of the application has been stood up
-    /// or the asking panics in the mediator, as `Mediator::query` says.
+    /// Where `reader` is not an email address or no account was registered at it, or no part of the
+    /// application has been stood up or the asking panics in the mediator, as `Mediator::query`
+    /// says.
     async fn ask_for_the_team_page(&mut self, reader: &str, address: String, slug: String) {
         let account = self.account_id_for(reader);
         let outcome = self

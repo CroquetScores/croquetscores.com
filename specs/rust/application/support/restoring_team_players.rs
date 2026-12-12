@@ -34,8 +34,8 @@ impl Accounts {
 ///
 /// # Panics
 ///
-/// Where restoring the player is refused, or no account was registered at `address`; or where the
-/// restoring cannot be sent, as `restore_the_team_player` says.
+/// Where restoring the player is refused, or `address` is not an email address or no account was
+/// registered at it; or where the restoring cannot be sent, as `restore_the_team_player` says.
 #[given(expr = "{string} has restored the team's player {string}")]
 async fn has_restored(world: &mut Accounts, address: String, name: String) {
     let account = world.account_id_for(&address);
@@ -47,8 +47,8 @@ async fn has_restored(world: &mut Accounts, address: String, name: String) {
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, or the restoring cannot be sent, as
-/// `restore_the_team_player` says.
+/// Where `address` is not an email address or no account was registered at it, or the restoring
+/// cannot be sent, as `restore_the_team_player` says.
 #[when(
     expr = "the reader signed in to the account for {string} restores the team's player {string}"
 )]

@@ -21,9 +21,9 @@ impl Accounts {
     ///
     /// Where the scenario neither wrote the tournament's id nor looks at a tournament, the
     /// tournament looked at is kept and has no competition called `competition` or no game of it
-    /// the scenario names, the application's tournaments are not stood up or cannot be read, or no
-    /// part of the application has been stood up or the archiving panics in the mediator, as
-    /// `Mediator::send` says.
+    /// the scenario names, the application's tournaments are not stood up, reading the tournament's
+    /// events fails or cannot be read, or no part of the application has been stood up or the
+    /// archiving panics in the mediator, as `Mediator::send` says.
     async fn archive_the_game(&mut self, account: &str, competition: &str, asked: GameAsked<'_>) {
         let tournament = self.tournament_asked_about().await;
         let game = self.game_written(competition, asked).await;
@@ -55,8 +55,8 @@ impl Accounts {
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, the archiving could not be sent, as
-/// `Accounts::archive_the_game` says, or it was refused.
+/// Where `address` is not an email address or no account was registered at it, the archiving could
+/// not be sent, as `Accounts::archive_the_game` says, or it was refused.
 #[given(expr = "{string} has archived the game of {string} beating {string} in {string}")]
 async fn has_archived(
     world: &mut Accounts,
@@ -83,8 +83,8 @@ async fn has_archived(
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, or the archiving could not be sent, as
-/// `Accounts::archive_the_game` says.
+/// Where `address` is not an email address or no account was registered at it, or the archiving
+/// could not be sent, as `Accounts::archive_the_game` says.
 #[when(
     expr = "the reader signed in to the account for {string} archives the game of {string} beating {string} in {string}"
 )]
@@ -152,8 +152,8 @@ async fn written_account_archives(
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, or the archiving could not be sent, as
-/// `Accounts::archive_the_game` says.
+/// Where `address` is not an email address or no account was registered at it, or the archiving
+/// could not be sent, as `Accounts::archive_the_game` says.
 #[when(
     expr = "the reader signed in to the account for {string} archives a game {string} does not have"
 )]
@@ -168,8 +168,8 @@ async fn archives_one_not_had(world: &mut Accounts, address: String, competition
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, or the archiving could not be sent, as
-/// `Accounts::archive_the_game` says.
+/// Where `address` is not an email address or no account was registered at it, or the archiving
+/// could not be sent, as `Accounts::archive_the_game` says.
 #[when(
     expr = "the reader signed in to the account for {string} archives the game written as {string} in {string}"
 )]

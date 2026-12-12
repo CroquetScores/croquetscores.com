@@ -132,9 +132,9 @@ fn is_to_say_so_many(world: &mut Accounts, length: usize) {
 ///
 /// # Panics
 ///
-/// Where adding it is refused, no account was registered at `address`, no tournament called `name`
-/// was created, no part of the application has been stood up, or the mediator panics on the
-/// request.
+/// Where adding it is refused, `address` is not an email address or no account was registered at
+/// it, no tournament called `name` was created, no part of the application has been stood up, or
+/// the mediator panics on the request.
 #[given(expr = "{string} has added the manager note {string} to {string}")]
 async fn has_added_the_manager_note(
     world: &mut Accounts,
@@ -155,9 +155,9 @@ async fn has_added_the_manager_note(
 ///
 /// # Panics
 ///
-/// Where deleting it is refused, no account was registered at `address`, no tournament called
-/// `name` was created, reading the notes fails, no part of the application has been stood up, or
-/// the mediator panics on the request.
+/// Where deleting it is refused, `address` is not an email address or no account was registered at
+/// it, no tournament called `name` was created, reading the notes fails, no part of the application
+/// has been stood up, or the mediator panics on the request.
 #[given(expr = "{string} has deleted the manager note {string} of {string}")]
 async fn has_deleted_the_manager_note(
     world: &mut Accounts,
@@ -184,9 +184,9 @@ async fn has_deleted_the_manager_note(
 ///
 /// # Panics
 ///
-/// Where editing it is refused, no account was registered at `address`, no tournament called `name`
-/// was created, reading the notes fails, no part of the application has been stood up, or the
-/// mediator panics on the request.
+/// Where editing it is refused, `address` is not an email address or no account was registered at
+/// it, no tournament called `name` was created, reading the notes fails, no part of the application
+/// has been stood up, or the mediator panics on the request.
 #[given(expr = "{string} has edited the manager note {string} of {string} to {string}")]
 async fn has_edited_the_manager_note(
     world: &mut Accounts,

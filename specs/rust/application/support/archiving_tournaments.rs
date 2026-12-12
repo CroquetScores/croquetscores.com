@@ -10,9 +10,10 @@ use crate::accounts::Accounts;
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, the scenario looks at no tournament, the
-/// application's tournaments are not stood up or cannot be read, or no part of the application has
-/// been stood up or the archiving panics in the mediator, as `Mediator::send` says.
+/// Where `address` is not an email address or no account was registered at it, the scenario looks
+/// at no tournament, the application's tournaments are not stood up or cannot be read, or no part
+/// of the application has been stood up or the archiving panics in the mediator, as
+/// `Mediator::send` says.
 #[when(expr = "the reader signed in to the account for {string} archives the tournament")]
 async fn archives(world: &mut Accounts, address: String) {
     let account = world.account_id_for(&address);
@@ -66,10 +67,10 @@ async fn the_account_written_as_archives(world: &mut Accounts, written: String) 
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, no tournament called `name` was created, the
-/// application's tournaments are not stood up or cannot be read, no part of the application has
-/// been stood up or the archiving panics in the mediator, as `Mediator::send` says, or it was
-/// refused.
+/// Where `address` is not an email address or no account was registered at it, no tournament called
+/// `name` was created, the application's tournaments are not stood up or cannot be read, no part of
+/// the application has been stood up or the archiving panics in the mediator, as `Mediator::send`
+/// says, or it was refused.
 #[given(expr = "{string} has archived the tournament {string}")]
 async fn has_archived_the_named_tournament(world: &mut Accounts, address: String, name: String) {
     let account = world.account_id_for(&address);

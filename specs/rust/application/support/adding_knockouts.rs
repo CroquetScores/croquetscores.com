@@ -47,8 +47,8 @@ impl Accounts {
     /// # Panics
     ///
     /// Where the scenario looks at no tournament and has written none, the application's
-    /// tournaments are not stood up, or the mediator panics in sending the adding, as
-    /// `Mediator::send` says.
+    /// tournaments are not stood up, reading the tournament's events fails, or the mediator panics
+    /// in sending the adding, as `Mediator::send` says.
     async fn add_the_knockout(&mut self, account: &str, name: &str) {
         let tournament = self.tournament_asked_about().await;
         let knockout = self.knockout_to_add(name);
@@ -64,6 +64,7 @@ impl Accounts {
 
 // What the next knockout is to be ----------------------------------------------------------------
 
+/// Notes that the next knockout is to have a draw of `places`.
 #[given(expr = "the knockout is to have a draw of {int} places")]
 fn draw_places(world: &mut Accounts, places: i32) {
     world.tournaments.competition_said.places = Some(f64::from(places));
@@ -105,9 +106,10 @@ fn losers_played_on(world: &mut Accounts, ordinal: String, name: String) {
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, adding the knockout is refused, the scenario looks
-/// at no tournament and has written none, the application's tournaments are not stood up, or the
-/// mediator panics in sending the adding, as `Mediator::send` says.
+/// Where `address` is not an email address or no account was registered at it, adding the knockout
+/// is refused, the scenario looks at no tournament and has written none, the application's
+/// tournaments are not stood up, reading the tournament's events fails, or the mediator panics in
+/// sending the adding, as `Mediator::send` says.
 #[given(expr = "{string} has added the knockout {string}")]
 async fn has_added(world: &mut Accounts, address: String, name: String) {
     let account = world.account_id_for(&address);
@@ -121,9 +123,10 @@ async fn has_added(world: &mut Accounts, address: String, name: String) {
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, the scenario looks at no tournament and has
-/// written none, the application's tournaments are not stood up, or the mediator panics in sending
-/// the adding, as `Mediator::send` says.
+/// Where `address` is not an email address or no account was registered at it, the scenario looks
+/// at no tournament and has written none, the application's tournaments are not stood up, reading
+/// the tournament's events fails, or the mediator panics in sending the adding, as `Mediator::send`
+/// says.
 #[when(expr = "the reader signed in to the account for {string} adds the knockout {string}")]
 async fn adds(world: &mut Accounts, address: String, name: String) {
     let account = world.account_id_for(&address);
@@ -135,8 +138,8 @@ async fn adds(world: &mut Accounts, address: String, name: String) {
 /// # Panics
 ///
 /// Where no account has been taken hold of, the scenario looks at no tournament and has written
-/// none, the application's tournaments are not stood up, or the mediator panics in sending the
-/// adding, as `Mediator::send` says.
+/// none, the application's tournaments are not stood up, reading the tournament's events fails, or
+/// the mediator panics in sending the adding, as `Mediator::send` says.
 #[when(expr = "the reader signed in to that account adds the knockout {string}")]
 async fn that_account_adds(world: &mut Accounts, name: String) {
     let account = world.account_held();
@@ -148,7 +151,8 @@ async fn that_account_adds(world: &mut Accounts, name: String) {
 /// # Panics
 ///
 /// Where the scenario looks at no tournament and has written none, the application's tournaments
-/// are not stood up, or the mediator panics in sending the adding, as `Mediator::send` says.
+/// are not stood up, reading the tournament's events fails, or the mediator panics in sending the
+/// adding, as `Mediator::send` says.
 #[when(expr = "the reader signed in to the account written as {string} adds the knockout {string}")]
 async fn the_account_written_as_adds(world: &mut Accounts, written: String, name: String) {
     world.add_the_knockout(&written, &name).await;

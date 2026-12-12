@@ -42,9 +42,9 @@ impl Accounts {
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, no tournament called `name` was created, its
-/// commentaries cannot be read, or the mediator panics in sending the adding, as `Mediator::send`
-/// says.
+/// Where `address` is not an email address or no account was registered at it, no tournament called
+/// `name` was created, its commentaries cannot be read, or the mediator panics in sending the
+/// adding, as `Mediator::send` says.
 #[when(
     expr = "the reader signed in to the account for {string} adds the comment {string} to {string} of {string}"
 )]
@@ -82,9 +82,9 @@ async fn that_account_adds(world: &mut Accounts, text: String, title: String, na
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, no tournament called `name` was created, its
-/// commentaries cannot be read, or the mediator panics in sending the adding, as `Mediator::send`
-/// says.
+/// Where `address` is not an email address or no account was registered at it, no tournament called
+/// `name` was created, its commentaries cannot be read, or the mediator panics in sending the
+/// adding, as `Mediator::send` says.
 #[when(
     expr = "the reader signed in to the account for {string} adds a comment of {int} characters to {string} of {string}"
 )]
@@ -113,9 +113,9 @@ async fn adds_a_long_one(
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, no tournament called `of` or `asked_as` was
-/// created, the commentaries of `of` cannot be read, or the mediator panics in sending the adding,
-/// as `Mediator::send` says.
+/// Where `address` is not an email address or no account was registered at it, no tournament called
+/// `of` or `asked_as` was created, the commentaries of `of` cannot be read, or the mediator panics
+/// in sending the adding, as `Mediator::send` says.
 #[when(
     expr = "the reader signed in to the account for {string} adds the comment {string} to {string} of {string} as a commentary of {string}"
 )]
@@ -141,8 +141,8 @@ async fn adds_as_a_commentary_of(
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, no tournament called `name` was created, or the
-/// mediator panics in sending the adding, as `Mediator::send` says.
+/// Where `address` is not an email address or no account was registered at it, no tournament called
+/// `name` was created, or the mediator panics in sending the adding, as `Mediator::send` says.
 #[when(
     expr = "the reader signed in to the account for {string} adds the comment {string} to a commentary of {string} there is not"
 )]
@@ -164,8 +164,8 @@ async fn adds_to_one_there_is_not(
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, or the mediator panics in sending the adding, as
-/// `Mediator::send` says.
+/// Where `address` is not an email address or no account was registered at it, or the mediator
+/// panics in sending the adding, as `Mediator::send` says.
 #[when(
     expr = "the reader signed in to the account for {string} adds the comment {string} to a commentary of a tournament there is not"
 )]

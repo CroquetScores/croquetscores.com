@@ -15,8 +15,8 @@ impl Accounts {
     ///
     /// # Panics
     ///
-    /// Where no account was registered at `address`, or no part of the application has been stood
-    /// up, or asking the mediator panics, as `Mediator::query` says.
+    /// Where `address` is not an email address or no account was registered at it, or no part of
+    /// the application has been stood up, or asking the mediator panics, as `Mediator::query` says.
     async fn read_the_events(&mut self, address: &str, at: String) {
         let account = self.account_id_for(address);
         let outcome = self
@@ -106,8 +106,9 @@ impl Accounts {
 /// # Panics
 ///
 /// Where no tournament called `name` was created, nothing keeps tournaments, reading it from the
-/// store fails, nothing is kept of it, no account was registered at `address`, or no part of the
-/// application has been stood up, or asking the mediator panics, as `Mediator::query` says.
+/// store fails, nothing is kept of it, `address` is not an email address or no account was
+/// registered at it, or no part of the application has been stood up, or asking the mediator
+/// panics, as `Mediator::query` says.
 #[when(expr = "the reader signed in to the account for {string} reads the events of {string}")]
 async fn reads(world: &mut Accounts, address: String, name: String) {
     let id = world.tournament_named(&name);
@@ -125,8 +126,8 @@ async fn reads(world: &mut Accounts, address: String, name: String) {
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, or no part of the application has been stood up,
-/// or asking the mediator panics, as `Mediator::query` says.
+/// Where `address` is not an email address or no account was registered at it, or no part of the
+/// application has been stood up, or asking the mediator panics, as `Mediator::query` says.
 #[when(
     expr = "the reader signed in to the account for {string} reads the events of the tournament found at {string}"
 )]

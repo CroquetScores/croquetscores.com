@@ -20,9 +20,10 @@ impl Accounts {
     ///
     /// # Panics
     ///
-    /// Where the application's tournaments are not stood up, the scenario looks at no tournament
-    /// and wrote none, the tournament is kept but has no competition called `competition`, or no
-    /// game `asked` where it names the players, or the mediator panics on the request.
+    /// Where the application's tournaments are not stood up, reading the tournament's events fails,
+    /// the scenario looks at no tournament and wrote none, the tournament is kept but has no
+    /// competition called `competition`, or no game `asked` where it names the players, or the
+    /// mediator panics on the request.
     async fn withdraw_the_game(&mut self, account: &str, competition: &str, asked: GameAsked<'_>) {
         let tournament = self.tournament_asked_about().await;
         let game = self.game_written(competition, asked).await;
@@ -54,9 +55,9 @@ impl Accounts {
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, the tournament is kept and has no game of `winner`
-/// beating `loser` in the competition `competition`, or the withdrawal was refused or cannot be
-/// sent, as `withdraw_the_game` says.
+/// Where `address` is not an email address or no account was registered at it, the tournament is
+/// kept and has no game of `winner` beating `loser` in the competition `competition`, or the
+/// withdrawal was refused or cannot be sent, as `withdraw_the_game` says.
 #[given(expr = "{string} has withdrawn the game of {string} beating {string} in {string}")]
 async fn has_withdrawn(
     world: &mut Accounts,
@@ -83,9 +84,9 @@ async fn has_withdrawn(
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, the tournament is kept and has no game of `winner`
-/// beating `loser` in the competition `competition`, or the request cannot be sent, as
-/// `withdraw_the_game` says.
+/// Where `address` is not an email address or no account was registered at it, the tournament is
+/// kept and has no game of `winner` beating `loser` in the competition `competition`, or the
+/// request cannot be sent, as `withdraw_the_game` says.
 #[when(
     expr = "the reader signed in to the account for {string} withdraws the game of {string} beating {string} in {string}"
 )]
@@ -156,8 +157,8 @@ async fn written_account_withdraws(
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, or the request cannot be sent, as
-/// `withdraw_the_game` says.
+/// Where `address` is not an email address or no account was registered at it, or the request
+/// cannot be sent, as `withdraw_the_game` says.
 #[when(
     expr = "the reader signed in to the account for {string} withdraws a game {string} does not have"
 )]
@@ -173,8 +174,8 @@ async fn withdraws_one_not_had(world: &mut Accounts, address: String, competitio
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, or the request cannot be sent, as
-/// `withdraw_the_game` says.
+/// Where `address` is not an email address or no account was registered at it, or the request
+/// cannot be sent, as `withdraw_the_game` says.
 #[when(
     expr = "the reader signed in to the account for {string} withdraws the game written as {string} in {string}"
 )]

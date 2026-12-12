@@ -55,8 +55,9 @@ impl Accounts {
     /// # Panics
     ///
     /// Where the scenario neither wrote a tournament nor looks at one, the application's
-    /// tournaments are not stood up or cannot be read, the tournament has no competition called
-    /// `competition`, or sending the changing panics, as `Mediator::send` says.
+    /// tournaments are not stood up, reading the tournament's events fails or cannot be read, the
+    /// tournament has no competition called `competition`, or sending the changing panics, as
+    /// `Mediator::send` says.
     async fn change_the_carry_forward(&mut self, account: &str, competition: &str, player: &str) {
         let tournament = self.tournament_asked_about().await;
         let (written, _, _) = self.competition_to_update(competition).await;
@@ -116,9 +117,10 @@ fn is_to_have(world: &mut Accounts, count: String, value: f64) {
 ///
 /// # Panics
 ///
-/// Where the changing is refused, no account was registered at `address`, or changing it panics,
-/// as `Accounts::change_the_carry_forward` says; or where the tournament is kept and has no player
-/// called `name`, no competition called `competition`, or `name` is not in it.
+/// Where the changing is refused, `address` is not an email address or no account was registered at
+/// it, or changing it panics, as `Accounts::change_the_carry_forward` says; or where the tournament
+/// is kept and has no player called `name`, no competition called `competition`, or `name` is not
+/// in it.
 #[given(
     regex = r#"^"([^"]*)" has given the player "([^"]*)" in "([^"]*)" a carry forward of (match wins|match losses|game wins|game losses|hoops for|hoops against) of ([0-9]+)$"#
 )]
@@ -153,9 +155,9 @@ async fn has_given(
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, or changing it panics, as
-/// `Accounts::change_the_carry_forward` says; or where the tournament is kept and has no player
-/// called `name`, no competition called `competition`, or `name` is not in it.
+/// Where `address` is not an email address or no account was registered at it, or changing it
+/// panics, as `Accounts::change_the_carry_forward` says; or where the tournament is kept and has no
+/// player called `name`, no competition called `competition`, or `name` is not in it.
 #[when(
     expr = "the reader signed in to the account for {string} changes the carry forward of the player {string} in {string}"
 )]
@@ -189,8 +191,8 @@ async fn that_account_changes(world: &mut Accounts, name: String, competition: S
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, or changing it panics, as
-/// `Accounts::change_the_carry_forward` says.
+/// Where `address` is not an email address or no account was registered at it, or changing it
+/// panics, as `Accounts::change_the_carry_forward` says.
 #[when(
     expr = "the reader signed in to the account for {string} changes the carry forward of a player the competition {string} does not have"
 )]
@@ -206,8 +208,8 @@ async fn changes_one_not_had(world: &mut Accounts, address: String, competition:
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, or changing it panics, as
-/// `Accounts::change_the_carry_forward` says.
+/// Where `address` is not an email address or no account was registered at it, or changing it
+/// panics, as `Accounts::change_the_carry_forward` says.
 #[when(
     expr = "the reader signed in to the account for {string} changes the carry forward of the player written as {string} in {string}"
 )]

@@ -23,10 +23,10 @@ impl Accounts {
     /// # Panics
     ///
     /// Where the scenario neither wrote a tournament nor looks at one, the application's
-    /// tournaments are not stood up or cannot be read, or the scenario said to leave out something
-    /// that is not a part of a game; where the tournament is kept and has no competition called
-    /// `competition`, no game `asked` in it, or a player named does not play it; or where sending
-    /// the correcting panics, as `Mediator::send` says.
+    /// tournaments are not stood up, reading the tournament's events fails or cannot be read, or
+    /// the scenario said to leave out something that is not a part of a game; where the tournament
+    /// is kept and has no competition called `competition`, no game `asked` in it, or a player
+    /// named does not play it; or where sending the correcting panics, as `Mediator::send` says.
     async fn correct_the_game(
         &mut self,
         account: &str,
@@ -108,8 +108,8 @@ impl Accounts {
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, or correcting panics, as
-/// `Accounts::correct_the_game` says.
+/// Where `address` is not an email address or no account was registered at it, or correcting
+/// panics, as `Accounts::correct_the_game` says.
 #[when(
     regex = r#"^the reader signed in to the account for "([^"]*)" corrects the game of "([^"]*)" beating "([^"]*)" in "([^"]*)" to (\S+) to (\S+)$"#
 )]
@@ -198,8 +198,8 @@ async fn written_account_corrects(
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, or correcting panics, as
-/// `Accounts::correct_the_game` says.
+/// Where `address` is not an email address or no account was registered at it, or correcting
+/// panics, as `Accounts::correct_the_game` says.
 #[when(
     regex = r#"^the reader signed in to the account for "([^"]*)" corrects the game of "([^"]*)" beating "([^"]*)" in "([^"]*)" to the game of "([^"]*)" beating "([^"]*)" (\S+) to (\S+)$"#
 )]
@@ -232,8 +232,8 @@ async fn corrects_to_players(
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, or correcting panics, as
-/// `Accounts::correct_the_game` says.
+/// Where `address` is not an email address or no account was registered at it, or correcting
+/// panics, as `Accounts::correct_the_game` says.
 #[when(
     regex = r#"^the reader signed in to the account for "([^"]*)" corrects the game of "([^"]*)" beating "([^"]*)" in "([^"]*)" to one won by the player written as "([^"]*)" (\S+) to (\S+)$"#
 )]
@@ -265,8 +265,8 @@ async fn corrects_to_written_winner(
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, or correcting panics, as
-/// `Accounts::correct_the_game` says.
+/// Where `address` is not an email address or no account was registered at it, or correcting
+/// panics, as `Accounts::correct_the_game` says.
 #[when(
     regex = r#"^the reader signed in to the account for "([^"]*)" corrects the Advantage game of "([^"]*)" beating "([^"]*)" in "([^"]*)" to (\S+) of (\S+) to (\S+) of (\S+)$"#
 )]
@@ -298,8 +298,8 @@ async fn corrects_advantage(
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, or correcting panics, as
-/// `Accounts::correct_the_game` says.
+/// Where `address` is not an email address or no account was registered at it, or correcting
+/// panics, as `Accounts::correct_the_game` says.
 #[when(
     regex = r#"^the reader signed in to the account for "([^"]*)" corrects a game "([^"]*)" does not have to (\S+) to (\S+)$"#
 )]
@@ -326,8 +326,8 @@ async fn corrects_one_not_had(
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, or correcting panics, as
-/// `Accounts::correct_the_game` says.
+/// Where `address` is not an email address or no account was registered at it, or correcting
+/// panics, as `Accounts::correct_the_game` says.
 #[when(
     regex = r#"^the reader signed in to the account for "([^"]*)" corrects the game written as "([^"]*)" in "([^"]*)" to (\S+) to (\S+)$"#
 )]

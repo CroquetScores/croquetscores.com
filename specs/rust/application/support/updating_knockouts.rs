@@ -90,9 +90,9 @@ impl Accounts {
     ///
     /// # Panics
     ///
-    /// Where the application's tournaments are not stood up, the scenario looks at no tournament
-    /// and wrote none, the tournament has no competition called `name`, or the mediator panics on
-    /// the update.
+    /// Where the application's tournaments are not stood up, reading the tournament's events fails,
+    /// the scenario looks at no tournament and wrote none, the tournament has no competition called
+    /// `name`, or the mediator panics on the update.
     async fn update_the_knockout(&mut self, account: &str, name: &str) {
         let tournament = self.tournament_asked_about().await;
         let (competition, knockout) = self.knockout_update_of(name).await;
@@ -147,8 +147,8 @@ fn update_round_best_of(world: &mut Accounts, ordinal: String, games: i32) {
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, or the update was refused or cannot be sent, as
-/// `update_the_knockout` says.
+/// Where `address` is not an email address or no account was registered at it, or the update was
+/// refused or cannot be sent, as `update_the_knockout` says.
 #[given(expr = "{string} has updated the knockout {string}")]
 async fn has_updated(world: &mut Accounts, address: String, name: String) {
     let account = world.account_id_for(&address);
@@ -162,8 +162,8 @@ async fn has_updated(world: &mut Accounts, address: String, name: String) {
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, or the update cannot be sent, as
-/// `update_the_knockout` says.
+/// Where `address` is not an email address or no account was registered at it, or the update cannot
+/// be sent, as `update_the_knockout` says.
 #[when(expr = "the reader signed in to the account for {string} updates the knockout {string}")]
 async fn updates(world: &mut Accounts, address: String, name: String) {
     let account = world.account_id_for(&address);

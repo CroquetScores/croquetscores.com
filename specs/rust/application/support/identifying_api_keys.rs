@@ -220,8 +220,8 @@ async fn the_events_are_gone(world: &mut Accounts) {
 ///
 /// # Panics
 ///
-/// Where it belongs to another, no account was registered at `address`, no key was presented, or it
-/// is known to nobody.
+/// Where it belongs to another, `address` is not an email address or no account was registered at
+/// it, no key was presented, or it is known to nobody.
 #[then(expr = "the key belongs to the account for {string}")]
 fn belongs_to(world: &mut Accounts, address: String) {
     let id = world

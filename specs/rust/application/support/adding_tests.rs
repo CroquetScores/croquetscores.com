@@ -69,8 +69,9 @@ impl Accounts {
     ///
     /// Where the scenario neither wrote the tournament's id nor looks at a tournament, it said no
     /// team for the test and no tournament it created has Australia or England, the application's
-    /// tournaments are not stood up or cannot be read, or no part of the application has been stood
-    /// up or the adding panics in the mediator, as `Mediator::send` says.
+    /// tournaments are not stood up, reading the tournament's events fails or cannot be read, or no
+    /// part of the application has been stood up or the adding panics in the mediator, as
+    /// `Mediator::send` says.
     async fn add_the_test(&mut self, account: &str) {
         let tournament = self.tournament_asked_about().await;
         let test = self.test_to_add().await;
@@ -181,8 +182,8 @@ fn in_group_of(world: &mut Accounts, length: usize) {
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, the adding could not be sent, as
-/// `Accounts::add_the_test` says, or it was refused.
+/// Where `address` is not an email address or no account was registered at it, the adding could not
+/// be sent, as `Accounts::add_the_test` says, or it was refused.
 #[given(expr = "{string} has added the test")]
 async fn has_added(world: &mut Accounts, address: String) {
     let account = world.account_id_for(&address);
@@ -196,8 +197,8 @@ async fn has_added(world: &mut Accounts, address: String) {
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, or the adding could not be sent, as
-/// `Accounts::add_the_test` says.
+/// Where `address` is not an email address or no account was registered at it, or the adding could
+/// not be sent, as `Accounts::add_the_test` says.
 #[when(expr = "the reader signed in to the account for {string} adds the test")]
 async fn adds(world: &mut Accounts, address: String) {
     let account = world.account_id_for(&address);

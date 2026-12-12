@@ -82,8 +82,8 @@ fn makes_it_neither(world: &mut Accounts) {
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, or the update cannot be sent, as
-/// `update_the_tournament` says.
+/// Where `address` is not an email address or no account was registered at it, or the update cannot
+/// be sent, as `update_the_tournament` says.
 #[when(expr = "the reader signed in to the account for {string} updates the tournament")]
 async fn updates(world: &mut Accounts, address: String) {
     let account = world.account_id_for(&address);

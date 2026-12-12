@@ -53,7 +53,8 @@ impl Accounts {
     ///
     /// Where the scenario neither wrote a tournament nor looks at one, the tournament it looks at
     /// is kept and has no player called by a name the step gives, the application's tournaments are
-    /// not stood up or cannot be read, or the mediator panics on the request.
+    /// not stood up, reading the tournament's events fails or cannot be read, or the mediator
+    /// panics on the request.
     async fn pair_the_players(&mut self, account: &str, first: &Paired<'_>, second: &Paired<'_>) {
         let tournament = self.tournament_asked_about().await;
         let first = self.id_to_pair(first).await;
@@ -73,10 +74,11 @@ impl Accounts {
 ///
 /// # Panics
 ///
-/// Where pairing the players is refused, no account was registered at `address`, or the scenario
-/// neither wrote a tournament nor looks at one, the tournament it looks at is kept and has no
-/// player called by a name the step gives, the application's tournaments are not stood up or cannot
-/// be read, or the mediator panics on the request.
+/// Where pairing the players is refused, `address` is not an email address or no account was
+/// registered at it, or the scenario neither wrote a tournament nor looks at one, the tournament it
+/// looks at is kept and has no player called by a name the step gives, the application's
+/// tournaments are not stood up, reading the tournament's events fails or cannot be read, or the
+/// mediator panics on the request.
 #[given(expr = "{string} has paired the players {string} and {string}")]
 async fn has_paired(world: &mut Accounts, address: String, first: String, second: String) {
     let account = world.account_id_for(&address);
@@ -94,10 +96,10 @@ async fn has_paired(world: &mut Accounts, address: String, first: String, second
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, or the scenario neither wrote a tournament nor
-/// looks at one, the tournament it looks at is kept and has no player called by a name the step
-/// gives, the application's tournaments are not stood up or cannot be read, or the mediator panics
-/// on the request.
+/// Where `address` is not an email address or no account was registered at it, or the scenario
+/// neither wrote a tournament nor looks at one, the tournament it looks at is kept and has no
+/// player called by a name the step gives, the application's tournaments are not stood up, reading
+/// the tournament's events fails or cannot be read, or the mediator panics on the request.
 #[when(
     expr = "the reader signed in to the account for {string} pairs the players {string} and {string}"
 )]
@@ -118,8 +120,8 @@ async fn pairs(world: &mut Accounts, address: String, first: String, second: Str
 ///
 /// Where no account has been taken hold of, or the scenario neither wrote a tournament nor looks at
 /// one, the tournament it looks at is kept and has no player called by a name the step gives, the
-/// application's tournaments are not stood up or cannot be read, or the mediator panics on the
-/// request.
+/// application's tournaments are not stood up, reading the tournament's events fails or cannot be
+/// read, or the mediator panics on the request.
 #[when(expr = "the reader signed in to that account pairs the players {string} and {string}")]
 async fn that_account_pairs(world: &mut Accounts, first: String, second: String) {
     let account = world.account_held();
@@ -133,10 +135,10 @@ async fn that_account_pairs(world: &mut Accounts, first: String, second: String)
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, or the scenario neither wrote a tournament nor
-/// looks at one, the tournament it looks at is kept and has no player called by a name the step
-/// gives, the application's tournaments are not stood up or cannot be read, or the mediator panics
-/// on the request.
+/// Where `address` is not an email address or no account was registered at it, or the scenario
+/// neither wrote a tournament nor looks at one, the tournament it looks at is kept and has no
+/// player called by a name the step gives, the application's tournaments are not stood up, reading
+/// the tournament's events fails or cannot be read, or the mediator panics on the request.
 #[when(
     expr = "the reader signed in to the account for {string} pairs a player written as {string} with the player {string}"
 )]
@@ -161,10 +163,10 @@ async fn pairs_a_first_written_as(
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, or the scenario neither wrote a tournament nor
-/// looks at one, the tournament it looks at is kept and has no player called by a name the step
-/// gives, the application's tournaments are not stood up or cannot be read, or the mediator panics
-/// on the request.
+/// Where `address` is not an email address or no account was registered at it, or the scenario
+/// neither wrote a tournament nor looks at one, the tournament it looks at is kept and has no
+/// player called by a name the step gives, the application's tournaments are not stood up, reading
+/// the tournament's events fails or cannot be read, or the mediator panics on the request.
 #[when(
     expr = "the reader signed in to the account for {string} pairs the player {string} with a player written as {string}"
 )]
@@ -189,10 +191,10 @@ async fn pairs_a_second_written_as(
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, or the scenario neither wrote a tournament nor
-/// looks at one, the tournament it looks at is kept and has no player called by a name the step
-/// gives, the application's tournaments are not stood up or cannot be read, or the mediator panics
-/// on the request.
+/// Where `address` is not an email address or no account was registered at it, or the scenario
+/// neither wrote a tournament nor looks at one, the tournament it looks at is kept and has no
+/// player called by a name the step gives, the application's tournaments are not stood up, reading
+/// the tournament's events fails or cannot be read, or the mediator panics on the request.
 #[when(
     expr = "the reader signed in to the account for {string} pairs a player the tournament does not have with the player {string}"
 )]
@@ -208,10 +210,10 @@ async fn pairs_a_first_not_had(world: &mut Accounts, address: String, second: St
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, or the scenario neither wrote a tournament nor
-/// looks at one, the tournament it looks at is kept and has no player called by a name the step
-/// gives, the application's tournaments are not stood up or cannot be read, or the mediator panics
-/// on the request.
+/// Where `address` is not an email address or no account was registered at it, or the scenario
+/// neither wrote a tournament nor looks at one, the tournament it looks at is kept and has no
+/// player called by a name the step gives, the application's tournaments are not stood up, reading
+/// the tournament's events fails or cannot be read, or the mediator panics on the request.
 #[when(
     expr = "the reader signed in to the account for {string} pairs the player {string} with a player the tournament does not have"
 )]
@@ -228,7 +230,8 @@ async fn pairs_a_second_not_had(world: &mut Accounts, address: String, first: St
 ///
 /// Where the scenario neither wrote a tournament nor looks at one, the tournament it looks at is
 /// kept and has no player called by a name the step gives, the application's tournaments are not
-/// stood up or cannot be read, or the mediator panics on the request.
+/// stood up, reading the tournament's events fails or cannot be read, or the mediator panics on the
+/// request.
 #[when(
     expr = "the reader signed in to the account written as {string} pairs the players {string} and {string}"
 )]

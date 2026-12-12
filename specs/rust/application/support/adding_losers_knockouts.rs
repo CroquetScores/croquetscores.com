@@ -20,8 +20,8 @@ impl Accounts {
     /// # Panics
     ///
     /// Where the scenario has not said whose losers the knockout takes, looks at no tournament and
-    /// has written none, the application's tournaments are not stood up, or the mediator panics in
-    /// sending the adding, as `Mediator::send` says.
+    /// has written none, the application's tournaments are not stood up, reading the tournament's
+    /// events fails, or the mediator panics in sending the adding, as `Mediator::send` says.
     async fn add_the_losers_knockout(&mut self, account: &str, name: &str) {
         let tournament = self.tournament_asked_about().await;
         // Taken, not read, so that what a scenario says of the next losers knockout is not said of
@@ -144,10 +144,11 @@ fn takes_losers_of_round(world: &mut Accounts, ordinal: String) {
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, adding the losers knockout is refused, the
-/// scenario has not said whose losers the knockout takes, looks at no tournament and has written
-/// none, the application's tournaments are not stood up, or the mediator panics in sending the
-/// adding, as `Mediator::send` says.
+/// Where `address` is not an email address or no account was registered at it, adding the losers
+/// knockout is refused, the scenario has not said whose losers the knockout takes, looks at no
+/// tournament and has written none, the application's tournaments are not stood up, reading the
+/// tournament's events fails, or the mediator panics in sending the adding, as `Mediator::send`
+/// says.
 #[given(expr = "{string} has added the losers knockout {string}")]
 async fn has_added(world: &mut Accounts, address: String, name: String) {
     let account = world.account_id_for(&address);
@@ -164,9 +165,10 @@ async fn has_added(world: &mut Accounts, address: String, name: String) {
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, the scenario has not said whose losers the
-/// knockout takes, looks at no tournament and has written none, the application's tournaments are
-/// not stood up, or the mediator panics in sending the adding, as `Mediator::send` says.
+/// Where `address` is not an email address or no account was registered at it, the scenario has not
+/// said whose losers the knockout takes, looks at no tournament and has written none, the
+/// application's tournaments are not stood up, reading the tournament's events fails, or the
+/// mediator panics in sending the adding, as `Mediator::send` says.
 #[when(expr = "the reader signed in to the account for {string} adds the losers knockout {string}")]
 async fn adds(world: &mut Accounts, address: String, name: String) {
     let account = world.account_id_for(&address);
@@ -179,7 +181,8 @@ async fn adds(world: &mut Accounts, address: String, name: String) {
 ///
 /// Where no account has been taken hold of, the scenario has not said whose losers the knockout
 /// takes, looks at no tournament and has written none, the application's tournaments are not stood
-/// up, or the mediator panics in sending the adding, as `Mediator::send` says.
+/// up, reading the tournament's events fails, or the mediator panics in sending the adding, as
+/// `Mediator::send` says.
 #[when(expr = "the reader signed in to that account adds the losers knockout {string}")]
 async fn that_account_adds(world: &mut Accounts, name: String) {
     let account = world.account_held();
@@ -191,8 +194,9 @@ async fn that_account_adds(world: &mut Accounts, name: String) {
 /// # Panics
 ///
 /// Where the scenario has not said whose losers the knockout takes, looks at no tournament and has
-/// written none, the application's tournaments are not stood up, or the mediator panics in sending
-/// the adding, as `Mediator::send` says.
+/// written none, the application's tournaments are not stood up, reading the tournament's events
+/// fails, reading the tournament's events fails, or the mediator panics in sending the adding, as
+/// `Mediator::send` says.
 #[when(
     expr = "the reader signed in to the account written as {string} adds the losers knockout {string}"
 )]

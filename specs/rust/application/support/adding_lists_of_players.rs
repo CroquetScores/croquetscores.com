@@ -72,9 +72,9 @@ fn has_players_written(world: &mut Accounts, count: usize) {
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, the scenario looks at no tournament and has
-/// written none, the application's tournaments are not stood up, or the mediator panics in sending
-/// the adding, as `Mediator::send` says.
+/// Where `address` is not an email address or no account was registered at it, the scenario looks
+/// at no tournament and has written none, the application's tournaments are not stood up, or the
+/// mediator panics in sending the adding, as `Mediator::send` says.
 #[when(expr = "the reader signed in to the account for {string} adds the listed players")]
 async fn adds_the_listed_players(world: &mut Accounts, address: String) {
     let account = world.account_id_for(&address);

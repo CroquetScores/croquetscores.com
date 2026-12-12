@@ -17,9 +17,9 @@ impl Accounts {
     ///
     /// Where the scenario neither wrote the tournament's id nor looks at a tournament, the scenario
     /// wrote no team's id and looks at no team, it wrote no player's id and the team looked at has
-    /// no player called `name`, the application's tournaments are not stood up or cannot be read,
-    /// or no part of the application has been stood up or the archiving panics in the mediator, as
-    /// `Mediator::send` says.
+    /// no player called `name`, the application's tournaments are not stood up, reading the
+    /// tournament's events fails or cannot be read, or no part of the application has been stood up
+    /// or the archiving panics in the mediator, as `Mediator::send` says.
     async fn archive_the_team_player(&mut self, account: &str, name: &str) {
         let tournament = self.tournament_asked_about().await;
         let team = self.team_of_players_asked_about();
@@ -44,8 +44,8 @@ impl Accounts {
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, the archiving could not be sent, as
-/// `Accounts::archive_the_team_player` says, or it was refused.
+/// Where `address` is not an email address or no account was registered at it, the archiving could
+/// not be sent, as `Accounts::archive_the_team_player` says, or it was refused.
 #[given(expr = "{string} has archived the team's player {string}")]
 async fn has_archived(world: &mut Accounts, address: String, name: String) {
     let account = world.account_id_for(&address);
@@ -57,8 +57,8 @@ async fn has_archived(world: &mut Accounts, address: String, name: String) {
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, or the archiving could not be sent, as
-/// `Accounts::archive_the_team_player` says.
+/// Where `address` is not an email address or no account was registered at it, or the archiving
+/// could not be sent, as `Accounts::archive_the_team_player` says.
 #[when(
     expr = "the reader signed in to the account for {string} archives the team's player {string}"
 )]

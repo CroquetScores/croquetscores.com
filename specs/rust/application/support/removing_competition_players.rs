@@ -53,11 +53,11 @@ impl Accounts {
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, the player cannot be found in `competition`, as
-/// `competition_player_written` says, the tournament or the competition asked about cannot be
-/// found, as `tournament_asked_about` and `competition_to_update` say, no part of the application
-/// has been stood up, or sending the removal through the mediator panics, as `Mediator::send` says;
-/// or where the removal was refused.
+/// Where `address` is not an email address or no account was registered at it, the player cannot be
+/// found in `competition`, as `competition_player_written` says, the tournament or the competition
+/// asked about cannot be found, as `tournament_asked_about` and `competition_to_update` say, no
+/// part of the application has been stood up, or sending the removal through the mediator panics,
+/// as `Mediator::send` says; or where the removal was refused.
 #[given(expr = "{string} has removed the player {string} from {string}")]
 async fn has_removed(world: &mut Accounts, address: String, name: String, competition: String) {
     let account = world.account_id_for(&address);
@@ -78,10 +78,11 @@ async fn has_removed(world: &mut Accounts, address: String, name: String, compet
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, the player cannot be found in `competition`, as
-/// `competition_player_written` says, or the tournament or the competition asked about cannot be
-/// found, as `tournament_asked_about` and `competition_to_update` say, no part of the application
-/// has been stood up, or sending the removal through the mediator panics, as `Mediator::send` says.
+/// Where `address` is not an email address or no account was registered at it, the player cannot be
+/// found in `competition`, as `competition_player_written` says, or the tournament or the
+/// competition asked about cannot be found, as `tournament_asked_about` and `competition_to_update`
+/// say, no part of the application has been stood up, or sending the removal through the mediator
+/// panics, as `Mediator::send` says.
 #[when(
     expr = "the reader signed in to the account for {string} removes the player {string} in {string}"
 )]
@@ -115,10 +116,10 @@ async fn that_account_removes(world: &mut Accounts, name: String, competition: S
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, or the tournament or the competition asked about
-/// cannot be found, as `tournament_asked_about` and `competition_to_update` say, no part of the
-/// application has been stood up, or sending the removal through the mediator panics, as
-/// `Mediator::send` says.
+/// Where `address` is not an email address or no account was registered at it, or the tournament or
+/// the competition asked about cannot be found, as `tournament_asked_about` and
+/// `competition_to_update` say, no part of the application has been stood up, or sending the
+/// removal through the mediator panics, as `Mediator::send` says.
 #[when(
     expr = "the reader signed in to the account for {string} removes a player the competition {string} does not have"
 )]
@@ -135,10 +136,10 @@ async fn removes_one_not_had(world: &mut Accounts, address: String, competition:
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, or the tournament or the competition asked about
-/// cannot be found, as `tournament_asked_about` and `competition_to_update` say, no part of the
-/// application has been stood up, or sending the removal through the mediator panics, as
-/// `Mediator::send` says.
+/// Where `address` is not an email address or no account was registered at it, or the tournament or
+/// the competition asked about cannot be found, as `tournament_asked_about` and
+/// `competition_to_update` say, no part of the application has been stood up, or sending the
+/// removal through the mediator panics, as `Mediator::send` says.
 #[when(
     expr = "the reader signed in to the account for {string} removes the player written as {string} in {string}"
 )]
@@ -159,12 +160,12 @@ async fn removes_one_written_as(
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, `competition` cannot be read back as
-/// `competition_as_kept` says, `place` is not a place a scenario says, `competition` has no player
-/// at that place or the one there is not a bye, or the tournament or the competition asked about
-/// cannot be found, as `tournament_asked_about` and `competition_to_update` say, no part of the
-/// application has been stood up, or sending the removal through the mediator panics, as
-/// `Mediator::send` says.
+/// Where `address` is not an email address or no account was registered at it, `competition` cannot
+/// be read back as `competition_as_kept` says, `place` is not a place a scenario says,
+/// `competition` has no player at that place or the one there is not a bye, or the tournament or
+/// the competition asked about cannot be found, as `tournament_asked_about` and
+/// `competition_to_update` say, no part of the application has been stood up, or sending the
+/// removal through the mediator panics, as `Mediator::send` says.
 #[when(
     expr = "the reader signed in to the account for {string} removes the bye in the {word} place of {string}"
 )]
@@ -196,10 +197,10 @@ async fn removes_the_bye_at(
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, or the tournament or the competition asked about
-/// cannot be found, as `tournament_asked_about` and `competition_to_update` say, no part of the
-/// application has been stood up, or sending the removal through the mediator panics, as
-/// `Mediator::send` says.
+/// Where `address` is not an email address or no account was registered at it, or the tournament or
+/// the competition asked about cannot be found, as `tournament_asked_about` and
+/// `competition_to_update` say, no part of the application has been stood up, or sending the
+/// removal through the mediator panics, as `Mediator::send` says.
 #[when(
     expr = "the reader signed in to the account for {string} removes the bye with the order {int} in {string}"
 )]
@@ -221,10 +222,10 @@ async fn removes_the_bye_with_order(
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, or the tournament or the competition asked about
-/// cannot be found, as `tournament_asked_about` and `competition_to_update` say, no part of the
-/// application has been stood up, or sending the removal through the mediator panics, as
-/// `Mediator::send` says.
+/// Where `address` is not an email address or no account was registered at it, or the tournament or
+/// the competition asked about cannot be found, as `tournament_asked_about` and
+/// `competition_to_update` say, no part of the application has been stood up, or sending the
+/// removal through the mediator panics, as `Mediator::send` says.
 #[when(
     expr = "the reader signed in to the account for {string} removes a bye with no order in {string}"
 )]

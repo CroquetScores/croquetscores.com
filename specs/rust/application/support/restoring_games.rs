@@ -42,11 +42,12 @@ impl Accounts {
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, the tournament, the competition or the game asked
-/// about cannot be found, as `tournament_asked_about`, `competition_to_update` and `game_written`
-/// say, what the competition recorded cannot be counted, as `count_what_the_competition_recorded`
-/// says, no part of the application has been stood up, or sending the restoring through the
-/// mediator panics, as `Mediator::send` says; or where the restoring was refused.
+/// Where `address` is not an email address or no account was registered at it, the tournament, the
+/// competition or the game asked about cannot be found, as `tournament_asked_about`,
+/// `competition_to_update` and `game_written` say, what the competition recorded cannot be counted,
+/// as `count_what_the_competition_recorded` says, no part of the application has been stood up, or
+/// sending the restoring through the mediator panics, as `Mediator::send` says; or where the
+/// restoring was refused.
 #[given(expr = "{string} has restored the game of {string} beating {string} in {string}")]
 async fn has_restored(
     world: &mut Accounts,
@@ -73,10 +74,10 @@ async fn has_restored(
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, or the tournament, the competition or the game
-/// asked about cannot be found, as `tournament_asked_about`, `competition_to_update` and
-/// `game_written` say, what the competition recorded cannot be counted, as
-/// `count_what_the_competition_recorded` says, no part of the application has been stood up, or
+/// Where `address` is not an email address or no account was registered at it, or the tournament,
+/// the competition or the game asked about cannot be found, as `tournament_asked_about`,
+/// `competition_to_update` and `game_written` say, what the competition recorded cannot be counted,
+/// as `count_what_the_competition_recorded` says, no part of the application has been stood up, or
 /// sending the restoring through the mediator panics, as `Mediator::send` says.
 #[when(
     expr = "the reader signed in to the account for {string} restores the game of {string} beating {string} in {string}"
@@ -152,10 +153,10 @@ async fn written_account_restores(
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, or the tournament, the competition or the game
-/// asked about cannot be found, as `tournament_asked_about`, `competition_to_update` and
-/// `game_written` say, what the competition recorded cannot be counted, as
-/// `count_what_the_competition_recorded` says, no part of the application has been stood up, or
+/// Where `address` is not an email address or no account was registered at it, or the tournament,
+/// the competition or the game asked about cannot be found, as `tournament_asked_about`,
+/// `competition_to_update` and `game_written` say, what the competition recorded cannot be counted,
+/// as `count_what_the_competition_recorded` says, no part of the application has been stood up, or
 /// sending the restoring through the mediator panics, as `Mediator::send` says.
 #[when(
     expr = "the reader signed in to the account for {string} restores a game {string} does not have"
@@ -171,10 +172,10 @@ async fn restores_one_not_had(world: &mut Accounts, address: String, competition
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, or the tournament, the competition or the game
-/// asked about cannot be found, as `tournament_asked_about`, `competition_to_update` and
-/// `game_written` say, what the competition recorded cannot be counted, as
-/// `count_what_the_competition_recorded` says, no part of the application has been stood up, or
+/// Where `address` is not an email address or no account was registered at it, or the tournament,
+/// the competition or the game asked about cannot be found, as `tournament_asked_about`,
+/// `competition_to_update` and `game_written` say, what the competition recorded cannot be counted,
+/// as `count_what_the_competition_recorded` says, no part of the application has been stood up, or
 /// sending the restoring through the mediator panics, as `Mediator::send` says.
 #[when(
     expr = "the reader signed in to the account for {string} restores the game written as {string} in {string}"

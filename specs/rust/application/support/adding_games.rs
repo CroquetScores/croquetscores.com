@@ -96,10 +96,10 @@ impl Accounts {
     /// # Panics
     ///
     /// Where the scenario looks at no tournament and has written none, the application's
-    /// tournaments are not stood up, the tournament is kept and has no competition called
-    /// `competition` or no player in it called `winner` or `loser`, a part the scenario said to
-    /// leave out is not a part of a game, or the mediator panics in sending the adding, as
-    /// `Mediator::send` says.
+    /// tournaments are not stood up, reading the tournament's events fails, the tournament is kept
+    /// and has no competition called `competition` or no player in it called `winner` or `loser`, a
+    /// part the scenario said to leave out is not a part of a game, or the mediator panics in
+    /// sending the adding, as `Mediator::send` says.
     pub(crate) async fn add_the_game(
         &mut self,
         account: &str,
@@ -261,11 +261,12 @@ fn to_leave_out(world: &mut Accounts, part: String) {
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, adding the game is refused, the scenario looks at
-/// no tournament and has written none, the application's tournaments are not stood up, the
-/// tournament is kept and has no competition called `competition` or no player in it called
-/// `winner` or `loser`, a part the scenario said to leave out is not a part of a game, or the
-/// mediator panics in sending the adding, as `Mediator::send` says.
+/// Where `address` is not an email address or no account was registered at it, adding the game is
+/// refused, the scenario looks at no tournament and has written none, the application's tournaments
+/// are not stood up, reading the tournament's events fails, the tournament is kept and has no
+/// competition called `competition` or no player in it called `winner` or `loser`, a part the
+/// scenario said to leave out is not a part of a game, or the mediator panics in sending the
+/// adding, as `Mediator::send` says.
 #[given(
     regex = r#"^"([^"]*)" has added the game of "([^"]*)" beating "([^"]*)" (\S+) to (\S+) in "([^"]*)"$"#
 )]
@@ -297,11 +298,12 @@ async fn has_added(
 ///
 /// # Panics
 ///
-/// As `has_added` does: where no account was registered at `address`, adding the game is refused,
-/// the scenario looks at no tournament and has written none, the application's tournaments are not
-/// stood up, the tournament is kept and has no competition called `competition` or no player in it
-/// called `winner` or `loser`, a part the scenario said to leave out is not a part of a game, or
-/// the mediator panics in sending the adding, as `Mediator::send` says.
+/// As `has_added` does: where `address` is not an email address or no account was registered at it,
+/// adding the game is refused, the scenario looks at no tournament and has written none, the
+/// application's tournaments are not stood up, reading the tournament's events fails, the
+/// tournament is kept and has no competition called `competition` or no player in it called
+/// `winner` or `loser`, a part the scenario said to leave out is not a part of a game, or the
+/// mediator panics in sending the adding, as `Mediator::send` says.
 #[given(
     expr = "{string} has added the game of {string} beating {string} typed as {string} to {string} in {string}"
 )]
@@ -332,11 +334,12 @@ async fn has_added_typed_as(
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, adding the game is refused, the scenario looks at
-/// no tournament and has written none, the application's tournaments are not stood up, the
-/// tournament is kept and has no competition called `competition` or no player in it called
-/// `winner` or `loser`, a part the scenario said to leave out is not a part of a game, or the
-/// mediator panics in sending the adding, as `Mediator::send` says.
+/// Where `address` is not an email address or no account was registered at it, adding the game is
+/// refused, the scenario looks at no tournament and has written none, the application's tournaments
+/// are not stood up, reading the tournament's events fails, the tournament is kept and has no
+/// competition called `competition` or no player in it called `winner` or `loser`, a part the
+/// scenario said to leave out is not a part of a game, or the mediator panics in sending the
+/// adding, as `Mediator::send` says.
 #[given(
     regex = r#"^"([^"]*)" has added the Advantage game of "([^"]*)" beating "([^"]*)" (\S+) of (\S+) to (\S+) of (\S+) in "([^"]*)"$"#
 )]
@@ -371,11 +374,12 @@ async fn has_added_advantage(
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, the scenario looks at no tournament and has
-/// written none, the application's tournaments are not stood up, the tournament is kept and has no
-/// competition called `competition` or no player in it called `winner` or `loser`, a part the
-/// scenario said to leave out is not a part of a game, or the mediator panics in sending the
-/// adding, as `Mediator::send` says.
+/// Where `address` is not an email address or no account was registered at it, the scenario looks
+/// at no tournament and has written none, the application's tournaments are not stood up, reading
+/// the tournament's events fails, the tournament is kept and has no competition called
+/// `competition` or no player in it called `winner` or `loser`, a part the scenario said to leave
+/// out is not a part of a game, or the mediator panics in sending the adding, as `Mediator::send`
+/// says.
 #[when(
     regex = r#"^the reader signed in to the account for "([^"]*)" adds the game of "([^"]*)" beating "([^"]*)" (\S+) to (\S+) in "([^"]*)"$"#
 )]
@@ -405,10 +409,10 @@ async fn adds(
 /// # Panics
 ///
 /// Where no account has been taken hold of, the scenario looks at no tournament and has written
-/// none, the application's tournaments are not stood up, the tournament is kept and has no
-/// competition called `competition` or no player in it called `winner` or `loser`, a part the
-/// scenario said to leave out is not a part of a game, or the mediator panics in sending the
-/// adding, as `Mediator::send` says.
+/// none, the application's tournaments are not stood up, reading the tournament's events fails, the
+/// tournament is kept and has no competition called `competition` or no player in it called
+/// `winner` or `loser`, a part the scenario said to leave out is not a part of a game, or the
+/// mediator panics in sending the adding, as `Mediator::send` says.
 #[when(
     regex = r#"^the reader signed in to that account adds the game of "([^"]*)" beating "([^"]*)" (\S+) to (\S+) in "([^"]*)"$"#
 )]
@@ -437,9 +441,10 @@ async fn that_account_adds(
 /// # Panics
 ///
 /// Where the scenario looks at no tournament and has written none, the application's tournaments
-/// are not stood up, the tournament is kept and has no competition called `competition` or no
-/// player in it called `winner` or `loser`, a part the scenario said to leave out is not a part of
-/// a game, or the mediator panics in sending the adding, as `Mediator::send` says.
+/// are not stood up, reading the tournament's events fails, the tournament is kept and has no
+/// competition called `competition` or no player in it called `winner` or `loser`, a part the
+/// scenario said to leave out is not a part of a game, or the mediator panics in sending the
+/// adding, as `Mediator::send` says.
 #[when(
     regex = r#"^the reader signed in to the account written as "([^"]*)" adds the game of "([^"]*)" beating "([^"]*)" (\S+) to (\S+) in "([^"]*)"$"#
 )]
@@ -469,11 +474,11 @@ async fn the_account_written_as_adds(
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, the scenario looks at no tournament and has
-/// written none, the application's tournaments are not stood up, the tournament is kept and has no
-/// competition called `competition` or no player in it called `winner`, a part the scenario said to
-/// leave out is not a part of a game, or the mediator panics in sending the adding, as
-/// `Mediator::send` says.
+/// Where `address` is not an email address or no account was registered at it, the scenario looks
+/// at no tournament and has written none, the application's tournaments are not stood up, reading
+/// the tournament's events fails, the tournament is kept and has no competition called
+/// `competition` or no player in it called `winner`, a part the scenario said to leave out is not a
+/// part of a game, or the mediator panics in sending the adding, as `Mediator::send` says.
 #[when(
     expr = "the reader signed in to the account for {string} adds the game of {string} beating a player the competition {string} does not have"
 )]
@@ -503,11 +508,11 @@ async fn adds_against_one_not_had(
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, the scenario looks at no tournament and has
-/// written none, the application's tournaments are not stood up, the tournament is kept and has no
-/// competition called `competition` or no player in it called `winner`, a part the scenario said to
-/// leave out is not a part of a game, or the mediator panics in sending the adding, as
-/// `Mediator::send` says.
+/// Where `address` is not an email address or no account was registered at it, the scenario looks
+/// at no tournament and has written none, the application's tournaments are not stood up, reading
+/// the tournament's events fails, the tournament is kept and has no competition called
+/// `competition` or no player in it called `winner`, a part the scenario said to leave out is not a
+/// part of a game, or the mediator panics in sending the adding, as `Mediator::send` says.
 #[when(
     expr = "the reader signed in to the account for {string} adds the game of {string} beating the player written as {string} in {string}"
 )]
@@ -533,11 +538,12 @@ async fn adds_against_one_written_as(
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, the scenario looks at no tournament and has
-/// written none, the application's tournaments are not stood up, the tournament is kept and has no
-/// competition called `competition` or no player in it called `winner` or `loser`, a part the
-/// scenario said to leave out is not a part of a game, or the mediator panics in sending the
-/// adding, as `Mediator::send` says.
+/// Where `address` is not an email address or no account was registered at it, the scenario looks
+/// at no tournament and has written none, the application's tournaments are not stood up, reading
+/// the tournament's events fails, the tournament is kept and has no competition called
+/// `competition` or no player in it called `winner` or `loser`, a part the scenario said to leave
+/// out is not a part of a game, or the mediator panics in sending the adding, as `Mediator::send`
+/// says.
 #[when(
     regex = r#"^the reader signed in to the account for "([^"]*)" adds the Advantage game of "([^"]*)" beating "([^"]*)" (\S+) of (\S+) to (\S+) of (\S+) in "([^"]*)"$"#
 )]

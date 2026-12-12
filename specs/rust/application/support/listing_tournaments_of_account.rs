@@ -61,8 +61,8 @@ impl Accounts {
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, no part of the application has been stood up, or
-/// the mediator panics on the asking.
+/// Where `address` is not an email address or no account was registered at it, no part of the
+/// application has been stood up, or the mediator panics on the asking.
 #[when(expr = "the tournaments of the account for {string} in {int} are asked for")]
 async fn asked_for(world: &mut Accounts, address: String, year: i32) {
     let account = world.account_id_for(&address).value().to_owned();
@@ -75,8 +75,8 @@ async fn asked_for(world: &mut Accounts, address: String, year: i32) {
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, no part of the application has been stood up, or
-/// the mediator panics on the asking.
+/// Where `address` is not an email address or no account was registered at it, no part of the
+/// application has been stood up, or the mediator panics on the asking.
 #[when(expr = "the tournaments of the account for {string} on {string} in {int} are asked for")]
 async fn asked_for_on(world: &mut Accounts, address: String, website: String, year: i32) {
     let account = world.account_id_for(&address).value().to_owned();

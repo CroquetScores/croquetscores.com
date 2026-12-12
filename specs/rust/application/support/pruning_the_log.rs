@@ -11,8 +11,9 @@ use crate::accounts::Accounts;
 ///
 /// # Panics
 ///
-/// Where no account was registered at `reader`, no part of the application has been stood up, or
-/// the pruning panics on its way through the mediator, as `Mediator::send` says.
+/// Where `reader` is not an email address or no account was registered at it, no part of the
+/// application has been stood up, or the pruning panics on its way through the mediator, as
+/// `Mediator::send` says.
 #[when(expr = "the reader signed in to the account for {string} prunes the log")]
 async fn prunes_the_log(world: &mut Accounts, reader: String) {
     let command = PruneLog::new(

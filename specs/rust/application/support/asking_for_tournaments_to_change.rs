@@ -43,8 +43,8 @@ impl Accounts {
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, or the asking could not be sent, as
-/// `Accounts::ask_for_a_tournament_to_change` says.
+/// Where `address` is not an email address or no account was registered at it, or the asking could
+/// not be sent, as `Accounts::ask_for_a_tournament_to_change` says.
 #[when(
     expr = "the reader signed in to the account for {string} asks to change the tournament at {string}"
 )]

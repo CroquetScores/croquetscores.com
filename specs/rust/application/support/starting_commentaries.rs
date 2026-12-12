@@ -39,8 +39,8 @@ impl Accounts {
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, or no tournament called `name` was created; or
-/// where the start cannot be sent, as `start_a_commentary` says.
+/// Where `address` is not an email address or no account was registered at it, or no tournament
+/// called `name` was created; or where the start cannot be sent, as `start_a_commentary` says.
 #[when(
     expr = "the reader signed in to the account for {string} starts the commentary {string} on {string}"
 )]
@@ -75,8 +75,8 @@ async fn that_account_starts(world: &mut Accounts, title: String, name: String) 
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, or no tournament called `name` was created; or
-/// where the start cannot be sent, as `start_a_commentary` says.
+/// Where `address` is not an email address or no account was registered at it, or no tournament
+/// called `name` was created; or where the start cannot be sent, as `start_a_commentary` says.
 #[when(
     expr = "the reader signed in to the account for {string} starts a commentary with a title of {int} characters on {string}"
 )]
@@ -99,8 +99,8 @@ async fn starts_with_a_long_title(
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, or the start cannot be sent, as
-/// `start_a_commentary` says.
+/// Where `address` is not an email address or no account was registered at it, or the start cannot
+/// be sent, as `start_a_commentary` says.
 #[when(
     expr = "the reader signed in to the account for {string} starts the commentary {string} on a tournament there is not"
 )]
@@ -138,7 +138,8 @@ async fn answered_with_the_id(world: &mut Accounts, title: String) {
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, or no tournament called `name` was created.
+/// Where `address` is not an email address or no account was registered at it, or no tournament
+/// called `name` was created.
 #[given(
     expr = "the reader signed in to the account for {string} is to start the commentary {string} on {string}"
 )]

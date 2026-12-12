@@ -41,8 +41,8 @@ impl Accounts {
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, no tournament called `name` was created, or its
-/// commentaries cannot be read, as `Accounts::commentary_in` says.
+/// Where `address` is not an email address or no account was registered at it, no tournament called
+/// `name` was created, or its commentaries cannot be read, as `Accounts::commentary_in` says.
 #[given(
     expr = "the reader signed in to the account for {string} is to change the title of {string} of {string} to {string}"
 )]
@@ -70,9 +70,9 @@ async fn is_to_change(
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, no tournament called `name` was created, its
-/// commentaries cannot be read, or sending the changing panics, as `Accounts::change_a_title`
-/// says.
+/// Where `address` is not an email address or no account was registered at it, no tournament called
+/// `name` was created, its commentaries cannot be read, or sending the changing panics, as
+/// `Accounts::change_a_title` says.
 #[when(
     expr = "the reader signed in to the account for {string} changes the title of {string} of {string} to {string}"
 )]
@@ -118,9 +118,9 @@ async fn that_account_changes(world: &mut Accounts, title: String, name: String,
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, no tournament called `of` or `asked_as` was
-/// created, the commentaries of `of` cannot be read, or sending the changing panics, as
-/// `Accounts::change_a_title` says.
+/// Where `address` is not an email address or no account was registered at it, no tournament called
+/// `of` or `asked_as` was created, the commentaries of `of` cannot be read, or sending the changing
+/// panics, as `Accounts::change_a_title` says.
 #[when(
     expr = "the reader signed in to the account for {string} changes the title of {string} of {string} as a commentary of {string} to {string}"
 )]
@@ -146,8 +146,8 @@ async fn changes_as_a_commentary_of(
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, no tournament called `name` was created, or
-/// sending the changing panics, as `Accounts::change_a_title` says.
+/// Where `address` is not an email address or no account was registered at it, no tournament called
+/// `name` was created, or sending the changing panics, as `Accounts::change_a_title` says.
 #[when(
     expr = "the reader signed in to the account for {string} changes the title of a commentary of {string} there is not to {string}"
 )]
@@ -173,8 +173,8 @@ async fn changes_one_there_is_not(
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, or sending the changing panics, as
-/// `Accounts::change_a_title` says.
+/// Where `address` is not an email address or no account was registered at it, or sending the
+/// changing panics, as `Accounts::change_a_title` says.
 #[when(
     expr = "the reader signed in to the account for {string} changes the title of a commentary of a tournament there is not to {string}"
 )]

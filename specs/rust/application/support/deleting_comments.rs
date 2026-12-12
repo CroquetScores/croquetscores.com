@@ -40,8 +40,9 @@ impl Accounts {
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, no tournament called `name` was created, the
-/// application's tournaments are not stood up, or the mediator panics on the deleting.
+/// Where `address` is not an email address or no account was registered at it, no tournament called
+/// `name` was created, the application's tournaments are not stood up, or the mediator panics on
+/// the deleting.
 #[when(
     expr = "the reader signed in to the account for {string} deletes the comment {string} in {string} of {string}"
 )]
@@ -79,8 +80,9 @@ async fn that_account_deletes(world: &mut Accounts, text: String, title: String,
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, no tournament called `name` was created, the
-/// application's tournaments are not stood up, or the mediator panics on the deleting.
+/// Where `address` is not an email address or no account was registered at it, no tournament called
+/// `name` was created, the application's tournaments are not stood up, or the mediator panics on
+/// the deleting.
 #[when(
     expr = "the reader signed in to the account for {string} deletes a comment in {string} of {string} there is not"
 )]
@@ -107,8 +109,8 @@ async fn deletes_one_there_is_not(
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, no tournament called `name` was created, or the
-/// mediator panics on the deleting.
+/// Where `address` is not an email address or no account was registered at it, no tournament called
+/// `name` was created, or the mediator panics on the deleting.
 #[when(
     expr = "the reader signed in to the account for {string} deletes a comment in a commentary of {string} there is not"
 )]
@@ -129,7 +131,8 @@ async fn deletes_in_a_commentary_there_is_not(world: &mut Accounts, address: Str
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, or the mediator panics on the deleting.
+/// Where `address` is not an email address or no account was registered at it, or the mediator
+/// panics on the deleting.
 #[when(
     expr = "the reader signed in to the account for {string} deletes a comment in a commentary of a tournament there is not"
 )]

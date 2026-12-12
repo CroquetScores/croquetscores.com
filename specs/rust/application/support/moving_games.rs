@@ -26,7 +26,8 @@ impl Accounts {
     /// Where the scenario neither wrote a tournament nor looks at one, the tournament is kept and
     /// `competition` has no game named as it is asked, it wrote no competition's id and the
     /// tournament has no competition called `competition`, the application's tournaments are not
-    /// stood up or cannot be read, or the mediator panics on the request.
+    /// stood up, reading the tournament's events fails or cannot be read, or the mediator panics on
+    /// the request.
     async fn move_the_game(
         &mut self,
         account: &str,
@@ -51,11 +52,12 @@ impl Accounts {
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, `competition` has no game of `winner` beating
-/// `loser`, or the scenario neither wrote a tournament nor looks at one, the tournament is kept and
-/// `competition` has no game named as it is asked, it wrote no competition's id and the tournament
-/// has no competition called `competition`, the application's tournaments are not stood up or
-/// cannot be read, or the mediator panics on the request.
+/// Where `address` is not an email address or no account was registered at it, `competition` has no
+/// game of `winner` beating `loser`, or the scenario neither wrote a tournament nor looks at one,
+/// the tournament is kept and `competition` has no game named as it is asked, it wrote no
+/// competition's id and the tournament has no competition called `competition`, the application's
+/// tournaments are not stood up, reading the tournament's events fails or cannot be read, or the
+/// mediator panics on the request.
 #[when(
     regex = r#"^the reader signed in to the account for "([^"]*)" moves the game of "([^"]*)" beating "([^"]*)" in "([^"]*)" (up|down)$"#
 )]
@@ -86,8 +88,8 @@ async fn moves(
 /// Where no account has been taken hold of, `competition` has no game of `winner` beating `loser`,
 /// or the scenario neither wrote a tournament nor looks at one, the tournament is kept and
 /// `competition` has no game named as it is asked, it wrote no competition's id and the tournament
-/// has no competition called `competition`, the application's tournaments are not stood up or
-/// cannot be read, or the mediator panics on the request.
+/// has no competition called `competition`, the application's tournaments are not stood up, reading
+/// the tournament's events fails or cannot be read, or the mediator panics on the request.
 #[when(
     regex = r#"^the reader signed in to that account moves the game of "([^"]*)" beating "([^"]*)" in "([^"]*)" (up|down)$"#
 )]
@@ -112,8 +114,8 @@ async fn that_account_moves(
 /// Where `competition` has no game of `winner` beating `loser`, or the scenario neither wrote a
 /// tournament nor looks at one, the tournament is kept and `competition` has no game named as it is
 /// asked, it wrote no competition's id and the tournament has no competition called `competition`,
-/// the application's tournaments are not stood up or cannot be read, or the mediator panics on the
-/// request.
+/// the application's tournaments are not stood up, reading the tournament's events fails or cannot
+/// be read, or the mediator panics on the request.
 #[when(
     regex = r#"^the reader signed in to the account written as "([^"]*)" moves the game of "([^"]*)" beating "([^"]*)" in "([^"]*)" (up|down)$"#
 )]
@@ -135,12 +137,12 @@ async fn written_account_moves(
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, the scenario has written no way to move,
-/// `competition` has no game of `winner` beating `loser`, or the scenario neither wrote a
-/// tournament nor looks at one, the tournament is kept and `competition` has no game named as it is
-/// asked, it wrote no competition's id and the tournament has no competition called `competition`,
-/// the application's tournaments are not stood up or cannot be read, or the mediator panics on the
-/// request.
+/// Where `address` is not an email address or no account was registered at it, the scenario has
+/// written no way to move, `competition` has no game of `winner` beating `loser`, or the scenario
+/// neither wrote a tournament nor looks at one, the tournament is kept and `competition` has no
+/// game named as it is asked, it wrote no competition's id and the tournament has no competition
+/// called `competition`, the application's tournaments are not stood up, reading the tournament's
+/// events fails or cannot be read, or the mediator panics on the request.
 #[when(
     expr = "the reader signed in to the account for {string} moves the game of {string} beating {string} in {string} the way written"
 )]
@@ -167,11 +169,11 @@ async fn moves_the_way_written(
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, or the scenario neither wrote a tournament nor
-/// looks at one, the tournament is kept and `competition` has no game named as it is asked, it
-/// wrote no competition's id and the tournament has no competition called `competition`, the
-/// application's tournaments are not stood up or cannot be read, or the mediator panics on the
-/// request.
+/// Where `address` is not an email address or no account was registered at it, or the scenario
+/// neither wrote a tournament nor looks at one, the tournament is kept and `competition` has no
+/// game named as it is asked, it wrote no competition's id and the tournament has no competition
+/// called `competition`, the application's tournaments are not stood up, reading the tournament's
+/// events fails or cannot be read, or the mediator panics on the request.
 #[when(
     regex = r#"^the reader signed in to the account for "([^"]*)" moves a game "([^"]*)" does not have (up|down)$"#
 )]
@@ -192,11 +194,11 @@ async fn moves_one_not_had(
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, or the scenario neither wrote a tournament nor
-/// looks at one, the tournament is kept and `competition` has no game named as it is asked, it
-/// wrote no competition's id and the tournament has no competition called `competition`, the
-/// application's tournaments are not stood up or cannot be read, or the mediator panics on the
-/// request.
+/// Where `address` is not an email address or no account was registered at it, or the scenario
+/// neither wrote a tournament nor looks at one, the tournament is kept and `competition` has no
+/// game named as it is asked, it wrote no competition's id and the tournament has no competition
+/// called `competition`, the application's tournaments are not stood up, reading the tournament's
+/// events fails or cannot be read, or the mediator panics on the request.
 #[when(
     regex = r#"^the reader signed in to the account for "([^"]*)" moves the game written as "([^"]*)" in "([^"]*)" (up|down)$"#
 )]

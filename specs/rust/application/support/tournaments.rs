@@ -433,7 +433,7 @@ fn the_address_typed(world: &mut Accounts, address: String) {
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`.
+/// Where `address` is not an email address or no account was registered at it.
 #[given(expr = "the account named is the one for {string}")]
 fn the_account_named(world: &mut Accounts, address: String) {
     let account = world.account_id_for(&address);
@@ -467,9 +467,9 @@ fn the_subtitle_is_long(world: &mut Accounts, length: usize) {
 ///
 /// # Panics
 ///
-/// Where creating it is refused, or no account was registered at `address`; or where no part of
-/// the application has been stood up, or a behaviour or the handler panics on the request, as
-/// `Mediator::send` says.
+/// Where creating it is refused, or `address` is not an email address or no account was registered
+/// at it; or where no part of the application has been stood up, or a behaviour or the handler
+/// panics on the request, as `Mediator::send` says.
 #[given(expr = "{string} has created the tournament {string}")]
 pub(crate) async fn has_created_the_tournament(
     world: &mut Accounts,
@@ -573,9 +573,9 @@ impl Accounts {
     ///
     /// # Panics
     ///
-    /// Where the update is refused, no account was registered at `address`, or nothing is kept of
-    /// the tournament; or where no part of the application has been stood up, or a behaviour or
-    /// the handler panics on the request, as `Mediator::send` says.
+    /// Where the update is refused, `address` is not an email address or no account was registered
+    /// at it, or nothing is kept of the tournament; or where no part of the application has been
+    /// stood up, or a behaviour or the handler panics on the request, as `Mediator::send` says.
     async fn updated_by(&mut self, address: &str, id: TournamentId, changed: &TournamentSaid) {
         let account = self.account_id_for(address);
         self.tournaments.looking = Some(id.clone());
@@ -727,8 +727,8 @@ async fn made_a_manager(world: &mut Accounts, address: String) {
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, or it is refused, or the tournament cannot be
-/// read back, as `ask_as_its_manager` says.
+/// Where `address` is not an email address or no account was registered at it, or it is refused, or
+/// the tournament cannot be read back, as `ask_as_its_manager` says.
 #[given(expr = "{string} has been taken off the managers of the tournament")]
 async fn taken_off_the_managers(world: &mut Accounts, address: String) {
     let account = world.account_id_for(&address);
@@ -762,8 +762,8 @@ async fn made_a_scorer(world: &mut Accounts, address: String) {
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, or it is refused, or the tournament cannot be
-/// read back, as `ask_as_its_manager` says.
+/// Where `address` is not an email address or no account was registered at it, or it is refused, or
+/// the tournament cannot be read back, as `ask_as_its_manager` says.
 #[given(expr = "{string} has been taken off the scorers of the tournament")]
 async fn taken_off_the_scorers(world: &mut Accounts, address: String) {
     let account = world.account_id_for(&address);
@@ -944,8 +944,9 @@ async fn is_on_the_website(world: &mut Accounts, website: String) {
 ///
 /// # Panics
 ///
-/// Where it does not, or no account was registered at `address`; or where the scenario looks at no
-/// tournament, nothing keeps tournaments, or nothing is kept of the tournament.
+/// Where it does not, or `address` is not an email address or no account was registered at it; or
+/// where the scenario looks at no tournament, nothing keeps tournaments, or nothing is kept of the
+/// tournament.
 #[then(expr = "the account for {string} manages the tournament")]
 async fn manages(world: &mut Accounts, address: String) {
     let account = world.account_id_for(&address);
@@ -1063,8 +1064,8 @@ async fn more_recorded(world: &mut Accounts, count: usize) {
 ///
 /// # Panics
 ///
-/// Where another account caused it, or no account was registered at `address`; or where the
-/// request recorded nothing, as `the_last_recorded` says.
+/// Where another account caused it, or `address` is not an email address or no account was
+/// registered at it; or where the request recorded nothing, as `the_last_recorded` says.
 #[then(expr = "the last thing the tournament recorded was caused by the account for {string}")]
 async fn last_caused_by(world: &mut Accounts, address: String) {
     let account = world.account_id_for(&address);
@@ -1092,8 +1093,9 @@ async fn last_happened_at(world: &mut Accounts, moment: String) {
 ///
 /// # Panics
 ///
-/// Where it does, or no account was registered at `address`; or where the scenario looks at no
-/// tournament, nothing keeps tournaments, or nothing is kept of the tournament.
+/// Where it does, or `address` is not an email address or no account was registered at it; or where
+/// the scenario looks at no tournament, nothing keeps tournaments, or nothing is kept of the
+/// tournament.
 #[then(expr = "the account for {string} does not manage the tournament")]
 async fn does_not_manage(world: &mut Accounts, address: String) {
     let account = world.account_id_for(&address);
@@ -1104,8 +1106,9 @@ async fn does_not_manage(world: &mut Accounts, address: String) {
 ///
 /// # Panics
 ///
-/// Where it does not, or no account was registered at `address`; or where the scenario looks at no
-/// tournament, nothing keeps tournaments, or nothing is kept of the tournament.
+/// Where it does not, or `address` is not an email address or no account was registered at it; or
+/// where the scenario looks at no tournament, nothing keeps tournaments, or nothing is kept of the
+/// tournament.
 #[then(expr = "the account for {string} scores the tournament")]
 async fn scores(world: &mut Accounts, address: String) {
     let account = world.account_id_for(&address);
@@ -1116,8 +1119,9 @@ async fn scores(world: &mut Accounts, address: String) {
 ///
 /// # Panics
 ///
-/// Where it does, or no account was registered at `address`; or where the scenario looks at no
-/// tournament, nothing keeps tournaments, or nothing is kept of the tournament.
+/// Where it does, or `address` is not an email address or no account was registered at it; or where
+/// the scenario looks at no tournament, nothing keeps tournaments, or nothing is kept of the
+/// tournament.
 #[then(expr = "the account for {string} does not score the tournament")]
 async fn does_not_score(world: &mut Accounts, address: String) {
     let account = world.account_id_for(&address);

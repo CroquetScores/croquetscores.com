@@ -20,8 +20,9 @@ impl Accounts {
     ///
     /// Where the scenario neither wrote a tournament nor looks at one; where the tournament is kept
     /// and has no competition called `competition`, or the competition has no game of the players
-    /// named; where the application's tournaments are not stood up or cannot be read; or where a
-    /// behaviour or the handler panics on the request, as `Mediator::send` says.
+    /// named; where the application's tournaments are not stood up, reading the tournament's events
+    /// fails, reading the tournament's events fails or cannot be read; or where a behaviour or the
+    /// handler panics on the request, as `Mediator::send` says.
     async fn reverse_the_game_withdrawal(
         &mut self,
         account: &str,
@@ -47,8 +48,8 @@ impl Accounts {
 ///
 /// # Panics
 ///
-/// Where reversing it is refused, or no account was registered at `address`; or where the
-/// reversing cannot be sent, as `reverse_the_game_withdrawal` says.
+/// Where reversing it is refused, or `address` is not an email address or no account was registered
+/// at it; or where the reversing cannot be sent, as `reverse_the_game_withdrawal` says.
 #[given(
     expr = "{string} has reversed the withdrawal of the game of {string} beating {string} in {string}"
 )]
@@ -80,8 +81,8 @@ async fn has_reversed(
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, or the reversing cannot be sent, as
-/// `reverse_the_game_withdrawal` says.
+/// Where `address` is not an email address or no account was registered at it, or the reversing
+/// cannot be sent, as `reverse_the_game_withdrawal` says.
 #[when(
     expr = "the reader signed in to the account for {string} reverses the withdrawal of the game of {string} beating {string} in {string}"
 )]
@@ -150,8 +151,8 @@ async fn written_account_reverses(
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, or the reversing cannot be sent, as
-/// `reverse_the_game_withdrawal` says.
+/// Where `address` is not an email address or no account was registered at it, or the reversing
+/// cannot be sent, as `reverse_the_game_withdrawal` says.
 #[when(
     expr = "the reader signed in to the account for {string} reverses the withdrawal of a game {string} does not have"
 )]
@@ -167,8 +168,8 @@ async fn reverses_one_not_had(world: &mut Accounts, address: String, competition
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, or the reversing cannot be sent, as
-/// `reverse_the_game_withdrawal` says.
+/// Where `address` is not an email address or no account was registered at it, or the reversing
+/// cannot be sent, as `reverse_the_game_withdrawal` says.
 #[when(
     expr = "the reader signed in to the account for {string} reverses the withdrawal of the game written as {string} in {string}"
 )]
