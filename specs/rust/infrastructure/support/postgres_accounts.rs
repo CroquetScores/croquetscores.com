@@ -2000,7 +2000,8 @@ struct TournamentParts<'a> {
     watched: &'a Arc<WatchedAddress>,
 }
 
-/// Registers, for the application's tournaments, the tournament itself, its players and teams, and the blocks and swisses that are changed.
+/// Registers, for the application's tournaments, the tournament itself, its players and teams, and
+/// the blocks and swisses that are changed.
 ///
 /// # Panics
 ///
@@ -2094,7 +2095,8 @@ fn register_tournament_parts(mediator: &mut Mediator, parts: &TournamentParts<'_
         .expect("registered");
 }
 
-/// Registers, for the application's tournaments, tests, competitions archived and restored, and the players entered in, moved within, withdrawn from and removed from them.
+/// Registers, for the application's tournaments, tests, competitions archived and restored, and the
+/// players entered in, moved within, withdrawn from and removed from them.
 ///
 /// # Panics
 ///
@@ -2185,7 +2187,8 @@ fn register_competition_entries(mediator: &mut Mediator, parts: &TournamentParts
         .expect("registered");
 }
 
-/// Registers, for the application's tournaments, the players of a test, the games of a competition, and knockouts and tests changed.
+/// Registers, for the application's tournaments, the players of a test, the games of a competition,
+/// and knockouts and tests changed.
 ///
 /// # Panics
 ///
@@ -2276,7 +2279,8 @@ fn register_games(mediator: &mut Mediator, parts: &TournamentParts<'_>) {
         .expect("registered");
 }
 
-/// Registers, for the application's tournaments, a tournament's competitions and players as pages, and the public commentaries and manager notes.
+/// Registers, for the application's tournaments, a tournament's competitions and players as pages,
+/// and the public commentaries and manager notes.
 ///
 /// # Panics
 ///
@@ -2367,7 +2371,8 @@ fn register_competition_pages(mediator: &mut Mediator, parts: &TournamentParts<'
         .expect("registered");
 }
 
-/// Registers, for the application's tournaments, the public knockouts, games, players, swisses, standings and tests, and groups.
+/// Registers, for the application's tournaments, the public knockouts, games, players, swisses,
+/// standings and tests, and groups.
 ///
 /// # Panics
 ///
@@ -2461,7 +2466,8 @@ fn register_public_competitions(mediator: &mut Mediator, parts: &TournamentParts
         .expect("registered");
 }
 
-/// Registers, for the application's tournaments, the public rankings, team summaries and players, and teams, players and competitions restored, moved, updated and renamed for the world rankings.
+/// Registers, for the application's tournaments, the public rankings, team summaries and players,
+/// and teams, players and competitions restored, moved, updated and renamed for the world rankings.
 ///
 /// # Panics
 ///
@@ -2556,7 +2562,9 @@ fn register_public_rankings_and_moves(mediator: &mut Mediator, parts: &Tournamen
         .expect("registered");
 }
 
-/// Registers, for the application's tournaments, blocks, swisses and knockouts added, managers and scorers given and taken off, tournaments archived, deleted and restored, and, asked in a read-only transaction, a tournament's events.
+/// Registers, for the application's tournaments, blocks, swisses and knockouts added, managers and
+/// scorers given and taken off, tournaments archived, deleted and restored, and, asked in a
+/// read-only transaction, a tournament's events.
 ///
 /// # Panics
 ///
@@ -2649,7 +2657,8 @@ fn register_roles_and_events(mediator: &mut Mediator, parts: &TournamentParts<'_
         .expect("registered");
 }
 
-/// Registers, for the application's tournaments, a tournament's managers and page, and the lists of tournaments by year, account, day, name, address and website, and the search.
+/// Registers, for the application's tournaments, a tournament's managers and page, and the lists of
+/// tournaments by year, account, day, name, address and website, and the search.
 ///
 /// # Panics
 ///
@@ -2747,7 +2756,8 @@ fn register_tournament_lists(mediator: &mut Mediator, parts: &TournamentParts<'_
         .expect("registered");
 }
 
-/// Registers, for the application's tournaments, the competitions named on a website, and the tournaments upcoming, in a year, for apps, archived, and whose year changed.
+/// Registers, for the application's tournaments, the competitions named on a website, and the
+/// tournaments upcoming, in a year, for apps, archived, and whose year changed.
 ///
 /// # Panics
 ///
@@ -2785,7 +2795,8 @@ fn register_website_lists(mediator: &mut Mediator, parts: &TournamentParts<'_>) 
         .expect("registered");
 }
 
-/// Registers, for the application's tournaments, manager notes and commentaries added, edited and deleted, and what is read to change a tournament, a note or a team.
+/// Registers, for the application's tournaments, manager notes and commentaries added, edited and
+/// deleted, and what is read to change a tournament, a note or a team.
 ///
 /// # Panics
 ///
@@ -2879,7 +2890,8 @@ fn register_notes_and_commentaries(mediator: &mut Mediator, parts: &TournamentPa
         .expect("registered");
 }
 
-/// Registers, for the application's tournaments, a tournament's scorers, and what players represent.
+/// Registers, for the application's tournaments, a tournament's scorers, and what players
+/// represent.
 ///
 /// # Panics
 ///
@@ -2899,7 +2911,8 @@ fn register_scorers_and_representing(mediator: &mut Mediator, parts: &Tournament
         .expect("registered");
 }
 
-/// Registers, for the application's tournaments, the validators of what is said of the tournament, its players and teams, and of moving them.
+/// Registers, for the application's tournaments, the validators of what is said of the tournament,
+/// its players and teams, and of moving them.
 ///
 /// # Panics
 ///
@@ -2965,7 +2978,8 @@ fn register_tournament_validators(validating: &ValidationBehaviour) {
         .expect("registered");
 }
 
-/// Registers, for the application's tournaments, the validators of what is said of competitions, games, scorers, manager notes and commentaries.
+/// Registers, for the application's tournaments, the validators of what is said of competitions,
+/// games, scorers, manager notes and commentaries.
 ///
 /// # Panics
 ///
