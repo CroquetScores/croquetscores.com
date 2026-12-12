@@ -105,7 +105,7 @@ impl Dumping {
     /// As `Dumping::asked` does: where no program was asked for, or a lock on what was asked has
     /// been poisoned by a panic while it was held, as `ScenarioPrograms::asked` says.
     fn after(&self, flag: &str) -> Option<String> {
-        argument_after(&self.asked(), flag)
+        argument_after(&self.asked(), flag).map(str::to_owned)
     }
 
     /// What the program was given for the environment variable `variable`, if anything.

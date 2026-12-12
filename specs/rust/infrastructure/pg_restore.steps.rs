@@ -60,7 +60,7 @@ impl Restoring {
     /// As `ScenarioPrograms::asked` does: where no program was asked for, or a lock on what was
     /// asked has been poisoned by a panic while it was held.
     fn after(&self, flag: &str) -> Option<String> {
-        argument_after(&self.asked(), flag)
+        argument_after(&self.asked(), flag).map(str::to_owned)
     }
 
     /// How the restore ended.

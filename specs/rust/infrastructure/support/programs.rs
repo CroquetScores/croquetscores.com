@@ -121,7 +121,7 @@ impl RunProgram for ScenarioPrograms {
 }
 
 /// The argument after `flag` among `program`'s, where it has one.
-pub fn argument_after(program: &Program, flag: &str) -> Option<String> {
+pub fn argument_after<'a>(program: &'a Program, flag: &str) -> Option<&'a str> {
     let at = program.args.iter().position(|each| each == flag)?;
-    program.args.get(at + 1).cloned()
+    program.args.get(at + 1).map(String::as_str)
 }
