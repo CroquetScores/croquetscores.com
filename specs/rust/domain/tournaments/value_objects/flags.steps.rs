@@ -1,6 +1,6 @@
-// The steps of flags.feature, carried out against
-// rust/crates/domain/src/tournaments/value_objects/flags.rs. Not a harness of cargo's: cucumber reads the feature
-// and calls these, and there are no tests besides (AI.md section 1).
+//! The steps of `flags.feature`, carried out against
+//! `rust/crates/domain/src/tournaments/value_objects/flags.rs`. Not a harness of cargo's: cucumber
+//! reads the feature and calls these, and there are no tests besides (`AI.md` section 1).
 use std::collections::BTreeSet;
 use std::path::PathBuf;
 
@@ -8,6 +8,8 @@ use croquetscores_domain::tournaments::value_objects::flag::Flag;
 use croquetscores_domain::tournaments::value_objects::flags::{Flags, FlagsError};
 use cucumber::{World, given, then, when};
 
+/// The files the scenario named, the flags made of them or why they were refused, the flag it
+/// found, and how many it has checked in order.
 #[derive(Debug, Default, World)]
 struct Worlds {
     files: Vec<String>,
@@ -17,6 +19,11 @@ struct Worlds {
 }
 
 impl Worlds {
+    /// The flags the scenario made.
+    ///
+    /// # Panics
+    ///
+    /// Where no flags were made, or they were refused.
     fn flags(&self) -> &Flags {
         match self.made.as_ref().expect("no flags were made") {
             Ok(flags) => flags,
@@ -25,14 +32,18 @@ impl Worlds {
     }
 }
 
-// The folder of images, found from here rather than from wherever the run was started, so
-// that the scenarios read the same folder however they are run.
+/// The folder of images, found from here rather than from wherever the run was started, so
+/// that the scenarios read the same folder however they are run.
 fn images() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../assets/images")
 }
 
-// Every file under assets/images, by its path there, written with forward slashes as a
-// flag's relative path is on every system.
+/// Every file under `assets/images`, by its path there, written with forward slashes as a
+/// flag's relative path is on every system.
+///
+/// # Panics
+///
+/// Where `folder`, or a folder in it, cannot be read, or a file found is not under `from`.
 fn files_under(folder: &PathBuf, from: &PathBuf, found: &mut BTreeSet<String>) {
     for entry in std::fs::read_dir(folder).expect("the folder of images") {
         let path = entry.expect("an entry").path();
@@ -49,6 +60,11 @@ fn files_under(folder: &PathBuf, from: &PathBuf, found: &mut BTreeSet<String>) {
     }
 }
 
+/// Every file under `assets/images`, by its path there.
+///
+/// # Panics
+///
+/// As `files_under` does: where the folder of images, or a folder in it, cannot be read.
 fn files_under_images() -> BTreeSet<String> {
     let folder = images();
     let mut found = BTreeSet::new();
@@ -56,6 +72,13 @@ fn files_under_images() -> BTreeSet<String> {
     found
 }
 
+/// Checks that the flag at `position`, counting from 0, is `name`, and counts the flags up to it as
+/// checked.
+///
+/// # Panics
+///
+/// Where there is no flag at `position`, or it is another, or, as `flags` says, no flags were made
+/// or they were refused.
 fn flag_at(world: &mut Worlds, position: usize, name: &str) {
     let flags = world.flags().all();
     let flag = flags
@@ -70,6 +93,12 @@ fn the_file(world: &mut Worlds, path: String) {
     world.files.push(path);
 }
 
+/// Takes the flags there are.
+///
+/// # Panics
+///
+/// Where the domain panics on making them, which `Flags::there_are` says is a fault in its list of
+/// images.
 #[given("the flags there are")]
 fn the_flags_there_are(world: &mut Worlds) {
     world.made = Some(Ok(Flags::there_are().clone()));
@@ -81,6 +110,11 @@ fn the_flags_are_made(world: &mut Worlds) {
     world.made = Some(Flags::new(&files));
 }
 
+/// Finds the flag `name`.
+///
+/// # Panics
+///
+/// Where there is no flag `name`, or, as `flags` says, no flags were made or they were refused.
 #[when(expr = "the flag {string} is found")]
 #[then(expr = "the flag {string} is found")]
 fn the_flag_is_found(world: &mut Worlds, name: String) {
@@ -88,6 +122,11 @@ fn the_flag_is_found(world: &mut Worlds, name: String) {
     world.found = Some(found.unwrap_or_else(|| panic!("there is no flag {name}")));
 }
 
+/// Checks that there is a flag `name`.
+///
+/// # Panics
+///
+/// Where there is none, or, as `flags` says, no flags were made or they were refused.
 #[then(expr = "there is a flag {string}")]
 fn there_is_a_flag(world: &mut Worlds, name: String) {
     assert!(
@@ -96,6 +135,11 @@ fn there_is_a_flag(world: &mut Worlds, name: String) {
     );
 }
 
+/// Checks that there is no flag `name`.
+///
+/// # Panics
+///
+/// Where there is one, or, as `flags` says, no flags were made or they were refused.
 #[then(expr = "there is no flag {string}")]
 fn there_is_no_flag(world: &mut Worlds, name: String) {
     assert!(
@@ -104,32 +148,66 @@ fn there_is_no_flag(world: &mut Worlds, name: String) {
     );
 }
 
+/// Checks that the image of the flag found is at the relative path `path`.
+///
+/// # Panics
+///
+/// Where no flag was found, or its image is at another.
 #[then(expr = "its relative path is {string}")]
 fn its_relative_path_is(world: &mut Worlds, path: String) {
     let found = world.found.as_ref().expect("no flag was found");
     assert_eq!(found.relative_path(), path);
 }
 
+/// Checks that the first flag is `name`.
+///
+/// # Panics
+///
+/// As `flag_at` does: where there is no first flag, or it is another, or, as `flags` says, no flags
+/// were made or they were refused.
 #[then(expr = "the first flag is {string}")]
 fn the_first_flag_is(world: &mut Worlds, name: String) {
     flag_at(world, 0, &name);
 }
 
+/// Checks that the second flag is `name`.
+///
+/// # Panics
+///
+/// As `flag_at` does: where there is no second flag, or it is another, or, as `flags` says, no
+/// flags were made or they were refused.
 #[then(expr = "the second flag is {string}")]
 fn the_second_flag_is(world: &mut Worlds, name: String) {
     flag_at(world, 1, &name);
 }
 
+/// Checks that the third flag is `name`.
+///
+/// # Panics
+///
+/// As `flag_at` does: where there is no third flag, or it is another, or, as `flags` says, no flags
+/// were made or they were refused.
 #[then(expr = "the third flag is {string}")]
 fn the_third_flag_is(world: &mut Worlds, name: String) {
     flag_at(world, 2, &name);
 }
 
+/// Checks that there are no flags after those checked.
+///
+/// # Panics
+///
+/// Where there are more, or, as `flags` says, no flags were made or they were refused.
 #[then("there are no more flags")]
 fn there_are_no_more_flags(world: &mut Worlds) {
     assert_eq!(world.flags().all().len(), world.checked);
 }
 
+/// Checks that every image under `assets/images` is a flag's.
+///
+/// # Panics
+///
+/// Where an image is no flag's, or the folder of images cannot be read, as `files_under_images`
+/// says, or, as `flags` says, no flags were made or they were refused.
 #[then("every image under assets/images is one of them")]
 fn every_image_under_assets_images_is_one_of_them(world: &mut Worlds) {
     let flags = world.flags();
@@ -144,6 +222,12 @@ fn every_image_under_assets_images_is_one_of_them(world: &mut Worlds) {
     );
 }
 
+/// Checks that every flag has its image under `assets/images`.
+///
+/// # Panics
+///
+/// Where a flag has no image there, or the folder of images cannot be read, as `files_under_images`
+/// says, or, as `flags` says, no flags were made or they were refused.
 #[then("every one of them has its image under assets/images")]
 fn every_one_of_them_has_its_image(world: &mut Worlds) {
     let files = files_under_images();
@@ -157,6 +241,11 @@ fn every_one_of_them_has_its_image(world: &mut Worlds) {
     assert!(missing.is_empty(), "these flags have no image: {missing:?}");
 }
 
+/// Checks that making the flags was refused for breaking the rule `code`.
+///
+/// # Panics
+///
+/// Where no flags were made, or they were made, or they were refused for breaking another rule.
 #[then(expr = "it is refused for breaking {string}")]
 fn it_is_refused_for_breaking(world: &mut Worlds, code: String) {
     match world.made.as_ref().expect("no flags were made") {

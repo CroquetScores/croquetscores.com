@@ -1,6 +1,6 @@
-// The steps of aggregate_root.feature, carried out against
-// rust/crates/domain/src/aggregate_root.rs. Not a harness of cargo's: cucumber reads
-// the feature and calls these, and there are no tests besides (AI.md section 1).
+//! The steps of `aggregate_root.feature`, carried out against
+//! `rust/crates/domain/src/aggregate_root.rs`. Not a harness of cargo's: cucumber reads the
+//! feature and calls these, and there are no tests besides (`AI.md` section 1).
 use std::str::FromStr;
 
 use croquetscores_domain::accounts::account::AccountId;
@@ -9,9 +9,9 @@ use croquetscores_domain::id::{Id, IdKind};
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use cucumber::{World, given, then, when};
 
-// A thing that exists only to exercise what every thing that lasts shares. It can be
-// opened with a name and renamed, and that is all. Its two events are its own: the
-// aggregate root is generic over the kind of event, so nothing real is borrowed.
+/// A thing that exists only to exercise what every thing that lasts shares. It can be opened with
+/// a name and renamed, and that is all. Its two events are its own: the aggregate root is generic
+/// over the kind of event, so nothing real is borrowed.
 #[derive(Debug)]
 struct Example;
 
@@ -83,6 +83,12 @@ impl State for ExampleState {
 
 type ExampleThing = AggregateRoot<ExampleState>;
 
+/// Opens a thing known by `id` and called `name`, as `by` did at `at`.
+///
+/// # Panics
+///
+/// Where `name` is nothing, which a thing cannot be called, so that the thing cannot apply its own
+/// opening.
 fn open(id: Id<Example>, name: &str, by: AccountId, at: ReadOnlyDate) -> ExampleThing {
     let mut thing = ExampleThing::new(id, ExampleState::default());
     thing.record(ExampleEvent::Opened {
@@ -93,6 +99,12 @@ fn open(id: Id<Example>, name: &str, by: AccountId, at: ReadOnlyDate) -> Example
     thing
 }
 
+/// Renames `thing` to `name`, as `by` did at `at`.
+///
+/// # Panics
+///
+/// Where `name` is nothing, which a thing cannot be called, so that the thing cannot apply its own
+/// renaming.
 fn rename(thing: &mut ExampleThing, name: &str, by: AccountId, at: ReadOnlyDate) {
     thing.record(ExampleEvent::Renamed {
         name: name.to_owned(),
@@ -101,6 +113,8 @@ fn rename(thing: &mut ExampleThing, name: &str, by: AccountId, at: ReadOnlyDate)
     });
 }
 
+/// Who is doing things to the example thing and when, the stream it is rebuilt from, and what
+/// came of it.
 #[derive(Debug, Default, World)]
 struct Things {
     account: Option<AccountId>,
@@ -112,22 +126,48 @@ struct Things {
 }
 
 impl Things {
+    /// The account the scenario named.
+    ///
+    /// # Panics
+    ///
+    /// Where no account has been named.
     fn who(&self) -> AccountId {
         self.account.clone().expect("no account has been named")
     }
 
+    /// The moment the scenario named.
+    ///
+    /// # Panics
+    ///
+    /// Where no moment has been named.
     fn when(&self) -> ReadOnlyDate {
         self.moment.expect("no moment has been named")
     }
 
+    /// The example thing the scenario opened or rebuilt.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario has opened or rebuilt no example thing.
     fn thing(&self) -> &ExampleThing {
         self.thing.as_ref().expect("there is no example thing")
     }
 
+    /// The example thing the scenario opened or rebuilt, to do something to.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario has opened or rebuilt no example thing.
     fn thing_mut(&mut self) -> &mut ExampleThing {
         self.thing.as_mut().expect("there is no example thing")
     }
 
+    /// What the example thing recorded at `position`, counting from nothing.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario has opened or rebuilt no example thing, or it recorded nothing at
+    /// `position`.
     fn recorded_at(&self, position: usize) -> &ExampleEvent {
         self.thing()
             .recorded()
@@ -148,11 +188,21 @@ impl Things {
 
 // Who is doing things to the thing, and when ----------------------------
 
+/// Names the account that does things to the example thing.
+///
+/// # Panics
+///
+/// Where `written` is not an account's id.
 #[given(expr = "the account {string}")]
 fn the_account(world: &mut Things, written: String) {
     world.account = Some(AccountId::from_str(&written).expect("an account"));
 }
 
+/// Names the moment things are done to the example thing.
+///
+/// # Panics
+///
+/// Where `count` is further from the start of 1970 than a moment can be.
 #[given(expr = "the moment {int} milliseconds after the start of 1970")]
 fn the_moment(world: &mut Things, count: i64) {
     world.moment = Some(ReadOnlyDate::from_millis(count).expect("a moment"));
@@ -182,11 +232,22 @@ fn the_example_thing_was_then_renamed(world: &mut Things, name: String) {
 
 // A thing opened without an id being named is given one of its own, as whatever makes
 // a thing would give it.
+/// Opens a new example thing called `name`.
+///
+/// # Panics
+///
+/// Where no account or no moment has been named, or `name` is nothing, as `open` says.
 #[when(expr = "a new example thing is opened as {string}")]
 fn a_new_example_thing_is_opened_as(world: &mut Things, name: String) {
     world.thing = Some(open(Id::mint(), &name, world.who(), world.when()));
 }
 
+/// Opens a new example thing called `name`, known by `id`.
+///
+/// # Panics
+///
+/// Where `id` is not an id of a thing, or no account or no moment has been named, or `name` is
+/// nothing, as `open` says.
 #[when(expr = "a new example thing is opened as {string} with the id {string}")]
 fn a_new_example_thing_is_opened_as_with_the_id(world: &mut Things, name: String, id: String) {
     let id = Id::from_str(&id).expect("an id of a thing");
@@ -206,11 +267,22 @@ fn the_example_thing_is_rebuilt_from_the_stream(world: &mut Things) {
     rebuild(world, Id::mint());
 }
 
+/// Rebuilds the example thing known by `id` from the stream.
+///
+/// # Panics
+///
+/// Where `id` is not an id of a thing.
 #[when(expr = "the example thing is rebuilt from the stream {string}")]
 fn the_example_thing_is_rebuilt_from_the_stream_named(world: &mut Things, id: String) {
     rebuild(world, Id::from_str(&id).expect("an id of a thing"));
 }
 
+/// Renames the example thing to `name`.
+///
+/// # Panics
+///
+/// Where no account or no moment has been named, or the scenario has opened or rebuilt no example
+/// thing, or `name` is nothing, as `rename` says.
 #[given(expr = "it is renamed {string}")]
 #[when(expr = "it is renamed {string}")]
 fn it_is_renamed(world: &mut Things, name: String) {
@@ -218,6 +290,11 @@ fn it_is_renamed(world: &mut Things, name: String) {
     rename(world.thing_mut(), &name, by, at);
 }
 
+/// Hands over what the example thing recorded.
+///
+/// # Panics
+///
+/// Where the scenario has opened or rebuilt no example thing.
 #[given("what it recorded is handed over")]
 #[when("what it recorded is handed over")]
 fn what_it_recorded_is_handed_over(world: &mut Things) {
@@ -226,21 +303,42 @@ fn what_it_recorded_is_handed_over(world: &mut Things) {
 
 // What came of it -------------------------------------------------------
 
+/// Checks the id the example thing is known by.
+///
+/// # Panics
+///
+/// Where the scenario has opened or rebuilt no example thing, or it is not known by `id`.
 #[then(expr = "it is known by {string}")]
 fn it_is_known_by(world: &mut Things, id: String) {
     assert_eq!(world.thing().id().value(), id);
 }
 
+/// Checks what the example thing is called.
+///
+/// # Panics
+///
+/// Where the scenario has opened or rebuilt no example thing, or it is not called `name`.
 #[then(expr = "it is called {string}")]
 fn it_is_called(world: &mut Things, name: String) {
     assert_eq!(world.thing().state().name, name);
 }
 
+/// Checks the version the example thing expects its stream to be at.
+///
+/// # Panics
+///
+/// Where the scenario has opened or rebuilt no example thing, or it expects another version than
+/// `version`.
 #[then(expr = "it expects its stream to be at version {int}")]
 fn it_expects_its_stream_to_be_at_version(world: &mut Things, version: u64) {
     assert_eq!(world.thing().expected_version(), version);
 }
 
+/// Checks that the example thing has recorded nothing.
+///
+/// # Panics
+///
+/// Where the scenario has opened or rebuilt no example thing, or it has recorded something.
 #[then("it has recorded nothing")]
 fn it_has_recorded_nothing(world: &mut Things) {
     assert!(
@@ -250,11 +348,23 @@ fn it_has_recorded_nothing(world: &mut Things) {
     );
 }
 
+/// Checks how many events the example thing has recorded.
+///
+/// # Panics
+///
+/// Where the scenario has opened or rebuilt no example thing, or it has recorded other than
+/// `count` events.
 #[then(expr = "it has recorded {int} event(s)")]
 fn it_has_recorded_events(world: &mut Things, count: usize) {
     assert_eq!(world.thing().recorded().len(), count);
 }
 
+/// Checks that the first thing the example thing recorded is its opening as `name`.
+///
+/// # Panics
+///
+/// Where the scenario has opened or rebuilt no example thing, or it recorded nothing, or the first
+/// thing it recorded is not an opening, or not as `name`.
 #[then(expr = "the first thing it recorded is its opening as {string}")]
 fn the_first_thing_it_recorded_is_its_opening_as(world: &mut Things, name: String) {
     match world.recorded_at(0) {
@@ -263,6 +373,12 @@ fn the_first_thing_it_recorded_is_its_opening_as(world: &mut Things, name: Strin
     }
 }
 
+/// Checks that what the example thing recorded at `position` is its renaming to `name`.
+///
+/// # Panics
+///
+/// Where the scenario has opened or rebuilt no example thing, or it recorded nothing at
+/// `position`, or what it recorded there is not a renaming, or not to `name`.
 fn is_renaming_to(world: &Things, position: usize, name: &str) {
     match world.recorded_at(position) {
         ExampleEvent::Renamed { name: renamed, .. } => assert_eq!(renamed, name),
@@ -270,6 +386,11 @@ fn is_renaming_to(world: &Things, position: usize, name: &str) {
     }
 }
 
+/// Checks that what was handed over at `position` is the example thing's renaming to `name`.
+///
+/// # Panics
+///
+/// Where nothing was handed over at `position`, or what was is not a renaming, or not to `name`.
 fn handed_is_renaming_to(world: &Things, position: usize, name: &str) {
     match world.handed.get(position) {
         Some(ExampleEvent::Renamed { name: renamed, .. }) => assert_eq!(renamed, name),
@@ -277,31 +398,66 @@ fn handed_is_renaming_to(world: &Things, position: usize, name: &str) {
     }
 }
 
+/// Checks that the first thing handed over is the example thing's renaming to `name`.
+///
+/// # Panics
+///
+/// As `handed_is_renaming_to` does: where nothing was handed over, or the first thing is not a
+/// renaming to `name`.
 #[then(expr = "the first thing handed over is its renaming to {string}")]
 fn the_first_thing_handed_over_is_its_renaming_to(world: &mut Things, name: String) {
     handed_is_renaming_to(world, 0, &name);
 }
 
+/// Checks that the second thing handed over is the example thing's renaming to `name`.
+///
+/// # Panics
+///
+/// As `handed_is_renaming_to` does: where fewer than two things were handed over, or the second is
+/// not a renaming to `name`.
 #[then(expr = "the second thing handed over is its renaming to {string}")]
 fn the_second_thing_handed_over_is_its_renaming_to(world: &mut Things, name: String) {
     handed_is_renaming_to(world, 1, &name);
 }
 
+/// Checks that the two things handed over were all that was.
+///
+/// # Panics
+///
+/// Where other than two things were handed over.
 #[then("nothing else is handed over")]
 fn nothing_else_is_handed_over(world: &mut Things) {
     assert_eq!(world.handed.len(), 2, "{:?}", world.handed);
 }
 
+/// Checks that the first thing the example thing recorded is its renaming to `name`.
+///
+/// # Panics
+///
+/// As `is_renaming_to` does: where the scenario has opened or rebuilt no example thing, or it
+/// recorded nothing, or the first thing it recorded is not a renaming to `name`.
 #[then(expr = "the first thing it recorded is its renaming to {string}")]
 fn the_first_thing_it_recorded_is_its_renaming_to(world: &mut Things, name: String) {
     is_renaming_to(world, 0, &name);
 }
 
+/// Checks that the second thing the example thing recorded is its renaming to `name`.
+///
+/// # Panics
+///
+/// As `is_renaming_to` does: where the scenario has opened or rebuilt no example thing, or it
+/// recorded fewer than two things, or the second is not a renaming to `name`.
 #[then(expr = "the second thing it recorded is its renaming to {string}")]
 fn the_second_thing_it_recorded_is_its_renaming_to(world: &mut Things, name: String) {
     is_renaming_to(world, 1, &name);
 }
 
+/// Checks that everything the example thing recorded was caused by `account`.
+///
+/// # Panics
+///
+/// Where the scenario has opened or rebuilt no example thing, or it recorded nothing, or something
+/// it recorded was caused by another account.
 #[then(expr = "what it recorded was caused by {string}")]
 fn what_it_recorded_was_caused_by(world: &mut Things, account: String) {
     let recorded = world.thing().recorded();
@@ -311,6 +467,12 @@ fn what_it_recorded_was_caused_by(world: &mut Things, account: String) {
     }
 }
 
+/// Checks that everything the example thing recorded happened at `moment`.
+///
+/// # Panics
+///
+/// Where the scenario has opened or rebuilt no example thing, or it recorded nothing, or something
+/// it recorded happened at another moment.
 #[then(expr = "what it recorded happened at {string}")]
 fn what_it_recorded_happened_at(world: &mut Things, moment: String) {
     let recorded = world.thing().recorded();
@@ -320,6 +482,12 @@ fn what_it_recorded_happened_at(world: &mut Things, moment: String) {
     }
 }
 
+/// Checks that rebuilding the example thing was refused, and for breaking which rule.
+///
+/// # Panics
+///
+/// Where it was not refused, or it was refused for breaking another rule than `code`, or an example
+/// thing was made all the same.
 #[then(expr = "it is refused for breaking {string}")]
 fn it_is_refused_for_breaking(world: &mut Things, code: String) {
     let refusal = world.refusal.expect("it was not refused");

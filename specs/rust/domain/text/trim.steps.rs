@@ -1,6 +1,6 @@
-// The steps of trim.feature, carried out against rust/crates/domain/src/text/trim.rs.
-// Not a harness of cargo's: cucumber reads the feature and calls these, and there
-// are no tests besides (AI.md section 1).
+//! The steps of `trim.feature`, carried out against `rust/crates/domain/src/text/trim.rs`. Not a
+//! harness of cargo's: cucumber reads the feature and calls these, and there are no tests besides
+//! (`AI.md` section 1).
 use croquetscores_domain::text::trim;
 use cucumber::{World, then, when};
 
@@ -8,30 +8,47 @@ use cucumber::{World, then, when};
 mod unescape;
 use unescape::unescape;
 
-// The 25 characters the old site's language takes off an end: what it calls white
-// space and what it calls a line terminator. Found by asking its runtime of every
-// character there is, which is what makes this the old site's and not Rust's.
+/// The 25 characters the old site's language takes off an end: what it calls white space and what
+/// it calls a line terminator. Found by asking its runtime of every character there is, which is
+/// what makes this the old site's and not Rust's.
 const TAKEN_OFF: [u32; 25] = [
     0x0009, 0x000a, 0x000b, 0x000c, 0x000d, 0x0020, 0x00a0, 0x1680, 0x2000, 0x2001, 0x2002, 0x2003,
     0x2004, 0x2005, 0x2006, 0x2007, 0x2008, 0x2009, 0x200a, 0x2028, 0x2029, 0x202f, 0x205f, 0x3000,
     0xfeff,
 ];
 
+/// What was left of the text the scenario trimmed.
 #[derive(Debug, Default, World)]
 struct Trimming {
     left: Option<String>,
 }
 
+/// Trims the text the scenario wrote as `written`.
+///
+/// # Panics
+///
+/// Where `written` cannot be read, as `unescape` says.
 #[when(expr = "{string} is trimmed")]
 fn is_trimmed(world: &mut Trimming, written: String) {
     world.left = Some(trim(&unescape(&written)).to_owned());
 }
 
+/// Checks what was left of the text trimmed.
+///
+/// # Panics
+///
+/// Where nothing was trimmed, or what is left is not `written`, or `written` cannot be read, as
+/// `unescape` says.
 #[then(expr = "what is left is {string}")]
 fn what_is_left_is(world: &mut Trimming, written: String) {
     assert_eq!(world.left.as_deref(), Some(unescape(&written).as_str()));
 }
 
+/// Checks that, of every character there is, exactly the 25 the old site takes off are taken off.
+///
+/// # Panics
+///
+/// Where the characters taken off are not those in `TAKEN_OFF`.
 #[then("of every character, exactly the 25 the old site takes off are taken off")]
 fn of_every_character_exactly_the_25_are_taken_off(_world: &mut Trimming) {
     let mut taken_off = Vec::new();

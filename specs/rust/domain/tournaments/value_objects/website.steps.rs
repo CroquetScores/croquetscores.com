@@ -1,30 +1,46 @@
-// The steps of website.feature, carried out against
-// rust/crates/domain/src/tournaments/value_objects/website.rs. Not a harness of cargo's: cucumber reads
-// the feature and calls these, and there are no tests besides (AI.md section 1).
+//! The steps of `website.feature`, carried out against
+//! `rust/crates/domain/src/tournaments/value_objects/website.rs`. Not a harness of cargo's:
+//! cucumber reads the feature and calls these, and there are no tests besides (`AI.md` section 1).
 use std::str::FromStr;
 
 use croquetscores_domain::tournaments::value_objects::website::{Site, Website, WebsiteError};
 use cucumber::{World, given, then, when};
 
+/// The websites the scenario made, gave and compared, and what a request placed came to.
 #[derive(Debug, Default, World)]
 struct Websites {
-    // What the last website made, or request placed, came to.
+    /// What the last website made, or request placed, came to.
     result: Option<Result<Website, WebsiteError>>,
     website: Option<Website>,
     other: Option<Website>,
 }
 
 impl Websites {
+    /// What the last website made, or request placed, came to.
+    ///
+    /// # Panics
+    ///
+    /// Where no website was made and no request placed.
     fn result(&self) -> Result<Website, WebsiteError> {
         self.result
             .expect("no website was made and no request placed")
     }
 
+    /// The website the scenario gave.
+    ///
+    /// # Panics
+    ///
+    /// Where no website was given.
     fn website(&self) -> Website {
         self.website.expect("no website was given")
     }
 }
 
+/// The website `host`.
+///
+/// # Panics
+///
+/// Where `host` is refused as a website.
 fn made(host: &str) -> Website {
     Website::from_str(host)
         .unwrap_or_else(|refusal| panic!("{host} was refused for breaking {}", refusal.code()))
@@ -40,16 +56,31 @@ fn a_request_addressed_to_is_placed(world: &mut Websites, host: String) {
     world.result = Some(Website::addressed_to(&host));
 }
 
+/// Gives the website `host`.
+///
+/// # Panics
+///
+/// Where `host` is refused as a website.
 #[given(expr = "the website {string}")]
 fn the_website(world: &mut Websites, host: String) {
     world.website = Some(made(&host));
 }
 
+/// Gives the website `host` to compare the one given with.
+///
+/// # Panics
+///
+/// Where `host` is refused as a website.
 #[when(expr = "it is compared with the website {string}")]
 fn it_is_compared_with_the_website(world: &mut Websites, host: String) {
     world.other = Some(made(&host));
 }
 
+/// Checks that the website made, or request placed, was not refused.
+///
+/// # Panics
+///
+/// Where it was refused, or no website was made and no request placed.
 #[then("it is not refused")]
 fn it_is_not_refused(world: &mut Websites) {
     if let Err(refusal) = world.result() {
@@ -57,6 +88,12 @@ fn it_is_not_refused(world: &mut Websites) {
     }
 }
 
+/// Checks that the website made, or request placed, was refused for breaking the rule `code`.
+///
+/// # Panics
+///
+/// Where it was not refused, or was refused for breaking another rule, or no website was made and
+/// no request placed.
 #[then(expr = "it is refused for breaking {string}")]
 fn it_is_refused_for_breaking(world: &mut Websites, code: String) {
     match world.result() {
@@ -65,6 +102,12 @@ fn it_is_refused_for_breaking(world: &mut Websites, code: String) {
     }
 }
 
+/// Checks the website the website made, or request placed, came to.
+///
+/// # Panics
+///
+/// Where it came to a website other than `host`, or was refused, or no website was made and no
+/// request placed.
 #[then(expr = "it is for the website {string}")]
 fn it_is_for_the_website(world: &mut Websites, host: String) {
     let website = world
@@ -73,6 +116,12 @@ fn it_is_for_the_website(world: &mut Websites, host: String) {
     assert_eq!(website.host(), host);
 }
 
+/// Checks the website the website made, or request placed, counts as.
+///
+/// # Panics
+///
+/// Where it counts as a website other than `host`, or was refused, or no website was made and no
+/// request placed.
 #[then(expr = "it counts as the website {string}")]
 fn it_counts_as_the_website(world: &mut Websites, host: String) {
     let website = world
@@ -81,11 +130,21 @@ fn it_counts_as_the_website(world: &mut Websites, host: String) {
     assert_eq!(website.counts_as().host(), host);
 }
 
+/// Checks the address of the website given.
+///
+/// # Panics
+///
+/// Where its address is not `address`, or no website was given.
 #[then(expr = "its address is {string}")]
 fn its_address_is(world: &mut Websites, address: String) {
     assert_eq!(world.website().address(), address);
 }
 
+/// Checks the site the website given serves.
+///
+/// # Panics
+///
+/// Where it serves a site other than the one called `name`, or no website was given.
 #[then(expr = "it serves the site {string}")]
 fn it_serves_the_site(world: &mut Websites, name: String) {
     // What the site is called is the web layer's, so it is said here in words
@@ -97,16 +156,31 @@ fn it_serves_the_site(world: &mut Websites, name: String) {
     assert_eq!(called, name);
 }
 
+/// Checks that the website given is a try website.
+///
+/// # Panics
+///
+/// Where it is not a try website, or no website was given.
 #[then("it is a try website")]
 fn it_is_a_try_website(world: &mut Websites) {
     assert!(world.website().is_try());
 }
 
+/// Checks that the website given is not a try website.
+///
+/// # Panics
+///
+/// Where it is a try website, or no website was given.
 #[then("it is not a try website")]
 fn it_is_not_a_try_website(world: &mut Websites) {
     assert!(!world.website().is_try());
 }
 
+/// Checks that the website given is the one it was compared with.
+///
+/// # Panics
+///
+/// Where they are different websites, or either was not given.
 #[then("they are the same website")]
 fn they_are_the_same_website(world: &mut Websites) {
     assert_eq!(
@@ -115,6 +189,11 @@ fn they_are_the_same_website(world: &mut Websites) {
     );
 }
 
+/// Checks that the website given is not the one it was compared with.
+///
+/// # Panics
+///
+/// Where they are the same website, or either was not given.
 #[then("they are different websites")]
 fn they_are_different_websites(world: &mut Websites) {
     assert_ne!(

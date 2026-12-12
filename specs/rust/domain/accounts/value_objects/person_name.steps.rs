@@ -1,7 +1,6 @@
-// The steps of person_name.feature, carried out against
-// rust/crates/domain/src/accounts/value_objects/person_name.rs. Not a harness of
-// cargo's: cucumber reads the feature and calls these, and there are no tests besides
-// (AI.md section 1).
+//! The steps of `person_name.feature`, carried out against
+//! `rust/crates/domain/src/accounts/value_objects/person_name.rs`. Not a harness of cargo's:
+//! cucumber reads the feature and calls these, and there are no tests besides (`AI.md` section 1).
 use croquetscores_domain::accounts::value_objects::person_name::{PersonName, PersonNameCode};
 use croquetscores_domain::validation::{Code, ValidationError};
 use cucumber::{World, given, then, when};
@@ -13,17 +12,28 @@ use unescape::unescape;
 
 type Made = Result<PersonName, ValidationError<PersonNameCode>>;
 
+/// The name the scenario made, or why making it was refused.
 #[derive(Debug, Default, World)]
 struct Names {
     made: Option<Made>,
 }
 
 impl Names {
+    /// The name the scenario made, or why making it was refused.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario made no name.
     fn made(&self) -> &Made {
         self.made.as_ref().expect("no name was made")
     }
 }
 
+/// Makes a person's name of `written`.
+///
+/// # Panics
+///
+/// Where `written` has a backslash that is not one a scenario can write, as `unescape` says.
 #[given(expr = "the name {string} is made")]
 #[when(expr = "the name {string} is made")]
 fn the_name_is_made(world: &mut Names, written: String) {
@@ -31,6 +41,12 @@ fn the_name_is_made(world: &mut Names, written: String) {
 }
 
 // Each accent typed after its letter, which is how some keyboards type it.
+/// Makes a person's name of `written`, with each accent in it typed after its letter.
+///
+/// # Panics
+///
+/// Where `written` has a backslash that is not one a scenario can write, as `unescape` says, or
+/// it has no accent to type after its letter.
 #[when(expr = "the name {string} is made with its accent typed after the letter")]
 fn the_name_is_made_with_its_accent_typed_after_the_letter(world: &mut Names, written: String) {
     let typed: String = unescape(&written).nfd().collect();
@@ -53,6 +69,12 @@ fn a_name_with_spaces_around_it_is_made(world: &mut Names, length: usize) {
     world.made = Some(PersonName::new(&format!("  {}  ", "a".repeat(length))));
 }
 
+/// Checks that the name made is written `written`.
+///
+/// # Panics
+///
+/// Where no name was made, or making it was refused, or it is written otherwise, or `written` has a
+/// backslash that is not one a scenario can write, as `unescape` says.
 #[then(expr = "the name is written {string}")]
 fn the_name_is_written(world: &mut Names, written: String) {
     match world.made() {
@@ -61,6 +83,11 @@ fn the_name_is_written(world: &mut Names, written: String) {
     }
 }
 
+/// Checks that making the name was not refused.
+///
+/// # Panics
+///
+/// Where no name was made, or making it was refused.
 #[then("it is not refused")]
 fn it_is_not_refused(world: &mut Names) {
     if let Err(refusal) = world.made() {
@@ -68,6 +95,11 @@ fn it_is_not_refused(world: &mut Names) {
     }
 }
 
+/// Checks that making the name was refused for breaking the rule `code`.
+///
+/// # Panics
+///
+/// Where no name was made, or it was made, or it was refused for breaking another rule.
 #[then(expr = "it is refused for breaking {string}")]
 fn it_is_refused_for_breaking(world: &mut Names, code: String) {
     match world.made() {

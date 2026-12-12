@@ -1,13 +1,12 @@
-// The steps of id.feature, carried out against rust/crates/domain/src/id.rs.
-// Not a harness of cargo's: cucumber reads the feature and calls these, and
-// there are no tests besides (AI.md section 1).
+//! The steps of `id.feature`, carried out against `rust/crates/domain/src/id.rs`. Not a harness of
+//! cargo's: cucumber reads the feature and calls these, and there are no tests besides (`AI.md`
+//! section 1).
 use std::str::FromStr;
 
 use croquetscores_domain::id::{Id, IdError, IdKind, uuid_of};
 use cucumber::{World, given, then, when};
 
-// The only kind there is here, which exists to exercise what every kind of id
-// has in common.
+/// The only kind there is here, which exists to exercise what every kind of id has in common.
 #[derive(Debug)]
 struct Example;
 
@@ -17,6 +16,7 @@ impl IdKind for Example {
 
 type ExampleId = Id<Example>;
 
+/// The ids the scenario minted or read, and what came of reading and writing them.
 #[derive(Debug, Default, World)]
 struct Ids {
     id: Option<ExampleId>,
@@ -27,6 +27,11 @@ struct Ids {
 }
 
 impl Ids {
+    /// The id the scenario minted or read first.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario has no id, having minted none and read none it could.
     fn id(&self) -> &ExampleId {
         self.id.as_ref().expect("there is no id")
     }
@@ -44,6 +49,7 @@ impl Ids {
 
 // There is one kind, so there is nothing for this to choose. It says in the
 // scenario what the ids in it are of.
+/// Chooses the example kind of id, the only one there is.
 #[given("the example kind of id")]
 fn the_example_kind_of_id(_world: &mut Ids) {}
 
@@ -68,12 +74,22 @@ fn another_id_is_read_from(world: &mut Ids, written: String) {
     world.another = world.read(&written);
 }
 
+/// Reads another id from what the first was written down as.
+///
+/// # Panics
+///
+/// Where nothing was written down.
 #[when("an id is read from what was written")]
 fn an_id_is_read_from_what_was_written(world: &mut Ids) {
     let written = world.written.clone().expect("nothing was written");
     world.another = world.read(&written);
 }
 
+/// Writes the id down.
+///
+/// # Panics
+///
+/// Where the scenario has no id, having minted none and read none it could.
 #[when("it is written down")]
 fn it_is_written_down(world: &mut Ids) {
     world.written = Some(world.id().to_string());
@@ -84,11 +100,21 @@ fn the_uuid_is_taken_from_the_writing(world: &mut Ids, written: String) {
     world.taken = Some(uuid_of(&written).to_owned());
 }
 
+/// Checks how the id begins.
+///
+/// # Panics
+///
+/// Where the scenario has no id, or it does not begin with `start`.
 #[then(expr = "it begins with {string}")]
 fn it_begins_with(world: &mut Ids, start: String) {
     assert!(world.id().value().starts_with(&start), "{}", world.id());
 }
 
+/// Checks that the id is its kind and then a uuid in its plain form.
+///
+/// # Panics
+///
+/// Where the scenario has no id, or what follows its kind is not a uuid in its plain form.
 #[then("the rest of it is a uuid in its plain form")]
 fn the_rest_is_a_plain_uuid(world: &mut Ids) {
     assert!(
@@ -98,11 +124,21 @@ fn the_rest_is_a_plain_uuid(world: &mut Ids) {
     );
 }
 
+/// Checks that the two ids differ.
+///
+/// # Panics
+///
+/// Where the two ids are the same, or the scenario has neither.
 #[then("the two ids differ")]
 fn the_two_ids_differ(world: &mut Ids) {
     assert_ne!(world.id.as_ref(), world.another.as_ref());
 }
 
+/// Checks that the two ids are the same.
+///
+/// # Panics
+///
+/// Where either id is missing, or they differ.
 #[then("the two ids are the same")]
 fn the_two_ids_are_the_same(world: &mut Ids) {
     assert!(
@@ -112,21 +148,41 @@ fn the_two_ids_are_the_same(world: &mut Ids) {
     assert_eq!(world.id.as_ref(), world.another.as_ref());
 }
 
+/// Checks the uuid of the id.
+///
+/// # Panics
+///
+/// Where the scenario has no id, or its uuid is not `uuid`.
 #[then(expr = "its uuid is {string}")]
 fn its_uuid_is(world: &mut Ids, uuid: String) {
     assert_eq!(world.id().uuid(), uuid);
 }
 
+/// Checks the uuid taken from a writing.
+///
+/// # Panics
+///
+/// Where no uuid was taken, or it is not `uuid`.
 #[then(expr = "the uuid taken is {string}")]
 fn the_uuid_taken_is(world: &mut Ids, uuid: String) {
     assert_eq!(world.taken.as_deref(), Some(uuid.as_str()));
 }
 
+/// Checks what the id was written down as.
+///
+/// # Panics
+///
+/// Where nothing was written down, or it is not `written`.
 #[then(expr = "what was written is {string}")]
 fn what_was_written_is(world: &mut Ids, written: String) {
     assert_eq!(world.written.as_deref(), Some(written.as_str()));
 }
 
+/// Checks that reading an id was refused, and for breaking which rule.
+///
+/// # Panics
+///
+/// Where no reading was refused, or one was refused for breaking another rule than `code`.
 #[then(expr = "it is refused for breaking {string}")]
 fn it_is_refused_for_breaking(world: &mut Ids, code: String) {
     let refusal = world.refusal.expect("it was not refused");

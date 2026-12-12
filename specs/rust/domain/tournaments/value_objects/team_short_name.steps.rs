@@ -1,7 +1,6 @@
-// The steps of team_short_name.feature, carried out against
-// rust/crates/domain/src/tournaments/value_objects/team_short_name.rs. Not a harness of
-// cargo's: cucumber reads the feature and calls these, and there are no tests
-// besides (AI.md section 1).
+//! The steps of `team_short_name.feature`, carried out against
+//! `rust/crates/domain/src/tournaments/value_objects/team_short_name.rs`. Not a harness of cargo's:
+//! cucumber reads the feature and calls these, and there are no tests besides (`AI.md` section 1).
 use croquetscores_domain::tournaments::value_objects::team_short_name::{
     TeamShortName, TeamShortNameCode,
 };
@@ -14,17 +13,28 @@ use unescape::unescape;
 
 type Made = Result<TeamShortName, ValidationError<TeamShortNameCode>>;
 
+/// The team short name the scenario made, or why it was refused.
 #[derive(Debug, Default, World)]
 struct TeamShortNames {
     made: Option<Made>,
 }
 
 impl TeamShortNames {
+    /// What became of the team short name the scenario made.
+    ///
+    /// # Panics
+    ///
+    /// Where no team short name was made.
     fn made(&self) -> &Made {
         self.made.as_ref().expect("no team short name was made")
     }
 }
 
+/// Makes the team short name `written`.
+///
+/// # Panics
+///
+/// Where `written` has something escaped in it that a scenario cannot write, as `unescape` says.
 #[when(expr = "the team short name {string} is made")]
 fn the_team_short_name_is_made(world: &mut TeamShortNames, written: String) {
     world.made = Some(TeamShortName::new(&unescape(&written)));
@@ -35,8 +45,8 @@ fn a_team_short_name_of_characters_is_made(world: &mut TeamShortNames, length: u
     world.made = Some(TeamShortName::new(&"a".repeat(length)));
 }
 
-// Each accented letter written as the letter and then its accent, which is how
-// some keyboards type it.
+/// Each accented letter written as the letter and then its accent, which is how some keyboards type
+/// it.
 #[when(
     expr = "a team short name of {int} accented letters is made with each accent typed after its letter"
 )]
@@ -49,6 +59,13 @@ fn a_team_short_name_with_spaces_around_it_is_made(world: &mut TeamShortNames, l
     world.made = Some(TeamShortName::new(&format!("  {}  ", "a".repeat(length))));
 }
 
+/// Checks how the team short name made is written.
+///
+/// # Panics
+///
+/// Where the team short name is not written `written`, or no team short name was made, or it was
+/// refused; or where `written` has something escaped in it that a scenario cannot write, as
+/// `unescape` says.
 #[then(expr = "the team short name is written {string}")]
 fn the_team_short_name_is_written(world: &mut TeamShortNames, written: String) {
     match world.made() {
@@ -57,6 +74,11 @@ fn the_team_short_name_is_written(world: &mut TeamShortNames, written: String) {
     }
 }
 
+/// Checks that the team short name was made.
+///
+/// # Panics
+///
+/// Where no team short name was made, or it was refused.
 #[then("it is not refused")]
 fn it_is_not_refused(world: &mut TeamShortNames) {
     if let Err(refusal) = world.made() {
@@ -64,6 +86,12 @@ fn it_is_not_refused(world: &mut TeamShortNames) {
     }
 }
 
+/// Checks that the team short name was refused for breaking the rule `code`.
+///
+/// # Panics
+///
+/// Where no team short name was made, it was not refused, or it was refused for breaking another
+/// rule.
 #[then(expr = "it is refused for breaking {string}")]
 fn it_is_refused_for_breaking(world: &mut TeamShortNames, code: String) {
     match world.made() {

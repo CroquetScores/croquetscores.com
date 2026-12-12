@@ -1,7 +1,13 @@
-// What a scenario writes for a character that cannot be seen or told from another
-// that looks the same: \u and four hexadecimal digits, \n for a line break, and \\ for a
-// backslash.
-// Included by the steps that take text, so that it is said the one way.
+//! What a scenario writes for a character that cannot be seen or told from another that looks
+//! the same: `\u` and four hexadecimal digits, `\n` for a line break, and `\\` for a backslash.
+//! Included by the steps that take text, so that it is said the one way.
+
+/// The text the scenario wrote as `written`, with each character it wrote that way put back.
+///
+/// # Panics
+///
+/// Where `written` has a backslash that is not followed by `n`, another backslash, or `u` and four
+/// hexadecimal digits, or the four digits are not a character.
 pub fn unescape(written: &str) -> String {
     let mut text = String::new();
     let mut characters = written.chars();

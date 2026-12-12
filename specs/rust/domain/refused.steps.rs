@@ -1,13 +1,13 @@
-// The steps of refused.feature, carried out against rust/crates/domain/src/refused.rs. Not a
-// harness of cargo's: cucumber reads the feature and calls these, and there are no tests besides
-// (AI.md section 1). The TypeScript feature's two scenarios about naming a refusal after its kind
-// are not here: a refusal is one type in Rust, so there is no kind to name it after.
+//! The steps of `refused.feature`, carried out against `rust/crates/domain/src/refused.rs`. Not a
+//! harness of cargo's: cucumber reads the feature and calls these, and there are no tests besides
+//! (`AI.md` section 1). The TypeScript feature's two scenarios about naming a refusal after its
+//! kind are not here: a refusal is one type in Rust, so there is no kind to name it after.
 use std::fmt;
 
 use croquetscores_domain::refused::Refused;
 use cucumber::{World, given, then, when};
 
-// The failure a refusal is caused by, as the store's would be.
+/// The failure a refusal is caused by, as the store's would be.
 #[derive(Debug)]
 struct StoreFailed;
 
@@ -19,6 +19,7 @@ impl fmt::Display for StoreFailed {
 
 impl std::error::Error for StoreFailed {}
 
+/// The message the scenario gave, whether the store failed, and the refusal made of them.
 #[derive(Debug, Default, World)]
 struct Refusals {
     message: Option<String>,
@@ -27,6 +28,11 @@ struct Refusals {
 }
 
 impl Refusals {
+    /// The refusal the scenario made.
+    ///
+    /// # Panics
+    ///
+    /// Where nothing was refused.
     fn refusal(&self) -> &Refused {
         self.refusal.as_ref().expect("nothing was refused")
     }
@@ -42,12 +48,23 @@ fn the_store_failed(world: &mut Refusals) {
     world.store_failed = true;
 }
 
+/// Refuses the example with the code `code` and the message given.
+///
+/// # Panics
+///
+/// Where no message was given, or `code` is not the example's, as `example_code` says.
 #[when(expr = "the example is refused with {string}")]
 fn refused(world: &mut Refusals, code: String) {
     let message = world.message.clone().expect("no message was given");
     world.refusal = Some(Refused::new(example_code(&code), message));
 }
 
+/// Refuses the example with the code `code` and the message given, because the store failed.
+///
+/// # Panics
+///
+/// Where the store did not fail, or no message was given, or `code` is not the example's, as
+/// `example_code` says.
 #[when(expr = "the example is refused with {string} because of it")]
 fn refused_because_of_it(world: &mut Refusals, code: String) {
     assert!(world.store_failed, "nothing failed");
@@ -55,16 +72,31 @@ fn refused_because_of_it(world: &mut Refusals, code: String) {
     world.refusal = Some(Refused::because(example_code(&code), message, StoreFailed));
 }
 
+/// Checks the refusal's code.
+///
+/// # Panics
+///
+/// Where nothing was refused, or the code is not `code`.
 #[then(expr = "the refusal's code is {string}")]
 fn the_code_is(world: &mut Refusals, code: String) {
     assert_eq!(world.refusal().code(), code);
 }
 
+/// Checks the refusal's message.
+///
+/// # Panics
+///
+/// Where nothing was refused, or the message is not `message`.
 #[then(expr = "the refusal's message is {string}")]
 fn the_message_is(world: &mut Refusals, message: String) {
     assert_eq!(world.refusal().message(), message);
 }
 
+/// Checks that the refusal was caused by the store's failure.
+///
+/// # Panics
+///
+/// Where nothing was refused, or the refusal has no cause, or its cause is something else.
 #[then(expr = "the refusal's cause is the store's failure")]
 fn the_cause_is_the_store_failure(world: &mut Refusals) {
     let cause = std::error::Error::source(world.refusal()).expect("the refusal has no cause");
@@ -74,6 +106,11 @@ fn the_cause_is_the_store_failure(world: &mut Refusals) {
     );
 }
 
+/// Checks that the refusal has no cause.
+///
+/// # Panics
+///
+/// Where nothing was refused, or the refusal has a cause.
 #[then(expr = "the refusal has no cause")]
 fn the_refusal_has_no_cause(world: &mut Refusals) {
     assert!(std::error::Error::source(world.refusal()).is_none());
@@ -81,6 +118,11 @@ fn the_refusal_has_no_cause(world: &mut Refusals) {
 
 // A refusal's code is a `&'static str`, so a step names the codes it may be given rather than
 // taking them from the feature's text. The feature gives only the example's.
+/// The code the feature wrote as `code`, as one a refusal can be given.
+///
+/// # Panics
+///
+/// Where `code` is not the example's, `Example.Refused`.
 fn example_code(code: &str) -> &'static str {
     match code {
         "Example.Refused" => "Example.Refused",
