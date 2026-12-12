@@ -18,15 +18,18 @@ mod application;
 mod scenario_database;
 // The server's clock, which the application's harness gives the application, under the name the
 // harness knows it by. Nothing in this feature sets it.
-#[path = "test_control/accounts.rs"]
-mod accounts;
 #[path = "support/clock.rs"]
 #[allow(dead_code)]
 mod scenario_clock;
+
+// The steps that give the site accounts, tournaments and world ranking players, named for the
+// control under names nothing beneath uses, for the same reason as the files above.
+#[path = "test_control/accounts.rs"]
+mod control_of_accounts;
 #[path = "test_control/tournaments.rs"]
-mod tournaments;
+mod control_of_tournaments;
 #[path = "test_control/world_rankings.rs"]
-mod world_rankings;
+mod control_of_world_rankings;
 
 use std::collections::HashMap;
 
