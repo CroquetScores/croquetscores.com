@@ -45,6 +45,12 @@ fn a_gc_list_with_the_row(world: &mut Lists, row: String) {
     world.gc_rows.push(row);
 }
 
+/// Reads the lists the scenario wrote, as the site reads the files, and keeps the countries the
+/// list of `which` sport names, or the refusal.
+///
+/// # Panics
+///
+/// Never in practice, as `FileWorldRankingCountries::parse` and `countries_of` say.
 #[when(regex = r"^the countries of the (Association Croquet|Golf Croquet) list are asked for$")]
 fn the_countries_are_asked_for(world: &mut Lists, which: String) {
     let sport = if which == "Association Croquet" {
@@ -75,21 +81,41 @@ impl Lists {
     }
 }
 
+/// Checks the list read names the country `code`.
+///
+/// # Panics
+///
+/// Where the list has not been read, or was refused, or does not name `code`.
 #[then(expr = "the list names the country {string}")]
 fn the_list_names(world: &mut Lists, code: String) {
     assert!(world.named().contains(&code), "Named {:?}.", world.named());
 }
 
+/// Checks the list read names no country.
+///
+/// # Panics
+///
+/// Where the list has not been read, or was refused, or names a country.
 #[then(expr = "the list names no country")]
 fn the_list_names_none(world: &mut Lists) {
     assert!(world.named().is_empty(), "Named {:?}.", world.named());
 }
 
+/// Checks the list read names `count` countries.
+///
+/// # Panics
+///
+/// Where the list has not been read, or was refused, or names another number of countries.
 #[then(expr = "the list names {int} country")]
 fn the_list_names_so_many(world: &mut Lists, count: usize) {
     assert_eq!(world.named().len(), count);
 }
 
+/// Checks reading the list was refused with `code`.
+///
+/// # Panics
+///
+/// Where reading the list was not refused, or was refused with another code.
 #[then(expr = "reading the list is refused with {string}")]
 fn reading_is_refused(world: &mut Lists, code: String) {
     let refusal = world.refusal.as_ref().expect("It was not refused.");

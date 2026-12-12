@@ -25,12 +25,12 @@ use cucumber::{World, given, then, when};
 struct Help {
     database: Option<database::ScenarioDatabase>,
     unit_of_work: Option<Arc<UnitOfWork>>,
-    // The pages of the built help, as the scenario has written them.
+    /// The pages of the built help, as the scenario has written them.
     pages: Vec<HelpPageToSearch>,
     unreadable: bool,
-    // Whether the pages are listed from the last to the first.
+    /// Whether the pages are listed from the last to the first.
     backwards: bool,
-    // The code the last making was refused with, or what went wrong where it was not a refusal.
+    /// The code the last making was refused with, or what went wrong where it was not a refusal.
     failure: Option<String>,
     made_again: Option<bool>,
     results: Option<Vec<HelpSearchResult>>,
@@ -53,7 +53,7 @@ fn language_of(folder: &str) -> (&'static str, &'static str) {
     }
 }
 
-// The built help as the scenario has said it is: its pages, or that it cannot be read.
+/// The built help as the scenario has said it is: its pages, or that it cannot be read.
 struct Built(Option<Vec<HelpPageToSearch>>);
 
 #[async_trait]
@@ -88,7 +88,8 @@ impl Help {
         PostgresHelpSearchIndex::new(self.unit_of_work())
     }
 
-    // A page written again under the name it had is the page changed, not a second page.
+    /// Keeps `page`: a page written again under the name it had is the page changed, not a second
+    /// page.
     fn keep(&mut self, page: HelpPageToSearch) {
         match self
             .pages
@@ -163,6 +164,11 @@ impl Help {
 
 // The scene -------------------------------------------------------------------
 
+/// Makes the scenario's database, with the index of the help in it.
+///
+/// # Panics
+///
+/// Where the scenario's database cannot be made, as `ScenarioDatabase::create` says.
 #[given(expr = "an index of the help")]
 async fn an_index_of_the_help(world: &mut Help) {
     let database = database::ScenarioDatabase::create().await;
@@ -170,11 +176,21 @@ async fn an_index_of_the_help(world: &mut Help) {
     world.database = Some(database);
 }
 
+/// Writes the page `name` in the language of `folder`, titled `title` and saying `text`.
+///
+/// # Panics
+///
+/// Where `folder` is not one of the languages the scenarios write in, as `language_of` says.
 #[given(expr = "the {word} page {string} titled {string} saying {string}")]
 fn a_page(world: &mut Help, folder: String, name: String, title: String, text: String) {
     world.write(&folder, &name, &title, &[], &text);
 }
 
+/// Writes the page `name` in the language of `folder`, with one heading.
+///
+/// # Panics
+///
+/// Where `folder` is not one of the languages the scenarios write in, as `language_of` says.
 #[given(
     expr = "the {word} page {string} titled {string} with the heading {string} saying {string}"
 )]
@@ -189,6 +205,11 @@ fn a_page_with_a_heading(
     world.write(&folder, &name, &title, &[&heading], &text);
 }
 
+/// Writes `count` pages in the language of `folder`, each saying `text`.
+///
+/// # Panics
+///
+/// Where `folder` is not one of the languages the scenarios write in, as `language_of` says.
 #[given(expr = "{int} {word} pages saying {string}")]
 fn so_many_pages(world: &mut Help, count: usize, folder: String, text: String) {
     for each in 1..=count {
@@ -202,6 +223,11 @@ fn so_many_pages(world: &mut Help, count: usize, folder: String, text: String) {
     }
 }
 
+/// Takes the page `name` in the language of `folder` out of the help.
+///
+/// # Panics
+///
+/// Where `folder` is not one of the languages the scenarios write in, as `language_of` says.
 #[given(expr = "the {word} page {string} is no longer in the help")]
 fn no_longer_in_the_help(world: &mut Help, folder: String, name: String) {
     let (tag, _) = language_of(&folder);
@@ -210,11 +236,23 @@ fn no_longer_in_the_help(world: &mut Help, folder: String, name: String) {
         .retain(|each| !(each.tag == tag && each.name == name));
 }
 
+/// Loses every page kept in the index, as a restore might.
+///
+/// # Panics
+///
+/// Where the scenario has not yet said there is an index of the help, or the database does not
+/// take the deletion.
 #[given(expr = "the pages kept are lost")]
 async fn the_pages_kept_are_lost(world: &mut Help) {
     world.lose("delete from help_search_pages", None).await;
 }
 
+/// Loses the page kept as `name` from the index.
+///
+/// # Panics
+///
+/// Where the scenario has not yet said there is an index of the help, or the database does not
+/// take the deletion.
 #[given(expr = "the page kept as {string} is lost")]
 async fn the_page_kept_is_lost(world: &mut Help, name: String) {
     world
@@ -260,7 +298,11 @@ impl Help {
     }
 }
 
-// The scene the scenario is about, which is to have been made.
+/// Makes the index, as the scene the scenario is about, which is to have been made.
+///
+/// # Panics
+///
+/// Where the scenario has not yet said there is an index of the help, or the index is not made.
 #[given(expr = "the index is made")]
 async fn the_index_has_been_made(world: &mut Help) {
     world.make().await.expect("The index was not made.");
@@ -269,6 +311,11 @@ async fn the_index_has_been_made(world: &mut Help) {
 // A failure is kept for the step that names it, rather than failing the step, so that a scenario
 // can be about what the failure left behind. Nothing of an earlier making is kept, so that a step
 // about this one is not answered by that one.
+/// Makes the index, keeping whether it was made again or what it failed with.
+///
+/// # Panics
+///
+/// Where the scenario has not yet said there is an index of the help.
 #[when(expr = "the index is made")]
 async fn the_index_is_made(world: &mut Help) {
     let made = world.make().await;
@@ -280,21 +327,42 @@ async fn the_index_is_made(world: &mut Help) {
     });
 }
 
+/// Checks the last making failed with `code`.
+///
+/// # Panics
+///
+/// Where the last making did not fail, or failed with something else.
 #[then(expr = "the index is made with the error {string}")]
 fn made_with_the_error(world: &mut Help, code: String) {
     assert_eq!(world.failure.as_deref(), Some(code.as_str()));
 }
 
+/// Checks the last making made the index again.
+///
+/// # Panics
+///
+/// Where the index was not made, or was made without being made again.
 #[then(expr = "the index was made again")]
 fn made_again(world: &mut Help) {
     assert_eq!(world.made_again, Some(true), "{:?}", world.failure);
 }
 
+/// Checks the last making left the index as it was.
+///
+/// # Panics
+///
+/// Where the index was not made, or was made again.
 #[then(expr = "the index was not made again")]
 fn not_made_again(world: &mut Help) {
     assert_eq!(world.made_again, Some(false), "{:?}", world.failure);
 }
 
+/// Checks the fingerprint kept with the index is `fingerprint`.
+///
+/// # Panics
+///
+/// Where the scenario has not yet said there is an index of the help, the fingerprint cannot
+/// be read, or it is another.
 #[then(expr = "the index's fingerprint is {string}")]
 async fn the_fingerprint_is(world: &mut Help, fingerprint: String) {
     let index = world.index();
@@ -309,6 +377,12 @@ async fn the_fingerprint_is(world: &mut Help, fingerprint: String) {
 // Searching -------------------------------------------------------------------
 
 // Quoted as the site's synonyms quote what it searches for.
+/// Searches the index for `word` in the language of `folder`.
+///
+/// # Panics
+///
+/// Where the scenario has not yet said there is an index of the help, `folder` is not one of
+/// the languages the scenarios write in, or the search fails.
 #[when(expr = "{string} is searched for in {word}")]
 async fn searched_for(world: &mut Help, word: String, folder: String) {
     let (tag, rules) = language_of(&folder);
@@ -323,47 +397,98 @@ async fn searched_for(world: &mut Help, word: String, folder: String) {
 
 // What was found --------------------------------------------------------------
 
+/// Checks the last search found one result.
+///
+/// # Panics
+///
+/// Where nothing has been searched for, or the search found another number.
 #[then(expr = "there is one result")]
 fn one_result(world: &mut Help) {
     assert_eq!(world.results().len(), 1);
 }
 
+/// Checks the last search found nothing.
+///
+/// # Panics
+///
+/// Where nothing has been searched for, or the search found something.
 #[then(expr = "there are no results")]
 fn no_results(world: &mut Help) {
     assert_eq!(world.results().len(), 0);
 }
 
+/// Checks the last search found `count` results.
+///
+/// # Panics
+///
+/// Where nothing has been searched for, or the search found another number.
 #[then(expr = "there are {int} results")]
 fn so_many_results(world: &mut Help, count: usize) {
     assert_eq!(world.results().len(), count);
 }
 
+/// Checks the first result is the page `name`.
+///
+/// # Panics
+///
+/// Where nothing has been searched for, there is no first result, or it is of
+/// another page.
 #[then(expr = "the first result is the page {string}")]
 fn the_first_is(world: &mut Help, name: String) {
     assert_eq!(world.result(0).name, name);
 }
 
+/// Checks the second result is the page `name`.
+///
+/// # Panics
+///
+/// Where nothing has been searched for, there is no second result, or it is of
+/// another page.
 #[then(expr = "the second result is the page {string}")]
 fn the_second_is(world: &mut Help, name: String) {
     assert_eq!(world.result(1).name, name);
 }
 
+/// Checks the first result is titled `title`.
+///
+/// # Panics
+///
+/// Where nothing has been searched for, there is no first result, or it has
+/// another title.
 #[then(expr = "the title of the first result is {string}")]
 fn the_title_of_the_first(world: &mut Help, title: String) {
     assert_eq!(world.result(0).title, title);
 }
 
+/// Checks the first result is of the page `name`.
+///
+/// # Panics
+///
+/// Where nothing has been searched for, there is no first result, or it is of
+/// another page.
 #[then(expr = "the page of the first result is {string}")]
 fn the_page_of_the_first(world: &mut Help, name: String) {
     assert_eq!(world.result(0).name, name);
 }
 
+/// Checks the snippet of the first result says `words`.
+///
+/// # Panics
+///
+/// Where nothing has been searched for, there is no first result, or its
+/// snippet does not say `words`.
 #[then(expr = "the snippet of the first result says {string}")]
 fn the_snippet_says(world: &mut Help, words: String) {
     let snippet = &world.result(0).snippet;
     assert!(snippet.contains(&words), "The snippet is {snippet:?}.");
 }
 
+/// Checks the snippet of the first result marks `words` as what was found.
+///
+/// # Panics
+///
+/// Where nothing has been searched for, there is no first result, or its
+/// snippet does not mark `words`.
 #[then(expr = "the snippet of the first result marks {string}")]
 fn the_snippet_marks(world: &mut Help, words: String) {
     let snippet = &world.result(0).snippet;
@@ -373,6 +498,12 @@ fn the_snippet_marks(world: &mut Help, words: String) {
     );
 }
 
+/// Checks the score of the first result is more than `least`.
+///
+/// # Panics
+///
+/// Where nothing has been searched for, there is no first result, or its
+/// score is no more than `least`.
 #[then(expr = "the score of the first result is more than {int}")]
 fn the_score_is_more_than(world: &mut Help, least: i32) {
     assert!(world.result(0).score > f64::from(least));

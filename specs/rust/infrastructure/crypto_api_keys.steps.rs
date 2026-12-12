@@ -28,6 +28,11 @@ impl Keys {
     }
 }
 
+/// Makes a key, as the site does.
+///
+/// # Panics
+///
+/// Where the system has no random numbers to give, as `CryptoApiKeys::make` says.
 #[when(expr = "a key is made")]
 #[when(expr = "another key is made")]
 fn a_key_is_made(world: &mut Keys) {
@@ -39,6 +44,11 @@ fn the_key_is_hashed(world: &mut Keys, key: String) {
     world.hash = Some(CryptoApiKeys.hash(&key));
 }
 
+/// Checks the first key made begins with `start`.
+///
+/// # Panics
+///
+/// Where no key has been made, or the key does not begin with `start`.
 #[then(expr = "the key begins with {string}")]
 fn begins_with(world: &mut Keys, start: String) {
     assert!(
@@ -48,11 +58,21 @@ fn begins_with(world: &mut Keys, start: String) {
     );
 }
 
+/// Checks the first key made is `length` characters long.
+///
+/// # Panics
+///
+/// Where no key has been made, or the key is of another length.
 #[then(expr = "the key is {int} characters long")]
 fn is_so_long(world: &mut Keys, length: usize) {
     assert_eq!(world.made().key.chars().count(), length);
 }
 
+/// Checks the first key made holds nothing but letters, digits, `one` and `other`.
+///
+/// # Panics
+///
+/// Where no key has been made, or the key holds any other character.
 #[then(expr = "the key holds nothing but letters, digits, {string} and {string}")]
 fn holds_nothing_but(world: &mut Keys, one: String, other: String) {
     assert!(
@@ -68,22 +88,43 @@ fn holds_nothing_but(world: &mut Keys, one: String, other: String) {
     );
 }
 
+/// Checks the two keys made are different.
+///
+/// # Panics
+///
+/// Where other than two keys have been made, or the two are the same.
 #[then(expr = "the two keys differ")]
 fn the_two_differ(world: &mut Keys) {
     assert_eq!(world.made.len(), 2);
     assert_ne!(world.made[0].key, world.made[1].key);
 }
 
+/// Checks the hash made of a key is `hash`.
+///
+/// # Panics
+///
+/// Where no key has been hashed, or its hash is another.
 #[then(expr = "the hash is {string}")]
 fn the_hash_is(world: &mut Keys, hash: String) {
     assert_eq!(world.hash.as_deref(), Some(hash.as_str()));
 }
 
+/// Checks the hash made with the first key is what hashing the key gives.
+///
+/// # Panics
+///
+/// Where no key has been made, or the hash made with it is not the key's hash.
 #[then(expr = "the hash made with it is the key's hash")]
 fn its_own_hash(world: &mut Keys) {
     assert_eq!(world.made().hash, CryptoApiKeys.hash(&world.made().key));
 }
 
+/// Checks the hash made with the first key does not hold the key's secret.
+///
+/// # Panics
+///
+/// Where no key has been made, the key does not begin with the site's prefix, or the hash holds
+/// the secret.
 #[then(expr = "the hash made with it does not hold the key")]
 fn does_not_hold_it(world: &mut Keys) {
     let made = world.made();

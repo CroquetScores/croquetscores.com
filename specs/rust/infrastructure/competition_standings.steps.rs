@@ -27,6 +27,13 @@ use held_tournaments::{HeldTournaments, quoted};
 
 // The standings are worked out of what two read models keep: a competition's players and games,
 // and what its tournament says it is played as. So both are kept in step with every append.
+/// Keeps the read models the standings are worked out of in step with every append, and stands them
+/// up.
+///
+/// # Panics
+///
+/// Where the database cannot be reached, or the template it is copied from cannot be made, as
+/// `HeldTournaments::standing` says.
 #[given(expr = "the competition standings read model")]
 async fn the_read_model(world: &mut HeldTournaments) {
     world.keeping_contents = true;
@@ -34,7 +41,12 @@ async fn the_read_model(world: &mut HeldTournaments) {
     world.standing().await;
 }
 
-// A Swiss whose matches are each the best of 1.
+/// A Swiss whose matches are each the best of 1.
+///
+/// # Panics
+///
+/// Where no tournament called `tournament` was created, it refuses the Swiss, or the read models do
+/// not take what it records, as `HeldTournaments::done_to` says.
 #[given(expr = "a Swiss named {string} is made in {string}")]
 async fn swiss_made(world: &mut HeldTournaments, name: String, tournament: String) {
     let id = world.competition_remembered(&name, &tournament);
@@ -49,6 +61,13 @@ async fn swiss_made(world: &mut HeldTournaments, name: String, tournament: Strin
 
 // Said to have games, though it may have none: a block with games is refused a change to what its
 // matches are the best of, which is not changed here.
+/// Changes the tie break of the block `competition` of `tournament` to who beat who, leaving the
+/// rest of it as it is.
+///
+/// # Panics
+///
+/// Where no competition called `competition` was added to `tournament`, the tournament refuses the
+/// change, or the read models do not take what it records.
 #[given(expr = "the tie break of {string} of {string} is changed to who beat who")]
 async fn tie_break_changed(world: &mut HeldTournaments, competition: String, tournament: String) {
     let id = world.the_competition_id(&competition, &tournament);
@@ -69,6 +88,12 @@ async fn tie_break_changed(world: &mut HeldTournaments, competition: String, tou
         .await;
 }
 
+/// Has the player `player` in `competition` of `tournament` carry forward `wins` match wins.
+///
+/// # Panics
+///
+/// Where `player` was not entered in `competition` of `tournament`, either cannot be read from what
+/// it recorded, the competition refuses the change, or the read models do not take what it records.
 #[given(expr = "the player {string} in {string} of {string} carries forward {int} match wins")]
 async fn carries_forward(
     world: &mut HeldTournaments,
@@ -91,6 +116,13 @@ async fn carries_forward(
 
 // As the read models are while the tournaments' is being made again, which no event of the
 // scenario's can make.
+/// Forgets what kind of competition `competition` of `tournament` is, in the read model of
+/// competitions.
+///
+/// # Panics
+///
+/// Where no competition called `competition` was added to `tournament`, or the database cannot be
+/// reached or does not take the change.
 #[given(expr = "what {string} of {string} is, is no longer kept")]
 async fn kind_not_kept(world: &mut HeldTournaments, competition: String, tournament: String) {
     let id = world.the_competition_id(&competition, &tournament);
@@ -102,6 +134,12 @@ async fn kind_not_kept(world: &mut HeldTournaments, competition: String, tournam
         .expect("lost");
 }
 
+/// Reads back the standings of `competition` of `tournament`, as the site would.
+///
+/// # Panics
+///
+/// Where no competition called `competition` was added to `tournament`, or the database cannot be
+/// reached or the read model refuses the reading.
 #[when(expr = "the standings of {string} of {string} are read back")]
 async fn read_back(world: &mut HeldTournaments, competition: String, tournament: String) {
     let id = world.the_competition_id(&competition, &tournament);
@@ -141,6 +179,11 @@ fn line_of<'a>(world: &'a HeldTournaments, player: &str) -> &'a StandingRead {
         .unwrap_or_else(|| panic!("{player} has no standing kept."))
 }
 
+/// Checks the standings kept name the players `said` names, in its order.
+///
+/// # Panics
+///
+/// Where the standings have not been read back, or name other players or the same in another order.
 #[then(regex = r"^the standings kept are (.+)$")]
 fn the_standings_kept_are(world: &mut HeldTournaments, said: String) {
     let names: Vec<String> = kept(world)
@@ -151,67 +194,141 @@ fn the_standings_kept_are(world: &mut HeldTournaments, said: String) {
     assert_eq!(names, quoted(&said));
 }
 
+/// Checks the standings read back have no lines.
+///
+/// # Panics
+///
+/// Where the standings have not been read back, or have a line.
 #[then(expr = "no standings are kept")]
 fn no_standings_are_kept(world: &mut HeldTournaments) {
     assert_eq!(kept(world).standings, Vec::new());
 }
 
+/// Checks the player `player` has no place.
+///
+/// # Panics
+///
+/// Where the standings have not been read back, hold no line for `player`, or its place is kept.
 #[then(expr = "the player {string} has no place")]
 fn has_no_place(world: &mut HeldTournaments, player: String) {
     assert_eq!(line_of(world, &player).place, None);
 }
 
+/// Checks the player `player` has the place `place`.
+///
+/// # Panics
+///
+/// Where the standings have not been read back, hold no line for `player`, or its place is another
+/// or none.
 #[then(expr = "the player {string} has the place {int}")]
 fn has_the_place(world: &mut HeldTournaments, player: String, place: i64) {
     assert_eq!(line_of(world, &player).place, Some(place));
 }
 
+/// Checks the place of `player` is kept as shared, or not shared where the step says not.
+///
+/// # Panics
+///
+/// Where the standings have not been read back, hold no line for `player`, or its place is shared
+/// where it should not be, or not where it should.
 #[then(regex = r#"^the place of "([^"]*)" is kept as (not )?shared$"#)]
 fn place_kept_as_shared(world: &mut HeldTournaments, player: String, not: String) {
     assert_eq!(line_of(world, &player).shared, not.is_empty());
 }
 
+/// Checks the player `player` has won `count` matches.
+///
+/// # Panics
+///
+/// Where the standings have not been read back, hold no line for `player`, or its count of wins is
+/// another.
 #[then(regex = r#"^the player "([^"]*)" has won (\d+) match(?:es)?$"#)]
 fn has_won_matches(world: &mut HeldTournaments, player: String, count: i64) {
     assert_eq!(line_of(world, &player).won, count);
 }
 
+/// Checks the player `player` has lost `count` matches.
+///
+/// # Panics
+///
+/// Where the standings have not been read back, hold no line for `player`, or its count of losses
+/// is another or none.
 #[then(regex = r#"^the player "([^"]*)" has lost (\d+) match(?:es)?$"#)]
 fn has_lost_matches(world: &mut HeldTournaments, player: String, count: i64) {
     assert_eq!(line_of(world, &player).lost, Some(count));
 }
 
+/// Checks the player `player` has won `count` games.
+///
+/// # Panics
+///
+/// Where the standings have not been read back, hold no line for `player`, or its count of games
+/// won is another or none.
 #[then(regex = r#"^the player "([^"]*)" has won (\d+) games?$"#)]
 fn has_won_games(world: &mut HeldTournaments, player: String, count: i64) {
     assert_eq!(line_of(world, &player).games_won, Some(count));
 }
 
 // A Swiss keeps the games each has won where a block keeps its matches won.
+/// Checks the player `player` of a Swiss has won `count` games, which a Swiss keeps as its wins.
+///
+/// # Panics
+///
+/// Where the standings have not been read back, hold no line for `player`, or its count of wins is
+/// another.
 #[then(regex = r#"^the player "([^"]*)" has won (\d+) games? in the Swiss$"#)]
 fn has_won_games_in_the_swiss(world: &mut HeldTournaments, player: String, count: i64) {
     assert_eq!(line_of(world, &player).won, count);
 }
 
+/// Checks the player `player` has played `count` games.
+///
+/// # Panics
+///
+/// Where the standings have not been read back, hold no line for `player`, or its count of games
+/// played is another.
 #[then(regex = r#"^the player "([^"]*)" has played (\d+) games?$"#)]
 fn has_played_games(world: &mut HeldTournaments, player: String, count: i64) {
     assert_eq!(line_of(world, &player).played, count);
 }
 
+/// Checks the player `player` has the net games `count`.
+///
+/// # Panics
+///
+/// Where the standings have not been read back, hold no line for `player`, or its net games are
+/// another or none.
 #[then(regex = r#"^the player "([^"]*)" has the net games (-?\d+)$"#)]
 fn has_the_net_games(world: &mut HeldTournaments, player: String, count: i64) {
     assert_eq!(line_of(world, &player).net_games, Some(count));
 }
 
+/// Checks the player `player` has the net hoops `count`.
+///
+/// # Panics
+///
+/// Where the standings have not been read back, hold no line for `player`, or its net hoops are
+/// another.
 #[then(regex = r#"^the player "([^"]*)" has the net hoops (-?\d+)$"#)]
 fn has_the_net_hoops(world: &mut HeldTournaments, player: String, count: i64) {
     assert_eq!(line_of(world, &player).net_hoops, count);
 }
 
+/// Checks nobody is level on the matches they have won.
+///
+/// # Panics
+///
+/// Where the standings have not been read back, or somebody is level.
 #[then(expr = "nobody is level on the matches they have won")]
 fn nobody_is_level(world: &mut HeldTournaments) {
     assert!(!kept(world).level_on_matches_won);
 }
 
+/// Checks somebody is level on the matches they have won.
+///
+/// # Panics
+///
+/// Where the standings have not been read back, or nobody is level.
 #[then(expr = "somebody is level on the matches they have won")]
 fn somebody_is_level(world: &mut HeldTournaments) {
     assert!(kept(world).level_on_matches_won);

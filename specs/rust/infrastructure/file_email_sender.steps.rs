@@ -2,7 +2,7 @@
 // folder of the scenario's own, under the machine's folder for what is not kept, which is taken
 // away once the scenario is over. Not a harness of cargo's: cucumber reads the feature and calls
 // them, and there are no tests besides (AI.md section 1).
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use croquetscores_application::email_sender::{EmailSender, OutgoingEmail};
 use croquetscores_domain::read_only_date::ReadOnlyDate;
@@ -17,7 +17,7 @@ struct Sending {
     last_to: Option<String>,
 }
 
-// What an email says besides who it is to, where a scenario says it.
+/// What an email says besides who it is to, where a scenario says it.
 #[derive(Default)]
 struct Saying {
     subject: Option<String>,
@@ -51,9 +51,9 @@ impl Sending {
     /// # Panics
     ///
     /// Where no file email sender has been made yet.
-    fn folder(&self) -> &PathBuf {
+    fn folder(&self) -> &Path {
         self.folder
-            .as_ref()
+            .as_deref()
             .expect("There is no file email sender.")
     }
 
@@ -151,6 +151,11 @@ fn a_file_email_sender(world: &mut Sending) {
     world.folder = Some(folder);
 }
 
+/// Reads the moment `written`, as the old site's tests write it, as the moment emails are sent at.
+///
+/// # Panics
+///
+/// Where `written`, with milliseconds added, is not a moment.
 #[given(expr = "the moment {string}")]
 fn the_moment(world: &mut Sending, written: String) {
     // The feature writes a moment as the old site's tests do, without the milliseconds.
@@ -160,17 +165,34 @@ fn the_moment(world: &mut Sending, written: String) {
 
 // Sending --------------------------------------------------------------------
 
+/// Sends an email to `to`, saying nothing in particular.
+///
+/// # Panics
+///
+/// As `Sending::send` does: where no file email sender has been made, no moment has been named,
+/// or the sender does not send the email.
 #[when(expr = "an email to {string} is sent")]
 #[when(expr = "another email to {string} is sent")]
 async fn an_email_is_sent(world: &mut Sending, to: String) {
     world.send(to, Saying::default()).await;
 }
 
+/// Sends an email to an address `bytes` long.
+///
+/// # Panics
+///
+/// Where `bytes` is shorter than the domain, as `address_of` says, or as `Sending::send` does.
 #[when(expr = "an email to an address of {int} bytes is sent")]
 async fn an_email_to_a_long_address_is_sent(world: &mut Sending, bytes: usize) {
     world.send(address_of(bytes), Saying::default()).await;
 }
 
+/// Sends an email to `to`, with the subject `subject`.
+///
+/// # Panics
+///
+/// As `Sending::send` does: where no file email sender has been made, no moment has been named,
+/// or the sender does not send the email.
 #[when(expr = "an email to {string} with the subject {string} is sent")]
 async fn an_email_with_the_subject_is_sent(world: &mut Sending, to: String, subject: String) {
     let saying = Saying {
@@ -180,6 +202,12 @@ async fn an_email_with_the_subject_is_sent(world: &mut Sending, to: String, subj
     world.send(to, saying).await;
 }
 
+/// Sends an email to `to`, with replies to `reply_to`.
+///
+/// # Panics
+///
+/// As `Sending::send` does: where no file email sender has been made, no moment has been named,
+/// or the sender does not send the email.
 #[when(expr = "an email to {string} with replies to {string} is sent")]
 async fn an_email_with_replies_is_sent(world: &mut Sending, to: String, reply_to: String) {
     let saying = Saying {
@@ -189,6 +217,12 @@ async fn an_email_with_replies_is_sent(world: &mut Sending, to: String, reply_to
     world.send(to, saying).await;
 }
 
+/// Sends an email to `to`, with the body `body`.
+///
+/// # Panics
+///
+/// As `Sending::send` does: where no file email sender has been made, no moment has been named,
+/// or the sender does not send the email.
 #[when(expr = "an email to {string} with the body {string} is sent")]
 async fn an_email_with_the_body_is_sent(world: &mut Sending, to: String, body: String) {
     let saying = Saying {
@@ -200,23 +234,43 @@ async fn an_email_with_the_body_is_sent(world: &mut Sending, to: String, body: S
 
 // The folder and its files -------------------------------------------------
 
+/// Checks the sender's folder holds `count` files.
+///
+/// # Panics
+///
+/// Where the folder holds another number of files, or as `Sending::files` does.
 #[then(expr = "the folder holds {int} file(s)")]
 fn the_folder_holds(world: &mut Sending, count: usize) {
     assert_eq!(world.files().len(), count);
 }
 
+/// Checks the one file's name begins with `start`.
+///
+/// # Panics
+///
+/// Where the name begins otherwise, or as `Sending::the_file` does.
 #[then(expr = "the file's name begins {string}")]
 fn the_name_begins(world: &mut Sending, start: String) {
     let name = world.the_file();
     assert!(name.starts_with(&start), "The file is named {name}.");
 }
 
+/// Checks the one file's name ends with `end`.
+///
+/// # Panics
+///
+/// Where the name ends otherwise, or as `Sending::the_file` does.
 #[then(expr = "the file's name ends {string}")]
 fn the_name_ends(world: &mut Sending, end: String) {
     let name = world.the_file();
     assert!(name.ends_with(&end), "The file is named {name}.");
 }
 
+/// Checks the one file's name is no longer than `bytes`.
+///
+/// # Panics
+///
+/// Where the name is longer, or as `Sending::the_file` does.
 #[then(expr = "the file's name is no longer than {int} bytes")]
 fn the_name_is_no_longer_than(world: &mut Sending, bytes: usize) {
     let name = world.the_file();
@@ -227,22 +281,43 @@ fn the_name_is_no_longer_than(world: &mut Sending, bytes: usize) {
     );
 }
 
+/// Checks the file says the email is to `to`.
+///
+/// # Panics
+///
+/// Where the file says it is to someone else, or as `Sending::heading` does.
 #[then(expr = "the file says it is to {string}")]
 fn the_file_says_it_is_to(world: &mut Sending, to: String) {
     assert_eq!(world.heading("to"), to);
 }
 
+/// Checks the file says the email is to the whole of the address it was last sent to.
+///
+/// # Panics
+///
+/// Where nothing has been sent, the file says it is to another address, or as
+/// `Sending::heading` does.
 #[then(expr = "the file says it is to the whole address")]
 fn the_file_says_the_whole_address(world: &mut Sending) {
     let to = world.last_to.clone().expect("Nothing has been sent.");
     assert_eq!(world.heading("to"), to);
 }
 
+/// Checks the file says a reply goes to `reply_to`.
+///
+/// # Panics
+///
+/// Where the file says a reply goes elsewhere, or as `Sending::heading` does.
 #[then(expr = "the file says a reply goes to {string}")]
 fn a_reply_goes_to(world: &mut Sending, reply_to: String) {
     assert_eq!(world.heading("reply-to"), reply_to);
 }
 
+/// Checks the file says nothing of where a reply goes.
+///
+/// # Panics
+///
+/// Where the file says where a reply goes, or as `Sending::content` does.
 #[then(expr = "the file does not say where a reply goes")]
 fn does_not_say_where_a_reply_goes(world: &mut Sending) {
     assert!(
@@ -251,11 +326,21 @@ fn does_not_say_where_a_reply_goes(world: &mut Sending) {
     );
 }
 
+/// Checks the file says the email's subject is `subject`.
+///
+/// # Panics
+///
+/// Where the file says another subject, or as `Sending::heading` does.
 #[then(expr = "the file says its subject is {string}")]
 fn the_subject_is(world: &mut Sending, subject: String) {
     assert_eq!(world.heading("subject"), subject);
 }
 
+/// Checks the file holds `words`.
+///
+/// # Panics
+///
+/// Where the file does not hold `words`, or as `Sending::content` does.
 #[then(expr = "the file holds {string}")]
 fn the_file_holds(world: &mut Sending, words: String) {
     let content = world.content();
@@ -264,6 +349,11 @@ fn the_file_holds(world: &mut Sending, words: String) {
 
 // An element is a less-than sign, then its name, with only spaces allowed between, and the name
 // ending there, in either case, as a browser reads one.
+/// Checks the file opens no element named `name`.
+///
+/// # Panics
+///
+/// Where the file opens an element named `name`, or as `Sending::content` does.
 #[then(expr = "the file contains no element named {string}")]
 fn contains_no_element_named(world: &mut Sending, name: String) {
     let content = world.content();

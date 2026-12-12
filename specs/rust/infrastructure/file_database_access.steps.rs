@@ -19,16 +19,16 @@ use cucumber::{World, given, then, when};
 use tokio::sync::oneshot;
 use tokio::task::JoinHandle;
 
-// The moment a scenario starts at, where it names none.
+/// The moment a scenario starts at, where it names none.
 const STARTS_AT: &str = "2026-10-13T10:00:00.000Z";
 
-// A reading of the file the scenario holds part of the way through: once the reader has read the
-// file it says so on the first, and then waits on the second before it says what it read.
+/// A reading of the file the scenario holds part of the way through: once the reader has read the
+/// file it says so on the first, and then waits on the second before it says what it read.
 type Gate = Arc<Mutex<Option<(oneshot::Sender<()>, oneshot::Receiver<()>)>>>;
 
 #[derive(Debug, Default, World)]
 struct Access {
-    // The folder the file is in, removed after the scenario.
+    /// The folder the file is in, removed after the scenario.
     folder: Option<PathBuf>,
     path: Option<PathBuf>,
     moment: Arc<Mutex<Option<ReadOnlyDate>>>,
@@ -39,11 +39,11 @@ struct Access {
     gate: Gate,
     open: Option<oneshot::Sender<()>>,
     held: Option<JoinHandle<DatabaseAccessState>>,
-    // What the reader last read.
+    /// What the reader last read.
     state: Option<DatabaseAccessState>,
-    // What the last change was refused with, or none where it was not.
+    /// What the last change was refused with, or none where it was not.
     refused: Option<String>,
-    // What each of two changes made at once was refused with.
+    /// What each of two changes made at once was refused with.
     both_refused: Vec<Option<String>>,
 }
 
@@ -56,7 +56,7 @@ fn moment(written: &str) -> ReadOnlyDate {
     ReadOnlyDate::from_iso_string(&written.replace('Z', ".000Z")).expect("a moment")
 }
 
-// The code a change was refused with, or what went wrong where it was not a refusal.
+/// The code a change was refused with, or what went wrong where it was not a refusal.
 fn refusal_of(failure: &Failure) -> String {
     failure.downcast_ref::<DatabaseAccessRefused>().map_or_else(
         || failure.to_string(),
@@ -151,6 +151,11 @@ impl Access {
 
 // The scene -------------------------------------------------------------------
 
+/// Makes the switches over a file of the scenario's own, and takes the file away.
+///
+/// # Panics
+///
+/// As `switches_over_a_file` does: where the folder cannot be made.
 #[given(expr = "a database access file that does not exist")]
 fn a_file_that_does_not_exist(world: &mut Access) {
     switches_over_a_file(world);
@@ -211,18 +216,36 @@ fn switches_over_a_file(world: &mut Access) {
     world.path = Some(path);
 }
 
+/// Makes the switches over a file of the scenario's own, holding `text`.
+///
+/// # Panics
+///
+/// Where the folder cannot be made, as `switches_over_a_file` says, or the file cannot be
+/// written.
 #[given(expr = "a database access file holding {string}")]
 fn a_file_holding(world: &mut Access, text: String) {
     switches_over_a_file(world);
     world.holding(&text);
 }
 
+/// Makes the switches over a file of the scenario's own, holding a turning off with no minutes.
+///
+/// # Panics
+///
+/// Where the folder cannot be made, as `switches_over_a_file` says, or the file cannot be
+/// written.
 #[given(expr = "a database access file holding no minutes")]
 fn a_file_holding_no_minutes(world: &mut Access) {
     switches_over_a_file(world);
     world.holding(r#"{"turnedOffAt":"2026-10-13T10:00:00.000Z"}"#);
 }
 
+/// Makes the switches over a file of the scenario's own, holding words that are a number.
+///
+/// # Panics
+///
+/// Where the folder cannot be made, as `switches_over_a_file` says, or the file cannot be
+/// written.
 #[given(expr = "a database access file holding words that are not text")]
 fn a_file_holding_words_that_are_not_text(world: &mut Access) {
     switches_over_a_file(world);
@@ -231,11 +254,22 @@ fn a_file_holding_words_that_are_not_text(world: &mut Access) {
     );
 }
 
+/// Writes `text` into the database access file, behind the switches' backs.
+///
+/// # Panics
+///
+/// Where there is no database access file yet, or it cannot be written.
 #[given(expr = "the database access file is made to hold {string}")]
 fn the_file_is_made_to_hold(world: &mut Access, text: String) {
     world.holding(&text);
 }
 
+/// Names `written` as the moment it is.
+///
+/// # Panics
+///
+/// Where `written` is not a moment as the features write one, or a lock on the moment has been
+/// poisoned by a panic while it was held.
 #[given(expr = "the moment {string}")]
 fn the_moment(world: &mut Access, written: String) {
     *world.moment.lock().expect("the moment") = Some(moment(&written));
@@ -245,6 +279,12 @@ fn the_moment(world: &mut Access, written: String) {
 
 // A step of either keyword is the same step, so each change is defined once and read as a Given or
 // a When alike.
+/// Turns database access off for `minutes`, as the script does.
+///
+/// # Panics
+///
+/// Where there is no database access file yet, or a lock on the moment has been poisoned by a
+/// panic while it was held.
 #[given(regex = r"^database access is turned off for (-?[\d.]+) minutes$")]
 #[when(regex = r"^database access is turned off for (-?[\d.]+) minutes$")]
 async fn turned_off(world: &mut Access, minutes: f64) {
@@ -252,6 +292,12 @@ async fn turned_off(world: &mut Access, minutes: f64) {
     world.outcome(result);
 }
 
+/// Turns database access off for `minutes`, telling readers `words`.
+///
+/// # Panics
+///
+/// Where there is no database access file yet, or a lock on the moment has been poisoned by a
+/// panic while it was held.
 #[given(
     regex = r#"^database access is turned off for (-?[\d.]+) minutes with the words "([^"]*)"$"#
 )]
@@ -266,6 +312,12 @@ async fn turned_off_with_words(world: &mut Access, minutes: f64, words: String) 
     world.outcome(result);
 }
 
+/// Turns database access off for `minutes`, with words `characters` long.
+///
+/// # Panics
+///
+/// Where there is no database access file yet, or a lock on the moment has been poisoned by a
+/// panic while it was held.
 #[when(regex = r"^database access is turned off for (\d+) minutes with (\d+) characters of words$")]
 async fn turned_off_with_so_many_words(world: &mut Access, minutes: f64, characters: usize) {
     let words = "w".repeat(characters);
@@ -276,6 +328,12 @@ async fn turned_off_with_so_many_words(world: &mut Access, minutes: f64, charact
     world.outcome(result);
 }
 
+/// Turns database access off for `minutes`, unless it is off already.
+///
+/// # Panics
+///
+/// Where there is no database access file yet, or a lock on the moment has been poisoned by a
+/// panic while it was held.
 #[when(regex = r"^database access is turned off for (-?[\d.]+) minutes unless it is off already$")]
 async fn turned_off_unless_off(world: &mut Access, minutes: f64) {
     let result = world
@@ -285,8 +343,13 @@ async fn turned_off_unless_off(world: &mut Access, minutes: f64) {
     world.outcome(result);
 }
 
-// Both asked of the file at once, as two people begin at the same moment, and what each was
-// refused with kept.
+/// Both asked of the file at once, as two people begin at the same moment, and what each was
+/// refused with kept.
+///
+/// # Panics
+///
+/// Where there is no database access file yet, or a lock on the moment has been poisoned by a
+/// panic while it was held.
 #[when(
     regex = r"^database access is turned off for (\d+) and for (\d+) minutes at once unless it is off already$"
 )]
@@ -303,6 +366,12 @@ async fn turned_off_twice_at_once(world: &mut Access, first: f64, second: f64) {
         .collect();
 }
 
+/// Moves the expected return to `minutes` from now.
+///
+/// # Panics
+///
+/// Where there is no database access file yet, or a lock on the moment has been poisoned by a
+/// panic while it was held.
 #[given(regex = r"^the expected return is moved to (-?[\d.]+) minutes from now$")]
 #[when(regex = r"^the expected return is moved to (-?[\d.]+) minutes from now$")]
 async fn return_moved(world: &mut Access, minutes: f64) {
@@ -310,6 +379,12 @@ async fn return_moved(world: &mut Access, minutes: f64) {
     world.outcome(result);
 }
 
+/// Moves the expected return to `minutes` from now, telling readers `words`.
+///
+/// # Panics
+///
+/// Where there is no database access file yet, or a lock on the moment has been poisoned by a
+/// panic while it was held.
 #[when(
     regex = r#"^the expected return is moved to (-?[\d.]+) minutes from now with the words "([^"]*)"$"#
 )]
@@ -321,6 +396,11 @@ async fn return_moved_with_words(world: &mut Access, minutes: f64, words: String
     world.outcome(result);
 }
 
+/// Turns database access on, as the script does.
+///
+/// # Panics
+///
+/// Where there is no database access file yet.
 #[when(expr = "database access is turned on")]
 async fn turned_on(world: &mut Access) {
     let result = world.writer().turn_on().await;
@@ -329,6 +409,12 @@ async fn turned_on(world: &mut Access) {
 
 // A reading held part of the way through ----------------------------------------
 
+/// Begins a reading of the file through the reader, and holds it once it has read the file.
+///
+/// # Panics
+///
+/// Where there is no database access file yet, a lock on the gate has been poisoned by a panic
+/// while it was held, or the reading ends before it has read the file.
 #[given(expr = "a reading of the file is held after it has read it")]
 async fn a_reading_is_held(world: &mut Access) {
     let (open, waits) = oneshot::channel();
@@ -343,18 +429,34 @@ async fn a_reading_is_held(world: &mut Access) {
     read.await.expect("The reading did not read the file.");
 }
 
+/// Turns database access on through the reader, while its reading is held.
+///
+/// # Panics
+///
+/// Where there is no database access file yet.
 #[when(expr = "database access is turned on through the switch that is reading")]
 async fn turned_on_through_the_reader(world: &mut Access) {
     let result = world.reader().turn_on().await;
     world.outcome(result);
 }
 
+/// Turns database access off for half an hour through the reader, while its reading is held.
+///
+/// # Panics
+///
+/// Where there is no database access file yet, or a lock on the moment has been poisoned by a
+/// panic while it was held.
 #[when(expr = "database access is turned off through the switch that is reading")]
 async fn turned_off_through_the_reader(world: &mut Access) {
     let result = world.reader().turn_off(30.0, world.now(), None).await;
     world.outcome(result);
 }
 
+/// Lets the held reading go on, and waits for it to end.
+///
+/// # Panics
+///
+/// Where the held reading panicked.
 #[when(expr = "the held reading is let go")]
 async fn the_held_reading_is_let_go(world: &mut Access) {
     if let Some(open) = world.open.take() {
@@ -365,6 +467,11 @@ async fn the_held_reading_is_let_go(world: &mut Access) {
     }
 }
 
+/// Reads database access through the reader, as the site does.
+///
+/// # Panics
+///
+/// Where there is no database access file yet.
 #[given(expr = "database access is read")]
 #[when(expr = "database access is read")]
 async fn database_access_is_read(world: &mut Access) {
@@ -373,16 +480,32 @@ async fn database_access_is_read(world: &mut Access) {
 
 // What was read ------------------------------------------------------------------
 
+/// Checks database access was read to be on.
+///
+/// # Panics
+///
+/// Where database access has not been read, or was read to be off.
 #[then(expr = "database access is on")]
 fn database_access_is_on(world: &mut Access) {
     assert_eq!(world.state(), &DatabaseAccessState::On);
 }
 
+/// Checks database access was read to be off.
+///
+/// # Panics
+///
+/// Where database access has not been read, or was read to be on.
 #[then(expr = "database access is off")]
 fn database_access_is_off(world: &mut Access) {
     assert!(world.state().is_off(), "Database access is on.");
 }
 
+/// Checks access was read to be expected back at `written`.
+///
+/// # Panics
+///
+/// Where database access has not been read, was read to be on, or is expected back at another
+/// moment; or where `written` is not a moment as the features write one.
 #[then(expr = "access is expected back at {string}")]
 fn expected_back_at(world: &mut Access, written: String) {
     let DatabaseAccessState::Off {
@@ -394,6 +517,12 @@ fn expected_back_at(world: &mut Access, written: String) {
     assert_eq!(*expected_back_at, moment(&written));
 }
 
+/// Checks access was read to have been turned off at `written`.
+///
+/// # Panics
+///
+/// Where database access has not been read, was read to be on, or was turned off at another
+/// moment; or where `written` is not a moment as the features write one.
 #[then(expr = "access was turned off at {string}")]
 fn turned_off_at(world: &mut Access, written: String) {
     let DatabaseAccessState::Off { turned_off_at, .. } = world.state() else {
@@ -402,6 +531,11 @@ fn turned_off_at(world: &mut Access, written: String) {
     assert_eq!(*turned_off_at, moment(&written));
 }
 
+/// Checks readers are told `said` while access is off.
+///
+/// # Panics
+///
+/// Where database access has not been read, was read to be on, or tells readers something else.
 #[then(expr = "readers are told {string}")]
 fn readers_are_told(world: &mut Access, said: String) {
     let DatabaseAccessState::Off { words, .. } = world.state() else {
@@ -410,6 +544,11 @@ fn readers_are_told(world: &mut Access, said: String) {
     assert_eq!(words.as_deref(), Some(said.as_str()));
 }
 
+/// Checks readers are told the usual sentence, there being no words of the scenario's own.
+///
+/// # Panics
+///
+/// Where database access has not been read, was read to be on, or has words of its own.
 #[then(expr = "readers are told the usual sentence")]
 fn readers_are_told_the_usual_sentence(world: &mut Access) {
     let DatabaseAccessState::Off { words, .. } = world.state() else {
@@ -418,22 +557,43 @@ fn readers_are_told_the_usual_sentence(world: &mut Access) {
     assert_eq!(words, &None);
 }
 
+/// Checks the last change was not refused.
+///
+/// # Panics
+///
+/// Where the last change was refused.
 #[then(expr = "it is not refused")]
 fn it_is_not_refused(world: &mut Access) {
     assert_eq!(world.refused, None);
 }
 
+/// Checks the last change was refused with `code`.
+///
+/// # Panics
+///
+/// Where the last change was not refused, or was refused with another code.
 #[then(expr = "it is refused with {string}")]
 fn it_is_refused_with(world: &mut Access, code: String) {
     assert_eq!(world.refused, Some(code));
 }
 
+/// Checks exactly one of the two changes made at once was refused, with `code`.
+///
+/// # Panics
+///
+/// Where neither or both were refused, or the one was refused with another code.
 #[then(expr = "one of the two is refused with {string}")]
 fn one_of_the_two_is_refused_with(world: &mut Access, code: String) {
     let refused: Vec<&String> = world.both_refused.iter().flatten().collect();
     assert_eq!(refused, vec![&code], "Not exactly one was refused.");
 }
 
+/// Checks a fault was logged.
+///
+/// # Panics
+///
+/// Where no fault was logged, or a lock on the faults has been poisoned by a panic while it was
+/// held.
 #[then(expr = "a fault is logged")]
 fn a_fault_is_logged(world: &mut Access) {
     assert!(
@@ -442,11 +602,22 @@ fn a_fault_is_logged(world: &mut Access) {
     );
 }
 
+/// Checks `count` faults were logged.
+///
+/// # Panics
+///
+/// Where another number of faults was logged, or a lock on the faults has been poisoned by a
+/// panic while it was held.
 #[then(regex = r"^(\d+) faults? (?:is|are) logged$")]
 fn so_many_faults_are_logged(world: &mut Access, count: usize) {
     assert_eq!(world.faults.lock().expect("the faults").len(), count);
 }
 
+/// Checks the file was read once.
+///
+/// # Panics
+///
+/// Where the file was read another number of times.
 #[then(expr = "the file was read once")]
 fn the_file_was_read_once(world: &mut Access) {
     assert_eq!(world.reads.load(Ordering::SeqCst), 1);

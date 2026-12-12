@@ -21,7 +21,7 @@ use serde_json::json;
 const INSERT_NAME: &str = "insert into batched_values (name) values ($1)";
 const CHANGE_NAME: &str = "update batched_values set name = $2 where name = $1";
 
-// One thing the work does.
+/// One thing the work does.
 #[derive(Debug, Clone)]
 enum Doing {
     Write(String, Vec<Value>),
@@ -37,9 +37,9 @@ struct Batching {
     database: Option<ScenarioDatabase>,
     doing: Vec<Doing>,
     batching: Option<bool>,
-    // Whether the work goes on to be committed where its batching failed.
+    /// Whether the work goes on to be committed where its batching failed.
     goes_on: bool,
-    // How the work ended, once it has been done.
+    /// How the work ended, once it has been done.
     ended: Option<Result<(), Failure>>,
     read: Vec<String>,
     place: Option<i32>,
@@ -250,6 +250,11 @@ impl Batching {
 // Each row says when the message that wrote it arrived, which is the same moment for every
 // statement of one message and another for the next. So how many messages the work's writes were
 // sent as is read from what they wrote, with nothing put between the work and its connection.
+/// Makes the scenario's database, with the table its work writes to.
+///
+/// # Panics
+///
+/// Where the database cannot be reached, or does not make the table.
 #[given(expr = "a place to keep values")]
 async fn a_place_to_keep_values(world: &mut Batching) {
     let database = ScenarioDatabase::create_empty().await;
@@ -272,6 +277,12 @@ async fn a_place_to_keep_values(world: &mut Batching) {
     world.database = Some(database);
 }
 
+/// Holds that there is a database for the work to be done over, which is made when the work is
+/// done.
+///
+/// # Panics
+///
+/// Where the scenario has not made its database.
 #[given(expr = "a unit of work")]
 fn a_unit_of_work(world: &mut Batching) {
     // Made when the work is done, over the scenario's database. This step says out loud what the
@@ -281,6 +292,11 @@ fn a_unit_of_work(world: &mut Batching) {
 
 // Writing --------------------------------------------------------------------
 
+/// Adds `count` writes of a value each to the work, batching or not as `how` says.
+///
+/// # Panics
+///
+/// Where the scenario has already said the other of whether the work batches.
 #[when(regex = r"^(\d+) values are written (while batching|without batching)$")]
 fn values_are_written(world: &mut Batching, count: u32, how: String) {
     for each in 1..=count {
@@ -291,6 +307,11 @@ fn values_are_written(world: &mut Batching, count: u32, how: String) {
     }
 }
 
+/// Adds a write of the value `name` to the work, batching or not as `how` says.
+///
+/// # Panics
+///
+/// Where the scenario has already said the other of whether the work batches.
 #[when(regex = r#"^the value "([^"]*)" is written(?: again)? (while batching|without batching)$"#)]
 fn the_value_is_written(world: &mut Batching, name: String, how: String) {
     world.does(
@@ -299,16 +320,31 @@ fn the_value_is_written(world: &mut Batching, name: String, how: String) {
     );
 }
 
+/// Adds a write of the value `name` that answers with the place it was kept at.
+///
+/// # Panics
+///
+/// Where the scenario has already said the work does not batch.
 #[when(expr = "the value {string} is written, answering with its place, while batching")]
 fn written_answering_with_its_place(world: &mut Batching, name: String) {
     world.does(true, Doing::WriteAnsweringWithItsPlace(name));
 }
 
+/// Adds a change of the value `from` to `to` to the work, which batches.
+///
+/// # Panics
+///
+/// Where the scenario has already said the work does not batch.
 #[when(expr = "the value {string} is changed to {string} while batching")]
 fn the_value_is_changed(world: &mut Batching, from: String, to: String) {
     world.writes(CHANGE_NAME, vec![from.into(), to.into()]);
 }
 
+/// Adds a deletion of the value `name` to the work, which batches.
+///
+/// # Panics
+///
+/// Where the scenario has already said the work does not batch.
 #[when(expr = "the value {string} is deleted while batching")]
 fn the_value_is_deleted(world: &mut Batching, name: String) {
     world.writes(
@@ -317,6 +353,11 @@ fn the_value_is_deleted(world: &mut Batching, name: String) {
     );
 }
 
+/// Adds a write of `name` as both the value's name and its text, naming one value twice.
+///
+/// # Panics
+///
+/// Where the scenario has already said the work does not batch.
 #[when(expr = "the value {string} is written as both its name and its text while batching")]
 fn written_as_both(world: &mut Batching, name: String) {
     world.writes(
@@ -325,11 +366,21 @@ fn written_as_both(world: &mut Batching, name: String) {
     );
 }
 
+/// Adds a reading of the values to the work, which batches.
+///
+/// # Panics
+///
+/// Where the scenario has already said the work does not batch.
 #[when(expr = "the values are read while batching")]
 fn the_values_are_read(world: &mut Batching) {
     world.does(true, Doing::Read);
 }
 
+/// Adds asking for the connection, without sending what was kept back, to the work, which batches.
+///
+/// # Panics
+///
+/// Where the scenario has already said the work does not batch.
 #[when(expr = "the connection is asked for without sending what was kept back")]
 fn the_connection_is_asked_for(world: &mut Batching) {
     world.does(true, Doing::AskForTheConnection);
@@ -337,6 +388,11 @@ fn the_connection_is_asked_for(world: &mut Batching) {
 
 // The work goes on to be committed, so that what the batching sent, if it sent anything, is kept
 // and can be seen.
+/// Adds a failure to the work, which batches, and has the work go on without it.
+///
+/// # Panics
+///
+/// Where the scenario has already said the work does not batch.
 #[when(expr = "the batching then fails, and the work goes on without it")]
 fn the_batching_then_fails(world: &mut Batching) {
     world.does(true, Doing::Fail);
@@ -347,26 +403,52 @@ fn the_batching_then_fails(world: &mut Batching) {
 
 // What is between the quotation marks is taken as it is written in the feature, a backslash
 // included, and compared the same way.
+/// Adds a write of `text` to the work, which batches.
+///
+/// # Panics
+///
+/// Where the scenario has already said the work does not batch.
 #[when(regex = r#"^the text "(.*)" is written while batching$"#)]
 fn the_text_is_written(world: &mut Batching, text: String) {
     world.inserts("text_value", text.into());
 }
 
+/// Adds a write of a text with a line break in it to the work, which batches.
+///
+/// # Panics
+///
+/// Where the scenario has already said the work does not batch.
 #[when(expr = "the text with a line break is written while batching")]
 fn text_with_a_line_break(world: &mut Batching) {
     world.inserts("text_value", "one\ntwo".into());
 }
 
+/// Adds a write of no text to the work, which batches.
+///
+/// # Panics
+///
+/// Where the scenario has already said the work does not batch.
 #[when(expr = "no text is written while batching")]
 fn no_text_is_written(world: &mut Batching) {
     world.inserts("text_value", Value::Null);
 }
 
+/// Adds a write of `number` to the work, which batches.
+///
+/// # Panics
+///
+/// Where the scenario has already said the work does not batch.
 #[when(expr = "the number {int} is written while batching")]
 fn the_number_is_written(world: &mut Batching, number: i64) {
     world.inserts("number_value", number.into());
 }
 
+/// Adds a write of the moment `moment` to the work, which batches.
+///
+/// # Panics
+///
+/// Where `moment` is not a moment written as an ISO string, or where the scenario has already said
+/// the work does not batch.
 #[when(expr = "the moment {string} is written while batching")]
 fn the_moment_is_written(world: &mut Batching, moment: String) {
     world.inserts(
@@ -377,21 +459,42 @@ fn the_moment_is_written(world: &mut Batching, moment: String) {
     );
 }
 
+/// Adds a write of the list of the three numbers to the work, which batches.
+///
+/// # Panics
+///
+/// Where the scenario has already said the work does not batch.
 #[when(expr = "the list {int}, {int}, {int} is written while batching")]
 fn the_list_is_written(world: &mut Batching, one: i64, two: i64, three: i64) {
     world.inserts("list", vec![one, two, three].into());
 }
 
+/// Adds a write of the list of the two texts to the work, which batches.
+///
+/// # Panics
+///
+/// Where the scenario has already said the work does not batch.
 #[when(regex = r#"^the list of text "(.*)" and "(.*)" is written while batching$"#)]
 fn the_list_of_text_is_written(world: &mut Batching, one: String, two: String) {
     world.inserts("words", vec![one, two].into());
 }
 
+/// Adds a write of an object with `part` being `value` to the work, which batches.
+///
+/// # Panics
+///
+/// Where the scenario has already said the work does not batch.
 #[when(expr = "the object with the part {string} being {int} is written while batching")]
 fn the_object_is_written(world: &mut Batching, part: String, value: i64) {
     world.inserts("parts", json!({ part: value }).into());
 }
 
+/// Adds a write of `ten` less `less`, the minus against the place for the value, to the work, which
+/// batches.
+///
+/// # Panics
+///
+/// Where the scenario has already said the work does not batch.
 #[when(expr = "the number {int} less {int} is written while batching")]
 fn a_number_less_another(world: &mut Batching, ten: i64, less: i64) {
     // Written with the minus straight against the place for the value.
@@ -401,6 +504,11 @@ fn a_number_less_another(world: &mut Batching, ten: i64, less: i64) {
     );
 }
 
+/// Adds a deletion of what holds the text, given a number for it, to the work, which batches.
+///
+/// # Panics
+///
+/// Where the scenario has already said the work does not batch.
 #[when(expr = "the text {string} is deleted by the number {int} while batching")]
 fn deleted_by_the_number(world: &mut Batching, _text: String, number: i64) {
     world.writes(
@@ -409,6 +517,11 @@ fn deleted_by_the_number(world: &mut Batching, _text: String, number: i64) {
     );
 }
 
+/// Adds a write of `text` after a quotation holding a place for a value to the work, which batches.
+///
+/// # Panics
+///
+/// Where the scenario has already said the work does not batch.
 #[when(
     expr = "the text {string} is written after a quotation holding a place for a value while batching"
 )]
@@ -420,6 +533,12 @@ fn written_after_a_quotation(world: &mut Batching, text: String) {
     );
 }
 
+/// Adds a write of `text` after a quotation between dollar signs holding a place for a value to the
+/// work, which batches.
+///
+/// # Panics
+///
+/// Where the scenario has already said the work does not batch.
 #[when(
     expr = "the text {string} is written after a quotation between dollar signs holding a place for a value while batching"
 )]
@@ -430,6 +549,12 @@ fn written_after_a_dollar_quotation(world: &mut Batching, text: String) {
     );
 }
 
+/// Adds a write of `text` after a quotation holding a quotation mark and a place for a value to the
+/// work, which batches.
+///
+/// # Panics
+///
+/// Where the scenario has already said the work does not batch.
 #[when(
     expr = "the text {string} is written after a quotation holding a quotation mark and a place for a value while batching"
 )]
@@ -441,18 +566,33 @@ fn written_after_a_doubled_mark(world: &mut Batching, text: String) {
 }
 
 // Outside any transaction, so these are done as they are said, and not with the scenario's work.
+/// Batches no work at all, outside any transaction.
+///
+/// # Panics
+///
+/// Where the scenario has not made its database.
 #[when(expr = "work batches with nothing underway")]
 async fn batches_with_nothing_underway(world: &mut Batching) {
     let unit_of_work = UnitOfWork::new(world.database().pool());
     world.ended = Some(unit_of_work.batching_writes(async || Ok(())).await);
 }
 
+/// Writes a value outside any transaction.
+///
+/// # Panics
+///
+/// Where the scenario has not made its database.
 #[when(expr = "a value is written with nothing underway")]
 async fn written_with_nothing_underway(world: &mut Batching) {
     let unit_of_work = UnitOfWork::new(world.database().pool());
     world.ended = Some(unit_of_work.write(INSERT_NAME, &["first".into()]).await);
 }
 
+/// Adds a write naming two values, given only one, to the work, which batches.
+///
+/// # Panics
+///
+/// Where the scenario has already said the work does not batch.
 #[when(expr = "a write naming a second value is given one while batching")]
 fn naming_a_second_value(world: &mut Batching) {
     world.writes(
@@ -461,6 +601,11 @@ fn naming_a_second_value(world: &mut Batching) {
     );
 }
 
+/// Adds a write to the column `column`, which the table does not have, to the work, which batches.
+///
+/// # Panics
+///
+/// Where the scenario has already said the work does not batch.
 #[when(expr = "a write naming a column there is not, {string}, is written while batching")]
 fn naming_a_column_there_is_not(world: &mut Batching, column: String) {
     world.writes(
@@ -469,6 +614,11 @@ fn naming_a_column_there_is_not(world: &mut Batching, column: String) {
     );
 }
 
+/// Adds a write ending in a semicolon to the work, which batches.
+///
+/// # Panics
+///
+/// Where the scenario has already said the work does not batch.
 #[when(expr = "a write that ends in a semicolon is written while batching")]
 fn ends_in_a_semicolon(world: &mut Batching) {
     world.writes("delete from batched_values where name = 'nobody';", vec![]);
@@ -476,6 +626,12 @@ fn ends_in_a_semicolon(world: &mut Batching) {
 
 // Writing a row that must be changed ------------------------------------------
 
+/// Adds a change of the value `from` to `to`, expecting it to change one row, to the work, batching
+/// or not as `how` says.
+///
+/// # Panics
+///
+/// Where the scenario has already said the other of whether the work batches.
 #[when(
     regex = r#"^the value "([^"]*)" is changed to "([^"]*)" expecting one row (while batching|without batching)$"#
 )]
@@ -488,6 +644,12 @@ fn changed_expecting_one_row(world: &mut Batching, from: String, to: String, how
 
 // What came of it ------------------------------------------------------------
 
+/// Does the work, and checks its writes reached the database in `count` messages.
+///
+/// # Panics
+///
+/// Where the work failed, where the scenario has not made its database or it cannot be read, or
+/// where the rows arrived in another number of messages.
 #[then(regex = r"^(\d+) statements? (?:was|were) sent for them$")]
 async fn statements_were_sent(world: &mut Batching, count: i64) {
     world.did_not_fail().await;
@@ -498,38 +660,79 @@ async fn statements_were_sent(world: &mut Batching, count: i64) {
     assert_eq!(sent, count);
 }
 
+/// Does the work, and checks the table holds `count` rows, whether the work failed or not.
+///
+/// # Panics
+///
+/// Where the scenario has not made its database or it cannot be read, or where it holds another
+/// number of rows.
 #[then(regex = r"^(\d+) values? (?:is|are) kept$")]
 async fn values_are_kept(world: &mut Batching, count: i64) {
     assert_eq!(world.count_kept().await, count);
 }
 
+/// Does the work, and checks the table holds no row, whether the work failed or not.
+///
+/// # Panics
+///
+/// Where the scenario has not made its database or it cannot be read, or where it holds a row.
 #[then(expr = "no value is kept")]
 async fn no_value_is_kept(world: &mut Batching) {
     assert_eq!(world.count_kept().await, 0);
 }
 
+/// Does the work, and checks what its reading found is the one value `name`.
+///
+/// # Panics
+///
+/// Where the work failed or the scenario has not made its database, or where the reading found
+/// anything else.
 #[then(expr = "the values read are {string}")]
 async fn the_values_read_are(world: &mut Batching, name: String) {
     world.did_not_fail().await;
     assert_eq!(world.read, vec![name]);
 }
 
+/// Does the work, and checks the write that answers with its place answered `place`.
+///
+/// # Panics
+///
+/// Where the work failed or the scenario has not made its database, or where another place, or
+/// none, was answered.
 #[then(expr = "the place answered is {int}")]
 async fn the_place_answered_is(world: &mut Batching, place: i32) {
     world.did_not_fail().await;
     assert_eq!(world.place, Some(place));
 }
 
+/// Does the work, and checks the table holds the one value `name`.
+///
+/// # Panics
+///
+/// Where the work failed, where the scenario has not made its database or it cannot be read, or
+/// where the table holds anything else.
 #[then(expr = "the values kept are {string}")]
 async fn the_values_kept_are(world: &mut Batching, name: String) {
     assert_eq!(world.names_kept().await, vec![name]);
 }
 
+/// Does the work, and checks the text kept is `text`.
+///
+/// # Panics
+///
+/// Where the work failed, where the scenario has not made its database or it cannot be read, or
+/// where another text, or none, is kept.
 #[then(regex = r#"^the text kept is "(.*)"$"#)]
 async fn the_text_kept_is(world: &mut Batching, text: String) {
     assert_eq!(world.kept::<Option<String>>("text_value").await, Some(text));
 }
 
+/// Does the work, and checks the text kept is the one with a line break.
+///
+/// # Panics
+///
+/// Where the work failed, where the scenario has not made its database or it cannot be read, or
+/// where another text, or none, is kept.
 #[then(expr = "the text kept has a line break")]
 async fn the_text_kept_has_a_line_break(world: &mut Batching) {
     assert_eq!(
@@ -538,11 +741,23 @@ async fn the_text_kept_has_a_line_break(world: &mut Batching) {
     );
 }
 
+/// Does the work, and checks no text is kept.
+///
+/// # Panics
+///
+/// Where the work failed, where the scenario has not made its database or it cannot be read, or
+/// where a text is kept.
 #[then(expr = "no text is kept")]
 async fn no_text_is_kept(world: &mut Batching) {
     assert_eq!(world.kept::<Option<String>>("text_value").await, None);
 }
 
+/// Does the work, and checks the number kept is `number`.
+///
+/// # Panics
+///
+/// Where the work failed, where the scenario has not made its database or it cannot be read, or
+/// where another number, or none, is kept.
 #[then(expr = "the number kept is {int}")]
 async fn the_number_kept_is(world: &mut Batching, number: i32) {
     assert_eq!(
@@ -551,6 +766,12 @@ async fn the_number_kept_is(world: &mut Batching, number: i32) {
     );
 }
 
+/// Does the work, and checks the moment kept is `moment`, written as an ISO string.
+///
+/// # Panics
+///
+/// Where the work failed, where the scenario has not made its database or it cannot be read, or
+/// where another moment is kept. Never otherwise in practice: what Postgres keeps is a moment.
 #[then(expr = "the moment kept is {string}")]
 async fn the_moment_kept_is(world: &mut Batching, moment: String) {
     let kept: i64 = world
@@ -564,16 +785,34 @@ async fn the_moment_kept_is(world: &mut Batching, moment: String) {
     );
 }
 
+/// Does the work, and checks the list kept is the three numbers.
+///
+/// # Panics
+///
+/// Where the work failed, where the scenario has not made its database or it cannot be read, or
+/// where another list is kept.
 #[then(expr = "the list kept is {int}, {int}, {int}")]
 async fn the_list_kept_is(world: &mut Batching, one: i32, two: i32, three: i32) {
     assert_eq!(world.kept::<Vec<i32>>("list").await, vec![one, two, three]);
 }
 
+/// Does the work, and checks the list of text kept is the two texts.
+///
+/// # Panics
+///
+/// Where the work failed, where the scenario has not made its database or it cannot be read, or
+/// where another list is kept.
 #[then(regex = r#"^the list of text kept is "(.*)" and "(.*)"$"#)]
 async fn the_list_of_text_kept_is(world: &mut Batching, one: String, two: String) {
     assert_eq!(world.kept::<Vec<String>>("words").await, vec![one, two]);
 }
 
+/// Does the work, and checks the object kept has only `part`, being `value`.
+///
+/// # Panics
+///
+/// Where the work failed, where the scenario has not made its database or it cannot be read, or
+/// where another object is kept.
 #[then(expr = "the object kept has the part {string} being {int}")]
 async fn the_object_kept_has(world: &mut Batching, part: String, value: i64) {
     assert_eq!(
@@ -582,16 +821,32 @@ async fn the_object_kept_has(world: &mut Batching, part: String, value: i64) {
     );
 }
 
+/// Does the work, and checks it failed.
+///
+/// # Panics
+///
+/// Where the work did not fail, or where the scenario has not made its database.
 #[then(expr = "the work failed")]
 async fn the_work_failed(world: &mut Batching) {
     let _ = world.failure().await;
 }
 
+/// Does the work, and checks it did not fail.
+///
+/// # Panics
+///
+/// Where the work failed, or where the scenario has not made its database.
 #[then(expr = "the work did not fail")]
 async fn the_work_did_not_fail(world: &mut Batching) {
     world.did_not_fail().await;
 }
 
+/// Does the work, and checks it was refused with `code`.
+///
+/// # Panics
+///
+/// Where the work did not fail, failed with something other than a refusal or with another code, or
+/// where the scenario has not made its database.
 #[then(expr = "the work failed with {string}")]
 async fn the_work_failed_with(world: &mut Batching, code: String) {
     let failure = world.failure().await;
@@ -601,6 +856,12 @@ async fn the_work_failed_with(world: &mut Batching, code: String) {
     assert_eq!(refused.code(), code);
 }
 
+/// Does the work, and checks it failed with the failure the write was given for finding no row.
+///
+/// # Panics
+///
+/// Where the work did not fail, failed with something other than that failure, or where the
+/// scenario has not made its database.
 #[then(expr = "the work failed as the write said it would")]
 async fn failed_as_the_write_said(world: &mut Batching) {
     let failure = world.failure().await;
@@ -610,6 +871,12 @@ async fn failed_as_the_write_said(world: &mut Batching) {
     assert_eq!(refused.code(), "Scenario.NoRow");
 }
 
+/// Does the work, and checks what it failed with names `words`.
+///
+/// # Panics
+///
+/// Where the work did not fail, failed without naming `words`, or where the scenario has not made
+/// its database.
 #[then(expr = "the work failed naming {string}")]
 async fn the_work_failed_naming(world: &mut Batching, words: String) {
     let said = world.failure().await.to_string();

@@ -24,10 +24,10 @@ use database::ScenarioDatabase;
 use sqlx::{AssertSqlSafe, Connection, PgConnection, Row};
 use url::Url;
 
-// The folders the scenarios of this run have made, counted so that no two have one name.
+/// The folders the scenarios of this run have made, counted so that no two have one name.
 static FOLDERS: AtomicU32 = AtomicU32::new(0);
 
-// The four the backup is of, and the migrations' own, which says they ran.
+/// The four the backup is of, and the migrations' own, which says they ran.
 const WEBSITES_TABLES: [&str; 5] = [
     "events",
     "account_keys",
@@ -58,17 +58,17 @@ async fn tables_at(address: &str) -> Vec<String> {
     found.iter().map(|row| row.get("table_name")).collect()
 }
 
-// The world the script is given: the scenario's migrations, pg_restore and screen.
+/// The world the script is given: the scenario's migrations, `pg_restore` and screen.
 struct Script {
-    // Where the migrations that make the tables are read from: the website's own, or a folder of
-    // the scenario's whose one migration fails.
+    /// Where the migrations that make the tables are read from: the website's own, or a folder of
+    /// the scenario's whose one migration fails.
     migrations: Mutex<PathBuf>,
-    // What pg_restore says where it fails.
+    /// What `pg_restore` says where it fails.
     fails: Mutex<Option<String>>,
     calls: Mutex<Vec<RestoreAsked>>,
-    // What had been said when pg_restore was asked to begin.
+    /// What had been said when `pg_restore` was asked to begin.
     said_when_restored: Mutex<Option<Vec<String>>>,
-    // The website's tables the database had when pg_restore was asked to begin.
+    /// The website's tables the database had when `pg_restore` was asked to begin.
     tables_when_restored: Mutex<Option<Vec<String>>>,
     said: Mutex<Vec<String>>,
 }
@@ -119,21 +119,23 @@ impl RestoreWorld for Script {
     }
 }
 
+/// What a scenario of the restore script knows: its own database, what the script is given, the
+/// world it is given, and how it ended.
 #[derive(World)]
 #[world(init = Self::new)]
 struct Restore {
-    // The scenario's own database, which stands for the one DATABASE_URL names: the script is
-    // asked to make another on the same server, and this one is asked what the server has.
+    /// The scenario's own database, which stands for the one `DATABASE_URL` names: the script is
+    /// asked to make another on the same server, and this one is asked what the server has.
     database: Option<ScenarioDatabase>,
-    // The name given, or nothing where none was.
+    /// The name given, or nothing where none was.
     name: Option<String>,
-    // The names of the databases that may have been made, to drop.
+    /// The names of the databases that may have been made, to drop.
     made: Vec<String>,
     folder: Option<PathBuf>,
     file: Option<PathBuf>,
     file_is_given: bool,
     pg_dump: Option<String>,
-    // What the server is named as, where it is not the scenario's own: nothing is no name at all.
+    /// What the server is named as, where it is not the scenario's own: nothing is no name at all.
     server: Option<Option<String>>,
     script: Script,
     exit: Option<Exit>,
@@ -657,8 +659,10 @@ fn the_restore_does_not_say_it_waited(world: &mut Restore) {
 
 // What it says as it goes
 
+/// What the script says once it has made the website's tables.
 const TABLES_MADE: &str = "The website's tables were made";
 
+/// What the script says once it has created the database `name`.
 fn created(name: &str) -> String {
     format!("Database '{name}' was created")
 }

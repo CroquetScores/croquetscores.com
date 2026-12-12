@@ -30,10 +30,10 @@ use serde_json::{Value, json};
 use database::ScenarioDatabase;
 use server_log_rows::keep_line;
 
-// What the scenario says of the world the script runs in, and what the script did in it.
+/// What the scenario says of the world the script runs in, and what the script did in it.
 #[derive(Debug, Default)]
 struct Seen {
-    // What Claude writes, or none where it cannot be reached.
+    /// What Claude writes, or none where it cannot be reached.
     writes: Option<String>,
     log_unreadable: bool,
     email_fails: bool,
@@ -62,8 +62,8 @@ fn moment(written: &str) -> ReadOnlyDate {
     ReadOnlyDate::from_iso_string(&written.replace('Z', ".000Z")).expect("a moment")
 }
 
-// The world the script is handed: the scenario's log, read as a request would read it, in a
-// transaction of its own, and a Claude and a mail sender that keep what they were given.
+/// The world the script is handed: the scenario's log, read as a request would read it, in a
+/// transaction of its own, and a Claude and a mail sender that keep what they were given.
 struct Handed {
     administrator: String,
     now: ReadOnlyDate,
@@ -223,11 +223,22 @@ impl Summary {
 // The scene -------------------------------------------------------------------
 
 // The harness makes every database with the site's migrations run on it already.
+/// Makes the scenario's database, with the site's migrations run on it.
+///
+/// # Panics
+///
+/// Where the database server cannot be found or reached, or does not make the database, as
+/// `ScenarioDatabase::create` says.
 #[given(expr = "a migrated database")]
 async fn a_migrated_database(world: &mut Summary) {
     world.database = Some(ScenarioDatabase::create().await);
 }
 
+/// Keeps the server log in the scenario's database, read through a unit of work of its own.
+///
+/// # Panics
+///
+/// Where the scenario has not made its database.
 #[given(expr = "a server log kept in the database")]
 fn a_server_log(world: &mut Summary) {
     let unit_of_work = Arc::new(UnitOfWork::new(world.database().pool()));
@@ -235,6 +246,11 @@ fn a_server_log(world: &mut Summary) {
     world.unit_of_work = Some(unit_of_work);
 }
 
+/// Has the script run at the moment `written`.
+///
+/// # Panics
+///
+/// Where `written` is not a moment.
 #[given(expr = "the moment {string}")]
 fn the_moment(world: &mut Summary, written: String) {
     world.now = Some(moment(&written));
@@ -245,27 +261,52 @@ fn the_administrator_is(world: &mut Summary, address: String) {
     world.administrator = address;
 }
 
+/// Has Claude write the summary `text` when it is asked.
+///
+/// # Panics
+///
+/// Where a lock on what was seen has been poisoned by a panic while it was held.
 #[given(expr = "a Claude that writes the summary {string}")]
 fn a_claude_that_writes(world: &mut Summary, text: String) {
     world.seen().writes = Some(text);
 }
 
+/// Has Claude be out of reach when it is asked.
+///
+/// # Panics
+///
+/// Where a lock on what was seen has been poisoned by a panic while it was held.
 #[given(expr = "a Claude that cannot be reached")]
 fn a_claude_that_cannot_be_reached(world: &mut Summary) {
     world.seen().writes = None;
 }
 
+/// Has the log refuse to be read.
+///
+/// # Panics
+///
+/// Where a lock on what was seen has been poisoned by a panic while it was held.
 #[given(expr = "the log cannot be read")]
 fn the_log_cannot_be_read(world: &mut Summary) {
     world.seen().log_unreadable = true;
 }
 
+/// Has the mail sender refuse to send.
+///
+/// # Panics
+///
+/// Where a lock on what was seen has been poisoned by a panic while it was held.
 #[given(expr = "email cannot be sent")]
 fn email_cannot_be_sent(world: &mut Summary) {
     world.seen().email_fails = true;
 }
 
-// An entry, as the logger's stream wrote it. A part the step does not say is an empty capture.
+/// An entry, as the logger's stream wrote it. A part the step does not say is an empty capture.
+///
+/// # Panics
+///
+/// Where `written_at` is not a moment, `severity` names no level, the scenario has not made its
+/// database, or the database cannot be reached or does not keep the entry.
 #[given(
     regex = r#"^an entry written at "([^"]*)" saying "([^"]*)" at the severity (\w+)(?: with the reference "([^"]*)")?$"#
 )]
@@ -287,8 +328,13 @@ async fn an_entry(
     .await;
 }
 
-// A reference that is an email address after so many letters, so that where the entry's other
-// details are cut short can fall within the address.
+/// A reference that is an email address after so many letters, so that where the entry's other
+/// details are cut short can fall within the address.
+///
+/// # Panics
+///
+/// Where `written_at` is not a moment, `severity` names no level, the scenario has not made its
+/// database, or the database cannot be reached or does not keep the entry.
 #[given(
     regex = r#"^an entry written at "([^"]*)" saying "([^"]*)" at the severity (\w+) with the reference "([^"]*)" after (\d+) letters$"#
 )]
@@ -311,6 +357,12 @@ async fn an_entry_with_a_long_reference(
     .await;
 }
 
+/// Keeps `count` entries written at `written_at` at `severity`, each saying a number of its own.
+///
+/// # Panics
+///
+/// Where `written_at` is not a moment, `severity` names no level, the scenario has not made its
+/// database, or the database cannot be reached or does not keep the entries.
 #[given(regex = r#"^(\d+) entries written at "([^"]*)" at the severity (\w+)$"#)]
 async fn entries_written(world: &mut Summary, count: usize, written_at: String, severity: String) {
     for each in 0..count {
@@ -325,6 +377,11 @@ async fn entries_written(world: &mut Summary, count: usize, written_at: String, 
     }
 }
 
+/// Runs the summary script in the world the scenario has said.
+///
+/// # Panics
+///
+/// Where the scenario has named no moment, or has kept no server log.
 #[when(expr = "the summary is run")]
 async fn the_summary_is_run(world: &mut Summary) {
     let handed = Handed {
@@ -339,6 +396,12 @@ async fn the_summary_is_run(world: &mut Summary) {
 
 // What Claude was given ---------------------------------------------------------
 
+/// Checks Claude was given the entry `message`.
+///
+/// # Panics
+///
+/// Where Claude was not asked, was asked with no messages, or was not given it; or where a lock on
+/// what was seen has been poisoned by a panic while it was held.
 #[then(expr = "Claude was given the entry {string}")]
 fn claude_was_given_the_entry(world: &mut Summary, message: String) {
     assert!(
@@ -347,7 +410,12 @@ fn claude_was_given_the_entry(world: &mut Summary, message: String) {
     );
 }
 
-// Not asked at all is not given it.
+/// Not asked at all is not given it.
+///
+/// # Panics
+///
+/// Where Claude was asked with no messages, or was given it; or where a lock on what was seen has
+/// been poisoned by a panic while it was held.
 #[then(expr = "Claude was not given the entry {string}")]
 fn claude_was_not_given_the_entry(world: &mut Summary, message: String) {
     if world.seen().asked.is_empty() {
@@ -359,6 +427,12 @@ fn claude_was_not_given_the_entry(world: &mut Summary, message: String) {
     );
 }
 
+/// Checks Claude was given the text `text`.
+///
+/// # Panics
+///
+/// Where Claude was not asked, was asked with no messages, or was not given it; or where a lock on
+/// what was seen has been poisoned by a panic while it was held.
 #[then(expr = "Claude was given the text {string}")]
 fn claude_was_given_the_text(world: &mut Summary, text: String) {
     assert!(
@@ -367,12 +441,23 @@ fn claude_was_given_the_text(world: &mut Summary, text: String) {
     );
 }
 
+/// Checks Claude was not given the text `text`, having been asked.
+///
+/// # Panics
+///
+/// Where Claude was not asked, was asked with no messages, or was given it; or where a lock on what
+/// was seen has been poisoned by a panic while it was held.
 #[then(expr = "Claude was not given the text {string}")]
 fn claude_was_not_given_the_text(world: &mut Summary, text: String) {
     assert!(!world.given_text().contains(&text), "Claude was given it.");
 }
 
-// An entry is given on a line of its own, as an object.
+/// An entry is given on a line of its own, as an object.
+///
+/// # Panics
+///
+/// Where Claude was not asked, was asked with no messages, or was given another number of entries;
+/// or where a lock on what was seen has been poisoned by a panic while it was held.
 #[then(expr = "Claude was given {int} entries")]
 fn claude_was_given_so_many(world: &mut Summary, count: usize) {
     let given = world
@@ -395,16 +480,34 @@ fn told_of_more(world: &Summary) -> bool {
         .contains(&format!("more than {MOST_ENTRIES} entries"))
 }
 
+/// Checks Claude was told there were more entries than it was given.
+///
+/// # Panics
+///
+/// Where Claude was not asked, was asked with no messages, or was not told; or where a lock on what
+/// was seen has been poisoned by a panic while it was held.
 #[then(expr = "Claude was told there were more entries than it was given")]
 fn claude_was_told_of_more(world: &mut Summary) {
     assert!(told_of_more(world), "Claude was not told.");
 }
 
+/// Checks Claude was not told there were more entries than it was given, having been asked.
+///
+/// # Panics
+///
+/// Where Claude was not asked, was asked with no messages, or was told; or where a lock on what was
+/// seen has been poisoned by a panic while it was held.
 #[then(expr = "Claude was not told there were more entries than it was given")]
 fn claude_was_not_told_of_more(world: &mut Summary) {
     assert!(!told_of_more(world), "Claude was told.");
 }
 
+/// Checks Claude was given no tools the first time it was asked.
+///
+/// # Panics
+///
+/// Where Claude was not asked, or was given tools; or where a lock on what was seen has been
+/// poisoned by a panic while it was held.
 #[then(expr = "Claude was given no way to act")]
 fn claude_was_given_no_way_to_act(world: &mut Summary) {
     let seen = world.seen();
@@ -412,6 +515,12 @@ fn claude_was_given_no_way_to_act(world: &mut Summary) {
     assert!(request.get("tools").is_none(), "Claude was given tools.");
 }
 
+/// Checks Claude was not asked.
+///
+/// # Panics
+///
+/// Where Claude was asked, or where a lock on what was seen has been poisoned by a panic while it
+/// was held.
 #[then(expr = "Claude was not asked")]
 fn claude_was_not_asked(world: &mut Summary) {
     assert!(world.seen().asked.is_empty(), "Claude was asked.");
@@ -419,23 +528,46 @@ fn claude_was_not_asked(world: &mut Summary) {
 
 // The email --------------------------------------------------------------------
 
+/// Checks the last email the script sent went to `address`.
+///
+/// # Panics
+///
+/// Where no email was sent, or the last went to another address; or where a lock on what was seen
+/// has been poisoned by a panic while it was held.
 #[then(expr = "an email was sent to {string}")]
 fn an_email_was_sent_to(world: &mut Summary, address: String) {
     assert_eq!(world.last_email().to, address);
 }
 
+/// Checks the last email the script sent says `words`, in its subject or its body.
+///
+/// # Panics
+///
+/// Where no email was sent, or the last does not say them; or where a lock on what was seen has
+/// been poisoned by a panic while it was held.
 #[then(expr = "the email says {string}")]
 fn the_email_says(world: &mut Summary, words: String) {
     let text = world.email_text();
     assert!(text.contains(&words), "The email says {text}");
 }
 
+/// Checks the last email the script sent does not say `words`, in its subject or its body.
+///
+/// # Panics
+///
+/// Where no email was sent, or the last says them; or where a lock on what was seen has been
+/// poisoned by a panic while it was held.
 #[then(expr = "the email does not contain {string}")]
 fn the_email_does_not_contain(world: &mut Summary, words: String) {
     let text = world.email_text();
     assert!(!text.contains(&words), "The email says {text}");
 }
 
+/// Checks the last email the script sent says nothing was written at Warn or more severe.
+///
+/// # Panics
+///
+/// As `the_email_says` does: where no email was sent, or the last does not say it.
 #[then(expr = "the email says that nothing was written at Warn or more severe")]
 fn the_email_says_nothing_was_written(world: &mut Summary) {
     the_email_says(
@@ -444,17 +576,32 @@ fn the_email_says_nothing_was_written(world: &mut Summary) {
     );
 }
 
+/// Checks the last email the script sent says the summary could not be written.
+///
+/// # Panics
+///
+/// As `the_email_says` does: where no email was sent, or the last does not say it.
 #[then(expr = "the email says that the summary could not be written")]
 fn the_email_says_no_summary(world: &mut Summary) {
     the_email_says(world, "The summary could not be written".to_owned());
 }
 
+/// Checks the last email the script sent says the log could not be read.
+///
+/// # Panics
+///
+/// As `the_email_says` does: where no email was sent, or the last does not say it.
 #[then(expr = "the email says that the log could not be read")]
 fn the_email_says_no_log(world: &mut Summary) {
     the_email_says(world, "The log could not be read".to_owned());
 }
 
 // Followed by the markup that ends its line, so that 1 is not found in 10.
+/// Checks the last email the script sent counts `count` entries at `severity`.
+///
+/// # Panics
+///
+/// As `the_email_says` does: where no email was sent, or the last does not say it.
 #[then(regex = r"^the email says there (?:was|were) (\d+) entr(?:y|ies) at (\w+)$")]
 fn the_email_says_so_many_at(world: &mut Summary, count: usize, severity: String) {
     the_email_says(world, format!("{severity}: {count}<"));
@@ -462,6 +609,12 @@ fn the_email_says_so_many_at(world: &mut Summary, count: usize, severity: String
 
 // The count as a word of its own, so that 1 entry is not found in 11 entries, and the word after
 // it as the step says it, so that 1 entries is not taken for 1 entry.
+/// Checks the last email's subject counts `count` entries, in the word `word`.
+///
+/// # Panics
+///
+/// Where no email was sent, or its subject does not say it; or where a lock on what was seen has
+/// been poisoned by a panic while it was held.
 #[then(regex = r"^the email's subject says (\d+) (entry|entries)$")]
 fn the_subject_says_so_many(world: &mut Summary, count: usize, word: String) {
     let subject = world.last_email().subject;
@@ -471,6 +624,12 @@ fn the_subject_says_so_many(world: &mut Summary, count: usize, word: String) {
     );
 }
 
+/// Checks the last email's subject says `words`.
+///
+/// # Panics
+///
+/// Where no email was sent, or its subject does not say them; or where a lock on what was seen has
+/// been poisoned by a panic while it was held.
 #[then(expr = "the email's subject says {string}")]
 fn the_subject_says(world: &mut Summary, words: String) {
     let subject = world.last_email().subject;
@@ -479,16 +638,34 @@ fn the_subject_says(world: &mut Summary, words: String) {
 
 // How it went --------------------------------------------------------------------
 
+/// Checks the summary script ended in success.
+///
+/// # Panics
+///
+/// Where the summary has not been run, or it ended in failure; or where a lock on what was seen has
+/// been poisoned by a panic while it was held.
 #[then(expr = "the summary script exits with success")]
 fn exits_with_success(world: &mut Summary) {
     assert_eq!(world.exit(), Exit::Success, "{:?}", world.seen().said);
 }
 
+/// Checks the summary script ended in failure.
+///
+/// # Panics
+///
+/// Where the summary has not been run, or it ended in success; or where a lock on what was seen has
+/// been poisoned by a panic while it was held.
 #[then(expr = "the summary script exits with failure")]
 fn exits_with_failure(world: &mut Summary) {
     assert_eq!(world.exit(), Exit::Failure, "{:?}", world.seen().said);
 }
 
+/// Checks the summary script said the administrator could not be told.
+///
+/// # Panics
+///
+/// Where it did not say so, or where a lock on what was seen has been poisoned by a panic while it
+/// was held.
 #[then(expr = "the summary script says the administrator could not be told")]
 fn says_the_administrator_could_not_be_told(world: &mut Summary) {
     let said = world.seen().said.clone();

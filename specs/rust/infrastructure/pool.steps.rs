@@ -15,8 +15,8 @@ use url::Url;
 struct Pools {
     address: Option<String>,
     limit: Option<u32>,
-    // The address the driver was handed. The driver gives back every part of it but the password,
-    // so the password is read from here, and the rest from the pool.
+    /// The address the driver was handed. The driver gives back every part of it but the password,
+    /// so the password is read from here, and the rest from the pool.
     handed: Option<String>,
     made: Option<Result<PgPool, sqlx::Error>>,
 }
@@ -78,21 +78,42 @@ fn the_database_address(world: &mut Pools, address: String) {
     world.address = Some(address);
 }
 
+/// Has the database be on localhost, asked for with the password `password`.
+///
+/// # Panics
+///
+/// Never in practice: the address it is made from parses and has a host, so a password can be set
+/// on it, as `Pools::on_localhost` says.
 #[given(expr = "a database on localhost with the password {string}")]
 fn with_the_password(world: &mut Pools, password: String) {
     world.on_localhost(Some(&password), None);
 }
 
+/// Has the database be on localhost, asked for with the application name `name`.
+///
+/// # Panics
+///
+/// Never in practice, as `Pools::on_localhost` says.
 #[given(expr = "a database on localhost asked for with the application name {string}")]
 fn with_the_application_name(world: &mut Pools, name: String) {
     world.on_localhost(None, Some(("application_name", &name)));
 }
 
+/// Has the database be on localhost, asked to be connected to with encryption.
+///
+/// # Panics
+///
+/// Never in practice, as `Pools::on_localhost` says.
 #[given(expr = "a database on localhost that is connected to with encryption")]
 fn with_encryption(world: &mut Pools) {
     world.on_localhost(None, Some(("sslmode", "require")));
 }
 
+/// Has the database be on localhost, asked to be connected to without encryption.
+///
+/// # Panics
+///
+/// Never in practice, as `Pools::on_localhost` says.
 #[given(expr = "a database on localhost that is connected to without encryption")]
 fn without_encryption(world: &mut Pools) {
     world.on_localhost(None, Some(("sslmode", "disable")));
@@ -103,6 +124,12 @@ fn is_allowed(world: &mut Pools, limit: u32) {
     world.limit = Some(limit);
 }
 
+/// Makes a pool for the address given, allowed as many connections as the scenario said, and keeps
+/// the address the driver was handed.
+///
+/// # Panics
+///
+/// Where no address was given.
 #[when(expr = "a pool is made for it")]
 fn a_pool_is_made(world: &mut Pools) {
     let address = world.address.clone().expect("No address was given.");
@@ -116,8 +143,13 @@ fn a_pool_is_made(world: &mut Pools) {
     world.made = Some(create_pool(&address, settings));
 }
 
-// The whole of the address: what the driver was handed, and that the pool it made of it connects
-// where the driver would connect for the address expected.
+/// The whole of the address: what the driver was handed, and that the pool it made of it connects
+/// where the driver would connect for the address expected.
+///
+/// # Panics
+///
+/// Where no pool was made yet or the driver refused to make it, where `expected` is not an address
+/// the driver reads, or where the pool was handed another address or connects anywhere else.
 #[then(expr = "the pool connects to {string}")]
 fn connects_to(world: &mut Pools, expected: String) {
     assert_eq!(world.handed(), expected);
@@ -129,11 +161,24 @@ fn connects_to(world: &mut Pools, expected: String) {
     assert_eq!(options.get_database(), wanted.get_database());
 }
 
+/// Checks the pool connects to the host `host`.
+///
+/// # Panics
+///
+/// Where no pool was made yet or the driver refused to make it, or where it connects to another
+/// host.
 #[then(expr = "the pool connects to the host {string}")]
 fn connects_to_the_host(world: &mut Pools, host: String) {
     assert_eq!(world.pool().connect_options().get_host(), host);
 }
 
+/// Checks the pool was handed the password `password`, as an address spells it.
+///
+/// # Panics
+///
+/// Where no pool was made yet or the driver refused to make it, or where it was handed another
+/// password. Never otherwise in practice: the address handed is one the driver read, so it parses
+/// and takes a password.
 #[then(expr = "the pool connects with the password {string}")]
 fn connects_with_the_password(world: &mut Pools, password: String) {
     // Made sure of first, since a pool the driver refused would have been handed a password too.
@@ -145,6 +190,12 @@ fn connects_with_the_password(world: &mut Pools, password: String) {
     assert_eq!(handed.password(), wanted.password());
 }
 
+/// Checks the pool connects with the application name `name`.
+///
+/// # Panics
+///
+/// Where no pool was made yet or the driver refused to make it, or where it connects with another
+/// application name, or none.
 #[then(expr = "the pool connects with the application name {string}")]
 fn connects_with_the_application_name(world: &mut Pools, name: String) {
     assert_eq!(
@@ -153,16 +204,31 @@ fn connects_with_the_application_name(world: &mut Pools, name: String) {
     );
 }
 
+/// Checks the pool holds at most `limit` connections.
+///
+/// # Panics
+///
+/// Where no pool was made yet or the driver refused to make it, or where it holds another number.
 #[then(expr = "the pool holds at most {int} connections")]
 fn holds_at_most(world: &mut Pools, limit: u32) {
     assert_eq!(world.pool().options().get_max_connections(), limit);
 }
 
+/// Checks the driver was handed the address `expected`.
+///
+/// # Panics
+///
+/// Where no pool was made yet, or the driver was handed another address.
 #[then(expr = "the database driver is handed {string}")]
 fn the_driver_is_handed(world: &mut Pools, expected: String) {
     assert_eq!(world.handed(), expected);
 }
 
+/// Checks the driver refused to make the pool.
+///
+/// # Panics
+///
+/// Where no pool was made yet, or the driver made it.
 #[then(expr = "the database driver refuses to make the pool")]
 fn the_driver_refuses(world: &mut Pools) {
     assert!(

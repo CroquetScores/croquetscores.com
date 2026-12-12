@@ -70,15 +70,22 @@ impl Written {
     ///
     /// Where the scenario has not yet said there is a record of emails written, or the database
     /// does not take what is recorded.
-    async fn write_to(&self, whom: WrittenTo, at: ReadOnlyDate) {
+    async fn write_to(&self, whom: &WrittenTo, at: ReadOnlyDate) {
         let record = self.record();
         self.unit_of_work()
-            .in_transaction(|| async { record.record(&whom, "Email.AlreadyRegistered", at).await })
+            .in_transaction(|| async { record.record(whom, "Email.AlreadyRegistered", at).await })
             .await
             .expect("recorded");
     }
 }
 
+/// Makes the scenario's database, and the record of emails written kept in it, and an account to
+/// write to.
+///
+/// # Panics
+///
+/// As `ScenarioDatabase::create` does: where the database server cannot be found or reached, or
+/// does not take what is asked of it, or a migration cannot be read or fails.
 #[given(expr = "the record of emails written")]
 async fn the_record(world: &mut Written) {
     let database = database::ScenarioDatabase::create().await;
@@ -87,23 +94,46 @@ async fn the_record(world: &mut Written) {
     world.account = Some(AccountId::mint());
 }
 
+/// Sets the scenario's moment to `written`.
+///
+/// # Panics
+///
+/// Where `written` is not a moment as the features write one.
 #[given(expr = "the moment {string}")]
 fn the_moment(world: &mut Written, written: String) {
     world.moment = Some(moment(&written));
 }
 
+/// Records an email written to the scenario's account at `at`.
+///
+/// # Panics
+///
+/// Where `at` is not a moment as the features write one, where there is no record or no account
+/// yet, or where the database does not take what is recorded.
 #[given(expr = "an email was written to the account at {string}")]
 async fn written_to_the_account(world: &mut Written, at: String) {
-    world.write_to(world.the_account(), moment(&at)).await;
+    world.write_to(&world.the_account(), moment(&at)).await;
 }
 
+/// Records an email written to an account of its own at `at`.
+///
+/// # Panics
+///
+/// Where `at` is not a moment as the features write one, where the scenario has not yet said there
+/// is a record of emails written, or where the database does not take what is recorded.
 #[given(expr = "an email was written to another account at {string}")]
 async fn written_to_another(world: &mut Written, at: String) {
     world
-        .write_to(WrittenTo::Account(AccountId::mint()), moment(&at))
+        .write_to(&WrittenTo::Account(AccountId::mint()), moment(&at))
         .await;
 }
 
+/// Counts the emails written to the scenario's account since `since`.
+///
+/// # Panics
+///
+/// Where `since` is not a moment as the features write one, where there is no record or no account
+/// yet, or where the database does not answer.
 #[when(expr = "what was written to the account since {string} is counted")]
 async fn counted_since(world: &mut Written, since: String) {
     let record = world.record();
@@ -116,11 +146,21 @@ async fn counted_since(world: &mut Written, since: String) {
     world.counted = Some(counted);
 }
 
+/// Checks `count` emails were counted.
+///
+/// # Panics
+///
+/// Where another number was counted, or nothing was.
 #[then(expr = "{int} email(s) is/are counted")]
 fn counted(world: &mut Written, count: u64) {
     assert_eq!(world.counted, Some(count));
 }
 
+/// Asks when the latest email was written to the scenario's account.
+///
+/// # Panics
+///
+/// Where there is no record or no account yet, or where the database does not answer.
 #[when(expr = "when the latest email was written to the account is asked")]
 async fn latest_asked(world: &mut Written) {
     let record = world.record();
@@ -133,6 +173,12 @@ async fn latest_asked(world: &mut Written) {
     world.latest = Some(latest);
 }
 
+/// Checks the latest email was written at `at`.
+///
+/// # Panics
+///
+/// Where `at` is not a moment as the features write one, where nothing was asked, or where the
+/// latest was written at another moment or never.
 #[then(expr = "it was written at {string}")]
 fn written_at(world: &mut Written, at: String) {
     assert_eq!(world.latest, Some(Some(moment(&at))));
@@ -141,6 +187,13 @@ fn written_at(world: &mut Written, at: String) {
 // The first counts, says so, takes a moment and then writes; the second counts once the first has
 // counted, while the first is still underway, and so has to wait for it to be kept to count what it
 // wrote.
+/// Has two requests count the emails written to the scenario's account in the hour before its
+/// moment, at once, each then recording another.
+///
+/// # Panics
+///
+/// Where there is no record, no account or no moment yet, where an hour before the moment is
+/// earlier than a moment can be, or where either request fails.
 #[when(expr = "two requests count for the account at once, each writing to it afterwards")]
 async fn two_count_at_once(world: &mut Written) {
     let unit_of_work = world.unit_of_work();
@@ -171,6 +224,11 @@ async fn two_count_at_once(world: &mut Written) {
     world.counted = Some(second.expect("the second counted"));
 }
 
+/// Checks the second request counted `count` emails.
+///
+/// # Panics
+///
+/// Where it counted another number, or nothing was counted.
 #[then(expr = "the second counted {int} email(s)")]
 fn the_second_counted(world: &mut Written, count: u64) {
     assert_eq!(world.counted, Some(count));
