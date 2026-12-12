@@ -127,6 +127,10 @@ impl SetNewPasswordLinkJudged {
 /// # Errors
 ///
 /// The store's own failure, or the record of requests'.
+///
+/// # Panics
+///
+/// Where `Links::read` does, as it says an implementation may.
 pub async fn worth_of_set_new_password_link<E: EventStore<Event = Event>>(
     links: &dyn Links,
     accounts: &AggregateRepository<AccountState, E>,

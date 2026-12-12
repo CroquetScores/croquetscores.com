@@ -120,6 +120,14 @@ pub struct AddPlayerHandler<E: EventStore<Event = Event>> {
     accounts: Arc<AggregateRepository<AccountState, E>>,
 }
 
+impl<E: EventStore<Event = Event>> std::fmt::Debug for AddPlayerHandler<E> {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("AddPlayerHandler")
+            .finish_non_exhaustive()
+    }
+}
+
 impl<E: EventStore<Event = Event>> AddPlayerHandler<E> {
     /// Adding players to the tournaments kept in `tournaments`, as the accounts kept in `accounts`
     /// ask.
@@ -141,6 +149,12 @@ impl<E: EventStore<Event = Event>> AddPlayerHandler<E> {
 impl<E: EventStore<Event = Event>> CommandHandler for AddPlayerHandler<E> {
     type Command = AddPlayer;
 
+    /// Carries out the command.
+    ///
+    /// # Panics
+    ///
+    /// Where `EventStore::append_events` does, as it says an implementation may. Otherwise never in
+    /// practice: only where `Tournament::add_player` does, and it says why it does not.
     async fn handle(&self, command: &AddPlayer) -> Result<TournamentPlayerId, Failure> {
         let by = asked_by(&self.accounts, &command.account).await?;
         let mut tournament = tournament_for(

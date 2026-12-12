@@ -2,6 +2,10 @@
 //! that deals with it. Nothing here reads a clock, a database or a request from the web, so what is
 //! here is carried out the same whatever is in front of it.
 
+#![warn(clippy::pedantic)]
+#![warn(missing_debug_implementations)]
+#![warn(missing_docs)]
+
 pub mod aggregate_repository;
 pub mod api_keys;
 pub mod behaviour;

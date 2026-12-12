@@ -27,6 +27,10 @@ pub trait EventStore: Send + Sync + 'static {
     /// `EventStore.Concurrency` when the stream is not at `expected_version`, which a caller retries
     /// by loading the thing again and deciding again; `EventStore.NothingToAppend` when there is
     /// nothing to append; or the store's own failure.
+    ///
+    /// # Panics
+    ///
+    /// An implementation may, and says when.
     async fn append_events(
         &self,
         stream: &str,
@@ -49,6 +53,11 @@ pub trait EventStore: Send + Sync + 'static {
 impl<S: EventStore + ?Sized> EventStore for std::sync::Arc<S> {
     type Event = S::Event;
 
+    /// Appends to the store shared.
+    ///
+    /// # Panics
+    ///
+    /// Where `EventStore::append_events` does, as it says an implementation may.
     async fn append_events(
         &self,
         stream: &str,

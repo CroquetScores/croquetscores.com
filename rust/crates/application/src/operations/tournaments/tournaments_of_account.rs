@@ -82,6 +82,10 @@ impl PartInList {
 
 /// A tournament an account has a part in, as the admin lists it.
 #[derive(Debug, Clone, PartialEq, Eq)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "a tournament as a list shows it, a field to what it says"
+)]
 pub struct TournamentOfAccount {
     /// The tournament's id.
     pub id: String,
@@ -219,6 +223,14 @@ impl Query for TournamentsOfAccount {
 pub struct TournamentsOfAccountHandler<E: EventStore<Event = Event>> {
     by_account: Arc<dyn TournamentsByAccount>,
     accounts: Arc<AggregateRepository<AccountState, E>>,
+}
+
+impl<E: EventStore<Event = Event>> std::fmt::Debug for TournamentsOfAccountHandler<E> {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("TournamentsOfAccountHandler")
+            .finish_non_exhaustive()
+    }
 }
 
 impl<E: EventStore<Event = Event>> TournamentsOfAccountHandler<E> {

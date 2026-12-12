@@ -49,6 +49,10 @@ pub enum PartInTournament {
 
 /// A tournament as its page shows it to the reader, and the reader's part in it.
 #[derive(Debug, Clone, PartialEq, Eq)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "a field to each thing the page offers or leaves out"
+)]
 pub struct TournamentAsPaged {
     /// Its id, as it is written.
     pub id: String,
@@ -95,6 +99,14 @@ pub struct TournamentPageHandler<E: EventStore<Event = Event>> {
     accounts: Arc<AggregateRepository<AccountState, E>>,
 }
 
+impl<E: EventStore<Event = Event>> std::fmt::Debug for TournamentPageHandler<E> {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("TournamentPageHandler")
+            .finish_non_exhaustive()
+    }
+}
+
 impl<E: EventStore<Event = Event>> TournamentPageHandler<E> {
     /// Showing the pages of the tournaments kept in `tournaments`, found by `addresses`, to the
     /// accounts kept in `accounts`.
@@ -116,6 +128,12 @@ impl<E: EventStore<Event = Event>> TournamentPageHandler<E> {
 impl<E: EventStore<Event = Event>> QueryHandler for TournamentPageHandler<E> {
     type Query = TournamentPage;
 
+    /// Answers the query.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: only where `Tournament::address`, `Tournament::format`,
+    /// `Tournament::name` or `Tournament::sport` does, and each says why it does not.
     async fn handle(&self, query: &TournamentPage) -> Result<TournamentAsPaged, Failure> {
         let tournament =
             tournament_at_address(&self.tournaments, &*self.addresses, &query.address).await?;

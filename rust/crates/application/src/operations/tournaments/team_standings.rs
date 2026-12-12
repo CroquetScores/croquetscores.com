@@ -295,40 +295,7 @@ pub fn standings_of(
 
     for test in kept.tests.iter().filter(|test| counts(test)) {
         let (first, second) = (test.first_team.as_str(), test.second_team.as_str());
-        // This test's net games and net hoops, the first team's less the second's, for deciding
-        // it.
-        let (mut net, mut hoops) = (0_i64, 0_i64);
-        for game in &test.games {
-            let (Some(winner), Some(loser)) = (team_of(&game.winner), team_of(&game.loser)) else {
-                continue;
-            };
-            let winner_points = points_of(&game.winner_score)?;
-            let loser_points = points_of(&game.loser_score)?;
-            if let Some(won) = tallies.get_mut(winner) {
-                won.hoops_for += winner_points;
-                won.hoops_against += loser_points;
-                won.games_won += i64::from(!game.drawn);
-            }
-            if let Some(lost) = tallies.get_mut(loser) {
-                lost.hoops_for += loser_points;
-                lost.hoops_against += winner_points;
-                lost.games_lost += i64::from(!game.drawn);
-            }
-            // The first team's net less the second's, added a side at a time as each team's own
-            // is, so that a game one of them played against a team that is not the test's still
-            // counts once.
-            for (team, sign) in [(winner, 1), (loser, -1)] {
-                let side = if team == first {
-                    1
-                } else if team == second {
-                    -1
-                } else {
-                    continue;
-                };
-                hoops += side * sign * (winner_points - loser_points);
-                net += side * sign * i64::from(!game.drawn);
-            }
-        }
+        let (net, hoops) = tally_games(test, &team_of, &mut tallies)?;
 
         let matches = matches_of(&test.games, test.best_of);
         // A match counts for its teams once it is decided, whether or not the test is; a shared
@@ -413,4 +380,46 @@ pub fn standings_of(
         teams,
         shows_nets,
     })
+}
+
+// Each game of `test` counted for its teams, answering the test's net games and net hoops, the
+// first team's less the second's, for deciding it.
+fn tally_games<'a>(
+    test: &TestToStand,
+    team_of: &impl Fn(&str) -> Option<&'a str>,
+    tallies: &mut HashMap<&'a str, TeamStanding>,
+) -> Result<(i64, i64), Failure> {
+    let (first, second) = (test.first_team.as_str(), test.second_team.as_str());
+    let (mut net, mut hoops) = (0_i64, 0_i64);
+    for game in &test.games {
+        let (Some(winner), Some(loser)) = (team_of(&game.winner), team_of(&game.loser)) else {
+            continue;
+        };
+        let winner_points = points_of(&game.winner_score)?;
+        let loser_points = points_of(&game.loser_score)?;
+        if let Some(won) = tallies.get_mut(winner) {
+            won.hoops_for += winner_points;
+            won.hoops_against += loser_points;
+            won.games_won += i64::from(!game.drawn);
+        }
+        if let Some(lost) = tallies.get_mut(loser) {
+            lost.hoops_for += loser_points;
+            lost.hoops_against += winner_points;
+            lost.games_lost += i64::from(!game.drawn);
+        }
+        // The first team's net less the second's, added a side at a time as each team's own is, so
+        // that a game one of them played against a team that is not the test's still counts once.
+        for (team, sign) in [(winner, 1), (loser, -1)] {
+            let side = if team == first {
+                1
+            } else if team == second {
+                -1
+            } else {
+                continue;
+            };
+            hoops += side * sign * (winner_points - loser_points);
+            net += side * sign * i64::from(!game.drawn);
+        }
+    }
+    Ok((net, hoops))
 }

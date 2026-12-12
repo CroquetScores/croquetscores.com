@@ -81,6 +81,14 @@ pub struct StartCommentaryHandler<E: EventStore<Event = Event>> {
     listed: Arc<dyn TournamentCommentaries>,
 }
 
+impl<E: EventStore<Event = Event>> std::fmt::Debug for StartCommentaryHandler<E> {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("StartCommentaryHandler")
+            .finish_non_exhaustive()
+    }
+}
+
 impl<E: EventStore<Event = Event>> StartCommentaryHandler<E> {
     /// Starting commentaries kept in `commentaries` on the tournaments kept in `tournaments`, as
     /// the accounts kept in `accounts` ask, told what the tournament's others have taken by
@@ -108,6 +116,12 @@ impl<E: EventStore<Event = Event>> StartCommentaryHandler<E> {
 impl<E: EventStore<Event = Event>> CommandHandler for StartCommentaryHandler<E> {
     type Command = StartCommentary;
 
+    /// Carries out the command.
+    ///
+    /// # Panics
+    ///
+    /// Where `EventStore::append_events` does, as it says an implementation may. Otherwise never in
+    /// practice: only where `Commentary::start` does, and it says why it does not.
     async fn handle(&self, command: &StartCommentary) -> Result<CommentaryId, Failure> {
         let by = asked_by(&self.accounts, &command.account).await?;
         let tournament = tournament_for(

@@ -44,6 +44,14 @@ pub struct CompetitionOfTournamentForAppsHandler {
     contents: Arc<dyn TournamentContents>,
 }
 
+impl std::fmt::Debug for CompetitionOfTournamentForAppsHandler {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("CompetitionOfTournamentForAppsHandler")
+            .finish_non_exhaustive()
+    }
+}
+
 impl CompetitionOfTournamentForAppsHandler {
     /// Answering from what `contents` keeps.
     #[must_use]

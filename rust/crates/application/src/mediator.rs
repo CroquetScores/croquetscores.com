@@ -49,6 +49,10 @@ impl Mediator {
     ///
     /// `Mediator.AlreadyHandled` when that command already has a handler: a request has exactly
     /// one, and two would leave which answers to the order they were registered in.
+    #[expect(
+        clippy::missing_panics_doc,
+        reason = "the handler kept is given only the command it is kept under, so its `expect` holds"
+    )]
     pub fn handle_command<H: CommandHandler>(&mut self, handler: H) -> Result<(), Refused> {
         // Shared with each answering, which outlives the call that starts it.
         let handler = Arc::new(handler);
@@ -76,6 +80,10 @@ impl Mediator {
     /// # Errors
     ///
     /// `Mediator.AlreadyHandled` when that query already has a handler.
+    #[expect(
+        clippy::missing_panics_doc,
+        reason = "the handler kept is given only the query it is kept under, so its `expect` holds"
+    )]
     pub fn handle_query<H: QueryHandler>(&mut self, handler: H) -> Result<(), Refused> {
         let handler = Arc::new(handler);
         register(

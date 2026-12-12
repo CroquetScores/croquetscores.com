@@ -13,6 +13,8 @@
 //! and offering that trade for an account that is forgotten, or already confirmed, would be offering
 //! something that cannot be had.
 
+use std::fmt;
+
 use croquetscores_domain::accounts::account::{Account, AccountState};
 use croquetscores_domain::events::Event;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
@@ -74,6 +76,12 @@ pub enum ConfirmationLinkRefusal {
 }
 
 impl ConfirmationLinkRefusal {
+    /// The code a confirming is refused with for it.
+    #[must_use]
+    pub fn code(self) -> &'static str {
+        self.worth().code()
+    }
+
     /// What a link refused for this is worth.
     #[must_use]
     pub fn worth(self) -> ConfirmationLinkWorth {
@@ -84,6 +92,14 @@ impl ConfirmationLinkRefusal {
         }
     }
 }
+
+impl fmt::Display for ConfirmationLinkRefusal {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str(self.code())
+    }
+}
+
+impl std::error::Error for ConfirmationLinkRefusal {}
 
 /// What a link was judged to be worth, and the account it names where that account is one a
 /// confirmation could still be kept against, so that whoever asked does not load it a second time
@@ -118,6 +134,10 @@ impl ConfirmationLinkJudged {
 /// # Errors
 ///
 /// The store's own failure reading the account.
+///
+/// # Panics
+///
+/// Where `Links::read` does, as it says an implementation may.
 pub async fn worth_of_confirmation_link<E: EventStore<Event = Event>>(
     links: &dyn Links,
     accounts: &AggregateRepository<AccountState, E>,

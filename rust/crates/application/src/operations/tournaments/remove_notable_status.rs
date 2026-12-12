@@ -65,6 +65,14 @@ pub struct RemoveNotableStatusHandler<E: EventStore<Event = Event>> {
     queue: Arc<dyn EmailQueue>,
 }
 
+impl<E: EventStore<Event = Event>> std::fmt::Debug for RemoveNotableStatusHandler<E> {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("RemoveNotableStatusHandler")
+            .finish_non_exhaustive()
+    }
+}
+
 impl<E: EventStore<Event = Event>> RemoveNotableStatusHandler<E> {
     /// Changing the tournaments kept in `tournaments`, as the administrators among `accounts` ask,
     /// with the addresses taken found by `addresses`, and emailing their managers through `queue`.
@@ -93,6 +101,16 @@ impl<E: EventStore<Event = Event>> RemoveNotableStatusHandler<E> {
 impl<E: EventStore<Event = Event>> CommandHandler for RemoveNotableStatusHandler<E> {
     type Command = RemoveNotableStatus;
 
+    /// Carries out the command.
+    ///
+    /// # Panics
+    ///
+    /// Where `EmailQueue::queue` or `EventStore::append_events` does, as each says an
+    /// implementation may. Otherwise never in practice: only where `Account::email_address`,
+    /// `Tournament::address`, `Tournament::country`, `Tournament::finishes`, `Tournament::format`,
+    /// `Tournament::international`, `Tournament::level_tests_drawn`, `Tournament::name`,
+    /// `Tournament::national`, `Tournament::region`, `Tournament::sport`, `Tournament::starts`,
+    /// `Tournament::subtitle` or `Tournament::website` does, and each says why it does not.
     async fn handle(&self, command: &RemoveNotableStatus) -> Result<(), Failure> {
         // Asked before the tournament is looked for, so that a reader who is not an administrator
         // is told nothing of which tournaments there are.

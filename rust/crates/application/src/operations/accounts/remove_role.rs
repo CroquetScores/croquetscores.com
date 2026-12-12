@@ -65,6 +65,14 @@ pub struct RemoveRoleHandler<E: EventStore<Event = Event>> {
     by_role: Arc<dyn AccountsByRole>,
 }
 
+impl<E: EventStore<Event = Event>> std::fmt::Debug for RemoveRoleHandler<E> {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("RemoveRoleHandler")
+            .finish_non_exhaustive()
+    }
+}
+
 impl<E: EventStore<Event = Event>> RemoveRoleHandler<E> {
     /// Taking roles from `accounts`, the administrators among them found in `by_role`.
     #[must_use]
@@ -93,6 +101,11 @@ fn no_such_account() -> Failure {
 impl<E: EventStore<Event = Event>> CommandHandler for RemoveRoleHandler<E> {
     type Command = RemoveRole;
 
+    /// Carries out the command.
+    ///
+    /// # Panics
+    ///
+    /// Where `EventStore::append_events` does, as it says an implementation may.
     async fn handle(&self, command: &RemoveRole) -> Result<(), Failure> {
         let by = administrator_asking(&self.accounts, &command.account).await?;
         let role = role_named(&command.role, "RemoveRole.NoSuchRole")?;

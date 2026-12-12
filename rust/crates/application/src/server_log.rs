@@ -1,6 +1,9 @@
 //! The server's log, kept for an administrator to read. What writes it is not the application's:
 //! the server's logger does, outside any request.
 
+use std::fmt;
+use std::str::FromStr;
+
 use async_trait::async_trait;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 
@@ -25,21 +28,6 @@ pub enum Severity {
 }
 
 impl Severity {
-    /// The severity `written` names, as the log names them, in that case, or none.
-    #[must_use]
-    pub fn named(written: &str) -> Option<Self> {
-        [
-            Self::Trace,
-            Self::Debug,
-            Self::Info,
-            Self::Warn,
-            Self::Error,
-            Self::Fatal,
-        ]
-        .into_iter()
-        .find(|severity| severity.name() == written)
-    }
-
     /// The name the log gives it.
     #[must_use]
     pub fn name(self) -> &'static str {
@@ -51,6 +39,41 @@ impl Severity {
             Self::Error => "Error",
             Self::Fatal => "Fatal",
         }
+    }
+}
+
+/// What a name that is not one of a severity, as the log names them, is refused with.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct NotASeverity;
+
+impl fmt::Display for NotASeverity {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str("The name is not one the log gives a severity.")
+    }
+}
+
+impl std::error::Error for NotASeverity {}
+
+impl FromStr for Severity {
+    type Err = NotASeverity;
+
+    /// The severity `written` names, as the log names them, in that case.
+    ///
+    /// # Errors
+    ///
+    /// `NotASeverity` where it names none.
+    fn from_str(written: &str) -> Result<Self, Self::Err> {
+        [
+            Self::Trace,
+            Self::Debug,
+            Self::Info,
+            Self::Warn,
+            Self::Error,
+            Self::Fatal,
+        ]
+        .into_iter()
+        .find(|severity| severity.name() == written)
+        .ok_or(NotASeverity)
     }
 }
 

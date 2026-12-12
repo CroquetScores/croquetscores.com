@@ -7,11 +7,11 @@ use std::sync::Arc;
 
 use async_trait::async_trait;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
-use croquetscores_domain::tournaments::competition::Side;
+use croquetscores_domain::tournaments::competition::{CompetitionPlayer, Match, Side};
 use croquetscores_domain::tournaments::value_objects::sport::Sport;
 
 use crate::failure::{Failure, as_refusal};
-use crate::operations::tournaments::competition_games::CompetitionGames;
+use crate::operations::tournaments::competition_games::{CompetitionGames, GamesKept};
 use crate::operations::tournaments::knockout_play_of_kept::{matches_of_kept, players_of_kept};
 use crate::operations::tournaments::manager_note_operations::TournamentManagerNotes;
 use crate::operations::tournaments::public_swiss_of_tournament::PlayerInGame;
@@ -21,7 +21,7 @@ use crate::operations::tournaments::tournament_of_page::{
     tournament_of_page,
 };
 use crate::operations::tournaments::tournament_operations::TournamentAddresses;
-use crate::operations::tournaments::tournament_pages::TournamentPages;
+use crate::operations::tournaments::tournament_pages::{PlayerOfPage, TournamentPages};
 use crate::query::Query;
 use crate::query_handler::QueryHandler;
 
@@ -153,6 +153,14 @@ pub struct PublicKnockoutOfTournamentHandler {
     commentaries: Arc<dyn TournamentCommentaries>,
 }
 
+impl std::fmt::Debug for PublicKnockoutOfTournamentHandler {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("PublicKnockoutOfTournamentHandler")
+            .finish_non_exhaustive()
+    }
+}
+
 impl PublicKnockoutOfTournamentHandler {
     /// Reading the tournaments found by `addresses`, as `pages` keeps them, with their
     /// competitions' games kept in `games`, and the notes and the commentaries their section bars
@@ -197,6 +205,12 @@ fn side_shown(side: &Side, shown: &HashMap<String, PlayerOfKnockout>) -> SideOfK
 impl QueryHandler for PublicKnockoutOfTournamentHandler {
     type Query = PublicKnockoutOfTournament;
 
+    /// Answers the query.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: only where `CompetitionPlayerId::bye` or `TournamentPlayerId::bye` does,
+    /// and each says why it does not.
     async fn handle(&self, query: &PublicKnockoutOfTournament) -> Result<KnockoutToRead, Failure> {
         let tournament = tournament_of_page(
             self.addresses.as_ref(),
@@ -222,30 +236,10 @@ impl QueryHandler for PublicKnockoutOfTournamentHandler {
         let usual = Sport::from_str(&tournament.sport)
             .map_err(as_refusal)?
             .usual_maximum_hoops();
-        // Each player of the knockout as its pages show them, by the id its games name them by. A
-        // bye is nobody to show, and is not among the entries.
-        let shown: HashMap<String, PlayerOfKnockout> = self
-            .pages
-            .players_of(&knockout.id)
-            .await?
-            .into_iter()
-            .map(|entered| {
-                (
-                    entered.entry_id,
-                    PlayerOfKnockout {
-                        player: PlayerInGame {
-                            player_id: entered.player_id,
-                            address: player_page_of(&tournament.address, Some(&entered.slug)),
-                            name: entered.name,
-                            representing: entered.representing,
-                            handicap: entered.handicap,
-                            flag: entered.flag,
-                        },
-                        withdrawn: entered.withdrawn,
-                    },
-                )
-            })
-            .collect();
+        let shown = players_shown(
+            self.pages.players_of(&knockout.id).await?,
+            &tournament.address,
+        );
         let nameless = PlayerInGame {
             address: tournament.address.clone(),
             ..PlayerInGame::default()
@@ -257,16 +251,6 @@ impl QueryHandler for PublicKnockoutOfTournamentHandler {
         };
         let matches = matches_of_kept(&kept)?;
         let players = players_of_kept(&kept)?;
-        let typed: HashMap<&str, (&str, &str)> = kept
-            .games
-            .iter()
-            .map(|game| {
-                (
-                    game.id.as_str(),
-                    (game.winner_score.as_str(), game.loser_score.as_str()),
-                )
-            })
-            .collect();
         // The round each game was played in, by the match of the draw it is in.
         let mut round_of: HashMap<String, usize> = HashMap::new();
         for each in &matches {
@@ -274,87 +258,7 @@ impl QueryHandler for PublicKnockoutOfTournamentHandler {
                 round_of.insert(game.id().value().to_owned(), each.round + 1);
             }
         }
-        // Worked out a round at a time, since where the draw's play has nobody in a later round,
-        // the round before says why.
-        let mut rounds: Vec<RoundOfKnockout> = Vec::new();
-        let draw_rounds = kept.draw.as_ref().map_or(&[][..], |draw| &draw.rounds[..]);
-        let placed_by_order = kept.draw.as_ref().is_some_and(|draw| draw.placed_by_order);
-        for (round, best_of) in draw_rounds.iter().enumerate() {
-            let before = round.checked_sub(1).and_then(|before| rounds.get(before));
-            let mut answered = Vec::new();
-            for (at, each) in matches
-                .iter()
-                .filter(|each| each.round == round)
-                .enumerate()
-            {
-                // Where the draw's play has nobody, a place of the first round is a bye where a
-                // bye was entered in it and empty where nothing was. In a losers knockout, whose
-                // places are filled by order, a place nobody is in yet is not yet known, so one
-                // the play has nobody for has a bye in it. A later place is empty where
-                // the match that fed it had an empty place, since the draw is not yet full;
-                // otherwise it is a bye, fed by two byes or by a bye and a player who withdrew
-                // before taking it, neither of which sends anybody through.
-                let nobody_at = |place: usize| match before {
-                    None => {
-                        if placed_by_order
-                            || players.get(place).is_some_and(|player| player.is_bye())
-                        {
-                            SideOfKnockout::Bye
-                        } else {
-                            SideOfKnockout::Empty
-                        }
-                    }
-                    Some(before) => {
-                        if before
-                            .matches
-                            .get(place)
-                            .is_some_and(|fed| fed.sides.contains(&SideOfKnockout::Empty))
-                        {
-                            SideOfKnockout::Empty
-                        } else {
-                            SideOfKnockout::Bye
-                        }
-                    }
-                };
-                let side_of = |side: &Side, place: usize| match side {
-                    Side::Nobody => nobody_at(place),
-                    _ => side_shown(side, &shown),
-                };
-                let first_is =
-                    |id: &_| matches!(&each.sides[0], Side::Player(player) if player.id() == id);
-                answered.push(MatchOfKnockout {
-                    sides: [
-                        side_of(&each.sides[0], at * 2),
-                        side_of(&each.sides[1], at * 2 + 1),
-                    ],
-                    games: each
-                        .games
-                        .iter()
-                        .map(|game| {
-                            let winner = usize::from(!first_is(game.winner()));
-                            // The scores as typed come from what is kept: the play is worked out
-                            // with placeholders, as only who won matters to it.
-                            let (won, lost) =
-                                typed.get(game.id().value()).copied().unwrap_or(("", ""));
-                            let scores = if winner == 0 {
-                                [won.to_owned(), lost.to_owned()]
-                            } else {
-                                [lost.to_owned(), won.to_owned()]
-                            };
-                            GameOfMatch { winner, scores }
-                        })
-                        .collect(),
-                    winner: match &each.winner {
-                        Side::Player(player) => Some(usize::from(!first_is(player.id()))),
-                        _ => None,
-                    },
-                });
-            }
-            rounds.push(RoundOfKnockout {
-                best_of: *best_of,
-                matches: answered,
-            });
-        }
+        let rounds = rounds_of_draw(&kept, &matches, &players, &shown);
         Ok(KnockoutToRead {
             tournament: heading_of(&tournament, self.notes.as_ref(), self.commentaries.as_ref())
                 .await?,
@@ -384,4 +288,129 @@ impl QueryHandler for PublicKnockoutOfTournamentHandler {
                 .collect(),
         })
     }
+}
+
+// Each player of the knockout as its pages show them, by the id its games name them by. A bye is
+// nobody to show, and is not among the entries.
+fn players_shown(
+    players: Vec<PlayerOfPage>,
+    tournament_address: &str,
+) -> HashMap<String, PlayerOfKnockout> {
+    players
+        .into_iter()
+        .map(|entered| {
+            (
+                entered.entry_id,
+                PlayerOfKnockout {
+                    player: PlayerInGame {
+                        player_id: entered.player_id,
+                        address: player_page_of(tournament_address, Some(&entered.slug)),
+                        name: entered.name,
+                        representing: entered.representing,
+                        handicap: entered.handicap,
+                        flag: entered.flag,
+                    },
+                    withdrawn: entered.withdrawn,
+                },
+            )
+        })
+        .collect()
+}
+
+// Worked out a round at a time, since where the draw's play has nobody in a later round, the round
+// before says why.
+fn rounds_of_draw(
+    kept: &GamesKept,
+    matches: &[Match],
+    players: &[CompetitionPlayer],
+    shown: &HashMap<String, PlayerOfKnockout>,
+) -> Vec<RoundOfKnockout> {
+    let typed: HashMap<&str, (&str, &str)> = kept
+        .games
+        .iter()
+        .map(|game| {
+            (
+                game.id.as_str(),
+                (game.winner_score.as_str(), game.loser_score.as_str()),
+            )
+        })
+        .collect();
+    let mut rounds: Vec<RoundOfKnockout> = Vec::new();
+    let draw_rounds = kept.draw.as_ref().map_or(&[][..], |draw| &draw.rounds[..]);
+    let placed_by_order = kept.draw.as_ref().is_some_and(|draw| draw.placed_by_order);
+    for (round, best_of) in draw_rounds.iter().enumerate() {
+        let before = round.checked_sub(1).and_then(|before| rounds.get(before));
+        let mut answered = Vec::new();
+        for (at, each) in matches
+            .iter()
+            .filter(|each| each.round == round)
+            .enumerate()
+        {
+            // Where the draw's play has nobody, a place of the first round is a bye where a bye
+            // was entered in it and empty where nothing was. In a losers knockout, whose places
+            // are filled by order, a place nobody is in yet is not yet known, so one the play has
+            // nobody for has a bye in it. A later place is empty where the match that fed it had
+            // an empty place, since the draw is not yet full; otherwise it is a bye, fed by two
+            // byes or by a bye and a player who withdrew before taking it, neither of which sends
+            // anybody through.
+            let nobody_at = |place: usize| match before {
+                None => {
+                    if placed_by_order || players.get(place).is_some_and(CompetitionPlayer::is_bye)
+                    {
+                        SideOfKnockout::Bye
+                    } else {
+                        SideOfKnockout::Empty
+                    }
+                }
+                Some(before) => {
+                    if before
+                        .matches
+                        .get(place)
+                        .is_some_and(|fed| fed.sides.contains(&SideOfKnockout::Empty))
+                    {
+                        SideOfKnockout::Empty
+                    } else {
+                        SideOfKnockout::Bye
+                    }
+                }
+            };
+            let side_of = |side: &Side, place: usize| match side {
+                Side::Nobody => nobody_at(place),
+                _ => side_shown(side, shown),
+            };
+            let first_is =
+                |id: &_| matches!(&each.sides[0], Side::Player(player) if player.id() == id);
+            answered.push(MatchOfKnockout {
+                sides: [
+                    side_of(&each.sides[0], at * 2),
+                    side_of(&each.sides[1], at * 2 + 1),
+                ],
+                games: each
+                    .games
+                    .iter()
+                    .map(|game| {
+                        let winner = usize::from(!first_is(game.winner()));
+                        // The scores as typed come from what is kept: the play is worked out with
+                        // placeholders, as only who won matters to it.
+                        let (won, lost) = typed.get(game.id().value()).copied().unwrap_or(("", ""));
+                        let scores = if winner == 0 {
+                            [won.to_owned(), lost.to_owned()]
+                        } else {
+                            [lost.to_owned(), won.to_owned()]
+                        };
+                        GameOfMatch { winner, scores }
+                    })
+                    .collect(),
+                winner: match &each.winner {
+                    Side::Player(player) => Some(usize::from(!first_is(player.id()))),
+                    _ => None,
+                },
+            });
+        }
+        rounds.push(RoundOfKnockout {
+            best_of: *best_of,
+            matches: answered,
+        });
+    }
+    rounds
 }

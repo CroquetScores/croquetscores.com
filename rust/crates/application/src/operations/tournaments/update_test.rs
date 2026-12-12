@@ -92,6 +92,14 @@ pub struct UpdateTestHandler<E: EventStore<Event = Event>> {
     games: Arc<dyn Games>,
 }
 
+impl<E: EventStore<Event = Event>> std::fmt::Debug for UpdateTestHandler<E> {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("UpdateTestHandler")
+            .finish_non_exhaustive()
+    }
+}
+
 impl<E: EventStore<Event = Event>> UpdateTestHandler<E> {
     /// Correcting tests of the tournaments kept in `tournaments`, as the accounts kept in
     /// `accounts` ask, with what has been played in a test asked of `games`.
@@ -127,6 +135,11 @@ impl<E: EventStore<Event = Event>> UpdateTestHandler<E> {
 impl<E: EventStore<Event = Event>> CommandHandler for UpdateTestHandler<E> {
     type Command = UpdateTest;
 
+    /// Carries out the command.
+    ///
+    /// # Panics
+    ///
+    /// Where `EventStore::append_events` does, as it says an implementation may.
     async fn handle(&self, command: &UpdateTest) -> Result<(), Failure> {
         let by = asked_by(&self.accounts, &command.account).await?;
         let mut tournament = tournament_for(

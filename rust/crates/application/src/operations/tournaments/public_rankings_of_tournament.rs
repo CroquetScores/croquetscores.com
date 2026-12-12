@@ -14,13 +14,13 @@ use croquetscores_domain::tournaments::value_objects::time_zones::{
 };
 
 use crate::failure::{Failure, as_refusal};
-use crate::operations::tournaments::competition_games::{CompetitionGames, GameKept};
+use crate::operations::tournaments::competition_games::{CompetitionGames, GameKept, GamesKept};
 use crate::operations::tournaments::knockout_play_of_kept::matches_of_kept;
 use crate::operations::tournaments::standings_of_block::stand_block;
 use crate::operations::tournaments::tournament_of_page::{format_of_page, tournament_of_page};
 use crate::operations::tournaments::tournament_operations::TournamentAddresses;
 use crate::operations::tournaments::tournament_pages::TournamentPages;
-use crate::operations::tournaments::tournament_rankings::TournamentRankings;
+use crate::operations::tournaments::tournament_rankings::{CompetitionToRank, TournamentRankings};
 use crate::query::Query;
 use crate::query_handler::QueryHandler;
 
@@ -149,6 +149,14 @@ pub struct PublicRankingsOfTournamentHandler {
     games: Arc<dyn CompetitionGames>,
 }
 
+impl std::fmt::Debug for PublicRankingsOfTournamentHandler {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("PublicRankingsOfTournamentHandler")
+            .finish_non_exhaustive()
+    }
+}
+
 impl PublicRankingsOfTournamentHandler {
     /// Reading the tournaments found by `addresses`, as `pages` and `rankings` keep them, with
     /// their competitions' games kept in `games`.
@@ -174,6 +182,13 @@ impl PublicRankingsOfTournamentHandler {
 impl QueryHandler for PublicRankingsOfTournamentHandler {
     type Query = PublicRankingsOfTournament;
 
+    /// Answers the query.
+    ///
+    /// # Panics
+    ///
+    /// Where the domain's tables of countries are not ones that make countries, which is a fault in
+    /// them (`Countries::there_are`). Otherwise never in practice: only where
+    /// `CompetitionPlayerId::bye` or `TournamentPlayerId::bye` does, and each says why it does not.
     async fn handle(&self, query: &PublicRankingsOfTournament) -> Result<RankingsToRead, Failure> {
         let page = tournament_of_page(
             self.addresses.as_ref(),
@@ -242,116 +257,16 @@ impl QueryHandler for PublicRankingsOfTournamentHandler {
                 let player = entered.get(written).copied().unwrap_or(written);
                 tournament.names.get(player).cloned().unwrap_or_default()
             };
-            let mut results = Vec::new();
-            if competition.kind == "knockout" {
-                let kept_game: HashMap<&str, &GameKept> = kept
-                    .games
-                    .iter()
-                    .map(|game| (game.id.as_str(), game))
-                    .collect();
-                for played in matches_of_kept(&kept)? {
-                    let ([Side::Player(one), Side::Player(other)], Some(first)) =
-                        (&played.sides, played.games.first())
-                    else {
-                        continue;
-                    };
-                    // The match's winner where it is decided, and otherwise whoever has won more
-                    // of what has been played, the first game's winner where they are level.
-                    let won = |player: &str| {
-                        played
-                            .games
-                            .iter()
-                            .filter(|game| game.winner().value() == player)
-                            .count()
-                    };
-                    let (one_won, other_won) = (won(one.id().value()), won(other.id().value()));
-                    let one_wins = match &played.winner {
-                        Side::Player(winner) => winner.id() == one.id(),
-                        _ if one_won == other_won => first.winner() == one.id(),
-                        _ => one_won > other_won,
-                    };
-                    let (winner, loser) = if one_wins { (one, other) } else { (other, one) };
-                    let mut games = Vec::new();
-                    for game in &played.games {
-                        // The domain's game knows who played it and not the score, which is the
-                        // kept one's, found by its id.
-                        let Some(typed) = kept_game.get(game.id().value()) else {
-                            return Err(format!(
-                                "The game {} of a knockout's draw is not kept.",
-                                game.id().value()
-                            )
-                            .into());
-                        };
-                        let won_by_winner = game.winner() == winner.id();
-                        let (winner_score, loser_score) = if won_by_winner {
-                            (&typed.winner_score, &typed.loser_score)
-                        } else {
-                            (&typed.loser_score, &typed.winner_score)
-                        };
-                        games.push(GameOfRanking {
-                            winner_score: winner_score.clone(),
-                            loser_score: loser_score.clone(),
-                            won_by_winner,
-                            day: day_of(typed),
-                        });
-                    }
-                    results.push(ResultOfRanking {
-                        winner: name_of(winner.id().value()),
-                        loser: name_of(loser.id().value()),
-                        games,
-                    });
-                }
+            let results = if competition.kind == "knockout" {
+                results_of_knockout(&kept, &name_of, &day_of)?
             } else {
-                // A game of a block, a Swiss or a test is a result of one game.
-                for game in kept.games.iter().filter(|game| !game.archived) {
-                    results.push(ResultOfRanking {
-                        winner: name_of(&game.winner),
-                        loser: name_of(&game.loser),
-                        games: vec![GameOfRanking {
-                            winner_score: game.winner_score.clone(),
-                            loser_score: game.loser_score.clone(),
-                            won_by_winner: true,
-                            day: day_of(game),
-                        }],
-                    });
-                }
-            }
+                results_of_games(&kept, &name_of, &day_of)
+            };
             if results.is_empty() {
                 continue;
             }
             let winner = if competition.kind == "block" {
-                // The player the block places first where only one is, and nobody where players
-                // cannot be told apart for first, as the block's page does. A block whose rules
-                // are not kept yet has no standings there, and so no winner here.
-                let standings = match (competition.best_of, &competition.tie_break) {
-                    (Some(best_of), Some(tie_break)) => Some(stand_block(
-                        &kept.entries,
-                        &kept.games,
-                        best_of,
-                        TieBreak::from_str(tie_break).map_err(as_refusal)?,
-                    )?),
-                    _ => None,
-                };
-                // A player whose tournament player is not known is left out, as the block's page
-                // leaves them out, so that the two name the same winner.
-                let first = standings.as_ref().and_then(|standings| {
-                    standings.ranked.iter().find(|standing| {
-                        entered
-                            .get(standing.entry_id.as_str())
-                            .is_some_and(|player| tournament.names.contains_key(*player))
-                    })
-                });
-                match first {
-                    Some(standing)
-                        if standing
-                            .placing
-                            .as_ref()
-                            .is_some_and(|placing| placing.place == 1 && !placing.shared) =>
-                    {
-                        WinnerOfRanking::Player(name_of(&standing.entry_id))
-                    }
-                    _ => WinnerOfRanking::Nobody,
-                }
+                winner_of_block(competition, &kept, &entered, &tournament.names, &name_of)?
             } else {
                 WinnerOfRanking::NotPlaced
             };
@@ -366,4 +281,133 @@ impl QueryHandler for PublicRankingsOfTournamentHandler {
             competition_count: counted.len(),
         }))
     }
+}
+
+fn results_of_knockout(
+    kept: &GamesKept,
+    name_of: &impl Fn(&str) -> String,
+    day_of: &impl Fn(&GameKept) -> String,
+) -> Result<Vec<ResultOfRanking>, Failure> {
+    let mut results = Vec::new();
+    let kept_game: HashMap<&str, &GameKept> = kept
+        .games
+        .iter()
+        .map(|game| (game.id.as_str(), game))
+        .collect();
+    for played in matches_of_kept(kept)? {
+        let ([Side::Player(one), Side::Player(other)], Some(first)) =
+            (&played.sides, played.games.first())
+        else {
+            continue;
+        };
+        // The match's winner where it is decided, and otherwise whoever has won more of what has
+        // been played, the first game's winner where they are level.
+        let won = |player: &str| {
+            played
+                .games
+                .iter()
+                .filter(|game| game.winner().value() == player)
+                .count()
+        };
+        let (one_won, other_won) = (won(one.id().value()), won(other.id().value()));
+        let one_wins = match &played.winner {
+            Side::Player(winner) => winner.id() == one.id(),
+            _ if one_won == other_won => first.winner() == one.id(),
+            _ => one_won > other_won,
+        };
+        let (winner, loser) = if one_wins { (one, other) } else { (other, one) };
+        let mut games = Vec::new();
+        for game in &played.games {
+            // The domain's game knows who played it and not the score, which is the kept one's,
+            // found by its id.
+            let Some(typed) = kept_game.get(game.id().value()) else {
+                return Err(format!(
+                    "The game {} of a knockout's draw is not kept.",
+                    game.id().value()
+                )
+                .into());
+            };
+            let won_by_winner = game.winner() == winner.id();
+            let (winner_score, loser_score) = if won_by_winner {
+                (&typed.winner_score, &typed.loser_score)
+            } else {
+                (&typed.loser_score, &typed.winner_score)
+            };
+            games.push(GameOfRanking {
+                winner_score: winner_score.clone(),
+                loser_score: loser_score.clone(),
+                won_by_winner,
+                day: day_of(typed),
+            });
+        }
+        results.push(ResultOfRanking {
+            winner: name_of(winner.id().value()),
+            loser: name_of(loser.id().value()),
+            games,
+        });
+    }
+    Ok(results)
+}
+
+fn results_of_games(
+    kept: &GamesKept,
+    name_of: &impl Fn(&str) -> String,
+    day_of: &impl Fn(&GameKept) -> String,
+) -> Vec<ResultOfRanking> {
+    let mut results = Vec::new();
+    // A game of a block, a Swiss or a test is a result of one game.
+    for game in kept.games.iter().filter(|game| !game.archived) {
+        results.push(ResultOfRanking {
+            winner: name_of(&game.winner),
+            loser: name_of(&game.loser),
+            games: vec![GameOfRanking {
+                winner_score: game.winner_score.clone(),
+                loser_score: game.loser_score.clone(),
+                won_by_winner: true,
+                day: day_of(game),
+            }],
+        });
+    }
+    results
+}
+
+// The player the block places first where only one is, and nobody where players cannot be told
+// apart for first, as the block's page does. A block whose rules are not kept yet has no standings
+// there, and so no winner here.
+fn winner_of_block(
+    competition: &CompetitionToRank,
+    kept: &GamesKept,
+    entered: &HashMap<&str, &str>,
+    names: &HashMap<String, String>,
+    name_of: &impl Fn(&str) -> String,
+) -> Result<WinnerOfRanking, Failure> {
+    let standings = match (competition.best_of, &competition.tie_break) {
+        (Some(best_of), Some(tie_break)) => Some(stand_block(
+            &kept.entries,
+            &kept.games,
+            best_of,
+            TieBreak::from_str(tie_break).map_err(as_refusal)?,
+        )?),
+        _ => None,
+    };
+    // A player whose tournament player is not known is left out, as the block's page leaves them
+    // out, so that the two name the same winner.
+    let first = standings.as_ref().and_then(|standings| {
+        standings.ranked.iter().find(|standing| {
+            entered
+                .get(standing.entry_id.as_str())
+                .is_some_and(|player| names.contains_key(*player))
+        })
+    });
+    Ok(match first {
+        Some(standing)
+            if standing
+                .placing
+                .as_ref()
+                .is_some_and(|placing| placing.place == 1 && !placing.shared) =>
+        {
+            WinnerOfRanking::Player(name_of(&standing.entry_id))
+        }
+        _ => WinnerOfRanking::Nobody,
+    })
 }

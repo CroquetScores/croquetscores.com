@@ -21,6 +21,14 @@ pub struct ProjectingEventStore<S: EventStore> {
     projections: Vec<Box<dyn Projection<S::Event>>>,
 }
 
+impl<S: EventStore> std::fmt::Debug for ProjectingEventStore<S> {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("ProjectingEventStore")
+            .finish_non_exhaustive()
+    }
+}
+
 impl<S: EventStore> ProjectingEventStore<S> {
     /// `store` with `projections` given everything appended to it, in the order they are given here.
     #[must_use]
@@ -38,6 +46,11 @@ impl<S: EventStore> EventStore for ProjectingEventStore<S> {
     /// that fails fails the append, and the transaction around it takes the events back as well.
     /// Until it does, they are in the transaction with whatever the projections before it wrote, so a
     /// request whose append failed here fails with it, and does not carry on in that transaction.
+    ///
+    /// # Panics
+    ///
+    /// Where `EventStore::append_events` or `Projection::project` does, as each says an
+    /// implementation may.
     async fn append_events(
         &self,
         stream: &str,

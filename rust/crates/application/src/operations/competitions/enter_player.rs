@@ -73,6 +73,14 @@ pub struct EnterPlayerHandler<E: EventStore<Event = Event>> {
     competitions: Arc<AggregateRepository<CompetitionState, E>>,
 }
 
+impl<E: EventStore<Event = Event>> std::fmt::Debug for EnterPlayerHandler<E> {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("EnterPlayerHandler")
+            .finish_non_exhaustive()
+    }
+}
+
 impl<E: EventStore<Event = Event>> EnterPlayerHandler<E> {
     /// Entering the players of the tournaments kept in `tournaments` in their competitions, kept
     /// in `competitions`, as the accounts kept in `accounts` ask.
@@ -99,6 +107,13 @@ impl<E: EventStore<Event = Event>> EnterPlayerHandler<E> {
 impl<E: EventStore<Event = Event>> CommandHandler for EnterPlayerHandler<E> {
     type Command = EnterPlayer;
 
+    /// Carries out the command.
+    ///
+    /// # Panics
+    ///
+    /// Where `EventStore::append_events` does, as it says an implementation may. Otherwise never in
+    /// practice: only where `CompetitionPlayerId::bye` or `TournamentPlayerId::bye` does, and each
+    /// says why it does not.
     async fn handle(&self, command: &EnterPlayer) -> Result<CompetitionPlayerId, Failure> {
         let mut managed = competition_managed_by(
             &self.tournaments,

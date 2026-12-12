@@ -36,6 +36,10 @@ pub enum ForgettingLinkJudged {
 /// # Errors
 ///
 /// The store's failure.
+///
+/// # Panics
+///
+/// Where `Links::read` does, as it says an implementation may.
 pub async fn worth_of_forgetting_link<E: EventStore<Event = Event>>(
     links: &dyn Links,
     accounts: &AggregateRepository<AccountState, E>,

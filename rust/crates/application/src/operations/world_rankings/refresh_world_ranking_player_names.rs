@@ -32,6 +32,7 @@ enum Hour {
 }
 
 /// Refreshing the names of `sport`'s players.
+#[derive(Debug)]
 pub struct RefreshWorldRankingPlayerNames {
     stamp: Stamp,
     /// The host of the website it was asked on.
@@ -80,6 +81,7 @@ impl Command for RefreshWorldRankingPlayerNames {
 /// is read, and kept whether or not the list could be read, so that a rankings' site that is down
 /// is not asked again by every request while it is. A failure of the site's own is the exception:
 /// it is let go, since nothing was kept.
+#[derive(Debug)]
 pub struct RefreshWorldRankingPlayerNamesHandler {
     parts: ImportParts,
     // The moment each sport's list was last asked for, in milliseconds. Never held across an await.
@@ -129,6 +131,15 @@ impl RefreshWorldRankingPlayerNamesHandler {
 impl CommandHandler for RefreshWorldRankingPlayerNamesHandler {
     type Command = RefreshWorldRankingPlayerNames;
 
+    /// Carries out the command.
+    ///
+    /// # Panics
+    ///
+    /// Where `EmailQueue::queue`, `WorldRankingLists::association_croquet_players`,
+    /// `WorldRankingLists::golf_croquet_players`, `WorldRankingPlayers::keep_association_croquet`
+    /// or `WorldRankingPlayers::keep_golf_croquet` does, as each says an implementation may. Where
+    /// an earlier refresh panicked while it held the time a refresh was last asked for, since the
+    /// lock it left poisoned is not taken again.
     async fn handle(&self, command: &RefreshWorldRankingPlayerNames) -> Result<(), Failure> {
         let at = command.stamp().requested_at();
         let now = at.to_millis();

@@ -59,6 +59,14 @@ pub struct PlayersOfTeamHandler<E: EventStore<Event = Event>> {
     games: Arc<dyn Games>,
 }
 
+impl<E: EventStore<Event = Event>> std::fmt::Debug for PlayersOfTeamHandler<E> {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("PlayersOfTeamHandler")
+            .finish_non_exhaustive()
+    }
+}
+
 impl<E: EventStore<Event = Event>> PlayersOfTeamHandler<E> {
     /// Listing the players of the teams of the tournaments kept in `tournaments`, as the accounts
     /// kept in `accounts` ask, with whether each has played asked of `games`.

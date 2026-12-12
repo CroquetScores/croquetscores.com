@@ -176,12 +176,20 @@ fn carry_losers_on<'a, E: EventStore<Event = Event>>(
             if &losers_of.competition_id != source_id || found.reference.archived() {
                 continue;
             }
-            let losers = source.losers_of_round(losers_of.round as usize, &source_told);
+            // Kept as the number the event wrote, which adding the knockout checked was a round
+            // of the draw, so whole and not negative; `as` is kept rather than a checked
+            // conversion so that a kept event is read as it always has been.
+            #[expect(
+                clippy::cast_possible_truncation,
+                clippy::cast_sign_loss,
+                reason = "a round is kept whole and not negative, and is read as it always was"
+            )]
+            let round = losers_of.round as usize;
+            let losers = source.losers_of_round(round, &source_told);
             let id = found.reference.id();
             let mut taking = competition_of(competitions, id).await?;
             let told = told_of(tournament, id).map_err(|_| Stopped::Refused)?;
-            for (place, loser) in losers.iter().enumerate() {
-                let place = place as i64;
+            for (place, loser) in (0_i64..).zip(&losers) {
                 match loser {
                     Side::Player(player) => taking.enter_loser(
                         &CompetitionPlayerId::mint(),
@@ -224,6 +232,10 @@ fn carry_losers_on<'a, E: EventStore<Event = Event>>(
 /// # Errors
 ///
 /// The store's own failure.
+///
+/// # Panics
+///
+/// Where `EventStore::append_events` does, as it says an implementation may.
 pub async fn keep_losers_knockouts_in_step<E: EventStore<Event = Event>>(
     competitions: &AggregateRepository<CompetitionState, E>,
     tournament: &Tournament,
@@ -233,12 +245,11 @@ pub async fn keep_losers_knockouts_in_step<E: EventStore<Event = Event>>(
     source: Option<&Competition>,
 ) -> Result<(), Failure> {
     let read;
-    let source = match source {
-        Some(source) => source,
-        None => {
-            read = competition_of(competitions, source_id).await?;
-            &read
-        }
+    let source = if let Some(source) = source {
+        source
+    } else {
+        read = competition_of(competitions, source_id).await?;
+        &read
     };
     match carry_losers_on(competitions, tournament, source, source_id, by, at).await {
         Ok(()) | Err(Stopped::Refused) => Ok(()),
@@ -248,6 +259,7 @@ pub async fn keep_losers_knockouts_in_step<E: EventStore<Event = Event>>(
 
 /// A competition of a tournament, as an operation on it finds it once the tournament has said the
 /// account asking may change it.
+#[derive(Debug)]
 pub struct ManagedCompetition {
     /// Who asks.
     pub by: Asker,
@@ -395,6 +407,10 @@ pub struct CompetitionAskedAbout<'a> {
 /// `TournamentPlayer.Archived` for one set aside, who is in no competition until they are
 /// restored, and what the competition refuses. A refusal rather than a failure, since entering a
 /// list says each player's refusal of them by its code and goes on.
+#[expect(
+    clippy::cast_precision_loss,
+    reason = "an order is whole and kept within what an `f64` counts exactly, as the domain checks"
+)]
 pub fn enter_tournament_player(
     tournament: &Tournament,
     competition: &mut Competition,

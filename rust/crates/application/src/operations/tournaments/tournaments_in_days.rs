@@ -75,6 +75,14 @@ pub struct TournamentsInDaysHandler {
     by_website: Arc<dyn TournamentsByWebsite>,
 }
 
+impl std::fmt::Debug for TournamentsInDaysHandler {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("TournamentsInDaysHandler")
+            .finish_non_exhaustive()
+    }
+}
+
 impl TournamentsInDaysHandler {
     /// Asking `by_website` for the tournaments.
     #[must_use]
@@ -150,7 +158,17 @@ impl QueryHandler for TournamentsInDaysHandler {
 
     // The page is a whole number of at least one once it is past the check, so making it an
     // integer loses nothing a page could be.
-    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+    /// Answers the query.
+    ///
+    /// # Panics
+    ///
+    /// Where the domain's tables of countries are not ones that make countries, which is a fault in
+    /// them (`Countries::there_are`).
+    #[expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        reason = "the page is whole and at least one once past the check"
+    )]
     async fn handle(&self, query: &TournamentsInDays) -> Result<TournamentsPage, Failure> {
         let ordering = ordering_of(query)?;
         if !(1.0..=LARGEST_PAGE).contains(&query.page) || query.page.fract() != 0.0 {

@@ -88,6 +88,14 @@ pub struct AddManagerNoteHandler<E: EventStore<Event = Event>> {
     headings: Arc<dyn TournamentManagerNotes>,
 }
 
+impl<E: EventStore<Event = Event>> std::fmt::Debug for AddManagerNoteHandler<E> {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("AddManagerNoteHandler")
+            .finish_non_exhaustive()
+    }
+}
+
 impl<E: EventStore<Event = Event>> AddManagerNoteHandler<E> {
     /// Adding notes kept in `notes` to the tournaments kept in `tournaments`, as the accounts
     /// kept in `accounts` ask, told which slugs the tournament's notes have taken by `headings`.
@@ -113,6 +121,12 @@ impl<E: EventStore<Event = Event>> AddManagerNoteHandler<E> {
 impl<E: EventStore<Event = Event>> CommandHandler for AddManagerNoteHandler<E> {
     type Command = AddManagerNote;
 
+    /// Carries out the command.
+    ///
+    /// # Panics
+    ///
+    /// Where `EventStore::append_events` does, as it says an implementation may. Otherwise never in
+    /// practice: only where `ManagerNote::add` does, and it says why it does not.
     async fn handle(&self, command: &AddManagerNote) -> Result<ManagerNoteId, Failure> {
         let by = asked_by(&self.accounts, &command.account).await?;
         let tournament = tournament_for(

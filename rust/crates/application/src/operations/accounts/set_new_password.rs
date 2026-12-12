@@ -34,7 +34,8 @@ use crate::operations::accounts::unless_breached::unless_breached;
 use crate::password_hasher::PasswordHasher;
 use crate::transactions::Transactions;
 
-/// Setting a new password with the link that was emailed, and the password typed twice.
+/// Setting a new password with the link that was emailed, and the password typed twice. Its
+/// `Debug` leaves the link and the passwords out, since each is a way in.
 pub struct SetNewPassword {
     stamp: Stamp,
     request_id: String,
@@ -44,6 +45,16 @@ pub struct SetNewPassword {
     pub password: String,
     /// The password typed again.
     pub password_confirmation: String,
+}
+
+impl std::fmt::Debug for SetNewPassword {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("SetNewPassword")
+            .field("stamp", &self.stamp)
+            .field("request_id", &self.request_id)
+            .finish_non_exhaustive()
+    }
 }
 
 impl SetNewPassword {
@@ -141,6 +152,14 @@ pub struct SetNewPasswordHandler<E: EventStore<Event = Event>> {
     breached: Arc<dyn BreachedPasswords>,
 }
 
+impl<E: EventStore<Event = Event>> std::fmt::Debug for SetNewPasswordHandler<E> {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("SetNewPasswordHandler")
+            .finish_non_exhaustive()
+    }
+}
+
 /// What setting a new password is done with.
 pub struct SettingWith<E: EventStore<Event = Event>> {
     /// The accounts.
@@ -155,6 +174,14 @@ pub struct SettingWith<E: EventStore<Event = Event>> {
     pub transactions: Arc<dyn Transactions>,
     /// Where the password is asked about.
     pub breached: Arc<dyn BreachedPasswords>,
+}
+
+impl<E: EventStore<Event = Event>> std::fmt::Debug for SettingWith<E> {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("SettingWith")
+            .finish_non_exhaustive()
+    }
 }
 
 fn no_longer_works(why: &str) -> Failure {
@@ -313,6 +340,11 @@ impl<E: EventStore<Event = Event>> SetNewPasswordHandler<E> {
 impl<E: EventStore<Event = Event>> CommandHandler for SetNewPasswordHandler<E> {
     type Command = SetNewPassword;
 
+    /// Carries out the command.
+    ///
+    /// # Panics
+    ///
+    /// Where `EventStore::append_events` or `Links::read` does, as each says an implementation may.
     async fn handle(&self, command: &SetNewPassword) -> Result<AccountId, Failure> {
         let mut settled = None;
         self.transactions

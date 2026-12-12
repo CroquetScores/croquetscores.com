@@ -62,6 +62,14 @@ pub struct DeleteManagerNoteHandler<E: EventStore<Event = Event>> {
     notes: Arc<AggregateRepository<ManagerNoteState, E>>,
 }
 
+impl<E: EventStore<Event = Event>> std::fmt::Debug for DeleteManagerNoteHandler<E> {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("DeleteManagerNoteHandler")
+            .finish_non_exhaustive()
+    }
+}
+
 impl<E: EventStore<Event = Event>> DeleteManagerNoteHandler<E> {
     /// Deleting notes kept in `notes` of the tournaments kept in `tournaments`, as the accounts
     /// kept in `accounts` ask.
@@ -85,6 +93,12 @@ impl<E: EventStore<Event = Event>> DeleteManagerNoteHandler<E> {
 impl<E: EventStore<Event = Event>> CommandHandler for DeleteManagerNoteHandler<E> {
     type Command = DeleteManagerNote;
 
+    /// Carries out the command.
+    ///
+    /// # Panics
+    ///
+    /// Where `EventStore::append_events` does, as it says an implementation may. Otherwise never in
+    /// practice: only where `ManagerNote::tournament` does, and it says why it does not.
     async fn handle(&self, command: &DeleteManagerNote) -> Result<(), Failure> {
         let by = asked_by(&self.accounts, &command.account).await?;
         let tournament = tournament_for(

@@ -39,6 +39,14 @@ pub struct TournamentYearsOfAccountHandler<E: EventStore<Event = Event>> {
     accounts: Arc<AggregateRepository<AccountState, E>>,
 }
 
+impl<E: EventStore<Event = Event>> std::fmt::Debug for TournamentYearsOfAccountHandler<E> {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("TournamentYearsOfAccountHandler")
+            .finish_non_exhaustive()
+    }
+}
+
 impl<E: EventStore<Event = Event>> TournamentYearsOfAccountHandler<E> {
     /// Asking `by_account` for the years, as the account kept in `accounts` asks.
     #[must_use]

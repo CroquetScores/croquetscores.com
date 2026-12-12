@@ -81,6 +81,14 @@ pub struct AddCommentHandler<E: EventStore<Event = Event>> {
     commentaries: Arc<AggregateRepository<CommentaryState, E>>,
 }
 
+impl<E: EventStore<Event = Event>> std::fmt::Debug for AddCommentHandler<E> {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("AddCommentHandler")
+            .finish_non_exhaustive()
+    }
+}
+
 impl<E: EventStore<Event = Event>> AddCommentHandler<E> {
     /// Adding comments to the commentaries kept in `commentaries` on the tournaments kept in
     /// `tournaments`, as the accounts kept in `accounts` ask.
@@ -104,6 +112,12 @@ impl<E: EventStore<Event = Event>> AddCommentHandler<E> {
 impl<E: EventStore<Event = Event>> CommandHandler for AddCommentHandler<E> {
     type Command = AddComment;
 
+    /// Carries out the command.
+    ///
+    /// # Panics
+    ///
+    /// Where `EventStore::append_events` does, as it says an implementation may. Otherwise never in
+    /// practice: only where `Commentary::tournament` does, and it says why it does not.
     async fn handle(&self, command: &AddComment) -> Result<CommentId, Failure> {
         let (by, mut commentary) = commentary_asked_by(
             &self.tournaments,

@@ -31,13 +31,23 @@ use crate::failure::{Failure, as_refusal};
 use crate::operations::accounts::accounts_by_address::{FindsAccountByAddress, HoldsAccount};
 use crate::password_hasher::PasswordHasher;
 
-/// Signing in as `email_address` with `password`.
+/// Signing in as `email_address` with `password`. Its `Debug` leaves the password out, since it
+/// must not be written anywhere a request is, and the email address, which is the person's own.
 pub struct SignIn {
     stamp: Stamp,
     /// The email address, as it was typed.
     pub email_address: String,
     /// The password, as it was typed.
     pub password: String,
+}
+
+impl std::fmt::Debug for SignIn {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("SignIn")
+            .field("stamp", &self.stamp)
+            .finish_non_exhaustive()
+    }
 }
 
 impl SignIn {
@@ -74,6 +84,14 @@ pub struct SignInHandler<E: EventStore<Event = Event>> {
     accounts: Arc<AggregateRepository<AccountState, E>>,
     by_address: Arc<dyn AccountsByAddressForSigningIn>,
     passwords: Arc<dyn PasswordHasher>,
+}
+
+impl<E: EventStore<Event = Event>> std::fmt::Debug for SignInHandler<E> {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("SignInHandler")
+            .finish_non_exhaustive()
+    }
 }
 
 impl<E: EventStore<Event = Event>> SignInHandler<E> {
@@ -156,6 +174,11 @@ fn refusal() -> Failure {
 impl<E: EventStore<Event = Event>> CommandHandler for SignInHandler<E> {
     type Command = SignIn;
 
+    /// Carries out the command.
+    ///
+    /// # Panics
+    ///
+    /// Where `EventStore::append_events` does, as it says an implementation may.
     async fn handle(&self, command: &SignIn) -> Result<AccountId, Failure> {
         let at = command.stamp().requested_at();
         let password = trim(&command.password);

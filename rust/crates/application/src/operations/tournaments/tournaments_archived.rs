@@ -84,6 +84,14 @@ pub struct TournamentsArchivedHandler {
     archived: Arc<dyn ArchivedTournaments>,
 }
 
+impl std::fmt::Debug for TournamentsArchivedHandler {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("TournamentsArchivedHandler")
+            .finish_non_exhaustive()
+    }
+}
+
 impl TournamentsArchivedHandler {
     /// Asking `archived` for the archived tournaments.
     #[must_use]
@@ -129,7 +137,11 @@ impl QueryHandler for TournamentsArchivedHandler {
     // The page and its size are whole, positive and no larger than the largest whole number a
     // request counts exactly once they are past the checks, so making them integers loses nothing
     // where a `usize` is 64 bits, as it is on every machine the site is built for.
-    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+    #[expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        reason = "whole, positive and in bounds once past the checks"
+    )]
     async fn handle(
         &self,
         query: &TournamentsArchived,

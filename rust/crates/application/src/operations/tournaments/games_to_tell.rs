@@ -5,6 +5,7 @@
 //! which the TypeScript site works out besides, come with the operation that tells an app of them.
 
 use std::collections::{HashMap, HashSet};
+use std::hash::BuildHasher;
 
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 
@@ -56,10 +57,10 @@ pub struct GameToTell {
 ///
 /// A game names a player `who` lacks. A gap is never told as if it were a player: it means the
 /// read models are not whole, as when they have not been made again after a migration.
-pub fn games_to_tell(
+pub fn games_to_tell<S: BuildHasher>(
     kind: &str,
     kept: &GamesKept,
-    who: &HashMap<String, WhoPlayed>,
+    who: &HashMap<String, WhoPlayed, S>,
 ) -> Result<Vec<GameToTell>, Failure> {
     let who_is = |id: &str| -> Result<&WhoPlayed, Failure> {
         who.get(id).ok_or_else(|| {

@@ -26,12 +26,22 @@ use crate::query_handler::QueryHandler;
 /// What `link` is worth, followed at `followed_at`, which it carries for the reason asking what a
 /// confirmation link is worth does: whether a link has expired is a comparison against the moment
 /// somebody is asking about.
-#[derive(Debug)]
+///
+/// Its `Debug` leaves the link out, since it is a way in.
 pub struct WhatASetNewPasswordLinkIsWorth {
     /// What the link carries.
     pub link: String,
     /// When it was followed.
     pub followed_at: ReadOnlyDate,
+}
+
+impl std::fmt::Debug for WhatASetNewPasswordLinkIsWorth {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("WhatASetNewPasswordLinkIsWorth")
+            .field("followed_at", &self.followed_at)
+            .finish_non_exhaustive()
+    }
 }
 
 impl Query for WhatASetNewPasswordLinkIsWorth {
@@ -48,6 +58,14 @@ pub struct WhatASetNewPasswordLinkIsWorthHandler<E: EventStore<Event = Event>> {
     accounts: Arc<AggregateRepository<AccountState, E>>,
     links: Arc<dyn Links>,
     handled: Arc<dyn HandledRequests>,
+}
+
+impl<E: EventStore<Event = Event>> std::fmt::Debug for WhatASetNewPasswordLinkIsWorthHandler<E> {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("WhatASetNewPasswordLinkIsWorthHandler")
+            .finish_non_exhaustive()
+    }
 }
 
 impl<E: EventStore<Event = Event>> WhatASetNewPasswordLinkIsWorthHandler<E> {
@@ -70,6 +88,11 @@ impl<E: EventStore<Event = Event>> WhatASetNewPasswordLinkIsWorthHandler<E> {
 impl<E: EventStore<Event = Event>> QueryHandler for WhatASetNewPasswordLinkIsWorthHandler<E> {
     type Query = WhatASetNewPasswordLinkIsWorth;
 
+    /// Answers the query.
+    ///
+    /// # Panics
+    ///
+    /// Where `Links::read` does, as it says an implementation may.
     async fn handle(
         &self,
         query: &WhatASetNewPasswordLinkIsWorth,

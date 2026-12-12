@@ -203,6 +203,14 @@ pub struct AddGameHandler<E: EventStore<Event = Event>> {
     competitions: Arc<AggregateRepository<CompetitionState, E>>,
 }
 
+impl<E: EventStore<Event = Event>> std::fmt::Debug for AddGameHandler<E> {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("AddGameHandler")
+            .finish_non_exhaustive()
+    }
+}
+
 impl<E: EventStore<Event = Event>> AddGameHandler<E> {
     /// Adding games to the competitions, kept in `competitions`, of the tournaments kept in
     /// `tournaments`, as the accounts kept in `accounts` ask.
@@ -227,6 +235,12 @@ impl<E: EventStore<Event = Event>> AddGameHandler<E> {
 impl<E: EventStore<Event = Event>> CommandHandler for AddGameHandler<E> {
     type Command = AddGame;
 
+    /// Carries out the command.
+    ///
+    /// # Panics
+    ///
+    /// Where `EventStore::append_events` does, as it says an implementation may. Otherwise never in
+    /// practice: only where `Tournament::website` does, and it says why it does not.
     async fn handle(&self, command: &AddGame) -> Result<GameId, Failure> {
         let mut managed = competition_managed_or_scored_by(
             &self.tournaments,

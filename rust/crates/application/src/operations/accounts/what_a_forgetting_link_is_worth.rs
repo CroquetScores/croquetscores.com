@@ -27,7 +27,8 @@ use crate::query_handler::QueryHandler;
 /// What `link` is worth to the reader signed in to `reader`, followed at `followed_at`, which it
 /// carries for the reason asking what a confirmation link is worth does: whether it still works is
 /// a comparison against the moment somebody is asking.
-#[derive(Debug)]
+///
+/// Its `Debug` leaves the link out, since it is a way in.
 pub struct WhatAForgettingLinkIsWorth {
     /// What the link carries.
     pub link: String,
@@ -35,6 +36,16 @@ pub struct WhatAForgettingLinkIsWorth {
     pub reader: String,
     /// When it was followed.
     pub followed_at: ReadOnlyDate,
+}
+
+impl std::fmt::Debug for WhatAForgettingLinkIsWorth {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("WhatAForgettingLinkIsWorth")
+            .field("reader", &self.reader)
+            .field("followed_at", &self.followed_at)
+            .finish_non_exhaustive()
+    }
 }
 
 /// What a link to confirm forgetting is worth. Every way it is worth nothing is the one answer,
@@ -78,6 +89,14 @@ pub struct WhatAForgettingLinkIsWorthHandler<E: EventStore<Event = Event>> {
     by_role: Arc<dyn AccountsByRole>,
 }
 
+impl<E: EventStore<Event = Event>> std::fmt::Debug for WhatAForgettingLinkIsWorthHandler<E> {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("WhatAForgettingLinkIsWorthHandler")
+            .finish_non_exhaustive()
+    }
+}
+
 impl<E: EventStore<Event = Event>> WhatAForgettingLinkIsWorthHandler<E> {
     /// Asking, of `accounts`, about links read by `links`, the administrators found in `by_role`.
     #[must_use]
@@ -98,6 +117,11 @@ impl<E: EventStore<Event = Event>> WhatAForgettingLinkIsWorthHandler<E> {
 impl<E: EventStore<Event = Event>> QueryHandler for WhatAForgettingLinkIsWorthHandler<E> {
     type Query = WhatAForgettingLinkIsWorth;
 
+    /// Answers the query.
+    ///
+    /// # Panics
+    ///
+    /// Where `Links::read` does, as it says an implementation may.
     async fn handle(
         &self,
         query: &WhatAForgettingLinkIsWorth,

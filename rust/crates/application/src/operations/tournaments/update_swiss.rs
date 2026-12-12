@@ -84,6 +84,14 @@ pub struct UpdateSwissHandler<E: EventStore<Event = Event>> {
     games: Arc<dyn Games>,
 }
 
+impl<E: EventStore<Event = Event>> std::fmt::Debug for UpdateSwissHandler<E> {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("UpdateSwissHandler")
+            .finish_non_exhaustive()
+    }
+}
+
 impl<E: EventStore<Event = Event>> UpdateSwissHandler<E> {
     /// Correcting Swisses of the tournaments kept in `tournaments`, as the accounts kept in
     /// `accounts` ask, with whether a Swiss has any game kept asked of `games`.
@@ -118,6 +126,11 @@ impl<E: EventStore<Event = Event>> UpdateSwissHandler<E> {
 impl<E: EventStore<Event = Event>> CommandHandler for UpdateSwissHandler<E> {
     type Command = UpdateSwiss;
 
+    /// Carries out the command.
+    ///
+    /// # Panics
+    ///
+    /// Where `EventStore::append_events` does, as it says an implementation may.
     async fn handle(&self, command: &UpdateSwiss) -> Result<(), Failure> {
         let by = asked_by(&self.accounts, &command.account).await?;
         let mut tournament = tournament_for(

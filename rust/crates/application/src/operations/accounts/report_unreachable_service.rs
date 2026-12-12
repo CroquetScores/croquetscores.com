@@ -63,6 +63,14 @@ pub struct ReportUnreachableServiceHandler {
     administrator: String,
 }
 
+impl std::fmt::Debug for ReportUnreachableServiceHandler {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("ReportUnreachableServiceHandler")
+            .finish_non_exhaustive()
+    }
+}
+
 impl ReportUnreachableServiceHandler {
     /// Telling `administrator` through `queue`, counting what is written in `written`.
     #[must_use]
@@ -90,6 +98,13 @@ impl ReportUnreachableServiceHandler {
 impl CommandHandler for ReportUnreachableServiceHandler {
     type Command = ReportUnreachableService;
 
+    /// Carries out the command.
+    ///
+    /// # Panics
+    ///
+    /// Where `EmailQueue::queue` does, as it says an implementation may. Where a moment it moves is
+    /// moved further from the start of 1970 than a moment can be, as `shifted_by` says, which no
+    /// length the application moves by comes near.
     async fn handle(&self, command: &ReportUnreachableService) -> Result<(), Failure> {
         let website = Website::addressed_to(&command.website).map_err(|failure| {
             Refused::new(

@@ -65,6 +65,12 @@ pub struct UpdateTournamentValidator;
 impl CommandValidator for UpdateTournamentValidator {
     type Command = UpdateTournament;
 
+    /// The rules the command breaks.
+    ///
+    /// # Panics
+    ///
+    /// Where the domain's tables of countries are not ones that make countries, which is a fault in
+    /// them (`Countries::there_are`).
     fn validate(&self, command: &UpdateTournament) -> Vec<BrokenRule> {
         broken_by_tournament(&command.details, "UpdateTournament.NoSuchCountry")
     }
@@ -73,6 +79,14 @@ impl CommandValidator for UpdateTournamentValidator {
 /// What changing a tournament is done by.
 pub struct UpdateTournamentHandler<E: EventStore<Event = Event>> {
     with: TournamentsWith<E>,
+}
+
+impl<E: EventStore<Event = Event>> std::fmt::Debug for UpdateTournamentHandler<E> {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("UpdateTournamentHandler")
+            .finish_non_exhaustive()
+    }
 }
 
 impl<E: EventStore<Event = Event>> UpdateTournamentHandler<E> {
@@ -90,6 +104,15 @@ impl<E: EventStore<Event = Event>> UpdateTournamentHandler<E> {
 impl<E: EventStore<Event = Event>> CommandHandler for UpdateTournamentHandler<E> {
     type Command = UpdateTournament;
 
+    /// Carries out the command.
+    ///
+    /// # Panics
+    ///
+    /// Where `EmailQueue::queue` or `EventStore::append_events` does, as each says an
+    /// implementation may. Where the domain's tables of countries are not ones that make countries,
+    /// which is a fault in them (`Countries::there_are`). Otherwise never in practice: only where
+    /// `Tournament::address`, `Tournament::international`, `Tournament::name`,
+    /// `Tournament::national` or `Tournament::website` does, and each says why it does not.
     async fn handle(&self, command: &UpdateTournament) -> Result<(), Failure> {
         let by = asked_by(&self.with.accounts, &command.account).await?;
         let mut tournament = tournament_for(

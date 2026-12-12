@@ -96,6 +96,14 @@ pub struct ChangeApiKeyLimitsHandler<E: EventStore<Event = Event>> {
     keys: Arc<dyn FindsApiKeys>,
 }
 
+impl<E: EventStore<Event = Event>> std::fmt::Debug for ChangeApiKeyLimitsHandler<E> {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("ChangeApiKeyLimitsHandler")
+            .finish_non_exhaustive()
+    }
+}
+
 impl<E: EventStore<Event = Event>> ChangeApiKeyLimitsHandler<E> {
     /// Changing the limits of keys found in `keys`, of `accounts`.
     #[must_use]
@@ -122,6 +130,11 @@ fn no_such_api_key() -> Failure {
 impl<E: EventStore<Event = Event>> CommandHandler for ChangeApiKeyLimitsHandler<E> {
     type Command = ChangeApiKeyLimits;
 
+    /// Carries out the command.
+    ///
+    /// # Panics
+    ///
+    /// Where `EventStore::append_events` does, as it says an implementation may.
     async fn handle(&self, command: &ChangeApiKeyLimits) -> Result<(), Failure> {
         // Asked first, so that nobody else learns by asking which keys there are.
         let by = administrator_asking(&self.accounts, &command.account).await?;

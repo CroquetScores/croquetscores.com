@@ -274,7 +274,9 @@ impl ServerLogs {
 ///
 /// Where there is no severity called `written`, which is a fault in the scenario.
 fn severity(written: &str) -> Severity {
-    Severity::named(written).unwrap_or_else(|| panic!("There is no severity called {written}."))
+    written
+        .parse::<Severity>()
+        .unwrap_or_else(|_| panic!("There is no severity called {written}."))
 }
 
 /// Made once for the scenario, with the stream over it keeping every line. Said again with a

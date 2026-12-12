@@ -110,7 +110,7 @@ pub async fn world_ranking_ids_of(
     represents: &[String],
     tournament_country: Option<&str>,
 ) -> Result<(Option<String>, Option<String>), Failure> {
-    let Some(rankings) = sport.and_then(WorldRankingSport::from_code) else {
+    let Some(rankings) = sport.and_then(|code| code.parse::<WorldRankingSport>().ok()) else {
         return Ok((None, None));
     };
     let (table, id) = rankings_of(rankings);
@@ -197,7 +197,7 @@ pub async fn look_for_ids_again(
             continue;
         }
         let mut by_name: HashMap<String, Vec<Known>> = HashMap::new();
-        if let Some(rankings) = WorldRankingSport::from_code(played_sport) {
+        if let Ok(rankings) = played_sport.parse::<WorldRankingSport>() {
             let (table, id) = rankings_of(rankings);
             let listed: Vec<(String, String, Option<String>)> = sqlx::query_as(AssertSqlSafe(
                 format!("select name, {id} as id, country from {table}"),

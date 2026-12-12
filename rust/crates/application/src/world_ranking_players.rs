@@ -21,6 +21,10 @@ pub trait WorldRankingPlayers: Send + Sync + 'static {
     ///
     /// `ListRefused` where a name on the list is kept for another player, and the store's own
     /// failure.
+    ///
+    /// # Panics
+    ///
+    /// An implementation may, and says when.
     async fn keep_association_croquet(
         &self,
         players: &[ListedPlayer],
@@ -33,6 +37,10 @@ pub trait WorldRankingPlayers: Send + Sync + 'static {
     /// # Errors
     ///
     /// As `keep_association_croquet`.
+    ///
+    /// # Panics
+    ///
+    /// An implementation may, and says when.
     async fn keep_golf_croquet(
         &self,
         players: &[ListedPlayer],
@@ -68,23 +76,36 @@ pub trait WorldRankingPlayerNames: Send + Sync + 'static {
 
 /// One game of a world ranking player, told from their side.
 #[derive(Debug, Clone, PartialEq, Eq)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "a game as the store keeps it, a field to a column"
+)]
 pub struct KeptWorldRankingPlayerGame {
+    /// The game's id.
     pub id: String,
+    /// The tournament it was played in, by its id.
     pub tournament_id: String,
+    /// The competition it was played in, by its id.
     pub competition_id: String,
     /// Nobody won a drawn game, whichever of the two was typed as the winner.
     pub won: bool,
+    /// The player's score, as it is kept.
     pub score: String,
+    /// The opponent's score, as it is kept.
     pub opponent_score: String,
     /// Empty where the opponent is not a world ranking player.
     pub opponent_id: Option<String>,
     /// As the rankings name the opponent where they know them, else as the tournament does.
     pub opponent_name: String,
+    /// Whether it was drawn.
     pub drawn: bool,
+    /// Whether it is archived.
     pub archived: bool,
+    /// Whether it was withdrawn.
     pub withdrawn: bool,
     /// Empty for a game kept before the moment it was added was.
     pub added_at: Option<ReadOnlyDate>,
+    /// When it last changed.
     pub changed_at: ReadOnlyDate,
 }
 

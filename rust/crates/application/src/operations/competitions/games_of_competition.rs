@@ -40,6 +40,10 @@ pub struct GamesOfCompetition {
 
 /// One of a competition's games, as its tournament's managers and scorers list them.
 #[derive(Debug, Clone, PartialEq, Eq)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "a game as a list shows it, a field to what it says"
+)]
 pub struct ListedGame {
     /// Its id.
     pub id: String,
@@ -94,6 +98,14 @@ pub struct GamesOfCompetitionHandler<E: EventStore<Event = Event>> {
     tournaments: Arc<AggregateRepository<TournamentState, E>>,
     accounts: Arc<AggregateRepository<AccountState, E>>,
     competitions: Arc<AggregateRepository<CompetitionState, E>>,
+}
+
+impl<E: EventStore<Event = Event>> std::fmt::Debug for GamesOfCompetitionHandler<E> {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("GamesOfCompetitionHandler")
+            .finish_non_exhaustive()
+    }
 }
 
 impl<E: EventStore<Event = Event>> GamesOfCompetitionHandler<E> {
@@ -201,10 +213,10 @@ impl<E: EventStore<Event = Event>> QueryHandler for GamesOfCompetitionHandler<E>
                 let loser = people.get(game.loser());
                 ListedGame {
                     id: game.id().to_string(),
-                    winner: winner.map(|one| one.name.clone()).unwrap_or_default(),
+                    winner: winner.map_or_else(Default::default, |one| one.name.clone()),
                     winner_id: game.winner().to_string(),
                     winner_score,
-                    loser: loser.map(|one| one.name.clone()).unwrap_or_default(),
+                    loser: loser.map_or_else(Default::default, |one| one.name.clone()),
                     loser_id: game.loser().to_string(),
                     loser_score,
                     winner_hoops: winner_fraction.as_ref().map(ScoringFraction::hoops),

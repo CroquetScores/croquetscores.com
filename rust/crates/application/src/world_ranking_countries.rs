@@ -14,5 +14,9 @@ pub const UNREADABLE_ROW: &str = "WorldRankingCountries.UnreadableRow";
 /// The countries the world rankings' lists name.
 pub trait WorldRankingCountries: Send + Sync + 'static {
     /// The codes of the site's countries the list of `sport` names.
+    ///
+    /// # Panics
+    ///
+    /// An implementation may, and says when.
     fn countries_of(&self, sport: WorldRankingSport) -> HashSet<String>;
 }

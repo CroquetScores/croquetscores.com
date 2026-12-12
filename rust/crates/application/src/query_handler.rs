@@ -19,5 +19,9 @@ pub trait QueryHandler: Send + Sync + 'static {
     /// # Errors
     ///
     /// The handler's own failure, which the asker is handed unchanged.
+    ///
+    /// # Panics
+    ///
+    /// An implementation may, and says when.
     async fn handle(&self, query: &Self::Query) -> Result<<Self::Query as Query>::Answer, Failure>;
 }

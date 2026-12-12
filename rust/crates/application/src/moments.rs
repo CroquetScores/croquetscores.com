@@ -37,15 +37,14 @@ pub fn moment_written(written: &str) -> Result<ReadOnlyDate, ReadOnlyDateError> 
         return ReadOnlyDate::from_iso_string(&format!("{day}T00:00:00.000Z"));
     }
     let time_and_offset = rest.strip_prefix('T').ok_or(unreadable)?;
-    let (time, offset) = match time_and_offset.strip_suffix('Z') {
-        Some(time) => (time, 0),
-        None => {
-            // The offset is the last six characters, a sign and the hours and minutes it is
-            // ahead of UTC, so that a time with none is not taken for one.
-            let at = time_and_offset.len().checked_sub(6).ok_or(unreadable)?;
-            let (time, offset) = time_and_offset.split_at(at);
-            (time, offset_of(offset)?)
-        }
+    let (time, offset) = if let Some(time) = time_and_offset.strip_suffix('Z') {
+        (time, 0)
+    } else {
+        // The offset is the last six characters, a sign and the hours and minutes it is
+        // ahead of UTC, so that a time with none is not taken for one.
+        let at = time_and_offset.len().checked_sub(6).ok_or(unreadable)?;
+        let (time, offset) = time_and_offset.split_at(at);
+        (time, offset_of(offset)?)
     };
     let (minutes, seconds) = match time.len() {
         5 => (time, "00.000".to_owned()),

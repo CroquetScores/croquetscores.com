@@ -38,7 +38,8 @@ use crate::password_hasher::PasswordHasher;
 use crate::transactions::Transactions;
 
 /// Confirming an address: the link that was emailed to it, and the name and the password, twice,
-/// that whoever followed it typed.
+/// that whoever followed it typed. Its `Debug` leaves the link and the passwords out, since each
+/// is a way in, and the name, which is the person's own.
 pub struct ConfirmEmailAddress {
     stamp: Stamp,
     request_id: String,
@@ -50,6 +51,16 @@ pub struct ConfirmEmailAddress {
     pub password: String,
     /// The password typed again.
     pub password_confirmation: String,
+}
+
+impl std::fmt::Debug for ConfirmEmailAddress {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("ConfirmEmailAddress")
+            .field("stamp", &self.stamp)
+            .field("request_id", &self.request_id)
+            .finish_non_exhaustive()
+    }
 }
 
 impl ConfirmEmailAddress {
@@ -163,6 +174,14 @@ pub struct ConfirmEmailAddressHandler<E: EventStore<Event = Event>> {
     breached: Arc<dyn BreachedPasswords>,
 }
 
+impl<E: EventStore<Event = Event>> std::fmt::Debug for ConfirmEmailAddressHandler<E> {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("ConfirmEmailAddressHandler")
+            .finish_non_exhaustive()
+    }
+}
+
 /// What confirming is done with.
 pub struct ConfirmingWith<E: EventStore<Event = Event>> {
     /// The accounts.
@@ -177,6 +196,14 @@ pub struct ConfirmingWith<E: EventStore<Event = Event>> {
     pub transactions: Arc<dyn Transactions>,
     /// Where the password is asked about.
     pub breached: Arc<dyn BreachedPasswords>,
+}
+
+impl<E: EventStore<Event = Event>> std::fmt::Debug for ConfirmingWith<E> {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("ConfirmingWith")
+            .finish_non_exhaustive()
+    }
 }
 
 impl<E: EventStore<Event = Event>> ConfirmEmailAddressHandler<E> {
@@ -303,7 +330,7 @@ impl<E: EventStore<Event = Event>> ConfirmEmailAddressHandler<E> {
                 "The account's email address is already confirmed."
             }
         };
-        Err(Box::new(Refused::new(refusal.worth().code(), said)))
+        Err(Box::new(Refused::new(refusal.code(), said)))
     }
 }
 
@@ -326,6 +353,11 @@ impl<E: EventStore<Event = Event>> ConfirmEmailAddressHandler<E> {
 impl<E: EventStore<Event = Event>> CommandHandler for ConfirmEmailAddressHandler<E> {
     type Command = ConfirmEmailAddress;
 
+    /// Carries out the command.
+    ///
+    /// # Panics
+    ///
+    /// Where `EventStore::append_events` or `Links::read` does, as each says an implementation may.
     async fn handle(&self, command: &ConfirmEmailAddress) -> Result<(), Failure> {
         let mut already = false;
         self.transactions

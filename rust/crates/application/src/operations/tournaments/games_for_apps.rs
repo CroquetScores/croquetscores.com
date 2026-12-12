@@ -99,6 +99,14 @@ pub struct GamesForAppsHandler {
     games: Arc<dyn CompetitionGames>,
 }
 
+impl std::fmt::Debug for GamesForAppsHandler {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("GamesForAppsHandler")
+            .finish_non_exhaustive()
+    }
+}
+
 impl GamesForAppsHandler {
     /// Reads the competition of `contents`, who played of `pages`, and its games of `games`.
     #[must_use]
@@ -215,6 +223,12 @@ fn matches_of(
 impl QueryHandler for GamesForAppsHandler {
     type Query = GamesForApps;
 
+    /// Answers the query.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: only where `CompetitionPlayerId::bye` or `TournamentPlayerId::bye` does,
+    /// and each says why it does not.
     async fn handle(&self, query: &GamesForApps) -> Result<GamesToTell, Failure> {
         let head = match self
             .contents

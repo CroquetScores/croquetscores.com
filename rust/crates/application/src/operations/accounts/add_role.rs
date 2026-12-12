@@ -85,6 +85,14 @@ pub struct AddRoleHandler<E: EventStore<Event = Event>> {
     by_address: Arc<dyn FindsConfirmedAccountByAddress>,
 }
 
+impl<E: EventStore<Event = Event>> std::fmt::Debug for AddRoleHandler<E> {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("AddRoleHandler")
+            .finish_non_exhaustive()
+    }
+}
+
 impl<E: EventStore<Event = Event>> AddRoleHandler<E> {
     /// Giving roles to `accounts`, found by their address in `by_address`.
     #[must_use]
@@ -116,6 +124,11 @@ fn no_such_account() -> Failure {
 impl<E: EventStore<Event = Event>> CommandHandler for AddRoleHandler<E> {
     type Command = AddRole;
 
+    /// Carries out the command.
+    ///
+    /// # Panics
+    ///
+    /// Where `EventStore::append_events` does, as it says an implementation may.
     async fn handle(&self, command: &AddRole) -> Result<(), Failure> {
         let by = administrator_asking(&self.accounts, &command.account).await?;
         let role = role_named(&command.role, "AddRole.NoSuchRole")?;

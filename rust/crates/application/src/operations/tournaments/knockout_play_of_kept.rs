@@ -35,6 +35,11 @@ fn game_of(kept: &GameKept) -> Result<Game, Failure> {
 /// # Errors
 ///
 /// An id kept that is no id.
+///
+/// # Panics
+///
+/// Never in practice: only where `CompetitionPlayerId::bye` or `TournamentPlayerId::bye` does, and
+/// each says why it does not.
 pub fn players_of_kept(kept: &GamesKept) -> Result<Vec<CompetitionPlayer>, Failure> {
     let mut players = Vec::with_capacity(kept.entries.len() + kept.byes.len());
     for entry in &kept.entries {
@@ -65,6 +70,11 @@ pub fn players_of_kept(kept: &GamesKept) -> Result<Vec<CompetitionPlayer>, Failu
 /// # Errors
 ///
 /// An id or a draw kept that is no id or no draw.
+///
+/// # Panics
+///
+/// Never in practice: only where `CompetitionPlayerId::bye` or `TournamentPlayerId::bye` does, and
+/// each says why it does not.
 pub fn matches_of_kept(kept: &GamesKept) -> Result<Vec<Match>, Failure> {
     let Some(draw) = &kept.draw else {
         return Ok(Vec::new());

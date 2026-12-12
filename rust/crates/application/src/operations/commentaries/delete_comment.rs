@@ -66,6 +66,14 @@ pub struct DeleteCommentHandler<E: EventStore<Event = Event>> {
     commentaries: Arc<AggregateRepository<CommentaryState, E>>,
 }
 
+impl<E: EventStore<Event = Event>> std::fmt::Debug for DeleteCommentHandler<E> {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("DeleteCommentHandler")
+            .finish_non_exhaustive()
+    }
+}
+
 impl<E: EventStore<Event = Event>> DeleteCommentHandler<E> {
     /// Deleting comments from the commentaries kept in `commentaries` on the tournaments kept in
     /// `tournaments`, as the accounts kept in `accounts` ask.
@@ -89,6 +97,12 @@ impl<E: EventStore<Event = Event>> DeleteCommentHandler<E> {
 impl<E: EventStore<Event = Event>> CommandHandler for DeleteCommentHandler<E> {
     type Command = DeleteComment;
 
+    /// Carries out the command.
+    ///
+    /// # Panics
+    ///
+    /// Where `EventStore::append_events` does, as it says an implementation may. Otherwise never in
+    /// practice: only where `Commentary::tournament` does, and it says why it does not.
     async fn handle(&self, command: &DeleteComment) -> Result<(), Failure> {
         let (by, mut commentary) = commentary_asked_by(
             &self.tournaments,

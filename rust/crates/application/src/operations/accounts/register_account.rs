@@ -131,6 +131,16 @@ pub struct RegisterAccountHandler<E: EventStore<Event = croquetscores_domain::ev
     links: Arc<dyn Links>,
 }
 
+impl<E: EventStore<Event = croquetscores_domain::events::Event>> std::fmt::Debug
+    for RegisterAccountHandler<E>
+{
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("RegisterAccountHandler")
+            .finish_non_exhaustive()
+    }
+}
+
 /// What registering is done with.
 pub struct RegisteringWith<E: EventStore<Event = croquetscores_domain::events::Event>> {
     /// The accounts.
@@ -147,6 +157,16 @@ pub struct RegisteringWith<E: EventStore<Event = croquetscores_domain::events::E
     pub handled: Arc<dyn HandledRequests>,
     /// What makes links.
     pub links: Arc<dyn Links>,
+}
+
+impl<E: EventStore<Event = croquetscores_domain::events::Event>> std::fmt::Debug
+    for RegisteringWith<E>
+{
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("RegisteringWith")
+            .finish_non_exhaustive()
+    }
 }
 
 impl<E: EventStore<Event = croquetscores_domain::events::Event>> RegisterAccountHandler<E> {
@@ -267,6 +287,15 @@ impl<E: EventStore<Event = croquetscores_domain::events::Event>> CommandHandler
 {
     type Command = RegisterAccount;
 
+    /// Carries out the command.
+    ///
+    /// # Panics
+    ///
+    /// Where `EmailAddressHasher::hash`, `EmailQueue::queue`, `EventStore::append_events` or
+    /// `Links::make` does, as each says an implementation may. Where a moment it moves is moved
+    /// further from the start of 1970 than a moment can be, as `shifted_by` says, which no length
+    /// the application moves by comes near. Otherwise never in practice: only where
+    /// `Account::email_address` does, and it says why it does not.
     async fn handle(&self, command: &RegisterAccount) -> Result<(), Failure> {
         // Asked of every registration before anything else, and not only of one that writes a link,
         // so that a website that is not the site's is refused whatever the address: refused for some

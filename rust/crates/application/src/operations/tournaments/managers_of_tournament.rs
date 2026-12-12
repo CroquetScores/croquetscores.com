@@ -64,6 +64,14 @@ pub struct ManagersOfTournamentHandler<E: EventStore<Event = Event>> {
     accounts: Arc<AggregateRepository<AccountState, E>>,
 }
 
+impl<E: EventStore<Event = Event>> std::fmt::Debug for ManagersOfTournamentHandler<E> {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("ManagersOfTournamentHandler")
+            .finish_non_exhaustive()
+    }
+}
+
 impl<E: EventStore<Event = Event>> ManagersOfTournamentHandler<E> {
     /// Listing the managers of the tournaments kept in `tournaments`, named as the accounts kept
     /// in `accounts` are.
@@ -89,6 +97,11 @@ impl<E: EventStore<Event = Event>> ManagersOfTournamentHandler<E> {
 impl<E: EventStore<Event = Event>> QueryHandler for ManagersOfTournamentHandler<E> {
     type Query = ManagersOfTournament;
 
+    /// Answers the query.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: only where `Account::email_address` does, and it says why it does not.
     async fn handle(&self, query: &ManagersOfTournament) -> Result<ManagersListed, Failure> {
         let ManagedOrWrittenTo {
             by,

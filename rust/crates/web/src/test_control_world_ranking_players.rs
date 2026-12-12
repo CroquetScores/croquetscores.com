@@ -78,7 +78,7 @@ type HeldPlayer = (String, String, i64, Option<String>, String, Option<String>);
 fn sport_in(said: &Value, defaulted: bool) -> Option<WorldRankingSport> {
     match said.get("sport") {
         None if defaulted => Some(WorldRankingSport::AssociationCroquet),
-        Some(Value::String(code)) => WorldRankingSport::from_code(code),
+        Some(Value::String(code)) => code.parse::<WorldRankingSport>().ok(),
         _ => None,
     }
 }
@@ -124,7 +124,10 @@ fn failed(failure: impl Into<Failure>) -> Response {
 // tells them: the country left out where none is kept, and each moment written as the TypeScript
 // control writes one, to the millisecond. A sport the rankings have no list of is refused.
 async fn list(pool: PgPool, request: Request) -> Response {
-    let Some(sport) = WorldRankingSport::from_code(&asked_in(&request, "sport")) else {
+    let Some(sport) = asked_in(&request, "sport")
+        .parse::<WorldRankingSport>()
+        .ok()
+    else {
         return refused(NOT_WRITABLE);
     };
     let (table, id) = (table_of(sport), identifier_of(sport));

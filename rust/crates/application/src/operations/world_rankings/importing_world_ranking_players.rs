@@ -74,6 +74,14 @@ pub struct ImportParts {
     pub administrator: String,
 }
 
+impl std::fmt::Debug for ImportParts {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("ImportParts")
+            .finish_non_exhaustive()
+    }
+}
+
 /// What differs from one import to the next, and so is not part of what the import is made with.
 #[derive(Debug, Clone, Copy)]
 pub struct Asked<'a> {
@@ -97,6 +105,12 @@ pub struct Asked<'a> {
 /// # Errors
 ///
 /// A failure that is not a list refused: the site failing, which stops the import where it is.
+///
+/// # Panics
+///
+/// Where `EmailQueue::queue`, `WorldRankingLists::association_croquet_players`,
+/// `WorldRankingLists::golf_croquet_players`, `WorldRankingPlayers::keep_association_croquet` or
+/// `WorldRankingPlayers::keep_golf_croquet` does, as each says an implementation may.
 pub async fn import_world_ranking_players(
     parts: &ImportParts,
     asked: Asked<'_>,

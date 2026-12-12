@@ -110,6 +110,14 @@ pub struct AskForEmergencyAccessHandler<E: EventStore<Event = Event>> {
     contacts: Vec<String>,
 }
 
+impl<E: EventStore<Event = Event>> std::fmt::Debug for AskForEmergencyAccessHandler<E> {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("AskForEmergencyAccessHandler")
+            .finish_non_exhaustive()
+    }
+}
+
 impl<E: EventStore<Event = Event>> AskForEmergencyAccessHandler<E> {
     /// Asking `contacts`, the addresses of the people asked. They are a setting and nothing in the
     /// code, because the code is public and they are not meant to be.
@@ -139,6 +147,14 @@ impl<E: EventStore<Event = Event>> AskForEmergencyAccessHandler<E> {
 impl<E: EventStore<Event = Event>> CommandHandler for AskForEmergencyAccessHandler<E> {
     type Command = AskForEmergencyAccess;
 
+    /// Carries out the command.
+    ///
+    /// # Panics
+    ///
+    /// Where `EmailQueue::queue` does, as it says an implementation may. Where a moment it moves is
+    /// moved further from the start of 1970 than a moment can be, as `shifted_by` says, which no
+    /// length the application moves by comes near. Otherwise never in practice: only where
+    /// `Account::email_address` does, and it says why it does not.
     async fn handle(&self, command: &AskForEmergencyAccess) -> Result<(), Failure> {
         let refused = |code: &'static str, words: &'static str| -> Failure {
             Box::new(Refused::new(code, words))

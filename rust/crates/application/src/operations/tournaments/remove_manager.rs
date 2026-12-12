@@ -62,6 +62,14 @@ pub struct RemoveManagerHandler<E: EventStore<Event = Event>> {
     accounts: Arc<AggregateRepository<AccountState, E>>,
 }
 
+impl<E: EventStore<Event = Event>> std::fmt::Debug for RemoveManagerHandler<E> {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("RemoveManagerHandler")
+            .finish_non_exhaustive()
+    }
+}
+
 impl<E: EventStore<Event = Event>> RemoveManagerHandler<E> {
     /// Taking managers off the tournaments kept in `tournaments`, as the accounts kept in
     /// `accounts` ask.
@@ -84,6 +92,11 @@ impl<E: EventStore<Event = Event>> RemoveManagerHandler<E> {
 impl<E: EventStore<Event = Event>> CommandHandler for RemoveManagerHandler<E> {
     type Command = RemoveManager;
 
+    /// Carries out the command.
+    ///
+    /// # Panics
+    ///
+    /// Where `EventStore::append_events` does, as it says an implementation may.
     async fn handle(&self, command: &RemoveManager) -> Result<(), Failure> {
         let by = asked_by(&self.accounts, &command.account).await?;
         let mut tournament = tournament_for(

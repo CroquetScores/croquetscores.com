@@ -9,7 +9,7 @@ use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::refused::Refused;
 
 use crate::failure::Failure;
-use crate::operations::tournaments::competition_games::CompetitionGames;
+use crate::operations::tournaments::competition_games::{CompetitionGames, GamesKept};
 use crate::operations::tournaments::manager_note_operations::TournamentManagerNotes;
 use crate::operations::tournaments::tournament_for_readers::{
     CompetitionOfTournament, TournamentCommentaries,
@@ -18,7 +18,10 @@ use crate::operations::tournaments::tournament_of_page::{
     TournamentHeading, format_of_page, heading_of, player_page_of, tournament_of_page,
 };
 use crate::operations::tournaments::tournament_operations::TournamentAddresses;
-use crate::operations::tournaments::tournament_pages::TournamentPages;
+use crate::operations::tournaments::tournament_pages::{
+    CompetitionInUse, PeopleOfTournament, PlayerOfTournamentPage, TeamOfTournamentPage,
+    TournamentPages,
+};
 use crate::query::Query;
 use crate::query_handler::QueryHandler;
 
@@ -108,6 +111,14 @@ pub struct PublicPlayerOfTournamentHandler {
     commentaries: Arc<dyn TournamentCommentaries>,
 }
 
+impl std::fmt::Debug for PublicPlayerOfTournamentHandler {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("PublicPlayerOfTournamentHandler")
+            .finish_non_exhaustive()
+    }
+}
+
 impl PublicPlayerOfTournamentHandler {
     /// Reading the tournaments found by `addresses`, as `pages` keeps them, with their
     /// competitions' games kept in `games`, and the notes and the commentaries their section bars
@@ -138,7 +149,12 @@ impl PublicPlayerOfTournamentHandler {
 impl QueryHandler for PublicPlayerOfTournamentHandler {
     type Query = PublicPlayerOfTournament;
 
-    #[allow(clippy::too_many_lines)]
+    /// Answers the query.
+    ///
+    /// # Panics
+    ///
+    /// Where the team the player was found in does not have them, which it always does, since that
+    /// is how it was found.
     async fn handle(&self, query: &PublicPlayerOfTournament) -> Result<PlayerToRead, Failure> {
         let tournament = tournament_of_page(
             self.addresses.as_ref(),
@@ -164,46 +180,8 @@ impl QueryHandler for PublicPlayerOfTournamentHandler {
                     .iter()
                     .any(|player| !player.archived && player.slug.as_deref() == wanted)
         });
-        let (player_id, name) = match (own, team) {
-            (Some(player), _) => (player.player_id.clone(), player.name.clone()),
-            (None, Some(team)) => team
-                .players
-                .iter()
-                .find(|player| !player.archived && player.slug.as_deref() == wanted)
-                .map(|player| (player.player_id.clone(), player.name.clone()))
-                .expect("the team was found by the player"),
-            (None, None) => {
-                return Err(Box::new(Refused::new(
-                    "PublicPlayerOfTournament.NoSuchPlayer",
-                    "The tournament has no such player.",
-                )));
-            }
-        };
-        // Every player by their id, as an opponent is named and found: the tournament's own, and
-        // every team's, since a game in a test names its players by their own ids.
-        let mut opponents: HashMap<&str, Opponent> = HashMap::new();
-        for player in &people.players {
-            opponents.insert(
-                &player.player_id,
-                Opponent {
-                    name: player.name.clone(),
-                    address: player_page_of(address, player.slug.as_deref()),
-                    team: None,
-                },
-            );
-        }
-        for each in &people.teams {
-            for player in &each.players {
-                opponents.insert(
-                    &player.player_id,
-                    Opponent {
-                        name: player.name.clone(),
-                        address: player_page_of(address, player.slug.as_deref()),
-                        team: Some(each.short_name.clone()),
-                    },
-                );
-            }
-        }
+        let (player_id, name) = id_and_name_of(own, team, wanted)?;
+        let opponents = opponents_by_id(&people, address);
         let nobody = Opponent {
             name: String::new(),
             address: address.clone(),
@@ -213,18 +191,7 @@ impl QueryHandler for PublicPlayerOfTournamentHandler {
         let mut entered: Vec<CompetitionOfTournament> = Vec::new();
         for shape in self.pages.competitions_in_use(&tournament.id).await? {
             let test = shape.kind == "test";
-            // A team's players are not entered in a test one by one but play in it for their
-            // team, and its games name them by their own ids; anybody else is entered in a
-            // competition, and its games name its entries.
-            let playing = if test {
-                team.is_some_and(|team| {
-                    shape.first_team.as_deref() == Some(team.id.as_str())
-                        || shape.second_team.as_deref() == Some(team.id.as_str())
-                })
-            } else {
-                own.is_some()
-            };
-            if !playing {
+            if !plays_in(&shape, own.is_some(), team) {
                 continue;
             }
             let Some(competition) = tournament
@@ -267,49 +234,14 @@ impl QueryHandler for PublicPlayerOfTournamentHandler {
                     .cloned()
                     .unwrap_or_else(|| nobody.clone())
             };
-            // Only in a block or a Swiss does a player's withdrawing take their games with it: in
-            // a knockout each decided a match that stands.
-            let withdrawn: HashSet<&str> = if shape.kind == "block" || shape.kind == "swiss" {
-                kept.entries
-                    .iter()
-                    .filter(|entry| entry.withdrawn)
-                    .map(|entry| entry.id.as_str())
-                    .collect()
-            } else {
-                HashSet::new()
-            };
             entered.push(competition.clone());
-            for game in &kept.games {
-                // Listed by when it was added, which a game kept before that was said has not got,
-                // so by when it last changed until the read models are made again.
-                let added_at = game.added_at.unwrap_or(game.changed_at);
-                let won = game.winner == theirs;
-                if game.archived || (!won && game.loser != theirs) {
-                    continue;
-                }
-                let (score, opponent_score, opponent) = if won {
-                    (&game.winner_score, &game.loser_score, &game.loser)
-                } else {
-                    (&game.loser_score, &game.winner_score, &game.winner)
-                };
-                games.push(GameOfPlayer {
-                    result: if game.drawn {
-                        GameResult::Drawn
-                    } else if won {
-                        GameResult::Won
-                    } else {
-                        GameResult::Lost
-                    },
-                    opponent: opponent_of(opponent),
-                    score: score.clone(),
-                    opponent_score: opponent_score.clone(),
-                    withdrawn: game.withdrawn
-                        || withdrawn.contains(game.winner.as_str())
-                        || withdrawn.contains(game.loser.as_str()),
-                    competition: competition.clone(),
-                    added_at,
-                });
-            }
+            games.extend(games_played_in(
+                &kept,
+                &shape.kind,
+                theirs,
+                &opponent_of,
+                competition,
+            ));
         }
         // The most recently added first, and of games added at the same moment, the one listed
         // later first, so that the list reads back from now.
@@ -325,4 +257,127 @@ impl QueryHandler for PublicPlayerOfTournamentHandler {
             entered,
         })
     }
+}
+
+fn id_and_name_of(
+    own: Option<&PlayerOfTournamentPage>,
+    team: Option<&TeamOfTournamentPage>,
+    wanted: Option<&str>,
+) -> Result<(String, String), Failure> {
+    match (own, team) {
+        (Some(player), _) => Ok((player.player_id.clone(), player.name.clone())),
+        (None, Some(team)) => Ok(team
+            .players
+            .iter()
+            .find(|player| !player.archived && player.slug.as_deref() == wanted)
+            .map(|player| (player.player_id.clone(), player.name.clone()))
+            .expect("the team was found by the player")),
+        (None, None) => Err(Box::new(Refused::new(
+            "PublicPlayerOfTournament.NoSuchPlayer",
+            "The tournament has no such player.",
+        ))),
+    }
+}
+
+// Every player by their id, as an opponent is named and found: the tournament's own, and every
+// team's, since a game in a test names its players by their own ids.
+fn opponents_by_id<'a>(
+    people: &'a PeopleOfTournament,
+    address: &str,
+) -> HashMap<&'a str, Opponent> {
+    let mut opponents: HashMap<&str, Opponent> = HashMap::new();
+    for player in &people.players {
+        opponents.insert(
+            &player.player_id,
+            Opponent {
+                name: player.name.clone(),
+                address: player_page_of(address, player.slug.as_deref()),
+                team: None,
+            },
+        );
+    }
+    for each in &people.teams {
+        for player in &each.players {
+            opponents.insert(
+                &player.player_id,
+                Opponent {
+                    name: player.name.clone(),
+                    address: player_page_of(address, player.slug.as_deref()),
+                    team: Some(each.short_name.clone()),
+                },
+            );
+        }
+    }
+    opponents
+}
+
+// A team's players are not entered in a test one by one but play in it for their team, and its
+// games name them by their own ids; anybody else is entered in a competition, and its games name
+// its entries.
+fn plays_in(
+    shape: &CompetitionInUse,
+    own_found: bool,
+    team: Option<&TeamOfTournamentPage>,
+) -> bool {
+    if shape.kind == "test" {
+        team.is_some_and(|team| {
+            shape.first_team.as_deref() == Some(team.id.as_str())
+                || shape.second_team.as_deref() == Some(team.id.as_str())
+        })
+    } else {
+        own_found
+    }
+}
+
+fn games_played_in(
+    kept: &GamesKept,
+    kind: &str,
+    theirs: &str,
+    opponent_of: &impl Fn(&str) -> Opponent,
+    competition: &CompetitionOfTournament,
+) -> Vec<GameOfPlayer> {
+    let mut played = Vec::new();
+    // Only in a block or a Swiss does a player's withdrawing take their games with it: in a
+    // knockout each decided a match that stands.
+    let withdrawn: HashSet<&str> = if kind == "block" || kind == "swiss" {
+        kept.entries
+            .iter()
+            .filter(|entry| entry.withdrawn)
+            .map(|entry| entry.id.as_str())
+            .collect()
+    } else {
+        HashSet::new()
+    };
+    for game in &kept.games {
+        // Listed by when it was added, which a game kept before that was said has not got, so by
+        // when it last changed until the read models are made again.
+        let added_at = game.added_at.unwrap_or(game.changed_at);
+        let won = game.winner == theirs;
+        if game.archived || (!won && game.loser != theirs) {
+            continue;
+        }
+        let (score, opponent_score, opponent) = if won {
+            (&game.winner_score, &game.loser_score, &game.loser)
+        } else {
+            (&game.loser_score, &game.winner_score, &game.winner)
+        };
+        played.push(GameOfPlayer {
+            result: if game.drawn {
+                GameResult::Drawn
+            } else if won {
+                GameResult::Won
+            } else {
+                GameResult::Lost
+            },
+            opponent: opponent_of(opponent),
+            score: score.clone(),
+            opponent_score: opponent_score.clone(),
+            withdrawn: game.withdrawn
+                || withdrawn.contains(game.winner.as_str())
+                || withdrawn.contains(game.loser.as_str()),
+            competition: competition.clone(),
+            added_at,
+        });
+    }
+    played
 }

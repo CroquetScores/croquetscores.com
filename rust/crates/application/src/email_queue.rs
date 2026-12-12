@@ -43,5 +43,9 @@ pub trait EmailQueue: Send + Sync + 'static {
     /// # Errors
     ///
     /// The queue's own failure.
+    ///
+    /// # Panics
+    ///
+    /// An implementation may, and says when.
     async fn queue(&self, email: EmailToQueue) -> Result<(), Failure>;
 }

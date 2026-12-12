@@ -80,6 +80,12 @@ pub struct CreateTournamentValidator;
 impl CommandValidator for CreateTournamentValidator {
     type Command = CreateTournament;
 
+    /// The rules the command breaks.
+    ///
+    /// # Panics
+    ///
+    /// Where the domain's tables of countries are not ones that make countries, which is a fault in
+    /// them (`Countries::there_are`).
     fn validate(&self, command: &CreateTournament) -> Vec<BrokenRule> {
         broken_by_tournament(&command.tournament, "CreateTournament.NoSuchCountry")
     }
@@ -88,6 +94,14 @@ impl CommandValidator for CreateTournamentValidator {
 /// What creating a tournament is done by.
 pub struct CreateTournamentHandler<E: EventStore<Event = Event>> {
     with: TournamentsWith<E>,
+}
+
+impl<E: EventStore<Event = Event>> std::fmt::Debug for CreateTournamentHandler<E> {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("CreateTournamentHandler")
+            .finish_non_exhaustive()
+    }
 }
 
 impl<E: EventStore<Event = Event>> CreateTournamentHandler<E> {
@@ -105,6 +119,16 @@ impl<E: EventStore<Event = Event>> CreateTournamentHandler<E> {
 impl<E: EventStore<Event = Event>> CommandHandler for CreateTournamentHandler<E> {
     type Command = CreateTournament;
 
+    /// Carries out the command.
+    ///
+    /// # Panics
+    ///
+    /// Where `EmailQueue::queue` or `EventStore::append_events` does, as each says an
+    /// implementation may. Where the domain's tables of countries are not ones that make countries,
+    /// which is a fault in them (`Countries::there_are`). Otherwise never in practice: only where
+    /// `Tournament::address`, `Tournament::create`, `Tournament::international`,
+    /// `Tournament::name`, `Tournament::national` or `Tournament::website` does, and each says why
+    /// it does not.
     async fn handle(&self, command: &CreateTournament) -> Result<CreatedTournament, Failure> {
         let by = asked_by(&self.with.accounts, &command.account).await?;
         let id = TournamentId::mint();

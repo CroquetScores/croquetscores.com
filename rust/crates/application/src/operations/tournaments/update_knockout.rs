@@ -46,7 +46,10 @@ pub struct UpdateKnockout {
 impl UpdateKnockout {
     /// A correcting of the knockout `competition` to be called `name`, with a draw of `places`
     /// places whose rounds are the best of `rounds`, asked for at `requested_at`.
-    #[allow(clippy::too_many_arguments)]
+    #[expect(
+        clippy::too_many_arguments,
+        reason = "a field of the command to an argument, as the other commands are made"
+    )]
     #[must_use]
     pub fn new(
         account: impl Into<String>,
@@ -103,6 +106,14 @@ pub struct UpdateKnockoutHandler<E: EventStore<Event = Event>> {
     games: Arc<dyn Games>,
 }
 
+impl<E: EventStore<Event = Event>> std::fmt::Debug for UpdateKnockoutHandler<E> {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("UpdateKnockoutHandler")
+            .finish_non_exhaustive()
+    }
+}
+
 impl<E: EventStore<Event = Event>> UpdateKnockoutHandler<E> {
     /// Correcting knockouts of the tournaments kept in `tournaments`, as the accounts kept in
     /// `accounts` ask, with what has been played in a knockout asked of `games`.
@@ -140,6 +151,11 @@ impl<E: EventStore<Event = Event>> UpdateKnockoutHandler<E> {
 impl<E: EventStore<Event = Event>> CommandHandler for UpdateKnockoutHandler<E> {
     type Command = UpdateKnockout;
 
+    /// Carries out the command.
+    ///
+    /// # Panics
+    ///
+    /// Where `EventStore::append_events` does, as it says an implementation may.
     async fn handle(&self, command: &UpdateKnockout) -> Result<(), Failure> {
         let by = asked_by(&self.accounts, &command.account).await?;
         let mut tournament = tournament_for(

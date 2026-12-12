@@ -14,15 +14,20 @@ pub struct HelpPageToSearch {
     pub rules: String,
     /// What the help calls the page, as the help's address for it names it.
     pub name: String,
+    /// What the page is titled.
     pub title: String,
+    /// The page's headings, in the order they come.
     pub headings: Vec<String>,
+    /// What the page says, as plain text.
     pub text: String,
 }
 
 /// A page the index found for a question.
 #[derive(Debug, Clone, PartialEq)]
 pub struct HelpSearchResult {
+    /// What the help calls the page, as the help's address for it names it.
     pub name: String,
+    /// What the page is titled.
     pub title: String,
     /// Between 0 and 1, more for a better answer. Not to be compared between questions, only
     /// between the results of one.

@@ -21,6 +21,14 @@ pub struct AggregateRepository<S: State, E> {
     rebuild: Rebuild<S>,
 }
 
+impl<S: State, E> std::fmt::Debug for AggregateRepository<S, E> {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("AggregateRepository")
+            .finish_non_exhaustive()
+    }
+}
+
 impl<S: State, E: EventStore<Event = S::Event>> AggregateRepository<S, E> {
     /// A repository of things rebuilt by `rebuild`, kept in `store`.
     pub fn new(
@@ -66,6 +74,10 @@ impl<S: State, E: EventStore<Event = S::Event>> AggregateRepository<S, E> {
     /// # Errors
     ///
     /// The store's refusal, such as `EventStore.Concurrency`, or its failure.
+    ///
+    /// # Panics
+    ///
+    /// Where `EventStore::append_events` does, as it says an implementation may.
     pub async fn save(&self, thing: &mut AggregateRoot<S>) -> Result<(), Failure> {
         if thing.recorded().is_empty() {
             return Ok(());

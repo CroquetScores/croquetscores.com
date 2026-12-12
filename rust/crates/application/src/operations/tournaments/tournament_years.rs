@@ -34,6 +34,14 @@ pub struct TournamentYearsHandler {
     by_website: Arc<dyn TournamentsByWebsite>,
 }
 
+impl std::fmt::Debug for TournamentYearsHandler {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("TournamentYearsHandler")
+            .finish_non_exhaustive()
+    }
+}
+
 impl TournamentYearsHandler {
     /// Asking `by_website` for the years.
     #[must_use]

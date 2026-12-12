@@ -35,6 +35,10 @@ pub enum MovingLinkJudged {
 /// # Errors
 ///
 /// The store's failure.
+///
+/// # Panics
+///
+/// Where `Links::read` does, as it says an implementation may.
 pub async fn worth_of_moving_link<E: EventStore<Event = Event>>(
     links: &dyn Links,
     accounts: &AggregateRepository<AccountState, E>,

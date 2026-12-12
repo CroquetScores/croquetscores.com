@@ -41,8 +41,9 @@ use crate::password_hasher::PasswordHasher;
 const CONFIRM_NEW_EMAIL_ADDRESS: &str = "Email.ConfirmNewEmailAddress";
 const ALREADY_HAS_AN_ACCOUNT: &str = "Email.AlreadyHasAnAccount";
 
-/// Asking to move `account` to `email_address`, with the password it has now. Not `Debug`, since it
-/// carries a password, which must not be written anywhere a request is.
+/// Asking to move `account` to `email_address`, with the password it has now. Its `Debug` leaves
+/// the password out, since it must not be written anywhere a request is, and the address, which
+/// is the person's own.
 pub struct AskToChangeEmailAddress {
     stamp: Stamp,
     /// The account the reader is signed in to, as its id is written.
@@ -56,6 +57,18 @@ pub struct AskToChangeEmailAddress {
     pub language: String,
     /// The host of the website it was asked from.
     pub website: String,
+}
+
+impl std::fmt::Debug for AskToChangeEmailAddress {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("AskToChangeEmailAddress")
+            .field("stamp", &self.stamp)
+            .field("account", &self.account)
+            .field("language", &self.language)
+            .field("website", &self.website)
+            .finish_non_exhaustive()
+    }
 }
 
 impl AskToChangeEmailAddress {
@@ -119,6 +132,14 @@ pub struct AskToChangeEmailAddressHandler<E: EventStore<Event = Event>> {
     links: Arc<dyn Links>,
 }
 
+impl<E: EventStore<Event = Event>> std::fmt::Debug for AskToChangeEmailAddressHandler<E> {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("AskToChangeEmailAddressHandler")
+            .finish_non_exhaustive()
+    }
+}
+
 /// What asking to move is done with.
 pub struct AskingToMoveWith<E: EventStore<Event = Event>> {
     /// The accounts.
@@ -135,6 +156,14 @@ pub struct AskingToMoveWith<E: EventStore<Event = Event>> {
     pub written: Arc<dyn EmailsWritten>,
     /// What makes links.
     pub links: Arc<dyn Links>,
+}
+
+impl<E: EventStore<Event = Event>> std::fmt::Debug for AskingToMoveWith<E> {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("AskingToMoveWith")
+            .finish_non_exhaustive()
+    }
 }
 
 fn refused(code: &'static str, message: &str) -> Failure {
@@ -205,9 +234,9 @@ impl<E: EventStore<Event = Event>> AskToChangeEmailAddressHandler<E> {
         website: Website,
     ) -> Result<(), Failure> {
         let until = link.as_ref().map(|(_, until)| *until);
-        let fill = link
-            .map(|(link, _)| BTreeMap::from([("link".to_owned(), link)]))
-            .unwrap_or_default();
+        let fill = link.map_or_else(Default::default, |(link, _)| {
+            BTreeMap::from([("link".to_owned(), link)])
+        });
         self.queue
             .queue(EmailToQueue {
                 kind: kind.to_owned(),
@@ -247,6 +276,15 @@ impl<E: EventStore<Event = Event>> AskToChangeEmailAddressHandler<E> {
 impl<E: EventStore<Event = Event>> CommandHandler for AskToChangeEmailAddressHandler<E> {
     type Command = AskToChangeEmailAddress;
 
+    /// Carries out the command.
+    ///
+    /// # Panics
+    ///
+    /// Where `EmailAddressHasher::hash`, `EmailQueue::queue`, `EventStore::append_events` or
+    /// `Links::make` does, as each says an implementation may. Where a moment it moves is moved
+    /// further from the start of 1970 than a moment can be, as `shifted_by` says, which no length
+    /// the application moves by comes near. Otherwise never in practice: only where
+    /// `Account::email_address` does, and it says why it does not.
     async fn handle(&self, command: &AskToChangeEmailAddress) -> Result<(), Failure> {
         // Asked first, since whatever is written is written from the website.
         let website = Website::addressed_to(&command.website).map_err(|failure| {

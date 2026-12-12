@@ -35,6 +35,10 @@ pub struct CompetitionsOfTournament {
 /// One of a tournament's competitions, as its managers and scorers list them, with its shape, so
 /// that a change to it can start from what it is.
 #[derive(Debug, Clone, PartialEq)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "a competition as a list shows it, a field to what it says"
+)]
 pub struct ListedCompetition {
     /// Its id, which is what every request about it names it by.
     pub id: String,
@@ -136,6 +140,14 @@ pub struct CompetitionsOfTournamentHandler<E: EventStore<Event = Event>> {
     tournaments: Arc<AggregateRepository<TournamentState, E>>,
     accounts: Arc<AggregateRepository<AccountState, E>>,
     games: Arc<dyn Games>,
+}
+
+impl<E: EventStore<Event = Event>> std::fmt::Debug for CompetitionsOfTournamentHandler<E> {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("CompetitionsOfTournamentHandler")
+            .finish_non_exhaustive()
+    }
 }
 
 impl<E: EventStore<Event = Event>> CompetitionsOfTournamentHandler<E> {

@@ -42,6 +42,14 @@ pub struct LogEntriesHandler<E: EventStore<Event = Event>> {
     log: Arc<dyn ServerLog>,
 }
 
+impl<E: EventStore<Event = Event>> std::fmt::Debug for LogEntriesHandler<E> {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("LogEntriesHandler")
+            .finish_non_exhaustive()
+    }
+}
+
 impl<E: EventStore<Event = Event>> LogEntriesHandler<E> {
     /// Reading `log`, for the administrators among `accounts`.
     #[must_use]
@@ -64,7 +72,7 @@ impl<E: EventStore<Event = Event>> QueryHandler for LogEntriesHandler<E> {
         administrator_asking(&self.accounts, &query.account).await?;
         let severity = match query.severity.as_deref() {
             None => None,
-            Some(written) => Some(Severity::named(written).ok_or_else(|| -> Failure {
+            Some(written) => Some(written.parse::<Severity>().map_err(|_| -> Failure {
                 Box::new(Refused::new(
                     "LogEntries.UnknownSeverity",
                     format!("There is no severity called {written}."),

@@ -3,6 +3,7 @@
 //! since a list read in part would archive or let go of every player it did not reach.
 
 use std::fmt;
+use std::str::FromStr;
 
 use async_trait::async_trait;
 
@@ -27,12 +28,6 @@ impl WorldRankingSport {
     /// Both, in the order they are imported in.
     pub const BOTH: [Self; 2] = [Self::AssociationCroquet, Self::GolfCroquet];
 
-    /// The sport with the code `code`, where it has a list of players.
-    #[must_use]
-    pub fn from_code(code: &str) -> Option<Self> {
-        Self::BOTH.into_iter().find(|sport| sport.code() == code)
-    }
-
     /// Its code, as the site writes a sport.
     #[must_use]
     pub fn code(self) -> &'static str {
@@ -51,6 +46,34 @@ impl WorldRankingSport {
             Self::AssociationCroquet => "association croquet",
             Self::GolfCroquet => "golf croquet",
         }
+    }
+}
+
+/// What a code that is not one of a sport with a list of players is refused with.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct NotAWorldRankingSport;
+
+impl fmt::Display for NotAWorldRankingSport {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str("The code is not one of a sport the world rankings keep a list for.")
+    }
+}
+
+impl std::error::Error for NotAWorldRankingSport {}
+
+impl FromStr for WorldRankingSport {
+    type Err = NotAWorldRankingSport;
+
+    /// The sport with the code `code`, where it has a list of players.
+    ///
+    /// # Errors
+    ///
+    /// `NotAWorldRankingSport` where no sport with a list has that code.
+    fn from_str(code: &str) -> Result<Self, Self::Err> {
+        Self::BOTH
+            .into_iter()
+            .find(|sport| sport.code() == code)
+            .ok_or(NotAWorldRankingSport)
     }
 }
 
@@ -165,6 +188,10 @@ pub trait WorldRankingLists: Send + Sync + 'static {
     /// # Errors
     ///
     /// `ListRefused` where the list could not be asked for, or where any of it could not be read.
+    ///
+    /// # Panics
+    ///
+    /// An implementation may, and says when.
     async fn association_croquet_players(&self) -> Result<Vec<ListedPlayer>, Failure>;
 
     /// Every player on golf croquet's list, each with their country, each world ranking number once
@@ -174,5 +201,9 @@ pub trait WorldRankingLists: Send + Sync + 'static {
     ///
     /// `ListRefused` as above, and a list that gives one name and country to two players is refused
     /// as association croquet's is.
+    ///
+    /// # Panics
+    ///
+    /// An implementation may, and says when.
     async fn golf_croquet_players(&self) -> Result<Vec<ListedPlayer>, Failure>;
 }

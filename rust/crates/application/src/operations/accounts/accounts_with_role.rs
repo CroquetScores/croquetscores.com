@@ -47,6 +47,14 @@ pub struct AccountsWithRoleHandler<E: EventStore<Event = Event>> {
     by_role: Arc<dyn AccountsByRole>,
 }
 
+impl<E: EventStore<Event = Event>> std::fmt::Debug for AccountsWithRoleHandler<E> {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("AccountsWithRoleHandler")
+            .finish_non_exhaustive()
+    }
+}
+
 impl<E: EventStore<Event = Event>> AccountsWithRoleHandler<E> {
     /// Listing `accounts`, found by their roles in `by_role`.
     #[must_use]

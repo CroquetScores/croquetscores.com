@@ -38,7 +38,10 @@ pub trait Coded {
 ///
 /// Taken by value, so that it can be handed to `map_err` as it is.
 #[must_use]
-#[allow(clippy::needless_pass_by_value)]
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "taken by value so that it can be handed to `map_err` as it is"
+)]
 pub fn as_refusal(coded: impl Coded) -> Refused {
     let code = coded.code();
     Refused::new(code, code)

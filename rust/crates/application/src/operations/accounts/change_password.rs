@@ -36,7 +36,8 @@ use crate::transactions::Transactions;
 // out.
 const PASSWORD_CHANGED: &str = "Email.PasswordChanged";
 
-/// Changing the password of `account`, from `current_password` to `password`.
+/// Changing the password of `account`, from `current_password` to `password`. Its `Debug` leaves
+/// the passwords out, since they must not be written anywhere a request is.
 pub struct ChangePassword {
     stamp: Stamp,
     /// The account the reader is signed in to, as its id is written.
@@ -52,6 +53,18 @@ pub struct ChangePassword {
     pub language: String,
     /// The host of the website it was asked from.
     pub website: String,
+}
+
+impl std::fmt::Debug for ChangePassword {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("ChangePassword")
+            .field("stamp", &self.stamp)
+            .field("account", &self.account)
+            .field("language", &self.language)
+            .field("website", &self.website)
+            .finish_non_exhaustive()
+    }
 }
 
 impl ChangePassword {
@@ -133,6 +146,14 @@ pub struct ChangePasswordHandler<E: EventStore<Event = Event>> {
     breached: Arc<dyn BreachedPasswords>,
 }
 
+impl<E: EventStore<Event = Event>> std::fmt::Debug for ChangePasswordHandler<E> {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("ChangePasswordHandler")
+            .finish_non_exhaustive()
+    }
+}
+
 /// What changing a password is done with.
 pub struct ChangingWith<E: EventStore<Event = Event>> {
     /// The accounts.
@@ -145,6 +166,14 @@ pub struct ChangingWith<E: EventStore<Event = Event>> {
     pub transactions: Arc<dyn Transactions>,
     /// Where the new password is asked about.
     pub breached: Arc<dyn BreachedPasswords>,
+}
+
+impl<E: EventStore<Event = Event>> std::fmt::Debug for ChangingWith<E> {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("ChangingWith")
+            .finish_non_exhaustive()
+    }
 }
 
 fn wrong_password() -> Failure {
@@ -250,6 +279,13 @@ impl<E: EventStore<Event = Event>> ChangePasswordHandler<E> {
 impl<E: EventStore<Event = Event>> CommandHandler for ChangePasswordHandler<E> {
     type Command = ChangePassword;
 
+    /// Carries out the command.
+    ///
+    /// # Panics
+    ///
+    /// Where `EmailQueue::queue` or `EventStore::append_events` does, as each says an
+    /// implementation may. Otherwise never in practice: only where `Account::email_address` does,
+    /// and it says why it does not.
     async fn handle(&self, command: &ChangePassword) -> Result<AccountId, Failure> {
         // Asked first, since the email telling the address is written from the website.
         let website = Website::addressed_to(&command.website).map_err(|failure| {

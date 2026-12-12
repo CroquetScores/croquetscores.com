@@ -90,6 +90,14 @@ pub struct SignInWithGoogleHandler<E: EventStore<Event = Event>> {
     addresses: Arc<dyn EmailAddressHasher>,
 }
 
+impl<E: EventStore<Event = Event>> std::fmt::Debug for SignInWithGoogleHandler<E> {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("SignInWithGoogleHandler")
+            .finish_non_exhaustive()
+    }
+}
+
 /// What signing in with Google is done with.
 pub struct SigningInWithGoogleWith<E: EventStore<Event = Event>> {
     /// The accounts.
@@ -100,6 +108,14 @@ pub struct SigningInWithGoogleWith<E: EventStore<Event = Event>> {
     pub by_google: Arc<dyn AccountsByGoogleAccount>,
     /// What hashes an address for a new account's events.
     pub addresses: Arc<dyn EmailAddressHasher>,
+}
+
+impl<E: EventStore<Event = Event>> std::fmt::Debug for SigningInWithGoogleWith<E> {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("SigningInWithGoogleWith")
+            .finish_non_exhaustive()
+    }
 }
 
 fn refused(code: &'static str, message: &str) -> Failure {
@@ -156,7 +172,10 @@ impl<E: EventStore<Event = Event>> SignInWithGoogleHandler<E> {
     // Asked only where a name is needed: an account already called something keeps what it is
     // called, and Google's name for the reader is not wanted.
     fn name_of(command: &SignInWithGoogle) -> Result<PersonName, Failure> {
-        let given = command.name.as_deref().map(str::trim).unwrap_or_default();
+        let given = command
+            .name
+            .as_deref()
+            .map_or_else(Default::default, str::trim);
         if given.is_empty() {
             return Err(refused(
                 "SignInWithGoogle.NameMissing",
@@ -188,6 +207,12 @@ impl<E: EventStore<Event = Event>> SignInWithGoogleHandler<E> {
 impl<E: EventStore<Event = Event>> CommandHandler for SignInWithGoogleHandler<E> {
     type Command = SignInWithGoogle;
 
+    /// Carries out the command.
+    ///
+    /// # Panics
+    ///
+    /// Where `EmailAddressHasher::hash` or `EventStore::append_events` does, as each says an
+    /// implementation may.
     async fn handle(&self, command: &SignInWithGoogle) -> Result<AccountId, Failure> {
         let at = command.stamp().requested_at();
         if !command.email_address_verified {

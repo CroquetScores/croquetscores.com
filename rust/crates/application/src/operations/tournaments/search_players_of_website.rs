@@ -32,6 +32,14 @@ pub struct SearchPlayersOfWebsiteHandler {
     searched: Arc<dyn SearchByWebsite>,
 }
 
+impl std::fmt::Debug for SearchPlayersOfWebsiteHandler {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("SearchPlayersOfWebsiteHandler")
+            .finish_non_exhaustive()
+    }
+}
+
 impl SearchPlayersOfWebsiteHandler {
     /// Searching what `searched` keeps.
     #[must_use]
