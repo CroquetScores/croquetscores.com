@@ -6,6 +6,9 @@
 //! them: a page that named the way to Google in turn would have each of the two standing on the
 //! other.
 
+use std::fmt;
+use std::str::FromStr;
+
 use crate::dialog::{Agreeing, Alternative};
 
 /// Where a reader is sent to Google from.
@@ -29,16 +32,29 @@ impl SentFrom {
             Self::SignIn => "sign-in",
         }
     }
+}
 
-    /// The page `given` names. A way to Google that names no page, or one that is neither, is the
-    /// register page's, which offered it before the sign in page did and still sends it so.
-    #[must_use]
-    pub fn named(given: Option<&str>) -> Self {
-        if given == Some(Self::SignIn.name()) {
-            Self::SignIn
-        } else {
-            Self::Register
-        }
+/// What refuses to be read as a page that sends a reader to Google.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct NotAPageSendingToGoogle;
+
+impl fmt::Display for NotAPageSendingToGoogle {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str("not a page that sends a reader to Google")
+    }
+}
+
+impl std::error::Error for NotAPageSendingToGoogle {}
+
+impl FromStr for SentFrom {
+    type Err = NotAPageSendingToGoogle;
+
+    /// The page `name` names, as the way to Google is told it.
+    fn from_str(name: &str) -> Result<Self, Self::Err> {
+        [Self::Register, Self::SignIn]
+            .into_iter()
+            .find(|page| page.name() == name)
+            .ok_or(NotAPageSendingToGoogle)
     }
 }
 
