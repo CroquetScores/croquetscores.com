@@ -1,6 +1,6 @@
-// What the features about searching the help share: the folders of the help, and the tag of the
-// language each is written in. A steps file brings this in with `#[path]`, as a language's steps
-// bring in catalogue.rs, and keeps its own steps, since each feature has a World of its own.
+//! What the features about searching the help share: the folders of the help, and the tag of the
+//! language each is written in. A steps file brings this in with `#[path]`, as a language's steps
+//! bring in `catalogue.rs`, and keeps its own steps, since each feature has a World of its own.
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -21,7 +21,12 @@ fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..")
 }
 
-// The folders of docs/help as they are on disk, a language to each.
+/// The folders of `docs/help` as they are on disk, a language to each.
+///
+/// # Panics
+///
+/// Where `docs/help`, or an entry in it, cannot be read, or where a folder in it is not named in
+/// Unicode.
 pub fn help_folders() -> Vec<String> {
     let help = root().join("docs/help");
     fs::read_dir(&help)
@@ -37,17 +42,22 @@ pub fn help_folders() -> Vec<String> {
         .collect()
 }
 
-// The tag of the language a folder of the help is written in. A language is named for its
-// folder, and its catalogue's file by the same name, as the build of the help reads it.
-//
-// The catalogues are converted to Rust one language at a time (issue #1176). A converted
-// language's tag is the one its Rust catalogue is built with, and until a language's own is
-// converted, the TypeScript catalogue it will be converted from is read for its tag, so that a
-// language need not be in Rust for the way it is searched to be said. A language counts as
-// converted once it has a Rust catalogue or a feature of its own, the second being how
-// languages.steps.rs counts it, and one that is and is not named below fails rather than being
-// read from TypeScript, so that its Rust tag cannot differ unseen from the one held here. The
-// TypeScript half goes when the last of them has been converted.
+/// The tag of the language a folder of the help is written in. A language is named for its
+/// folder, and its catalogue's file by the same name, as the build of the help reads it.
+///
+/// The catalogues are converted to Rust one language at a time (issue #1176). A converted
+/// language's tag is the one its Rust catalogue is built with, and until a language's own is
+/// converted, the TypeScript catalogue it will be converted from is read for its tag, so that a
+/// language need not be in Rust for the way it is searched to be said. A language counts as
+/// converted once it has a Rust catalogue or a feature of its own, the second being how
+/// `languages.steps.rs` counts it, and one that is and is not named below fails rather than being
+/// read from TypeScript, so that its Rust tag cannot differ unseen from the one held here. The
+/// TypeScript half goes when the last of them has been converted.
+///
+/// # Panics
+///
+/// Where `folder` is not named below but has been converted, where it has no TypeScript catalogue
+/// that can be read, or where its TypeScript catalogue says no tag.
 pub fn tag_of(folder: &str) -> String {
     match folder {
         "english" => return ENGLISH.tag.to_owned(),

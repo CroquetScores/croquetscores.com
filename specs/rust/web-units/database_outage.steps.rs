@@ -1,11 +1,11 @@
-// The steps of database_outage.feature, carried out against rust/crates/web/src/database_outage.rs.
-// Not a harness of cargo's: cucumber reads the feature and calls these, and there are no tests
-// besides (AI.md section 1).
-//
-// Each request is sent to an example route, with the site's own stamping and placing laid over
-// it, which hands what it was given to what tells the administrator, as the answer to a failure
-// will. It is asked in process, so no socket is opened, and no database is asked for: telling the
-// administrator is what is done when there is none.
+//! The steps of `database_outage.feature`, carried out against
+//! `rust/crates/web/src/database_outage.rs`. Not a harness of cargo's: cucumber reads the feature
+//! and calls these, and there are no tests besides (AI.md section 1).
+//!
+//! Each request is sent to an example route, with the site's own stamping and placing laid over
+//! it, which hands what it was given to what tells the administrator, as the answer to a failure
+//! will. It is asked in process, so no socket is opened, and no database is asked for: telling the
+//! administrator is what is done when there is none.
 #[path = "support/clock.rs"]
 #[allow(dead_code)]
 mod scenario_clock;
@@ -39,17 +39,17 @@ use tokio::sync::watch;
 use tokio::time::timeout;
 use tower::ServiceExt;
 
-// How long a request may take to be answered, and how long a wait is given to end, before the
-// scenario says it did not. Long enough for a runner slow to schedule a task that has nothing to
-// wait on to have run it, and short enough that a scenario about something held for good does not
-// hold up the run.
+/// How long a request may take to be answered, and how long a wait is given to end, before the
+/// scenario says it did not. Long enough for a runner slow to schedule a task that has nothing to
+/// wait on to have run it, and short enough that a scenario about something held for good does not
+/// hold up the run.
 const AT_ONCE: Duration = Duration::from_secs(2);
-// How long what was told is given to settle before a scenario looks at what was sent or logged.
-// Far longer than it takes, so that a runner slow to schedule the task is not taken for one that
-// never settles, and still an end, so that one that never settles fails rather than hangs.
+/// How long what was told is given to settle before a scenario looks at what was sent or logged.
+/// Far longer than it takes, so that a runner slow to schedule the task is not taken for one that
+/// never settles, and still an end, so that one that never settles fails rather than hangs.
 const TO_SETTLE: Duration = Duration::from_secs(10);
 
-// Sends nothing anywhere: it keeps what it is handed, and fails or holds on as a scenario says.
+/// Sends nothing anywhere: it keeps what it is handed, and fails or holds on as a scenario says.
 #[derive(Debug)]
 struct StandInSender {
     sent: Mutex<Vec<(OutgoingEmail, ReadOnlyDate)>>,
@@ -71,6 +71,12 @@ impl Default for StandInSender {
 
 #[async_trait]
 impl EmailSender for StandInSender {
+    /// Keeps `email`, sent at `at`, once it is no longer held up, unless the scenario has said that
+    /// emails fail.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario has said that the sender breaks down.
     async fn send(&self, email: OutgoingEmail, at: ReadOnlyDate) -> Result<(), Failure> {
         let mut held = self.held.subscribe();
         // An email held for good stays parked until the run ends and its runtime with it, since
@@ -93,7 +99,7 @@ impl EmailSender for StandInSender {
     }
 }
 
-// Keeps what is logged, as a message beside the failure it was said of.
+/// Keeps what is logged, as a message beside the failure it was said of.
 #[derive(Debug, Default)]
 struct KeptLog(Mutex<Vec<(String, String)>>);
 
@@ -106,7 +112,7 @@ impl Log for KeptLog {
     }
 }
 
-// What the next request is, as a scenario has said.
+/// What the next request is, as a scenario has said.
 #[derive(Debug)]
 struct NextRequest {
     stamped: bool,
@@ -114,9 +120,9 @@ struct NextRequest {
     host: String,
 }
 
-// What a scenario has said of the site and of its requests, and what came of them. What tells the
-// administrator is made at the first request, from what the scenario has said by then, and kept
-// for the rest of it, since what it counts is across every request.
+/// What a scenario has said of the site and of its requests, and what came of them. What tells the
+/// administrator is made at the first request, from what the scenario has said by then, and kept
+/// for the rest of it, since what it counts is across every request.
 #[derive(Debug, World)]
 struct Outage {
     administrator: Option<String>,
@@ -132,8 +138,8 @@ struct Outage {
     wait_ended: Option<bool>,
 }
 
-// A wrapper, since what tells the administrator holds a writer and a sender that say nothing of
-// themselves.
+/// A wrapper, since what tells the administrator holds a writer and a sender that say nothing of
+/// themselves.
 struct TellingOf(DatabaseOutage);
 
 impl std::fmt::Debug for TellingOf {
@@ -189,12 +195,22 @@ impl Outage {
         telling
     }
 
+    /// The request the scenario has said of.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario has said of no request.
     fn next(&mut self) -> &mut NextRequest {
         self.next
             .as_mut()
             .expect("The scenario has said of no request.")
     }
 
+    /// Waits for what was told to settle.
+    ///
+    /// # Panics
+    ///
+    /// Where what was told does not settle within `TO_SETTLE`.
     async fn settled(&mut self) {
         let telling = self.telling();
         timeout(TO_SETTLE, telling.0.settled())
@@ -202,6 +218,11 @@ impl Outage {
             .expect("What was told did not settle.");
     }
 
+    /// Every email sent to `address`, and when, once what was told has settled.
+    ///
+    /// # Panics
+    ///
+    /// As `settled` does: where what was told does not settle within `TO_SETTLE`.
     async fn sent_to(&mut self, address: &str) -> Vec<(OutgoingEmail, ReadOnlyDate)> {
         self.settled().await;
         self.sender
@@ -214,6 +235,12 @@ impl Outage {
             .collect()
     }
 
+    /// The first email sent to `address`, and when, once what was told has settled.
+    ///
+    /// # Panics
+    ///
+    /// Where what was told does not settle within `TO_SETTLE`, or where nothing was sent to
+    /// `address`.
     async fn the_email_to(&mut self, address: &str) -> (OutgoingEmail, ReadOnlyDate) {
         self.sent_to(address)
             .await
@@ -240,6 +267,11 @@ fn sent_from(world: &mut Outage, address: String) {
     world.from = address;
 }
 
+/// Has the site wait `minutes` minutes between emails about the database.
+///
+/// # Panics
+///
+/// Where `minutes` is zero.
 #[given(expr = "the site waits {int} minutes between emails about the database")]
 fn waits(world: &mut Outage, minutes: u32) {
     world.interval_minutes = NonZeroU32::new(minutes).expect("A wait of some minutes.");
@@ -262,6 +294,11 @@ fn emails_fail(world: &mut Outage) {
 
 // After what is being sent has failed: a send still under way would otherwise find the sender
 // mended, and the try the scenario is about would not have failed at all.
+/// Has emails sent again, once what is being sent has settled.
+///
+/// # Panics
+///
+/// Where what was told does not settle within `TO_SETTLE`.
 #[given("emails can be sent again")]
 async fn emails_mended(world: &mut Outage) {
     world.settled().await;
@@ -280,6 +317,12 @@ fn emails_let_go(world: &mut Outage) {
 
 // The requests ----------------------------------------------------------------------------------
 
+/// Says the next request was stamped at `moment`, addressed to croquetscores.com and placed on its
+/// website.
+///
+/// # Panics
+///
+/// Where a moment in the feature cannot be read.
 #[given(expr = "a request stamped at {string}")]
 fn request_stamped(world: &mut Outage, moment: String) {
     world.clock.reads(&moment);
@@ -299,11 +342,21 @@ fn request_unstamped(world: &mut Outage) {
     });
 }
 
+/// Says the next request was addressed to `host`.
+///
+/// # Panics
+///
+/// Where the scenario has said of no request.
 #[given(expr = "it was addressed to {string}")]
 fn addressed_to(world: &mut Outage, host: String) {
     world.next().host = host;
 }
 
+/// Says the next request was never placed on a website.
+///
+/// # Panics
+///
+/// Where the scenario has said of no request.
 #[given("it was never placed on a website")]
 fn never_placed(world: &mut Outage) {
     world.next().placed = false;
@@ -311,6 +364,13 @@ fn never_placed(world: &mut Outage) {
 
 // Sent on a task of its own, and given only so long to be answered, so that a telling that waited
 // for an email held up for good is a scenario that fails rather than one that never ends.
+/// Sends the next request to a page that tells the administrator, and says whether it was
+/// answered at once.
+///
+/// # Panics
+///
+/// Where the scenario has said of no request, or where the host it was addressed to cannot be
+/// written in a request.
 #[given("it tells the administrator")]
 #[when("it tells the administrator")]
 async fn it_tells(world: &mut Outage) {
@@ -358,12 +418,23 @@ async fn waited_for(world: &mut Outage) {
 
 // What was sent ---------------------------------------------------------------------------------
 
+/// Checks that `count` emails were sent to `address`.
+///
+/// # Panics
+///
+/// Where what was told does not settle within `TO_SETTLE`, or where any other number was sent to
+/// `address`.
 #[then(expr = "{int} email is sent to {string}")]
 #[then(expr = "{int} emails are sent to {string}")]
 async fn count_sent(world: &mut Outage, count: usize, address: String) {
     assert_eq!(world.sent_to(&address).await.len(), count);
 }
 
+/// Checks that no email was sent.
+///
+/// # Panics
+///
+/// Where what was told does not settle within `TO_SETTLE`, or where an email was sent.
 #[then("no email is sent")]
 async fn none_sent(world: &mut Outage) {
     world.settled().await;
@@ -378,6 +449,13 @@ async fn none_sent(world: &mut Outage) {
 
 // By the subject of the kind of email that says so, in whichever language the writer offers, so
 // that the language is left to the scenario about it, rather than by a word in it.
+/// Checks that the email sent to `address` says the database cannot be reached.
+///
+/// # Panics
+///
+/// Where what was told does not settle within `TO_SETTLE`, where nothing was sent to `address`, or
+/// where the subject of the first email sent to it is not, in English or German, the one that says
+/// so.
 #[then(expr = "the email sent to {string} says the database cannot be reached")]
 async fn says_unreachable(world: &mut Outage, address: String) {
     let (email, _) = world.the_email_to(&address).await;
@@ -389,12 +467,24 @@ async fn says_unreachable(world: &mut Outage, address: String) {
     );
 }
 
+/// Checks that the email sent to `address` is from `from`.
+///
+/// # Panics
+///
+/// Where what was told does not settle within `TO_SETTLE`, where nothing was sent to `address`, or
+/// where the first email sent to it is not from `from`.
 #[then(expr = "the email sent to {string} is from {string}")]
 async fn is_from(world: &mut Outage, address: String, from: String) {
     let (email, _) = world.the_email_to(&address).await;
     assert_eq!(email.from, from);
 }
 
+/// Checks that the email sent to `address` names `moment`.
+///
+/// # Panics
+///
+/// Where what was told does not settle within `TO_SETTLE`, where nothing was sent to `address`, or
+/// where the first email sent to it does not name `moment`.
 #[then(expr = "the email sent to {string} names the moment {string}")]
 async fn names_moment(world: &mut Outage, address: String, moment: String) {
     let (email, _) = world.the_email_to(&address).await;
@@ -404,6 +494,12 @@ async fn names_moment(world: &mut Outage, address: String, moment: String) {
     );
 }
 
+/// Checks that the email sent to `address` names an interval of `minutes` minutes.
+///
+/// # Panics
+///
+/// Where what was told does not settle within `TO_SETTLE`, where nothing was sent to `address`, or
+/// where the first email sent to it does not name an interval of `minutes` minutes.
 #[then(expr = "the email sent to {string} names an interval of {int} minutes")]
 async fn names_interval(world: &mut Outage, address: String, minutes: u32) {
     let (email, _) = world.the_email_to(&address).await;
@@ -413,14 +509,25 @@ async fn names_interval(world: &mut Outage, address: String, minutes: u32) {
     );
 }
 
+/// Checks that the email sent to `address` was sent at `moment`.
+///
+/// # Panics
+///
+/// Where what was told does not settle within `TO_SETTLE`, where nothing was sent to `address`, or
+/// where the first email sent to it was sent at another moment.
 #[then(expr = "the email sent to {string} was sent at {string}")]
 async fn sent_at(world: &mut Outage, address: String, moment: String) {
     let (_, at) = world.the_email_to(&address).await;
     assert_eq!(at.to_iso_string(), moment);
 }
 
-// The subject of the email that says the database cannot be reached, in the words given, as the
-// site serving croquetscores.com fills it in.
+/// The subject of the email that says the database cannot be reached, in the words given, as the
+/// site serving croquetscores.com fills it in.
+///
+/// # Panics
+///
+/// Where `words` has none for the subject of the email that says the database cannot be
+/// reached.
 fn subject_in(words: &Words) -> String {
     words
         .get("Email.DatabaseUnreachable.subject")
@@ -430,12 +537,24 @@ fn subject_in(words: &Words) -> String {
 
 // German has words of its own for the subject, so a subject in any other language the writer
 // offers is not the English one.
+/// Checks that the email sent to `address` is in English, by its subject.
+///
+/// # Panics
+///
+/// Where what was told does not settle within `TO_SETTLE`, where nothing was sent to `address`, or
+/// where the subject of the first email sent to it is not the English one.
 #[then(expr = "the email sent to {string} is in English")]
 async fn in_english(world: &mut Outage, address: String) {
     let (email, _) = world.the_email_to(&address).await;
     assert_eq!(email.subject, subject_in(&ENGLISH.words));
 }
 
+/// Checks that the subject of the email sent to `address` calls the site `name`.
+///
+/// # Panics
+///
+/// Where what was told does not settle within `TO_SETTLE`, where nothing was sent to `address`, or
+/// where the subject of the first email sent to it does not call the site `name`.
 #[then(expr = "the email sent to {string} calls the site {string}")]
 async fn calls_the_site(world: &mut Outage, address: String, name: String) {
     let (email, _) = world.the_email_to(&address).await;
@@ -448,6 +567,12 @@ async fn calls_the_site(world: &mut Outage, address: String, name: String) {
 
 // What was logged -------------------------------------------------------------------------------
 
+/// Checks that the one thing logged is that the administrator could not be told.
+///
+/// # Panics
+///
+/// Where what was told does not settle within `TO_SETTLE`, or where anything else, or nothing,
+/// was logged.
 #[then("an error is logged")]
 async fn error_logged(world: &mut Outage) {
     world.settled().await;
@@ -456,6 +581,11 @@ async fn error_logged(world: &mut Outage) {
     assert_eq!(messages, [COULD_NOT_TELL]);
 }
 
+/// Checks that nothing was logged.
+///
+/// # Panics
+///
+/// Where what was told does not settle within `TO_SETTLE`, or where something was logged.
 #[then("nothing is logged")]
 async fn nothing_logged(world: &mut Outage) {
     world.settled().await;
@@ -465,16 +595,31 @@ async fn nothing_logged(world: &mut Outage) {
 
 // Waiting ---------------------------------------------------------------------------------------
 
+/// Checks that the request was answered within `AT_ONCE`.
+///
+/// # Panics
+///
+/// Where no request has been sent, or where it was not answered within `AT_ONCE`.
 #[then("the request is done with at once")]
 fn done_at_once(world: &mut Outage) {
     assert_eq!(world.done_at_once, Some(true));
 }
 
+/// Checks that the wait for what was told had not ended within `AT_ONCE`.
+///
+/// # Panics
+///
+/// Where nothing was waited for, or where the wait ended.
 #[then("the wait has not ended")]
 fn wait_not_ended(world: &mut Outage) {
     assert_eq!(world.wait_ended, Some(false));
 }
 
+/// Checks that the wait for what was told ended within `AT_ONCE`.
+///
+/// # Panics
+///
+/// Where nothing was waited for, or where the wait did not end within `AT_ONCE`.
 #[then("the wait has ended")]
 fn wait_ended(world: &mut Outage) {
     assert_eq!(world.wait_ended, Some(true));

@@ -1,24 +1,30 @@
-// The steps of search_engines.feature, carried out against the loader the site's settings are read
-// by, which is where the setting is refused. What the site then answers is asked of the running
-// site by specs/web, so nothing of the web crate is named here. Not a harness of cargo's: cucumber
-// reads the feature and calls these, and there are no tests besides (AI.md section 1).
+//! The steps of `search_engines.feature`, carried out against the loader the site's settings
+//! are read by, which is where the setting is refused. What the site then answers is asked of the
+//! running site by `specs/web`, so nothing of the web crate is named here. Not a harness of
+//! cargo's: cucumber reads the feature and calls these, and there are no tests besides (`AI.md`
+//! section 1).
 use std::collections::HashMap;
 
 use croquetscores_infrastructure::config::{Config, ConfigError, load_config};
 use cucumber::{World, given, then, when};
 
+/// A start of the site, told one setting as a scenario wrote it.
 #[derive(Debug, Default, World)]
 struct Starting {
-    // What the site is told of search engines, as the setting was written.
+    /// What the site is told of search engines, as the setting was written.
     setting: Option<String>,
-    // What starting came to, once the site has been started.
+    /// What starting came to, once the site has been started.
     started: Option<Result<Config, ConfigError>>,
 }
 
 impl Starting {
-    // The setting a scenario is about, among everything the loader insists on before it will
-    // answer at all. None of the rest is reached: nothing here opens a database, serves a page or
-    // sends an email.
+    /// The setting a scenario is about, among everything the loader insists on before it will
+    /// answer at all. None of the rest is reached: nothing here opens a database, serves a page or
+    /// sends an email.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario has not said what the site is told of search engines.
     fn settings(&self) -> HashMap<String, String> {
         let setting = self
             .setting
@@ -39,6 +45,11 @@ impl Starting {
         .collect()
     }
 
+    /// What starting the site came to.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario has not started the site.
     fn started(&self) -> &Result<Config, ConfigError> {
         self.started
             .as_ref()
@@ -53,11 +64,21 @@ fn the_site_is_told_search_engines_are(world: &mut Starting, setting: String) {
 
 // Reading the settings is the first thing a start does and the only part of it this setting
 // reaches: a site whose settings are unusable never gets as far as building anything.
+/// Reads the settings the site is told, as starting it does first.
+///
+/// # Panics
+///
+/// As `settings` does: where the scenario has not said what the site is told of search engines.
 #[when(expr = "the site is started")]
 fn the_site_is_started(world: &mut Starting) {
     world.started = Some(load_config(&world.settings()));
 }
 
+/// Checks that the site's settings were taken.
+///
+/// # Panics
+///
+/// Where the site refused its settings, or the scenario has not started it.
 #[then(expr = "it is up")]
 fn it_is_up(world: &mut Starting) {
     if let Err(refusal) = world.started() {
@@ -65,11 +86,22 @@ fn it_is_up(world: &mut Starting) {
     }
 }
 
+/// Checks that the site refused its settings.
+///
+/// # Panics
+///
+/// Where the site took its settings, or the scenario has not started it.
 #[then(expr = "the setting is refused")]
 fn the_setting_is_refused(world: &mut Starting) {
     assert!(world.started().is_err(), "The site started.");
 }
 
+/// Checks that what the site refused its settings with names `SEARCH_ENGINES_WELCOME`.
+///
+/// # Panics
+///
+/// Where the site took its settings, the refusal does not name `SEARCH_ENGINES_WELCOME`, or the
+/// scenario has not started the site.
 #[then(expr = "the refusal names the setting")]
 fn the_refusal_names_the_setting(world: &mut Starting) {
     let Err(refusal) = world.started() else {

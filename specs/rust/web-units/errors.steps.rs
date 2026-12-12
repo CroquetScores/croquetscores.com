@@ -1,9 +1,9 @@
-// The steps of errors.feature, carried out against the site as the composition root serves it
-// (rust/crates/web/src/server.rs), over Postgres. Not a harness of cargo's: cucumber reads the
-// feature and calls these, and there are no tests besides (AI.md section 1).
-//
-// The example requests and the example range are the application's own examples, so that "the
-// example command" means here what it means in the mediator's features.
+//! The steps of `errors.feature`, carried out against the site as the composition root serves it
+//! (`rust/crates/web/src/server.rs`), over Postgres. Not a harness of cargo's: cucumber reads the
+//! feature and calls these, and there are no tests besides (`AI.md` section 1).
+//!
+//! The example requests and the example range are the application's own examples, so that "the
+//! example command" means here what it means in the mediator's features.
 // Not everything the harness offers is asked for here: no projection, and no database read back.
 #[path = "support/application.rs"]
 #[allow(dead_code)]
@@ -52,9 +52,9 @@ use serde_json::Value;
 const API_ROUTE: &str = "/api/example";
 const PAGE_ROUTE: &str = "/example";
 
-// A range as a caller sends it, as a form's fields: whatever the scenario gave, and nothing for
-// what it did not, or for what is not a whole number. Read field by field rather than handed to a
-// deserializer, since nothing here needs more than three numbers out of it.
+/// A range as a caller sends it, as a form's fields: whatever the scenario gave, and nothing for
+/// what it did not, or for what is not a whole number. Read field by field rather than handed to a
+/// deserializer, since nothing here needs more than three numbers out of it.
 fn range_from(body: &Bytes) -> ExampleRange {
     let mut range = ExampleRange::default();
     for (name, value) in url::form_urlencoded::parse(body) {
@@ -69,9 +69,13 @@ fn range_from(body: &Bytes) -> ExampleRange {
     range
 }
 
-// A route that sends the example command for the range it is given, as any route sends a command:
-// stamped with the moment the request arrived, and answering with whatever failed for the errors
-// to say.
+/// A route that sends the example command for the range it is given, as any route sends a command:
+/// stamped with the moment the request arrived, and answering with whatever failed for the errors
+/// to say.
+///
+/// # Panics
+///
+/// As `Mediator::send` does: where a behaviour or the example command's handler panics.
 async fn sends(
     State(mediator): State<Arc<Mediator>>,
     at: RequestedAt,
@@ -83,6 +87,11 @@ async fn sends(
         .await?)
 }
 
+/// A route that asks the example query for the range it is given, as any route asks a query.
+///
+/// # Panics
+///
+/// As `Mediator::query` does: where a behaviour or the example query's handler panics.
 async fn asks(State(mediator): State<Arc<Mediator>>, body: Bytes) -> Result<String, Failed> {
     Ok(mediator
         .query(ExampleQuery {
@@ -91,7 +100,7 @@ async fn asks(State(mediator): State<Arc<Mediator>>, body: Bytes) -> Result<Stri
         .await?)
 }
 
-// A failure that carries a status chosen by whatever failed.
+/// A failure that carries a status chosen by whatever failed.
 async fn chooses_its_status() -> Result<String, Failed> {
     Err(Failed(Box::new(WithStatus::new(
         StatusCode::CONFLICT,
@@ -99,7 +108,7 @@ async fn chooses_its_status() -> Result<String, Failed> {
     ))))
 }
 
-// A page that says to wait, as a limit on requests says it.
+/// A page that says to wait, as a limit on requests says it.
 async fn says_to_wait() -> Result<String, Failed> {
     Err(Failed(Box::new(WithStatus::new(
         StatusCode::TOO_MANY_REQUESTS,
@@ -107,7 +116,7 @@ async fn says_to_wait() -> Result<String, Failed> {
     ))))
 }
 
-// What the site answered.
+/// What the site answered.
 #[derive(Debug)]
 struct Answered {
     status: StatusCode,
@@ -115,6 +124,9 @@ struct Answered {
     body: String,
 }
 
+/// A scenario of the site answering for what failed: the application it built, the example route
+/// and range it was given, what the site answered, and the rules of a refusal the scenario has
+/// named.
 #[derive(Debug, Default, World)]
 struct Errors {
     built: Option<Built>,
@@ -132,12 +144,22 @@ struct Errors {
 }
 
 impl Errors {
+    /// The application the scenario built.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario has not built the application.
     fn built(&mut self) -> &mut Built {
         self.built
             .as_mut()
             .expect("This scenario has not built the application.")
     }
 
+    /// The example range the scenario was given.
+    ///
+    /// # Panics
+    ///
+    /// Where no example range has been given.
     fn range(&mut self) -> &mut ExampleRange {
         self.range
             .as_mut()
@@ -145,6 +167,13 @@ impl Errors {
     }
 
     // Registered before the site is asked, as the composition root registers them.
+    /// Registers the example command's and the example query's handlers where the scenario asked
+    /// for them, and then serves the site.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario has not built the application, or a handler is asked for once the site
+    /// has been served.
     fn register_handlers(&mut self) {
         let trace = Arc::clone(&self.trace);
         if std::mem::take(&mut self.command_handled) {
@@ -170,6 +199,12 @@ impl Errors {
         self.built().mediator();
     }
 
+    /// Asks the site `request`, and keeps what it answered.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario has not built the application, a handler for the example command or query
+    /// cannot be registered, or the site's answer cannot be read as text.
     async fn ask(&mut self, request: Request<Body>) {
         self.register_handlers();
         let response = self.built().ask(request).await;
@@ -185,24 +220,42 @@ impl Errors {
         });
     }
 
+    /// What the site answered the last time it was asked.
+    ///
+    /// # Panics
+    ///
+    /// Where the example route was not requested.
     fn answered(&self) -> &Answered {
         self.answered
             .as_ref()
             .expect("The example route was not requested.")
     }
 
+    /// Mounts `routes` on the site, and keeps where they are as the example route.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario has not built the application.
     fn mount(&mut self, method: Method, address: &'static str, routes: Router<Arc<Mediator>>) {
         self.built().mount(routes);
         self.route = Some((method, address));
     }
 
-    // The API's answer, read as the JSON it is sent as.
+    /// The API's answer, read as the JSON it is sent as.
+    ///
+    /// # Panics
+    ///
+    /// Where the example route was not requested, or its answer is not JSON.
     fn refusal(&self) -> Value {
         serde_json::from_str(&self.answered().body).expect("The answer is not JSON.")
     }
 
-    // The rules the refusal names, as the API sends them: each rule's code and the fields it
-    // reads.
+    /// The rules the refusal names, as the API sends them: each rule's code and the fields it
+    /// reads.
+    ///
+    /// # Panics
+    ///
+    /// Where the example route was not requested, its answer is not JSON, or it names no rules.
     fn broken(&self) -> Vec<Value> {
         self.refusal()["broken"]
             .as_array()
@@ -210,7 +263,13 @@ impl Errors {
             .expect("The refusal names no rules.")
     }
 
-    // "That rule" is the one the scenario named last.
+    /// "That rule" is the one the scenario named last.
+    ///
+    /// # Panics
+    ///
+    /// Where no rule the refusal names has been named yet, or as `broken` does: where the example
+    /// route was not requested, its answer is not JSON, or it names fewer rules than the scenario
+    /// has named.
     fn that_rule(&self) -> Value {
         assert!(
             self.rules_named > 0,
@@ -219,6 +278,11 @@ impl Errors {
         self.broken()[self.rules_named - 1].clone()
     }
 
+    /// The answer's header called `name`, or nothing where it has none.
+    ///
+    /// # Panics
+    ///
+    /// Where the example route was not requested, or the header is not text.
     fn header(&self, name: impl axum::http::header::AsHeaderName) -> String {
         self.answered()
             .headers
@@ -230,11 +294,22 @@ impl Errors {
 
 // Building it ----------------------------------------------------------------------------------
 
+/// Builds the application over a database of the scenario's own.
+///
+/// # Panics
+///
+/// Where the scenario's database cannot be made, as `ScenarioDatabase::create` says, or the
+/// application cannot be built over it.
 #[given(expr = "the application is built")]
 async fn the_application_is_built(world: &mut Errors) {
     world.built = Some(Built::stand_up().await);
 }
 
+/// Has the site administered by whoever has `email_address`.
+///
+/// # Panics
+///
+/// Where the scenario has not built the application.
 #[given(expr = "the site's administrator's email address is {string}")]
 fn the_administrators_email_address_is(world: &mut Errors, email_address: String) {
     world.built().administered_by(&email_address);
@@ -252,7 +327,12 @@ fn a_query_handler(world: &mut Errors) {
     world.query_handled = true;
 }
 
-// Registered with the application's validation, which is the one in front of both lines.
+/// Registered with the application's validation, which is the one in front of both lines.
+///
+/// # Panics
+///
+/// Where the scenario has not built the application, or the example command already has a
+/// validator.
 #[given(expr = "a validator registered for the example command")]
 fn a_command_validator(world: &mut Errors) {
     world
@@ -263,6 +343,11 @@ fn a_command_validator(world: &mut Errors) {
         .expect("registered");
 }
 
+/// Registers the example query's validator with the application's validation.
+///
+/// # Panics
+///
+/// Where the scenario has not built the application, or the example query already has a validator.
 #[given(expr = "a validator registered for the example query")]
 fn a_query_validator(world: &mut Errors) {
     world
@@ -278,11 +363,21 @@ fn an_example_range(world: &mut Errors) {
     world.range = Some(ExampleRange::default());
 }
 
+/// Has the example range start at `start`.
+///
+/// # Panics
+///
+/// Where no example range has been given.
 #[given(expr = "it starts at {int}")]
 fn it_starts_at(world: &mut Errors, start: i64) {
     world.range().start = Some(start);
 }
 
+/// Has the example range end at `end`.
+///
+/// # Panics
+///
+/// Where no example range has been given.
 #[given(expr = "it ends at {int}")]
 fn it_ends_at(world: &mut Errors, end: i64) {
     world.range().end = Some(end);
@@ -290,6 +385,11 @@ fn it_ends_at(world: &mut Errors, end: i64) {
 
 // The routes -----------------------------------------------------------------------------------------
 
+/// Mounts the example API route, which sends the example command for the range it is given.
+///
+/// # Panics
+///
+/// Where the scenario has not built the application.
 #[given(expr = "an example API route that sends the example command for the range it is given")]
 fn an_api_route_that_sends(world: &mut Errors) {
     world.mount(
@@ -299,6 +399,11 @@ fn an_api_route_that_sends(world: &mut Errors) {
     );
 }
 
+/// Mounts the example API route, which asks the example query for the range it is given.
+///
+/// # Panics
+///
+/// Where the scenario has not built the application.
 #[given(expr = "an example API route that asks the example query for the range it is given")]
 fn an_api_route_that_asks(world: &mut Errors) {
     world.mount(
@@ -308,6 +413,11 @@ fn an_api_route_that_asks(world: &mut Errors) {
     );
 }
 
+/// Mounts the example page, which sends the example command for the range it is given.
+///
+/// # Panics
+///
+/// Where the scenario has not built the application.
 #[given(expr = "an example page that sends the example command for the range it is given")]
 fn a_page_that_sends(world: &mut Errors) {
     world.mount(
@@ -317,6 +427,11 @@ fn a_page_that_sends(world: &mut Errors) {
     );
 }
 
+/// Mounts the example API route, which fails with a conflict of its own choosing.
+///
+/// # Panics
+///
+/// Where the scenario has not built the application.
 #[given(expr = "an example API route that fails with a status of its own")]
 fn an_api_route_that_chooses_its_status(world: &mut Errors) {
     world.mount(
@@ -326,6 +441,11 @@ fn an_api_route_that_chooses_its_status(world: &mut Errors) {
     );
 }
 
+/// Mounts the example page, which fails saying the reader has asked too often.
+///
+/// # Panics
+///
+/// Where the scenario has not built the application.
 #[given(expr = "an example page that says to wait")]
 fn a_page_that_says_to_wait(world: &mut Errors) {
     world.mount(
@@ -335,6 +455,13 @@ fn a_page_that_says_to_wait(world: &mut Errors) {
     );
 }
 
+/// Sends the example range to the example route as a form's fields.
+///
+/// # Panics
+///
+/// Where no example route has been mounted, no example range has been given, or as `ask` does:
+/// where the scenario has not built the application, a handler for the example command or query
+/// cannot be registered, or the site's answer cannot be read as text.
 #[when(expr = "the example range is sent to the example route")]
 async fn the_range_is_sent(world: &mut Errors) {
     let (method, address) = world.route.clone().expect("There is no example route.");
@@ -359,6 +486,13 @@ async fn the_range_is_sent(world: &mut Errors) {
     world.ask(request).await;
 }
 
+/// Asks the site for the example route, sending nothing.
+///
+/// # Panics
+///
+/// Where no example route has been mounted, or as `ask` does: where the scenario has not built the
+/// application, a handler for the example command or query cannot be registered, or the site's
+/// answer cannot be read as text.
 #[when(expr = "the example route is asked for")]
 async fn the_route_is_asked_for(world: &mut Errors) {
     let (method, address) = world.route.clone().expect("There is no example route.");
@@ -372,8 +506,13 @@ async fn the_route_is_asked_for(world: &mut Errors) {
 
 // What the route answered ---------------------------------------------------------------------
 
-// Understood, and refused for what it said: not that it could not be understood, and not that the
-// server failed.
+/// Understood, and refused for what it said: not that it could not be understood, and not that the
+/// server failed.
+///
+/// # Panics
+///
+/// Where the example route was not requested, or its answer's status is not that what was sent
+/// could not be processed.
 #[then(expr = "the route refuses it as the caller's mistake")]
 fn refused_as_the_callers_mistake(world: &mut Errors) {
     let Answered { status, body, .. } = world.answered();
@@ -384,11 +523,23 @@ fn refused_as_the_callers_mistake(world: &mut Errors) {
     );
 }
 
+/// Checks the code the refusal is made with.
+///
+/// # Panics
+///
+/// Where the example route was not requested, its answer is not JSON, or its code is not `code`.
 #[then(expr = "the refusal is {string}")]
 fn the_refusal_is(world: &mut Errors, code: String) {
     assert_eq!(world.refusal()["error"], Value::from(code));
 }
 
+/// Checks the code of the first, second or third rule the refusal names, and keeps it as the rule
+/// the next steps ask about.
+///
+/// # Panics
+///
+/// Where `which` is not first, second or third, the example route was not requested, its answer is
+/// not JSON or names no rules, or the rule in that place is missing or has another code.
 #[then(regex = r#"^the (first|second|third) rule the refusal names is "([^"]*)"$"#)]
 fn the_rule_named(world: &mut Errors, which: String, code: String) {
     let index = ["first", "second", "third"]
@@ -405,6 +556,12 @@ fn the_rule_named(world: &mut Errors, which: String, code: String) {
     world.fields_named.clear();
 }
 
+/// Checks that the refusal names no more rules than the scenario has named.
+///
+/// # Panics
+///
+/// Where the example route was not requested, its answer is not JSON or names no rules, or it names
+/// some other number of rules than the scenario has named.
 #[then(expr = "the refusal names no other rule")]
 fn no_other_rule(world: &mut Errors) {
     let broken = world.broken();
@@ -415,6 +572,14 @@ fn no_other_rule(world: &mut Errors) {
     );
 }
 
+/// Checks that the rule named last reads `field`, and keeps `field` as one it has been said to
+/// read.
+///
+/// # Panics
+///
+/// As `that_rule` does: where no rule has been named yet, the example route was not requested, or
+/// its answer is not JSON or names fewer rules than have been named; or where that rule does not
+/// read `field`.
 #[then(expr = "the refusal says that rule reads the field {string}")]
 fn that_rule_reads(world: &mut Errors, field: String) {
     let rule = world.that_rule();
@@ -429,6 +594,13 @@ fn that_rule_reads(world: &mut Errors, field: String) {
     world.fields_named.push(field);
 }
 
+/// Checks that the rule named last reads no field but those the scenario has said it reads.
+///
+/// # Panics
+///
+/// As `that_rule` does: where no rule has been named yet, the example route was not requested, or
+/// its answer is not JSON or names fewer rules than have been named; or where that rule says no
+/// fields it reads, or reads another.
 #[then(expr = "the refusal says that rule reads no other field")]
 fn that_rule_reads_no_other(world: &mut Errors) {
     let rule = world.that_rule();
@@ -451,7 +623,12 @@ fn that_rule_reads_no_other(world: &mut Errors) {
     );
 }
 
-// A page, and not the one that says the server failed.
+/// A page, and not the one that says the server failed.
+///
+/// # Panics
+///
+/// Where the example route was not requested, its answer is not a page or says the server failed,
+/// or English has no words for a failure.
 #[then(expr = "the page does not say the server failed")]
 fn the_page_does_not_say_the_server_failed(world: &mut Errors) {
     assert!(
@@ -461,6 +638,11 @@ fn the_page_does_not_say_the_server_failed(world: &mut Errors) {
     assert!(!world.answered().body.contains(&words("errors.failed")));
 }
 
+/// Checks that the route answered as a server that failed.
+///
+/// # Panics
+///
+/// Where the example route was not requested, or its answer's status is not that the server failed.
 #[then(expr = "the route answers that the server failed")]
 fn the_server_failed(world: &mut Errors) {
     let Answered { status, body, .. } = world.answered();
@@ -475,6 +657,12 @@ static REFERENCE: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new("[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}").expect("a pattern")
 });
 
+/// Checks that the answer's reference is written as a reference is, and nothing more.
+///
+/// # Panics
+///
+/// Where the example route was not requested, its answer is not JSON, or it gives no reference or
+/// one written otherwise.
 #[then(expr = "the answer gives a reference to find it by")]
 fn the_answer_gives_a_reference(world: &mut Errors) {
     let reference = world.refusal()["correlationId"].clone();
@@ -487,6 +675,11 @@ fn the_answer_gives_a_reference(world: &mut Errors) {
     );
 }
 
+/// Checks that `code` is nowhere in the answer.
+///
+/// # Panics
+///
+/// Where the example route was not requested, or its answer names `code`.
 #[then(expr = "the answer does not name {string}")]
 fn the_answer_does_not_name(world: &mut Errors, code: String) {
     let body = &world.answered().body;
@@ -495,6 +688,11 @@ fn the_answer_does_not_name(world: &mut Errors, code: String) {
 
 // What a page where the server failed offers the reader ------------------------------------------
 
+/// The English words for `key`.
+///
+/// # Panics
+///
+/// Where English has no words for `key`.
 fn words(key: &str) -> String {
     ENGLISH
         .words
@@ -503,8 +701,8 @@ fn words(key: &str) -> String {
         .clone()
 }
 
-// The message the page offers, as a browser would open it: who it is to, and what its subject and
-// body already say.
+/// The message the page offers, as a browser would open it: who it is to, and what its subject and
+/// body already say.
 struct Message {
     to: String,
     subject: String,
@@ -516,7 +714,11 @@ static MAILTO: LazyLock<Regex> =
 static FOOTER: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"(?s)<footer.*</footer>").expect("a pattern"));
 
-// Nothing where the page offers none.
+/// Nothing where the page offers none.
+///
+/// # Panics
+///
+/// Where the example route was not requested.
 fn message_of(world: &Errors) -> Option<Message> {
     // Not the footer's, which every page has and which is about a bug in the site
     // (layout.feature), not about this failure.
@@ -541,30 +743,63 @@ fn message_of(world: &Errors) -> Option<Message> {
     Some(message)
 }
 
+/// The message the page offers.
+///
+/// # Panics
+///
+/// Where the example route was not requested, or the page offers no message.
 fn offered(world: &Errors) -> Message {
     message_of(world).expect("The page offers no message.")
 }
 
+/// Checks that the page says the failure has been recorded for the administrator.
+///
+/// # Panics
+///
+/// Where the example route was not requested, English has no words for it, or the page does not say
+/// them.
 #[then(expr = "the page says the failure has been recorded for the administrator")]
 fn recorded_for_the_administrator(world: &mut Errors) {
     assert!(world.answered().body.contains(&words("errors.recorded")));
 }
 
+/// Checks who the message the page offers is to.
+///
+/// # Panics
+///
+/// Where the example route was not requested, or the page offers no message or one to someone other
+/// than `email_address`.
 #[then(expr = "the page offers a message to {string}")]
 fn offers_a_message_to(world: &mut Errors, email_address: String) {
     assert_eq!(offered(world).to, email_address);
 }
 
+/// Checks that the page offers no message.
+///
+/// # Panics
+///
+/// Where the example route was not requested, or the page offers a message.
 #[then(expr = "the page offers no message to the administrator")]
 fn offers_no_message(world: &mut Errors) {
     assert!(message_of(world).is_none(), "The page offers a message.");
 }
 
+/// Checks that the page gives a reference.
+///
+/// # Panics
+///
+/// Where the example route was not requested, or the page gives no reference.
 #[then(expr = "the page gives a reference to find the failure by")]
 fn the_page_gives_a_reference(world: &mut Errors) {
     assert!(REFERENCE.is_match(&world.answered().body));
 }
 
+/// Checks that the subject of the message the page offers names the reference the page gives.
+///
+/// # Panics
+///
+/// Where the example route was not requested, or the page gives no reference, offers no message, or
+/// offers one whose subject does not name the reference.
 #[then(expr = "the subject of the message names that reference")]
 fn the_subject_names_the_reference(world: &mut Errors) {
     let body = &world.answered().body;
@@ -576,6 +811,13 @@ fn the_subject_names_the_reference(world: &mut Errors) {
     assert!(subject.contains(reference), "The subject is \"{subject}\".");
 }
 
+/// Checks that the body of the message the page offers is the one that asks what the reader was
+/// doing.
+///
+/// # Panics
+///
+/// Where the example route was not requested, the page offers no message, English has no words for
+/// its body, or its body is not those words.
 #[then(expr = "the message asks what the reader was doing")]
 fn the_message_asks(world: &mut Errors) {
     assert_eq!(offered(world).body, words("errors.messageBody"));
@@ -583,6 +825,13 @@ fn the_message_asks(world: &mut Errors) {
 
 // What an answer says about keeping it --------------------------------------------------------
 
+/// Checks that the answer may be kept only by the reader's browser, and asked about again before it
+/// is used.
+///
+/// # Panics
+///
+/// Where the example route was not requested, its answer's header saying how to keep it is not
+/// text, or it says otherwise.
 #[then(expr = "the answer is kept for the one reader only")]
 fn kept_for_the_one_reader(world: &mut Errors) {
     assert_eq!(world.header(CACHE_CONTROL), "private, no-cache");
@@ -590,6 +839,12 @@ fn kept_for_the_one_reader(world: &mut Errors) {
 
 // Named among what it varies by, rather than the whole header, so that adding something else to
 // vary by does not fail a scenario about cookies.
+/// Checks that the answer says it varies by `what`.
+///
+/// # Panics
+///
+/// Where the example route was not requested, the header saying what the answer varies by is not
+/// text, or it does not name `what`.
 fn varies_by(world: &Errors, what: &str) {
     let vary = world.header(VARY);
     assert!(
@@ -599,16 +854,34 @@ fn varies_by(world: &Errors, what: &str) {
     );
 }
 
+/// Checks that the answer says it varies by the reader's cookies.
+///
+/// # Panics
+///
+/// As `varies_by` does: where the example route was not requested, the header saying what the
+/// answer varies by is not text, or it does not name cookies.
 #[then(expr = "the answer says it varies by the reader's cookies")]
 fn varies_by_cookies(world: &mut Errors) {
     varies_by(world, "Cookie");
 }
 
+/// Checks that the answer says it varies by the languages the browser asks for.
+///
+/// # Panics
+///
+/// As `varies_by` does: where the example route was not requested, the header saying what the
+/// answer varies by is not text, or it does not name the languages asked for.
 #[then(expr = "the answer says it varies by the languages the browser asks for")]
 fn varies_by_languages(world: &mut Errors) {
     varies_by(world, "Accept-Language");
 }
 
+/// Checks that the answer may be kept by nobody.
+///
+/// # Panics
+///
+/// Where the example route was not requested, its answer's header saying how to keep it is not
+/// text, or it says otherwise.
 #[then(expr = "the answer is kept by nobody")]
 fn kept_by_nobody(world: &mut Errors) {
     assert_eq!(world.header(CACHE_CONTROL), "no-store");
@@ -616,6 +889,11 @@ fn kept_by_nobody(world: &mut Errors) {
 
 // What the server logs ----------------------------------------------------------------------------
 
+/// Checks that the site logged a warning.
+///
+/// # Panics
+///
+/// Where the scenario has not built the application, or nothing was logged as a warning.
 #[then(expr = "a warning is logged")]
 fn a_warning_is_logged(world: &mut Errors) {
     let logged = world.built().logged();

@@ -66,11 +66,19 @@ use crate::example_requests::{ExampleCommand, ExampleCommandValidator, ExampleRa
 use crate::scenario_languages::scenario_languages;
 use crate::scenario_reader::ReaderTheScenariosSet;
 
+/// Where the example form is served.
 pub const EXAMPLE_FORM_PATH: &str = "/example-form";
+/// Where the example form is served carrying a notice.
 pub const EXAMPLE_FORM_WITH_NOTICE_PATH: &str = "/example-form?notice=example";
+/// Where the example form is served already saying something above its fields.
 pub const EXAMPLE_FORM_REFUSED_PATH: &str = "/example-form?refused=example";
 
 // Said by every feature the example form is opened in, so here with the form.
+/// Opens the example form in the scenario's browser.
+///
+/// # Panics
+///
+/// Where the example form could not be opened, as `Browsing::open` says.
 #[given("the example form is open")]
 #[when("the example form is opened")]
 async fn the_example_form_is_open(browsing: &mut Browsing) {
@@ -202,14 +210,14 @@ fn is_unworded(command: &ExampleFormCommand) -> bool {
     command.passphrase.as_deref() == Some(UNWORDED_PASSPHRASE)
 }
 
-// Rules that no catalogue anywhere has words for, so that what a form shows for such a rule can be
-// seen. They are the example form's own rather than the example range's or the example
-// passphrase's, because those are asked about the example requests by the validator's feature and
-// the validation behaviour's, which hold them to the rules they have.
-//
-// Two of them are broken by the same passphrase, so that one place has two unworded rules to say
-// and the form can be seen saying it once. The passphrase that breaks them is past the length the
-// passphrase's own rules ask for, so nothing else is said beneath that field while they are.
+/// Rules that no catalogue anywhere has words for, so that what a form shows for such a rule can be
+/// seen. They are the example form's own rather than the example range's or the example
+/// passphrase's, because those are asked about the example requests by the validator's feature and
+/// the validation behaviour's, which hold them to the rules they have.
+///
+/// Two of them are broken by the same passphrase, so that one place has two unworded rules to say
+/// and the form can be seen saying it once. The passphrase that breaks them is past the length the
+/// passphrase's own rules ask for, so nothing else is said beneath that field while they are.
 const UNWORDED: Validator<ExampleFormCommand, FormField, UnwordedCode> = Validator::new(
     &[
         FieldRule {
@@ -234,9 +242,9 @@ const UNWORDED: Validator<ExampleFormCommand, FormField, UnwordedCode> = Validat
     }],
 );
 
-// The range's rules, the passphrase's and the form's own, one set after another. The passphrase's
-// are written for a passphrase alone, and say they read its "value"; here, where it is known which
-// of the request's fields holds it, they are said to read that one.
+/// The range's rules, the passphrase's and the form's own, one set after another. The passphrase's
+/// are written for a passphrase alone, and say they read its "value"; here, where it is known which
+/// of the request's fields holds it, they are said to read that one.
 struct ExampleFormCommandValidator;
 
 impl CommandValidator for ExampleFormCommandValidator {
@@ -270,12 +278,18 @@ impl CommandHandler for Recorded {
     }
 }
 
-// How the form was opened, which its address says.
+/// How the form was opened, which its address says.
 fn opened_with(parts: &Parts, name: &str) -> bool {
     url::form_urlencoded::parse(parts.uri.query().unwrap_or_default().as_bytes())
         .any(|(key, value)| key == name && value == "example")
 }
 
+/// The example form as the reader of the request with `parts` is shown it, nothing typed in yet.
+///
+/// # Panics
+///
+/// Where the request was never spoken to, as `speaking_of` says, or where the reader's language,
+/// and the one it falls back to, have no words for one of the form's keys.
 fn dialog_for(parts: &Parts) -> Dialog {
     let speaking = speaking_of(&parts.extensions);
     let nothing = HashMap::new();
@@ -321,7 +335,13 @@ fn dialog_for(parts: &Parts) -> Dialog {
     }
 }
 
-// The whole page around a dialog, as a page of the site is drawn.
+/// The whole page around a dialog, as a page of the site is drawn.
+///
+/// # Panics
+///
+/// As `render` does: where the request was never spoken to or never placed on a website, where
+/// the reader's language, and the one it falls back to, have no words for a key the page says, or
+/// where a file the page names is not among the site's.
 fn page_of(assets: &Assets, parts: &Parts, shown: &Dialog) -> String {
     let speaking = speaking_of(&parts.extensions);
     let nothing = HashMap::new();
@@ -370,6 +390,16 @@ fn html(page: String) -> Response {
         .into_response()
 }
 
+/// Answers what the example form sends: the form shown again where what it sends is refused, and
+/// the reader taken back to the form where it is not.
+///
+/// # Panics
+///
+/// - Where the request was never stamped with the moment it arrived.
+/// - Where the request was never spoken to, or never placed on a website.
+/// - Where the reader's language, and the one it falls back to, have no words for a key the page
+///   says.
+/// - Where a file the page names is not among the site's.
 async fn sent(mediator: &Mediator, assets: &Assets, request: Request) -> Response {
     let (parts, body) = request.into_parts();
     let Ok(body) = to_bytes(body, usize::MAX).await else {

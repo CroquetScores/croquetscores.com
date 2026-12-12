@@ -1,11 +1,12 @@
-// The steps of language.feature, carried out in a browser against rust/crates/web/src/language.rs,
-// by way of the example form form.feature is carried out against and the two example pages that
-// fail beside it, served on a socket of their own. Not a harness of cargo's: cucumber reads the
-// feature and calls these, and there are no tests besides (AI.md section 1).
-//
-// The files of the support are included under names no steps beneath the web tier say of their
-// own, since the check that nothing beneath names the web tier (layers.feature) counts every
-// module a runner of the web tier's has as the web tier's, wherever its file is.
+//! The steps of `language.feature`, carried out in a browser against
+//! `rust/crates/web/src/language.rs`, by way of the example form `form.feature` is carried out
+//! against and the two example pages that fail beside it, served on a socket of their own. Not a
+//! harness of cargo's: cucumber reads the feature and calls these, and there are no tests besides
+//! (`AI.md` section 1).
+//!
+//! The files of the support are included under names no steps beneath the web tier say of their
+//! own, since the check that nothing beneath names the web tier (`layers.feature`) counts every
+//! module a runner of the web tier's has as the web tier's, wherever its file is.
 #[path = "support/browser.rs"]
 #[allow(dead_code)]
 mod browser;
@@ -40,8 +41,12 @@ use example_form::example_site;
 use marks::unmarked_within;
 use scenario_languages::{ENGLISH_FOR_SCENARIOS, unmarked};
 
-// What the browser says its reader reads, on every request from here on. The browser's own is
-// replaced rather than added to, so the scenario says all of it.
+/// What the browser says its reader reads, on every request from here on. The browser's own is
+/// replaced rather than added to, so the scenario says all of it.
+///
+/// # Panics
+///
+/// Where the browser cannot be told what to ask for.
 #[given(expr = "a browser that asks for {string}")]
 async fn a_browser_that_asks_for(browsing: &mut Browsing, asked: String) {
     browsing
@@ -51,6 +56,12 @@ async fn a_browser_that_asks_for(browsing: &mut Browsing, asked: String) {
         .expect("what the browser asks for set");
 }
 
+/// Checks that every word in the dialog came from the test locale's catalogue.
+///
+/// # Panics
+///
+/// Where a word in the dialog did not, or there is no dialog or no words in it, or the page cannot
+/// be asked.
 #[then("every word in the dialog is in the test locale")]
 async fn every_word_in_the_dialog_is_in_the_test_locale(browsing: &mut Browsing) {
     let stray = unmarked_within(browsing, "section.dialog").await;
@@ -60,6 +71,12 @@ async fn every_word_in_the_dialog_is_in_the_test_locale(browsing: &mut Browsing)
     );
 }
 
+/// Checks that every word in the page's content came from the test locale's catalogue.
+///
+/// # Panics
+///
+/// Where a word in the content did not, or there is no content or no words in it, or the page
+/// cannot be asked.
 #[then("every word in the page's content is in the test locale")]
 async fn every_word_in_the_pages_content_is_in_the_test_locale(browsing: &mut Browsing) {
     let stray = unmarked_within(browsing, "main").await;
@@ -69,20 +86,35 @@ async fn every_word_in_the_pages_content_is_in_the_test_locale(browsing: &mut Br
     );
 }
 
+/// Opens the example page whose request breaks a rule.
+///
+/// # Panics
+///
+/// As `Browsing::open` does: where the page could not be opened.
 #[when("a page whose request breaks a rule is opened")]
 async fn a_page_whose_request_breaks_a_rule_is_opened(browsing: &mut Browsing) {
     browsing.open(EXAMPLE_REFUSED_PATH).await;
 }
 
+/// Opens the example page that fails.
+///
+/// # Panics
+///
+/// As `Browsing::open` does: where the page could not be opened.
 #[when("a page that fails is opened")]
 async fn a_page_that_fails_is_opened(browsing: &mut Browsing) {
     browsing.open(EXAMPLE_FAILED_PATH).await;
 }
 
-// Which of the pages the reader is on, by the words it is headed with. Read with the test locale's
-// marks taken off, and compared against English, so that the step says the same thing whatever
-// language the page is in: what it is here to tell apart is the pages, and whether the words came
-// from a catalogue is the step above.
+/// Which of the pages the reader is on, by the words it is headed with. Read with the test locale's
+/// marks taken off, and compared against English, so that the step says the same thing whatever
+/// language the page is in: what it is here to tell apart is the pages, and whether the words came
+/// from a catalogue is the step above.
+///
+/// # Panics
+///
+/// Where the page does not say the words for `key`, or English has no words for `key`, or the
+/// page's content cannot be read.
 #[then(expr = "the page says the words for {string}")]
 async fn the_page_says_the_words_for(browsing: &mut Browsing, key: String) {
     let said = ENGLISH_FOR_SCENARIOS

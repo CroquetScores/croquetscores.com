@@ -1,7 +1,7 @@
-// The steps of help_search.feature, carried out against rust/crates/web/src/help_search.rs, with
-// an index whose findings each scenario says, and which notes what it was asked, and against what
-// the form sends and which requests are counted. Not a harness of cargo's: cucumber reads the
-// feature and calls these, and there are no tests besides (AI.md section 1).
+//! The steps of `help_search.feature`, carried out against `rust/crates/web/src/help_search.rs`,
+//! with an index whose findings each scenario says, and which notes what it was asked, and against
+//! what the form sends and which requests are counted. Not a harness of cargo's: cucumber reads the
+//! feature and calls these, and there are no tests besides (`AI.md` section 1).
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 
@@ -15,24 +15,30 @@ use croquetscores_web::public::help::help_address_of;
 use cucumber::{World, given, then, when};
 use url::form_urlencoded;
 
-// What the index was asked: the language's tag, the rules and the words, in the order asked.
+/// What the index was asked: the language's tag, the rules and the words, in the order asked.
 type Asked = Arc<Mutex<Vec<(String, String, String)>>>;
 
+/// The question a scenario asked, what the index found and was asked, and what was answered.
 #[derive(Debug, Default, World)]
 struct Asking {
     reads: String,
     question: Option<String>,
-    // What the index finds in each language, whatever it is asked.
+    /// What the index finds in each language, whatever it is asked.
     finds: HashMap<String, Vec<HelpSearchResult>>,
     asked: Asked,
     answered: Option<Result<Vec<HelpAnswer>, HelpQuestionRefused>>,
-    // What the form's question was read as.
+    /// What the form's question was read as.
     read: Option<String>,
-    // How a request was sent, and to which address.
+    /// How a request was sent, and to which address.
     request: Option<(Method, String)>,
 }
 
 impl Asking {
+    /// The answers to the question.
+    ///
+    /// # Panics
+    ///
+    /// Where no question has been answered, or it was refused.
     fn answers(&self) -> &[HelpAnswer] {
         match self.answered.as_ref().expect("No question was answered.") {
             Ok(answers) => answers,
@@ -40,10 +46,20 @@ impl Asking {
         }
     }
 
+    /// The first answer to the question.
+    ///
+    /// # Panics
+    ///
+    /// Where there is no answer, or no question has been answered, or it was refused.
     fn first(&self) -> &HelpAnswer {
         self.answers().first().expect("There is no answer.")
     }
 
+    /// What the index was asked in the language with `tag`, in the order asked.
+    ///
+    /// # Panics
+    ///
+    /// Where what was asked cannot be read, which is only where noting it failed part way.
     fn asked_of(&self, tag: &str) -> Vec<(String, String, String)> {
         self.asked
             .lock()
@@ -55,7 +71,7 @@ impl Asking {
     }
 }
 
-// A snippet as the index writes one, the words in square brackets being those that matched.
+/// A snippet as the index writes one, the words in square brackets being those that matched.
 fn snippet_of(said: &str) -> String {
     said.replace('[', SNIPPET_START).replace(']', SNIPPET_END)
 }
@@ -109,6 +125,11 @@ fn the_help_finds_the_page_saying(world: &mut Asking, tag: String, name: String,
     found(world, tag, name, "A page".to_owned(), &said);
 }
 
+/// Answers the question as the site does, with an index that finds what the scenario said.
+///
+/// # Panics
+///
+/// Where what was asked cannot be noted, or answering fails, which the index here never does.
 #[when("the question is answered")]
 async fn the_question_is_answered(world: &mut Asking) {
     let finds = world.finds.clone();
@@ -132,6 +153,12 @@ async fn the_question_is_answered(world: &mut Asking) {
     world.answered = Some(answered);
 }
 
+/// Checks that the question was refused, and with which code.
+///
+/// # Panics
+///
+/// Where the question was answered, or refused with a code other than `code`, or no question has
+/// been answered.
 #[then(expr = "the question is refused with {string}")]
 fn the_question_is_refused_with(world: &mut Asking, code: String) {
     match world.answered.as_ref().expect("No question was answered.") {
@@ -140,11 +167,22 @@ fn the_question_is_refused_with(world: &mut Asking, code: String) {
     }
 }
 
+/// Checks that the question was answered rather than refused.
+///
+/// # Panics
+///
+/// Where the question was refused, or no question has been answered.
 #[then("the question is answered")]
 fn the_question_is_answered_with_something(world: &mut Asking) {
     let _ = world.answers();
 }
 
+/// Checks that the help in the language with `tag` was searched, and only by `rules`.
+///
+/// # Panics
+///
+/// Where that help was not searched, or was searched by other rules, or what was asked cannot be
+/// read.
 #[then(expr = "the {string} help was searched by the rules {string}")]
 fn the_help_was_searched_by(world: &mut Asking, tag: String, rules: String) {
     let asked = world.asked_of(&tag);
@@ -152,16 +190,31 @@ fn the_help_was_searched_by(world: &mut Asking, tag: String, rules: String) {
     assert!(asked.iter().all(|(_, by, _)| *by == rules), "{asked:?}");
 }
 
+/// Checks that the help in the language with `tag` was not searched.
+///
+/// # Panics
+///
+/// Where that help was searched, or what was asked cannot be read.
 #[then(expr = "the {string} help was not searched")]
 fn the_help_was_not_searched(world: &mut Asking, tag: String) {
     assert_eq!(world.asked_of(&tag), Vec::new());
 }
 
+/// Checks that the help in the language with `tag` was searched once and only once.
+///
+/// # Panics
+///
+/// Where that help was not searched once, or what was asked cannot be read.
 #[then(expr = "the {string} help was searched once")]
 fn the_help_was_searched_once(world: &mut Asking, tag: String) {
     assert_eq!(world.asked_of(&tag).len(), 1);
 }
 
+/// Checks that the help in the language with `tag` was searched for `word`.
+///
+/// # Panics
+///
+/// Where that help was not searched for `word`, or what was asked cannot be read.
 #[then(expr = "the {string} help was searched for {string}")]
 fn the_help_was_searched_for(world: &mut Asking, tag: String, word: String) {
     let quoted = format!("'{word}'");
@@ -172,27 +225,50 @@ fn the_help_was_searched_for(world: &mut Asking, tag: String, word: String) {
     );
 }
 
+/// Checks that the question was answered with nothing.
+///
+/// # Panics
+///
+/// Where there are answers, or the question was refused, or no question has been answered.
 #[then("there are no answers")]
 fn there_are_no_answers(world: &mut Asking) {
     assert_eq!(world.answers(), &[]);
 }
 
+/// Checks the title of the first answer.
+///
+/// # Panics
+///
+/// Where the first answer is not titled `title`, or there is no answer, or the question was
+/// refused or not answered.
 #[then(expr = "the first answer is titled {string}")]
 fn the_first_answer_is_titled(world: &mut Asking, title: String) {
     assert_eq!(world.first().title, title);
 }
 
+/// Checks the address the first answer leads to.
+///
+/// # Panics
+///
+/// Where the first answer does not lead to `address`, or there is no answer, or the question was
+/// refused or not answered.
 #[then(expr = "the first answer leads to {string}")]
 fn the_first_answer_leads_to(world: &mut Asking, address: String) {
     assert_eq!(world.first().url, address);
 }
 
+/// Checks what the first answer says of the page it found.
+///
+/// # Panics
+///
+/// Where the first answer does not say `said`, or there is no answer, or the question was refused
+/// or not answered.
 #[then(expr = "the first answer says {string}")]
 fn the_first_answer_says(world: &mut Asking, said: String) {
     assert_eq!(world.first().snippet, said);
 }
 
-// The form's field, written as a browser writes it: spaces as pluses, the rest as codes.
+/// The form's field, written as a browser writes it: spaces as pluses, the rest as codes.
 fn sent(questions: &[&str]) -> String {
     let mut query = form_urlencoded::Serializer::new(String::new());
     for question in questions {
@@ -216,6 +292,11 @@ fn the_form_sends_the_questions(world: &mut Asking, first: String, second: Strin
     world.read = Some(question_asked(Some(&sent(&[&first, &second]))));
 }
 
+/// What the form's question was read as.
+///
+/// # Panics
+///
+/// Where nothing has been sent by the form.
 fn read(world: &Asking) -> &str {
     world
         .read
@@ -223,11 +304,21 @@ fn read(world: &Asking) -> &str {
         .expect("Nothing was sent by the form.")
 }
 
+/// Checks what the form's question was read as.
+///
+/// # Panics
+///
+/// Where the question read is not `question`, or nothing has been sent by the form.
 #[then(expr = "the question read is {string}")]
 fn the_question_read_is(world: &mut Asking, question: String) {
     assert_eq!(read(world), question);
 }
 
+/// Checks that the form's question was read as nothing.
+///
+/// # Panics
+///
+/// Where a question was read, or nothing has been sent by the form.
 #[then("no question is read")]
 fn no_question_is_read(world: &mut Asking) {
     assert_eq!(read(world), "");
@@ -284,6 +375,11 @@ fn the_apis_address_read(world: &mut Asking) {
     requested(world, Method::GET, "/api/site/help/search");
 }
 
+/// Whether the request is one that asks a question, and so is counted.
+///
+/// # Panics
+///
+/// Where the scenario has made no request.
 fn asks(world: &Asking) -> bool {
     let (method, address) = world.request.as_ref().expect("No request was made.");
     let (path, query) = match address.split_once('?') {
@@ -293,11 +389,21 @@ fn asks(world: &Asking) -> bool {
     asks_a_question(method, path, query)
 }
 
+/// Checks that the request asks a question.
+///
+/// # Panics
+///
+/// Where the request asks no question, or the scenario has made no request.
 #[then("the request asks a question")]
 fn the_request_asks_a_question(world: &mut Asking) {
     assert!(asks(world));
 }
 
+/// Checks that the request asks no question.
+///
+/// # Panics
+///
+/// Where the request asks a question, or the scenario has made no request.
 #[then("the request asks no question")]
 fn the_request_asks_no_question(world: &mut Asking) {
     assert!(!asks(world));

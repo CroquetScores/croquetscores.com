@@ -1,15 +1,17 @@
-// The steps of help_pages.feature, carried out against rust/crates/web/src/help_pages.rs.
-// Not a harness of cargo's: cucumber reads the feature and calls these, and there are no tests
-// besides (AI.md section 1).
+//! The steps of `help_pages.feature`, carried out against `rust/crates/web/src/help_pages.rs`.
+//! Not a harness of cargo's: cucumber reads the feature and calls these, and there are no tests
+//! besides (`AI.md` section 1).
 use croquetscores_web::help_pages::{ConvertedHelpPage, convert_help_page};
 use cucumber::{World, given, then, when};
 
+/// The help page a scenario wrote, and what it was converted to.
 #[derive(Debug, Default, World)]
 struct Help {
     written: Option<Written>,
     converted: Option<ConvertedHelpPage>,
 }
 
+/// A help page as it is written, and where it is among its language's files.
 #[derive(Debug)]
 struct Written {
     source: String,
@@ -17,6 +19,11 @@ struct Written {
 }
 
 impl Help {
+    /// The page as it was converted.
+    ///
+    /// # Panics
+    ///
+    /// Where no help page has been converted.
     fn converted(&self) -> &ConvertedHelpPage {
         self.converted
             .as_ref()
@@ -25,6 +32,10 @@ impl Help {
 
     /// Every heading of the page as it is written out, each as what is said of it where it
     /// opens, which is its bookmark or nothing, and the words it shows.
+    ///
+    /// # Panics
+    ///
+    /// Where no help page has been converted.
     fn headings_shown(&self) -> Vec<(&str, &str)> {
         let mut headings = Vec::new();
         let mut rest = self.converted().html.as_str();
@@ -46,6 +57,10 @@ impl Help {
     }
 
     /// What is said of the heading showing `words` where it opens.
+    ///
+    /// # Panics
+    ///
+    /// Where the page has no heading showing `words`, or no help page has been converted.
     fn said_of_heading(&self, words: &str) -> &str {
         self.headings_shown()
             .into_iter()
@@ -60,8 +75,8 @@ impl Help {
     }
 }
 
-// A page written with nothing said of where it is among the files is the first page of a
-// language, whose links are then read from the top.
+/// A page written with nothing said of where it is among the files is the first page of a
+/// language, whose links are then read from the top.
 const FIRST_PAGE: &str = "index.md";
 
 #[given(expr = "help page {string}")]
@@ -85,17 +100,33 @@ fn help_page_at(world: &mut Help, source: String, at: String) {
     world.written = Some(Written { source, at });
 }
 
+/// Converts the help page the scenario wrote.
+///
+/// # Panics
+///
+/// Where the scenario has written no help page.
 #[when(expr = "the help page is converted")]
 fn the_help_page_is_converted(world: &mut Help) {
     let page = world.written.as_ref().expect("No help page was written.");
     world.converted = Some(convert_help_page(&page.source, &page.at));
 }
 
+/// Checks that the page has a heading showing `heading`.
+///
+/// # Panics
+///
+/// Where the page has no such heading, or no help page has been converted.
 #[then(expr = "the page has the heading {string}")]
 fn the_page_has_the_heading(world: &mut Help, heading: String) {
     world.said_of_heading(&heading);
 }
 
+/// Checks the bookmark of the heading showing `heading`.
+///
+/// # Panics
+///
+/// Where the heading's bookmark is not `bookmark`, or the page has no such heading, or no help
+/// page has been converted.
 #[then(expr = "the heading {string} has the bookmark {string}")]
 fn the_heading_has_the_bookmark(world: &mut Help, heading: String, bookmark: String) {
     assert_eq!(
@@ -104,22 +135,43 @@ fn the_heading_has_the_bookmark(world: &mut Help, heading: String, bookmark: Str
     );
 }
 
+/// Checks that the heading showing `heading` has no bookmark.
+///
+/// # Panics
+///
+/// Where the heading has something said of it, or the page has no such heading, or no help page
+/// has been converted.
 #[then(expr = "the heading {string} has no bookmark")]
 fn the_heading_has_no_bookmark(world: &mut Help, heading: String) {
     assert_eq!(world.said_of_heading(&heading), "");
 }
 
+/// Checks the title of the page.
+///
+/// # Panics
+///
+/// Where the title is not `title`, or no help page has been converted.
 #[then(expr = "the title of the page is {string}")]
 fn the_title_of_the_page_is(world: &mut Help, title: String) {
     assert_eq!(world.converted().title, title);
 }
 
+/// Checks that the page holds no script.
+///
+/// # Panics
+///
+/// Where the page holds a script, or no help page has been converted.
 #[then(expr = "the page has no script")]
 fn the_page_has_no_script(world: &mut Help) {
     let html = &world.converted().html;
     assert!(!html.contains("<script"), "{html}");
 }
 
+/// Checks that the page has a link to `to`.
+///
+/// # Panics
+///
+/// Where the page does not link to `to`, or no help page has been converted.
 #[then(expr = "the page links to {string}")]
 fn the_page_links_to(world: &mut Help, to: String) {
     let html = &world.converted().html;
@@ -129,6 +181,11 @@ fn the_page_links_to(world: &mut Help, to: String) {
     );
 }
 
+/// Checks that the page shows the picture at `picture`.
+///
+/// # Panics
+///
+/// Where the page does not show the picture, or no help page has been converted.
 #[then(expr = "the page shows the picture {string}")]
 fn the_page_shows_the_picture(world: &mut Help, picture: String) {
     let html = &world.converted().html;
@@ -140,31 +197,61 @@ fn the_page_shows_the_picture(world: &mut Help, picture: String) {
 
 // Headings and words ---------------------------------------------------------------------------
 
+/// The heading listed at `at` among the page's headings, counted from nought.
+///
+/// # Panics
+///
+/// Where no help page has been converted.
 fn heading_listed(world: &Help, at: usize) -> Option<&str> {
     world.converted().headings.get(at).map(String::as_str)
 }
 
+/// Checks the first of the headings listed for the page.
+///
+/// # Panics
+///
+/// Where the first heading listed is not `heading`, or no help page has been converted.
 #[then(expr = "the first heading listed is {string}")]
 fn the_first_heading_listed_is(world: &mut Help, heading: String) {
     assert_eq!(heading_listed(world, 0), Some(heading.as_str()));
 }
 
+/// Checks the second of the headings listed for the page.
+///
+/// # Panics
+///
+/// Where the second heading listed is not `heading`, or no help page has been converted.
 #[then(expr = "the second heading listed is {string}")]
 fn the_second_heading_listed_is(world: &mut Help, heading: String) {
     assert_eq!(heading_listed(world, 1), Some(heading.as_str()));
 }
 
+/// Checks the whole text of the page, as it is searched.
+///
+/// # Panics
+///
+/// Where the text is not `text`, or no help page has been converted.
 #[then(expr = "the text of the page is {string}")]
 fn the_text_of_the_page_is(world: &mut Help, text: String) {
     assert_eq!(world.converted().text, text);
 }
 
+/// Checks that the text of the page holds `words`.
+///
+/// # Panics
+///
+/// Where the text does not hold `words`, or no help page has been converted.
 #[then(expr = "the text of the page says {string}")]
 fn the_text_of_the_page_says(world: &mut Help, words: String) {
     let text = &world.converted().text;
     assert!(text.contains(&words), "{text}");
 }
 
+/// Checks that the text of the page does not hold `words`.
+///
+/// # Panics
+///
+/// Where the text holds `words`, or no help page has been converted.
 #[then(expr = "the text of the page does not say {string}")]
 fn the_text_of_the_page_does_not_say(world: &mut Help, words: String) {
     let text = &world.converted().text;

@@ -1,6 +1,6 @@
-// The steps of reader.feature, carried out against rust/crates/web/src/reader.rs. Not a harness
-// of cargo's: cucumber reads the feature and calls these, and there are no tests besides (AI.md
-// section 1).
+//! The steps of `reader.feature`, carried out against `rust/crates/web/src/reader.rs`. Not a
+//! harness of cargo's: cucumber reads the feature and calls these, and there are no tests besides
+//! (`AI.md` section 1).
 #[path = "support/reader.rs"]
 mod reader;
 
@@ -29,14 +29,14 @@ use tower::ServiceExt;
 
 use reader::{ReaderTheScenariosSet, signed_in as signed_in_cookies, somebody};
 
-// What the way of telling that says something back says, as a renewed session would.
+/// What the way of telling that says something back says, as a renewed session would.
 const SAID_BACK: &str = "session=renewed";
-// What the page that sets a cookie of its own sets, as choosing a theme would.
+/// What the page that sets a cookie of its own sets, as choosing a theme would.
 const ITS_OWN: &str = "theme=dark";
-// What the page that takes away the session cookie sets, as signing out would.
+/// What the page that takes away the session cookie sets, as signing out would.
 const TAKEN_AWAY: &str = "session=; Max-Age=0";
 
-// The ways of telling a scenario can give the site.
+/// The ways of telling a scenario can give the site.
 #[derive(Debug, Clone, Copy, Default)]
 enum WayOfTelling {
     #[default]
@@ -49,8 +49,8 @@ enum WayOfTelling {
     Failing,
 }
 
-// What a page found its reader to be, or what the answer said of the reader where no page was
-// shown.
+/// What a page found its reader to be, or what the answer said of the reader where no page was
+/// shown.
 #[derive(Debug, Clone)]
 struct Seen {
     account: Option<AccountId>,
@@ -72,6 +72,8 @@ impl Seen {
     }
 }
 
+/// How the site is told who is reading, the reader's cookies, and what the page and the answer
+/// found the reader to be.
 #[derive(Debug, Default, World)]
 struct Asking {
     telling: WayOfTelling,
@@ -82,7 +84,7 @@ struct Asking {
     answer: Option<Response>,
 }
 
-// Says the reader is an administrator, which the way the scenarios set cannot.
+/// Says the reader is an administrator, which the way the scenarios set cannot.
 struct SaysAdministrator;
 
 #[async_trait]
@@ -100,7 +102,7 @@ impl Reader for SaysAdministrator {
     }
 }
 
-// Counts how often it is asked, and says nobody is signed in.
+/// Counts how often it is asked, and says nobody is signed in.
 struct Counting(Arc<AtomicUsize>);
 
 #[async_trait]
@@ -115,7 +117,7 @@ impl Reader for Counting {
     }
 }
 
-// Says something back to the browser, as reading a session that is renewed each time does.
+/// Says something back to the browser, as reading a session that is renewed each time does.
 struct SayingBack;
 
 #[async_trait]
@@ -130,7 +132,7 @@ impl Reader for SayingBack {
     }
 }
 
-// Fails with the refusal `code`, as reading a session does where the database is out of reach.
+/// Fails with the refusal `code`, as reading a session does where the database is out of reach.
 struct Failing(&'static str);
 
 #[async_trait]
@@ -159,10 +161,10 @@ fn the_way(world: &Asking) -> Arc<dyn Reader> {
     }
 }
 
-// A router with the one thing under test and the pages the scenarios ask for, rather than the
-// whole site: who the reader is does not depend on what a page holds. Each page keeps what it
-// found its reader to be, and the second asks twice. It is asked in process, so no socket is
-// opened.
+/// A router with the one thing under test and the pages the scenarios ask for, rather than the
+/// whole site: who the reader is does not depend on what a page holds. Each page keeps what it
+/// found its reader to be, and the second asks twice. It is asked in process, so no socket is
+/// opened.
 async fn asked(world: &mut Asking, address: &str) {
     let once = Arc::clone(&world.page);
     let twice = Arc::clone(&world.page);
@@ -205,6 +207,11 @@ async fn asked(world: &mut Asking, address: &str) {
     world.answer = Some(answer);
 }
 
+/// What the site answered the reader's request with.
+///
+/// # Panics
+///
+/// Where nothing has been asked for.
 fn answer(world: &Asking) -> &Response {
     world.answer.as_ref().expect("Nothing has been asked for.")
 }
@@ -217,8 +224,12 @@ fn page(world: &Asking) -> Option<Seen> {
         .clone()
 }
 
-// What the page found its reader to be, or, where no page was shown, what the answer says of
-// the reader for whatever answers the failure.
+/// What the page found its reader to be, or, where no page was shown, what the answer says of
+/// the reader for whatever answers the failure.
+///
+/// # Panics
+///
+/// Where no page was shown and nothing has been asked for.
 fn seen(world: &Asking) -> Seen {
     page(world).unwrap_or_else(|| Seen::of(answer(world).extensions()))
 }
@@ -296,51 +307,101 @@ async fn a_reader_asks_for_a_page_asking_twice(world: &mut Asking) {
     asked(world, "/asks-twice").await;
 }
 
+/// Checks the answer says the reader is signed in to the scenarios' own account.
+///
+/// # Panics
+///
+/// Where nothing has been asked for, or the answer says another account or none.
 #[then(expr = "the answer says the reader is signed in to the scenarios' own account")]
 fn the_answer_says_the_scenarios_account(world: &mut Asking) {
     assert_eq!(reader_of(answer(world).extensions()), Some(somebody()));
 }
 
+/// Checks the reader was found not to be signed in.
+///
+/// # Panics
+///
+/// Where nothing has been asked for, or the reader is signed in.
 #[then(expr = "the reader is not signed in")]
 fn not_signed_in(world: &mut Asking) {
     assert!(!seen(world).signed_in, "The reader is signed in.");
 }
 
+/// Checks the reader was found to be signed in.
+///
+/// # Panics
+///
+/// Where nothing has been asked for, or the reader is not signed in.
 #[then(expr = "the reader is signed in")]
 fn is_signed_in(world: &mut Asking) {
     assert!(seen(world).signed_in, "The reader is not signed in.");
 }
 
+/// Checks the reader was found to be signed in to no account.
+///
+/// # Panics
+///
+/// Where nothing has been asked for, or the reader is signed in to an account.
 #[then(expr = "the reader is signed in to no account")]
 fn signed_in_to_no_account(world: &mut Asking) {
     assert_eq!(seen(world).account, None);
 }
 
+/// Checks the reader was found to be signed in to the scenarios' own account.
+///
+/// # Panics
+///
+/// Where nothing has been asked for, or the reader is signed in to another account or none.
 #[then(expr = "the reader is signed in to the scenarios' own account")]
 fn signed_in_to_the_scenarios_account(world: &mut Asking) {
     assert_eq!(seen(world).account, Some(somebody()));
 }
 
+/// Checks the site found out who the reader is.
+///
+/// # Panics
+///
+/// Where nothing has been asked for, or the reader is not known.
 #[then(expr = "the reader is known")]
 fn the_reader_is_known(world: &mut Asking) {
     assert!(seen(world).known, "The reader is not known.");
 }
 
+/// Checks the site did not find out who the reader is.
+///
+/// # Panics
+///
+/// Where nothing has been asked for, or the reader is known.
 #[then(expr = "the reader is not known")]
 fn the_reader_is_not_known(world: &mut Asking) {
     assert!(!seen(world).known, "The reader is known.");
 }
 
+/// Checks the reader's account was found to have a password.
+///
+/// # Panics
+///
+/// Where nothing has been asked for, or the reader has no password.
 #[then(expr = "the reader has a password")]
 fn the_reader_has_a_password(world: &mut Asking) {
     assert!(seen(world).has_password, "The reader has no password.");
 }
 
+/// Checks the reader's account was found to have no password.
+///
+/// # Panics
+///
+/// Where nothing has been asked for, or the reader has a password.
 #[then(expr = "the reader has no password")]
 fn the_reader_has_no_password(world: &mut Asking) {
     assert!(!seen(world).has_password, "The reader has a password.");
 }
 
+/// Checks the reader was found to be an administrator.
+///
+/// # Panics
+///
+/// Where nothing has been asked for, or the reader is not an administrator.
 #[then(expr = "the reader is an administrator")]
 fn the_reader_is_an_administrator(world: &mut Asking) {
     assert!(
@@ -349,6 +410,11 @@ fn the_reader_is_an_administrator(world: &mut Asking) {
     );
 }
 
+/// Checks the reader was found not to be an administrator.
+///
+/// # Panics
+///
+/// Where nothing has been asked for, or the reader is an administrator.
 #[then(expr = "the reader is not an administrator")]
 fn the_reader_is_not_an_administrator(world: &mut Asking) {
     assert!(
@@ -357,12 +423,21 @@ fn the_reader_is_not_an_administrator(world: &mut Asking) {
     );
 }
 
+/// Checks the way of telling was asked who the reader is once, however often the page asked.
+///
+/// # Panics
+///
+/// Where it was asked other than once.
 #[then(expr = "the way of telling was asked once")]
 fn asked_once(world: &mut Asking) {
     assert_eq!(world.asked.load(Ordering::SeqCst), 1);
 }
 
-// Whether the answer sets the cookie `cookie`, among every cookie it sets.
+/// Whether the answer sets the cookie `cookie`, among every cookie it sets.
+///
+/// # Panics
+///
+/// Where nothing has been asked for.
 fn sets(world: &Asking, cookie: &str) -> bool {
     answer(world)
         .headers()
@@ -371,11 +446,21 @@ fn sets(world: &Asking, cookie: &str) -> bool {
         .any(|set| set == cookie)
 }
 
+/// Checks the answer sets the cookie the way of telling said back.
+///
+/// # Panics
+///
+/// Where nothing has been asked for, or the answer does not set it.
 #[then(expr = "the answer carries what the way of telling said back")]
 fn the_answer_carries_what_was_said_back(world: &mut Asking) {
     assert!(sets(world, SAID_BACK), "The answer does not say it back.");
 }
 
+/// Checks the answer sets the cookie the page set of its own.
+///
+/// # Panics
+///
+/// Where nothing has been asked for, or the answer does not set it.
 #[then(expr = "the answer carries the page's own cookie")]
 fn the_answer_carries_the_pages_own_cookie(world: &mut Asking) {
     assert!(
@@ -384,17 +469,36 @@ fn the_answer_carries_the_pages_own_cookie(world: &mut Asking) {
     );
 }
 
+/// Checks the answer sets what the way of telling said back and then the page's taking away of the
+/// session cookie, and nothing else.
+///
+/// # Panics
+///
+/// Where nothing has been asked for, or the answer sets other cookies or sets them in another
+/// order.
 #[then(expr = "the page's taking away of the session cookie comes last")]
 fn the_taking_away_comes_last(world: &mut Asking) {
     let set: Vec<_> = answer(world).headers().get_all(SET_COOKIE).iter().collect();
     assert_eq!(set, [SAID_BACK, TAKEN_AWAY]);
 }
 
+/// Checks the page was not shown.
+///
+/// # Panics
+///
+/// Where the page was shown.
 #[then(expr = "the page is not shown")]
 fn the_page_is_not_shown(world: &mut Asking) {
     assert!(page(world).is_none(), "The page was shown.");
 }
 
+/// Checks the answer hands on the failure the way of telling failed with, as a refusal with the
+/// code `code`.
+///
+/// # Panics
+///
+/// Where nothing has been asked for, or no failure was handed on, or the one handed on is not a
+/// refusal with the code `code`.
 #[then(expr = "the failure handed on is {string}")]
 fn the_failure_handed_on_is(world: &mut Asking, code: String) {
     let ReaderNotFound(failure) = answer(world)

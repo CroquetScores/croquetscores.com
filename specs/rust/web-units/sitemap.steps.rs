@@ -1,12 +1,12 @@
-// The steps of sitemap.feature, carried out against the application as the composition root builds
-// it (rust/crates/web/src/server.rs), over Postgres, with the sitemap mounted on it and asked in
-// process. Not a harness of cargo's: cucumber reads the feature and calls these, and there are no
-// tests besides (AI.md section 1).
-//
-// The composition root does not yet place requests on a website, since that needs the proxies the
-// site believes and the address a connection came in on, which wait for whatever first serves the
-// site from a socket. So the placing is laid over the sitemap here, believing no proxy, and each
-// request is asked by its Host header, as a reader who reached the site directly sends it.
+//! The steps of `sitemap.feature`, carried out against the application as the composition root
+//! builds it (`rust/crates/web/src/server.rs`), over Postgres, with the sitemap mounted on it and
+//! asked in process. Not a harness of cargo's: cucumber reads the feature and calls these, and
+//! there are no tests besides (`AI.md` section 1).
+//!
+//! The composition root does not yet place requests on a website, since that needs the proxies the
+//! site believes and the address a connection came in on, which wait for whatever first serves the
+//! site from a socket. So the placing is laid over the sitemap here, believing no proxy, and each
+//! request is asked by its Host header, as a reader who reached the site directly sends it.
 // Shared by every feature that builds the application, and this one asks only part of it.
 #[path = "support/application.rs"]
 #[allow(dead_code)]
@@ -43,9 +43,9 @@ use croquetscores_web::site::place_requests;
 use croquetscores_web::sitemap::register_sitemap;
 use cucumber::{World, given, then, when};
 
-// The tournaments' addresses the sitemap is made from, made up rather than kept, so that there is
-// no need for fifty thousand tournaments in a database. Only where each is found is asked of them;
-// anything else is a question the sitemap does not ask, and fails rather than answering nothing.
+/// The tournaments' addresses the sitemap is made from, made up rather than kept, so that there is
+/// no need for fifty thousand tournaments in a database. Only where each is found is asked of them;
+/// anything else is a question the sitemap does not ask, and fails rather than answering nothing.
 struct MadeUp(Vec<String>);
 
 fn not_asked() -> Failure {
@@ -130,28 +130,38 @@ impl TournamentsByWebsite for MadeUp {
     }
 }
 
-// What the site answered, as far as these steps read it.
+/// What the site answered, as far as these steps read it.
 #[derive(Debug)]
 struct Answered {
     content_type: String,
     body: String,
 }
 
+/// The website a scenario makes, what it is told of search engines, and what it answered.
 #[derive(Debug, Default, World)]
 struct Sitemaps {
-    // What the site is told of search engines, as the setting is written.
+    /// What the site is told of search engines, as the setting is written.
     search_engines: Option<&'static str>,
     built: Option<Built>,
     answered: Option<Answered>,
 }
 
 impl Sitemaps {
+    /// What the site answered.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario has asked for nothing.
     fn answered(&self) -> &Answered {
         self.answered.as_ref().expect("Nothing has been asked for.")
     }
 
-    // Every address the answer locates, an index's sitemaps and a sitemap's pages alike, each
-    // read back as it was before it was escaped.
+    /// Every address the answer locates, an index's sitemaps and a sitemap's pages alike, each
+    /// read back as it was before it was escaped.
+    ///
+    /// # Panics
+    ///
+    /// As `Sitemaps::answered` does: where the scenario has asked for nothing.
     fn located(&self) -> Vec<String> {
         self.answered()
             .body
@@ -170,6 +180,11 @@ impl Sitemaps {
     }
 }
 
+/// Tells the site, before it is built, that search engines are welcome.
+///
+/// # Panics
+///
+/// Where the website has already been made, since the site would not then read the setting.
 #[given(expr = "the site is told search engines are welcome")]
 fn the_site_is_told_search_engines_are_welcome(world: &mut Sitemaps) {
     // The setting is read when the site is built, so one told after would be quietly ignored.
@@ -181,6 +196,14 @@ fn the_site_is_told_search_engines_are_welcome(world: &mut Sitemaps) {
 }
 
 // The pages are the home page, a year and a sport in it, and tournaments to make up the rest.
+/// Builds the application with the sitemap mounted on it, over made-up tournaments enough for
+/// `pages` pages to be listed.
+///
+/// # Panics
+///
+/// Where the scenario's database cannot be made, as `ScenarioDatabase::create` says, the
+/// application cannot be built over it, or the query of a website's addresses already has a
+/// handler.
 #[given(expr = "a website with {int} pages to list")]
 async fn a_website_with_pages_to_list(world: &mut Sitemaps, pages: usize) {
     let tournaments = pages.saturating_sub(3);
@@ -201,6 +224,12 @@ async fn a_website_with_pages_to_list(world: &mut Sitemaps, pages: usize) {
     world.built = Some(built);
 }
 
+/// Asks the site for `path` as `host`, and keeps what it answered.
+///
+/// # Panics
+///
+/// Where the scenario has made no website, the request cannot be made with the host `host`, the
+/// site's own files cannot be read, or the answer is not text.
 async fn ask(world: &mut Sitemaps, path: &str, host: &str) {
     let built = world.built.as_mut().expect("There is no website to ask.");
     let request = Request::builder()
@@ -224,16 +253,33 @@ async fn ask(world: &mut Sitemaps, path: &str, host: &str) {
     });
 }
 
+/// Asks for the sitemap at `host`.
+///
+/// # Panics
+///
+/// As `ask` does: where the scenario has made no website, the request cannot be made with the
+/// host `host`, the site's own files cannot be read, or the answer is not text.
 #[when(expr = "the sitemap is asked for at {string}")]
 async fn the_sitemap_is_asked_for_at(world: &mut Sitemaps, host: String) {
     ask(world, "/sitemap.xml", &host).await;
 }
 
+/// Asks for the sitemap called `name` at `host`.
+///
+/// # Panics
+///
+/// As `ask` does: where the scenario has made no website, the request cannot be made for `name` at
+/// `host`, the site's own files cannot be read, or the answer is not text.
 #[when(expr = "the sitemap {string} is asked for at {string}")]
 async fn the_sitemap_named_is_asked_for_at(world: &mut Sitemaps, name: String, host: String) {
     ask(world, &format!("/{name}"), &host).await;
 }
 
+/// Checks that the answer is a sitemap in XML.
+///
+/// # Panics
+///
+/// Where the scenario has asked for nothing, or the answer is not XML or not a sitemap.
 #[then(expr = "it is an XML sitemap")]
 fn it_is_an_xml_sitemap(world: &mut Sitemaps) {
     let answered = world.answered();
@@ -245,6 +291,11 @@ fn it_is_an_xml_sitemap(world: &mut Sitemaps) {
     assert!(answered.body.contains("<urlset"), "It is not a sitemap.");
 }
 
+/// Checks that the answer is an index of sitemaps.
+///
+/// # Panics
+///
+/// Where the scenario has asked for nothing, or the answer is not an index of sitemaps.
 #[then(expr = "it is an XML sitemap index")]
 fn it_is_an_xml_sitemap_index(world: &mut Sitemaps) {
     assert!(
@@ -253,11 +304,21 @@ fn it_is_an_xml_sitemap_index(world: &mut Sitemaps) {
     );
 }
 
+/// Checks that the answer locates `count` addresses.
+///
+/// # Panics
+///
+/// Where the scenario has asked for nothing, or the answer does not locate `count` addresses.
 #[then(regex = r"^it lists (\d+) pages?$")]
 fn it_lists_pages(world: &mut Sitemaps, count: usize) {
     assert_eq!(world.located().len(), count);
 }
 
+/// Checks that the answer locates the sitemap at `address`.
+///
+/// # Panics
+///
+/// Where the scenario has asked for nothing, or the answer does not locate `address`.
 #[then(expr = "it names the sitemap {string}")]
 fn it_names_the_sitemap(world: &mut Sitemaps, address: String) {
     assert!(

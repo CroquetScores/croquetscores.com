@@ -1,6 +1,6 @@
-// The steps of country_order.feature, carried out against rust/crates/web/src/country_order.rs.
-// Not a harness of cargo's: cucumber reads the feature and calls these, and there are no tests
-// besides (AI.md section 1).
+//! The steps of `country_order.feature`, carried out against
+//! `rust/crates/web/src/country_order.rs`. Not a harness of cargo's: cucumber reads the feature
+//! and calls these, and there are no tests besides (`AI.md` section 1).
 use croquetscores_domain::text::by_name_in;
 use croquetscores_web::country_order::{CountryToChoose, in_country_groups};
 use cucumber::{World, given, then, when};
@@ -21,6 +21,7 @@ impl CountryToChoose for Country {
     }
 }
 
+/// The countries a scenario gave, and the groups they were put in.
 #[derive(Debug, Default, World)]
 struct Countries {
     to_order: Vec<Country>,
@@ -28,18 +29,32 @@ struct Countries {
 }
 
 impl Countries {
+    /// The groups the countries were put in.
+    ///
+    /// # Panics
+    ///
+    /// Where the countries have not been put in groups.
     fn groups(&self) -> &[Vec<Country>] {
         self.groups
             .as_deref()
             .expect("The countries were not put in groups.")
     }
 
+    /// The group at `place`, counted as "first", "second" and so on, if there is one.
+    ///
+    /// # Panics
+    ///
+    /// Where the countries have not been put in groups, or `place` is not a place these steps know.
     fn group(&self, place: &str) -> Option<&Vec<Country>> {
         self.groups().get(ordinal(place))
     }
 }
 
-// Where "first" is in a list, counted from nought as a list is.
+/// Where "first" is in a list, counted from nought as a list is.
+///
+/// # Panics
+///
+/// Where `place` is not one of "first" to "sixth".
 fn ordinal(place: &str) -> usize {
     ["first", "second", "third", "fourth", "fifth", "sixth"]
         .iter()
@@ -52,6 +67,11 @@ fn the_country_named(world: &mut Countries, code: String, name: String) {
     world.to_order.push(Country { code, name });
 }
 
+/// Puts the countries in groups in the order of `language`.
+///
+/// # Panics
+///
+/// Where `language` is not one the domain can put names in order in.
 #[when(expr = "the countries are put in groups for {string}")]
 fn the_countries_are_put_in_groups_for(world: &mut Countries, language: String) {
     // The order of the language is the domain's to give, and the groups are made with it, as a
@@ -60,6 +80,12 @@ fn the_countries_are_put_in_groups_for(world: &mut Countries, language: String) 
     world.groups = Some(in_country_groups(world.to_order.clone(), by_name));
 }
 
+/// Checks the country at a place in a group.
+///
+/// # Panics
+///
+/// Where the country there is not `name`, or there is no such group or country in it, or the
+/// countries have not been put in groups.
 #[then(
     regex = r#"^the (first|second|third|fourth|fifth|sixth) country of the (first|second|third) group is "(.*)"$"#
 )]
@@ -71,11 +97,22 @@ fn the_country_of_the_group_is(world: &mut Countries, place: String, group: Stri
     assert_eq!(found, Some(name.as_str()));
 }
 
+/// Checks how many countries a group has.
+///
+/// # Panics
+///
+/// Where the group does not have `count` countries, or there is no such group, or the countries
+/// have not been put in groups.
 #[then(regex = r"^the (first|second|third) group has (\d+) countr(?:y|ies)$")]
 fn the_group_has_countries(world: &mut Countries, group: String, count: usize) {
     assert_eq!(world.group(&group).map(Vec::len), Some(count));
 }
 
+/// Checks how many groups the countries were put in.
+///
+/// # Panics
+///
+/// Where there are not `count` groups, or the countries have not been put in groups.
 #[then(regex = r"^there (?:is|are) (\d+) groups?$")]
 fn there_are_groups(world: &mut Countries, count: usize) {
     assert_eq!(world.groups().len(), count);

@@ -1,23 +1,28 @@
-// The steps of trusted_proxy.feature, carried out against the loader the site's settings are read
-// by, which is where the setting is refused. Not a harness of cargo's: cucumber reads the feature
-// and calls these, and there are no tests besides (AI.md section 1).
+//! The steps of `trusted_proxy.feature`, carried out against the loader the site's settings are
+//! read by, which is where the setting is refused. Not a harness of cargo's: cucumber reads the
+//! feature and calls these, and there are no tests besides (`AI.md` section 1).
 use std::collections::HashMap;
 
 use croquetscores_infrastructure::config::{Config, ConfigError, load_config};
 use cucumber::{World, given, then, when};
 
+/// A start of the site, told one setting as a scenario wrote it.
 #[derive(Debug, Default, World)]
 struct Starting {
-    // What the site is told forwards requests to it, as the setting was written.
+    /// What the site is told forwards requests to it, as the setting was written.
     trusted_proxy: Option<String>,
-    // What starting came to, once the site has been started.
+    /// What starting came to, once the site has been started.
     started: Option<Result<Config, ConfigError>>,
 }
 
 impl Starting {
-    // The setting a scenario is about, among everything the loader insists on before it will
-    // answer at all. None of the rest is reached: nothing here opens a database, serves a page or
-    // sends an email.
+    /// The setting a scenario is about, among everything the loader insists on before it will
+    /// answer at all. None of the rest is reached: nothing here opens a database, serves a page or
+    /// sends an email.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario has not said what the site is told forwards requests to it.
     fn settings(&self) -> HashMap<String, String> {
         let trusted_proxy = self
             .trusted_proxy
@@ -38,6 +43,11 @@ impl Starting {
         .collect()
     }
 
+    /// What starting the site came to.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario has not started the site.
     fn started(&self) -> &Result<Config, ConfigError> {
         self.started
             .as_ref()
@@ -57,11 +67,22 @@ fn the_site_is_told_requests_are_forwarded_by(world: &mut Starting, proxies: Str
 
 // Reading the settings is the first thing a start does and the only part of it this setting
 // reaches: a site whose settings are unusable never gets as far as building anything.
+/// Reads the settings the site is told, as starting it does first.
+///
+/// # Panics
+///
+/// As `settings` does: where the scenario has not said what the site is told forwards requests
+/// to it.
 #[when(expr = "the site starts")]
 fn the_site_starts(world: &mut Starting) {
     world.started = Some(load_config(&world.settings()));
 }
 
+/// Checks that the site's settings were taken.
+///
+/// # Panics
+///
+/// Where the site refused its settings, or the scenario has not started it.
 #[then(expr = "it starts")]
 fn it_starts(world: &mut Starting) {
     if let Err(refusal) = world.started() {
@@ -69,11 +90,22 @@ fn it_starts(world: &mut Starting) {
     }
 }
 
+/// Checks that the site refused its settings.
+///
+/// # Panics
+///
+/// Where the site took its settings, or the scenario has not started it.
 #[then(expr = "it refuses to start")]
 fn it_refuses_to_start(world: &mut Starting) {
     assert!(world.started().is_err(), "The site started.");
 }
 
+/// Checks that what the site refused its settings with names `TRUSTED_PROXY`.
+///
+/// # Panics
+///
+/// Where the site took its settings, the refusal does not name `TRUSTED_PROXY`, or the scenario has
+/// not started the site.
 #[then(expr = "what it says names the setting")]
 fn what_it_says_names_the_setting(world: &mut Starting) {
     let Err(refusal) = world.started() else {

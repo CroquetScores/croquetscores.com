@@ -1,7 +1,8 @@
-// The steps of help_synonyms.feature, carried out against rust/crates/web/src/help_synonyms.rs, the
-// lists kept for each language in rust/crates/web/src/languages/help_synonyms, and the help as it
-// is on disk in docs/help. Not a harness of cargo's: cucumber reads the feature and calls these,
-// and there are no tests besides (AI.md section 1).
+//! The steps of `help_synonyms.feature`, carried out against
+//! `rust/crates/web/src/help_synonyms.rs`, the lists kept for each language in
+//! `rust/crates/web/src/languages/help_synonyms`, and the help as it is on disk in `docs/help`. Not
+//! a harness of cargo's: cucumber reads the feature and calls these, and there are no tests besides
+//! (`AI.md` section 1).
 use std::collections::BTreeSet;
 use std::sync::LazyLock;
 
@@ -14,6 +15,7 @@ mod help_folders;
 
 use help_folders::{help_folders, tag_of};
 
+/// The question a scenario asked, the synonyms it gave, and what the question was expanded to.
 #[derive(Debug, Default, World)]
 struct Asking {
     asked: Option<String>,
@@ -25,10 +27,20 @@ struct Asking {
 }
 
 impl Asking {
+    /// The question asked.
+    ///
+    /// # Panics
+    ///
+    /// Where no question was asked.
     fn question(&self) -> &str {
         self.question.as_deref().expect("No question was asked.")
     }
 
+    /// What the question was expanded to.
+    ///
+    /// # Panics
+    ///
+    /// Where no question has been expanded.
     fn expanded(&self) -> &ExpandedQuestion {
         self.expanded.as_ref().expect("No question was expanded.")
     }
@@ -49,6 +61,11 @@ fn the_question(world: &mut Asking, question: String) {
     world.question = Some(question);
 }
 
+/// Expands the question by the synonyms the scenario gave.
+///
+/// # Panics
+///
+/// Where no question was asked.
 #[when(expr = "the question is expanded")]
 fn the_question_is_expanded(world: &mut Asking) {
     let synonyms: Vec<(&str, &str)> = world
@@ -59,10 +76,15 @@ fn the_question_is_expanded(world: &mut Asking) {
     world.expanded = Some(expand_question(world.question(), &synonyms));
 }
 
-// The list kept for the language a scenario named with "the help language". Asked for by its own
-// step and not merged into the one above, so that a scenario giving a synonym of its own is not
-// changed by what the list comes to hold. A scenario that names no language, or one with no list,
-// is an error and not an empty list, which is a different thing.
+/// The list kept for the language a scenario named with "the help language". Asked for by its own
+/// step and not merged into the one above, so that a scenario giving a synonym of its own is not
+/// changed by what the list comes to hold. A scenario that names no language, or one with no list,
+/// is an error and not an empty list, which is a different thing.
+///
+/// # Panics
+///
+/// Where no language was asked for, or it is not the folder of a language, as `tag_of` says, or
+/// it has no list of synonyms, or no question was asked.
 #[when(expr = "the question is expanded by the list kept for the language")]
 fn the_question_is_expanded_by_the_list_kept_for_the_language(world: &mut Asking) {
     let name = world.asked.as_deref().expect("No language was asked for.");
@@ -71,6 +93,11 @@ fn the_question_is_expanded_by_the_list_kept_for_the_language(world: &mut Asking
     world.expanded = Some(expand_question(world.question(), kept));
 }
 
+/// Checks that `word` is among the words searched for.
+///
+/// # Panics
+///
+/// Where `word` is not among them, or no question has been expanded.
 #[then(expr = "the words searched for include {string}")]
 fn the_words_searched_for_include(world: &mut Asking, word: String) {
     let words = &world.expanded().words;
@@ -81,6 +108,11 @@ fn the_words_searched_for_include(world: &mut Asking, word: String) {
     );
 }
 
+/// Checks that `word` is not among the words searched for.
+///
+/// # Panics
+///
+/// Where `word` is among them, or no question has been expanded.
 #[then(expr = "the words searched for do not include {string}")]
 fn the_words_searched_for_do_not_include(world: &mut Asking, word: String) {
     let words = &world.expanded().words;
@@ -91,32 +123,55 @@ fn the_words_searched_for_do_not_include(world: &mut Asking, word: String) {
     );
 }
 
+/// Checks that the question was expanded to nothing to search for.
+///
+/// # Panics
+///
+/// Where there are words to search for, or the query is not empty, or no question has been
+/// expanded.
 #[then(expr = "there are no words to search for")]
 fn there_are_no_words_to_search_for(world: &mut Asking) {
     assert_eq!(world.expanded().words, Vec::<String>::new());
     assert_eq!(world.expanded().query, "");
 }
 
-// A symbol reaching Postgres in a query is an error, or worse a different question. What is
-// accepted is that none of them is left in what is sent. Marks are let through as letters are,
-// since a word keeps them (in some scripts they are the vowels) and none is a symbol of the search.
-// Words joined by "or" and nothing else: two quoted words side by side would be read as one.
+/// A symbol reaching Postgres in a query is an error, or worse a different question. What is
+/// accepted is that none of them is left in what is sent. Marks are let through as letters are,
+/// since a word keeps them (in some scripts they are the vowels) and none is a symbol of the
+/// search. Words joined by "or" and nothing else: two quoted words side by side would be read as
+/// one.
 static ACCEPTED: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"^('[\p{L}\p{M}\p{N}]+'( \| '[\p{L}\p{M}\p{N}]+')*)?$")
         .expect("The pattern is a regular expression.")
 });
 
+/// Checks that what is sent to the search holds nothing but quoted words joined by "or".
+///
+/// # Panics
+///
+/// Where what is sent holds anything else, or no question has been expanded.
 #[then(expr = "the question is accepted")]
 fn the_question_is_accepted(world: &mut Asking) {
     let query = &world.expanded().query;
     assert!(ACCEPTED.is_match(query), "{query} is not accepted.");
 }
 
+/// Reads the folders of the help as they are on disk.
+///
+/// # Panics
+///
+/// Where `docs/help`, or an entry in it, cannot be read, or a folder is not named in Unicode, as
+/// `help_folders` says.
 #[given(expr = "the folders of the help")]
 fn the_folders_of_the_help(world: &mut Asking) {
     world.folders = help_folders();
 }
 
+/// Looks for the list of synonyms kept for the language of each folder.
+///
+/// # Panics
+///
+/// Where a folder is not that of a language, as `tag_of` says.
 #[when(expr = "the synonyms of each are looked for")]
 fn the_synonyms_of_each_are_looked_for(world: &mut Asking) {
     world.with_a_list = world
@@ -127,6 +182,11 @@ fn the_synonyms_of_each_are_looked_for(world: &mut Asking) {
         .collect();
 }
 
+/// Checks that the language of every folder has a list of synonyms.
+///
+/// # Panics
+///
+/// Where no folder was looked at, or a folder has no list.
 #[then(expr = "every folder has a list of synonyms")]
 fn every_folder_has_a_list_of_synonyms(world: &mut Asking) {
     assert!(!world.folders.is_empty(), "No folder was looked at.");

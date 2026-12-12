@@ -1,18 +1,18 @@
-// What a scenario that opens a page in a browser stands on (SETUP.md section 8.2): a site served
-// on a real socket for the browser to reach, one browser for the whole run, and a context of its
-// own for each scenario, in which scripting is switched off, since the public pages are required
-// to work without it. The harness of the TypeScript specs is specs/web-units/support/browser.ts;
-// this is what of it the Rust steps have needed so far.
-//
-// The browser is driven by playwright-rs, which runs Playwright's own driver, so a step written
-// for the TypeScript specs is written here with the same locators and the same waiting. Each
-// feature's runner includes this, serves its site with `serve`, and names its world `Browsing`.
-// A step every browser feature says, such as the width of the viewport, is here, so that a
-// feature's own steps are only what is its own.
-//
-// Nothing here is started until a scenario asks for it: the site is started by the runner of a
-// feature that has one, and the browser by the first scenario, so a run that wants neither pays
-// for neither.
+//! What a scenario that opens a page in a browser stands on (SETUP.md section 8.2): a site served
+//! on a real socket for the browser to reach, one browser for the whole run, and a context of its
+//! own for each scenario, in which scripting is switched off, since the public pages are required
+//! to work without it. The harness of the TypeScript specs is `specs/web-units/support/browser.ts`;
+//! this is what of it the Rust steps have needed so far.
+//!
+//! The browser is driven by `playwright-rs`, which runs Playwright's own driver, so a step written
+//! for the TypeScript specs is written here with the same locators and the same waiting. Each
+//! feature's runner includes this, serves its site with `serve`, and names its world `Browsing`.
+//! A step every browser feature says, such as the width of the viewport, is here, so that a
+//! feature's own steps are only what is its own.
+//!
+//! Nothing here is started until a scenario asks for it: the site is started by the runner of a
+//! feature that has one, and the browser by the first scenario, so a run that wants neither pays
+//! for neither.
 use std::net::SocketAddr;
 use std::process::Command;
 use std::sync::{Arc, Mutex, OnceLock};
@@ -25,7 +25,7 @@ use playwright_rs::{Browser, BrowserContext, Page, Playwright, Request};
 use tokio::net::TcpListener;
 use tokio::sync::OnceCell;
 
-// Where the site the scenarios open is served, set once by the runner before any scenario runs.
+/// Where the site the scenarios open is served, set once by the runner before any scenario runs.
 static SITE: OnceLock<String> = OnceLock::new();
 
 /// Serves `site` on a port the machine chooses, on this machine's own address, and has every
@@ -33,7 +33,12 @@ static SITE: OnceLock<String> = OnceLock::new();
 /// with another feature's site run beside this one.
 ///
 /// Served with the address of each connection, which what serves the site's files counts its
-/// readers by (assets.rs). Served until the run ends, which is when the process does.
+/// readers by (`assets.rs`). Served until the run ends, which is when the process does.
+///
+/// # Panics
+///
+/// As `serve_apart` does: where this machine gives no port to serve the site on; or where the
+/// runner has already served a site for every scenario's browser to open.
 pub async fn serve(site: Router) {
     let address = serve_apart(site).await;
     SITE.set(address).expect("the site is served once");
@@ -42,6 +47,10 @@ pub async fn serve(site: Router) {
 /// Serves `site` as [`serve`] does, and answers where, with no slash after, without having every
 /// scenario's browser open it there: for a feature whose scenarios each serve a site of their
 /// own, over a database of their own, and open it with [`Browsing::opened_on`].
+///
+/// # Panics
+///
+/// Where this machine gives no port to serve the site on.
 pub async fn serve_apart(site: Router) -> String {
     let listener = TcpListener::bind("127.0.0.1:0")
         .await
@@ -60,8 +69,8 @@ pub async fn serve_apart(site: Router) -> String {
     format!("http://{address}")
 }
 
-// The browser every scenario opens a context of its own in, with the driver that runs it, which
-// has to be kept for as long as the browser is, and shut down by `stop` once the run is over.
+/// The browser every scenario opens a context of its own in, with the driver that runs it, which
+/// has to be kept for as long as the browser is, and shut down by `stop` once the run is over.
 struct Started {
     playwright: Playwright,
     browser: Browser,
@@ -76,6 +85,12 @@ static STARTED: OnceCell<Started> = OnceCell::const_new();
 // the one installed for this one, or none at all, and the scenarios would fail, or pass, for
 // reasons nowhere in them; so the run stops before a browser is launched unless the driver found
 // says it is the version the crate was built for.
+/// Checks that the Playwright driver found is the version `playwright-rs` was built for.
+///
+/// # Panics
+///
+/// Where no driver is found, where the driver found will not run or fails when asked its version,
+/// or where its version is not the one `playwright-rs` was built for.
 fn the_driver_is_the_crates() {
     let (node, cli) = get_driver_executable().unwrap_or_else(|failure| {
         panic!(
@@ -109,6 +124,13 @@ fn the_driver_is_the_crates() {
     );
 }
 
+/// The browser every scenario opens a context in, started the first time a scenario asks for it.
+///
+/// # Panics
+///
+/// As `the_driver_is_the_crates` does: where the driver found is missing, will not run, or is not
+/// the version `playwright-rs` was built for; or where Playwright's driver does not start or
+/// Chromium does not launch.
 async fn browser() -> &'static Browser {
     let started = STARTED
         .get_or_init(|| async {
@@ -154,9 +176,9 @@ pub async fn stop() {
     }
 }
 
-// How the page last arrived at the page it shows, for a step that asks with what status: by a
-// navigation, which is answered by the time anything asks, or by an answer a step asked for itself
-// and put in front of the browser.
+/// How the page last arrived at the page it shows, for a step that asks with what status: by a
+/// navigation, which is answered by the time anything asks, or by an answer a step asked for itself
+/// and put in front of the browser.
 enum Arrival {
     Nowhere,
     // Boxed, since a request is large and the other two are next to nothing.
@@ -168,7 +190,9 @@ enum Arrival {
 #[derive(World)]
 #[world(init = Self::opened)]
 pub struct Browsing {
+    /// The scenario's own context, which nothing of any other scenario's is kept in.
     pub context: BrowserContext,
+    /// The page the scenario opens and reads.
     pub page: Page,
     /// Where the scenarios' site is served, with no slash after.
     pub site: String,
@@ -185,6 +209,12 @@ impl std::fmt::Debug for Browsing {
 }
 
 impl Browsing {
+    /// A scenario in a browser that opens the site the runner served.
+    ///
+    /// # Panics
+    ///
+    /// Where the runner has served no site, or as `opened_on` does: where the browser cannot be
+    /// started or will not open a context and a page for the scenario.
     async fn opened() -> Self {
         let site = SITE
             .get()
@@ -195,6 +225,11 @@ impl Browsing {
 
     /// A scenario in a browser that opens the site served at `site`, with no slash after, in place
     /// of the one the runner served.
+    ///
+    /// # Panics
+    ///
+    /// Where the browser cannot be started, as `browser` says, or where it will not open a context
+    /// and a page for the scenario, or watch the page's navigations.
     pub async fn opened_on(site: String) -> Self {
         let context = browser()
             .await
@@ -233,6 +268,10 @@ impl Browsing {
     }
 
     /// Opens `path` on the scenarios' site.
+    ///
+    /// # Panics
+    ///
+    /// Where `path` could not be opened.
     pub async fn open(&self, path: &str) {
         self.page
             .goto(&format!("{}{path}", self.site), None)
@@ -241,6 +280,10 @@ impl Browsing {
     }
 
     /// The status of the answer the page last arrived at, where it arrived at one.
+    ///
+    /// # Panics
+    ///
+    /// Where something panicked while it was saying how the page arrived.
     pub async fn arrived_with(&self) -> Option<u16> {
         let navigated = match &*self.arrival.lock().expect("the arrival") {
             Arrival::Nowhere => return None,
@@ -252,11 +295,19 @@ impl Browsing {
     }
 
     /// Says that the page shows an answer a step asked for itself, which arrived with `status`.
+    ///
+    /// # Panics
+    ///
+    /// Where something panicked while it was saying how the page arrived.
     pub fn answered_with(&self, status: u16) {
         *self.arrival.lock().expect("the arrival") = Arrival::Answered(status);
     }
 
     /// What `function`, evaluated in the page with `argument`, answers.
+    ///
+    /// # Panics
+    ///
+    /// Where the page cannot be asked, or its answer cannot be read as a `T`.
     pub async fn evaluate<A: serde::Serialize, T: serde::de::DeserializeOwned>(
         &self,
         function: &str,
@@ -278,6 +329,11 @@ impl Browsing {
 
 // The height is not what any scenario is about, so it is the same for all of them and says
 // nothing.
+/// Makes the scenario's page `width` pixels wide, and as high as every other scenario's.
+///
+/// # Panics
+///
+/// Where the browser will not size the page.
 #[given(expr = "a viewport {int} pixels wide")]
 async fn a_viewport_pixels_wide(browsing: &mut Browsing, width: u32) {
     browsing
@@ -287,7 +343,11 @@ async fn a_viewport_pixels_wide(browsing: &mut Browsing, width: u32) {
         .expect("the viewport set");
 }
 
-// The theme the machine asks for, which a page with no theme of its own chosen is drawn in.
+/// The theme the machine asks for, which a page with no theme of its own chosen is drawn in.
+///
+/// # Panics
+///
+/// Where the browser will not take on the preference.
 #[given(regex = r"^a machine that prefers (light|dark)$")]
 async fn a_machine_that_prefers(browsing: &mut Browsing, scheme: String) {
     let scheme = if scheme == "dark" {

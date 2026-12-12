@@ -1,9 +1,10 @@
-// The steps of theme.feature, carried out against rust/crates/web/src/theme.rs.
-// Not a harness of cargo's: cucumber reads the feature and calls these, and there are no tests
-// besides (AI.md section 1).
+//! The steps of `theme.feature`, carried out against `rust/crates/web/src/theme.rs`.
+//! Not a harness of cargo's: cucumber reads the feature and calls these, and there are no tests
+//! besides (`AI.md` section 1).
 use croquetscores_web::theme::safe_return_path;
 use cucumber::{World, then, when};
 
+/// Where the reader is sent back to after choosing a theme, once a scenario has asked.
 #[derive(Debug, Default, World)]
 struct Returns {
     sent: Option<String>,
@@ -19,6 +20,11 @@ fn no_return_is_asked_for(world: &mut Returns) {
     world.sent = Some(safe_return_path(None));
 }
 
+/// Checks that the reader is sent back to `sent`.
+///
+/// # Panics
+///
+/// Where the reader is not sent to `sent`, or the scenario asked for no return.
 #[then(expr = "the reader is sent to {string}")]
 fn the_reader_is_sent_to(world: &mut Returns, sent: String) {
     assert_eq!(world.sent, Some(sent));
