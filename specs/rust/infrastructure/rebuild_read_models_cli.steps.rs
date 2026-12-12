@@ -65,7 +65,7 @@ fn moment(written: &str) -> ReadOnlyDate {
 ///
 /// # Panics
 ///
-/// Where the lock on the clock has been poisoned by a panic while it was held.
+/// Where a lock on the clock has been poisoned by a panic while it was held.
 fn now_of(moment: &Moment) -> ReadOnlyDate {
     *moment.lock().expect("the moment")
 }
@@ -74,7 +74,7 @@ fn now_of(moment: &Moment) -> ReadOnlyDate {
 ///
 /// # Panics
 ///
-/// Where the lock on what is kept has been poisoned by a panic while it was held.
+/// Where a lock on what is kept has been poisoned by a panic while it was held.
 fn record(kept: &Kept) -> MutexGuard<'_, Record> {
     kept.lock().expect("the record")
 }
@@ -179,7 +179,7 @@ impl DatabaseAccess for AsGiven {
     ///
     /// # Panics
     ///
-    /// Where the lock on what is kept has been poisoned by a panic while it was held.
+    /// Where a lock on what is kept has been poisoned by a panic while it was held.
     async fn move_return(
         &self,
         minutes: f64,
@@ -214,7 +214,7 @@ impl ScriptWorld for Clocked {
     ///
     /// # Panics
     ///
-    /// Where the lock on the clock has been poisoned by a panic while it was held.
+    /// Where a lock on the clock has been poisoned by a panic while it was held.
     fn now(&self) -> ReadOnlyDate {
         now_of(&self.moment)
     }
@@ -223,7 +223,7 @@ impl ScriptWorld for Clocked {
     ///
     /// # Panics
     ///
-    /// Where the lock on the clock or on what is kept has been poisoned by a panic while it was
+    /// Where a lock on the clock or on what is kept has been poisoned by a panic while it was
     /// held. Never otherwise in practice: a wait the script asks for is a few minutes, far from
     /// where the milliseconds or the moment would run out.
     async fn wait(&self, duration: Duration) {
@@ -237,7 +237,7 @@ impl ScriptWorld for Clocked {
     ///
     /// # Panics
     ///
-    /// Where the lock on the clock or on what is kept has been poisoned by a panic while it was
+    /// Where a lock on the clock or on what is kept has been poisoned by a panic while it was
     /// held.
     fn say(&self, line: &str) {
         let at = now_of(&self.moment).to_millis();
@@ -262,7 +262,7 @@ impl TakesAsLongAsSaid {
     ///
     /// # Panics
     ///
-    /// Where the lock on what is kept has been poisoned by a panic while it was held.
+    /// Where a lock on what is kept has been poisoned by a panic while it was held.
     async fn note_the_return(&self, done: u64) {
         let DatabaseAccessState::Off {
             expected_back_at, ..
@@ -287,7 +287,7 @@ impl Rebuilding for TakesAsLongAsSaid {
     ///
     /// # Panics
     ///
-    /// Where the lock on the clock or on what is kept has been poisoned by a panic while it was
+    /// Where a lock on the clock or on what is kept has been poisoned by a panic while it was
     /// held. Where the scenario has somebody turn database access on part of the way through, and
     /// the file cannot be removed. Never otherwise in practice: what the scenario says it takes is
     /// a matter of minutes, far from where a moment runs out.
@@ -345,7 +345,7 @@ impl Script {
     ///
     /// # Panics
     ///
-    /// Where the lock on the clock has been poisoned by a panic while it was held.
+    /// Where a lock on the clock has been poisoned by a panic while it was held.
     fn now(&self) -> ReadOnlyDate {
         now_of(&self.moment)
     }
@@ -367,7 +367,7 @@ impl Script {
     ///
     /// # Panics
     ///
-    /// Where the lock on what is kept has been poisoned by a panic while it was held.
+    /// Where a lock on what is kept has been poisoned by a panic while it was held.
     fn record(&self) -> MutexGuard<'_, Record> {
         record(&self.kept)
     }
@@ -376,7 +376,7 @@ impl Script {
     ///
     /// # Panics
     ///
-    /// Where the lock on what is kept has been poisoned by a panic while it was held.
+    /// Where a lock on what is kept has been poisoned by a panic while it was held.
     fn said(&self) -> Vec<String> {
         self.record()
             .happened
@@ -392,7 +392,7 @@ impl Script {
     ///
     /// # Panics
     ///
-    /// Where the lock on what is kept has been poisoned by a panic while it was held.
+    /// Where a lock on what is kept has been poisoned by a panic while it was held.
     fn all_said(&self) -> String {
         self.said().join("\n")
     }
@@ -402,7 +402,7 @@ impl Script {
     ///
     /// # Panics
     ///
-    /// Where the lock on what is kept has been poisoned by a panic while it was held.
+    /// Where a lock on what is kept has been poisoned by a panic while it was held.
     fn says(&self, words: &str) -> bool {
         let words = words.to_lowercase();
         self.said()
@@ -434,7 +434,7 @@ impl Script {
     ///
     /// # Panics
     ///
-    /// Where the lock on what is kept has been poisoned by a panic while it was held.
+    /// Where a lock on what is kept has been poisoned by a panic while it was held.
     fn place_of(&self, wanted: impl Fn(&Happened) -> bool) -> Option<usize> {
         self.record().happened.iter().position(wanted)
     }
@@ -443,7 +443,7 @@ impl Script {
     ///
     /// # Panics
     ///
-    /// Where the lock on what is kept has been poisoned by a panic while it was held.
+    /// Where a lock on what is kept has been poisoned by a panic while it was held.
     fn updates_at(&self) -> Vec<(usize, i64)> {
         self.record()
             .happened

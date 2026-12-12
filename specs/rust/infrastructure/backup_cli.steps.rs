@@ -52,7 +52,7 @@ impl BackupWorld for Script {
     ///
     /// # Panics
     ///
-    /// Where the lock on the dumps asked for, on what `pg_dump` does or on the moment has been
+    /// Where a lock on the dumps asked for, on what `pg_dump` does or on the moment has been
     /// poisoned by a panic while it was held; where the file is written to a path with no folder
     /// above it; where no moment was given; or where the dump takes the moment further from 1970
     /// than a moment can be.
@@ -90,7 +90,7 @@ impl BackupWorld for Script {
     ///
     /// # Panics
     ///
-    /// Where the lock on whether email fails, or on the emails sent, has been poisoned by a panic
+    /// Where a lock on whether email fails, or on the emails sent, has been poisoned by a panic
     /// while it was held.
     async fn send(&self, email: &EmailToSend) -> Result<(), Failure> {
         let fails = self.email_fails.lock().expect("whether email fails");
@@ -105,7 +105,7 @@ impl BackupWorld for Script {
     ///
     /// # Panics
     ///
-    /// Where the lock on the moment has been poisoned by a panic while it was held, or where no
+    /// Where a lock on the moment has been poisoned by a panic while it was held, or where no
     /// moment was given.
     fn now(&self) -> ReadOnlyDate {
         self.moment
@@ -118,7 +118,7 @@ impl BackupWorld for Script {
     ///
     /// # Panics
     ///
-    /// Where the lock on what was said has been poisoned by a panic while it was held.
+    /// Where a lock on what was said has been poisoned by a panic while it was held.
     fn say(&self, line: &str) {
         self.said
             .lock()
@@ -218,7 +218,7 @@ impl Backup {
     ///
     /// # Panics
     ///
-    /// Where the lock on what `pg_dump` does has been poisoned by a panic while it was held.
+    /// Where a lock on what `pg_dump` does has been poisoned by a panic while it was held.
     fn dump(&self) -> std::sync::MutexGuard<'_, Dump> {
         self.script.dump.lock().expect("what pg_dump does")
     }
@@ -227,7 +227,7 @@ impl Backup {
     ///
     /// # Panics
     ///
-    /// Where the lock on the dumps asked for has been poisoned by a panic while it was held, or
+    /// Where a lock on the dumps asked for has been poisoned by a panic while it was held, or
     /// where `pg_dump` was not asked exactly once.
     fn dumped(&self) -> DumpAsked {
         let dumps = self.script.dumps.lock().expect("the dumps");
@@ -239,7 +239,7 @@ impl Backup {
     ///
     /// # Panics
     ///
-    /// Where the lock on the emails sent has been poisoned by a panic while it was held, or where
+    /// Where a lock on the emails sent has been poisoned by a panic while it was held, or where
     /// no email was sent.
     fn last_email(&self) -> EmailToSend {
         self.script
@@ -265,7 +265,7 @@ impl Backup {
     ///
     /// # Panics
     ///
-    /// Where the lock on whether email fails has been poisoned by a panic while it was held.
+    /// Where a lock on whether email fails has been poisoned by a panic while it was held.
     fn email_fails_saying(&self, why: String) {
         *self.script.email_fails.lock().expect("whether email fails") = Some(why);
     }
@@ -274,7 +274,7 @@ impl Backup {
     ///
     /// # Panics
     ///
-    /// Where the lock on what was said has been poisoned by a panic while it was held.
+    /// Where a lock on what was said has been poisoned by a panic while it was held.
     fn said(&self) -> String {
         self.script.said.lock().expect("what was said").join("\n")
     }

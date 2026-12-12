@@ -68,7 +68,7 @@ fn refusal_of(failure: &Failure) -> String {
 ///
 /// # Panics
 ///
-/// Where the lock on the moment has been poisoned by a panic while it was held.
+/// Where a lock on the moment has been poisoned by a panic while it was held.
 fn now_of(moment: &Mutex<Option<ReadOnlyDate>>) -> ReadOnlyDate {
     moment
         .lock()

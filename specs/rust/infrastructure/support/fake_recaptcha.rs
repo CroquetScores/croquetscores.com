@@ -110,7 +110,7 @@ impl FakeRecaptcha {
     ///
     /// # Panics
     ///
-    /// Where the lock on what the fake was told has been poisoned by a panic while it was held.
+    /// Where a lock on what the fake was told has been poisoned by a panic while it was held.
     fn told(&self) -> std::sync::MutexGuard<'_, Told> {
         self.told.lock().expect("what it was told")
     }
@@ -124,7 +124,7 @@ impl FakeRecaptcha {
     ///
     /// # Panics
     ///
-    /// Where the lock on what the fake was told has been poisoned by a panic while it was held.
+    /// Where a lock on what the fake was told has been poisoned by a panic while it was held.
     pub fn scores(&self, token: String, score: f64) {
         self.told().scored.insert(token, score);
     }
@@ -133,7 +133,7 @@ impl FakeRecaptcha {
     ///
     /// # Panics
     ///
-    /// Where the lock on what the fake was told has been poisoned by a panic while it was held.
+    /// Where a lock on what the fake was told has been poisoned by a panic while it was held.
     pub fn will_not_accept(&self, token: String) {
         self.told().disowned.insert(token);
     }
@@ -142,7 +142,7 @@ impl FakeRecaptcha {
     ///
     /// # Panics
     ///
-    /// Where the lock on what the fake was told has been poisoned by a panic while it was held.
+    /// Where a lock on what the fake was told has been poisoned by a panic while it was held.
     pub fn says_the_answer_was_for(&self, action: &str) {
         self.told().answers_for = action.to_owned();
     }
@@ -151,7 +151,7 @@ impl FakeRecaptcha {
     ///
     /// # Panics
     ///
-    /// Where the lock on what the fake was told has been poisoned by a panic while it was held.
+    /// Where a lock on what the fake was told has been poisoned by a panic while it was held.
     pub fn answers(&self, how: Answering) {
         self.told().answering = how;
     }
@@ -160,7 +160,7 @@ impl FakeRecaptcha {
     ///
     /// # Panics
     ///
-    /// Where the lock on what the fake was told has been poisoned by a panic while it was held.
+    /// Where a lock on what the fake was told has been poisoned by a panic while it was held.
     pub fn asked(&self) -> Vec<Asked> {
         self.told().asked.clone()
     }

@@ -61,7 +61,7 @@ impl Docker for ScenarioDocker {
     ///
     /// # Panics
     ///
-    /// Where the lock on what was made has been poisoned by a panic while it was held.
+    /// Where a lock on what was made has been poisoned by a panic while it was held.
     async fn run(
         &self,
         args: &[String],
@@ -88,7 +88,7 @@ impl Docker for ScenarioDocker {
     ///
     /// # Panics
     ///
-    /// Where the lock on the tries has been poisoned by a panic while it was held.
+    /// Where a lock on the tries has been poisoned by a panic while it was held.
     async fn ready(&self, _name: &str, _username: &str) -> Result<bool, DockerUnavailable> {
         let mut tries = self.tries.lock().expect("the tries");
         *tries += 1;
@@ -102,7 +102,7 @@ impl CreateContainerWorld for ScenarioDocker {
     ///
     /// # Panics
     ///
-    /// Where the lock on the waits has been poisoned by a panic while it was held.
+    /// Where a lock on the waits has been poisoned by a panic while it was held.
     async fn wait(&self, milliseconds: u64) {
         self.waits.lock().expect("the waits").push(milliseconds);
     }
@@ -111,7 +111,7 @@ impl CreateContainerWorld for ScenarioDocker {
     ///
     /// # Panics
     ///
-    /// Where the lock on what was said has been poisoned by a panic while it was held.
+    /// Where a lock on what was said has been poisoned by a panic while it was held.
     fn say(&self, line: &str) {
         self.said
             .lock()
@@ -150,7 +150,7 @@ impl Containers {
     ///
     /// # Panics
     ///
-    /// Where the lock on what was said has been poisoned by a panic while it was held.
+    /// Where a lock on what was said has been poisoned by a panic while it was held.
     fn said(&self) -> String {
         self.docker.said.lock().expect("what was said").join("\n")
     }

@@ -41,7 +41,7 @@ impl Said {
     ///
     /// # Panics
     ///
-    /// Where the lock on the list has been poisoned by a panic while it was held.
+    /// Where a lock on the list has been poisoned by a panic while it was held.
     fn push(&self, text: &str) {
         self.0.lock().expect("the list").push(text.to_owned());
     }
@@ -50,7 +50,7 @@ impl Said {
     ///
     /// # Panics
     ///
-    /// Where the lock on the list has been poisoned by a panic while it was held.
+    /// Where a lock on the list has been poisoned by a panic while it was held.
     fn all(&self) -> Vec<String> {
         self.0.lock().expect("the list").clone()
     }
@@ -61,7 +61,7 @@ impl LogFile for Said {
     ///
     /// # Panics
     ///
-    /// Where the lock on the list has been poisoned by a panic while it was held.
+    /// Where a lock on the list has been poisoned by a panic while it was held.
     fn write(&self, line: &str) {
         self.push(line);
     }

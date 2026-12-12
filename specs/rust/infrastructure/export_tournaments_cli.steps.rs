@@ -243,7 +243,7 @@ impl ExportWorld for Run<'_> {
     ///
     /// # Panics
     ///
-    /// Where the lock on what happened has been poisoned by a panic while it was held.
+    /// Where a lock on what happened has been poisoned by a panic while it was held.
     async fn git(
         &self,
         folder: &Path,
@@ -305,7 +305,7 @@ impl ExportWorld for Run<'_> {
     ///
     /// # Panics
     ///
-    /// Where the lock on what happened has been poisoned by a panic while it was held.
+    /// Where a lock on what happened has been poisoned by a panic while it was held.
     fn write(&self, path: &Path, text: &str) -> std::io::Result<()> {
         self.script
             .happened
@@ -325,7 +325,7 @@ impl ExportWorld for Run<'_> {
     ///
     /// # Panics
     ///
-    /// Where the lock on the emails sent has been poisoned by a panic while it was held.
+    /// Where a lock on the emails sent has been poisoned by a panic while it was held.
     async fn send(&self, email: &EmailToSend) -> Result<(), Failure> {
         if self.script.email_fails {
             return Err("The mail sender is down.".into());
@@ -343,7 +343,7 @@ impl ExportWorld for Run<'_> {
     ///
     /// # Panics
     ///
-    /// Where the lock on the change to send, or on what was said has been poisoned by a panic while
+    /// Where a lock on the change to send, or on what was said has been poisoned by a panic while
     /// it was held. Where there is a change to send as the first tournament is read: where it is
     /// sent from a runtime of one thread, which `block_in_place` cannot leave, and where the
     /// tournament could not be changed.
@@ -411,7 +411,7 @@ impl Export {
     ///
     /// # Panics
     ///
-    /// Where the lock on what was said has been poisoned by a panic while it was held.
+    /// Where a lock on what was said has been poisoned by a panic while it was held.
     fn said(&self) -> String {
         self.script.said.lock().expect("what was said").join("\n")
     }
@@ -957,7 +957,7 @@ impl Export {
     ///
     /// # Panics
     ///
-    /// Where the lock on the emails sent has been poisoned by a panic while it was held, or where
+    /// Where a lock on the emails sent has been poisoned by a panic while it was held, or where
     /// no email was sent.
     fn last_email(&self) -> EmailToSend {
         self.script
