@@ -150,8 +150,8 @@ impl Addresses {
         self.event(name, more)
     }
 
-    /// Projects `events` of the tournament `at`, in a request of its own, as an append would, unless
-    /// the scenario is holding the events that follow to project them together.
+    /// Projects `events` of the tournament `at`, in a request of its own, as an append would,
+    /// unless the scenario is holding the events that follow to project them together.
     ///
     /// # Panics
     ///
