@@ -234,7 +234,8 @@ fn has_the_game(world: &mut Telling, name: String, game: String, moment: String)
 /// # Panics
 ///
 /// Where the player `name` is not kept, of either sport, or a minute after the game before is
-/// past the last moment there is, as it is only for a count far beyond any page.
+/// past the last moment there is or overflows working it out, as it is only for a count far
+/// beyond any page.
 #[given(expr = "{string} has {int} games")]
 fn has_games(world: &mut Telling, name: String, count: i64) {
     let id = world.id_of(&name);

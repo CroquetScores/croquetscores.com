@@ -115,7 +115,7 @@ fn past_a_block_comment(characters: &[char], mut at: usize) -> usize {
 ///
 /// # Panics
 ///
-/// Where `at` is past the end of `characters`, which the reading never asks of it.
+/// Where `at` is more than one past the last of `characters`, which the reading never asks of it.
 fn a_raw_string_at(characters: &[char], at: usize) -> Option<(usize, usize)> {
     // Not the end of a longer name, such as `bar`.
     if at > 0 && (characters[at - 1].is_alphanumeric() || characters[at - 1] == '_') {
