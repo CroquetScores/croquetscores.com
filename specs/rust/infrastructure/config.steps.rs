@@ -1,8 +1,8 @@
-// The steps of config.feature, carried out against the loader the site's settings are read by.
-// Nothing here opens a database, serves a page or sends an email: the settings are handed to the
-// loader as a scenario wrote them, and what it made of them is read back. Not a harness of
-// cargo's: cucumber reads the feature and calls them, and there are no tests besides (AI.md
-// section 1).
+//! The steps of `config.feature`, carried out against the loader the site's settings are read by.
+//! Nothing here opens a database, serves a page or sends an email: the settings are handed to the
+//! loader as a scenario wrote them, and what it made of them is read back. Not a harness of
+//! cargo's: cucumber reads the feature and calls them, and there are no tests besides (AI.md
+//! section 1).
 use std::collections::HashMap;
 use std::path::PathBuf;
 use std::time::Duration;
@@ -10,18 +10,19 @@ use std::time::Duration;
 use croquetscores_infrastructure::config::{Config, ConfigError, load_config};
 use cucumber::{World, given, then, when};
 
+/// The scenario's world: the settings the site is told, and what loading made of them.
 #[derive(Debug, World)]
 struct Starting {
-    // What the site is told, each setting by the name the environment gives it.
+    /// What the site is told, each setting by the name the environment gives it.
     settings: HashMap<String, String>,
-    // What loading made of them, once they have been loaded.
+    /// What loading made of them, once they have been loaded.
     loaded: Option<Result<Config, ConfigError>>,
-    // The folder the scenario made, removed after it.
+    /// The folder the scenario made, removed after it.
     folder: Option<PathBuf>,
 }
 
-// Everything the loader insists on before it will answer at all, but for the administrator's
-// email address, which every scenario says for itself. None of it is reached.
+/// Everything the loader insists on before it will answer at all, but for the administrator's
+/// email address, which every scenario says for itself. None of it is reached.
 impl Default for Starting {
     fn default() -> Self {
         let settings = [
@@ -44,16 +45,27 @@ impl Default for Starting {
 }
 
 impl Starting {
+    /// Tells the site the setting `key` is `written`.
     fn set(&mut self, key: &str, written: impl Into<String>) {
         self.settings.insert(key.to_owned(), written.into());
     }
 
+    /// What the loader answered.
+    ///
+    /// # Panics
+    ///
+    /// Where the settings have not been loaded yet.
     fn loaded(&self) -> &Result<Config, ConfigError> {
         self.loaded
             .as_ref()
             .expect("The settings have not been loaded.")
     }
 
+    /// The settings the loader made.
+    ///
+    /// # Panics
+    ///
+    /// Where the settings have not been loaded yet, or the loader refused them.
     fn config(&self) -> &Config {
         match self.loaded() {
             Ok(config) => config,
@@ -61,7 +73,11 @@ impl Starting {
         }
     }
 
-    // The folder the scenario made, made now if it has not been.
+    /// The folder the scenario made, made now if it has not been.
+    ///
+    /// # Panics
+    ///
+    /// Where the folder cannot be made in the system's temporary folder.
     fn folder(&mut self) -> PathBuf {
         self.folder
             .get_or_insert_with(|| {
@@ -72,18 +88,32 @@ impl Starting {
             .clone()
     }
 
-    // A folder that is not there is one inside a folder the scenario made, so that it is missing
-    // on any machine.
+    /// A folder that is not there is one inside a folder the scenario made, so that it is missing
+    /// on any machine.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario's folder cannot be made, as `folder` does, or its path is not UTF-8, as
+    /// `written` does.
     fn nowhere(&mut self) -> String {
         written(self.folder().join("not-there"))
     }
 
-    // What a setting was told, to hold what the loader answered to.
+    /// What a setting was told, to hold what the loader answered to.
+    ///
+    /// # Panics
+    ///
+    /// Where the setting `key` was not told.
     fn told(&self, key: &str) -> PathBuf {
         PathBuf::from(self.settings.get(key).expect("The setting was not told."))
     }
 }
 
+/// `path` as text.
+///
+/// # Panics
+///
+/// Where `path` is not UTF-8.
 fn written(path: PathBuf) -> String {
     path.into_os_string()
         .into_string()
@@ -114,6 +144,12 @@ fn the_emergency_contacts_are(world: &mut Starting, addresses: String) {
     world.set("EMERGENCY_CONTACT_EMAIL_ADDRESSES", addresses);
 }
 
+/// Checks the settings name no emergency contacts.
+///
+/// # Panics
+///
+/// Where the settings have not been loaded yet, or the loader refused them, as `Starting::config`
+/// says; or where they name some.
 #[then(expr = "there are no emergency contacts")]
 fn there_are_no_emergency_contacts(world: &mut Starting) {
     assert_eq!(
@@ -122,11 +158,23 @@ fn there_are_no_emergency_contacts(world: &mut Starting) {
     );
 }
 
+/// Checks the settings name one emergency contact.
+///
+/// # Panics
+///
+/// Where the settings have not been loaded yet, or the loader refused them, as `Starting::config`
+/// says; or where they name another number of them.
 #[then(expr = "there is only one emergency contact")]
 fn there_is_only_one_emergency_contact(world: &mut Starting) {
     assert_eq!(world.config().emergency_contact_email_addresses.len(), 1);
 }
 
+/// Checks the first emergency contact is `address`.
+///
+/// # Panics
+///
+/// Where the settings have not been loaded yet, or the loader refused them, as `Starting::config`
+/// says; or where it is another, or there is none.
 #[then(expr = "the first emergency contact is {string}")]
 fn the_first_emergency_contact_is(world: &mut Starting, address: String) {
     assert_eq!(
@@ -135,6 +183,12 @@ fn the_first_emergency_contact_is(world: &mut Starting, address: String) {
     );
 }
 
+/// Checks the second emergency contact is `address`.
+///
+/// # Panics
+///
+/// Where the settings have not been loaded yet, or the loader refused them, as `Starting::config`
+/// says; or where it is another, or there is none.
 #[then(expr = "the second emergency contact is {string}")]
 fn the_second_emergency_contact_is(world: &mut Starting, address: String) {
     assert_eq!(
@@ -150,11 +204,21 @@ fn the_settings_are_loaded(world: &mut Starting) {
     world.loaded = Some(load_config(&world.settings));
 }
 
+/// Checks the loader accepted the settings.
+///
+/// # Panics
+///
+/// Where the settings have not been loaded yet, or the loader refused them.
 #[then(expr = "they are accepted")]
 fn they_are_accepted(world: &mut Starting) {
     world.config();
 }
 
+/// Checks the loader refused the settings.
+///
+/// # Panics
+///
+/// Where the settings have not been loaded yet, or the loader accepted them.
 #[then(expr = "they are refused")]
 fn they_are_refused(world: &mut Starting) {
     assert!(world.loaded().is_err(), "The site started.");
@@ -162,6 +226,12 @@ fn they_are_refused(world: &mut Starting) {
 
 // The setting is looked for in what the refusal says of each thing wrong, which is where a
 // refusal names a setting, and not in the advice it ends with.
+/// Checks the refusal names `setting`.
+///
+/// # Panics
+///
+/// Where the settings have not been loaded yet; where the loader accepted them; or where nothing
+/// the refusal says is wrong names `setting`.
 #[then(expr = "the refusal names the setting {string}")]
 fn the_refusal_names_the_setting(world: &mut Starting, setting: String) {
     let Err(refusal) = world.loaded() else {
@@ -198,6 +268,12 @@ fn the_world_rankings_are_said_to_be_waited_for(world: &mut Starting, millisecon
     world.set("WORLD_RANKING_WAIT_MILLISECONDS", milliseconds);
 }
 
+/// Checks the Association Croquet world ranking list is read from `address`.
+///
+/// # Panics
+///
+/// Where the settings have not been loaded yet, or the loader refused them, as `Starting::config`
+/// says; or where it is read from another.
 #[then(expr = "the Association Croquet list is read from {string}")]
 fn the_association_croquet_list_is_read_from(world: &mut Starting, address: String) {
     assert_eq!(
@@ -206,11 +282,23 @@ fn the_association_croquet_list_is_read_from(world: &mut Starting, address: Stri
     );
 }
 
+/// Checks the Golf Croquet world ranking list is read from `address`.
+///
+/// # Panics
+///
+/// Where the settings have not been loaded yet, or the loader refused them, as `Starting::config`
+/// says; or where it is read from another.
 #[then(expr = "the Golf Croquet list is read from {string}")]
 fn the_golf_croquet_list_is_read_from(world: &mut Starting, address: String) {
     assert_eq!(world.config().world_ranking_addresses.golf_croquet, address);
 }
 
+/// Checks the world rankings are waited for `milliseconds`.
+///
+/// # Panics
+///
+/// Where the settings have not been loaded yet, or the loader refused them, as `Starting::config`
+/// says; or where they are waited for another time.
 #[then(expr = "the world rankings are waited for {int} milliseconds")]
 fn the_world_rankings_are_waited_for(world: &mut Starting, milliseconds: u64) {
     assert_eq!(
@@ -226,6 +314,12 @@ fn the_database_connections_are_said_to_be_limited_to(world: &mut Starting, limi
     world.set("DATABASE_CONNECTION_LIMIT", limit);
 }
 
+/// Checks the database's connections are limited to `limit`.
+///
+/// # Panics
+///
+/// Where the settings have not been loaded yet, or the loader refused them, as `Starting::config`
+/// says; or where they are limited to another.
 #[then(expr = "the database connections are limited to {int}")]
 fn the_database_connections_are_limited_to(world: &mut Starting, limit: u32) {
     assert_eq!(world.config().database_connection_limit, limit);
@@ -240,6 +334,12 @@ fn the_site_is_told_to_log_at_the_level(world: &mut Starting, level: String) {
 
 // A level is named in the feature as the setting writes it, in small letters, and by the log in
 // a capital, so the two are held together without their case.
+/// Checks the site logs at the level `level`.
+///
+/// # Panics
+///
+/// Where the settings have not been loaded yet, or the loader refused them, as `Starting::config`
+/// says; or where it logs at another.
 #[then(expr = "the site logs at the level {string}")]
 fn the_site_logs_at_the_level(world: &mut Starting, level: String) {
     assert_eq!(world.config().log_level.name().to_lowercase(), level);
@@ -252,6 +352,12 @@ fn the_site_is_told_to_listen_on_port(world: &mut Starting, port: String) {
     world.set("PORT", port);
 }
 
+/// Checks the site listens on port `port`.
+///
+/// # Panics
+///
+/// Where the settings have not been loaded yet, or the loader refused them, as `Starting::config`
+/// says; or where it listens on another.
 #[then(expr = "the site listens on port {int}")]
 fn the_site_listens_on_port(world: &mut Starting, port: u16) {
     assert_eq!(world.config().port, port);
@@ -264,6 +370,12 @@ fn the_switch_is_said_to_be_kept_in(world: &mut Starting, file: String) {
     world.set("DATABASE_ACCESS_FILE", file);
 }
 
+/// Checks the switch for database access is kept in `file`.
+///
+/// # Panics
+///
+/// Where the settings have not been loaded yet, or the loader refused them, as `Starting::config`
+/// says; or where it is kept in another.
 #[then(expr = "the switch for database access is kept in {string}")]
 fn the_switch_is_kept_in(world: &mut Starting, file: String) {
     assert_eq!(world.config().database_access_file, PathBuf::from(file));
@@ -316,6 +428,12 @@ fn google_is_said_to_answer_at(world: &mut Starting, address: String) {
     world.set("TEST_GOOGLE_ADDRESS", address);
 }
 
+/// Checks Google's keys are read from `address`.
+///
+/// # Panics
+///
+/// Where the settings have not been loaded yet, or the loader refused them, as `Starting::config`
+/// says; or where they are read from another.
 #[then(expr = "Google's keys are read from {string}")]
 fn googles_keys_are_read_from(world: &mut Starting, address: String) {
     assert_eq!(world.config().google_endpoints.keys, address);
@@ -328,11 +446,23 @@ fn the_site_is_said_to_be_at_version(world: &mut Starting, version: String) {
     world.set("TEST_SITE_VERSION", version);
 }
 
+/// Checks the site reports the version `version`.
+///
+/// # Panics
+///
+/// Where the settings have not been loaded yet, or the loader refused them, as `Starting::config`
+/// says; or where it reports another, or none, or was told none.
 #[then(expr = "the site reports version {int}")]
 fn the_site_reports_version(world: &mut Starting, version: u64) {
     assert_eq!(world.config().test_site_version, Some(Some(version)));
 }
 
+/// Checks the site was told it has no version.
+///
+/// # Panics
+///
+/// Where the settings have not been loaded yet, or the loader refused them, as `Starting::config`
+/// says; or where it was told one, or nothing.
 #[then(expr = "the site reports that it has no version")]
 fn the_site_reports_no_version(world: &mut Starting) {
     assert_eq!(world.config().test_site_version, Some(None));
@@ -340,23 +470,46 @@ fn the_site_reports_no_version(world: &mut Starting) {
 
 // Folders ---------------------------------------------------------------------
 
+/// Makes the scenario's folder.
+///
+/// # Panics
+///
+/// Where the folder cannot be made in the system's temporary folder, as `Starting::folder` says.
 #[given(expr = "a folder the specs made")]
 fn a_folder_the_specs_made(world: &mut Starting) {
     world.folder();
 }
 
+/// Tells the site the help is searched in the scenario's folder.
+///
+/// # Panics
+///
+/// Where the folder cannot be made in the system's temporary folder, as `Starting::folder` says, or
+/// its path is not UTF-8.
 #[given(expr = "the help is said to be searched in that folder")]
 fn the_help_is_said_to_be_searched_in_that_folder(world: &mut Starting) {
     let folder = written(world.folder());
     world.set("TEST_HELP_SEARCH_DIRECTORY", folder);
 }
 
+/// Tells the site the help is searched in a folder that is not there.
+///
+/// # Panics
+///
+/// Where the scenario's folder cannot be made, or its path is not UTF-8, as `Starting::nowhere`
+/// says.
 #[given(expr = "the help is said to be searched in a folder that is not there")]
 fn the_help_is_said_to_be_searched_nowhere(world: &mut Starting) {
     let nowhere = world.nowhere();
     world.set("TEST_HELP_SEARCH_DIRECTORY", nowhere);
 }
 
+/// Checks the help is searched in the folder the site was told.
+///
+/// # Panics
+///
+/// Where the settings have not been loaded yet, or the loader refused them, as `Starting::config`
+/// says; or where it is searched elsewhere, or the folder was not told.
 #[then(expr = "the help is searched in that folder")]
 fn the_help_is_searched_in_that_folder(world: &mut Starting) {
     assert_eq!(
@@ -365,23 +518,47 @@ fn the_help_is_searched_in_that_folder(world: &mut Starting) {
     );
 }
 
+/// Checks the help is searched where the build wrote it.
+///
+/// # Panics
+///
+/// Where the settings have not been loaded yet, or the loader refused them, as `Starting::config`
+/// says; or where it is searched in another folder.
 #[then(expr = "the help is searched where the build wrote it")]
 fn the_help_is_searched_where_the_build_wrote_it(world: &mut Starting) {
     assert_eq!(world.config().test_help_search_directory, None);
 }
 
+/// Tells the site the help is read from the scenario's folder.
+///
+/// # Panics
+///
+/// Where the folder cannot be made in the system's temporary folder, as `Starting::folder` says, or
+/// its path is not UTF-8.
 #[given(expr = "the help is said to be read from that folder")]
 fn the_help_is_said_to_be_read_from_that_folder(world: &mut Starting) {
     let folder = written(world.folder());
     world.set("TEST_HELP_DIRECTORY", folder);
 }
 
+/// Tells the site the help is read from a folder that is not there.
+///
+/// # Panics
+///
+/// Where the scenario's folder cannot be made, or its path is not UTF-8, as `Starting::nowhere`
+/// says.
 #[given(expr = "the help is said to be read from a folder that is not there")]
 fn the_help_is_said_to_be_read_from_nowhere(world: &mut Starting) {
     let nowhere = world.nowhere();
     world.set("TEST_HELP_DIRECTORY", nowhere);
 }
 
+/// Checks the help is read from the folder the site was told.
+///
+/// # Panics
+///
+/// Where the settings have not been loaded yet, or the loader refused them, as `Starting::config`
+/// says; or where it is read from elsewhere, or the folder was not told.
 #[then(expr = "the help is read from that folder")]
 fn the_help_is_read_from_that_folder(world: &mut Starting) {
     assert_eq!(
@@ -390,17 +567,35 @@ fn the_help_is_read_from_that_folder(world: &mut Starting) {
     );
 }
 
+/// Checks the help is read where the build wrote it.
+///
+/// # Panics
+///
+/// Where the settings have not been loaded yet, or the loader refused them, as `Starting::config`
+/// says; or where it is read from another folder.
 #[then(expr = "the help is read where the build wrote it")]
 fn the_help_is_read_where_the_build_wrote_it(world: &mut Starting) {
     assert_eq!(world.config().test_help_directory, None);
 }
 
+/// Tells the site emails are written in the scenario's folder.
+///
+/// # Panics
+///
+/// Where the folder cannot be made in the system's temporary folder, as `Starting::folder` says, or
+/// its path is not UTF-8.
 #[given(expr = "emails are said to be written in that folder")]
 fn emails_are_said_to_be_written_in_that_folder(world: &mut Starting) {
     let folder = written(world.folder());
     world.set("TEST_EMAIL_FOLDER", folder);
 }
 
+/// Tells the site emails are written in a folder that is not there.
+///
+/// # Panics
+///
+/// Where the scenario's folder cannot be made, or its path is not UTF-8, as `Starting::nowhere`
+/// says.
 #[given(expr = "emails are said to be written in a folder that is not there")]
 fn emails_are_said_to_be_written_nowhere(world: &mut Starting) {
     let nowhere = world.nowhere();
@@ -419,6 +614,12 @@ fn emails_are_said_to_be_written_in_a_file(world: &mut Starting) {
     );
 }
 
+/// Checks emails are written in the folder the site was told.
+///
+/// # Panics
+///
+/// Where the settings have not been loaded yet, or the loader refused them, as `Starting::config`
+/// says; or where they are written elsewhere, or the folder was not told.
 #[then(expr = "emails are written in that folder")]
 fn emails_are_written_in_that_folder(world: &mut Starting) {
     assert_eq!(
@@ -427,6 +628,12 @@ fn emails_are_written_in_that_folder(world: &mut Starting) {
     );
 }
 
+/// Checks emails are written where the site writes them.
+///
+/// # Panics
+///
+/// Where the settings have not been loaded yet, or the loader refused them, as `Starting::config`
+/// says; or where they are written in another folder.
 #[then(expr = "emails are written where the site writes them")]
 fn emails_are_written_where_the_site_writes_them(world: &mut Starting) {
     assert_eq!(world.config().test_email_folder, None);
@@ -439,6 +646,12 @@ fn a_caller_with_no_key_is_said_to_be_allowed(world: &mut Starting, written: Str
     world.set("TEST_API_REQUESTS_A_DAY_WITH_NO_KEY", written);
 }
 
+/// Checks a caller with no key is allowed `allowed` requests a day.
+///
+/// # Panics
+///
+/// Where the settings have not been loaded yet, or the loader refused them, as `Starting::config`
+/// says; or where they are allowed another number, or the usual.
 #[then(expr = "a caller with no key is allowed {int} requests a day")]
 fn a_caller_with_no_key_is_allowed(world: &mut Starting, allowed: u64) {
     assert_eq!(
@@ -447,6 +660,12 @@ fn a_caller_with_no_key_is_allowed(world: &mut Starting, allowed: u64) {
     );
 }
 
+/// Checks a caller with no key is allowed the usual requests a day.
+///
+/// # Panics
+///
+/// Where the settings have not been loaded yet, or the loader refused them, as `Starting::config`
+/// says; or where they are allowed another number.
 #[then(expr = "a caller with no key is allowed the usual requests a day")]
 fn a_caller_with_no_key_is_allowed_the_usual(world: &mut Starting) {
     assert_eq!(world.config().test_requests_a_day_with_no_key, None);
@@ -459,6 +678,12 @@ fn the_old_sites_salt_is(world: &mut Starting, salt: String) {
     world.set("OLD_SITE_PASSWORD_SALT", salt);
 }
 
+/// Checks the old site's salt for its passwords is read as `salt`.
+///
+/// # Panics
+///
+/// Where the settings have not been loaded yet, or the loader refused them, as `Starting::config`
+/// says; or where it is read as another, or not at all.
 #[then(expr = "the old site's salt for its passwords is {string}")]
 fn the_old_sites_salt_read_is(world: &mut Starting, salt: String) {
     assert_eq!(world.config().old_site_password_salt, Some(salt));
@@ -466,6 +691,12 @@ fn the_old_sites_salt_read_is(world: &mut Starting, salt: String) {
 
 // Said without what the salt was, since a salt is a secret and a failure is read by whoever reads
 // the run; this one is the scenario's own, but the habit is the one to keep.
+/// Checks the site has no salt of the old site's.
+///
+/// # Panics
+///
+/// Where the settings have not been loaded yet, or the loader refused them, as `Starting::config`
+/// says; or where the site has a salt of the old site's.
 #[then(expr = "the site has no salt of the old site's")]
 fn the_site_has_no_old_salt(world: &mut Starting) {
     assert!(
@@ -486,6 +717,12 @@ fn the_sites_secret_with_google_is(world: &mut Starting, secret: String) {
     world.set("GOOGLE_CLIENT_SECRET", secret);
 }
 
+/// Checks the site's name to Google is read as `name`.
+///
+/// # Panics
+///
+/// Where the settings have not been loaded yet, or the loader refused them, as `Starting::config`
+/// says; or where it is read as another, or not at all.
 #[then(expr = "the site's name to Google is read as {string}")]
 fn the_sites_name_to_google_read_is(world: &mut Starting, name: String) {
     let google = world.config().google.as_ref();
@@ -497,6 +734,12 @@ fn the_sites_name_to_google_read_is(world: &mut Starting, name: String) {
 
 // Compared rather than shown, since a secret is not written in a failure, for the reason the old
 // site's salt is not.
+/// Checks the site's secret with Google is read as `secret`.
+///
+/// # Panics
+///
+/// Where the settings have not been loaded yet, or the loader refused them, as `Starting::config`
+/// says; or where the site's secret with Google is another, or it has none.
 #[then(expr = "the site's secret with Google is read as {string}")]
 fn the_sites_secret_with_google_read_is(world: &mut Starting, secret: String) {
     let google = world.config().google.as_ref();
@@ -506,6 +749,12 @@ fn the_sites_secret_with_google_read_is(world: &mut Starting, secret: String) {
     );
 }
 
+/// Checks the site has no credentials for Google.
+///
+/// # Panics
+///
+/// Where the settings have not been loaded yet, or the loader refused them, as `Starting::config`
+/// says; or where it has some.
 #[then(expr = "the site has no credentials for Google")]
 fn the_site_has_no_credentials_for_google(world: &mut Starting) {
     assert!(

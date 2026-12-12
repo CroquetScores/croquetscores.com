@@ -1,8 +1,8 @@
-// The steps of build_version.feature, carried out against the working out, the writing down and
-// the reading of a build's version. The history is a real one, made with git in a folder of the
-// scenario's own, because what is asked is what git says of it: a stand-in that agreed with the
-// code about how to count would agree with it wherever it was wrong. Not a harness of cargo's:
-// cucumber reads the feature and calls them, and there are no tests besides (AI.md section 1).
+//! The steps of `build_version.feature`, carried out against the working out, the writing down and
+//! the reading of a build's version. The history is a real one, made with git in a folder of the
+//! scenario's own, because what is asked is what git says of it: a stand-in that agreed with the
+//! code about how to count would agree with it wherever it was wrong. Not a harness of cargo's:
+//! cucumber reads the feature and calls them, and there are no tests besides (AI.md section 1).
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
@@ -11,21 +11,28 @@ use croquetscores_infrastructure::build_version::{
 };
 use cucumber::{World, given, then, when};
 
+/// What a scenario of a build's version knows: the folders it made, the history, and what was
+/// worked out, written down and read.
 #[derive(Debug, Default, World)]
 struct Version {
-    // The folders made for the scenario, all removed after it.
+    /// The folders made for the scenario, all removed after it.
     made: Vec<PathBuf>,
-    // The folder the history is in.
+    /// The folder the history is in.
     history: Option<PathBuf>,
-    // What was worked out of it, once it has been.
+    /// What was worked out of it, once it has been.
     worked: Option<Option<u64>>,
-    // Where the build wrote down its version.
+    /// Where the build wrote down its version.
     recorded: Option<PathBuf>,
-    // What the site read of it, once it has.
+    /// What the site read of it, once it has.
     read: Option<Option<u64>>,
 }
 
 impl Version {
+    /// A folder of the scenario's own, in the system's temporary folder, removed after it.
+    ///
+    /// # Panics
+    ///
+    /// Where the folder cannot be made in the system's temporary folder.
     fn folder(&mut self) -> PathBuf {
         let folder = std::env::temp_dir().join(format!("build-version-{}", uuid::Uuid::new_v4()));
         std::fs::create_dir_all(&folder).expect("a folder");
@@ -33,22 +40,41 @@ impl Version {
         folder
     }
 
+    /// The folder the history is in.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario has made no history.
     fn history(&self) -> &Path {
         self.history
             .as_deref()
             .expect("The scenario has no history.")
     }
 
+    /// What was worked out of the history.
+    ///
+    /// # Panics
+    ///
+    /// Where the version has not been worked out yet.
     fn worked(&self) -> Option<u64> {
         self.worked.expect("The version has not been worked out.")
     }
 
+    /// What the site read of the version written down.
+    ///
+    /// # Panics
+    ///
+    /// Where the site has not read its version yet.
     fn read(&self) -> Option<u64> {
         self.read.expect("The site has not read its version.")
     }
 
-    // Where a version would be written down, in a folder of the build's own that is not there
-    // until something is written.
+    /// Where a version would be written down, in a folder of the build's own that is not there
+    /// until something is written.
+    ///
+    /// # Panics
+    ///
+    /// As `folder` does: where the folder cannot be made.
     fn record(&mut self) -> PathBuf {
         let recorded = self.folder().join("dist").join("version.json");
         self.recorded = Some(recorded.clone());
@@ -56,9 +82,13 @@ impl Version {
     }
 }
 
-// Git, told who is committing and to leave the repository as it is afterwards: there is nothing
-// to tidy in a history of empty commits. Nothing is read from standard input, so that a question
-// git asks is answered by its end rather than waited on.
+/// Git, told who is committing and to leave the repository as it is afterwards: there is nothing
+/// to tidy in a history of empty commits. Nothing is read from standard input, so that a question
+/// git asks is answered by its end rather than waited on.
+///
+/// # Panics
+///
+/// Where git cannot be started, or ends in failure.
 fn git(folder: &Path, args: &[&str]) {
     let ran = Command::new("git")
         .args([
@@ -86,6 +116,11 @@ fn git(folder: &Path, args: &[&str]) {
     );
 }
 
+/// Makes `count` empty commits in the history in `folder`.
+///
+/// # Panics
+///
+/// As `git` does: where git cannot be started, or ends in failure.
 fn commit(folder: &Path, count: usize) {
     for _ in 0..count {
         git(folder, &["commit", "--allow-empty", "-m", "A commit"]);
@@ -94,6 +129,12 @@ fn commit(folder: &Path, count: usize) {
 
 // The history ---------------------------------------------------------------
 
+/// Makes a history of `count` commits on main, in a folder of the scenario's own.
+///
+/// # Panics
+///
+/// Where a folder of the scenario's own cannot be made, or where git cannot be started or ends in
+/// failure.
 #[given(expr = "a history of {int} commits on main")]
 fn a_history_of_commits(world: &mut Version, count: usize) {
     let folder = world.folder();
@@ -102,6 +143,11 @@ fn a_history_of_commits(world: &mut Version, count: usize) {
     world.history = Some(folder);
 }
 
+/// Merges `count` commits of a branch into main, with a merge commit.
+///
+/// # Panics
+///
+/// Where the scenario has made no history, or where git cannot be started or ends in failure.
 #[given(expr = "a merge that brought in {int} commits of a branch")]
 fn a_merge_that_brought_in(world: &mut Version, count: usize) {
     let folder = world.history();
@@ -121,6 +167,11 @@ fn a_merge_that_brought_in(world: &mut Version, count: usize) {
     );
 }
 
+/// Makes `count` commits on a branch that is left unmerged, and goes back to main.
+///
+/// # Panics
+///
+/// Where the scenario has made no history, or where git cannot be started or ends in failure.
 #[given(expr = "{int} commits on a branch that has not been merged")]
 fn commits_on_an_unmerged_branch(world: &mut Version, count: usize) {
     let folder = world.history();
@@ -129,7 +180,12 @@ fn commits_on_an_unmerged_branch(world: &mut Version, count: usize) {
     git(folder, &["switch", "--quiet", "main"]);
 }
 
-// Cloned from the first, as a build in CI has it: the commit it is at and none before it.
+/// Cloned from the first, as a build in CI has it: the commit it is at and none before it.
+///
+/// # Panics
+///
+/// Where the scenario has made no history, where a folder of the scenario's own cannot be made, or
+/// where git cannot be started or ends in failure.
 #[given(expr = "the history has been cut short")]
 fn the_history_has_been_cut_short(world: &mut Version) {
     let whole = format!("file://{}", world.history().display());
@@ -138,21 +194,41 @@ fn the_history_has_been_cut_short(world: &mut Version) {
     world.history = Some(folder);
 }
 
+/// Takes a folder of the scenario's own, with no history in it, as the history.
+///
+/// # Panics
+///
+/// Where a folder of the scenario's own cannot be made.
 #[given(expr = "a folder with no history")]
 fn a_folder_with_no_history(world: &mut Version) {
     world.history = Some(world.folder());
 }
 
+/// Works out the version of the history.
+///
+/// # Panics
+///
+/// Where the scenario has made no history.
 #[when(expr = "the version is worked out")]
 fn the_version_is_worked_out(world: &mut Version) {
     world.worked = Some(version_of_history(world.history()));
 }
 
+/// Checks the version worked out is `expected`.
+///
+/// # Panics
+///
+/// Where the version has not been worked out, or is not `expected`.
 #[then(expr = "the version is {int}")]
 fn the_version_is(world: &mut Version, expected: u64) {
     assert_eq!(world.worked(), Some(expected));
 }
 
+/// Checks no version was worked out of the history.
+///
+/// # Panics
+///
+/// Where the version has not been worked out, or a version was.
 #[then(expr = "no version is known")]
 fn no_version_is_known(world: &mut Version) {
     assert_eq!(world.worked(), None);
@@ -160,17 +236,31 @@ fn no_version_is_known(world: &mut Version) {
 
 // What the build wrote down -------------------------------------------------
 
+/// Writes down version `version`, as a build does.
+///
+/// # Panics
+///
+/// Where a folder of the scenario's own cannot be made, or the version cannot be written down.
 #[given(expr = "a build that wrote down version {int}")]
 fn a_build_that_wrote_down_version(world: &mut Version, version: u64) {
     write_built_version(&world.record(), Some(version)).expect("written down");
 }
 
+/// Writes down that there is no version, as a build does.
+///
+/// # Panics
+///
+/// Where a folder of the scenario's own cannot be made, or what is written cannot be written down.
 #[given(expr = "a build that wrote down no version")]
 fn a_build_that_wrote_down_no_version(world: &mut Version) {
     write_built_version(&world.record(), None).expect("nothing written down");
 }
 
-// Written to where the build before it wrote, as the next build of the same site is.
+/// Written to where the build before it wrote, as the next build of the same site is.
+///
+/// # Panics
+///
+/// Where the scenario has no build, or what is written cannot be written down.
 #[given(expr = "a build after it that wrote down no version")]
 fn a_build_after_it_wrote_down_no_version(world: &mut Version) {
     let recorded = world
@@ -180,13 +270,21 @@ fn a_build_after_it_wrote_down_no_version(world: &mut Version) {
     write_built_version(recorded, None).expect("nothing written down");
 }
 
-// Where a version would be, and nothing there: development, where nothing is built.
+/// Where a version would be, and nothing there: development, where nothing is built.
+///
+/// # Panics
+///
+/// Where a folder of the scenario's own cannot be made.
 #[given(expr = "nothing was built")]
 fn nothing_was_built(world: &mut Version) {
     world.record();
 }
 
-// Written by hand and not by the build, which would not write what is not a version.
+/// Written by hand and not by the build, which would not write what is not a version.
+///
+/// # Panics
+///
+/// Where a folder of the scenario's own cannot be made, or what is written cannot be written down.
 #[given(expr = "a build that wrote down {string} as its version")]
 fn a_build_that_wrote_down_something_else(world: &mut Version, written: String) {
     let recorded = world.record();
@@ -198,6 +296,11 @@ fn a_build_that_wrote_down_something_else(world: &mut Version, written: String) 
     .expect("written down");
 }
 
+/// Reads the version the build wrote down, as the site does.
+///
+/// # Panics
+///
+/// Where the scenario has no build.
 #[when(expr = "the site reads its version")]
 fn the_site_reads_its_version(world: &mut Version) {
     let recorded = world
@@ -207,11 +310,21 @@ fn the_site_reads_its_version(world: &mut Version) {
     world.read = Some(read_built_version(recorded));
 }
 
+/// Checks the version the site read is `expected`.
+///
+/// # Panics
+///
+/// Where the site has not read its version, or read another.
 #[then(expr = "the site's version is {int}")]
 fn the_sites_version_is(world: &mut Version, expected: u64) {
     assert_eq!(world.read(), Some(expected));
 }
 
+/// Checks the site read no version.
+///
+/// # Panics
+///
+/// Where the site has not read its version, or read one.
 #[then(expr = "the site has no version")]
 fn the_site_has_no_version(world: &mut Version) {
     assert_eq!(world.read(), None);

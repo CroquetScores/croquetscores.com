@@ -1,16 +1,16 @@
-// The steps of postgres_handled_requests.feature, carried out against the handled requests kept in
-// Postgres: the handled requests', in application/support/claiming.rs, and those keeping them in
-// Postgres adds, in infrastructure/support/postgres_claiming.rs. Not a harness of cargo's: cucumber
-// reads the feature and calls them, and there are no tests besides (AI.md section 1).
+//! The steps of `postgres_handled_requests.feature`, carried out against the handled requests kept
+//! in Postgres: the handled requests', in `application/support/claiming.rs`, and those keeping them
+//! in Postgres adds, in `infrastructure/support/postgres_claiming.rs`. Not a harness of cargo's:
+//! cucumber reads the feature and calls them, and there are no tests besides (AI.md section 1).
 #[path = "../application/support/claiming.rs"]
 mod claiming;
-#[path = "../infrastructure/support/database.rs"]
+#[path = "support/database.rs"]
 #[allow(dead_code)]
 mod database;
 #[path = "../application/support/opaque.rs"]
 #[allow(dead_code)]
 mod opaque;
-#[path = "../infrastructure/support/postgres_claiming.rs"]
+#[path = "support/postgres_claiming.rs"]
 mod postgres_claiming;
 
 use claiming::Claiming;

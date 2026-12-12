@@ -1,9 +1,9 @@
-// The steps of accounts_by_email_address.feature, carried out against the Postgres event store
-// sealing account events, the account keys, the email queue and the accounts found by their
-// address. They are the steps of all of those features, so they are together in
-// infrastructure/support/accounts.rs, where each is defined once, over what keeps the accounts, in
-// infrastructure/support/kept_accounts.rs. Not a harness of cargo's: cucumber reads the feature and
-// calls them, and there are no tests besides (AI.md section 1).
+//! The steps of `accounts_by_email_address.feature`, carried out against the Postgres event store
+//! sealing account events, the account keys, the email queue and the accounts found by their
+//! address. They are the steps of all of those features, so they are together in
+//! `infrastructure/support/accounts.rs`, where each is defined once, over what keeps the accounts,
+//! in `infrastructure/support/kept_accounts.rs`. Not a harness of cargo's: cucumber reads the
+//! feature and calls them, and there are no tests besides (AI.md section 1).
 #[path = "support/accounts.rs"]
 #[allow(dead_code)]
 mod accounts;

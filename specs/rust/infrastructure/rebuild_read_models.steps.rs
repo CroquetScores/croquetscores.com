@@ -1,10 +1,10 @@
-// The steps of rebuild_read_models.feature: every read model the Rust site has, made again against
-// Postgres, on a database of the scenario's own. An account's events are appended through the
-// site's store, sealed as the site seals them; every other event is written straight into the
-// events table, as the site keeps it, which lets a scenario say where the database holds it. None
-// is projected, so that what a read model holds afterwards is what the rebuild made of them. Not a
-// harness of cargo's: cucumber reads the feature and calls them, and there are no tests besides
-// (AI.md section 1).
+//! The steps of `rebuild_read_models.feature`: every read model the Rust site has, made again
+//! against Postgres, on a database of the scenario's own. An account's events are appended through
+//! the site's store, sealed as the site seals them; every other event is written straight into the
+//! events table, as the site keeps it, which lets a scenario say where the database holds it. None
+//! is projected, so that what a read model holds afterwards is what the rebuild made of them. Not a
+//! harness of cargo's: cucumber reads the feature and calls them, and there are no tests besides
+//! (AI.md section 1).
 #[path = "support/database.rs"]
 #[allow(dead_code)]
 mod database;
@@ -29,48 +29,48 @@ use cucumber::{World, given, then, when};
 use database::ScenarioDatabase;
 use serde_json::{Value, json};
 
-// The moment every event happened at.
+/// The moment every event happened at.
 const AT: &str = "2026-10-13T10:00:00.000Z";
-// The key email addresses and Google accounts are hashed with, which is any key at all here.
+/// The key email addresses and Google accounts are hashed with, which is any key at all here.
 const KEY: &str = "a key for the scenarios";
-// The site's key the accounts' own keys are kept with, which is any key at all here.
+/// The site's key the accounts' own keys are kept with, which is any key at all here.
 const SITE_KEY: &str = "a site key for the scenarios";
-// Who did whatever a scenario says was done.
+/// Who did whatever a scenario says was done.
 const BY: &str = "account/00000000-0000-4000-8000-000000000001";
-// The id the world rankings' player is given.
+/// The id the world rankings' player is given.
 const RANKED: &str = "ac-world-ranking-player/the-one-named";
 
 #[derive(Debug, Default, World)]
 struct Rebuild {
     database: Option<ScenarioDatabase>,
     unit_of_work: Option<Arc<UnitOfWork>>,
-    // How many events each stream holds, so that the next is kept as the one after.
+    /// How many events each stream holds, so that the next is kept as the one after.
     versions: HashMap<String, i32>,
-    // The streams the scenario made, the last made last.
+    /// The streams the scenario made, the last made last.
     tournaments: Vec<String>,
     account: Option<String>,
     competition: Option<String>,
-    // The player the competition's player is entered as, which is the line of its standings.
+    /// The player the competition's player is entered as, which is the line of its standings.
     entered: Option<String>,
     note: Option<String>,
     commentary: Option<String>,
     players: HashMap<String, String>,
-    // A tournament in the tournaments read model that no event says there is.
+    /// A tournament in the tournaments read model that no event says there is.
     stray: Option<String>,
     analysing_every: Option<u64>,
     outcome: Option<Result<u64, String>>,
     told: Told,
 }
 
-// What the rebuild told of how far it had got.
+/// What the rebuild told of how far it had got.
 #[derive(Debug, Default, Clone)]
 struct Told {
     streams: Option<u64>,
     done: Vec<u64>,
-    // Whether the tournament no event says there is was still in tournaments when the streams were
-    // counted.
+    /// Whether the tournament no event says there is was still in tournaments when the streams were
+    /// counted.
     stray_still_there: Option<bool>,
-    // How many tournaments Postgres had been told of as each stream was done.
+    /// How many tournaments Postgres had been told of as each stream was done.
     tournaments_told: Vec<f32>,
 }
 
@@ -78,7 +78,11 @@ fn stream_of(kind: &str) -> String {
     format!("{kind}/{}", uuid::Uuid::new_v4())
 }
 
-// `said`, with who did it and when.
+/// `said`, with who did it and when.
+///
+/// # Panics
+///
+/// Where `said` is not a JSON object.
 fn stamped(said: &Value) -> Value {
     let mut data = json!({ "createdBy": BY, "occurredAt": AT });
     data.as_object_mut()
@@ -88,6 +92,11 @@ fn stamped(said: &Value) -> Value {
 }
 
 impl Rebuild {
+    /// The scenario's database, made the first time it is asked for, with a unit of work on it.
+    ///
+    /// # Panics
+    ///
+    /// Where the database cannot be made, as `ScenarioDatabase::create` says.
     async fn database(&mut self) -> &ScenarioDatabase {
         if self.database.is_none() {
             let database = ScenarioDatabase::create().await;
@@ -97,12 +106,22 @@ impl Rebuild {
         self.database.as_ref().expect("made")
     }
 
+    /// The unit of work on the scenario's database, made with the database.
+    ///
+    /// # Panics
+    ///
+    /// As `Rebuild::database` does.
     async fn unit_of_work(&mut self) -> Arc<UnitOfWork> {
         self.database().await;
         Arc::clone(self.unit_of_work.as_ref().expect("made"))
     }
 
-    // The site's store, sealing an account's events as the site does.
+    /// The site's store, sealing an account's events as the site does.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: the site key is there and not only spaces, and an HMAC takes a key of any
+    /// length, as `AccountKeys::new` says.
     fn store(unit_of_work: &Arc<UnitOfWork>) -> PostgresEventStore<SiteEvents> {
         let keys = AccountKeys::new(Arc::clone(unit_of_work), Some(SITE_KEY)).expect("the keys");
         let sealing = AccountEventSealing::new(Arc::new(keys), Arc::clone(unit_of_work));
@@ -115,12 +134,24 @@ impl Rebuild {
         *version
     }
 
-    // `name`, saying `said`, written straight into the events table as the next event of `stream`.
+    /// `name`, saying `said`, written straight into the events table as the next event of `stream`.
+    ///
+    /// # Panics
+    ///
+    /// As `Rebuild::keep_as` does.
     async fn keep(&mut self, stream: &str, name: &str, said: &Value) {
         let version = self.next_version(stream);
         self.keep_as(stream, version, name, said).await;
     }
 
+    /// `name`, saying `said`, written straight into the events table as event `version` of
+    /// `stream`.
+    ///
+    /// # Panics
+    ///
+    /// Where `said` is not a JSON object, where the scenario's database cannot be made, as
+    /// `ScenarioDatabase::create` says, or where the database does not take the event, as it does
+    /// not one whose version `stream` already has.
     async fn keep_as(&mut self, stream: &str, version: i32, name: &str, said: &Value) {
         sqlx::query("insert into events (stream_id, version, name, data) values ($1, $2, $3, $4)")
             .bind(stream)
@@ -132,8 +163,13 @@ impl Rebuild {
             .expect("kept");
     }
 
-    // `name`, saying `said`, appended to the account's stream through the site's store, which seals
-    // what is personal in it.
+    /// `name`, saying `said`, appended to the account's stream through the site's store, which
+    /// seals what is personal in it.
+    ///
+    /// # Panics
+    ///
+    /// Where no account was made, where `said` is not a JSON object or not what an event called
+    /// `name` says, where the store does not append it, or as `Rebuild::database` does.
     async fn append_to_account(&mut self, name: &str, said: &Value) {
         let account = self.account.clone().expect("No account was made.");
         let expected = u64::try_from(self.next_version(&account) - 1).expect("a version");
@@ -146,6 +182,12 @@ impl Rebuild {
             .expect("appended");
     }
 
+    /// Runs `sql` on the scenario's database, with `values` bound to it in order.
+    ///
+    /// # Panics
+    ///
+    /// Where the database does not take the statement, or where the scenario's database cannot be
+    /// made, as `ScenarioDatabase::create` says.
     async fn write(&mut self, sql: &str, values: &[&str]) {
         let pool = self.database().await.pool();
         let mut query = sqlx::query(sqlx::AssertSqlSafe(sql.to_owned()));
@@ -155,7 +197,12 @@ impl Rebuild {
         query.execute(&pool).await.expect("written");
     }
 
-    // How many rows of `table` have `value` in `column`.
+    /// How many rows of `table` have `value` in `column`.
+    ///
+    /// # Panics
+    ///
+    /// Where the database does not take the query, as it does not a table or column it lacks, or
+    /// where the scenario's database cannot be made, as `ScenarioDatabase::create` says.
     async fn rows_in(&mut self, table: &str, column: &str, value: &str) -> i64 {
         // The table and column are this file's own, from the step's read model.
         let sql = format!("select count(*) from {table} where {column} = $1");
@@ -166,6 +213,12 @@ impl Rebuild {
             .expect("counted")
     }
 
+    /// The one value `sql` finds, with `value` bound to it.
+    ///
+    /// # Panics
+    ///
+    /// Where the query finds no row, or the database does not take it, or where the scenario's
+    /// database cannot be made, as `ScenarioDatabase::create` says.
     async fn one<T>(&mut self, sql: &str, value: &str) -> T
     where
         T: for<'row> sqlx::Decode<'row, sqlx::Postgres> + sqlx::Type<sqlx::Postgres> + Send + Unpin,
@@ -177,6 +230,11 @@ impl Rebuild {
             .expect("found")
     }
 
+    /// The stream of the last tournament made.
+    ///
+    /// # Panics
+    ///
+    /// Where no tournament was made.
     fn tournament(&self) -> String {
         self.tournaments
             .last()
@@ -184,23 +242,38 @@ impl Rebuild {
             .clone()
     }
 
+    /// The stream of the account made.
+    ///
+    /// # Panics
+    ///
+    /// Where no account was made.
     fn account(&self) -> String {
         self.account.clone().expect("No account was made.")
     }
 
+    /// The tournament no event says there is.
+    ///
+    /// # Panics
+    ///
+    /// Where no such tournament was made.
     fn stray(&self) -> String {
         self.stray.clone().expect("No such tournament was made.")
     }
 
+    /// The player entered in the competition.
+    ///
+    /// # Panics
+    ///
+    /// Where no player was entered.
     fn entered(&self) -> String {
         self.entered.clone().expect("No player was entered.")
     }
 }
 
-// What the rebuild is told, kept; and, asked on the rebuild's own connection, since its transaction
-// is the one that would have emptied the table, whether the tournament no event says there is was
-// still there when it was told how many streams there are, and how many tournaments Postgres had
-// been told of as each stream was done.
+/// What the rebuild is told, kept; and, asked on the rebuild's own connection, since its
+/// transaction is the one that would have emptied the table, whether the tournament no event says
+/// there is was still there when it was told how many streams there are, and how many tournaments
+/// Postgres had been told of as each stream was done.
 struct Telling {
     unit_of_work: Arc<UnitOfWork>,
     stray: Option<String>,
@@ -210,6 +283,12 @@ struct Telling {
 
 #[async_trait]
 impl RebuildProgress for Telling {
+    /// Told how many streams there are, before any read model is touched.
+    ///
+    /// # Panics
+    ///
+    /// Where the rebuild's unit of work holds no transaction, or the database does not count the
+    /// tournaments; neither happens while the rebuild is going.
     async fn streams(&mut self, total: u64) {
         self.told.streams = Some(total);
         if let Some(stray) = &self.stray {
@@ -224,6 +303,12 @@ impl RebuildProgress for Telling {
         }
     }
 
+    /// Told, as each stream has been handed to every read model, how many are done.
+    ///
+    /// # Panics
+    ///
+    /// Where the rebuild's unit of work holds no transaction, or the database does not say how
+    /// many tournaments it has been told of; neither happens while the rebuild is going.
     async fn stream_done(&mut self, completed: u64) {
         self.told.done.push(completed);
         if self.watching_the_analysis {
@@ -240,6 +325,11 @@ impl RebuildProgress for Telling {
 
 // The scene -------------------------------------------------------------------
 
+/// A tournament, kept straight in the events table.
+///
+/// # Panics
+///
+/// As `Rebuild::keep` does.
 async fn a_tournament_kept(world: &mut Rebuild) {
     let stream = stream_of("tournament");
     let address = format!("2026/ac/spring-open-{}", world.tournaments.len());
@@ -264,16 +354,34 @@ async fn a_tournament_kept(world: &mut Rebuild) {
     world.tournaments.push(stream);
 }
 
+/// Keeps a tournament straight in the events table.
+///
+/// # Panics
+///
+/// Where the scenario's database cannot be made, or does not take the event, as `Rebuild::keep`
+/// says.
 #[given(expr = "a tournament whose events are kept")]
 async fn a_tournament(world: &mut Rebuild) {
     a_tournament_kept(world).await;
 }
 
+/// Keeps another tournament straight in the events table.
+///
+/// # Panics
+///
+/// Where the scenario's database cannot be made, or does not take the event, as `Rebuild::keep`
+/// says.
 #[given(expr = "another tournament whose events are kept")]
 async fn another_tournament(world: &mut Rebuild) {
     a_tournament_kept(world).await;
 }
 
+/// Keeps `count` tournaments straight in the events table.
+///
+/// # Panics
+///
+/// Where the scenario's database cannot be made, or does not take the event, as `Rebuild::keep`
+/// says.
 #[given(expr = "{int} tournaments whose events are kept")]
 async fn many_tournaments(world: &mut Rebuild, count: usize) {
     for _ in 0..count {
@@ -281,14 +389,25 @@ async fn many_tournaments(world: &mut Rebuild, count: usize) {
     }
 }
 
+/// Archives the last tournament made.
+///
+/// # Panics
+///
+/// Where no tournament was made, or as `Rebuild::keep` does: the scenario's database cannot be
+/// made, or does not take the event.
 #[given(expr = "the tournament is archived")]
 async fn archived(world: &mut Rebuild) {
     let stream = world.tournament();
     world.keep(&stream, "tournament-archived", &json!({})).await;
 }
 
-// The tournament's events written again, the archiving first, so that the database holds them in
-// the order they were not kept in.
+/// The tournament's events written again, the archiving first, so that the database holds them in
+/// the order they were not kept in.
+///
+/// # Panics
+///
+/// Where no tournament was made, or its creation cannot be read back, or where the scenario's
+/// database does not take the events written again.
 #[given(expr = "the tournament is archived, with its event held before the event that created it")]
 async fn archived_held_first(world: &mut Rebuild) {
     let stream = world.tournament();
@@ -310,6 +429,12 @@ async fn archived_held_first(world: &mut Rebuild) {
     world.versions.insert(stream, 2);
 }
 
+/// Registers an account through the site's store.
+///
+/// # Panics
+///
+/// As `Rebuild::append_to_account` does: where the scenario's database cannot be made, or the
+/// store does not append the event.
 #[given(expr = "an account whose events are kept")]
 async fn an_account(world: &mut Rebuild) {
     world.account = Some(stream_of("account"));
@@ -324,6 +449,12 @@ async fn an_account(world: &mut Rebuild) {
         .await;
 }
 
+/// Confirms the account's email address, naming it `name`.
+///
+/// # Panics
+///
+/// Where no account was made, or as `Rebuild::append_to_account` does: the scenario's database
+/// cannot be made, or the store does not append the event.
 #[given(expr = "the account's email address is confirmed with the name {string}")]
 async fn confirmed(world: &mut Rebuild, name: String) {
     world
@@ -331,6 +462,12 @@ async fn confirmed(world: &mut Rebuild, name: String) {
         .await;
 }
 
+/// Links a Google account to the account.
+///
+/// # Panics
+///
+/// Where no account was made, or as `Rebuild::append_to_account` does: the scenario's database
+/// cannot be made, or the store does not append the event.
 #[given(expr = "the account links a Google account")]
 async fn links_google(world: &mut Rebuild) {
     world
@@ -341,6 +478,12 @@ async fn links_google(world: &mut Rebuild) {
         .await;
 }
 
+/// Has the account make an API key.
+///
+/// # Panics
+///
+/// Where no account was made, or as `Rebuild::append_to_account` does: the scenario's database
+/// cannot be made, or the store does not append the event.
 #[given(expr = "the account makes an API key")]
 async fn makes_a_key(world: &mut Rebuild) {
     world
@@ -358,6 +501,12 @@ async fn makes_a_key(world: &mut Rebuild) {
         .await;
 }
 
+/// Gives the account the role `role`.
+///
+/// # Panics
+///
+/// Where no account was made, or as `Rebuild::append_to_account` does: the scenario's database
+/// cannot be made, or the store does not append the event.
 #[given(expr = "the account is given the role {string}")]
 async fn given_a_role(world: &mut Rebuild, role: String) {
     world
@@ -365,7 +514,13 @@ async fn given_a_role(world: &mut Rebuild, role: String) {
         .await;
 }
 
-// Written straight into the rankings' table, as keeping the rankings' players does.
+/// Writes the world rankings' player `name` straight into the rankings' table, as keeping the
+/// rankings' players does.
+///
+/// # Panics
+///
+/// Where the scenario's database cannot be made, or does not take the statement, as
+/// `Rebuild::write` says.
 #[given(expr = "a player of the world rankings called {string}")]
 async fn ranked(world: &mut Rebuild, name: String) {
     world
@@ -378,6 +533,12 @@ async fn ranked(world: &mut Rebuild, name: String) {
         .await;
 }
 
+/// Adds the player `name` to the last tournament made.
+///
+/// # Panics
+///
+/// Where no tournament was made, or as `Rebuild::keep` does: the scenario's database cannot be
+/// made, or does not take the event.
 #[given(expr = "the player {string} is added to the tournament")]
 async fn player_added(world: &mut Rebuild, name: String) {
     let stream = world.tournament();
@@ -398,6 +559,12 @@ async fn player_added(world: &mut Rebuild, name: String) {
     world.players.insert(name, player);
 }
 
+/// Adds a manager note on the last tournament made.
+///
+/// # Panics
+///
+/// Where no tournament was made, or as `Rebuild::keep` does: the scenario's database cannot be
+/// made, or does not take the event.
 #[given(expr = "a manager note on the tournament")]
 async fn a_note(world: &mut Rebuild) {
     let stream = stream_of("manager-note");
@@ -417,6 +584,12 @@ async fn a_note(world: &mut Rebuild) {
     world.note = Some(stream);
 }
 
+/// Starts a commentary on the last tournament made.
+///
+/// # Panics
+///
+/// Where no tournament was made, or as `Rebuild::keep` does: the scenario's database cannot be
+/// made, or does not take the event.
 #[given(expr = "a commentary on the tournament")]
 async fn a_commentary(world: &mut Rebuild) {
     let stream = stream_of("commentary");
@@ -436,8 +609,13 @@ async fn a_commentary(world: &mut Rebuild) {
     world.commentary = Some(stream);
 }
 
-// A block of the tournament, each match the best of 1 and its tie break the usual one, said by the
-// tournament's stream as the site keeps it.
+/// A block of the tournament, each match the best of 1 and its tie break the usual one, said by the
+/// tournament's stream as the site keeps it.
+///
+/// # Panics
+///
+/// Where no tournament was made, or as `Rebuild::keep` does: the scenario's database cannot be
+/// made, or does not take the event.
 #[given(expr = "a block of the tournament")]
 async fn a_block(world: &mut Rebuild) {
     let stream = stream_of("competition");
@@ -463,18 +641,34 @@ async fn a_block(world: &mut Rebuild) {
     world.competition = Some(stream);
 }
 
-// Said by the competition's own stream, as the site keeps it.
+/// Enters a player in the block, said by the competition's own stream, as the site keeps it.
+///
+/// # Panics
+///
+/// As `player_entered` does: where no competition was made, or the scenario's database cannot be
+/// made or does not take the event.
 #[given(expr = "a player entered in the block")]
 async fn a_player_in_the_block(world: &mut Rebuild) {
     player_entered(world).await;
 }
 
+/// Makes a competition with a player entered in it.
+///
+/// # Panics
+///
+/// As `Rebuild::keep` does: where the scenario's database cannot be made, or does not take the
+/// event.
 #[given(expr = "a competition with a player entered")]
 async fn a_competition(world: &mut Rebuild) {
     world.competition = Some(stream_of("competition"));
     player_entered(world).await;
 }
 
+/// A player entered in the competition made, kept straight in the events table.
+///
+/// # Panics
+///
+/// Where no competition was made, or as `Rebuild::keep` does.
 async fn player_entered(world: &mut Rebuild) {
     let stream = world.competition.clone().expect("No competition was made.");
     let entered = stream_of("competition-player");
@@ -492,9 +686,13 @@ async fn player_entered(world: &mut Rebuild) {
     world.entered = Some(entered);
 }
 
-// An entry and a line of the standings for it, written straight in, with figures no event says: a
-// player who has played two matches and won one, in a competition whose players are level. The
-// line goes with its entry, by the key.
+/// An entry and a line of the standings for it, written straight in, with figures no event says: a
+/// player who has played two matches and won one, in a competition whose players are level. The
+/// line goes with its entry, by the key.
+///
+/// # Panics
+///
+/// As `Rebuild::write` does.
 async fn standings_for(world: &mut Rebuild, competition: &str, entered: &str) {
     world
         .write(
@@ -522,6 +720,11 @@ async fn standings_for(world: &mut Rebuild, competition: &str, entered: &str) {
         .await;
 }
 
+/// Writes a line of the standings for the player entered that no event says.
+///
+/// # Panics
+///
+/// Where no competition was made, or no player entered in it, or as `Rebuild::write` does.
 #[given(expr = "standings of the competition that no event says")]
 async fn standings_kept(world: &mut Rebuild) {
     let competition = world.competition.clone().expect("No competition was made.");
@@ -529,6 +732,12 @@ async fn standings_kept(world: &mut Rebuild) {
     standings_for(world, &competition, &entered).await;
 }
 
+/// Writes a line of the standings for a player of a competition that no event says there is.
+///
+/// # Panics
+///
+/// Where the scenario's database cannot be made, or does not take the statement, as
+/// `Rebuild::write` says.
 #[given(expr = "the standings of a player no event says was entered")]
 async fn standings_of_nobody(world: &mut Rebuild) {
     let competition = stream_of("competition");
@@ -538,8 +747,13 @@ async fn standings_of_nobody(world: &mut Rebuild) {
     world.entered = Some(entered);
 }
 
-// Written straight into the read model, as nothing on the site writes it, for a row the events
-// never said.
+/// Writes a tournament straight into the read model, as nothing on the site writes it, for a row
+/// the events never said.
+///
+/// # Panics
+///
+/// Where the scenario's database cannot be made, or does not take the statement, as
+/// `Rebuild::write` says.
 #[given(expr = "a tournament in the tournaments read model that no event says there is")]
 async fn a_stray(world: &mut Rebuild) {
     let stream = stream_of("tournament");
@@ -556,6 +770,12 @@ async fn a_stray(world: &mut Rebuild) {
     world.stray = Some(stream);
 }
 
+/// Keeps a stream holding an event of a kind the site does not know.
+///
+/// # Panics
+///
+/// Where the scenario's database cannot be made, or does not take the event, as `Rebuild::keep`
+/// says.
 #[given(expr = "a stream holding an event of a kind the site does not know")]
 async fn an_unknown_kind(world: &mut Rebuild) {
     let stream = stream_of("tournament");
@@ -569,6 +789,12 @@ fn analysing_every(world: &mut Rebuild, streams: u64) {
 
 // Making them again ------------------------------------------------------------
 
+/// Makes every read model again, keeping what the rebuild answered and was told.
+///
+/// # Panics
+///
+/// Where the scenario's database cannot be made, as `ScenarioDatabase::create` says, or as
+/// `ReadModelsRebuild::rebuild` and `Telling`'s methods do, which is never in practice.
 #[when(expr = "every read model is made again")]
 async fn made_again(world: &mut Rebuild) {
     let unit_of_work = world.unit_of_work().await;
@@ -594,6 +820,11 @@ async fn made_again(world: &mut Rebuild) {
 
 // What it made -----------------------------------------------------------------
 
+/// How many events the rebuild made the read models again from.
+///
+/// # Panics
+///
+/// Where nothing was made again yet, or the rebuild failed.
 fn read(world: &Rebuild) -> u64 {
     match world.outcome.as_ref().expect("Nothing was made again.") {
         Ok(events) => *events,
@@ -601,8 +832,15 @@ fn read(world: &Rebuild) -> u64 {
     }
 }
 
-// What each read model holds of what the events of the outline's scene say, found where it keeps
-// it.
+/// What each read model holds of what the events of the outline's scene say, found where it keeps
+/// it.
+///
+/// # Panics
+///
+/// Where nothing was made again yet, or the rebuild failed; where no tournament was made, or the
+/// account, competition, note or commentary the read model holds was not; where `read_model` is not
+/// one the steps know; where the database cannot be asked; or where the read model holds nothing of
+/// it.
 #[then(regex = r"^(.+) holds what the events say$")]
 async fn holds_what_the_events_say(world: &mut Rebuild, read_model: String) {
     read(world);
@@ -647,6 +885,12 @@ async fn holds_what_the_events_say(world: &mut Rebuild, read_model: String) {
     );
 }
 
+/// Checks the player `name` has the world rankings' id.
+///
+/// # Panics
+///
+/// Where nothing was made again yet, or the rebuild failed; where no player was added called
+/// `name`, or has no row; or where the player has another id or none.
 #[then(expr = "the player {string} has the world rankings' id")]
 async fn has_the_ranked_id(world: &mut Rebuild, name: String) {
     read(world);
@@ -660,6 +904,12 @@ async fn has_the_ranked_id(world: &mut Rebuild, name: String) {
     assert_eq!(id.as_deref(), Some(RANKED));
 }
 
+/// Checks the account is named `name`.
+///
+/// # Panics
+///
+/// Where nothing was made again yet, or the rebuild failed; where no account was made, or it has no
+/// name; or where it is named otherwise.
 #[then(expr = "the account is named {string}")]
 async fn is_named(world: &mut Rebuild, name: String) {
     read(world);
@@ -673,6 +923,12 @@ async fn is_named(world: &mut Rebuild, name: String) {
     assert_eq!(named, name);
 }
 
+/// Checks the last tournament made is archived.
+///
+/// # Panics
+///
+/// Where nothing was made again yet, or the rebuild failed; where no tournament was made, or it is
+/// not in tournaments; or where it is not archived.
 #[then(expr = "the tournament is archived")]
 async fn is_archived(world: &mut Rebuild) {
     read(world);
@@ -686,6 +942,12 @@ async fn is_archived(world: &mut Rebuild) {
     assert!(archived, "The tournament is not archived.");
 }
 
+/// Checks the player's line of the standings says they have played nothing.
+///
+/// # Panics
+///
+/// Where nothing was made again yet, or the rebuild failed; where no player was entered, or has
+/// no line of the standings; or where the line says they have played.
 #[then(expr = "the player's line of the standings says they have played nothing")]
 async fn line_as_the_events_say(world: &mut Rebuild) {
     read(world);
@@ -701,6 +963,12 @@ async fn line_as_the_events_say(world: &mut Rebuild) {
     assert_eq!(line, (0, 0, 0));
 }
 
+/// Checks the competition is said to have nobody level on matches won.
+///
+/// # Panics
+///
+/// Where nothing was made again yet, or the rebuild failed; where no competition was made, or its
+/// standings are not said to be kept; or where it is said to have players level.
 #[then(expr = "the competition is said to have nobody level")]
 async fn nobody_level(world: &mut Rebuild) {
     read(world);
@@ -715,6 +983,12 @@ async fn nobody_level(world: &mut Rebuild) {
     assert!(!level);
 }
 
+/// Checks the competition is not said to have its standings kept.
+///
+/// # Panics
+///
+/// Where nothing was made again yet, or the rebuild failed; where no competition was made; or
+/// where its standings are said to be kept.
 #[then(expr = "the competition is not said to have its standings kept")]
 async fn standings_not_kept(world: &mut Rebuild) {
     read(world);
@@ -727,6 +1001,12 @@ async fn standings_not_kept(world: &mut Rebuild) {
     );
 }
 
+/// Checks the player no event says was entered has no line of the standings.
+///
+/// # Panics
+///
+/// Where nothing was made again yet, or the rebuild failed; where no player was entered; or where
+/// the player has a line.
 #[then(expr = "that player has no line of the standings")]
 async fn no_line(world: &mut Rebuild) {
     read(world);
@@ -739,6 +1019,12 @@ async fn no_line(world: &mut Rebuild) {
     );
 }
 
+/// Checks the tournament no event says there is is not in tournaments.
+///
+/// # Panics
+///
+/// Where nothing was made again yet, or the rebuild failed; where no such tournament was made; or
+/// where it is still there.
 #[then(expr = "that tournament is not in tournaments")]
 async fn the_stray_is_not_in(world: &mut Rebuild) {
     read(world);
@@ -749,6 +1035,11 @@ async fn the_stray_is_not_in(world: &mut Rebuild) {
     );
 }
 
+/// Checks the tournament no event says there is is in tournaments.
+///
+/// # Panics
+///
+/// Where no such tournament was made, or the database cannot be asked, or it is not there.
 #[then(expr = "that tournament is in tournaments")]
 async fn the_stray_is_in(world: &mut Rebuild) {
     let stray = world.stray();
@@ -758,6 +1049,12 @@ async fn the_stray_is_in(world: &mut Rebuild) {
     );
 }
 
+/// Checks tournaments holds `count` tournaments.
+///
+/// # Panics
+///
+/// Where nothing was made again yet, or the rebuild failed; where the database cannot be asked; or
+/// where it holds another number.
 #[then(expr = "there are {int} tournaments in tournaments")]
 async fn so_many_tournaments(world: &mut Rebuild, count: i64) {
     read(world);
@@ -768,24 +1065,46 @@ async fn so_many_tournaments(world: &mut Rebuild, count: i64) {
     assert_eq!(found, count);
 }
 
+/// Checks the rebuild was told there are `count` streams.
+///
+/// # Panics
+///
+/// Where nothing was made again yet, or the rebuild failed; or where it was told another number,
+/// or none.
 #[then(expr = "the rebuild was told there are {int} streams")]
 fn told_streams(world: &mut Rebuild, count: u64) {
     read(world);
     assert_eq!(world.told.streams, Some(count));
 }
 
+/// Checks the tournament no event says there is was still there when the streams were counted.
+///
+/// # Panics
+///
+/// Where nothing was made again yet, or the rebuild failed; or where it was gone by then.
 #[then(expr = "that tournament was still in tournaments when the streams were counted")]
 fn still_there_when_counted(world: &mut Rebuild) {
     read(world);
     assert_eq!(world.told.stray_still_there, Some(true));
 }
 
+/// Checks the rebuild was told of `count` streams done, one after another.
+///
+/// # Panics
+///
+/// Where nothing was made again yet, or the rebuild failed; or where it was told otherwise.
 #[then(expr = "the rebuild was told {int} streams were done, one after another")]
 fn told_done(world: &mut Rebuild, count: u64) {
     read(world);
     assert_eq!(world.told.done, (1..=count).collect::<Vec<u64>>());
 }
 
+/// Checks how many tournaments Postgres had been told of when the stream `done` was done.
+///
+/// # Panics
+///
+/// Where nothing was made again yet, or the rebuild failed; where `done` is nought, which
+/// overflows; or where Postgres had been told of another number, or nothing was asked then.
 #[then(
     regex = r"^Postgres had been told of (\d+) tournaments when the (\d+)(?:st|nd|rd|th) stream was done$"
 )]
@@ -797,11 +1116,21 @@ fn told_of_when(world: &mut Rebuild, tournaments: f32, done: usize) {
     );
 }
 
+/// Checks the rebuild read `count` events.
+///
+/// # Panics
+///
+/// Where nothing was made again yet, or the rebuild failed, or read another number of events.
 #[then(expr = "the rebuild read {int} events")]
 fn read_events(world: &mut Rebuild, count: u64) {
     assert_eq!(read(world), count);
 }
 
+/// Checks the rebuild failed.
+///
+/// # Panics
+///
+/// Where nothing was made again yet, or the rebuild did not fail.
 #[then(expr = "the rebuild fails")]
 fn fails(world: &mut Rebuild) {
     assert!(

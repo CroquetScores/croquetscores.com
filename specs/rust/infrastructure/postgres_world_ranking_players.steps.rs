@@ -1,7 +1,7 @@
-// The steps of postgres_world_ranking_players.feature, carried out against the players kept in
-// Postgres, with a world of its own, in infrastructure/support/world_ranking_players.rs. Not a
-// harness of cargo's: cucumber reads the feature and calls them, and there are no tests besides
-// (AI.md section 1).
+//! The steps of `postgres_world_ranking_players.feature`, carried out against the players kept in
+//! Postgres, with a world of its own, in `infrastructure/support/world_ranking_players.rs`. Not a
+//! harness of cargo's: cucumber reads the feature and calls them, and there are no tests besides
+//! (AI.md section 1).
 #[path = "support/database.rs"]
 #[allow(dead_code)]
 mod database;

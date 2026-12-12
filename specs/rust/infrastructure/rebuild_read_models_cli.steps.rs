@@ -1,10 +1,10 @@
-// The steps of rebuild_read_models_cli.feature: the script that makes the read models again, run as
-// its own function with the arguments as the command line would give them, a rebuild that takes as
-// long as the scenario says, evenly over its streams, and a clock the scenario moves. The switch is
-// a file of the scenario's own, with a switch that reads it as the site does and another that the
-// script writes with, so that what is read is what the script left in the file. What happened is
-// kept in order, so that the order is what is asserted. Not a harness of cargo's: cucumber reads
-// the feature and calls them, and there are no tests besides (AI.md section 1).
+//! The steps of `rebuild_read_models_cli.feature`: the script that makes the read models again, run
+//! as its own function with the arguments as the command line would give them, a rebuild that takes
+//! as long as the scenario says, evenly over its streams, and a clock the scenario moves. The
+//! switch is a file of the scenario's own, with a switch that reads it as the site does and another
+//! that the script writes with, so that what is read is what the script left in the file. What
+//! happened is kept in order, so that the order is what is asserted. Not a harness of cargo's:
+//! cucumber reads the feature and calls them, and there are no tests besides (AI.md section 1).
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::Duration;
@@ -21,9 +21,10 @@ use croquetscores_infrastructure::rebuild_read_models::{RebuildProgress, Rebuild
 use croquetscores_infrastructure::rebuild_read_models_cli::{ScriptWorld, run_rebuild_read_models};
 use cucumber::{World, given, then, when};
 
-// The moment a scenario starts at, where it names none.
+/// The moment a scenario starts at, where it names none.
 const STARTS_AT: &str = "2026-10-13T10:00:00.000Z";
 
+/// Something that happened in the run, in the order it did.
 #[derive(Debug, Clone, PartialEq)]
 enum Happened {
     Said { line: String, at: i64 },
@@ -32,43 +33,60 @@ enum Happened {
     Ended,
 }
 
-// What the scenario's rebuild found and did, kept where the script's collaborators can add to it.
+/// What the scenario's rebuild found and did, kept where the script's collaborators can add to it.
 #[derive(Debug, Default)]
 struct Record {
     happened: Vec<Happened>,
     calls: u32,
-    // What the site would have found of its switch as the read models began to be touched.
+    /// What the site would have found of its switch as the read models began to be touched.
     access_was_off: Option<bool>,
     expected_back_at: Option<ReadOnlyDate>,
-    // Each different moment the site was expected back at, as it was found. The first is what it
-    // was turned off with, and not a move.
+    /// Each different moment the site was expected back at, as it was found. The first is what it
+    /// was turned off with, and not a move.
     returns: Vec<ReadOnlyDate>,
-    // How many streams were done when the return was first moved.
+    /// How many streams were done when the return was first moved.
     first_moved_at_done: Option<u64>,
-    // How many times the script asked for the return to be moved, whether or not it could be.
+    /// How many times the script asked for the return to be moved, whether or not it could be.
     moves_asked: usize,
 }
 
+/// The scenario's clock, shared with what the script is given.
 type Moment = Arc<Mutex<ReadOnlyDate>>;
+/// What is kept of the run, shared with what the script is given.
 type Kept = Arc<Mutex<Record>>;
 
+/// The moment `written` says.
+///
+/// # Panics
+///
+/// Where `written` is not a moment, which is a fault in the scenario.
 fn moment(written: &str) -> ReadOnlyDate {
     ReadOnlyDate::from_iso_string(written).expect("a moment")
 }
 
+/// What the scenario's clock says now.
+///
+/// # Panics
+///
+/// Where a lock on the clock has been poisoned by a panic while it was held.
 fn now_of(moment: &Moment) -> ReadOnlyDate {
     *moment.lock().expect("the moment")
 }
 
+/// What has been kept of the run, held for as long as the answer is.
+///
+/// # Panics
+///
+/// Where a lock on what is kept has been poisoned by a panic while it was held.
 fn record(kept: &Kept) -> MutexGuard<'_, Record> {
     kept.lock().expect("the record")
 }
 
-// What the rebuild is to be, as the scenario says.
+/// What the rebuild is to be, as the scenario says.
 #[derive(Debug, Clone)]
 struct ToBe {
     takes: f64,
-    // How long counting the streams takes, before the rebuild says how many there are.
+    /// How long counting the streams takes, before the rebuild says how many there are.
     counting: i64,
     streams: u64,
     events: u64,
@@ -93,9 +111,11 @@ impl Default for ToBe {
     }
 }
 
+/// What a scenario of the rebuild script knows: the switch's file, the clock, the rebuild it is to
+/// be, what was kept of the run, and how it ended.
 #[derive(Debug, World)]
 struct Script {
-    // The folder the file is in, removed after the scenario.
+    /// The folder the file is in, removed after the scenario.
     folder: Option<PathBuf>,
     moment: Moment,
     reader: Option<Arc<FileDatabaseAccess>>,
@@ -103,11 +123,16 @@ struct Script {
     to_be: ToBe,
     kept: Kept,
     exit: Option<Exit>,
-    // What the reader read after the script was run.
+    /// What the reader read after the script was run.
     state: Option<DatabaseAccessState>,
 }
 
 impl Default for Script {
+    /// A script that has not been run, with the clock at the moment every scenario starts at.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: the moment every scenario starts at is written as a moment.
     fn default() -> Self {
         Self {
             folder: None,
@@ -122,7 +147,7 @@ impl Default for Script {
     }
 }
 
-// The switch as the script is given it, failing where the scenario says.
+/// The switch as the script is given it, failing where the scenario says.
 struct AsGiven {
     writer: Arc<FileDatabaseAccess>,
     kept: Kept,
@@ -154,6 +179,12 @@ impl DatabaseAccess for AsGiven {
         self.writer.turn_off_if_on(minutes, at, words).await
     }
 
+    /// Moves when the site is expected back, or fails as the scenario said it would, counting
+    /// each time it is asked.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on what is kept has been poisoned by a panic while it was held.
     async fn move_return(
         &self,
         minutes: f64,
@@ -175,8 +206,8 @@ impl DatabaseAccess for AsGiven {
     }
 }
 
-// The world the script runs in: a clock the scenario moves, a wait that moves it rather than
-// waiting, and what is said kept with the moment it was said at.
+/// The world the script runs in: a clock the scenario moves, a wait that moves it rather than
+/// waiting, and what is said kept with the moment it was said at.
 struct Clocked {
     moment: Moment,
     kept: Kept,
@@ -184,10 +215,22 @@ struct Clocked {
 
 #[async_trait]
 impl ScriptWorld for Clocked {
+    /// What the scenario's clock says now.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on the clock has been poisoned by a panic while it was held.
     fn now(&self) -> ReadOnlyDate {
         now_of(&self.moment)
     }
 
+    /// Waits `duration`, which here moves the scenario's clock on by that much instead.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on the clock or on what is kept has been poisoned by a panic while it was
+    /// held. Never otherwise in practice: a wait the script asks for is a few minutes, far from
+    /// where the milliseconds or the moment would run out.
     async fn wait(&self, duration: Duration) {
         record(&self.kept).happened.push(Happened::Waited(duration));
         let mut moment = self.moment.lock().expect("the moment");
@@ -195,6 +238,12 @@ impl ScriptWorld for Clocked {
         *moment = ReadOnlyDate::from_millis(moment.to_millis() + waited).expect("a moment");
     }
 
+    /// Says `line`, which here is kept with the moment it was said at.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on the clock or on what is kept has been poisoned by a panic while it was
+    /// held.
     fn say(&self, line: &str) {
         let at = now_of(&self.moment).to_millis();
         record(&self.kept).happened.push(Happened::Said {
@@ -204,8 +253,8 @@ impl ScriptWorld for Clocked {
     }
 }
 
-// A rebuild that takes as long as the scenario says, evenly over its streams, moving the clock as
-// each is done.
+/// A rebuild that takes as long as the scenario says, evenly over its streams, moving the clock as
+/// each is done.
 struct TakesAsLongAsSaid {
     to_be: ToBe,
     writer: Arc<FileDatabaseAccess>,
@@ -214,7 +263,11 @@ struct TakesAsLongAsSaid {
 }
 
 impl TakesAsLongAsSaid {
-    // What the site would be told now, kept where it changes.
+    /// What the site would be told now, kept where it changes.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on what is kept has been poisoned by a panic while it was held.
     async fn note_the_return(&self, done: u64) {
         let DatabaseAccessState::Off {
             expected_back_at, ..
@@ -234,6 +287,15 @@ impl TakesAsLongAsSaid {
 
 #[async_trait]
 impl Rebuilding for TakesAsLongAsSaid {
+    /// Rebuilds the read models, which here takes as long as the scenario said, evenly over its
+    /// streams, moving the clock as each is done.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on the clock or on what is kept has been poisoned by a panic while it was
+    /// held. Where the scenario has somebody turn database access on part of the way through, and
+    /// the file cannot be removed. Never otherwise in practice: what the scenario says it takes is
+    /// a matter of minutes, far from where a moment runs out.
     #[allow(clippy::cast_precision_loss, clippy::cast_possible_truncation)]
     async fn rebuild(&self, progress: &mut dyn RebuildProgress) -> Result<u64, Failure> {
         record(&self.kept).calls += 1;
@@ -284,10 +346,20 @@ impl Rebuilding for TakesAsLongAsSaid {
 }
 
 impl Script {
+    /// What the scenario's clock says now.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on the clock has been poisoned by a panic while it was held.
     fn now(&self) -> ReadOnlyDate {
         now_of(&self.moment)
     }
 
+    /// What writes the database access file.
+    ///
+    /// # Panics
+    ///
+    /// Where there is no database access file yet.
     fn writer(&self) -> Arc<FileDatabaseAccess> {
         Arc::clone(
             self.writer
@@ -296,10 +368,20 @@ impl Script {
         )
     }
 
+    /// What has been kept of the run, held for as long as the answer is.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on what is kept has been poisoned by a panic while it was held.
     fn record(&self) -> MutexGuard<'_, Record> {
         record(&self.kept)
     }
 
+    /// Every line the script said, in order.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on what is kept has been poisoned by a panic while it was held.
     fn said(&self) -> Vec<String> {
         self.record()
             .happened
@@ -311,12 +393,21 @@ impl Script {
             .collect()
     }
 
+    /// Everything the script said, a line to each thing.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on what is kept has been poisoned by a panic while it was held.
     fn all_said(&self) -> String {
         self.said().join("\n")
     }
 
-    // Lower case on both sides, so that the step says what was said and not where its capitals
-    // fell.
+    /// Whether the script said `words` in any line. Lower case on both sides, so that the step says
+    /// what was said and not where its capitals fell.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on what is kept has been poisoned by a panic while it was held.
     fn says(&self, words: &str) -> bool {
         let words = words.to_lowercase();
         self.said()
@@ -324,21 +415,40 @@ impl Script {
             .any(|line| line.to_lowercase().contains(&words))
     }
 
+    /// How the script ended.
+    ///
+    /// # Panics
+    ///
+    /// Where the script has not been run yet.
     fn exit(&self) -> Exit {
         self.exit.expect("The script has not been run.")
     }
 
+    /// What the reader read of database access after the script was run.
+    ///
+    /// # Panics
+    ///
+    /// Where database access has not been read yet.
     fn state(&self) -> &DatabaseAccessState {
         self.state
             .as_ref()
             .expect("Database access has not been read.")
     }
 
-    // Where each happened, by its place in what happened.
+    /// Where each happened, by its place in what happened.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on what is kept has been poisoned by a panic while it was held.
     fn place_of(&self, wanted: impl Fn(&Happened) -> bool) -> Option<usize> {
         self.record().happened.iter().position(wanted)
     }
 
+    /// Each update the script said, by its place in what happened and the moment it was said at.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on what is kept has been poisoned by a panic while it was held.
     fn updates_at(&self) -> Vec<(usize, i64)> {
         self.record()
             .happened
@@ -352,12 +462,19 @@ impl Script {
     }
 }
 
+/// Whether `line` is an update of how far the rebuild has come.
 fn is_update(line: &str) -> bool {
     line.contains(" completed")
 }
 
 // The scene -------------------------------------------------------------------
 
+/// Makes a folder of the scenario's own for the database access file, with a switch that reads it
+/// as the site does and another that the script writes with.
+///
+/// # Panics
+///
+/// Where the folder cannot be made in the system's temporary folder.
 #[given(expr = "a database access file that does not exist")]
 fn a_file_that_does_not_exist(world: &mut Script) {
     let folder = std::env::temp_dir().join(format!("rebuild-read-models-{}", uuid::Uuid::new_v4()));
@@ -377,11 +494,23 @@ fn a_file_that_does_not_exist(world: &mut Script) {
     world.folder = Some(folder);
 }
 
+/// Sets the scenario's clock to `written`.
+///
+/// # Panics
+///
+/// Where `written` is not a moment, or a lock on the clock has been poisoned by a panic while it
+/// was held.
 #[given(expr = "the moment {string}")]
 fn the_moment(world: &mut Script, written: String) {
     *world.moment.lock().expect("the moment") = moment(&written);
 }
 
+/// Turns database access off for `minutes` minutes from now.
+///
+/// # Panics
+///
+/// Where there is no database access file yet, the file cannot be written, or a lock on the clock
+/// has been poisoned by a panic while it was held.
 #[given(expr = "database access is turned off for {int} minutes")]
 async fn turned_off(world: &mut Script, minutes: u32) {
     world
@@ -391,6 +520,11 @@ async fn turned_off(world: &mut Script, minutes: u32) {
         .expect("Database access was not turned off.");
 }
 
+/// Has the rebuild take `amount` of `unit`, over `streams` streams where the step says how many.
+///
+/// # Panics
+///
+/// Where the number of streams is more than a `u64` holds, which no scenario says.
 #[given(
     regex = r"^the rebuild takes (\d+) (minutes|seconds|milliseconds)(?: over (\d+) streams?)?$"
 )]
@@ -406,6 +540,12 @@ fn the_rebuild_takes(world: &mut Script, amount: f64, unit: String, streams: Str
     }
 }
 
+/// Has counting the streams take `seconds` seconds before the rebuild says how many there are.
+///
+/// # Panics
+///
+/// Never in practice: only where `seconds` is more than an `i64` of milliseconds can hold, which no
+/// scenario says.
 #[given(expr = "counting the streams takes {int} seconds")]
 fn counting_takes(world: &mut Script, seconds: i64) {
     world.to_be.counting = seconds * 1000;
@@ -439,6 +579,15 @@ fn there_are_events(world: &mut Script, events: u64) {
 // Running it ------------------------------------------------------------------
 
 // The words are split where the command line would split them.
+/// Runs the rebuild script with the arguments `given` says, then reads database access as the site
+/// would.
+///
+/// # Panics
+///
+/// Where there is no database access file yet, the switch could not be changed, or a lock on the
+/// clock or on what is kept has been poisoned by a panic while it was held, as the script's
+/// collaborators say; or where the scenario has somebody turn database access on part of the way
+/// through and the file cannot be removed.
 #[when(expr = "the rebuild script is run with {string}")]
 async fn run_with(world: &mut Script, given: String) {
     let args: Vec<String> = given.split_whitespace().map(str::to_owned).collect();
@@ -470,11 +619,23 @@ async fn run_with(world: &mut Script, given: String) {
 
 // How it ended ----------------------------------------------------------------
 
+/// Checks the script ended in success.
+///
+/// # Panics
+///
+/// Where the script has not been run, or it ended in failure; or where a lock on what is kept has
+/// been poisoned by a panic while it was held.
 #[then(expr = "the rebuild script exits with success")]
 fn exits_with_success(world: &mut Script) {
     assert_eq!(world.exit(), Exit::Success, "{}", world.all_said());
 }
 
+/// Checks the script ended in failure.
+///
+/// # Panics
+///
+/// Where the script has not been run, or it ended in success; or where a lock on what is kept has
+/// been poisoned by a panic while it was held.
 #[then(expr = "the rebuild script exits with failure")]
 fn exits_with_failure(world: &mut Script) {
     assert_eq!(world.exit(), Exit::Failure, "{}", world.all_said());
@@ -487,6 +648,12 @@ fn exits_with_failure(world: &mut Script) {
 // are not: "the minutes are needed" is said as "The minutes are needed: --minutes <minutes>.",
 // "how it is used" as the usage line, and "expected return could not be moved" as "The site's
 // expected return could not be moved".
+/// Checks the script said `words`, or what the step's words stand for.
+///
+/// # Panics
+///
+/// Where no line the script said holds the words, or where a lock on what is kept has been poisoned
+/// by a panic while it was held.
 #[then(regex = r"^the rebuild script says (.+)$")]
 fn says(world: &mut Script, words: String) {
     let wanted = match words.as_str() {
@@ -498,6 +665,12 @@ fn says(world: &mut Script, words: String) {
 }
 
 // "how long it took" is a thing the script says as "took".
+/// Checks the script did not say `words`, or what the step's words stand for.
+///
+/// # Panics
+///
+/// Where a line the script said holds the words, or where a lock on what is kept has been poisoned
+/// by a panic while it was held.
 #[then(regex = r"^the rebuild script does not say (.+)$")]
 fn does_not_say(world: &mut Script, words: String) {
     let wanted = if words == "how long it took" {
@@ -512,11 +685,23 @@ fn does_not_say(world: &mut Script, words: String) {
     );
 }
 
+/// Checks the script said `count` updates.
+///
+/// # Panics
+///
+/// Where it said another number, or where a lock on what is kept has been poisoned by a panic while
+/// it was held.
 #[then(regex = r"^the rebuild script said (\d+) updates?$")]
 fn said_updates(world: &mut Script, count: usize) {
     assert_eq!(world.updates_at().len(), count, "{}", world.all_said());
 }
 
+/// Checks the script said more than one update, each 10 seconds after the one before.
+///
+/// # Panics
+///
+/// Where it said fewer than two, or two were said further apart or closer, or where a lock on what
+/// is kept has been poisoned by a panic while it was held.
 #[then(expr = "the rebuild script said its updates 10 seconds apart")]
 fn updates_apart(world: &mut Script) {
     let times: Vec<i64> = world.updates_at().iter().map(|(_, at)| *at).collect();
@@ -526,6 +711,12 @@ fn updates_apart(world: &mut Script) {
     }
 }
 
+/// Checks the script said `count` times that the expected return could not be moved.
+///
+/// # Panics
+///
+/// Where it said so another number of times, or where a lock on what is kept has been poisoned by a
+/// panic while it was held.
 #[then(regex = r"^the rebuild script said the expected return could not be moved (\d+) times?$")]
 fn could_not_move_said(world: &mut Script, count: usize) {
     let said = world
@@ -536,6 +727,12 @@ fn could_not_move_said(world: &mut Script, count: usize) {
     assert_eq!(said, count, "{}", world.all_said());
 }
 
+/// Checks the script said each of the things the step names, in that order.
+///
+/// # Panics
+///
+/// Where one of them was not said after the one before it, or where a lock on what is kept has been
+/// poisoned by a panic while it was held.
 #[then(
     expr = "the rebuild script said, in order, that access was off, how many streams there are, the updates, that the read models were made again, how long it took, and that access was on"
 )]
@@ -566,26 +763,55 @@ fn said_in_order(world: &mut Script) {
 
 // What was done ---------------------------------------------------------------
 
+/// Checks the rebuild was never called.
+///
+/// # Panics
+///
+/// Where it was, or where a lock on what is kept has been poisoned by a panic while it was held.
 #[then(expr = "no read model was rebuilt")]
 fn none_rebuilt(world: &mut Script) {
     assert_eq!(world.record().calls, 0);
 }
 
+/// Checks the rebuild was called once.
+///
+/// # Panics
+///
+/// Where it was not called, or was called more than once, or where a lock on what is kept has been
+/// poisoned by a panic while it was held.
 #[then(expr = "the read models were made again")]
 fn made_again(world: &mut Script) {
     assert_eq!(world.record().calls, 1);
 }
 
+/// Checks database access was off as the read models began to be touched.
+///
+/// # Panics
+///
+/// Where it was on, or they were never touched, or where a lock on what is kept has been poisoned
+/// by a panic while it was held.
 #[then(expr = "access was off while the read models were made again")]
 fn off_while_made(world: &mut Script) {
     assert_eq!(world.record().access_was_off, Some(true));
 }
 
+/// Checks the site was expected back at `written` as the read models began to be touched.
+///
+/// # Panics
+///
+/// Where `written` is not a moment, the site was expected back at another moment or none, or where
+/// a lock on what is kept has been poisoned by a panic while it was held.
 #[then(expr = "access had been turned off expected back at {string}")]
 fn had_been_turned_off_until(world: &mut Script, written: String) {
     assert_eq!(world.record().expected_back_at, Some(moment(&written)));
 }
 
+/// Checks the script waited a second before the read models began to be touched.
+///
+/// # Panics
+///
+/// Where it did not wait a second, or waited after they began, or where a lock on what is kept has
+/// been poisoned by a panic while it was held.
 #[then(expr = "the script waited a second before the read models were made again")]
 fn waited_first(world: &mut Script) {
     let waited = world.place_of(|each| *each == Happened::Waited(Duration::from_secs(1)));
@@ -596,6 +822,12 @@ fn waited_first(world: &mut Script) {
     );
 }
 
+/// Checks the script said how many streams there are before the read models began to be touched.
+///
+/// # Panics
+///
+/// Where it did not say so, or said it after they began, or where a lock on what is kept has been
+/// poisoned by a panic while it was held.
 #[then(expr = "the streams were said before the read models were made again")]
 fn streams_said_first(world: &mut Script) {
     let streams = world.place_of(
@@ -608,6 +840,13 @@ fn streams_said_first(world: &mut Script) {
     );
 }
 
+/// Checks every update the script said was said while the read models were being made again.
+///
+/// # Panics
+///
+/// Where the rebuild never began or never ended, no update was said, or one was said before it
+/// began or after it ended; or where a lock on what is kept has been poisoned by a panic while it
+/// was held.
 #[then(expr = "the updates were said while the read models were being made again")]
 fn updates_while_made(world: &mut Script) {
     let began = world
@@ -625,16 +864,32 @@ fn updates_while_made(world: &mut Script) {
 
 // What the site would read ----------------------------------------------------
 
+/// Checks the site would find database access on after the script.
+///
+/// # Panics
+///
+/// Where database access has not been read, or is off.
 #[then(expr = "database access is on")]
 fn database_access_is_on(world: &mut Script) {
     assert_eq!(world.state(), &DatabaseAccessState::On);
 }
 
+/// Checks the site would find database access off after the script.
+///
+/// # Panics
+///
+/// Where database access has not been read, or is on.
 #[then(expr = "database access is off")]
 fn database_access_is_off(world: &mut Script) {
     assert!(world.state().is_off(), "Database access is on.");
 }
 
+/// Checks the site would find itself expected back at `written`.
+///
+/// # Panics
+///
+/// Where database access has not been read or is on, `written` is not a moment, or the site is
+/// expected back at another moment.
 #[then(expr = "access is expected back at {string}")]
 fn expected_back_at(world: &mut Script, written: String) {
     let DatabaseAccessState::Off {
@@ -647,6 +902,12 @@ fn expected_back_at(world: &mut Script, written: String) {
 }
 
 // The first moment is the one it was turned off with, and is not a move.
+/// Checks the site's expected return was first moved to `written`.
+///
+/// # Panics
+///
+/// Where `written` is not a moment, the return was never moved or was first moved elsewhere, or
+/// where a lock on what is kept has been poisoned by a panic while it was held.
 #[then(expr = "the expected return was first moved to {string}")]
 fn first_moved_to(world: &mut Script, written: String) {
     let returns = world.record().returns.clone();
@@ -658,11 +919,23 @@ fn first_moved_to(world: &mut Script, written: String) {
 }
 
 // Counted as the switch is asked, so that a move to where it already was is counted too.
+/// Checks the script asked for the expected return to be moved `count` times.
+///
+/// # Panics
+///
+/// Where it asked another number of times, or where a lock on what is kept has been poisoned by a
+/// panic while it was held.
 #[then(regex = r"^the expected return was moved (\d+) times?$")]
 fn moved_times(world: &mut Script, count: usize) {
     assert_eq!(world.record().moves_asked, count);
 }
 
+/// Checks the expected return was first moved when `done` streams were done.
+///
+/// # Panics
+///
+/// Where it was never moved, or was first moved at another count, or where a lock on what is kept
+/// has been poisoned by a panic while it was held.
 #[then(expr = "the expected return was first moved when {int} streams were done")]
 fn first_moved_when(world: &mut Script, done: u64) {
     assert_eq!(world.record().first_moved_at_done, Some(done));

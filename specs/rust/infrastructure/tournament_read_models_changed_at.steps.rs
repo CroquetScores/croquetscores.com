@@ -1,12 +1,12 @@
-// The steps of tournament_read_models_changed_at.feature, carried out against every read model of
-// tournaments over Postgres. They share the world of the tournaments the read models hold, in
-// infrastructure/support/held_tournaments.rs, and the steps of a competition's players and games,
-// in infrastructure/support/kept_games.rs, and of who has a part in each, in
-// infrastructure/support/parts_in_tournaments.rs, whose words say what a tournament, its competitions
-// and their players are and what is done to them. What is here is every read model stood up
-// together, and what their tables keep of when a row last changed, which is read straight from
-// them, since nothing in the application asks it yet. Not a harness of cargo's: cucumber reads the
-// feature and calls them, and there are no tests besides (AI.md section 1).
+//! The steps of `tournament_read_models_changed_at.feature`, carried out against every read model
+//! of tournaments over Postgres. They share the world of the tournaments the read models hold, in
+//! `infrastructure/support/held_tournaments.rs`, and the steps of a competition's players and
+//! games, in `infrastructure/support/kept_games.rs`, and of who has a part in each, in
+//! `infrastructure/support/parts_in_tournaments.rs`, whose words say what a tournament, its
+//! competitions and their players are and what is done to them. What is here is every read model
+//! stood up together, and what their tables keep of when a row last changed, which is read straight
+//! from them, since nothing in the application asks it yet. Not a harness of cargo's: cucumber
+//! reads the feature and calls them, and there are no tests besides (AI.md section 1).
 #[path = "support/database.rs"]
 #[allow(dead_code)]
 mod database;
@@ -20,7 +20,12 @@ mod parts_in_tournaments;
 use cucumber::{World, given, then};
 use held_tournaments::{HeldTournaments, millis_of};
 
-// Every read model of tournaments, each kept in step with every append and made again together.
+/// Every read model of tournaments, each kept in step with every append and made again together.
+///
+/// # Panics
+///
+/// Where the scenario's database cannot be reached, or the template it is copied from cannot be
+/// made, as `HeldTournaments::standing` says.
 #[given(expr = "every read model of tournaments")]
 async fn every_read_model(world: &mut HeldTournaments) {
     world.keeping_contents = true;
@@ -31,9 +36,13 @@ async fn every_read_model(world: &mut HeldTournaments) {
     world.standing().await;
 }
 
-// The id of what the scenario calls `name` in `made`, among things kept by their name and where
-// they are, as "Sam Someone of Spring Open" or "Sam Someone in Block A of Spring Open". There must
-// be exactly one, since a step that named two would say nothing of which.
+/// The id of what the scenario calls `name` in `made`, among things kept by their name and where
+/// they are, as "Sam Someone of Spring Open" or "Sam Someone in Block A of Spring Open". There must
+/// be exactly one, since a step that named two would say nothing of which.
+///
+/// # Panics
+///
+/// Where not exactly one thing was made called `name`.
 fn id_of<'a, T>(made: &'a [(String, T)], name: &str, joined: &str) -> &'a T {
     let prefix = format!("{name} {joined} ");
     let found: Vec<&T> = made
@@ -50,6 +59,11 @@ fn id_of<'a, T>(made: &'a [(String, T)], name: &str, joined: &str) -> &'a T {
     found[0]
 }
 
+/// The id of the tournament created called `name`.
+///
+/// # Panics
+///
+/// Where no tournament called `name` was created.
 fn tournament_id(world: &HeldTournaments, name: &str) -> String {
     world
         .made
@@ -59,9 +73,17 @@ fn tournament_id(world: &HeldTournaments, name: &str) -> String {
         .unwrap_or_else(|| panic!("No tournament called {name} was created."))
 }
 
-// Each kind of row the feature names, by the table it is in, the column that finds it, and the id
-// of what the scenario calls `name` in that column. A tournament's address row is the one of the
-// address it has now, since a tournament renamed still holds the one it had before.
+/// Each kind of row the feature names, by the table it is in, the column that finds it, and the id
+/// of what the scenario calls `name` in that column. A tournament's address row is the one of the
+/// address it has now, since a tournament renamed still holds the one it had before.
+///
+/// # Panics
+///
+/// Where `which` is no kind of row the feature names, or nothing of that kind was made called
+/// `name`: no tournament was created, no competition added, not exactly one player or entry made,
+/// or, for an address, nothing says what the tournament is to be (as
+/// `HeldTournaments::the_to_be_of` does) or it starts on a date too short to have a year (as
+/// `ToBe::address` does).
 fn row_of(
     world: &mut HeldTournaments,
     which: &str,
@@ -119,9 +141,15 @@ fn row_of(
     }
 }
 
-// When the one row of that kind of what the scenario calls `name` last changed, in milliseconds,
-// and now as the database has it. A row with no moment, or more than one row, fails the step,
-// since it would then say nothing of when.
+/// When the one row of that kind of what the scenario calls `name` last changed, in milliseconds,
+/// and now as the database has it. A row with no moment, or more than one row, fails the step,
+/// since it would then say nothing of when.
+///
+/// # Panics
+///
+/// As `row_of` does, where the row named is of nothing made; where the scenario's database cannot
+/// be made or reached, as `HeldTournaments::standing` says; where the table cannot be read; and
+/// where there is not exactly one row, or the one row has no moment.
 async fn moment_of(world: &mut HeldTournaments, which: &str, name: &str) -> (i64, i64) {
     let (table, column, id) = row_of(world, which, name);
     let standing = world.standing().await;
@@ -147,6 +175,14 @@ async fn moment_of(world: &mut HeldTournaments, which: &str, name: &str) -> (i64
     )
 }
 
+/// Checks the one row of kind `which` of what the scenario calls `name` last changed at
+/// `moment`.
+///
+/// # Panics
+///
+/// Where the row cannot be read, as `moment_of` says: nothing of that kind was made called `name`,
+/// the database cannot be reached, or there is not exactly one row with a moment; where `moment` is
+/// not a moment; or where the row last changed at another moment.
 #[then(
     regex = r#"^the (address|part|search name|search competition|search player|tournament player|entry|standing) row of "([^"]*)" was last changed at "([^"]*)"$"#
 )]
@@ -157,6 +193,14 @@ async fn last_changed_at(world: &mut HeldTournaments, which: String, name: Strin
 
 // What tells a row that was moved from one that was left where it was, where the moment it was
 // moved to is not known to the scenario: now, when it was written.
+/// Checks the one row of kind `which` of what the scenario calls `name` last changed after
+/// `moment`.
+///
+/// # Panics
+///
+/// Where the row cannot be read, as `moment_of` says: nothing of that kind was made called `name`,
+/// the database cannot be reached, or there is not exactly one row with a moment; where `moment` is
+/// not a moment; or where the row last changed at or before it.
 #[then(
     regex = r#"^the (address|tournament|year) row of "([^"]*)" was last changed after "([^"]*)"$"#
 )]
@@ -174,6 +218,14 @@ async fn last_changed_after(
 }
 
 // Now is the database's, which is what a moment is held no later than.
+/// Checks the one row of kind `which` of what the scenario calls `name` last changed no later
+/// than the database's now.
+///
+/// # Panics
+///
+/// Where the row cannot be read, as `moment_of` says: nothing of that kind was made called `name`,
+/// the database cannot be reached, or there is not exactly one row with a moment; or where the row
+/// last changed after now.
 #[then(
     regex = r#"^the (address|search name|search player|tournament player|entry|tournament|competition|year) row of "([^"]*)" was not last changed in the future$"#
 )]
@@ -185,7 +237,13 @@ async fn not_last_changed_in_the_future(world: &mut HeldTournaments, which: Stri
     );
 }
 
-// The year the tournament is in, and the one it was in before, where it was in one.
+/// The year the tournament is in, and the one it was in before, where it was in one.
+///
+/// # Panics
+///
+/// Where no tournament called `name` was created; where the scenario's database cannot be made or
+/// reached, as `HeldTournaments::standing` says; where the table cannot be read; and where it has
+/// no row for the tournament.
 async fn years_of(world: &mut HeldTournaments, name: &str) -> (i32, Option<i32>) {
     let id = tournament_id(world, name);
     let standing = world.standing().await;
@@ -197,11 +255,23 @@ async fn years_of(world: &mut HeldTournaments, name: &str) -> (i32, Option<i32>)
         .unwrap_or_else(|| panic!("The years table has no row for {name}."))
 }
 
+/// Checks the tournament `name` is in `year` and was in no year before it.
+///
+/// # Panics
+///
+/// Where the years cannot be read, as `years_of` says: no tournament called `name` was created, the
+/// database cannot be reached, or the table has no row for it; or where its years are others.
 #[then(expr = "the years of {string} are {int} and no year before")]
 async fn years_and_none_before(world: &mut HeldTournaments, name: String, year: i32) {
     assert_eq!(years_of(world, &name).await, (year, None));
 }
 
+/// Checks the tournament `name` is in `year` and was in `before` before it.
+///
+/// # Panics
+///
+/// Where the years cannot be read, as `years_of` says: no tournament called `name` was created, the
+/// database cannot be reached, or the table has no row for it; or where its years are others.
 #[then(expr = "the years of {string} are {int} and before that {int}")]
 async fn years_and_one_before(world: &mut HeldTournaments, name: String, year: i32, before: i32) {
     assert_eq!(years_of(world, &name).await, (year, Some(before)));

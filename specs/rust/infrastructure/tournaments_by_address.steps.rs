@@ -1,6 +1,6 @@
-// The steps of tournaments_by_address.feature, carried out against the read model over Postgres,
-// with a world of its own, in infrastructure/support/by_address.rs. Not a harness of cargo's:
-// cucumber reads the feature and calls them, and there are no tests besides (AI.md section 1).
+//! The steps of `tournaments_by_address.feature`, carried out against the read model over Postgres,
+//! with a world of its own, in `infrastructure/support/by_address.rs`. Not a harness of cargo's:
+//! cucumber reads the feature and calls them, and there are no tests besides (AI.md section 1).
 #[path = "support/by_address.rs"]
 mod by_address;
 #[path = "support/database.rs"]

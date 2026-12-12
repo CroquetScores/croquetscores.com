@@ -1,9 +1,10 @@
-// The steps of accounts_changed_at.feature, carried out against the accounts' four read models over
-// Postgres. They share the world of what keeps accounts, in infrastructure/support/accounts.rs,
-// over what keeps them, in infrastructure/support/kept_accounts.rs, and the steps here are what
-// this feature adds: what is done to the account registered at an address, and when a row of each
-// read model says it last changed. Not a harness of cargo's: cucumber reads the feature and calls
-// them, and there are no tests besides (AI.md section 1).
+//! The steps of `accounts_changed_at.feature`, carried out against the accounts' four read models
+//! over Postgres. They share the world of what keeps accounts, in
+//! `infrastructure/support/accounts.rs`, over what keeps them, in
+//! `infrastructure/support/kept_accounts.rs`, and the steps here are what this feature adds: what
+//! is done to the account registered at an address, and when a row of each read model says it last
+//! changed. Not a harness of cargo's: cucumber reads the feature and calls them, and there are no
+//! tests besides (AI.md section 1).
 #[path = "support/accounts.rs"]
 #[allow(dead_code)]
 mod accounts;
@@ -22,6 +23,12 @@ use croquetscores_domain::accounts::value_objects::api_key_scope::ApiKeyScope;
 use croquetscores_domain::accounts::value_objects::role::Role;
 use cucumber::{World, then, when};
 
+/// Links the Google account `subject` to the account last registered at `address`, and keeps it.
+///
+/// # Panics
+///
+/// Where no account was registered at `address`, or it cannot be read back, as
+/// `Accounts::the_account_for` says; or where the account will not have the Google account linked.
 #[when(expr = "the account for {string} has the Google account {string} linked")]
 async fn has_the_google_account_linked(world: &mut Accounts, address: String, subject: String) {
     world.the_account_for(&address).await;
@@ -30,6 +37,12 @@ async fn has_the_google_account_linked(world: &mut Accounts, address: String, su
         .await;
 }
 
+/// Gives the account last registered at `address` the role `role`, given by itself, and keeps it.
+///
+/// # Panics
+///
+/// Where `role` is not a role; where no account was registered at `address`, or it cannot be read
+/// back, as `Accounts::the_account_for` says; or where the account will not take the role.
 #[when(expr = "the account for {string} is given the role {string}")]
 async fn is_given_the_role(world: &mut Accounts, address: String, role: String) {
     let role = Role::read(&role).unwrap_or_else(|| panic!("{role} is not a role."));
@@ -42,6 +55,12 @@ async fn is_given_the_role(world: &mut Accounts, address: String, role: String) 
         .await;
 }
 
+/// Has the account last registered at `address` make an API key, and keeps it.
+///
+/// # Panics
+///
+/// Where no account was registered at `address`, or it cannot be read back, as
+/// `Accounts::the_account_for` says; or where the account will not make the key.
 #[when(expr = "the account for {string} makes an API key")]
 async fn makes_an_api_key(world: &mut Accounts, address: String) {
     let label = ApiKeyLabel::new("A key").expect("a label");
@@ -67,6 +86,14 @@ async fn makes_an_api_key(world: &mut Accounts, address: String) {
 // since nothing in the application asks it yet. Who is meant is said by the address the account
 // was registered with, the last registered there, as the steps that change it mean. A row with no
 // moment is not a row changed at the moment named, and fails the step.
+/// Checks the row of the read model `which` for the account last registered at `address` says
+/// it last changed at `written`.
+///
+/// # Panics
+///
+/// Where no account was registered at `address`; where the table cannot be read; where it holds no
+/// row, or more than one, for the account; or where the row's moment is missing or is not
+/// `written`, or `written` is not a moment.
 #[then(
     regex = r#"^the (email address|Google account|role|API key) row of the account for "([^"]*)" was last changed at "([^"]*)"$"#
 )]
