@@ -1,14 +1,14 @@
-// The steps of moving a competition's player up or down, over the world of the application's
-// features about accounts and tournaments: movings sent through the mediator the application's
-// tournaments are stood up in, of the player the scenario names, or of a bye by its place or its
-// order, in the competition it names, in the tournament it asks about. The way to move, where the
-// scenario writes it, is moving a team's step, in support/moving_teams.rs; the competition a
-// request asks about is found as correcting one finds it, in support/updating_competitions.rs; who
-// the competition has, and in what order, is read back as entering a player reads it, in
-// support/entering_players.rs; and the player named, and whether the competition recorded anything
-// more, are found as every request about a competition's player finds them, in
-// support/competition_requests.rs. Included by the steps of each feature that moves a competition's
-// player.
+//! The steps of moving a competition's player up or down, over the world of the application's
+//! features about accounts and tournaments: movings sent through the mediator the application's
+//! tournaments are stood up in, of the player the scenario names, or of a bye by its place or its
+//! order, in the competition it names, in the tournament it asks about. The way to move, where the
+//! scenario writes it, is moving a team's step, in `support/moving_teams.rs`; the competition a
+//! request asks about is found as correcting one finds it, in `support/updating_competitions.rs`;
+//! who the competition has, and in what order, is read back as entering a player reads it, in
+//! `support/entering_players.rs`; and the player named, and whether the competition recorded
+//! anything more, are found as every request about a competition's player finds them, in
+//! `support/competition_requests.rs`. Included by the steps of each feature that moves a
+//! competition's player.
 use croquetscores_application::operations::competitions::move_competition_player::MoveCompetitionPlayer;
 use croquetscores_domain::tournaments::competition::CompetitionPlayerId;
 use cucumber::{given, when};
@@ -16,13 +16,22 @@ use cucumber::{given, when};
 use crate::accounts::Accounts;
 use crate::adding_competitions::round_index;
 
-// Who a moving names: the player, as their id in the competition is written, and a bye's order.
+/// Who a moving names: the player, as their id in the competition is written, and a bye's order.
 struct Moved {
     player: String,
     bye_order: Option<i64>,
 }
 
 impl Accounts {
+    /// Asks as `account` to move who `moved` names in the competition `competition` the way `way`,
+    /// noting what the competition recorded before, and keeps what was answered or why it was
+    /// refused.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario neither wrote a tournament nor looks at one, it wrote no competition's id
+    /// and the tournament has no competition called `competition`, the application's tournaments
+    /// are not stood up or cannot be read, or the mediator panics on the request.
     async fn move_the_competition_player(
         &mut self,
         account: &str,
@@ -54,7 +63,7 @@ fn named(player: String) -> Moved {
     }
 }
 
-// A bye, which every bye's id names, with the order it has.
+/// A bye, which every bye's id names, with the order it has.
 fn a_bye(order: Option<i64>) -> Moved {
     Moved {
         player: CompetitionPlayerId::bye().to_string(),
@@ -65,6 +74,16 @@ fn a_bye(order: Option<i64>) -> Moved {
 // Moving --------------------------------------------------------------------------------------------
 
 // Not refused: a scenario that says it was done is not about whether it could be.
+/// Moves the player `name` in `competition` the way `way` as the account registered at `address`,
+/// and expects it moved.
+///
+/// # Panics
+///
+/// Where moving the player is refused, no account was registered at `address`, the tournament kept
+/// has no player called `name` in `competition`, or the scenario neither wrote a tournament nor
+/// looks at one, it wrote no competition's id and the tournament has no competition called
+/// `competition`, the application's tournaments are not stood up or cannot be read, or the mediator
+/// panics on the request.
 #[given(regex = r#"^"([^"]*)" has moved the player "([^"]*)" in "([^"]*)" (up|down)$"#)]
 async fn has_moved(
     world: &mut Accounts,
@@ -81,6 +100,14 @@ async fn has_moved(
     assert_eq!(world.failure, None, "Moving the player was refused.");
 }
 
+/// Moves the player `name` in `competition` the way `way` as the account registered at `address`.
+///
+/// # Panics
+///
+/// Where no account was registered at `address`, the tournament kept has no player called `name` in
+/// `competition`, or the scenario neither wrote a tournament nor looks at one, it wrote no
+/// competition's id and the tournament has no competition called `competition`, the application's
+/// tournaments are not stood up or cannot be read, or the mediator panics on the request.
 #[when(
     regex = r#"^the reader signed in to the account for "([^"]*)" moves the player "([^"]*)" in "([^"]*)" (up|down)$"#
 )]
@@ -98,6 +125,14 @@ async fn moves(
         .await;
 }
 
+/// Moves the player `name` in `competition` the way `way` as the account taken hold of.
+///
+/// # Panics
+///
+/// Where no account has been taken hold of, the tournament kept has no player called `name` in
+/// `competition`, or the scenario neither wrote a tournament nor looks at one, it wrote no
+/// competition's id and the tournament has no competition called `competition`, the application's
+/// tournaments are not stood up or cannot be read, or the mediator panics on the request.
 #[when(
     regex = r#"^the reader signed in to that account moves the player "([^"]*)" in "([^"]*)" (up|down)$"#
 )]
@@ -109,6 +144,16 @@ async fn that_account_moves(world: &mut Accounts, name: String, competition: Str
         .await;
 }
 
+/// Moves the player `name` in `competition` the way written, as the account registered at
+/// `address`.
+///
+/// # Panics
+///
+/// Where no account was registered at `address`, the tournament kept has no player called `name` in
+/// `competition`, the scenario has written no way to move, or the scenario neither wrote a
+/// tournament nor looks at one, it wrote no competition's id and the tournament has no competition
+/// called `competition`, the application's tournaments are not stood up or cannot be read, or the
+/// mediator panics on the request.
 #[when(
     expr = "the reader signed in to the account for {string} moves the player {string} in {string} the way written"
 )]
@@ -127,6 +172,15 @@ async fn moves_the_way_written(
 }
 
 // A player's id of the right kind, which the competition has never had.
+/// Moves a player `competition` does not have the way `way`, as the account registered at
+/// `address`.
+///
+/// # Panics
+///
+/// Where no account was registered at `address`, or the scenario neither wrote a tournament nor
+/// looks at one, it wrote no competition's id and the tournament has no competition called
+/// `competition`, the application's tournaments are not stood up or cannot be read, or the mediator
+/// panics on the request.
 #[when(
     regex = r#"^the reader signed in to the account for "([^"]*)" moves a player the competition "([^"]*)" does not have (up|down)$"#
 )]
@@ -143,6 +197,15 @@ async fn moves_one_not_had(
         .await;
 }
 
+/// Moves the player written as `written` in `competition` the way `way`, as the account registered
+/// at `address`.
+///
+/// # Panics
+///
+/// Where no account was registered at `address`, or the scenario neither wrote a tournament nor
+/// looks at one, it wrote no competition's id and the tournament has no competition called
+/// `competition`, the application's tournaments are not stood up or cannot be read, or the mediator
+/// panics on the request.
 #[when(
     regex = r#"^the reader signed in to the account for "([^"]*)" moves the player written as "([^"]*)" in "([^"]*)" (up|down)$"#
 )]
@@ -160,6 +223,17 @@ async fn moves_one_written_as(
 }
 
 // The bye at a place, named by its order there, as a page names the bye it shows at that place.
+/// Moves the bye in the place `place` of `competition` the way `way`, as the account registered at
+/// `address`.
+///
+/// # Panics
+///
+/// Where no account was registered at `address`, `place` is not first to fifth, `competition` has
+/// no player there or one that is not a bye, the scenario looks at no tournament or nothing is kept
+/// of it or of `competition`, or as `move_the_competition_player` does: the scenario neither wrote
+/// a tournament nor looks at one, it wrote no competition's id and the tournament has no
+/// competition called `competition`, the application's tournaments are not stood up or cannot be
+/// read, or the mediator panics on the request.
 #[when(
     regex = r#"^the reader signed in to the account for "([^"]*)" moves the bye in the (\w+) place of "([^"]*)" (up|down)$"#
 )]
@@ -192,6 +266,15 @@ async fn moves_the_bye_at(
         .await;
 }
 
+/// Moves the bye with the order `order` in `competition` the way `way`, as the account registered
+/// at `address`.
+///
+/// # Panics
+///
+/// Where no account was registered at `address`, or the scenario neither wrote a tournament nor
+/// looks at one, it wrote no competition's id and the tournament has no competition called
+/// `competition`, the application's tournaments are not stood up or cannot be read, or the mediator
+/// panics on the request.
 #[when(
     regex = r#"^the reader signed in to the account for "([^"]*)" moves the bye with the order (\d+) in "([^"]*)" (up|down)$"#
 )]
@@ -208,6 +291,15 @@ async fn moves_the_bye_with_order(
         .await;
 }
 
+/// Moves a bye with no order in `competition` the way `way`, as the account registered at
+/// `address`.
+///
+/// # Panics
+///
+/// Where no account was registered at `address`, or the scenario neither wrote a tournament nor
+/// looks at one, it wrote no competition's id and the tournament has no competition called
+/// `competition`, the application's tournaments are not stood up or cannot be read, or the mediator
+/// panics on the request.
 #[when(
     regex = r#"^the reader signed in to the account for "([^"]*)" moves a bye with no order in "([^"]*)" (up|down)$"#
 )]

@@ -1,6 +1,7 @@
 //! The world and the steps of the sessions' feature. What stands behind "a store of sessions" is
-//! for the infrastructure's steps to say (`specs/rust/infrastructure/support/postgres_sessions.rs`),
-//! since the feature is written for any store and these steps may name none.
+//! for the infrastructure's steps to say
+//! (`specs/rust/infrastructure/support/postgres_sessions.rs`), since the feature is written for any
+//! store and these steps may name none.
 use std::collections::HashMap;
 use std::sync::Arc;
 

@@ -13,10 +13,11 @@ use crate::accounts::Accounts;
 use crate::adding_competitions::round_index;
 
 impl Accounts {
-    /// Taken, not read, so that what a scenario says of the next knockout is not said of every one
-    /// after it. Where it says no round's best-of, the draw has the rounds its places need, each
-    /// the best of 1; where it says any, it has as many rounds as the last it said, each the best
-    /// of 1 but for those it said, so that a draw with the wrong number of rounds can be said.
+    // Taken, not read, so that what a scenario says of the next knockout is not said of every one
+    // after it. Where it says no round's best-of, the draw has the rounds its places need, each
+    // the best of 1; where it says any, it has as many rounds as the last it said, each the best
+    // of 1 but for those it said, so that a draw with the wrong number of rounds can be said.
+    /// The knockout the scenario said is to be added next, called `name`.
     fn knockout_to_add(&mut self, name: &str) -> KnockoutRequest {
         let said = std::mem::take(&mut self.tournaments.competition_said);
         let places = said.places.unwrap_or(4.0);
@@ -41,6 +42,13 @@ impl Accounts {
         }
     }
 
+    /// Adds the knockout `name` as the account written as `account`, to the tournament asked about.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario looks at no tournament and has written none, the application's
+    /// tournaments are not stood up, or the mediator panics in sending the adding, as
+    /// `Mediator::send` says.
     async fn add_the_knockout(&mut self, account: &str, name: &str) {
         let tournament = self.tournament_asked_about().await;
         let knockout = self.knockout_to_add(name);
@@ -61,6 +69,11 @@ fn draw_places(world: &mut Accounts, places: i32) {
     world.tournaments.competition_said.places = Some(f64::from(places));
 }
 
+/// Says the next knockout's `ordinal` round is to be the best of `games`.
+///
+/// # Panics
+///
+/// Where `ordinal` is not a round a scenario says.
 #[given(expr = "its {word} round is to be the best of {int}")]
 fn round_best_of(world: &mut Accounts, ordinal: String, games: i32) {
     world
@@ -70,6 +83,12 @@ fn round_best_of(world: &mut Accounts, ordinal: String, games: i32) {
         .insert(round_index(&ordinal), f64::from(games));
 }
 
+/// Says the next knockout is to have its `ordinal` round's losers played on in the losers knockout
+/// `name`.
+///
+/// # Panics
+///
+/// Where `ordinal` is not a round a scenario says.
 #[given(expr = "the knockout is to have its {word} round's losers played on in {string}")]
 fn losers_played_on(world: &mut Accounts, ordinal: String, name: String) {
     world
@@ -81,7 +100,14 @@ fn losers_played_on(world: &mut Accounts, ordinal: String, name: String) {
 
 // Done before ------------------------------------------------------------------------------------
 
-/// Not refused: a scenario that says it was done is not about whether it could be.
+// Not refused: a scenario that says it was done is not about whether it could be.
+/// Adds the knockout `name` as the account registered at `address`.
+///
+/// # Panics
+///
+/// Where no account was registered at `address`, adding the knockout is refused, the scenario looks
+/// at no tournament and has written none, the application's tournaments are not stood up, or the
+/// mediator panics in sending the adding, as `Mediator::send` says.
 #[given(expr = "{string} has added the knockout {string}")]
 async fn has_added(world: &mut Accounts, address: String, name: String) {
     let account = world.account_id_for(&address);
@@ -91,18 +117,38 @@ async fn has_added(world: &mut Accounts, address: String, name: String) {
 
 // Adding -----------------------------------------------------------------------------------------
 
+/// Adds the knockout `name` as the account registered at `address`.
+///
+/// # Panics
+///
+/// Where no account was registered at `address`, the scenario looks at no tournament and has
+/// written none, the application's tournaments are not stood up, or the mediator panics in sending
+/// the adding, as `Mediator::send` says.
 #[when(expr = "the reader signed in to the account for {string} adds the knockout {string}")]
 async fn adds(world: &mut Accounts, address: String, name: String) {
     let account = world.account_id_for(&address);
     world.add_the_knockout(account.value(), &name).await;
 }
 
+/// Adds the knockout `name` as the account the scenario took hold of.
+///
+/// # Panics
+///
+/// Where no account has been taken hold of, the scenario looks at no tournament and has written
+/// none, the application's tournaments are not stood up, or the mediator panics in sending the
+/// adding, as `Mediator::send` says.
 #[when(expr = "the reader signed in to that account adds the knockout {string}")]
 async fn that_account_adds(world: &mut Accounts, name: String) {
     let account = world.account_held();
     world.add_the_knockout(&account, &name).await;
 }
 
+/// Adds the knockout `name` as the account written as `written`.
+///
+/// # Panics
+///
+/// Where the scenario looks at no tournament and has written none, the application's tournaments
+/// are not stood up, or the mediator panics in sending the adding, as `Mediator::send` says.
 #[when(expr = "the reader signed in to the account written as {string} adds the knockout {string}")]
 async fn the_account_written_as_adds(world: &mut Accounts, written: String, name: String) {
     world.add_the_knockout(&written, &name).await;

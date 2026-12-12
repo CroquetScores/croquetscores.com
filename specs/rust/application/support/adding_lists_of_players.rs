@@ -16,6 +16,12 @@ fn written(row: &str) -> Vec<String> {
 }
 
 impl Accounts {
+    /// The player of the tournament looked at called `name`.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario looks at no tournament, the application's tournaments are not stood up,
+    /// nothing is kept of the tournament, or it has no player called `name`.
     async fn the_tournaments_player(&self, name: &str) -> TournamentPlayer {
         self.the_tournament()
             .await
@@ -26,6 +32,11 @@ impl Accounts {
             .unwrap_or_else(|| panic!("The tournament has no player called {name}."))
     }
 
+    /// The rule the scenario last named.
+    ///
+    /// # Panics
+    ///
+    /// Where no rule has been named yet.
     fn rule_looked_at(&self) -> &croquetscores_application::broken_rule::BrokenRule {
         assert!(self.rules_checked > 0, "No rule has been named yet.");
         &self.broken[self.rules_checked - 1]
@@ -57,6 +68,13 @@ fn has_players_written(world: &mut Accounts, count: usize) {
 
 // Adding -----------------------------------------------------------------------------------------
 
+/// Adds the players listed to the tournament asked about, as the account at `address`.
+///
+/// # Panics
+///
+/// Where no account was registered at `address`, the scenario looks at no tournament and has
+/// written none, the application's tournaments are not stood up, or the mediator panics in sending
+/// the adding, as `Mediator::send` says.
 #[when(expr = "the reader signed in to the account for {string} adds the listed players")]
 async fn adds_the_listed_players(world: &mut Accounts, address: String) {
     let account = world.account_id_for(&address);
@@ -87,6 +105,11 @@ async fn adds_the_listed_players(world: &mut Accounts, address: String) {
 
 // What came of it --------------------------------------------------------------------------------
 
+/// Checks the last adding was answered with `count` ids.
+///
+/// # Panics
+///
+/// Where it was refused, or answered with another number.
 #[then(expr = "the answer is {int} ids")]
 fn the_answer_is_ids(world: &mut Accounts, count: usize) {
     let ids = world
@@ -97,6 +120,13 @@ fn the_answer_is_ids(world: &mut Accounts, count: usize) {
     assert_eq!(ids.len(), count);
 }
 
+/// Checks id `place` of the last answer, counted from 1, is the tournament's player `name`.
+///
+/// # Panics
+///
+/// Where it was refused, `place` is 0, or the id there is another or none, or the scenario looks at
+/// no tournament, nothing is kept of it, or it has no player called `name`, as
+/// `Accounts::the_tournaments_player` says.
 #[then(expr = "id {int} of the answer is the tournament's player {string}")]
 async fn id_of_the_answer_is(world: &mut Accounts, place: usize, name: String) {
     let player = world.the_tournaments_player(&name).await;
@@ -109,6 +139,12 @@ async fn id_of_the_answer_is(world: &mut Accounts, place: usize, name: String) {
     assert_eq!(ids.get(index), Some(player.id()));
 }
 
+/// Checks the tournament's player `name` represents `representing`.
+///
+/// # Panics
+///
+/// Where they represent another or nothing, or the scenario looks at no tournament, nothing is kept
+/// of it, or it has no player called `name`, as `Accounts::the_tournaments_player` says.
 #[then(expr = "the tournament's player {string} represents {string}")]
 async fn player_represents(world: &mut Accounts, name: String, representing: String) {
     assert_eq!(
@@ -117,6 +153,12 @@ async fn player_represents(world: &mut Accounts, name: String, representing: Str
     );
 }
 
+/// Checks the tournament's player `name` flies the flag `flag`.
+///
+/// # Panics
+///
+/// Where they fly another or none, or the scenario looks at no tournament, nothing is kept of it,
+/// or it has no player called `name`, as `Accounts::the_tournaments_player` says.
 #[then(expr = "the tournament's player {string} flies the flag {string}")]
 async fn player_flies_the_flag(world: &mut Accounts, name: String, flag: String) {
     assert_eq!(
@@ -129,11 +171,23 @@ async fn player_flies_the_flag(world: &mut Accounts, name: String, flag: String)
     );
 }
 
+/// Checks the tournament's player `name` flies no flag.
+///
+/// # Panics
+///
+/// Where they fly one, or the scenario looks at no tournament, nothing is kept of it, or it has no
+/// player called `name`, as `Accounts::the_tournaments_player` says.
 #[then(expr = "the tournament's player {string} flies no flag")]
 async fn player_flies_no_flag(world: &mut Accounts, name: String) {
     assert_eq!(world.the_tournaments_player(&name).await.flag(), None);
 }
 
+/// Checks the tournament's player `name` has the handicap `handicap`.
+///
+/// # Panics
+///
+/// Where they have another or none, or the scenario looks at no tournament, nothing is kept of it,
+/// or it has no player called `name`, as `Accounts::the_tournaments_player` says.
 #[then(expr = "the tournament's player {string} has the handicap {string}")]
 async fn player_has_the_handicap(world: &mut Accounts, name: String, handicap: String) {
     assert_eq!(
@@ -142,6 +196,12 @@ async fn player_has_the_handicap(world: &mut Accounts, name: String, handicap: S
     );
 }
 
+/// Checks the tournament's player `name` has the world ranking name `ranked`.
+///
+/// # Panics
+///
+/// Where they have another or none, or the scenario looks at no tournament, nothing is kept of it,
+/// or it has no player called `name`, as `Accounts::the_tournaments_player` says.
 #[then(expr = "the tournament's player {string} has the world ranking name {string}")]
 async fn player_has_the_world_ranking_name(world: &mut Accounts, name: String, ranked: String) {
     assert_eq!(
@@ -154,18 +214,33 @@ async fn player_has_the_world_ranking_name(world: &mut Accounts, name: String, r
     );
 }
 
-/// Where a page shows the rule last named: beside the row of fields, beside the list as a whole, or
-/// beside the row a player was written on, counted from 1 as a reader counts them.
+// Where a page shows the rule last named: beside the row of fields, beside the list as a whole, or
+// beside the row a player was written on, counted from 1 as a reader counts them.
+/// Checks the rule last named is about the row of fields.
+///
+/// # Panics
+///
+/// Where it is about something else, or no rule has been named yet.
 #[then(expr = "that rule is about the fields")]
 fn about_the_fields(world: &mut Accounts) {
     assert_eq!(world.rule_looked_at().fields, vec!["fields"]);
 }
 
+/// Checks the rule last named is about the list as a whole.
+///
+/// # Panics
+///
+/// Where it is about something else, or no rule has been named yet.
 #[then(expr = "that rule is about the list of players")]
 fn about_the_list(world: &mut Accounts) {
     assert_eq!(world.rule_looked_at().fields, vec!["rows"]);
 }
 
+/// Checks the rule last named is about the player on row `row`, counted from 1.
+///
+/// # Panics
+///
+/// Where it is about something else, `row` is 0, or no rule has been named yet.
 #[then(expr = "that rule is about the player on row {int}")]
 fn about_the_player_on_row(world: &mut Accounts, row: usize) {
     assert_eq!(

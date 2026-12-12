@@ -14,6 +14,14 @@ use crate::accounts::Accounts;
 use crate::adding_competitions::round_index;
 
 impl Accounts {
+    /// Adds the losers knockout `name` as the account written as `account`, to the tournament asked
+    /// about, taking the losers the scenario said.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario has not said whose losers the knockout takes, looks at no tournament and
+    /// has written none, the application's tournaments are not stood up, or the mediator panics in
+    /// sending the adding, as `Mediator::send` says.
     async fn add_the_losers_knockout(&mut self, account: &str, name: &str) {
         let tournament = self.tournament_asked_about().await;
         // Taken, not read, so that what a scenario says of the next losers knockout is not said of
@@ -35,6 +43,11 @@ impl Accounts {
     }
 
     /// The competition `name` of the tournament looked at, as it is kept.
+    ///
+    /// # Panics
+    ///
+    /// Where the tournament looked at has no competition called `name`, or what is kept of it is
+    /// not a competition.
     async fn competition_kept(&self, name: &str) -> Competition {
         let id = self.competition_called(name).await.reference.id().clone();
         let events = self.tournaments_keeping().stream_events(id.value()).await;
@@ -43,6 +56,12 @@ impl Accounts {
 
     /// Whoever is in the place `ordinal` of the competition `name`: a player by their name, a bye,
     /// or nobody.
+    ///
+    /// # Panics
+    ///
+    /// Where `ordinal` is not a place a scenario says, "first" to "fifth", the tournament looked at
+    /// has no competition called `name`, or what is kept of it is not a competition, or the holder
+    /// of the place is no player of the tournament.
     async fn in_place(&self, name: &str, ordinal: &str) -> Option<String> {
         let order = order_of_place(round_index(ordinal) as u64);
         let holder = self
@@ -68,6 +87,12 @@ impl Accounts {
 
 // What the next losers knockout is to be --------------------------------------------------------
 
+/// Says the next losers knockout is to take the losers of the competition `name`.
+///
+/// # Panics
+///
+/// Where the tournament looked at has no competition called `name`, as
+/// `Accounts::competition_called` says.
 #[given(expr = "the losers knockout is to take the losers of {string}")]
 async fn takes_losers_of(world: &mut Accounts, name: String) {
     let id = world
@@ -102,6 +127,11 @@ fn takes_losers_of_looked_at(world: &mut Accounts) {
         .map(ToString::to_string);
 }
 
+/// Says the next losers knockout is to take the losers of the `ordinal` round.
+///
+/// # Panics
+///
+/// Where `ordinal` is not a round a scenario says.
 #[given(expr = "the losers knockout is to take the losers of the {word} round")]
 fn takes_losers_of_round(world: &mut Accounts, ordinal: String) {
     world.tournaments.losers_knockout_said.round = Some(round_index(&ordinal) as f64);
@@ -109,7 +139,15 @@ fn takes_losers_of_round(world: &mut Accounts, ordinal: String) {
 
 // Done before ------------------------------------------------------------------------------------
 
-/// Not refused: a scenario that says it was done is not about whether it could be.
+// Not refused: a scenario that says it was done is not about whether it could be.
+/// Adds the losers knockout `name` as the account registered at `address`.
+///
+/// # Panics
+///
+/// Where no account was registered at `address`, adding the losers knockout is refused, or the
+/// scenario the scenario has not said whose losers the knockout takes, looks at no tournament and
+/// has written none, the application's tournaments are not stood up, or the mediator panics in
+/// sending the adding, as `Mediator::send` says.
 #[given(expr = "{string} has added the losers knockout {string}")]
 async fn has_added(world: &mut Accounts, address: String, name: String) {
     let account = world.account_id_for(&address);
@@ -122,18 +160,40 @@ async fn has_added(world: &mut Accounts, address: String, name: String) {
 
 // Adding -----------------------------------------------------------------------------------------
 
+/// Adds the losers knockout `name` as the account registered at `address`.
+///
+/// # Panics
+///
+/// Where no account was registered at `address`, or the scenario the scenario has not said whose
+/// losers the knockout takes, looks at no tournament and has written none, the application's
+/// tournaments are not stood up, or the mediator panics in sending the adding, as `Mediator::send`
+/// says.
 #[when(expr = "the reader signed in to the account for {string} adds the losers knockout {string}")]
 async fn adds(world: &mut Accounts, address: String, name: String) {
     let account = world.account_id_for(&address);
     world.add_the_losers_knockout(account.value(), &name).await;
 }
 
+/// Adds the losers knockout `name` as the account the scenario took hold of.
+///
+/// # Panics
+///
+/// Where no account has been taken hold of, or the scenario the scenario has not said whose losers
+/// the knockout takes, looks at no tournament and has written none, the application's tournaments
+/// are not stood up, or the mediator panics in sending the adding, as `Mediator::send` says.
 #[when(expr = "the reader signed in to that account adds the losers knockout {string}")]
 async fn that_account_adds(world: &mut Accounts, name: String) {
     let account = world.account_held();
     world.add_the_losers_knockout(&account, &name).await;
 }
 
+/// Adds the losers knockout `name` as the account written as `written`.
+///
+/// # Panics
+///
+/// Where the scenario the scenario has not said whose losers the knockout takes, looks at no
+/// tournament and has written none, the application's tournaments are not stood up, or the mediator
+/// panics in sending the adding, as `Mediator::send` says.
 #[when(
     expr = "the reader signed in to the account written as {string} adds the losers knockout {string}"
 )]
@@ -143,11 +203,25 @@ async fn the_account_written_as_adds(world: &mut Accounts, written: String, name
 
 // Who is in each place ---------------------------------------------------------------------------
 
+/// Checks the competition `name` has `player` in its `ordinal` place.
+///
+/// # Panics
+///
+/// Where another or nobody is there, or `ordinal` is not a place a scenario says, the tournament
+/// looked at has no competition called `name`, or what is kept of it is not a competition, as
+/// `Accounts::in_place` says.
 #[then(expr = "the competition {string} has {string} in its {word} place")]
 async fn has_in_place(world: &mut Accounts, name: String, player: String, ordinal: String) {
     assert_eq!(world.in_place(&name, &ordinal).await, Some(player));
 }
 
+/// Checks the competition `name` has a bye in its `ordinal` place.
+///
+/// # Panics
+///
+/// Where a player or nobody is there, or `ordinal` is not a place a scenario says, the tournament
+/// looked at has no competition called `name`, or what is kept of it is not a competition, as
+/// `Accounts::in_place` says.
 #[then(expr = "the competition {string} has a bye in its {word} place")]
 async fn has_a_bye_in_place(world: &mut Accounts, name: String, ordinal: String) {
     assert_eq!(
@@ -156,11 +230,24 @@ async fn has_a_bye_in_place(world: &mut Accounts, name: String, ordinal: String)
     );
 }
 
+/// Checks the competition `name` has nobody in its `ordinal` place.
+///
+/// # Panics
+///
+/// Where somebody is there, or `ordinal` is not a place a scenario says, the tournament looked at
+/// has no competition called `name`, or what is kept of it is not a competition, as
+/// `Accounts::in_place` says.
 #[then(expr = "the competition {string} has nobody in its {word} place")]
 async fn has_nobody_in_place(world: &mut Accounts, name: String, ordinal: String) {
     assert_eq!(world.in_place(&name, &ordinal).await, None);
 }
 
+/// Checks the competition `name` does not have the tournament's player `player`.
+///
+/// # Panics
+///
+/// Where it has them, the tournament looked at has no player called `player`, or the tournament
+/// looked at has no competition called `name`, or what is kept of it is not a competition.
 #[then(expr = "the competition {string} does not have {string}")]
 async fn does_not_have(world: &mut Accounts, name: String, player: String) {
     let tournament = world.the_tournament().await;
