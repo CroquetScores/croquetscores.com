@@ -5,7 +5,7 @@
 //!
 //! One made Advantage where the website does not offer Advantage Golf Croquet is refused, and
 //! nothing is kept (advantage.feature), as `addCompetition.ts` refuses it, once it is known whose
-//! request it is, as a test is (tournament_tests.rs). A losers knockout is not asked, since it
+//! request it is, as a test is (`tournament_tests.rs`). A losers knockout is not asked, since it
 //! takes its rules from the knockout whose losers it takes.
 
 use std::sync::Arc;
@@ -34,6 +34,11 @@ use crate::requested_at::RequestedAt;
 
 /// A competition added, of the kind the body names, a block where it names none of the others, as
 /// whoever the request is for adds one, and answered with its id.
+///
+/// # Panics
+///
+/// Where the request was never placed on a website, as `website_of` says; or where the mediator
+/// does, as `Mediator::query` and `Mediator::send` say.
 pub async fn add_competition(
     State(mediator): State<Arc<Mediator>>,
     Extension(allowances): Extension<Arc<Allowances>>,
@@ -129,7 +134,7 @@ pub async fn add_competition(
 fn losers_of(body: &Value) -> Vec<LosersKnockoutRequest> {
     body.get("losers")
         .and_then(Value::as_array)
-        .map(|each| {
+        .map_or_default(|each| {
             each.iter()
                 .map(|losers| LosersKnockoutRequest {
                     name: text_of(losers, "name"),
@@ -137,11 +142,10 @@ fn losers_of(body: &Value) -> Vec<LosersKnockoutRequest> {
                 })
                 .collect()
         })
-        .unwrap_or_default()
 }
 
 /// The refusal of a request that would make a competition Advantage where the website does not
-/// offer Advantage Golf Croquet, in the API's one shape, as a test is refused (tournament_tests.rs).
+/// offer Advantage Golf Croquet, in the API's one shape, as a test is refused (`tournament_tests.rs`).
 #[must_use]
 pub fn not_offered() -> Response {
     refusal(

@@ -1,12 +1,18 @@
 //! What judges whoever is registering, and says whether a password has been breached, for a site
-//! with the test control (test_control_reader_check.feature), as `testControlReaderCheck.ts` is for
+//! with the test control (`test_control_reader_check.feature`), as `testControlReaderCheck.ts` is for
 //! the TypeScript site: never Google, and never Have I Been Pwned, which a spec run has no business
 //! asking, but whatever the scenario says.
 //!
 //! Part of the test control, and guarded as it is: made by the composition root only for a site
 //! given a token (server.rs), and told only by the control's own routes, which answer only to the
-//! token (test_control.rs). A site given no token has none, and asks the services themselves.
+//! token (`test_control.rs`). A site given no token has none, and asks the services themselves.
 
+// Held to pedantic Clippy, and to documenting and debugging every public item, a module at a
+// time until the whole crate is (#1498's conventions).
+#![warn(clippy::pedantic, missing_docs, missing_debug_implementations)]
+
+use std::fmt;
+use std::str::FromStr;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use async_trait::async_trait;
@@ -37,15 +43,28 @@ pub enum Service {
     HaveIBeenPwned,
 }
 
-impl Service {
-    /// The service called `name`, as a scenario names it, or nothing for a service the site does
-    /// not ask.
-    #[must_use]
-    pub fn called(name: &str) -> Option<Self> {
+/// What refuses to be read as a service the site asks.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct NotAService;
+
+impl fmt::Display for NotAService {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str("not a service the site asks")
+    }
+}
+
+impl std::error::Error for NotAService {}
+
+impl FromStr for Service {
+    type Err = NotAService;
+
+    /// The service called `name`, as a scenario names it. A service the site does not ask is
+    /// refused.
+    fn from_str(name: &str) -> Result<Self, Self::Err> {
         match name {
-            "reCAPTCHA" => Some(Self::Recaptcha),
-            "Have I Been Pwned" => Some(Self::HaveIBeenPwned),
-            _ => None,
+            "reCAPTCHA" => Ok(Self::Recaptcha),
+            "Have I Been Pwned" => Ok(Self::HaveIBeenPwned),
+            _ => Err(NotAService),
         }
     }
 }
@@ -158,8 +177,13 @@ impl BreachedPasswords for StandInReaderCheck {
 }
 
 /// The control's routes that tell the stand-in, and ask what it was asked, beneath the control's
-/// prefix, which the control puts among its own (test_control.rs), so that they answer only to its
+/// prefix, which the control puts among its own (`test_control.rs`), so that they answer only to its
 /// token.
+///
+/// # Panics
+///
+/// Never in practice: only where a route it adds is at an address already on the router, as
+/// `Router::route` says, and no two of the site's routes share one.
 pub(crate) fn routes(stand_in: &Arc<StandInReaderCheck>) -> Router {
     let (taken_down, told, asked) = (
         Arc::clone(stand_in),
@@ -177,7 +201,10 @@ pub(crate) fn routes(stand_in: &Arc<StandInReaderCheck>) -> Router {
         )
         .route(
             "/__test/recaptcha/tokens",
-            get(move || tokens(Arc::clone(&asked))),
+            get(move || {
+                let tokens = tokens(&asked);
+                async move { tokens }
+            }),
         )
 }
 
@@ -206,7 +233,7 @@ async fn tell(stand_in: Arc<StandInReaderCheck>, request: Request) -> Response {
 
 // Every token, a blank one and one asked while reCAPTCHA was down included, since a scenario asks
 // what the page sent, and not only what was judged.
-async fn tokens(stand_in: Arc<StandInReaderCheck>) -> Response {
+fn tokens(stand_in: &StandInReaderCheck) -> Response {
     (
         [(CONTENT_TYPE, "application/json; charset=utf-8")],
         serde_json::json!({ "tokens": stand_in.tokens() }).to_string(),
@@ -224,7 +251,7 @@ async fn take_down(stand_in: Arc<StandInReaderCheck>, request: Request) -> Respo
     let service = said
         .get("service")
         .and_then(Value::as_str)
-        .and_then(Service::called);
+        .and_then(|name| name.parse::<Service>().ok());
     let down = said.get("down").and_then(Value::as_bool);
     let (Some(service), Some(down)) = (service, down) else {
         return refused("TestControl.NotAService");

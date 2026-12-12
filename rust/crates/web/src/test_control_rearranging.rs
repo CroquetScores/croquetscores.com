@@ -7,7 +7,11 @@
 //! what the site would have made of it.
 //!
 //! Part of the test control, and guarded as it is: put among the control's own routes
-//! (test_control.rs), which answer only to the token.
+//! (`test_control.rs`), which answer only to the token.
+
+// Held to pedantic Clippy, and to documenting and debugging every public item, a module at a
+// time until the whole crate is (#1498's conventions).
+#![warn(clippy::pedantic, missing_docs, missing_debug_implementations)]
 
 use std::sync::Arc;
 
@@ -48,8 +52,13 @@ use crate::test_control::{
 type Sending = (Arc<Mediator>, Arc<dyn AccountsToControl>, Clock);
 
 /// The control's routes that change what a tournament already holds, beneath the control's
-/// prefix, which the control puts among its own (test_control.rs), so that they answer only to its
+/// prefix, which the control puts among its own (`test_control.rs`), so that they answer only to its
 /// token.
+///
+/// # Panics
+///
+/// Never in practice: only where a route it adds is at an address already on the router, as
+/// `Router::route` says, and no two of the site's routes share one.
 pub(crate) fn routes(
     mediator: &Arc<Mediator>,
     accounts: &Arc<dyn AccountsToControl>,
@@ -143,6 +152,18 @@ pub(crate) fn routes(
                 ))
             }),
         )
+        .merge(competition_routes(mediator, accounts, clock))
+}
+
+// The routes that change what a competition holds, kept apart from those that move what a
+// tournament holds so that each list stays short enough to read.
+fn competition_routes(
+    mediator: &Arc<Mediator>,
+    accounts: &Arc<dyn AccountsToControl>,
+    clock: &Clock,
+) -> Router {
+    let with = || -> Sending { (Arc::clone(mediator), Arc::clone(accounts), clock.clone()) };
+    Router::new()
         .route(
             "/__test/competitions/players/carry-forward",
             changed_by(with(), |manager, said, at| {

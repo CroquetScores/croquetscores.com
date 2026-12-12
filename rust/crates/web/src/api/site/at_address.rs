@@ -39,6 +39,11 @@ const AT: &str = "/api/site/tournaments/at/{year}/{sport}/{slug}";
 
 /// The router given, with the routes beneath `/api/site/tournaments/at/` on it. A team's flag is
 /// answered with the address of its image among `assets`, as it is seen.
+///
+/// # Panics
+///
+/// Never in practice: only where a route it adds is at an address already on the router, as
+/// `Router::route` says, and no two of the site's routes share one.
 pub fn register_at_address(
     router: Router<Arc<Mediator>>,
     assets: Arc<Assets>,

@@ -79,26 +79,23 @@ async fn player_changed(
     ids: Result<Path<(String, String, String)>, PathRejection>,
     request: Request,
 ) -> Response {
-    let orders = request.uri().query().map(orders_in).unwrap_or_default();
+    let orders = request.uri().query().map_or_default(orders_in);
     let asked = match asked_to_change(&mediator, &allowances, ids, request).await {
         Ok(asked) => asked,
         Err(answer) => return answer,
     };
     // Judged after whose the change is, as the TypeScript judges it, so that a caller who may not
     // make the change is refused as one whatever order they sent.
-    let bye_order = match bye_order_of(&orders) {
-        Ok(order) => order,
-        Err(()) => {
-            return with_headers(
-                refusal(
-                    StatusCode::UNPROCESSABLE_ENTITY,
-                    "Request.Invalid",
-                    "The order of a bye is a whole number.",
-                    Some("order"),
-                ),
-                &asked.headers,
-            );
-        }
+    let Ok(bye_order) = bye_order_of(&orders) else {
+        return with_headers(
+            refusal(
+                StatusCode::UNPROCESSABLE_ENTITY,
+                "Request.Invalid",
+                "The order of a bye is a whole number.",
+                Some("order"),
+            ),
+            &asked.headers,
+        );
     };
     let (writer, tournament, at) = (asked.writer, asked.tournament, requested_at.moment());
     let (_, competition, player) = &asked.segments;
@@ -180,7 +177,10 @@ fn orders_in(query: &str) -> Vec<String> {
 // so that an order of more digits than that holds exactly names the bye it names in the
 // TypeScript, and one past what an order can be is the largest there is, which no bye has: the
 // cast saturates.
-#[allow(clippy::cast_possible_truncation)]
+#[expect(
+    clippy::cast_possible_truncation,
+    reason = "one past what an order can be saturates to the largest, which no bye has"
+)]
 fn bye_order_of(orders: &[String]) -> Result<Option<i64>, ()> {
     match orders {
         [] => Ok(None),

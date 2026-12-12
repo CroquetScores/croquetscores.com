@@ -30,6 +30,11 @@ use crate::requested_at::RequestedAt;
 
 /// The router given, with the routes that change a tournament's teams, their players and their
 /// tests on it, a test changed to Advantage refused where `advantage` says it is not offered.
+///
+/// # Panics
+///
+/// Never in practice: only where a route it adds is at an address already on the router, as
+/// `Router::route` says, and no two of the site's routes share one.
 pub fn register_teams(
     router: Router<Arc<Mediator>>,
     advantage: AdvantageOffered,

@@ -41,6 +41,7 @@ use crate::errors::Failed;
 use crate::site::website_of;
 
 /// The tournament and the competition an address names, each by the part of its id after its kind.
+#[derive(Debug)]
 pub struct Named {
     /// The part of the tournament's id after `tournament/`.
     pub tournament: String,
@@ -50,6 +51,7 @@ pub struct Named {
 
 /// What is asked of the application for a read of a competition: the website, by its host, the
 /// tournament and the competition, each as its id is written.
+#[derive(Debug)]
 pub struct Asking {
     /// The website being read, by its host.
     pub website: String,
@@ -104,6 +106,11 @@ pub fn head_of(head: &CompetitionHead, named: &Named) -> Vec<(&'static str, Stri
 /// refused and having none not, a key made for another tournament refused, then the query `asked`
 /// makes sent and what it read said by `said`, answered not modified by its mark or by the date the
 /// competition last changed. `operation` is the name the application's refusals of it begin with.
+///
+/// # Panics
+///
+/// Where the request was never placed on a website, as `website_of` says; or where the mediator
+/// does, as `Mediator::query` says.
 pub async fn answering<Q: Query>(
     mediator: &Mediator,
     allowances: &Allowances,
@@ -174,6 +181,11 @@ pub async fn answering<Q: Query>(
 }
 
 /// The competition the address names.
+///
+/// # Panics
+///
+/// Where the request was never placed on a website, as `website_of` says; or where the mediator
+/// does, as `Mediator::query` says.
 pub async fn competition(
     State(mediator): State<Arc<Mediator>>,
     Extension(allowances): Extension<Arc<Allowances>>,
@@ -217,6 +229,11 @@ fn competition_said(read: &CompetitionToTell, named: &Named) -> (String, ReadOnl
 
 /// The games of the competition the address names: every one of a block, a Swiss or a knockout in
 /// the order they were added, and a test's under the match each is in.
+///
+/// # Panics
+///
+/// Where the request was never placed on a website, as `website_of` says; or where the mediator
+/// does, as `Mediator::query` says.
 pub async fn games(
     State(mediator): State<Arc<Mediator>>,
     Extension(allowances): Extension<Arc<Allowances>>,
@@ -304,6 +321,11 @@ fn player_of(player: &WhoPlayed) -> String {
 
 /// The standings of the block or the Swiss the address names, best first: a knockout and a test
 /// have none, and are answered so.
+///
+/// # Panics
+///
+/// Where the request was never placed on a website, as `website_of` says; or where the mediator
+/// does, as `Mediator::query` says.
 pub async fn standings(
     State(mediator): State<Arc<Mediator>>,
     Extension(allowances): Extension<Arc<Allowances>>,

@@ -23,6 +23,12 @@ use crate::site::website_of;
 
 /// The sports the website asked offers, each by its code and its name in the language the address
 /// asks for.
+///
+/// # Panics
+///
+/// Where the request was never placed on a website or spoken to, as `website_of` and `speaking_of`
+/// say; where the reader's language, and the one it falls back to, have no words for a key it says,
+/// as `Speaking::say` does; or where the mediator does, as `Mediator::query` says.
 pub async fn sports(
     State(mediator): State<Arc<Mediator>>,
     Extension(allowances): Extension<Arc<Allowances>>,

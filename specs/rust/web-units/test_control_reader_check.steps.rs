@@ -126,7 +126,8 @@ impl ReaderCheckSite {
 
 // The service a scenario names, which has to be one the stand-in can take down.
 fn service(name: &str) -> Service {
-    Service::called(name).unwrap_or_else(|| panic!("{name:?} is not a service the site asks."))
+    name.parse::<Service>()
+        .unwrap_or_else(|_| panic!("{name:?} is not a service the site asks."))
 }
 
 #[given(expr = "the reCAPTCHA site key {string}")]

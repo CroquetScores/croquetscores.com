@@ -23,6 +23,12 @@ use crate::site::website_of;
 
 /// The formats the website asked offers, each by the name it is made by, its name in the reader's
 /// language, and whether it is played by teams and draws level tests.
+///
+/// # Panics
+///
+/// Where the request was never placed on a website or spoken to, as `website_of` and `speaking_of`
+/// say; where the reader's language, and the one it falls back to, have no words for a key it says,
+/// as `Speaking::say` does; or where the mediator does, as `Mediator::query` says.
 pub async fn formats(
     State(mediator): State<Arc<Mediator>>,
     Extension(allowances): Extension<Arc<Allowances>>,

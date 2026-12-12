@@ -22,6 +22,11 @@ use crate::site::website_of;
 
 /// A tournament created on the website the request came to, managed by whoever the request is
 /// for, and answered with its id and where the site shows it.
+///
+/// # Panics
+///
+/// Where the request was never placed on a website, as `website_of` says; or where the mediator
+/// does, as `Mediator::query` and `Mediator::send` say.
 pub async fn create_tournament(
     State(mediator): State<Arc<Mediator>>,
     Extension(allowances): Extension<Arc<Allowances>>,

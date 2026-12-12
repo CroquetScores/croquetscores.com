@@ -34,6 +34,11 @@ use crate::requested_at::RequestedAt;
 use crate::site::website_of;
 
 /// The router given, with the route the import is asked at on it.
+///
+/// # Panics
+///
+/// Never in practice: only where a route it adds is at an address already on the router, as
+/// `Router::route` says, and no two of the site's routes share one.
 pub fn register_world_ranking_import(router: Router<Arc<Mediator>>) -> Router<Arc<Mediator>> {
     router.route(
         "/api/site/world-ranking-players/import",

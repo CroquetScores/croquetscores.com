@@ -1,4 +1,4 @@
-//! What lets a scenario hold the public API to the read models (test_control_event_store.feature):
+//! What lets a scenario hold the public API to the read models (`test_control_event_store.feature`):
 //! while it is told to, a read of the event store made for a request to /api/v1 fails that
 //! request, so that an endpoint that goes back to the events is seen to rather than quietly
 //! working. Only the API's requests are held to it, and only reads are refused, so the site goes
@@ -11,10 +11,14 @@
 //! requests are the API's, and lets a scenario say whether to refuse.
 //!
 //! What `testControlEventStore.ts` does with a Fastify hook and a plugin of routes is two layers
-//! here, as the security headers are (security_headers.rs). The control is a layer and not a route
+//! here, as the security headers are (`security_headers.rs`). The control is a layer and not a route
 //! so that a call without the token goes on to the router as if nothing had seen it, and is
 //! answered by whatever the router answers for an address it does not have: a route of its own
 //! would have to imitate that answer, and could be told from it the moment the two differed.
+
+// Held to pedantic Clippy, and to documenting and debugging every public item, a module at a
+// time until the whole crate is (#1498's conventions).
+#![warn(clippy::pedantic, missing_docs, missing_debug_implementations)]
 
 use std::future::Future;
 use std::pin::Pin;

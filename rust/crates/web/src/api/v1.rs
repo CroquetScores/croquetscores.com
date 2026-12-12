@@ -4,19 +4,19 @@
 //! converted (#1178).
 //!
 //! Every request to it is counted against the caller's allowances, a minute's and then a day's
-//! (rate_limit.rs), an address there is nothing at included, so that asking for what is not there
+//! (`rate_limit.rs`), an address there is nothing at included, so that asking for what is not there
 //! is no way round them. The first route is the list of a year's tournaments (tournaments.rs),
 //! which dayWithNoKey.feature asks with no key to see the day's allowance used up. A tournament is
-//! created at the same address (create_tournament.rs), archived and restored
-//! (tournament_actions.rs), and its competitions added (add_competition.rs), and moved, archived
-//! and restored (competition_actions.rs), its scorers and managers made and taken off here too
-//! (tournament_people.rs), its players, its teams and their players added (tournament_players.rs,
-//! tournament_teams.rs), and moved, archived and restored (tournament_player_actions.rs,
-//! team_actions.rs, team_player_actions.rs), its tests added (tournament_tests.rs), its managers'
-//! notes added (manager_notes.rs), its competitions' players entered (competition_players.rs), and
-//! moved, withdrawn, taken back and removed (competition_player_actions.rs), and their games added
-//! and corrected (competition_games.rs), and moved, archived, restored, withdrawn and taken back
-//! (competition_game_actions.rs), by whoever the request is for (writer.rs).
+//! created at the same address (`create_tournament.rs`), archived and restored
+//! (`tournament_actions.rs`), and its competitions added (`add_competition.rs`), and moved, archived
+//! and restored (`competition_actions.rs`), its scorers and managers made and taken off here too
+//! (`tournament_people.rs`), its players, its teams and their players added (`tournament_players.rs`,
+//! `tournament_teams.rs`), and moved, archived and restored (`tournament_player_actions.rs`,
+//! `team_actions.rs`, `team_player_actions.rs`), its tests added (`tournament_tests.rs`), its managers'
+//! notes added (`manager_notes.rs`), its competitions' players entered (`competition_players.rs`), and
+//! moved, withdrawn, taken back and removed (`competition_player_actions.rs`), and their games added
+//! and corrected (`competition_games.rs`), and moved, archived, restored, withdrawn and taken back
+//! (`competition_game_actions.rs`), by whoever the request is for (writer.rs).
 //!
 //! Fastify counts in a hook laid over every route of the API. Here each route counts as it begins
 //! ([`counted`]), since what counts by a key asks the mediator who the key is, and the mediator is
@@ -28,9 +28,9 @@
 //! (sports.rs), which formats a tournament may be played in (formats.rs), a tournament, its
 //! competitions, its players and its teams (tournament.rs), one of its competitions, its games and
 //! its standings (competition.rs), which tournaments have been archived (archived.rs), which
-//! tournaments have come into another year (changed_year.rs), and the players the world rankings
-//! know of each sport (world_ranking_players.rs) with the games of each
-//! (world_ranking_player_games.rs).
+//! tournaments have come into another year (`changed_year.rs`), and the players the world rankings
+//! know of each sport (`world_ranking_players.rs`) with the games of each
+//! (`world_ranking_player_games.rs`).
 
 pub mod actions;
 pub mod add_competition;
@@ -94,12 +94,35 @@ const REST: &str = "rest";
 /// The router given, with the routes of `/api/v1` on it, each counted against `allowances` and
 /// sending what it is asked to the mediator the router holds. A competition or a test made
 /// Advantage is refused where `advantage` says it is not offered.
+///
+/// # Panics
+///
+/// Never in practice: only where a route it adds is at an address already on the router, as
+/// `Router::route` says, and no two of the site's routes share one.
 pub fn register_api_v1(
     router: Router<Arc<Mediator>>,
     allowances: Arc<Allowances>,
     advantage: AdvantageOffered,
 ) -> Router<Arc<Mediator>> {
     let api = Router::new()
+        .merge(read_routes())
+        .merge(tournament_change_routes())
+        .merge(competition_change_routes())
+        // An address nothing is at, under the API, whatever is asked of it: counted as any other
+        // request is, and answered in the API's shape (errors.rs). The API's own address with
+        // nothing after it is not one of these, as it is not in the TypeScript site, where the
+        // wildcard needs a slash to match.
+        .route(&format!("{API_V1_PATH}/"), any(nothing_here))
+        .route(&format!("{API_V1_PATH}/{{*{REST}}}"), any(nothing_here))
+        .layer(Extension(allowances))
+        .layer(Extension(advantage));
+    router.merge(api)
+}
+
+// The routes that read, which every caller may ask and whose answers carry no change, kept apart
+// from the routes that change something so that the two can be read side by side.
+fn read_routes() -> Router<Arc<Mediator>> {
+    Router::new()
         .route(
             &format!("{API_V1_PATH}/tournaments"),
             counted_only_by(
@@ -158,6 +181,12 @@ pub fn register_api_v1(
             &format!("{API_V1_PATH}/countries"),
             counted_only_by(get(countries::countries)),
         )
+}
+
+// The routes that change a tournament, its people, its players, its notes, its tests and its
+// teams.
+fn tournament_change_routes() -> Router<Arc<Mediator>> {
+    Router::new()
         .route(
             &format!("{API_V1_PATH}/tournaments/{{id}}/scorers"),
             counted_only_by(post(tournament_people::scorer_made)),
@@ -206,6 +235,12 @@ pub fn register_api_v1(
             &format!("{API_V1_PATH}/tournaments/{{id}}/teams/{{team}}/players"),
             counted_only_by(post(tournament_teams::add_team_player)),
         )
+}
+
+// The routes that change a competition, its players and its games, and the actions on a
+// tournament's players, teams and teams' players.
+fn competition_change_routes() -> Router<Arc<Mediator>> {
+    Router::new()
         .merge(at_each_action(
             &format!("{API_V1_PATH}/tournaments/{{id}}/competitions/{{competition}}"),
             competition_actions::doing,
@@ -259,15 +294,6 @@ pub fn register_api_v1(
                     )
                 }),
         )
-        // An address nothing is at, under the API, whatever is asked of it: counted as any other
-        // request is, and answered in the API's shape (errors.rs). The API's own address with
-        // nothing after it is not one of these, as it is not in the TypeScript site, where the
-        // wildcard needs a slash to match.
-        .route(&format!("{API_V1_PATH}/"), any(nothing_here))
-        .route(&format!("{API_V1_PATH}/{{*{REST}}}"), any(nothing_here))
-        .layer(Extension(allowances))
-        .layer(Extension(advantage));
-    router.merge(api)
 }
 
 // The routes beneath `address` at which each of the four actions is done, each counted.
@@ -315,6 +341,10 @@ async fn nothing_here(
 ///
 /// As counting does, and 404 `Route.NotFound` with what the count says of the allowance where an
 /// id has a slash in it.
+///
+/// # Panics
+///
+/// Where the mediator does, as `Mediator::query` says.
 pub async fn admitted(
     mediator: &Mediator,
     allowances: &Allowances,

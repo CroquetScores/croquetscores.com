@@ -27,6 +27,11 @@ use crate::requested_at::RequestedAt;
 
 /// The router given, with the routes that change a tournament's players on it. Listing them is
 /// `api/site.rs`'s, with the lists of its teams.
+///
+/// # Panics
+///
+/// Never in practice: only where a route it adds is at an address already on the router, as
+/// `Router::route` says, and no two of the site's routes share one.
 pub fn register_players(router: Router<Arc<Mediator>>) -> Router<Arc<Mediator>> {
     router
         .route(
@@ -50,14 +55,11 @@ pub fn register_players(router: Router<Arc<Mediator>>) -> Router<Arc<Mediator>> 
 // Whatever is not a list of text is as good as nothing written, and is refused as that is, as
 // `index.ts` reads it.
 fn texts(value: Option<&Value>) -> Vec<String> {
-    value
-        .and_then(Value::as_array)
-        .map(|each| {
-            each.iter()
-                .map(|one| one.as_str().unwrap_or_default().to_owned())
-                .collect()
-        })
-        .unwrap_or_default()
+    value.and_then(Value::as_array).map_or_default(|each| {
+        each.iter()
+            .map(|one| one.as_str().unwrap_or_default().to_owned())
+            .collect()
+    })
 }
 
 // Several players added at once, all or none, in the order they are sent, as the players dialog
@@ -78,8 +80,7 @@ async fn add_players(
     let rows = said
         .get("rows")
         .and_then(Value::as_array)
-        .map(|rows| rows.iter().map(|row| texts(Some(row))).collect())
-        .unwrap_or_default();
+        .map_or_default(|rows| rows.iter().map(|row| texts(Some(row))).collect());
     let added = mediator
         .send(AddPlayers::new(
             reader.value(),
@@ -89,7 +90,10 @@ async fn add_players(
             requested_at.moment(),
         ))
         .await?;
-    let ids: Vec<&str> = added.iter().map(|id| id.value()).collect();
+    let ids: Vec<&str> = added
+        .iter()
+        .map(croquetscores_domain::id::Id::value)
+        .collect();
     Ok(not_to_keep(StatusCode::CREATED, &json!({ "ids": ids })))
 }
 

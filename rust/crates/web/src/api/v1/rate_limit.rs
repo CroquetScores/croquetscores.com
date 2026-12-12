@@ -30,6 +30,7 @@
 //! the same way ([`Asks::Choices`]), as the TypeScript site lets them, since a form asks for them
 //! each time it is opened, as it asked `/api/site` before; no other read is.
 
+use std::fmt;
 use std::sync::{Mutex, PoisonError};
 use std::time::{Duration, Instant};
 
@@ -55,7 +56,7 @@ pub const REQUESTS_A_MINUTE_WITH_NO_KEY: u32 = 10;
 pub const REQUESTS_A_DAY_WITH_NO_KEY_USUALLY: u32 = 500;
 
 const A_MINUTE: Duration = Duration::from_secs(60);
-const A_DAY: Duration = Duration::from_secs(24 * 60 * 60);
+const A_DAY: Duration = Duration::from_hours(24);
 
 // The headers the issue names, which say what the allowance was, what is left of it and when it is
 // made again, and how long to wait once it is used.
@@ -76,7 +77,9 @@ pub struct Caller {
 /// A request counted and let through: who it is from, and the headers every answer to it carries.
 #[derive(Debug)]
 pub struct Counted {
+    /// Who the request is from.
     pub caller: Caller,
+    /// What the count says of the allowance, which every answer to the request carries.
     pub headers: HeaderMap,
 }
 
@@ -94,6 +97,9 @@ pub enum Asks {
 }
 
 /// The counts of every caller, and what one with no key is allowed.
+///
+/// Its `Debug` writes out whose word it takes and what one with no key is allowed, and leaves out
+/// the counts, which are every caller's address.
 pub struct Allowances {
     believed: Option<Believed>,
     a_day_with_no_key: u64,
@@ -101,9 +107,19 @@ pub struct Allowances {
     day: Mutex<Counts>,
 }
 
+impl fmt::Debug for Allowances {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter
+            .debug_struct("Allowances")
+            .field("believed", &self.believed)
+            .field("a_day_with_no_key", &self.a_day_with_no_key)
+            .finish_non_exhaustive()
+    }
+}
+
 impl Allowances {
     /// Allowances for callers counted by the address `trusted_proxies` say a request is to be read
-    /// as coming from (trusted_proxy.rs), with `a_day_with_no_key` a day for one with no key.
+    /// as coming from (`trusted_proxy.rs`), with `a_day_with_no_key` a day for one with no key.
     ///
     /// # Panics
     ///
@@ -129,6 +145,10 @@ impl Allowances {
 ///
 /// The answer to give in place of the route's: 429 where an allowance is used up, and the
 /// failure where the key could not be looked up or the request has no address.
+///
+/// # Panics
+///
+/// Where the mediator does, as `Mediator::query` says.
 pub async fn counted(
     mediator: &Mediator,
     allowances: &Allowances,
@@ -154,13 +174,12 @@ pub async fn counted(
             .map_err(|failure| Failed(failure).into_response())?,
     };
     // Two callers count apart, so a key and an address that look alike do not.
-    let counted_as = match &key {
-        Some(key) => format!("key:{}", key.key_id),
-        None => {
-            let address = address_of(parts, allowances.believed.as_ref())
-                .map_err(|failure| Failed(failure).into_response())?;
-            format!("address:{address}")
-        }
+    let counted_as = if let Some(key) = &key {
+        format!("key:{}", key.key_id)
+    } else {
+        let address = address_of(parts, allowances.believed.as_ref())
+            .map_err(|failure| Failed(failure).into_response())?;
+        format!("address:{address}")
     };
     let (a_minute, a_day) = match &key {
         Some(key) => (

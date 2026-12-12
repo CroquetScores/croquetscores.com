@@ -27,6 +27,11 @@ pub const API_V0_PATH: &str = "/api/v0";
 
 /// The router given, with every address under `/api/v0`, and the address itself, sent to the
 /// same address under `/api/v1`.
+///
+/// # Panics
+///
+/// Never in practice: only where a route it adds is at an address already on the router, as
+/// `Router::route` says, and no two of the site's routes share one.
 pub fn register_moved_from_v0(router: Router<Arc<Mediator>>) -> Router<Arc<Mediator>> {
     // The methods the TypeScript site sends on: every one but OPTIONS, and the rest Fastify does
     // not route at all.

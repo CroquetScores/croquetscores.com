@@ -108,6 +108,11 @@ use world_ranking_import::register_world_ranking_import;
 /// mediator the router holds. A flag is answered with where its image is among `assets`, an
 /// administrator reads and sets the switch for database access `access`, and a competition or a
 /// test made Advantage is refused where `advantage` says it is not offered.
+///
+/// # Panics
+///
+/// Never in practice: only where a route it adds is at an address already on the router, as
+/// `Router::route` says, and no two of the site's routes share one.
 pub fn register_api_site(
     router: Router<Arc<Mediator>>,
     assets: Arc<Assets>,

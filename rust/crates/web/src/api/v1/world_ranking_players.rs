@@ -86,6 +86,12 @@ fn refused_as(sport: WorldRankingSport, refused: &str) -> Response {
 }
 
 /// Association croquet's players.
+///
+/// # Panics
+///
+/// Where the request was never placed on a website, as `website_of` says; or where the mediator
+/// does, as `Mediator::query` and `Mediator::send` say. Otherwise never in practice: only a refusal
+/// the API's table of them names is answered by it.
 pub async fn association_croquet(
     state: State<Arc<Mediator>>,
     allowances: Extension<Arc<Allowances>>,
@@ -103,6 +109,12 @@ pub async fn association_croquet(
 }
 
 /// Golf croquet's players.
+///
+/// # Panics
+///
+/// Where the request was never placed on a website, as `website_of` says; or where the mediator
+/// does, as `Mediator::query` and `Mediator::send` say. Otherwise never in practice: only a refusal
+/// the API's table of them names is answered by it.
 pub async fn golf_croquet(
     state: State<Arc<Mediator>>,
     allowances: Extension<Arc<Allowances>>,

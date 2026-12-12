@@ -18,6 +18,10 @@ use crate::request_body::player_from;
 use crate::requested_at::RequestedAt;
 
 /// A player added, as whoever the request is for adds one, and answered with their id.
+///
+/// # Panics
+///
+/// Where the mediator does, as `Mediator::query` and `Mediator::send` say.
 pub async fn add_player(
     State(mediator): State<Arc<Mediator>>,
     Extension(allowances): Extension<Arc<Allowances>>,

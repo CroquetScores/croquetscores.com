@@ -26,6 +26,11 @@ use crate::site::website_of;
 /// The tournament named by the part of its id after `tournament/`. A key that was sent and does
 /// not work is refused, and having none is not, as the list's is. A key made for one tournament
 /// reads that one and no other, as it writes to no other (permissions.feature).
+///
+/// # Panics
+///
+/// Where the request was never placed on a website, as `website_of` says; or where the mediator
+/// does, as `Mediator::query` says.
 pub async fn tournament(
     State(mediator): State<Arc<Mediator>>,
     Extension(allowances): Extension<Arc<Allowances>>,

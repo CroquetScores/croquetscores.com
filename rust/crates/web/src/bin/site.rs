@@ -41,29 +41,38 @@
 //! whoever starts this tells it its settings, as the specs of the website alone do, and as a
 //! deployment does.
 
+// Held to pedantic Clippy, and to documenting and debugging every public item, as the crate is
+// (#1498's conventions).
+#![warn(clippy::pedantic, missing_docs, missing_debug_implementations)]
+
 use std::collections::HashMap;
 use std::io::{ErrorKind, Write};
 use std::net::SocketAddr;
+use std::path::Path;
 use std::process::ExitCode;
 use std::sync::Arc;
 
 use axum::Router;
 use croquetscores_application::email_sender::EmailSender;
 use croquetscores_application::email_writer::EmailWriter;
+use croquetscores_application::mediator::Mediator;
 use croquetscores_application::server_log::Severity;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
+use croquetscores_domain::refused::Refused;
 use croquetscores_infrastructure::build_version::read_built_version;
-use croquetscores_infrastructure::config::load_config;
+use croquetscores_infrastructure::config::{Config, load_config};
 use croquetscores_infrastructure::file_email_sender::FileEmailSender;
 use croquetscores_infrastructure::log_lines::LogLines;
-use croquetscores_web::admin_page::{AdminBuild, name_the_build, read_admin, register_admin};
+use croquetscores_web::admin_page::{
+    AdminBuild, AdminPage, name_the_build, read_admin, register_admin,
+};
 use croquetscores_web::advantage_golf_croquet::AdvantageOffered;
 use croquetscores_web::api::moved_from_v0::register_moved_from_v0;
 use croquetscores_web::api::site::register_api_site;
 use croquetscores_web::api::v1::rate_limit::{Allowances, REQUESTS_A_DAY_WITH_NO_KEY_USUALLY};
 use croquetscores_web::api::v1::register_api_v1;
-use croquetscores_web::assets::{ASSET_REQUESTS_A_MINUTE, read_assets, register_assets};
-use croquetscores_web::auth::google::register_google_routes;
+use croquetscores_web::assets::{ASSET_REQUESTS_A_MINUTE, Assets, read_assets, register_assets};
+use croquetscores_web::auth::google::{GoogleRoutes, register_google_routes};
 use croquetscores_web::email_writer::{SendingEmails, WebEmailWriter};
 use croquetscores_web::errors::{ErrorMapping, ServerLogger};
 use croquetscores_web::help_library::HelpLibrary;
@@ -84,10 +93,11 @@ use croquetscores_web::languages::welsh::WELSH;
 use croquetscores_web::maintenance::Maintenance;
 use croquetscores_web::public::{PublicPages, register_public_pages};
 use croquetscores_web::server::{
-    Serving, build_application, give_the_accounts_their_operations, give_the_admin_its_accounts,
-    give_the_admin_its_administration, give_the_admin_its_competitions, give_the_admin_its_lists,
-    give_the_admin_its_notes, give_the_admin_its_players, give_the_admin_its_teams,
-    give_the_admin_its_tournaments, give_the_api_its_operations, give_the_api_its_world_rankings,
+    Application, Serving, build_application, give_the_accounts_their_operations,
+    give_the_admin_its_accounts, give_the_admin_its_administration,
+    give_the_admin_its_competitions, give_the_admin_its_lists, give_the_admin_its_notes,
+    give_the_admin_its_players, give_the_admin_its_teams, give_the_admin_its_tournaments,
+    give_the_api_its_operations, give_the_api_its_world_rankings,
     give_the_api_keys_their_operations, give_the_control_accounts, give_the_control_the_build,
     give_the_control_tournaments, give_the_help_its_search, give_the_home_page_its_operations,
     give_the_notes_and_commentaries_their_operations, give_the_search_its_operations,
@@ -98,62 +108,33 @@ use croquetscores_web::server::{
 use croquetscores_web::session::ReaderFromSessions;
 use croquetscores_web::sitemap::register_sitemap;
 use croquetscores_web::test_locale::offered_with;
+use sqlx::PgPool;
 use tokio::net::TcpListener;
 use tracing_subscriber::layer::SubscriberExt;
 
-#[tokio::main]
-async fn main() -> ExitCode {
-    // A setting that is not text is left out, and so is missing to the loader, which says so.
-    let settings: HashMap<String, String> = std::env::vars_os()
-        .filter_map(|(key, value)| Some((key.into_string().ok()?, value.into_string().ok()?)))
-        .collect();
-    let config = match load_config(&settings) {
-        Ok(config) => config,
-        Err(refusal) => {
-            eprintln!("{refusal}");
-            return ExitCode::FAILURE;
-        }
-    };
-    log_to_standard_output(config.log_level);
+// Every operation of the site's that is handed nothing of the site's own, registered with its
+// mediator.
+fn give_the_site_its_operations(application: &mut Application) -> Result<(), Refused> {
+    give_the_api_its_operations(application)
+        .and_then(|()| give_the_sitemap_its_operations(application))
+        .and_then(|()| give_the_home_page_its_operations(application))
+        .and_then(|()| give_the_search_its_operations(application))
+        .and_then(|()| give_the_tournament_pages_their_operations(application))
+        .and_then(|()| give_the_notes_and_commentaries_their_operations(application))
+        .and_then(|()| give_the_help_its_search(application))
+        .and_then(|()| give_the_api_keys_their_operations(application))
+        .and_then(|()| give_the_admin_its_lists(application))
+        .and_then(|()| give_the_admin_its_players(application))
+        .and_then(|()| give_the_admin_its_teams(application))
+        .and_then(|()| give_the_admin_its_competitions(application))
+        .and_then(|()| give_the_admin_its_notes(application))
+        .and_then(|()| give_the_admin_its_administration(application))
+}
 
-    let port = config.port;
-    let root = repository_root();
-    let mut application = match build_application(config) {
-        Ok(application) => application,
-        Err(failure) => {
-            eprintln!("The site could not be put together: {failure}");
-            return ExitCode::FAILURE;
-        }
-    };
-    if let Err(refused) = give_the_api_its_operations(&mut application)
-        .and_then(|()| give_the_sitemap_its_operations(&mut application))
-        .and_then(|()| give_the_home_page_its_operations(&mut application))
-        .and_then(|()| give_the_search_its_operations(&mut application))
-        .and_then(|()| give_the_tournament_pages_their_operations(&mut application))
-        .and_then(|()| give_the_notes_and_commentaries_their_operations(&mut application))
-        .and_then(|()| give_the_help_its_search(&mut application))
-        .and_then(|()| give_the_api_keys_their_operations(&mut application))
-        .and_then(|()| give_the_admin_its_lists(&mut application))
-        .and_then(|()| give_the_admin_its_players(&mut application))
-        .and_then(|()| give_the_admin_its_teams(&mut application))
-        .and_then(|()| give_the_admin_its_competitions(&mut application))
-        .and_then(|()| give_the_admin_its_notes(&mut application))
-        .and_then(|()| give_the_admin_its_administration(&mut application))
-    {
-        eprintln!("The site could not be put together: {refused}");
-        return ExitCode::FAILURE;
-    }
-
-    let assets = match read_assets(&root.join("assets")) {
-        Ok(assets) => Arc::new(assets),
-        Err(failure) => {
-            eprintln!("The site's files could not be read: {failure}");
-            return ExitCode::FAILURE;
-        }
-    };
-    // Every language the site is written in, English first as the one it falls back to, in the
-    // order `server.ts` offers them, and after them the test locale, which is offered only to a
-    // site that has the test control, as `server.ts` offers it.
+// Every language the site is written in, English first as the one it falls back to, in the
+// order `server.ts` offers them, and after them the test locale, which is offered only to a
+// site that has the test control, as `server.ts` offers it.
+fn languages_offered(with_test_locale: bool) -> Vec<Language> {
     let languages: Vec<Language> = [
         &ENGLISH,
         &AFRIKAANS,
@@ -171,68 +152,44 @@ async fn main() -> ExitCode {
     .into_iter()
     .map(|language| (**language).clone())
     .collect();
-    let languages = offered_with(languages, application.test_control().is_some());
-    let writer: Arc<dyn EmailWriter> = Arc::new(WebEmailWriter::new(
-        languages.clone(),
-        SendingEmails {
-            from_name: application.config.administrator_email_from_name.clone(),
-        },
-    ));
-    // Written to a file, as the TypeScript site writes an email where it is given no mail server:
-    // to the folder the specs give a site that has the test control, and otherwise the
-    // repository's own.
-    let sender: Arc<dyn EmailSender> = Arc::new(FileEmailSender::new(
-        application
-            .config
-            .test_email_folder
-            .clone()
-            .unwrap_or_else(|| root.join("temp").join("emails")),
-    ));
-    // Registering and confirming, which the pages of accounts send, on every site. The test control
-    // of a site given a token makes accounts and tournaments by the commands the site's own pages
-    // send, which the sitemap's scenarios set a site up with, those two among them. A site given no
-    // token is given nothing by the control.
-    if let Err(refused) = give_the_accounts_their_operations(
-        &mut application,
-        Arc::clone(&writer),
-        Arc::clone(&sender),
-    )
-    .and_then(|()| {
-        give_the_admin_its_tournaments(&mut application, Arc::clone(&writer), Arc::clone(&sender))
-    })
-    .and_then(|()| {
-        give_the_admin_its_accounts(&mut application, Arc::clone(&writer), Arc::clone(&sender))
-    })
-    .and_then(|()| {
-        give_the_api_its_world_rankings(&mut application, Arc::clone(&writer), Arc::clone(&sender))
-    })
-    .and_then(|()| {
-        give_the_control_accounts(&mut application, Arc::clone(&writer), Arc::clone(&sender))
-    })
-    .and_then(|()| give_the_control_tournaments(&mut application))
-    {
-        eprintln!("The site could not be put together: {refused}");
-        return ExitCode::FAILURE;
-    }
+    offered_with(languages, with_test_locale)
+}
+
+// Registering and confirming, which the pages of accounts send, on every site. The test control
+// of a site given a token makes accounts and tournaments by the commands the site's own pages
+// send, which the sitemap's scenarios set a site up with, those two among them. A site given no
+// token is given nothing by the control.
+fn give_the_site_what_sends_email(
+    application: &mut Application,
+    writer: &Arc<dyn EmailWriter>,
+    sender: &Arc<dyn EmailSender>,
+) -> Result<(), Refused> {
+    give_the_accounts_their_operations(application, Arc::clone(writer), Arc::clone(sender))
+        .and_then(|()| {
+            give_the_admin_its_tournaments(application, Arc::clone(writer), Arc::clone(sender))
+        })
+        .and_then(|()| {
+            give_the_admin_its_accounts(application, Arc::clone(writer), Arc::clone(sender))
+        })
+        .and_then(|()| {
+            give_the_api_its_world_rankings(application, Arc::clone(writer), Arc::clone(sender))
+        })
+        .and_then(|()| {
+            give_the_control_accounts(application, Arc::clone(writer), Arc::clone(sender))
+        })
+        .and_then(|()| give_the_control_tournaments(application))
+}
+
+// The pages of the public site, and what each is drawn with.
+fn public_pages_of(
+    application: &Application,
+    assets: &Arc<Assets>,
+    version: Option<u64>,
+    root: &Path,
+) -> PublicPages {
     let config = &application.config;
-    // What the build wrote down, unless the specs say which, as `server.ts` reads it.
-    let version = config
-        .test_site_version
-        .unwrap_or_else(|| read_built_version(&root.join("dist").join("version.json")));
-    let errors = ErrorMapping {
-        assets: Arc::clone(&assets),
-        database_outage: Arc::new(tell_of_outages(
-            config,
-            Arc::clone(&writer),
-            Arc::clone(&sender),
-        )),
-        error_report: Arc::new(report_failures(config, writer, sender)),
-        administrator: config.administrator_email_address.clone(),
-        version,
-        logger: Arc::new(ServerLogger),
-    };
-    let public_pages = Arc::new(PublicPages {
-        assets: Arc::clone(&assets),
+    PublicPages {
+        assets: Arc::clone(assets),
         administrator_email_address: config.administrator_email_address.clone(),
         version,
         // Pages of the scenarios' own, where a site that has the test control is told where they
@@ -245,22 +202,21 @@ async fn main() -> ExitCode {
         ),
         reader_check: Arc::clone(&application.reader_check),
         links: signed_links(config),
-        signing_in: signing_in(&application),
+        signing_in: signing_in(application),
         google_offered: config.google.is_some(),
-    });
-    // The way in by Google, where the site has been given Google's credentials, which the register
-    // page and the sign in page then offer.
-    let google = match google_routes(&application, &public_pages.signing_in) {
-        Ok(google) => google,
-        Err(failure) => {
-            eprintln!("The site could not be put together: {failure}");
-            return ExitCode::FAILURE;
-        }
-    };
-    // The help made searchable before the site answers anybody, as `server.ts` makes it, from the
-    // pages of the scenarios' own where a site that has the test control is told where they are,
-    // and otherwise from the help as the build wrote it. A failure is told and goes no further:
-    // the help is read from its files, and the site works without being able to search it.
+    }
+}
+
+// The help made searchable before the site answers anybody, as `server.ts` makes it, from the
+// pages of the scenarios' own where a site that has the test control is told where they are,
+// and otherwise from the help as the build wrote it. A failure is told and goes no further:
+// the help is read from its files, and the site works without being able to search it.
+async fn make_the_help_searchable_or_say(
+    application: &Application,
+    languages: &[Language],
+    root: &Path,
+) {
+    let config = &application.config;
     let tags = languages
         .iter()
         .map(|language| language.tag.to_owned())
@@ -277,6 +233,18 @@ async fn main() -> ExitCode {
     {
         tracing::error!(err.message = %failure, "The help could not be made searchable.");
     }
+}
+
+// Every route of the site, the site's files among them, put together here so that `main` reads as
+// the steps of starting the site.
+fn routes_of(
+    application: &Application,
+    public_pages: &Arc<PublicPages>,
+    google: Option<Arc<GoogleRoutes>>,
+    admin: Option<Arc<AdminPage>>,
+    assets: Arc<Assets>,
+) -> Router<Arc<Mediator>> {
+    let config = &application.config;
     // What a caller of the public API is allowed, a day for one with no key being less where a
     // site that has the test control is told so, as `server.ts` tells it.
     let allowances = Arc::new(Allowances::new(
@@ -287,6 +255,183 @@ async fn main() -> ExitCode {
     ));
     // Whether a competition may be made Advantage, which both APIs are asked.
     let advantage = AdvantageOffered::new(config.advantage_golf_croquet);
+    // The site's files are routes like any other, so that the layers the composition root lays
+    // over the routes, the security headers among them, are laid over the files too. The questions
+    // to the help are counted over the help and the API, which are where they are asked.
+    let pages = register_public_pages(
+        register_api_site(
+            register_api_v1(register_moved_from_v0(Router::new()), allowances, advantage),
+            Arc::clone(&assets),
+            &application.database_access,
+            advantage,
+        ),
+        public_pages,
+    );
+    let pages = match google {
+        Some(google) => register_google_routes(pages, google),
+        None => pages,
+    };
+    let pages = register_admin(pages, admin);
+    register_assets(
+        limit_questions(
+            register_sitemap(pages, config.search_engines_welcome),
+            &config.trusted_proxies,
+            QUESTIONS_A_MINUTE,
+        ),
+        assets,
+        &config.trusted_proxies,
+        ASSET_REQUESTS_A_MINUTE,
+    )
+}
+
+// The site served on every address of the machine at `port`, until it is told to stop, and then
+// `pool` closed.
+async fn serve(site: Router, port: u16, pool: PgPool) -> ExitCode {
+    let listener = match TcpListener::bind(("0.0.0.0", port)).await {
+        Ok(listener) => listener,
+        Err(failure) => {
+            // Named as Node names it, which is how the specs of the website alone tell a port
+            // another site took between their finding it free and this site listening on it, and
+            // start the site again on another.
+            let named = if failure.kind() == ErrorKind::AddrInUse {
+                " (EADDRINUSE)"
+            } else {
+                ""
+            };
+            eprintln!("The site could not listen on port {port}: {failure}{named}");
+            return ExitCode::FAILURE;
+        }
+    };
+    // Served with the address each connection came from, which the limit on the site's files
+    // counts by (assets.rs).
+    let served = axum::serve(
+        listener,
+        site.into_make_service_with_connect_info::<SocketAddr>(),
+    )
+    .with_graceful_shutdown(stopped())
+    .await;
+    // The pool after the server, as `server.ts` ends them, so that a request still being answered
+    // as the site stops has its connection to the end.
+    pool.close().await;
+    match served {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(failure) => {
+            eprintln!("The server did not stop cleanly: {failure}");
+            ExitCode::FAILURE
+        }
+    }
+}
+
+// What writes the site's emails, in the languages it offers, and what sends them.
+fn emails_of(
+    application: &Application,
+    languages: &[Language],
+    root: &Path,
+) -> (Arc<dyn EmailWriter>, Arc<dyn EmailSender>) {
+    let writer: Arc<dyn EmailWriter> = Arc::new(WebEmailWriter::new(
+        languages.to_vec(),
+        SendingEmails {
+            from_name: application.config.administrator_email_from_name.clone(),
+        },
+    ));
+    // Written to a file, as the TypeScript site writes an email where it is given no mail server:
+    // to the folder the specs give a site that has the test control, and otherwise the
+    // repository's own.
+    let sender: Arc<dyn EmailSender> = Arc::new(FileEmailSender::new(
+        application
+            .config
+            .test_email_folder
+            .clone()
+            .unwrap_or_else(|| root.join("temp").join("emails")),
+    ));
+    (writer, sender)
+}
+
+// What a failure is drawn with and told of.
+fn errors_of(
+    config: &Config,
+    assets: &Arc<Assets>,
+    writer: Arc<dyn EmailWriter>,
+    sender: Arc<dyn EmailSender>,
+    version: Option<u64>,
+) -> ErrorMapping {
+    ErrorMapping {
+        assets: Arc::clone(assets),
+        database_outage: Arc::new(tell_of_outages(
+            config,
+            Arc::clone(&writer),
+            Arc::clone(&sender),
+        )),
+        error_report: Arc::new(report_failures(config, writer, sender)),
+        administrator: config.administrator_email_address.clone(),
+        version,
+        logger: Arc::new(ServerLogger),
+    }
+}
+
+// The site's settings, as its environment holds them. A setting that is not text is left out,
+// and so is missing to the loader, which says so.
+fn settings_of_the_environment() -> HashMap<String, String> {
+    std::env::vars_os()
+        .filter_map(|(key, value)| Some((key.into_string().ok()?, value.into_string().ok()?)))
+        .collect()
+}
+
+#[tokio::main]
+async fn main() -> ExitCode {
+    let config = match load_config(&settings_of_the_environment()) {
+        Ok(config) => config,
+        Err(refusal) => {
+            eprintln!("{refusal}");
+            return ExitCode::FAILURE;
+        }
+    };
+    log_to_standard_output(config.log_level);
+
+    let port = config.port;
+    let root = repository_root();
+    let mut application = match build_application(config) {
+        Ok(application) => application,
+        Err(failure) => {
+            eprintln!("The site could not be put together: {failure}");
+            return ExitCode::FAILURE;
+        }
+    };
+    if let Err(refused) = give_the_site_its_operations(&mut application) {
+        eprintln!("The site could not be put together: {refused}");
+        return ExitCode::FAILURE;
+    }
+
+    let assets = match read_assets(&root.join("assets")) {
+        Ok(assets) => Arc::new(assets),
+        Err(failure) => {
+            eprintln!("The site's files could not be read: {failure}");
+            return ExitCode::FAILURE;
+        }
+    };
+    let languages = languages_offered(application.test_control().is_some());
+    let (writer, sender) = emails_of(&application, &languages, &root);
+    if let Err(refused) = give_the_site_what_sends_email(&mut application, &writer, &sender) {
+        eprintln!("The site could not be put together: {refused}");
+        return ExitCode::FAILURE;
+    }
+    let config = &application.config;
+    // What the build wrote down, unless the specs say which, as `server.ts` reads it.
+    let version = config
+        .test_site_version
+        .unwrap_or_else(|| read_built_version(&root.join("dist").join("version.json")));
+    let errors = errors_of(config, &assets, writer, sender, version);
+    let public_pages = Arc::new(public_pages_of(&application, &assets, version, &root));
+    // The way in by Google, where the site has been given Google's credentials, which the register
+    // page and the sign in page then offer.
+    let google = match google_routes(&application, &public_pages.signing_in) {
+        Ok(google) => google,
+        Err(failure) => {
+            eprintln!("The site could not be put together: {failure}");
+            return ExitCode::FAILURE;
+        }
+    };
+    make_the_help_searchable_or_say(&application, &languages, &root).await;
     // The admin as Vite built it into `dist/admin`, where it has been built, as `server.ts` reads it.
     let admin = match read_admin(
         &root.join("dist").join("admin"),
@@ -301,35 +446,9 @@ async fn main() -> ExitCode {
             return ExitCode::FAILURE;
         }
     };
-    // The site's files are routes like any other, so that the layers the composition root lays
-    // over the routes, the security headers among them, are laid over the files too. The questions
-    // to the help are counted over the help and the API, which are where they are asked.
-    let pages = register_public_pages(
-        register_api_site(
-            register_api_v1(register_moved_from_v0(Router::new()), allowances, advantage),
-            Arc::clone(&assets),
-            &application.database_access,
-            advantage,
-        ),
-        &public_pages,
-    );
-    let pages = match google {
-        Some(google) => register_google_routes(pages, google),
-        None => pages,
-    };
-    let pages = register_admin(pages, admin.clone());
     // The page that says the site is down for maintenance is drawn with the site's files too.
     let drawn_with = Arc::clone(&assets);
-    let routes = register_assets(
-        limit_questions(
-            register_sitemap(pages, config.search_engines_welcome),
-            &config.trusted_proxies,
-            QUESTIONS_A_MINUTE,
-        ),
-        assets,
-        &config.trusted_proxies,
-        ASSET_REQUESTS_A_MINUTE,
-    );
+    let routes = routes_of(&application, &public_pages, google, admin.clone(), assets);
     let trusted_proxies = config.trusted_proxies.clone();
     let search_engines_welcome = config.search_engines_welcome;
     let administrator_email_address = config.administrator_email_address.clone();
@@ -374,39 +493,7 @@ async fn main() -> ExitCode {
     // as well, as the TypeScript site's hook on every answer names it.
     let site = name_the_build(router(serving, routes), build);
 
-    let listener = match TcpListener::bind(("0.0.0.0", port)).await {
-        Ok(listener) => listener,
-        Err(failure) => {
-            // Named as Node names it, which is how the specs of the website alone tell a port
-            // another site took between their finding it free and this site listening on it, and
-            // start the site again on another.
-            let named = if failure.kind() == ErrorKind::AddrInUse {
-                " (EADDRINUSE)"
-            } else {
-                ""
-            };
-            eprintln!("The site could not listen on port {port}: {failure}{named}");
-            return ExitCode::FAILURE;
-        }
-    };
-    // Served with the address each connection came from, which the limit on the site's files
-    // counts by (assets.rs).
-    let served = axum::serve(
-        listener,
-        site.into_make_service_with_connect_info::<SocketAddr>(),
-    )
-    .with_graceful_shutdown(stopped())
-    .await;
-    // The pool after the server, as `server.ts` ends them, so that a request still being answered
-    // as the site stops has its connection to the end.
-    pool.close().await;
-    match served {
-        Ok(()) => ExitCode::SUCCESS,
-        Err(failure) => {
-            eprintln!("The server did not stop cleanly: {failure}");
-            ExitCode::FAILURE
-        }
-    }
+    serve(site, port, pool).await
 }
 
 // Every line the site logs, at the level its settings name or worse, written to the standard
