@@ -2,15 +2,24 @@
 //! `rust/crates/domain/src/tournaments/value_objects/competition_name.rs`. Not a harness of
 //! cargo's: cucumber reads the feature and calls these, and there are no tests besides (`AI.md`
 //! section 1).
+#![warn(clippy::pedantic)]
 use croquetscores_domain::tournaments::value_objects::competition_name::{
     CompetitionName, CompetitionNameCode,
 };
-use croquetscores_domain::validation::{Code, ValidationError};
+use croquetscores_domain::validation::ValidationError;
 use cucumber::{World, given, then, when};
 
 #[path = "../../support/unescape.rs"]
 mod unescape;
 use unescape::unescape;
+
+#[path = "../../support/value_objects_made.rs"]
+#[allow(
+    dead_code,
+    reason = "each value object's steps use only the checks its feature asks for"
+)]
+mod value_objects_made;
+use value_objects_made::{assert_refused_for, expect_made};
 
 type Made = Result<CompetitionName, ValidationError<CompetitionNameCode>>;
 
@@ -37,6 +46,11 @@ impl CompetitionNames {
 ///
 /// Where `written` has a backslash the scenario cannot write, as `unescape` says, or the domain
 /// panics on making it, which `CompetitionName::new` says never happens in practice.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[given(expr = "the competition name {string}")]
 #[when(expr = "the competition name {string} is made")]
 fn the_competition_name_is_made(world: &mut CompetitionNames, written: String) {
     world.made = Some(CompetitionName::new(&unescape(&written)));
@@ -48,18 +62,22 @@ fn the_competition_name_is_made(world: &mut CompetitionNames, written: String) {
 ///
 /// Where the domain panics on making it, which `CompetitionName::new` says never happens in
 /// practice.
+#[given(expr = "a competition name of {int} characters")]
 #[when(expr = "a competition name of {int} characters is made")]
 fn a_competition_name_of_characters_is_made(world: &mut CompetitionNames, length: usize) {
     world.made = Some(CompetitionName::new(&"a".repeat(length)));
 }
 
-/// Each accented letter written as the letter and then its accent, which is how
-/// some keyboards type it.
+/// Makes a competition name of `length` accented letters, each written as the letter and then its
+/// accent, which is how some keyboards type it.
 ///
 /// # Panics
 ///
 /// Where the domain panics on making it, which `CompetitionName::new` says never happens in
 /// practice.
+#[given(
+    expr = "a competition name of {int} accented letters with each accent typed after its letter"
+)]
 #[when(
     expr = "a competition name of {int} accented letters is made with each accent typed after its letter"
 )]
@@ -84,53 +102,17 @@ fn a_competition_name_with_spaces_around_it_is_made(world: &mut CompetitionNames
 ///
 /// Where no competition name was made, or it was refused, or it is written otherwise, or `written`
 /// has a backslash the scenario cannot write, as `unescape` says.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the competition name is written {string}")]
 fn the_competition_name_is_written(world: &mut CompetitionNames, written: String) {
-    match world.made() {
-        Ok(name) => assert_eq!(name.as_str(), unescape(&written)),
-        Err(refusal) => panic!("it was refused for breaking {}", refusal.code().as_str()),
-    }
+    assert_eq!(expect_made(world.made()).as_str(), unescape(&written));
 }
 
-/// Makes the competition name `written` before what the scenario is about.
-///
-/// # Panics
-///
-/// Where `written` has a backslash the scenario cannot write, as `unescape` says, or the domain
-/// panics on making it, which `CompetitionName::new` says never happens in practice.
-#[given(expr = "the competition name {string}")]
-fn given_the_competition_name(world: &mut CompetitionNames, written: String) {
-    world.made = Some(CompetitionName::new(&unescape(&written)));
-}
-
-/// Makes a competition name of `length` characters before what the scenario is about.
-///
-/// # Panics
-///
-/// Where the domain panics on making it, which `CompetitionName::new` says never happens in
-/// practice.
-#[given(expr = "a competition name of {int} characters")]
-fn given_a_competition_name_of_characters(world: &mut CompetitionNames, length: usize) {
-    world.made = Some(CompetitionName::new(&"a".repeat(length)));
-}
-
-/// Makes a competition name of `length` accented letters, each with its accent typed after it,
-/// before what the scenario is about.
-///
-/// # Panics
-///
-/// Where the domain panics on making it, which `CompetitionName::new` says never happens in
-/// practice.
-#[given(
-    expr = "a competition name of {int} accented letters with each accent typed after its letter"
-)]
-fn given_a_competition_name_of_accented_letters(world: &mut CompetitionNames, length: usize) {
-    world.made = Some(CompetitionName::new(&"e\u{301}".repeat(length)));
-}
-
-// Where the room for the number runs out, so that the cut falls just after a space.
 /// Makes a competition name of `length` characters whose character `place`, counting from one, is a
-/// space.
+/// space: where the room for the number runs out, so that the cut falls just after a space.
 ///
 /// # Panics
 ///
@@ -175,6 +157,10 @@ fn the_competition_name_is_characters_long(world: &mut CompetitionNames, length:
 /// # Panics
 ///
 /// Where no competition name was made, or it was refused, or it ends otherwise.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the competition name is written ending {string}")]
 fn the_competition_name_is_written_ending(world: &mut CompetitionNames, ending: String) {
     let name = world.made().as_ref().expect("a name");
@@ -188,9 +174,7 @@ fn the_competition_name_is_written_ending(world: &mut CompetitionNames, ending: 
 /// Where no competition name was made, or it was refused.
 #[then("it is not refused")]
 fn it_is_not_refused(world: &mut CompetitionNames) {
-    if let Err(refusal) = world.made() {
-        panic!("it was refused for breaking {}", refusal.code().as_str());
-    }
+    expect_made(world.made());
 }
 
 /// Checks that making the competition name was refused for breaking the rule `code`.
@@ -198,12 +182,13 @@ fn it_is_not_refused(world: &mut CompetitionNames) {
 /// # Panics
 ///
 /// Where no competition name was made, or it was made, or it was refused for breaking another rule.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "it is refused for breaking {string}")]
 fn it_is_refused_for_breaking(world: &mut CompetitionNames, code: String) {
-    match world.made() {
-        Ok(name) => panic!("it was made, as {name}"),
-        Err(refusal) => assert_eq!(refusal.code().as_str(), code),
-    }
+    assert_refused_for(world.made(), &code);
 }
 
 fn main() {

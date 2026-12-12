@@ -1,27 +1,32 @@
 //! The steps of `tournament_player.feature`, carried out against
 //! `rust/crates/domain/src/tournaments/tournament_player.rs`. Not a harness of cargo's: cucumber
 //! reads the feature and calls these, and there are no tests besides (`AI.md` section 1).
+#![warn(clippy::pedantic)]
 use std::str::FromStr;
 
 use croquetscores_domain::text::Slug;
 use croquetscores_domain::tournaments::tournament_player::{
     TournamentPlayer, TournamentPlayerDetails, TournamentPlayerError, TournamentPlayerId,
 };
+use croquetscores_domain::tournaments::value_objects::flag::Flag;
+use croquetscores_domain::tournaments::value_objects::world_ranking_name::WorldRankingName;
 use cucumber::{World, given, then, when};
 
+#[path = "../support/made_or_refused.rs"]
+mod made_or_refused;
 #[path = "../support/unescape.rs"]
 mod unescape;
+use made_or_refused::{Called, MadeOrRefused};
 use unescape::unescape;
 
 const A_NAME: &str = "Sam Someone";
 const AN_ORDER: f64 = 10_000.0;
 
-/// The player made or what it was refused for, the player before a change and the other compared
-/// with, and what the scenario says of the next player and of what the tournament knows.
+/// The player made, as they were before a change, and what was refused, the other compared with,
+/// and what the scenario says of the next player and of what the tournament knows.
 #[derive(Debug, Default, World)]
 struct Players {
-    player: Option<TournamentPlayer>,
-    before: Option<TournamentPlayer>,
+    player: MadeOrRefused<TournamentPlayer, TournamentPlayerError>,
     other: Option<TournamentPlayer>,
     same: Option<bool>,
     /// Whether the tournament says the player has games.
@@ -29,11 +34,14 @@ struct Players {
     // What the scenario says the next player is to be, where it says so one thing at a time.
     to_be: Said,
     to_be_in_the_order: Option<f64>,
-    refusal: Option<TournamentPlayerError>,
+}
+
+impl Called for TournamentPlayer {
+    const CALLED: &'static str = "player";
 }
 
 /// What a player is made of, where the scenario says something of it.
-#[derive(Debug, Default, Clone)]
+#[derive(Debug, Default)]
 struct Said {
     name: Option<String>,
     representing: Option<String>,
@@ -85,43 +93,6 @@ fn named(name: &str) -> Said {
     }
 }
 
-impl Players {
-    /// The player the scenario made.
-    ///
-    /// # Panics
-    ///
-    /// Where no player has been made.
-    fn player(&self) -> &TournamentPlayer {
-        self.player
-            .as_ref()
-            .unwrap_or_else(|| panic!("no player was made: {:?}", self.refusal))
-    }
-
-    fn try_to_make(&mut self, made: Result<TournamentPlayer, TournamentPlayerError>) {
-        match made {
-            Ok(player) => self.player = Some(player),
-            Err(refusal) => self.refusal = Some(refusal),
-        }
-    }
-
-    // Changing a player may be refused, and the scenario says whether it expects that, so a
-    // refusal is kept rather than raised.
-    /// Changes the player with `changing`, keeping them as they were before it.
-    ///
-    /// # Panics
-    ///
-    /// Where no player has been made.
-    fn try_to_change(
-        &mut self,
-        changing: impl FnOnce(&TournamentPlayer) -> Result<TournamentPlayer, TournamentPlayerError>,
-    ) {
-        let player = self.player().clone();
-        let changed = changing(&player);
-        self.before = Some(player);
-        self.try_to_make(changed);
-    }
-}
-
 /// What the player is, said again with what the scenario changes.
 fn said_of(player: &TournamentPlayer) -> Said {
     Said {
@@ -140,10 +111,15 @@ fn said_of(player: &TournamentPlayer) -> Said {
 /// Where the player is refused, or what the feature wrote for the name has a backslash in it that a
 /// scenario cannot write, as `unescape` says, or the domain panics on making the player, which
 /// `make` says never happens in practice.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "a player named {string}")]
 fn a_player_named(world: &mut Players, name: String) {
-    world.player =
-        Some(make(TournamentPlayerId::mint(), &named(&name), AN_ORDER).expect("a player"));
+    world
+        .player
+        .keep(make(TournamentPlayerId::mint(), &named(&name), AN_ORDER).expect("a player"));
 }
 
 /// Makes a player named `name` in the order `order`.
@@ -153,9 +129,14 @@ fn a_player_named(world: &mut Players, name: String) {
 /// Where the player is refused, or what the feature wrote for the name has a backslash in it that a
 /// scenario cannot write, as `unescape` says, or the domain panics on making the player, which
 /// `make` says never happens in practice.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "a player named {string} in the order {int}")]
-fn a_player_named_in_the_order(world: &mut Players, name: String, order: f64) {
-    world.player = Some(make(TournamentPlayerId::mint(), &named(&name), order).expect("a player"));
+fn a_player_named_in_the_order(world: &mut Players, name: String, order: i32) {
+    let player = make(TournamentPlayerId::mint(), &named(&name), f64::from(order));
+    world.player.keep(player.expect("a player"));
 }
 
 /// Makes a player named `name` with the world ranking name `ranking`.
@@ -165,13 +146,19 @@ fn a_player_named_in_the_order(world: &mut Players, name: String, order: f64) {
 /// Where the player is refused, or what the feature wrote for the name has a backslash in it that a
 /// scenario cannot write, as `unescape` says, or the domain panics on making the player, which
 /// `make` says never happens in practice.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "a player named {string} with the world ranking name {string}")]
 fn a_player_named_with_the_world_ranking_name(world: &mut Players, name: String, ranking: String) {
     let said = Said {
         world_ranking_name: Some(ranking),
         ..named(&name)
     };
-    world.player = Some(make(TournamentPlayerId::mint(), &said, AN_ORDER).expect("a player"));
+    world
+        .player
+        .keep(make(TournamentPlayerId::mint(), &said, AN_ORDER).expect("a player"));
 }
 
 /// Makes a player named `name` representing `representing`.
@@ -181,13 +168,19 @@ fn a_player_named_with_the_world_ranking_name(world: &mut Players, name: String,
 /// Where the player is refused, or what the feature wrote for the name has a backslash in it that a
 /// scenario cannot write, as `unescape` says, or the domain panics on making the player, which
 /// `make` says never happens in practice.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "a player named {string} representing {string}")]
 fn a_player_named_representing(world: &mut Players, name: String, representing: String) {
     let said = Said {
         representing: Some(representing),
         ..named(&name)
     };
-    world.player = Some(make(TournamentPlayerId::mint(), &said, AN_ORDER).expect("a player"));
+    world
+        .player
+        .keep(make(TournamentPlayerId::mint(), &said, AN_ORDER).expect("a player"));
 }
 
 /// Makes a player named `name` with the handicap `handicap`.
@@ -197,13 +190,19 @@ fn a_player_named_representing(world: &mut Players, name: String, representing: 
 /// Where the player is refused, or what the feature wrote for the name has a backslash in it that a
 /// scenario cannot write, as `unescape` says, or the domain panics on making the player, which
 /// `make` says never happens in practice.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "a player named {string} with the handicap {string}")]
 fn a_player_named_with_the_handicap(world: &mut Players, name: String, handicap: String) {
     let said = Said {
         handicap: Some(handicap),
         ..named(&name)
     };
-    world.player = Some(make(TournamentPlayerId::mint(), &said, AN_ORDER).expect("a player"));
+    world
+        .player
+        .keep(make(TournamentPlayerId::mint(), &said, AN_ORDER).expect("a player"));
 }
 
 /// Makes a player named `name` flying the flag `flag`.
@@ -213,13 +212,19 @@ fn a_player_named_with_the_handicap(world: &mut Players, name: String, handicap:
 /// Where the player is refused, or what the feature wrote for the name has a backslash in it that a
 /// scenario cannot write, as `unescape` says, or the domain panics on making the player, which
 /// `make` says never happens in practice.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "a player named {string} flying the flag {string}")]
 fn a_player_named_flying_the_flag(world: &mut Players, name: String, flag: String) {
     let said = Said {
         flag: Some(flag),
         ..named(&name)
     };
-    world.player = Some(make(TournamentPlayerId::mint(), &said, AN_ORDER).expect("a player"));
+    world
+        .player
+        .keep(make(TournamentPlayerId::mint(), &said, AN_ORDER).expect("a player"));
 }
 
 /// Makes a player named `name` and archives them.
@@ -229,10 +234,16 @@ fn a_player_named_flying_the_flag(world: &mut Players, name: String, flag: Strin
 /// Where the player is refused, or archiving them is, or what the feature wrote for the name has a
 /// backslash in it that a scenario cannot write, as `unescape` says, or the domain panics on making
 /// the player, which `make` says never happens in practice.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "a player named {string} who is archived")]
 fn a_player_named_who_is_archived(world: &mut Players, name: String) {
     let player = make(TournamentPlayerId::mint(), &named(&name), AN_ORDER).expect("a player");
-    world.player = Some(player.archive(false).expect("an archived player"));
+    world
+        .player
+        .keep(player.archive(false).expect("an archived player"));
 }
 
 #[given("the tournament says the player has games")]
@@ -252,9 +263,13 @@ fn the_tournament_says_the_player_has_no_games(world: &mut Players) {
 /// Where the first player has not been made, or this one is refused, or what the feature wrote for
 /// the name has a backslash in it that a scenario cannot write, as `unescape` says, or the domain
 /// panics on making the player, which `make` says never happens in practice.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "another player with the same id named {string}")]
 fn another_player_with_the_same_id(world: &mut Players, name: String) {
-    let id = world.player().id().clone();
+    let id = world.player.made().id().clone();
     world.other = Some(make(id, &named(&name), AN_ORDER).expect("a player"));
 }
 
@@ -265,6 +280,10 @@ fn another_player_with_the_same_id(world: &mut Players, name: String) {
 /// Where the player is refused, or what the feature wrote for the name has a backslash in it that a
 /// scenario cannot write, as `unescape` says, or the domain panics on making the player, which
 /// `make` says never happens in practice.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "another player named {string}")]
 fn another_player_named(world: &mut Players, name: String) {
     world.other =
@@ -277,6 +296,10 @@ fn another_player_named(world: &mut Players, name: String) {
 ///
 /// Where what the feature wrote for the name has a backslash in it that a scenario cannot write, as
 /// `unescape` says.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "the player is to be named {string}")]
 fn the_player_is_to_be_named(world: &mut Players, name: String) {
     world.to_be.name = Some(unescape(&name));
@@ -310,9 +333,9 @@ fn the_player_is_to_be_in_the_order(world: &mut Players, order: f64) {
 /// Where the domain panics on making the player, which `make` says never happens in practice.
 #[when("the player is made")]
 fn the_player_is_made(world: &mut Players) {
-    let said = world.to_be.clone();
     let order = world.to_be_in_the_order.unwrap_or(AN_ORDER);
-    made_with(world, &said, order);
+    let made = make(TournamentPlayerId::mint(), &world.to_be, order);
+    world.player.try_to_make(made);
 }
 
 /// Makes a player named `name`, keeping what it was refused for where it is refused.
@@ -322,10 +345,14 @@ fn the_player_is_made(world: &mut Players) {
 /// Where what the feature wrote for the name has a backslash in it that a scenario cannot write, as
 /// `unescape` says, or the domain panics on making the player, which `make` says never happens in
 /// practice.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[when(expr = "a player named {string} is made")]
 fn a_player_named_is_made(world: &mut Players, name: String) {
     let made = make(TournamentPlayerId::mint(), &named(&name), AN_ORDER);
-    world.try_to_make(made);
+    world.player.try_to_make(made);
 }
 
 /// Makes a player of `said` in the order `order`, keeping what it was refused for where it is
@@ -336,7 +363,7 @@ fn a_player_named_is_made(world: &mut Players, name: String) {
 /// Where the domain panics on making the player, as `make` says, which never happens in practice.
 fn made_with(world: &mut Players, said: &Said, order: f64) {
     let made = make(TournamentPlayerId::mint(), said, order);
-    world.try_to_make(made);
+    world.player.try_to_make(made);
 }
 
 /// Makes a player representing `representing`, keeping what it was refused for where it is refused.
@@ -450,7 +477,7 @@ fn a_player_in_the_order_is_made(world: &mut Players, order: f64) {
 /// Where no player has been made, or the domain panics on updating them, which
 /// `TournamentPlayer::update` says never happens in practice.
 fn update(world: &mut Players, change: impl FnOnce(&mut Said)) {
-    world.try_to_change(|player| {
+    world.player.try_to_change(|player| {
         let mut said = said_of(player);
         change(&mut said);
         player.update(&said.details())
@@ -464,6 +491,10 @@ fn update(world: &mut Players, change: impl FnOnce(&mut Said)) {
 /// Where no player has been made, or what the feature wrote for the name has a backslash in it that
 /// a scenario cannot write, as `unescape` says, or the domain panics on updating them, which
 /// `update` says never happens in practice.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[when(expr = "the player is updated to be called {string}")]
 fn the_player_is_updated_to_be_called(world: &mut Players, name: String) {
     update(world, |said| said.name = Some(unescape(&name)));
@@ -524,7 +555,9 @@ fn the_player_is_updated_to_fly_the_flag(world: &mut Players, flag: String) {
 #[when("the tournament archives the player")]
 fn the_tournament_archives_the_player(world: &mut Players) {
     let has_games = world.has_games;
-    world.try_to_change(|player| player.archive(has_games));
+    world
+        .player
+        .try_to_change(|player| player.archive(has_games));
 }
 
 /// Restores the player.
@@ -534,7 +567,7 @@ fn the_tournament_archives_the_player(world: &mut Players) {
 /// Where no player has been made.
 #[when("the tournament restores the player")]
 fn the_tournament_restores_the_player(world: &mut Players) {
-    world.try_to_change(|player| Ok(player.restore()));
+    world.player.try_to_change(|player| Ok(player.restore()));
 }
 
 /// Gives the player the order `order`, keeping what it was refused for where it is refused.
@@ -543,8 +576,10 @@ fn the_tournament_restores_the_player(world: &mut Players) {
 ///
 /// Where no player has been made.
 #[when(expr = "the player is given the order {int}")]
-fn the_player_is_given_the_order(world: &mut Players, order: f64) {
-    world.try_to_change(|player| player.with_order(order));
+fn the_player_is_given_the_order(world: &mut Players, order: i32) {
+    world
+        .player
+        .try_to_change(|player| player.with_order(f64::from(order)));
 }
 
 /// Asks whether the player can be moved, keeping what it was refused for where they cannot.
@@ -554,7 +589,9 @@ fn the_player_is_given_the_order(world: &mut Players, order: f64) {
 /// Where no player has been made.
 #[when("the tournament asks whether the player can be moved")]
 fn the_tournament_asks_whether_the_player_can_be_moved(world: &mut Players) {
-    world.try_to_change(|player| player.ensure_movable().map(|()| player.clone()));
+    world
+        .player
+        .try_to_change(|player| player.ensure_movable().map(|()| player.clone()));
 }
 
 /// Compares the two players.
@@ -565,7 +602,7 @@ fn the_tournament_asks_whether_the_player_can_be_moved(world: &mut Players) {
 #[when("the players are compared")]
 fn the_players_are_compared(world: &mut Players) {
     let other = world.other.as_ref().expect("no other player was made");
-    world.same = Some(world.player() == other);
+    world.same = Some(world.player.made() == other);
 }
 
 /// Checks the player's slug is `slug`.
@@ -573,9 +610,13 @@ fn the_players_are_compared(world: &mut Players) {
 /// # Panics
 ///
 /// Where it is some other slug, or no player has been made.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the player's slug is {string}")]
 fn the_players_slug_is(world: &mut Players, slug: String) {
-    assert_eq!(world.player().slug().as_str(), slug);
+    assert_eq!(world.player.made().slug().as_str(), slug);
 }
 
 /// Checks the player's name is `name`.
@@ -584,9 +625,13 @@ fn the_players_slug_is(world: &mut Players, slug: String) {
 ///
 /// Where it is some other name, or no player has been made, or what the feature wrote for the name
 /// has a backslash in it that a scenario cannot write, as `unescape` says.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the player's name is {string}")]
 fn the_players_name_is(world: &mut Players, name: String) {
-    assert_eq!(world.player().name().as_str(), unescape(&name));
+    assert_eq!(world.player.made().name().as_str(), unescape(&name));
 }
 
 /// Checks the player represents `representing`.
@@ -594,9 +639,16 @@ fn the_players_name_is(world: &mut Players, name: String) {
 /// # Panics
 ///
 /// Where they represent something else, or nothing, or no player has been made.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the player represents {string}")]
 fn the_player_represents(world: &mut Players, representing: String) {
-    assert_eq!(world.player().representing(), Some(representing.as_str()));
+    assert_eq!(
+        world.player.made().representing(),
+        Some(representing.as_str())
+    );
 }
 
 /// Checks the player represents nothing.
@@ -606,7 +658,7 @@ fn the_player_represents(world: &mut Players, representing: String) {
 /// Where they represent something, or no player has been made.
 #[then("the player represents nothing")]
 fn the_player_represents_nothing(world: &mut Players) {
-    assert!(world.player().representing().is_none());
+    assert!(world.player.made().representing().is_none());
 }
 
 /// Checks the player's handicap is `handicap`.
@@ -614,9 +666,13 @@ fn the_player_represents_nothing(world: &mut Players) {
 /// # Panics
 ///
 /// Where it is some other handicap, or they have none, or no player has been made.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the player's handicap is {string}")]
 fn the_players_handicap_is(world: &mut Players, handicap: String) {
-    assert_eq!(world.player().handicap(), Some(handicap.as_str()));
+    assert_eq!(world.player.made().handicap(), Some(handicap.as_str()));
 }
 
 /// Checks the player has no handicap.
@@ -626,7 +682,7 @@ fn the_players_handicap_is(world: &mut Players, handicap: String) {
 /// Where they have one, or no player has been made.
 #[then("the player has no handicap")]
 fn the_player_has_no_handicap(world: &mut Players) {
-    assert!(world.player().handicap().is_none());
+    assert!(world.player.made().handicap().is_none());
 }
 
 /// Checks the player's world ranking name is `ranking`.
@@ -634,12 +690,17 @@ fn the_player_has_no_handicap(world: &mut Players) {
 /// # Panics
 ///
 /// Where it is some other name, or they have none, or no player has been made.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the player's world ranking name is {string}")]
 fn the_players_world_ranking_name_is(world: &mut Players, ranking: String) {
     let found = world
-        .player()
+        .player
+        .made()
         .world_ranking_name()
-        .map(|name| name.as_str());
+        .map(WorldRankingName::as_str);
     assert_eq!(found, Some(ranking.as_str()));
 }
 
@@ -650,7 +711,7 @@ fn the_players_world_ranking_name_is(world: &mut Players, ranking: String) {
 /// Where they have one, or no player has been made.
 #[then("the player has no world ranking name")]
 fn the_player_has_no_world_ranking_name(world: &mut Players) {
-    assert!(world.player().world_ranking_name().is_none());
+    assert!(world.player.made().world_ranking_name().is_none());
 }
 
 /// Checks the player flies the flag `flag`.
@@ -658,10 +719,14 @@ fn the_player_has_no_world_ranking_name(world: &mut Players) {
 /// # Panics
 ///
 /// Where they fly some other flag, or none, or no player has been made.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the player flies the flag {string}")]
 fn the_player_flies_the_flag(world: &mut Players, flag: String) {
     assert_eq!(
-        world.player().flag().map(|flag| flag.name()),
+        world.player.made().flag().map(Flag::name),
         Some(flag.as_str())
     );
 }
@@ -673,7 +738,7 @@ fn the_player_flies_the_flag(world: &mut Players, flag: String) {
 /// Where they fly one, or no player has been made.
 #[then("the player flies no flag")]
 fn the_player_flies_no_flag(world: &mut Players) {
-    assert!(world.player().flag().is_none());
+    assert!(world.player.made().flag().is_none());
 }
 
 /// Checks the player's order is `order`.
@@ -683,7 +748,7 @@ fn the_player_flies_no_flag(world: &mut Players) {
 /// Where it is some other order, or no player has been made.
 #[then(expr = "the player's order is {int}")]
 fn the_players_order_is(world: &mut Players, order: i64) {
-    assert_eq!(world.player().order(), order);
+    assert_eq!(world.player.made().order(), order);
 }
 
 /// Checks the player is archived.
@@ -693,7 +758,7 @@ fn the_players_order_is(world: &mut Players, order: i64) {
 /// Where they are not, or no player has been made.
 #[then("the tournament player is archived")]
 fn the_tournament_player_is_archived(world: &mut Players) {
-    assert!(world.player().archived());
+    assert!(world.player.made().archived());
 }
 
 /// Checks the player is not archived.
@@ -703,7 +768,7 @@ fn the_tournament_player_is_archived(world: &mut Players) {
 /// Where they are, or no player has been made.
 #[then("the tournament player is not archived")]
 fn the_tournament_player_is_not_archived(world: &mut Players) {
-    assert!(!world.player().archived());
+    assert!(!world.player.made().archived());
 }
 
 /// Checks the player is as they were before they were changed.
@@ -713,8 +778,8 @@ fn the_tournament_player_is_not_archived(world: &mut Players) {
 /// Where they are not, or they have not been changed, or no player has been made.
 #[then("the player is the same player they were")]
 fn the_player_is_the_same_player_they_were(world: &mut Players) {
-    let before = world.before.as_ref().expect("the player was not changed");
-    assert_eq!(world.player(), before);
+    let before = world.player.before().expect("the player was not changed");
+    assert_eq!(world.player.made(), before);
 }
 
 /// Checks the two players compared are the same player.
@@ -744,7 +809,7 @@ fn they_are_different_players(world: &mut Players) {
 /// Where something was.
 #[then("it is not refused")]
 fn it_is_not_refused(world: &mut Players) {
-    assert_eq!(world.refusal, None);
+    assert_eq!(world.player.refusal(), None);
 }
 
 /// Checks what was asked was refused for breaking the rule `code`.
@@ -752,9 +817,13 @@ fn it_is_not_refused(world: &mut Players) {
 /// # Panics
 ///
 /// Where it was not refused, or was refused for breaking another rule.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "it is refused for breaking {string}")]
 fn it_is_refused_for_breaking(world: &mut Players, code: String) {
-    let refusal = world.refusal.as_ref().expect("it was not refused");
+    let refusal = world.player.refusal().expect("it was not refused");
     assert_eq!(refusal.code(), code);
 }
 

@@ -1,32 +1,47 @@
 //! The steps of `tie_break.feature`, carried out against
 //! `rust/crates/domain/src/tournaments/value_objects/tie_break.rs`. Not a harness of cargo's:
 //! cucumber reads the feature and calls these, and there are no tests besides (`AI.md` section 1).
+#![warn(clippy::pedantic)]
 use std::str::FromStr;
 
 use croquetscores_domain::tournaments::value_objects::tie_break::{TieBreak, TieBreakCode};
-use croquetscores_domain::validation::{Code, ValidationError};
+use croquetscores_domain::validation::ValidationError;
 use cucumber::{World, given, then, when};
+
+#[path = "../../support/value_objects_made.rs"]
+#[allow(
+    dead_code,
+    reason = "each value object's steps use only the checks its feature asks for"
+)]
+mod value_objects_made;
+use value_objects_made::{assert_refused_for_unshown, expect_made};
 
 type Made = Result<TieBreak, ValidationError<TieBreakCode>>;
 
 /// The tie break the scenario made, and the one it is compared with, or why each was refused.
 #[derive(Debug, Default, World)]
-struct Worlds {
+struct TieBreaks {
     made: Option<Made>,
     other: Option<Made>,
 }
 
-impl Worlds {
+impl TieBreaks {
+    /// What became of the tie break the scenario made.
+    ///
+    /// # Panics
+    ///
+    /// Where no tie break was made.
+    fn made(&self) -> &Made {
+        self.made.as_ref().expect("no tie break was made")
+    }
+
     /// The tie break the scenario made.
     ///
     /// # Panics
     ///
     /// Where no tie break was made, or it was refused.
-    fn made(&self) -> TieBreak {
-        match self.made.as_ref().expect("no tie break was made") {
-            Ok(made) => *made,
-            Err(refusal) => panic!("it was refused for breaking {}", refusal.code().as_str()),
-        }
+    fn tie_break(&self) -> TieBreak {
+        *expect_made(self.made())
     }
 
     /// The tie break the one made is compared with.
@@ -35,26 +50,31 @@ impl Worlds {
     ///
     /// Where nothing was compared, or the tie break it was compared with was refused.
     fn other(&self) -> TieBreak {
-        match self.other.as_ref().expect("nothing was compared") {
-            Ok(other) => *other,
-            Err(refusal) => panic!("it was refused for breaking {}", refusal.code().as_str()),
-        }
+        *expect_made(self.other.as_ref().expect("nothing was compared"))
     }
 }
 
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "the tie break {string}")]
 #[when(expr = "the tie break {string} is made")]
-fn the_tie_break_is_made(world: &mut Worlds, code: String) {
+fn the_tie_break_is_made(world: &mut TieBreaks, code: String) {
     world.made = Some(TieBreak::from_str(&code));
 }
 
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[when(expr = "it is compared with the tie break {string}")]
-fn it_is_compared_with(world: &mut Worlds, code: String) {
+fn it_is_compared_with(world: &mut TieBreaks, code: String) {
     world.other = Some(TieBreak::from_str(&code));
 }
 
 #[when("the tie break a block goes by unless told otherwise is asked for")]
-fn the_tie_break_unless_told(world: &mut Worlds) {
+fn the_tie_break_unless_told(world: &mut TieBreaks) {
     world.made = Some(Ok(TieBreak::UNLESS_TOLD));
 }
 
@@ -63,9 +83,13 @@ fn the_tie_break_unless_told(world: &mut Worlds) {
 /// # Panics
 ///
 /// Where the tie break's code is not `code`, or no tie break was made, or it was refused.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the tie break's code is {string}")]
-fn the_tie_breaks_code_is(world: &mut Worlds, code: String) {
-    assert_eq!(world.made().code(), code);
+fn the_tie_breaks_code_is(world: &mut TieBreaks, code: String) {
+    assert_eq!(world.tie_break().code(), code);
 }
 
 /// Checks that the two tie breaks are the same.
@@ -74,8 +98,8 @@ fn the_tie_breaks_code_is(world: &mut Worlds, code: String) {
 ///
 /// Where they are different tie breaks, or either was not made or was refused.
 #[then("they are the same tie break")]
-fn they_are_the_same(world: &mut Worlds) {
-    assert_eq!(world.made(), world.other());
+fn they_are_the_same(world: &mut TieBreaks) {
+    assert_eq!(world.tie_break(), world.other());
 }
 
 /// Checks that the two tie breaks are different.
@@ -84,8 +108,8 @@ fn they_are_the_same(world: &mut Worlds) {
 ///
 /// Where they are the same tie break, or either was not made or was refused.
 #[then("they are different tie breaks")]
-fn they_are_different(world: &mut Worlds) {
-    assert_ne!(world.made(), world.other());
+fn they_are_different(world: &mut TieBreaks) {
+    assert_ne!(world.tie_break(), world.other());
 }
 
 /// Checks that the tie break was made.
@@ -94,8 +118,8 @@ fn they_are_different(world: &mut Worlds) {
 ///
 /// Where no tie break was made, or it was refused.
 #[then("it is not refused")]
-fn it_is_not_refused(world: &mut Worlds) {
-    let _ = world.made();
+fn it_is_not_refused(world: &mut TieBreaks) {
+    expect_made(world.made());
 }
 
 /// Checks that the tie break was refused for breaking the rule `code`.
@@ -103,21 +127,25 @@ fn it_is_not_refused(world: &mut Worlds) {
 /// # Panics
 ///
 /// Where no tie break was made, it was not refused, or it was refused for breaking another rule.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "it is refused for breaking {string}")]
-fn it_is_refused_for_breaking(world: &mut Worlds, code: String) {
-    match &world.made {
-        Some(Ok(_)) => panic!("it was made"),
-        Some(Err(refusal)) => assert_eq!(refusal.code().as_str(), code),
-        None => panic!("nothing was made"),
-    }
+fn it_is_refused_for_breaking(world: &mut TieBreaks, code: String) {
+    assert_refused_for_unshown(world.made.as_ref().expect("nothing was made"), &code);
 }
 
 fn main() {
     // Run to the end and say what happened, and fail when a step has no
     // definition, since a scenario that quietly did nothing would read as one
     // that passed.
-    futures::executor::block_on(Worlds::cucumber().fail_on_skipped().run_and_exit(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../../specs/rust/domain/tournaments/value_objects/tie_break.feature"
-    )));
+    futures::executor::block_on(
+        TieBreaks::cucumber()
+            .fail_on_skipped()
+            .run_and_exit(concat!(
+                env!("CARGO_MANIFEST_DIR"),
+                "/../../../specs/rust/domain/tournaments/value_objects/tie_break.feature"
+            )),
+    );
 }

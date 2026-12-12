@@ -1,6 +1,7 @@
 //! The steps of `id.feature`, carried out against
 //! `rust/crates/domain/src/accounts/account/id.rs`. Not a harness of cargo's: cucumber reads the
 //! feature and calls these, and there are no tests besides (`AI.md` section 1).
+#![warn(clippy::pedantic)]
 use std::str::FromStr;
 
 use croquetscores_domain::accounts::account::AccountId;
@@ -14,11 +15,26 @@ struct Accounts {
     refusal: Option<IdError>,
 }
 
+impl Accounts {
+    /// The id the scenario minted or read.
+    ///
+    /// # Panics
+    ///
+    /// Where no id was minted or read.
+    fn id(&self) -> &AccountId {
+        self.id.as_ref().expect("there is no id")
+    }
+}
+
 #[when("a new account id is minted")]
 fn a_new_account_id_is_minted(world: &mut Accounts) {
     world.id = Some(AccountId::mint());
 }
 
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[when(expr = "an account id is read from {string}")]
 fn an_account_id_is_read_from(world: &mut Accounts, written: String) {
     match AccountId::from_str(&written) {
@@ -32,9 +48,13 @@ fn an_account_id_is_read_from(world: &mut Accounts, written: String) {
 /// # Panics
 ///
 /// Where no id was minted or read, or it does not begin with `start`.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "it begins with {string}")]
 fn it_begins_with(world: &mut Accounts, start: String) {
-    let id = world.id.as_ref().expect("there is no id");
+    let id = world.id();
     assert!(id.value().starts_with(&start), "{id}");
 }
 
@@ -43,10 +63,13 @@ fn it_begins_with(world: &mut Accounts, start: String) {
 /// # Panics
 ///
 /// Where no id was minted or read, or it is written otherwise.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "it is written {string}")]
 fn it_is_written(world: &mut Accounts, written: String) {
-    let id = world.id.as_ref().expect("there is no id");
-    assert_eq!(id.value(), written);
+    assert_eq!(world.id().value(), written);
 }
 
 /// Checks that reading the id was refused for breaking the rule `code`.
@@ -54,6 +77,10 @@ fn it_is_written(world: &mut Accounts, written: String) {
 /// # Panics
 ///
 /// Where reading the id was not refused, or it was refused for breaking another rule.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "it is refused for breaking {string}")]
 fn it_is_refused_for_breaking(world: &mut Accounts, code: String) {
     let refusal = world.refusal.expect("it was not refused");

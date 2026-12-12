@@ -2,6 +2,7 @@
 //! `rust/crates/domain/src/tournaments/competition/value_objects/scoring_fraction.rs`. Not a
 //! harness of cargo's: cucumber reads the feature and calls these, and there are no tests besides
 //! (`AI.md` section 1).
+#![warn(clippy::pedantic)]
 use std::str::FromStr;
 
 use croquetscores_domain::tournaments::competition::value_objects::scoring_fraction::{
@@ -10,6 +11,14 @@ use croquetscores_domain::tournaments::competition::value_objects::scoring_fract
 use croquetscores_domain::validation::{Code, ValidationError};
 use cucumber::{World, then, when};
 
+#[path = "../../../support/lookup.rs"]
+#[allow(
+    dead_code,
+    reason = "each world that includes it uses only some of its methods"
+)]
+mod lookup;
+use lookup::Lookup;
+
 type Made = Result<ScoringFraction, ValidationError<ScoringFractionCode>>;
 
 /// The scoring fraction worked out or what it was refused for, and the one read from what the
@@ -17,7 +26,7 @@ type Made = Result<ScoringFraction, ValidationError<ScoringFractionCode>>;
 #[derive(Debug, Default, World)]
 struct Worlds {
     made: Option<Made>,
-    read: Option<Option<ScoringFraction>>,
+    read: Lookup<ScoringFraction>,
 }
 
 impl Worlds {
@@ -44,10 +53,7 @@ impl Worlds {
     /// Where nothing has been read as a scoring fraction, or nothing could be.
     fn read(&self) -> &ScoringFraction {
         self.read
-            .as_ref()
-            .expect("nothing was read")
-            .as_ref()
-            .expect("nothing was read from it")
+            .expect_found("nothing was read", "nothing was read from it")
     }
 }
 
@@ -67,9 +73,13 @@ fn the_scoring_fraction_declared_the_winner_is_worked_out(
     world.made = Some(ScoringFraction::new(hoops, target, true));
 }
 
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[when(expr = "{string} is read as a scoring fraction")]
 fn is_read_as_a_scoring_fraction(world: &mut Worlds, written: String) {
-    world.read = Some(ScoringFraction::from_str(&written).ok());
+    world.read = ScoringFraction::from_str(&written).ok().into();
 }
 
 /// Checks the scoring fraction is `percentage` per cent.
@@ -80,6 +90,7 @@ fn is_read_as_a_scoring_fraction(world: &mut Worlds, written: String) {
 /// refused.
 #[then(expr = "the percentage is {float}")]
 fn the_percentage_is(world: &mut Worlds, percentage: f64) {
+    // Compared exactly: a percentage is rounded to a whole number, which a float holds exactly.
     assert_eq!(world.fraction().percentage(), percentage);
 }
 
@@ -89,6 +100,10 @@ fn the_percentage_is(world: &mut Worlds, percentage: f64) {
 ///
 /// Where it is written some other way, or no scoring fraction has been worked out, or it was
 /// refused.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the scoring fraction is written {string}")]
 fn the_scoring_fraction_is_written(world: &mut Worlds, written: String) {
     assert_eq!(world.fraction().to_string(), written);
@@ -143,7 +158,7 @@ fn it_is_not_declared_the_winner(world: &mut Worlds) {
 /// Where something was, or nothing has been read.
 #[then("nothing is read")]
 fn nothing_is_read(world: &mut Worlds) {
-    assert_eq!(world.read.as_ref().expect("nothing was read"), &None);
+    assert_eq!(world.read.expect_looked_for("nothing was read"), None);
 }
 
 /// Checks working out the scoring fraction was refused for breaking the rule `code`.
@@ -152,6 +167,10 @@ fn nothing_is_read(world: &mut Worlds) {
 ///
 /// Where it was worked out, or was refused for breaking another rule, or no scoring fraction has
 /// been worked out.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "it is refused for breaking {string}")]
 fn it_is_refused_for_breaking(world: &mut Worlds, code: String) {
     match world

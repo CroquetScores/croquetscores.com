@@ -1,18 +1,21 @@
 //! The steps of `read_only_date.feature`, carried out against
 //! `rust/crates/domain/src/read_only_date.rs`. Not a harness of cargo's: cucumber reads the
 //! feature and calls these, and there are no tests besides (`AI.md` section 1).
+#![warn(clippy::pedantic)]
 use std::str::FromStr;
 
 use croquetscores_domain::read_only_date::{ReadOnlyDate, ReadOnlyDateError};
 use cucumber::{World, given, then, when};
+
+type Made = Result<ReadOnlyDate, ReadOnlyDateError>;
 
 /// The moments the scenario gave, the read-only dates made of them, and what came of those.
 #[derive(Debug, Default, World)]
 struct Moments {
     count: Option<i64>,
     other_count: Option<i64>,
-    made: Option<Result<ReadOnlyDate, ReadOnlyDateError>>,
-    another: Option<Result<ReadOnlyDate, ReadOnlyDateError>>,
+    made: Option<Made>,
+    another: Option<Made>,
     data: Option<serde_json::Value>,
     year: Option<i64>,
 }
@@ -33,10 +36,11 @@ impl Moments {
     ///
     /// Where no other read-only date was made, or it was refused.
     fn another_date(&self) -> ReadOnlyDate {
-        match self.another.expect("no other read-only date was made") {
-            Ok(date) => date,
-            Err(refusal) => panic!("the other was refused for breaking {}", refusal.code()),
-        }
+        date_of(
+            self.another,
+            "no other read-only date was made",
+            "the other was refused",
+        )
     }
 
     /// The read-only date the scenario made or read.
@@ -45,10 +49,21 @@ impl Moments {
     ///
     /// Where no read-only date was made or read, or it was refused.
     fn date(&self) -> ReadOnlyDate {
-        match self.made.expect("no read-only date was made") {
-            Ok(date) => date,
-            Err(refusal) => panic!("it was refused for breaking {}", refusal.code()),
-        }
+        date_of(self.made, "no read-only date was made", "it was refused")
+    }
+}
+
+/// The read-only date `made`, where one was made and not refused.
+///
+/// # Panics
+///
+/// Where nothing was made, saying `unmade`, or it was refused, saying `refused` and the rule it
+/// broke.
+#[track_caller]
+fn date_of(made: Option<Made>, unmade: &str, refused: &str) -> ReadOnlyDate {
+    match made.expect(unmade) {
+        Ok(date) => date,
+        Err(refusal) => panic!("{refused} for breaking {}", refusal.code()),
     }
 }
 
@@ -86,6 +101,10 @@ fn another_read_only_date_made_from_it(world: &mut Moments) {
     world.another = Some(ReadOnlyDate::from_millis(count));
 }
 
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[when(expr = "a read-only date is read from {string}")]
 fn a_read_only_date_is_read_from(world: &mut Moments, written: String) {
     world.made = Some(ReadOnlyDate::from_str(&written));
@@ -117,6 +136,10 @@ fn the_read_only_date_is_written_down_as_data(world: &mut Moments) {
 /// # Panics
 ///
 /// Where no read-only date was made or read, or it was refused, or it does not say `written`.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the read-only date says {string}")]
 fn the_read_only_date_says(world: &mut Moments, written: String) {
     assert_eq!(world.date().to_iso_string(), written);
@@ -149,6 +172,10 @@ fn the_year_is(world: &mut Moments, year: i64) {
 ///
 /// Where no read-only date was made or read, or one was made, or it was refused for breaking
 /// another rule than `code`.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "it is refused for breaking {string}")]
 fn it_is_refused_for_breaking(world: &mut Moments, code: String) {
     match world.made.expect("no read-only date was made") {

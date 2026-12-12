@@ -1,6 +1,7 @@
 //! The steps of `password.feature`, carried out against
 //! `rust/crates/domain/src/accounts/value_objects/password.rs`. Not a harness of cargo's: cucumber
 //! reads the feature and calls these, and there are no tests besides (`AI.md` section 1).
+#![warn(clippy::pedantic)]
 use croquetscores_domain::accounts::value_objects::password::{Password, PasswordCode};
 use croquetscores_domain::validation::{Code, ValidationError};
 use cucumber::{World, given, then, when};
@@ -47,6 +48,10 @@ impl Passwords {
 /// # Panics
 ///
 /// Where `written` has a backslash that is not one a scenario can write, as `unescape` says.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "the password {string} is made")]
 #[when(expr = "the password {string} is made")]
 fn the_password_is_made(world: &mut Passwords, written: String) {
@@ -92,6 +97,10 @@ fn it_is_written_out(world: &mut Passwords) {
 /// # Panics
 ///
 /// Where the password was not written out, or one of the ways it was contains `words`.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "what is written does not contain {string}")]
 fn what_is_written_does_not_contain(world: &mut Passwords, words: String) {
     assert!(
@@ -109,6 +118,10 @@ fn what_is_written_does_not_contain(world: &mut Passwords, words: String) {
 ///
 /// Where no password was made, or making it was refused, or its words are others, or `words` has a
 /// backslash that is not one a scenario can write, as `unescape` says.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "its words are {string}")]
 fn its_words_are(world: &mut Passwords, words: String) {
     assert_eq!(world.password().reveal(), unescape(&words));
@@ -129,6 +142,10 @@ fn it_is_not_refused(world: &mut Passwords) {
 /// # Panics
 ///
 /// Where no password was made, or it was made, or it was refused for breaking another rule.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "it is refused for breaking {string}")]
 fn it_is_refused_for_breaking(world: &mut Passwords, code: String) {
     match world.made() {

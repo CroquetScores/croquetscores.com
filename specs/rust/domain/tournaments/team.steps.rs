@@ -1,16 +1,21 @@
 //! The steps of `team.feature`, carried out against `rust/crates/domain/src/tournaments/team.rs`.
 //! Not a harness of cargo's: cucumber reads the feature and calls these, and there are no tests
 //! besides (`AI.md` section 1).
+#![warn(clippy::pedantic)]
 use std::str::FromStr;
 
 use croquetscores_domain::text::Slug;
 use croquetscores_domain::tournaments::team::{Team, TeamDetails, TeamError, TeamId};
 use croquetscores_domain::tournaments::team_player::{TeamPlayer, TeamPlayerDetails, TeamPlayerId};
+use croquetscores_domain::tournaments::value_objects::flag::Flag;
 use cucumber::{World, given, then, when};
 use unicode_normalization::UnicodeNormalization;
 
+#[path = "../support/made_or_refused.rs"]
+mod made_or_refused;
 #[path = "../support/unescape.rs"]
 mod unescape;
+use made_or_refused::{Called, MadeOrRefused};
 use unescape::unescape;
 
 const A_NAME: &str = "Australia";
@@ -25,8 +30,7 @@ fn short_name_for(name: &str) -> String {
 /// What a scenario says of a team, and the teams it makes.
 #[derive(Debug, Default, World)]
 struct Teams {
-    team: Option<Team>,
-    before: Option<Team>,
+    team: MadeOrRefused<Team, TeamError>,
     other: Option<Team>,
     same: Option<bool>,
     /// Whether the tournament says the team plays in a test.
@@ -38,7 +42,10 @@ struct Teams {
     to_be_in_the_order: Option<f64>,
     /// How many of the team's players the scenario has named by their place.
     players_named: usize,
-    refusal: Option<TeamError>,
+}
+
+impl Called for Team {
+    const CALLED: &'static str = "team";
 }
 
 /// What a team is made of, where the scenario says something of it.
@@ -71,40 +78,6 @@ fn make(id: TeamId, said: &Said<'_>, order: f64) -> Result<Team, TeamError> {
     )
 }
 
-impl Teams {
-    /// The team the scenario made.
-    ///
-    /// # Panics
-    ///
-    /// Where no team was made: nothing made one, or making it was refused.
-    fn team(&self) -> &Team {
-        self.team
-            .as_ref()
-            .unwrap_or_else(|| panic!("no team was made: {:?}", self.refusal))
-    }
-
-    fn try_to_make(&mut self, made: Result<Team, TeamError>) {
-        match made {
-            Ok(team) => self.team = Some(team),
-            Err(refusal) => self.refusal = Some(refusal),
-        }
-    }
-
-    // Changing a team may be refused, and the scenario says whether it expects that, so a refusal
-    // is kept rather than raised.
-    /// Changes the team as `changing` does, keeping the team it was and what refuses the change.
-    ///
-    /// # Panics
-    ///
-    /// Where no team was made, or `changing` panics.
-    fn try_to_change(&mut self, changing: impl FnOnce(&Team) -> Result<Team, TeamError>) {
-        let team = self.team().clone();
-        let changed = changing(&team);
-        self.before = Some(team);
-        self.try_to_make(changed);
-    }
-}
-
 /// A team's details as they are, with what the scenario changes.
 fn details_changed<'a>(
     team: &'a Team,
@@ -115,7 +88,7 @@ fn details_changed<'a>(
     TeamDetails {
         name: name.unwrap_or_else(|| team.name().as_str()),
         short_name: short_name.unwrap_or_else(|| team.short_name().as_str()),
-        flag: flag.or_else(|| team.flag().map(|flag| flag.name())),
+        flag: flag.or_else(|| team.flag().map(Flag::name)),
     }
 }
 
@@ -125,6 +98,10 @@ fn details_changed<'a>(
 ///
 /// Where `name` has an escape a scenario cannot write, as `unescape` says, or a team cannot be
 /// called `name`; or as `make` says.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "a team named {string}")]
 fn a_team_named(world: &mut Teams, name: String) {
     let name = unescape(&name);
@@ -132,7 +109,9 @@ fn a_team_named(world: &mut Teams, name: String) {
         name: Some(&name),
         ..Said::default()
     };
-    world.team = Some(make(TeamId::mint(), &said, AN_ORDER).expect("a team"));
+    world
+        .team
+        .keep(make(TeamId::mint(), &said, AN_ORDER).expect("a team"));
 }
 
 /// Makes a team called `name` and known for short as `short_name`.
@@ -141,6 +120,10 @@ fn a_team_named(world: &mut Teams, name: String) {
 ///
 /// Where `name` or `short_name` has an escape a scenario cannot write, as `unescape` says, or a
 /// team cannot be made of them; or as `make` says.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "a team named {string} known for short as {string}")]
 fn a_team_named_known_for_short_as(world: &mut Teams, name: String, short_name: String) {
     let (name, short_name) = (unescape(&name), unescape(&short_name));
@@ -149,7 +132,9 @@ fn a_team_named_known_for_short_as(world: &mut Teams, name: String, short_name: 
         short_name: Some(&short_name),
         ..Said::default()
     };
-    world.team = Some(make(TeamId::mint(), &said, AN_ORDER).expect("a team"));
+    world
+        .team
+        .keep(make(TeamId::mint(), &said, AN_ORDER).expect("a team"));
 }
 
 /// Makes a team called `name` in the order `order`.
@@ -158,14 +143,20 @@ fn a_team_named_known_for_short_as(world: &mut Teams, name: String, short_name: 
 ///
 /// Where `name` has an escape a scenario cannot write, as `unescape` says, or a team called `name`
 /// cannot be in the order `order`; or as `make` says.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "a team named {string} in the order {int}")]
-fn a_team_named_in_the_order(world: &mut Teams, name: String, order: f64) {
+fn a_team_named_in_the_order(world: &mut Teams, name: String, order: i32) {
     let name = unescape(&name);
     let said = Said {
         name: Some(&name),
         ..Said::default()
     };
-    world.team = Some(make(TeamId::mint(), &said, order).expect("a team"));
+    world
+        .team
+        .keep(make(TeamId::mint(), &said, f64::from(order)).expect("a team"));
 }
 
 /// Makes a team called `name`, and archives it.
@@ -174,6 +165,10 @@ fn a_team_named_in_the_order(world: &mut Teams, name: String, order: f64) {
 ///
 /// Where `name` has an escape a scenario cannot write, as `unescape` says, or a team called `name`
 /// cannot be made or archived; or as `make` says.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "a team named {string} that is archived")]
 fn a_team_named_that_is_archived(world: &mut Teams, name: String) {
     let name = unescape(&name);
@@ -182,7 +177,9 @@ fn a_team_named_that_is_archived(world: &mut Teams, name: String) {
         ..Said::default()
     };
     let team = make(TeamId::mint(), &said, AN_ORDER).expect("a team");
-    world.team = Some(team.archive(false).expect("an archived team"));
+    world
+        .team
+        .keep(team.archive(false).expect("an archived team"));
 }
 
 /// Gives the team a player called `name`.
@@ -191,19 +188,14 @@ fn a_team_named_that_is_archived(world: &mut Teams, name: String) {
 ///
 /// Where no team was made, `name` has an escape a scenario cannot write, as `unescape` says, or a
 /// team player cannot be called `name`.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "the player {string} is one of the team's")]
 fn the_player_is_one_of_the_teams(world: &mut Teams, name: String) {
-    let player = TeamPlayer::new(
-        TeamPlayerId::mint(),
-        &TeamPlayerDetails {
-            name: &unescape(&name),
-            world_ranking_name: None,
-        },
-        Slug::from_str("a-player").expect("a slug"),
-        AN_ORDER,
-    )
-    .expect("a team player");
-    world.team = Some(world.team().with_player(player));
+    let player = a_team_player(&name, AN_ORDER, false);
+    world.team.keep(world.team.made().with_player(player));
 }
 
 /// A team player called `name` in `order`, archived where `archived` says.
@@ -235,9 +227,15 @@ fn a_team_player(name: &str, order: f64, archived: bool) -> TeamPlayer {
 /// # Panics
 ///
 /// Where no team was made; or as `a_team_player` says.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "the player {string} is one of the team's in the order {int}")]
-fn the_player_is_one_of_the_teams_in_the_order(world: &mut Teams, name: String, order: f64) {
-    world.team = Some(world.team().with_player(a_team_player(&name, order, false)));
+fn the_player_is_one_of_the_teams_in_the_order(world: &mut Teams, name: String, order: i32) {
+    let team = world.team.made();
+    let player = a_team_player(&name, f64::from(order), false);
+    world.team.keep(team.with_player(player));
 }
 
 /// Gives the team an archived player called `name` in the order `order`.
@@ -245,13 +243,19 @@ fn the_player_is_one_of_the_teams_in_the_order(world: &mut Teams, name: String, 
 /// # Panics
 ///
 /// Where no team was made; or as `a_team_player` says.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "the player {string} who is archived is one of the team's in the order {int}")]
 fn the_archived_player_is_one_of_the_teams_in_the_order(
     world: &mut Teams,
     name: String,
-    order: f64,
+    order: i32,
 ) {
-    world.team = Some(world.team().with_player(a_team_player(&name, order, true)));
+    let team = world.team.made();
+    let player = a_team_player(&name, f64::from(order), true);
+    world.team.keep(team.with_player(player));
 }
 
 /// Makes another team called `name`, known by the team's id.
@@ -260,6 +264,10 @@ fn the_archived_player_is_one_of_the_teams_in_the_order(
 ///
 /// Where no team was made, `name` has an escape a scenario cannot write, as `unescape` says, or a
 /// team cannot be called `name`; or as `make` says.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "another team with the same id named {string}")]
 fn another_team_with_the_same_id(world: &mut Teams, name: String) {
     let name = unescape(&name);
@@ -267,7 +275,7 @@ fn another_team_with_the_same_id(world: &mut Teams, name: String) {
         name: Some(&name),
         ..Said::default()
     };
-    let id = world.team().id().clone();
+    let id = world.team.made().id().clone();
     world.other = Some(make(id, &said, AN_ORDER).expect("a team"));
 }
 
@@ -277,6 +285,10 @@ fn another_team_with_the_same_id(world: &mut Teams, name: String) {
 ///
 /// Where `name` has an escape a scenario cannot write, as `unescape` says, or a team cannot be
 /// called `name`; or as `make` says.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "another team named {string}")]
 fn another_team_named(world: &mut Teams, name: String) {
     let name = unescape(&name);
@@ -302,6 +314,10 @@ fn the_tournament_says_the_team_is_in_no_test(world: &mut Teams) {
 /// # Panics
 ///
 /// Where `name` has an escape a scenario cannot write, as `unescape` says.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "the team is to be named {string}")]
 fn the_team_is_to_be_named(world: &mut Teams, name: String) {
     world.to_be_named = Some(unescape(&name));
@@ -312,6 +328,10 @@ fn the_team_is_to_be_named(world: &mut Teams, name: String) {
 /// # Panics
 ///
 /// Where `short_name` has an escape a scenario cannot write, as `unescape` says.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "the team is to be known for short as {string}")]
 fn the_team_is_to_be_known_for_short_as(world: &mut Teams, short_name: String) {
     world.to_be_known_for_short_as = Some(unescape(&short_name));
@@ -344,7 +364,7 @@ fn the_team_is_made(world: &mut Teams) {
         &said,
         world.to_be_in_the_order.unwrap_or(AN_ORDER),
     );
-    world.try_to_make(made);
+    world.team.try_to_make(made);
 }
 
 /// Makes a team called `name`, keeping what refuses it.
@@ -352,6 +372,10 @@ fn the_team_is_made(world: &mut Teams) {
 /// # Panics
 ///
 /// Where `name` has an escape a scenario cannot write, as `unescape` says; or as `make` says.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[when(expr = "a team named {string} is made")]
 fn a_team_named_is_made(world: &mut Teams, name: String) {
     let name = unescape(&name);
@@ -363,7 +387,7 @@ fn a_team_named_is_made(world: &mut Teams, name: String) {
         },
         AN_ORDER,
     );
-    world.try_to_make(made);
+    world.team.try_to_make(made);
 }
 
 /// Makes a team known for short as `short_name`, keeping what refuses it.
@@ -371,6 +395,10 @@ fn a_team_named_is_made(world: &mut Teams, name: String) {
 /// # Panics
 ///
 /// Where `short_name` has an escape a scenario cannot write, as `unescape` says; or as `make` says.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[when(expr = "a team known for short as {string} is made")]
 fn a_team_known_for_short_as_is_made(world: &mut Teams, short_name: String) {
     let short_name = unescape(&short_name);
@@ -382,7 +410,7 @@ fn a_team_known_for_short_as_is_made(world: &mut Teams, short_name: String) {
         },
         AN_ORDER,
     );
-    world.try_to_make(made);
+    world.team.try_to_make(made);
 }
 
 /// Makes a team called `name` and known for short as `short_name`, keeping what refuses it.
@@ -391,6 +419,10 @@ fn a_team_known_for_short_as_is_made(world: &mut Teams, short_name: String) {
 ///
 /// Where `name` or `short_name` has an escape a scenario cannot write, as `unescape` says; or as
 /// `make` says.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[when(expr = "a team named {string} known for short as {string} is made")]
 fn a_team_named_known_for_short_as_is_made(world: &mut Teams, name: String, short_name: String) {
     let (name, short_name) = (unescape(&name), unescape(&short_name));
@@ -403,7 +435,7 @@ fn a_team_named_known_for_short_as_is_made(world: &mut Teams, name: String, shor
         },
         AN_ORDER,
     );
-    world.try_to_make(made);
+    world.team.try_to_make(made);
 }
 
 // Each accent typed after its letter, which is how some keyboards type it.
@@ -414,6 +446,10 @@ fn a_team_named_known_for_short_as_is_made(world: &mut Teams, name: String, shor
 ///
 /// Where `name` or `short_name` has an escape a scenario cannot write, as `unescape` says; or as
 /// `make` says.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[when(
     expr = "a team named {string} known for short as {string} is made with each accent typed after its letter"
 )]
@@ -433,7 +469,7 @@ fn a_team_is_made_with_each_accent_typed_after_its_letter(
         },
         AN_ORDER,
     );
-    world.try_to_make(made);
+    world.team.try_to_make(made);
 }
 
 /// Makes a team flying the flag `flag`, keeping what refuses it.
@@ -441,6 +477,10 @@ fn a_team_is_made_with_each_accent_typed_after_its_letter(
 /// # Panics
 ///
 /// Where the domain panics on making the team, as `make` says.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[when(expr = "a team flying the flag {string} is made")]
 fn a_team_flying_the_flag_is_made(world: &mut Teams, flag: String) {
     let made = make(
@@ -451,7 +491,7 @@ fn a_team_flying_the_flag_is_made(world: &mut Teams, flag: String) {
         },
         AN_ORDER,
     );
-    world.try_to_make(made);
+    world.team.try_to_make(made);
 }
 
 /// Makes a team flying no flag, keeping what refuses it.
@@ -462,7 +502,7 @@ fn a_team_flying_the_flag_is_made(world: &mut Teams, flag: String) {
 #[when("a team flying no flag is made")]
 fn a_team_flying_no_flag_is_made(world: &mut Teams) {
     let made = make(TeamId::mint(), &Said::default(), AN_ORDER);
-    world.try_to_make(made);
+    world.team.try_to_make(made);
 }
 
 /// Makes a team in the order `order`, keeping what refuses it.
@@ -473,7 +513,7 @@ fn a_team_flying_no_flag_is_made(world: &mut Teams) {
 #[when(expr = "a team in the order {float} is made")]
 fn a_team_in_the_order_is_made(world: &mut Teams, order: f64) {
     let made = make(TeamId::mint(), &Said::default(), order);
-    world.try_to_make(made);
+    world.team.try_to_make(made);
 }
 
 /// The team's player, said again with another name, as the tournament gives a team a player that
@@ -483,22 +523,26 @@ fn a_team_in_the_order_is_made(world: &mut Teams, order: f64) {
 ///
 /// Where no team was made, `name` or `renamed` has an escape a scenario cannot write, as `unescape`
 /// says, the team has no player called `name`, or a team player cannot be called `renamed`.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[when(expr = "the team's player {string} is given the name {string}")]
 fn the_teams_player_is_given_the_name(world: &mut Teams, name: String, renamed: String) {
-    let team = world.team().clone();
+    let team = world.team.made();
+    let name = unescape(&name);
     let player = team
         .players()
         .into_iter()
-        .find(|player| player.name().as_str() == unescape(&name))
-        .expect("the team has no such player")
-        .clone();
+        .find(|player| player.name().as_str() == name)
+        .expect("the team has no such player");
     let changed = player
         .update(&TeamPlayerDetails {
             name: &unescape(&renamed),
             world_ranking_name: None,
         })
         .expect("an updated player");
-    world.team = Some(team.with_player(changed));
+    world.team.keep(team.with_player(changed));
 }
 
 /// Gives the team the order `order`, keeping what refuses it.
@@ -507,8 +551,10 @@ fn the_teams_player_is_given_the_name(world: &mut Teams, name: String, renamed: 
 ///
 /// Where no team was made.
 #[when(expr = "the team is given the order {int}")]
-fn the_team_is_given_the_order(world: &mut Teams, order: f64) {
-    world.try_to_change(|team| team.with_order(order));
+fn the_team_is_given_the_order(world: &mut Teams, order: i32) {
+    world
+        .team
+        .try_to_change(|team| team.with_order(f64::from(order)));
 }
 
 /// Updates the team to be called `name`, keeping what refuses it.
@@ -518,10 +564,16 @@ fn the_team_is_given_the_order(world: &mut Teams, order: f64) {
 /// Where no team was made, or `name` has an escape a scenario cannot write, as `unescape` says; or
 /// where the domain panics on updating the team, which `Team::update` says never happens in
 /// practice.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[when(expr = "the team is updated to be called {string}")]
 fn the_team_is_updated_to_be_called(world: &mut Teams, name: String) {
     let name = unescape(&name);
-    world.try_to_change(|team| team.update(&details_changed(team, Some(&name), None, None)));
+    world
+        .team
+        .try_to_change(|team| team.update(&details_changed(team, Some(&name), None, None)));
 }
 
 /// Updates the team to be known for short as `short_name`, keeping what refuses it.
@@ -531,10 +583,16 @@ fn the_team_is_updated_to_be_called(world: &mut Teams, name: String) {
 /// Where no team was made, or `short_name` has an escape a scenario cannot write, as `unescape`
 /// says; or where the domain panics on updating the team, which `Team::update` says never happens
 /// in practice.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[when(expr = "the team is updated to be known for short as {string}")]
 fn the_team_is_updated_to_be_known_for_short_as(world: &mut Teams, short_name: String) {
     let short_name = unescape(&short_name);
-    world.try_to_change(|team| team.update(&details_changed(team, None, Some(&short_name), None)));
+    world
+        .team
+        .try_to_change(|team| team.update(&details_changed(team, None, Some(&short_name), None)));
 }
 
 /// Updates the team to fly the flag `flag`, keeping what refuses it.
@@ -543,9 +601,15 @@ fn the_team_is_updated_to_be_known_for_short_as(world: &mut Teams, short_name: S
 ///
 /// Where no team was made; or where the domain panics on updating the team, which `Team::update`
 /// says never happens in practice.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[when(expr = "the team is updated to fly the flag {string}")]
 fn the_team_is_updated_to_fly_the_flag(world: &mut Teams, flag: String) {
-    world.try_to_change(|team| team.update(&details_changed(team, None, None, Some(&flag))));
+    world
+        .team
+        .try_to_change(|team| team.update(&details_changed(team, None, None, Some(&flag))));
 }
 
 /// Archives the team, as the tournament would, keeping what refuses it.
@@ -556,7 +620,7 @@ fn the_team_is_updated_to_fly_the_flag(world: &mut Teams, flag: String) {
 #[when("the tournament archives the team")]
 fn the_tournament_archives_the_team(world: &mut Teams) {
     let in_a_test = world.in_a_test;
-    world.try_to_change(|team| team.archive(in_a_test));
+    world.team.try_to_change(|team| team.archive(in_a_test));
 }
 
 /// Restores the team, as the tournament would.
@@ -566,7 +630,7 @@ fn the_tournament_archives_the_team(world: &mut Teams) {
 /// Where no team was made.
 #[when("the tournament restores the team")]
 fn the_tournament_restores_the_team(world: &mut Teams) {
-    world.try_to_change(|team| Ok(team.restore()));
+    world.team.try_to_change(|team| Ok(team.restore()));
 }
 
 /// Asks whether the team can be moved, keeping what refuses it.
@@ -576,7 +640,9 @@ fn the_tournament_restores_the_team(world: &mut Teams) {
 /// Where no team was made.
 #[when("the tournament asks whether the team can be moved")]
 fn the_tournament_asks_whether_the_team_can_be_moved(world: &mut Teams) {
-    world.try_to_change(|team| team.ensure_movable().map(|()| team.clone()));
+    world
+        .team
+        .try_to_change(|team| team.ensure_movable().map(|()| team.clone()));
 }
 
 /// Asks whether the team's players can be changed, keeping what refuses it.
@@ -586,7 +652,9 @@ fn the_tournament_asks_whether_the_team_can_be_moved(world: &mut Teams) {
 /// Where no team was made.
 #[when("the tournament asks whether the team's players can be changed")]
 fn the_tournament_asks_whether_the_teams_players_can_be_changed(world: &mut Teams) {
-    world.try_to_change(|team| team.ensure_in_use().map(|()| team.clone()));
+    world
+        .team
+        .try_to_change(|team| team.ensure_in_use().map(|()| team.clone()));
 }
 
 /// Compares the team with the other team.
@@ -597,7 +665,7 @@ fn the_tournament_asks_whether_the_teams_players_can_be_changed(world: &mut Team
 #[when("the teams are compared")]
 fn the_teams_are_compared(world: &mut Teams) {
     let other = world.other.as_ref().expect("no other team was made");
-    world.same = Some(world.team() == other);
+    world.same = Some(world.team.made() == other);
 }
 
 /// Checks the team is called `name`.
@@ -606,9 +674,13 @@ fn the_teams_are_compared(world: &mut Teams) {
 ///
 /// Where no team was made, `name` has an escape a scenario cannot write, as `unescape` says, or the
 /// team is not called `name`.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the team's name is {string}")]
 fn the_teams_name_is(world: &mut Teams, name: String) {
-    assert_eq!(world.team().name().as_str(), unescape(&name));
+    assert_eq!(world.team.made().name().as_str(), unescape(&name));
 }
 
 /// Checks the team is known for short as `short_name`.
@@ -617,9 +689,16 @@ fn the_teams_name_is(world: &mut Teams, name: String) {
 ///
 /// Where no team was made, `short_name` has an escape a scenario cannot write, as `unescape` says,
 /// or the team is not known for short as `short_name`.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the team's short name is {string}")]
 fn the_teams_short_name_is(world: &mut Teams, short_name: String) {
-    assert_eq!(world.team().short_name().as_str(), unescape(&short_name));
+    assert_eq!(
+        world.team.made().short_name().as_str(),
+        unescape(&short_name)
+    );
 }
 
 /// Checks the team flies the flag `flag`.
@@ -627,10 +706,14 @@ fn the_teams_short_name_is(world: &mut Teams, short_name: String) {
 /// # Panics
 ///
 /// Where no team was made, or the team does not fly the flag `flag`.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the team flies the flag {string}")]
 fn the_team_flies_the_flag(world: &mut Teams, flag: String) {
     assert_eq!(
-        world.team().flag().map(|flag| flag.name()),
+        world.team.made().flag().map(Flag::name),
         Some(flag.as_str())
     );
 }
@@ -642,7 +725,7 @@ fn the_team_flies_the_flag(world: &mut Teams, flag: String) {
 /// Where no team was made, or the team flies a flag.
 #[then("the team flies no flag")]
 fn the_team_flies_no_flag(world: &mut Teams) {
-    assert!(world.team().flag().is_none());
+    assert!(world.team.made().flag().is_none());
 }
 
 /// Checks the team has no players.
@@ -650,9 +733,13 @@ fn the_team_flies_no_flag(world: &mut Teams) {
 /// # Panics
 ///
 /// Where no team was made, or the team has a player.
+#[allow(
+    clippy::assert_is_empty,
+    reason = "assert_eq! would print another message when the step fails, which is behaviour"
+)]
 #[then("the team has no players")]
 fn the_team_has_no_players(world: &mut Teams) {
-    assert!(world.team().players().is_empty());
+    assert!(world.team.made().players().is_empty());
 }
 
 /// Checks the team has a player called `name`.
@@ -661,10 +748,15 @@ fn the_team_has_no_players(world: &mut Teams) {
 ///
 /// Where no team was made, `name` has an escape a scenario cannot write, as `unescape` says, or the
 /// team has no player called `name`.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the team has the player {string}")]
 fn the_team_has_the_player(world: &mut Teams, name: String) {
     let names: Vec<String> = world
-        .team()
+        .team
+        .made()
         .players()
         .iter()
         .map(|player| player.name().to_string())
@@ -680,7 +772,7 @@ fn the_team_has_the_player(world: &mut Teams, name: String) {
 /// Where no team was made, or the team has no player at `place`, or that player is not called
 /// `name`.
 fn player_at(world: &mut Teams, place: usize, name: &str) {
-    let players = world.team().players();
+    let players = world.team.made().players();
     let found = players.get(place).map(|player| player.name().to_string());
     assert_eq!(found.as_deref(), Some(name));
     world.players_named = place + 1;
@@ -692,6 +784,10 @@ fn player_at(world: &mut Teams, place: usize, name: &str) {
 ///
 /// Where no team was made, `name` has an escape a scenario cannot write, as `unescape` says, or the
 /// team's first player is not called `name`.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the team's first player is {string}")]
 fn the_teams_first_player_is(world: &mut Teams, name: String) {
     player_at(world, 0, &unescape(&name));
@@ -703,6 +799,10 @@ fn the_teams_first_player_is(world: &mut Teams, name: String) {
 ///
 /// Where no team was made, `name` has an escape a scenario cannot write, as `unescape` says, or the
 /// team's second player is not called `name`.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the team's second player is {string}")]
 fn the_teams_second_player_is(world: &mut Teams, name: String) {
     player_at(world, 1, &unescape(&name));
@@ -714,6 +814,10 @@ fn the_teams_second_player_is(world: &mut Teams, name: String) {
 ///
 /// Where no team was made, `name` has an escape a scenario cannot write, as `unescape` says, or the
 /// team's third player is not called `name`.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the team's third player is {string}")]
 fn the_teams_third_player_is(world: &mut Teams, name: String) {
     player_at(world, 2, &unescape(&name));
@@ -726,7 +830,7 @@ fn the_teams_third_player_is(world: &mut Teams, name: String) {
 /// Where no team was made, or the team has more players than the scenario has named.
 #[then("there are no more players")]
 fn there_are_no_more_players(world: &mut Teams) {
-    assert_eq!(world.team().players().len(), world.players_named);
+    assert_eq!(world.team.made().players().len(), world.players_named);
 }
 
 /// Checks the team is found at `slug`.
@@ -734,9 +838,13 @@ fn there_are_no_more_players(world: &mut Teams) {
 /// # Panics
 ///
 /// Where no team was made, or the team is not found at `slug`.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the team's slug is {string}")]
 fn the_teams_slug_is(world: &mut Teams, slug: String) {
-    assert_eq!(world.team().slug().as_str(), slug);
+    assert_eq!(world.team.made().slug().as_str(), slug);
 }
 
 /// Checks the team is archived.
@@ -746,7 +854,7 @@ fn the_teams_slug_is(world: &mut Teams, slug: String) {
 /// Where no team was made, or the team is not archived.
 #[then("the team is archived")]
 fn the_team_is_archived(world: &mut Teams) {
-    assert!(world.team().archived());
+    assert!(world.team.made().archived());
 }
 
 /// Checks the team is not archived.
@@ -756,7 +864,7 @@ fn the_team_is_archived(world: &mut Teams) {
 /// Where no team was made, or the team is archived.
 #[then("the team is not archived")]
 fn the_team_is_not_archived(world: &mut Teams) {
-    assert!(!world.team().archived());
+    assert!(!world.team.made().archived());
 }
 
 /// Checks the team is in the order `order`.
@@ -766,7 +874,7 @@ fn the_team_is_not_archived(world: &mut Teams) {
 /// Where no team was made, or the team is in another order.
 #[then(expr = "the team's order is {int}")]
 fn the_teams_order_is(world: &mut Teams, order: i64) {
-    assert_eq!(world.team().order(), order);
+    assert_eq!(world.team.made().order(), order);
 }
 
 /// Checks the team is as it was before it was changed.
@@ -776,8 +884,8 @@ fn the_teams_order_is(world: &mut Teams, order: i64) {
 /// Where the team was not changed, or it is not as it was before.
 #[then("the team is the same team it was")]
 fn the_team_is_the_same_team_it_was(world: &mut Teams) {
-    let before = world.before.as_ref().expect("the team was not changed");
-    assert_eq!(world.team(), before);
+    let before = world.team.before().expect("the team was not changed");
+    assert_eq!(world.team.made(), before);
 }
 
 /// Checks the teams compared are the same team.
@@ -807,7 +915,7 @@ fn they_are_different_teams(world: &mut Teams) {
 /// Where something was refused.
 #[then("it is not refused")]
 fn it_is_not_refused(world: &mut Teams) {
-    assert_eq!(world.refusal, None);
+    assert_eq!(world.team.refusal(), None);
 }
 
 /// Checks what was asked was refused for breaking the rule `code`.
@@ -815,9 +923,13 @@ fn it_is_not_refused(world: &mut Teams) {
 /// # Panics
 ///
 /// Where nothing was refused, or it was refused for breaking a rule other than `code`.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "it is refused for breaking {string}")]
 fn it_is_refused_for_breaking(world: &mut Teams, code: String) {
-    let refusal = world.refusal.as_ref().expect("it was not refused");
+    let refusal = world.team.refusal().expect("it was not refused");
     assert_eq!(refusal.code(), code);
 }
 

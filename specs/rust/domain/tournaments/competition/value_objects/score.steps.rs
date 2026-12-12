@@ -2,6 +2,7 @@
 //! `rust/crates/domain/src/tournaments/competition/value_objects/score.rs`. Not a harness of
 //! cargo's: cucumber reads the feature and calls these, and there are no tests besides (`AI.md`
 //! section 1).
+#![warn(clippy::pedantic)]
 use std::str::FromStr;
 
 use croquetscores_domain::tournaments::competition::value_objects::score::{Score, ScoreCode};
@@ -15,13 +16,12 @@ use unescape::unescape;
 
 type Made = Result<Score, ValidationError<ScoreCode>>;
 
-/// The website a score is read on, the score read or what it was refused for, the score it is
-/// compared with, and whether it was more.
+/// The website a score is read on, the score read or what it was refused for, and whether it was
+/// more than the score it was compared with.
 #[derive(Debug, Default, World)]
 struct Worlds {
     website: Option<Website>,
     made: Option<Made>,
-    compared: Option<Made>,
     more: Option<bool>,
 }
 
@@ -53,6 +53,10 @@ impl Worlds {
 /// # Panics
 ///
 /// Where `host` cannot be read as a website.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "the website {string}")]
 fn the_website(world: &mut Worlds, host: String) {
     world.website = Some(Website::from_str(&host).expect("a website"));
@@ -64,6 +68,10 @@ fn the_website(world: &mut Worlds, host: String) {
 ///
 /// Where no website has been named, or what the feature wrote for it has a backslash in it that a
 /// scenario cannot write, as `unescape` says.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "the score {string}")]
 fn the_score(world: &mut Worlds, typed: String) {
     world.made = Some(Score::read(&unescape(&typed), world.website()));
@@ -75,6 +83,10 @@ fn the_score(world: &mut Worlds, typed: String) {
 ///
 /// Where no website has been named, or what the feature wrote for it has a backslash in it that a
 /// scenario cannot write, as `unescape` says.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[when(expr = "the score {string} is read")]
 fn the_score_is_read(world: &mut Worlds, typed: String) {
     world.made = Some(Score::read(&unescape(&typed), world.website()));
@@ -87,11 +99,14 @@ fn the_score_is_read(world: &mut Worlds, typed: String) {
 /// Where the score `typed` is refused, or no website has been named, or no score has been read, or
 /// it was refused, or what the feature wrote for it has a backslash in it that a scenario cannot
 /// write, as `unescape` says.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[when(expr = "it is compared with the score {string}")]
 fn it_is_compared_with_the_score(world: &mut Worlds, typed: String) {
     let other = Score::read(&unescape(&typed), world.website()).expect("a score");
     world.more = Some(world.score().is_more_than(&other));
-    world.compared = Some(Ok(other));
 }
 
 /// Checks the score is worth `points`.
@@ -111,6 +126,10 @@ fn the_scores_points_are(world: &mut Worlds, points: u64) {
 ///
 /// Where the score is written some other way, or no score has been read, or it was refused, or what
 /// the feature wrote has a backslash in it that a scenario cannot write, as `unescape` says.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the score is written {string}")]
 fn the_score_is_written(world: &mut Worlds, written: String) {
     assert_eq!(world.score().to_string(), unescape(&written));
@@ -161,6 +180,10 @@ fn it_is_not_more(world: &mut Worlds) {
 /// # Panics
 ///
 /// Where the score was read, or was refused for breaking another rule, or no score has been read.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "it is refused for breaking {string}")]
 fn it_is_refused_for_breaking(world: &mut Worlds, code: String) {
     match world.made.as_ref().expect("no score was read") {

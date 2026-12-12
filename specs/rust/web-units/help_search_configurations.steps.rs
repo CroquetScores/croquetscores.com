@@ -6,7 +6,7 @@
 // Under a name the steps beneath never use themselves, since the check that nothing beneath names
 // the web tier (layers.feature) counts every module a runner of the web tier's has as the web
 // tier's.
-#[path = "../application/support/lookup.rs"]
+#[path = "../domain/support/lookup.rs"]
 #[allow(
     dead_code,
     reason = "each world that includes it uses only some of its methods"

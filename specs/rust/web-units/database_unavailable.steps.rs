@@ -28,7 +28,7 @@ mod scenario_clock;
 #[path = "../infrastructure/support/database.rs"]
 #[allow(dead_code)]
 mod scenario_database;
-#[path = "../application/support/lookup.rs"]
+#[path = "../domain/support/lookup.rs"]
 #[allow(
     dead_code,
     reason = "each world that includes it uses only some of its methods"

@@ -2,6 +2,7 @@
 //! `rust/crates/domain/src/tournaments/competition/value_objects/carry_forward.rs`. Not a harness
 //! of cargo's: cucumber reads the feature and calls these, and there are no tests besides (`AI.md`
 //! section 1).
+#![warn(clippy::pedantic)]
 use croquetscores_domain::tournaments::competition::value_objects::carry_forward::{
     CarryForward, CarryForwardCode, CarryForwardCount, CarryForwardCounts,
 };
@@ -70,6 +71,10 @@ impl Worlds {
     }
 }
 
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(
     regex = r"^the carry forward is to have (match wins|match losses|game wins|game losses|hoops for|hoops against) of (-?\d+(?:\.\d+)?)$"
 )]
@@ -91,6 +96,10 @@ fn the_carry_forward_is_to_have_no_counts(world: &mut Worlds) {
 /// # Panics
 ///
 /// Where the domain refuses the carry forward.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(
     regex = r"^a carry forward made with (match wins|match losses|game wins|game losses|hoops for|hoops against) of (-?\d+(?:\.\d+)?)$"
 )]
@@ -105,6 +114,10 @@ fn a_carry_forward_made_with(world: &mut Worlds, count: String, value: String) {
 /// # Panics
 ///
 /// Where the domain refuses the carry forward.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(
     regex = r"^another carry forward made with (match wins|match losses|game wins|game losses|hoops for|hoops against) of (-?\d+(?:\.\d+)?)$"
 )]
@@ -146,13 +159,22 @@ fn the_carry_forwards_are_compared(world: &mut Worlds) {
 ///
 /// Where the carry forward has some other value of it, or none, or no carry forward has been made,
 /// or it was refused.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(
     regex = r"^its (match wins|match losses|game wins|game losses|hoops for|hoops against) are (-?\d+(?:\.\d+)?)$"
 )]
 fn its_count_are(world: &mut Worlds, count: String, value: String) {
     let expected: f64 = value.parse().expect("a number");
     let found = world.carry_forward().of(count_called(&count));
-    assert_eq!(found.map(|found| found as f64), Some(expected));
+    #[allow(
+        clippy::cast_precision_loss,
+        reason = "a count carried forward is small, which a float holds exactly"
+    )]
+    let found = found.map(|found| found as f64);
+    assert_eq!(found, Some(expected));
 }
 
 /// Checks the carry forward has nothing of the count called `count`.
@@ -160,6 +182,10 @@ fn its_count_are(world: &mut Worlds, count: String, value: String) {
 /// # Panics
 ///
 /// Where the carry forward has a value of it, or no carry forward has been made, or it was refused.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(
     regex = r"^its (match wins|match losses|game wins|game losses|hoops for|hoops against) are nothing$"
 )]
@@ -213,6 +239,10 @@ fn they_are_different_carry_forwards(world: &mut Worlds) {
 ///
 /// Where the carry forward was made, or was refused for breaking another rule, or no carry forward
 /// has been made.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "it is refused for breaking {string}")]
 fn it_is_refused_for_breaking(world: &mut Worlds, code: String) {
     match world.made.as_ref().expect("no carry forward was made") {

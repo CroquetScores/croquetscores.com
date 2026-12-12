@@ -1,6 +1,7 @@
 //! The steps of `person_name.feature`, carried out against
 //! `rust/crates/domain/src/accounts/value_objects/person_name.rs`. Not a harness of cargo's:
 //! cucumber reads the feature and calls these, and there are no tests besides (`AI.md` section 1).
+#![warn(clippy::pedantic)]
 use croquetscores_domain::accounts::value_objects::person_name::{PersonName, PersonNameCode};
 use croquetscores_domain::validation::{Code, ValidationError};
 use cucumber::{World, given, then, when};
@@ -27,6 +28,18 @@ impl Names {
     fn made(&self) -> &Made {
         self.made.as_ref().expect("no name was made")
     }
+
+    /// The name the scenario made.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario made no name, or making it was refused.
+    fn name(&self) -> &PersonName {
+        match self.made() {
+            Ok(name) => name,
+            Err(refusal) => panic!("it was refused for breaking {}", refusal.code().as_str()),
+        }
+    }
 }
 
 /// Makes a person's name of `written`.
@@ -34,6 +47,10 @@ impl Names {
 /// # Panics
 ///
 /// Where `written` has a backslash that is not one a scenario can write, as `unescape` says.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "the name {string} is made")]
 #[when(expr = "the name {string} is made")]
 fn the_name_is_made(world: &mut Names, written: String) {
@@ -47,6 +64,10 @@ fn the_name_is_made(world: &mut Names, written: String) {
 ///
 /// Where `written` has a backslash that is not one a scenario can write, as `unescape` says, or
 /// it has no accent to type after its letter.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[when(expr = "the name {string} is made with its accent typed after the letter")]
 fn the_name_is_made_with_its_accent_typed_after_the_letter(world: &mut Names, written: String) {
     let typed: String = unescape(&written).nfd().collect();
@@ -75,12 +96,13 @@ fn a_name_with_spaces_around_it_is_made(world: &mut Names, length: usize) {
 ///
 /// Where no name was made, or making it was refused, or it is written otherwise, or `written` has a
 /// backslash that is not one a scenario can write, as `unescape` says.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the name is written {string}")]
 fn the_name_is_written(world: &mut Names, written: String) {
-    match world.made() {
-        Ok(name) => assert_eq!(name.as_str(), unescape(&written)),
-        Err(refusal) => panic!("it was refused for breaking {}", refusal.code().as_str()),
-    }
+    assert_eq!(world.name().as_str(), unescape(&written));
 }
 
 /// Checks that making the name was not refused.
@@ -90,9 +112,7 @@ fn the_name_is_written(world: &mut Names, written: String) {
 /// Where no name was made, or making it was refused.
 #[then("it is not refused")]
 fn it_is_not_refused(world: &mut Names) {
-    if let Err(refusal) = world.made() {
-        panic!("it was refused for breaking {}", refusal.code().as_str());
-    }
+    let _ = world.name();
 }
 
 /// Checks that making the name was refused for breaking the rule `code`.
@@ -100,6 +120,10 @@ fn it_is_not_refused(world: &mut Names) {
 /// # Panics
 ///
 /// Where no name was made, or it was made, or it was refused for breaking another rule.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "it is refused for breaking {string}")]
 fn it_is_refused_for_breaking(world: &mut Names, code: String) {
     match world.made() {

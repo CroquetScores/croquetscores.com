@@ -1,6 +1,7 @@
 //! The steps of `forgotten_account.feature`, carried out against
 //! `rust/crates/domain/src/accounts/forgotten_account.rs`. Not a harness of cargo's: cucumber reads
 //! the feature and calls these, and there are no tests besides (`AI.md` section 1).
+#![warn(clippy::pedantic)]
 use std::str::FromStr;
 
 use croquetscores_domain::accounts::account::AccountId;
@@ -35,6 +36,10 @@ impl Accounts {
 /// # Panics
 ///
 /// Where `written` cannot be read as an account id.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "the account {string}")]
 fn the_account(world: &mut Accounts, written: String) {
     world.account = Some(AccountId::from_str(&written).expect("an account"));
@@ -45,6 +50,10 @@ fn the_account(world: &mut Accounts, written: String) {
 /// # Panics
 ///
 /// Where the scenario named no account, or it is given another.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "a forgotten account is called {string}")]
 fn a_forgotten_account_is_called(world: &mut Accounts, name: String) {
     assert_eq!(forgotten_name_of(world.account()), name);
@@ -55,6 +64,10 @@ fn a_forgotten_account_is_called(world: &mut Accounts, name: String) {
 /// # Panics
 ///
 /// Where the scenario named no account, or it is given another.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "a forgotten account is reached at {string}")]
 fn a_forgotten_account_is_reached_at(world: &mut Accounts, address: String) {
     assert_eq!(forgotten_email_address_of(world.account()), address);
@@ -65,6 +78,10 @@ fn a_forgotten_account_is_reached_at(world: &mut Accounts, address: String) {
 /// # Panics
 ///
 /// Where the scenario named no account, or it is linked to another.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "a forgotten account is linked to the Google account {string}")]
 fn a_forgotten_account_is_linked_to(world: &mut Accounts, subject: String) {
     assert_eq!(forgotten_google_subject_of(world.account()), subject);
@@ -75,6 +92,10 @@ fn a_forgotten_account_is_linked_to(world: &mut Accounts, subject: String) {
 /// # Panics
 ///
 /// Where the scenario named no account, or it is given another.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "a forgotten account's key is labelled {string}")]
 fn a_forgotten_accounts_key_is_labelled(world: &mut Accounts, label: String) {
     assert_eq!(forgotten_api_key_label_of(world.account()), label);

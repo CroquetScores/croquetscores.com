@@ -1,6 +1,7 @@
 //! The steps of `free_slugs.feature`, carried out against
 //! `rust/crates/domain/src/tournaments/free_slugs.rs`. Not a harness of cargo's: cucumber reads the
 //! feature and calls these, and there are no tests besides (`AI.md` section 1).
+#![warn(clippy::pedantic)]
 use std::str::FromStr;
 
 use croquetscores_domain::text::Slug;
@@ -44,6 +45,10 @@ impl Searching {
 /// # Panics
 ///
 /// Where `written` cannot be read as a slug.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "the slug {string}")]
 fn the_slug(world: &mut Searching, written: String) {
     world.slug = Some(Slug::from_str(&written).expect("a slug"));
@@ -54,6 +59,10 @@ fn the_slug(world: &mut Searching, written: String) {
 /// # Panics
 ///
 /// Where `written` cannot be read as the id of a manager note.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "the id {string}")]
 fn the_id(world: &mut Searching, written: String) {
     world.id = Some(ManagerNoteId::from_str(&written).expect("an id of a manager note"));
@@ -105,6 +114,10 @@ fn the_slugs_it_may_be_found_at_are_listed(world: &mut Searching) {
 /// # Panics
 ///
 /// Where some other slug was found, or none has been.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the slug found is {string}")]
 fn the_slug_found_is(world: &mut Searching, slug: String) {
     assert_eq!(world.found.as_ref().map(Slug::as_str), Some(slug.as_str()));
@@ -138,6 +151,10 @@ fn listed_at(world: &Searching, position: usize) -> &str {
 /// # Panics
 ///
 /// Where it is some other slug, or no slug was listed.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the first is {string}")]
 fn the_first_is(world: &mut Searching, slug: String) {
     assert_eq!(listed_at(world, 0), slug);
@@ -148,6 +165,10 @@ fn the_first_is(world: &mut Searching, slug: String) {
 /// # Panics
 ///
 /// Where it is some other slug, or fewer than two were listed.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the second is {string}")]
 fn the_second_is(world: &mut Searching, slug: String) {
     assert_eq!(listed_at(world, 1), slug);
@@ -158,6 +179,10 @@ fn the_second_is(world: &mut Searching, slug: String) {
 /// # Panics
 ///
 /// Where it is some other slug, or fewer than two were listed.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the one before the last is {string}")]
 fn the_one_before_the_last_is(world: &mut Searching, slug: String) {
     assert_eq!(listed_at(world, world.listed.len() - 2), slug);
@@ -168,6 +193,10 @@ fn the_one_before_the_last_is(world: &mut Searching, slug: String) {
 /// # Panics
 ///
 /// Where it is some other slug, or no slug was listed.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the last is {string}")]
 fn the_last_is(world: &mut Searching, slug: String) {
     assert_eq!(listed_at(world, world.listed.len() - 1), slug);

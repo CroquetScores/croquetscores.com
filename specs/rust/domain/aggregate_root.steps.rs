@@ -1,6 +1,7 @@
 //! The steps of `aggregate_root.feature`, carried out against
 //! `rust/crates/domain/src/aggregate_root.rs`. Not a harness of cargo's: cucumber reads the
 //! feature and calls these, and there are no tests besides (`AI.md` section 1).
+#![warn(clippy::pedantic)]
 use std::str::FromStr;
 
 use croquetscores_domain::accounts::account::AccountId;
@@ -76,7 +77,7 @@ impl State for ExampleState {
         if event.name().is_empty() {
             return Err(ExampleError::NameMissing);
         }
-        self.name = event.name().to_owned();
+        event.name().clone_into(&mut self.name);
         Ok(())
     }
 }
@@ -175,12 +176,21 @@ impl Things {
             .unwrap_or_else(|| panic!("it recorded nothing at {}", position + 1))
     }
 
-    // What a stream's events say they were caused by and happened at: someone and a
-    // moment, which the scenarios of rebuilding do not look at.
+    /// Who a stream's events say caused them, which the scenarios of rebuilding do not look at.
+    ///
+    /// # Panics
+    ///
+    /// Where the domain no longer reads the id written here as an account's.
     fn kept_by() -> AccountId {
         AccountId::from_str("account/123e4567-e89b-42d3-a456-426614174000").expect("an account")
     }
 
+    /// The moment a stream's events say they happened at, which the scenarios of rebuilding do not
+    /// look at.
+    ///
+    /// # Panics
+    ///
+    /// Where the domain no longer holds the start of 1970 as a moment.
     fn kept_at() -> ReadOnlyDate {
         ReadOnlyDate::from_millis(0).expect("a moment")
     }
@@ -193,6 +203,10 @@ impl Things {
 /// # Panics
 ///
 /// Where `written` is not an account's id.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "the account {string}")]
 fn the_account(world: &mut Things, written: String) {
     world.account = Some(AccountId::from_str(&written).expect("an account"));
@@ -230,13 +244,16 @@ fn the_example_thing_was_then_renamed(world: &mut Things, name: String) {
 
 // What is done to it ----------------------------------------------------
 
-// A thing opened without an id being named is given one of its own, as whatever makes
-// a thing would give it.
-/// Opens a new example thing called `name`.
+/// Opens a new example thing called `name`. A thing opened without an id being named is given one
+/// of its own, as whatever makes a thing would give it.
 ///
 /// # Panics
 ///
 /// Where no account or no moment has been named, or `name` is nothing, as `open` says.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[when(expr = "a new example thing is opened as {string}")]
 fn a_new_example_thing_is_opened_as(world: &mut Things, name: String) {
     world.thing = Some(open(Id::mint(), &name, world.who(), world.when()));
@@ -248,6 +265,10 @@ fn a_new_example_thing_is_opened_as(world: &mut Things, name: String) {
 ///
 /// Where `id` is not an id of a thing, or no account or no moment has been named, or `name` is
 /// nothing, as `open` says.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[when(expr = "a new example thing is opened as {string} with the id {string}")]
 fn a_new_example_thing_is_opened_as_with_the_id(world: &mut Things, name: String, id: String) {
     let id = Id::from_str(&id).expect("an id of a thing");
@@ -272,6 +293,10 @@ fn the_example_thing_is_rebuilt_from_the_stream(world: &mut Things) {
 /// # Panics
 ///
 /// Where `id` is not an id of a thing.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[when(expr = "the example thing is rebuilt from the stream {string}")]
 fn the_example_thing_is_rebuilt_from_the_stream_named(world: &mut Things, id: String) {
     rebuild(world, Id::from_str(&id).expect("an id of a thing"));
@@ -283,6 +308,10 @@ fn the_example_thing_is_rebuilt_from_the_stream_named(world: &mut Things, id: St
 ///
 /// Where no account or no moment has been named, or the scenario has opened or rebuilt no example
 /// thing, or `name` is nothing, as `rename` says.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "it is renamed {string}")]
 #[when(expr = "it is renamed {string}")]
 fn it_is_renamed(world: &mut Things, name: String) {
@@ -308,6 +337,10 @@ fn what_it_recorded_is_handed_over(world: &mut Things) {
 /// # Panics
 ///
 /// Where the scenario has opened or rebuilt no example thing, or it is not known by `id`.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "it is known by {string}")]
 fn it_is_known_by(world: &mut Things, id: String) {
     assert_eq!(world.thing().id().value(), id);
@@ -318,6 +351,10 @@ fn it_is_known_by(world: &mut Things, id: String) {
 /// # Panics
 ///
 /// Where the scenario has opened or rebuilt no example thing, or it is not called `name`.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "it is called {string}")]
 fn it_is_called(world: &mut Things, name: String) {
     assert_eq!(world.thing().state().name, name);
@@ -365,11 +402,24 @@ fn it_has_recorded_events(world: &mut Things, count: usize) {
 ///
 /// Where the scenario has opened or rebuilt no example thing, or it recorded nothing, or the first
 /// thing it recorded is not an opening, or not as `name`.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the first thing it recorded is its opening as {string}")]
 fn the_first_thing_it_recorded_is_its_opening_as(world: &mut Things, name: String) {
     match world.recorded_at(0) {
         ExampleEvent::Opened { name: opened, .. } => assert_eq!(opened, &name),
-        other => panic!("it recorded {other:?}"),
+        other @ ExampleEvent::Renamed { .. } => panic!("it recorded {other:?}"),
+    }
+}
+
+/// The name `event` renames the example thing to, where it is a renaming. Shared by the checks of
+/// what was recorded and of what was handed over, which say differently where it is not one.
+fn renamed_to(event: &ExampleEvent) -> Option<&str> {
+    match event {
+        ExampleEvent::Renamed { name, .. } => Some(name),
+        ExampleEvent::Opened { .. } => None,
     }
 }
 
@@ -380,10 +430,9 @@ fn the_first_thing_it_recorded_is_its_opening_as(world: &mut Things, name: Strin
 /// Where the scenario has opened or rebuilt no example thing, or it recorded nothing at
 /// `position`, or what it recorded there is not a renaming, or not to `name`.
 fn is_renaming_to(world: &Things, position: usize, name: &str) {
-    match world.recorded_at(position) {
-        ExampleEvent::Renamed { name: renamed, .. } => assert_eq!(renamed, name),
-        other => panic!("it recorded {other:?}"),
-    }
+    let recorded = world.recorded_at(position);
+    let renamed = renamed_to(recorded).unwrap_or_else(|| panic!("it recorded {recorded:?}"));
+    assert_eq!(renamed, name);
 }
 
 /// Checks that what was handed over at `position` is the example thing's renaming to `name`.
@@ -392,10 +441,11 @@ fn is_renaming_to(world: &Things, position: usize, name: &str) {
 ///
 /// Where nothing was handed over at `position`, or what was is not a renaming, or not to `name`.
 fn handed_is_renaming_to(world: &Things, position: usize, name: &str) {
-    match world.handed.get(position) {
-        Some(ExampleEvent::Renamed { name: renamed, .. }) => assert_eq!(renamed, name),
-        other => panic!("it handed over {other:?}"),
-    }
+    let handed = world.handed.get(position);
+    let renamed = handed
+        .and_then(renamed_to)
+        .unwrap_or_else(|| panic!("it handed over {handed:?}"));
+    assert_eq!(renamed, name);
 }
 
 /// Checks that the first thing handed over is the example thing's renaming to `name`.
@@ -404,6 +454,10 @@ fn handed_is_renaming_to(world: &Things, position: usize, name: &str) {
 ///
 /// As `handed_is_renaming_to` does: where nothing was handed over, or the first thing is not a
 /// renaming to `name`.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the first thing handed over is its renaming to {string}")]
 fn the_first_thing_handed_over_is_its_renaming_to(world: &mut Things, name: String) {
     handed_is_renaming_to(world, 0, &name);
@@ -415,6 +469,10 @@ fn the_first_thing_handed_over_is_its_renaming_to(world: &mut Things, name: Stri
 ///
 /// As `handed_is_renaming_to` does: where fewer than two things were handed over, or the second is
 /// not a renaming to `name`.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the second thing handed over is its renaming to {string}")]
 fn the_second_thing_handed_over_is_its_renaming_to(world: &mut Things, name: String) {
     handed_is_renaming_to(world, 1, &name);
@@ -436,6 +494,10 @@ fn nothing_else_is_handed_over(world: &mut Things) {
 ///
 /// As `is_renaming_to` does: where the scenario has opened or rebuilt no example thing, or it
 /// recorded nothing, or the first thing it recorded is not a renaming to `name`.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the first thing it recorded is its renaming to {string}")]
 fn the_first_thing_it_recorded_is_its_renaming_to(world: &mut Things, name: String) {
     is_renaming_to(world, 0, &name);
@@ -447,6 +509,10 @@ fn the_first_thing_it_recorded_is_its_renaming_to(world: &mut Things, name: Stri
 ///
 /// As `is_renaming_to` does: where the scenario has opened or rebuilt no example thing, or it
 /// recorded fewer than two things, or the second is not a renaming to `name`.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the second thing it recorded is its renaming to {string}")]
 fn the_second_thing_it_recorded_is_its_renaming_to(world: &mut Things, name: String) {
     is_renaming_to(world, 1, &name);
@@ -458,6 +524,10 @@ fn the_second_thing_it_recorded_is_its_renaming_to(world: &mut Things, name: Str
 ///
 /// Where the scenario has opened or rebuilt no example thing, or it recorded nothing, or something
 /// it recorded was caused by another account.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "what it recorded was caused by {string}")]
 fn what_it_recorded_was_caused_by(world: &mut Things, account: String) {
     let recorded = world.thing().recorded();
@@ -473,6 +543,10 @@ fn what_it_recorded_was_caused_by(world: &mut Things, account: String) {
 ///
 /// Where the scenario has opened or rebuilt no example thing, or it recorded nothing, or something
 /// it recorded happened at another moment.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "what it recorded happened at {string}")]
 fn what_it_recorded_happened_at(world: &mut Things, moment: String) {
     let recorded = world.thing().recorded();
@@ -488,6 +562,10 @@ fn what_it_recorded_happened_at(world: &mut Things, moment: String) {
 ///
 /// Where it was not refused, or it was refused for breaking another rule than `code`, or an example
 /// thing was made all the same.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "it is refused for breaking {string}")]
 fn it_is_refused_for_breaking(world: &mut Things, code: String) {
     let refusal = world.refusal.expect("it was not refused");

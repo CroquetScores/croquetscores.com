@@ -3,6 +3,7 @@
 //! are. Shared, so that every aggregate's target chooses its features the same way.
 
 use std::collections::HashSet;
+use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 
@@ -16,7 +17,7 @@ fn targets() -> &'static HashSet<PathBuf> {
     TARGETS.get_or_init(|| {
         let manifest = Path::new(env!("CARGO_MANIFEST_DIR"));
         let written =
-            std::fs::read_to_string(manifest.join("Cargo.toml")).expect("the crate's manifest");
+            fs::read_to_string(manifest.join("Cargo.toml")).expect("the crate's manifest");
         written
             .lines()
             .filter_map(|line| line.trim().strip_prefix("path = \"")?.strip_suffix('"'))

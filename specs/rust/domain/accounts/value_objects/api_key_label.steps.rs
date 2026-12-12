@@ -1,6 +1,7 @@
 //! The steps of `api_key_label.feature`, carried out against
 //! `rust/crates/domain/src/accounts/value_objects/api_key_label.rs`. Not a harness of cargo's:
 //! cucumber reads the feature and calls these, and there are no tests besides (`AI.md` section 1).
+#![warn(clippy::pedantic)]
 use croquetscores_domain::accounts::value_objects::api_key_label::{ApiKeyLabel, ApiKeyLabelCode};
 use croquetscores_domain::validation::{Code, ValidationError};
 use cucumber::{World, then, when};
@@ -26,6 +27,18 @@ impl Labels {
     fn made(&self) -> &Made {
         self.made.as_ref().expect("no api key label was made")
     }
+
+    /// The label the scenario made.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario made no label, or making it was refused.
+    fn label(&self) -> &ApiKeyLabel {
+        match self.made() {
+            Ok(label) => label,
+            Err(refusal) => panic!("it was refused for breaking {}", refusal.code().as_str()),
+        }
+    }
 }
 
 /// Makes a key's label of `written`.
@@ -33,6 +46,10 @@ impl Labels {
 /// # Panics
 ///
 /// Where `written` has a backslash that is not one a scenario can write, as `unescape` says.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[when(expr = "the api key label {string} is made")]
 fn the_api_key_label_is_made(world: &mut Labels, written: String) {
     world.made = Some(ApiKeyLabel::new(&unescape(&written)));
@@ -61,12 +78,13 @@ fn an_api_key_label_with_spaces_around_it_is_made(world: &mut Labels, length: us
 ///
 /// Where no label was made, or making it was refused, or it is written otherwise, or `written` has
 /// a backslash that is not one a scenario can write, as `unescape` says.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the api key label is written {string}")]
 fn the_api_key_label_is_written(world: &mut Labels, written: String) {
-    match world.made() {
-        Ok(label) => assert_eq!(label.as_str(), unescape(&written)),
-        Err(refusal) => panic!("it was refused for breaking {}", refusal.code().as_str()),
-    }
+    assert_eq!(world.label().as_str(), unescape(&written));
 }
 
 /// Checks that making the label was not refused.
@@ -76,9 +94,7 @@ fn the_api_key_label_is_written(world: &mut Labels, written: String) {
 /// Where no label was made, or making it was refused.
 #[then("it is not refused")]
 fn it_is_not_refused(world: &mut Labels) {
-    if let Err(refusal) = world.made() {
-        panic!("it was refused for breaking {}", refusal.code().as_str());
-    }
+    let _ = world.label();
 }
 
 /// Checks that making the label was refused for breaking the rule `code`.
@@ -86,6 +102,10 @@ fn it_is_not_refused(world: &mut Labels) {
 /// # Panics
 ///
 /// Where no label was made, or it was made, or it was refused for breaking another rule.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "it is refused for breaking {string}")]
 fn it_is_refused_for_breaking(world: &mut Labels, code: String) {
     match world.made() {

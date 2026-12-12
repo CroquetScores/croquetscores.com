@@ -1,16 +1,23 @@
 //! The steps of `countries.feature`, carried out against
 //! `rust/crates/domain/src/tournaments/value_objects/countries.rs`. Not a harness of cargo's:
 //! cucumber reads the feature and calls these, and there are no tests besides (`AI.md` section 1).
+#![warn(clippy::pedantic)]
 use croquetscores_domain::tournaments::value_objects::countries::{Countries, CountriesError};
 use croquetscores_domain::tournaments::value_objects::country::Country;
+use croquetscores_domain::tournaments::value_objects::flag::Flag;
 use croquetscores_domain::tournaments::value_objects::flags::Flags;
 use croquetscores_domain::tournaments::value_objects::region::Region;
+use cucumber::gherkin::Step;
 use cucumber::{World, given, then, when};
+
+#[path = "../../support/in_order.rs"]
+mod in_order;
+use in_order::at;
 
 /// The names and regions the scenario gave, the countries made of them, what it found, and how many
 /// it has checked in order.
 #[derive(Debug, Default, World)]
-struct Worlds {
+struct CountryLists {
     names: Vec<(String, String)>,
     /// Each region as a list of its own, so that regions given for one country in more than
     /// one list are what two regions named for one country always are.
@@ -22,7 +29,7 @@ struct Worlds {
     regions_checked: usize,
 }
 
-impl Worlds {
+impl CountryLists {
     /// The countries the scenario made.
     ///
     /// # Panics
@@ -50,14 +57,13 @@ impl Worlds {
 ///
 /// # Panics
 ///
-/// Where there is no country at `position`, or it is coded otherwise, or, as `countries` says, no
-/// countries were made or they were refused.
-fn country_at(world: &mut Worlds, position: usize, code: &str) {
-    let countries = world.countries().all();
-    let country = countries
-        .get(position)
-        .unwrap_or_else(|| panic!("there is no country {}", position + 1));
-    assert_eq!(country.code(), code);
+/// Where there is no country at `position`, as `at` says, or it is coded otherwise, or, as
+/// `countries` says, no countries were made or they were refused.
+fn country_at(world: &mut CountryLists, position: usize, code: &str) {
+    assert_eq!(
+        at(&world.countries().all(), position, "country").code(),
+        code
+    );
     world.countries_checked = position + 1;
 }
 
@@ -66,25 +72,23 @@ fn country_at(world: &mut Worlds, position: usize, code: &str) {
 ///
 /// # Panics
 ///
-/// Where there is no region at `position`, or it is coded otherwise, or, as `country` says, no
-/// country was found.
-fn region_at(world: &mut Worlds, position: usize, code: &str) {
-    let region = world
-        .country()
-        .regions()
-        .get(position)
-        .unwrap_or_else(|| panic!("there is no region {}", position + 1));
-    assert_eq!(region.code(), code);
+/// Where there is no region at `position`, as `at` says, or it is coded otherwise, or, as `country`
+/// says, no country was found.
+fn region_at(world: &mut CountryLists, position: usize, code: &str) {
+    assert_eq!(
+        at(world.country().regions(), position, "region").code(),
+        code
+    );
     world.regions_checked = position + 1;
 }
 
 #[given(expr = "the name {string} for {string}")]
-fn the_name_for(world: &mut Worlds, name: String, code: String) {
+fn the_name_for(world: &mut CountryLists, name: String, code: String) {
     world.names.push((code, name));
 }
 
 #[given(expr = "the region {string} called {string} in {string}")]
-fn the_region_called_in(world: &mut Worlds, code: String, name: String, country: String) {
+fn the_region_called_in(world: &mut CountryLists, code: String, name: String, country: String) {
     world.regions.push((country, vec![(code, name)]));
 }
 
@@ -95,7 +99,7 @@ fn the_region_called_in(world: &mut Worlds, code: String, name: String, country:
 /// Where the domain panics on making them, which `Countries::there_are` says is a fault in its
 /// tables of names and regions or in its list of images.
 #[given("the countries there are")]
-fn the_countries_there_are(world: &mut Worlds) {
+fn the_countries_there_are(world: &mut CountryLists) {
     world.countries = Some(Ok(Countries::there_are().clone()));
 }
 
@@ -107,7 +111,7 @@ fn the_countries_there_are(world: &mut Worlds) {
 /// in its list of images, or the domain panics on making the countries, which `Countries::new` says
 /// never happens in practice.
 #[when("the countries are made")]
-fn the_countries_are_made(world: &mut Worlds) {
+fn the_countries_are_made(world: &mut CountryLists) {
     let names: Vec<(&str, &str)> = world
         .names
         .iter()
@@ -133,9 +137,13 @@ fn the_countries_are_made(world: &mut Worlds) {
 ///
 /// Where there is no country `code`, or, as `countries` says, no countries were made or they were
 /// refused.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[when(expr = "the country {string} is found")]
 #[then(expr = "the country {string} is found")]
-fn the_country_is_found(world: &mut Worlds, code: String) {
+fn the_country_is_found(world: &mut CountryLists, code: String) {
     let found = world.countries().find(&code).cloned();
     world.country = Some(found.unwrap_or_else(|| panic!("there is no country {code}")));
 }
@@ -145,9 +153,13 @@ fn the_country_is_found(world: &mut Worlds, code: String) {
 /// # Panics
 ///
 /// Where the country has no region `code`, or, as `country` says, no country was found.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[when(expr = "the region {string} is found")]
 #[then(expr = "the region {string} is found")]
-fn the_region_is_found(world: &mut Worlds, code: String) {
+fn the_region_is_found(world: &mut CountryLists, code: String) {
     let found = world.country().find_region(&code).cloned();
     world.region = Some(found.unwrap_or_else(|| panic!("there is no region {code}")));
 }
@@ -157,8 +169,12 @@ fn the_region_is_found(world: &mut Worlds, code: String) {
 /// # Panics
 ///
 /// Where there is none, or, as `countries` says, no countries were made or they were refused.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "there is a country {string}")]
-fn there_is_a_country(world: &mut Worlds, code: String) {
+fn there_is_a_country(world: &mut CountryLists, code: String) {
     assert!(
         world.countries().find(&code).is_some(),
         "there is no country {code}"
@@ -170,8 +186,12 @@ fn there_is_a_country(world: &mut Worlds, code: String) {
 /// # Panics
 ///
 /// Where there is one, or, as `countries` says, no countries were made or they were refused.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "there is no country {string}")]
-fn there_is_no_country(world: &mut Worlds, code: String) {
+fn there_is_no_country(world: &mut CountryLists, code: String) {
     assert!(
         world.countries().find(&code).is_none(),
         "there is a country {code}"
@@ -184,8 +204,12 @@ fn there_is_no_country(world: &mut Worlds, code: String) {
 ///
 /// As `country_at` does: where there is no first country, or it is coded otherwise, or, as
 /// `countries` says, no countries were made or they were refused.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the first country is {string}")]
-fn the_first_country_is(world: &mut Worlds, code: String) {
+fn the_first_country_is(world: &mut CountryLists, code: String) {
     country_at(world, 0, &code);
 }
 
@@ -195,8 +219,12 @@ fn the_first_country_is(world: &mut Worlds, code: String) {
 ///
 /// As `country_at` does: where there is no second country, or it is coded otherwise, or, as
 /// `countries` says, no countries were made or they were refused.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the second country is {string}")]
-fn the_second_country_is(world: &mut Worlds, code: String) {
+fn the_second_country_is(world: &mut CountryLists, code: String) {
     country_at(world, 1, &code);
 }
 
@@ -206,8 +234,12 @@ fn the_second_country_is(world: &mut Worlds, code: String) {
 ///
 /// As `country_at` does: where there is no third country, or it is coded otherwise, or, as
 /// `countries` says, no countries were made or they were refused.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the third country is {string}")]
-fn the_third_country_is(world: &mut Worlds, code: String) {
+fn the_third_country_is(world: &mut CountryLists, code: String) {
     country_at(world, 2, &code);
 }
 
@@ -217,7 +249,7 @@ fn the_third_country_is(world: &mut Worlds, code: String) {
 ///
 /// Where there are more, or, as `countries` says, no countries were made or they were refused.
 #[then("there are no more countries")]
-fn there_are_no_more_countries(world: &mut Worlds) {
+fn there_are_no_more_countries(world: &mut CountryLists) {
     assert_eq!(world.countries().all().len(), world.countries_checked);
 }
 
@@ -229,12 +261,12 @@ fn there_are_no_more_countries(world: &mut Worlds) {
 /// `Flags::there_are` says is a fault in its list of images, or, as `countries` says, no countries
 /// were made or they were refused.
 #[then("every flag there is is one of them")]
-fn every_flag_there_is_is_one_of_them(world: &mut Worlds) {
+fn every_flag_there_is_is_one_of_them(world: &mut CountryLists) {
     let countries = world.countries();
     let without: Vec<&str> = Flags::there_are()
         .all()
         .into_iter()
-        .map(|flag| flag.name())
+        .map(Flag::name)
         .filter(|name| countries.find(name).is_none())
         .collect();
     assert!(
@@ -248,8 +280,12 @@ fn every_flag_there_is_is_one_of_them(world: &mut Worlds) {
 /// # Panics
 ///
 /// Where it is another, or, as `country` says, no country was found.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the country's name is {string}")]
-fn the_countrys_name_is(world: &mut Worlds, name: String) {
+fn the_countrys_name_is(world: &mut CountryLists, name: String) {
     assert_eq!(world.country().name(), name);
 }
 
@@ -258,8 +294,12 @@ fn the_countrys_name_is(world: &mut Worlds, name: String) {
 /// # Panics
 ///
 /// Where it is another, or, as `country` says, no country was found.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the country's flag is {string}")]
-fn the_countrys_flag_is(world: &mut Worlds, name: String) {
+fn the_countrys_flag_is(world: &mut CountryLists, name: String) {
     assert_eq!(world.country().flag().name(), name);
 }
 
@@ -268,8 +308,12 @@ fn the_countrys_flag_is(world: &mut Worlds, name: String) {
 /// # Panics
 ///
 /// Where it has none, or, as `country` says, no country was found.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the country has a region {string}")]
-fn the_country_has_a_region(world: &mut Worlds, code: String) {
+fn the_country_has_a_region(world: &mut CountryLists, code: String) {
     assert!(
         world.country().find_region(&code).is_some(),
         "no region {code}"
@@ -281,8 +325,12 @@ fn the_country_has_a_region(world: &mut Worlds, code: String) {
 /// # Panics
 ///
 /// Where it has none or more than one, or, as `country` says, no country was found.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the country has one region named {string}")]
-fn the_country_has_one_region_named(world: &mut Worlds, name: String) {
+fn the_country_has_one_region_named(world: &mut CountryLists, name: String) {
     let count = world
         .country()
         .regions()
@@ -297,8 +345,12 @@ fn the_country_has_one_region_named(world: &mut Worlds, name: String) {
 /// # Panics
 ///
 /// Where no region was found, or it is named otherwise.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the region's name is {string}")]
-fn the_regions_name_is(world: &mut Worlds, name: String) {
+fn the_regions_name_is(world: &mut CountryLists, name: String) {
     assert_eq!(
         world.region.as_ref().expect("no region was found").name(),
         name
@@ -311,8 +363,12 @@ fn the_regions_name_is(world: &mut Worlds, name: String) {
 ///
 /// As `region_at` does: where there is no first region, or it is coded otherwise, or, as `country`
 /// says, no country was found.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the first region is {string}")]
-fn the_first_region_is(world: &mut Worlds, code: String) {
+fn the_first_region_is(world: &mut CountryLists, code: String) {
     region_at(world, 0, &code);
 }
 
@@ -322,7 +378,7 @@ fn the_first_region_is(world: &mut Worlds, code: String) {
 ///
 /// Where it has more, or, as `country` says, no country was found.
 #[then("there are no more regions")]
-fn there_are_no_more_regions(world: &mut Worlds) {
+fn there_are_no_more_regions(world: &mut CountryLists) {
     assert_eq!(world.country().regions().len(), world.regions_checked);
 }
 
@@ -332,7 +388,7 @@ fn there_are_no_more_regions(world: &mut Worlds) {
 ///
 /// Where a country has none, or, as `countries` says, no countries were made or they were refused.
 #[then("every one of them has at least one region")]
-fn every_one_of_them_has_at_least_one_region(world: &mut Worlds) {
+fn every_one_of_them_has_at_least_one_region(world: &mut CountryLists) {
     let without: Vec<&str> = world
         .countries()
         .all()
@@ -346,12 +402,13 @@ fn every_one_of_them_has_at_least_one_region(world: &mut Worlds) {
     );
 }
 
-/// The lines of a doc string, each with the indent it was written under taken off.
+/// The lines of a doc string, each with the indent it was written under taken off, and the empty
+/// ones left out.
 ///
 /// # Panics
 ///
 /// Where `step` has no doc string.
-fn lines_of(step: &cucumber::gherkin::Step) -> Vec<String> {
+fn lines_of(step: &Step) -> Vec<String> {
     step.docstring
         .as_ref()
         .expect("a doc string")
@@ -368,7 +425,7 @@ fn lines_of(step: &cucumber::gherkin::Step) -> Vec<String> {
 /// Where they come in another, or the step has no doc string, or, as `countries` says, no countries
 /// were made or they were refused.
 #[then("the countries come in this order")]
-fn the_countries_come_in_this_order(world: &mut Worlds, step: &cucumber::gherkin::Step) {
+fn the_countries_come_in_this_order(world: &mut CountryLists, step: &Step) {
     let found: Vec<String> = world
         .countries()
         .all()
@@ -386,21 +443,14 @@ fn the_countries_come_in_this_order(world: &mut Worlds, step: &cucumber::gherkin
 /// Where they come in another, or a line names no country there is, or the step has no doc string,
 /// or, as `countries` says, no countries were made or they were refused.
 #[then("the regions of each country come in this order")]
-fn the_regions_of_each_country_come_in_this_order(
-    world: &mut Worlds,
-    step: &cucumber::gherkin::Step,
-) {
+fn the_regions_of_each_country_come_in_this_order(world: &mut CountryLists, step: &Step) {
     let countries = world.countries();
     let found: Vec<String> = lines_of(step)
         .iter()
         .map(|line| {
-            let code = line.split(':').next().expect("a country");
+            let code = line.split_once(':').map_or(line.as_str(), |(code, _)| code);
             let country = countries.find(code).expect("a country there is");
-            let regions: Vec<&str> = country
-                .regions()
-                .iter()
-                .map(|region| region.code())
-                .collect();
+            let regions: Vec<&str> = country.regions().iter().map(Region::code).collect();
             format!("{code}: {}", regions.join(", "))
         })
         .collect();
@@ -412,8 +462,12 @@ fn the_regions_of_each_country_come_in_this_order(
 /// # Panics
 ///
 /// Where no countries were made, or they were made, or they were refused for breaking another rule.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "it is refused for breaking {string}")]
-fn it_is_refused_for_breaking(world: &mut Worlds, code: String) {
+fn it_is_refused_for_breaking(world: &mut CountryLists, code: String) {
     match world.countries.as_ref().expect("no countries were made") {
         Ok(_) => panic!("they were made"),
         Err(refusal) => assert_eq!(refusal.code(), code),
@@ -424,8 +478,12 @@ fn main() {
     // Run to the end and say what happened, and fail when a step has no
     // definition, since a scenario that quietly did nothing would read as one
     // that passed.
-    futures::executor::block_on(Worlds::cucumber().fail_on_skipped().run_and_exit(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../../specs/rust/domain/tournaments/value_objects/countries.feature"
-    )));
+    futures::executor::block_on(
+        CountryLists::cucumber()
+            .fail_on_skipped()
+            .run_and_exit(concat!(
+                env!("CARGO_MANIFEST_DIR"),
+                "/../../../specs/rust/domain/tournaments/value_objects/countries.feature"
+            )),
+    );
 }
