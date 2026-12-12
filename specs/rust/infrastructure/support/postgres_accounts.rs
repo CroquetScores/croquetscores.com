@@ -2599,7 +2599,7 @@ fn register_roles_and_events(mediator: &mut Mediator, parts: &TournamentParts<'_
         .handle_command(AddScorerHandler::new(
             Arc::clone(&parts.with.tournaments),
             Arc::clone(&parts.with.accounts),
-            Arc::clone(parts.watched),
+            Arc::clone(parts.watched) as _,
         ))
         .expect("registered");
     mediator
@@ -2858,7 +2858,7 @@ fn register_notes_and_commentaries(mediator: &mut Mediator, parts: &TournamentPa
             Arc::clone(&parts.with.tournaments),
             Arc::clone(&parts.with.accounts),
             PostgresAccounts::commentaries(parts.postgres.projecting()),
-            Arc::clone(parts.listed),
+            Arc::clone(parts.listed) as _,
         ))
         .expect("registered");
     mediator

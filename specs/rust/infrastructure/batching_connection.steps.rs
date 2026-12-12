@@ -6,6 +6,13 @@
 //! transaction, the first time a step asks what came of it. Whether it batches is said by the steps
 //! that write, and a scenario that says both is a mistake.
 #![warn(clippy::pedantic)]
+// The step that deletes by the number ignores the text it is given, and cucumber's attribute hands
+// every captured argument on by its name in code of its own beside the step, out of reach of an
+// allow on the step.
+#![allow(
+    clippy::used_underscore_binding,
+    reason = "cucumber hands on by name an argument a step ignores"
+)]
 #[path = "support/database.rs"]
 #[allow(dead_code)]
 mod database;
@@ -523,10 +530,6 @@ fn a_number_less_another(world: &mut Batching, ten: i64, less: i64) {
 /// # Panics
 ///
 /// Where the scenario has already said the work does not batch.
-#[allow(
-    clippy::used_underscore_binding,
-    reason = "cucumber's attribute hands on every captured argument, the one this step ignores too"
-)]
 #[when(expr = "the text {string} is deleted by the number {int} while batching")]
 fn deleted_by_the_number(world: &mut Batching, _text: String, number: i64) {
     world.writes(

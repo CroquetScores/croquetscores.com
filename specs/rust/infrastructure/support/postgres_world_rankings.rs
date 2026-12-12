@@ -4,8 +4,12 @@
 //! the administrator is, since that is what it is made with, as the site's is made with its config.
 //! Put beside the accounts (`infrastructure/support/postgres_accounts.rs`), whose parts it stands
 //! over.
+#[path = "world_ranking_tables.rs"]
+mod world_ranking_tables;
+
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
+use world_ranking_tables::{identifier_of, table_of};
 
 use async_trait::async_trait;
 use croquetscores_application::email_queue::{EmailQueue, EmailToQueue};
@@ -30,14 +34,6 @@ use super::{PostgresAccounts, a_mediator, mediator, stood_up};
 use crate::accounts::{Accounts, KeepsWorldRankings};
 use crate::database::ScenarioDatabase;
 use crate::opaque::Opaque;
-
-// Written out rather than made from the sport, as the store writes them.
-const fn table_of(sport: WorldRankingSport) -> &'static str {
-    match sport {
-        WorldRankingSport::AssociationCroquet => "ac_world_ranking_players",
-        WorldRankingSport::GolfCroquet => "gc_world_ranking_players",
-    }
-}
 
 /// The players, read as anybody would read them.
 struct KeptPlayers {
@@ -225,15 +221,6 @@ impl KeptPlayers {
         .expect("a player changed")
         .rows_affected();
         assert_eq!(changed, 1, "{name} is not kept just once.");
-    }
-}
-
-// Written out here as the store writes them, rather than taken from it, so that nothing a scenario
-// says is part of a statement and the specs do not lean on the code they hold to account.
-const fn identifier_of(sport: WorldRankingSport) -> &'static str {
-    match sport {
-        WorldRankingSport::AssociationCroquet => "ac_world_ranking_id",
-        WorldRankingSport::GolfCroquet => "gc_world_ranking_id",
     }
 }
 

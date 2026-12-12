@@ -5,6 +5,11 @@
 //! keeps are made again from the events it made. Who has a part in each is kept too where a
 //! scenario stands that read model up, with its steps in `support/parts_in_tournaments.rs`.
 //! Included by the steps of the features about the tournaments read models.
+#[path = "lookup.rs"]
+#[allow(dead_code)]
+mod lookup;
+
+pub use lookup::Lookup;
 use std::collections::HashMap;
 use std::str::FromStr;
 use std::sync::Arc;
@@ -247,7 +252,7 @@ pub struct InTournaments {
     pub teams: Vec<TeamMade>,
     pub team_players: Vec<TeamPlayerMade>,
     /// What the last reading of a tournament for an app answered, where one was read.
-    pub read: Option<Option<TournamentForAppsRead>>,
+    pub read: Lookup<TournamentForAppsRead>,
     /// What the last reading of a competition for an app answered.
     pub competition: Option<CompetitionOfApps>,
     /// What the players' pages were last told, or why they were told nothing.
@@ -293,7 +298,7 @@ pub struct OfAccounts {
     /// What the last list of an account's tournaments answered.
     pub found: Vec<TournamentOfAccount>,
     /// What the last looking for the part of an account in one tournament answered.
-    pub part: Option<Option<PartInTournamentOfAccount>>,
+    pub part: Lookup<PartInTournamentOfAccount>,
 }
 
 /// What the steps of what the pages show were told, in `support/of_pages.rs`.
@@ -301,11 +306,11 @@ pub struct OfAccounts {
 #[allow(dead_code)]
 pub struct OfPages {
     /// What the last reading of a tournament's page answered, where one was read.
-    pub page: Option<Option<TournamentOfPage>>,
+    pub page: Lookup<TournamentOfPage>,
     /// What the last reading of a tournament's competitions in use answered.
     pub in_use: Option<Vec<CompetitionInUse>>,
     /// What the last reading of a competition for its own page answered.
-    pub competition: Option<Option<CompetitionOfPage>>,
+    pub competition: Lookup<CompetitionOfPage>,
     /// What the last reading of a competition's players for its page answered, or how it failed.
     pub players: Option<Result<Vec<PlayerOfPage>, String>>,
     /// What the last reading of the names of a tournament's players answered.

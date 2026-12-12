@@ -25,7 +25,7 @@ use croquetscores_domain::tournaments::value_objects::rounds::Rounds;
 use cucumber::{given, then, when};
 use serde_json::{Value, json};
 
-use crate::held_tournaments::{HeldTournaments, TeamMade, TeamPlayerMade, quoted};
+use crate::held_tournaments::{HeldTournaments, Lookup, TeamMade, TeamPlayerMade, quoted};
 
 /// The website every tournament is on, where a scenario names none.
 const ITS_WEBSITE: &str = "croquetscores.com";
@@ -119,10 +119,7 @@ impl HeldTournaments {
     fn read_for_an_app(&self) -> &TournamentForAppsRead {
         self.in_it
             .read
-            .as_ref()
-            .expect("No tournament was asked for.")
-            .as_ref()
-            .expect("No tournament was read.")
+            .expect_found("No tournament was asked for.", "No tournament was read.")
     }
 
     /// The player called `name` an app was told of.
@@ -236,7 +233,7 @@ impl HeldTournaments {
             .in_transaction(|| async { contents.tournament(website, id).await })
             .await
             .expect("read");
-        self.in_it.read = Some(read);
+        self.in_it.read = read.into();
     }
 
     /// The competition `competition` of `tournament` asked for as the API asks, in a request of its
@@ -774,7 +771,7 @@ async fn competition_of_none_read(world: &mut HeldTournaments) {
 /// Where no tournament was asked for, or one was read.
 #[then(expr = "no tournament is read")]
 fn no_tournament_is_read(world: &mut HeldTournaments) {
-    assert_eq!(world.in_it.read, Some(None));
+    assert_eq!(world.in_it.read, Lookup::NothingFound);
 }
 
 /// Checks the players read are those `said` names, in its order.

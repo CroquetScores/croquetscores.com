@@ -4,9 +4,13 @@
 //! back from a connection of its own, so that only what was committed is read. Both sports' players
 //! are kept by the number the rankings give them, so the steps are the same for either and say
 //! which sport they are about. Included by the steps of the feature about keeping them.
+#[path = "world_ranking_tables.rs"]
+mod world_ranking_tables;
+
 use std::collections::HashMap;
 use std::sync::Arc;
 use std::time::{SystemTime, UNIX_EPOCH};
+use world_ranking_tables::{identifier_of, table_of};
 
 use croquetscores_application::failure::Failure;
 use croquetscores_application::world_ranking_lists::{
@@ -65,21 +69,6 @@ impl std::fmt::Debug for Players {
             .field("to_be_given", &self.to_be_given)
             .field("refused", &self.refused)
             .finish_non_exhaustive()
-    }
-}
-
-// Written out rather than made from the sport, as the store writes them.
-const fn table_of(sport: WorldRankingSport) -> &'static str {
-    match sport {
-        WorldRankingSport::AssociationCroquet => "ac_world_ranking_players",
-        WorldRankingSport::GolfCroquet => "gc_world_ranking_players",
-    }
-}
-
-const fn identifier_of(sport: WorldRankingSport) -> &'static str {
-    match sport {
-        WorldRankingSport::AssociationCroquet => "ac_world_ranking_id",
-        WorldRankingSport::GolfCroquet => "gc_world_ranking_id",
     }
 }
 

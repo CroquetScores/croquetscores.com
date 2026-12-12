@@ -4,6 +4,9 @@
 //! the script left in the file and not what a switch remembered. Not a harness of cargo's: cucumber
 //! reads the feature and calls them, and there are no tests besides (AI.md section 1).
 #![warn(clippy::pedantic)]
+#[path = "support/scenario_clock.rs"]
+mod scenario_clock;
+
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 
@@ -17,9 +20,7 @@ use croquetscores_infrastructure::file_database_access::{
 };
 use croquetscores_infrastructure::maintenance::Exit;
 use cucumber::{World, given, then, when};
-
-/// The moment a scenario starts at, where it names none.
-const STARTS_AT: &str = "2026-10-13T10:00:00.000Z";
+use scenario_clock::{moment, now_of};
 
 #[derive(Debug, Default, World)]
 struct Script {
@@ -31,27 +32,6 @@ struct Script {
     outcome: Option<DatabaseAccessOutcome>,
     /// What the reader read after the script was last run, or after access was last changed.
     state: Option<DatabaseAccessState>,
-}
-
-/// The features write a moment as the old site's tests do, without the milliseconds.
-///
-/// # Panics
-///
-/// Where `written` is not a moment as the features write one.
-fn moment(written: &str) -> ReadOnlyDate {
-    ReadOnlyDate::from_iso_string(&written.replace('Z', ".000Z")).expect("a moment")
-}
-
-/// The moment the scenario has named, or the one it starts at.
-///
-/// # Panics
-///
-/// Where a lock on the moment has been poisoned by a panic while it was held.
-fn now_of(moment: &Mutex<Option<ReadOnlyDate>>) -> ReadOnlyDate {
-    moment
-        .lock()
-        .expect("the moment")
-        .unwrap_or_else(|| ReadOnlyDate::from_iso_string(STARTS_AT).expect("a moment"))
 }
 
 impl Script {

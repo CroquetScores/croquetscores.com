@@ -4,8 +4,17 @@
 //! written to accounts the keys seal, so each step is defined once, here. What stands behind them
 //! is the Postgres event store, sealing account events with each account's key, on the scenario's
 //! database (`infrastructure/support/kept_accounts.rs`). Included by the steps of those features.
+#[path = "lookup.rs"]
+#[allow(dead_code)]
+mod lookup;
+
+// The application's own, so that what a world holds is shown one way across the layers. It is
+// held to its own layer's lints, and only `Opaque` of it is used here.
+#[path = "../../application/support/opaque.rs"]
+#[allow(dead_code, clippy::pedantic)]
+mod opaque;
+pub use lookup::Lookup;
 use std::collections::{BTreeMap, HashMap};
-use std::fmt;
 use std::str::FromStr;
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
@@ -69,15 +78,7 @@ pub fn code_of(failure: &Failure) -> String {
         .map_or_else(|| format!("{failure}"), |refused| refused.code().to_owned())
 }
 
-/// What a field holds is shown as what it is, since what it holds cannot be.
-#[derive(Default)]
-pub struct Opaque<T>(pub T);
-
-impl<T> fmt::Debug for Opaque<T> {
-    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
-        formatter.write_str("..")
-    }
-}
+pub use opaque::Opaque;
 
 pub use crate::kept_accounts::a_key;
 
@@ -91,11 +92,7 @@ pub struct KeysMade {
     pub new_per_minute: Option<f64>,
     pub new_per_day: Option<f64>,
     pub ids: HashMap<String, ApiKeyId>,
-    #[allow(
-        clippy::option_option,
-        reason = "not looked for, against looked for and nothing found, as failing steps print them"
-    )]
-    pub found: Option<Option<ApiKeyFound>>,
+    pub found: Lookup<ApiKeyFound>,
     pub noted: Vec<String>,
 }
 
@@ -122,22 +119,14 @@ pub struct Accounts {
     pub read: Vec<Account>,
     /// The code of the last refusal, or the words of the last failure.
     pub failure: Option<String>,
-    #[allow(
-        clippy::option_option,
-        reason = "not looked for, against looked for and nothing found, as failing steps print them"
-    )]
-    pub found: Option<Option<AccountId>>,
+    pub found: Lookup<AccountId>,
     /// The keys made of the accounts by API key read model, in `support/by_api_key.rs`.
     pub keys_made: KeysMade,
     /// The accounts found holding a role, where they were looked for.
     pub held_by_role: Option<Vec<AccountId>>,
     // The name found of an account, where it was looked for, and the rows of the table of names
     // noted, in support/names.rs.
-    #[allow(
-        clippy::option_option,
-        reason = "not looked for, against looked for and nothing found, as failing steps print them"
-    )]
-    pub name_found: Option<Option<String>>,
+    pub name_found: Lookup<String>,
     pub names_found: usize,
     pub names_noted: Vec<String>,
     pub noted: Vec<(i32, String, Value)>,
@@ -1506,12 +1495,11 @@ async fn looked_for(world: &mut Accounts, address: String) {
     world.ensure().await;
     let by_address = world.by_address();
     let address = EmailAddress::new(&address).expect("an email address");
-    world.found = Some(
-        world
-            .request(|| async { by_address.find(&address).await })
-            .await
-            .expect("looked"),
-    );
+    world.found = world
+        .request(|| async { by_address.find(&address).await })
+        .await
+        .expect("looked")
+        .into();
 }
 
 /// Looks for the confirmed account for `address` in the read model, keeping what is found.
@@ -1524,12 +1512,11 @@ async fn looked_for(world: &mut Accounts, address: String) {
 async fn confirmed_looked_for(world: &mut Accounts, address: String) {
     let by_address = world.by_address();
     let address = EmailAddress::new(&address).expect("an email address");
-    world.found = Some(
-        world
-            .request(|| async { by_address.find_confirmed(&address).await })
-            .await
-            .expect("looked"),
-    );
+    world.found = world
+        .request(|| async { by_address.find_confirmed(&address).await })
+        .await
+        .expect("looked")
+        .into();
 }
 
 /// Checks something was looked for, and nothing was found.
@@ -1541,7 +1528,7 @@ async fn confirmed_looked_for(world: &mut Accounts, address: String) {
 fn nothing_is_found(world: &mut Accounts) {
     assert_eq!(
         world.found,
-        Some(None),
+        Lookup::NothingFound,
         "Something was found, or nothing was looked for."
     );
 }
@@ -1559,7 +1546,7 @@ fn it_is_found(world: &mut Accounts) {
         .and_then(|address| world.registered_at.get(address))
         .and_then(|ids| ids.first())
         .cloned();
-    assert_eq!(world.found.clone().flatten(), first);
+    assert_eq!(world.found.as_found().cloned(), first);
 }
 
 /// Checks the second account registered at the first address is what was found.
@@ -1575,7 +1562,7 @@ fn the_other_is_found(world: &mut Accounts) {
         .and_then(|address| world.registered_at.get(address))
         .and_then(|ids| ids.get(1))
         .cloned();
-    assert_eq!(world.found.clone().flatten(), other);
+    assert_eq!(world.found.as_found().cloned(), other);
 }
 
 /// Checks the read model of accounts by email address holds `count` rows.
@@ -1599,6 +1586,10 @@ async fn the_read_model_holds(world: &mut Accounts, count: usize) {
 /// # Panics
 ///
 /// Where nothing keeps accounts yet, the database cannot be read, or a row holds one.
+#[allow(
+    clippy::assert_is_empty,
+    reason = "assert_eq! would print another message when the step fails, which is behaviour"
+)]
 #[then(expr = "the read model holds no address hash")]
 async fn holds_no_hash(world: &mut Accounts) {
     let held = world
