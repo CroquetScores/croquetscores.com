@@ -206,7 +206,7 @@ fn a_secret() -> String {
 
 const HOUR_SECONDS: u64 = 60 * 60;
 
-/// A fake of Google's part in OpenID Connect, answering on a port of its own.
+/// A fake of Google's part in signing a reader in, answering on a port of its own.
 #[derive(Debug)]
 pub struct FakeGoogle {
     at: String,
