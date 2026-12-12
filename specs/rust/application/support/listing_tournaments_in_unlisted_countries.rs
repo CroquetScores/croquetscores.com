@@ -55,6 +55,10 @@ impl Accounts {
 /// # Panics
 ///
 /// Where the site has no country called `name`, or the lock on the countries named is poisoned.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(
     regex = r#"^the (Association Croquet|Golf Croquet) world rankings list names the country "([^"]*)"$"#
 )]
@@ -104,6 +108,10 @@ async fn lists(world: &mut Accounts, address: String) {
 ///
 /// Where `name` is answered other than once, nothing has been listed yet, or the last listing was
 /// refused.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "{string} is answered")]
 fn is_answered(world: &mut Accounts, name: String) {
     assert_eq!(world.unlisted_called(&name).len(), 1);
@@ -114,6 +122,10 @@ fn is_answered(world: &mut Accounts, name: String) {
 /// # Panics
 ///
 /// Where `name` is answered, nothing has been listed yet, or the last listing was refused.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "{string} is not answered")]
 fn is_not_answered(world: &mut Accounts, name: String) {
     assert_eq!(world.unlisted_called(&name).len(), 0);
@@ -135,6 +147,10 @@ fn so_many_answered(world: &mut Accounts, count: usize) {
 ///
 /// Where it is answered as another, `name` is answered other than once, nothing has been listed
 /// yet, or the last listing was refused.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "{string} is answered as played in the country {string}")]
 fn answered_as_in_the_country(world: &mut Accounts, name: String, country: String) {
     assert_eq!(world.the_one_unlisted_called(&name).country, country);
@@ -146,6 +162,10 @@ fn answered_as_in_the_country(world: &mut Accounts, name: String, country: Strin
 ///
 /// Where it is answered as another, `name` is answered other than once, nothing has been listed
 /// yet, or the last listing was refused.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "{string} is answered as played in {string}")]
 fn answered_as_in(world: &mut Accounts, name: String, country: String) {
     assert_eq!(world.the_one_unlisted_called(&name).country_name, country);
@@ -157,6 +177,10 @@ fn answered_as_in(world: &mut Accounts, name: String, country: String) {
 ///
 /// Where it is answered as another, `name` is answered other than once, nothing has been listed
 /// yet, or the last listing was refused.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "{string} is answered as found at {string}")]
 fn answered_as_found_at(world: &mut Accounts, name: String, address: String) {
     assert_eq!(world.the_one_unlisted_called(&name).address, address);
@@ -170,6 +194,10 @@ const PLACES: [&str; 3] = ["first", "second", "third"];
 ///
 /// Where another tournament or none is answered there, `place` is not first, second or third,
 /// nothing has been listed yet, or the last listing was refused.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the {word} tournament answered is {string}")]
 fn the_place_answered_is(world: &mut Accounts, place: String, name: String) {
     let at = PLACES
@@ -187,6 +215,10 @@ fn the_place_answered_is(world: &mut Accounts, place: String, name: String) {
 /// # Panics
 ///
 /// Where it was not refused, or was refused with another code.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "listing the tournaments in unlisted countries is refused with {string}")]
 fn refused_with(world: &mut Accounts, code: String) {
     assert_eq!(world.failure.as_deref(), Some(code.as_str()));

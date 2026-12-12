@@ -21,9 +21,9 @@ impl Accounts {
     ///
     /// Where the scenario neither wrote the tournament's id nor looks at a tournament, the
     /// tournament looked at is kept and has no competition called `competition` or no game of it
-    /// the scenario names, the application's tournaments are not stood up, reading the tournament's
-    /// events fails or cannot be read, or no part of the application has been stood up or the
-    /// archiving panics in the mediator, as `Mediator::send` says.
+    /// the scenario names, the application's tournaments are not stood up or cannot be read, or no
+    /// part of the application has been stood up or the archiving panics in the mediator, as
+    /// `Mediator::send` says.
     async fn archive_the_game(&mut self, account: &str, competition: &str, asked: GameAsked<'_>) {
         let tournament = self.tournament_asked_about().await;
         let game = self.game_written(competition, asked).await;

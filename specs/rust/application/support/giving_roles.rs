@@ -324,6 +324,10 @@ async fn lists_the_accounts(world: &mut Accounts, address: String) {
 /// # Panics
 ///
 /// Where it is not, nothing has been listed, or the listing was refused.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the account {string} is answered")]
 fn is_answered(world: &mut Accounts, name: String) {
     assert!(
@@ -353,6 +357,10 @@ async fn is_answered_with_the_id(world: &mut Accounts, name: String, address: St
 /// # Panics
 ///
 /// Where it is, nothing has been listed, or the listing was refused.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the account {string} is not answered")]
 fn is_not_answered(world: &mut Accounts, name: String) {
     assert!(world.listed_called(&name).is_none(), "It was answered.");
@@ -364,6 +372,10 @@ fn is_not_answered(world: &mut Accounts, name: String) {
 ///
 /// Where it is called something else or none is answered, nothing has been listed, or the listing
 /// was refused.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the first account answered is {string}")]
 fn the_first_answered(world: &mut Accounts, name: String) {
     assert_eq!(
@@ -378,6 +390,10 @@ fn the_first_answered(world: &mut Accounts, name: String) {
 ///
 /// Where it is called something else or fewer are answered, nothing has been listed, or the listing
 /// was refused.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the second account answered is {string}")]
 fn the_second_answered(world: &mut Accounts, name: String) {
     assert_eq!(

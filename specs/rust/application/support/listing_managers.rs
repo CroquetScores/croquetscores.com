@@ -94,11 +94,7 @@ async fn lists(world: &mut Accounts, address: String) {
 /// listing.
 #[when(expr = "the reader signed in to that account lists the managers of the tournament")]
 async fn that_account_lists(world: &mut Accounts) {
-    let account = world
-        .confirmations
-        .held
-        .clone()
-        .expect("No account has been taken hold of.");
+    let account = world.account_held();
     world.list_the_managers(&account).await;
 }
 
@@ -121,6 +117,10 @@ async fn the_account_written_as_lists(world: &mut Accounts, written: String) {
 ///
 /// Where no account was registered for `address`, nothing has been listed yet, listing was refused,
 /// or that account is not answered as a manager.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the account for {string} is answered as a manager")]
 fn answered(world: &mut Accounts, address: String) {
     world.the_manager_answered_for(&address);
@@ -132,6 +132,10 @@ fn answered(world: &mut Accounts, address: String) {
 ///
 /// Where no account was registered for `address`, nothing has been listed yet, listing was refused,
 /// or that account is answered as a manager.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the account for {string} is not answered as a manager")]
 fn not_answered(world: &mut Accounts, address: String) {
     assert_eq!(world.the_manager_answered(&address), None);
@@ -143,6 +147,10 @@ fn not_answered(world: &mut Accounts, address: String) {
 ///
 /// Where no account was registered for `address`, nothing has been listed yet, listing was refused,
 /// or another manager, or none, is answered first.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the account for {string} is the first manager answered")]
 fn answered_first(world: &mut Accounts, address: String) {
     let id = world.account_id_for(&address);
@@ -172,6 +180,10 @@ fn so_many_answered(world: &mut Accounts, count: usize) {
 ///
 /// Where no account was registered for `address`, nothing has been listed yet, listing was refused,
 /// that account is not answered as a manager, or it is answered with another name.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the manager answered for {string} is named {string}")]
 fn answered_named(world: &mut Accounts, address: String, name: String) {
     assert_eq!(world.the_manager_answered_for(&address).name, name);
@@ -183,6 +195,10 @@ fn answered_named(world: &mut Accounts, address: String, name: String) {
 ///
 /// Where no account was registered for `address`, nothing has been listed yet, listing was refused,
 /// that account is not answered as a manager, or it is not said to be the reader.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the manager answered for {string} is said to be the reader")]
 fn answered_as_the_reader(world: &mut Accounts, address: String) {
     assert!(world.the_manager_answered_for(&address).is_reader);
@@ -194,6 +210,10 @@ fn answered_as_the_reader(world: &mut Accounts, address: String) {
 ///
 /// Where no account was registered for `address`, nothing has been listed yet, listing was refused,
 /// that account is not answered as a manager, or it is said to be the reader.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the manager answered for {string} is not said to be the reader")]
 fn not_answered_as_the_reader(world: &mut Accounts, address: String) {
     assert!(!world.the_manager_answered_for(&address).is_reader);
@@ -206,6 +226,10 @@ fn not_answered_as_the_reader(world: &mut Accounts, address: String) {
 /// Where no account was registered for `address`, nothing has been listed yet, listing was refused,
 /// that account is not answered as a manager, or it is answered with another email address, or
 /// none.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the manager answered for {string} is answered with the email address {string}")]
 fn answered_with_the_address(world: &mut Accounts, address: String, email_address: String) {
     assert_eq!(
@@ -220,6 +244,10 @@ fn answered_with_the_address(world: &mut Accounts, address: String, email_addres
 ///
 /// Where no account was registered for `address`, nothing has been listed yet, listing was refused,
 /// that account is not answered as a manager, or it is answered with an email address.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the manager answered for {string} is answered with no email address")]
 fn answered_with_no_address(world: &mut Accounts, address: String) {
     assert_eq!(world.the_manager_answered_for(&address).email_address, None);

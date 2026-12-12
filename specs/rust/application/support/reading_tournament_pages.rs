@@ -134,6 +134,10 @@ pub fn place(ordinal: &str) -> usize {
 ///
 /// Where no page with the heading of the tournament's pages was answered, or the tournament
 /// answered is called something else.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the tournament answered is called {string}")]
 fn tournament_called(world: &mut Accounts, name: String) {
     assert_eq!(world.heading_answered().name, name);
@@ -145,6 +149,10 @@ fn tournament_called(world: &mut Accounts, name: String) {
 ///
 /// Where no page with the heading of the tournament's pages was answered, or the tournament
 /// answered has another subtitle, or none.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the tournament answered has the subtitle {string}")]
 fn has_the_subtitle(world: &mut Accounts, subtitle: String) {
     assert_eq!(
@@ -170,6 +178,10 @@ fn has_no_subtitle(world: &mut Accounts) {
 ///
 /// Where no page with the heading of the tournament's pages was answered, or the tournament
 /// answered is found at another address.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the tournament answered is found at {string}")]
 fn tournament_found_at(world: &mut Accounts, address: String) {
     assert_eq!(world.heading_answered().address, address);
@@ -182,6 +194,10 @@ fn tournament_found_at(world: &mut Accounts, address: String) {
 /// Where no page with the heading of the tournament's pages was answered, `ordinal` is
 /// no place in a list, no manager note is answered at that place, `at` cannot be read as a
 /// moment, or the note last changed at another moment.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the {word} manager note of the tournament answered last changed at {string}")]
 fn manager_note_changed_at(world: &mut Accounts, ordinal: String, at: String) {
     let note = world
@@ -199,6 +215,10 @@ fn manager_note_changed_at(world: &mut Accounts, ordinal: String, at: String) {
 /// Where no page with the heading of the tournament's pages was answered, `ordinal` is
 /// no place in a list, no commentary is answered at that place, `at` cannot be read as a moment,
 /// or the commentary last changed at another moment.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the {word} commentary of the tournament answered last changed at {string}")]
 fn commentary_changed_at(world: &mut Accounts, ordinal: String, at: String) {
     let commentary = world
@@ -215,6 +235,10 @@ fn commentary_changed_at(world: &mut Accounts, ordinal: String, at: String) {
 ///
 /// Where no page with the heading of the tournament's pages was answered, no competition called
 /// `name` is answered in it, or it is found at another address.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the competition {string} is answered as found at {string}")]
 fn competition_found_at(world: &mut Accounts, name: String, address: String) {
     assert_eq!(world.competition_answered(&name).address, address);
@@ -226,6 +250,10 @@ fn competition_found_at(world: &mut Accounts, name: String, address: String) {
 ///
 /// Where no page with the heading of the tournament's pages was answered, no competition called
 /// `name` is answered in it, or it is in another group, or none.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the competition {string} is answered in the group {string}")]
 fn competition_in_group(world: &mut Accounts, name: String, group: String) {
     let answered = world.competition_answered(&name).group.as_ref();
@@ -242,6 +270,10 @@ fn competition_in_group(world: &mut Accounts, name: String, group: String) {
 /// Where no page with the heading of the tournament's pages was answered, no competition called
 /// `name` is answered in it, or it is in a group found at another
 /// address, or in none.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the competition {string} is answered in the group found at {string}")]
 fn competition_in_group_at(world: &mut Accounts, name: String, slug: String) {
     let answered = world.competition_answered(&name).group.as_ref();
@@ -257,6 +289,10 @@ fn competition_in_group_at(world: &mut Accounts, name: String, slug: String) {
 ///
 /// Where no page with the heading of the tournament's pages was answered, no competition called
 /// `name` is answered in it, or it is in a group.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the competition {string} is answered in no group")]
 fn competition_in_no_group(world: &mut Accounts, name: String) {
     assert_eq!(world.competition_answered(&name).group, None);

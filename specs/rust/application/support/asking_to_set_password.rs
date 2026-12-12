@@ -76,11 +76,7 @@ async fn asked_times(world: &mut Accounts, address: String, times: usize) {
 /// scenario's database cannot be reached, as `KeepsAccounts::written_to` says.
 #[then(expr = "nothing has been counted as written to that account")]
 async fn nothing_counted(world: &mut Accounts) {
-    let account = world
-        .confirmations
-        .held
-        .clone()
-        .expect("No account has been taken hold of.");
+    let account = world.account_held();
     let written = world.keeping().written_to().await;
     assert!(
         !written.iter().any(|whom| whom.contains(&account)),
@@ -96,11 +92,7 @@ async fn nothing_counted(world: &mut Accounts) {
 /// `Accounts::ask_to_set_password` says.
 #[when(expr = "setting a password is asked for by the reader signed in to that account")]
 async fn asked_for_that_account(world: &mut Accounts) {
-    let account = world
-        .confirmations
-        .held
-        .clone()
-        .expect("No account has been taken hold of.");
+    let account = world.account_held();
     world.ask_to_set_password(a_key(), account).await;
 }
 

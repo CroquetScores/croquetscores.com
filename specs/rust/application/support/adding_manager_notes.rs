@@ -109,6 +109,10 @@ async fn answered_with_the_id(world: &mut Accounts, title: String) {
 ///
 /// Where `address` is not an email address or no account was registered at it, or no tournament
 /// called `name` was created.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(
     expr = "the reader signed in to the account for {string} is to add the manager note {string} to {string}"
 )]

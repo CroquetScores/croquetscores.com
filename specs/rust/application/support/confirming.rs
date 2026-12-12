@@ -15,10 +15,11 @@ use croquetscores_application::operations::accounts::confirm_email_address::Conf
 use croquetscores_application::operations::accounts::what_a_confirmation_link_is_worth::WhatAConfirmationLinkIsWorth;
 use croquetscores_application::validation_behaviour::broken_by;
 use croquetscores_domain::accounts::account::Account;
+use croquetscores_domain::accounts::value_objects::person_name::PersonName;
 use croquetscores_domain::tournaments::value_objects::website::Website;
 use cucumber::{given, then, when};
 
-use crate::accounts::{Accounts, Building, Pairing, code_of};
+use crate::accounts::{Accounts, Building, Pairing, a_key, code_of};
 
 /// Ten days, which an altered link is moved back by.
 const TEN_DAYS: i64 = 10 * 24 * AN_HOUR;
@@ -90,7 +91,7 @@ impl Accounts {
             self.confirmations.built.push(built);
         }
         self.confirmations.building = Some(Building {
-            request_id: crate::accounts::a_key(),
+            request_id: a_key(),
             link,
             name: "Sam Someone".to_owned(),
             password: "correct horse battery staple".to_owned(),
@@ -244,7 +245,7 @@ fn read_together(world: &mut Accounts) {
 async fn has_been_forgotten(world: &mut Accounts, address: String) {
     let account = world.confirmed_account_for(&address).await;
     world.account = Some(account);
-    world.change(|account, at| account.forget(at)).await;
+    world.change(Account::forget).await;
 }
 
 // The link the scenario has hold of -----------------------------------------------------------
@@ -343,6 +344,10 @@ async fn what_it_is_worth(world: &mut Accounts) {
 /// # Panics
 ///
 /// Where it answered another worth, or nothing has been asked.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the link is worth {string}")]
 fn the_link_is_worth(world: &mut Accounts, worth: String) {
     assert_eq!(
@@ -530,7 +535,7 @@ async fn the_two_at_once(world: &mut Accounts) {
     world.answered(first);
     world.answered(second);
     // Where the shared step that one of them is refused reads.
-    world.outcomes = world.confirmations.outcomes.clone();
+    world.outcomes.clone_from(&world.confirmations.outcomes);
 }
 
 /// Forgets what the check has been asked, so that a scenario about a second submission can say what
@@ -623,10 +628,7 @@ async fn is_confirmed(world: &mut Accounts, address: String) {
 #[then(expr = "the account for {string} is called {string}")]
 async fn is_called(world: &mut Accounts, address: String, name: String) {
     let account = world.confirmed_account_for(&address).await;
-    assert_eq!(
-        account.name().map(|name| name.as_str()),
-        Some(name.as_str())
-    );
+    assert_eq!(account.name().map(PersonName::as_str), Some(name.as_str()));
 }
 
 // Looked for in the events as they are kept, and in the account as it reads back, opened: the

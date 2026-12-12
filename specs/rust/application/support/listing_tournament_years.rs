@@ -105,6 +105,10 @@ fn is_not_answered(world: &mut Accounts, year: i32) {
 ///
 /// Where nothing has been asked yet, asking was refused, or another year, or none, is answered in
 /// that place.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(regex = r"^the (first|second|third) year answered is (\d+)$")]
 fn the_place_answered_is(world: &mut Accounts, place: String, year: i32) {
     let at = ["first", "second", "third"]

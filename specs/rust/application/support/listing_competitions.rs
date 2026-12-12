@@ -161,6 +161,10 @@ fn none_answered(world: &mut Accounts) {
 /// # Panics
 ///
 /// Where nothing has been listed yet, listing was refused, or `name` is not answered.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the competition {string} is answered")]
 fn is_answered(world: &mut Accounts, name: String) {
     world.competition_answered(&name);
@@ -172,6 +176,10 @@ fn is_answered(world: &mut Accounts, name: String) {
 ///
 /// Where nothing has been listed yet, listing was refused, or another competition, or none, is
 /// answered first.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the first competition answered is {string}")]
 fn first_answered(world: &mut Accounts, name: String) {
     assert_eq!(
@@ -206,6 +214,10 @@ async fn answered_with_its_id(world: &mut Accounts, name: String) {
 ///
 /// Where nothing has been listed yet, listing was refused, `name` is not answered, or it is
 /// answered as not archived.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the competition {string} is answered as archived")]
 fn answered_archived(world: &mut Accounts, name: String) {
     assert!(world.competition_answered(&name).archived);
@@ -217,6 +229,10 @@ fn answered_archived(world: &mut Accounts, name: String) {
 ///
 /// Where nothing has been listed yet, listing was refused, `name` is not answered, or it is
 /// answered as archived.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the competition {string} is answered as not archived")]
 fn answered_not_archived(world: &mut Accounts, name: String) {
     assert!(!world.competition_answered(&name).archived);
@@ -228,6 +244,10 @@ fn answered_not_archived(world: &mut Accounts, name: String) {
 ///
 /// Where nothing has been listed yet, listing was refused, `name` is not answered, or it is
 /// answered with another slug.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the competition {string} is answered with the slug {string}")]
 fn answered_with_the_slug(world: &mut Accounts, name: String, slug: String) {
     assert_eq!(world.competition_answered(&name).slug, slug);
@@ -239,6 +259,10 @@ fn answered_with_the_slug(world: &mut Accounts, name: String, slug: String) {
 ///
 /// Where nothing has been listed yet, listing was refused, `name` is not answered, or it is
 /// answered as another kind.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(regex = r#"^the competition "([^"]*)" is answered as a (block|knockout|Swiss|test)$"#)]
 fn answered_as_kind(world: &mut Accounts, name: String, kind: String) {
     assert_eq!(kind_said(&world.competition_answered(&name).kind), kind);
@@ -252,6 +276,10 @@ fn answered_as_kind(world: &mut Accounts, name: String, kind: String) {
 ///
 /// Where nothing has been listed yet, listing was refused, `name` is not answered, or it is
 /// answered as a knockout, or as the best of another number.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the competition {string} is answered as the best of {int}")]
 fn answered_best_of(world: &mut Accounts, name: String, games: u64) {
     let best_of = match &world.competition_answered(&name).kind {
@@ -269,6 +297,10 @@ fn answered_best_of(world: &mut Accounts, name: String, games: u64) {
 ///
 /// Where nothing has been listed yet, listing was refused, `name` is not answered as a block, or it
 /// is answered as played in another number.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the competition {string} is answered as played in {int} rounds")]
 fn answered_rounds(world: &mut Accounts, name: String, count: u64) {
     let ListedKind::Block { rounds, .. } = &world.competition_answered(&name).kind else {
@@ -283,6 +315,10 @@ fn answered_rounds(world: &mut Accounts, name: String, count: u64) {
 ///
 /// Where nothing has been listed yet, listing was refused, `name` is not answered as a block, or it
 /// is answered as going by another tie break.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the competition {string} is answered as going by the tie break {string}")]
 fn answered_tie_break(world: &mut Accounts, name: String, code: String) {
     let ListedKind::Block { tie_break, .. } = &world.competition_answered(&name).kind else {
@@ -297,6 +333,10 @@ fn answered_tie_break(world: &mut Accounts, name: String, code: String) {
 ///
 /// Where nothing has been listed yet, listing was refused, `name` is not answered as a knockout, or
 /// it is answered with another number.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the knockout {string} is answered with {int} places")]
 fn answered_places(world: &mut Accounts, name: String, places: u64) {
     assert_eq!(world.knockout_answered(&name).0, places);
@@ -309,6 +349,10 @@ fn answered_places(world: &mut Accounts, name: String, places: u64) {
 /// Where `ordinal` is not a round a scenario says, nothing has been listed yet, listing was
 /// refused, `name` is not answered as a knockout, or it is answered without that round, or with it
 /// the best of another number.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the {word} round of the knockout {string} is answered as the best of {int}")]
 fn answered_round_best_of(world: &mut Accounts, ordinal: String, name: String, games: u64) {
     assert_eq!(
@@ -327,6 +371,10 @@ fn answered_round_best_of(world: &mut Accounts, ordinal: String, name: String, g
 ///
 /// Where nothing has been listed yet, listing was refused, `name` is not answered as a knockout, or
 /// it is answered as not having them set by hand.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the knockout {string} is answered as having its players set by hand")]
 fn answered_set_by_hand(world: &mut Accounts, name: String) {
     assert!(world.knockout_answered(&name).2);
@@ -338,6 +386,10 @@ fn answered_set_by_hand(world: &mut Accounts, name: String) {
 ///
 /// Where nothing has been listed yet, listing was refused, `name` is not answered as a knockout, or
 /// it is answered as having them set by hand.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the knockout {string} is answered as not having its players set by hand")]
 fn answered_not_set_by_hand(world: &mut Accounts, name: String) {
     assert!(!world.knockout_answered(&name).2);
@@ -349,6 +401,10 @@ fn answered_not_set_by_hand(world: &mut Accounts, name: String) {
 ///
 /// Where nothing has been listed yet, listing was refused, `name` is not answered as a knockout, or
 /// it is answered as taking somebody's losers.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the knockout {string} is answered as taking nobody's losers")]
 fn answered_taking_nobody(world: &mut Accounts, name: String) {
     assert_eq!(world.knockout_answered(&name).3, None);
@@ -362,6 +418,10 @@ fn answered_taking_nobody(world: &mut Accounts, name: String) {
 /// Where the tournament looked at has no competition called `from`, `ordinal` is not a round a
 /// scenario says, nothing has been listed yet, listing was refused, `name` is not answered as a
 /// knockout, or it is answered as taking other losers, or none.
+#[allow(
+    clippy::cast_precision_loss,
+    reason = "a round's index is at most 4, which a float holds exactly"
+)]
 #[then(
     expr = "the knockout {string} is answered as taking the losers of the {word} round of {string}"
 )]
@@ -386,6 +446,10 @@ async fn answered_taking_losers(world: &mut Accounts, name: String, ordinal: Str
 ///
 /// Where nothing has been listed yet, listing was refused, `name` is not answered, or it is
 /// answered as not played under handicap.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the competition {string} is answered as played under handicap")]
 fn answered_handicap(world: &mut Accounts, name: String) {
     assert!(world.competition_answered(&name).handicap);
@@ -397,6 +461,10 @@ fn answered_handicap(world: &mut Accounts, name: String) {
 ///
 /// Where nothing has been listed yet, listing was refused, `name` is not answered, or it is
 /// answered as played under handicap.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the competition {string} is answered as not played under handicap")]
 fn answered_not_handicap(world: &mut Accounts, name: String) {
     assert!(!world.competition_answered(&name).handicap);
@@ -408,6 +476,10 @@ fn answered_not_handicap(world: &mut Accounts, name: String) {
 ///
 /// Where nothing has been listed yet, listing was refused, `name` is not answered, or it is
 /// answered as not allowing them.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the competition {string} is answered as allowing drawn results")]
 fn answered_draws(world: &mut Accounts, name: String) {
     assert!(world.competition_answered(&name).draws_allowed);
@@ -419,6 +491,10 @@ fn answered_draws(world: &mut Accounts, name: String) {
 ///
 /// Where nothing has been listed yet, listing was refused, `name` is not answered, or it is
 /// answered as allowing them.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the competition {string} is answered as not allowing drawn results")]
 fn answered_not_draws(world: &mut Accounts, name: String) {
     assert!(!world.competition_answered(&name).draws_allowed);
@@ -430,6 +506,10 @@ fn answered_not_draws(world: &mut Accounts, name: String) {
 ///
 /// Where nothing has been listed yet, listing was refused, `name` is not answered, or it is
 /// answered as not counting towards them.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the competition {string} is answered as counting towards the world rankings")]
 fn answered_counting(world: &mut Accounts, name: String) {
     assert!(world.competition_answered(&name).world_rankings);
@@ -441,6 +521,10 @@ fn answered_counting(world: &mut Accounts, name: String) {
 ///
 /// Where nothing has been listed yet, listing was refused, `name` is not answered, or it is
 /// answered as counting towards them.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the competition {string} is answered as not counting towards the world rankings")]
 fn answered_not_counting(world: &mut Accounts, name: String) {
     assert!(!world.competition_answered(&name).world_rankings);
@@ -452,6 +536,10 @@ fn answered_not_counting(world: &mut Accounts, name: String) {
 ///
 /// Where nothing has been listed yet, listing was refused, `name` is not answered, or it is
 /// answered as not Advantage.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the competition {string} is answered as Advantage")]
 fn answered_advantage(world: &mut Accounts, name: String) {
     assert!(world.competition_answered(&name).advantage);
@@ -463,6 +551,10 @@ fn answered_advantage(world: &mut Accounts, name: String) {
 ///
 /// Where nothing has been listed yet, listing was refused, `name` is not answered, or it is
 /// answered as Advantage.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the competition {string} is answered as not Advantage")]
 fn answered_not_advantage(world: &mut Accounts, name: String) {
     assert!(!world.competition_answered(&name).advantage);
@@ -474,6 +566,10 @@ fn answered_not_advantage(world: &mut Accounts, name: String) {
 ///
 /// Where nothing has been listed yet, listing was refused, `name` is not answered, or it is
 /// answered as played to another most, or none.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the competition {string} is answered as played to at most {int} hoops")]
 fn answered_most_hoops(world: &mut Accounts, name: String, hoops: u32) {
     assert_eq!(
@@ -488,6 +584,10 @@ fn answered_most_hoops(world: &mut Accounts, name: String, hoops: u32) {
 ///
 /// Where nothing has been listed yet, listing was refused, `name` is not answered, or it is
 /// answered as played to a most.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the competition {string} is answered as played to no most hoops")]
 fn answered_no_most_hoops(world: &mut Accounts, name: String) {
     assert_eq!(world.competition_answered(&name).maximum_hoops, None);
@@ -516,6 +616,10 @@ impl Accounts {
 ///
 /// Where nothing has been listed yet, listing was refused, `name` is not answered as a test, or it
 /// is answered with another first team, or none.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the test {string} is answered with the first team {string}")]
 fn answered_first_team(world: &mut Accounts, name: String, team: String) {
     assert_eq!(world.test_teams_answered(&name).first(), Some(&team));
@@ -527,6 +631,10 @@ fn answered_first_team(world: &mut Accounts, name: String, team: String) {
 ///
 /// Where nothing has been listed yet, listing was refused, `name` is not answered as a test, or it
 /// is answered with another second team, or none.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the test {string} is answered with the second team {string}")]
 fn answered_second_team(world: &mut Accounts, name: String, team: String) {
     assert_eq!(world.test_teams_answered(&name).get(1), Some(&team));
@@ -538,6 +646,10 @@ fn answered_second_team(world: &mut Accounts, name: String, team: String) {
 ///
 /// Where nothing has been listed yet, listing was refused, `name` is not answered as a test, or it
 /// is answered with another first team's short name, or none.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the test {string} is answered with the first team's short name {string}")]
 fn answered_first_short_name(world: &mut Accounts, name: String, short_name: String) {
     let ListedKind::Test { teams, .. } = world.test_answered(&name) else {
@@ -555,6 +667,10 @@ fn answered_first_short_name(world: &mut Accounts, name: String, short_name: Str
 ///
 /// Where nothing has been listed yet, listing was refused, `name` is not answered as a test, or it
 /// is answered with another second team's short name, or none.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the test {string} is answered with the second team's short name {string}")]
 fn answered_second_short_name(world: &mut Accounts, name: String, short_name: String) {
     let ListedKind::Test { teams, .. } = world.test_answered(&name) else {
@@ -598,6 +714,10 @@ async fn answered_team_id(world: &mut Accounts, name: String, ordinal: String, t
 ///
 /// Where nothing has been listed yet, listing was refused, `name` is not answered as a test, or it
 /// is answered starting on another day.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the test {string} is answered starting on {string}")]
 fn answered_starting(world: &mut Accounts, name: String, day: String) {
     let ListedKind::Test { starts, .. } = world.test_answered(&name) else {
@@ -612,6 +732,10 @@ fn answered_starting(world: &mut Accounts, name: String, day: String) {
 ///
 /// Where nothing has been listed yet, listing was refused, `name` is not answered as a test, or it
 /// is answered finishing on another day.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the test {string} is answered finishing on {string}")]
 fn answered_finishing(world: &mut Accounts, name: String, day: String) {
     let ListedKind::Test { finishes, .. } = world.test_answered(&name) else {
@@ -626,6 +750,10 @@ fn answered_finishing(world: &mut Accounts, name: String, day: String) {
 ///
 /// Where nothing has been listed yet, listing was refused, `name` is not answered as a test, or it
 /// is answered expected to have another number.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the test {string} is answered expected to have {int} matches")]
 fn answered_expected(world: &mut Accounts, name: String, count: u64) {
     let ListedKind::Test {
@@ -643,6 +771,10 @@ fn answered_expected(world: &mut Accounts, name: String, count: u64) {
 ///
 /// Where nothing has been listed yet, listing was refused, `name` is not answered as a test, or it
 /// is answered in another group, or none.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the test {string} is answered in the group {string}")]
 fn answered_group(world: &mut Accounts, name: String, group_said: String) {
     let ListedKind::Test { group, .. } = world.test_answered(&name) else {
@@ -657,6 +789,10 @@ fn answered_group(world: &mut Accounts, name: String, group_said: String) {
 ///
 /// Where nothing has been listed yet, listing was refused, `name` is not answered as a test, or it
 /// is answered in a group.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the test {string} is answered in no group")]
 fn answered_no_group(world: &mut Accounts, name: String) {
     let ListedKind::Test { group, .. } = world.test_answered(&name) else {
@@ -671,6 +807,10 @@ fn answered_no_group(world: &mut Accounts, name: String) {
 ///
 /// Where nothing has been listed yet, listing was refused, `name` is not answered as a test, or it
 /// is answered as having none.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the test {string} is answered as having games")]
 fn answered_having_games(world: &mut Accounts, name: String) {
     let ListedKind::Test { has_games, .. } = world.test_answered(&name) else {
@@ -685,6 +825,10 @@ fn answered_having_games(world: &mut Accounts, name: String) {
 ///
 /// Where nothing has been listed yet, listing was refused, `name` is not answered as a test, or it
 /// is answered as having some.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the test {string} is answered as having no games")]
 fn answered_no_games(world: &mut Accounts, name: String) {
     let ListedKind::Test { has_games, .. } = world.test_answered(&name) else {

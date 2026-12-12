@@ -4,6 +4,7 @@
 //! have look too early or find an account about to be forgotten. Included by the steps of signing
 //! in and of signing in with Google.
 use croquetscores_application::operations::accounts::sign_in_with_google::SignInWithGoogle;
+use croquetscores_domain::accounts::account::Account;
 use croquetscores_domain::accounts::value_objects::person_name::PersonName;
 use cucumber::{given, then, when};
 
@@ -116,9 +117,7 @@ async fn finds_before_forgotten(world: &mut Accounts) {
         .email_address()
         .as_str()
         .to_owned();
-    let done = world
-        .changed_later(&address, |account, at| account.forget(at))
-        .await;
+    let done = world.changed_later(&address, Account::forget).await;
     *world.google_finding.lock().expect("what the next does") =
         Some(GoogleFinding::ThenMeanwhile(done));
 }

@@ -23,7 +23,7 @@ impl Accounts {
     /// # Panics
     ///
     /// Where the scenario neither wrote a tournament nor looks at one, the application's
-    /// tournaments are not stood up, reading the tournament's events fails or cannot be read, or
+    /// tournaments are not stood up or cannot be read, or
     /// the scenario said to leave out something that is not a part of a game; where the tournament
     /// is kept and has no competition called `competition`, no game `asked` in it, or a player
     /// named does not play it; or where sending the correcting panics, as `Mediator::send` says.
@@ -49,7 +49,7 @@ impl Accounts {
         let mut corrected = GameRequest {
             winner,
             loser,
-            scores: scores_typed(typing),
+            scores: scores_typed(&typing),
         };
         for part in std::mem::take(&mut self.tournaments.game_parts_left_out) {
             leave_out(&mut corrected, &part);

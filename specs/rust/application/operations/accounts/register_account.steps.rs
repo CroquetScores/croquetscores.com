@@ -11,6 +11,7 @@
 //! The TypeScript feature's scenario that word that somebody tried carries a link to sign in is not
 //! here: the link is made by the web layer's email writer, which is not ported yet, and these steps
 //! write emails with a writer that records what it was asked.
+#![warn(clippy::pedantic)]
 #[path = "../../support/accounts.rs"]
 #[allow(dead_code)]
 mod accounts;

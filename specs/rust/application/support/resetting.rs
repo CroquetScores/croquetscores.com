@@ -5,6 +5,7 @@
 use croquetscores_application::emails_written::WrittenTo;
 use croquetscores_application::moments::shifted_by;
 use croquetscores_application::operations::accounts::reset_password::ResetPassword;
+use croquetscores_domain::accounts::account::Account;
 use cucumber::{given, then, when};
 
 use crate::accounts::{Accounts, a_key};
@@ -64,9 +65,7 @@ async fn written_to(world: &mut Accounts, address: String, times: usize) {
 /// the lock on what finding an account does next is poisoned.
 #[given(expr = "the account for {string} is forgotten just after it is found by its address")]
 async fn forgotten_just_after(world: &mut Accounts, address: String) {
-    let done = world
-        .changed_later(&address, |account, at| account.forget(at))
-        .await;
+    let done = world.changed_later(&address, Account::forget).await;
     *world
         .confirmations
         .address_finding

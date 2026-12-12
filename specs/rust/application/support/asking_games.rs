@@ -28,9 +28,11 @@ use croquetscores_domain::tournaments::tournament_player::{
 use croquetscores_domain::tournaments::value_objects::best_of::BestOf;
 use croquetscores_domain::tournaments::value_objects::competition_name::CompetitionName;
 use croquetscores_domain::tournaments::value_objects::expected_matches::ExpectedMatches;
+use croquetscores_domain::tournaments::value_objects::flag::Flag;
 use croquetscores_domain::tournaments::value_objects::knockout_draw::KnockoutDraw;
 use croquetscores_domain::tournaments::value_objects::rounds::Rounds;
 use croquetscores_domain::tournaments::value_objects::tie_break::TieBreak;
+use croquetscores_domain::tournaments::value_objects::world_ranking_name::WorldRankingName;
 use cucumber::{given, then, when};
 
 use crate::accounts::{Accounts, GamesSaid};
@@ -186,8 +188,9 @@ fn tournament_player_called(tournament: &Tournament, name: &str) -> TournamentPl
         .players()
         .into_iter()
         .find(|player| player.name().as_str() == name)
-        .map(|player| player.id().clone())
         .unwrap_or_else(|| panic!("The tournament has no player called {name}."))
+        .id()
+        .clone()
 }
 
 /// The id of the player called `name` of one of the tournament's teams.
@@ -201,8 +204,9 @@ fn team_player_called(tournament: &Tournament, name: &str) -> TeamPlayerId {
         .into_iter()
         .flat_map(|team| team.players().into_iter().cloned().collect::<Vec<_>>())
         .find(|player| player.name().as_str() == name)
-        .map(|player| player.id().clone())
         .unwrap_or_else(|| panic!("No team of the tournament has a player called {name}."))
+        .id()
+        .clone()
 }
 
 /// Who `name` is in the competition: in a test, the player of a team by their id in it, and in any
@@ -226,8 +230,9 @@ fn competitor_called(
         .players()
         .into_iter()
         .find(|entered| *entered.tournament_player() == player)
-        .map(|entered| entered.id().clone())
         .unwrap_or_else(|| panic!("{name} is not entered in the competition."))
+        .id()
+        .clone()
 }
 
 // What was done to the tournament --------------------------------------------------------------
@@ -331,8 +336,8 @@ async fn player_renamed(world: &mut Accounts, name: String, renamed: String) {
                 name: &renamed,
                 representing: player.representing(),
                 handicap: player.handicap(),
-                flag: player.flag().map(|flag| flag.name()),
-                world_ranking_name: player.world_ranking_name().map(|name| name.as_str()),
+                flag: player.flag().map(Flag::name),
+                world_ranking_name: player.world_ranking_name().map(WorldRankingName::as_str),
             };
             tournament
                 .update_player(&id, &details, by, at)
@@ -422,12 +427,20 @@ async fn round_made_the_best_of(world: &mut Accounts, ordinal: String, games: u3
             let CompetitionShape::Knockout { draw, .. } = &found.shape else {
                 panic!("The competition is not a knockout.");
             };
+            #[allow(
+                clippy::cast_precision_loss,
+                reason = "a count of games is small, which a float holds exactly"
+            )]
             let mut rounds: Vec<f64> = draw
                 .rounds()
                 .iter()
                 .map(|each| each.count() as f64)
                 .collect();
             rounds[round_index(&ordinal)] = f64::from(games);
+            #[allow(
+                clippy::cast_precision_loss,
+                reason = "a draw's places are a small count, which a float holds exactly"
+            )]
             let draw = KnockoutDraw::new(draw.places() as f64, &rounds).expect("a draw");
             let name = found.reference.name().clone();
             tournament
@@ -568,6 +581,10 @@ async fn competition_archived(world: &mut Accounts) {
 /// # Panics
 ///
 /// Where no tournament called `name` was created.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "the tournament asked about is the one called {string}")]
 fn asked_about_called(world: &mut Accounts, name: String) {
     world.tournaments.looking = Some(world.tournament_named(&name));
@@ -580,14 +597,16 @@ fn asked_about_called(world: &mut Accounts, name: String) {
 /// Where the tournament has no competition called `name`, the scenario looks at no tournament,
 /// nothing is kept of it, or the application's tournaments are not stood up or cannot be read.
 #[given(expr = "the competition looked at is {string}")]
-async fn competition_looked_at(world: &mut Accounts, name: String) {
+async fn the_competition_looked_at_is(world: &mut Accounts, name: String) {
     let tournament = world.the_tournament().await;
     let id = tournament
         .competitions()
         .into_iter()
         .find(|each| each.reference.name().as_str() == name)
-        .map(|each| each.reference.id().clone())
-        .unwrap_or_else(|| panic!("The tournament has no competition called {name}."));
+        .unwrap_or_else(|| panic!("The tournament has no competition called {name}."))
+        .reference
+        .id()
+        .clone();
     world.tournaments.competition_looking = Some(id);
 }
 
@@ -610,6 +629,10 @@ async fn entered(world: &mut Accounts, name: String) {
                 .into_iter()
                 .find(|player| player.name().as_str() == name)
                 .unwrap_or_else(|| panic!("The tournament has no player called {name}."));
+            #[allow(
+                clippy::cast_precision_loss,
+                reason = "a player's order is a small count, which a float holds exactly"
+            )]
             competition
                 .enter_player(
                     &CompetitionPlayerId::mint(),
@@ -1055,12 +1078,12 @@ fn game_between(
 async fn asked_whether_played(world: &mut Accounts, name: String) {
     let tournament = world.the_tournament().await;
     let player = tournament_player_called(&tournament, &name);
-    let played = world
+    let answer = world
         .games()
         .has_played(tournament.id(), &player)
         .await
         .expect("an answer");
-    world.said(GamesSaid::YesOrNo(played));
+    world.said(GamesSaid::YesOrNo(answer));
 }
 
 /// Asks the games whether the team's player `name` has played.
@@ -1074,12 +1097,12 @@ async fn asked_whether_played(world: &mut Accounts, name: String) {
 async fn asked_whether_team_player_played(world: &mut Accounts, name: String) {
     let tournament = world.the_tournament().await;
     let player = team_player_called(&tournament, &name);
-    let played = world
+    let answer = world
         .games()
         .team_player_has_played(tournament.id(), &player)
         .await
         .expect("an answer");
-    world.said(GamesSaid::YesOrNo(played));
+    world.said(GamesSaid::YesOrNo(answer));
 }
 
 /// Asks the games which players in teams have played.
@@ -1383,6 +1406,10 @@ fn name_no_round(world: &mut Accounts) {
 ///
 /// Where they did not, `ordinal` is not a round a scenario says, they named no rounds at all, or
 /// the games have not been asked.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "they name the {word} round")]
 fn name_the_round(world: &mut Accounts, ordinal: String) {
     let round = round_index(&ordinal) as u64;
@@ -1398,6 +1425,10 @@ fn name_the_round(world: &mut Accounts, ordinal: String) {
 ///
 /// Where they named others or not it, `ordinal` is not a round a scenario says, they named no
 /// rounds at all, or the games have not been asked.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "they name the {word} round alone")]
 fn name_the_round_alone(world: &mut Accounts, ordinal: String) {
     assert_eq!(world.rounds_named(), &[round_index(&ordinal) as u64]);

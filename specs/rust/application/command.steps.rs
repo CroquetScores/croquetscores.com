@@ -7,6 +7,7 @@
 //! not here: a moment and an account's id are types, a stamp cannot be made without a moment, and a
 //! stamp has no way to change, so each is held by the compiler and there is nothing to make a
 //! scenario of.
+#![warn(clippy::pedantic)]
 #[path = "support/examples.rs"]
 #[allow(dead_code)]
 mod examples;
@@ -59,6 +60,10 @@ impl Commands {
 /// # Panics
 ///
 /// Where `written` is not an account's id.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "the account {string}")]
 fn the_account(world: &mut Commands, written: String) {
     world.account = Some(AccountId::from_str(&written).expect("an account"));
@@ -69,10 +74,14 @@ fn the_account(world: &mut Commands, written: String) {
 /// # Panics
 ///
 /// Where `written` is not a moment.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "the moment {string}")]
 fn the_moment(world: &mut Commands, written: String) {
     // The feature writes a moment as the old site's tests do, without the milliseconds.
-    let written = written.replace("Z", ".000Z");
+    let written = written.replace('Z', ".000Z");
     world.moment = Some(ReadOnlyDate::from_iso_string(&written).expect("a moment"));
 }
 
@@ -106,6 +115,10 @@ fn made_without_who(world: &mut Commands) {
 /// # Panics
 ///
 /// Where no command was made, or it was asked for at another moment than `moment`.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "it was asked for at {string}")]
 fn asked_for_at(world: &mut Commands, moment: String) {
     assert_eq!(
@@ -119,6 +132,10 @@ fn asked_for_at(world: &mut Commands, moment: String) {
 /// # Panics
 ///
 /// Where no command was made, or it was asked for by another account than `account`, or by nobody.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "it was asked for by {string}")]
 fn asked_for_by(world: &mut Commands, account: String) {
     let by = world.command().stamp().requested_by().map(AccountId::value);

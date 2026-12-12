@@ -41,6 +41,10 @@ impl Accounts {
     }
 }
 
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "the message to the managers is {string}")]
 fn the_message_is(world: &mut Accounts, message: String) {
     world.tournaments.message = Some(with_its_lines(&message));

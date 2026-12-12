@@ -132,6 +132,14 @@ fn takes_losers_of_looked_at(world: &mut Accounts) {
 /// # Panics
 ///
 /// Where `ordinal` is not a round a scenario says.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[allow(
+    clippy::cast_precision_loss,
+    reason = "a round's index is at most 4, which a float holds exactly"
+)]
 #[given(expr = "the losers knockout is to take the losers of the {word} round")]
 fn takes_losers_of_round(world: &mut Accounts, ordinal: String) {
     world.tournaments.losers_knockout_said.round = Some(round_index(&ordinal) as f64);
@@ -195,8 +203,7 @@ async fn that_account_adds(world: &mut Accounts, name: String) {
 ///
 /// Where the scenario has not said whose losers the knockout takes, looks at no tournament and has
 /// written none, the application's tournaments are not stood up, reading the tournament's events
-/// fails, reading the tournament's events fails, or the mediator panics in sending the adding, as
-/// `Mediator::send` says.
+/// fails, or the mediator panics in sending the adding, as `Mediator::send` says.
 #[when(
     expr = "the reader signed in to the account written as {string} adds the losers knockout {string}"
 )]
@@ -258,8 +265,9 @@ async fn does_not_have(world: &mut Accounts, name: String, player: String) {
         .players()
         .into_iter()
         .find(|each| each.name().as_str() == player)
-        .map(|each| each.id().clone())
-        .unwrap_or_else(|| panic!("The tournament has no player called {player}."));
+        .unwrap_or_else(|| panic!("The tournament has no player called {player}."))
+        .id()
+        .clone();
     assert!(
         !world
             .competition_kept(&name)

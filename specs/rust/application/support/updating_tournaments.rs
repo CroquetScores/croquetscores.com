@@ -98,11 +98,7 @@ async fn updates(world: &mut Accounts, address: String) {
 /// `update_the_tournament` says.
 #[when(expr = "the reader signed in to that account updates the tournament")]
 async fn that_account_updates(world: &mut Accounts) {
-    let account = world
-        .confirmations
-        .held
-        .clone()
-        .expect("No account has been taken hold of.");
+    let account = world.account_held();
     world.update_the_tournament(&account).await;
 }
 

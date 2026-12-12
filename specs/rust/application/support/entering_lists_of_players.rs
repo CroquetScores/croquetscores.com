@@ -217,6 +217,10 @@ async fn entered_id(world: &mut Accounts, place: usize, name: String, competitio
 ///
 /// Where they were refused with another code or not at all, `place` is 0, or the entering was
 /// refused as a whole.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the answer says the player to be entered {int} was refused with {string}")]
 fn refused_with(world: &mut Accounts, place: usize, code: String) {
     let field = place_field(place);

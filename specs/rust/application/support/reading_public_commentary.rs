@@ -130,6 +130,10 @@ async fn asked_for_by(world: &mut Accounts, signed_in: String, slug: String, add
 /// # Panics
 ///
 /// Where it is titled otherwise, or no commentary's page was answered.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the commentary answered is titled {string}")]
 fn titled(world: &mut Accounts, title: String) {
     assert_eq!(world.the_commentary_answered().title, title);
@@ -140,6 +144,10 @@ fn titled(world: &mut Accounts, title: String) {
 /// # Panics
 ///
 /// Where it is written by somebody else, or no commentary's page was answered.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the commentary answered is written by {string}")]
 fn written_by(world: &mut Accounts, writer: String) {
     assert_eq!(world.the_commentary_answered().writer, writer);
@@ -150,6 +158,10 @@ fn written_by(world: &mut Accounts, writer: String) {
 /// # Panics
 ///
 /// Where it is found at another address, or no commentary's page was answered.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the commentary answered is found at {string}")]
 fn found_at(world: &mut Accounts, address: String) {
     assert_eq!(world.the_commentary_answered().address, address);
@@ -177,6 +189,10 @@ async fn with_its_id(world: &mut Accounts, title: String) {
 ///
 /// Where it is of another tournament, no tournament called `name` was created, or no commentary's
 /// page was answered.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the commentary answered is of the tournament {string}")]
 fn of_the_tournament(world: &mut Accounts, name: String) {
     assert_eq!(
@@ -223,6 +239,10 @@ fn so_many_comments(world: &mut Accounts, count: usize) {
 ///
 /// Where another comment is answered there, or none; `which` is no place from first to fifth; or no
 /// commentary's page was answered.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the {word} comment answered is {string}")]
 fn comment_in_place(world: &mut Accounts, which: String, text: String) {
     assert_eq!(
@@ -241,6 +261,10 @@ fn comment_in_place(world: &mut Accounts, which: String, text: String) {
 ///
 /// Where it is answered with another id, or the scenario added no comment saying `text`; or where
 /// no comment saying `text` is answered, or no commentary's page was answered.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the comment {string} is answered with the id it was added with")]
 fn comment_with_its_id(world: &mut Accounts, text: String) {
     assert_eq!(
@@ -255,6 +279,10 @@ fn comment_with_its_id(world: &mut Accounts, text: String) {
 ///
 /// Where it is answered as written at another moment, `at` cannot be read as a moment, no comment
 /// saying `text` is answered, or no commentary's page was answered.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the comment {string} is answered as written at {string}")]
 fn comment_written_at(world: &mut Accounts, text: String, at: String) {
     assert_eq!(world.comment_answered(&text).written_at, moment(&at));
@@ -266,6 +294,10 @@ fn comment_written_at(world: &mut Accounts, text: String, at: String) {
 ///
 /// Where it is answered as edited, no comment saying `text` is answered, or no commentary's page
 /// was answered.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the comment {string} is answered as not edited")]
 fn comment_not_edited(world: &mut Accounts, text: String) {
     assert_eq!(world.comment_answered(&text).last_edited_at, None);
@@ -277,6 +309,10 @@ fn comment_not_edited(world: &mut Accounts, text: String) {
 ///
 /// Where it is answered as last edited at another moment, or never; `at` cannot be read as a
 /// moment; no comment saying `text` is answered, or no commentary's page was answered.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the comment {string} is answered as last edited at {string}")]
 fn comment_edited_at(world: &mut Accounts, text: String, at: String) {
     assert_eq!(

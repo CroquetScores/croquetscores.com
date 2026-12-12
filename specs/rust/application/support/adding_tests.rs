@@ -12,7 +12,7 @@ use croquetscores_domain::tournaments::team::TeamId;
 use croquetscores_domain::tournaments::tournament::CompetitionShape;
 use cucumber::{given, then, when};
 
-use crate::accounts::Accounts;
+use crate::accounts::{Accounts, Said};
 use crate::adding_competitions::about;
 
 impl Accounts {
@@ -42,12 +42,14 @@ impl Accounts {
     async fn test_to_add(&mut self) -> TestRequest {
         let said = std::mem::take(&mut self.tournaments.test_said);
         let first_team = match said.first_team {
-            Some(team) => team,
-            None => Some(self.team_id_called("Australia").await),
+            Said::Unsaid => Some(self.team_id_called("Australia").await),
+            Said::Nothing => None,
+            Said::Value(team) => Some(team),
         };
         let second_team = match said.second_team {
-            Some(team) => team,
-            None => Some(self.team_id_called("England").await),
+            Said::Unsaid => Some(self.team_id_called("England").await),
+            Said::Nothing => None,
+            Said::Value(team) => Some(team),
         };
         let rules = std::mem::take(&mut self.tournaments.competition_said.rules);
         TestRequest {
@@ -69,7 +71,7 @@ impl Accounts {
     ///
     /// Where the scenario neither wrote the tournament's id nor looks at a tournament, it said no
     /// team for the test and no tournament it created has Australia or England, the application's
-    /// tournaments are not stood up, reading the tournament's events fails or cannot be read, or no
+    /// tournaments are not stood up or cannot be read, or no
     /// part of the application has been stood up or the adding panics in the mediator, as
     /// `Mediator::send` says.
     async fn add_the_test(&mut self, account: &str) {
@@ -107,7 +109,7 @@ impl Accounts {
 #[given(expr = "the test's first team is to be {string}")]
 async fn first_team(world: &mut Accounts, name: String) {
     let team = world.team_id_called(&name).await;
-    world.tournaments.test_said.first_team = Some(Some(team));
+    world.tournaments.test_said.first_team = Said::Value(team);
 }
 
 /// Notes the team called `name` as the next test's second.
@@ -119,7 +121,7 @@ async fn first_team(world: &mut Accounts, name: String) {
 #[given(expr = "the test's second team is to be {string}")]
 async fn second_team(world: &mut Accounts, name: String) {
     let team = world.team_id_called(&name).await;
-    world.tournaments.test_said.second_team = Some(Some(team));
+    world.tournaments.test_said.second_team = Said::Value(team);
 }
 
 /// Notes the team called `name` as the next test's second, its id written with spaces about it.
@@ -131,28 +133,28 @@ async fn second_team(world: &mut Accounts, name: String) {
 #[given(expr = "the test's second team is to be {string} with spaces about its id")]
 async fn second_team_spaced(world: &mut Accounts, name: String) {
     let team = world.team_id_called(&name).await;
-    world.tournaments.test_said.second_team = Some(Some(format!(" {team} ")));
+    world.tournaments.test_said.second_team = Said::Value(format!(" {team} "));
 }
 
 /// A team's id of the right kind, which no tournament has.
 #[given(expr = "the test's second team is to be one the tournament does not have")]
 fn second_team_not_had(world: &mut Accounts) {
-    world.tournaments.test_said.second_team = Some(Some(TeamId::mint().to_string()));
+    world.tournaments.test_said.second_team = Said::Value(TeamId::mint().to_string());
 }
 
 #[given(expr = "the test's second team is to be written as {string}")]
 fn second_team_written_as(world: &mut Accounts, written: String) {
-    world.tournaments.test_said.second_team = Some(Some(written));
+    world.tournaments.test_said.second_team = Said::Value(written);
 }
 
 #[given(expr = "the test is to have no first team")]
 fn no_first_team(world: &mut Accounts) {
-    world.tournaments.test_said.first_team = Some(None);
+    world.tournaments.test_said.first_team = Said::Nothing;
 }
 
 #[given(expr = "the test is to have no second team")]
 fn no_second_team(world: &mut Accounts) {
-    world.tournaments.test_said.second_team = Some(None);
+    world.tournaments.test_said.second_team = Said::Nothing;
 }
 
 #[given(expr = "the test is to start on {string}")]

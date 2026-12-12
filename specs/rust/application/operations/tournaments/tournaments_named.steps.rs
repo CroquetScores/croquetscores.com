@@ -6,6 +6,7 @@
 //! steps in `application/support/naming_tournaments.rs`; those every feature about tournaments
 //! shares are in `tournaments.rs`. Not a harness of cargo's: cucumber reads the feature and calls
 //! them, and there are no tests besides (`AI.md` section 1).
+#![warn(clippy::pedantic)]
 #[path = "../../support/accounts.rs"]
 #[allow(dead_code)]
 mod accounts;

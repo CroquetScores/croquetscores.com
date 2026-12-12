@@ -55,7 +55,7 @@ impl Accounts {
     /// # Panics
     ///
     /// Where the scenario neither wrote a tournament nor looks at one, the application's
-    /// tournaments are not stood up, reading the tournament's events fails or cannot be read, the
+    /// tournaments are not stood up or cannot be read, the
     /// tournament has no competition called `competition`, or sending the changing panics, as
     /// `Mediator::send` says.
     async fn change_the_carry_forward(&mut self, account: &str, competition: &str, player: &str) {
@@ -101,6 +101,10 @@ impl Accounts {
 /// # Panics
 ///
 /// Where `count` is not a count a carry forward has.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(
     regex = r"^the carry forward is to have (match wins|match losses|game wins|game losses|hoops for|hoops against) of (-?[0-9]+(?:\.[0-9]+)?)$"
 )]
@@ -298,6 +302,10 @@ async fn carries_nothing(world: &mut Accounts, name: String, competition: String
 ///
 /// Where no rule has been named yet, the rule last named is about something else, or `count` is
 /// not a count a carry forward has.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(
     regex = r"^that rule is about the carry forward's (match wins|match losses|game wins|game losses|hoops for|hoops against)$"
 )]

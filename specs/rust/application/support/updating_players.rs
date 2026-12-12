@@ -12,7 +12,7 @@ use croquetscores_application::operations::tournaments::update_player::UpdatePla
 use croquetscores_domain::tournaments::tournament_player::{TournamentPlayer, TournamentPlayerId};
 use cucumber::{given, then, when};
 
-use crate::accounts::Accounts;
+use crate::accounts::{Accounts, PlayerSaid, Said};
 
 impl Accounts {
     /// The player called `name` as they are, with what the scenario says the update changes. Where
@@ -66,7 +66,7 @@ impl Accounts {
                 .flag
                 .clone()
                 .or_else(|| kept(|player| player.flag().map(ToString::to_string))),
-            world_ranking_name: said.world_ranking_name.clone().unwrap_or_else(|| {
+            world_ranking_name: said.world_ranking_name.clone().or_if_unsaid(|| {
                 kept(|player| player.world_ranking_name().map(ToString::to_string))
             }),
         }
@@ -139,12 +139,12 @@ fn update_has_fly(world: &mut Accounts, flag: String) {
 
 #[given(expr = "the update gives the player the world ranking name {string}")]
 fn update_gives_world_ranking_name(world: &mut Accounts, name: String) {
-    world.tournaments.player_update.world_ranking_name = Some(Some(name));
+    world.tournaments.player_update.world_ranking_name = Said::Value(name);
 }
 
 #[given(expr = "the update gives the player no world ranking name")]
 fn update_gives_no_world_ranking_name(world: &mut Accounts) {
-    world.tournaments.player_update.world_ranking_name = Some(None);
+    world.tournaments.player_update.world_ranking_name = Said::Nothing;
 }
 
 // Updating ---------------------------------------------------------------------------------------
@@ -163,7 +163,7 @@ async fn has_updated(world: &mut Accounts, address: String, name: String) {
     let account = world.account_id_for(&address);
     world.update_the_player(account.value(), Some(&name)).await;
     assert_eq!(world.failure, None, "Updating the player was refused.");
-    world.tournaments.player_update = crate::accounts::PlayerSaid::default();
+    world.tournaments.player_update = PlayerSaid::default();
 }
 
 /// Updates the player `name` from the account registered at `address`.

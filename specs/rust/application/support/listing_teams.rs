@@ -107,6 +107,10 @@ fn so_many_answered(world: &mut Accounts, count: usize) {
 /// # Panics
 ///
 /// Where nothing has been listed yet, listing was refused, or `name` is not answered.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the team {string} is answered")]
 fn is_answered(world: &mut Accounts, name: String) {
     world.team_answered(&name);
@@ -118,6 +122,10 @@ fn is_answered(world: &mut Accounts, name: String) {
 ///
 /// Where nothing has been listed yet, listing was refused, or another team, or none, is answered
 /// first.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the first team answered is {string}")]
 fn first_answered(world: &mut Accounts, name: String) {
     assert_eq!(
@@ -135,6 +143,10 @@ fn first_answered(world: &mut Accounts, name: String) {
 ///
 /// Where nothing has been listed yet, listing was refused, or another team, or none, is answered
 /// last.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the last team answered is {string}")]
 fn last_answered(world: &mut Accounts, name: String) {
     assert_eq!(
@@ -166,6 +178,10 @@ async fn answered_with_its_id(world: &mut Accounts, name: String) {
 ///
 /// Where nothing has been listed yet, listing was refused, `name` is not answered, or it is
 /// answered known for short as something else.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the team {string} is answered known for short as {string}")]
 fn answered_known_for_short_as(world: &mut Accounts, name: String, short_name: String) {
     assert_eq!(world.team_answered(&name).short_name, short_name);
@@ -177,6 +193,10 @@ fn answered_known_for_short_as(world: &mut Accounts, name: String, short_name: S
 ///
 /// Where nothing has been listed yet, listing was refused, `name` is not answered, or it is
 /// answered flying another flag, or none.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the team {string} is answered flying the flag {string}")]
 fn answered_flying(world: &mut Accounts, name: String, flag: String) {
     assert_eq!(world.team_answered(&name).flag, Some(flag));
@@ -188,6 +208,10 @@ fn answered_flying(world: &mut Accounts, name: String, flag: String) {
 ///
 /// Where nothing has been listed yet, listing was refused, `name` is not answered, or it is
 /// answered flying a flag.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the team {string} is answered flying no flag")]
 fn answered_flying_none(world: &mut Accounts, name: String) {
     assert_eq!(world.team_answered(&name).flag, None);
@@ -199,6 +223,10 @@ fn answered_flying_none(world: &mut Accounts, name: String) {
 ///
 /// Where nothing has been listed yet, listing was refused, `name` is not answered, or it is
 /// answered with another slug.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the team {string} is answered with the slug {string}")]
 fn answered_with_the_slug(world: &mut Accounts, name: String, slug: String) {
     assert_eq!(world.team_answered(&name).slug, slug);
@@ -210,6 +238,10 @@ fn answered_with_the_slug(world: &mut Accounts, name: String, slug: String) {
 ///
 /// Where nothing has been listed yet, listing was refused, `name` is not answered, or it is
 /// answered as not archived.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the team {string} is answered as archived")]
 fn answered_archived(world: &mut Accounts, name: String) {
     assert!(world.team_answered(&name).archived);
@@ -221,6 +253,10 @@ fn answered_archived(world: &mut Accounts, name: String) {
 ///
 /// Where nothing has been listed yet, listing was refused, `name` is not answered, or it is
 /// answered as archived.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the team {string} is answered as not archived")]
 fn answered_not_archived(world: &mut Accounts, name: String) {
     assert!(!world.team_answered(&name).archived);
@@ -232,6 +268,10 @@ fn answered_not_archived(world: &mut Accounts, name: String) {
 ///
 /// Where nothing has been listed yet, listing was refused, `name` is not answered, or it is
 /// answered as in no test.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the team {string} is answered as in a test")]
 fn answered_in_a_test(world: &mut Accounts, name: String) {
     assert!(world.team_answered(&name).in_a_test);
@@ -243,6 +283,10 @@ fn answered_in_a_test(world: &mut Accounts, name: String) {
 ///
 /// Where nothing has been listed yet, listing was refused, `name` is not answered, or it is
 /// answered as in a test.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the team {string} is answered as in no test")]
 fn answered_in_no_test(world: &mut Accounts, name: String) {
     assert!(!world.team_answered(&name).in_a_test);

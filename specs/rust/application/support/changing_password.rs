@@ -118,11 +118,7 @@ async fn changes_its_password(world: &mut Accounts, address: String) {
 /// `Accounts::change_password` says.
 #[when(expr = "the reader signed in to that account changes its password")]
 async fn changes_that_accounts(world: &mut Accounts) {
-    let account = world
-        .confirmations
-        .held
-        .clone()
-        .expect("No account has been taken hold of.");
+    let account = world.account_held();
     world.change_password(account).await;
 }
 

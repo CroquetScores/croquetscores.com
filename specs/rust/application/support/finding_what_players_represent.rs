@@ -14,6 +14,7 @@ use croquetscores_domain::tournaments::tournament_player::{
     TournamentPlayerDetails, TournamentPlayerId,
 };
 use croquetscores_domain::tournaments::value_objects::flag::Flag;
+use croquetscores_domain::tournaments::value_objects::world_ranking_name::WorldRankingName;
 use cucumber::{given, then, when};
 
 use crate::accounts::Accounts;
@@ -207,7 +208,7 @@ async fn that_player_represents(world: &mut Accounts, representing: String) {
                 representing: Some(&representing),
                 handicap: found.handicap(),
                 flag: found.flag().map(Flag::name),
-                world_ranking_name: found.world_ranking_name().map(|name| name.as_str()),
+                world_ranking_name: found.world_ranking_name().map(WorldRankingName::as_str),
             };
             tournament
                 .update_player(player, &details, by, at)
@@ -234,6 +235,10 @@ async fn found_matching(world: &mut Accounts, typed: String) {
 /// # Panics
 ///
 /// Where it is not, finding them was refused, or nothing has been found yet.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "{string} is among those found")]
 fn is_among(world: &mut Accounts, representing: String) {
     let found = world.what_was_found();
@@ -266,6 +271,10 @@ fn so_many_are_found(world: &mut Accounts, count: usize) {
 /// # Panics
 ///
 /// Where another is or none is, finding them was refused, or nothing has been found yet.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the first found is {string}")]
 fn the_first_found(world: &mut Accounts, representing: String) {
     assert_eq!(world.what_was_found().first(), Some(&representing));

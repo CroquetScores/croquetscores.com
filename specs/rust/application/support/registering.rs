@@ -14,7 +14,7 @@ use croquetscores_domain::accounts::value_objects::email_address::EmailAddress;
 use croquetscores_domain::accounts::value_objects::person_name::PersonName;
 use cucumber::{given, then, when};
 
-use crate::accounts::{Accounts, SeenEmail, a_key};
+use crate::accounts::{Accounts, SeenEmail, a_key, moment};
 
 impl Accounts {
     /// Sends the registration at `which`, keeping how it was answered.
@@ -129,7 +129,7 @@ async fn has_an_account_called(world: &mut Accounts, address: &str, called: Opti
             .change(|account, at| {
                 account
                     .confirm(&name, Some("a password hash"), at)
-                    .expect("confirmed")
+                    .expect("confirmed");
             })
             .await;
     }
@@ -242,11 +242,19 @@ fn made_with_no_request_id(world: &mut Accounts) {
 /// # Panics
 ///
 /// Where making it was not refused, or was refused with another code.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "making it is refused with {string}")]
 fn making_it_is_refused(world: &mut Accounts, code: String) {
     assert_eq!(world.failure.as_deref(), Some(code.as_str()));
 }
 
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "a registration for {string}")]
 #[given(expr = "another registration for {string}")]
 fn a_registration_for(world: &mut Accounts, address: String) {
@@ -333,6 +341,10 @@ async fn many_at_once(world: &mut Accounts, count: usize, address: String) {
 /// # Panics
 ///
 /// Where no rule is broken, or the first is another.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the first rule broken is {string}")]
 fn the_first_rule(world: &mut Accounts, code: String) {
     assert_eq!(
@@ -347,6 +359,10 @@ fn the_first_rule(world: &mut Accounts, code: String) {
 /// # Panics
 ///
 /// Where no rule is broken after those checked, or the next is another.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the next rule broken is {string}")]
 fn the_next_rule(world: &mut Accounts, code: String) {
     assert_eq!(
@@ -536,7 +552,7 @@ async fn never_stops(world: &mut Accounts, address: String) {
 #[then(expr = "the email queued for {string} stops working at {string}")]
 async fn stops_working_at(world: &mut Accounts, address: String, at: String) {
     let until = world.the_email_queued_for(&address).await.link_works_until;
-    assert_eq!(until, Some(crate::accounts::moment(&at)));
+    assert_eq!(until, Some(moment(&at)));
 }
 
 /// Checks how many emails are queued for `address`.
@@ -628,6 +644,10 @@ fn none_was_refused(world: &mut Accounts) {
 /// # Panics
 ///
 /// Where other than two answers came back, or either names `code`.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "neither answer names {string}")]
 fn neither_names(world: &mut Accounts, code: String) {
     let (first, second) = world.two_outcomes();

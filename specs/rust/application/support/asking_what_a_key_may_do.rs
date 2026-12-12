@@ -9,7 +9,7 @@ use croquetscores_application::operations::tournaments::what_a_key_may_do_in_tou
 use croquetscores_domain::tournaments::tournament::TournamentId;
 use cucumber::{given, then, when};
 
-use crate::accounts::Accounts;
+use crate::accounts::{Accounts, Lookup};
 
 impl Accounts {
     /// Asks what `key` may do in `tournament`, as an app asks, and keeps what it answered.
@@ -23,7 +23,9 @@ impl Accounts {
             .mediator()
             .query(WhatAKeyMayDoInTournament { key, tournament })
             .await;
-        self.tournaments.key_may_do = self.answered_or_refused(outcome);
+        self.tournaments.key_may_do = self
+            .answered_or_refused(outcome)
+            .map_or(Lookup::NotLookedFor, Lookup::from);
     }
 
     /// The key made last.
@@ -45,10 +47,11 @@ impl Accounts {
     ///
     /// Where nothing has been asked yet, the asking was refused, or nothing was answered.
     fn what_it_may_do(&self) -> WhatAKeyMayDo {
-        self.tournaments
-            .key_may_do
-            .unwrap_or_else(|| panic!("It was not answered: {:?}", self.failure))
-            .expect("Nothing was answered.")
+        match &self.tournaments.key_may_do {
+            Lookup::NotLookedFor => panic!("It was not answered: {:?}", self.failure),
+            Lookup::NothingFound => panic!("Nothing was answered."),
+            Lookup::Found(may_do) => *may_do,
+        }
     }
 }
 
@@ -57,6 +60,10 @@ impl Accounts {
 /// # Panics
 ///
 /// Where no tournament called `name` was created.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "the key is for the tournament called {string}")]
 fn for_the_tournament_called(world: &mut Accounts, name: String) {
     world.key_tournament = Some(world.tournament_named(&name).value().to_owned());
@@ -128,6 +135,10 @@ async fn the_key_asked_about_none(world: &mut Accounts, key: String) {
 /// # Panics
 ///
 /// Where another part is answered, or nothing was answered, as `Accounts::what_it_may_do` says.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the part of the key's account is {string}")]
 fn the_part_is(world: &mut Accounts, part: String) {
     assert_eq!(world.what_it_may_do().part.code(), part);
@@ -181,5 +192,5 @@ fn may_not_write(world: &mut Accounts) {
 #[then(expr = "nothing is answered")]
 fn nothing_answered(world: &mut Accounts) {
     assert_eq!(world.failure, None, "It was refused.");
-    assert_eq!(world.tournaments.key_may_do, Some(None));
+    assert_eq!(world.tournaments.key_may_do, Lookup::NothingFound);
 }

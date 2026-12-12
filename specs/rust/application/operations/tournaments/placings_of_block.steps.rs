@@ -3,6 +3,7 @@
 //! the name the scenario gave them, which is all a player is here, and the players are in the order
 //! they were named, which is the block's order. Not a harness of cargo's: cucumber reads the
 //! feature and calls these, and there are no tests besides (`AI.md` section 1).
+#![warn(clippy::pedantic)]
 use std::str::FromStr;
 
 use croquetscores_application::operations::tournaments::placings_of_block::{
@@ -70,6 +71,10 @@ fn best_of(world: &mut Placings, games: u32) {
 /// # Panics
 ///
 /// Where `code` is not a tie break.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "the tie break {string}")]
 fn tie_break(world: &mut Placings, code: String) {
     world.tie_break = Some(TieBreak::from_str(&code).expect("a tie break"));
@@ -95,6 +100,10 @@ fn the_player(world: &mut Placings, name: String) {
 /// # Panics
 ///
 /// Where the scenario named no player `name`.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "{string} has won {int} match(es)")]
 fn has_won(world: &mut Placings, name: String, matches: i64) {
     world.player(&name).matches_won = matches;
@@ -105,6 +114,10 @@ fn has_won(world: &mut Placings, name: String, matches: i64) {
 /// # Panics
 ///
 /// Where the scenario named no player `name`.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "{string} has lost {int} match(es)")]
 fn has_lost(world: &mut Placings, name: String, matches: i64) {
     world.player(&name).matches_lost = matches;
@@ -115,6 +128,10 @@ fn has_lost(world: &mut Placings, name: String, matches: i64) {
 /// # Panics
 ///
 /// Where the scenario named no player `name`.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "{string} has net games of {int}")]
 fn net_games(world: &mut Placings, name: String, games: i64) {
     world.player(&name).net_games = games;
@@ -125,6 +142,10 @@ fn net_games(world: &mut Placings, name: String, games: i64) {
 /// # Panics
 ///
 /// Where the scenario named no player `name`.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "{string} has net hoops of {int}")]
 fn net_hoops(world: &mut Placings, name: String, hoops: i64) {
     world.player(&name).net_hoops = hoops;
@@ -135,6 +156,10 @@ fn net_hoops(world: &mut Placings, name: String, hoops: i64) {
 /// # Panics
 ///
 /// Where the scenario named no player `name`.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "{string} has withdrawn")]
 fn has_withdrawn(world: &mut Placings, name: String) {
     world.player(&name).withdrawn = true;
@@ -154,7 +179,7 @@ fn has_beaten(world: &mut Placings, winner: String, loser: String) {
 ///
 /// Where the scenario named no tie break, or did not say what the block is the best of.
 #[when(expr = "the players are placed")]
-fn placed(world: &mut Placings) {
+fn the_players_are_placed(world: &mut Placings) {
     let tie_break = world.tie_break.expect("The scenario named no tie break.");
     world.placed = Some(place_players(
         &world.players,
@@ -170,6 +195,10 @@ fn placed(world: &mut Placings) {
 ///
 /// Where another, or nobody, is placed there, `ordinal` is no place in a list, or the players
 /// have not been placed yet.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the {word} player placed is {string}")]
 fn placed_in(world: &mut Placings, ordinal: String, name: String) {
     assert_eq!(world.placed().ranked.get(place(&ordinal)), Some(&name));
@@ -180,6 +209,10 @@ fn placed_in(world: &mut Placings, ordinal: String, name: String) {
 /// # Panics
 ///
 /// Where they have another place, or none, or the players have not been placed yet.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the place of {string} is {int}")]
 fn place_of(world: &mut Placings, name: String, at: usize) {
     assert_eq!(
@@ -197,6 +230,10 @@ fn place_of(world: &mut Placings, name: String, at: usize) {
 /// # Panics
 ///
 /// Where it is not shared, or they have no place, or the players have not been placed yet.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the place of {string} is shared")]
 fn shared(world: &mut Placings, name: String) {
     assert_eq!(
@@ -214,6 +251,10 @@ fn shared(world: &mut Placings, name: String) {
 /// # Panics
 ///
 /// Where it is shared, or they have no place, or the players have not been placed yet.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the place of {string} is not shared")]
 fn not_shared(world: &mut Placings, name: String) {
     assert_eq!(
@@ -231,6 +272,10 @@ fn not_shared(world: &mut Placings, name: String) {
 /// # Panics
 ///
 /// Where they have one, or the players have not been placed yet.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "{string} has no place")]
 fn no_place(world: &mut Placings, name: String) {
     assert_eq!(world.placed().placings.get(&name), None);
@@ -242,6 +287,10 @@ fn no_place(world: &mut Placings, name: String) {
 ///
 /// Where something else, or nothing, told them apart there, `what` is not net games, net hoops
 /// or who beat who, `ordinal` is no place in a list, or the players have not been placed yet.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the {word} thing that told the players apart is {string}")]
 fn told_apart_by(world: &mut Placings, ordinal: String, what: String) {
     let by = match what.as_str() {

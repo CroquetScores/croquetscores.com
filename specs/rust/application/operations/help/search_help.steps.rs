@@ -4,6 +4,7 @@
 //! help yet, so nothing else registers it. What was answered, or what asking failed with, is kept
 //! for the scenario. Not a harness of cargo's: cucumber reads the feature and calls these, and
 //! there are no tests besides (`AI.md` section 1).
+#![warn(clippy::pedantic)]
 use std::fmt;
 use std::sync::{Arc, Mutex};
 
@@ -211,6 +212,10 @@ fn finds_the_page(world: &mut SearchingHelp, name: String) {
 ///
 /// Where the index was not told it finds a page called `name`, there is no stand-in for it, or the
 /// lock on what the stand-in holds has been poisoned.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "the page {string} is titled {string}")]
 fn titled(world: &mut SearchingHelp, name: String, title: String) {
     world.change_page(&name, |page| page.title = title);
@@ -222,6 +227,10 @@ fn titled(world: &mut SearchingHelp, name: String, title: String) {
 ///
 /// Where the index was not told it finds a page called `name`, there is no stand-in for it, or the
 /// lock on what the stand-in holds has been poisoned.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "the page {string} was found with the score {float}")]
 fn scored(world: &mut SearchingHelp, name: String, score: f64) {
     world.change_page(&name, |page| page.score = score);
@@ -233,6 +242,10 @@ fn scored(world: &mut SearchingHelp, name: String, score: f64) {
 ///
 /// Where the index was not told it finds a page called `name`, there is no stand-in for it, or the
 /// lock on what the stand-in holds has been poisoned.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "the page {string} was found with the snippet {string}")]
 fn with_snippet(world: &mut SearchingHelp, name: String, snippet: String) {
     world.change_page(&name, |page| page.snippet = snippet);
@@ -275,6 +288,10 @@ async fn searched(world: &mut SearchingHelp, tag: String, rules: String, query: 
 ///
 /// Where it was searched in another, or other than once, there is no stand-in for it, or the lock
 /// on what the stand-in holds has been poisoned.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the index was searched in {string}")]
 fn searched_in(world: &mut SearchingHelp, tag: String) {
     assert_eq!(world.only_search().tag, tag);
@@ -286,6 +303,10 @@ fn searched_in(world: &mut SearchingHelp, tag: String) {
 ///
 /// Where it was searched by others, or other than once, there is no stand-in for it, or the lock on
 /// what the stand-in holds has been poisoned.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the index was searched by the rules {string}")]
 fn searched_by(world: &mut SearchingHelp, rules: String) {
     assert_eq!(world.only_search().rules, rules);
@@ -297,6 +318,10 @@ fn searched_by(world: &mut SearchingHelp, rules: String) {
 ///
 /// Where it was searched for something else, or other than once, there is no stand-in for it, or
 /// the lock on what the stand-in holds has been poisoned.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the index was searched for {string}")]
 fn searched_for(world: &mut SearchingHelp, query: String) {
     assert_eq!(world.only_search().query, query);
@@ -341,8 +366,12 @@ fn count_answered(world: &mut SearchingHelp, count: usize) {
 ///
 /// Where it is another, or none was answered there, or the help has not been searched yet, or
 /// searching it failed.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(regex = r#"^the (first|second|third) page answered is "([^"]*)"$"#)]
-fn page_answered(world: &mut SearchingHelp, ordinal: String, name: String) {
+fn the_page_answered_is(world: &mut SearchingHelp, ordinal: String, name: String) {
     assert_eq!(world.page_answered(&ordinal).name, name);
 }
 
@@ -352,6 +381,10 @@ fn page_answered(world: &mut SearchingHelp, ordinal: String, name: String) {
 ///
 /// Where it is another, or no page was answered, or the help has not been searched yet, or
 /// searching it failed.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the title of the first page answered is {string}")]
 fn title_answered(world: &mut SearchingHelp, title: String) {
     assert_eq!(world.page_answered("first").title, title);
@@ -375,6 +408,10 @@ fn score_answered(world: &mut SearchingHelp, score: f64) {
 ///
 /// Where it is another, or no page was answered, or the help has not been searched yet, or
 /// searching it failed.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the snippet of the first page answered is {string}")]
 fn snippet_answered(world: &mut SearchingHelp, snippet: String) {
     assert_eq!(world.page_answered("first").snippet, snippet);

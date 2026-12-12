@@ -13,7 +13,7 @@ use croquetscores_domain::tournaments::team::TeamId;
 use croquetscores_domain::tournaments::tournament::{CompetitionInTournament, CompetitionShape};
 use cucumber::{given, when};
 
-use crate::accounts::Accounts;
+use crate::accounts::{Accounts, Said};
 
 /// A test's day as a request writes it, which is the date alone.
 fn day_written(day: ReadOnlyDate) -> String {
@@ -33,6 +33,10 @@ impl Accounts {
     /// `name`.
     async fn test_update_of(&mut self, name: &str) -> (String, TestRequest) {
         let (id, found, said) = self.competition_to_update(name).await;
+        #[allow(
+            clippy::cast_precision_loss,
+            reason = "a count of games is small, which a float holds exactly"
+        )]
         let mut test = match found {
             Some(CompetitionInTournament {
                 shape:
@@ -68,11 +72,15 @@ impl Accounts {
             },
         };
         let changes = said.test;
-        if let Some(team) = changes.first_team {
-            test.first_team = team;
+        match changes.first_team {
+            Said::Unsaid => {}
+            Said::Nothing => test.first_team = None,
+            Said::Value(team) => test.first_team = Some(team),
         }
-        if let Some(team) = changes.second_team {
-            test.second_team = team;
+        match changes.second_team {
+            Said::Unsaid => {}
+            Said::Nothing => test.second_team = None,
+            Said::Value(team) => test.second_team = Some(team),
         }
         if let Some(day) = changes.starts {
             test.starts = day;
@@ -121,7 +129,7 @@ impl Accounts {
 #[given(expr = "the update makes the test's first team {string}")]
 async fn update_first_team(world: &mut Accounts, name: String) {
     let team = world.team_id_called(&name).await;
-    world.tournaments.competition_update.test.first_team = Some(Some(team));
+    world.tournaments.competition_update.test.first_team = Said::Value(team);
 }
 
 /// Says the update makes the team called `name` the test's second team.
@@ -133,22 +141,22 @@ async fn update_first_team(world: &mut Accounts, name: String) {
 #[given(expr = "the update makes the test's second team {string}")]
 async fn update_second_team(world: &mut Accounts, name: String) {
     let team = world.team_id_called(&name).await;
-    world.tournaments.competition_update.test.second_team = Some(Some(team));
+    world.tournaments.competition_update.test.second_team = Said::Value(team);
 }
 
 #[given(expr = "the update makes the test's second team one written as {string}")]
 fn update_second_team_written_as(world: &mut Accounts, written: String) {
-    world.tournaments.competition_update.test.second_team = Some(Some(written));
+    world.tournaments.competition_update.test.second_team = Said::Value(written);
 }
 
 #[given(expr = "the update leaves the test no first team")]
 fn update_no_first_team(world: &mut Accounts) {
-    world.tournaments.competition_update.test.first_team = Some(None);
+    world.tournaments.competition_update.test.first_team = Said::Nothing;
 }
 
 #[given(expr = "the update leaves the test no second team")]
 fn update_no_second_team(world: &mut Accounts) {
-    world.tournaments.competition_update.test.second_team = Some(None);
+    world.tournaments.competition_update.test.second_team = Said::Nothing;
 }
 
 #[given(expr = "the update makes the test start on {string}")]

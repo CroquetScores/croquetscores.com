@@ -121,6 +121,10 @@ fn not_played_by_teams(world: &mut Accounts) {
 /// # Panics
 ///
 /// Where it is of another sport, or no games page was answered.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the tournament answered is of the sport {string}")]
 fn of_the_sport(world: &mut Accounts, sport: String) {
     assert_eq!(world.games_page().sport, sport);
@@ -131,6 +135,10 @@ fn of_the_sport(world: &mut Accounts, sport: String) {
 /// # Panics
 ///
 /// Where it is played in another, or no games page was answered.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the tournament answered is played in the country {string}")]
 fn played_in_the_country(world: &mut Accounts, country: String) {
     assert_eq!(world.games_page().country, country);
@@ -141,6 +149,10 @@ fn played_in_the_country(world: &mut Accounts, country: String) {
 /// # Panics
 ///
 /// Where it starts on another day, or no games page was answered.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the tournament answered starts on {string}")]
 fn starts_on(world: &mut Accounts, day: String) {
     assert_eq!(world.games_page().starts, day);
@@ -151,6 +163,10 @@ fn starts_on(world: &mut Accounts, day: String) {
 /// # Panics
 ///
 /// Where it finishes on another day, or no games page was answered.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the tournament answered finishes on {string}")]
 fn finishes_on(world: &mut Accounts, day: String) {
     assert_eq!(world.games_page().finishes, day);
@@ -174,6 +190,10 @@ fn so_many_games(world: &mut Accounts, count: usize) {
 ///
 /// Where either was another player, no game is answered at the place `ordinal`, `ordinal` is no
 /// place from first to fifth, or no games page was answered.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the {word} game answered is of {string} beating {string}")]
 fn game_of(world: &mut Accounts, ordinal: String, winner: String, loser: String) {
     let game = world.game_in_place(&ordinal);
@@ -189,6 +209,10 @@ fn game_of(world: &mut Accounts, ordinal: String, winner: String, loser: String)
 ///
 /// Where it was won with another score, no game is answered at the place `ordinal`, `ordinal` is no
 /// place from first to fifth, or no games page was answered.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the {word} game answered was won with {string}")]
 fn won_with(world: &mut Accounts, ordinal: String, score: String) {
     assert_eq!(world.game_in_place(&ordinal).winner_score, score);
@@ -200,6 +224,10 @@ fn won_with(world: &mut Accounts, ordinal: String, score: String) {
 ///
 /// Where it was lost with another score, no game is answered at the place `ordinal`, `ordinal` is
 /// no place from first to fifth, or no games page was answered.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the {word} game answered was lost with {string}")]
 fn lost_with(world: &mut Accounts, ordinal: String, score: String) {
     assert_eq!(world.game_in_place(&ordinal).loser_score, score);
@@ -211,6 +239,10 @@ fn lost_with(world: &mut Accounts, ordinal: String, score: String) {
 ///
 /// Where it was played in another, no game is answered at the place `ordinal`, `ordinal` is no
 /// place from first to fifth, or no games page was answered.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the {word} game answered was played in {string}")]
 fn played_in(world: &mut Accounts, ordinal: String, name: String) {
     assert_eq!(world.game_in_place(&ordinal).competition.name, name);
@@ -222,6 +254,10 @@ fn played_in(world: &mut Accounts, ordinal: String, name: String) {
 ///
 /// Where it was added at another moment, `at` cannot be read as a moment, no game is answered at
 /// the place `ordinal`, `ordinal` is no place from first to fifth, or no games page was answered.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the {word} game answered was added at {string}")]
 fn added_at(world: &mut Accounts, ordinal: String, at: String) {
     assert_eq!(world.game_in_place(&ordinal).added_at, moment(&at));
@@ -233,6 +269,10 @@ fn added_at(world: &mut Accounts, ordinal: String, at: String) {
 ///
 /// Where it is not, no game is answered at the place `ordinal`, `ordinal` is no place from first to
 /// fifth, or no games page was answered.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the {word} game answered is drawn")]
 fn drawn(world: &mut Accounts, ordinal: String) {
     assert!(world.game_in_place(&ordinal).drawn);
@@ -244,6 +284,10 @@ fn drawn(world: &mut Accounts, ordinal: String) {
 ///
 /// Where it is, no game is answered at the place `ordinal`, `ordinal` is no place from first to
 /// fifth, or no games page was answered.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the {word} game answered is not drawn")]
 fn not_drawn(world: &mut Accounts, ordinal: String) {
     assert!(!world.game_in_place(&ordinal).drawn);
@@ -255,6 +299,10 @@ fn not_drawn(world: &mut Accounts, ordinal: String) {
 ///
 /// Where it was not, no game is answered at the place `ordinal`, `ordinal` is no place from first
 /// to fifth, or no games page was answered.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the {word} game answered was withdrawn")]
 fn withdrawn(world: &mut Accounts, ordinal: String) {
     assert!(world.game_in_place(&ordinal).withdrawn);
@@ -266,6 +314,10 @@ fn withdrawn(world: &mut Accounts, ordinal: String) {
 ///
 /// Where it was, no game is answered at the place `ordinal`, `ordinal` is no place from first to
 /// fifth, or no games page was answered.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the {word} game answered was not withdrawn")]
 fn not_withdrawn(world: &mut Accounts, ordinal: String) {
     assert!(!world.game_in_place(&ordinal).withdrawn);
@@ -281,6 +333,10 @@ fn not_withdrawn(world: &mut Accounts, ordinal: String) {
 /// Where they represent something else, or nothing, `side` is neither won nor lost, no game is
 /// answered at the place `ordinal`, `ordinal` is no place from first to fifth, or no games page was
 /// answered.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the {word} game answered was {word} by a player representing {string}")]
 fn by_one_representing(world: &mut Accounts, ordinal: String, side: String, representing: String) {
     assert_eq!(
@@ -299,6 +355,10 @@ fn by_one_representing(world: &mut Accounts, ordinal: String, side: String, repr
 ///
 /// Where they represent something, `side` is neither won nor lost, no game is answered at the place
 /// `ordinal`, `ordinal` is no place from first to fifth, or no games page was answered.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the {word} game answered was {word} by a player representing nothing")]
 fn by_one_representing_nothing(world: &mut Accounts, ordinal: String, side: String) {
     assert_eq!(world.player_of_game(&ordinal, &side).representing, None);
@@ -311,6 +371,10 @@ fn by_one_representing_nothing(world: &mut Accounts, ordinal: String, side: Stri
 /// Where they have another handicap, or none, `side` is neither won nor lost, no game is answered
 /// at the place `ordinal`, `ordinal` is no place from first to fifth, or no games page was
 /// answered.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the {word} game answered was {word} by a player with the handicap {string}")]
 fn by_one_with_the_handicap(world: &mut Accounts, ordinal: String, side: String, handicap: String) {
     assert_eq!(
@@ -325,6 +389,10 @@ fn by_one_with_the_handicap(world: &mut Accounts, ordinal: String, side: String,
 ///
 /// Where they have one, `side` is neither won nor lost, no game is answered at the place `ordinal`,
 /// `ordinal` is no place from first to fifth, or no games page was answered.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the {word} game answered was {word} by a player with no handicap")]
 fn by_one_with_no_handicap(world: &mut Accounts, ordinal: String, side: String) {
     assert_eq!(world.player_of_game(&ordinal, &side).handicap, None);
@@ -336,6 +404,10 @@ fn by_one_with_no_handicap(world: &mut Accounts, ordinal: String, side: String) 
 ///
 /// Where they fly another flag, or none, `side` is neither won nor lost, no game is answered at the
 /// place `ordinal`, `ordinal` is no place from first to fifth, or no games page was answered.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the {word} game answered was {word} by a player flying the flag {string}")]
 fn by_one_flying(world: &mut Accounts, ordinal: String, side: String, flag: String) {
     assert_eq!(
@@ -350,6 +422,10 @@ fn by_one_flying(world: &mut Accounts, ordinal: String, side: String, flag: Stri
 ///
 /// Where they are found at another address, `side` is neither won nor lost, no game is answered at
 /// the place `ordinal`, `ordinal` is no place from first to fifth, or no games page was answered.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the {word} game answered was {word} by a player found at {string}")]
 fn by_one_found_at(world: &mut Accounts, ordinal: String, side: String, address: String) {
     assert_eq!(world.player_of_game(&ordinal, &side).address, address);

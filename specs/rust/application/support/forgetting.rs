@@ -23,18 +23,6 @@ impl Accounts {
         self.the_account_at(address).await.id().value().to_owned()
     }
 
-    /// The id of the account the scenario took hold of, as it is written.
-    ///
-    /// # Panics
-    ///
-    /// Where no account has been taken hold of.
-    fn held_id(&self) -> String {
-        self.confirmations
-            .held
-            .clone()
-            .expect("No account has been taken hold of.")
-    }
-
     /// Sends an asking to forget the account written as `account`, from the website the scenario
     /// asks from, and keeps what it was answered with.
     ///
@@ -143,7 +131,7 @@ async fn has_asked_to_forget(world: &mut Accounts, address: String) {
 /// Where no account has been taken hold of, or the mediator panics on the asking.
 #[when(expr = "the reader signed in to that account asks to forget it")]
 async fn that_account_asks(world: &mut Accounts) {
-    let account = world.held_id();
+    let account = world.account_held();
     world.ask_to_forget(&account).await;
 }
 
@@ -189,7 +177,7 @@ async fn forgets_it(world: &mut Accounts, address: String) {
 /// panics on the forgetting.
 #[when(expr = "the reader signed in to that account forgets it with that link")]
 async fn that_account_forgets_it(world: &mut Accounts) {
-    let reader = world.held_id();
+    let reader = world.account_held();
     world.forget_with_that_link(&reader).await;
 }
 
@@ -253,7 +241,7 @@ async fn has_asked_what_it_is_worth(world: &mut Accounts, address: String) {
 /// panics on the asking.
 #[when(expr = "the reader signed in to that account asks what that link is worth")]
 async fn that_account_asks_what_it_is_worth(world: &mut Accounts) {
-    let reader = world.held_id();
+    let reader = world.account_held();
     world.ask_what_that_link_is_worth(&reader).await;
 }
 

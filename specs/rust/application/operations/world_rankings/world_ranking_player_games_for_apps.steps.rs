@@ -4,6 +4,7 @@
 //! each sport's players by the id the site gave them, and each player's games in the order they
 //! were kept. Not a harness of cargo's: cucumber reads the feature and calls them, and there are no
 //! tests besides (`AI.md` section 1).
+#![warn(clippy::pedantic)]
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, PoisonError};
 
@@ -200,19 +201,32 @@ fn page_size_asked(world: &mut Telling, page_size: f64) {
 /// # Panics
 ///
 /// Where `moment` cannot be read as a moment.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "the games asked for are those changed since {string}")]
 fn changed_since(world: &mut Telling, moment: String) {
     world.changed_since = Some(at(&moment));
 }
 
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(regex = r#"^the (association croquet|golf croquet) player "([^"]*)" is kept$"#)]
 fn player_kept(world: &mut Telling, sport: String, name: String) {
     let id = world.id_of(&name);
     world.kept.keep(sport_called(&sport), &id);
 }
 
-#[given(regex = r#"^the (association croquet|golf croquet) player "([^"]*)" is not kept$"#)]
-fn player_not_kept(world: &mut Telling, _sport: String, name: String) {
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+// The sport is matched and not captured, since a player who is not kept is of neither.
+#[given(regex = r#"^the (?:association croquet|golf croquet) player "([^"]*)" is not kept$"#)]
+fn player_not_kept(world: &mut Telling, name: String) {
     world.id_of(&name);
 }
 
@@ -222,6 +236,10 @@ fn player_not_kept(world: &mut Telling, _sport: String, name: String) {
 ///
 /// Where the player `name` is not kept, of either sport, or `moment` cannot be read as a
 /// moment.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "{string} has the game {string} changed at {string}")]
 fn has_the_game(world: &mut Telling, name: String, game: String, moment: String) {
     let id = world.id_of(&name);
@@ -236,6 +254,10 @@ fn has_the_game(world: &mut Telling, name: String, game: String, moment: String)
 /// Where the player `name` is not kept, of either sport, or a minute after the game before is
 /// past the last moment there is or overflows working it out, as it is only for a count far
 /// beyond any page.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "{string} has {int} games")]
 fn has_games(world: &mut Telling, name: String, count: i64) {
     let id = world.id_of(&name);
@@ -271,6 +293,10 @@ async fn asked_for(world: &mut Telling, sport: String, name: String) {
 ///
 /// Where another, or none, is there, or the games were refused, or they have not been asked for
 /// yet.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "game {int} of the page is {string}")]
 fn game_of_page(world: &mut Telling, position: usize, game: String) {
     let games = &world.page_told().games;
@@ -311,7 +337,7 @@ fn games_in_all(world: &mut Telling, count: usize) {
 ///
 /// Where another is, or the games were refused, or they have not been asked for yet.
 #[then(expr = "the page told is {int}")]
-fn page_told(world: &mut Telling, page: usize) {
+fn the_page_told_is(world: &mut Telling, page: usize) {
     assert_eq!(world.page_told().page, page);
 }
 
@@ -351,6 +377,10 @@ fn no_next_page(world: &mut Telling) {
 ///
 /// Where another moment is told, or none, `moment` cannot be read as a moment, or the games were
 /// refused, or they have not been asked for yet.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the games last changed at {string}")]
 fn last_changed(world: &mut Telling, moment: String) {
     assert_eq!(world.page_told().changed_at, Some(at(&moment)));
@@ -372,6 +402,10 @@ fn not_changed(world: &mut Telling) {
 ///
 /// Where it was refused with another code, or failed otherwise than by being refused, or was not
 /// refused, or the games have not been asked for yet.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "it is refused with {string}")]
 fn refused_with(world: &mut Telling, code: String) {
     let Some(Err(failure)) = &world.told else {

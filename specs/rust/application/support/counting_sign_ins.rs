@@ -11,6 +11,11 @@ use cucumber::{World, given, then, when};
 
 use crate::opaque::{Behind, Opaque};
 
+#[path = "written_moments.rs"]
+mod written_moments;
+
+use written_moments::moment;
+
 /// The world of the failed sign ins' feature.
 #[derive(Debug, Default, World)]
 pub struct Counting {
@@ -119,15 +124,6 @@ impl Counting {
     }
 }
 
-/// The features write a moment as the old site's tests do, without the milliseconds.
-///
-/// # Panics
-///
-/// Where `written` is not a moment.
-fn moment(written: &str) -> ReadOnlyDate {
-    ReadOnlyDate::from_iso_string(&written.replace('Z', ".000Z")).expect("a moment")
-}
-
 // The limits ----------------------------------------------------------------
 
 #[given(expr = "at most {int} attempts an hour as one email address")]
@@ -145,6 +141,10 @@ fn most_by_ip_address(world: &mut Counting, most: u32) {
 /// # Panics
 ///
 /// Where `written` is not a moment.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "the moment {string}")]
 fn the_moment(world: &mut Counting, written: String) {
     world.moment = Some(moment(&written));

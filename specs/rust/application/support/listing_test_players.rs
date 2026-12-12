@@ -127,6 +127,10 @@ async fn the_account_written_as_lists(world: &mut Accounts, written: String, tes
 ///
 /// Where `ordinal` is not a place a scenario says, nothing has been listed yet, listing was
 /// refused, or another team, or none, is answered in that place.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the {word} team of the test answered is {string}")]
 fn team_answered_in_place(world: &mut Accounts, ordinal: String, name: String) {
     let team = world
@@ -154,6 +158,10 @@ async fn team_answered_with_its_id(world: &mut Accounts, name: String) {
 ///
 /// Where nothing has been listed yet, listing was refused, the team `name` is not answered, or it
 /// is answered known for short as something else.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the test's team {string} is answered known for short as {string}")]
 fn team_answered_known_for_short_as(world: &mut Accounts, name: String, short_name: String) {
     assert_eq!(world.test_team_answered(&name).short_name, short_name);
@@ -164,6 +172,10 @@ fn team_answered_known_for_short_as(world: &mut Accounts, name: String, short_na
 /// # Panics
 ///
 /// Where nothing has been listed yet, listing was refused, or `name` is answered.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the test's team {string} is not answered")]
 fn team_not_answered(world: &mut Accounts, name: String) {
     assert!(
@@ -183,6 +195,10 @@ fn team_not_answered(world: &mut Accounts, name: String) {
 ///
 /// Where nothing has been listed yet, listing was refused, the team `team` is not answered, or it
 /// is answered without that player.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the test's team {string} is answered with the player {string}")]
 fn team_answered_with_the_player(world: &mut Accounts, team: String, name: String) {
     assert!(
@@ -197,6 +213,10 @@ fn team_answered_with_the_player(world: &mut Accounts, team: String, name: Strin
 ///
 /// Where nothing has been listed yet, listing was refused, the team `team` is not answered, or it
 /// is answered with that player.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the test's team {string} is not answered with the player {string}")]
 fn team_not_answered_with_the_player(world: &mut Accounts, team: String, name: String) {
     assert!(
@@ -241,6 +261,10 @@ async fn team_answered_with_the_players_id(world: &mut Accounts, team: String, n
 /// Where `ordinal` is not a place a scenario says, nothing has been listed yet, listing was
 /// refused, the team `team` is not answered, or it is answered with another player, or none, in
 /// that place.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the {word} player of the test's team {string} answered is {string}")]
 fn player_answered_in_place(world: &mut Accounts, ordinal: String, team: String, name: String) {
     let player = world

@@ -165,6 +165,10 @@ async fn asked_for_none(world: &mut Accounts, tournament: String) {
 /// # Panics
 ///
 /// Where no standings were answered, or they are of another competition.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the standings answered are of the competition {string}")]
 fn of_the_competition(world: &mut Accounts, name: String) {
     assert_eq!(world.standings_answered().competition.name, name);
@@ -175,6 +179,10 @@ fn of_the_competition(world: &mut Accounts, name: String) {
 /// # Panics
 ///
 /// Where no standings were answered, or they are of another kind of competition.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(regex = r"^the standings answered are of a (block|Swiss)$")]
 fn of_a_kind(world: &mut Accounts, kind: String) {
     assert_eq!(
@@ -201,6 +209,10 @@ fn lines(world: &mut Accounts, count: usize) {
 ///
 /// Where no standings were answered, or the line at that place is of another, or there is none
 /// there.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(regex = r#"^the (first|second|third) line of the standings is of "(.*)"$"#)]
 fn line_at(world: &mut Accounts, which: String, name: String) {
     let at = ["first", "second", "third"]
@@ -236,8 +248,9 @@ async fn of_the_player(world: &mut Accounts, name: String, player: String, tourn
         .players()
         .into_iter()
         .find(|each| each.name().as_str() == player)
-        .map(|each| each.id().to_string())
-        .unwrap_or_else(|| panic!("{tournament} has no player called {player}."));
+        .unwrap_or_else(|| panic!("{tournament} has no player called {player}."))
+        .id()
+        .to_string();
     assert_eq!(world.line_of(&name).player_id, player_id);
 }
 
@@ -247,6 +260,10 @@ async fn of_the_player(world: &mut Accounts, name: String, player: String, tourn
 ///
 /// Where no standings were answered, they have no line called `name`, or it has another number
 /// played.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the line of {string} has {int} played")]
 fn played(world: &mut Accounts, name: String, count: i64) {
     assert_eq!(world.line_of(&name).played, count);
@@ -257,6 +274,10 @@ fn played(world: &mut Accounts, name: String, count: i64) {
 /// # Panics
 ///
 /// Where no standings were answered, they have no line called `name`, or it has another number won.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the line of {string} has {int} won")]
 fn won(world: &mut Accounts, name: String, count: i64) {
     assert_eq!(world.line_of(&name).won, count);
@@ -268,6 +289,10 @@ fn won(world: &mut Accounts, name: String, count: i64) {
 ///
 /// Where no standings were answered, they have no line called `name`, or it has another number
 /// lost, or says nothing of them.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the line of {string} has {int} lost")]
 fn lost(world: &mut Accounts, name: String, count: i64) {
     assert_eq!(world.line_of(&name).lost, Some(count));
@@ -279,6 +304,10 @@ fn lost(world: &mut Accounts, name: String, count: i64) {
 ///
 /// Where no standings were answered, they have no line called `name`, or it has another number of
 /// games won, or says nothing of them.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the line of {string} has {int} games won")]
 fn games_won(world: &mut Accounts, name: String, count: i64) {
     assert_eq!(world.line_of(&name).games_won, Some(count));
@@ -290,6 +319,10 @@ fn games_won(world: &mut Accounts, name: String, count: i64) {
 ///
 /// Where no standings were answered, they have no line called `name`, or it has other net games, or
 /// says nothing of them.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the line of {string} has net games of {int}")]
 fn net_games(world: &mut Accounts, name: String, count: i64) {
     assert_eq!(world.line_of(&name).net_games, Some(count));
@@ -300,6 +333,10 @@ fn net_games(world: &mut Accounts, name: String, count: i64) {
 /// # Panics
 ///
 /// Where no standings were answered, they have no line called `name`, or it has other net hoops.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the line of {string} has net hoops of {int}")]
 fn net_hoops(world: &mut Accounts, name: String, count: i64) {
     assert_eq!(world.line_of(&name).net_hoops, count);
@@ -311,6 +348,10 @@ fn net_hoops(world: &mut Accounts, name: String, count: i64) {
 ///
 /// Where no standings were answered, they have no line called `name`, or it says how many were
 /// lost.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the line of {string} says nothing of matches lost")]
 fn no_lost(world: &mut Accounts, name: String) {
     assert_eq!(world.line_of(&name).lost, None);
@@ -321,6 +362,10 @@ fn no_lost(world: &mut Accounts, name: String) {
 /// # Panics
 ///
 /// Where no standings were answered, they have no line called `name`, or it says how many were won.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the line of {string} says nothing of games won")]
 fn no_games_won(world: &mut Accounts, name: String) {
     assert_eq!(world.line_of(&name).games_won, None);
@@ -331,6 +376,10 @@ fn no_games_won(world: &mut Accounts, name: String) {
 /// # Panics
 ///
 /// Where no standings were answered, they have no line called `name`, or it says what they are.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the line of {string} says nothing of net games")]
 fn no_net_games(world: &mut Accounts, name: String) {
     assert_eq!(world.line_of(&name).net_games, None);
@@ -342,6 +391,10 @@ fn no_net_games(world: &mut Accounts, name: String) {
 ///
 /// Where no standings were answered, they have no line called `name`, or it is placed otherwise, or
 /// has no place.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the line of {string} is placed {int}")]
 fn placed(world: &mut Accounts, name: String, place: i64) {
     assert_eq!(world.line_of(&name).position, Some(place));
@@ -352,6 +405,10 @@ fn placed(world: &mut Accounts, name: String, place: i64) {
 /// # Panics
 ///
 /// Where no standings were answered, they have no line called `name`, or it has one.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the line of {string} has no place")]
 fn no_place(world: &mut Accounts, name: String) {
     assert_eq!(world.line_of(&name).position, None);
@@ -363,6 +420,10 @@ fn no_place(world: &mut Accounts, name: String) {
 ///
 /// Where no standings were answered, they have no line called `name`, or it is shared where the
 /// step says not, or the other way round.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(regex = r#"^the line of "(.*)" is (not )?shared$"#)]
 fn shared(world: &mut Accounts, name: String, not: String) {
     assert_eq!(world.line_of(&name).shared, not.is_empty());
@@ -374,6 +435,10 @@ fn shared(world: &mut Accounts, name: String, not: String) {
 ///
 /// Where no standings were answered, they have no line called `name`, or it is withdrawn where the
 /// step says not, or the other way round.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(regex = r#"^the line of "(.*)" is (not )?withdrawn$"#)]
 fn withdrawn(world: &mut Accounts, name: String, not: String) {
     assert_eq!(world.line_of(&name).withdrawn, not.is_empty());

@@ -5,6 +5,7 @@
 //! asked by the steps of entering players, which each feature here includes too. Included by the
 //! steps of each feature that archives a tournament's player, or asks whether one is.
 use croquetscores_application::operations::tournaments::archive_player::ArchivePlayer;
+use croquetscores_domain::tournaments::tournament_player::TournamentPlayer;
 use cucumber::{given, then, when};
 
 use crate::accounts::Accounts;
@@ -17,9 +18,9 @@ impl Accounts {
     ///
     /// Where the scenario neither wrote the tournament's id nor looks at a tournament, the scenario
     /// wrote no player's id and the tournament looked at is kept and has no player called `name`,
-    /// the application's tournaments are not stood up, reading the tournament's events fails or
-    /// cannot be read, or no part of the application has been stood up or the archiving panics in
-    /// the mediator, as `Mediator::send` says.
+    /// the application's tournaments are not stood up or cannot be read, or no part of the
+    /// application has been stood up or the archiving panics in the mediator, as `Mediator::send`
+    /// says.
     async fn archive_the_player(&mut self, account: &str, name: &str) {
         let tournament = self.tournament_asked_about().await;
         let player = self.player_asked_about(Some(name)).await;
@@ -50,7 +51,7 @@ impl Accounts {
             .players()
             .into_iter()
             .find(|player| *player.id() == id)
-            .map(|player| player.archived())
+            .map(TournamentPlayer::archived)
             .expect("a player")
     }
 }

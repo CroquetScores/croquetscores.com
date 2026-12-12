@@ -84,6 +84,10 @@ async fn asks_for_the_page_at(world: &mut Accounts, address: String, at: String)
 ///
 /// Where another is answered, no tournament called `name` was created, or where nothing was
 /// answered, the page not having been asked for or the asking having been refused.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the tournament answered is {string}")]
 fn the_tournament_answered_is(world: &mut Accounts, name: String) {
     let id = world.tournament_named(&name);
@@ -96,6 +100,10 @@ fn the_tournament_answered_is(world: &mut Accounts, name: String) {
 ///
 /// Where it is found at another, or where nothing was answered, the page not having been asked for
 /// or the asking having been refused.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the tournament answered is found at {string}")]
 fn found_at(world: &mut Accounts, address: String) {
     assert_eq!(world.the_page_answered().address, address);
@@ -107,6 +115,10 @@ fn found_at(world: &mut Accounts, address: String) {
 ///
 /// Where it is called something else, or where nothing was answered, the page not having been asked
 /// for or the asking having been refused.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the tournament answered is called {string}")]
 fn called(world: &mut Accounts, name: String) {
     assert_eq!(world.the_page_answered().name, name);
@@ -118,6 +130,10 @@ fn called(world: &mut Accounts, name: String) {
 ///
 /// Where it is for another, or where nothing was answered, the page not having been asked for or
 /// the asking having been refused.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the tournament answered is for the sport {string}")]
 fn for_the_sport(world: &mut Accounts, sport: String) {
     assert_eq!(world.the_page_answered().sport, sport);
@@ -130,6 +146,10 @@ fn for_the_sport(world: &mut Accounts, sport: String) {
 ///
 /// Where they are answered as another, or where nothing was answered, the page not having been
 /// asked for or the asking having been refused.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(
     regex = r"^the reader is answered as a (manager|scorer|world ranking officer) of the tournament$"
 )]
@@ -148,6 +168,10 @@ fn answered_as_a(world: &mut Accounts, part: String) {
 ///
 /// Where it asks them in another sport or does not ask them, or where nothing was answered, the
 /// page not having been asked for or the asking having been refused.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(
     expr = "the tournament answered asks its players' world ranking names in the sport {string}"
 )]
@@ -175,6 +199,10 @@ fn does_not_ask_world_ranking_names(world: &mut Accounts) {
 ///
 /// Where it does not as the step says, or where nothing was answered, the page not having been
 /// asked for or the asking having been refused.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(regex = r"^the tournament answered (counts|does not count) towards the world rankings$")]
 fn counts_towards_the_world_rankings(world: &mut Accounts, counts: String) {
     assert_eq!(
@@ -200,6 +228,10 @@ fn usually_played_to(world: &mut Accounts, hoops: u32) {
 ///
 /// Where it is not as the step says, or where nothing was answered, the page not having been asked
 /// for or the asking having been refused.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(regex = r"^the tournament answered is (not )?played by teams$")]
 fn played_by_teams(world: &mut Accounts, not: String) {
     assert_eq!(world.the_page_answered().played_by_teams, not.is_empty());
@@ -211,6 +243,10 @@ fn played_by_teams(world: &mut Accounts, not: String) {
 ///
 /// Where they are not as the step says, or where nothing was answered, the page not having been
 /// asked for or the asking having been refused.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(
     regex = r"^the reader is answered as (able|unable) to change its players' world ranking names$"
 )]
@@ -227,6 +263,10 @@ fn able_to_change_world_ranking_names(world: &mut Accounts, able: String) {
 ///
 /// Where they are not as the step says, or where nothing was answered, the page not having been
 /// asked for or the asking having been refused.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(regex = r"^the reader is answered as (able|unable) to write to its managers$")]
 fn able_to_write_to_managers(world: &mut Accounts, able: String) {
     assert_eq!(
@@ -241,6 +281,10 @@ fn able_to_write_to_managers(world: &mut Accounts, able: String) {
 ///
 /// Where they are not as the step says, or where nothing was answered, the page not having been
 /// asked for or the asking having been refused.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(regex = r"^the reader is answered as (able|unable) to delete it$")]
 fn able_to_delete(world: &mut Accounts, able: String) {
     assert_eq!(world.the_page_answered().may_delete, able == "able");

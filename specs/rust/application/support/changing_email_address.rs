@@ -35,18 +35,6 @@ impl Accounts {
         self.the_account_at(address).await.id().value().to_owned()
     }
 
-    /// The account the scenario took hold of.
-    ///
-    /// # Panics
-    ///
-    /// Where no account has been taken hold of.
-    fn held_account(&self) -> String {
-        self.confirmations
-            .held
-            .clone()
-            .expect("No account has been taken hold of.")
-    }
-
     /// Asks with the address and the password the scenario gave, keeping how it was answered and
     /// the rules the refusal named.
     ///
@@ -196,7 +184,7 @@ async fn has_asked_times(world: &mut Accounts, address: String, times: usize) {
 /// Where no account has been taken hold of, or asking panics, as `Accounts::ask_to_move` says.
 #[when(expr = "the reader signed in to that account asks to move it")]
 async fn that_account_asks(world: &mut Accounts) {
-    let account = world.held_account();
+    let account = world.account_held();
     world.ask_to_move(&account).await;
 }
 
@@ -333,7 +321,7 @@ async fn written_as_moves_it(world: &mut Accounts, reader: String) {
 /// `Accounts::move_with_that_link` says.
 #[when(expr = "the reader signed in to that account moves it with that link")]
 async fn that_account_moves_it(world: &mut Accounts) {
-    let reader = world.held_account();
+    let reader = world.account_held();
     world.move_with_that_link(&reader).await;
 }
 
@@ -359,7 +347,7 @@ async fn that_account_has_moved_it(world: &mut Accounts) {
 /// Where it is another, there is no account at `address`, or no account has been taken hold of.
 #[then(expr = "the account for {string} is that account")]
 async fn is_that_account(world: &mut Accounts, address: String) {
-    assert_eq!(world.signed_in_to(&address).await, world.held_account());
+    assert_eq!(world.signed_in_to(&address).await, world.account_held());
 }
 
 /// Checks the account at `address` is not the account taken hold of.
@@ -371,7 +359,7 @@ async fn is_that_account(world: &mut Accounts, address: String) {
 async fn is_not_that_account(world: &mut Accounts, address: String) {
     assert_ne!(
         world.signed_in_to(&address).await,
-        world.held_account(),
+        world.account_held(),
         "{address} is still the account that moved away from it."
     );
 }

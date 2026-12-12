@@ -132,6 +132,10 @@ fn none_answered(world: &mut Accounts) {
 ///
 /// Where nothing has been listed yet, listing was refused, no game of `winner` beating `loser` was
 /// answered, or it is answered with another score.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(regex = r#"^the game of "([^"]*)" beating "([^"]*)" (\S+) to (\S+) is answered$"#)]
 fn is_answered(
     world: &mut Accounts,
@@ -153,6 +157,10 @@ fn is_answered(
 ///
 /// Where nothing has been listed yet, listing was refused, no game was answered, or the first is
 /// answered of other players.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the first game answered is of {string} beating {string}")]
 fn first_is_of(world: &mut Accounts, winner: String, loser: String) {
     let game = world.first_game_answered();
@@ -168,7 +176,11 @@ fn first_is_of(world: &mut Accounts, winner: String, loser: String) {
 ///
 /// Where nothing has been listed yet, listing was refused, no game was answered, or the first is
 /// answered with another score.
-#[then(regex = r#"^the first game answered is (\S+) to (\S+)$"#)]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[then(regex = r"^the first game answered is (\S+) to (\S+)$")]
 fn first_is_scored(world: &mut Accounts, winner_score: String, loser_score: String) {
     let game = world.first_game_answered();
     assert_eq!(
@@ -194,6 +206,10 @@ fn first_is_kept_as(world: &mut Accounts, winner_score: String, loser_score: Str
 ///
 /// Where nothing has been listed yet, listing was refused, no game of `winner` beating `loser` was
 /// answered, or it is answered the other way.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(
     regex = r#"^the game of "([^"]*)" beating "([^"]*)" is answered as (archived|not archived)$"#
 )]
@@ -208,6 +224,10 @@ fn is_answered_as_archived(world: &mut Accounts, winner: String, loser: String, 
 ///
 /// Where nothing has been listed yet, listing was refused, no game of `winner` beating `loser` was
 /// answered, or it is answered the other way.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(
     regex = r#"^the game of "([^"]*)" beating "([^"]*)" is answered as (withdrawn|not withdrawn)$"#
 )]
@@ -223,6 +243,10 @@ fn is_answered_as_withdrawn(world: &mut Accounts, winner: String, loser: String,
 ///
 /// Where nothing has been listed yet, listing was refused, no game of `winner` beating `loser` was
 /// answered, or it is answered the other way.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(
     regex = r#"^the game of "([^"]*)" beating "([^"]*)" is answered as one that (can|cannot) be archived$"#
 )]
@@ -238,6 +262,10 @@ fn is_answered_as_archivable(world: &mut Accounts, winner: String, loser: String
 ///
 /// Where nothing has been listed yet, listing was refused, no game of `winner` beating `loser` was
 /// answered, or it is answered the other way.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(
     regex = r#"^the game of "([^"]*)" beating "([^"]*)" is answered as one that (can|cannot) be withdrawn$"#
 )]
@@ -280,6 +308,10 @@ async fn is_answered_with_team(
 ///
 /// Where nothing has been listed yet, listing was refused, no game of `winner` beating `loser` was
 /// answered, or it is answered with either playing for one.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(
     expr = "the game of {string} beating {string} is answered with neither player playing for a team"
 )]
@@ -294,7 +326,7 @@ fn is_answered_with_no_team(world: &mut Accounts, winner: String, loser: String)
 ///
 /// Where nothing has been listed yet, listing was refused, no game was answered, or the first is
 /// answered with other hoops or targets, or none.
-#[then(regex = r#"^the first game answered has (\d+) of (\d+) to (\d+) of (\d+)$"#)]
+#[then(regex = r"^the first game answered has (\d+) of (\d+) to (\d+) of (\d+)$")]
 fn first_has_hoops_and_targets(
     world: &mut Accounts,
     winner_hoops: u64,
@@ -345,6 +377,10 @@ fn first_has_no_hoops_and_targets(world: &mut Accounts) {
 ///
 /// Where nothing has been listed yet, listing was refused, no game was answered, or the first is
 /// answered the other way, or with nothing said of it.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(regex = r"^the first game answered (has|does not have) its winner declared$")]
 fn first_has_winner_declared(world: &mut Accounts, has: String) {
     assert_eq!(world.first_game_answered().winner_won, Some(has == "has"));

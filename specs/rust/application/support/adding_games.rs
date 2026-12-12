@@ -121,7 +121,7 @@ impl Accounts {
                 .await
                 .len();
         }
-        let scores = scores_typed(typing);
+        let scores = scores_typed(&typing);
         let mut game = GameRequest {
             winner: Some(winner),
             loser: Some(loser),
@@ -185,7 +185,7 @@ impl Accounts {
 }
 
 /// What a scenario typed, as a request for a game says it.
-pub(crate) fn scores_typed(typing: Typing<'_>) -> ScoresAsked {
+pub(crate) fn scores_typed(typing: &Typing<'_>) -> ScoresAsked {
     let text = |typed: &str| Some(typed.to_owned());
     let hoops = |typed: &str| Some(Typed::Text(typed.to_owned()));
     match typing {
@@ -646,6 +646,10 @@ async fn has_the_game_kept_as(
 /// # Panics
 ///
 /// Where it is about something else, or no rule has been named yet.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(
     regex = r"^that rule is about the (winner|winner's score|loser|loser's score|winner's hoops|winner's target|loser's hoops|loser's target)$"
 )]

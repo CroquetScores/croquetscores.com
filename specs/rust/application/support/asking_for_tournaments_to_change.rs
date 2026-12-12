@@ -71,6 +71,10 @@ async fn that_account_asks(world: &mut Accounts, at: String) {
 ///
 /// Where another is answered, no tournament called `name` was created, or where nothing was
 /// answered, the tournament not having been asked for or the asking having been refused.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the tournament to change is {string}")]
 fn is(world: &mut Accounts, name: String) {
     assert_eq!(
@@ -85,6 +89,10 @@ fn is(world: &mut Accounts, name: String) {
 ///
 /// Where it is found at another, or where nothing was answered, the tournament not having been
 /// asked for or the asking having been refused.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the tournament to change is found at {string}")]
 fn is_found_at(world: &mut Accounts, address: String) {
     assert_eq!(world.the_tournament_to_change().address, address);
@@ -96,6 +104,10 @@ fn is_found_at(world: &mut Accounts, address: String) {
 ///
 /// Where it is called something else, or where nothing was answered, the tournament not having been
 /// asked for or the asking having been refused.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the tournament to change is called {string}")]
 fn is_called(world: &mut Accounts, name: String) {
     assert_eq!(world.the_tournament_to_change().name, name);
@@ -107,6 +119,10 @@ fn is_called(world: &mut Accounts, name: String) {
 ///
 /// Where it starts on another day, or where nothing was answered, the tournament not having been
 /// asked for or the asking having been refused.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the tournament to change starts on {string}")]
 fn starts_on(world: &mut Accounts, day: String) {
     assert_eq!(world.the_tournament_to_change().starts, day);
@@ -118,6 +134,10 @@ fn starts_on(world: &mut Accounts, day: String) {
 ///
 /// Where it finishes on another day, or where nothing was answered, the tournament not having been
 /// asked for or the asking having been refused.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the tournament to change finishes on {string}")]
 fn finishes_on(world: &mut Accounts, day: String) {
     assert_eq!(world.the_tournament_to_change().finishes, day);
@@ -129,6 +149,10 @@ fn finishes_on(world: &mut Accounts, day: String) {
 ///
 /// Where it is played in another, or where nothing was answered, the tournament not having been
 /// asked for or the asking having been refused.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the tournament to change is played in the format {string}")]
 fn is_played_in_the_format(world: &mut Accounts, format: String) {
     assert_eq!(world.the_tournament_to_change().format, format);
@@ -140,6 +164,10 @@ fn is_played_in_the_format(world: &mut Accounts, format: String) {
 ///
 /// Where it is not as the step says, or where nothing was answered, the tournament not having been
 /// asked for or the asking having been refused.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(regex = r"^a test of the tournament to change may (not )?be put in a group$")]
 fn may_be_put_in_a_group(world: &mut Accounts, not: String) {
     assert_eq!(world.the_tournament_to_change().has_groups, not.is_empty());
@@ -151,6 +179,10 @@ fn may_be_put_in_a_group(world: &mut Accounts, not: String) {
 ///
 /// Where it is played in another, or where nothing was answered, the tournament not having been
 /// asked for or the asking having been refused.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the tournament to change is played in the sport {string}")]
 fn is_played_in_the_sport(world: &mut Accounts, sport: String) {
     assert_eq!(world.the_tournament_to_change().sport, sport);
@@ -162,6 +194,10 @@ fn is_played_in_the_sport(world: &mut Accounts, sport: String) {
 ///
 /// Where it is played in another, or where nothing was answered, the tournament not having been
 /// asked for or the asking having been refused.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the tournament to change is played in the country {string}")]
 fn is_played_in_the_country(world: &mut Accounts, country: String) {
     assert_eq!(world.the_tournament_to_change().country, country);
@@ -173,6 +209,10 @@ fn is_played_in_the_country(world: &mut Accounts, country: String) {
 ///
 /// Where it is played in another or in none, or where nothing was answered, the tournament not
 /// having been asked for or the asking having been refused.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the tournament to change is played in the region {string}")]
 fn is_played_in_the_region(world: &mut Accounts, region: String) {
     assert_eq!(
@@ -198,6 +238,10 @@ fn is_played_in_no_region(world: &mut Accounts) {
 ///
 /// Where it has another or none, or where nothing was answered, the tournament not having been
 /// asked for or the asking having been refused.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the tournament to change has the subtitle {string}")]
 fn has_the_subtitle(world: &mut Accounts, subtitle: String) {
     assert_eq!(
@@ -245,6 +289,10 @@ fn draws_no_level_test(world: &mut Accounts) {
 ///
 /// Where it is not as the step says, or where nothing was answered, the tournament not having been
 /// asked for or the asking having been refused.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(regex = r"^the tournament to change is (not )?(national|international)$")]
 fn is_national_or_international(world: &mut Accounts, not: String, kind: String) {
     let tournament = world.the_tournament_to_change();

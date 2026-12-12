@@ -303,6 +303,10 @@ fn a_projection_that_fails(world: &mut Appending) {
 /// # Panics
 ///
 /// Where no place to keep notes has been stood up.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "a projection that writes the note {string}")]
 fn a_projection_that_writes(world: &mut Appending, note: String) {
     let writes = world.notes().writes(&note);
@@ -363,6 +367,10 @@ async fn the_events_are_appended(world: &mut Appending, expected_version: u64) {
 ///
 /// Where it was given another event, or none there; where `which` is neither "first" nor
 /// "second"; or where the scenario named no example projection.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the {word} event the projection was given is {string}")]
 fn event_given_to_the_projection(world: &mut Appending, which: String, event: String) {
     let position = position_of(&which);
@@ -379,6 +387,10 @@ fn event_given_to_the_projection(world: &mut Appending, which: String, event: St
 ///
 /// Where it was given another event, or none there; where `which` is neither "first" nor
 /// "second"; or where the scenario named no other example projection.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the {word} event the other projection was given is {string}")]
 fn event_given_to_the_other_projection(world: &mut Appending, which: String, event: String) {
     let position = position_of(&which);
@@ -517,6 +529,10 @@ fn appending_fails_with_the_projections_failure(world: &mut Appending) {
 /// # Panics
 ///
 /// Where the append was accepted, or it failed with anything other than a refusal with `code`.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "appending is refused with {string}")]
 fn appending_is_refused_with(world: &mut Appending, code: String) {
     let failure = world

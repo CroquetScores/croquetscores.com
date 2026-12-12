@@ -86,6 +86,10 @@ async fn asks_for_written(world: &mut Accounts, written: String) {
 ///
 /// Where it is called something else, or where nothing was answered, the tournament not having been
 /// asked for or the question having been refused.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the tournament answered for the app is called {string}")]
 fn is_called(world: &mut Accounts, name: String) {
     assert_eq!(world.the_tournament_for_apps().name, name);
@@ -97,6 +101,10 @@ fn is_called(world: &mut Accounts, name: String) {
 ///
 /// Where it is at another, or where nothing was answered, the tournament not having been asked for
 /// or the question having been refused.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the tournament answered for the app is at the address {string}")]
 fn is_at(world: &mut Accounts, address: String) {
     assert_eq!(world.the_tournament_for_apps().address, address);
@@ -108,6 +116,10 @@ fn is_at(world: &mut Accounts, address: String) {
 ///
 /// Where it does not, or where nothing was answered, the tournament not having been asked for or
 /// the question having been refused.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the tournament answered for the app has the competition {string}")]
 fn has_the_competition(world: &mut Accounts, name: String) {
     let names: Vec<&str> = world
@@ -145,6 +157,10 @@ fn has_no_competitions(world: &mut Accounts) {
 ///
 /// Where it does not, or where nothing was answered, the tournament not having been asked for or
 /// the question having been refused.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the tournament answered for the app has the player {string}")]
 fn has_the_player(world: &mut Accounts, name: String) {
     let names: Vec<&str> = world
@@ -165,6 +181,10 @@ fn has_the_player(world: &mut Accounts, name: String) {
 ///
 /// Where it does not, or where nothing was answered, the tournament not having been asked for or
 /// the question having been refused.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the tournament answered for the app has the team {string}")]
 fn has_the_team(world: &mut Accounts, name: String) {
     let names: Vec<&str> = world

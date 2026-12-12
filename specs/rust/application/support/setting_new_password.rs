@@ -295,6 +295,10 @@ async fn what_it_is_worth(world: &mut Accounts) {
 /// # Panics
 ///
 /// Where it was answered as worth something else, or nothing has been asked.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the link is worth {string} for setting a password")]
 fn the_link_is_worth(world: &mut Accounts, worth: String) {
     assert_eq!(
@@ -345,11 +349,7 @@ async fn is_the_password(world: &mut Accounts, password: String, address: String
 /// Where it was answered with another, or refused; or where no account has been taken hold of.
 #[then(expr = "it is answered with that account")]
 fn answered_with_that_account(world: &mut Accounts) {
-    let held = world
-        .confirmations
-        .held
-        .clone()
-        .expect("No account has been taken hold of.");
+    let held = world.account_held();
     let answered = world.answers.last().cloned().flatten();
     assert_eq!(answered.map(|id| id.value().to_owned()), Some(held));
 }

@@ -239,7 +239,7 @@ fn about_the_details(world: &mut Accounts) {
 /// Where the scenario looks at no competition or no tournament, nothing is kept of the tournament,
 /// the tournament does not have the competition, or it is called something else.
 #[then(expr = "the competition looked at is called {string}")]
-async fn competition_called(world: &mut Accounts, name: String) {
+async fn the_competition_looked_at_is_called(world: &mut Accounts, name: String) {
     let id = world
         .tournaments
         .competition_looking

@@ -83,11 +83,7 @@ async fn creates(world: &mut Accounts, address: String) {
 /// `Accounts::create_the_tournament` says.
 #[when(expr = "the reader signed in to that account creates the tournament")]
 async fn that_account_creates(world: &mut Accounts) {
-    let account = world
-        .confirmations
-        .held
-        .clone()
-        .expect("No account has been taken hold of.");
+    let account = world.account_held();
     world.create_the_tournament(&account).await;
 }
 
@@ -106,6 +102,10 @@ async fn the_account_written_as_creates(world: &mut Accounts, written: String) {
 /// # Panics
 ///
 /// Where it was answered with another, nothing has been created yet, or it was refused.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "it is answered with the address {string}")]
 fn answered_with_the_address(world: &mut Accounts, address: String) {
     assert_eq!(world.the_answer().address.to_string(), address);

@@ -8,6 +8,7 @@
 //! `application/support/finding_world_ranking_players.rs`, and those every feature about the world
 //! rankings shares are in `application/support/world_rankings.rs`. Not a harness of cargo's:
 //! cucumber reads the feature and calls them, and there are no tests besides (`AI.md` section 1).
+#![warn(clippy::pedantic)]
 #[path = "../../support/accounts.rs"]
 #[allow(dead_code)]
 mod accounts;

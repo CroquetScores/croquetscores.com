@@ -103,6 +103,10 @@ impl Checking {
 ///
 /// Where nothing has stood up a service for the check to ask, or the service cannot keep what it
 /// is told, as `Service::knows_breached` says.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "{string} is known to have been breached")]
 fn known_to_have_been_breached(world: &mut Checking, password: String) {
     world.service().knows_breached(&password);
@@ -114,6 +118,10 @@ fn known_to_have_been_breached(world: &mut Checking, password: String) {
 ///
 /// Where nothing has stood up a service for the check to ask, or the service cannot keep what it
 /// is told, as `Service::knows_breached` says.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(
     expr = "{string} with its accent typed as part of the letter is known to have been breached"
 )]
@@ -178,6 +186,10 @@ fn it_is_not_found(world: &mut Checking) {
 /// # Panics
 ///
 /// Where it was answered, or failed with another code or with something other than a refusal.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the check is refused with {string}")]
 fn the_check_is_refused_with(world: &mut Checking, code: String) {
     let failure = world.failure.as_ref().unwrap_or_else(|| {

@@ -17,7 +17,7 @@ impl Accounts {
     ///
     /// Where the scenario neither wrote a tournament nor looks at one, it wrote no team and looks
     /// at none, it wrote no player and the team looked at has none called `name`, the application's
-    /// tournaments are not stood up, reading the tournament's events fails or cannot be read, or
+    /// tournaments are not stood up or cannot be read, or
     /// the mediator panics on the request.
     async fn move_the_team_player(&mut self, account: &str, name: &str, way: &str) {
         let tournament = self.tournament_asked_about().await;
@@ -40,8 +40,9 @@ impl Accounts {
             .await
             .players()
             .get(place - 1)
-            .map(|player| player.name().to_string())
             .unwrap_or_else(|| panic!("The team has no player in place {place}."))
+            .name()
+            .to_string()
     }
 }
 
@@ -55,8 +56,8 @@ impl Accounts {
 /// Where moving the player is refused, `address` is not an email address or no account was
 /// registered at it, or the scenario neither wrote a tournament nor looks at one, it wrote no team
 /// and looks at none, it wrote no player and the team looked at has none called `name`, the
-/// application's tournaments are not stood up, reading the tournament's events fails or cannot be
-/// read, or the mediator panics on the request.
+/// application's tournaments are not stood up or cannot be read, or the mediator panics on the
+/// request.
 #[given(regex = r#"^"([^"]*)" has moved the team's player "([^"]*)" (up|down)$"#)]
 async fn has_moved(world: &mut Accounts, address: String, name: String, way: String) {
     let account = world.account_id_for(&address);
@@ -73,7 +74,7 @@ async fn has_moved(world: &mut Accounts, address: String, name: String, way: Str
 /// Where `address` is not an email address or no account was registered at it, or the scenario
 /// neither wrote a tournament nor looks at one, it wrote no team and looks at none, it wrote no
 /// player and the team looked at has none called `name`, the application's tournaments are not
-/// stood up, reading the tournament's events fails or cannot be read, or the mediator panics on the
+/// stood up or cannot be read, or the mediator panics on the
 /// request.
 #[when(
     regex = r#"^the reader signed in to the account for "([^"]*)" moves the team's player "([^"]*)" (up|down)$"#
@@ -91,9 +92,8 @@ async fn moves(world: &mut Accounts, address: String, name: String, way: String)
 ///
 /// Where no account has been taken hold of, or the scenario neither wrote a tournament nor looks at
 /// one, it wrote no team and looks at none, it wrote no player and the team looked at has none
-/// called `name`, the application's tournaments are not stood up, reading the tournament's events
-/// fails, reading the tournament's events fails or cannot be read, or the mediator panics on the
-/// request.
+/// called `name`, the application's tournaments are not stood up or cannot be read, or the mediator
+/// panics on the request.
 #[when(
     regex = r#"^the reader signed in to that account moves the team's player "([^"]*)" (up|down)$"#
 )]
@@ -109,8 +109,8 @@ async fn that_account_moves(world: &mut Accounts, name: String, way: String) {
 /// Where `address` is not an email address or no account was registered at it, the scenario has
 /// written no way to move, or the scenario neither wrote a tournament nor looks at one, it wrote no
 /// team and looks at none, it wrote no player and the team looked at has none called `name`, the
-/// application's tournaments are not stood up, reading the tournament's events fails or cannot be
-/// read, or the mediator panics on the request.
+/// application's tournaments are not stood up or cannot be read, or the mediator panics on the
+/// request.
 #[when(
     expr = "the reader signed in to the account for {string} moves the team's player {string} the way written"
 )]

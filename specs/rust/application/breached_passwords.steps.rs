@@ -5,6 +5,7 @@
 //! `infrastructure/support/have_i_been_pwned.rs`; and this puts the two together. Not a harness of
 //! cargo's: cucumber reads the feature and calls them, and there are no tests besides (`AI.md`
 //! section 1).
+#![warn(clippy::pedantic)]
 #[path = "../application/support/breach_checking.rs"]
 mod breach_checking;
 #[path = "../infrastructure/support/fake_have_i_been_pwned.rs"]
