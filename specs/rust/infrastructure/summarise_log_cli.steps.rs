@@ -252,7 +252,10 @@ fn a_server_log(world: &mut Summary) {
 /// # Panics
 ///
 /// Where `written` is not a moment.
-#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "the moment {string}")]
 fn the_moment(world: &mut Summary, written: String) {
     world.now = Some(moment(&written));
@@ -404,7 +407,10 @@ async fn the_summary_is_run(world: &mut Summary) {
 ///
 /// Where Claude was not asked, was asked with no messages, or was not given it; or where a lock on
 /// what was seen has been poisoned by a panic while it was held.
-#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "Claude was given the entry {string}")]
 fn claude_was_given_the_entry(world: &mut Summary, message: String) {
     assert!(
@@ -419,7 +425,10 @@ fn claude_was_given_the_entry(world: &mut Summary, message: String) {
 ///
 /// Where Claude was asked with no messages, or was given it; or where a lock on what was seen has
 /// been poisoned by a panic while it was held.
-#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "Claude was not given the entry {string}")]
 fn claude_was_not_given_the_entry(world: &mut Summary, message: String) {
     if world.seen().asked.is_empty() {
@@ -437,7 +446,10 @@ fn claude_was_not_given_the_entry(world: &mut Summary, message: String) {
 ///
 /// Where Claude was not asked, was asked with no messages, or was not given it; or where a lock on
 /// what was seen has been poisoned by a panic while it was held.
-#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "Claude was given the text {string}")]
 fn claude_was_given_the_text(world: &mut Summary, text: String) {
     assert!(
@@ -452,7 +464,10 @@ fn claude_was_given_the_text(world: &mut Summary, text: String) {
 ///
 /// Where Claude was not asked, was asked with no messages, or was given it; or where a lock on what
 /// was seen has been poisoned by a panic while it was held.
-#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "Claude was not given the text {string}")]
 fn claude_was_not_given_the_text(world: &mut Summary, text: String) {
     assert!(!world.given_text().contains(&text), "Claude was given it.");
@@ -540,7 +555,10 @@ fn claude_was_not_asked(world: &mut Summary) {
 ///
 /// Where no email was sent, or the last went to another address; or where a lock on what was seen
 /// has been poisoned by a panic while it was held.
-#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "an email was sent to {string}")]
 fn an_email_was_sent_to(world: &mut Summary, address: String) {
     assert_eq!(world.last_email().to, address);
@@ -552,7 +570,10 @@ fn an_email_was_sent_to(world: &mut Summary, address: String) {
 ///
 /// Where no email was sent, or the last does not say them; or where a lock on what was seen has
 /// been poisoned by a panic while it was held.
-#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the email says {string}")]
 fn the_email_says(world: &mut Summary, words: String) {
     let text = world.email_text();
@@ -565,7 +586,10 @@ fn the_email_says(world: &mut Summary, words: String) {
 ///
 /// Where no email was sent, or the last says them; or where a lock on what was seen has been
 /// poisoned by a panic while it was held.
-#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the email does not contain {string}")]
 fn the_email_does_not_contain(world: &mut Summary, words: String) {
     let text = world.email_text();
@@ -611,7 +635,10 @@ fn the_email_says_no_log(world: &mut Summary) {
 /// # Panics
 ///
 /// As `the_email_says` does: where no email was sent, or the last does not say it.
-#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(regex = r"^the email says there (?:was|were) (\d+) entr(?:y|ies) at (\w+)$")]
 fn the_email_says_so_many_at(world: &mut Summary, count: usize, severity: String) {
     the_email_says(world, format!("{severity}: {count}<"));
@@ -625,7 +652,10 @@ fn the_email_says_so_many_at(world: &mut Summary, count: usize, severity: String
 ///
 /// Where no email was sent, or its subject does not say it; or where a lock on what was seen has
 /// been poisoned by a panic while it was held.
-#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(regex = r"^the email's subject says (\d+) (entry|entries)$")]
 fn the_subject_says_so_many(world: &mut Summary, count: usize, noun: String) {
     let subject = world.last_email().subject;
@@ -641,7 +671,10 @@ fn the_subject_says_so_many(world: &mut Summary, count: usize, noun: String) {
 ///
 /// Where no email was sent, or its subject does not say them; or where a lock on what was seen has
 /// been poisoned by a panic while it was held.
-#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the email's subject says {string}")]
 fn the_subject_says(world: &mut Summary, words: String) {
     let subject = world.last_email().subject;

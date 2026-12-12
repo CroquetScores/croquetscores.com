@@ -112,7 +112,10 @@ async fn the_record(world: &mut Written) {
 /// # Panics
 ///
 /// Where `written` is not a moment as the features write one.
-#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "the moment {string}")]
 fn the_moment(world: &mut Written, written: String) {
     world.moment = Some(moment(&written));
@@ -193,7 +196,10 @@ async fn latest_asked(world: &mut Written) {
 ///
 /// Where `at` is not a moment as the features write one, where nothing was asked, or where the
 /// latest was written at another moment or never.
-#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "it was written at {string}")]
 fn written_at(world: &mut Written, at: String) {
     assert_eq!(world.latest, Latest::WrittenAt(moment(&at)));

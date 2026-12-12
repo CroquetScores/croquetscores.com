@@ -206,7 +206,10 @@ fn a_file_that_does_not_exist(world: &mut Script) {
 ///
 /// Where `written` is not a moment as the features write one, or where a lock on the moment has
 /// been poisoned by a panic while it was held.
-#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "the moment {string}")]
 fn the_moment(world: &mut Script, written: String) {
     *world.moment.lock().expect("the moment") = Some(moment(&written));
@@ -314,7 +317,10 @@ fn exits_with_failure(world: &mut Script) {
 /// # Panics
 ///
 /// Where the script has not been run yet, or did not say so.
-#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(regex = r"^the script says database access is off for (\d+) minutes$")]
 fn says_off_for(world: &mut Script, minutes: String) {
     world.says(&format!("database access is off for {minutes} minutes"));
@@ -345,7 +351,10 @@ fn says_not_off(world: &mut Script) {
 /// # Panics
 ///
 /// Where the script has not been run yet, or did not say so.
-#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(regex = r"^the script says (\d+) minutes are now expected$")]
 fn says_now_expected(world: &mut Script, minutes: String) {
     world.says(&format!("{minutes} minutes are now expected"));
@@ -439,7 +448,10 @@ fn database_access_is_off(world: &mut Script) {
 ///
 /// Where database access has not been read yet, was read as on, or is expected back at another
 /// moment; or where `written` is not a moment as the features write one.
-#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "access is expected back at {string}")]
 fn expected_back_at(world: &mut Script, written: String) {
     assert_eq!(*world.off().1, moment(&written));
@@ -451,7 +463,10 @@ fn expected_back_at(world: &mut Script, written: String) {
 ///
 /// Where database access has not been read yet, was read as on, or was turned off at another
 /// moment; or where `written` is not a moment as the features write one.
-#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "access was turned off at {string}")]
 fn turned_off_at(world: &mut Script, written: String) {
     assert_eq!(*world.off().0, moment(&written));
@@ -462,7 +477,10 @@ fn turned_off_at(world: &mut Script, written: String) {
 /// # Panics
 ///
 /// Where database access has not been read yet, was read as on, or tells readers something else.
-#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "readers are told {string}")]
 fn readers_are_told(world: &mut Script, said: String) {
     assert_eq!(world.off().2.map(String::as_str), Some(said.as_str()));
