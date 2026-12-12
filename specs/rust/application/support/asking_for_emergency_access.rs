@@ -153,7 +153,7 @@ async fn an_account(world: &mut Accounts, name: String, address: String) {
 /// # Panics
 ///
 /// Where `address` is not an email address, `name` is not a name, no part of the application keeps
-/// accounts, reading the account back fails, confirming it is refused, or the time moved by is more
+/// accounts, reading the account back fails, confirming it is refused, the time moved by is more
 /// milliseconds than an `i64` holds, or the moment moved to is further from the start of 1970 than
 /// a moment can be, as `shifted_by` says: no number a feature gives comes near either.
 #[given(expr = "an account {string} at {string} begun {int} day(s) ago")]
