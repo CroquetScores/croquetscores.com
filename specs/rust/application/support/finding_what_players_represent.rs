@@ -1,9 +1,9 @@
-// The steps of finding what players represent that a name typed may be, over the world of the
-// application's features about accounts and tournaments. Players are added as the account that
-// created the tournament, and are named for the order they were added in, since a scenario cares
-// what they represent and not who they are. Archiving, restoring and changing a player are made to
-// the tournament through the domain, as its manager would, and kept, since they are not yet
-// operations of their own. Included by the steps of the feature about finding them.
+//! The steps of finding what players represent that a name typed may be, over the world of the
+//! application's features about accounts and tournaments. Players are added as the account that
+//! created the tournament, and are named for the order they were added in, since a scenario cares
+//! what they represent and not who they are. Archiving, restoring and changing a player are made to
+//! the tournament through the domain, as its manager would, and kept, since they are not yet
+//! operations of their own. Included by the steps of the feature about finding them.
 use croquetscores_application::operations::tournaments::add_player::{AddPlayer, PlayerRequest};
 use croquetscores_application::operations::tournaments::representing_matching::RepresentingMatching;
 use croquetscores_domain::accounts::account::AccountId;
@@ -19,8 +19,13 @@ use cucumber::{given, then, when};
 use crate::accounts::Accounts;
 
 impl Accounts {
-    // A player of the tournament called `tournament`, representing `representing`, added by its
-    // first manager, and which "that player" is from here on.
+    /// A player of the tournament called `tournament`, representing `representing`, added by its
+    /// first manager, and which "that player" is from here on.
+    ///
+    /// # Panics
+    ///
+    /// Where no tournament called `tournament` was created, nothing is kept of it, it has no
+    /// manager, adding the player was refused, or the mediator panics on the adding.
     async fn a_player_of(&mut self, tournament: &str, representing: Option<String>) {
         let id = self.tournament_named(tournament);
         let manager = self.manager_of(&id).await;
@@ -39,6 +44,12 @@ impl Accounts {
         self.tournaments.representing_last = Some((id, added));
     }
 
+    /// The first manager of the tournament `id`, who created it.
+    ///
+    /// # Panics
+    ///
+    /// Where nothing is kept of the tournament, it has no manager, or the application's tournaments
+    /// are not stood up.
     async fn manager_of(&self, id: &TournamentId) -> AccountId {
         self.tournaments_keeping()
             .tournament(id)
@@ -50,9 +61,14 @@ impl Accounts {
             .expect("The tournament has no manager.")
     }
 
-    // The tournament of "that player", changed by `change` as its first manager asks at the
-    // scenario's moment, and kept, so that the read models are told as they would be of an
-    // operation's change.
+    /// The tournament of "that player", changed by `change` as its first manager asks at the
+    /// scenario's moment, and kept, so that the read models are told as they would be of an
+    /// operation's change.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario has added no player, nothing is kept of its tournament, the tournament
+    /// has no manager, keeping the change fails, or `change` panics.
     async fn change_that_player(
         &mut self,
         change: impl FnOnce(&mut Tournament, &TournamentPlayerId, &Asker, ReadOnlyDate),
@@ -78,6 +94,11 @@ impl Accounts {
             .await;
     }
 
+    /// What the last finding answered.
+    ///
+    /// # Panics
+    ///
+    /// Where finding them was refused, or nothing has been found yet.
     fn what_was_found(&self) -> &[String] {
         &self
             .tournaments
@@ -90,17 +111,34 @@ impl Accounts {
 
 // The players --------------------------------------------------------------------------------------
 
+/// Adds a player of the tournament `tournament` representing `representing`.
+///
+/// # Panics
+///
+/// Where no tournament called `tournament` was created, nothing is kept of it, it has no manager,
+/// adding the player was refused, or the mediator panics on the adding.
 #[given(expr = "a player of {string} represents {string}")]
 async fn a_player_represents(world: &mut Accounts, tournament: String, representing: String) {
     world.a_player_of(&tournament, Some(representing)).await;
 }
 
+/// Adds a player of the tournament `tournament` representing nothing.
+///
+/// # Panics
+///
+/// Where no tournament called `tournament` was created, nothing is kept of it, it has no manager,
+/// adding the player was refused, or the mediator panics on the adding.
 #[given(expr = "a player of {string} represents nothing")]
 async fn a_player_represents_nothing(world: &mut Accounts, tournament: String) {
     world.a_player_of(&tournament, None).await;
 }
 
-// Each club of its own, numbered after what they all begin with.
+/// Each club of its own, numbered after what they all begin with.
+///
+/// # Panics
+///
+/// Where no tournament called `tournament` was created, nothing is kept of it, it has no manager,
+/// adding the player was refused, or the mediator panics on the adding.
 #[given(expr = "{int} players of {string} each represent a club beginning {string}")]
 async fn players_each_represent(
     world: &mut Accounts,
@@ -115,6 +153,12 @@ async fn players_each_represent(
     }
 }
 
+/// Archives the player the scenario added last.
+///
+/// # Panics
+///
+/// Where archiving them is refused, or the scenario has added no player, nothing is kept of its
+/// tournament, the tournament has no manager, or keeping the change fails.
 #[given(expr = "that player is archived")]
 async fn that_player_is_archived(world: &mut Accounts) {
     world
@@ -126,6 +170,12 @@ async fn that_player_is_archived(world: &mut Accounts) {
         .await;
 }
 
+/// Restores the player the scenario added last.
+///
+/// # Panics
+///
+/// Where restoring them is refused, or the scenario has added no player, nothing is kept of its
+/// tournament, the tournament has no manager, or keeping the change fails.
 #[given(expr = "that player is restored")]
 async fn that_player_is_restored(world: &mut Accounts) {
     world
@@ -135,7 +185,13 @@ async fn that_player_is_restored(world: &mut Accounts) {
         .await;
 }
 
-// Everything else about them as it was.
+/// Everything else about them as it was.
+///
+/// # Panics
+///
+/// Where the tournament no longer has the player, changing them is refused, or the scenario has
+/// added no player, nothing is kept of its tournament, the tournament has no manager, or keeping
+/// the change fails.
 #[given(expr = "that player is changed to represent {string}")]
 async fn that_player_represents(world: &mut Accounts, representing: String) {
     world
@@ -162,29 +218,54 @@ async fn that_player_represents(world: &mut Accounts, representing: String) {
 
 // Finding ---------------------------------------------------------------------------------------
 
+/// Finds what players represent matching `typed`, and keeps what it was answered with.
+///
+/// # Panics
+///
+/// Where no part of the application has been stood up, or the mediator panics on the finding.
 #[when(expr = "what players represent matching {string} is found")]
 async fn found_matching(world: &mut Accounts, typed: String) {
     let outcome = world.mediator().query(RepresentingMatching { typed }).await;
     world.tournaments.representing_found = world.answered_or_refused(outcome);
 }
 
+/// Checks `representing` is among what was found.
+///
+/// # Panics
+///
+/// Where it is not, finding them was refused, or nothing has been found yet.
 #[then(expr = "{string} is among those found")]
 fn is_among(world: &mut Accounts, representing: String) {
     let found = world.what_was_found();
     assert!(found.contains(&representing), "Found {found:?}.");
 }
 
+/// Checks nothing was found.
+///
+/// # Panics
+///
+/// Where something was, finding them was refused, or nothing has been found yet.
 #[then(expr = "none is found")]
 fn none_is_found(world: &mut Accounts) {
     let found = world.what_was_found();
     assert!(found.is_empty(), "Found {found:?}.");
 }
 
+/// Checks how many were found.
+///
+/// # Panics
+///
+/// Where another number were, finding them was refused, or nothing has been found yet.
 #[then(regex = r"^(\d+) (?:is|are) found$")]
 fn so_many_are_found(world: &mut Accounts, count: usize) {
     assert_eq!(world.what_was_found().len(), count);
 }
 
+/// Checks `representing` is the first found.
+///
+/// # Panics
+///
+/// Where another is or none is, finding them was refused, or nothing has been found yet.
 #[then(expr = "the first found is {string}")]
 fn the_first_found(world: &mut Accounts, representing: String) {
     assert_eq!(world.what_was_found().first(), Some(&representing));

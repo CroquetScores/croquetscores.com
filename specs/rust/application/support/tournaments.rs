@@ -1,9 +1,9 @@
-// The steps the application's features about tournaments share, over the world of its features
-// about accounts, since a tournament is run by accounts: what the scenario says the next tournament
-// is to be, tournaments made before the request the scenario is about, and what a tournament is
-// afterwards, read back from where it is kept through `KeepsTournaments`. Each operation's own
-// steps are beside this, in support/creating_tournaments.rs and the rest. Included by the steps of
-// every feature of the application about tournaments.
+//! The steps the application's features about tournaments share, over the world of its features
+//! about accounts, since a tournament is run by accounts: what the scenario says the next
+//! tournament is to be, tournaments made before the request the scenario is about, and what a
+//! tournament is afterwards, read back from where it is kept through `KeepsTournaments`. Each
+//! operation's own steps are beside this, in `support/creating_tournaments.rs` and the rest.
+//! Included by the steps of every feature of the application about tournaments.
 use std::sync::Arc;
 
 use croquetscores_application::command::Command;
@@ -24,6 +24,11 @@ use cucumber::{given, then};
 use crate::accounts::{Accounts, KeepsTournaments, SeenEmail, TournamentSaid};
 
 impl Accounts {
+    /// What keeps the tournaments, as the scenarios ask it.
+    ///
+    /// # Panics
+    ///
+    /// Where the application's tournaments have not been stood up.
     pub fn tournaments_keeping(&self) -> Arc<dyn KeepsTournaments> {
         Arc::clone(
             &self
@@ -37,8 +42,12 @@ impl Accounts {
         )
     }
 
-    // The id of the account registered at `address`, which is the one the scenario means even once
-    // it is forgotten and no longer found there.
+    /// The id of the account registered at `address`, which is the one the scenario means even once
+    /// it is forgotten and no longer found there.
+    ///
+    /// # Panics
+    ///
+    /// Where `address` is not an email address, or no account was registered at it.
     pub fn account_id_for(&self, address: &str) -> AccountId {
         self.registered_for(address)
             .last()
@@ -46,7 +55,11 @@ impl Accounts {
             .unwrap_or_else(|| panic!("No account was registered for {address}."))
     }
 
-    // The account the scenario took hold of.
+    /// The account the scenario took hold of.
+    ///
+    /// # Panics
+    ///
+    /// Where no account has been taken hold of.
     pub fn account_held(&self) -> String {
         self.confirmations
             .held
@@ -54,6 +67,11 @@ impl Accounts {
             .expect("No account has been taken hold of.")
     }
 
+    /// The id of the tournament the scenario created as `name`.
+    ///
+    /// # Panics
+    ///
+    /// Where no tournament called `name` was created.
     pub fn tournament_named(&self, name: &str) -> TournamentId {
         self.tournaments
             .by_name
@@ -63,6 +81,11 @@ impl Accounts {
             .unwrap_or_else(|| panic!("No tournament called {name} was created."))
     }
 
+    /// The id of the tournament the scenario looks at.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario looks at no tournament.
     pub fn tournament_looked_at(&self) -> TournamentId {
         self.tournaments
             .looking
@@ -70,7 +93,12 @@ impl Accounts {
             .expect("The scenario looks at no tournament.")
     }
 
-    // The tournament the scenario looks at, read back afresh, as a command would load it.
+    /// The tournament the scenario looks at, read back afresh, as a command would load it.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario looks at no tournament, nothing keeps tournaments, or nothing is kept of
+    /// the tournament; or where reading its events fails or they are not a tournament.
     pub async fn the_tournament(&self) -> Tournament {
         let id = self.tournament_looked_at();
         self.tournaments_keeping()
@@ -79,7 +107,7 @@ impl Accounts {
             .unwrap_or_else(|| panic!("Nothing is kept of {}.", id.value()))
     }
 
-    // Notes a tournament the scenario created as `name`, and looks at it.
+    /// Notes a tournament the scenario created as `name`, and looks at it.
     pub fn created_tournament(&mut self, id: TournamentId, name: &str) {
         let tournaments = &mut self.tournaments;
         tournaments.created.push(id.clone());
@@ -89,12 +117,12 @@ impl Accounts {
         tournaments.looking = Some(id);
     }
 
-    // The request to create the tournament the scenario describes, with anything it says a request
-    // says put in as typed, where `as_typed`. What it leaves unsaid is a tournament that is well
-    // made: the Spring Open, in the first sport its site offers, played Standard, from 3 to 5
-    // October 2026, in Victoria. A start said with no finish is a tournament of one day, and a
-    // country other than Australia, however it is said, is a tournament in none of its regions
-    // unless one is said, so that saying one never makes the other wrong.
+    /// The request to create the tournament the scenario describes, with anything it says a request
+    /// says put in as typed, where `as_typed`. What it leaves unsaid is a tournament that is well
+    /// made: the Spring Open, in the first sport its site offers, played Standard, from 3 to 5
+    /// October 2026, in Victoria. A start said with no finish is a tournament of one day, and a
+    /// country other than Australia, however it is said, is a tournament in none of its regions
+    /// unless one is said, so that saying one never makes the other wrong.
     pub fn tournament_to_create(&self, as_typed: bool) -> TournamentRequest {
         let said = &self.tournaments.creating;
         let says = |field: &str| {
@@ -145,8 +173,8 @@ impl Accounts {
         }
     }
 
-    // The address typed to name whoever is given a part in a tournament: somebody else's, unless the
-    // scenario said.
+    /// The address typed to name whoever is given a part in a tournament: somebody else's, unless
+    /// the scenario said.
     pub fn address_typed(&self) -> String {
         self.tournaments
             .address_typed
@@ -154,8 +182,12 @@ impl Accounts {
             .unwrap_or_else(|| "someone@example.com".to_owned())
     }
 
-    // The account named, as its id is written, to take off a tournament's managers or scorers:
-    // somebody else's, unless the scenario said.
+    /// The account named, as its id is written, to take off a tournament's managers or scorers:
+    /// somebody else's, unless the scenario said.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario named no account and none was registered at `someone@example.com`.
     pub fn account_named(&self) -> String {
         self.tournaments.account_named.clone().unwrap_or_else(|| {
             self.account_id_for("someone@example.com")
@@ -164,7 +196,7 @@ impl Accounts {
         })
     }
 
-    // The website the scenario's requests come to: croquetscores.com, unless it said another.
+    /// The website the scenario's requests come to: croquetscores.com, unless it said another.
     pub fn website_asked_from(&self) -> String {
         self.tournaments
             .website
@@ -172,8 +204,9 @@ impl Accounts {
             .unwrap_or_else(|| "croquetscores.com".to_owned())
     }
 
-    // The request to update `tournament`, which says everything again: as it is, with what `changed`
-    // changes, and anything the scenario says a request says put in as typed, where `as_typed`.
+    /// The request to update `tournament`, which says everything again: as it is, with what
+    /// `changed` changes, and anything the scenario says a request says put in as typed, where
+    /// `as_typed`.
     pub fn update_of(
         &self,
         tournament: &Tournament,
@@ -220,9 +253,15 @@ impl Accounts {
         }
     }
 
-    // Sends what `asking` makes of the account written as `account`, the tournament the scenario
-    // asks about as a request writes it, and the scenario's moment, noting how many events the
-    // tournament had before, and what it was answered with.
+    /// Sends what `asking` makes of the account written as `account`, the tournament the scenario
+    /// asks about as a request writes it, and the scenario's moment, noting how many events the
+    /// tournament had before, and what it was answered with.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario looks at no tournament, nothing keeps tournaments or reading its events
+    /// fails, or no part of the application has been stood up; or where a behaviour or the handler
+    /// panics on the request, as `Mediator::send` says.
     pub async fn ask_about_the_tournament<C: Command<Answer = ()>>(
         &mut self,
         account: &str,
@@ -244,11 +283,17 @@ impl Accounts {
         self.answered_or_refused(outcome);
     }
 
-    // Sends what `asking` makes of the first manager of the tournament the scenario looks at, who
-    // created it, the tournament and the scenario's moment, and expects it done. For what was done
-    // before the request the scenario is about: a scenario that says it was done is not about
-    // whether it could be. Sent as the scenario's own requests are, so that whoever is told of it is
-    // told as they would be.
+    /// Sends what `asking` makes of the first manager of the tournament the scenario looks at, who
+    /// created it, the tournament and the scenario's moment, and expects it done. For what was done
+    /// before the request the scenario is about: a scenario that says it was done is not about
+    /// whether it could be. Sent as the scenario's own requests are, so that whoever is told of it
+    /// is told as they would be.
+    ///
+    /// # Panics
+    ///
+    /// Where the request is refused, or the tournament has no manager; where the tournament cannot
+    /// be read back, as `the_tournament` says; or where no part of the application has been stood
+    /// up, or a behaviour or the handler panics on the request, as `Mediator::send` says.
     pub async fn ask_as_its_manager<C: Command<Answer = ()>>(
         &mut self,
         asking: impl FnOnce(&str, &str, ReadOnlyDate) -> C,
@@ -263,8 +308,13 @@ impl Accounts {
         self.mediator().send(command).await.expect("done");
     }
 
-    // The tournament the scenario looks at, updated by its first manager with what `changed`
-    // changes.
+    /// The tournament the scenario looks at, updated by its first manager with what `changed`
+    /// changes.
+    ///
+    /// # Panics
+    ///
+    /// Where the update is refused, or the tournament cannot be read back, as `ask_as_its_manager`
+    /// says.
     pub async fn update_as_its_manager(&mut self, changed: &TournamentSaid) {
         let request = self.update_of(&self.the_tournament().await, changed, false);
         self.ask_as_its_manager(|manager, tournament, at| {
@@ -273,9 +323,14 @@ impl Accounts {
         .await;
     }
 
-    // The last event the tournament the scenario looks at recorded, as it was kept, which the
-    // request the scenario is about must have recorded: one recorded before it, such as its
-    // creation, is not what the scenario asks about.
+    /// The last event the tournament the scenario looks at recorded, as it was kept, which the
+    /// request the scenario is about must have recorded: one recorded before it, such as its
+    /// creation, is not what the scenario asks about.
+    ///
+    /// # Panics
+    ///
+    /// Where the request recorded nothing of the tournament; or where the scenario looks at no
+    /// tournament, nothing keeps tournaments, or reading its events fails.
     pub async fn the_last_recorded(&self) -> serde_json::Value {
         let id = self.tournament_looked_at();
         let events = self.tournaments_keeping().tournament_events(&id).await;
@@ -286,7 +341,12 @@ impl Accounts {
         events.last().expect("an event").data()
     }
 
-    // The one email queued for `address`.
+    /// The one email queued for `address`.
+    ///
+    /// # Panics
+    ///
+    /// Where no email, or more than one, is queued for `address`; or where nothing keeps accounts,
+    /// or reading the queue fails.
     pub async fn the_email_to(&self, address: &str) -> SeenEmail {
         let queued: Vec<SeenEmail> = self
             .emails()
@@ -369,6 +429,11 @@ fn the_address_typed(world: &mut Accounts, address: String) {
     world.tournaments.address_typed = Some(address);
 }
 
+/// Names the account registered at `address`, to take off a tournament's managers or scorers.
+///
+/// # Panics
+///
+/// Where `address` is not an email address or no account was registered at it.
 #[given(expr = "the account named is the one for {string}")]
 fn the_account_named(world: &mut Accounts, address: String) {
     let account = world.account_id_for(&address);
@@ -398,6 +463,13 @@ fn the_subtitle_is_long(world: &mut Accounts, length: usize) {
 
 // As the scenario has said the next tournament is to be, on the website its requests come to, and
 // not refused: a scenario that says it was done is not about whether it could be.
+/// Creates the tournament `name` as the account registered at `address`.
+///
+/// # Panics
+///
+/// Where creating it is refused, or `address` is not an email address or no account was registered
+/// at it; or where no part of the application has been stood up, or a behaviour or the handler
+/// panics on the request, as `Mediator::send` says.
 #[given(expr = "{string} has created the tournament {string}")]
 pub(crate) async fn has_created_the_tournament(
     world: &mut Accounts,
@@ -421,6 +493,11 @@ pub(crate) async fn has_created_the_tournament(
 
 // Each called "Tournament" and its number, counting from 1, as the scenario has said the next
 // tournament is to be, so that a list can be filled past the end of a page.
+/// Creates `count` tournaments as the account registered at `address`.
+///
+/// # Panics
+///
+/// Where creating any of them fails, as `has_created_the_tournament` says.
 #[given(expr = "{string} has created {int} tournaments")]
 async fn has_created_so_many(world: &mut Accounts, address: String, count: usize) {
     for each in 1..=count {
@@ -428,6 +505,12 @@ async fn has_created_so_many(world: &mut Accounts, address: String, count: usize
     }
 }
 
+/// Renames the tournament looked at, as its first manager.
+///
+/// # Panics
+///
+/// Where the update is refused, or the tournament cannot be read back, as `ask_as_its_manager`
+/// says.
 #[given(expr = "the tournament has been renamed {string}")]
 async fn renamed(world: &mut Accounts, name: String) {
     let changed = TournamentSaid {
@@ -437,6 +520,12 @@ async fn renamed(world: &mut Accounts, name: String) {
     world.update_as_its_manager(&changed).await;
 }
 
+/// Moves the tournament looked at to `sport`, as its first manager.
+///
+/// # Panics
+///
+/// Where the update is refused, or the tournament cannot be read back, as `ask_as_its_manager`
+/// says.
 #[given(expr = "the tournament has been moved to the sport {string}")]
 async fn moved_to_the_sport(world: &mut Accounts, sport: String) {
     let changed = TournamentSaid {
@@ -446,6 +535,12 @@ async fn moved_to_the_sport(world: &mut Accounts, sport: String) {
     world.update_as_its_manager(&changed).await;
 }
 
+/// Moves the start of the tournament looked at, as its first manager.
+///
+/// # Panics
+///
+/// Where the update is refused, or the tournament cannot be read back, as `ask_as_its_manager`
+/// says.
 #[given(expr = "the tournament has been moved to start at {string}")]
 async fn moved_to_start_at(world: &mut Accounts, starts: String) {
     let changed = TournamentSaid {
@@ -455,6 +550,12 @@ async fn moved_to_start_at(world: &mut Accounts, starts: String) {
     world.update_as_its_manager(&changed).await;
 }
 
+/// Moves the finish of the tournament looked at, as its first manager.
+///
+/// # Panics
+///
+/// Where the update is refused, or the tournament cannot be read back, as `ask_as_its_manager`
+/// says.
 #[given(expr = "the tournament has been moved to finish at {string}")]
 async fn moved_to_finish_at(world: &mut Accounts, finishes: String) {
     let changed = TournamentSaid {
@@ -465,10 +566,16 @@ async fn moved_to_finish_at(world: &mut Accounts, finishes: String) {
 }
 
 impl Accounts {
-    // The tournament `id`, updated as the account for `address` with what `changed` changes, and
-    // not refused: a scenario that says it was done is not about whether it could be. Sent by its
-    // own id, whatever the scenario says a request writes it as, and looked at afterwards, as the
-    // TypeScript steps look at a tournament they have updated.
+    /// The tournament `id`, updated as the account for `address` with what `changed` changes, and
+    /// not refused: a scenario that says it was done is not about whether it could be. Sent by its
+    /// own id, whatever the scenario says a request writes it as, and looked at afterwards, as the
+    /// TypeScript steps look at a tournament they have updated.
+    ///
+    /// # Panics
+    ///
+    /// Where the update is refused, `address` is not an email address or no account was registered
+    /// at it, or nothing is kept of the tournament; or where no part of the application has been
+    /// stood up, or a behaviour or the handler panics on the request, as `Mediator::send` says.
     async fn updated_by(&mut self, address: &str, id: TournamentId, changed: &TournamentSaid) {
         let account = self.account_id_for(address);
         self.tournaments.looking = Some(id.clone());
@@ -480,6 +587,11 @@ impl Accounts {
 
 // Called what it is called now and nothing else about it changed, since an update says everything
 // again.
+/// Renames the tournament `name` as the account registered at `address`.
+///
+/// # Panics
+///
+/// Where no tournament called `name` was created, or the update fails, as `updated_by` says.
 #[given(expr = "{string} has renamed the tournament {string} to {string}")]
 async fn has_renamed(world: &mut Accounts, address: String, name: String, renamed: String) {
     let id = world.tournament_named(&name);
@@ -490,6 +602,11 @@ async fn has_renamed(world: &mut Accounts, address: String, name: String, rename
     world.updated_by(&address, id, &changed).await;
 }
 
+/// Moves when the tournament `name` starts and finishes, as the account registered at `address`.
+///
+/// # Panics
+///
+/// Where no tournament called `name` was created, or the update fails, as `updated_by` says.
 #[given(
     expr = "{string} has moved the tournament {string} to start at {string} and finish at {string}"
 )]
@@ -511,6 +628,12 @@ async fn has_moved(
 
 // One after another, in the order they were created, so that a list of them can be filled past the
 // end of a page.
+/// Moves when every tournament the scenario created starts and finishes, as the account registered
+/// at `address`.
+///
+/// # Panics
+///
+/// Where any update fails, as `updated_by` says.
 #[given(expr = "{string} has moved every tournament to start at {string} and finish at {string}")]
 async fn has_moved_every(world: &mut Accounts, address: String, starts: String, finishes: String) {
     let changed = TournamentSaid {
@@ -524,6 +647,12 @@ async fn has_moved_every(world: &mut Accounts, address: String, starts: String, 
 }
 
 // Everything else about it said again as it is, as the form says it.
+/// Gives the tournament looked at `subtitle`, as its first manager.
+///
+/// # Panics
+///
+/// Where the update is refused, or the tournament cannot be read back, as `ask_as_its_manager`
+/// says.
 #[given(expr = "the tournament has been given the subtitle {string}")]
 async fn given_the_subtitle(world: &mut Accounts, subtitle: String) {
     let request = TournamentRequest {
@@ -542,6 +671,12 @@ async fn given_the_subtitle(world: &mut Accounts, subtitle: String) {
 }
 
 // Never both, as the form never lets a reader tick both.
+/// Makes the tournament looked at national, as its first manager.
+///
+/// # Panics
+///
+/// Where the update is refused, or the tournament cannot be read back, as `ask_as_its_manager`
+/// says.
 #[given(expr = "the tournament has been made national")]
 async fn made_national(world: &mut Accounts) {
     let changed = TournamentSaid {
@@ -553,6 +688,12 @@ async fn made_national(world: &mut Accounts) {
 }
 
 // Never both, as the form never lets a reader tick both.
+/// Makes the tournament looked at international, as its first manager.
+///
+/// # Panics
+///
+/// Where the update is refused, or the tournament cannot be read back, as `ask_as_its_manager`
+/// says.
 #[given(expr = "the tournament has been made international")]
 async fn made_international(world: &mut Accounts) {
     let changed = TournamentSaid {
@@ -565,6 +706,11 @@ async fn made_international(world: &mut Accounts) {
 
 // Sent as its first manager asks, so it needs what making a manager needs: an address with an
 // account in use, and the tournament not archived, or it is refused and the scenario stops.
+/// Makes the account at `address` a manager of the tournament looked at.
+///
+/// # Panics
+///
+/// Where it is refused, or the tournament cannot be read back, as `ask_as_its_manager` says.
 #[given(expr = "{string} has been made a manager of the tournament")]
 async fn made_a_manager(world: &mut Accounts, address: String) {
     world
@@ -577,6 +723,12 @@ async fn made_a_manager(world: &mut Accounts, address: String) {
 // Sent as its first manager asks, so that the tournament records it as the site would. It needs
 // what taking a manager off needs: the tournament not archived, and a manager left once it is done,
 // or it is refused and the scenario stops.
+/// Takes the account registered at `address` off the managers of the tournament looked at.
+///
+/// # Panics
+///
+/// Where `address` is not an email address or no account was registered at it, or it is refused, or
+/// the tournament cannot be read back, as `ask_as_its_manager` says.
 #[given(expr = "{string} has been taken off the managers of the tournament")]
 async fn taken_off_the_managers(world: &mut Accounts, address: String) {
     let account = world.account_id_for(&address);
@@ -590,6 +742,11 @@ async fn taken_off_the_managers(world: &mut Accounts, address: String) {
 // Sent as its first manager asks, so it needs what making a scorer needs: an address with an
 // account in use that does not manage the tournament, and the tournament not archived, or it is
 // refused and the scenario stops.
+/// Makes the account at `address` a scorer of the tournament looked at.
+///
+/// # Panics
+///
+/// Where it is refused, or the tournament cannot be read back, as `ask_as_its_manager` says.
 #[given(expr = "{string} has been made a scorer of the tournament")]
 async fn made_a_scorer(world: &mut Accounts, address: String) {
     world
@@ -601,6 +758,12 @@ async fn made_a_scorer(world: &mut Accounts, address: String) {
 
 // Sent as its first manager asks, so it needs what taking a scorer off needs: the tournament not
 // archived, or it is refused and the scenario stops.
+/// Takes the account registered at `address` off the scorers of the tournament looked at.
+///
+/// # Panics
+///
+/// Where `address` is not an email address or no account was registered at it, or it is refused, or
+/// the tournament cannot be read back, as `ask_as_its_manager` says.
 #[given(expr = "{string} has been taken off the scorers of the tournament")]
 async fn taken_off_the_scorers(world: &mut Accounts, address: String) {
     let account = world.account_id_for(&address);
@@ -611,6 +774,11 @@ async fn taken_off_the_scorers(world: &mut Accounts, address: String) {
         .await;
 }
 
+/// Archives the tournament looked at, as its first manager.
+///
+/// # Panics
+///
+/// Where it is refused, or the tournament cannot be read back, as `ask_as_its_manager` says.
 #[given(expr = "the tournament has been archived")]
 async fn archived(world: &mut Accounts) {
     world
@@ -622,7 +790,12 @@ async fn archived(world: &mut Accounts) {
 
 // Which tournament a request is about ----------------------------------------------------------
 
-// Where two tournaments have the one name, the one found at `address` now.
+/// Where two tournaments have the one name, the one found at `address` now.
+///
+/// # Panics
+///
+/// Where no tournament the scenario created is found at `address`; or where nothing keeps
+/// tournaments, or reading one's events fails or they are not a tournament.
 #[given(expr = "the tournament asked about is the one found at {string}")]
 async fn asked_about_found_at(world: &mut Accounts, address: String) {
     let keeping = world.tournaments_keeping();
@@ -648,11 +821,23 @@ fn asked_about_written_as(world: &mut Accounts, written: String) {
 
 // What a tournament is afterwards -----------------------------------------------------------------
 
+/// Checks what the tournament looked at is called.
+///
+/// # Panics
+///
+/// Where it is called something else; or where the scenario looks at no tournament, nothing keeps
+/// tournaments, or nothing is kept of the tournament.
 #[then(expr = "the tournament is called {string}")]
 async fn is_called(world: &mut Accounts, name: String) {
     assert_eq!(world.the_tournament().await.name().as_str(), name);
 }
 
+/// Checks when the tournament looked at starts.
+///
+/// # Panics
+///
+/// Where it starts at another moment; or where the scenario looks at no tournament, nothing keeps
+/// tournaments, or nothing is kept of the tournament.
 #[then(expr = "the tournament starts at {string}")]
 async fn starts_at(world: &mut Accounts, moment: String) {
     assert_eq!(
@@ -661,6 +846,12 @@ async fn starts_at(world: &mut Accounts, moment: String) {
     );
 }
 
+/// Checks when the tournament looked at finishes.
+///
+/// # Panics
+///
+/// Where it finishes at another moment; or where the scenario looks at no tournament, nothing keeps
+/// tournaments, or nothing is kept of the tournament.
 #[then(expr = "the tournament finishes at {string}")]
 async fn finishes_at(world: &mut Accounts, moment: String) {
     assert_eq!(
@@ -669,21 +860,45 @@ async fn finishes_at(world: &mut Accounts, moment: String) {
     );
 }
 
+/// Checks how the tournament looked at is played.
+///
+/// # Panics
+///
+/// Where it is played as something else; or where the scenario looks at no tournament, nothing
+/// keeps tournaments, or nothing is kept of the tournament.
 #[then(expr = "the tournament is played as {string}")]
 async fn played_as(world: &mut Accounts, format: String) {
     assert_eq!(world.the_tournament().await.format().name(), format);
 }
 
+/// Checks the tournament looked at draws level tests.
+///
+/// # Panics
+///
+/// Where it does not; or where the scenario looks at no tournament, nothing keeps tournaments, or
+/// nothing is kept of the tournament.
 #[then(expr = "the tournament draws level tests")]
 async fn draws_level_tests(world: &mut Accounts) {
     assert!(world.the_tournament().await.level_tests_drawn());
 }
 
+/// Checks the country the tournament looked at is played in.
+///
+/// # Panics
+///
+/// Where it is played in another; or where the scenario looks at no tournament, nothing keeps
+/// tournaments, or nothing is kept of the tournament.
 #[then(expr = "the tournament is played in the country {string}")]
 async fn played_in_the_country(world: &mut Accounts, country: String) {
     assert_eq!(world.the_tournament().await.country().code(), country);
 }
 
+/// Checks the region the tournament looked at is played in.
+///
+/// # Panics
+///
+/// Where it is played in another, or in none; or where the scenario looks at no tournament, nothing
+/// keeps tournaments, or nothing is kept of the tournament.
 #[then(expr = "the tournament is played in the region {string}")]
 async fn played_in_the_region(world: &mut Accounts, region: String) {
     assert_eq!(
@@ -696,6 +911,12 @@ async fn played_in_the_region(world: &mut Accounts, region: String) {
     );
 }
 
+/// Checks the subtitle of the tournament looked at.
+///
+/// # Panics
+///
+/// Where it has another, or none; or where the scenario looks at no tournament, nothing keeps
+/// tournaments, or nothing is kept of the tournament.
 #[then(expr = "the tournament's subtitle is {string}")]
 async fn subtitle_is(world: &mut Accounts, subtitle: String) {
     assert_eq!(
@@ -708,17 +929,36 @@ async fn subtitle_is(world: &mut Accounts, subtitle: String) {
     );
 }
 
+/// Checks the website the tournament looked at is on.
+///
+/// # Panics
+///
+/// Where it is on another; or where the scenario looks at no tournament, nothing keeps tournaments,
+/// or nothing is kept of the tournament.
 #[then(expr = "the tournament is on the website {string}")]
 async fn is_on_the_website(world: &mut Accounts, website: String) {
     assert_eq!(world.the_tournament().await.website().host(), website);
 }
 
+/// Checks the account registered at `address` manages the tournament looked at.
+///
+/// # Panics
+///
+/// Where it does not, or `address` is not an email address or no account was registered at it; or
+/// where the scenario looks at no tournament, nothing keeps tournaments, or nothing is kept of the
+/// tournament.
 #[then(expr = "the account for {string} manages the tournament")]
 async fn manages(world: &mut Accounts, address: String) {
     let account = world.account_id_for(&address);
     assert!(world.the_tournament().await.manages(&account));
 }
 
+/// Checks whether the tournament looked at is national, or international.
+///
+/// # Panics
+///
+/// Where it is not as the step says; or where the scenario looks at no tournament, nothing keeps
+/// tournaments, or nothing is kept of the tournament.
 #[then(regex = r"^the tournament is (not )?(national|international)$")]
 async fn is_notable(world: &mut Accounts, not: String, level: String) {
     let tournament = world.the_tournament().await;
@@ -730,21 +970,45 @@ async fn is_notable(world: &mut Accounts, not: String, level: String) {
     assert_eq!(is, not.is_empty());
 }
 
+/// Checks the tournament looked at is archived.
+///
+/// # Panics
+///
+/// Where it is not; or where the scenario looks at no tournament, nothing keeps tournaments, or
+/// nothing is kept of the tournament.
 #[then(expr = "the tournament is archived")]
 async fn is_archived(world: &mut Accounts) {
     assert!(world.the_tournament().await.archived());
 }
 
+/// Checks the tournament looked at is not archived.
+///
+/// # Panics
+///
+/// Where it is; or where the scenario looks at no tournament, nothing keeps tournaments, or nothing
+/// is kept of the tournament.
 #[then(expr = "the tournament is not archived")]
 async fn is_not_archived(world: &mut Accounts) {
     assert!(!world.the_tournament().await.archived());
 }
 
+/// Checks where the tournament looked at is found.
+///
+/// # Panics
+///
+/// Where it is found at another address; or where the scenario looks at no tournament, nothing
+/// keeps tournaments, or nothing is kept of the tournament.
 #[then(expr = "the tournament is found at {string}")]
 async fn is_found_at(world: &mut Accounts, address: String) {
     assert_eq!(world.the_tournament().await.address().to_string(), address);
 }
 
+/// Checks nothing is kept of the tournament asked about.
+///
+/// # Panics
+///
+/// Where something is; or where the scenario looks at no tournament, nothing keeps tournaments, or
+/// reading its events fails.
 #[then(expr = "nothing is kept of the tournament asked about")]
 async fn nothing_kept_of_asked_about(world: &mut Accounts) {
     let id = world.tournament_looked_at();
@@ -757,6 +1021,12 @@ async fn nothing_kept_of_asked_about(world: &mut Accounts) {
     );
 }
 
+/// Checks the request recorded nothing of the tournament looked at.
+///
+/// # Panics
+///
+/// Where it recorded something; or where the scenario looks at no tournament, nothing keeps
+/// tournaments, or reading its events fails.
 #[then(expr = "nothing more is recorded of the tournament")]
 async fn nothing_more_recorded(world: &mut Accounts) {
     let id = world.tournament_looked_at();
@@ -764,6 +1034,12 @@ async fn nothing_more_recorded(world: &mut Accounts) {
     assert_eq!(events.len(), world.tournaments.events_before);
 }
 
+/// Checks the request recorded one thing of the tournament looked at.
+///
+/// # Panics
+///
+/// Where it recorded another number; or where the scenario looks at no tournament, nothing keeps
+/// tournaments, or reading its events fails.
 #[then(expr = "one thing more is recorded of the tournament")]
 async fn one_more_recorded(world: &mut Accounts) {
     let id = world.tournament_looked_at();
@@ -771,6 +1047,12 @@ async fn one_more_recorded(world: &mut Accounts) {
     assert_eq!(events.len(), world.tournaments.events_before + 1);
 }
 
+/// Checks the request recorded `count` things of the tournament looked at.
+///
+/// # Panics
+///
+/// Where it recorded another number; or where the scenario looks at no tournament, nothing keeps
+/// tournaments, or reading its events fails.
 #[then(expr = "{int} things more are recorded of the tournament")]
 async fn more_recorded(world: &mut Accounts, count: usize) {
     let id = world.tournament_looked_at();
@@ -778,6 +1060,12 @@ async fn more_recorded(world: &mut Accounts, count: usize) {
     assert_eq!(events.len(), world.tournaments.events_before + count);
 }
 
+/// Checks who caused the last thing the tournament looked at recorded.
+///
+/// # Panics
+///
+/// Where another account caused it, or `address` is not an email address or no account was
+/// registered at it; or where the request recorded nothing, as `the_last_recorded` says.
 #[then(expr = "the last thing the tournament recorded was caused by the account for {string}")]
 async fn last_caused_by(world: &mut Accounts, address: String) {
     let account = world.account_id_for(&address);
@@ -787,6 +1075,12 @@ async fn last_caused_by(world: &mut Accounts, address: String) {
     );
 }
 
+/// Checks when the last thing the tournament looked at recorded happened.
+///
+/// # Panics
+///
+/// Where it happened at another moment; or where the request recorded nothing, as
+/// `the_last_recorded` says.
 #[then(expr = "the last thing the tournament recorded happened at {string}")]
 async fn last_happened_at(world: &mut Accounts, moment: String) {
     assert_eq!(
@@ -795,24 +1089,50 @@ async fn last_happened_at(world: &mut Accounts, moment: String) {
     );
 }
 
+/// Checks the account registered at `address` does not manage the tournament looked at.
+///
+/// # Panics
+///
+/// Where it does, or `address` is not an email address or no account was registered at it; or where
+/// the scenario looks at no tournament, nothing keeps tournaments, or nothing is kept of the
+/// tournament.
 #[then(expr = "the account for {string} does not manage the tournament")]
 async fn does_not_manage(world: &mut Accounts, address: String) {
     let account = world.account_id_for(&address);
     assert!(!world.the_tournament().await.manages(&account));
 }
 
+/// Checks the account registered at `address` scores the tournament looked at.
+///
+/// # Panics
+///
+/// Where it does not, or `address` is not an email address or no account was registered at it; or
+/// where the scenario looks at no tournament, nothing keeps tournaments, or nothing is kept of the
+/// tournament.
 #[then(expr = "the account for {string} scores the tournament")]
 async fn scores(world: &mut Accounts, address: String) {
     let account = world.account_id_for(&address);
     assert!(world.the_tournament().await.scores(&account));
 }
 
+/// Checks the account registered at `address` does not score the tournament looked at.
+///
+/// # Panics
+///
+/// Where it does, or `address` is not an email address or no account was registered at it; or where
+/// the scenario looks at no tournament, nothing keeps tournaments, or nothing is kept of the
+/// tournament.
 #[then(expr = "the account for {string} does not score the tournament")]
 async fn does_not_score(world: &mut Accounts, address: String) {
     let account = world.account_id_for(&address);
     assert!(!world.the_tournament().await.scores(&account));
 }
 
+/// Checks no tournament is kept.
+///
+/// # Panics
+///
+/// Where one is; or where nothing keeps tournaments, or the scenario's database cannot be counted.
 #[then(expr = "no tournament is kept")]
 async fn no_tournament_is_kept(world: &mut Accounts) {
     assert_eq!(world.tournaments_keeping().tournaments_kept().await, 0);
@@ -823,29 +1143,54 @@ async fn no_tournament_is_kept(world: &mut Accounts) {
 // Read from what the email is filled with, since how it is worded and what it links to are the
 // writer's, which is not yet ported.
 
+/// Checks the one email queued for `address` is written in English.
+///
+/// # Panics
+///
+/// Where it is written in another language, or there is not one email, as `the_email_to` says.
 #[then(expr = "the email queued for {string} is written in English")]
 async fn written_in_english(world: &mut Accounts, address: String) {
     assert_eq!(world.the_email_to(&address).await.language, "en");
 }
 
+/// Checks the one email queued for `address` names the tournament `name`.
+///
+/// # Panics
+///
+/// Where it names another, or none, or there is not one email, as `the_email_to` says.
 #[then(expr = "the email queued for {string} names the tournament {string}")]
 async fn names_the_tournament(world: &mut Accounts, address: String, name: String) {
     let email = world.the_email_to(&address).await;
     assert_eq!(email.fill.get("tournament"), Some(&name));
 }
 
+/// Checks the one email queued for `address` is about the tournament found at `found`.
+///
+/// # Panics
+///
+/// Where it is about another, or none, or there is not one email, as `the_email_to` says.
 #[then(expr = "the email queued for {string} is about the tournament at {string}")]
 async fn about_the_tournament_at(world: &mut Accounts, address: String, found: String) {
     let email = world.the_email_to(&address).await;
     assert_eq!(email.fill.get("address"), Some(&found));
 }
 
+/// Checks the one email queued for `address` says how the tournament was changed.
+///
+/// # Panics
+///
+/// Where it says another change, or none, or there is not one email, as `the_email_to` says.
 #[then(expr = "the email queued for {string} says the tournament was {word}")]
 async fn says_the_tournament_was(world: &mut Accounts, address: String, change: String) {
     let email = world.the_email_to(&address).await;
     assert_eq!(email.fill.get("change"), Some(&change));
 }
 
+/// Checks the one email queued for `address` says what level the tournament is.
+///
+/// # Panics
+///
+/// Where it says another level, or none, or there is not one email, as `the_email_to` says.
 #[then(expr = "the email queued for {string} says the tournament is {word}")]
 async fn says_the_tournament_is(world: &mut Accounts, address: String, level: String) {
     let email = world.the_email_to(&address).await;

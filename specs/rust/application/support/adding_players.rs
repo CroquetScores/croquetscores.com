@@ -1,7 +1,7 @@
-// The steps of adding a player to a tournament, over the world of the application's features about
-// accounts and tournaments: addings sent through the mediator the application's tournaments are
-// stood up in, of the player the scenario describes, to the tournament it looks at, and the player
-// added, read back from where the tournament is kept. Included by the steps of adding a player.
+//! The steps of adding a player to a tournament, over the world of the application's features about
+//! accounts and tournaments: addings sent through the mediator the application's tournaments are
+//! stood up in, of the player the scenario describes, to the tournament it looks at, and the player
+//! added, read back from where the tournament is kept. Included by the steps of adding a player.
 use croquetscores_application::operations::tournaments::add_player::{AddPlayer, PlayerRequest};
 use croquetscores_domain::tournaments::tournament_player::TournamentPlayer;
 use cucumber::{given, then, when};
@@ -9,8 +9,8 @@ use cucumber::{given, then, when};
 use crate::accounts::Accounts;
 
 impl Accounts {
-    // The player the scenario describes: Sam Someone, representing nothing and flying no flag,
-    // unless it said otherwise.
+    /// The player the scenario describes: Sam Someone, representing nothing and flying no flag,
+    /// unless it said otherwise.
     fn player_to_add(&self) -> PlayerRequest {
         PlayerRequest {
             name: self
@@ -22,6 +22,13 @@ impl Accounts {
         }
     }
 
+    /// Adds `player` as the account written as `account`, to the tournament asked about.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario looks at no tournament and has written none, the application's
+    /// tournaments are not stood up, or the mediator panics in sending the adding, as
+    /// `Mediator::send` says.
     async fn add_the_player(&mut self, account: &str, player: PlayerRequest) {
         let tournament = self
             .tournaments
@@ -42,6 +49,13 @@ impl Accounts {
         self.tournaments.player_added = self.answered_or_refused(outcome);
     }
 
+    /// The player the last adding answered with, as the tournament looked at has them.
+    ///
+    /// # Panics
+    ///
+    /// Where no player was added, the scenario looks at no tournament, the application's
+    /// tournaments are not stood up, or nothing is kept of the tournament, or it does not have the
+    /// player added.
     async fn the_player_added(&self) -> TournamentPlayer {
         let id = self
             .tournaments
@@ -87,8 +101,14 @@ fn to_have_the_world_ranking_name(world: &mut Accounts, name: String) {
 
 // What was done before ---------------------------------------------------------------------------
 
-// Sent as the account asks, and not refused: a scenario that says it was done is not about whether
-// it could be. The player is what the scenario said the next one was to be, but for their name.
+/// Sent as the account asks, and not refused: a scenario that says it was done is not about whether
+/// it could be. The player is what the scenario said the next one was to be, but for their name.
+///
+/// # Panics
+///
+/// Where `address` is not an email address or no account was registered at it, adding the player is
+/// refused, the scenario looks at no tournament and has written none, the application's tournaments
+/// are not stood up, or the mediator panics in sending the adding, as `Mediator::send` says.
 #[given(expr = "{string} has added the player {string}")]
 async fn has_added(world: &mut Accounts, address: String, name: String) {
     let account = world.account_id_for(&address);
@@ -102,6 +122,13 @@ async fn has_added(world: &mut Accounts, address: String, name: String) {
 
 // Adding ----------------------------------------------------------------------------------------
 
+/// Adds the player the scenario describes, as the account at `address`.
+///
+/// # Panics
+///
+/// Where `address` is not an email address or no account was registered at it, the scenario looks
+/// at no tournament and has written none, the application's tournaments are not stood up, or the
+/// mediator panics in sending the adding, as `Mediator::send` says.
 #[when(expr = "the reader signed in to the account for {string} adds the player")]
 async fn adds(world: &mut Accounts, address: String) {
     let account = world.account_id_for(&address);
@@ -109,6 +136,13 @@ async fn adds(world: &mut Accounts, address: String) {
     world.add_the_player(account.value(), player).await;
 }
 
+/// Adds the player the scenario describes, as the account the scenario took hold of.
+///
+/// # Panics
+///
+/// Where no account has been taken hold of, the scenario looks at no tournament and has written
+/// none, the application's tournaments are not stood up, or the mediator panics in sending the
+/// adding, as `Mediator::send` says.
 #[when(expr = "the reader signed in to that account adds the player")]
 async fn that_account_adds(world: &mut Accounts) {
     let account = world.account_held();
@@ -116,6 +150,12 @@ async fn that_account_adds(world: &mut Accounts) {
     world.add_the_player(&account, player).await;
 }
 
+/// Adds the player the scenario describes, as the account written as `written`.
+///
+/// # Panics
+///
+/// Where the scenario looks at no tournament and has written none, the application's tournaments
+/// are not stood up, or the mediator panics in sending the adding, as `Mediator::send` says.
 #[when(expr = "the reader signed in to the account written as {string} adds the player")]
 async fn the_account_written_as_adds(world: &mut Accounts, written: String) {
     let player = world.player_to_add();
@@ -124,6 +164,12 @@ async fn the_account_written_as_adds(world: &mut Accounts, written: String) {
 
 // What came of it --------------------------------------------------------------------------------
 
+/// Checks `name` is one of the tournament's players.
+///
+/// # Panics
+///
+/// Where they are not, the scenario looks at no tournament, the application's tournaments are not
+/// stood up, or nothing is kept of the tournament.
 #[then(expr = "{string} is one of the tournament's players")]
 async fn is_one_of_its_players(world: &mut Accounts, name: String) {
     let tournament = world.the_tournament().await;
@@ -136,6 +182,13 @@ async fn is_one_of_its_players(world: &mut Accounts, name: String) {
     );
 }
 
+/// Checks the last adding was answered with the id of the tournament's player `name`.
+///
+/// # Panics
+///
+/// Where it was refused or answered with another id, the tournament has no player called `name`,
+/// the scenario looks at no tournament, the application's tournaments are not stood up, or nothing
+/// is kept of the tournament.
 #[then(expr = "it is answered with the id of the tournament's player {string}")]
 async fn answered_with_the_id(world: &mut Accounts, name: String) {
     let tournament = world.the_tournament().await;
@@ -148,11 +201,25 @@ async fn answered_with_the_id(world: &mut Accounts, name: String) {
     assert_eq!(world.tournaments.player_added, Some(found));
 }
 
+/// Checks the player added is called `name`.
+///
+/// # Panics
+///
+/// Where they are called something else, or no player was added, the scenario looks at no
+/// tournament, nothing is kept of it, or it does not have the player added, as
+/// `Accounts::the_player_added` says.
 #[then(expr = "the player added is called {string}")]
 async fn is_called(world: &mut Accounts, name: String) {
     assert_eq!(world.the_player_added().await.name().as_str(), name);
 }
 
+/// Checks the player added represents `representing`.
+///
+/// # Panics
+///
+/// Where they represent another or nothing, or no player was added, the scenario looks at no
+/// tournament, nothing is kept of it, or it does not have the player added, as
+/// `Accounts::the_player_added` says.
 #[then(expr = "the player added represents {string}")]
 async fn represents(world: &mut Accounts, representing: String) {
     assert_eq!(
@@ -161,6 +228,13 @@ async fn represents(world: &mut Accounts, representing: String) {
     );
 }
 
+/// Checks the player added has the handicap `handicap`.
+///
+/// # Panics
+///
+/// Where they have another or none, or no player was added, the scenario looks at no tournament,
+/// nothing is kept of it, or it does not have the player added, as `Accounts::the_player_added`
+/// says.
 #[then(expr = "the player added has the handicap {string}")]
 async fn has_the_handicap(world: &mut Accounts, handicap: String) {
     assert_eq!(
@@ -169,6 +243,13 @@ async fn has_the_handicap(world: &mut Accounts, handicap: String) {
     );
 }
 
+/// Checks the player added flies the flag `flag`.
+///
+/// # Panics
+///
+/// Where they fly another or none, or no player was added, the scenario looks at no tournament,
+/// nothing is kept of it, or it does not have the player added, as `Accounts::the_player_added`
+/// says.
 #[then(expr = "the player added flies the flag {string}")]
 async fn flies_the_flag(world: &mut Accounts, flag: String) {
     assert_eq!(
@@ -181,6 +262,13 @@ async fn flies_the_flag(world: &mut Accounts, flag: String) {
     );
 }
 
+/// Checks the player added has the world ranking name `name`.
+///
+/// # Panics
+///
+/// Where they have another or none, or no player was added, the scenario looks at no tournament,
+/// nothing is kept of it, or it does not have the player added, as `Accounts::the_player_added`
+/// says.
 #[then(expr = "the player added has the world ranking name {string}")]
 async fn has_the_world_ranking_name(world: &mut Accounts, name: String) {
     assert_eq!(
@@ -193,6 +281,12 @@ async fn has_the_world_ranking_name(world: &mut Accounts, name: String) {
     );
 }
 
+/// Checks the tournament looked at has no players.
+///
+/// # Panics
+///
+/// Where it has one, the scenario looks at no tournament, the application's tournaments are not
+/// stood up, or nothing is kept of the tournament.
 #[then(expr = "the tournament has no players")]
 async fn has_no_players(world: &mut Accounts) {
     assert!(world.the_tournament().await.players().is_empty());

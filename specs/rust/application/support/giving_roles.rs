@@ -1,7 +1,7 @@
-// The steps of giving, taking and listing roles, over the world of the application's features about
-// accounts: requests sent through the mediator the application's accounts are stood up in, as an
-// administrator sends them from the accounts page. Included by the steps of giving, of taking and of
-// listing a role.
+//! The steps of giving, taking and listing roles, over the world of the application's features
+//! about accounts: requests sent through the mediator the application's accounts are stood up in,
+//! as an administrator sends them from the accounts page. Included by the steps of giving, of
+//! taking and of listing a role.
 use croquetscores_application::failure::Failure;
 use croquetscores_application::operations::accounts::accounts_with_role::{
     AccountWithRole, AccountsWithRole,
@@ -15,6 +15,13 @@ use cucumber::{given, then, when};
 use crate::accounts::{Accounts, code_of, role_called, role_written};
 
 impl Accounts {
+    /// Sends a giving of the role the scenario gave to the address it gave, as `asking`, and keeps
+    /// what it was answered with.
+    ///
+    /// # Panics
+    ///
+    /// Where no role or no address has been given, no part of the application has been stood up, or
+    /// the mediator panics, as `Mediator::send` says.
     async fn give_the_role(&mut self, asking: &str) {
         let command = AddRole::new(
             asking,
@@ -26,6 +33,11 @@ impl Accounts {
         self.answered_or_refused(outcome);
     }
 
+    /// A taking of the role the scenario gave from the account it gave, as `asking`.
+    ///
+    /// # Panics
+    ///
+    /// Where no role or no account to take it from has been given.
     fn taking(&self, asking: &str) -> RemoveRole {
         RemoveRole::new(
             asking,
@@ -37,11 +49,21 @@ impl Accounts {
         )
     }
 
+    /// The id of the account at `address`, as it is written.
+    ///
+    /// # Panics
+    ///
+    /// Where there is no account at `address`.
     async fn asking_id(&self, address: &str) -> String {
         self.the_account_at(address).await.id().value().to_owned()
     }
 
-    // Who caused the last thing the account at `address` recorded, as its event was kept.
+    /// Who caused the last thing the account at `address` recorded, as its event was kept.
+    ///
+    /// # Panics
+    ///
+    /// Where there is no account at `address`, it has recorded nothing, or its last event does not
+    /// say who caused it.
     async fn last_caused_by(&self, address: &str) -> String {
         let id = self.the_account_at(address).await.id().clone();
         let events = self.events_of(&id).await;
@@ -63,24 +85,40 @@ fn the_role_to_give(world: &mut Accounts, role: String) {
     world.role = Some(role);
 }
 
+/// Gives the role, as the account at `address`.
+///
+/// # Panics
+///
+/// Where there is no account at `address`, no role or no address to give it to has been given, or
+/// the mediator panics on the giving.
 #[when(expr = "the reader signed in to the account for {string} gives the role")]
 async fn gives_the_role(world: &mut Accounts, address: String) {
     let asking = world.the_account_at(&address).await.id().value().to_owned();
     world.give_the_role(&asking).await;
 }
 
+/// Gives the role, as an account never registered.
+///
+/// # Panics
+///
+/// Where no role or no address to give it to has been given, or the mediator panics on the giving.
 #[when(expr = "the reader signed in to an account nobody has gives the role")]
 async fn nobody_gives_the_role(world: &mut Accounts) {
     world.give_the_role(AccountId::mint().value()).await;
 }
 
+/// Gives the role, as the account written as `asking`.
+///
+/// # Panics
+///
+/// Where no role or no address to give it to has been given, or the mediator panics on the giving.
 #[when(expr = "the reader signed in to the account written as {string} gives the role")]
 async fn written_as_gives_the_role(world: &mut Accounts, asking: String) {
     world.give_the_role(&asking).await;
 }
 
-// Whether `account` holds `role`, as the account says: the Administrator role by being one, and a
-// world ranking officer's by looking after its sport's rankings.
+/// Whether `account` holds `role`, as the account says: the Administrator role by being one, and a
+/// world ranking officer's by looking after its sport's rankings.
 pub fn holds(account: &Account, role: Role) -> bool {
     role.sport_of_world_ranking_officer().map_or_else(
         || account.is_administrator(),
@@ -88,6 +126,11 @@ pub fn holds(account: &Account, role: Role) -> bool {
     )
 }
 
+/// Checks the account at `address` holds the role `role`.
+///
+/// # Panics
+///
+/// Where it does not, there is no account at `address`, or there is no role called `role`.
 #[then(expr = "the account for {string} holds the role {string}")]
 async fn holds_the_role(world: &mut Accounts, address: String, role: String) {
     let account = world.the_account_at(&address).await;
@@ -97,6 +140,12 @@ async fn holds_the_role(world: &mut Accounts, address: String, role: String) {
     );
 }
 
+/// Checks the last thing the account at `address` recorded was caused by the account at `by`.
+///
+/// # Panics
+///
+/// Where it was caused by another, there is no account at `address` or at `by`, the account at
+/// `address` has recorded nothing, or its last event does not say who caused it.
 #[then(
     expr = "the last thing the account for {string} recorded was caused by the account for {string}"
 )]
@@ -105,6 +154,12 @@ async fn caused_by(world: &mut Accounts, address: String, by: String) {
     assert_eq!(world.last_caused_by(&address).await, by);
 }
 
+/// Checks the last thing the account at `address` recorded was not caused by the account at `by`.
+///
+/// # Panics
+///
+/// Where it was, there is no account at `address` or at `by`, the account at `address` has recorded
+/// nothing, or its last event does not say who caused it.
 #[then(
     expr = "the last thing the account for {string} recorded was not caused by the account for {string}"
 )]
@@ -120,6 +175,11 @@ fn the_role_to_take(world: &mut Accounts, role: String) {
     world.role = Some(role);
 }
 
+/// Gives the account at `address` as the one to take the role from.
+///
+/// # Panics
+///
+/// Where there is no account at `address`.
 #[given(expr = "the account to take it from is the account for {string}")]
 async fn to_take_it_from(world: &mut Accounts, address: String) {
     world.role_from = Some(world.asking_id(&address).await);
@@ -135,6 +195,12 @@ fn to_take_it_from_written_as(world: &mut Accounts, written: String) {
     world.role_from = Some(written);
 }
 
+/// Takes the role, as the account at `address`.
+///
+/// # Panics
+///
+/// Where there is no account at `address`, no role or no account to take it from has been given, no
+/// part of the application has been stood up, or the mediator panics on the taking.
 #[when(expr = "the reader signed in to the account for {string} takes the role")]
 async fn takes_the_role(world: &mut Accounts, address: String) {
     let command = world.taking(&world.asking_id(&address).await);
@@ -142,15 +208,24 @@ async fn takes_the_role(world: &mut Accounts, address: String) {
     world.answered_or_refused(outcome);
 }
 
-// Made now, with the role and the account the scenario has said so far, and sent with the others
-// waiting when the scenario says.
+/// Made now, with the role and the account the scenario has said so far, and sent with the others
+/// waiting when the scenario says.
+///
+/// # Panics
+///
+/// Where there is no account at `address`, or no role or no account to take it from has been given.
 #[given(expr = "the reader signed in to the account for {string} is to take the role")]
 async fn is_to_take_the_role(world: &mut Accounts, address: String) {
     let command = world.taking(&world.asking_id(&address).await);
     world.takings.0.push(command);
 }
 
-// Each in a request of its own, all underway at once.
+/// Each in a request of its own, all underway at once.
+///
+/// # Panics
+///
+/// Where other than two takings are waiting, no part of the application has been stood up, or the
+/// mediator panics on either.
 #[when(expr = "both are asked for at once")]
 async fn both_at_once(world: &mut Accounts) {
     let takings = std::mem::take(&mut world.takings.0);
@@ -164,6 +239,11 @@ async fn both_at_once(world: &mut Accounts) {
         .collect();
 }
 
+/// Checks the account at `address` does not hold the role `role`.
+///
+/// # Panics
+///
+/// Where it does, there is no account at `address`, or there is no role called `role`.
 #[then(expr = "the account for {string} does not hold the role {string}")]
 async fn does_not_hold_the_role(world: &mut Accounts, address: String, role: String) {
     let account = world.the_account_at(&address).await;
@@ -173,6 +253,11 @@ async fn does_not_hold_the_role(world: &mut Accounts, address: String, role: Str
     );
 }
 
+/// Checks how many of the accounts at `first` and `second` hold the role `role`.
+///
+/// # Panics
+///
+/// Where another number do, there is no account at either, or there is no role called `role`.
 #[then(expr = "{int} of {string} and {string} holds the role {string}")]
 async fn so_many_hold(
     world: &mut Accounts,
@@ -194,10 +279,20 @@ async fn so_many_hold(
 // Listing ---------------------------------------------------------------------------------------
 
 impl Accounts {
+    /// The accounts the last listing answered.
+    ///
+    /// # Panics
+    ///
+    /// Where nothing has been listed, or the listing was refused.
     fn listed(&self) -> &[AccountWithRole] {
         self.listed.as_deref().expect("Nothing has been listed.")
     }
 
+    /// The account called `name` among those the last listing answered.
+    ///
+    /// # Panics
+    ///
+    /// Where nothing has been listed, or the listing was refused.
     fn listed_called(&self, name: &str) -> Option<&AccountWithRole> {
         self.listed().iter().find(|listed| listed.name == name)
     }
@@ -208,6 +303,12 @@ fn the_role_to_list(world: &mut Accounts, role: String) {
     world.role = Some(role);
 }
 
+/// Lists the accounts with the role the scenario gave, as the account at `address`.
+///
+/// # Panics
+///
+/// Where there is no account at `address`, no role has been given, or the mediator panics on the
+/// listing.
 #[when(expr = "the reader signed in to the account for {string} lists the accounts with the role")]
 async fn lists_the_accounts(world: &mut Accounts, address: String) {
     let query = AccountsWithRole {
@@ -218,6 +319,11 @@ async fn lists_the_accounts(world: &mut Accounts, address: String) {
     world.listed = world.answered_or_refused(outcome);
 }
 
+/// Checks the account called `name` is among those answered.
+///
+/// # Panics
+///
+/// Where it is not, nothing has been listed, or the listing was refused.
 #[then(expr = "the account {string} is answered")]
 fn is_answered(world: &mut Accounts, name: String) {
     assert!(
@@ -227,6 +333,12 @@ fn is_answered(world: &mut Accounts, name: String) {
     );
 }
 
+/// Checks the account called `name` is answered with the id of the account at `address`.
+///
+/// # Panics
+///
+/// Where it is answered with another or not at all, there is no account at `address`, nothing has
+/// been listed, or the listing was refused.
 #[then(expr = "the account {string} is answered with the id of the account for {string}")]
 async fn is_answered_with_the_id(world: &mut Accounts, name: String, address: String) {
     let id = world.asking_id(&address).await;
@@ -236,11 +348,22 @@ async fn is_answered_with_the_id(world: &mut Accounts, name: String, address: St
     );
 }
 
+/// Checks the account called `name` is not among those answered.
+///
+/// # Panics
+///
+/// Where it is, nothing has been listed, or the listing was refused.
 #[then(expr = "the account {string} is not answered")]
 fn is_not_answered(world: &mut Accounts, name: String) {
     assert!(world.listed_called(&name).is_none(), "It was answered.");
 }
 
+/// Checks the first account answered is called `name`.
+///
+/// # Panics
+///
+/// Where it is called something else or none is answered, nothing has been listed, or the listing
+/// was refused.
 #[then(expr = "the first account answered is {string}")]
 fn the_first_answered(world: &mut Accounts, name: String) {
     assert_eq!(
@@ -249,6 +372,12 @@ fn the_first_answered(world: &mut Accounts, name: String) {
     );
 }
 
+/// Checks the second account answered is called `name`.
+///
+/// # Panics
+///
+/// Where it is called something else or fewer are answered, nothing has been listed, or the listing
+/// was refused.
 #[then(expr = "the second account answered is {string}")]
 fn the_second_answered(world: &mut Accounts, name: String) {
     assert_eq!(
@@ -257,6 +386,11 @@ fn the_second_answered(world: &mut Accounts, name: String) {
     );
 }
 
+/// Checks no account is answered.
+///
+/// # Panics
+///
+/// Where some are, nothing has been listed, or the listing was refused.
 #[then(expr = "no account is answered")]
 fn none_answered(world: &mut Accounts) {
     assert!(

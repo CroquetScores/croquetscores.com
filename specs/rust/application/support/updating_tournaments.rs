@@ -1,16 +1,21 @@
-// The steps of updating a tournament, over the world of the application's features about accounts
-// and tournaments: what the scenario says the update changes, and updates sent through the mediator
-// the application's tournaments are stood up in, about the tournament the scenario looks at.
-// Included by the steps of updating a tournament.
+//! The steps of updating a tournament, over the world of the application's features about accounts
+//! and tournaments: what the scenario says the update changes, and updates sent through the
+//! mediator the application's tournaments are stood up in, about the tournament the scenario looks
+//! at. Included by the steps of updating a tournament.
 use croquetscores_application::operations::tournaments::update_tournament::UpdateTournament;
 use cucumber::{given, when};
 
 use crate::accounts::Accounts;
 
 impl Accounts {
-    // Sends the update the scenario describes, about the tournament it looks at, as the reader
-    // signed in to the account written as `account`. A tournament there is not is sent what a
-    // tournament created would be, since there is nothing to say again.
+    /// Sends the update the scenario describes, about the tournament it looks at, as the reader
+    /// signed in to the account written as `account`. A tournament there is not is sent what a
+    /// tournament created would be, since there is nothing to say again.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario looks at no tournament, the application's tournaments are not stood up or
+    /// cannot be read, or the mediator panics on the update.
     async fn update_the_tournament(&mut self, account: &str) {
         let request = match self
             .tournaments_keeping()
@@ -73,12 +78,24 @@ fn makes_it_neither(world: &mut Accounts) {
 
 // Updating -----------------------------------------------------------------------------------------
 
+/// Updates the tournament from the account registered at `address`.
+///
+/// # Panics
+///
+/// Where `address` is not an email address or no account was registered at it, or the update cannot
+/// be sent, as `update_the_tournament` says.
 #[when(expr = "the reader signed in to the account for {string} updates the tournament")]
 async fn updates(world: &mut Accounts, address: String) {
     let account = world.account_id_for(&address);
     world.update_the_tournament(account.value()).await;
 }
 
+/// Updates the tournament from the account the scenario took hold of.
+///
+/// # Panics
+///
+/// Where no account has been taken hold of, or the update cannot be sent, as
+/// `update_the_tournament` says.
 #[when(expr = "the reader signed in to that account updates the tournament")]
 async fn that_account_updates(world: &mut Accounts) {
     let account = world
@@ -89,6 +106,11 @@ async fn that_account_updates(world: &mut Accounts) {
     world.update_the_tournament(&account).await;
 }
 
+/// Updates the tournament from the account written as `written`.
+///
+/// # Panics
+///
+/// Where the update cannot be sent, as `update_the_tournament` says.
 #[when(expr = "the reader signed in to the account written as {string} updates the tournament")]
 async fn the_account_written_as_updates(world: &mut Accounts, written: String) {
     world.update_the_tournament(&written).await;

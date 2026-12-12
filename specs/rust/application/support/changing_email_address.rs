@@ -1,8 +1,8 @@
-// The steps of moving an account to another email address, over the world of the application's
-// features about accounts: askings, and moves with the link they send, sent through the mediator
-// moving is stood up in, beside registering. The password given is the one changing a password
-// gives, in support/changing_password.rs, and the link is read out of the email the queue holds,
-// as confirming reads one. Included by the steps of moving an account.
+//! The steps of moving an account to another email address, over the world of the application's
+//! features about accounts: askings, and moves with the link they send, sent through the mediator
+//! moving is stood up in, beside registering. The password given is the one changing a password
+//! gives, in `support/changing_password.rs`, and the link is read out of the email the queue holds,
+//! as confirming reads one. Included by the steps of moving an account.
 use croquetscores_application::links::LinkPurpose;
 use croquetscores_application::moments::{AN_HOUR, shifted_by};
 use croquetscores_application::operations::accounts::ask_to_change_email_address::AskToChangeEmailAddress;
@@ -18,7 +18,7 @@ use cucumber::{given, then, when};
 use crate::accounts::{Accounts, code_of};
 
 impl Accounts {
-    // From the site's own website, unless the scenario said otherwise.
+    /// From the site's own website, unless the scenario said otherwise.
     fn website(&self) -> String {
         self.confirmations
             .asking_from
@@ -26,11 +26,20 @@ impl Accounts {
             .unwrap_or_else(|| "croquetscores.com".to_owned())
     }
 
-    // The id of the account at `address`, as a session would carry it.
+    /// The id of the account at `address`, as a session would carry it.
+    ///
+    /// # Panics
+    ///
+    /// Where there is no account at `address`, or reading it fails.
     async fn signed_in_to(&self, address: &str) -> String {
         self.the_account_at(address).await.id().value().to_owned()
     }
 
+    /// The account the scenario took hold of.
+    ///
+    /// # Panics
+    ///
+    /// Where no account has been taken hold of.
     fn held_account(&self) -> String {
         self.confirmations
             .held
@@ -38,8 +47,13 @@ impl Accounts {
             .expect("No account has been taken hold of.")
     }
 
-    // Asks with the address and the password the scenario gave, keeping how it was answered and
-    // the rules the refusal named.
+    /// Asks with the address and the password the scenario gave, keeping how it was answered and
+    /// the rules the refusal named.
+    ///
+    /// # Panics
+    ///
+    /// Where no new address or no password has been given, no part of the application has been
+    /// stood up, or sending the asking panics, as `Mediator::send` says.
     async fn ask_to_move(&mut self, account: &str) {
         let address = self
             .new_address
@@ -69,6 +83,12 @@ impl Accounts {
         self.settle(outcome);
     }
 
+    /// Moves an account with the link in hand, as the reader signed in to `reader`.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario has hold of no link, no part of the application has been stood up, or
+    /// sending the move panics, as `Mediator::send` says.
     async fn move_with_that_link(&mut self, reader: &str) {
         let link = self
             .confirmations
@@ -96,6 +116,12 @@ fn the_link_in_hand(world: &mut Accounts, link: String) {
 // Made by the site, for the same account, until the same moment and with the same reference as the
 // link that was emailed, and for another purpose: so that only its purpose can make it worth
 // nothing.
+/// Takes hold of a link to confirm forgetting, carrying what the link emailed to `address` carries.
+///
+/// # Panics
+///
+/// Where no email is queued for `address`, the first carries no link or one the site did not
+/// make, or no part of the application that makes links has been stood up.
 #[given(expr = "a link to confirm forgetting, carrying what the link emailed to {string} carries")]
 async fn a_forgetting_link_like(world: &mut Accounts, address: String) {
     let emailed = world.link_emailed_to(&address, Some(1)).await;
@@ -113,6 +139,12 @@ async fn a_forgetting_link_like(world: &mut Accounts, address: String) {
     world.confirmations.link_in_hand = Some(link);
 }
 
+/// Moves the scenario's moment on by `hours`.
+///
+/// # Panics
+///
+/// Where so many hours pass that the moment moved to is further from the start of 1970 than a
+/// moment can be.
 #[given(expr = "{int} hours have passed")]
 fn hours_have_passed(world: &mut Accounts, hours: i64) {
     world.now = Some(shifted_by(world.moment(), hours * AN_HOUR));
@@ -120,12 +152,23 @@ fn hours_have_passed(world: &mut Accounts, hours: i64) {
 
 // Asking -------------------------------------------------------------------------------------------
 
+/// Asks to move the account at `address`, as the reader signed in to it.
+///
+/// # Panics
+///
+/// Where there is no account at `address`, or asking panics, as `Accounts::ask_to_move` says.
 #[when(expr = "the reader signed in to the account for {string} asks to move it")]
 async fn asks_to_move(world: &mut Accounts, address: String) {
     let account = world.signed_in_to(&address).await;
     world.ask_to_move(&account).await;
 }
 
+/// Asks to move the account at `address`, as the reader signed in to it, and not refused.
+///
+/// # Panics
+///
+/// Where the asking is refused, there is no account at `address`, or asking panics, as
+/// `Accounts::ask_to_move` says.
 #[given(expr = "the reader signed in to the account for {string} has asked to move it")]
 async fn has_asked_to_move(world: &mut Accounts, address: String) {
     asks_to_move(world, address).await;
@@ -133,6 +176,12 @@ async fn has_asked_to_move(world: &mut Accounts, address: String) {
 }
 
 // Each answered as the first was, so that each counts.
+/// Asks to move the account at `address` `times` times, as the reader signed in to it.
+///
+/// # Panics
+///
+/// Where an asking is refused, there is no account at `address`, or asking panics, as
+/// `Accounts::ask_to_move` says.
 #[given(expr = "the reader signed in to the account for {string} has asked to move it {int} times")]
 async fn has_asked_times(world: &mut Accounts, address: String, times: usize) {
     for _ in 0..times {
@@ -140,23 +189,44 @@ async fn has_asked_times(world: &mut Accounts, address: String, times: usize) {
     }
 }
 
+/// Asks to move the account taken hold of, as the reader signed in to it.
+///
+/// # Panics
+///
+/// Where no account has been taken hold of, or asking panics, as `Accounts::ask_to_move` says.
 #[when(expr = "the reader signed in to that account asks to move it")]
 async fn that_account_asks(world: &mut Accounts) {
     let account = world.held_account();
     world.ask_to_move(&account).await;
 }
 
+/// Asks to move the account taken hold of, as the reader signed in to it, and not refused.
+///
+/// # Panics
+///
+/// Where the asking is refused, no account has been taken hold of, or asking panics, as
+/// `Accounts::ask_to_move` says.
 #[given(expr = "the reader signed in to that account has asked to move it")]
 async fn that_account_has_asked(world: &mut Accounts) {
     that_account_asks(world).await;
     assert_eq!(world.failure, None, "Asking was refused.");
 }
 
+/// Asks to move an account nobody has, as the reader signed in to it.
+///
+/// # Panics
+///
+/// Where asking panics, as `Accounts::ask_to_move` says.
 #[when(expr = "the reader signed in to an account nobody has asks to move it")]
 async fn nobodys_asks(world: &mut Accounts) {
     world.ask_to_move(AccountId::mint().value()).await;
 }
 
+/// Asks to move the account written as `account`, as the reader signed in to it.
+///
+/// # Panics
+///
+/// Where asking panics, as `Accounts::ask_to_move` says.
 #[when(expr = "the reader signed in to the account written as {string} asks to move it")]
 async fn written_as_asks(world: &mut Accounts, account: String) {
     world.ask_to_move(&account).await;
@@ -164,6 +234,12 @@ async fn written_as_asks(world: &mut Accounts, account: String) {
 
 // What a link is worth -----------------------------------------------------------------------------
 
+/// Asks what the link in hand is worth, as the reader signed in to the account at `address`.
+///
+/// # Panics
+///
+/// Where the scenario has hold of no link, there is no account at `address`, no part of the
+/// application has been stood up, or asking fails or panics, as `Mediator::query` says.
 #[when(expr = "the reader signed in to the account for {string} asks what that link is worth")]
 async fn asks_what_it_is_worth(world: &mut Accounts, address: String) {
     let query = WhatAMovingLinkIsWorth {
@@ -178,6 +254,13 @@ async fn asks_what_it_is_worth(world: &mut Accounts, address: String) {
     world.moving_worth = Some(world.mediator().query(query).await.expect("an answer"));
 }
 
+/// Asks what the link in hand is worth, as the reader signed in to the account written as
+/// `reader`.
+///
+/// # Panics
+///
+/// Where the scenario has hold of no link, no part of the application has been stood up, or
+/// asking panics, as `Mediator::query` says.
 #[when(
     expr = "the reader signed in to the account written as {string} asks what that link is worth"
 )]
@@ -197,11 +280,21 @@ async fn written_as_asks_what_it_is_worth(world: &mut Accounts, reader: String) 
     }
 }
 
+/// Checks the link was answered to be worth moving to `address`.
+///
+/// # Panics
+///
+/// Where it was answered to be worth something else, or nothing has been asked.
 #[then(expr = "it is worth moving to {string}")]
 fn worth_moving_to(world: &mut Accounts, address: String) {
     assert_eq!(world.moving_worth, Some(MovingLinkWorth::Works(address)));
 }
 
+/// Checks the link was answered to be worth nothing.
+///
+/// # Panics
+///
+/// Where it was answered to be worth moving, or nothing has been asked.
 #[then(expr = "it is worth nothing")]
 fn worth_nothing(world: &mut Accounts) {
     assert_eq!(world.moving_worth, Some(MovingLinkWorth::NoLongerWorks));
@@ -209,23 +302,48 @@ fn worth_nothing(world: &mut Accounts) {
 
 // Moving -------------------------------------------------------------------------------------------
 
+/// Moves an account with the link in hand, as the reader signed in to the account at `address`.
+///
+/// # Panics
+///
+/// Where there is no account at `address`, or moving panics, as
+/// `Accounts::move_with_that_link` says.
 #[when(expr = "the reader signed in to the account for {string} moves it with that link")]
 async fn moves_it(world: &mut Accounts, address: String) {
     let reader = world.signed_in_to(&address).await;
     world.move_with_that_link(&reader).await;
 }
 
+/// Moves an account with the link in hand, as the reader signed in to the account written as
+/// `reader`.
+///
+/// # Panics
+///
+/// Where moving panics, as `Accounts::move_with_that_link` says.
 #[when(expr = "the reader signed in to the account written as {string} moves it with that link")]
 async fn written_as_moves_it(world: &mut Accounts, reader: String) {
     world.move_with_that_link(&reader).await;
 }
 
+/// Moves an account with the link in hand, as the reader signed in to the account taken hold of.
+///
+/// # Panics
+///
+/// Where no account has been taken hold of, or moving panics, as
+/// `Accounts::move_with_that_link` says.
 #[when(expr = "the reader signed in to that account moves it with that link")]
 async fn that_account_moves_it(world: &mut Accounts) {
     let reader = world.held_account();
     world.move_with_that_link(&reader).await;
 }
 
+/// Moves an account with the link in hand, as the reader signed in to the account taken hold of,
+/// and not refused.
+///
+/// # Panics
+///
+/// Where the move is refused, no account has been taken hold of, or moving panics, as
+/// `Accounts::move_with_that_link` says.
 #[given(expr = "the reader signed in to that account has moved it with that link")]
 async fn that_account_has_moved_it(world: &mut Accounts) {
     that_account_moves_it(world).await;
@@ -234,11 +352,21 @@ async fn that_account_has_moved_it(world: &mut Accounts) {
 
 // What came of it ----------------------------------------------------------------------------------
 
+/// Checks the account at `address` is the account taken hold of.
+///
+/// # Panics
+///
+/// Where it is another, there is no account at `address`, or no account has been taken hold of.
 #[then(expr = "the account for {string} is that account")]
 async fn is_that_account(world: &mut Accounts, address: String) {
     assert_eq!(world.signed_in_to(&address).await, world.held_account());
 }
 
+/// Checks the account at `address` is not the account taken hold of.
+///
+/// # Panics
+///
+/// Where it is, there is no account at `address`, or no account has been taken hold of.
 #[then(expr = "the account for {string} is not that account")]
 async fn is_not_that_account(world: &mut Accounts, address: String) {
     assert_ne!(

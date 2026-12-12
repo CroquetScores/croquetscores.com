@@ -1,8 +1,8 @@
-// The example requests, and what it takes to hand one in. They mean nothing, which is the point:
-// what they are for is exercising the things every request passes through, the mediator itself
-// and the behaviours wrapped around it. Included by the steps of every feature of the application
-// that is written with them, so that "the example command" means the same thing wherever it is
-// said.
+//! The example requests, and what it takes to hand one in. They mean nothing, which is the point:
+//! what they are for is exercising the things every request passes through, the mediator itself
+//! and the behaviours wrapped around it. Included by the steps of every feature of the application
+//! that is written with them, so that "the example command" means the same thing wherever it is
+//! said.
 use std::fmt;
 use std::marker::PhantomData;
 use std::sync::{Arc, Mutex};
@@ -20,20 +20,27 @@ use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::refused::Refused;
 use croquetscores_domain::validation::{Code, Field, FieldRule, SpanningRule, Validator};
 
-// The example range and its rules. A range exists only to exercise validation. Its rules mean
-// nothing beyond what they show: several rules on one field, a field whose rule is optional, and
-// a rule reading two fields.
+/// The example range and its rules. A range exists only to exercise validation. Its rules mean
+/// nothing beyond what they show: several rules on one field, a field whose rule is optional, and
+/// a rule reading two fields.
 #[derive(Debug, Clone, Copy, Default)]
 pub struct ExampleRange {
+    /// Where it starts.
     pub start: Option<i64>,
+    /// Where it ends.
     pub end: Option<i64>,
+    /// How far apart its steps are.
     pub step: Option<i64>,
 }
 
+/// A field of the example range, as a rule broken names it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum RangeField {
+    /// Where it starts.
     Start,
+    /// Where it ends.
     End,
+    /// How far apart its steps are.
     Step,
 }
 
@@ -47,13 +54,20 @@ impl Field for RangeField {
     }
 }
 
+/// What a rule of the example range says is wrong.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum RangeCode {
+    /// It has no start.
     StartMissing,
+    /// It has no end.
     EndMissing,
+    /// It starts below 0.
     StartNegative,
+    /// Its step is not above 0.
     StepNotPositive,
+    /// Its step is not a multiple of 5.
     StepNotRound,
+    /// It ends before it starts, or one of the two is missing.
     EndBeforeStart,
 }
 
@@ -111,25 +125,42 @@ const RANGES: Validator<ExampleRange, RangeField, RangeCode> = Validator::new(
 );
 
 /// A fixed moment. Nothing here reads a clock, any more than the application does.
+///
+/// # Panics
+///
+/// Where the fixed moment is not written as a moment.
 pub fn asked_at() -> ReadOnlyDate {
     ReadOnlyDate::from_iso_string("2026-09-17T09:00:00.000Z").expect("a moment")
 }
 
+/// The stamp every example request is asked with: at the fixed moment, by nobody.
+///
+/// # Panics
+///
+/// Where the fixed moment is not written as a moment.
 fn asked() -> Stamp {
     Stamp::new(asked_at(), None)
 }
 
+/// The example command, carrying a range.
 #[derive(Debug)]
 pub struct ExampleCommand {
     stamp: Stamp,
+    /// The range it carries, which its validator checks.
     pub range: ExampleRange,
 }
 
 impl ExampleCommand {
+    /// The example command carrying `range`, asked with `stamp`.
     pub fn new(stamp: Stamp, range: ExampleRange) -> Self {
         Self { stamp, range }
     }
 
+    /// The example command carrying `range`, asked at the fixed moment.
+    ///
+    /// # Panics
+    ///
+    /// Where the fixed moment is not written as a moment.
     pub fn asked_for(range: ExampleRange) -> Self {
         Self::new(asked(), range)
     }
@@ -143,12 +174,18 @@ impl Command for ExampleCommand {
     }
 }
 
+/// Another command, carrying nothing, which nothing validates.
 #[derive(Debug)]
 pub struct OtherCommand {
     stamp: Stamp,
 }
 
 impl OtherCommand {
+    /// The other command, asked at the fixed moment.
+    ///
+    /// # Panics
+    ///
+    /// Where the fixed moment is not written as a moment.
     pub fn asked_for() -> Self {
         Self { stamp: asked() }
     }
@@ -162,8 +199,10 @@ impl Command for OtherCommand {
     }
 }
 
+/// The example query, carrying a range.
 #[derive(Debug)]
 pub struct ExampleQuery {
+    /// The range it carries, which its validator checks.
     pub range: ExampleRange,
 }
 
@@ -171,6 +210,7 @@ impl Query for ExampleQuery {
     type Answer = String;
 }
 
+/// Another query, carrying nothing, which nothing validates.
 #[derive(Debug)]
 pub struct OtherQuery;
 
@@ -178,7 +218,7 @@ impl Query for OtherQuery {
     type Answer = String;
 }
 
-// Their validators: the example range's rules, since each request carries a range.
+/// Their validators: the example range's rules, since each request carries a range.
 pub struct ExampleCommandValidator;
 
 impl CommandValidator for ExampleCommandValidator {
@@ -189,6 +229,7 @@ impl CommandValidator for ExampleCommandValidator {
     }
 }
 
+/// The example query's validator: the example range's rules.
 pub struct ExampleQueryValidator;
 
 impl QueryValidator for ExampleQueryValidator {
@@ -203,11 +244,15 @@ impl QueryValidator for ExampleQueryValidator {
 /// in order, so that a scenario can say what happened first and what next.
 #[derive(Debug, Default)]
 pub struct Trace {
+    /// The handlers called, by name, in the order they were called.
     pub handled: Vec<String>,
+    /// Everything that passed through, in the order it did.
     pub happened: Vec<String>,
+    /// The failure a handler was made to give, where one was.
     pub planted: Option<String>,
 }
 
+/// The trace, shared by everything that records in it.
 pub type SharedTrace = Arc<Mutex<Trace>>;
 
 /// The failure a handler is made to give, which a scenario recognises as its own.
@@ -234,6 +279,7 @@ pub struct ExampleHandler<R> {
 }
 
 impl<R> ExampleHandler<R> {
+    /// A handler called `name`, answering `answer` and recording in `trace`.
     pub fn new(name: &'static str, answer: &str, trace: &SharedTrace) -> Self {
         Self {
             name,
@@ -244,16 +290,23 @@ impl<R> ExampleHandler<R> {
         }
     }
 
+    /// The handler, answering `answer` instead.
     pub fn answering(mut self, answer: &str) -> Self {
         answer.clone_into(&mut self.answer);
         self
     }
 
+    /// The handler, failing instead of answering.
     pub fn failing(mut self) -> Self {
         self.fails = true;
         self
     }
 
+    /// Records the handler was called, then answers or fails as told.
+    ///
+    /// # Panics
+    ///
+    /// Where the trace's lock is poisoned, something having panicked while it held it.
     fn called(&self) -> Result<String, Failure> {
         let mut trace = self.trace.lock().expect("the trace");
         trace.handled.push(self.name.to_owned());
@@ -271,6 +324,11 @@ impl<R> ExampleHandler<R> {
 impl<C: Command<Answer = String>> CommandHandler for ExampleHandler<C> {
     type Command = C;
 
+    /// Records the handler was called, then answers or fails as told.
+    ///
+    /// # Panics
+    ///
+    /// Where the trace's lock is poisoned, something having panicked while it held it.
     async fn handle(&self, _command: &C) -> Result<String, Failure> {
         self.called()
     }
@@ -280,6 +338,11 @@ impl<C: Command<Answer = String>> CommandHandler for ExampleHandler<C> {
 impl<Q: Query<Answer = String>> QueryHandler for ExampleHandler<Q> {
     type Query = Q;
 
+    /// Records the handler was called, then answers or fails as told.
+    ///
+    /// # Panics
+    ///
+    /// Where the trace's lock is poisoned, something having panicked while it held it.
     async fn handle(&self, _query: &Q) -> Result<String, Failure> {
         self.called()
     }

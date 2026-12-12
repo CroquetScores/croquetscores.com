@@ -1,6 +1,7 @@
-// The world and the steps of the sessions' feature. What stands behind "a store of sessions" is for
-// the infrastructure's steps to say (specs/rust/infrastructure/support/postgres_sessions.rs), since
-// the feature is written for any store and these steps may name none.
+//! The world and the steps of the sessions' feature. What stands behind "a store of sessions" is
+//! for the infrastructure's steps to say
+//! (`specs/rust/infrastructure/support/postgres_sessions.rs`), since the feature is written for any
+//! store and these steps may name none.
 use std::collections::HashMap;
 use std::sync::Arc;
 
@@ -13,24 +14,32 @@ use cucumber::{World, given, then, when};
 
 use crate::opaque::{Behind, Opaque};
 
+/// The world of the sessions' feature.
 #[derive(Debug, Default, World)]
 pub struct KeepingSessions {
+    /// The store of sessions the scenario asks, once the infrastructure's steps have stood one up.
     pub sessions: Option<Opaque<Arc<dyn Sessions>>>,
-    // Where a request's transaction is begun, which every call to the store is made in, as a
-    // request being served makes it: a store may ask for the connection of the request it serves.
+    /// Where a request's transaction is begun, which every call to the store is made in, as a
+    /// request being served makes it: a store may ask for the connection of the request it serves.
     pub transactions: Option<Opaque<Arc<dyn Transactions>>>,
+    /// What the infrastructure's steps stood up behind the store of sessions.
     pub behind: Behind,
-    // The scenario's accounts by the names it gives them, each minted the first time it is named,
-    // and its sessions by name, each held under the id starting it answered.
+    /// The scenario's accounts by the names it gives them, each minted the first time it is named,
+    /// and its sessions by name, each held under the id starting it answered.
     accounts: HashMap<String, AccountId>,
     ids: HashMap<String, String>,
-    // What the last reading answered, once one has been made: the account, or nobody.
+    /// What the last reading answered, once one has been made: the account, or nobody.
     read: Option<Option<AccountId>>,
-    // What ending an id that is no session's came to, once it has been ended.
+    /// What ending an id that is no session's came to, once it has been ended.
     ended: Option<Result<(), String>>,
 }
 
 impl KeepingSessions {
+    /// The store of sessions.
+    ///
+    /// # Panics
+    ///
+    /// Where no store of sessions has been stood up.
     fn sessions(&self) -> Arc<dyn Sessions> {
         Arc::clone(
             &self
@@ -41,6 +50,11 @@ impl KeepingSessions {
         )
     }
 
+    /// Where a request's transaction is begun.
+    ///
+    /// # Panics
+    ///
+    /// Where no store of sessions has been stood up.
     fn transactions(&self) -> Arc<dyn Transactions> {
         Arc::clone(
             &self
@@ -58,6 +72,11 @@ impl KeepingSessions {
             .clone()
     }
 
+    /// The id the session called `name` is held under.
+    ///
+    /// # Panics
+    ///
+    /// Where no session called `name` was started.
     fn session_named(&self, name: &str) -> String {
         self.ids
             .get(name)
@@ -65,6 +84,12 @@ impl KeepingSessions {
             .clone()
     }
 
+    /// Reads the session held under `id` at the moment `written`, and keeps whom it signs in.
+    ///
+    /// # Panics
+    ///
+    /// Where no store of sessions has been stood up, `written` cannot be read as a moment, or the
+    /// store fails to read the session.
     async fn read(&mut self, id: &str, written: &str) {
         let sessions = self.sessions();
         let mut account = None;
@@ -78,6 +103,11 @@ impl KeepingSessions {
         self.read = Some(account);
     }
 
+    /// Ends the session held under `id`, answering what ending it came to.
+    ///
+    /// # Panics
+    ///
+    /// Where no store of sessions has been stood up.
     async fn end(&self, id: &str) -> Result<(), Failure> {
         let sessions = self.sessions();
         self.transactions()
@@ -85,6 +115,11 @@ impl KeepingSessions {
             .await
     }
 
+    /// The account the last reading signed in, or nothing where it signed in nobody.
+    ///
+    /// # Panics
+    ///
+    /// Where no session has been read yet.
     fn last_read(&self) -> Option<&AccountId> {
         self.read
             .as_ref()
@@ -94,12 +129,23 @@ impl KeepingSessions {
 }
 
 // The features write a moment as the old site's tests do, without the milliseconds.
+/// The moment `written` says, as a feature writes it.
+///
+/// # Panics
+///
+/// Where `written` cannot be read as a moment.
 fn moment(written: &str) -> ReadOnlyDate {
     ReadOnlyDate::from_iso_string(&written.replace('Z', ".000Z")).expect("a moment")
 }
 
 // Starting -----------------------------------------------------------------------------------------
 
+/// Starts a session for the account `account`, held under the name `name`.
+///
+/// # Panics
+///
+/// Where no store of sessions has been stood up, `at` cannot be read as a moment, or the store
+/// fails to start the session.
 #[given(expr = "{string} has a session {string} started at {string}")]
 async fn has_a_session(world: &mut KeepingSessions, account: String, name: String, at: String) {
     let account = world.account_named(&account);
@@ -116,6 +162,11 @@ async fn has_a_session(world: &mut KeepingSessions, account: String, name: Strin
     world.ids.insert(name, id);
 }
 
+/// Checks the two sessions are held under different ids.
+///
+/// # Panics
+///
+/// Where either session was not started, or the two are held under the same id.
 #[then(expr = "the sessions {string} and {string} are held under different ids")]
 fn held_under_different_ids(world: &mut KeepingSessions, first: String, second: String) {
     assert_ne!(world.session_named(&first), world.session_named(&second));
@@ -124,6 +175,12 @@ fn held_under_different_ids(world: &mut KeepingSessions, first: String, second: 
 // Reading ------------------------------------------------------------------------------------------
 
 // A session read beforehand is one that has been used, which is what its last use is.
+/// Reads the session called `name` at the moment `at`.
+///
+/// # Panics
+///
+/// Where no session called `name` was started, no store of sessions has been stood up, `at`
+/// cannot be read as a moment, or the store fails to read the session.
 #[given(expr = "the session {string} was read at {string}")]
 #[when(expr = "the session {string} is read at {string}")]
 async fn session_is_read(world: &mut KeepingSessions, name: String, at: String) {
@@ -131,11 +188,22 @@ async fn session_is_read(world: &mut KeepingSessions, name: String, at: String) 
     world.read(&id, &at).await;
 }
 
+/// Reads the session held under `id` at the moment `at`.
+///
+/// # Panics
+///
+/// Where no store of sessions has been stood up, `at` cannot be read as a moment, or the store
+/// fails to read the session.
 #[when(expr = "the id {string} is read at {string}")]
 async fn id_is_read(world: &mut KeepingSessions, id: String, at: String) {
     world.read(&id, &at).await;
 }
 
+/// Checks the last reading signed in the account `account`.
+///
+/// # Panics
+///
+/// Where no session has been read yet, or the last reading signed in nobody or another account.
 #[then(expr = "it signs in {string}")]
 fn signs_in(world: &mut KeepingSessions, account: String) {
     let expected = world.account_named(&account);
@@ -146,6 +214,11 @@ fn signs_in(world: &mut KeepingSessions, account: String) {
     );
 }
 
+/// Checks the last reading signed in nobody.
+///
+/// # Panics
+///
+/// Where no session has been read yet, or the last reading signed somebody in.
 #[then("it signs in nobody")]
 fn signs_in_nobody(world: &mut KeepingSessions) {
     assert_eq!(world.last_read(), None, "It signs somebody in.");
@@ -153,6 +226,12 @@ fn signs_in_nobody(world: &mut KeepingSessions) {
 
 // Ending -------------------------------------------------------------------------------------------
 
+/// Ends the session called `name`.
+///
+/// # Panics
+///
+/// Where no session called `name` was started, no store of sessions has been stood up, or the
+/// store fails to end it.
 #[given(expr = "the session {string} has been ended")]
 async fn has_been_ended(world: &mut KeepingSessions, name: String) {
     let id = world.session_named(&name);
@@ -161,18 +240,33 @@ async fn has_been_ended(world: &mut KeepingSessions, name: String) {
 
 // Whatever ending it failed with is kept rather than failing the step, so that the scenario can
 // say it failed with nothing in a step of its own.
+/// Ends the session held under `id`, keeping what ending it came to.
+///
+/// # Panics
+///
+/// Where no store of sessions has been stood up.
 #[when(expr = "the id {string} is ended")]
 async fn id_is_ended(world: &mut KeepingSessions, id: String) {
     let ended: Result<(), Failure> = world.end(&id).await;
     world.ended = Some(ended.map_err(|failure| failure.to_string()));
 }
 
+/// Checks ending the id came to nothing refused.
+///
+/// # Panics
+///
+/// Where nothing has been ended yet, or ending it failed.
 #[then("ending it was not refused")]
 fn not_refused(world: &mut KeepingSessions) {
     let ended = world.ended.as_ref().expect("Nothing has been ended.");
     assert_eq!(ended, &Ok(()));
 }
 
+/// Ends every session of the account `account`.
+///
+/// # Panics
+///
+/// Where no store of sessions has been stood up, or the store fails to end them.
 #[given(expr = "every session of {string} has been ended")]
 async fn every_session_ended(world: &mut KeepingSessions, account: String) {
     let account = world.account_named(&account);

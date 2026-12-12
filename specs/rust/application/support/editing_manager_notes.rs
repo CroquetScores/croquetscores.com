@@ -1,6 +1,6 @@
-// The steps of editing a manager note, over the world of the application's features about manager
-// notes: editings sent through the mediator the application's tournaments are stood up in, about
-// the note the scenario names by its title. Included by the steps of editing a manager note.
+//! The steps of editing a manager note, over the world of the application's features about manager
+//! notes: editings sent through the mediator the application's tournaments are stood up in, about
+//! the note the scenario names by its title. Included by the steps of editing a manager note.
 use croquetscores_application::operations::tournaments::edit_manager_note::EditManagerNote;
 use croquetscores_domain::tournaments::manager_note::ManagerNoteId;
 use croquetscores_domain::tournaments::tournament::TournamentId;
@@ -10,6 +10,13 @@ use crate::accounts::Accounts;
 
 impl Accounts {
     // What the note is edited to say is what the scenario said the next one is to.
+    /// Sends an editing of `note` of `tournament` to be called `title`, as `account`, at the
+    /// scenario's moment, and keeps what it was answered with.
+    ///
+    /// # Panics
+    ///
+    /// Where no part of the application has been stood up, or the mediator panics, as
+    /// `Mediator::send` says.
     async fn edit_a_manager_note(
         &mut self,
         account: &str,
@@ -30,6 +37,13 @@ impl Accounts {
     }
 }
 
+/// Edits the manager note `title` of the tournament `name` to be called `to`.
+///
+/// # Panics
+///
+/// Where `address` is not an email address or no account was registered at it, no tournament called
+/// `name` was created, the application's tournaments are not stood up, or the mediator panics on
+/// the editing.
 #[when(
     expr = "the reader signed in to the account for {string} edits the manager note {string} of {string} to {string}"
 )]
@@ -42,6 +56,13 @@ async fn edits(world: &mut Accounts, address: String, title: String, name: Strin
         .await;
 }
 
+/// Edits the manager note `title` of the tournament `name` to be called `to`, as the account the
+/// scenario took hold of.
+///
+/// # Panics
+///
+/// Where no account has been taken hold of, no tournament called `name` was created, the
+/// application's tournaments are not stood up, or the mediator panics on the editing.
 #[when(
     expr = "the reader signed in to that account edits the manager note {string} of {string} to {string}"
 )]
@@ -54,6 +75,12 @@ async fn that_account_edits(world: &mut Accounts, title: String, name: String, t
         .await;
 }
 
+/// Edits a manager note the tournament `name` does not have.
+///
+/// # Panics
+///
+/// Where `address` is not an email address or no account was registered at it, no tournament called
+/// `name` was created, or the mediator panics on the editing.
 #[when(
     expr = "the reader signed in to the account for {string} edits a manager note {string} does not have"
 )]
@@ -70,7 +97,13 @@ async fn edits_one_there_is_not(world: &mut Accounts, address: String, name: Str
         .await;
 }
 
-// What was written where a note's id is, which is no note's id.
+/// What was written where a note's id is, which is no note's id.
+///
+/// # Panics
+///
+/// Where `address` is not an email address or no account was registered at it, no tournament called
+/// `name` was created, no part of the application has been stood up, or the mediator panics on the
+/// editing.
 #[when(
     expr = "the reader signed in to the account for {string} edits a manager note of {string} written as {string}"
 )]
@@ -94,7 +127,13 @@ async fn edits_one_written_as(
     world.answered_or_refused(outcome);
 }
 
-// Another tournament's note, by its id, asked to be edited as one of the tournament named.
+/// Another tournament's note, by its id, asked to be edited as one of the tournament named.
+///
+/// # Panics
+///
+/// Where `address` is not an email address or no account was registered at it, no tournament called
+/// `of` or `asked_as` was created, the application's tournaments are not stood up, or the mediator
+/// panics on the editing.
 #[when(
     expr = "the reader signed in to the account for {string} edits the manager note {string} of {string} as a note of {string}"
 )]
@@ -115,6 +154,12 @@ async fn edits_as_a_note_of(
         .await;
 }
 
+/// Edits a manager note of a tournament never created.
+///
+/// # Panics
+///
+/// Where `address` is not an email address or no account was registered at it, or the mediator
+/// panics on the editing.
 #[when(
     expr = "the reader signed in to the account for {string} edits a manager note of a tournament there is not"
 )]
@@ -130,6 +175,13 @@ async fn edits_in_a_tournament_there_is_not(world: &mut Accounts, address: Strin
         .await;
 }
 
+/// Checks the note `title` of the tournament `name` was last changed by `address`.
+///
+/// # Panics
+///
+/// Where the note recorded nothing, or what it last recorded was caused by another account than the
+/// one registered at `address`; or where no tournament called `name` was created, no account was
+/// registered at `address`, or the application's tournaments are not stood up.
 #[then(expr = "the manager note {string} of {string} was last edited by the account for {string}")]
 async fn was_last_edited_by(world: &mut Accounts, title: String, name: String, address: String) {
     let id = world
