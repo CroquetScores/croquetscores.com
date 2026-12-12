@@ -3,6 +3,7 @@
 //! container's name from, and make unavailable or slow to be ready. No Docker of the computer is
 //! asked anything. Not a harness of cargo's: cucumber reads the feature and calls them, and there
 //! are no tests besides (AI.md section 1).
+#![warn(clippy::pedantic)]
 use std::collections::BTreeMap;
 use std::sync::Mutex;
 

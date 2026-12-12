@@ -1,6 +1,7 @@
 //! The steps of `old_site_password_hasher.feature`, carried out against the old site's hasher. Not
 //! a harness of cargo's: cucumber reads the feature and calls these, and there are no tests besides
 //! (AI.md section 1).
+#![warn(clippy::pedantic)]
 use croquetscores_domain::refused::Refused;
 use croquetscores_infrastructure::old_site_password_hasher::OldSitePasswordHasher;
 use cucumber::{World, given, then, when};

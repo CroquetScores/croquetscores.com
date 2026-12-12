@@ -5,6 +5,7 @@
 //! that the script writes with, so that what is read is what the script left in the file. What
 //! happened is kept in order, so that the order is what is asserted. Not a harness of cargo's:
 //! cucumber reads the feature and calls them, and there are no tests besides (AI.md section 1).
+#![warn(clippy::pedantic)]
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::Duration;

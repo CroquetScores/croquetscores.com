@@ -2,6 +2,7 @@
 //! folder of the scenario's own, under the machine's folder for what is not kept, which is taken
 //! away once the scenario is over. Not a harness of cargo's: cucumber reads the feature and calls
 //! them, and there are no tests besides (AI.md section 1).
+#![warn(clippy::pedantic)]
 use std::path::{Path, PathBuf};
 
 use croquetscores_application::email_sender::{EmailSender, OutgoingEmail};

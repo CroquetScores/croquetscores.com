@@ -7,127 +7,202 @@
 //! `application/support`/, as the features of the public pages have them, since the script reads
 //! what those pages read. Not a harness of cargo's: cucumber reads the feature and calls them, and
 //! there are no tests besides (AI.md section 1).
+#![warn(clippy::pedantic)]
 #[path = "../application/support/accounts.rs"]
+// The application's support is held to its own layer's lints, not these.
+#[allow(clippy::pedantic)]
 #[allow(dead_code)]
 mod accounts;
 #[path = "../application/support/adding_blocks.rs"]
+// The application's support is held to its own layer's lints, not these.
+#[allow(clippy::pedantic)]
 #[allow(dead_code)]
 mod adding_blocks;
 #[path = "../application/support/adding_competitions.rs"]
+// The application's support is held to its own layer's lints, not these.
+#[allow(clippy::pedantic)]
 #[allow(dead_code)]
 mod adding_competitions;
 #[path = "../application/support/adding_knockouts.rs"]
+// The application's support is held to its own layer's lints, not these.
+#[allow(clippy::pedantic)]
 #[allow(dead_code)]
 mod adding_knockouts;
 #[path = "../application/support/adding_players.rs"]
+// The application's support is held to its own layer's lints, not these.
+#[allow(clippy::pedantic)]
 #[allow(dead_code)]
 mod adding_players;
 #[path = "../application/support/adding_swisses.rs"]
+// The application's support is held to its own layer's lints, not these.
+#[allow(clippy::pedantic)]
 #[allow(dead_code)]
 mod adding_swisses;
 #[path = "../application/support/adding_team_players.rs"]
+// The application's support is held to its own layer's lints, not these.
+#[allow(clippy::pedantic)]
 #[allow(dead_code)]
 mod adding_team_players;
 #[path = "../application/support/adding_teams.rs"]
+// The application's support is held to its own layer's lints, not these.
+#[allow(clippy::pedantic)]
 #[allow(dead_code)]
 mod adding_teams;
 #[path = "../application/support/adding_tests.rs"]
+// The application's support is held to its own layer's lints, not these.
+#[allow(clippy::pedantic)]
 #[allow(dead_code)]
 mod adding_tests;
 #[path = "../application/support/archiving_competitions.rs"]
+// The application's support is held to its own layer's lints, not these.
+#[allow(clippy::pedantic)]
 #[allow(dead_code)]
 mod archiving_competitions;
 #[path = "../application/support/archiving_players.rs"]
+// The application's support is held to its own layer's lints, not these.
+#[allow(clippy::pedantic)]
 #[allow(dead_code)]
 mod archiving_players;
 #[path = "../application/support/archiving_team_players.rs"]
+// The application's support is held to its own layer's lints, not these.
+#[allow(clippy::pedantic)]
 #[allow(dead_code)]
 mod archiving_team_players;
 #[path = "../application/support/archiving_teams.rs"]
+// The application's support is held to its own layer's lints, not these.
+#[allow(clippy::pedantic)]
 #[allow(dead_code)]
 mod archiving_teams;
 #[path = "../application/support/archiving_tournaments.rs"]
+// The application's support is held to its own layer's lints, not these.
+#[allow(clippy::pedantic)]
 #[allow(dead_code)]
 mod archiving_tournaments;
 #[path = "../application/support/asking_games.rs"]
+// The application's support is held to its own layer's lints, not these.
+#[allow(clippy::pedantic)]
 #[allow(dead_code)]
 mod asking_games;
 #[path = "../application/support/changing_team_player_world_ranking_names.rs"]
+// The application's support is held to its own layer's lints, not these.
+#[allow(clippy::pedantic)]
 #[allow(dead_code)]
 mod changing_team_player_world_ranking_names;
 #[path = "../application/support/changing_world_ranking_names.rs"]
+// The application's support is held to its own layer's lints, not these.
+#[allow(clippy::pedantic)]
 #[allow(dead_code)]
 mod changing_world_ranking_names;
 #[path = "../application/support/commentaries.rs"]
+// The application's support is held to its own layer's lints, not these.
+#[allow(clippy::pedantic)]
 #[allow(dead_code)]
 mod commentaries;
 #[path = "../application/support/confirming.rs"]
+// The application's support is held to its own layer's lints, not these.
+#[allow(clippy::pedantic)]
 #[allow(dead_code)]
 mod confirming;
 #[path = "support/database.rs"]
 #[allow(dead_code)]
 mod database;
 #[path = "../application/support/entering_players.rs"]
+// The application's support is held to its own layer's lints, not these.
+#[allow(clippy::pedantic)]
 #[allow(dead_code)]
 mod entering_players;
 #[path = "../application/support/identifying_api_keys.rs"]
+// The application's support is held to its own layer's lints, not these.
+#[allow(clippy::pedantic)]
 #[allow(dead_code)]
 mod identifying_api_keys;
 #[path = "support/kept_accounts.rs"]
 #[allow(dead_code)]
 mod kept_accounts;
 #[path = "../application/support/making_api_keys.rs"]
+// The application's support is held to its own layer's lints, not these.
+#[allow(clippy::pedantic)]
 #[allow(dead_code)]
 mod making_api_keys;
 #[path = "../application/support/manager_notes.rs"]
+// The application's support is held to its own layer's lints, not these.
+#[allow(clippy::pedantic)]
 #[allow(dead_code)]
 mod manager_notes;
 #[path = "support/old_site.rs"]
 #[allow(dead_code)]
 mod old_site;
 #[path = "../application/support/opaque.rs"]
+// The application's support is held to its own layer's lints, not these.
+#[allow(clippy::pedantic)]
 #[allow(dead_code)]
 mod opaque;
 #[path = "support/postgres_accounts.rs"]
 #[allow(dead_code)]
 mod postgres_accounts;
 #[path = "../application/support/reading_public_block.rs"]
+// The application's support is held to its own layer's lints, not these.
+#[allow(clippy::pedantic)]
 #[allow(dead_code)]
 mod reading_public_block;
 #[path = "../application/support/reading_tournament_pages.rs"]
+// The application's support is held to its own layer's lints, not these.
+#[allow(clippy::pedantic)]
 #[allow(dead_code)]
 mod reading_tournament_pages;
 #[path = "../application/support/registering.rs"]
+// The application's support is held to its own layer's lints, not these.
+#[allow(clippy::pedantic)]
 #[allow(dead_code)]
 mod registering;
 #[path = "../application/support/resetting.rs"]
+// The application's support is held to its own layer's lints, not these.
+#[allow(clippy::pedantic)]
 #[allow(dead_code)]
 mod resetting;
 #[path = "../application/support/sending_again.rs"]
+// The application's support is held to its own layer's lints, not these.
+#[allow(clippy::pedantic)]
 #[allow(dead_code)]
 mod sending_again;
 #[path = "../application/support/signing_in.rs"]
+// The application's support is held to its own layer's lints, not these.
+#[allow(clippy::pedantic)]
 #[allow(dead_code)]
 mod signing_in;
 #[path = "../application/support/signing_in_with_google.rs"]
+// The application's support is held to its own layer's lints, not these.
+#[allow(clippy::pedantic)]
 #[allow(dead_code)]
 mod signing_in_with_google;
 #[path = "../application/support/team_player_requests.rs"]
+// The application's support is held to its own layer's lints, not these.
+#[allow(clippy::pedantic)]
 #[allow(dead_code)]
 mod team_player_requests;
 #[path = "../application/support/team_requests.rs"]
+// The application's support is held to its own layer's lints, not these.
+#[allow(clippy::pedantic)]
 #[allow(dead_code)]
 mod team_requests;
 #[path = "../application/support/tournaments.rs"]
+// The application's support is held to its own layer's lints, not these.
+#[allow(clippy::pedantic)]
 #[allow(dead_code)]
 mod tournaments;
 #[path = "../application/support/updating_competitions.rs"]
+// The application's support is held to its own layer's lints, not these.
+#[allow(clippy::pedantic)]
 #[allow(dead_code)]
 mod updating_competitions;
 #[path = "../application/support/updating_teams.rs"]
+// The application's support is held to its own layer's lints, not these.
+#[allow(clippy::pedantic)]
 #[allow(dead_code)]
 mod updating_teams;
 #[path = "../application/support/updating_tests.rs"]
+// The application's support is held to its own layer's lints, not these.
+#[allow(clippy::pedantic)]
 #[allow(dead_code)]
 mod updating_tests;
 

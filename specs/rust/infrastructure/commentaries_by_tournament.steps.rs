@@ -2,6 +2,7 @@
 //! Postgres, with a world of its own, in `infrastructure/support/by_tournament.rs`. Not a harness
 //! of cargo's: cucumber reads the feature and calls them, and there are no tests besides (AI.md
 //! section 1).
+#![warn(clippy::pedantic)]
 #[path = "support/by_tournament.rs"]
 mod by_tournament;
 #[path = "support/database.rs"]

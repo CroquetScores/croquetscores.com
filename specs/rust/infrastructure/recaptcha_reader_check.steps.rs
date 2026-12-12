@@ -3,6 +3,7 @@
 //! pointed at in Google's place. What that fake shares with the other fakes of outside services is
 //! in `infrastructure/support/fake_service.rs`. Not a harness of cargo's: cucumber reads the
 //! feature and calls them, and there are no tests besides (AI.md section 1).
+#![warn(clippy::pedantic)]
 #[path = "support/fake_recaptcha.rs"]
 mod fake_recaptcha;
 #[path = "support/fake_service.rs"]

@@ -2,12 +2,17 @@
 //! event store's, in `application/support/event_stores.rs`, and those keeping events in Postgres
 //! adds, in `infrastructure/support/postgres_event_stores.rs`. Not a harness of cargo's: cucumber
 //! reads the feature and calls them, and there are no tests besides (AI.md section 1).
+#![warn(clippy::pedantic)]
 #[path = "support/database.rs"]
 #[allow(dead_code)]
 mod database;
 #[path = "../application/support/event_stores.rs"]
+// The application's support is held to its own layer's lints, not these.
+#[allow(clippy::pedantic)]
 mod event_stores;
 #[path = "../application/support/opaque.rs"]
+// The application's support is held to its own layer's lints, not these.
+#[allow(clippy::pedantic)]
 #[allow(dead_code)]
 mod opaque;
 #[path = "support/postgres_event_stores.rs"]

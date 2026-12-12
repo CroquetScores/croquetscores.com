@@ -5,6 +5,7 @@
 //! shares, in `infrastructure/support/kept_games.rs`. What is here is what a block is played as,
 //! what a player carries forward, and what is read back of the standings. Not a harness of cargo's:
 //! cucumber reads the feature and calls them, and there are no tests besides (AI.md section 1).
+#![warn(clippy::pedantic)]
 #[path = "support/database.rs"]
 #[allow(dead_code)]
 mod database;

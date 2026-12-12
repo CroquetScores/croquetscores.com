@@ -5,6 +5,7 @@
 //! is done to the account registered at an address, and when a row of each read model says it last
 //! changed. Not a harness of cargo's: cucumber reads the feature and calls them, and there are no
 //! tests besides (AI.md section 1).
+#![warn(clippy::pedantic)]
 #[path = "support/accounts.rs"]
 #[allow(dead_code)]
 mod accounts;

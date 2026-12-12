@@ -2,12 +2,17 @@
 //! in Postgres: the handled requests', in `application/support/claiming.rs`, and those keeping them
 //! in Postgres adds, in `infrastructure/support/postgres_claiming.rs`. Not a harness of cargo's:
 //! cucumber reads the feature and calls them, and there are no tests besides (AI.md section 1).
+#![warn(clippy::pedantic)]
 #[path = "../application/support/claiming.rs"]
+// The application's support is held to its own layer's lints, not these.
+#[allow(clippy::pedantic)]
 mod claiming;
 #[path = "support/database.rs"]
 #[allow(dead_code)]
 mod database;
 #[path = "../application/support/opaque.rs"]
+// The application's support is held to its own layer's lints, not these.
+#[allow(clippy::pedantic)]
 #[allow(dead_code)]
 mod opaque;
 #[path = "support/postgres_claiming.rs"]

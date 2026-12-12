@@ -3,6 +3,7 @@
 //! over what keeps them, in `infrastructure/support/kept_accounts.rs`; the read model's own are in
 //! `infrastructure/support/by_role.rs`. Not a harness of cargo's: cucumber reads the feature and
 //! calls them, and there are no tests besides (AI.md section 1).
+#![warn(clippy::pedantic)]
 #[path = "support/accounts.rs"]
 #[allow(dead_code)]
 mod accounts;

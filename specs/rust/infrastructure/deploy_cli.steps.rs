@@ -3,6 +3,7 @@
 //! the script refuses, and not git or ssh: nothing here reaches GitHub or a server, and nothing is
 //! deployed. Not a harness of cargo's: cucumber reads the feature and calls them, and there are no
 //! tests besides (AI.md section 1).
+#![warn(clippy::pedantic)]
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Mutex;
 
