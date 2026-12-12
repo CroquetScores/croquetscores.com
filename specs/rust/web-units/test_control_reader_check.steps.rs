@@ -130,8 +130,8 @@ impl ReaderCheckSite {
     /// # Panics
     ///
     /// Where nothing was judged.
-    fn judged(&self) -> &Result<Judgement, Refused> {
-        self.judged.as_ref().expect("Nothing was judged.")
+    fn judged(&self) -> Result<&Judgement, &Refused> {
+        self.judged.as_ref().expect("Nothing was judged.").as_ref()
     }
 
     /// What a password was told to be, or what the asking failed with.
@@ -139,8 +139,11 @@ impl ReaderCheckSite {
     /// # Panics
     ///
     /// Where no password was asked about.
-    fn asked(&self) -> &Result<bool, Failure> {
-        self.asked.as_ref().expect("No password was asked about.")
+    fn asked(&self) -> Result<&bool, &Failure> {
+        self.asked
+            .as_ref()
+            .expect("No password was asked about.")
+            .as_ref()
     }
 
     /// The token the stand-in kept `nth` of, counting from nothing.
@@ -453,7 +456,7 @@ fn the_site_shows_no_recaptcha_key(world: &mut ReaderCheckSite) {
 #[then("the reader is judged a person")]
 fn the_reader_is_judged_a_person(world: &mut ReaderCheckSite) {
     assert_eq!(
-        world.judged().as_ref().ok(),
+        world.judged().ok(),
         Some(&Judgement::APerson),
         "{:?}",
         world.judged()
@@ -468,7 +471,7 @@ fn the_reader_is_judged_a_person(world: &mut ReaderCheckSite) {
 #[then("the reader is judged not a person")]
 fn the_reader_is_judged_not_a_person(world: &mut ReaderCheckSite) {
     assert_eq!(
-        world.judged().as_ref().ok(),
+        world.judged().ok(),
         Some(&Judgement::NotAPerson),
         "{:?}",
         world.judged()
@@ -483,7 +486,7 @@ fn the_reader_is_judged_not_a_person(world: &mut ReaderCheckSite) {
 #[then("there is no judgement")]
 fn there_is_no_judgement(world: &mut ReaderCheckSite) {
     assert_eq!(
-        world.judged().as_ref().ok(),
+        world.judged().ok(),
         Some(&Judgement::NoJudgement),
         "{:?}",
         world.judged()
@@ -501,7 +504,7 @@ fn there_is_no_judgement(world: &mut ReaderCheckSite) {
 )]
 #[then(expr = "the judging is refused with {string}")]
 fn the_judging_is_refused_with(world: &mut ReaderCheckSite, code: String) {
-    let refused = world.judged().as_ref().expect_err("The reader was judged.");
+    let refused = world.judged().expect_err("The reader was judged.");
     assert_eq!(refused.code(), code);
 }
 
@@ -517,10 +520,7 @@ fn the_judging_is_refused_with(world: &mut ReaderCheckSite, code: String) {
 )]
 #[then(expr = "the asking is refused with {string}")]
 fn the_asking_is_refused_with(world: &mut ReaderCheckSite, code: String) {
-    let failure = world
-        .asked()
-        .as_ref()
-        .expect_err("The password was asked about.");
+    let failure = world.asked().expect_err("The password was asked about.");
     let refused = failure
         .downcast_ref::<Refused>()
         .unwrap_or_else(|| panic!("{failure} is not a refusal."));

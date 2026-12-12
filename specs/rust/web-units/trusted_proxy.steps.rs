@@ -49,10 +49,11 @@ impl Starting {
     /// # Panics
     ///
     /// Where the scenario has not started the site.
-    fn started(&self) -> &Result<Config, ConfigError> {
+    fn started(&self) -> Result<&Config, &ConfigError> {
         self.started
             .as_ref()
             .expect("The site has not been started.")
+            .as_ref()
     }
 }
 

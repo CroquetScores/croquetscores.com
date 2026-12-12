@@ -141,10 +141,11 @@ impl Limited {
     /// # Panics
     ///
     /// Where the settings have not been loaded.
-    fn loaded(&self) -> &Result<Config, ConfigError> {
+    fn loaded(&self) -> Result<&Config, &ConfigError> {
         self.loaded
             .as_ref()
             .expect("The settings have not been loaded.")
+            .as_ref()
     }
 }
 
@@ -395,7 +396,6 @@ fn the_settings_are_loaded(world: &mut Limited) {
 fn page_requests_are_allowed(world: &mut Limited, allowance: u32) {
     let config = world
         .loaded()
-        .as_ref()
         .unwrap_or_else(|refusal| panic!("The settings were refused: {refusal}"));
     assert_eq!(config.page_requests_a_minute, allowance);
 }
