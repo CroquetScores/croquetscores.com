@@ -1,16 +1,16 @@
-// The steps of register_account.feature, carried out against the application's registering over
-// Postgres. They are in the infrastructure crate's targets because they put the application's
-// steps, in application/support/, in front of what the infrastructure stands up behind them, in
-// infrastructure/support/postgres_accounts.rs, which only the infrastructure may name; this puts
-// the two together and defines no steps of its own. Registering's own steps are in
-// application/support/registering.rs, and asking for a way back in's are in
-// application/support/resetting.rs, for the scenario whose registration carries an asking's request
-// id. Not a harness of cargo's: cucumber reads the feature and
-// calls them, and there are no tests besides (AI.md section 1).
-//
-// The TypeScript feature's scenario that word that somebody tried carries a link to sign in is not
-// here: the link is made by the web layer's email writer, which is not ported yet, and these steps
-// write emails with a writer that records what it was asked.
+//! The steps of `register_account.feature`, carried out against the application's registering over
+//! Postgres. They are in the infrastructure crate's targets because they put the application's
+//! steps, in `application/support/`, in front of what the infrastructure stands up behind them, in
+//! `infrastructure/support/postgres_accounts.rs`, which only the infrastructure may name; this puts
+//! the two together and defines no steps of its own. Registering's own steps are in
+//! `application/support/registering.rs`, and asking for a way back in's are in
+//! `application/support/resetting.rs`, for the scenario whose registration carries an asking's
+//! request id. Not a harness of cargo's: cucumber reads the feature and calls them, and there are
+//! no tests besides (`AI.md` section 1).
+//!
+//! The TypeScript feature's scenario that word that somebody tried carries a link to sign in is not
+//! here: the link is made by the web layer's email writer, which is not ported yet, and these steps
+//! write emails with a writer that records what it was asked.
 #[path = "../../support/accounts.rs"]
 #[allow(dead_code)]
 mod accounts;

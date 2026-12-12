@@ -1,9 +1,9 @@
-// The steps of world_ranking_player_games_for_apps.feature: a mediator with the handler standing on
-// games kept in memory. Which games are a player's is what keeps them, which the Rust port has no
-// implementation of yet, so this feature says only what the asking makes of what it is handed:
-// each sport's players by the id the site gave them, and each player's games in the order they
-// were kept. Not a harness of cargo's: cucumber reads the feature and calls them, and there are no
-// tests besides (AI.md section 1).
+//! The steps of `world_ranking_player_games_for_apps.feature`: a mediator with the handler standing
+//! on games kept in memory. Which games are a player's is what keeps them, which the Rust port has
+//! no implementation of yet, so this feature says only what the asking makes of what it is handed:
+//! each sport's players by the id the site gave them, and each player's games in the order they
+//! were kept. Not a harness of cargo's: cucumber reads the feature and calls them, and there are no
+//! tests besides (`AI.md` section 1).
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, PoisonError};
 
@@ -22,14 +22,15 @@ use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::refused::Refused;
 use cucumber::{World, given, then, when};
 
-// Kept as the contract says it is: by sport, then by player, every game of a player whatever it
-// is, and nothing at all for a player not kept, which is not the same as a player with no games.
+/// Kept as the contract says it is: by sport, then by player, every game of a player whatever it
+/// is, and nothing at all for a player not kept, which is not the same as a player with no games.
 #[derive(Default)]
 struct GamesKeptInMemory {
     players: Mutex<HashMap<(WorldRankingSport, String), Vec<KeptWorldRankingPlayerGame>>>,
 }
 
 impl GamesKeptInMemory {
+    /// Keeps the player of `sport` with the id `player_id`, with no games yet.
     fn keep(&self, sport: WorldRankingSport, player_id: &str) {
         self.players
             .lock()
@@ -37,7 +38,11 @@ impl GamesKeptInMemory {
             .insert((sport, player_id.to_owned()), Vec::new());
     }
 
-    // Added to the player of whichever sport keeps them, association croquet's first.
+    /// Added to the player of whichever sport keeps them, association croquet's first.
+    ///
+    /// # Panics
+    ///
+    /// Where no player with the id `player_id` is kept, of either sport.
     fn add(&self, player_id: &str, game: KeptWorldRankingPlayerGame) {
         let mut players = self.players.lock().unwrap_or_else(PoisonError::into_inner);
         let key = WorldRankingSport::BOTH
@@ -73,8 +78,8 @@ impl WorldRankingPlayerGamesKept for GamesKeptInMemory {
 struct Telling {
     kept: Arc<GamesKeptInMemory>,
     mediator: Mediator,
-    // The id the site gave each player a scenario names, kept or not, so that one not kept can
-    // still be asked about.
+    /// The id the site gave each player a scenario names, kept or not, so that one not kept can
+    /// still be asked about.
     ids: HashMap<String, String>,
     page: f64,
     page_size: f64,
@@ -113,6 +118,11 @@ impl Telling {
         self.ids.entry(name.to_owned()).or_insert(next).clone()
     }
 
+    /// The page of games told.
+    ///
+    /// # Panics
+    ///
+    /// Where the games were refused, or they have not been asked for yet.
     fn page_told(&self) -> &WorldRankingPlayerGamesForAppsPage {
         match &self.told {
             Some(Ok(page)) => page,
@@ -130,6 +140,11 @@ fn sport_called(sport: &str) -> WorldRankingSport {
     }
 }
 
+/// The moment `moment` says, as the scenario writes it.
+///
+/// # Panics
+///
+/// Where `moment` cannot be read as a moment.
 fn at(moment: &str) -> ReadOnlyDate {
     ReadOnlyDate::from_iso_string(moment).unwrap_or_else(|_| panic!("{moment} is not a moment."))
 }
@@ -154,6 +169,11 @@ fn game_called(id: &str, changed_at: ReadOnlyDate) -> KeptWorldRankingPlayerGame
     }
 }
 
+/// Stands up the handler on a mediator, standing on the games kept in memory.
+///
+/// # Panics
+///
+/// Where the handler is already registered, as it is where the scenario has stood it up before.
 #[given("the application's telling of world ranking players' games")]
 fn stood_up(world: &mut Telling) {
     let kept: Arc<dyn WorldRankingPlayerGamesKept> = world.kept.clone();
@@ -175,6 +195,11 @@ fn page_size_asked(world: &mut Telling, page_size: f64) {
     world.page_size = page_size;
 }
 
+/// Asks only for the games changed since `moment`.
+///
+/// # Panics
+///
+/// Where `moment` cannot be read as a moment.
 #[given(expr = "the games asked for are those changed since {string}")]
 fn changed_since(world: &mut Telling, moment: String) {
     world.changed_since = Some(at(&moment));
@@ -191,6 +216,12 @@ fn player_not_kept(world: &mut Telling, _sport: String, name: String) {
     world.id_of(&name);
 }
 
+/// Gives the player `name` the game called `game`, changed at `moment`.
+///
+/// # Panics
+///
+/// Where the player `name` is not kept, of either sport, or `moment` cannot be read as a
+/// moment.
 #[given(expr = "{string} has the game {string} changed at {string}")]
 fn has_the_game(world: &mut Telling, name: String, game: String, moment: String) {
     let id = world.id_of(&name);
@@ -198,6 +229,12 @@ fn has_the_game(world: &mut Telling, name: String, game: String, moment: String)
 }
 
 // Called "game 1" onwards, each changed a minute after the one before.
+/// Gives the player `name` `count` games.
+///
+/// # Panics
+///
+/// Where the player `name` is not kept, of either sport, or a minute after the game before is
+/// past the last moment there is, as it is only for a count far beyond any page.
 #[given(expr = "{string} has {int} games")]
 fn has_games(world: &mut Telling, name: String, count: i64) {
     let id = world.id_of(&name);
@@ -227,6 +264,12 @@ async fn asked_for(world: &mut Telling, sport: String, name: String) {
     world.told = Some(told);
 }
 
+/// Checks the game at `position` on the page told, counting from 1, is the one called `game`.
+///
+/// # Panics
+///
+/// Where another, or none, is there, or the games were refused, or they have not been asked for
+/// yet.
 #[then(expr = "game {int} of the page is {string}")]
 fn game_of_page(world: &mut Telling, position: usize, game: String) {
     let games = &world.page_told().games;
@@ -241,46 +284,93 @@ fn game_of_page(world: &mut Telling, position: usize, game: String) {
     );
 }
 
+/// Checks how many games the page told holds.
+///
+/// # Panics
+///
+/// Where it holds another number, or the games were refused, or they have not been asked for yet.
 #[then(expr = "the page holds {int} games")]
 fn page_holds(world: &mut Telling, count: usize) {
     assert_eq!(world.page_told().games.len(), count);
 }
 
+/// Checks how many games there are in all.
+///
+/// # Panics
+///
+/// Where another number is told, or the games were refused, or they have not been asked for yet.
 #[then(expr = "there are {int} games in all")]
 fn games_in_all(world: &mut Telling, count: usize) {
     assert_eq!(world.page_told().total, count);
 }
 
+/// Checks which page is told.
+///
+/// # Panics
+///
+/// Where another is, or the games were refused, or they have not been asked for yet.
 #[then(expr = "the page told is {int}")]
 fn page_told(world: &mut Telling, page: usize) {
     assert_eq!(world.page_told().page, page);
 }
 
+/// Checks the page size told.
+///
+/// # Panics
+///
+/// Where another is, or the games were refused, or they have not been asked for yet.
 #[then(expr = "the page size told is {int}")]
 fn page_size_told(world: &mut Telling, page_size: usize) {
     assert_eq!(world.page_told().page_size, page_size);
 }
 
+/// Checks which page is told as the next.
+///
+/// # Panics
+///
+/// Where another is, or none, or the games were refused, or they have not been asked for yet.
 #[then(expr = "the next page is {int}")]
 fn next_page(world: &mut Telling, page: usize) {
     assert_eq!(world.page_told().next, Some(page));
 }
 
+/// Checks no next page is told.
+///
+/// # Panics
+///
+/// Where one is, or the games were refused, or they have not been asked for yet.
 #[then("there is no next page")]
 fn no_next_page(world: &mut Telling) {
     assert_eq!(world.page_told().next, None);
 }
 
+/// Checks when the games are told to have last changed.
+///
+/// # Panics
+///
+/// Where another moment is told, or none, `moment` cannot be read as a moment, or the games were
+/// refused, or they have not been asked for yet.
 #[then(expr = "the games last changed at {string}")]
 fn last_changed(world: &mut Telling, moment: String) {
     assert_eq!(world.page_told().changed_at, Some(at(&moment)));
 }
 
+/// Checks the games are not told to have changed at any moment.
+///
+/// # Panics
+///
+/// Where a moment is told, or the games were refused, or they have not been asked for yet.
 #[then("the games are not said to have changed")]
 fn not_changed(world: &mut Telling) {
     assert_eq!(world.page_told().changed_at, None);
 }
 
+/// Checks asking for the games was refused with `code`.
+///
+/// # Panics
+///
+/// Where it was refused with another code, or failed otherwise than by being refused, or was not
+/// refused, or the games have not been asked for yet.
 #[then(expr = "it is refused with {string}")]
 fn refused_with(world: &mut Telling, code: String) {
     let Some(Err(failure)) = &world.told else {

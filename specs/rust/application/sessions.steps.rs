@@ -1,8 +1,8 @@
-// The steps of sessions.feature, carried out against the sessions kept in Postgres. The steps are
-// the application's, in application/support/keeping_sessions.rs; what stands behind them is the
-// infrastructure's, in infrastructure/support/postgres_sessions.rs; and this puts the two together.
-// Not a harness of cargo's: cucumber reads the feature and calls them, and there are no tests
-// besides (AI.md section 1).
+//! The steps of `sessions.feature`, carried out against the sessions kept in Postgres. The steps
+//! are the application's, in `application/support/keeping_sessions.rs`; what stands behind them is
+//! the infrastructure's, in `infrastructure/support/postgres_sessions.rs`; and this puts the two
+//! together. Not a harness of cargo's: cucumber reads the feature and calls them, and there are no
+//! tests besides (`AI.md` section 1).
 #[path = "../infrastructure/support/database.rs"]
 #[allow(dead_code)]
 mod database;
