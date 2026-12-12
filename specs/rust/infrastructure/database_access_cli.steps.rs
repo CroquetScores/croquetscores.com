@@ -3,6 +3,7 @@
 //! reads it as the site does and another that the script writes with, so that what is read is what
 //! the script left in the file and not what a switch remembered. Not a harness of cargo's: cucumber
 //! reads the feature and calls them, and there are no tests besides (AI.md section 1).
+#![warn(clippy::pedantic)]
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 

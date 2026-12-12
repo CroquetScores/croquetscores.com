@@ -3,6 +3,7 @@
 //! switches, so that what the reader has remembered is not cleared by the writer writing, as the
 //! site's is not by a script in another process. Not a harness of cargo's: cucumber reads the
 //! feature and calls them, and there are no tests besides (AI.md section 1).
+#![warn(clippy::pedantic)]
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};

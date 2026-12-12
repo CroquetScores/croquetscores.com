@@ -7,6 +7,7 @@
 //! stood up together, and what their tables keep of when a row last changed, which is read straight
 //! from them, since nothing in the application asks it yet. Not a harness of cargo's: cucumber
 //! reads the feature and calls them, and there are no tests besides (AI.md section 1).
+#![warn(clippy::pedantic)]
 #[path = "support/database.rs"]
 #[allow(dead_code)]
 mod database;

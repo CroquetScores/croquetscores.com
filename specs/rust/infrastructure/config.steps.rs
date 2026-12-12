@@ -3,6 +3,7 @@
 //! loader as a scenario wrote them, and what it made of them is read back. Not a harness of
 //! cargo's: cucumber reads the feature and calls them, and there are no tests besides (AI.md
 //! section 1).
+#![warn(clippy::pedantic)]
 use std::collections::HashMap;
 use std::path::PathBuf;
 use std::time::Duration;

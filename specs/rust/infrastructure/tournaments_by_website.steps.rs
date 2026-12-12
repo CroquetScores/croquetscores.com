@@ -2,6 +2,7 @@
 //! with a world of its own, in `infrastructure/support/held_tournaments.rs`, and the steps of a
 //! competition's games, in `infrastructure/support/kept_games.rs`. Not a harness of cargo's:
 //! cucumber reads the feature and calls them, and there are no tests besides (AI.md section 1).
+#![warn(clippy::pedantic)]
 #[path = "support/database.rs"]
 #[allow(dead_code)]
 mod database;

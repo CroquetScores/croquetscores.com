@@ -2,6 +2,7 @@
 //! and the connection to the server the scenario's own. No ssh is run and no server is reached. Not
 //! a harness of cargo's: cucumber reads the feature and calls them, and there are no tests besides
 //! (AI.md section 1).
+#![warn(clippy::pedantic)]
 use std::sync::Mutex;
 
 use async_trait::async_trait;

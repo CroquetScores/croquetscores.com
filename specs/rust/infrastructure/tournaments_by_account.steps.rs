@@ -4,6 +4,7 @@
 //! done to it, with those of who has a part in it in
 //! `infrastructure/support/parts_in_tournaments.rs`. Not a harness of cargo's: cucumber reads the
 //! feature and calls them, and there are no tests besides (AI.md section 1).
+#![warn(clippy::pedantic)]
 #[path = "support/database.rs"]
 #[allow(dead_code)]
 mod database;

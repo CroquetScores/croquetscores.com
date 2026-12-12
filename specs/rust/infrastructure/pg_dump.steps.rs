@@ -2,6 +2,7 @@
 //! scenario's own, so that what is asked of it and what is made of its answer are read and no
 //! `pg_dump` is run. Not a harness of cargo's: cucumber reads the feature and calls them, and there
 //! are no tests besides (AI.md section 1).
+#![warn(clippy::pedantic)]
 #[path = "support/programs.rs"]
 mod programs;
 

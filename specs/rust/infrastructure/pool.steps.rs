@@ -5,6 +5,7 @@
 //! What a pool connects to is read off the pool and not off a connection made with it: nothing here
 //! needs a database, which is what keeps these scenarios quick. A pool connects only when it is
 //! first used, so the one made here never does.
+#![warn(clippy::pedantic)]
 use croquetscores_infrastructure::pool::{PoolSettings, connected_to, create_pool};
 use cucumber::{World, given, then, when};
 use sqlx::PgPool;
