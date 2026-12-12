@@ -335,11 +335,22 @@ impl Restore {
 
 // The names and the file
 
+/// Gives the script the name of a database of the scenario's own that is not there.
+///
+/// # Panics
+///
+/// Never in practice: the scenario's database is made with the world.
 #[given(expr = "the name of a database that is not there")]
 fn the_name_of_a_database_that_is_not_there(world: &mut Restore) {
     world.name = Some(world.a_name_of_its_own());
 }
 
+/// Gives the script the name of a database of the scenario's own that is not there, filled out to
+/// `letters` letters.
+///
+/// # Panics
+///
+/// Where the scenario's own name is longer than `letters` already.
 #[given(expr = "the name of a database that is not there, of {int} letters")]
 fn the_name_of_a_database_of_so_many_letters(world: &mut Restore, letters: usize) {
     let name = format!("{:x<letters$}", world.a_name_of_its_own());
@@ -348,6 +359,12 @@ fn the_name_of_a_database_of_so_many_letters(world: &mut Restore, letters: usize
     world.name = Some(name);
 }
 
+/// Gives the script the name of a database of the scenario's own that is not there, with a hyphen
+/// in it.
+///
+/// # Panics
+///
+/// Never in practice: the scenario's database is made with the world.
 #[given(expr = "the name of a database that is not there, with a hyphen in it")]
 fn the_name_of_a_database_with_a_hyphen(world: &mut Restore) {
     let name = format!("{}-too", world.a_name_of_its_own());
@@ -355,6 +372,11 @@ fn the_name_of_a_database_with_a_hyphen(world: &mut Restore) {
     world.name = Some(name);
 }
 
+/// Makes a database of the scenario's own, and gives the script its name.
+///
+/// # Panics
+///
+/// Where the server cannot be reached, or does not make the database.
 #[given(expr = "the name of a database that is there")]
 async fn the_name_of_a_database_that_is_there(world: &mut Restore) {
     let name = world.a_name_of_its_own();
@@ -371,13 +393,18 @@ fn no_database_name_is_given(world: &mut Restore) {
     world.name = None;
 }
 
-// What is between the quotation marks is taken as it is written, backslashes included. Never
-// added to the databases to drop: a name a scenario writes out is one the script refuses.
+/// What is between the quotation marks is taken as it is written, backslashes included. Never
+/// added to the databases to drop: a name a scenario writes out is one the script refuses.
 #[given(regex = r#"^the database name "(.*)"$"#)]
 fn the_database_name(world: &mut Restore, name: String) {
     world.name = Some(name);
 }
 
+/// Writes a dump file in a folder of the scenario's own.
+///
+/// # Panics
+///
+/// Where the folder or the file cannot be written in the system's temporary folder.
 #[given(expr = "a dump file")]
 fn a_dump_file(world: &mut Restore) {
     let folder = std::env::temp_dir().join(format!(
@@ -397,6 +424,11 @@ fn no_dump_file_is_given(world: &mut Restore) {
     world.file_is_given = false;
 }
 
+/// Removes the dump file that was made.
+///
+/// # Panics
+///
+/// Where no dump file was made, or it cannot be removed.
 #[given(expr = "the dump file is not there")]
 fn the_dump_file_is_not_there(world: &mut Restore) {
     let file = world.file.as_ref().expect("No dump file was made.");
@@ -418,7 +450,12 @@ fn the_server_is_named(world: &mut Restore, address: String) {
     world.server = Some(Some(address));
 }
 
-// Port 1 of this computer, which nothing listens on, so that the connection is refused at once.
+/// Port 1 of this computer, which nothing listens on, so that the connection is refused at once.
+///
+/// # Panics
+///
+/// Never in practice: the scenario's database is made with the world, and its address is one `Url`
+/// reads and can be given another host and port.
 #[given(expr = "the server is one that is not there")]
 fn the_server_is_not_there(world: &mut Restore) {
     let mut url = Url::parse(&world.database().url()).expect("the scenario's address");
@@ -427,8 +464,13 @@ fn the_server_is_not_there(world: &mut Restore) {
     world.server = Some(Some(url.into()));
 }
 
-// The scenario's own server, by the name of a database nobody made: the script asks the server
-// from the server's own database, whatever the address names.
+/// The scenario's own server, by the name of a database nobody made: the script asks the server
+/// from the server's own database, whatever the address names.
+///
+/// # Panics
+///
+/// Never in practice: the scenario's database is made with the world, and its address is one `Url`
+/// reads.
 #[given(expr = "the server is named by a database that is not there")]
 fn the_server_is_named_by_a_database_that_is_not_there(world: &mut Restore) {
     let nowhere = format!("{}_never_made", world.database().name());
@@ -463,11 +505,24 @@ fn tables_cannot_be_made(world: &Restore, why: &str) {
     *world.script.migrations.lock().expect("the migrations") = migrations;
 }
 
+/// Has making the tables fail because the relation already exists.
+///
+/// # Panics
+///
+/// As `tables_cannot_be_made` does: where no dump file was made, the folder or the migration cannot
+/// be written, or a lock on the migrations has been poisoned by a panic while it was held.
 #[given(expr = "the tables cannot be made")]
 fn the_tables_cannot_be_made(world: &mut Restore) {
     tables_cannot_be_made(world, "relation already exists");
 }
 
+/// Has making the tables fail because `why`.
+///
+/// # Panics
+///
+/// As `tables_cannot_be_made` does: where no dump file was made, `why` holds a quotation mark, the
+/// folder or the migration cannot be written, or a lock on the migrations has been poisoned by a
+/// panic while it was held.
 #[given(expr = "the tables cannot be made because {string}")]
 fn the_tables_cannot_be_made_because(world: &mut Restore, why: String) {
     tables_cannot_be_made(world, &why);
@@ -484,22 +539,42 @@ fn fails_saying(world: &Restore, words: Option<String>) {
     *world.script.fails.lock().expect("whether it fails") = words;
 }
 
+/// Has `pg_restore` fail, saying how it ended.
+///
+/// # Panics
+///
+/// Where a lock on whether it fails has been poisoned by a panic while it was held.
 #[given(expr = "pg_restore fails")]
 fn pg_restore_fails(world: &mut Restore) {
     fails_saying(world, Some("pg_restore ended with 1".to_owned()));
 }
 
+/// Has `pg_restore` fail saying `words`.
+///
+/// # Panics
+///
+/// Where a lock on whether it fails has been poisoned by a panic while it was held.
 #[given(expr = "pg_restore fails saying {string}")]
 fn pg_restore_fails_saying(world: &mut Restore, words: String) {
     fails_saying(world, Some(words));
 }
 
+/// Has `pg_restore` fail saying the address of the scenario's server.
+///
+/// # Panics
+///
+/// Where a lock on whether it fails has been poisoned by a panic while it was held.
 #[given(expr = "pg_restore fails saying where the server is")]
 fn pg_restore_fails_saying_where_the_server_is(world: &mut Restore) {
     let words = format!("could not connect to {}", world.database().url());
     fails_saying(world, Some(words));
 }
 
+/// Has `pg_restore` succeed.
+///
+/// # Panics
+///
+/// Where a lock on whether it fails has been poisoned by a panic while it was held.
 #[given(expr = "pg_restore works")]
 fn pg_restore_works(world: &mut Restore) {
     fails_saying(world, None);
@@ -507,12 +582,26 @@ fn pg_restore_works(world: &mut Restore) {
 
 // Running it
 
+/// Runs the restore with the name and the file given.
+///
+/// # Panics
+///
+/// As `Restore::run` does: where a lock the script keeps has been poisoned by a panic while it was
+/// held, or where the database `pg_restore` is asked of cannot be reached or asked what tables it
+/// has.
 #[given(expr = "the restore is run")]
 #[when(expr = "the restore is run")]
 async fn the_restore_is_run(world: &mut Restore) {
     world.run(false).await;
 }
 
+/// Runs the restore with the name and the file given, and a third argument.
+///
+/// # Panics
+///
+/// As `Restore::run` does: where a lock the script keeps has been poisoned by a panic while it was
+/// held, or where the database `pg_restore` is asked of cannot be reached or asked what tables it
+/// has.
 #[when(expr = "the restore is run with a third argument")]
 async fn the_restore_is_run_with_a_third_argument(world: &mut Restore) {
     world.run(true).await;
@@ -520,11 +609,23 @@ async fn the_restore_is_run_with_a_third_argument(world: &mut Restore) {
 
 // What was made
 
+/// Checks the database of the name given is on the server.
+///
+/// # Panics
+///
+/// Where no name was given, the server cannot be asked what databases it has, or the database is
+/// not there.
 #[then(expr = "the restored database is there")]
 async fn the_restored_database_is_there(world: &mut Restore) {
     assert!(world.is_there().await);
 }
 
+/// Checks the restore was run, and the database of the name given is not on the server.
+///
+/// # Panics
+///
+/// Where the restore was not run, no name was given, the server cannot be asked what databases it
+/// has, or the database is there.
 #[then(expr = "the restored database is not there")]
 async fn the_restored_database_is_not_there(world: &mut Restore) {
     // Made sure of first, that the restore was run at all.
@@ -532,17 +633,35 @@ async fn the_restored_database_is_not_there(world: &mut Restore) {
     assert!(!world.is_there().await);
 }
 
+/// Checks the database of the name given has none of the website's tables.
+///
+/// # Panics
+///
+/// Where no name was given, the database cannot be reached or asked what tables it has, or it has
+/// one of them.
 #[then(expr = "the database has none of the website's tables")]
 async fn the_database_has_none_of_the_websites_tables(world: &mut Restore) {
     assert_eq!(world.tables().await, Vec::<String>::new());
 }
 
+/// Checks the database of the name given has the table `table`.
+///
+/// # Panics
+///
+/// Where no name was given, the database cannot be reached or asked what tables it has, or it does
+/// not have `table`.
 #[then(expr = "the database has the table {string}")]
 async fn the_database_has_the_table(world: &mut Restore, table: String) {
     let tables = world.tables().await;
     assert!(tables.contains(&table), "It has: {tables:?}");
 }
 
+/// Checks the database had the table `table` when `pg_restore` was asked to begin.
+///
+/// # Panics
+///
+/// Where `pg_restore` was never asked, the database did not have `table` then, or where a lock on
+/// the tables has been poisoned by a panic while it was held.
 #[then(expr = "the database had the table {string} when pg_restore was asked")]
 fn the_database_had_the_table_when_restored(world: &mut Restore, table: String) {
     let tables = world
@@ -555,6 +674,14 @@ fn the_database_had_the_table_when_restored(world: &mut Restore, table: String) 
     assert!(tables.contains(&table), "It had: {tables:?}");
 }
 
+/// Checks `pg_restore` was asked once, to restore the dump file into the database of the name
+/// given.
+///
+/// # Panics
+///
+/// Where `pg_restore` was not asked exactly once, no dump file was made, no name was given, or it
+/// was asked of another file or database; or where a lock on the calls has been poisoned by a panic
+/// while it was held.
 #[then(expr = "the file was restored into the database")]
 fn the_file_was_restored_into_the_database(world: &mut Restore) {
     let called = world.called();
@@ -563,6 +690,13 @@ fn the_file_was_restored_into_the_database(world: &mut Restore) {
     assert!(called.address == world.address_of(world.name()));
 }
 
+/// Checks the file was restored by `program`: the `pg_restore` beside the `pg_dump` the settings
+/// name, or `pg_restore` by its name where they name none.
+///
+/// # Panics
+///
+/// Where `pg_restore` was not asked exactly once, or it was asked of another program; or where a
+/// lock on the calls has been poisoned by a panic while it was held.
 #[then(regex = r#"^the file was restored by "(.*)"$"#)]
 fn the_file_was_restored_by(world: &mut Restore, program: String) {
     // The settings name pg_dump, and where pg_restore is follows from that; none named leaves it
@@ -571,6 +705,12 @@ fn the_file_was_restored_by(world: &mut Restore, program: String) {
     assert_eq!(named.as_deref().unwrap_or("pg_restore"), program);
 }
 
+/// Checks the restore was run, and `pg_restore` was not asked.
+///
+/// # Panics
+///
+/// Where the restore was not run, or `pg_restore` was asked; or where a lock on the calls has been
+/// poisoned by a panic while it was held.
 #[then(expr = "pg_restore was not run")]
 fn pg_restore_was_not_run(world: &mut Restore) {
     let _ = world.exit();
@@ -579,67 +719,145 @@ fn pg_restore_was_not_run(world: &mut Restore) {
 
 // How it went
 
+/// Checks the restore ended in success.
+///
+/// # Panics
+///
+/// Where the restore was not run, or ended in failure; or where a lock on what was said has been
+/// poisoned by a panic while it was held.
 #[then(expr = "the restore exits with success")]
 fn the_restore_exits_with_success(world: &mut Restore) {
     assert_eq!(world.exit(), Exit::Success, "It said: {}", world.said());
 }
 
+/// Checks the restore ended in failure.
+///
+/// # Panics
+///
+/// Where the restore was not run, or ended in success.
 #[then(expr = "the restore exits with failure")]
 fn the_restore_exits_with_failure(world: &mut Restore) {
     assert_eq!(world.exit(), Exit::Failure);
 }
 
+/// Checks the script said the database was made and the file restored into it.
+///
+/// # Panics
+///
+/// Where the script did not say so, or where a lock on what was said has been poisoned by a panic
+/// while it was held.
 #[then(expr = "the restore says the database was made")]
 fn the_restore_says_the_database_was_made(world: &mut Restore) {
     world.says("was made, and the file was restored into it");
 }
 
+/// Checks the script said the read models are still to be made.
+///
+/// # Panics
+///
+/// Where the script did not say so, or where a lock on what was said has been poisoned by a panic
+/// while it was held.
 #[then(expr = "the restore says the read models are still to be made")]
 fn the_restore_says_the_read_models_are_still_to_be_made(world: &mut Restore) {
     world.says("The read models are still to be made");
 }
 
+/// Checks the script said the database is already there.
+///
+/// # Panics
+///
+/// Where the script did not say so, or where a lock on what was said has been poisoned by a panic
+/// while it was held.
 #[then(expr = "the restore says the database is already there")]
 fn the_restore_says_the_database_is_already_there(world: &mut Restore) {
     world.says("is already there");
 }
 
+/// Checks the script said `words`.
+///
+/// # Panics
+///
+/// Where the script did not say so, or where a lock on what was said has been poisoned by a panic
+/// while it was held.
 #[then(expr = "the restore says {string}")]
 fn the_restore_says(world: &mut Restore, words: String) {
     world.says(&words);
 }
 
+/// Checks the restore was run, and the script did not say `words`.
+///
+/// # Panics
+///
+/// Where the restore was not run, or the script said `words`; or where a lock on what was said has
+/// been poisoned by a panic while it was held.
 #[then(expr = "the restore does not say {string}")]
 fn the_restore_does_not_say(world: &mut Restore, words: String) {
     let (_, said) = (world.exit(), world.said());
     assert!(!said.contains(&words), "It said: {said}");
 }
 
+/// Checks the script said the database it made was dropped.
+///
+/// # Panics
+///
+/// Where the script did not say so, or where a lock on what was said has been poisoned by a panic
+/// while it was held.
 #[then(expr = "the restore says the database it made was dropped")]
 fn the_restore_says_the_database_was_dropped(world: &mut Restore) {
     world.says("it made was dropped");
 }
 
+/// Checks the script said how it is run.
+///
+/// # Panics
+///
+/// Where the script did not say so, or where a lock on what was said has been poisoned by a panic
+/// while it was held.
 #[then(expr = "the restore says how it is run")]
 fn the_restore_says_how_it_is_run(world: &mut Restore) {
     world.says("Usage: db:restore");
 }
 
+/// Checks the script said the file is not there.
+///
+/// # Panics
+///
+/// Where the script did not say so, or where a lock on what was said has been poisoned by a panic
+/// while it was held.
 #[then(expr = "the restore says the file is not there")]
 fn the_restore_says_the_file_is_not_there(world: &mut Restore) {
     world.says("The file is not there");
 }
 
+/// Checks the script said the name is not one it will make.
+///
+/// # Panics
+///
+/// Where the script did not say so, or where a lock on what was said has been poisoned by a panic
+/// while it was held.
 #[then(expr = "the restore says the name is not one it will make")]
 fn the_restore_says_the_name_is_not_one(world: &mut Restore) {
     world.says("The name is not one it will make");
 }
 
+/// Checks the script said the database server is not named.
+///
+/// # Panics
+///
+/// Where the script did not say so, or where a lock on what was said has been poisoned by a panic
+/// while it was held.
 #[then(expr = "the restore says the server is not named")]
 fn the_restore_says_the_server_is_not_named(world: &mut Restore) {
     world.says("The database server is not named");
 }
 
+/// Checks the script said neither the scenario's address nor its server's host.
+///
+/// # Panics
+///
+/// Where the script said either, or where a lock on what was said has been poisoned by a panic
+/// while it was held. Never otherwise in practice: the scenario's address is one `Url` reads, with
+/// a host.
 #[then(expr = "the restore does not say where the server is")]
 fn the_restore_does_not_say_where_the_server_is(world: &mut Restore) {
     let (said, address) = (world.said(), world.database().url());
@@ -648,6 +866,12 @@ fn the_restore_does_not_say_where_the_server_is(world: &mut Restore) {
     assert!(!said.contains(&address) && !said.contains(host));
 }
 
+/// Checks the script said why it failed, and not that it timed out waiting for a connection.
+///
+/// # Panics
+///
+/// Where it did not say why, or said it timed out; or where a lock on what was said has been
+/// poisoned by a panic while it was held.
 #[then(expr = "the restore does not say it waited for a connection")]
 fn the_restore_does_not_say_it_waited(world: &mut Restore) {
     let said = world.said();
@@ -667,33 +891,69 @@ fn created(name: &str) -> String {
     format!("Database '{name}' was created")
 }
 
+/// Checks the script said it created the database of the name given.
+///
+/// # Panics
+///
+/// Where no name was given, or the script did not say so; or where a lock on what was said has been
+/// poisoned by a panic while it was held.
 #[then(expr = "the restore says the database was created")]
 fn the_restore_says_the_database_was_created(world: &mut Restore) {
     world.says(&created(world.name()));
 }
 
+/// Checks the script said the website's tables were made.
+///
+/// # Panics
+///
+/// Where the script did not say so, or where a lock on what was said has been poisoned by a panic
+/// while it was held.
 #[then(expr = "the restore says the tables were made")]
 fn the_restore_says_the_tables_were_made(world: &mut Restore) {
     world.says(TABLES_MADE);
 }
 
+/// Checks the restore was run, and the script did not say it created a database.
+///
+/// # Panics
+///
+/// Where the restore was not run, or the script said so; or where a lock on what was said has been
+/// poisoned by a panic while it was held.
 #[then(expr = "the restore does not say the database was created")]
 fn the_restore_does_not_say_the_database_was_created(world: &mut Restore) {
     let _ = world.exit();
     assert!(!world.said().contains("was created"));
 }
 
+/// Checks the script said it is importing `name`.
+///
+/// # Panics
+///
+/// Where the script did not say so, or where a lock on what was said has been poisoned by a panic
+/// while it was held.
 #[then(expr = "the restore says it is importing {string}")]
 fn the_restore_says_it_is_importing(world: &mut Restore, name: String) {
     world.says(&format!("Importing '{name}'..."));
 }
 
+/// Checks the restore was run, and the script did not say it is importing a file.
+///
+/// # Panics
+///
+/// Where the restore was not run, or the script said so; or where a lock on what was said has been
+/// poisoned by a panic while it was held.
 #[then(expr = "the restore does not say it is importing a file")]
 fn the_restore_does_not_say_it_is_importing(world: &mut Restore) {
     let _ = world.exit();
     assert!(!world.said().contains("Importing"));
 }
 
+/// Checks the restore was run, and the script did not say the folder the file is in.
+///
+/// # Panics
+///
+/// Where the restore was not run, no folder was made, or the script said the folder; or where a
+/// lock on what was said has been poisoned by a panic while it was held.
 #[then(expr = "the restore does not say the folder the file is in")]
 fn the_restore_does_not_say_the_folder(world: &mut Restore) {
     let _ = world.exit();
@@ -705,18 +965,36 @@ fn the_restore_does_not_say_the_folder(world: &mut Restore) {
     );
 }
 
+/// Checks the script had said it created the database before `pg_restore` was asked.
+///
+/// # Panics
+///
+/// Where `pg_restore` was never asked, no name was given, or it had not been said by then; or where
+/// a lock on what was said has been poisoned by a panic while it was held.
 #[then(expr = "the database was said to be created before pg_restore was asked")]
 fn the_database_was_said_to_be_created_first(world: &mut Restore) {
     let said = world.said_when_restored();
     assert!(said.contains(&created(world.name())));
 }
 
+/// Checks the script had said the tables were made before `pg_restore` was asked.
+///
+/// # Panics
+///
+/// Where `pg_restore` was never asked, or it had not been said by then; or where a lock on what was
+/// said has been poisoned by a panic while it was held.
 #[then(expr = "the tables were said to be made before pg_restore was asked")]
 fn the_tables_were_said_to_be_made_first(world: &mut Restore) {
     let said = world.said_when_restored();
     assert!(said.iter().any(|line| line == TABLES_MADE));
 }
 
+/// Checks the script had said it was importing the file before `pg_restore` was asked.
+///
+/// # Panics
+///
+/// Where `pg_restore` was never asked, or it had not been said by then; or where a lock on what was
+/// said has been poisoned by a panic while it was held.
 #[then(expr = "the file was said to be imported before pg_restore was asked")]
 fn the_file_was_said_to_be_imported_first(world: &mut Restore) {
     let said = world.said_when_restored();

@@ -150,10 +150,10 @@ use croquetscores_infrastructure::export_tournaments_cli::{
 use croquetscores_infrastructure::maintenance::Exit;
 use cucumber::{World, given, then, when};
 
-// The folders the scenarios of this run have made, counted so that no two have one name.
+/// The folders the scenarios of this run have made, counted so that no two have one name.
 static FOLDERS: AtomicU32 = AtomicU32::new(0);
 
-// Git run in `folder`, as the script's world runs it and as the scenario sets its folder up.
+/// Git run in `folder`, as the script's world runs it and as the scenario sets its folder up.
 fn run_git(folder: &Path, args: &[&str], input: Option<&str>) -> std::io::Result<GitEnded> {
     let mut child = Command::new("git")
         .args(["-c", "safe.bareRepository=all"])
@@ -195,42 +195,44 @@ fn git(folder: &Path, args: &[&str]) -> String {
     ended.said
 }
 
-// What the script did, in the order it did it, so that a scenario can ask what came first.
+/// What the script did, in the order it did it, so that a scenario can ask what came first.
 #[derive(Clone, Debug, PartialEq, Eq)]
 enum Happened {
+    /// Git was run with these arguments.
     Git(Vec<String>),
+    /// A file was written at this path.
     Write(PathBuf),
 }
 
-// What the script's world keeps from one run to the next: the scenario's screen, each Git command
-// it ran, each file it wrote and each email it sent, and whether writing or sending is to fail.
+/// What the script's world keeps from one run to the next: the scenario's screen, each Git command
+/// it ran, each file it wrote and each email it sent, and whether writing or sending is to fail.
 #[derive(Default)]
 struct Script {
     said: Mutex<Vec<String>>,
     happened: Mutex<Vec<Happened>>,
     write_fails: bool,
-    // Leaving half the file behind as it fails, as a full disk would.
+    /// Leaving half the file behind as it fails, as a full disk would.
     write_fails_partway: bool,
-    // Git refusing as it would where the remote will not take the commit, or the folder's own
-    // repository cannot be written.
+    /// Git refusing as it would where the remote will not take the commit, or the folder's own
+    /// repository cannot be written.
     push_fails: bool,
-    // What the remote says as it refuses, where the scenario says.
+    /// What the remote says as it refuses, where the scenario says.
     push_fails_because: Option<String>,
     commit_fails: bool,
     emails: Mutex<Vec<EmailToSend>>,
     email_fails: bool,
-    // The address the remote is said to have, where the scenario gives it one with a password in.
+    /// The address the remote is said to have, where the scenario gives it one with a password in.
     remotes_address_holds: Option<String>,
-    // A change to send while the tournaments are read: once the first has been read, after the
-    // marks were, which the run says as it goes.
+    /// A change to send while the tournaments are read: once the first has been read, after the
+    /// marks were, which the run says as it goes.
     change_while_reading: Mutex<Option<UpdateTournament>>,
 }
 
-// An address with a password in it, as a remote that is pushed to over HTTPS may have.
+/// An address with a password in it, as a remote that is pushed to over HTTPS may have.
 const PASSWORD_ADDRESS: &str = "https://deploy:{password}@git.example.com/data.git";
 
-// The world the script is given for a run: the computer's Git and files, the application the
-// scenario stood up, and the scenario's screen.
+/// The world the script is given for a run: the computer's Git and files, the application the
+/// scenario stood up, and the scenario's screen.
 struct Run<'a> {
     script: &'a Script,
     mediator: &'a Mediator,
@@ -376,18 +378,18 @@ impl ExportWorld for Run<'_> {
     }
 }
 
-// What a scenario keeps of the script and its run, behind the application's world.
+/// What a scenario keeps of the script and its run, behind the application's world.
 struct Export {
-    // The folder made for the scenario, which holds the folder for the export, called "export",
-    // and its remote beside it.
+    /// The folder made for the scenario, which holds the folder for the export, called "export",
+    /// and its remote beside it.
     root: PathBuf,
-    // Who is told of a failure.
+    /// Who is told of a failure.
     administrator_email_address: String,
     script: Script,
     exit: Option<Exit>,
-    // What the file last read says, once one has been read.
+    /// What the file last read says, once one has been read.
     read: Option<serde_json::Value>,
-    // What each file of the folder said as the last run began, by its name from the folder.
+    /// What each file of the folder said as the last run began, by its name from the folder.
     before: BTreeMap<String, String>,
 }
 
@@ -399,10 +401,12 @@ impl Drop for Export {
 }
 
 impl Export {
+    /// The folder for the export.
     fn folder(&self) -> PathBuf {
         self.root.join("export")
     }
 
+    /// The bare repository beside the folder, which the scenarios make its remote.
     fn remote(&self) -> PathBuf {
         self.root.join("remote.git")
     }
@@ -1566,6 +1570,7 @@ fn the_folder_is_still_not_there(world: &mut Accounts) {
     assert!(!export(world).folder().exists());
 }
 
+/// Where in what `happened` the folder was first pulled, if it was.
 fn was_pulled(happened: &[Happened]) -> Option<usize> {
     happened.iter().position(
         |each| matches!(each, Happened::Git(args) if args.first().is_some_and(|arg| arg == "pull")),
