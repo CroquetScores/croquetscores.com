@@ -7,6 +7,7 @@
 //! together. Included by the steps of every feature of the application about accounts, and about
 //! tournaments.
 use std::fmt;
+use std::str::FromStr;
 use std::sync::atomic::AtomicBool;
 use std::sync::{Arc, Mutex};
 
@@ -70,7 +71,7 @@ pub fn moment(written: &str) -> ReadOnlyDate {
     } else {
         written.replace('Z', ".000Z")
     };
-    ReadOnlyDate::from_iso_string(&written).expect("a moment")
+    ReadOnlyDate::from_str(&written).expect("a moment")
 }
 
 /// A key nothing else has, such as a request's id: a fresh UUID.
@@ -1677,7 +1678,8 @@ pub fn role_written(name: &str) -> String {
 ///
 /// Where there is no role called `name`.
 pub fn role_called(name: &str) -> Role {
-    Role::read(&role_written(name)).unwrap_or_else(|| panic!("There is no role called {name}."))
+    Role::from_str(&role_written(name))
+        .unwrap_or_else(|_| panic!("There is no role called {name}."))
 }
 
 // Given and taken away by somebody the scenario does not name, since who may give one is for

@@ -110,6 +110,10 @@ impl Country {
     /// # Errors
     ///
     /// The first rule it, or one of its regions, breaks.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: the data for English collation is compiled in.
     pub fn new(flag: &Flag, name: &str, regions: &[(&str, &str)]) -> Result<Self, CountryError> {
         let name = trim(name).to_owned();
         NAMES.ensure_valid(&name).map_err(CountryError::Country)?;

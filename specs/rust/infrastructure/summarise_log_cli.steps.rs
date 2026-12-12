@@ -12,6 +12,7 @@ mod database;
 #[allow(dead_code)]
 mod server_log_rows;
 
+use std::str::FromStr;
 use std::sync::{Arc, Mutex};
 
 use async_trait::async_trait;
@@ -60,7 +61,7 @@ struct Summary {
 ///
 /// Where `written` is not a moment.
 fn moment(written: &str) -> ReadOnlyDate {
-    ReadOnlyDate::from_iso_string(&written.replace('Z', ".000Z")).expect("a moment")
+    ReadOnlyDate::from_str(&written.replace('Z', ".000Z")).expect("a moment")
 }
 
 /// The world the script is handed: the scenario's log, read as a request would read it, in a

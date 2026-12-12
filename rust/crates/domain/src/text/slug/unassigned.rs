@@ -16,6 +16,10 @@
 use crate::text::unicode::ranges;
 
 /// The first and last code point of each run, in order, 735 of them.
+#[expect(
+    clippy::unreadable_literal,
+    reason = "code points are written as Unicode's own tables write them, without separators"
+)]
 const RANGES: &[(u32, u32)] = &[
     (0x378, 0x379),
     (0x380, 0x383),

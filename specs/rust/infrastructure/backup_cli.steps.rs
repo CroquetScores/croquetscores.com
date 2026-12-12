@@ -7,6 +7,7 @@
 #[path = "support/emails_sent.rs"]
 mod emails_sent;
 use std::path::{Path, PathBuf};
+use std::str::FromStr;
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicU32, Ordering};
 
@@ -354,7 +355,7 @@ fn the_administrator_is(world: &mut Backup, address: String) {
 )]
 #[given(expr = "the moment {string}")]
 fn the_moment(world: &mut Backup, written: String) {
-    let moment = ReadOnlyDate::from_iso_string(&written.replace('Z', ".000Z")).expect("a moment");
+    let moment = ReadOnlyDate::from_str(&written.replace('Z', ".000Z")).expect("a moment");
     *world.script.moment.lock().expect("the moment") = Some(moment);
 }
 

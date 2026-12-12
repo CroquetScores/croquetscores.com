@@ -79,7 +79,7 @@ impl AccountsByRole {
             Event::RoleAdded(given) => {
                 // Never later than now, as a read model's moments never are, since an event can say
                 // anything.
-                let at = ReadOnlyDate::from_iso_string(&given.occurred_at)
+                let at = ReadOnlyDate::from_str(&given.occurred_at)
                     .map_err(as_refusal)?
                     .to_millis();
                 sqlx::query(

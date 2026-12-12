@@ -4,6 +4,8 @@
 //! events made as the tournament would make them, a competition renamed and archived under another
 //! name, and the search's tables of players and of names read back. Included by the steps of
 //! `search_by_website.feature`.
+use std::str::FromStr;
+
 use croquetscores_domain::text::Slug;
 use croquetscores_domain::tournaments::team_player::TeamPlayerId;
 use cucumber::{given, when};
@@ -374,7 +376,7 @@ fn so_many_names_held(world: &mut HeldTournaments, count: usize, kind: String) {
     regex = r#"^the (tournament|competition) found by "(.*)" is held as last changed at "(.*)"$"#
 )]
 fn name_last_changed_at(world: &mut HeldTournaments, kind: String, folded: String, at: String) {
-    let at = croquetscores_domain::read_only_date::ReadOnlyDate::from_iso_string(&at)
+    let at = croquetscores_domain::read_only_date::ReadOnlyDate::from_str(&at)
         .expect("a moment")
         .to_millis();
     assert_eq!(world.name_held(&kind, &folded), Some(at));

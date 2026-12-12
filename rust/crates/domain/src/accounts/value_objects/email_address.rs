@@ -127,7 +127,10 @@ static ADDRESSES: Validator<String, EmailAddressField, EmailAddressCode> = Valid
 );
 
 /// An email address an account can be reached at, and found by.
-#[derive(Debug, Clone)]
+///
+/// Its `Debug` leaves the address out, since it is the person's own, and whatever holds one
+/// is then written out without it.
+#[derive(Clone)]
 pub struct EmailAddress {
     given: String,
 }
@@ -183,5 +186,13 @@ impl Hash for EmailAddress {
 impl fmt::Display for EmailAddress {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         formatter.write_str(&self.given)
+    }
+}
+
+impl fmt::Debug for EmailAddress {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter
+            .debug_struct("EmailAddress")
+            .finish_non_exhaustive()
     }
 }

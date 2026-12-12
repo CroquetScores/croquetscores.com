@@ -138,7 +138,7 @@ pub(super) fn unreadable(what: &str, why: impl fmt::Display) -> TournamentError 
 }
 
 pub(super) fn moment(written: &str) -> Result<ReadOnlyDate, TournamentError> {
-    ReadOnlyDate::from_iso_string(written).map_err(|why| unreadable("the moment", why.code()))
+    ReadOnlyDate::from_str(written).map_err(|why| unreadable("the moment", why.code()))
 }
 
 pub(super) fn account(written: &str) -> Result<AccountId, TournamentError> {
@@ -149,7 +149,6 @@ impl TournamentState {
     // What an event of creating or updating says, made into what a tournament is, all of it
     // read before any of it changes the tournament.
     pub(super) fn settle_from(
-        &self,
         website: Website,
         written: &Written,
     ) -> Result<Settled, TournamentError> {
@@ -214,7 +213,6 @@ impl TournamentState {
 
     // The reference an event of adding a competition makes.
     pub(super) fn reference_of(
-        &self,
         id: &str,
         name: &str,
         slug: &str,
@@ -399,19 +397,15 @@ impl TournamentState {
     }
 }
 
-impl State for TournamentState {
-    type Event = Event;
-    type Kind = TournamentKind;
-    type Error = TournamentError;
-
-    fn apply(&mut self, event: &Event) -> Result<(), TournamentError> {
-        // Read all of what an event says before any of it changes the tournament, so that an
-        // event that cannot be applied leaves it as it was.
+// The events a tournament applies, a part to each thing they change. Each part passes over every
+// event but its own, so an event is applied by one part only, and `apply` stays a list of them.
+impl TournamentState {
+    fn apply_to_the_tournament(&mut self, event: &Event) -> Result<(), TournamentError> {
         match event {
             Event::TournamentCreated(created) => {
                 let website = Website::from_str(&created.website)
                     .map_err(|why| unreadable("the website", why.code()))?;
-                let settled = self.settle_from(website, &written_by(created))?;
+                let settled = Self::settle_from(website, &written_by(created))?;
                 moment(&created.occurred_at)?;
                 // Whoever created it is its first manager, and says so by having caused its
                 // creation.
@@ -425,7 +419,7 @@ impl State for TournamentState {
                     .as_ref()
                     .ok_or(TournamentError::NotCreated)?
                     .website;
-                let settled = self.settle_from(website, &written_by_update(updated))?;
+                let settled = Self::settle_from(website, &written_by_update(updated))?;
                 moment(&updated.occurred_at)?;
                 self.become_settled(settled);
             }
@@ -460,6 +454,13 @@ impl State for TournamentState {
                 self.scorers
                     .retain(|scorer| scorer.value() != removed.account);
             }
+            _ => {}
+        }
+        Ok(())
+    }
+
+    fn apply_to_its_players(&mut self, event: &Event) -> Result<(), TournamentError> {
+        match event {
             Event::TournamentPlayerAdded(added) => {
                 let id = TournamentPlayerId::from_str(&added.player_id)
                     .map_err(|why| unreadable("the player", why.code()))?;
@@ -535,7 +536,11 @@ impl State for TournamentState {
                 moment(&spaced.occurred_at)?;
                 for (index, written) in spaced.player_ids.iter().enumerate() {
                     if let Some(had) = self.player_written(written) {
-                        #[allow(clippy::cast_precision_loss)]
+                        #[expect(
+                            clippy::cast_possible_wrap,
+                            clippy::cast_precision_loss,
+                            reason = "a count of a tournament's things is far below 2^53, so it is held exactly"
+                        )]
                         let order = ((index as i64 + 1) * ORDER_STEP) as f64;
                         let player = had
                             .with_order(order)
@@ -544,8 +549,15 @@ impl State for TournamentState {
                     }
                 }
             }
+            _ => {}
+        }
+        Ok(())
+    }
+
+    fn apply_to_competitions_added(&mut self, event: &Event) -> Result<(), TournamentError> {
+        match event {
             Event::BlockAdded(added) => {
-                let reference = self.reference_of(
+                let reference = Self::reference_of(
                     &added.competition_id,
                     &added.name,
                     &added.slug,
@@ -571,7 +583,7 @@ impl State for TournamentState {
                 });
             }
             Event::KnockoutAdded(added) => {
-                let reference = self.reference_of(
+                let reference = Self::reference_of(
                     &added.competition_id,
                     &added.name,
                     &added.slug,
@@ -600,7 +612,7 @@ impl State for TournamentState {
                 });
             }
             Event::SwissAdded(added) => {
-                let reference = self.reference_of(
+                let reference = Self::reference_of(
                     &added.competition_id,
                     &added.name,
                     &added.slug,
@@ -624,6 +636,13 @@ impl State for TournamentState {
             // What an update says of a competition's shape and rules is read whether or not the
             // tournament has the competition, as the old site does; only its name is passed over
             // with the rest of an update of one it does not have.
+            _ => {}
+        }
+        Ok(())
+    }
+
+    fn apply_to_competitions_updated(&mut self, event: &Event) -> Result<(), TournamentError> {
+        match event {
             Event::BlockUpdated(updated) => {
                 let shape = CompetitionShape::Block {
                     best_of: best_of_of(&updated.best_of)?,
@@ -687,6 +706,13 @@ impl State for TournamentState {
                 moment(&updated.occurred_at)?;
                 self.competition_updated(&updated.competition_id, &updated.name, shape, rules)?;
             }
+            _ => {}
+        }
+        Ok(())
+    }
+
+    fn apply_to_its_tests(&mut self, event: &Event) -> Result<(), TournamentError> {
+        match event {
             Event::TestAdded(added) => {
                 let name = self
                     .test_name(&added.first_team_id, &added.second_team_id)
@@ -700,7 +726,7 @@ impl State for TournamentState {
                     &added.best_of,
                     added.group.as_deref(),
                 )?;
-                let reference = self.reference_of(
+                let reference = Self::reference_of(
                     &added.competition_id,
                     name.as_str(),
                     &added.slug,
@@ -744,6 +770,13 @@ impl State for TournamentState {
                 // The slug and the order stay the test's, so that its address still finds it.
                 self.competition_updated(&updated.competition_id, name.as_str(), shape, rules)?;
             }
+            _ => {}
+        }
+        Ok(())
+    }
+
+    fn apply_to_the_order_of_competitions(&mut self, event: &Event) -> Result<(), TournamentError> {
+        match event {
             Event::CompetitionArchived(archived) => {
                 moment(&archived.occurred_at)?;
                 if let Some(found) = self.competition_written(&archived.competition_id) {
@@ -784,13 +817,24 @@ impl State for TournamentState {
                 moment(&spaced.occurred_at)?;
                 for (index, written) in spaced.competition_ids.iter().enumerate() {
                     if let Some(found) = self.competition_written(written) {
-                        #[allow(clippy::cast_precision_loss)]
+                        #[expect(
+                            clippy::cast_possible_wrap,
+                            clippy::cast_precision_loss,
+                            reason = "a count of a tournament's things is far below 2^53, so it is held exactly"
+                        )]
                         let order = ((index as i64 + 1) * ORDER_STEP) as f64;
                         let reference = reference_with(&found.reference, None, None, Some(order))?;
                         self.competition_has(reference);
                     }
                 }
             }
+            _ => {}
+        }
+        Ok(())
+    }
+
+    fn apply_to_its_teams(&mut self, event: &Event) -> Result<(), TournamentError> {
+        match event {
             Event::TeamAdded(added) => {
                 let id = TeamId::from_str(&added.team_id)
                     .map_err(|why| unreadable("the team", why.code()))?;
@@ -861,7 +905,11 @@ impl State for TournamentState {
                 moment(&spaced.occurred_at)?;
                 for (index, written) in spaced.team_ids.iter().enumerate() {
                     if let Some(had) = self.team_written(written) {
-                        #[allow(clippy::cast_precision_loss)]
+                        #[expect(
+                            clippy::cast_possible_wrap,
+                            clippy::cast_precision_loss,
+                            reason = "a count of a tournament's things is far below 2^53, so it is held exactly"
+                        )]
                         let order = ((index as i64 + 1) * ORDER_STEP) as f64;
                         let team = had
                             .with_order(order)
@@ -870,6 +918,13 @@ impl State for TournamentState {
                     }
                 }
             }
+            _ => {}
+        }
+        Ok(())
+    }
+
+    fn apply_to_its_team_players(&mut self, event: &Event) -> Result<(), TournamentError> {
+        match event {
             // What is kept of a player of a team the tournament does not have is passed over
             // without being read, as the old site passes it over: only a team that is there is
             // asked what its player is.
@@ -928,7 +983,11 @@ impl State for TournamentState {
             Event::TeamPlayersSpacedOut(spaced) => {
                 moment(&spaced.occurred_at)?;
                 for (index, written) in spaced.player_ids.iter().enumerate() {
-                    #[allow(clippy::cast_precision_loss)]
+                    #[expect(
+                        clippy::cast_possible_wrap,
+                        clippy::cast_precision_loss,
+                        reason = "a count of a tournament's things is far below 2^53, so it is held exactly"
+                    )]
                     let order = ((index as i64 + 1) * ORDER_STEP) as f64;
                     self.team_player_becomes(&spaced.team_id, written, |had| {
                         had.with_order(order)
@@ -936,10 +995,37 @@ impl State for TournamentState {
                     })?;
                 }
             }
-            // What a tournament holds besides, and what is done to it, comes with the teams;
-            // the old site passes over any other kind of event without a word.
             _ => {}
         }
+        Ok(())
+    }
+}
+
+impl State for TournamentState {
+    type Event = Event;
+    type Kind = TournamentKind;
+    type Error = TournamentError;
+
+    /// How `event` changes this, as [`State::apply`] says.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a slug made of a name is one that reading it back accepts, the images
+    /// there are make flags, the tables of names and regions make countries, the data for English
+    /// collation is compiled in, and the patterns text is cleaned of are patterns.
+    fn apply(&mut self, event: &Event) -> Result<(), TournamentError> {
+        // Read all of what an event says before any of it changes the tournament, so that an
+        // event that cannot be applied leaves it as it was. What a tournament holds besides, and
+        // what is done to it, comes with the teams; the old site passes over any other kind of
+        // event without a word.
+        self.apply_to_the_tournament(event)?;
+        self.apply_to_its_players(event)?;
+        self.apply_to_competitions_added(event)?;
+        self.apply_to_competitions_updated(event)?;
+        self.apply_to_its_tests(event)?;
+        self.apply_to_the_order_of_competitions(event)?;
+        self.apply_to_its_teams(event)?;
+        self.apply_to_its_team_players(event)?;
         Ok(())
     }
 }
@@ -966,7 +1052,10 @@ pub(super) fn reference_with(
     archived: Option<bool>,
     order: Option<f64>,
 ) -> Result<CompetitionReference, TournamentError> {
-    #[allow(clippy::cast_precision_loss)]
+    #[expect(
+        clippy::cast_precision_loss,
+        reason = "an order is a whole number below 2^53, so it is held exactly"
+    )]
     let was = reference.order() as f64;
     CompetitionReference::new(
         reference.id().clone(),
@@ -1040,7 +1129,7 @@ pub(super) fn test_shape_of(
 // Whole days are held as midnight in UTC, the only form a moment is read in, so that two days
 // compare as the days they are.
 pub(super) fn day_written(written: &str) -> Result<ReadOnlyDate, TournamentError> {
-    ReadOnlyDate::from_iso_string(&format!("{written}T00:00:00.000Z"))
+    ReadOnlyDate::from_str(&format!("{written}T00:00:00.000Z"))
         .map_err(|why| unreadable("the day", why.code()))
 }
 
@@ -1053,7 +1142,10 @@ pub(super) fn day_of(moment: ReadOnlyDate) -> String {
 // A number of hoops as an event writes it: a whole number as one, as the old site's language
 // writes it, and nothing as nothing.
 pub(super) fn maximum_hoops_written(most: Option<f64>) -> Maybe<Number> {
-    #[allow(clippy::cast_possible_truncation)]
+    #[expect(
+        clippy::cast_possible_truncation,
+        reason = "only a whole number below 9e15 is cast, which an i64 holds exactly"
+    )]
     match most {
         None => Maybe::Null,
         Some(most) if most.fract() == 0.0 && most.abs() < 9.0e15 => {
@@ -1264,14 +1356,17 @@ pub(super) fn address_for(
     sport: Sport,
     taken: &dyn Fn(&TournamentAddress) -> bool,
 ) -> Result<TournamentAddress, TournamentError> {
-    #[allow(clippy::cast_precision_loss)]
-    let year = year as f64;
     if let Some(current) = current
-        && f64::from(current.year()) == year
+        && i64::from(current.year()) == year
         && current.sport() == sport
     {
         return Ok(current.clone());
     }
+    #[expect(
+        clippy::cast_precision_loss,
+        reason = "a year is far below 2^53, so it is held exactly"
+    )]
+    let year = year as f64;
     let slug = Slug::from_name(name.as_str()).expect("a name is one a slug can be made of");
     let mut last = None;
     for candidate in slugs_for(&slug, id) {

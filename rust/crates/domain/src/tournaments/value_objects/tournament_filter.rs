@@ -112,7 +112,7 @@ fn day_of(written: &str) -> Result<&str, TournamentFilterError> {
                 byte.is_ascii_digit()
             }
         });
-    if !shape || ReadOnlyDate::from_iso_string(&format!("{written}T00:00:00.000Z")).is_err() {
+    if !shape || ReadOnlyDate::from_str(&format!("{written}T00:00:00.000Z")).is_err() {
         return Err(refuse(TournamentFilterCode::DayNotADay));
     }
     // The years a tournament's address holds, the only ones it can start in. Before them is

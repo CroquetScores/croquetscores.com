@@ -200,7 +200,7 @@ impl<E: EventStore<Event = Event>> QueryHandler for GamesOfCompetitionHandler<E>
                 // no hoops or target.
                 let fraction = |score: &str| {
                     if advantage {
-                        ScoringFraction::read(score)
+                        ScoringFraction::from_str(score).ok()
                     } else {
                         None
                     }

@@ -187,7 +187,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for CorrectGameHandler<E> {
             .competition
             .correct_game(
                 &id,
-                scores,
+                &scores,
                 players.as_ref().map(|(winner, loser)| (winner, loser)),
                 &managed.told,
                 managed.rules.draws_allowed,

@@ -68,8 +68,11 @@ impl Rounds {
     /// `Rounds.NotWhole` or `Rounds.TooSmall`, the first it breaks.
     pub fn new(given: f64) -> Result<Self, ValidationError<RoundsCode>> {
         NUMBERS.ensure_valid(&given)?;
-        // A whole number from 1 up that is exactly held, so it is a count.
-        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        #[expect(
+            clippy::cast_possible_truncation,
+            clippy::cast_sign_loss,
+            reason = "a whole number from 1 up that is exactly held, so it is a count"
+        )]
         let count = given as u64;
         Ok(Self { count })
     }

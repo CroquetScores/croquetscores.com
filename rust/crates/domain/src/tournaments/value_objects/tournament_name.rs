@@ -133,6 +133,10 @@ impl TournamentName {
     /// # Errors
     ///
     /// The first rule it breaks, in the order of `TournamentNameCode`.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a slug made of a name is one that reading it back accepts.
     pub fn new(given: &str) -> Result<Self, ValidationError<TournamentNameCode>> {
         let given = trim(given).to_owned();
         NAMES.ensure_valid(&given)?;

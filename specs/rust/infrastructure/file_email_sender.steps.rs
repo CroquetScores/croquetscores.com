@@ -4,6 +4,7 @@
 //! them, and there are no tests besides (AI.md section 1).
 #![warn(clippy::pedantic)]
 use std::path::{Path, PathBuf};
+use std::str::FromStr;
 
 use croquetscores_application::email_sender::{EmailSender, OutgoingEmail};
 use croquetscores_domain::read_only_date::ReadOnlyDate;
@@ -164,8 +165,7 @@ fn a_file_email_sender(world: &mut Sending) {
 #[given(expr = "the moment {string}")]
 fn the_moment(world: &mut Sending, written: String) {
     // The feature writes a moment as the old site's tests do, without the milliseconds.
-    world.moment =
-        Some(ReadOnlyDate::from_iso_string(&written.replace('Z', ".000Z")).expect("a moment"));
+    world.moment = Some(ReadOnlyDate::from_str(&written.replace('Z', ".000Z")).expect("a moment"));
 }
 
 // Sending --------------------------------------------------------------------

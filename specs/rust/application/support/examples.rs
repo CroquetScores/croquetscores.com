@@ -5,6 +5,7 @@
 //! said.
 use std::fmt;
 use std::marker::PhantomData;
+use std::str::FromStr;
 use std::sync::{Arc, Mutex};
 
 use async_trait::async_trait;
@@ -130,7 +131,7 @@ const RANGES: Validator<ExampleRange, RangeField, RangeCode> = Validator::new(
 ///
 /// Where the fixed moment is not written as a moment.
 pub fn asked_at() -> ReadOnlyDate {
-    ReadOnlyDate::from_iso_string("2026-09-17T09:00:00.000Z").expect("a moment")
+    ReadOnlyDate::from_str("2026-09-17T09:00:00.000Z").expect("a moment")
 }
 
 /// The stamp every example request is asked with: at the fixed moment, by nobody.

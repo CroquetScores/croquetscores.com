@@ -61,7 +61,10 @@ impl std::error::Error for OrderError {}
 ///
 /// `OrderNotWhole` where it is not a whole number held exactly, and
 /// `OrderTooSmall` where it is less than 1.
-#[allow(clippy::cast_possible_truncation)] // it is whole and no more than 2^53 - 1
+#[expect(
+    clippy::cast_possible_truncation,
+    reason = "it is whole and no more than 2^53 - 1"
+)]
 pub fn check_order(order: f64) -> Result<i64, OrderError> {
     if !order.is_finite() || order.fract() != 0.0 || order.abs() > MOST_HELD_EXACTLY {
         Err(OrderError::NotWhole)

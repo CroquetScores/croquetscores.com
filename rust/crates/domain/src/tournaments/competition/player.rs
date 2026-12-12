@@ -104,6 +104,10 @@ impl CompetitionPlayer {
     }
 
     /// Whether this is a bye, which fills a place in a knockout but is nobody.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: the bye's id is written as an id.
     #[must_use]
     pub fn is_bye(&self) -> bool {
         self.id == CompetitionPlayerId::bye()

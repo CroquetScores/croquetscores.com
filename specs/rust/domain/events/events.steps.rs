@@ -2,6 +2,7 @@
 // Not a harness of cargo's: cucumber reads the feature and calls these, and
 // there are no tests besides (AI.md section 1).
 use std::collections::HashSet;
+use std::str::FromStr;
 
 use croquetscores_domain::events::{Event, Kind, ReadError};
 use cucumber::{World, given, then, when};
@@ -51,7 +52,7 @@ fn the_name(world: &mut Events, name: String) {
 #[when("the name is looked up")]
 fn the_name_is_looked_up(world: &mut Events) {
     let name = world.name.as_deref().expect("no name was given");
-    world.looked_up = Some(Kind::from_name(name));
+    world.looked_up = Some(Kind::from_str(name));
 }
 
 #[when("the kinds known are counted")]
@@ -63,7 +64,7 @@ fn the_kinds_known_are_counted(world: &mut Events) {
 fn each_kind_is_looked_up(world: &mut Events) {
     world.each_looked_up = Kind::ALL
         .iter()
-        .map(|kind| (*kind, Kind::from_name(kind.name())))
+        .map(|kind| (*kind, Kind::from_str(kind.name())))
         .collect();
 }
 
@@ -311,7 +312,7 @@ fn there_is_an_example_for_each_kind(world: &mut Events, count: usize) {
 fn there_is_no_example_for_any_name_that_is_not_a_kind(world: &mut Events) {
     let strays: Vec<&String> = listed(world)
         .iter()
-        .filter(|name| Kind::from_name(name).is_err())
+        .filter(|name| Kind::from_str(name).is_err())
         .collect();
     assert!(
         strays.is_empty(),

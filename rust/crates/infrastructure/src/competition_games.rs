@@ -6,6 +6,7 @@
 //! models are made again. Each event is written so that writing it twice leaves what writing it
 //! once did. A block's and a Swiss's standings are worked out of them and kept besides
 //! (`competition_standings.rs`), after the events of a competition that can change them.
+use std::str::FromStr;
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -38,7 +39,7 @@ impl std::fmt::Debug for CompetitionGames {
 }
 
 fn millis_of(occurred_at: &str) -> Result<i64, Failure> {
-    Ok(ReadOnlyDate::from_iso_string(occurred_at)
+    Ok(ReadOnlyDate::from_str(occurred_at)
         .map_err(as_refusal)?
         .to_millis())
 }

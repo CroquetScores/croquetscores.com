@@ -88,6 +88,10 @@ struct Candidate {
 
 // A number halves exactly down to one when it is a power of two. Asked of its logarithm
 // rather than of its bits.
+#[expect(
+    clippy::float_cmp,
+    reason = "a power of two and a whole number below 2^53 are both held exactly, so equal is equal"
+)]
 fn halves_down_to_one(places: f64) -> bool {
     is_safe_integer(places) && places > 0.0 && 2f64.powf(places.log2().round()) == places
 }
@@ -118,7 +122,11 @@ static DRAWS: Validator<Candidate, KnockoutDrawField, KnockoutDrawCode> = Valida
     &[SpanningRule {
         reads: &[KnockoutDrawField::Places, KnockoutDrawField::Rounds],
         code: KnockoutDrawCode::WrongNumberOfRounds,
-        #[allow(clippy::cast_precision_loss)]
+        #[expect(
+            clippy::cast_precision_loss,
+            clippy::float_cmp,
+            reason = "a draw's rounds are few, and the log of a power of two is whole and exact"
+        )]
         is_broken_by: |candidate| candidate.rounds.len() as f64 != candidate.places.log2(),
     }],
 );
@@ -149,8 +157,11 @@ impl KnockoutDraw {
         DRAWS
             .ensure_valid(&candidate)
             .map_err(KnockoutDrawError::Draw)?;
-        // Places are a power of two from 2 up that is exactly held, so a whole number.
-        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        #[expect(
+            clippy::cast_possible_truncation,
+            clippy::cast_sign_loss,
+            reason = "places are a power of two from 2 up that is exactly held, so a whole number"
+        )]
         let places = candidate.places as u64;
         Ok(Self {
             places,

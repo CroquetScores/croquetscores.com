@@ -51,8 +51,8 @@ impl EventRegistry for ThingEvents {
         };
         let name = text("name")?.to_owned();
         let by = AccountId::from_str(text("createdBy")?).map_err(|_| unreadable("createdBy"))?;
-        let at = ReadOnlyDate::from_iso_string(text("occurredAt")?)
-            .map_err(|_| unreadable("occurredAt"))?;
+        let at =
+            ReadOnlyDate::from_str(text("occurredAt")?).map_err(|_| unreadable("occurredAt"))?;
         match kept.name.as_str() {
             "opened" => Ok(ThingEvent::Opened { name, by, at }),
             "renamed" => Ok(ThingEvent::Renamed { name, by, at }),

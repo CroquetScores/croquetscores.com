@@ -8,6 +8,7 @@
 //! it: a tournament changed is one row changed there, and an account made a manager has nothing to
 //! copy from anybody else's row.
 
+use std::str::FromStr;
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -41,7 +42,7 @@ impl std::fmt::Debug for TournamentsByAccount {
 }
 
 fn millis_of(occurred_at: &str) -> Result<i64, Failure> {
-    Ok(ReadOnlyDate::from_iso_string(occurred_at)
+    Ok(ReadOnlyDate::from_str(occurred_at)
         .map_err(as_refusal)?
         .to_millis())
 }

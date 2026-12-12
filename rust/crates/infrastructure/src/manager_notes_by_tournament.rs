@@ -1,6 +1,7 @@
 //! A tournament's notes, kept in step with every append, with their titles, slugs, what they say
 //! and when each was written and last changed. A description may be 750,000 characters and every
 //! page of a tournament asks the list, so the list never selects it.
+use std::str::FromStr;
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -30,7 +31,7 @@ impl std::fmt::Debug for ManagerNotesByTournament {
 }
 
 fn millis_of(occurred_at: &str) -> Result<i64, Failure> {
-    Ok(ReadOnlyDate::from_iso_string(occurred_at)
+    Ok(ReadOnlyDate::from_str(occurred_at)
         .map_err(as_refusal)?
         .to_millis())
 }

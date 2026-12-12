@@ -7,6 +7,7 @@
 //! cucumber reads the feature and calls them, and there are no tests besides (AI.md section 1).
 #![warn(clippy::pedantic)]
 use std::path::PathBuf;
+use std::str::FromStr;
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::Duration;
 
@@ -62,7 +63,7 @@ type Kept = Arc<Mutex<Record>>;
 ///
 /// Where `written` is not a moment, which is a fault in the scenario.
 fn moment(written: &str) -> ReadOnlyDate {
-    ReadOnlyDate::from_iso_string(written).expect("a moment")
+    ReadOnlyDate::from_str(written).expect("a moment")
 }
 
 /// What the scenario's clock says now.

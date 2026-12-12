@@ -1,6 +1,7 @@
 //! The clock the features about database access share: a moment written as the old site's tests
 //! write one, and the moment a scenario starts at where it names none. Included by the steps of
 //! `database_access_cli.feature` and `file_database_access.feature`.
+use std::str::FromStr;
 use std::sync::Mutex;
 
 use croquetscores_domain::read_only_date::ReadOnlyDate;
@@ -14,7 +15,7 @@ const STARTS_AT: &str = "2026-10-13T10:00:00.000Z";
 ///
 /// Where `written` is not a moment as the features write one.
 pub fn moment(written: &str) -> ReadOnlyDate {
-    ReadOnlyDate::from_iso_string(&written.replace('Z', ".000Z")).expect("a moment")
+    ReadOnlyDate::from_str(&written.replace('Z', ".000Z")).expect("a moment")
 }
 
 /// The moment the scenario has named, or the one it starts at.
@@ -26,5 +27,5 @@ pub fn now_of(moment: &Mutex<Option<ReadOnlyDate>>) -> ReadOnlyDate {
     moment
         .lock()
         .expect("the moment")
-        .unwrap_or_else(|| ReadOnlyDate::from_iso_string(STARTS_AT).expect("a moment"))
+        .unwrap_or_else(|| ReadOnlyDate::from_str(STARTS_AT).expect("a moment"))
 }

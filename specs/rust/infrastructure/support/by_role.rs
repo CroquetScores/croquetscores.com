@@ -1,6 +1,7 @@
 //! The steps of the accounts by the roles they hold: the read model the world's accounts are
 //! projected into, looked in, held, projected into again and rebuilt. Included by the steps of the
 //! read model's feature.
+use std::str::FromStr;
 use std::sync::Arc;
 
 use croquetscores_application::event_store::EventStore;
@@ -20,8 +21,8 @@ use crate::accounts::{Accounts, code_of};
 ///
 /// Where there is no role called `name`.
 fn role_called(name: &str) -> Role {
-    Role::read(&name.to_lowercase().replace(' ', "-"))
-        .unwrap_or_else(|| panic!("There is no role called {name}."))
+    Role::from_str(&name.to_lowercase().replace(' ', "-"))
+        .unwrap_or_else(|_| panic!("There is no role called {name}."))
 }
 
 impl Accounts {

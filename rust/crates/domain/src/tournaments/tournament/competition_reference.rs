@@ -98,6 +98,10 @@ impl CompetitionReference {
     /// # Errors
     ///
     /// The first rule the details break: the name first, then the slug, then the order.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a slug made of a name is one that reading it back accepts.
     pub fn new(
         id: CompetitionId,
         details: &CompetitionReferenceDetails<'_>,

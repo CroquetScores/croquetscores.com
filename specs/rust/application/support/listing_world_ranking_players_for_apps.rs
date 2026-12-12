@@ -6,6 +6,8 @@
 //! how they came to be so. They are put in by the steps of finding them by name
 //! (`support/finding_world_ranking_players.rs`). Included by the steps of asking for a sport's
 //! world ranking players for an app.
+use std::str::FromStr;
+
 use croquetscores_application::operations::world_rankings::world_ranking_players_for_apps::{
     WorldRankingPlayersForApps, WorldRankingPlayersForAppsPage,
 };
@@ -90,7 +92,7 @@ impl Accounts {
 /// Where `written` cannot be read as a moment.
 fn moment_to_the_millisecond(written: &str) -> ReadOnlyDate {
     if written.contains('.') {
-        ReadOnlyDate::from_iso_string(written).expect("a moment")
+        ReadOnlyDate::from_str(written).expect("a moment")
     } else {
         moment(written)
     }

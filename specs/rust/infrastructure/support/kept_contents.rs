@@ -3,6 +3,8 @@
 //! as the tournament would make them; the world rankings' players, written into their tables as
 //! their lists keep them; and the players' table read back. Included by the steps of
 //! `tournament_contents.feature`.
+use std::str::FromStr;
+
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::tournaments::tournament_player::TournamentPlayerId;
 use cucumber::{given, then, when};
@@ -730,9 +732,7 @@ fn held_as_not_archived(world: &mut HeldTournaments, name: String) {
 )]
 #[then(expr = "the player {string} is held as last changed at {string}")]
 fn held_as_last_changed_at(world: &mut HeldTournaments, name: String, at: String) {
-    let at = ReadOnlyDate::from_iso_string(&at)
-        .expect("a moment")
-        .to_millis();
+    let at = ReadOnlyDate::from_str(&at).expect("a moment").to_millis();
     assert_eq!(world.held_player(&name)["changedAt"], at);
 }
 

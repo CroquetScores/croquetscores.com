@@ -255,7 +255,7 @@ impl HeldTournaments {
                 &game,
                 &winner,
                 &loser,
-                scores,
+                &scores,
                 with.told,
                 draws_allowed_in(with.tournament, with.id),
                 with.by,
@@ -818,7 +818,7 @@ async fn game_corrected(
             );
             each.correct_game(
                 &id,
-                scores,
+                &scores,
                 None,
                 with.told,
                 draws_allowed_in(with.tournament, with.id),
@@ -1133,7 +1133,7 @@ async fn a_game_added_at(
                 &game,
                 &entries[0],
                 &entries[1],
-                scores,
+                &scores,
                 with.told,
                 draws_allowed_in(with.tournament, with.id),
                 with.by,
@@ -1218,7 +1218,7 @@ async fn game_added_corrected(
                 );
                 each.correct_game(
                     game,
-                    scores,
+                    &scores,
                     None,
                     with.told,
                     draws_allowed_in(with.tournament, with.id),

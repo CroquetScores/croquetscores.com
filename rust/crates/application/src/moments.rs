@@ -1,6 +1,8 @@
 //! Moments moved by a length of time, which the application works out from when a request was asked
 //! for and never from a clock, and moments as a request writes them.
 
+use std::str::FromStr;
+
 use croquetscores_domain::read_only_date::{ReadOnlyDate, ReadOnlyDateError};
 
 /// A minute, in milliseconds.
@@ -34,7 +36,7 @@ pub fn moment_written(written: &str) -> Result<ReadOnlyDate, ReadOnlyDateError> 
         written.get(10..).ok_or(unreadable)?,
     );
     if rest.is_empty() {
-        return ReadOnlyDate::from_iso_string(&format!("{day}T00:00:00.000Z"));
+        return ReadOnlyDate::from_str(&format!("{day}T00:00:00.000Z"));
     }
     let time_and_offset = rest.strip_prefix('T').ok_or(unreadable)?;
     let (time, offset) = if let Some(time) = time_and_offset.strip_suffix('Z') {
@@ -67,7 +69,7 @@ pub fn moment_written(written: &str) -> Result<ReadOnlyDate, ReadOnlyDateError> 
     }
     // Written in the one form a moment is read from, which refuses a month, a day, an hour, a
     // minute or a second there is not.
-    let at = ReadOnlyDate::from_iso_string(&format!("{day}T{minutes}:{seconds}Z"))?;
+    let at = ReadOnlyDate::from_str(&format!("{day}T{minutes}:{seconds}Z"))?;
     ReadOnlyDate::from_millis(at.to_millis() - offset)
 }
 

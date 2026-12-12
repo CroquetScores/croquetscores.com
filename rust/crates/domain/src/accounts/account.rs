@@ -83,7 +83,10 @@ impl std::error::Error for AccountError {}
 
 /// One of an account's keys as the account has it. The key itself is not here, and never was: the
 /// account only ever held a hash of it.
-#[derive(Debug, Clone, PartialEq)]
+///
+/// Its `Debug` leaves out the hash, which stands for the key, and the label, which forgetting an
+/// account rewrites as the person's own.
+#[derive(Clone, PartialEq)]
 pub struct ApiKeyOfAccount {
     /// What it is known by, which is not the key.
     pub id: String,
@@ -104,7 +107,11 @@ pub struct ApiKeyOfAccount {
 }
 
 /// What an account is, as what has happened to it leaves it.
-#[derive(Debug, Default)]
+///
+/// Its `Debug` writes out what the account decides by, and leaves out what is the person's own or
+/// stands for a secret: the email address, the name, the password's hash, the Google account and
+/// the addresses asked for.
+#[derive(Default)]
 pub struct AccountState {
     email_address: Option<EmailAddress>,
     name: Option<PersonName>,
@@ -123,6 +130,35 @@ pub struct AccountState {
     api_keys: Vec<ApiKeyOfAccount>,
 }
 
+impl fmt::Debug for ApiKeyOfAccount {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter
+            .debug_struct("ApiKeyOfAccount")
+            .field("id", &self.id)
+            .field("scope", &self.scope)
+            .field("tournament", &self.tournament)
+            .field("limits", &self.limits)
+            .field("made_at", &self.made_at)
+            .field("revoked", &self.revoked)
+            .finish_non_exhaustive()
+    }
+}
+
+impl fmt::Debug for AccountState {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter
+            .debug_struct("AccountState")
+            .field("registered_at", &self.registered_at)
+            .field("password_set_at", &self.password_set_at)
+            .field("moved_at", &self.moved_at)
+            .field("confirmed", &self.confirmed)
+            .field("forgotten", &self.forgotten)
+            .field("roles", &self.roles)
+            .field("api_keys", &self.api_keys)
+            .finish_non_exhaustive()
+    }
+}
+
 fn unreadable(what: &str, why: impl fmt::Display) -> AccountError {
     AccountError::Unreadable {
         reason: format!("{what}: {why}"),
@@ -138,11 +174,11 @@ fn name(written: &str) -> Result<PersonName, AccountError> {
 }
 
 fn moment(written: &str) -> Result<ReadOnlyDate, AccountError> {
-    ReadOnlyDate::from_iso_string(written).map_err(|why| unreadable("the moment", why.code()))
+    ReadOnlyDate::from_str(written).map_err(|why| unreadable("the moment", why.code()))
 }
 
 fn role(written: &str) -> Result<Role, AccountError> {
-    Role::read(written).ok_or_else(|| unreadable("the role", written))
+    Role::from_str(written).map_err(|_| unreadable("the role", written))
 }
 
 // A number as the old site's language holds it, which is what limits are made of.
@@ -154,8 +190,10 @@ fn limits_of(per_minute: &Number, per_day: &Number) -> Result<ApiKeyLimits, Acco
 
 // A limit written as the old site writes a number: a whole one without its fraction.
 fn number_of(limit: f64) -> Number {
-    // A whole number that fits is written as one, as the old site's language writes it.
-    #[allow(clippy::cast_possible_truncation)]
+    #[expect(
+        clippy::cast_possible_truncation,
+        reason = "a whole number that fits is written as one, as the old site's language writes it"
+    )]
     if limit.fract() == 0.0 && limit.abs() < 9.0e15 {
         Number::from(limit as i64)
     } else {
@@ -163,14 +201,10 @@ fn number_of(limit: f64) -> Number {
     }
 }
 
-impl State for AccountState {
-    type Event = Event;
-    type Kind = AccountKind;
-    type Error = AccountError;
-
-    fn apply(&mut self, event: &Event) -> Result<(), AccountError> {
-        // Read all of what an event says before any of it changes the account, so that an event
-        // that cannot be applied leaves it as it was.
+// The events an account applies, a part to who it is and how it is reached and a part to what it
+// may do. Each passes over every event but its own, so an event is applied by one part only.
+impl AccountState {
+    fn apply_to_who_it_is(&mut self, event: &Event) -> Result<(), AccountError> {
         match event {
             Event::AccountRegistered(registered) => {
                 let email_address = address(&registered.email_address)?;
@@ -231,6 +265,13 @@ impl State for AccountState {
             Event::GoogleAccountLinked(linked) => {
                 self.google_subject = Some(linked.subject.clone());
             }
+            _ => {}
+        }
+        Ok(())
+    }
+
+    fn apply_to_what_it_may_do(&mut self, event: &Event) -> Result<(), AccountError> {
+        match event {
             Event::RoleAdded(added) => {
                 let role = role(&added.role)?;
                 if !self.roles.contains(&role) {
@@ -297,11 +338,24 @@ impl State for AccountState {
                 // must find nothing once they are forgotten.
                 self.moves_asked.clear();
             }
-            // Signing in is kept as a record that it happened, and changes nothing the account
-            // decides by. Any other kind of event is another thing's, and passed over.
             _ => {}
         }
         Ok(())
+    }
+}
+
+impl State for AccountState {
+    type Event = Event;
+    type Kind = AccountKind;
+    type Error = AccountError;
+
+    fn apply(&mut self, event: &Event) -> Result<(), AccountError> {
+        // Read all of what an event says before any of it changes the account, so that an event
+        // that cannot be applied leaves it as it was. Signing in is kept as a record that it
+        // happened, and changes nothing the account decides by. Any other kind of event is another
+        // thing's, and passed over.
+        self.apply_to_who_it_is(event)?;
+        self.apply_to_what_it_may_do(event)
     }
 }
 
@@ -313,6 +367,10 @@ impl Account {
     /// whoever registers has not yet shown the address is theirs. `email_address_hash` is made
     /// by whatever registers it, since the key it is made with is the site's and not the
     /// domain's.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: what is recorded is what an account can apply.
     #[must_use]
     pub fn register(
         id: AccountId,
@@ -334,6 +392,10 @@ impl Account {
     /// An account the old site had, begun as it was there: called `name`, confirmed, and with
     /// `password_hash` as the old site made it, so that its owner gets in with the password they
     /// already have.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: what is recorded is what an account can apply.
     #[must_use]
     pub fn bring_over(
         id: AccountId,
@@ -508,6 +570,10 @@ impl Account {
     /// # Errors
     ///
     /// `Account.Forgotten` once it is forgotten.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: what is recorded is what an account can apply.
     pub fn confirm(
         &mut self,
         name: &PersonName,
@@ -535,6 +601,10 @@ impl Account {
     ///
     /// `Account.Forgotten` once it is forgotten, and `Account.NotConfirmed` until it is
     /// confirmed.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: what is recorded is what an account can apply.
     pub fn change_name(&mut self, name: &PersonName, at: ReadOnlyDate) -> Result<(), AccountError> {
         self.refuse_unless_in_use()?;
         if self.name() == Some(name) {
@@ -556,6 +626,10 @@ impl Account {
     ///
     /// `Account.Forgotten` once it is forgotten, and `Account.NotConfirmed` until it is
     /// confirmed.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: what is recorded is what an account can apply.
     pub fn ask_to_change_email_address(
         &mut self,
         address: &EmailAddress,
@@ -581,6 +655,11 @@ impl Account {
     ///
     /// `Account.Forgotten` once it is forgotten, and `Account.NotConfirmed` until it is
     /// confirmed.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: an account is registered or brought over or rebuilt from a stream that
+    /// did, and what is recorded is what an account can apply.
     pub fn change_email_address(
         &mut self,
         address: &EmailAddress,
@@ -608,6 +687,10 @@ impl Account {
     ///
     /// `Account.Forgotten` once it is forgotten, and `Account.NotConfirmed` until it is
     /// confirmed.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: what is recorded is what an account can apply.
     pub fn sign_in(&mut self, at: ReadOnlyDate) -> Result<(), AccountError> {
         self.refuse_unless_in_use()?;
         self.record(Event::SignedIn(SignedIn {
@@ -625,6 +708,10 @@ impl Account {
     ///
     /// `Account.Forgotten` once it is forgotten, and `Account.NotConfirmed` until it is
     /// confirmed.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: what is recorded is what an account can apply.
     pub fn set_new_password(
         &mut self,
         password_hash: &str,
@@ -646,6 +733,10 @@ impl Account {
     /// # Errors
     ///
     /// `Account.Forgotten` once it is forgotten.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: what is recorded is what an account can apply.
     pub fn hash_password_again(
         &mut self,
         password_hash: &str,
@@ -670,6 +761,10 @@ impl Account {
     ///
     /// `Account.Forgotten` once it is forgotten, `Account.NotConfirmed` until it is confirmed,
     /// and `Account.GoogleAccountAlreadyLinked` where another Google account is linked.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: what is recorded is what an account can apply.
     pub fn link_google_account(
         &mut self,
         subject: &str,
@@ -698,6 +793,10 @@ impl Account {
     ///
     /// `Account.Forgotten` once it is forgotten, and `Account.NotConfirmed` until it is
     /// confirmed.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: what is recorded is what an account can apply.
     pub fn add_role(
         &mut self,
         role: Role,
@@ -722,6 +821,10 @@ impl Account {
     /// # Errors
     ///
     /// `Account.Forgotten` once it is forgotten.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: what is recorded is what an account can apply.
     pub fn remove_role(
         &mut self,
         role: Role,
@@ -749,7 +852,14 @@ impl Account {
     ///
     /// `Account.Forgotten` once it is forgotten, and `Account.NotConfirmed` until it is
     /// confirmed.
-    #[allow(clippy::too_many_arguments)]
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: what is recorded is what an account can apply.
+    #[expect(
+        clippy::too_many_arguments,
+        reason = "each is a thing the change is told, as the old site's method is told it"
+    )]
     pub fn create_api_key(
         &mut self,
         id: &ApiKeyId,
@@ -783,6 +893,10 @@ impl Account {
     ///
     /// `Account.Forgotten` once it is forgotten, and `Account.NoSuchApiKey` where it made no such
     /// key.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: what is recorded is what an account can apply.
     pub fn revoke_api_key(&mut self, id: &ApiKeyId, at: ReadOnlyDate) -> Result<(), AccountError> {
         self.refuse_once_forgotten()?;
         let key = self.key(id)?;
@@ -804,6 +918,10 @@ impl Account {
     ///
     /// `Account.Forgotten` once it is forgotten, and `Account.NoSuchApiKey` where it made no such
     /// key.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: what is recorded is what an account can apply.
     pub fn change_api_key_limits(
         &mut self,
         id: &ApiKeyId,
@@ -827,6 +945,10 @@ impl Account {
 
     /// That the account is forgotten, for good. Only the first forgetting is recorded, so that
     /// whatever acts on it acts once.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: what is recorded is what an account can apply.
     pub fn forget(&mut self, at: ReadOnlyDate) {
         if self.forgotten() {
             return;

@@ -154,8 +154,11 @@ impl TournamentAddress {
         slug: Slug,
     ) -> Result<Self, ValidationError<TournamentAddressCode>> {
         YEARS.ensure_valid(&year)?;
-        // A whole number from 1000 to 9999, so it fits.
-        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        #[expect(
+            clippy::cast_possible_truncation,
+            clippy::cast_sign_loss,
+            reason = "a whole number from 1000 to 9999, so it fits"
+        )]
         Ok(Self {
             year: year as u16,
             sport,

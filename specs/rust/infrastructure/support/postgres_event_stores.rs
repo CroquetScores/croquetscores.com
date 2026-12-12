@@ -76,8 +76,8 @@ impl EventRegistry for Examples {
         };
         let called = text("called")?.to_owned();
         let by = AccountId::from_str(text("createdBy")?).map_err(|_| unreadable("createdBy"))?;
-        let at = ReadOnlyDate::from_iso_string(text("occurredAt")?)
-            .map_err(|_| unreadable("occurredAt"))?;
+        let at =
+            ReadOnlyDate::from_str(text("occurredAt")?).map_err(|_| unreadable("occurredAt"))?;
         match kept.name.as_str() {
             "example" => Ok(ExampleEvent::Example { called, by, at }),
             "other" if self.knows_the_other_kind => Ok(ExampleEvent::Other { called, by, at }),

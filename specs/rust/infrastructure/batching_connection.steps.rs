@@ -17,6 +17,8 @@
 #[allow(dead_code)]
 mod database;
 
+use std::str::FromStr;
+
 use croquetscores_application::failure::Failure;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::refused::Refused;
@@ -473,9 +475,7 @@ fn the_number_is_written(world: &mut Batching, number: i64) {
 fn the_moment_is_written(world: &mut Batching, moment: String) {
     world.inserts(
         "moment",
-        ReadOnlyDate::from_iso_string(&moment)
-            .expect("a moment")
-            .into(),
+        ReadOnlyDate::from_str(&moment).expect("a moment").into(),
     );
 }
 

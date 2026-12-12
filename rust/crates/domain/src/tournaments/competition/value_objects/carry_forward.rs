@@ -205,8 +205,11 @@ impl CarryForward {
     /// The first count broken, in the order the counts are named.
     pub fn new(given: CarryForwardCounts) -> Result<Self, ValidationError<CarryForwardCode>> {
         COUNTS.ensure_valid(&given)?;
-        // Whole numbers from 0 up that are exactly held, or nothing, so they fit.
-        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        #[expect(
+            clippy::cast_possible_truncation,
+            clippy::cast_sign_loss,
+            reason = "whole numbers from 0 up that are exactly held, or nothing, so they fit"
+        )]
         let kept = |count: CarryForwardCount| given.of(count).map(|value| value as u64);
         Ok(Self {
             match_wins: kept(CarryForwardCount::MatchWins),

@@ -14,6 +14,7 @@
 //!
 //! Each event is written so that writing it twice leaves what writing it once did.
 
+use std::str::FromStr;
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -48,7 +49,7 @@ impl std::fmt::Debug for SearchByWebsite {
 }
 
 fn millis_of(occurred_at: &str) -> Result<i64, Failure> {
-    Ok(ReadOnlyDate::from_iso_string(occurred_at)
+    Ok(ReadOnlyDate::from_str(occurred_at)
         .map_err(as_refusal)?
         .to_millis())
 }

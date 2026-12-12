@@ -554,7 +554,7 @@ impl HeldTournaments {
     ///
     /// Never in practice: the moment is written as a moment is.
     pub fn moment() -> ReadOnlyDate {
-        ReadOnlyDate::from_iso_string(AT).expect("a moment")
+        ReadOnlyDate::from_str(AT).expect("a moment")
     }
 
     /// `events` appended to the stream of the competition whose id is written `id`, which is its
@@ -2193,7 +2193,7 @@ fn held_as_not_archived(world: &mut HeldTournaments, name: String) {
 )]
 #[then(expr = "the tournament {string} is held as archived at {string}")]
 fn held_archived_at(world: &mut HeldTournaments, name: String, moment: String) {
-    let at = ReadOnlyDate::from_iso_string(&moment.replace('Z', ".000Z")).expect("a moment");
+    let at = ReadOnlyDate::from_str(&moment.replace('Z', ".000Z")).expect("a moment");
     assert_eq!(
         world.held(&name).moments().archived_at,
         Some(at.to_millis())
@@ -2246,7 +2246,7 @@ pub fn millis_of(moment: &str) -> i64 {
     } else {
         moment.replace('Z', ".000Z")
     };
-    ReadOnlyDate::from_iso_string(&written)
+    ReadOnlyDate::from_str(&written)
         .expect("a moment")
         .to_millis()
 }

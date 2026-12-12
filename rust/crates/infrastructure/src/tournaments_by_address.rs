@@ -64,14 +64,14 @@ fn placing(event: &Event) -> Option<(&str, &str, &str)> {
 // not a moment, or not a year the read model holds, since the append would otherwise fail at the
 // insert with no word of which tournament it was.
 fn year_of(stream: &str, starts: &str) -> Result<i32, Failure> {
-    ReadOnlyDate::from_iso_string(starts)
+    ReadOnlyDate::from_str(starts)
         .ok()
         .and_then(|moment| i32::try_from(moment.utc_year()).ok())
         .ok_or_else(|| format!("The start {starts} of {stream} is not a year's.").into())
 }
 
 fn millis_of(occurred_at: &str) -> Result<i64, Failure> {
-    Ok(ReadOnlyDate::from_iso_string(occurred_at)
+    Ok(ReadOnlyDate::from_str(occurred_at)
         .map_err(as_refusal)?
         .to_millis())
 }

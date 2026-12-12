@@ -10,6 +10,7 @@ mod database;
 mod lookup;
 
 use lookup::Lookup;
+use std::str::FromStr;
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -27,7 +28,7 @@ use tokio::sync::Notify;
 ///
 /// Where `written` is not a moment written as the features write one.
 fn moment(written: &str) -> ReadOnlyDate {
-    ReadOnlyDate::from_iso_string(&written.replace('Z', ".000Z")).expect("a moment")
+    ReadOnlyDate::from_str(&written.replace('Z', ".000Z")).expect("a moment")
 }
 
 #[derive(Debug, Default, World)]

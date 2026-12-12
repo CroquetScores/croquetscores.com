@@ -71,7 +71,10 @@ static NAMES: Validator<String, PersonNameField, PersonNameCode> = Validator::ne
 );
 
 /// The name an account is known by.
-#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+///
+/// Its `Debug` leaves the name out, since it is the person's own, and whatever holds one is
+/// then written out without it.
+#[derive(Clone, PartialEq, Eq, Hash)]
 pub struct PersonName {
     given: String,
 }
@@ -101,5 +104,11 @@ impl PersonName {
 impl fmt::Display for PersonName {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         formatter.write_str(&self.given)
+    }
+}
+
+impl fmt::Debug for PersonName {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.debug_struct("PersonName").finish_non_exhaustive()
     }
 }

@@ -2,6 +2,7 @@
 //! over or renamed, and taken away when it is forgotten, so that nothing of the person is kept here
 //! once they are.
 use std::collections::HashMap;
+use std::str::FromStr;
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -80,7 +81,7 @@ impl AccountNames {
         };
         // Never later than now, as a read model's moments never are, since an event can say
         // anything.
-        let at = ReadOnlyDate::from_iso_string(occurred_at)
+        let at = ReadOnlyDate::from_str(occurred_at)
             .map_err(as_refusal)?
             .to_millis();
         sqlx::query(
