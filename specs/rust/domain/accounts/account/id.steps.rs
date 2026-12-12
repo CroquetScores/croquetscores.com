@@ -1,4 +1,4 @@
-//! The steps of `account_id.feature`, carried out against
+//! The steps of `id.feature`, carried out against
 //! `rust/crates/domain/src/accounts/account/id.rs`. Not a harness of cargo's: cucumber reads the
 //! feature and calls these, and there are no tests besides (`AI.md` section 1).
 use std::str::FromStr;
