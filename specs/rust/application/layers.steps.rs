@@ -1,16 +1,16 @@
-// The steps of layers.feature, which reads the specs beneath the web tier as Rust reads them, a
-// word at a time, with what comments and messages say set aside: what it holds to is what they
-// say, not what they do, so there is nothing to run but the reading. In the application's crate,
-// since it needs nothing of any other. Not a harness of cargo's: cucumber reads the feature and
-// calls these, and there are no tests besides (AI.md section 1).
+//! The steps of `layers.feature`, which reads the specs beneath the web tier as Rust reads them, a
+//! word at a time, with what comments and messages say set aside: what it holds to is what they
+//! say, not what they do, so there is nothing to run but the reading. In the application's crate,
+//! since it needs nothing of any other. Not a harness of cargo's: cucumber reads the feature and
+//! calls these, and there are no tests besides (`AI.md` section 1).
 use std::fs;
 use std::path::{Path, PathBuf};
 
 use cucumber::gherkin::Step;
 use cucumber::{World, given, then, when};
 
-// The infrastructure's crate, and those it keeps things, reaches other services and keeps secrets
-// with.
+/// The infrastructure's crate, and those it keeps things, reaches other services and keeps secrets
+/// with.
 const THE_INFRASTRUCTURES_CRATES: [&str; 8] = [
     "croquetscores_infrastructure",
     "sqlx",
@@ -22,21 +22,21 @@ const THE_INFRASTRUCTURES_CRATES: [&str; 8] = [
     "sha2",
 ];
 
-// The web tier's crate, which nothing beneath the web tier names.
+/// The web tier's crate, which nothing beneath the web tier names.
 const THE_WEB_TIERS_CRATE: &str = "croquetscores_web";
 
-// The layers beneath the web tier, as their specs' folders are named.
+/// The layers beneath the web tier, as their specs' folders are named.
 const THE_LAYERS_BENEATH_THE_WEB_TIER: [&str; 3] = ["domain", "application", "infrastructure"];
 
-// The specs of every layer, each in a folder of its own.
+/// The specs of every layer, each in a folder of its own.
 fn specs() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../specs/rust")
 }
 
 // Reading ---------------------------------------------------------------------------------------
 
-// A word of Rust, as far as the checks need: a name, a mark, or the words of a message, which are
-// kept whole and looked into only where a file is included by its path.
+/// A word of Rust, as far as the checks need: a name, a mark, or the words of a message, which are
+/// kept whole and looked into only where a file is included by its path.
 #[derive(Debug, Clone, PartialEq, Eq)]
 enum Token {
     Name(String),
@@ -44,7 +44,7 @@ enum Token {
     Words(String),
 }
 
-// Reads `source` a word at a time, leaving out comments, of a line or of several, and numbers.
+/// Reads `source` a word at a time, leaving out comments, of a line or of several, and numbers.
 fn tokens(source: &str) -> Vec<Token> {
     let characters: Vec<char> = source.chars().collect();
     let mut read = Vec::new();
@@ -90,7 +90,7 @@ fn tokens(source: &str) -> Vec<Token> {
     read
 }
 
-// Where a comment begun at `at` ends, one inside it ending first, as Rust nests them.
+/// Where a comment begun at `at` ends, one inside it ending first, as Rust nests them.
 fn past_a_block_comment(characters: &[char], mut at: usize) -> usize {
     let mut depth = 0;
     while at < characters.len() {
@@ -110,8 +110,12 @@ fn past_a_block_comment(characters: &[char], mut at: usize) -> usize {
     at
 }
 
-// The number of hashes, and where the quote opening it is, of a raw string beginning at `at`: `r"`,
-// `r#"`, `br"` and the like.
+/// The number of hashes, and where the quote opening it is, of a raw string beginning at `at`:
+/// `r"`, `r#"`, `br"` and the like.
+///
+/// # Panics
+///
+/// Where `at` is past the end of `characters`, which the reading never asks of it.
 fn a_raw_string_at(characters: &[char], at: usize) -> Option<(usize, usize)> {
     // Not the end of a longer name, such as `bar`.
     if at > 0 && (characters[at - 1].is_alphanumeric() || characters[at - 1] == '_') {
@@ -133,8 +137,8 @@ fn a_raw_string_at(characters: &[char], at: usize) -> Option<(usize, usize)> {
     (characters.get(after) == Some(&'"')).then_some((hashes, after))
 }
 
-// The words of a message beginning at `from`, and where the message ends: at a quote followed by
-// `hashes` hashes, with an escaped quote not ending it unless the message is raw.
+/// The words of a message beginning at `from`, and where the message ends: at a quote followed by
+/// `hashes` hashes, with an escaped quote not ending it unless the message is raw.
 fn words_from(characters: &[char], from: usize, hashes: usize) -> (String, usize) {
     let mut at = from;
     let mut words = String::new();
@@ -154,8 +158,8 @@ fn words_from(characters: &[char], from: usize, hashes: usize) -> (String, usize
     (words, at)
 }
 
-// Past a character, `'x'` or `'\n'`, which says nothing; or past the mark of a lifetime, whose name
-// is read as any other.
+/// Past a character, `'x'` or `'\n'`, which says nothing; or past the mark of a lifetime, whose
+/// name is read as any other.
 fn past_a_character_or_lifetime(characters: &[char], at: usize, read: &mut Vec<Token>) -> usize {
     if characters.get(at + 1) == Some(&'\\') {
         let mut after = at + 2;
@@ -179,14 +183,14 @@ fn is_mark(token: Option<&Token>, mark: char) -> bool {
     matches!(token, Some(Token::Mark(said)) if *said == mark)
 }
 
-// Whether `::` follows the token at `at`.
+/// Whether `::` follows the token at `at`.
 fn a_path_goes_on(read: &[Token], at: usize) -> bool {
     is_mark(read.get(at + 1), ':') && is_mark(read.get(at + 2), ':')
 }
 
 // What a file says ------------------------------------------------------------------------------
 
-// The files a file includes by their path, and the name each is included under.
+/// The files a file includes by their path, and the name each is included under.
 fn included(read: &[Token]) -> Vec<(String, String)> {
     let mut found = Vec::new();
     for at in 0..read.len() {
@@ -226,8 +230,8 @@ fn is_the_web_tiers(path: &str) -> bool {
     path.contains("web-units/")
 }
 
-// The names a file gives `the_crate`, as `extern crate … as infra;` or `use … as infra;` give it
-// one.
+/// The names a file gives `the_crate`, as `extern crate … as infra;` or `use … as infra;` give it
+/// one.
 fn names_for_the_crate(read: &[Token], the_crate: &str) -> Vec<String> {
     let mut found = Vec::new();
     for at in 0..read.len() {
@@ -241,14 +245,14 @@ fn names_for_the_crate(read: &[Token], the_crate: &str) -> Vec<String> {
     found
 }
 
-// The crates of the layers beneath the infrastructure. A module of either may share its name with a
-// file of the infrastructure's steps, as `world_ranking_players` does, and a name reached through
-// one of them is that crate's.
+/// The crates of the layers beneath the infrastructure. A module of either may share its name with
+/// a file of the infrastructure's steps, as `world_ranking_players` does, and a name reached
+/// through one of them is that crate's.
 const THE_CRATES_BENEATH: [&str; 2] = ["croquetscores_application", "croquetscores_domain"];
 
-// Where the path the name at `at` is in begins: followed back a step at a time, through the braces
-// a `use` gathers names in, so that `croquetscores_application::{opaque, database}` begins at
-// `croquetscores_application` for `database` as much as for `opaque`.
+/// Where the path the name at `at` is in begins: followed back a step at a time, through the braces
+/// a `use` gathers names in, so that `croquetscores_application::{opaque, database}` begins at
+/// `croquetscores_application` for `database` as much as for `opaque`.
 fn the_start_of_its_path(read: &[Token], at: usize) -> usize {
     let a_step_before = |at: usize| {
         at >= 3
@@ -274,8 +278,8 @@ fn the_start_of_its_path(read: &[Token], at: usize) -> usize {
     }
 }
 
-// The brace that opens the group the mark at `from` is in: the mark itself where it is one, or the
-// nearest before it that is not closed again first.
+/// The brace that opens the group the mark at `from` is in: the mark itself where it is one, or the
+/// nearest before it that is not closed again first.
 fn the_brace_opening(read: &[Token], from: usize) -> Option<usize> {
     let mut depth = 0usize;
     for at in (0..=from).rev() {
@@ -291,10 +295,10 @@ fn the_brace_opening(read: &[Token], from: usize) -> Option<usize> {
     None
 }
 
-// Every name a file knows the crates beneath, or something of theirs, by: the crates themselves,
-// what it brings in from them in a `use`, and any name it gives either with `as`. A path that
-// begins with one of these is theirs, however the file goes on to write it. Gathered again until
-// nothing more is found, since a name given in one `use` may begin the path of another.
+/// Every name a file knows the crates beneath, or something of theirs, by: the crates themselves,
+/// what it brings in from them in a `use`, and any name it gives either with `as`. A path that
+/// begins with one of these is theirs, however the file goes on to write it. Gathered again until
+/// nothing more is found, since a name given in one `use` may begin the path of another.
 fn the_names_beneath(read: &[Token]) -> Vec<String> {
     let mut found: Vec<String> = THE_CRATES_BENEATH
         .iter()
@@ -334,10 +338,10 @@ fn the_names_beneath(read: &[Token]) -> Vec<String> {
     }
 }
 
-// Whether a file says any of `names` as something of its own: the start of a path, `name::…`; a
-// crate it is given, `extern crate name;`; or anything in a `use`, where a module is brought in
-// among others, `use crate::{name, …};`, or by itself, `use super::name;`. A name on a path that
-// begins with something of the crates beneath is theirs, and not said.
+/// Whether a file says any of `names` as something of its own: the start of a path, `name::…`; a
+/// crate it is given, `extern crate name;`; or anything in a `use`, where a module is brought in
+/// among others, `use crate::{name, …};`, or by itself, `use super::name;`. A name on a path that
+/// begins with something of the crates beneath is theirs, and not said.
 fn says_any_of(read: &[Token], names: &[String]) -> bool {
     let beneath = the_names_beneath(read);
     let theirs = |at: usize| {
@@ -385,6 +389,11 @@ fn defines_steps(read: &[Token]) -> bool {
 
 // The tree -------------------------------------------------------------------------------------
 
+/// The names, without `.rs`, of the Rust files in `folder`.
+///
+/// # Panics
+///
+/// Where `folder`, or an entry in it, cannot be read.
 fn stems(folder: &Path) -> Vec<String> {
     fs::read_dir(folder)
         .expect("a folder of steps")
@@ -399,13 +408,21 @@ fn stems(folder: &Path) -> Vec<String> {
         .collect()
 }
 
-// The names the application's steps have files of, which a file of the infrastructure's must not be
-// included under.
+/// The names the application's steps have files of, which a file of the infrastructure's must not
+/// be included under.
+///
+/// # Panics
+///
+/// Where the folder of the application's steps cannot be read.
 fn the_applications_files() -> Vec<String> {
     stems(&specs().join("application/support"))
 }
 
-// Every file under `folder`, and under the folders in it, whose name ends in `ending`.
+/// Every file under `folder`, and under the folders in it, whose name ends in `ending`.
+///
+/// # Panics
+///
+/// Where `folder`, a folder in it, or an entry in either cannot be read.
 fn every_file(folder: &Path, ending: &str) -> Vec<PathBuf> {
     let mut found = Vec::new();
     for entry in fs::read_dir(folder).expect("a folder of specs") {
@@ -419,6 +436,11 @@ fn every_file(folder: &Path, ending: &str) -> Vec<PathBuf> {
     found
 }
 
+/// What every runner of the application's steps holds.
+///
+/// # Panics
+///
+/// Where the application's specs, a folder in them, or a runner cannot be read.
 fn the_applications_runners() -> Vec<String> {
     every_file(&specs().join("application"), ".steps.rs")
         .iter()
@@ -426,10 +448,14 @@ fn the_applications_runners() -> Vec<String> {
         .collect()
 }
 
-// Everything a file of the application's steps could know the infrastructure by: its crates; the
-// names of the infrastructure's files of steps, other than those the application's steps have files
-// of too, which mean the application's wherever the application's steps say them; and the names
-// `runners` include the infrastructure's files, and give its crate, under.
+/// Everything a file of the application's steps could know the infrastructure by: its crates; the
+/// names of the infrastructure's files of steps, other than those the application's steps have
+/// files of too, which mean the application's wherever the application's steps say them; and the
+/// names `runners` include the infrastructure's files, and give its crate, under.
+///
+/// # Panics
+///
+/// Where the folder of the application's steps or of the infrastructure's cannot be read.
 fn the_infrastructures_names(runners: &[String]) -> Vec<String> {
     let own = the_applications_files();
     let mut names: Vec<String> = THE_INFRASTRUCTURES_CRATES
@@ -454,8 +480,12 @@ fn the_infrastructures_names(runners: &[String]) -> Vec<String> {
     names
 }
 
-// Every file of the web tier's steps, its runners and what they share: a name for the web tier may
-// be given in any of them.
+/// Every file of the web tier's steps, its runners and what they share: a name for the web tier may
+/// be given in any of them.
+///
+/// # Panics
+///
+/// Where the web tier's specs, a folder in them, or a file of them cannot be read.
 fn the_web_tiers_files() -> Vec<String> {
     every_file(&specs().join("web-units"), ".rs")
         .iter()
@@ -463,29 +493,29 @@ fn the_web_tiers_files() -> Vec<String> {
         .collect()
 }
 
-// What a file of the steps beneath the web tier could know the web tier by.
+/// What a file of the steps beneath the web tier could know the web tier by.
 struct TheWebTiersNames {
-    // Its crate, by its own name and the names the web tier's files give it.
+    /// Its crate, by its own name and the names the web tier's files give it.
     of_the_crate: Vec<String>,
-    // What the web tier's files have beside them: what they bring in from the crate by name, and
-    // the files of the web tier's steps they include. These mean the web tier only where a file
-    // reaches for them from beside itself, `crate::name` or `super::name`, since a layer beneath
-    // may well have something of its own by the same name, as each has a `config`. What a file
-    // of the web tier's brings in with a `*` is not among them, since only the crate says what
-    // that is.
+    /// What the web tier's files have beside them: what they bring in from the crate by name, and
+    /// the files of the web tier's steps they include. These mean the web tier only where a file
+    /// reaches for them from beside itself, `crate::name` or `super::name`, since a layer beneath
+    /// may well have something of its own by the same name, as each has a `config`. What a file
+    /// of the web tier's brings in with a `*` is not among them, since only the crate says what
+    /// that is.
     beside_a_runner: Vec<String>,
 }
 
-// Whether a file a runner of the web tier's includes is one of a layer beneath, which it reaches
-// by going up out of its own folder.
+/// Whether a file a runner of the web tier's includes is one of a layer beneath, which it reaches
+/// by going up out of its own folder.
 fn is_beneath_the_web_tier(path: &str) -> bool {
     THE_LAYERS_BENEATH_THE_WEB_TIER
         .iter()
         .any(|layer| path.contains(&format!("../{layer}/")))
 }
 
-// The names a `use` of any of `crates` leaves beside the file that says it: the last of each path,
-// the name it is given with `as`, or the module a `self` stands for.
+/// The names a `use` of any of `crates` leaves beside the file that says it: the last of each path,
+/// the name it is given with `as`, or the module a `self` stands for.
 fn brought_in_from(read: &[Token], crates: &[String]) -> Vec<String> {
     let mut found = Vec::new();
     let mut at = 0;
@@ -531,7 +561,7 @@ fn brought_in_from(read: &[Token], crates: &[String]) -> Vec<String> {
     found
 }
 
-// The modules a file says are in files beside it, with no path given: `mod name;`.
+/// The modules a file says are in files beside it, with no path given: `mod name;`.
 fn modules_beside(read: &[Token]) -> Vec<String> {
     (0..read.len())
         .filter(|at| is_name(read.get(*at), "mod") && is_mark(read.get(at + 2), ';'))
@@ -565,8 +595,8 @@ fn the_web_tiers_names(files: &[String]) -> TheWebTiersNames {
     }
 }
 
-// Whether a file brings a file of the web tier's steps into itself whole, as `include!` does,
-// with the path said in one piece or put together from several.
+/// Whether a file brings a file of the web tier's steps into itself whole, as `include!` does,
+/// with the path said in one piece or put together from several.
 fn includes_the_web_tiers_whole(read: &[Token]) -> bool {
     (0..read.len()).any(|at| {
         if !(is_name(read.get(at), "include") && is_mark(read.get(at + 1), '!')) {
@@ -590,9 +620,9 @@ fn includes_the_web_tiers_whole(read: &[Token]) -> bool {
     })
 }
 
-// Whether a file reaches from beside itself for any of `names`: `crate::name` or `super::name`,
-// a name among several, `crate::{name, …}`, or everything there at once, `super::*`, with a name
-// then said bare.
+/// Whether a file reaches from beside itself for any of `names`: `crate::name` or `super::name`,
+/// a name among several, `crate::{name, …}`, or everything there at once, `super::*`, with a name
+/// then said bare.
 fn reaches_beside_itself_for(read: &[Token], names: &[String]) -> bool {
     let named = |at: usize| matches!(read.get(at), Some(Token::Name(name)) if names.contains(name));
     let mut everything = false;
@@ -653,6 +683,12 @@ fn names_the_web_tier(text: &str, names: &TheWebTiersNames) -> bool {
         || reaches_beside_itself_for(&read, &names.beside_a_runner)
 }
 
+/// Whether a runner of the application's names the infrastructure while defining steps, or
+/// includes a file of the infrastructure's under the name of one of the application's.
+///
+/// # Panics
+///
+/// Where the folder of the application's steps cannot be read.
 fn a_runner_is_named(text: &str, names: &[String]) -> bool {
     let read = tokens(text);
     let own = the_applications_files();
@@ -673,10 +709,10 @@ struct Layers {
     // The file a scenario checks, and the runners it said are beside it.
     given: Option<(Kind, String)>,
     runners: Vec<String>,
-    // The files of the web tier's steps a scenario said there are.
+    /// The files of the web tier's steps a scenario said there are.
     web_tiers_files: Vec<String>,
     named: Option<bool>,
-    // The files that were named, where every file of a kind was checked.
+    /// The files that were named, where every file of a kind was checked.
     every_named: Option<Vec<PathBuf>>,
 }
 
@@ -689,12 +725,22 @@ impl Layers {
     }
 }
 
+/// The file a step gives as its docstring.
+///
+/// # Panics
+///
+/// Where the step gives no docstring.
 fn docstring(step: &Step) -> String {
     step.docstring
         .clone()
         .expect("The step gives the file as a docstring.")
 }
 
+/// Gives a file of the application's steps to check.
+///
+/// # Panics
+///
+/// Where the step gives no docstring.
 #[given(expr = "a file of the application's steps holding")]
 fn a_file_holding(world: &mut Layers, step: &Step) {
     world.give(Kind::Steps, docstring(step));
@@ -710,11 +756,21 @@ fn a_runner_of_the_web_tiers_saying(world: &mut Layers, said: String) {
     world.web_tiers_files.push(said);
 }
 
+/// Gives a runner of the web tier's, for what it names the web tier by.
+///
+/// # Panics
+///
+/// Where the step gives no docstring.
 #[given(expr = "a runner of the web tier's holding")]
 fn a_runner_of_the_web_tiers_holding(world: &mut Layers, step: &Step) {
     world.web_tiers_files.push(docstring(step));
 }
 
+/// Gives a runner of the application's to check.
+///
+/// # Panics
+///
+/// Where the step gives no docstring.
 #[given(expr = "a runner of the application's holding")]
 fn a_runner_holding(world: &mut Layers, step: &Step) {
     world.give(Kind::Runner, docstring(step));
@@ -725,6 +781,12 @@ fn a_runner_saying(world: &mut Layers, said: String) {
     world.give(Kind::Runner, said);
 }
 
+/// Checks whether the file given names the infrastructure.
+///
+/// # Panics
+///
+/// Where nothing has been given yet, or the folder of the application's steps or of the
+/// infrastructure's cannot be read.
 #[when(expr = "it is checked")]
 fn it_is_checked(world: &mut Layers) {
     let (kind, text) = world.given.clone().expect("Nothing was given to check.");
@@ -735,6 +797,12 @@ fn it_is_checked(world: &mut Layers) {
     });
 }
 
+/// Checks every file the application's steps share for whether it names the infrastructure.
+///
+/// # Panics
+///
+/// Where there are no such files, or the application's specs, the infrastructure's steps, or a
+/// file or folder among them cannot be read.
 #[when(expr = "every file of the application's steps is checked")]
 fn every_file_is_checked(world: &mut Layers) {
     let names = the_infrastructures_names(&the_applications_runners());
@@ -750,6 +818,12 @@ fn every_file_is_checked(world: &mut Layers) {
     );
 }
 
+/// Checks every runner of the application's for whether it names the infrastructure.
+///
+/// # Panics
+///
+/// Where there are no runners, or the application's specs, the infrastructure's steps, or a file
+/// or folder among them cannot be read.
 #[when(expr = "every runner of the application's is checked")]
 fn every_runner_is_checked(world: &mut Layers) {
     let names = the_infrastructures_names(&the_applications_runners());
@@ -763,6 +837,11 @@ fn every_runner_is_checked(world: &mut Layers) {
     );
 }
 
+/// Checks whether the file given names the web tier.
+///
+/// # Panics
+///
+/// Where nothing has been given yet.
 #[when(expr = "it is checked for the web tier")]
 fn it_is_checked_for_the_web_tier(world: &mut Layers) {
     let (_, text) = world.given.clone().expect("Nothing was given to check.");
@@ -770,6 +849,12 @@ fn it_is_checked_for_the_web_tier(world: &mut Layers) {
     world.named = Some(names_the_web_tier(&text, &names));
 }
 
+/// Checks every file of a layer's steps for whether it names the web tier.
+///
+/// # Panics
+///
+/// Where `layers` is not a layer beneath the web tier, that layer has no files, or its specs, the
+/// web tier's, or a file or folder among them cannot be read.
 #[when(expr = "every file of the {word} steps is checked for the web tier")]
 fn every_file_of_a_layer_is_checked_for_the_web_tier(world: &mut Layers, layers: String) {
     let layer = layers.trim_end_matches("'s");
@@ -788,16 +873,31 @@ fn every_file_of_a_layer_is_checked_for_the_web_tier(world: &mut Layers, layers:
     );
 }
 
+/// Checks the file was found to name the other layer.
+///
+/// # Panics
+///
+/// Where it was not, or nothing has been checked yet.
 #[then(expr = "it is named")]
 fn it_is_named(world: &mut Layers) {
     assert_eq!(world.named, Some(true), "It was not named.");
 }
 
+/// Checks the file was found not to name the other layer.
+///
+/// # Panics
+///
+/// Where it was, or nothing has been checked yet.
 #[then(expr = "it is not named")]
 fn it_is_not_named(world: &mut Layers) {
     assert_eq!(world.named, Some(false), "It was named.");
 }
 
+/// Checks none of the files checked names the other layer.
+///
+/// # Panics
+///
+/// Where any of them does, or every file of a kind has not been checked yet.
 #[then(expr = "none of them is named")]
 fn none_is_named(world: &mut Layers) {
     let named = world.every_named.as_ref().expect("Nothing was checked.");

@@ -1,9 +1,9 @@
-// The steps of search_help.feature, carried out against
-// rust/crates/application/src/operations/help/search_help.rs, through a mediator with the handler
-// registered on it, over a stand-in for the index. The port's site does not search the help yet, so
-// nothing else registers it. What was answered, or what asking failed with, is kept for the
-// scenario. Not a harness of cargo's: cucumber reads the
-// feature and calls these, and there are no tests besides (AI.md section 1).
+//! The steps of `search_help.feature`, carried out against
+//! `rust/crates/application/src/operations/help/search_help.rs`, through a mediator with the
+//! handler registered on it, over a stand-in for the index. The port's site does not search the
+//! help yet, so nothing else registers it. What was answered, or what asking failed with, is kept
+//! for the scenario. Not a harness of cargo's: cucumber reads the feature and calls these, and
+//! there are no tests besides (`AI.md` section 1).
 use std::fmt;
 use std::sync::{Arc, Mutex};
 
@@ -23,7 +23,7 @@ struct Searched {
     query: String,
 }
 
-// What the stand-in fails with, recognised by being this and not by what it says.
+/// What the stand-in fails with, recognised by being this and not by what it says.
 #[derive(Debug)]
 struct IndexFailed;
 
@@ -42,13 +42,18 @@ struct Held {
     fails: bool,
 }
 
-// Keeps what it was asked, and answers with the pages it was given, in the order it was given them,
-// whatever it was asked: which pages match is the real index's to say, and saying it again here
-// would be a second index.
+/// Keeps what it was asked, and answers with the pages it was given, in the order it was given
+/// them, whatever it was asked: which pages match is the real index's to say, and saying it again
+/// here would be a second index.
 #[derive(Debug, Default)]
 struct StandInIndex(Mutex<Held>);
 
 impl StandInIndex {
+    /// What the stand-in holds, locked.
+    ///
+    /// # Panics
+    ///
+    /// Where the lock on what it holds has been poisoned by a panic while it was held.
     fn held(&self) -> std::sync::MutexGuard<'_, Held> {
         self.0.lock().expect("the stand-in's lock")
     }
@@ -60,7 +65,7 @@ impl HelpSearchIndex for StandInIndex {
         Ok(None)
     }
 
-    // Never made here: searching is all these scenarios ask of it.
+    /// Never made here: searching is all these scenarios ask of it.
     async fn replace(
         &self,
         _pages: &[HelpPageToSearch],
@@ -69,6 +74,12 @@ impl HelpSearchIndex for StandInIndex {
         Ok(())
     }
 
+    /// Keeps what it was asked, and answers with the pages it was told it finds, or fails where it
+    /// was told it cannot be searched.
+    ///
+    /// # Panics
+    ///
+    /// Where the lock on what it holds has been poisoned by a panic while it was held.
     async fn search(
         &self,
         tag: &str,
@@ -95,14 +106,24 @@ struct SearchingHelp {
 }
 
 impl SearchingHelp {
+    /// The stand-in for the index.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario has not yet said there is a stand-in for the index.
     fn index(&self) -> &Arc<StandInIndex> {
         self.index
             .as_ref()
             .expect("There is no stand-in for the index.")
     }
 
-    // The page the index was told it finds by `name`, which must be one: a name mistyped in a
-    // scenario would otherwise change nothing and pass.
+    /// The page the index was told it finds by `name`, which must be one: a name mistyped in a
+    /// scenario would otherwise change nothing and pass.
+    ///
+    /// # Panics
+    ///
+    /// Where the index was not told it finds a page called `name`, there is no stand-in for the
+    /// index yet, or the lock on what the stand-in holds has been poisoned.
     fn change_page(&self, name: &str, change: impl FnOnce(&mut HelpSearchResult)) {
         let mut held = self.index().held();
         let page = held
@@ -113,14 +134,24 @@ impl SearchingHelp {
         change(page);
     }
 
-    // The one search the scenario asked for: a scenario that asks about it means the only one, and
-    // a second would be something else to look at.
+    /// The one search the scenario asked for: a scenario that asks about it means the only one, and
+    /// a second would be something else to look at.
+    ///
+    /// # Panics
+    ///
+    /// Where the index was searched other than once, there is no stand-in for the index, or the
+    /// lock on what the stand-in holds has been poisoned.
     fn only_search(&self) -> Searched {
         let held = self.index().held();
         assert_eq!(held.searched.len(), 1, "The index was not searched once.");
         held.searched[0].clone()
     }
 
+    /// The pages searching the help answered.
+    ///
+    /// # Panics
+    ///
+    /// Where the help has not been searched yet, or searching it failed.
     fn pages_answered(&self) -> &[HelpSearchResult] {
         match self
             .answered
@@ -132,6 +163,12 @@ impl SearchingHelp {
         }
     }
 
+    /// The page answered at the place `ordinal` names: first, second or third.
+    ///
+    /// # Panics
+    ///
+    /// Where `ordinal` is not first, second or third, fewer pages were answered than that, or the
+    /// help has not been searched yet or searching it failed.
     fn page_answered(&self, ordinal: &str) -> &HelpSearchResult {
         let place = ["first", "second", "third"]
             .iter()
@@ -145,6 +182,7 @@ impl SearchingHelp {
 
 // The index --------------------------------------------------------------------------------------
 
+/// Stands in for the index of the help.
 #[given("a stand-in for the index of the help")]
 fn a_stand_in(world: &mut SearchingHelp) {
     world.index = Some(Arc::new(StandInIndex::default()));
@@ -152,6 +190,11 @@ fn a_stand_in(world: &mut SearchingHelp) {
 
 // Found with a title, a score and a snippet of its own, so that a scenario that says nothing of
 // them still has a page the reader could be shown.
+/// Tells the stand-in it finds the page called `name`.
+///
+/// # Panics
+///
+/// Where there is no stand-in for the index yet, or the lock on what it holds has been poisoned.
 #[given(expr = "the index finds the page {string}")]
 fn finds_the_page(world: &mut SearchingHelp, name: String) {
     world.index().held().found.push(HelpSearchResult {
@@ -162,21 +205,41 @@ fn finds_the_page(world: &mut SearchingHelp, name: String) {
     });
 }
 
+/// Gives the page called `name` the title it is found with.
+///
+/// # Panics
+///
+/// Where the index was not told it finds a page called `name`, or there is no stand-in for it.
 #[given(expr = "the page {string} is titled {string}")]
 fn titled(world: &mut SearchingHelp, name: String, title: String) {
     world.change_page(&name, |page| page.title = title);
 }
 
+/// Gives the page called `name` the score it is found with.
+///
+/// # Panics
+///
+/// Where the index was not told it finds a page called `name`, or there is no stand-in for it.
 #[given(expr = "the page {string} was found with the score {float}")]
 fn scored(world: &mut SearchingHelp, name: String, score: f64) {
     world.change_page(&name, |page| page.score = score);
 }
 
+/// Gives the page called `name` the snippet it is found with.
+///
+/// # Panics
+///
+/// Where the index was not told it finds a page called `name`, or there is no stand-in for it.
 #[given(expr = "the page {string} was found with the snippet {string}")]
 fn with_snippet(world: &mut SearchingHelp, name: String, snippet: String) {
     world.change_page(&name, |page| page.snippet = snippet);
 }
 
+/// Has the stand-in fail when it is searched.
+///
+/// # Panics
+///
+/// Where there is no stand-in for the index yet, or the lock on what it holds has been poisoned.
 #[given("the index cannot be searched")]
 fn cannot_be_searched(world: &mut SearchingHelp) {
     world.index().held().fails = true;
@@ -184,6 +247,12 @@ fn cannot_be_searched(world: &mut SearchingHelp) {
 
 // Searching ---------------------------------------------------------------------------------------
 
+/// Searches the help through a mediator with the handler registered on it, over the stand-in.
+///
+/// # Panics
+///
+/// Where there is no stand-in for the index yet, the handler cannot be registered, or the lock on
+/// what the stand-in holds has been poisoned, so that searching it panics.
 #[when(expr = "the help is searched in {string} by the rules {string} for {string}")]
 async fn searched(world: &mut SearchingHelp, tag: String, rules: String, query: String) {
     let mut mediator = Mediator::default();
@@ -197,21 +266,41 @@ async fn searched(world: &mut SearchingHelp, tag: String, rules: String, query: 
 
 // What the index was asked -----------------------------------------------------------------------
 
+/// Checks the index was searched in `tag`.
+///
+/// # Panics
+///
+/// Where it was searched in another, or other than once, or there is no stand-in for it.
 #[then(expr = "the index was searched in {string}")]
 fn searched_in(world: &mut SearchingHelp, tag: String) {
     assert_eq!(world.only_search().tag, tag);
 }
 
+/// Checks the index was searched by `rules`.
+///
+/// # Panics
+///
+/// Where it was searched by others, or other than once, or there is no stand-in for it.
 #[then(expr = "the index was searched by the rules {string}")]
 fn searched_by(world: &mut SearchingHelp, rules: String) {
     assert_eq!(world.only_search().rules, rules);
 }
 
+/// Checks the index was searched for `query`.
+///
+/// # Panics
+///
+/// Where it was searched for something else, or other than once, or there is no stand-in for it.
 #[then(expr = "the index was searched for {string}")]
 fn searched_for(world: &mut SearchingHelp, query: String) {
     assert_eq!(world.only_search().query, query);
 }
 
+/// Checks the index was searched once.
+///
+/// # Panics
+///
+/// Where it was searched other than once, or there is no stand-in for it.
 #[then("the index was searched once")]
 fn searched_once(world: &mut SearchingHelp) {
     assert_eq!(world.index().held().searched.len(), 1);
@@ -219,37 +308,76 @@ fn searched_once(world: &mut SearchingHelp) {
 
 // What was answered -------------------------------------------------------------------------------
 
+/// Checks no page was answered.
+///
+/// # Panics
+///
+/// Where any page was, or the help has not been searched yet, or searching it failed.
 #[then("no page is answered")]
 fn none_answered(world: &mut SearchingHelp) {
     assert_eq!(world.pages_answered().len(), 0);
 }
 
+/// Checks `count` pages were answered.
+///
+/// # Panics
+///
+/// Where another number were, or the help has not been searched yet, or searching it failed.
 #[then(expr = "{int} pages are answered")]
 fn count_answered(world: &mut SearchingHelp, count: usize) {
     assert_eq!(world.pages_answered().len(), count);
 }
 
+/// Checks the page answered at the place `ordinal` names is the one called `name`.
+///
+/// # Panics
+///
+/// Where it is another, or none was answered there, or the help has not been searched yet, or
+/// searching it failed.
 #[then(regex = r#"^the (first|second|third) page answered is "([^"]*)"$"#)]
 fn page_answered(world: &mut SearchingHelp, ordinal: String, name: String) {
     assert_eq!(world.page_answered(&ordinal).name, name);
 }
 
+/// Checks the title of the first page answered.
+///
+/// # Panics
+///
+/// Where it is another, or no page was answered, or the help has not been searched yet, or
+/// searching it failed.
 #[then(expr = "the title of the first page answered is {string}")]
 fn title_answered(world: &mut SearchingHelp, title: String) {
     assert_eq!(world.page_answered("first").title, title);
 }
 
+/// Checks the score of the first page answered.
+///
+/// # Panics
+///
+/// Where it is another, or no page was answered, or the help has not been searched yet, or
+/// searching it failed.
 #[then(expr = "the score of the first page answered is {float}")]
 #[allow(clippy::float_cmp)] // The score is handed on, not worked out, so it is the same number.
 fn score_answered(world: &mut SearchingHelp, score: f64) {
     assert_eq!(world.page_answered("first").score, score);
 }
 
+/// Checks the snippet of the first page answered.
+///
+/// # Panics
+///
+/// Where it is another, or no page was answered, or the help has not been searched yet, or
+/// searching it failed.
 #[then(expr = "the snippet of the first page answered is {string}")]
 fn snippet_answered(world: &mut SearchingHelp, snippet: String) {
     assert_eq!(world.page_answered("first").snippet, snippet);
 }
 
+/// Checks searching the help failed with the stand-in's own failure, handed on unchanged.
+///
+/// # Panics
+///
+/// Where it answered pages, or failed with anything else, or the help has not been searched yet.
 #[then("searching the help failed as the index did")]
 fn failed_as_the_index_did(world: &mut SearchingHelp) {
     match world

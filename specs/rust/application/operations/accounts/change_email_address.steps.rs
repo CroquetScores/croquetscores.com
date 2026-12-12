@@ -1,11 +1,11 @@
-// The steps of change_email_address.feature, carried out against the application's asking to move
-// an account, its moving and its asking what a link to move is worth over Postgres, beside its
-// registering. They are in the infrastructure crate's targets because they put the application's
-// steps, in application/support/, in front of what the infrastructure stands up behind them, in
-// infrastructure/support/postgres_accounts.rs, which only the infrastructure may name; this puts
-// the two together and defines no steps of its own. Moving's own steps are in
-// application/support/changing_email_address.rs. Not a harness of cargo's: cucumber reads the
-// feature and calls them, and there are no tests besides (AI.md section 1).
+//! The steps of `change_email_address.feature`, carried out against the application's asking to
+//! move an account, its moving and its asking what a link to move is worth over Postgres, beside
+//! its registering. They are in the infrastructure crate's targets because they put the
+//! application's steps, in `application/support/`, in front of what the infrastructure stands up
+//! behind them, in `infrastructure/support/postgres_accounts.rs`, which only the infrastructure may
+//! name; this puts the two together and defines no steps of its own. Moving's own steps are in
+//! `application/support/changing_email_address.rs`. Not a harness of cargo's: cucumber reads the
+//! feature and calls them, and there are no tests besides (`AI.md` section 1).
 #[path = "../../support/accounts.rs"]
 #[allow(dead_code)]
 mod accounts;

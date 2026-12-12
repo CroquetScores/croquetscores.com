@@ -1,12 +1,12 @@
-// The steps of import_world_ranking_players.feature, carried out against the application's accounts
-// over Postgres, with a fake of the world rankings' site in place of the real one. They are in the
-// infrastructure crate's targets because they put the application's steps, in application/support/,
-// in front of what the infrastructure stands up behind them, in
-// infrastructure/support/postgres_accounts.rs and beside it, which only the infrastructure may name;
-// this puts the two together and defines no steps of its own. The import's own steps are in
-// application/support/importing_world_ranking_players.rs, and those every feature about the world
-// rankings shares in application/support/world_rankings.rs. Not a harness of cargo's: cucumber
-// reads the feature and calls them, and there are no tests besides (AI.md section 1).
+//! The steps of `import_world_ranking_players.feature`, carried out against the application's
+//! accounts over Postgres, with a fake of the world rankings' site in place of the real one. They
+//! are in the infrastructure crate's targets because they put the application's steps, in
+//! `application/support/`, in front of what the infrastructure stands up behind them, in
+//! `infrastructure/support/postgres_accounts.rs` and beside it, which only the infrastructure may
+//! name; this puts the two together and defines no steps of its own. The import's own steps are in
+//! `application/support/importing_world_ranking_players.rs`, and those every feature about the
+//! world rankings shares in `application/support/world_rankings.rs`. Not a harness of cargo's:
+//! cucumber reads the feature and calls them, and there are no tests besides (`AI.md` section 1).
 #[path = "../../support/accounts.rs"]
 #[allow(dead_code)]
 mod accounts;

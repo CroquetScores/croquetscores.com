@@ -1,8 +1,8 @@
-// The steps of password_reset_askings.feature, carried out against the askings kept in Postgres.
-// The steps are the application's, in application/support/counting_askings.rs; what stands behind
-// them is the infrastructure's, in infrastructure/support/postgres_askings.rs; and this puts the two
-// together. Not a harness of cargo's: cucumber reads the feature and calls them, and there are no
-// tests besides (AI.md section 1).
+//! The steps of `password_reset_askings.feature`, carried out against the askings kept in Postgres.
+//! The steps are the application's, in `application/support/counting_askings.rs`; what stands
+//! behind them is the infrastructure's, in `infrastructure/support/postgres_askings.rs`; and this
+//! puts the two together. Not a harness of cargo's: cucumber reads the feature and calls them, and
+//! there are no tests besides (`AI.md` section 1).
 #[path = "../application/support/counting_askings.rs"]
 mod counting_askings;
 #[path = "../infrastructure/support/database.rs"]
