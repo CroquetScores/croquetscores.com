@@ -176,6 +176,7 @@ fn there_is_only_one_emergency_contact(world: &mut Starting) {
 ///
 /// Where the settings have not been loaded yet, or the loader refused them, as `Starting::config`
 /// says; or where it is another, or there is none.
+#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
 #[then(expr = "the first emergency contact is {string}")]
 fn the_first_emergency_contact_is(world: &mut Starting, address: String) {
     assert_eq!(
@@ -190,6 +191,7 @@ fn the_first_emergency_contact_is(world: &mut Starting, address: String) {
 ///
 /// Where the settings have not been loaded yet, or the loader refused them, as `Starting::config`
 /// says; or where it is another, or there is none.
+#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
 #[then(expr = "the second emergency contact is {string}")]
 fn the_second_emergency_contact_is(world: &mut Starting, address: String) {
     assert_eq!(
@@ -233,6 +235,7 @@ fn they_are_refused(world: &mut Starting) {
 ///
 /// Where the settings have not been loaded yet; where the loader accepted them; or where nothing
 /// the refusal says is wrong names `setting`.
+#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
 #[then(expr = "the refusal names the setting {string}")]
 fn the_refusal_names_the_setting(world: &mut Starting, setting: String) {
     let Err(refusal) = world.loaded() else {
@@ -275,6 +278,7 @@ fn the_world_rankings_are_said_to_be_waited_for(world: &mut Starting, millisecon
 ///
 /// Where the settings have not been loaded yet, or the loader refused them, as `Starting::config`
 /// says; or where it is read from another.
+#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
 #[then(expr = "the Association Croquet list is read from {string}")]
 fn the_association_croquet_list_is_read_from(world: &mut Starting, address: String) {
     assert_eq!(
@@ -289,6 +293,7 @@ fn the_association_croquet_list_is_read_from(world: &mut Starting, address: Stri
 ///
 /// Where the settings have not been loaded yet, or the loader refused them, as `Starting::config`
 /// says; or where it is read from another.
+#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
 #[then(expr = "the Golf Croquet list is read from {string}")]
 fn the_golf_croquet_list_is_read_from(world: &mut Starting, address: String) {
     assert_eq!(world.config().world_ranking_addresses.golf_croquet, address);
@@ -341,6 +346,7 @@ fn the_site_is_told_to_log_at_the_level(world: &mut Starting, level: String) {
 ///
 /// Where the settings have not been loaded yet, or the loader refused them, as `Starting::config`
 /// says; or where it logs at another.
+#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
 #[then(expr = "the site logs at the level {string}")]
 fn the_site_logs_at_the_level(world: &mut Starting, level: String) {
     assert_eq!(world.config().log_level.name().to_lowercase(), level);
@@ -435,6 +441,7 @@ fn google_is_said_to_answer_at(world: &mut Starting, address: String) {
 ///
 /// Where the settings have not been loaded yet, or the loader refused them, as `Starting::config`
 /// says; or where they are read from another.
+#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
 #[then(expr = "Google's keys are read from {string}")]
 fn googles_keys_are_read_from(world: &mut Starting, address: String) {
     assert_eq!(world.config().google_endpoints.keys, address);
@@ -724,6 +731,7 @@ fn the_sites_secret_with_google_is(world: &mut Starting, secret: String) {
 ///
 /// Where the settings have not been loaded yet, or the loader refused them, as `Starting::config`
 /// says; or where it is read as another, or not at all.
+#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
 #[then(expr = "the site's name to Google is read as {string}")]
 fn the_sites_name_to_google_read_is(world: &mut Starting, name: String) {
     let google = world.config().google.as_ref();
@@ -741,6 +749,7 @@ fn the_sites_name_to_google_read_is(world: &mut Starting, name: String) {
 ///
 /// Where the settings have not been loaded yet, or the loader refused them, as `Starting::config`
 /// says; or where the site's secret with Google is another, or it has none.
+#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
 #[then(expr = "the site's secret with Google is read as {string}")]
 fn the_sites_secret_with_google_read_is(world: &mut Starting, secret: String) {
     let google = world.config().google.as_ref();

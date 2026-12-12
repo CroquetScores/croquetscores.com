@@ -615,6 +615,7 @@ fn found<'a>(world: &'a Commentaries, title: &str) -> &'a CommentaryListed {
 /// # Panics
 ///
 /// Where the commentary `title` was not found, or is listed but not shown.
+#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
 #[then(expr = "the commentary {string} is found")]
 fn is_found(world: &mut Commentaries, title: String) {
     let id = &found(world, &title).id;
@@ -630,6 +631,7 @@ fn is_found(world: &mut Commentaries, title: String) {
 /// # Panics
 ///
 /// Where no commentary was found, or the first is another.
+#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
 #[then(expr = "the first commentary found is {string}")]
 fn first_found(world: &mut Commentaries, title: String) {
     assert_eq!(
@@ -643,6 +645,7 @@ fn first_found(world: &mut Commentaries, title: String) {
 /// # Panics
 ///
 /// Where fewer than two commentaries were found, or the second is another.
+#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
 #[then(expr = "the second commentary found is {string}")]
 fn second_found(world: &mut Commentaries, title: String) {
     assert_eq!(
@@ -689,6 +692,7 @@ fn count_found(world: &mut Commentaries, count: usize) {
 /// # Panics
 ///
 /// Where the commentary `title` was not found, or is at another slug.
+#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
 #[then(expr = "the commentary {string} found is at {string}")]
 fn found_at(world: &mut Commentaries, title: String, slug: String) {
     assert_eq!(found(world, &title).slug, slug);
@@ -699,6 +703,7 @@ fn found_at(world: &mut Commentaries, title: String, slug: String) {
 /// # Panics
 ///
 /// Where the commentary `title` was not found, or is written by another.
+#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
 #[then(expr = "the commentary {string} found is written by {string}")]
 fn found_written_by(world: &mut Commentaries, title: String, writer: String) {
     assert_eq!(found(world, &title).writer, writer);
@@ -710,6 +715,7 @@ fn found_written_by(world: &mut Commentaries, title: String, writer: String) {
 /// # Panics
 ///
 /// Where the commentary `title` was not found, is not shown, or last changed at another moment.
+#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
 #[then(expr = "the commentary {string} found last changed at {string}")]
 fn found_last_changed(world: &mut Commentaries, title: String, moment: String) {
     let listed = found(world, &title);
@@ -729,6 +735,7 @@ fn found_last_changed(world: &mut Commentaries, title: String, moment: String) {
 /// # Panics
 ///
 /// Where no commentary was found, or the first last changed at another moment.
+#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
 #[then(expr = "the first commentary found last changed at {string}")]
 fn first_found_last_changed(world: &mut Commentaries, moment: String) {
     let first = world.found.first().expect("No commentary was found.");
@@ -766,6 +773,7 @@ fn the_taken(world: &Commentaries) -> &CommentariesTaken {
 /// # Panics
 ///
 /// Where it is not, or nothing has been looked for yet.
+#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
 #[then(expr = "the title {string} is among those taken")]
 fn title_taken(world: &mut Commentaries, title: String) {
     assert!(
@@ -780,6 +788,7 @@ fn title_taken(world: &mut Commentaries, title: String) {
 /// # Panics
 ///
 /// Where it is, or nothing has been looked for yet.
+#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
 #[then(expr = "the title {string} is not among those taken")]
 fn title_not_taken(world: &mut Commentaries, title: String) {
     assert!(
@@ -794,6 +803,7 @@ fn title_not_taken(world: &mut Commentaries, title: String) {
 /// # Panics
 ///
 /// Where it is, or nothing has been looked for yet.
+#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
 #[then(expr = "the slug {string} is not among those taken")]
 fn slug_not_taken(world: &mut Commentaries, slug: String) {
     assert!(!the_taken(world).slugs.contains(&slug), "{:?}", world.taken);
@@ -804,6 +814,7 @@ fn slug_not_taken(world: &mut Commentaries, slug: String) {
 /// # Panics
 ///
 /// Where it is not, or nothing has been looked for yet.
+#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
 #[then(expr = "the slug {string} is among those taken")]
 fn slug_taken(world: &mut Commentaries, slug: String) {
     assert!(the_taken(world).slugs.contains(&slug), "{:?}", world.taken);
@@ -906,6 +917,7 @@ fn none_read(world: &mut Commentaries) {
 /// # Panics
 ///
 /// Where it has another title, nothing has been read yet, or no commentary was read.
+#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
 #[then(expr = "the commentary read is {string}")]
 fn read_titled(world: &mut Commentaries, title: String) {
     assert_eq!(the_read(world).title, title);
@@ -916,6 +928,7 @@ fn read_titled(world: &mut Commentaries, title: String) {
 /// # Panics
 ///
 /// Where it is at another slug, nothing has been read yet, or no commentary was read.
+#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
 #[then(expr = "the commentary read is at {string}")]
 fn read_at(world: &mut Commentaries, slug: String) {
     assert_eq!(the_read(world).slug, slug);
@@ -926,6 +939,7 @@ fn read_at(world: &mut Commentaries, slug: String) {
 /// # Panics
 ///
 /// Where it is written by another, nothing has been read yet, or no commentary was read.
+#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
 #[then(expr = "the commentary read is written by {string}")]
 fn read_written_by(world: &mut Commentaries, writer: String) {
     assert_eq!(the_read(world).writer, writer);
@@ -937,6 +951,7 @@ fn read_written_by(world: &mut Commentaries, writer: String) {
 ///
 /// Where it is another, no commentary was started called `title`, nothing has been read yet, or no
 /// commentary was read.
+#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
 #[then(expr = "the commentary read is the one started as {string}")]
 fn read_is_started(world: &mut Commentaries, title: String) {
     let (_, id, _) = &world.started[world.started_called(&title)];
@@ -973,6 +988,7 @@ fn count_read(world: &mut Commentaries, count: usize) {
 ///
 /// Where it says something else, or as `comment_read` does: where `which` is no place, nothing or
 /// no commentary was read, or it has no comment in that place.
+#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
 #[then(expr = "the {word} comment read says {string}")]
 fn comment_says(world: &mut Commentaries, which: String, text: String) {
     assert_eq!(comment_read(world, &which).text, text);
@@ -984,6 +1000,7 @@ fn comment_says(world: &mut Commentaries, which: String, text: String) {
 ///
 /// Where it is another, where no comment has said `text`, or as `comment_read` does: where `which`
 /// is no place, nothing or no commentary was read, or it has no comment in that place.
+#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
 #[then(expr = "the {word} comment read is the one added saying {string}")]
 fn comment_is_added(world: &mut Commentaries, which: String, text: String) {
     assert_eq!(
@@ -998,6 +1015,7 @@ fn comment_is_added(world: &mut Commentaries, which: String, text: String) {
 ///
 /// Where it was written at another moment, or as `comment_read` does: where `which` is no place,
 /// nothing or no commentary was read, or it has no comment in that place.
+#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
 #[then(expr = "the {word} comment read was written at {string}")]
 fn comment_written_at(world: &mut Commentaries, which: String, moment: String) {
     assert_eq!(
@@ -1012,6 +1030,7 @@ fn comment_written_at(world: &mut Commentaries, which: String, moment: String) {
 ///
 /// Where it was edited, or as `comment_read` does: where `which` is no place, nothing or no
 /// commentary was read, or it has no comment in that place.
+#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
 #[then(expr = "the {word} comment read was never edited")]
 fn comment_never_edited(world: &mut Commentaries, which: String) {
     assert_eq!(comment_read(world, &which).last_edited_at, None);
@@ -1023,6 +1042,7 @@ fn comment_never_edited(world: &mut Commentaries, which: String) {
 ///
 /// Where it was never edited or last edited at another moment, or as `comment_read` does: where
 /// `which` is no place, nothing or no commentary was read, or it has no comment in that place.
+#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
 #[then(expr = "the {word} comment read was last edited at {string}")]
 fn comment_edited_at(world: &mut Commentaries, which: String, moment: String) {
     assert_eq!(
