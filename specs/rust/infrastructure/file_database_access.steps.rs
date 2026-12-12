@@ -4,6 +4,9 @@
 //! site's is not by a script in another process. Not a harness of cargo's: cucumber reads the
 //! feature and calls them, and there are no tests besides (AI.md section 1).
 #![warn(clippy::pedantic)]
+#[path = "support/scenario_clock.rs"]
+mod scenario_clock;
+
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
@@ -17,11 +20,9 @@ use croquetscores_infrastructure::file_database_access::{
     FileDatabaseAccess, FileDatabaseAccessOptions,
 };
 use cucumber::{World, given, then, when};
+use scenario_clock::{moment, now_of};
 use tokio::sync::oneshot;
 use tokio::task::JoinHandle;
-
-/// The moment a scenario starts at, where it names none.
-const STARTS_AT: &str = "2026-10-13T10:00:00.000Z";
 
 /// A reading of the file the scenario holds part of the way through: once the reader has read the
 /// file it says so on the first, and then waits on the second before it says what it read.
@@ -48,33 +49,12 @@ struct Access {
     both_refused: Vec<Option<String>>,
 }
 
-/// The features write a moment as the old site's tests do, without the milliseconds.
-///
-/// # Panics
-///
-/// Where `written` is not a moment as the features write one.
-fn moment(written: &str) -> ReadOnlyDate {
-    ReadOnlyDate::from_iso_string(&written.replace('Z', ".000Z")).expect("a moment")
-}
-
 /// The code a change was refused with, or what went wrong where it was not a refusal.
 fn refusal_of(failure: &Failure) -> String {
     failure.downcast_ref::<DatabaseAccessRefused>().map_or_else(
         || failure.to_string(),
         |refused| refused.code().as_str().to_owned(),
     )
-}
-
-/// The moment the scenario has named, or the one it starts at.
-///
-/// # Panics
-///
-/// Where a lock on the moment has been poisoned by a panic while it was held.
-fn now_of(moment: &Mutex<Option<ReadOnlyDate>>) -> ReadOnlyDate {
-    moment
-        .lock()
-        .expect("the moment")
-        .unwrap_or_else(|| ReadOnlyDate::from_iso_string(STARTS_AT).expect("a moment"))
 }
 
 impl Access {

@@ -106,6 +106,8 @@ mod confirming;
 #[path = "support/database.rs"]
 #[allow(dead_code)]
 mod database;
+#[path = "support/emails_sent.rs"]
+mod emails_sent;
 #[path = "../application/support/entering_players.rs"]
 // The application's support is held to its own layer's lints, not these.
 #[allow(clippy::pedantic)]
@@ -1374,13 +1376,7 @@ impl Export {
     /// Where a lock on the emails sent has been poisoned by a panic while it was held, or where
     /// no email was sent.
     fn last_email(&self) -> EmailToSend {
-        self.script
-            .emails
-            .lock()
-            .expect("the emails")
-            .last()
-            .cloned()
-            .expect("No email was sent.")
+        emails_sent::last_of(&self.script.emails)
     }
 
     /// The subject and the body of the email sent last.
@@ -1389,8 +1385,7 @@ impl Export {
     ///
     /// As `last_email` does: where no email was sent, or the lock on the emails has been poisoned.
     fn email_text(&self) -> String {
-        let email = self.last_email();
-        format!("{}\n{}", email.subject, email.body)
+        emails_sent::text_of(&self.last_email())
     }
 }
 

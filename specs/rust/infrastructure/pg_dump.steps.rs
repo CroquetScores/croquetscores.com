@@ -31,9 +31,9 @@ const PROGRAM_NAME: &str = "stands-in-for-pg_dump.cmd";
 fn program_text(lines: &[&str], code: u8) -> String {
     // Writing to a `String` cannot fail.
     let said = lines.iter().fold(String::new(), |mut said, line| {
-        let _ = write!(
+        let _ = writeln!(
             said,
-            "echo \"{}\" >&2\n",
+            "echo \"{}\" >&2",
             line.replace("PGPASSWORD", "$PGPASSWORD")
         );
         said

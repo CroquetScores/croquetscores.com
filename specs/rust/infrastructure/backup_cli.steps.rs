@@ -4,6 +4,8 @@
 //! the clock is the moment the scenario gives. Not a harness of cargo's: cucumber reads the feature
 //! and calls them, and there are no tests besides (AI.md section 1).
 #![warn(clippy::pedantic)]
+#[path = "support/emails_sent.rs"]
+mod emails_sent;
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicU32, Ordering};
@@ -243,13 +245,7 @@ impl Backup {
     /// Where a lock on the emails sent has been poisoned by a panic while it was held, or where
     /// no email was sent.
     fn last_email(&self) -> EmailToSend {
-        self.script
-            .emails
-            .lock()
-            .expect("the emails")
-            .last()
-            .cloned()
-            .expect("No email was sent.")
+        emails_sent::last_of(&self.script.emails)
     }
 
     /// The subject and the body of the email sent last.
@@ -258,8 +254,7 @@ impl Backup {
     ///
     /// As `last_email` does: where no email was sent, or the lock on the emails has been poisoned.
     fn email_text(&self) -> String {
-        let email = self.last_email();
-        format!("{}\n{}", email.subject, email.body)
+        emails_sent::text_of(&self.last_email())
     }
 
     /// Has the mail sender fail, saying `why`.

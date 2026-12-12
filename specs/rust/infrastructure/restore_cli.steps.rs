@@ -704,6 +704,10 @@ fn the_database_had_the_table_when_restored(world: &mut Restore, table: String) 
 /// Where `pg_restore` was not asked exactly once, no dump file was made, no name was given, or it
 /// was asked of another file or database; or where a lock on the calls has been poisoned by a panic
 /// while it was held.
+#[allow(
+    clippy::manual_assert_eq,
+    reason = "assert_eq! would print the addresses, which hold the database's password"
+)]
 #[then(expr = "the file was restored into the database")]
 fn the_file_was_restored_into_the_database(world: &mut Restore) {
     let called = world.called();

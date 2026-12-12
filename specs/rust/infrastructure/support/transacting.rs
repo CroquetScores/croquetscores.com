@@ -3,6 +3,11 @@
 //! handlers do whatever the scenario says, in the order it says it, and record which connection
 //! they ran on, so that a scenario can say two things ran in one transaction or did not. Included
 //! by the steps of both features.
+// The application's own, so that what a world holds is shown one way across the layers. It is
+// held to its own layer's lints, and only `Opaque` of it is used here.
+#[path = "../../application/support/opaque.rs"]
+#[allow(dead_code, clippy::pedantic)]
+mod opaque;
 use std::sync::{Arc, Mutex, OnceLock, Weak};
 
 use async_trait::async_trait;
@@ -464,14 +469,7 @@ async fn meet(meeting: &Barrier) -> Result<(), Failure> {
         .map_err(|_| "The other request never came.".into())
 }
 
-/// What a field holds is shown as what it is, since what it holds cannot be.
-pub struct Opaque<T>(T);
-
-impl<T> std::fmt::Debug for Opaque<T> {
-    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        formatter.write_str("..")
-    }
-}
+use opaque::Opaque;
 
 #[derive(Debug, Default, World)]
 #[allow(

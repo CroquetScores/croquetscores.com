@@ -20,7 +20,7 @@ use croquetscores_infrastructure::accounts_by_api_key::AccountsByApiKey;
 use croquetscores_infrastructure::crypto_api_keys::CryptoApiKeys;
 use cucumber::{given, then, when};
 
-use crate::accounts::{Accounts, code_of, moment};
+use crate::accounts::{Accounts, Lookup, code_of, moment};
 
 impl Accounts {
     /// The read model of the accounts by their API keys.
@@ -53,10 +53,7 @@ impl Accounts {
     fn found_key(&self) -> &ApiKeyFound {
         self.keys_made
             .found
-            .as_ref()
-            .expect("Nothing was looked for.")
-            .as_ref()
-            .expect("No key was found.")
+            .expect_found("Nothing was looked for.", "No key was found.")
     }
 
     /// Every row of the table of keys, as text, in the order of their hashes.
@@ -211,7 +208,7 @@ async fn looked_for(world: &mut Accounts, name: String) {
         .request(|| async { by_api_key.find_by_hash(&hash).await })
         .await
         .expect("looked");
-    world.keys_made.found = Some(found);
+    world.keys_made.found = found.into();
 }
 
 /// The events of the first account kept named `kind`, about the key `name`, projected again.
@@ -362,7 +359,11 @@ fn a_key_is_found(world: &mut Accounts) {
 /// Where nothing has been looked for yet, or a key was found.
 #[then(expr = "no key is found")]
 fn no_key_is_found(world: &mut Accounts) {
-    assert_eq!(world.keys_made.found, Some(None), "A key was found.");
+    assert_eq!(
+        world.keys_made.found,
+        Lookup::NothingFound,
+        "A key was found."
+    );
 }
 
 /// Checks the key found belongs to the account last registered at `address`.

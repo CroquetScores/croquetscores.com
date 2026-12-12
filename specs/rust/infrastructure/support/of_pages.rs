@@ -21,7 +21,7 @@ use croquetscores_domain::tournaments::value_objects::competition_name::Competit
 use croquetscores_domain::tournaments::value_objects::rounds::Rounds;
 use cucumber::{given, then, when};
 
-use crate::held_tournaments::{HeldTournaments, quoted};
+use crate::held_tournaments::{HeldTournaments, Lookup, quoted};
 
 impl HeldTournaments {
     /// Reads back the page of the tournament whose id is written `id`, for the steps after to
@@ -39,7 +39,7 @@ impl HeldTournaments {
             .in_transaction(|| async { pages.tournament(id).await })
             .await
             .expect("read back");
-        self.of_pages.page = Some(page);
+        self.of_pages.page = page.into();
     }
 
     /// The page that was read back.
@@ -50,10 +50,7 @@ impl HeldTournaments {
     fn the_page(&self) -> &TournamentOfPage {
         self.of_pages
             .page
-            .as_ref()
-            .expect("No page was asked for.")
-            .as_ref()
-            .expect("No page was read.")
+            .expect_found("No page was asked for.", "No page was read.")
     }
 
     /// The team called `name`, as the pages read it.
@@ -214,7 +211,7 @@ async fn no_page_read_back(world: &mut HeldTournaments) {
 /// Where no page was asked for, or a page was read.
 #[then(expr = "no page is read")]
 fn no_page_is_read(world: &mut HeldTournaments) {
-    assert_eq!(world.of_pages.page, Some(None));
+    assert_eq!(world.of_pages.page, Lookup::NothingFound);
 }
 
 /// Checks the page read back is called `name`.
@@ -830,10 +827,7 @@ impl HeldTournaments {
     fn the_competition_found(&self) -> &CompetitionOfPage {
         self.of_pages
             .competition
-            .as_ref()
-            .expect("No competition was asked for.")
-            .as_ref()
-            .expect("No competition was found.")
+            .expect_found("No competition was asked for.", "No competition was found.")
     }
 
     /// The players read for a page.
@@ -941,7 +935,7 @@ async fn competition_read_back(world: &mut HeldTournaments, slug: String, name: 
         .in_transaction(|| async { pages.competition(&id, &slug).await })
         .await
         .expect("read back");
-    world.of_pages.competition = Some(found);
+    world.of_pages.competition = found.into();
 }
 
 /// Checks no competition was found for the page.
@@ -951,7 +945,7 @@ async fn competition_read_back(world: &mut HeldTournaments, slug: String, name: 
 /// Where no competition was asked for, or one was found.
 #[then(expr = "no competition is found for the page")]
 fn no_competition_found(world: &mut HeldTournaments) {
-    assert_eq!(world.of_pages.competition, Some(None));
+    assert_eq!(world.of_pages.competition, Lookup::NothingFound);
 }
 
 /// Checks the competition found is called `name`.

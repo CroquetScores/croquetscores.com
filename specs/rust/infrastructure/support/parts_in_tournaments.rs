@@ -16,7 +16,7 @@ use croquetscores_domain::tournaments::value_objects::website::Website;
 use cucumber::{given, then, when};
 use serde_json::json;
 
-use crate::held_tournaments::{HeldRow, HeldTournaments};
+use crate::held_tournaments::{HeldRow, HeldTournaments, Lookup};
 
 /// Every change is made at the same moment, unless a scenario says when.
 const AT: &str = "2026-09-26T10:00:00.000Z";
@@ -71,7 +71,7 @@ impl HeldTournaments {
             .in_transaction(|| async { by_account.part_in(tournament, &account).await })
             .await
             .expect("looked for");
-        self.of_accounts.part = Some(found);
+        self.of_accounts.part = found.into();
     }
 
     /// The part that was found.
@@ -80,10 +80,10 @@ impl HeldTournaments {
     ///
     /// Where nothing has been looked for yet, or no part was found.
     fn the_part_found(&self) -> PartInTournamentOfAccount {
-        self.of_accounts
+        *self
+            .of_accounts
             .part
-            .expect("Nothing has been looked for.")
-            .expect("No part was found.")
+            .expect_found("Nothing has been looked for.", "No part was found.")
     }
 
     /// What a list answered, held as the tournaments' rows are so that the steps of what is held
@@ -698,7 +698,7 @@ fn the_part_found_is(world: &mut HeldTournaments, part: String) {
 /// Where nothing has been looked for, or a part was found.
 #[then(expr = "no part is found")]
 fn no_part_found(world: &mut HeldTournaments) {
-    assert_eq!(world.of_accounts.part, Some(None));
+    assert_eq!(world.of_accounts.part, Lookup::NothingFound);
 }
 
 /// Checks the tournament of the part found is archived.
