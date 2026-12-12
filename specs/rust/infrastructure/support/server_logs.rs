@@ -413,7 +413,7 @@ fn the_server_logs_for_an_address(
             req.method = "GET",
             req.url = address.as_str(),
             "{message}"
-        )
+        );
     });
 }
 
