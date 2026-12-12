@@ -3,6 +3,7 @@
 //! them is the infrastructure's, in `infrastructure/support/postgres_failed_sign_ins.rs`; and this
 //! puts the two together. Not a harness of cargo's: cucumber reads the feature and calls them, and
 //! there are no tests besides (`AI.md` section 1).
+#![warn(clippy::pedantic)]
 #[path = "support/counting_sign_ins.rs"]
 mod counting_sign_ins;
 #[path = "../infrastructure/support/database.rs"]

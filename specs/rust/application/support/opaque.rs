@@ -5,13 +5,8 @@ use std::any::Any;
 use std::fmt;
 
 /// What a world's field holds, shown as `..` where the world is shown.
+#[derive(Default)]
 pub struct Opaque<T>(pub T);
-
-impl<T: Default> Default for Opaque<T> {
-    fn default() -> Self {
-        Self(T::default())
-    }
-}
 
 impl<T> fmt::Debug for Opaque<T> {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {

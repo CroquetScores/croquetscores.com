@@ -64,6 +64,10 @@ async fn asked_for_on(world: &mut Accounts, website: String) {
 /// # Panics
 ///
 /// Where nothing has been asked yet, asking was refused, or `address` is not answered.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the address {string} is answered")]
 fn is_answered(world: &mut Accounts, address: String) {
     assert!(
@@ -78,6 +82,10 @@ fn is_answered(world: &mut Accounts, address: String) {
 /// # Panics
 ///
 /// Where nothing has been asked yet, asking was refused, or `address` is answered.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the address {string} is not answered")]
 fn is_not_answered(world: &mut Accounts, address: String) {
     assert!(
@@ -93,6 +101,10 @@ fn is_not_answered(world: &mut Accounts, address: String) {
 ///
 /// Where nothing has been asked yet, asking was refused, or another address, or none, is
 /// answered in that place.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(regex = r#"^the (first|second) address answered is "([^"]*)"$"#)]
 fn the_place_answered_is(world: &mut Accounts, place: String, address: String) {
     let at = ["first", "second"]

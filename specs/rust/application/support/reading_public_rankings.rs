@@ -129,6 +129,10 @@ async fn asked_for_on(world: &mut Accounts, website: String, address: String) {
 /// # Panics
 ///
 /// Where it is called another name, or no rankings page was answered.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the rankings answered are of the tournament called {string}")]
 fn called(world: &mut Accounts, name: String) {
     assert_eq!(world.rankings_answered().name, name);
@@ -139,6 +143,10 @@ fn called(world: &mut Accounts, name: String) {
 /// # Panics
 ///
 /// Where it is found at another address, or no rankings page was answered.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the rankings answered are of the tournament found at {string}")]
 fn found_at(world: &mut Accounts, address: String) {
     assert_eq!(world.rankings_answered().address, address);
@@ -149,6 +157,10 @@ fn found_at(world: &mut Accounts, address: String) {
 /// # Panics
 ///
 /// Where it starts on another day, or no rankings page was answered.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the tournament of the rankings answered starts on {string}")]
 fn starts_on(world: &mut Accounts, day: String) {
     assert_eq!(world.rankings_answered().starts, day);
@@ -159,6 +171,10 @@ fn starts_on(world: &mut Accounts, day: String) {
 /// # Panics
 ///
 /// Where it finishes on another day, or no rankings page was answered.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the tournament of the rankings answered finishes on {string}")]
 fn finishes_on(world: &mut Accounts, day: String) {
     assert_eq!(world.rankings_answered().finishes, day);
@@ -169,6 +185,10 @@ fn finishes_on(world: &mut Accounts, day: String) {
 /// # Panics
 ///
 /// Where it is for another sport, or no rankings page was answered.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the tournament of the rankings answered is for the sport {string}")]
 fn for_the_sport(world: &mut Accounts, sport: String) {
     assert_eq!(world.rankings_answered().sport, sport);
@@ -179,6 +199,10 @@ fn for_the_sport(world: &mut Accounts, sport: String) {
 /// # Panics
 ///
 /// Where it is played in another, or no rankings page was answered.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the tournament of the rankings answered is played in {string}")]
 fn played_in(world: &mut Accounts, country: String) {
     assert_eq!(world.rankings_answered().country, country);
@@ -238,6 +262,10 @@ fn not_available(world: &mut Accounts) {
 ///
 /// Where they are available, or not for another reason; `reason` is neither the sport nor that none
 /// of its competitions counts; or no rankings page was answered.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the reason the rankings answered are not available is {string}")]
 fn not_available_because(world: &mut Accounts, reason: String) {
     let why = match reason.as_str() {
@@ -276,6 +304,10 @@ fn so_many_counted(world: &mut Accounts, count: usize) {
 ///
 /// Where another competition is answered there, or none; `which` is no place from first to fifth;
 /// or the rankings answered are not available, or no rankings page was answered.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the {word} competition of the rankings answered is {string}")]
 fn competition_in_place(world: &mut Accounts, which: String, name: String) {
     assert_eq!(
@@ -293,6 +325,10 @@ fn competition_in_place(world: &mut Accounts, which: String, name: String) {
 ///
 /// Where one is; `which` is no place from first to fifth; or the rankings answered are not
 /// available, or no rankings page was answered.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "there is no {word} competition in the rankings answered")]
 fn no_competition_in_place(world: &mut Accounts, which: String) {
     assert!(
@@ -308,6 +344,10 @@ fn no_competition_in_place(world: &mut Accounts, which: String) {
 /// # Panics
 ///
 /// Where one is, the rankings answered are not available, or no rankings page was answered.
+#[allow(
+    clippy::assert_is_empty,
+    reason = "assert_eq! would print another message when the step fails, which is behaviour"
+)]
 #[then(expr = "no competition is answered")]
 fn no_competition(world: &mut Accounts) {
     assert!(world.competitions_of_the_rankings().is_empty());
@@ -319,6 +359,10 @@ fn no_competition(world: &mut Accounts) {
 ///
 /// Where it has another number, or no competition is answered there; `which` is no place from first
 /// to fifth; or the rankings answered are not available, or no rankings page was answered.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the {word} competition of the rankings answered has {int} result(s)")]
 fn so_many_results(world: &mut Accounts, which: String, count: usize) {
     let competition = world
@@ -334,6 +378,10 @@ fn so_many_results(world: &mut Accounts, which: String, count: usize) {
 ///
 /// Where another winner is answered, or nobody, or none; or where no competition called `name` is
 /// answered, the rankings answered are not available, or no rankings page was answered.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the winner of the competition {string} is answered as {string}")]
 fn competition_won_by(world: &mut Accounts, name: String, winner: String) {
     assert_eq!(
@@ -348,6 +396,10 @@ fn competition_won_by(world: &mut Accounts, name: String, winner: String) {
 ///
 /// Where a winner is answered, or none; or where no competition called `name` is answered, the
 /// rankings answered are not available, or no rankings page was answered.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "nobody is answered as the winner of the competition {string}")]
 fn competition_won_by_nobody(world: &mut Accounts, name: String) {
     assert_eq!(
@@ -362,6 +414,10 @@ fn competition_won_by_nobody(world: &mut Accounts, name: String) {
 ///
 /// Where a winner is answered, or nobody; or where no competition called `name` is answered, the
 /// rankings answered are not available, or no rankings page was answered.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "no winner is answered for the competition {string}")]
 fn competition_not_placed(world: &mut Accounts, name: String) {
     assert_eq!(
@@ -379,6 +435,10 @@ fn competition_not_placed(world: &mut Accounts, name: String) {
 /// Where it was won by another player; or where no result is answered at the place `which` of the
 /// first competition, no competition is answered, `which` is no place from first to fifth, the
 /// rankings answered are not available, or no rankings page was answered.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the winner of the {word} result is {string}")]
 fn result_won_by(world: &mut Accounts, which: String, winner: String) {
     assert_eq!(world.result_of_the_rankings(&which).winner, winner);
@@ -391,6 +451,10 @@ fn result_won_by(world: &mut Accounts, which: String, winner: String) {
 /// Where it was lost by another player; or where no result is answered at the place `which` of the
 /// first competition, no competition is answered, `which` is no place from first to fifth, the
 /// rankings answered are not available, or no rankings page was answered.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the loser of the {word} result is {string}")]
 fn result_lost_by(world: &mut Accounts, which: String, loser: String) {
     assert_eq!(world.result_of_the_rankings(&which).loser, loser);
@@ -403,6 +467,10 @@ fn result_lost_by(world: &mut Accounts, which: String, loser: String) {
 /// Where it has another number; or where no result is answered at the place `which` of the first
 /// competition, no competition is answered, `which` is no place from first to fifth, the rankings
 /// answered are not available, or no rankings page was answered.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the {word} result has {int} game(s)")]
 fn so_many_games(world: &mut Accounts, which: String, count: usize) {
     assert_eq!(world.result_of_the_rankings(&which).games.len(), count);
@@ -416,6 +484,10 @@ fn so_many_games(world: &mut Accounts, which: String, count: usize) {
 /// place `game`, `game` is no place from first to fifth, or where no result is answered at the
 /// place `result` of the first competition, no competition is answered, `result` is no place from
 /// first to fifth, the rankings answered are not available, or no rankings page was answered.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the winner's score in the {word} game of the {word} result is {string}")]
 fn winner_score(world: &mut Accounts, game: String, result: String, score: String) {
     assert_eq!(
@@ -432,6 +504,10 @@ fn winner_score(world: &mut Accounts, game: String, result: String, score: Strin
 /// place `game`, `game` is no place from first to fifth, or where no result is answered at the
 /// place `result` of the first competition, no competition is answered, `result` is no place from
 /// first to fifth, the rankings answered are not available, or no rankings page was answered.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the loser's score in the {word} game of the {word} result is {string}")]
 fn loser_score(world: &mut Accounts, game: String, result: String, score: String) {
     assert_eq!(
@@ -449,6 +525,10 @@ fn loser_score(world: &mut Accounts, game: String, result: String, score: String
 /// `game` is no place from first to fifth, or where no result is answered at the place `result` of
 /// the first competition, no competition is answered, `result` is no place from first to fifth, the
 /// rankings answered are not available, or no rankings page was answered.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the {word} game of the {word} result is won by the result's winner")]
 fn won_by_winner(world: &mut Accounts, game: String, result: String) {
     assert!(world.game_of_the_rankings(&game, &result).won_by_winner);
@@ -463,6 +543,10 @@ fn won_by_winner(world: &mut Accounts, game: String, result: String) {
 /// is no place from first to fifth, or where no result is answered at the place `result` of the
 /// first competition, no competition is answered, `result` is no place from first to fifth, the
 /// rankings answered are not available, or no rankings page was answered.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the {word} game of the {word} result is not won by the result's winner")]
 fn not_won_by_winner(world: &mut Accounts, game: String, result: String) {
     assert!(!world.game_of_the_rankings(&game, &result).won_by_winner);
@@ -476,6 +560,10 @@ fn not_won_by_winner(world: &mut Accounts, game: String, result: String) {
 /// place `game`, `game` is no place from first to fifth, or where no result is answered at the
 /// place `result` of the first competition, no competition is answered, `result` is no place from
 /// first to fifth, the rankings answered are not available, or no rankings page was answered.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the day of the {word} game of the {word} result is {string}")]
 fn day_of(world: &mut Accounts, game: String, result: String, day: String) {
     assert_eq!(world.game_of_the_rankings(&game, &result).day, day);

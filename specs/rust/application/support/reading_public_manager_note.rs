@@ -86,6 +86,10 @@ async fn asked_for_on(world: &mut Accounts, slug: String, website: String, addre
 /// # Panics
 ///
 /// Where it is called another title, or no manager note's page was answered.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the manager note answered is called {string}")]
 fn called(world: &mut Accounts, title: String) {
     assert_eq!(world.the_public_manager_note().title, title);
@@ -99,6 +103,10 @@ fn called(world: &mut Accounts, title: String) {
 ///
 /// Where it has another id, no manager note was added called `title`, or no manager note's page was
 /// answered.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the manager note answered has the id {string} was added with")]
 fn with_its_id(world: &mut Accounts, title: String) {
     let added = world
@@ -106,8 +114,10 @@ fn with_its_id(world: &mut Accounts, title: String) {
         .known
         .iter()
         .find(|(added, _)| *added == title)
-        .map(|(_, id)| id.value().to_owned())
-        .unwrap_or_else(|| panic!("No manager note was added called {title}."));
+        .unwrap_or_else(|| panic!("No manager note was added called {title}."))
+        .1
+        .value()
+        .to_owned();
     assert_eq!(world.the_public_manager_note().id, added);
 }
 
@@ -136,6 +146,10 @@ fn says_nothing_more(world: &mut Accounts) {
 /// # Panics
 ///
 /// Where it is found at another address, or no manager note's page was answered.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the manager note answered is found at {string}")]
 fn found_at(world: &mut Accounts, address: String) {
     assert_eq!(world.the_public_manager_note().address, address);
@@ -147,6 +161,10 @@ fn found_at(world: &mut Accounts, address: String) {
 ///
 /// Where it was written at another moment, `at` cannot be read as a moment, or no manager note's
 /// page was answered.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the manager note answered was written at {string}")]
 fn written_at(world: &mut Accounts, at: String) {
     assert_eq!(world.the_public_manager_note().written_at, moment(&at));
@@ -168,6 +186,10 @@ fn never_edited(world: &mut Accounts) {
 ///
 /// Where it was last edited at another moment, or never; `at` cannot be read as a moment; or no
 /// manager note's page was answered.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the manager note answered was last edited at {string}")]
 fn last_edited_at(world: &mut Accounts, at: String) {
     assert_eq!(
@@ -182,6 +204,10 @@ fn last_edited_at(world: &mut Accounts, at: String) {
 ///
 /// Where it last changed at another moment, `at` cannot be read as a moment, or no manager note's
 /// page was answered.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the manager note answered last changed at {string}")]
 fn changed_at(world: &mut Accounts, at: String) {
     assert_eq!(world.the_public_manager_note().changed_at, moment(&at));

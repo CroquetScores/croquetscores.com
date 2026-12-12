@@ -80,6 +80,10 @@ async fn asked_for(world: &mut Accounts, slug: String) {
 ///
 /// Where they are called something else, or where nothing was answered, the player not having been
 /// asked for or the question having been refused.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the player of the website is called {string}")]
 fn is_called(world: &mut Accounts, name: String) {
     assert_eq!(world.the_player_of_the_website().name, name);
@@ -91,6 +95,10 @@ fn is_called(world: &mut Accounts, name: String) {
 ///
 /// Where the player is not in the tournament `name`, or where nothing was answered, the player not
 /// having been asked for or the question having been refused.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the player of the website is in the tournament {string}")]
 fn is_in(world: &mut Accounts, name: String) {
     world.tournament_of_the_player(&name);
@@ -102,6 +110,10 @@ fn is_in(world: &mut Accounts, name: String) {
 ///
 /// Where they are in it, or where nothing was answered, the player not having been asked for or the
 /// question having been refused.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the player of the website is not in the tournament {string}")]
 fn is_not_in(world: &mut Accounts, name: String) {
     let names = world.tournaments_of_the_player();
@@ -129,6 +141,10 @@ fn is_in_so_many(world: &mut Accounts, count: usize) {
 ///
 /// Where it is found at another, the player is not in the tournament `name`, or where nothing was
 /// answered, the player not having been asked for or the question having been refused.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the player's tournament {string} is found at the address {string}")]
 fn tournament_found_at(world: &mut Accounts, name: String, address: String) {
     assert_eq!(world.tournament_of_the_player(&name).address, address);
@@ -140,6 +156,10 @@ fn tournament_found_at(world: &mut Accounts, name: String, address: String) {
 ///
 /// Where it starts on another day, the player is not in the tournament `name`, or where nothing was
 /// answered, the player not having been asked for or the question having been refused.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the player's tournament {string} starts on {string}")]
 fn tournament_starts_on(world: &mut Accounts, name: String, day: String) {
     assert_eq!(world.tournament_of_the_player(&name).starts, day);
@@ -151,6 +171,10 @@ fn tournament_starts_on(world: &mut Accounts, name: String, day: String) {
 ///
 /// Where it finishes on another day, the player is not in the tournament `name`, or where nothing
 /// was answered, the player not having been asked for or the question having been refused.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the player's tournament {string} finishes on {string}")]
 fn tournament_finishes_on(world: &mut Accounts, name: String, day: String) {
     assert_eq!(world.tournament_of_the_player(&name).finishes, day);
@@ -162,6 +186,10 @@ fn tournament_finishes_on(world: &mut Accounts, name: String, day: String) {
 ///
 /// Where it is found at another, the player is not in the tournament `name`, or where nothing was
 /// answered, the player not having been asked for or the question having been refused.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the player's page in the tournament {string} is found at the address {string}")]
 fn page_found_at(world: &mut Accounts, name: String, address: String) {
     assert_eq!(
@@ -176,6 +204,10 @@ fn page_found_at(world: &mut Accounts, name: String, address: String) {
 ///
 /// Where it is not as the step says, the player is not in the tournament `name`, or where nothing
 /// was answered, the player not having been asked for or the question having been refused.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(regex = r#"^the player's tournament "(.*)" is (not )?(national|international)$"#)]
 fn tournament_is(world: &mut Accounts, name: String, not: String, which: String) {
     let tournament = world.tournament_of_the_player(&name);
@@ -193,6 +225,10 @@ fn tournament_is(world: &mut Accounts, name: String, not: String, which: String)
 ///
 /// Where another is there or none, or where nothing was answered, the player not having been asked
 /// for or the question having been refused.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(regex = r#"^the (first|second|third) tournament of the player of the website is "(.*)"$"#)]
 fn the_place_is(world: &mut Accounts, place: String, name: String) {
     let at = match place.as_str() {

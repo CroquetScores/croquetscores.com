@@ -234,8 +234,8 @@ impl Stores {
             .unwrap_or_else(|| panic!("Expected a refusal, and {what} was accepted."));
         failure
             .downcast_ref::<Refused>()
-            .map(Refused::code)
             .unwrap_or_else(|| panic!("It failed rather than being refused: {failure:?}"))
+            .code()
     }
 }
 
@@ -285,6 +285,10 @@ async fn a_stream_holding(world: &mut Stores, count: usize) {
 /// # Panics
 ///
 /// Where `CAUSED_BY` is not written as an account's id, or `HAPPENED_AT` as a moment.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "an event called {string}")]
 fn an_event_called(world: &mut Stores, called: String) {
     world.pending_events.push(example(&called));
@@ -382,6 +386,10 @@ fn it_holds_no_events(world: &mut Stores) {
 ///
 /// Where it is called something else, there is none there, `which` is not first, second or third,
 /// or nothing has been read back.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the {word} event is {string}")]
 fn the_event_is(world: &mut Stores, which: String, called: String) {
     let at = position(&which);
@@ -435,6 +443,10 @@ fn it_happened_at(world: &mut Stores) {
 /// # Panics
 ///
 /// Where it was refused with another code, accepted, or failed rather than being refused.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "appending is refused with {string}")]
 fn appending_is_refused_with(world: &mut Stores, code: String) {
     assert_eq!(world.code_of_failure("the append"), code);

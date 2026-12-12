@@ -3,6 +3,7 @@
 //! the infrastructure's, in `infrastructure/support/postgres_sessions.rs`; and this puts the two
 //! together. Not a harness of cargo's: cucumber reads the feature and calls them, and there are no
 //! tests besides (`AI.md` section 1).
+#![warn(clippy::pedantic)]
 #[path = "../infrastructure/support/database.rs"]
 #[allow(dead_code)]
 mod database;

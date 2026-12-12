@@ -111,6 +111,10 @@ fn so_many_answered(world: &mut Accounts, count: usize) {
 /// # Panics
 ///
 /// Where nothing has been listed yet, listing was refused, or `name` is not answered.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the team player {string} is answered")]
 fn is_answered(world: &mut Accounts, name: String) {
     world.team_player_answered(&name);
@@ -121,6 +125,10 @@ fn is_answered(world: &mut Accounts, name: String) {
 /// # Panics
 ///
 /// Where nothing has been listed yet, listing was refused, or `name` is answered.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the team player {string} is not answered")]
 fn is_not_answered(world: &mut Accounts, name: String) {
     assert!(
@@ -138,6 +146,10 @@ fn is_not_answered(world: &mut Accounts, name: String) {
 ///
 /// Where nothing has been listed yet, listing was refused, or another player, or none, is answered
 /// first.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the first team player answered is {string}")]
 fn first_answered(world: &mut Accounts, name: String) {
     assert_eq!(
@@ -155,6 +167,10 @@ fn first_answered(world: &mut Accounts, name: String) {
 ///
 /// Where nothing has been listed yet, listing was refused, or another player, or none, is answered
 /// last.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the last team player answered is {string}")]
 fn last_answered(world: &mut Accounts, name: String) {
     assert_eq!(
@@ -185,6 +201,10 @@ async fn answered_with_their_id(world: &mut Accounts, name: String) {
 ///
 /// Where nothing has been listed yet, listing was refused, `name` is not answered, or they are
 /// answered with another world ranking name, or none.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the team player {string} is answered with the world ranking name {string}")]
 fn answered_with_the_world_ranking_name(world: &mut Accounts, name: String, ranked_as: String) {
     assert_eq!(
@@ -199,6 +219,10 @@ fn answered_with_the_world_ranking_name(world: &mut Accounts, name: String, rank
 ///
 /// Where nothing has been listed yet, listing was refused, `name` is not answered, or they are
 /// answered as not archived.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the team player {string} is answered as archived")]
 fn answered_archived(world: &mut Accounts, name: String) {
     assert!(world.team_player_answered(&name).archived);
@@ -210,6 +234,10 @@ fn answered_archived(world: &mut Accounts, name: String) {
 ///
 /// Where nothing has been listed yet, listing was refused, `name` is not answered, or they are
 /// answered as archived.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the team player {string} is answered as not archived")]
 fn answered_not_archived(world: &mut Accounts, name: String) {
     assert!(!world.team_player_answered(&name).archived);
@@ -221,6 +249,10 @@ fn answered_not_archived(world: &mut Accounts, name: String) {
 ///
 /// Where nothing has been listed yet, listing was refused, `name` is not answered, or they are
 /// answered as not having played.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the team player {string} is answered as having played")]
 fn answered_having_played(world: &mut Accounts, name: String) {
     assert!(world.team_player_answered(&name).has_played);
@@ -232,6 +264,10 @@ fn answered_having_played(world: &mut Accounts, name: String) {
 ///
 /// Where nothing has been listed yet, listing was refused, `name` is not answered, or they are
 /// answered as having played.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the team player {string} is answered as not having played")]
 fn answered_not_having_played(world: &mut Accounts, name: String) {
     assert!(!world.team_player_answered(&name).has_played);

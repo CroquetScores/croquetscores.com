@@ -131,6 +131,10 @@ async fn asked_for_nobody(world: &mut Accounts, year: i32) {
 /// # Panics
 ///
 /// Where `name` is not answered, nothing has been asked yet, or the last asking was refused.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the account's tournament {string} is answered")]
 fn is_answered(world: &mut Accounts, name: String) {
     world.the_tournament_of_account_called(&name);
@@ -141,6 +145,10 @@ fn is_answered(world: &mut Accounts, name: String) {
 /// # Panics
 ///
 /// Where `name` is answered, nothing has been asked yet, or the last asking was refused.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the account's tournament {string} is not answered")]
 fn is_not_answered(world: &mut Accounts, name: String) {
     let answered = world.the_tournaments_of_account_answered();
@@ -167,6 +175,10 @@ fn none_answered(world: &mut Accounts) {
 ///
 /// Where it is answered as another part, `name` is not answered, nothing has been asked yet, or the
 /// last asking was refused.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the account's part in the tournament {string} is {string}")]
 fn part_is(world: &mut Accounts, name: String, part: String) {
     assert_eq!(

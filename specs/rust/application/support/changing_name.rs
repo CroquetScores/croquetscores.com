@@ -101,11 +101,7 @@ async fn changes_its_name(world: &mut Accounts, address: String) {
 /// Where no account has been taken hold of, or changing panics, as `Accounts::change_name` says.
 #[when(expr = "the reader signed in to that account changes its name")]
 async fn changes_that_accounts_name(world: &mut Accounts) {
-    let account = world
-        .confirmations
-        .held
-        .clone()
-        .expect("No account has been taken hold of.");
+    let account = world.account_held();
     world.change_name(account).await;
 }
 

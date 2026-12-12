@@ -29,6 +29,10 @@ impl Accounts {
 /// # Panics
 ///
 /// Where no tournament called `name` was created.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "the tournament {string} is asked about")]
 fn tournament_asked_about(world: &mut Accounts, name: String) {
     let written = world.tournament_named(&name).value().to_owned();
@@ -70,6 +74,10 @@ async fn asked_for(world: &mut Accounts) {
 ///
 /// Where it is called otherwise, none is named there, or nothing has been asked yet, or the last
 /// asking was refused.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(regex = r#"^the (first|second) tournament named is called "(.*)"$"#)]
 fn named_is_called(world: &mut Accounts, place: String, name: String) {
     let at = usize::from(place == "second");

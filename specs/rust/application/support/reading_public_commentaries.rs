@@ -90,6 +90,10 @@ async fn asked_for_on(world: &mut Accounts, website: String, address: String) {
 ///
 /// Where another commentary is answered there, or none; `which` is no place from first to fifth; or
 /// no commentaries page was answered.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the {word} commentary answered is {string}")]
 fn commentary_in_place(world: &mut Accounts, which: String, title: String) {
     assert_eq!(
@@ -135,6 +139,10 @@ async fn with_its_id(world: &mut Accounts, title: String) {
 ///
 /// Where it is answered as written by somebody else, no commentary called `title` is answered, or
 /// no commentaries page was answered.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the commentary {string} is answered as written by {string}")]
 fn written_by(world: &mut Accounts, title: String, writer: String) {
     assert_eq!(world.commentary_answered(&title).writer, writer);
@@ -146,6 +154,10 @@ fn written_by(world: &mut Accounts, title: String, writer: String) {
 ///
 /// Where it is answered as found at another address, no commentary called `title` is answered, or
 /// no commentaries page was answered.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the commentary {string} is answered as found at {string}")]
 fn found_at(world: &mut Accounts, title: String, address: String) {
     assert_eq!(world.commentary_answered(&title).address, address);
@@ -157,6 +169,10 @@ fn found_at(world: &mut Accounts, title: String, address: String) {
 ///
 /// Where it is answered as last changed at another moment, `at` cannot be read as a moment, no
 /// commentary called `title` is answered, or no commentaries page was answered.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the commentary {string} is answered as last changed at {string}")]
 fn last_changed_at(world: &mut Accounts, title: String, at: String) {
     assert_eq!(world.commentary_answered(&title).changed_at, moment(&at));

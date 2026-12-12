@@ -10,7 +10,7 @@ use croquetscores_domain::accounts::value_objects::email_address::EmailAddress;
 use croquetscores_domain::accounts::value_objects::person_name::PersonName;
 use cucumber::{given, then, when};
 
-use crate::accounts::{Accounts, code_of, moment};
+use crate::accounts::{Accounts, Lookup, SeenEmail, code_of, moment};
 
 /// The site's own website, which asking is made from unless a scenario says otherwise, and none
 /// does.
@@ -26,8 +26,9 @@ impl Accounts {
         self.people
             .iter()
             .find(|(called, _)| called == name)
-            .map(|(_, address)| address.clone())
             .unwrap_or_else(|| panic!("There is no account called {name}."))
+            .1
+            .clone()
     }
 
     // Found by the address it was registered at rather than the address now held, so that an
@@ -77,7 +78,7 @@ impl Accounts {
     ///
     /// Where not exactly one email is queued for `address`, no part of the application keeps
     /// accounts, or reading the queue fails.
-    async fn the_email_for(&self, address: &str) -> crate::accounts::SeenEmail {
+    async fn the_email_for(&self, address: &str) -> SeenEmail {
         let queued: Vec<_> = self
             .emails()
             .await
@@ -196,7 +197,7 @@ async fn is_forgotten(world: &mut Accounts, name: String) {
     let id = world.id_of_person(&name);
     let account = world.read_back(&id).await.expect("read back");
     world.account = Some(account);
-    world.change(|account, at| account.forget(at)).await;
+    world.change(Account::forget).await;
     assert!(
         world.account_at(&address).await.is_none(),
         "It is still found at {address}."
@@ -320,10 +321,10 @@ async fn asked_when(world: &mut Accounts, name: String) {
     match world.mediator().query(query).await {
         Ok(until) => {
             world.failure = None;
-            world.may_ask_again = Some(until);
+            world.may_ask_again = until.into();
         }
         Err(failure) => {
-            world.may_ask_again = None;
+            world.may_ask_again = Lookup::NotLookedFor;
             world.failure = Some(code_of(&failure));
         }
     }
@@ -337,7 +338,7 @@ async fn asked_when(world: &mut Accounts, name: String) {
 #[then(expr = "they may ask now")]
 fn they_may_ask_now(world: &mut Accounts) {
     assert_eq!(world.failure, None, "It was refused.");
-    assert_eq!(world.may_ask_again, Some(None));
+    assert_eq!(world.may_ask_again, Lookup::NothingFound);
 }
 
 /// Checks the account asked about may ask again at `at`.
@@ -346,10 +347,14 @@ fn they_may_ask_now(world: &mut Accounts) {
 ///
 /// Where the asking was refused, nothing was asked yet, the account may ask at another moment or
 /// now, or `at` is not a moment.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "they may ask again at {string}")]
 fn they_may_ask_again_at(world: &mut Accounts, at: String) {
     assert_eq!(world.failure, None, "It was refused.");
-    assert_eq!(world.may_ask_again, Some(Some(moment(&at))));
+    assert_eq!(world.may_ask_again, Lookup::Found(moment(&at)));
 }
 
 // What was queued ------------------------------------------------------------------------------

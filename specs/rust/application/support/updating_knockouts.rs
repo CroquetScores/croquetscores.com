@@ -43,6 +43,10 @@ impl Accounts {
     /// `name`.
     async fn knockout_update_of(&mut self, name: &str) -> (String, KnockoutSaid) {
         let (id, found, said) = self.competition_to_update(name).await;
+        #[allow(
+            clippy::cast_precision_loss,
+            reason = "a draw's places and a round's games are small counts, which a float holds exactly"
+        )]
         let (kept_name, kept) = match found {
             Some(CompetitionInTournament {
                 reference,
@@ -62,6 +66,15 @@ impl Accounts {
             Some(other) => (other.reference.name().to_string(), least_draw()),
             None => (name.to_owned(), least_draw()),
         };
+        #[allow(
+            clippy::float_cmp,
+            reason = "places are whole numbers, which floats hold and compare exactly"
+        )]
+        #[allow(
+            clippy::cast_possible_truncation,
+            clippy::cast_sign_loss,
+            reason = "the rounds a draw's places need are at least 1 and few, so they fit"
+        )]
         let mut draw = match said.places {
             Some(places) if places != kept.places => DrawSaid {
                 places,
@@ -131,6 +144,10 @@ fn update_places(world: &mut Accounts, places: i32) {
 /// # Panics
 ///
 /// Where `ordinal` is not a round a scenario says, first to fifth.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "the update makes its {word} round the best of {int}")]
 fn update_round_best_of(world: &mut Accounts, ordinal: String, games: i32) {
     world

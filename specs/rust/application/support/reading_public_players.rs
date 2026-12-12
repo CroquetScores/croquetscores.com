@@ -123,6 +123,10 @@ fn so_many_players(world: &mut Accounts, count: usize) {
 ///
 /// Where another player is answered there, or none; `ordinal` is no place from first to fifth; or
 /// no players' page was answered.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the {word} player answered is {string}")]
 fn player_in_place(world: &mut Accounts, ordinal: String, name: String) {
     assert_eq!(
@@ -141,6 +145,10 @@ fn player_in_place(world: &mut Accounts, ordinal: String, name: String) {
 ///
 /// Where they represent something else, or nothing, no player called `name` is answered, or no
 /// players' page was answered.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the player {string} is answered representing {string}")]
 fn answered_representing(world: &mut Accounts, name: String, representing: String) {
     assert_eq!(
@@ -155,6 +163,10 @@ fn answered_representing(world: &mut Accounts, name: String, representing: Strin
 ///
 /// Where they are known by another, no player called `name` is answered, or no players' page was
 /// answered.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the player {string} is answered known by the world rankings as {string}")]
 fn known_by_the_rankings(world: &mut Accounts, name: String, world_ranking_name: String) {
     assert_eq!(
@@ -169,6 +181,10 @@ fn known_by_the_rankings(world: &mut Accounts, name: String, world_ranking_name:
 ///
 /// Where they have another handicap, or none, no player called `name` is answered, or no players'
 /// page was answered.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the player {string} is answered with the handicap {string}")]
 fn with_the_handicap(world: &mut Accounts, name: String, handicap: String) {
     assert_eq!(
@@ -183,6 +199,10 @@ fn with_the_handicap(world: &mut Accounts, name: String, handicap: String) {
 ///
 /// Where they fly another flag, or none, no player called `name` is answered, or no players' page
 /// was answered.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the player {string} is answered flying the flag {string}")]
 fn flying(world: &mut Accounts, name: String, flag: String) {
     assert_eq!(
@@ -197,6 +217,10 @@ fn flying(world: &mut Accounts, name: String, flag: String) {
 ///
 /// Where they are found at another address, no player called `name` is answered, or no players'
 /// page was answered.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the player {string} is answered as found at {string}")]
 fn player_found_at(world: &mut Accounts, name: String, address: String) {
     assert_eq!(world.player_answered(&name).address, address);
@@ -240,6 +264,10 @@ fn so_many_teams(world: &mut Accounts, count: usize) {
 ///
 /// Where another team is answered there, or none; `ordinal` is no place from first to fifth; or no
 /// players' page was answered.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the {word} team of the players answered is {string}")]
 fn team_in_place(world: &mut Accounts, ordinal: String, name: String) {
     assert_eq!(
@@ -257,6 +285,10 @@ fn team_in_place(world: &mut Accounts, ordinal: String, name: String) {
 /// # Panics
 ///
 /// Where another number are, no team called `team` is answered, or no players' page was answered.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "{int} player(s) of the team {string} is/are among the players answered")]
 fn so_many_of_the_team(world: &mut Accounts, count: usize, team: String) {
     assert_eq!(world.team_of_players(&team).players.len(), count);
@@ -268,6 +300,10 @@ fn so_many_of_the_team(world: &mut Accounts, count: usize, team: String) {
 ///
 /// Where another player is answered there, or none; `ordinal` is no place from first to fifth; or
 /// no team called `team` is answered, or no players' page was answered.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the {word} player of the team {string} among the players answered is {string}")]
 fn team_player_in_place(world: &mut Accounts, ordinal: String, team: String, name: String) {
     assert_eq!(
@@ -286,6 +322,10 @@ fn team_player_in_place(world: &mut Accounts, ordinal: String, team: String, nam
 ///
 /// Where they are known by another, no player called `name` of the team `team` is answered, no team
 /// called `team` is, or no players' page was answered.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(
     expr = "the player {string} of the team {string} is answered known by the world rankings as {string}"
 )]
@@ -307,6 +347,10 @@ fn team_player_known_by_the_rankings(
 ///
 /// Where they are found at another address, no player called `name` of the team `team` is answered,
 /// no team called `team` is, or no players' page was answered.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the player {string} of the team {string} is answered as found at {string}")]
 fn team_player_found_at(world: &mut Accounts, name: String, team: String, address: String) {
     assert_eq!(world.team_player_answered(&name, &team).address, address);

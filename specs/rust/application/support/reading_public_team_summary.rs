@@ -84,6 +84,10 @@ async fn asked_for(world: &mut Accounts, address: String) {
 ///
 /// Where no team summary or group was answered, no team called `name` is answered in the summary,
 /// or it is known for short by another name.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the team {string} is answered in the summary known for short as {string}")]
 fn known_for_short(world: &mut Accounts, name: String, short_name: String) {
     assert_eq!(world.team_of_the_summary(&name).short_name, short_name);
@@ -95,6 +99,10 @@ fn known_for_short(world: &mut Accounts, name: String, short_name: String) {
 ///
 /// Where no team summary or group was answered, `which` is no place in a list, or another team, or
 /// none, is answered at that place.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the {word} team answered in the summary is {string}")]
 fn team_in_place(world: &mut Accounts, which: String, name: String) {
     assert_eq!(
@@ -123,6 +131,10 @@ fn so_many_teams(world: &mut Accounts, count: usize) {
 ///
 /// Where no team summary or group was answered, no team called `name` is answered in the summary,
 /// the count is none the step knows, or the team is answered with another count.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(
     regex = r#"^the team "([^"]*)" is answered in the summary with (-?\d+) (tests? won|tests? lost|tests? drawn|match(?:es)? won|match(?:es)? lost|games? won|games? lost|hoops for|hoops against|net match(?:es)?|net games?|net hoops)$"#
 )]
@@ -198,6 +210,10 @@ fn does_not_show_nets(world: &mut Accounts) {
 ///
 /// Where no team summary or group was answered, no team called `name` is answered in the summary,
 /// `which` is no place in a list, or another team, or none, is ranked at that place.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the {word} team of the summary ranked is {string}")]
 fn ranked(world: &mut Accounts, which: String, name: String) {
     let id = &world.team_of_the_summary(&name).id;

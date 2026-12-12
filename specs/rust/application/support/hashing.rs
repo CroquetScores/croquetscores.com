@@ -113,6 +113,10 @@ fn the_password(world: &mut Hashing, password: String) {
 /// # Panics
 ///
 /// Where `last` is longer than `length` characters.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "a password of {int} characters ending in {string}")]
 fn a_long_password(world: &mut Hashing, length: usize, last: String) {
     world.password = Some(format!(
@@ -121,6 +125,10 @@ fn a_long_password(world: &mut Hashing, length: usize, last: String) {
     ));
 }
 
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "the password {string} with its accent typed as part of the letter")]
 fn the_password_as_one_character(world: &mut Hashing, password: String) {
     world.password = Some(as_one_character(&password));
@@ -257,6 +265,10 @@ fn need_not_be_made_again(world: &mut Hashing) {
 /// # Panics
 ///
 /// Where it does, or the password has not been hashed.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the hash does not contain {string}")]
 fn the_hash_does_not_contain(world: &mut Hashing, password: String) {
     assert!(

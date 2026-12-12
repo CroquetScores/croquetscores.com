@@ -146,6 +146,10 @@ async fn of_the_team(world: &mut Accounts, name: String) {
 ///
 /// Where it is of a team in another, no tournament called `name` was created, or where nothing was
 /// answered, the page not having been asked for or the asking having been refused.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the team page is of a team in {string}")]
 fn of_a_team_in(world: &mut Accounts, name: String) {
     let tournament = world.tournament_named(&name);
@@ -158,6 +162,10 @@ fn of_a_team_in(world: &mut Accounts, name: String) {
 ///
 /// Where it is of a team called something else, or where nothing was answered, the page not having
 /// been asked for or the asking having been refused.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the team page is of the team called {string}")]
 fn of_the_team_called(world: &mut Accounts, name: String) {
     assert_eq!(world.team_page_answered().name, name);
@@ -169,6 +177,10 @@ fn of_the_team_called(world: &mut Accounts, name: String) {
 ///
 /// Where the team is known for short as something else, or where nothing was answered, the page not
 /// having been asked for or the asking having been refused.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the team page is of a team known for short as {string}")]
 fn known_for_short_as(world: &mut Accounts, short_name: String) {
     assert_eq!(world.team_page_answered().short_name, short_name);
@@ -202,6 +214,10 @@ fn flying_no_flag(world: &mut Accounts) {
 ///
 /// Where the team is found at another, or where nothing was answered, the page not having been
 /// asked for or the asking having been refused.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the team page is of the team found at {string}")]
 fn found_at(world: &mut Accounts, slug: String) {
     assert_eq!(world.team_page_answered().slug, slug);
@@ -213,6 +229,10 @@ fn found_at(world: &mut Accounts, slug: String) {
 ///
 /// Where its tournament is found at another, or where nothing was answered, the page not having
 /// been asked for or the asking having been refused.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the team page is of a team whose tournament is found at {string}")]
 fn tournament_found_at(world: &mut Accounts, address: String) {
     assert_eq!(world.team_page_answered().tournament_address, address);

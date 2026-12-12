@@ -12,7 +12,7 @@ use croquetscores_domain::accounts::account::{AccountId, ApiKeyId};
 use croquetscores_domain::accounts::value_objects::api_key_limits::ApiKeyLimits;
 use cucumber::{given, then, when};
 
-use crate::accounts::Accounts;
+use crate::accounts::{Accounts, Lookup};
 
 impl Accounts {
     /// Presents `key` as an app presents one, and keeps who it was identified as.
@@ -27,7 +27,7 @@ impl Accounts {
             .query(IdentifyApiKey { key })
             .await
             .expect("an answer");
-        self.identified = Some(identified);
+        self.identified = identified.into();
     }
 
     /// The id and the key made at `which`, the first made being 0.
@@ -59,10 +59,7 @@ impl Accounts {
     /// Where no key was presented, or it is known to nobody.
     fn identified(&self) -> &ApiKeyIdentified {
         self.identified
-            .as_ref()
-            .expect("No key was presented.")
-            .as_ref()
-            .expect("The key is known to nobody.")
+            .expect_found("No key was presented.", "The key is known to nobody.")
     }
 
     /// The key named by its id, changed on the account that made it, by `change`, and kept.
@@ -222,6 +219,10 @@ async fn the_events_are_gone(world: &mut Accounts) {
 ///
 /// Where it belongs to another, `address` is not an email address or no account was registered at
 /// it, no key was presented, or it is known to nobody.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the key belongs to the account for {string}")]
 fn belongs_to(world: &mut Accounts, address: String) {
     let id = world
@@ -320,7 +321,7 @@ fn is_the_first(world: &mut Accounts) {
 /// Where it is known, or no key was presented.
 #[then(expr = "the key is known to nobody")]
 fn known_to_nobody(world: &mut Accounts) {
-    assert_eq!(world.identified, Some(None), "It is known.");
+    assert_eq!(world.identified, Lookup::NothingFound, "It is known.");
 }
 
 // Changing a key's limits, as an administrator asks -----------------------------------------------

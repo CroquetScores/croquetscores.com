@@ -196,8 +196,9 @@ async fn answered_with_the_id(world: &mut Accounts, name: String) {
         .players()
         .into_iter()
         .find(|player| player.name().as_str() == name)
-        .map(|player| player.id().clone())
-        .unwrap_or_else(|| panic!("The tournament has no player called {name}."));
+        .unwrap_or_else(|| panic!("The tournament has no player called {name}."))
+        .id()
+        .clone();
     assert_eq!(world.tournaments.player_added, Some(found));
 }
 
@@ -287,6 +288,10 @@ async fn has_the_world_ranking_name(world: &mut Accounts, name: String) {
 ///
 /// Where it has one, the scenario looks at no tournament, the application's tournaments are not
 /// stood up, or nothing is kept of the tournament.
+#[allow(
+    clippy::assert_is_empty,
+    reason = "assert_eq! would print another message when the step fails, which is behaviour"
+)]
 #[then(expr = "the tournament has no players")]
 async fn has_no_players(world: &mut Accounts) {
     assert!(world.the_tournament().await.players().is_empty());

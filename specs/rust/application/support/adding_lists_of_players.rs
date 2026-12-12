@@ -45,11 +45,19 @@ impl Accounts {
 
 // The list ---------------------------------------------------------------------------------------
 
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "the list's fields are written as {string}")]
 fn fields_written_as(world: &mut Accounts, row: String) {
     world.tournaments.list_fields = written(&row);
 }
 
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "the list has the row {string}")]
 fn has_the_row(world: &mut Accounts, row: String) {
     world.tournaments.list_rows.push(written(&row));

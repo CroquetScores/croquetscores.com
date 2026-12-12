@@ -89,6 +89,10 @@ fn has_the_id(world: &mut Accounts) {
 ///
 /// Where it is called something else, or no competition was answered, it not having been asked for
 /// or the asking having been refused.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the competition answered is called {string}")]
 fn is_called(world: &mut Accounts, name: String) {
     assert_eq!(world.competition_answered_for_apps().competition.name, name);
@@ -100,6 +104,10 @@ fn is_called(world: &mut Accounts, name: String) {
 ///
 /// Where it is of another kind, or no competition was answered, it not having been asked for or the
 /// asking having been refused.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the competition answered is a {word}")]
 fn is_a(world: &mut Accounts, kind: String) {
     assert_eq!(world.competition_answered_for_apps().competition.kind, kind);
@@ -111,6 +119,10 @@ fn is_a(world: &mut Accounts, kind: String) {
 ///
 /// Where it is at another address, or no competition was answered, it not having been asked for or
 /// the asking having been refused.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the competition answered is at the address {string}")]
 fn is_at(world: &mut Accounts, address: String) {
     assert_eq!(world.competition_answered_for_apps().address, address);
@@ -122,6 +134,10 @@ fn is_at(world: &mut Accounts, address: String) {
 ///
 /// Where it was last changed at another moment, `written` is not a moment, or no competition was
 /// answered, it not having been asked for or the asking having been refused.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the competition answered was last changed at {string}")]
 fn last_changed_at(world: &mut Accounts, written: String) {
     assert_eq!(

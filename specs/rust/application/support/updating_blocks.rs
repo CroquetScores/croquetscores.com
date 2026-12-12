@@ -25,6 +25,10 @@ impl Accounts {
     /// `name`.
     async fn block_update_of(&mut self, name: &str) -> (String, BlockRequest) {
         let (id, found, said) = self.competition_to_update(name).await;
+        #[allow(
+            clippy::cast_precision_loss,
+            reason = "a count of games or rounds is small, which a float holds exactly"
+        )]
         let (kept_name, best_of, rounds) = match found {
             Some(CompetitionInTournament {
                 reference,

@@ -237,6 +237,10 @@ async fn has_round_best_of(world: &mut Accounts, name: String, ordinal: String, 
 /// Where it is not a knockout, takes nobody's losers or another's, `ordinal` is not a round a
 /// scenario says, or the tournament looked at has no competition called `name` or `source`, as
 /// `Accounts::competition_called` says.
+#[allow(
+    clippy::cast_precision_loss,
+    reason = "a round's index is at most 4, which a float holds exactly"
+)]
 #[then(
     expr = "the tournament's competition {string} takes the losers of the {word} round of {string}"
 )]

@@ -14,7 +14,7 @@ use croquetscores_domain::accounts::account::{AccountId, ApiKeyId};
 use croquetscores_domain::tournaments::tournament::TournamentId;
 use cucumber::{given, then, when};
 
-use crate::accounts::Accounts;
+use crate::accounts::{Accounts, moment};
 
 impl Accounts {
     /// Makes a key for `account` with what the scenario gave it, and keeps the key made or why it
@@ -139,11 +139,7 @@ async fn has_made_a_key(world: &mut Accounts, address: String) {
 /// application has been stood up, or the mediator panics on the request.
 #[when(expr = "the reader signed in to that account makes a key")]
 async fn that_account_makes_a_key(world: &mut Accounts) {
-    let account = world
-        .confirmations
-        .held
-        .clone()
-        .expect("No account has been taken hold of.");
+    let account = world.account_held();
     world.make_a_key(&account).await;
 }
 
@@ -309,6 +305,10 @@ fn second_is_not_first(world: &mut Accounts) {
 /// # Panics
 ///
 /// Where it is labelled otherwise, no key was listed, or no keys have been listed.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the first key is labelled {string}")]
 fn labelled(world: &mut Accounts, label: String) {
     assert_eq!(world.first_key().label, label);
@@ -390,12 +390,13 @@ fn per_day(world: &mut Accounts, count: u32) {
 ///
 /// Where it was made at another, `at` cannot be read as a moment, no key was listed, or no keys
 /// have been listed.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the first key was made at {string}")]
 fn made_at(world: &mut Accounts, at: String) {
-    assert_eq!(
-        world.first_key().made_at,
-        crate::accounts::moment(&at).to_iso_string()
-    );
+    assert_eq!(world.first_key().made_at, moment(&at).to_iso_string());
 }
 
 /// Checks how many requests a minute the second key listed may make.
@@ -512,11 +513,7 @@ async fn revokes_a_key_written_as(world: &mut Accounts, address: String, key: St
 /// stood up, or the mediator panics on the request.
 #[when(expr = "the reader signed in to that account revokes that key")]
 async fn that_account_revokes_that_key(world: &mut Accounts) {
-    let account = world
-        .confirmations
-        .held
-        .clone()
-        .expect("No account has been taken hold of.");
+    let account = world.account_held();
     let (key, _) = world.key_made().clone();
     world.revoke(&account, &key).await;
 }
@@ -702,6 +699,10 @@ fn first_of_every_is_made(world: &mut Accounts) {
 ///
 /// Where it is labelled otherwise, none is listed, or the keys of every account have not been
 /// listed, or listing them was refused.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the first key of every account is labelled {string}")]
 fn first_of_every_labelled(world: &mut Accounts, label: String) {
     assert_eq!(world.of_every_account_at(0).label, label);
@@ -713,6 +714,10 @@ fn first_of_every_labelled(world: &mut Accounts, label: String) {
 ///
 /// Where it belongs to someone else, `which` is neither first nor second, no key is listed there,
 /// or the keys of every account have not been listed, or listing them was refused.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the {word} key of every account belongs to {string}")]
 fn of_every_belongs_to(world: &mut Accounts, which: String, owner: String) {
     assert_eq!(world.of_every_account_at(position_of(&which)).owner, owner);
@@ -758,11 +763,15 @@ fn first_of_every_a_day(world: &mut Accounts, count: u32) {
 ///
 /// Where it was made at another, `at` cannot be read as a moment, none is listed, or the keys of
 /// every account have not been listed, or listing them was refused.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the first key of every account was made at {string}")]
 fn first_of_every_made_at(world: &mut Accounts, at: String) {
     assert_eq!(
         world.of_every_account_at(0).made_at,
-        crate::accounts::moment(&at).to_iso_string()
+        moment(&at).to_iso_string()
     );
 }
 

@@ -73,6 +73,10 @@ impl Accounts {
 /// # Panics
 ///
 /// Where `written` is not a moment.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "only the tournaments archived since {string} are to be asked for")]
 fn archived_since(world: &mut Accounts, written: String) {
     world.tournaments.archived_since_asked = Some(moment(&written));
@@ -129,6 +133,10 @@ async fn page_asked_for(world: &mut Accounts, page: f64) {
 /// Where it is not answered or is answered more than once, or no tournament called `name` was
 /// created, nothing was answered, the archived tournaments not having been asked for or the asking
 /// having been refused.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "{string} is answered as archived")]
 fn answered(world: &mut Accounts, name: String) {
     assert_eq!(world.the_archived_called(&name).len(), 1);
@@ -140,6 +148,10 @@ fn answered(world: &mut Accounts, name: String) {
 ///
 /// Where it is answered, or no tournament called `name` was created, nothing was answered, the
 /// archived tournaments not having been asked for or the asking having been refused.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "{string} is not answered as archived")]
 fn not_answered(world: &mut Accounts, name: String) {
     assert_eq!(world.the_archived_called(&name).len(), 0);
@@ -152,6 +164,10 @@ fn not_answered(world: &mut Accounts, name: String) {
 /// Where it is not answered once, it is answered as archived at another moment, `written` is not a
 /// moment, or no tournament called `name` was created, nothing was answered, the archived
 /// tournaments not having been asked for or the asking having been refused.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "{string} is answered as archived at {string}")]
 fn archived_at(world: &mut Accounts, name: String, written: String) {
     let called = world.the_archived_called(&name);
@@ -165,6 +181,10 @@ fn archived_at(world: &mut Accounts, name: String, written: String) {
 ///
 /// Where another is answered there or none, or no tournament called `name` was created, nothing was
 /// answered, the archived tournaments not having been asked for or the asking having been refused.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(regex = r#"^the (first|second) archived tournament answered is "(.*)"$"#)]
 fn in_place(world: &mut Accounts, which: String, name: String) {
     let place = usize::from(which != "first");

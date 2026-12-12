@@ -42,6 +42,12 @@ use serde_json::Value;
 
 use crate::opaque::{Behind, Opaque};
 
+#[path = "lookup.rs"]
+#[allow(dead_code)]
+mod lookup;
+
+pub use lookup::Lookup;
+
 /// The moment a scenario that names none is at.
 const THE_MOMENT: &str = "2026-09-19T10:00:00.000Z";
 
@@ -52,6 +58,10 @@ const THE_MOMENT: &str = "2026-09-19T10:00:00.000Z";
 ///
 /// Where `written` is not a moment, with the milliseconds or without them.
 pub fn moment(written: &str) -> ReadOnlyDate {
+    #[allow(
+        clippy::case_sensitive_file_extension_comparisons,
+        reason = "the ending of a moment, not of a file name"
+    )]
     let written = if written.ends_with(".000Z") {
         written.to_owned()
     } else {
@@ -429,12 +439,37 @@ pub struct LosersKnockoutSaid {
     pub round: Option<f64>,
 }
 
+/// What a scenario said of something it may leave as it is or as a step would have it, say there
+/// is none of, or give: three answers, which an `Option<Option<T>>` would leave to be told apart
+/// by which `None` is which.
+#[derive(Debug, Default, Clone, PartialEq)]
+pub enum Said<T> {
+    /// The scenario said nothing of it.
+    #[default]
+    Unsaid,
+    /// The scenario said there is none.
+    Nothing,
+    /// The scenario said it is this.
+    Value(T),
+}
+
+impl<T> Said<T> {
+    /// What the scenario said, or what `unsaid` answers where it said nothing.
+    pub fn or_if_unsaid(self, unsaid: impl FnOnce() -> Option<T>) -> Option<T> {
+        match self {
+            Self::Unsaid => unsaid(),
+            Self::Nothing => None,
+            Self::Value(value) => Some(value),
+        }
+    }
+}
+
 /// What the next test added is to be, where the scenario said: each team as its id is written,
 /// where it said one, or no team at all; and the rest as typed.
 #[derive(Debug, Default)]
 pub struct TestSaid {
-    pub first_team: Option<Option<String>>,
-    pub second_team: Option<Option<String>>,
+    pub first_team: Said<String>,
+    pub second_team: Said<String>,
     pub starts: Option<String>,
     pub finishes: Option<String>,
     pub group: Option<String>,
@@ -465,7 +500,7 @@ pub struct CompetitionUpdateSaid {
 #[derive(Debug, Default)]
 pub struct TeamPlayerSaid {
     pub name: Option<String>,
-    pub world_ranking_name: Option<Option<String>>,
+    pub world_ranking_name: Said<String>,
 }
 
 /// What the next update of a tournament's player is to say of them, where the scenario said: their
@@ -477,7 +512,7 @@ pub struct PlayerSaid {
     pub representing: Option<String>,
     pub handicap: Option<String>,
     pub flag: Option<String>,
-    pub world_ranking_name: Option<Option<String>>,
+    pub world_ranking_name: Said<String>,
 }
 
 /// Tournaments', in `support/tournaments.rs` and beside it.
@@ -784,10 +819,8 @@ pub struct Tournaments {
     pub games_said: Option<GamesSaid>,
     /// What the last asking what a key may do in a tournament answered: nothing, where the key does
     /// not work.
-    pub key_may_do: Option<
-        Option<
-            croquetscores_application::operations::tournaments::what_a_key_may_do_in_tournament::WhatAKeyMayDo,
-        >,
+    pub key_may_do: Lookup<
+        croquetscores_application::operations::tournaments::what_a_key_may_do_in_tournament::WhatAKeyMayDo,
     >,
     // Reading a tournament's public pages', in support/reading_tournament_pages.rs: what the last
     // page read answered, as whichever page it was.
@@ -1265,15 +1298,14 @@ pub struct Accounts {
     pub log_removed: Option<u64>,
     // Knowing who a key belongs to's, in support/identifying_api_keys.rs: what presenting the
     // last key answered, and the limits that key is to be changed to.
-    pub identified: Option<
-        Option<croquetscores_application::operations::accounts::identify_api_key::ApiKeyIdentified>,
-    >,
+    pub identified:
+        Lookup<croquetscores_application::operations::accounts::identify_api_key::ApiKeyIdentified>,
     pub new_per_minute: Option<f64>,
     pub new_per_day: Option<f64>,
     /// Forgetting's, in `support/forgetting.rs`: the forgettings waiting to be sent at once.
     pub forgettings: Opaque<Vec<croquetscores_application::operations::accounts::forget_account::ForgetAccount>>,
     /// Finding a profile's, in `support/finding_profiles.rs`: what the last asking answered.
-    pub profile: Option<Option<croquetscores_application::operations::accounts::account_profile::Profile>>,
+    pub profile: Lookup<croquetscores_application::operations::accounts::account_profile::Profile>,
     // Signing in with Google's, in support/signing_in_with_google.rs: what Google says about the
     // reader, how many signings in with Google wait to be sent at once, and what the next finding of
     // a Google account does besides.
@@ -1287,7 +1319,7 @@ pub struct Accounts {
     pub emergency_message: String,
     /// Nothing until it was asked; then the moment the account may ask again, or nothing again
     /// where it may ask now.
-    pub may_ask_again: Option<Option<ReadOnlyDate>>,
+    pub may_ask_again: Lookup<ReadOnlyDate>,
     /// Tournaments', in `support/tournaments.rs` and beside it.
     pub tournaments: Tournaments,
     /// Commentaries', in `support/commentaries.rs` and beside it.
@@ -1299,6 +1331,18 @@ pub struct Accounts {
 }
 
 impl Accounts {
+    /// The account the scenario took hold of.
+    ///
+    /// # Panics
+    ///
+    /// Where no account has been taken hold of.
+    pub fn account_held(&self) -> String {
+        self.confirmations
+            .held
+            .clone()
+            .expect("No account has been taken hold of.")
+    }
+
     /// The moment the scenario said it is, or the moment a scenario that names none is at.
     pub fn moment(&self) -> ReadOnlyDate {
         self.now.unwrap_or_else(|| moment(THE_MOMENT))
@@ -1486,8 +1530,7 @@ impl Accounts {
         self.registered_at
             .iter()
             .find(|(at, _)| *at == comparable)
-            .map(|(_, ids)| ids.clone())
-            .unwrap_or_default()
+            .map_or_else(Vec::new, |(_, ids)| ids.clone())
     }
 
     /// Makes the account last registered at `address`, read back afresh, the one the scenario is
@@ -1580,6 +1623,10 @@ impl Accounts {
 /// # Panics
 ///
 /// Where the moment written cannot be read.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "the moment {string}")]
 fn the_moment(world: &mut Accounts, written: String) {
     world.now = Some(moment(&written));
@@ -1670,6 +1717,10 @@ async fn has_had_the_role_taken_away(world: &mut Accounts, address: String, role
 /// # Panics
 ///
 /// Where it was not refused, or was refused with another code.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "it is refused with {string}")]
 fn it_is_refused_with(world: &mut Accounts, code: String) {
     assert_eq!(
@@ -1746,17 +1797,12 @@ async fn nothing_is_queued(world: &mut Accounts) {
 /// # Panics
 ///
 /// Where none was, more than one was, or it was refused with another code.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "one of them is refused with {string}")]
 fn one_is_refused_with(world: &mut Accounts, code: String) {
-    let refused: Vec<&Option<String>> = world
-        .outcomes
-        .iter()
-        .filter(|outcome| outcome.is_some())
-        .collect();
-    assert_eq!(
-        refused,
-        [&Some(code)],
-        "They were answered {:?}.",
-        world.outcomes
-    );
+    let refused: Vec<&String> = world.outcomes.iter().flatten().collect();
+    assert_eq!(refused, [&code], "They were answered {:?}.", world.outcomes);
 }

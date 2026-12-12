@@ -103,6 +103,10 @@ async fn found_for_the_sport(world: &mut Accounts, typed: String, sport: String)
 /// # Panics
 ///
 /// Where they are not, finding them was refused, or nothing has been found yet.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "{string} is among the players found")]
 fn is_among(world: &mut Accounts, name: String) {
     let players = &world.found().players;
@@ -114,6 +118,10 @@ fn is_among(world: &mut Accounts, name: String) {
 /// # Panics
 ///
 /// Where they are, finding them was refused, or nothing has been found yet.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "{string} is not among the players found")]
 fn is_not_among(world: &mut Accounts, name: String) {
     let players = &world.found().players;
@@ -135,6 +143,10 @@ fn nobody_is_found(world: &mut Accounts) {
 /// # Panics
 ///
 /// Where another is or nobody is, finding them was refused, or nothing has been found yet.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the first found is {string}")]
 fn the_first_found_is(world: &mut Accounts, name: String) {
     assert_eq!(world.found().players.first(), Some(&name));
@@ -175,6 +187,10 @@ fn the_name_is_not_known(world: &mut Accounts) {
 /// # Panics
 ///
 /// Where it was refused with another code, or not refused.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "finding them is refused with {string}")]
 fn finding_them_is_refused_with(world: &mut Accounts, code: String) {
     assert_eq!(world.failure.as_deref(), Some(code.as_str()));

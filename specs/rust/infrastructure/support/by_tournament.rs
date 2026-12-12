@@ -2,7 +2,7 @@
 //! feature names them, projected into the read model on a database of the scenario's own, each
 //! append in a request of its own, as the projecting store makes one; and what it answers read
 //! back. Included by the steps of the read model's feature.
-#[path = "lookup.rs"]
+#[path = "../../application/support/lookup.rs"]
 #[allow(dead_code)]
 mod lookup;
 

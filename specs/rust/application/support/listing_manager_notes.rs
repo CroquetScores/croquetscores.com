@@ -142,6 +142,10 @@ fn none_answered(world: &mut Accounts) {
 ///
 /// Where nothing has been listed yet, listing was refused, no note was answered, or the first has
 /// another title.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the first manager note answered is {string}")]
 fn first_answered(world: &mut Accounts, title: String) {
     assert_eq!(world.the_manager_note_answered_at(0).title, title);
@@ -153,6 +157,10 @@ fn first_answered(world: &mut Accounts, title: String) {
 ///
 /// Where nothing has been listed yet, listing was refused, fewer than two notes were answered, or
 /// the second has another title.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the second manager note answered is {string}")]
 fn second_answered(world: &mut Accounts, title: String) {
     assert_eq!(world.the_manager_note_answered_at(1).title, title);
@@ -164,6 +172,10 @@ fn second_answered(world: &mut Accounts, title: String) {
 ///
 /// Where nothing has been listed yet, listing was refused, no note was answered, `written` cannot
 /// be read as a moment, or the first was written at another.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the first manager note answered was written at {string}")]
 fn first_answered_written_at(world: &mut Accounts, written: String) {
     assert_eq!(
@@ -178,6 +190,10 @@ fn first_answered_written_at(world: &mut Accounts, written: String) {
 ///
 /// Where nothing has been listed yet, listing was refused, no note was answered, `written` cannot
 /// be read as a moment, or the first last changed at another.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the first manager note answered last changed at {string}")]
 fn first_answered_changed_at(world: &mut Accounts, written: String) {
     assert_eq!(

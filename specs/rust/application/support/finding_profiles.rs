@@ -6,7 +6,7 @@ use croquetscores_domain::accounts::account::AccountId;
 use croquetscores_domain::events::{Event, NameChanged};
 use cucumber::{given, then, when};
 
-use crate::accounts::{Accounts, code_of};
+use crate::accounts::{Accounts, Lookup, code_of};
 
 impl Accounts {
     /// Asks for the profile of the account written as `account`, and keeps what it was answered
@@ -20,10 +20,10 @@ impl Accounts {
         match self.mediator().query(AccountProfile { account }).await {
             Ok(profile) => {
                 self.failure = None;
-                self.profile = Some(profile);
+                self.profile = profile.into();
             }
             Err(failure) => {
-                self.profile = None;
+                self.profile = Lookup::NotLookedFor;
                 self.failure = Some(code_of(&failure));
             }
         }
@@ -36,10 +36,7 @@ impl Accounts {
     /// Where no profile has been asked for, the asking was refused, or there is no profile.
     fn the_profile(&self) -> &Profile {
         self.profile
-            .as_ref()
-            .expect("No profile has been asked for.")
-            .as_ref()
-            .expect("There is no profile.")
+            .expect_found("No profile has been asked for.", "There is no profile.")
     }
 }
 
@@ -61,11 +58,7 @@ async fn the_profile_of(world: &mut Accounts, address: String) {
 /// Where no account has been taken hold of, or the mediator panics on the asking.
 #[when(expr = "the profile of that account is asked for")]
 async fn the_profile_of_that_account(world: &mut Accounts) {
-    let account = world
-        .confirmations
-        .held
-        .clone()
-        .expect("No account has been taken hold of.");
+    let account = world.account_held();
     world.ask_for_the_profile(account).await;
 }
 
@@ -119,6 +112,10 @@ async fn named_in_its_events(world: &mut Accounts, address: String, name: String
 ///
 /// Where it says another, or no profile has been asked for, the asking was refused, or there is no
 /// profile.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the profile says the name {string}")]
 fn says_the_name(world: &mut Accounts, name: String) {
     assert_eq!(world.the_profile().name, name);
@@ -130,6 +127,10 @@ fn says_the_name(world: &mut Accounts, name: String) {
 ///
 /// Where it says another, or no profile has been asked for, the asking was refused, or there is no
 /// profile.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the profile says the email address {string}")]
 fn says_the_address(world: &mut Accounts, address: String) {
     assert_eq!(world.the_profile().email_address, address);
@@ -188,7 +189,7 @@ fn says_not_an_administrator(world: &mut Accounts) {
 fn there_is_no_profile(world: &mut Accounts) {
     assert_eq!(
         world.profile,
-        Some(None),
+        Lookup::NothingFound,
         "It was answered {:?}, {:?}.",
         world.profile,
         world.failure

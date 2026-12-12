@@ -102,11 +102,7 @@ async fn changes(
     expr = "the reader signed in to that account changes the title of {string} of {string} to {string}"
 )]
 async fn that_account_changes(world: &mut Accounts, title: String, name: String, changed: String) {
-    let account = world
-        .confirmations
-        .held
-        .clone()
-        .expect("No account has been taken hold of.");
+    let account = world.account_held();
     let tournament = world.tournament_named(&name);
     let commentary = world.commentary_in(&tournament, &title).await;
     world

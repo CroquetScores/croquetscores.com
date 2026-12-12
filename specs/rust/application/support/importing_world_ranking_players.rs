@@ -11,7 +11,7 @@ use croquetscores_application::operations::world_rankings::importing_world_ranki
 };
 use cucumber::{given, then, when};
 
-use crate::accounts::Accounts;
+use crate::accounts::{Accounts, SeenEmail};
 use crate::world_rankings::sport_called;
 
 /// The administrator every scenario's Background names, who imports where a scenario says only that
@@ -62,7 +62,7 @@ impl Accounts {
     /// # Panics
     ///
     /// Where `about` is neither "duplicate names" nor "a name taken", or nothing keeps accounts.
-    async fn told_of(&self, about: &str) -> Vec<crate::accounts::SeenEmail> {
+    async fn told_of(&self, about: &str) -> Vec<SeenEmail> {
         let kind = match about {
             "duplicate names" => "Email.WorldRankingDuplicateNames",
             "a name taken" => "Email.WorldRankingNameTaken",
@@ -105,6 +105,10 @@ async fn have_been_imported(world: &mut Accounts) {
 /// # Panics
 ///
 /// Where it was refused with another code, or not refused.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the import is refused with {string}")]
 fn the_import_is_refused_with(world: &mut Accounts, code: String) {
     assert_eq!(world.failure.as_deref(), Some(code.as_str()));
@@ -151,6 +155,10 @@ fn report_at(world: &Accounts, place: &str) -> ImportReport {
 ///
 /// Where it is another report, there is no report at `place`, or the lock on what was reported is
 /// poisoned, something having panicked while it held it.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(
     regex = r"^the import's (first|second|third|fourth|fifth|sixth|last) report is that the (association croquet|golf croquet) list is being read$"
 )]
@@ -169,6 +177,10 @@ fn report_is_reading(world: &mut Accounts, place: String, sport: String) {
 ///
 /// Where it is another report, there is no report at `place`, or the lock on what was reported is
 /// poisoned, something having panicked while it held it.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(
     regex = r"^the import's (first|second|third|fourth|fifth|sixth|last) report is that (\d+) (association croquet|golf croquet) players? (?:was|were) (read|kept)$"
 )]
@@ -195,6 +207,10 @@ fn report_is_read_or_kept(
 ///
 /// Where it is another report or another refusal, there is no report at `place`, or the lock on
 /// what was reported is poisoned, something having panicked while it held it.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(
     regex = r#"^the import's (first|second|third|fourth|fifth|sixth|last) report is that the (association croquet|golf croquet) list was refused with "([^"]*)"$"#
 )]
@@ -215,6 +231,10 @@ fn report_is_refused(world: &mut Accounts, place: String, sport: String, code: S
 ///
 /// Where it is another report, there is no report at `place`, or the lock on what was reported is
 /// poisoned, something having panicked while it held it.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(
     regex = r"^the import's (first|second|third|fourth|fifth|sixth|last) report is that it has finished$"
 )]
@@ -228,6 +248,10 @@ fn report_is_finished(world: &mut Accounts, place: String) {
 ///
 /// Where none does, or the lock on what was logged is poisoned, something having panicked while it
 /// held it.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "an error was logged naming {string}")]
 fn an_error_was_logged_naming(world: &mut Accounts, name: String) {
     let logged = world

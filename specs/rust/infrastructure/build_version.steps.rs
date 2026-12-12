@@ -4,7 +4,7 @@
 //! code about how to count would agree with it wherever it was wrong. Not a harness of cargo's:
 //! cucumber reads the feature and calls them, and there are no tests besides (AI.md section 1).
 #![warn(clippy::pedantic)]
-#[path = "support/lookup.rs"]
+#[path = "../application/support/lookup.rs"]
 #[allow(dead_code)]
 mod lookup;
 use lookup::Lookup;

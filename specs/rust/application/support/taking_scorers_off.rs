@@ -48,11 +48,7 @@ async fn takes_off(world: &mut Accounts, address: String) {
     expr = "the reader signed in to that account takes the account named off the scorers of the tournament"
 )]
 async fn that_account_takes_off(world: &mut Accounts) {
-    let account = world
-        .confirmations
-        .held
-        .clone()
-        .expect("No account has been taken hold of.");
+    let account = world.account_held();
     world.take_a_scorer_off(&account).await;
 }
 

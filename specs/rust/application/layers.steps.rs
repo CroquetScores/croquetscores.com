@@ -3,6 +3,7 @@
 //! say, not what they do, so there is nothing to run but the reading. In the application's crate,
 //! since it needs nothing of any other. Not a harness of cargo's: cucumber reads the feature and
 //! calls these, and there are no tests besides (`AI.md` section 1).
+#![warn(clippy::pedantic)]
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -624,7 +625,8 @@ fn includes_the_web_tiers_whole(read: &[Token]) -> bool {
 /// a name among several, `crate::{name, …}`, or everything there at once, `super::*`, with a name
 /// then said bare.
 fn reaches_beside_itself_for(read: &[Token], names: &[String]) -> bool {
-    let named = |at: usize| matches!(read.get(at), Some(Token::Name(name)) if names.contains(name));
+    let is_one_of =
+        |at: usize| matches!(read.get(at), Some(Token::Name(name)) if names.contains(name));
     let mut everything = false;
     for at in 0..read.len() {
         if !((is_name(read.get(at), "crate") || is_name(read.get(at), "super"))
@@ -633,7 +635,7 @@ fn reaches_beside_itself_for(read: &[Token], names: &[String]) -> bool {
             continue;
         }
         let after = at + 3;
-        if named(after) {
+        if is_one_of(after) {
             return true;
         }
         everything = everything || is_mark(read.get(after), '*');
@@ -653,14 +655,14 @@ fn reaches_beside_itself_for(read: &[Token], names: &[String]) -> bool {
             } else if depth == 1 {
                 let begins =
                     is_mark(read.get(within - 1), '{') || is_mark(read.get(within - 1), ',');
-                if begins && named(within) {
+                if begins && is_one_of(within) {
                     return true;
                 }
                 everything = everything || (begins && is_mark(read.get(within), '*'));
             }
         }
     }
-    everything && (0..read.len()).any(named)
+    everything && (0..read.len()).any(is_one_of)
 }
 
 // What is named ---------------------------------------------------------------------------------
@@ -855,6 +857,10 @@ fn it_is_checked_for_the_web_tier(world: &mut Layers) {
 ///
 /// Where `layers` is not a layer beneath the web tier, that layer has no files, or its specs, the
 /// web tier's, or a file or folder among them cannot be read.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[when(expr = "every file of the {word} steps is checked for the web tier")]
 fn every_file_of_a_layer_is_checked_for_the_web_tier(world: &mut Layers, layers: String) {
     let layer = layers.trim_end_matches("'s");

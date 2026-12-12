@@ -209,6 +209,10 @@ async fn searched_for(world: &mut Accounts, text: String) {
 /// # Panics
 ///
 /// Where no tournament called `name` was found, or the search was refused or none was sent.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the tournament {string} is found")]
 fn tournament_is_found(world: &mut Accounts, name: String) {
     world.tournament_found(&name);
@@ -219,6 +223,10 @@ fn tournament_is_found(world: &mut Accounts, name: String) {
 /// # Panics
 ///
 /// Where it did, or the search was refused or none was sent.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the tournament {string} is not found")]
 fn tournament_is_not_found(world: &mut Accounts, name: String) {
     let names = world.names_found("tournament");
@@ -234,6 +242,10 @@ fn tournament_is_not_found(world: &mut Accounts, name: String) {
 ///
 /// Where it starts on another day; or where no tournament called `name` was found, or the search
 /// was refused or none was sent.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the tournament {string} is found starting on {string}")]
 fn tournament_found_starting_on(world: &mut Accounts, name: String, day: String) {
     assert_eq!(world.tournament_found(&name).tournament.starts, day);
@@ -245,6 +257,10 @@ fn tournament_found_starting_on(world: &mut Accounts, name: String, day: String)
 ///
 /// Where it finishes on another day; or where no tournament called `name` was found, or the search
 /// was refused or none was sent.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the tournament {string} is found finishing on {string}")]
 fn tournament_found_finishing_on(world: &mut Accounts, name: String, day: String) {
     assert_eq!(world.tournament_found(&name).tournament.finishes, day);
@@ -256,6 +272,10 @@ fn tournament_found_finishing_on(world: &mut Accounts, name: String, day: String
 ///
 /// Where it is in another; or where no tournament called `name` was found, or the search was
 /// refused or none was sent.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the tournament {string} is found in the country {string}")]
 fn tournament_found_in_the_country(world: &mut Accounts, name: String, country: String) {
     assert_eq!(world.tournament_found(&name).tournament.country, country);
@@ -267,6 +287,10 @@ fn tournament_found_in_the_country(world: &mut Accounts, name: String, country: 
 ///
 /// Where it is for another; or where no tournament called `name` was found, or the search was
 /// refused or none was sent.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the tournament {string} is found for the sport {string}")]
 fn tournament_found_for_the_sport(world: &mut Accounts, name: String, sport: String) {
     assert_eq!(world.tournament_found(&name).tournament.sport, sport);
@@ -278,6 +302,10 @@ fn tournament_found_for_the_sport(world: &mut Accounts, name: String, sport: Str
 ///
 /// Where it is not as the step says; or where no tournament called `name` was found, or the search
 /// was refused or none was sent.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(regex = r#"^the tournament "(.*)" is (not )?found as (national|international)$"#)]
 fn tournament_found_as(world: &mut Accounts, name: String, not: String, which: String) {
     let found = world.tournament_found(&name);
@@ -294,6 +322,10 @@ fn tournament_found_as(world: &mut Accounts, name: String, not: String, which: S
 /// # Panics
 ///
 /// Where no player called `name` was found, or the search was refused or none was sent.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the player {string} is found")]
 fn player_is_found(world: &mut Accounts, name: String) {
     world.player_found(&name);
@@ -304,6 +336,10 @@ fn player_is_found(world: &mut Accounts, name: String) {
 /// # Panics
 ///
 /// Where it did, or the search was refused or none was sent.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the player {string} is not found")]
 fn player_is_not_found(world: &mut Accounts, name: String) {
     let names = world.names_found("player");
@@ -319,6 +355,10 @@ fn player_is_not_found(world: &mut Accounts, name: String) {
 ///
 /// Where it is found at another; or where no player called `name` was found, or the search was
 /// refused or none was sent.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the player {string} is found at the address {string}")]
 fn player_found_at(world: &mut Accounts, name: String, address: String) {
     assert_eq!(world.player_found(&name).address, address);
@@ -329,6 +369,10 @@ fn player_found_at(world: &mut Accounts, name: String, address: String) {
 /// # Panics
 ///
 /// Where no competition called `name` was found, or the search was refused or none was sent.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the competition {string} is found")]
 fn competition_is_found(world: &mut Accounts, name: String) {
     world.competition_found(&name);
@@ -339,6 +383,10 @@ fn competition_is_found(world: &mut Accounts, name: String) {
 /// # Panics
 ///
 /// Where it did, or the search was refused or none was sent.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the competition {string} is not found")]
 fn competition_is_not_found(world: &mut Accounts, name: String) {
     let names = world.names_found("competition");
@@ -354,6 +402,10 @@ fn competition_is_not_found(world: &mut Accounts, name: String) {
 ///
 /// Where it is in another; or where no competition called `name` was found, or the search was
 /// refused or none was sent.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the competition {string} is found in the tournament {string}")]
 fn competition_found_in(world: &mut Accounts, name: String, tournament: String) {
     assert_eq!(world.competition_found(&name).tournament.name, tournament);
@@ -365,6 +417,10 @@ fn competition_found_in(world: &mut Accounts, name: String, tournament: String) 
 ///
 /// Where it is found at another; or where no competition called `name` was found, or the search was
 /// refused or none was sent.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the competition {string} is found at the address {string}")]
 fn competition_found_at(world: &mut Accounts, name: String, address: String) {
     assert_eq!(world.competition_found(&name).address, address);
@@ -376,6 +432,10 @@ fn competition_found_at(world: &mut Accounts, name: String, address: String) {
 ///
 /// Where it starts on another day; or where no competition called `name` was found, or the search
 /// was refused or none was sent.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the competition {string} is found in a tournament starting on {string}")]
 fn competition_found_starting_on(world: &mut Accounts, name: String, day: String) {
     assert_eq!(world.competition_found(&name).tournament.starts, day);
@@ -387,6 +447,10 @@ fn competition_found_starting_on(world: &mut Accounts, name: String, day: String
 ///
 /// Where it finishes on another day; or where no competition called `name` was found, or the search
 /// was refused or none was sent.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the competition {string} is found in a tournament finishing on {string}")]
 fn competition_found_finishing_on(world: &mut Accounts, name: String, day: String) {
     assert_eq!(world.competition_found(&name).tournament.finishes, day);
@@ -398,6 +462,10 @@ fn competition_found_finishing_on(world: &mut Accounts, name: String, day: Strin
 ///
 /// Where it is in another; or where no competition called `name` was found, or the search was
 /// refused or none was sent.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the competition {string} is found in a tournament in the country {string}")]
 fn competition_found_in_the_country(world: &mut Accounts, name: String, country: String) {
     assert_eq!(world.competition_found(&name).tournament.country, country);
@@ -409,6 +477,10 @@ fn competition_found_in_the_country(world: &mut Accounts, name: String, country:
 ///
 /// Where it is for another; or where no competition called `name` was found, or the search was
 /// refused or none was sent.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the competition {string} is found in a tournament for the sport {string}")]
 fn competition_found_for_the_sport(world: &mut Accounts, name: String, sport: String) {
     assert_eq!(world.competition_found(&name).tournament.sport, sport);
@@ -419,6 +491,10 @@ fn competition_found_for_the_sport(world: &mut Accounts, name: String, sport: St
 /// # Panics
 ///
 /// Where another number were found, or the search was refused or none was sent.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(regex = r"^the search found (\d+) (tournament|player|competition)s?$")]
 fn found_so_many(world: &mut Accounts, count: usize, kind: String) {
     let names = world.names_found(&kind);
@@ -430,6 +506,10 @@ fn found_so_many(world: &mut Accounts, count: usize, kind: String) {
 /// # Panics
 ///
 /// Where another, or nothing, was found there; or where the search was refused or none was sent.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(
     regex = r#"^the (first|second|third|fourth) (tournament|player|competition) the search found is "(.*)"$"#
 )]
@@ -449,6 +529,10 @@ fn the_place_found_is(world: &mut Accounts, place: String, kind: String, name: S
 /// # Panics
 ///
 /// Where it did not say as the step says, or the search was refused or none was sent.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(
     regex = r"^the search (said|did not say) there are more (tournaments|players|competitions)$"
 )]

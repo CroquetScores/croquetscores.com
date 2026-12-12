@@ -21,18 +21,6 @@ impl Accounts {
         let outcome = self.mediator().send(command).await;
         self.commentaries.started = self.answered_or_refused(outcome);
     }
-
-    /// The account the scenario took hold of.
-    ///
-    /// # Panics
-    ///
-    /// Where no account has been taken hold of.
-    fn held_account(&self) -> String {
-        self.confirmations
-            .held
-            .clone()
-            .expect("No account has been taken hold of.")
-    }
 }
 
 /// Starts the commentary `title` on the tournament `name`, as the account registered at `address`.
@@ -62,7 +50,7 @@ async fn starts(world: &mut Accounts, address: String, title: String, name: Stri
 /// the start cannot be sent, as `start_a_commentary` says.
 #[when(expr = "the reader signed in to that account starts the commentary {string} on {string}")]
 async fn that_account_starts(world: &mut Accounts, title: String, name: String) {
-    let account = world.held_account();
+    let account = world.account_held();
     let tournament = world.tournament_named(&name);
     world.tournaments.looking = Some(tournament.clone());
     world
@@ -140,6 +128,10 @@ async fn answered_with_the_id(world: &mut Accounts, title: String) {
 ///
 /// Where `address` is not an email address or no account was registered at it, or no tournament
 /// called `name` was created.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(
     expr = "the reader signed in to the account for {string} is to start the commentary {string} on {string}"
 )]

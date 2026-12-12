@@ -5,7 +5,7 @@
 //! keeps are made again from the events it made. Who has a part in each is kept too where a
 //! scenario stands that read model up, with its steps in `support/parts_in_tournaments.rs`.
 //! Included by the steps of the features about the tournaments read models.
-#[path = "lookup.rs"]
+#[path = "../../application/support/lookup.rs"]
 #[allow(dead_code)]
 mod lookup;
 

@@ -39,8 +39,9 @@ impl Accounts {
             .players()
             .into_iter()
             .find(|player| player.name().as_str() == name)
-            .map(|player| player.id().to_string())
             .unwrap_or_else(|| panic!("The tournament has no player called {name}."))
+            .id()
+            .to_string()
     }
 
     /// Sends an entering of `player`, or of a bye where it is `None`, in `competition`, as
@@ -84,8 +85,9 @@ impl Accounts {
             .players()
             .into_iter()
             .find(|player| player.name().as_str() == name)
-            .map(|player| player.id().clone())
             .unwrap_or_else(|| panic!("The tournament has no player called {name}."))
+            .id()
+            .clone()
     }
 
     /// The id `name` has in the competition `competition`.
@@ -105,8 +107,9 @@ impl Accounts {
             .players()
             .into_iter()
             .find(|each| each.tournament_player() == &player)
-            .map(|each| each.id().clone())
             .unwrap_or_else(|| panic!("{name} is not in {competition}."))
+            .id()
+            .clone()
     }
 
     /// Who is in place `ordinal` of the competition `competition`, counting byes: a player by

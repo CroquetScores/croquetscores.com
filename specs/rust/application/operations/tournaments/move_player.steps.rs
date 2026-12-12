@@ -7,6 +7,7 @@
 //! `moving_teams.rs`, and the player asked about in `entering_players.rs` and
 //! `changing_world_ranking_names.rs`. Not a harness of cargo's: cucumber reads the feature and
 //! calls them, and there are no tests besides (`AI.md` section 1).
+#![warn(clippy::pedantic)]
 #[path = "../../support/accounts.rs"]
 #[allow(dead_code)]
 mod accounts;

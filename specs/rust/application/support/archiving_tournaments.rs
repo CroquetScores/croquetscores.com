@@ -33,11 +33,7 @@ async fn archives(world: &mut Accounts, address: String) {
 /// or the archiving panics in the mediator, as `Mediator::send` says.
 #[when(expr = "the reader signed in to that account archives the tournament")]
 async fn that_account_archives(world: &mut Accounts) {
-    let account = world
-        .confirmations
-        .held
-        .clone()
-        .expect("No account has been taken hold of.");
+    let account = world.account_held();
     world
         .ask_about_the_tournament(&account, |account, tournament, at| {
             ArchiveTournament::new(account, tournament, at)

@@ -171,6 +171,10 @@ fn so_many_byes_answered(world: &mut Accounts, count: usize) {
 /// # Panics
 ///
 /// Where nothing has been listed yet, listing was refused, or `name` is not answered.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the competition's player {string} is answered")]
 fn is_answered(world: &mut Accounts, name: String) {
     world.competition_player_answered(&name);
@@ -182,6 +186,10 @@ fn is_answered(world: &mut Accounts, name: String) {
 ///
 /// Where `ordinal` is not a place a scenario says, nothing has been listed yet, listing was
 /// refused, or another player, or none, is answered in that place.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the {word} player of the competition answered is {string}")]
 fn answered_in_place(world: &mut Accounts, ordinal: String, name: String) {
     assert_eq!(
@@ -240,6 +248,10 @@ async fn answered_with_their_order(world: &mut Accounts, name: String, competiti
 ///
 /// Where nothing has been listed yet, listing was refused, `name` is not answered, or is answered
 /// as not withdrawn.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the competition's player {string} is answered as withdrawn")]
 fn answered_withdrawn(world: &mut Accounts, name: String) {
     assert!(world.competition_player_answered(&name).withdrawn);
@@ -251,6 +263,10 @@ fn answered_withdrawn(world: &mut Accounts, name: String) {
 ///
 /// Where nothing has been listed yet, listing was refused, `name` is not answered, or is answered
 /// as withdrawn.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the competition's player {string} is answered as not withdrawn")]
 fn answered_not_withdrawn(world: &mut Accounts, name: String) {
     assert!(!world.competition_player_answered(&name).withdrawn);
@@ -262,6 +278,10 @@ fn answered_not_withdrawn(world: &mut Accounts, name: String) {
 ///
 /// Where nothing has been listed yet, listing was refused, `name` is not answered, or is answered
 /// as having none.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the competition's player {string} is answered as having a game in use")]
 fn answered_with_a_game_in_use(world: &mut Accounts, name: String) {
     assert!(world.competition_player_answered(&name).has_games_in_use);
@@ -273,6 +293,10 @@ fn answered_with_a_game_in_use(world: &mut Accounts, name: String) {
 ///
 /// Where nothing has been listed yet, listing was refused, `name` is not answered, or is answered
 /// as having one.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the competition's player {string} is answered as having no game in use")]
 fn answered_with_no_game_in_use(world: &mut Accounts, name: String) {
     assert!(!world.competition_player_answered(&name).has_games_in_use);
@@ -286,6 +310,10 @@ fn answered_with_no_game_in_use(world: &mut Accounts, name: String) {
 ///
 /// Where nothing has been listed yet, listing was refused, `name` is not answered, or is answered
 /// carrying forward something else in that count.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(
     regex = r#"^the competition's player "([^"]*)" is answered carrying forward (match wins|match losses|game wins|game losses|hoops for|hoops against) of ([0-9]+)$"#
 )]
@@ -305,6 +333,10 @@ fn answered_carrying_forward(world: &mut Accounts, name: String, count: String, 
 ///
 /// Where nothing has been listed yet, listing was refused, `name` is not answered, or is answered
 /// carrying something forward in that count.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(
     regex = r#"^the competition's player "([^"]*)" is answered carrying forward nothing in (match wins|match losses|game wins|game losses|hoops for|hoops against)$"#
 )]
@@ -324,6 +356,10 @@ fn answered_carrying_nothing_in(world: &mut Accounts, name: String, count: Strin
 ///
 /// Where nothing has been listed yet, listing was refused, `name` is not answered, or is answered
 /// carrying something forward.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the competition's player {string} is answered carrying nothing forward")]
 fn answered_carrying_nothing(world: &mut Accounts, name: String) {
     assert!(
@@ -343,6 +379,10 @@ fn answered_carrying_nothing(world: &mut Accounts, name: String) {
 ///
 /// Where nothing has been listed yet, listing was refused, `name` or `other` is not answered, or
 /// `name` is answered as drawn against somebody else, or nobody.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the competition's player {string} is answered as drawn against {string}")]
 fn answered_drawn_against(world: &mut Accounts, name: String, other: String) {
     let other = world.competition_player_answered(&other).id.clone();
@@ -358,6 +398,10 @@ fn answered_drawn_against(world: &mut Accounts, name: String, other: String) {
 ///
 /// Where nothing has been listed yet, listing was refused, `name` is not answered, or is answered
 /// as drawn against somebody.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the competition's player {string} is answered as drawn against nobody")]
 fn answered_drawn_against_nobody(world: &mut Accounts, name: String) {
     assert_eq!(world.competition_player_answered(&name).drawn_against, None);
@@ -371,6 +415,10 @@ fn answered_drawn_against_nobody(world: &mut Accounts, name: String) {
 ///
 /// Where `ordinal` is not a place a scenario says, nothing has been listed yet, listing was
 /// refused, no player was answered in that place, or the one answered there is not a bye.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the {word} player of the competition answered is a bye")]
 fn answered_a_bye_in_place(world: &mut Accounts, ordinal: String) {
     assert!(world.competition_player_answered_in_place(&ordinal).bye);
@@ -382,6 +430,10 @@ fn answered_a_bye_in_place(world: &mut Accounts, ordinal: String) {
 ///
 /// Where `ordinal` is not a place a scenario says, nothing has been listed yet, listing was
 /// refused, no player was answered in that place, or the one answered there has another id.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the {word} player of the competition answered has the id of a bye")]
 fn answered_in_place_with_the_id_of_a_bye(world: &mut Accounts, ordinal: String) {
     assert_eq!(
@@ -397,6 +449,10 @@ fn answered_in_place_with_the_id_of_a_bye(world: &mut Accounts, ordinal: String)
 /// Where `ordinal` is not a place a scenario says, nothing has been listed yet, listing was
 /// refused, no player was answered in that place, or the one answered there is another tournament
 /// player.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the {word} player of the competition answered is the tournament player a bye is")]
 fn answered_in_place_as_the_tournament_player_a_bye_is(world: &mut Accounts, ordinal: String) {
     assert_eq!(
@@ -413,6 +469,10 @@ fn answered_in_place_as_the_tournament_player_a_bye_is(world: &mut Accounts, ord
 ///
 /// Where `ordinal` is not a place a scenario says, nothing has been listed yet, listing was
 /// refused, no player was answered in that place, or the one answered there has a name.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the {word} player of the competition answered has no name")]
 fn answered_in_place_with_no_name(world: &mut Accounts, ordinal: String) {
     assert_eq!(
@@ -427,6 +487,10 @@ fn answered_in_place_with_no_name(world: &mut Accounts, ordinal: String) {
 ///
 /// Where nothing has been listed yet, listing was refused, `name` is not answered, or is answered
 /// as a bye.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the competition's player {string} is answered as not a bye")]
 fn answered_not_a_bye(world: &mut Accounts, name: String) {
     assert!(!world.competition_player_answered(&name).bye);
@@ -440,6 +504,10 @@ fn answered_not_a_bye(world: &mut Accounts, name: String) {
 ///
 /// Where nothing has been listed yet, listing was refused, `name` is not answered, or is answered
 /// representing something else, or nothing.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the competition's player {string} is answered representing {string}")]
 fn answered_representing(world: &mut Accounts, name: String, representing: String) {
     assert_eq!(
@@ -454,6 +522,10 @@ fn answered_representing(world: &mut Accounts, name: String, representing: Strin
 ///
 /// Where nothing has been listed yet, listing was refused, `name` is not answered, or is answered
 /// representing something.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the competition's player {string} is answered representing nothing")]
 fn answered_representing_nothing(world: &mut Accounts, name: String) {
     assert_eq!(world.competition_player_answered(&name).representing, None);
@@ -465,6 +537,10 @@ fn answered_representing_nothing(world: &mut Accounts, name: String) {
 ///
 /// Where nothing has been listed yet, listing was refused, `name` is not answered, or is answered
 /// with another handicap, or none.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the competition's player {string} is answered with the handicap {string}")]
 fn answered_with_the_handicap(world: &mut Accounts, name: String, handicap: String) {
     assert_eq!(
@@ -479,6 +555,10 @@ fn answered_with_the_handicap(world: &mut Accounts, name: String, handicap: Stri
 ///
 /// Where nothing has been listed yet, listing was refused, `name` is not answered, or is answered
 /// with a handicap.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the competition's player {string} is answered with no handicap")]
 fn answered_with_no_handicap(world: &mut Accounts, name: String) {
     assert_eq!(world.competition_player_answered(&name).handicap, None);
@@ -490,6 +570,10 @@ fn answered_with_no_handicap(world: &mut Accounts, name: String) {
 ///
 /// Where nothing has been listed yet, listing was refused, `name` is not answered, or is answered
 /// flying another flag, or none.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the competition's player {string} is answered flying the flag {string}")]
 fn answered_flying(world: &mut Accounts, name: String, flag: String) {
     assert_eq!(world.competition_player_answered(&name).flag, Some(flag));
@@ -501,6 +585,10 @@ fn answered_flying(world: &mut Accounts, name: String, flag: String) {
 ///
 /// Where nothing has been listed yet, listing was refused, `name` is not answered, or is answered
 /// flying a flag.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the competition's player {string} is answered flying no flag")]
 fn answered_flying_none(world: &mut Accounts, name: String) {
     assert_eq!(world.competition_player_answered(&name).flag, None);

@@ -4,6 +4,7 @@
 //! in `infrastructure/support/postgres_claiming.rs`; and this puts the two together. Not a harness
 //! of cargo's: cucumber reads the feature and calls them, and there are no tests besides (`AI.md`
 //! section 1).
+#![warn(clippy::pedantic)]
 #[path = "../application/support/claiming.rs"]
 mod claiming;
 #[path = "../infrastructure/support/database.rs"]

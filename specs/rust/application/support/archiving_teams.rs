@@ -16,9 +16,8 @@ impl Accounts {
     ///
     /// Where the scenario neither wrote the tournament's id nor looks at a tournament, the scenario
     /// wrote no team's id and no tournament the scenario created has a team called `name`, the
-    /// application's tournaments are not stood up, reading the tournament's events fails or cannot
-    /// be read, or no part of the application has been stood up or the archiving panics in the
-    /// mediator, as `Mediator::send` says.
+    /// application's tournaments are not stood up or cannot be read, or no part of the application
+    /// has been stood up or the archiving panics in the mediator, as `Mediator::send` says.
     async fn archive_the_team(&mut self, account: &str, name: &str) {
         let tournament = self.tournament_asked_about().await;
         let team = self.team_asked_about(name).await;

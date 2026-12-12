@@ -7,6 +7,7 @@
 //! and those every feature about tournaments and the world rankings share in `application/support/`
 //! `tournaments.rs` and `world_rankings.rs`. Not a harness of cargo's: cucumber reads the feature
 //! and calls them, and there are no tests besides (`AI.md` section 1).
+#![warn(clippy::pedantic)]
 #[path = "../../support/accounts.rs"]
 #[allow(dead_code)]
 mod accounts;

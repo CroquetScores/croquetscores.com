@@ -51,8 +51,10 @@ impl Accounts {
             .competitions()
             .into_iter()
             .find(|each| each.reference.name().as_str() == name)
-            .map(|each| each.reference.slug().to_string())
             .unwrap_or_else(|| panic!("The tournament has no competition called {name}."))
+            .reference
+            .slug()
+            .to_string()
     }
 
     /// The page answered, once it was not refused: a step reading it from a refused request would
@@ -149,8 +151,10 @@ async fn of_the_competition(world: &mut Accounts, name: String) {
         .competitions()
         .into_iter()
         .find(|each| each.reference.name().as_str() == name)
-        .map(|each| each.reference.id().to_string())
-        .unwrap_or_else(|| panic!("The tournament has no competition called {name}."));
+        .unwrap_or_else(|| panic!("The tournament has no competition called {name}."))
+        .reference
+        .id()
+        .to_string();
     assert_eq!(world.the_page().id, id);
 }
 
@@ -160,6 +164,10 @@ async fn of_the_competition(world: &mut Accounts, name: String) {
 ///
 /// Where it is of another tournament's, no tournament called `name` was created, or the page was
 /// refused, or none was asked for.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the competition's page is of a competition of the tournament {string}")]
 fn of_the_tournament(world: &mut Accounts, name: String) {
     let id = world.tournament_named(&name);
@@ -171,6 +179,10 @@ fn of_the_tournament(world: &mut Accounts, name: String) {
 /// # Panics
 ///
 /// Where it is called something else, or the page was refused, or none was asked for.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the competition's page is of a competition called {string}")]
 fn called(world: &mut Accounts, name: String) {
     assert_eq!(world.the_page().name, name);
@@ -181,6 +193,10 @@ fn called(world: &mut Accounts, name: String) {
 /// # Panics
 ///
 /// Where it is found at another, or the page was refused, or none was asked for.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the competition's page is of a competition found at the slug {string}")]
 fn at_the_slug(world: &mut Accounts, slug: String) {
     assert_eq!(world.the_page().slug, slug);
@@ -191,6 +207,10 @@ fn at_the_slug(world: &mut Accounts, slug: String) {
 /// # Panics
 ///
 /// Where it is found at another address, or the page was refused, or none was asked for.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the competition's page is of a competition of the tournament found at {string}")]
 fn of_the_tournament_found_at(world: &mut Accounts, address: String) {
     assert_eq!(world.the_page().tournament_address, address);
@@ -202,6 +222,10 @@ fn of_the_tournament_found_at(world: &mut Accounts, address: String) {
 /// # Panics
 ///
 /// Where it is of another kind, or the page was refused, or none was asked for.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(regex = r"^the competition's page is of a (block|knockout|Swiss|test)$")]
 fn of_a_kind(world: &mut Accounts, kind: String) {
     let expected = match kind.as_str() {
@@ -218,6 +242,10 @@ fn of_a_kind(world: &mut Accounts, kind: String) {
 /// # Panics
 ///
 /// Where it does not as the step says, or the page was refused, or none was asked for.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(
     regex = r"^the competition's page (does not offer|offers) to set the competition's players$"
 )]
@@ -230,6 +258,10 @@ fn offers_to_set_players(world: &mut Accounts, offers: String) {
 /// # Panics
 ///
 /// Where it is shown to another, or the page was refused, or none was asked for.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(regex = r"^the competition's page is shown to a (manager|scorer)$")]
 fn shown_to(world: &mut Accounts, part: String) {
     let expected = if part == "manager" {
@@ -245,6 +277,10 @@ fn shown_to(world: &mut Accounts, part: String) {
 /// # Panics
 ///
 /// Where it is not as the step says, or the page was refused, or none was asked for.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(regex = r"^the competition's page is of a competition with (no )?games$")]
 fn with_games(world: &mut Accounts, no: String) {
     assert_eq!(world.the_page().has_games, no.is_empty());
@@ -285,6 +321,10 @@ fn usually_played_to(world: &mut Accounts, hoops: u32) {
 /// # Panics
 ///
 /// Where it is not as the step says, or the page was refused, or none was asked for.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(regex = r"^the competition's page is of a competition (not )?played as Advantage$")]
 fn played_as_advantage(world: &mut Accounts, not: String) {
     assert_eq!(world.the_page().advantage, not.is_empty());

@@ -67,6 +67,10 @@ impl Accounts {
 ///
 /// Where there is no stand-in for the world rankings, `sport` is not a sport with a world ranking
 /// list, or the stand-in's lock on what it was told is poisoned.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(regex = r#"^the (association croquet|golf croquet) list names "([^"]*)"$"#)]
 fn the_list_names(world: &mut Accounts, sport: String, full_name: String) {
     let sport = sport_called(&sport);
@@ -83,6 +87,10 @@ fn the_list_names(world: &mut Accounts, sport: String, full_name: String) {
 ///
 /// Where there is no stand-in for the world rankings, or the stand-in's lock on what it was told is
 /// poisoned.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(regex = r#"^the golf croquet list names "([^"]*)" from "([^"]*)"$"#)]
 fn the_golf_croquet_list_names_from(world: &mut Accounts, full_name: String, country: String) {
     world
@@ -110,6 +118,10 @@ fn the_list_names_again(world: &mut Accounts, sport: String, full_name: String) 
 ///
 /// Where there is no stand-in for the world rankings, `sport` is not a sport with a world ranking
 /// list, or the stand-in's lock on what it was told is poisoned.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(
     regex = r#"^the (association croquet|golf croquet) list names the player who was "([^"]*)" as "([^"]*)"$"#
 )]
@@ -123,6 +135,10 @@ fn the_list_renames(world: &mut Accounts, sport: String, was: String, now: Strin
 ///
 /// Where there is no stand-in for the world rankings, `sport` is not a sport with a world ranking
 /// list, or the stand-in's lock on what it was told is poisoned.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(regex = r#"^the (association croquet|golf croquet) list no longer names "([^"]*)"$"#)]
 fn the_list_no_longer_names(world: &mut Accounts, sport: String, full_name: String) {
     world
@@ -136,6 +152,10 @@ fn the_list_no_longer_names(world: &mut Accounts, sport: String, full_name: Stri
 ///
 /// Where there is no stand-in for the world rankings, `sport` is not a sport with a world ranking
 /// list, or the stand-in's lock on what it was told is poisoned.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(regex = r#"^the (association croquet|golf croquet) list has the line "([^"]*)"$"#)]
 fn the_list_has_the_line(world: &mut Accounts, sport: String, line: String) {
     world.rankings().has(sport_called(&sport), line.as_bytes());
@@ -147,6 +167,10 @@ fn the_list_has_the_line(world: &mut Accounts, sport: String, line: String) {
 ///
 /// Where there is no stand-in for the world rankings, `sport` is not a sport with a world ranking
 /// list, or the stand-in's lock on what it was told is poisoned.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(regex = r"^the (association croquet|golf croquet) list has an empty line$")]
 fn the_list_has_an_empty_line(world: &mut Accounts, sport: String) {
     world.rankings().has(sport_called(&sport), b"");
@@ -158,6 +182,10 @@ fn the_list_has_an_empty_line(world: &mut Accounts, sport: String) {
 ///
 /// Where there is no stand-in for the world rankings, `sport` is not a sport with a world ranking
 /// list, or the stand-in's lock on what it was told is poisoned.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(regex = r"^the (association croquet|golf croquet) list has a line that cannot be read$")]
 fn the_list_has_a_line_that_cannot_be_read(world: &mut Accounts, sport: String) {
     world
@@ -172,6 +200,10 @@ fn the_list_has_a_line_that_cannot_be_read(world: &mut Accounts, sport: String) 
 ///
 /// Where there is no stand-in for the world rankings, `sport` is not a sport with a world ranking
 /// list, or the stand-in's lock on what it was told is poisoned.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(regex = r"^the (association croquet|golf croquet) list has a line that is not UTF-8$")]
 fn the_list_has_a_line_that_is_not_utf8(world: &mut Accounts, sport: String) {
     let line: Vec<u8> = "1,Méndez,Ana,Ana,f,ESP,ESP,,1300,1300,,,,,0,0,0"
@@ -187,6 +219,10 @@ fn the_list_has_a_line_that_is_not_utf8(world: &mut Accounts, sport: String) {
 ///
 /// Where there is no stand-in for the world rankings, `sport` is not a sport with a world ranking
 /// list, or the stand-in's lock on what it was told is poisoned.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(regex = r"^the (association croquet|golf croquet) list is empty$")]
 fn the_list_is_empty(world: &mut Accounts, sport: String) {
     world.rankings().empties(sport_called(&sport));
@@ -198,6 +234,10 @@ fn the_list_is_empty(world: &mut Accounts, sport: String) {
 ///
 /// Where there is no stand-in for the world rankings, `sport` is not a sport with a world ranking
 /// list, or the stand-in's lock on what it was told is poisoned.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(
     regex = r"^the world rankings answer the (association croquet|golf croquet) list with a failure$"
 )]
@@ -213,6 +253,10 @@ fn the_rankings_answer_with_a_failure(world: &mut Accounts, sport: String) {
 ///
 /// Where there is no stand-in for the world rankings, `sport` is not a sport with a world ranking
 /// list, or the stand-in's lock on what it was told is poisoned.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(
     regex = r"^the world rankings answer the (association croquet|golf croquet) list with the list$"
 )]
@@ -228,6 +272,10 @@ fn the_rankings_answer_with_the_list(world: &mut Accounts, sport: String) {
 ///
 /// Where there is no stand-in for the world rankings, `sport` is not a sport with a world ranking
 /// list, or the stand-in's lock on what it was told is poisoned.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(
     regex = r"^the world rankings answer the (association croquet|golf croquet) list only after the reading has stopped waiting$"
 )]
@@ -269,6 +317,10 @@ fn nothing_was_asked(world: &mut Accounts) {
 ///
 /// Where it was, there is no stand-in for the world rankings, `sport` is not a sport with a world
 /// ranking list, or the stand-in's lock on what it was told is poisoned.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(regex = r"^the (association croquet|golf croquet) list was not asked for$")]
 fn the_list_was_not_asked_for(world: &mut Accounts, sport: String) {
     let rankings = world.rankings();
@@ -287,6 +339,10 @@ fn the_list_was_not_asked_for(world: &mut Accounts, sport: String) {
 /// Where it was asked for another number of times, there is no stand-in for the world rankings,
 /// `sport` is not a sport with a world ranking list, or the stand-in's lock on what it was told is
 /// poisoned.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(regex = r"^the (association croquet|golf croquet) list was asked for once$")]
 fn the_list_was_asked_for_once(world: &mut Accounts, sport: String) {
     let rankings = world.rankings();

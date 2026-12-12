@@ -20,9 +20,8 @@ impl Accounts {
     ///
     /// Where the scenario neither wrote a tournament nor looks at one; where the tournament is kept
     /// and has no competition called `competition`, or the competition has no game of the players
-    /// named; where the application's tournaments are not stood up, reading the tournament's events
-    /// fails, reading the tournament's events fails or cannot be read; or where a behaviour or the
-    /// handler panics on the request, as `Mediator::send` says.
+    /// named; where the application's tournaments are not stood up or cannot be read; or where a
+    /// behaviour or the handler panics on the request, as `Mediator::send` says.
     async fn reverse_the_game_withdrawal(
         &mut self,
         account: &str,

@@ -105,6 +105,10 @@ impl Accounts {
 /// # Panics
 ///
 /// Where `written` cannot be read as a moment.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "only the tournaments changed since {string} are to be asked for")]
 fn changed_since(world: &mut Accounts, written: String) {
     world.tournaments.changed_since_asked = Some(moment(&written));
@@ -161,6 +165,10 @@ async fn page_asked_for(world: &mut Accounts, page: f64, year: f64) {
 ///
 /// Where it is answered as another moment, `name` is not answered, nothing was answered, or
 /// `written` cannot be read as a moment.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "{string} is answered as last changed at {string}")]
 fn last_changed_at(world: &mut Accounts, name: String, written: String) {
     assert_eq!(
@@ -230,6 +238,10 @@ fn no_next_page(world: &mut Accounts) {
 ///
 /// Where it says another moment or none, `written` cannot be read as a moment, or nothing was
 /// answered: nothing has been asked yet, or the last asking was refused.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the list is answered as last changed at {string}")]
 fn the_list_last_changed_at(world: &mut Accounts, written: String) {
     assert_eq!(world.the_page_for_apps().changed_at, Some(moment(&written)));

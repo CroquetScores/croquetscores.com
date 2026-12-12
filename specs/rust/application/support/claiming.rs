@@ -14,6 +14,11 @@ use cucumber::{World, given, then, when};
 
 use crate::opaque::{Behind, Opaque};
 
+#[path = "written_moments.rs"]
+mod written_moments;
+
+pub use written_moments::moment;
+
 /// The world of the handled requests' features.
 #[derive(Debug, Default, World)]
 pub struct Claiming {
@@ -130,20 +135,15 @@ impl Claiming {
     }
 }
 
-/// The features write a moment as the old site's tests do, without the milliseconds.
-///
-/// # Panics
-///
-/// Where `written` is not a moment.
-pub fn moment(written: &str) -> ReadOnlyDate {
-    ReadOnlyDate::from_iso_string(&written.replace('Z', ".000Z")).expect("a moment")
-}
-
 /// Names the moment the scenario is at.
 ///
 /// # Panics
 ///
 /// Where `written` is not a moment.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "the moment {string}")]
 fn the_moment(world: &mut Claiming, written: String) {
     world.moment = Some(moment(&written));

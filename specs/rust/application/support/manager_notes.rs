@@ -116,6 +116,10 @@ impl Accounts {
 
 // What the next adding or editing of a note is to say, which a scenario cannot write across more
 // than one line, so a line break is written "\n" and sent as the line break it stands for.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "the manager note is to say {string}")]
 fn is_to_say(world: &mut Accounts, said: String) {
     world.manager_notes.saying = said.replace("\\n", "\n");

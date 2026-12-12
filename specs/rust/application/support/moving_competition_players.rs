@@ -31,7 +31,7 @@ impl Accounts {
     ///
     /// Where the scenario neither wrote a tournament nor looks at one, it wrote no competition's id
     /// and the tournament has no competition called `competition`, the application's tournaments
-    /// are not stood up, reading the tournament's events fails or cannot be read, or the mediator
+    /// are not stood up or cannot be read, or the mediator
     /// panics on the request.
     async fn move_the_competition_player(
         &mut self,
@@ -84,8 +84,7 @@ fn a_bye(order: Option<i64>) -> Moved {
 /// registered at it, the tournament kept has no player called `name` in `competition`, or the
 /// scenario neither wrote a tournament nor looks at one, it wrote no competition's id and the
 /// tournament has no competition called `competition`, the application's tournaments are not stood
-/// up, reading the tournament's events fails or cannot be read, or the mediator panics on the
-/// request.
+/// up or cannot be read, or the mediator panics on the request.
 #[given(regex = r#"^"([^"]*)" has moved the player "([^"]*)" in "([^"]*)" (up|down)$"#)]
 async fn has_moved(
     world: &mut Accounts,
@@ -109,9 +108,8 @@ async fn has_moved(
 /// Where `address` is not an email address or no account was registered at it, the tournament kept
 /// has no player called `name` in `competition`, or the scenario neither wrote a tournament nor
 /// looks at one, it wrote no competition's id and the tournament has no competition called
-/// `competition`, the application's tournaments are not stood up, reading the tournament's events
-/// fails, reading the tournament's events fails or cannot be read, or the mediator panics on the
-/// request.
+/// `competition`, the application's tournaments are not stood up or cannot be read, or the mediator
+/// panics on the request.
 #[when(
     regex = r#"^the reader signed in to the account for "([^"]*)" moves the player "([^"]*)" in "([^"]*)" (up|down)$"#
 )]
@@ -136,7 +134,7 @@ async fn moves(
 /// Where no account has been taken hold of, the tournament kept has no player called `name` in
 /// `competition`, or the scenario neither wrote a tournament nor looks at one, it wrote no
 /// competition's id and the tournament has no competition called `competition`, the application's
-/// tournaments are not stood up, reading the tournament's events fails or cannot be read, or the
+/// tournaments are not stood up or cannot be read, or the
 /// mediator panics on the request.
 #[when(
     regex = r#"^the reader signed in to that account moves the player "([^"]*)" in "([^"]*)" (up|down)$"#
@@ -158,8 +156,7 @@ async fn that_account_moves(world: &mut Accounts, name: String, competition: Str
 /// has no player called `name` in `competition`, the scenario has written no way to move, or the
 /// scenario neither wrote a tournament nor looks at one, it wrote no competition's id and the
 /// tournament has no competition called `competition`, the application's tournaments are not stood
-/// up, reading the tournament's events fails or cannot be read, or the mediator panics on the
-/// request.
+/// up or cannot be read, or the mediator panics on the request.
 #[when(
     expr = "the reader signed in to the account for {string} moves the player {string} in {string} the way written"
 )]
@@ -185,8 +182,8 @@ async fn moves_the_way_written(
 ///
 /// Where `address` is not an email address or no account was registered at it, or the scenario
 /// neither wrote a tournament nor looks at one, it wrote no competition's id and the tournament has
-/// no competition called `competition`, the application's tournaments are not stood up, reading the
-/// tournament's events fails or cannot be read, or the mediator panics on the request.
+/// no competition called `competition`, the application's tournaments are not stood up or cannot be
+/// read, or the mediator panics on the request.
 #[when(
     regex = r#"^the reader signed in to the account for "([^"]*)" moves a player the competition "([^"]*)" does not have (up|down)$"#
 )]
@@ -210,8 +207,8 @@ async fn moves_one_not_had(
 ///
 /// Where `address` is not an email address or no account was registered at it, or the scenario
 /// neither wrote a tournament nor looks at one, it wrote no competition's id and the tournament has
-/// no competition called `competition`, the application's tournaments are not stood up, reading the
-/// tournament's events fails or cannot be read, or the mediator panics on the request.
+/// no competition called `competition`, the application's tournaments are not stood up or cannot be
+/// read, or the mediator panics on the request.
 #[when(
     regex = r#"^the reader signed in to the account for "([^"]*)" moves the player written as "([^"]*)" in "([^"]*)" (up|down)$"#
 )]
@@ -239,7 +236,7 @@ async fn moves_one_written_as(
 /// tournament or nothing is kept of it or of `competition`, or as `move_the_competition_player`
 /// does: the scenario neither wrote a tournament nor looks at one, it wrote no competition's id and
 /// the tournament has no competition called `competition`, the application's tournaments are not
-/// stood up, reading the tournament's events fails or cannot be read, or the mediator panics on the
+/// stood up or cannot be read, or the mediator panics on the
 /// request.
 #[when(
     regex = r#"^the reader signed in to the account for "([^"]*)" moves the bye in the (\w+) place of "([^"]*)" (up|down)$"#
@@ -280,8 +277,8 @@ async fn moves_the_bye_at(
 ///
 /// Where `address` is not an email address or no account was registered at it, or the scenario
 /// neither wrote a tournament nor looks at one, it wrote no competition's id and the tournament has
-/// no competition called `competition`, the application's tournaments are not stood up, reading the
-/// tournament's events fails or cannot be read, or the mediator panics on the request.
+/// no competition called `competition`, the application's tournaments are not stood up or cannot be
+/// read, or the mediator panics on the request.
 #[when(
     regex = r#"^the reader signed in to the account for "([^"]*)" moves the bye with the order (\d+) in "([^"]*)" (up|down)$"#
 )]
@@ -305,8 +302,8 @@ async fn moves_the_bye_with_order(
 ///
 /// Where `address` is not an email address or no account was registered at it, or the scenario
 /// neither wrote a tournament nor looks at one, it wrote no competition's id and the tournament has
-/// no competition called `competition`, the application's tournaments are not stood up, reading the
-/// tournament's events fails or cannot be read, or the mediator panics on the request.
+/// no competition called `competition`, the application's tournaments are not stood up or cannot be
+/// read, or the mediator panics on the request.
 #[when(
     regex = r#"^the reader signed in to the account for "([^"]*)" moves a bye with no order in "([^"]*)" (up|down)$"#
 )]

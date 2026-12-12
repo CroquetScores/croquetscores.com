@@ -152,6 +152,10 @@ fn so_many_answered(world: &mut Accounts, count: usize) {
 ///
 /// Where nothing has been read yet, the reading was refused, no event is answered, or the first is
 /// of another kind.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the first event answered is a {string}")]
 fn the_first_is_a(world: &mut Accounts, kind: String) {
     assert_eq!(world.the_first_event_answered().kind, kind);
@@ -163,6 +167,10 @@ fn the_first_is_a(world: &mut Accounts, kind: String) {
 ///
 /// Where nothing has been read yet, the reading was refused, no event is answered, or the last is
 /// of another kind.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the last event answered is a {string}")]
 fn the_last_is_a(world: &mut Accounts, kind: String) {
     let last = world
@@ -177,6 +185,10 @@ fn the_last_is_a(world: &mut Accounts, kind: String) {
 /// # Panics
 ///
 /// Where nothing has been read yet, the reading was refused, or no event answered is of `kind`.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "an event answered is a {string}")]
 fn one_is_a(world: &mut Accounts, kind: String) {
     world.the_event_answered_of_kind(&kind);
@@ -187,6 +199,10 @@ fn one_is_a(world: &mut Accounts, kind: String) {
 /// # Panics
 ///
 /// Where nothing has been read yet, the reading was refused, or an event answered is of `kind`.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "no event answered is a {string}")]
 fn none_is_a(world: &mut Accounts, kind: String) {
     assert!(
@@ -202,6 +218,10 @@ fn none_is_a(world: &mut Accounts, kind: String) {
 ///
 /// Where nothing has been read yet, the reading was refused, no event is answered, `at` cannot be
 /// read as a moment, or the first happened at another moment.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the first event answered happened at {string}")]
 fn the_first_happened_at(world: &mut Accounts, at: String) {
     assert_eq!(
@@ -258,6 +278,10 @@ fn kept_in_a(world: &Accounts, kind: &str, stream: &str) {
 ///
 /// Where nothing has been read yet, the reading was refused, no event answered is of `kind`, or the
 /// first that is was kept in a stream of another kind.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the event answered that is a {string} was kept in the competition's stream")]
 fn kept_in_the_competitions_stream(world: &mut Accounts, kind: String) {
     kept_in_a(world, &kind, "competition");
@@ -269,6 +293,10 @@ fn kept_in_the_competitions_stream(world: &mut Accounts, kind: String) {
 ///
 /// Where nothing has been read yet, the reading was refused, no event answered is of `kind`, or the
 /// first that is was kept in a stream of another kind.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the event answered that is a {string} was kept in the commentary's stream")]
 fn kept_in_the_commentarys_stream(world: &mut Accounts, kind: String) {
     kept_in_a(world, &kind, "commentary");
@@ -280,6 +308,10 @@ fn kept_in_the_commentarys_stream(world: &mut Accounts, kind: String) {
 ///
 /// Where nothing has been read yet, the reading was refused, no event answered is of `kind`, or the
 /// first that is was kept in a stream of another kind.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the event answered that is a {string} was kept in the manager note's stream")]
 fn kept_in_the_manager_notes_stream(world: &mut Accounts, kind: String) {
     kept_in_a(world, &kind, "manager-note");
@@ -292,6 +324,10 @@ fn kept_in_the_manager_notes_stream(world: &mut Accounts, kind: String) {
 ///
 /// Where nothing has been read yet, the reading was refused, no event answered is of `sooner` or of
 /// `later`, or the first of `sooner` comes after the first of `later`.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(
     expr = "the event answered that is a {string} comes before the event answered that is a {string}"
 )]
@@ -309,6 +345,10 @@ fn comes_before(world: &mut Accounts, sooner: String, later: String) {
 ///
 /// Where nothing has been read yet, the reading was refused, or they are of a tournament called
 /// something else.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the events answered are of the tournament called {string}")]
 fn of_the_tournament_called(world: &mut Accounts, name: String) {
     assert_eq!(world.the_events_read().name, name);

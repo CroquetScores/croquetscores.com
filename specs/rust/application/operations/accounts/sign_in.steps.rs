@@ -6,6 +6,7 @@
 //! `application/support/signing_in.rs`, and signing in with Google's, for signings in of both kinds
 //! at once, beside them. Not a harness of cargo's: cucumber reads the feature and calls them, and
 //! there are no tests besides (`AI.md` section 1).
+#![warn(clippy::pedantic)]
 #[path = "../../support/accounts.rs"]
 #[allow(dead_code)]
 mod accounts;

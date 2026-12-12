@@ -198,6 +198,10 @@ fn handler_for_example_command(world: &mut Requests) {
 /// # Panics
 ///
 /// Where a handler is already registered for the example command.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "a handler registered for the example command that answers {string}")]
 fn handler_for_example_command_answering(world: &mut Requests, answer: String) {
     let handler = world.example_command_handler(&answer);
@@ -253,6 +257,10 @@ fn handler_for_example_query(world: &mut Requests) {
 /// # Panics
 ///
 /// Where a handler is already registered for the example query.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "a handler registered for the example query that answers {string}")]
 fn handler_for_example_query_answering(world: &mut Requests, answer: String) {
     let handler = world.example_query_handler(&answer);
@@ -284,6 +292,10 @@ fn pending_command_handler(world: &mut Requests) {
     ));
 }
 
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "a handler that handles the example command and answers {string}")]
 fn pending_command_handler_answering(world: &mut Requests, answer: String) {
     world.pending = Some(Pending::CommandHandler(
@@ -296,6 +308,10 @@ fn pending_query_handler(world: &mut Requests) {
     world.pending = Some(Pending::QueryHandler(world.example_query_handler("found")));
 }
 
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "a handler that handles the example query and answers {string}")]
 fn pending_query_handler_answering(world: &mut Requests, answer: String) {
     world.pending = Some(Pending::QueryHandler(world.example_query_handler(&answer)));
@@ -576,6 +592,10 @@ fn example_command_handled(world: &mut Requests) {
 /// # Panics
 ///
 /// Where handing the request in failed, or it was answered with something else.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the answer is {string}")]
 fn the_answer_is(world: &mut Requests, answer: String) {
     assert!(
@@ -625,6 +645,10 @@ fn example_query_not_called(world: &mut Requests) {
 /// # Panics
 ///
 /// Where nothing failed, or the failure says another code, or none.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "registering it is refused with {string}")]
 #[then(expr = "it is refused with {string}")]
 fn it_is_refused_with(world: &mut Requests, code: String) {
@@ -668,6 +692,10 @@ fn fails_with_the_handlers_failure(world: &mut Requests) {
 ///
 /// Where the trace's lock is poisoned, something having panicked while it held it, or something
 /// else happened first, or nothing.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the first thing to happen is {string}")]
 fn first_thing(world: &mut Requests, what: String) {
     assert_eq!(world.happened().first(), Some(&what));
@@ -680,6 +708,10 @@ fn first_thing(world: &mut Requests, what: String) {
 ///
 /// Where the trace's lock is poisoned, something having panicked while it held it, or something
 /// else happened next, or nothing.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the next thing to happen is {string}")]
 fn next_thing(world: &mut Requests, what: String) {
     assert_eq!(world.happened().get(world.happened_checked), Some(&what));
@@ -706,6 +738,10 @@ fn nothing_else(world: &mut Requests) {
 ///
 /// Where the trace's lock is poisoned, something having panicked while it held it, or the behaviour
 /// `name` did not see the failure.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "{string} saw the failure on its way out")]
 fn saw_the_failure(world: &mut Requests, name: String) {
     assert!(
@@ -722,6 +758,10 @@ fn saw_the_failure(world: &mut Requests, name: String) {
 ///
 /// Where the trace's lock is poisoned, something having panicked while it held it, or something
 /// called `name` happened.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "nothing called {string} happens")]
 fn nothing_called(world: &mut Requests, name: String) {
     let prefix = format!("{name},");
@@ -738,6 +778,10 @@ fn nothing_called(world: &mut Requests, name: String) {
 /// # Panics
 ///
 /// Where no rule is broken, or the first is another.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the first rule broken is {string}")]
 fn first_rule_broken(world: &mut Requests, code: String) {
     world.rule_broken(0, &code);
@@ -748,6 +792,10 @@ fn first_rule_broken(world: &mut Requests, code: String) {
 /// # Panics
 ///
 /// Where no rule is broken after those checked, or the next is another.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the next rule broken is {string}")]
 fn next_rule_broken(world: &mut Requests, code: String) {
     let position = world.rules_checked;
@@ -769,6 +817,10 @@ fn no_other_rule_broken(world: &mut Requests) {
 /// # Panics
 ///
 /// Where no rule has been named yet, or the rule named last does not read `field`.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "it reads the field {string}")]
 fn it_reads_the_field(world: &mut Requests, field: String) {
     assert!(

@@ -127,12 +127,12 @@ fn the_old_sites_password(world: &mut Accounts, address: String, password: Strin
 /// email address; or where nothing keeps accounts, or importing the hash fails.
 #[given(expr = "{string} has an account brought over from the old site")]
 async fn brought_over_from_the_old_site(world: &mut Accounts, address: String) {
-    let password = world
+    let (_, password) = world
         .old_site_passwords
         .iter()
         .find(|(at, _)| *at == address)
-        .map(|(_, password)| password.clone())
         .unwrap_or_else(|| panic!("The old site had no password for {address}."));
+    let password = password.clone();
     let imported = world.keeping().brought_over_with(&password).await;
     let account = Account::bring_over(
         AccountId::mint(),
@@ -173,7 +173,7 @@ async fn moved_while_checking(world: &mut Accounts, address: String, to: String)
 #[given(expr = "the account for {string} is forgotten while a password is checked")]
 async fn forgotten_while_checking(world: &mut Accounts, address: String) {
     world
-        .changed_while_checking(&address, |account, at| account.forget(at))
+        .changed_while_checking(&address, Account::forget)
         .await;
 }
 
@@ -213,6 +213,10 @@ async fn signing_in_is_sent(world: &mut Accounts, address: String, password: Str
     world.signed_in(outcome);
 }
 
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "{int} signings in as {string} with the password {string}")]
 fn signings_in(world: &mut Accounts, many: usize, address: String, password: String) {
     for _ in 0..many {

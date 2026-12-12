@@ -5,7 +5,7 @@
 #[path = "support/database.rs"]
 #[allow(dead_code)]
 mod database;
-#[path = "support/lookup.rs"]
+#[path = "../application/support/lookup.rs"]
 #[allow(dead_code)]
 mod lookup;
 

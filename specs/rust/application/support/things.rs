@@ -202,6 +202,10 @@ impl Things {
 /// # Panics
 ///
 /// Where `written` is not an account's id.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "the account {string}")]
 fn the_account(world: &mut Things, written: String) {
     world.account = Some(AccountId::from_str(&written).expect("an account"));
@@ -212,6 +216,10 @@ fn the_account(world: &mut Things, written: String) {
 /// # Panics
 ///
 /// Where `written` is not a moment.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "the moment {string}")]
 fn the_moment(world: &mut Things, written: String) {
     // The feature writes a moment as the old site's tests do, without the milliseconds.
@@ -256,6 +264,10 @@ fn it_is_renamed(world: &mut Things, name: String) {
 /// # Panics
 ///
 /// Where no account, or no moment, has been named, or there is no copy `which`.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "the {word} copy is renamed {string}")]
 fn a_copy_is_renamed(world: &mut Things, which: String, name: String) {
     let (by, at) = (world.who(), world.when());
@@ -374,6 +386,10 @@ async fn a_thing_nobody_saved(world: &mut Things) {
 ///
 /// Where it is called something else, or there is no example thing: none was opened, or the last
 /// load found nothing.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "it is called {string}")]
 fn it_is_called(world: &mut Things, name: String) {
     assert_eq!(world.thing().state().name, name);
@@ -452,6 +468,10 @@ async fn the_stream_holds(world: &mut Things, count: usize) {
 /// # Panics
 ///
 /// Where none was refused, or it was refused with another code.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "saving is refused with {string}")]
 fn saving_is_refused_with(world: &mut Things, code: String) {
     let failure = world.failure.as_ref().expect("Saving was not refused.");
@@ -468,6 +488,10 @@ fn saving_is_refused_with(world: &mut Things, code: String) {
 /// # Panics
 ///
 /// Where it has recorded another number, or there is no copy `which`.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the {word} copy has recorded {int} event(s)")]
 fn a_copy_has_recorded(world: &mut Things, which: String, count: usize) {
     let copy = world

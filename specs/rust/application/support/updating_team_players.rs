@@ -11,7 +11,7 @@ use croquetscores_application::operations::tournaments::update_team_player::Upda
 use croquetscores_domain::tournaments::team_player::{TeamPlayer, TeamPlayerId};
 use cucumber::{given, then, when};
 
-use crate::accounts::Accounts;
+use crate::accounts::{Accounts, Said};
 
 impl Accounts {
     /// The player called `name` as they are, with what the scenario says the update changes. Where
@@ -36,7 +36,7 @@ impl Accounts {
                     .as_ref()
                     .map_or_else(|| name.to_owned(), |player| player.name().to_string())
             }),
-            world_ranking_name: said.world_ranking_name.clone().unwrap_or_else(|| {
+            world_ranking_name: said.world_ranking_name.clone().or_if_unsaid(|| {
                 found
                     .as_ref()
                     .and_then(|player| player.world_ranking_name().map(ToString::to_string))
@@ -95,12 +95,12 @@ fn update_calls(world: &mut Accounts, name: String) {
 
 #[given(expr = "the update gives the player the world ranking name {string}")]
 fn update_gives_world_ranking_name(world: &mut Accounts, name: String) {
-    world.tournaments.team_player_update.world_ranking_name = Some(Some(name));
+    world.tournaments.team_player_update.world_ranking_name = Said::Value(name);
 }
 
 #[given(expr = "the update gives the player no world ranking name")]
 fn update_gives_no_world_ranking_name(world: &mut Accounts) {
-    world.tournaments.team_player_update.world_ranking_name = Some(None);
+    world.tournaments.team_player_update.world_ranking_name = Said::Nothing;
 }
 
 // Updating ---------------------------------------------------------------------------------------

@@ -55,18 +55,6 @@ impl Accounts {
             .unwrap_or_else(|| panic!("No account was registered for {address}."))
     }
 
-    /// The account the scenario took hold of.
-    ///
-    /// # Panics
-    ///
-    /// Where no account has been taken hold of.
-    pub fn account_held(&self) -> String {
-        self.confirmations
-            .held
-            .clone()
-            .expect("No account has been taken hold of.")
-    }
-
     /// The id of the tournament the scenario created as `name`.
     ///
     /// # Panics
@@ -77,8 +65,9 @@ impl Accounts {
             .by_name
             .iter()
             .find(|(called, _)| called == name)
-            .map(|(_, id)| id.clone())
             .unwrap_or_else(|| panic!("No tournament called {name} was created."))
+            .1
+            .clone()
     }
 
     /// The id of the tournament the scenario looks at.
@@ -434,6 +423,10 @@ fn the_address_typed(world: &mut Accounts, address: String) {
 /// # Panics
 ///
 /// Where `address` is not an email address or no account was registered at it.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "the account named is the one for {string}")]
 fn the_account_named(world: &mut Accounts, address: String) {
     let account = world.account_id_for(&address);
@@ -1009,6 +1002,10 @@ async fn is_found_at(world: &mut Accounts, address: String) {
 ///
 /// Where something is; or where the scenario looks at no tournament, nothing keeps tournaments, or
 /// reading its events fails.
+#[allow(
+    clippy::assert_is_empty,
+    reason = "assert_eq! would print another message when the step fails, which is behaviour"
+)]
 #[then(expr = "nothing is kept of the tournament asked about")]
 async fn nothing_kept_of_asked_about(world: &mut Accounts) {
     let id = world.tournament_looked_at();

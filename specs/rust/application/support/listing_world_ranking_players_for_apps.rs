@@ -187,6 +187,10 @@ async fn player_numbered(world: &mut Accounts, sport: String, name: String, numb
 /// # Panics
 ///
 /// Where `written` cannot be read as a moment.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "only the world ranking players changed since {string} are to be asked for")]
 fn changed_since(world: &mut Accounts, written: String) {
     world.world_rankings.players_changed_since_asked = Some(moment_to_the_millisecond(&written));
@@ -230,6 +234,10 @@ async fn page_asked_for(world: &mut Accounts, page: f64, sport: String) {
 /// # Panics
 ///
 /// Where `name` is not answered, nothing has been asked yet, or the last asking was refused.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the world ranking player {string} is answered")]
 fn is_answered(world: &mut Accounts, name: String) {
     let names = world.the_players_answered();
@@ -241,6 +249,10 @@ fn is_answered(world: &mut Accounts, name: String) {
 /// # Panics
 ///
 /// Where `name` is answered, nothing has been asked yet, or the last asking was refused.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the world ranking player {string} is not answered")]
 fn is_not_answered(world: &mut Accounts, name: String) {
     let names = world.the_players_answered();
@@ -253,6 +265,10 @@ fn is_not_answered(world: &mut Accounts, name: String) {
 ///
 /// Where another player or none is answered there, nothing has been asked yet, or the last asking
 /// was refused.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(regex = r#"^the (first|second) world ranking player answered is "([^"]*)"$"#)]
 fn answered_in_place(world: &mut Accounts, which: String, name: String) {
     assert_eq!(
@@ -267,6 +283,10 @@ fn answered_in_place(world: &mut Accounts, which: String, name: String) {
 ///
 /// Where they are answered as from another country or none, no player is answered there, nothing
 /// has been asked yet, or the last asking was refused.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(regex = r#"^the (first|second) world ranking player answered is from "([^"]*)"$"#)]
 fn answered_in_place_from(world: &mut Accounts, which: String, country: String) {
     let players = &world.the_players_page().players;
@@ -317,6 +337,10 @@ async fn answered_with_identifier(world: &mut Accounts, name: String) {
 ///
 /// Where it is answered with another, `name` is answered other than once, nothing has been asked
 /// yet, or the last asking was refused.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the world ranking player {string} is answered with the world ranking number {int}")]
 fn answered_with_number(world: &mut Accounts, name: String, number: i64) {
     assert_eq!(world.the_player_answered(&name).world_ranking_id, number);
@@ -328,6 +352,10 @@ fn answered_with_number(world: &mut Accounts, name: String, number: i64) {
 ///
 /// Where it is answered as from another country or none, `name` is answered other than once,
 /// nothing has been asked yet, or the last asking was refused.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the world ranking player {string} is answered as from {string}")]
 fn answered_from(world: &mut Accounts, name: String, country: String) {
     assert_eq!(
@@ -342,6 +370,10 @@ fn answered_from(world: &mut Accounts, name: String, country: String) {
 ///
 /// Where it is answered as from a country, `name` is answered other than once, nothing has been
 /// asked yet, or the last asking was refused.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the world ranking player {string} is answered as from no country")]
 fn answered_from_no_country(world: &mut Accounts, name: String) {
     assert_eq!(world.the_player_answered(&name).country, None);
@@ -353,6 +385,10 @@ fn answered_from_no_country(world: &mut Accounts, name: String) {
 ///
 /// Where it is answered as another moment, `written` cannot be read as a moment, `name` is answered
 /// other than once, nothing has been asked yet, or the last asking was refused.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the world ranking player {string} is answered as last changed at {string}")]
 fn answered_last_changed_at(world: &mut Accounts, name: String, written: String) {
     assert_eq!(
@@ -367,6 +403,10 @@ fn answered_last_changed_at(world: &mut Accounts, name: String, written: String)
 ///
 /// Where it is answered as another moment or as not archived, `written` cannot be read as a moment,
 /// `name` is answered other than once, nothing has been asked yet, or the last asking was refused.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the world ranking player {string} is answered as archived at {string}")]
 fn answered_archived_at(world: &mut Accounts, name: String, written: String) {
     assert_eq!(
@@ -381,6 +421,10 @@ fn answered_archived_at(world: &mut Accounts, name: String, written: String) {
 ///
 /// Where it is answered as archived, `name` is answered other than once, nothing has been asked
 /// yet, or the last asking was refused.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the world ranking player {string} is answered as not archived")]
 fn answered_not_archived(world: &mut Accounts, name: String) {
     assert_eq!(world.the_player_answered(&name).archived_at, None);
@@ -445,6 +489,10 @@ fn no_next_page(world: &mut Accounts) {
 ///
 /// Where it says another moment or none, `written` cannot be read as a moment, nothing has been
 /// asked yet, or the last asking was refused.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the list is answered as last changed at {string}")]
 fn the_list_last_changed_at(world: &mut Accounts, written: String) {
     assert_eq!(

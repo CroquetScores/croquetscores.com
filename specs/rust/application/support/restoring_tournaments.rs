@@ -32,11 +32,7 @@ async fn restores(world: &mut Accounts, address: String) {
 /// `ask_about_the_tournament` says.
 #[when(expr = "the reader signed in to that account restores the tournament")]
 async fn that_account_restores(world: &mut Accounts) {
-    let account = world
-        .confirmations
-        .held
-        .clone()
-        .expect("No account has been taken hold of.");
+    let account = world.account_held();
     world
         .ask_about_the_tournament(&account, |account, tournament, at| {
             RestoreTournament::new(account, tournament, at)

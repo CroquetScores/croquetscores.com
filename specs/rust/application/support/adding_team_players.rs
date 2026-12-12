@@ -75,8 +75,7 @@ impl Accounts {
 /// Where `address` is not an email address or no account was registered at it, adding the player is
 /// refused, the scenario looks at no tournament and has written none, looks at no team and has
 /// written none, the application's tournaments are not stood up, reading the tournament's events
-/// fails, reading the tournament's events fails, or the mediator panics in sending the adding, as
-/// `Mediator::send` says.
+/// fails, or the mediator panics in sending the adding, as `Mediator::send` says.
 #[given(expr = "{string} has added the player {string} to the team")]
 async fn has_added(world: &mut Accounts, address: String, name: String) {
     let account = world.account_id_for(&address);
@@ -95,8 +94,7 @@ async fn has_added(world: &mut Accounts, address: String, name: String) {
 /// Where `address` is not an email address or no account was registered at it, adding the player is
 /// refused, the scenario looks at no tournament and has written none, looks at no team and has
 /// written none, the application's tournaments are not stood up, reading the tournament's events
-/// fails, reading the tournament's events fails, or the mediator panics in sending the adding, as
-/// `Mediator::send` says.
+/// fails, or the mediator panics in sending the adding, as `Mediator::send` says.
 #[given(expr = "{string} has added the player described to the team")]
 async fn has_added_the_player_described(world: &mut Accounts, address: String) {
     let account = world.account_id_for(&address);
@@ -186,8 +184,9 @@ async fn answered_with_the_id(world: &mut Accounts, name: String) {
         .players()
         .into_iter()
         .find(|player| player.name().as_str() == name)
-        .map(|player| player.id().clone())
-        .unwrap_or_else(|| panic!("The team has no player called {name}."));
+        .unwrap_or_else(|| panic!("The team has no player called {name}."))
+        .id()
+        .clone();
     assert_eq!(world.tournaments.team_player_added, Some(found));
 }
 
@@ -245,6 +244,10 @@ async fn last_player(world: &mut Accounts, name: String) {
 ///
 /// Where it has one, or the scenario looks at no team, the application's tournaments are not stood
 /// up, or no tournament the scenario created has the team looked at, as `Accounts::the_team` says.
+#[allow(
+    clippy::assert_is_empty,
+    reason = "assert_eq! would print another message when the step fails, which is behaviour"
+)]
 #[then(expr = "the team has no players")]
 async fn has_no_players(world: &mut Accounts) {
     assert!(world.the_team().await.players().is_empty());

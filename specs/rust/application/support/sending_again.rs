@@ -147,11 +147,7 @@ async fn taken_hold_of(world: &mut Accounts, address: String) {
 /// or a behaviour or the handler panics on the request, as `Mediator::send` says.
 #[when(expr = "sending the link again is asked for that account")]
 async fn asked_for_that_account(world: &mut Accounts) {
-    let account = world
-        .confirmations
-        .held
-        .clone()
-        .expect("No account has been taken hold of.");
+    let account = world.account_held();
     world.ask(a_key(), account).await;
 }
 

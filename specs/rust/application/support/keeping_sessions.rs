@@ -9,10 +9,20 @@ use croquetscores_application::failure::Failure;
 use croquetscores_application::sessions::Sessions;
 use croquetscores_application::transactions::Transactions;
 use croquetscores_domain::accounts::account::AccountId;
-use croquetscores_domain::read_only_date::ReadOnlyDate;
 use cucumber::{World, given, then, when};
 
 use crate::opaque::{Behind, Opaque};
+
+#[path = "lookup.rs"]
+#[allow(dead_code)]
+mod lookup;
+
+use lookup::Lookup;
+
+#[path = "written_moments.rs"]
+mod written_moments;
+
+use written_moments::moment;
 
 /// The world of the sessions' feature.
 #[derive(Debug, Default, World)]
@@ -29,7 +39,7 @@ pub struct KeepingSessions {
     accounts: HashMap<String, AccountId>,
     ids: HashMap<String, String>,
     /// What the last reading answered, once one has been made: the account, or nobody.
-    read: Option<Option<AccountId>>,
+    read: Lookup<AccountId>,
     /// What ending an id that is no session's came to, once it has been ended.
     ended: Option<Result<(), String>>,
 }
@@ -100,7 +110,7 @@ impl KeepingSessions {
             }))
             .await
             .expect("read");
-        self.read = Some(account);
+        self.read = account.into();
     }
 
     /// Ends the session held under `id`, answering what ending it came to.
@@ -121,21 +131,8 @@ impl KeepingSessions {
     ///
     /// Where no session has been read yet.
     fn last_read(&self) -> Option<&AccountId> {
-        self.read
-            .as_ref()
-            .expect("No session has been read.")
-            .as_ref()
+        self.read.expect_looked_for("No session has been read.")
     }
-}
-
-// The features write a moment as the old site's tests do, without the milliseconds.
-/// The moment `written` says, as a feature writes it.
-///
-/// # Panics
-///
-/// Where `written` cannot be read as a moment.
-fn moment(written: &str) -> ReadOnlyDate {
-    ReadOnlyDate::from_iso_string(&written.replace('Z', ".000Z")).expect("a moment")
 }
 
 // Starting -----------------------------------------------------------------------------------------
@@ -167,6 +164,10 @@ async fn has_a_session(world: &mut KeepingSessions, account: String, name: Strin
 /// # Panics
 ///
 /// Where either session was not started, or the two are held under the same id.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the sessions {string} and {string} are held under different ids")]
 fn held_under_different_ids(world: &mut KeepingSessions, first: String, second: String) {
     assert_ne!(world.session_named(&first), world.session_named(&second));
@@ -204,6 +205,10 @@ async fn id_is_read(world: &mut KeepingSessions, id: String, at: String) {
 /// # Panics
 ///
 /// Where no session has been read yet, or the last reading signed in nobody or another account.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "it signs in {string}")]
 fn signs_in(world: &mut KeepingSessions, account: String) {
     let expected = world.account_named(&account);
