@@ -62,7 +62,10 @@ static LABELS: Validator<String, ApiKeyLabelField, ApiKeyLabelCode> = Validator:
 );
 
 /// What a key's maker calls it.
-#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+///
+/// Its `Debug` leaves the label out, since it is what forgetting an account rewrites as the
+/// person's own.
+#[derive(Clone, PartialEq, Eq, Hash)]
 pub struct ApiKeyLabel {
     given: String,
 }
@@ -92,5 +95,13 @@ impl ApiKeyLabel {
 impl fmt::Display for ApiKeyLabel {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         formatter.write_str(&self.given)
+    }
+}
+
+impl fmt::Debug for ApiKeyLabel {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter
+            .debug_struct("ApiKeyLabel")
+            .finish_non_exhaustive()
     }
 }

@@ -42,6 +42,7 @@ pub trait Field: Copy + PartialEq {
 /// anything the candidate might hold: a missing field included. `ensure_valid`
 /// stops at the first rule broken and asks no more, so a rule has no effect but
 /// its answer, and does not depend on another having been asked.
+#[derive(Debug)]
 pub struct FieldRule<T, F, C> {
     /// The field it reads, so that rules reading several fields know it is broken.
     pub field: F,
@@ -52,6 +53,7 @@ pub struct FieldRule<T, F, C> {
 }
 
 /// A rule that reads several fields, and so needs each of them to be valid.
+#[derive(Debug)]
 pub struct SpanningRule<T, F: 'static, C> {
     /// The fields it reads.
     pub reads: &'static [F],
@@ -109,6 +111,7 @@ impl<C: Code> fmt::Display for ValidationError<C> {
 impl<C: Code + fmt::Debug> std::error::Error for ValidationError<C> {}
 
 /// The rules for one kind of value, held once.
+#[derive(Debug)]
 pub struct Validator<T: 'static, F: 'static, C: 'static> {
     fields: &'static [FieldRule<T, F, C>],
     spanning: &'static [SpanningRule<T, F, C>],

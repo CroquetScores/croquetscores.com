@@ -3134,7 +3134,7 @@ async fn name_an_account(accounts: Arc<dyn AccountsToControl>, request: Request)
 async fn change_a_role(accounts: Arc<dyn AccountsToControl>, request: Request) -> Response {
     let said = body_of(request).await.unwrap_or(Value::Null);
     let named = said.get("role").and_then(Value::as_str);
-    let Some(role) = named.and_then(Role::read) else {
+    let Some(role) = named.and_then(|named| named.parse::<Role>().ok()) else {
         return wrong_request(&format!("{} is no role.", named.unwrap_or("Nothing")));
     };
     let written = said

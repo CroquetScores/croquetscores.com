@@ -90,6 +90,10 @@ impl CompetitionName {
     /// # Errors
     ///
     /// The first rule it breaks, `CompetitionName.Missing`, `.TooLong` or `.NoLetterOrDigit`.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a slug made of a name is one that reading it back accepts.
     pub fn new(given: &str) -> Result<Self, ValidationError<CompetitionNameCode>> {
         let given = trim(given).to_owned();
         NAMES.ensure_valid(&given)?;
@@ -117,6 +121,10 @@ impl CompetitionName {
     ///
     /// Whatever a name with the number would be refused for, which only a number too
     /// large for the room can be.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a slug made of a name is one that reading it back accepts.
     pub fn numbered(&self, number: u32) -> Result<Self, ValidationError<CompetitionNameCode>> {
         let suffix = format!(" ({number})");
         // Room and cut are both in characters as a reader counts them, which is how the

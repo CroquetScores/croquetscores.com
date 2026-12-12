@@ -82,7 +82,7 @@ fn the_account(world: &mut Commands, written: String) {
 fn the_moment(world: &mut Commands, written: String) {
     // The feature writes a moment as the old site's tests do, without the milliseconds.
     let written = written.replace('Z', ".000Z");
-    world.moment = Some(ReadOnlyDate::from_iso_string(&written).expect("a moment"));
+    world.moment = Some(ReadOnlyDate::from_str(&written).expect("a moment"));
 }
 
 /// Makes the example command.

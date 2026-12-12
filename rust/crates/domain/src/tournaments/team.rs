@@ -136,6 +136,10 @@ impl Team {
     ///
     /// The first rule broken: the name, the short name, the two together, the flag, then the
     /// order.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: the images there are make flags.
     pub fn new(
         id: TeamId,
         details: &TeamDetails<'_>,
@@ -162,6 +166,10 @@ impl Team {
     /// # Errors
     ///
     /// The first rule the details break.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: the images there are make flags.
     pub fn ensure_valid(details: &TeamDetails<'_>) -> Result<(), TeamError> {
         Self::named_from(details).map(|_| ())
     }
@@ -273,6 +281,10 @@ impl Team {
     /// # Errors
     ///
     /// `Team.Archived` for an archived team, and otherwise the first rule the details break.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: the images there are make flags.
     pub fn update(&self, details: &TeamDetails<'_>) -> Result<Self, TeamError> {
         self.ensure_in_use()?;
         let named = Self::named_from(details)?;

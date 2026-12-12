@@ -72,7 +72,6 @@ pub async fn administrator_asking<E: EventStore<Event = Event>>(
 ///
 /// `no_such_role`, where it names none.
 pub fn role_named(written: &str, no_such_role: &'static str) -> Result<Role, Failure> {
-    Role::read(written).ok_or_else(|| -> Failure {
-        Box::new(Refused::new(no_such_role, "There is no such role."))
-    })
+    Role::from_str(written)
+        .map_err(|_| -> Failure { Box::new(Refused::new(no_such_role, "There is no such role.")) })
 }

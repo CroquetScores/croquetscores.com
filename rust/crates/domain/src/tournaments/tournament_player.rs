@@ -154,6 +154,10 @@ impl TournamentPlayer {
     ///
     /// The first rule broken: the name first, then the handicap, then the flag, then the world
     /// ranking name, then the order.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: the images there are make flags.
     pub fn new(
         id: TournamentPlayerId,
         details: &TournamentPlayerDetails<'_>,
@@ -169,6 +173,10 @@ impl TournamentPlayer {
     /// # Errors
     ///
     /// The first rule the details break.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: the images there are make flags.
     pub fn ensure_valid(
         details: &TournamentPlayerDetails<'_>,
     ) -> Result<(), TournamentPlayerError> {
@@ -332,6 +340,10 @@ impl TournamentPlayer {
     ///
     /// `TournamentPlayer.Archived` for an archived player, and otherwise the first rule the
     /// details break.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: the images there are make flags.
     pub fn update(
         &self,
         details: &TournamentPlayerDetails<'_>,

@@ -89,7 +89,7 @@ impl AccountsByGoogleAccount {
             Event::GoogleAccountLinked(said) => {
                 // Never later than now, as a read model's moments never are, since an event can
                 // say anything.
-                let at = ReadOnlyDate::from_iso_string(&said.occurred_at)
+                let at = ReadOnlyDate::from_str(&said.occurred_at)
                     .map_err(as_refusal)?
                     .to_millis();
                 let hash = self.hash(&said.subject);

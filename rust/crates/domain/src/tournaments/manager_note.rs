@@ -85,6 +85,11 @@ impl State for ManagerNoteState {
     type Kind = ManagerNoteKind;
     type Error = ManagerNoteError;
 
+    /// How `event` changes this, as [`State::apply`] says.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a slug made of a name is one that reading it back accepts.
     fn apply(&mut self, event: &Event) -> Result<(), ManagerNoteError> {
         // Read all of what an event says before any of it changes the note, so that an
         // event that cannot be applied leaves it as it was.
@@ -98,7 +103,7 @@ impl State for ManagerNoteState {
                     .map_err(|why| unreadable("the slug", why.code()))?;
                 let description = ManagerNoteDescription::new(&added.description)
                     .map_err(|why| unreadable("the description", why))?;
-                let written_at = ReadOnlyDate::from_iso_string(&added.occurred_at)
+                let written_at = ReadOnlyDate::from_str(&added.occurred_at)
                     .map_err(|why| unreadable("the moment", why.code()))?;
                 self.tournament = Some(tournament);
                 self.title = Some(title);
@@ -111,7 +116,7 @@ impl State for ManagerNoteState {
                     .map_err(|why| unreadable("the title", why))?;
                 let description = ManagerNoteDescription::new(&edited.description)
                     .map_err(|why| unreadable("the description", why))?;
-                let last_edited_at = ReadOnlyDate::from_iso_string(&edited.occurred_at)
+                let last_edited_at = ReadOnlyDate::from_str(&edited.occurred_at)
                     .map_err(|why| unreadable("the moment", why.code()))?;
                 self.title = Some(title);
                 self.description = description;
@@ -120,7 +125,7 @@ impl State for ManagerNoteState {
             Event::ManagerNoteDeleted(deleted) => {
                 // Not used, but read, because the old site refuses every kept event whose
                 // moment cannot be read (EventRegistry), a deletion's among them.
-                ReadOnlyDate::from_iso_string(&deleted.occurred_at)
+                ReadOnlyDate::from_str(&deleted.occurred_at)
                     .map_err(|why| unreadable("the moment", why.code()))?;
                 self.deleted = true;
             }
@@ -144,8 +149,8 @@ impl ManagerNote {
     ///
     /// # Panics
     ///
-    /// Never in practice: a title is one a slug can be made of, and what is recorded is
-    /// what a note can apply.
+    /// Never in practice: a title is one a slug can be made of, `slugs_for` always has a last, and
+    /// what is recorded is what a note can apply.
     #[must_use]
     pub fn add(
         id: ManagerNoteId,
@@ -177,6 +182,10 @@ impl ManagerNote {
     /// `ManagerNote.Unreadable` where an event says something a note cannot be made from,
     /// and `ManagerNote.NotAdded` where the stream did not begin by adding the note. A
     /// stream like either is refused whole, and not made into half of a note.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: see `apply`, on [`ManagerNoteState`].
     pub fn from_stream(id: ManagerNoteId, events: &[Event]) -> Result<Self, ManagerNoteError> {
         let note = Self::rebuilt_from(id, ManagerNoteState::default(), events)?;
         if note.state().tournament.is_none() {
@@ -255,6 +264,11 @@ impl ManagerNote {
     /// # Errors
     ///
     /// `ManagerNote.Deleted` once it is deleted.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a note is made by adding it or rebuilt from a stream that did, and what
+    /// is recorded is what a note can apply.
     pub fn edit(
         &mut self,
         title: &ManagerNoteTitle,
@@ -280,6 +294,10 @@ impl ManagerNote {
     /// # Errors
     ///
     /// `ManagerNote.Deleted` once it is deleted already.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: what is recorded is what a note can apply.
     pub fn delete(&mut self, by: &AccountId, at: ReadOnlyDate) -> Result<(), ManagerNoteError> {
         self.refuse_once_deleted()?;
         self.record(Event::ManagerNoteDeleted(ManagerNoteDeleted {

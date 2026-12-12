@@ -17,6 +17,10 @@ use crate::tournaments::value_objects::tie_break::TieBreak;
 /// How a competition is played and counted, which each of a tournament's competitions says for
 /// itself, since one tournament can hold both a handicap block and a level one.
 #[derive(Debug, Clone, PartialEq)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "a field to each rule a competition says for itself, as its events keep them"
+)]
 pub struct CompetitionRules {
     /// Whether it is played with handicaps.
     pub handicap: bool,

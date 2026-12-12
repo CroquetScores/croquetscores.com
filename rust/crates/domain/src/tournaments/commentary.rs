@@ -139,7 +139,7 @@ fn unreadable(what: &str, why: impl fmt::Display) -> CommentaryError {
 }
 
 fn moment(written: &str) -> Result<ReadOnlyDate, CommentaryError> {
-    ReadOnlyDate::from_iso_string(written).map_err(|why| unreadable("the moment", why.code()))
+    ReadOnlyDate::from_str(written).map_err(|why| unreadable("the moment", why.code()))
 }
 
 fn comment_id(written: &str) -> Result<CommentId, CommentaryError> {
@@ -159,6 +159,11 @@ impl State for CommentaryState {
     type Kind = CommentaryKind;
     type Error = CommentaryError;
 
+    /// How `event` changes this, as [`State::apply`] says.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a slug made of a name is one that reading it back accepts.
     fn apply(&mut self, event: &Event) -> Result<(), CommentaryError> {
         // Read all of what an event says before any of it changes the commentary, so that
         // an event that cannot be applied leaves it as it was.
@@ -245,8 +250,8 @@ impl Commentary {
     ///
     /// # Panics
     ///
-    /// Never in practice: a title is one a slug can be made of, and what is recorded is
-    /// what a commentary can apply.
+    /// Never in practice: a title is one a slug can be made of, `slugs_for` always has a last, and
+    /// what is recorded is what a commentary can apply.
     pub fn start(
         id: CommentaryId,
         tournament: &TournamentId,
@@ -280,6 +285,10 @@ impl Commentary {
     /// `Commentary.Unreadable` where an event says something a commentary cannot be made
     /// from, and `Commentary.NotStarted` where the stream did not begin by starting it. A
     /// stream like either is refused whole, and not made into half of a commentary.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: see `apply`, on [`CommentaryState`].
     pub fn from_stream(id: CommentaryId, events: &[Event]) -> Result<Self, CommentaryError> {
         let commentary = Self::rebuilt_from(id, CommentaryState::default(), events)?;
         if commentary.state().writer.is_none() {
@@ -347,6 +356,11 @@ impl Commentary {
     /// `Commentary.NotTheWriter` unless `by` is its writer, and `Commentary.TitleTaken`
     /// when another of the tournament's commentaries, of whose titles `others` are, has
     /// the title however it is capitalised.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a commentary is made by starting it or rebuilt from a stream that did,
+    /// and what is recorded is what a commentary can apply.
     pub fn change_title(
         &mut self,
         title: &CommentaryTitle,
@@ -373,6 +387,11 @@ impl Commentary {
     ///
     /// `Commentary.NotTheWriter` unless `by` is its writer, and
     /// `Commentary.CommentAlreadyAdded` when a comment, deleted or not, has the id.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a commentary is made by starting it or rebuilt from a stream that did,
+    /// and what is recorded is what a commentary can apply.
     pub fn add_comment(
         &mut self,
         id: &CommentId,
@@ -403,6 +422,11 @@ impl Commentary {
     ///
     /// `Commentary.NotTheWriter` unless `by` is its writer, and `Commentary.NoSuchComment`
     /// when it has no such comment, or has deleted it.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a commentary is made by starting it or rebuilt from a stream that did,
+    /// and what is recorded is what a commentary can apply.
     pub fn edit_comment(
         &mut self,
         id: &CommentId,
@@ -429,6 +453,11 @@ impl Commentary {
     ///
     /// As editing it is refused: deleting one already deleted is refused as one never
     /// there.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a commentary is made by starting it or rebuilt from a stream that did,
+    /// and what is recorded is what a commentary can apply.
     pub fn delete_comment(
         &mut self,
         id: &CommentId,

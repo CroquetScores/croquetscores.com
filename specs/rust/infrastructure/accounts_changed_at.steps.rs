@@ -16,6 +16,8 @@ mod database;
 #[allow(dead_code)]
 mod kept_accounts;
 
+use std::str::FromStr;
+
 use accounts::{Accounts, moment};
 use croquetscores_domain::accounts::account::ApiKeyId;
 use croquetscores_domain::accounts::value_objects::api_key_label::ApiKeyLabel;
@@ -46,7 +48,7 @@ async fn has_the_google_account_linked(world: &mut Accounts, address: String, su
 /// back, as `Accounts::the_account_for` says; or where the account will not take the role.
 #[when(expr = "the account for {string} is given the role {string}")]
 async fn is_given_the_role(world: &mut Accounts, address: String, role: String) {
-    let role = Role::read(&role).unwrap_or_else(|| panic!("{role} is not a role."));
+    let role = Role::from_str(&role).unwrap_or_else(|_| panic!("{role} is not a role."));
     world.the_account_for(&address).await;
     world
         .change(|account, at| {

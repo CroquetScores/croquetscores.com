@@ -684,7 +684,7 @@ async fn has_beaten(world: &mut Accounts, winner: String, loser: String) {
                     &game,
                     &winner,
                     &loser,
-                    (
+                    &(
                         Score::kept("26", false).expect("a score"),
                         Score::kept("17", false).expect("a score"),
                     ),
@@ -850,7 +850,7 @@ async fn play(world: &mut Accounts, winner: String, loser: String, scores: (Scor
             let winner = competitor_called(tournament, competition, told, &winner);
             let loser = competitor_called(tournament, competition, told, &loser);
             competition
-                .add_game(&game, &winner, &loser, scores, told, true, &by, at)
+                .add_game(&game, &winner, &loser, &scores, told, true, &by, at)
                 .expect("added");
         })
         .await;
@@ -879,7 +879,7 @@ async fn corrected(
             competition
                 .correct_game(
                     &game,
-                    scores_of(&winner_score.to_string(), &loser_score.to_string()),
+                    &scores_of(&winner_score.to_string(), &loser_score.to_string()),
                     None,
                     told,
                     true,

@@ -8,6 +8,7 @@
 //! game is never kept with a percentage that differs from the table's.
 
 use std::fmt;
+use std::str::FromStr;
 
 use crate::validation::{Code, Field, FieldRule, ValidationError, Validator, is_safe_integer};
 
@@ -119,36 +120,16 @@ impl ScoringFraction {
         won: bool,
     ) -> Result<Self, ValidationError<ScoringFractionCode>> {
         GIVEN.ensure_valid(&Given { hoops, target })?;
-        // Whole numbers held exactly, so they fit.
-        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        #[expect(
+            clippy::cast_possible_truncation,
+            clippy::cast_sign_loss,
+            reason = "whole numbers held exactly, so they fit"
+        )]
         Ok(Self {
             hoops: hoops as u64,
             target: target as u64,
             won,
         })
-    }
-
-    /// The scoring fraction `written` is, as a game keeps one, or nothing where it is not
-    /// written so. Only what [`Display`](fmt::Display) writes is read: a percentage that is
-    /// not the one its hoops and target make, or hoops and a target that cannot make a
-    /// fraction, are no scoring fraction, and are never taken for the nearest.
-    #[must_use]
-    pub fn read(written: &str) -> Option<Self> {
-        let (percentage, rest) = written.split_once("% (")?;
-        let (hoops, rest) = rest.split_once('/')?;
-        let (target, rest) = rest.split_once(')')?;
-        let won = match rest {
-            "" => false,
-            " w" => true,
-            _ => return None,
-        };
-        let digits = |text: &str| -> Option<f64> {
-            (!text.is_empty() && text.bytes().all(|byte| byte.is_ascii_digit()))
-                .then(|| text.parse::<f64>().ok())
-                .flatten()
-        };
-        let fraction = Self::new(digits(hoops)?, digits(target)?, won).ok()?;
-        (fraction.percentage() == digits(percentage)?).then_some(fraction)
     }
 
     /// How many hoops the player has.
@@ -173,7 +154,10 @@ impl ScoringFraction {
     /// out, in the old site's numbers, so that a game is never kept with a percentage that
     /// differs from what it says.
     #[must_use]
-    #[allow(clippy::cast_precision_loss)]
+    #[expect(
+        clippy::cast_precision_loss,
+        reason = "hoops and a target are whole numbers below 2^53, so held exactly"
+    )]
     pub fn percentage(&self) -> f64 {
         ((200.0 * self.hoops as f64 + self.target as f64) / (2.0 * self.target as f64)).floor()
     }
@@ -191,4 +175,56 @@ impl fmt::Display for ScoringFraction {
             if self.won { " w" } else { "" }
         )
     }
+}
+
+/// What a text that is not a scoring fraction as a game keeps one is refused with.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct NotAScoringFraction;
+
+impl fmt::Display for NotAScoringFraction {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str("The text is not a scoring fraction as a game keeps one.")
+    }
+}
+
+impl std::error::Error for NotAScoringFraction {}
+
+impl FromStr for ScoringFraction {
+    type Err = NotAScoringFraction;
+
+    /// The scoring fraction `written` is, as a game keeps one. Only what
+    /// [`Display`](fmt::Display) writes is read: a percentage that is not the one its hoops
+    /// and target make, or hoops and a target that cannot make a fraction, are no scoring
+    /// fraction, and are never taken for the nearest.
+    ///
+    /// # Errors
+    ///
+    /// [`NotAScoringFraction`] where it is not written so.
+    fn from_str(written: &str) -> Result<Self, Self::Err> {
+        read(written).ok_or(NotAScoringFraction)
+    }
+}
+
+// Every way a text can fail to be a scoring fraction is the same refusal, so it is read with
+// `?` on options and refused once, where it is given back.
+#[expect(
+    clippy::float_cmp,
+    reason = "both are whole numbers below 2^53, held exactly, so equal is equal"
+)]
+fn read(written: &str) -> Option<ScoringFraction> {
+    let (percentage, rest) = written.split_once("% (")?;
+    let (hoops, rest) = rest.split_once('/')?;
+    let (target, rest) = rest.split_once(')')?;
+    let won = match rest {
+        "" => false,
+        " w" => true,
+        _ => return None,
+    };
+    let digits = |text: &str| -> Option<f64> {
+        (!text.is_empty() && text.bytes().all(|byte| byte.is_ascii_digit()))
+            .then(|| text.parse::<f64>().ok())
+            .flatten()
+    };
+    let fraction = ScoringFraction::new(digits(hoops)?, digits(target)?, won).ok()?;
+    (fraction.percentage() == digits(percentage)?).then_some(fraction)
 }

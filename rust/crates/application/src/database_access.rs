@@ -132,7 +132,7 @@ impl FromStr for DatabaseAccessState {
             fields
                 .get(name)
                 .and_then(Value::as_str)
-                .and_then(|written| ReadOnlyDate::from_iso_string(written).ok())
+                .and_then(|written| ReadOnlyDate::from_str(written).ok())
         };
         let (Some(turned_off_at), Some(expected_back_at)) =
             (moment("turnedOffAt"), moment("expectedBackAt"))

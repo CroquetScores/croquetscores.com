@@ -728,7 +728,7 @@ fn the_game_was_added_to_it(
             &game,
             &winner_id,
             &loser_id,
-            (score_of(&won), score_of(&lost)),
+            &(score_of(&won), score_of(&lost)),
             &told,
             draws_allowed,
             by,
@@ -755,7 +755,7 @@ fn the_game_is_added(
             &game,
             &winner_id,
             &loser_id,
-            (score_of(&won), score_of(&lost)),
+            &(score_of(&won), score_of(&lost)),
             &told,
             draws_allowed,
             by,
@@ -781,7 +781,7 @@ fn the_game_is_added_beating_a_bye(
             &game,
             &winner_id,
             &CompetitionPlayerId::bye(),
-            (score_of(&won), score_of(&lost)),
+            &(score_of(&won), score_of(&lost)),
             &told,
             draws_allowed,
             by,
@@ -1795,7 +1795,7 @@ fn correct_the_game(
     let game_asked = game.clone();
     let asked = move |competition: &mut Competition, by: &AccountId, at: ReadOnlyDate| {
         let pair = players.as_ref().map(|(winner, loser)| (winner, loser));
-        competition.correct_game(&game_asked, scores, pair, &told, draws_allowed, by, at)
+        competition.correct_game(&game_asked, &scores, pair, &told, draws_allowed, by, at)
     };
     if given {
         world.happened(asked);
@@ -1846,7 +1846,7 @@ fn the_game_is_corrected_by_its_id(
     world.ask(|competition, by, at| {
         competition.correct_game(
             &game,
-            (score_of(&won), score_of(&lost)),
+            &(score_of(&won), score_of(&lost)),
             None,
             &told,
             draws_allowed,

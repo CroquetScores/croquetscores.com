@@ -2,6 +2,8 @@
 // rust/crates/domain/src/accounts/value_objects/role.rs. Not a harness of cargo's:
 // cucumber reads the feature and calls these, and there are no tests besides (AI.md
 // section 1).
+use std::str::FromStr;
+
 use croquetscores_domain::accounts::value_objects::role::Role;
 use cucumber::{World, then, when};
 
@@ -32,7 +34,7 @@ fn is_one_of_the_roles(world: &mut Roles, kept: String) {
 
 #[when(expr = "{string} is read back as a role")]
 fn is_read_back_as_a_role(world: &mut Roles, written: String) {
-    world.read = Some(Role::read(&written));
+    world.read = Some(Role::from_str(&written).ok());
 }
 
 #[then("it is a role")]

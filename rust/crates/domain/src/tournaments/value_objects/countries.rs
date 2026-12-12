@@ -86,6 +86,10 @@ impl Countries {
     ///
     /// The first code no flag has, the first code named twice, the first regions given for
     /// a code no country has, or the first name or region that cannot be a country's.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: the data for English collation is compiled in.
     pub fn new(
         flags: &Flags,
         names: &[(&str, &str)],
@@ -144,8 +148,9 @@ impl Countries {
     ///
     /// # Panics
     ///
-    /// Where the tables of names and regions are not ones that make countries, which is a
-    /// fault in them.
+    /// Where the tables of names and regions are not ones that make countries, which is a fault in
+    /// them, or where the images are not ones that make flags or the data for English collation is
+    /// not compiled in, as [`Flags::there_are`] and [`by_name`] say.
     #[must_use]
     pub fn there_are() -> &'static Self {
         static THERE_ARE: LazyLock<Countries> = LazyLock::new(|| {

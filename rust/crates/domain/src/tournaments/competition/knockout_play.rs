@@ -10,6 +10,10 @@ use crate::tournaments::value_objects::knockout_draw::KnockoutDraw;
 /// The order of the place `place` of a losers knockout, the first place being 0. Orders start
 /// above nought, so the places are given the steps players are usually given.
 #[must_use]
+#[expect(
+    clippy::cast_possible_wrap,
+    reason = "a place is one of a draw's, and a draw has far fewer than i64::MAX places"
+)]
 pub fn order_of_place(place: u64) -> i64 {
     (place as i64 + 1) * crate::tournaments::orders::ORDER_STEP
 }
@@ -62,13 +66,13 @@ fn between(game: &Game, one: &CompetitionPlayerId, other: &CompetitionPlayerId) 
 // whether each player has played on past a match, and when each withdrew.
 fn decided(
     round: usize,
-    sides: [Side; 2],
+    sides: &[Side; 2],
     games: &[Game],
     best_of: u64,
     played_on: &dyn Fn(&CompetitionPlayerId) -> bool,
     withdrew_at: &dyn Fn(&CompetitionPlayerId) -> Option<usize>,
 ) -> Match {
-    let [one, other] = &sides;
+    let [one, other] = sides;
     let finish = |winner: Side, won_by_playing: bool, played: Vec<Game>| Match {
         round,
         sides: sides.clone(),
@@ -110,8 +114,8 @@ fn decided(
             return finish(side.clone(), true, played);
         }
     }
-    let one_withdrawn = matches!(one, Side::Player(player) if player.withdrawn());
-    let other_withdrawn = matches!(other, Side::Player(player) if player.withdrawn());
+    let one_withdrawn = matches!(one, Side::Player(entrant) if entrant.withdrawn());
+    let other_withdrawn = matches!(other, Side::Player(entrant) if entrant.withdrawn());
     // A withdrawn player loses every match of theirs not already decided. Of two, the one who
     // withdrew first lost it then, so the other had won it by the time they withdrew.
     if one_withdrawn && other_withdrawn {
@@ -137,6 +141,11 @@ fn decided(
 /// two matches drawn next to each other meet in the next round. Where `placed_by_order` is set, as
 /// in a losers knockout, each place is filled by the player who has its order, and one still empty
 /// is somebody not yet known.
+///
+/// # Panics
+///
+/// Never in practice: the bye's id is written as an id, and a match is decided by its games only
+/// once both its sides are players.
 #[must_use]
 pub fn knockout_play(
     draw: &KnockoutDraw,
@@ -157,7 +166,9 @@ pub fn knockout_play(
                     None => return Side::NotYetKnown,
                 }
             } else {
-                players.get(place as usize)
+                usize::try_from(place)
+                    .ok()
+                    .and_then(|place| players.get(place))
             };
             match player {
                 // A bye fills a place, but is nobody.
@@ -188,7 +199,7 @@ pub fn knockout_play(
                 |id: &CompetitionPlayerId| withdrawals.iter().position(|each| each == id);
             let found = decided(
                 round,
-                sides,
+                &sides,
                 games,
                 best_of.count(),
                 &played_on,

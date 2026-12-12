@@ -271,7 +271,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for AddGameHandler<E> {
                 &id,
                 &winner,
                 &loser,
-                scores,
+                &scores,
                 &managed.told,
                 managed.rules.draws_allowed,
                 managed.by.account(),

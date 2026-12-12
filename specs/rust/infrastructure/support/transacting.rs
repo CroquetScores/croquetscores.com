@@ -8,6 +8,7 @@
 #[path = "../../application/support/opaque.rs"]
 #[allow(dead_code, clippy::pedantic)]
 mod opaque;
+use std::str::FromStr;
 use std::sync::{Arc, Mutex, OnceLock, Weak};
 
 use async_trait::async_trait;
@@ -40,7 +41,7 @@ use crate::database::ScenarioDatabase;
 ///
 /// Never in practice: the moment is written as a moment is.
 fn asked_at() -> ReadOnlyDate {
-    ReadOnlyDate::from_iso_string("2026-09-17T09:00:00.000Z").expect("a moment")
+    ReadOnlyDate::from_str("2026-09-17T09:00:00.000Z").expect("a moment")
 }
 
 #[derive(Debug)]

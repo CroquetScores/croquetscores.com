@@ -134,7 +134,9 @@ impl Tournament {
     ///
     /// # Panics
     ///
-    /// Never in practice: a team's own rules have it made as a slug.
+    /// Never in practice: a team's own rules have it made as a slug, `slugs_for` always has a last,
+    /// the images there are make flags, a tournament is made by creating it or rebuilt from a
+    /// stream that did, and what is recorded is what a tournament can apply.
     pub fn add_team(
         &mut self,
         id: &TeamId,
@@ -157,7 +159,10 @@ impl Tournament {
             .map(|team| team.slug().to_string())
             .collect();
         let slug = first_free(&short, id, &taken);
-        #[allow(clippy::cast_precision_loss)]
+        #[expect(
+            clippy::cast_precision_loss,
+            reason = "a count of a tournament's things is far below 2^53, so it is held exactly"
+        )]
         let team = Team::new(
             id.clone(),
             details,
@@ -187,6 +192,11 @@ impl Tournament {
     /// As `add_team` for who asks and whether it is archived, `Tournament.NoSuchTeam`, the team's
     /// own refusal of the update (`Team.Archived` for an archived team), and the name or short name
     /// taken by another team.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: what is recorded is what a tournament can apply, and the images there are
+    /// make flags.
     pub fn update_team(
         &mut self,
         id: &TeamId,
@@ -224,6 +234,10 @@ impl Tournament {
     ///
     /// As `update_team`, for who asks and whether it is archived, `Team.InATest` for a team in a
     /// test, and `Tournament.NoSuchTeam`.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: what is recorded is what a tournament can apply.
     pub fn archive_team(
         &mut self,
         id: &TeamId,
@@ -267,6 +281,10 @@ impl Tournament {
     /// # Errors
     ///
     /// As `update_team`, for who asks and whether it is archived, and `Tournament.NoSuchTeam`.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: what is recorded is what a tournament can apply.
     pub fn restore_team(
         &mut self,
         id: &TeamId,
@@ -296,7 +314,8 @@ impl Tournament {
     ///
     /// # Panics
     ///
-    /// Never in practice: once the teams are spaced out there is room to move into.
+    /// Never in practice: once the teams are spaced out there is room to move into, and what is
+    /// recorded is what a tournament can apply.
     pub fn move_team(
         &mut self,
         id: &TeamId,
@@ -352,18 +371,16 @@ impl Tournament {
             let at = all.iter().position(|written| *written == passed)?;
             order_past(&orders, at, direction)
         };
-        match order_past_passed(self) {
-            Some(order) => Some(order),
-            None => {
-                let team_ids = self.ordered_teams(|_| true);
-                self.record(Event::TeamsSpacedOut(TeamsSpacedOut {
-                    created_by: by.account().to_string(),
-                    occurred_at: at.to_iso_string(),
-                    team_ids,
-                }));
-                order_past_passed(self)
-            }
+        if let Some(order) = order_past_passed(self) {
+            return Some(order);
         }
+        let team_ids = self.ordered_teams(|_| true);
+        self.record(Event::TeamsSpacedOut(TeamsSpacedOut {
+            created_by: by.account().to_string(),
+            occurred_at: at.to_iso_string(),
+            team_ids,
+        }));
+        order_past_passed(self)
     }
 
     // The ids of the teams in the order they are listed, lowest order first and the archived
@@ -391,7 +408,8 @@ impl Tournament {
     ///
     /// # Panics
     ///
-    /// Never in practice: see `add_player`.
+    /// Never in practice: a name that passes is one a slug can be made of, `slugs_for` always has a
+    /// last, and what is recorded is what a tournament can apply.
     pub fn add_team_player(
         &mut self,
         team_id: &TeamId,
@@ -418,7 +436,10 @@ impl Tournament {
             })
             .collect();
         let slug = first_free(&name, id, &taken);
-        #[allow(clippy::cast_precision_loss)]
+        #[expect(
+            clippy::cast_precision_loss,
+            reason = "a count of a tournament's things is far below 2^53, so it is held exactly"
+        )]
         let player = TeamPlayer::new(
             id.clone(),
             &details,
@@ -456,6 +477,10 @@ impl Tournament {
     /// As `add_team_player` for who asks and the team, `Tournament.NoSuchTeam`, `Team.NoSuchPlayer`,
     /// the player's own refusal (`TeamPlayer.Archived` for an archived one), and
     /// `Team.PlayerNameTaken`.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: what is recorded is what a tournament can apply.
     pub fn update_team_player(
         &mut self,
         team_id: &TeamId,
@@ -502,6 +527,10 @@ impl Tournament {
     /// # Errors
     ///
     /// As `update_team_player`, and `TeamPlayer.HasGames` for a player who has played games.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: what is recorded is what a tournament can apply.
     pub fn archive_team_player(
         &mut self,
         team_id: &TeamId,
@@ -534,6 +563,10 @@ impl Tournament {
     /// # Errors
     ///
     /// As `update_team_player`.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: what is recorded is what a tournament can apply.
     pub fn restore_team_player(
         &mut self,
         team_id: &TeamId,
@@ -563,7 +596,8 @@ impl Tournament {
     ///
     /// # Panics
     ///
-    /// Never in practice: once the team's players are spaced out there is room to move into.
+    /// Never in practice: once the team's players are spaced out there is room to move into, and
+    /// what is recorded is what a tournament can apply.
     pub fn move_team_player(
         &mut self,
         team_id: &TeamId,
@@ -595,6 +629,11 @@ impl Tournament {
     /// `Tournament.NotAManagerOrRankingOfficer` unless `by` may change world ranking names,
     /// `Tournament.Archived` once archived, `Tournament.NoWorldRankings` where the sport has none,
     /// `Tournament.NoSuchTeam`, `Team.Archived`, `Team.NoSuchPlayer`, and the player's own refusal.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a tournament is made by creating it or rebuilt from a stream that did,
+    /// and what is recorded is what a tournament can apply.
     pub fn change_team_player_world_ranking_name(
         &mut self,
         team_id: &TeamId,

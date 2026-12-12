@@ -14,6 +14,7 @@
 //! another in a rebuild, but a competition can be in no tournament until its tournament's stream
 //! has been handed over.
 
+use std::str::FromStr;
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -399,7 +400,7 @@ fn occurred_at(event: &Event) -> Result<i64, Failure> {
         .get("occurredAt")
         .and_then(|moment| moment.as_str().map(str::to_owned))
         .ok_or("An event says no moment.")?;
-    Ok(ReadOnlyDate::from_iso_string(&written)
+    Ok(ReadOnlyDate::from_str(&written)
         .map_err(as_refusal)?
         .to_millis())
 }

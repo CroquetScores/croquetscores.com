@@ -1,6 +1,8 @@
 // The steps of scoring_fraction.feature, carried out against
 // rust/crates/domain/src/tournaments/competition/value_objects/scoring_fraction.rs. Not a harness of cargo's: cucumber reads the feature
 // and calls these, and there are no tests besides (AI.md section 1).
+use std::str::FromStr;
+
 use croquetscores_domain::tournaments::competition::value_objects::scoring_fraction::{
     ScoringFraction, ScoringFractionCode,
 };
@@ -54,7 +56,7 @@ fn the_scoring_fraction_declared_the_winner_is_worked_out(
 
 #[when(expr = "{string} is read as a scoring fraction")]
 fn is_read_as_a_scoring_fraction(world: &mut Worlds, written: String) {
-    world.read = Some(ScoringFraction::read(&written));
+    world.read = Some(ScoringFraction::from_str(&written).ok());
 }
 
 #[then(expr = "the percentage is {float}")]

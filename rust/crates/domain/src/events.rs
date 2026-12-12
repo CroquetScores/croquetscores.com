@@ -13,6 +13,7 @@
 //! for every kind, and nothing here adds, renames or drops one.
 
 use std::fmt;
+use std::str::FromStr;
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -79,6 +80,25 @@ impl fmt::Display for ReadError {
 
 impl std::error::Error for ReadError {}
 
+// What an event's `Debug` leaves out: what is a person's own in an account's events (as
+// forgetting an account rewrites it), the hashes that stand for a password, a key or an
+// address, and the reference a link to move an address carries, so that nothing personal or
+// secret reaches whatever an event is written out to.
+fn withheld(kind: &str, field: &str) -> bool {
+    kind.starts_with("account-")
+        && matches!(
+            field,
+            "email_address"
+                | "email_address_hash"
+                | "name"
+                | "password_hash"
+                | "subject"
+                | "key_hash"
+                | "label"
+                | "reference"
+        )
+}
+
 /// The struct for one kind of event, built a field at a time so that each can
 /// say how it is read and written by its kind of field, which a derive cannot
 /// be told from a name alone. Every event says who caused it and when.
@@ -103,8 +123,9 @@ impl std::error::Error for ReadError {}
 // events.feature catch for every field that can be left out and for each kind
 // of field that cannot.
 macro_rules! event_struct {
-    ($kind:ident [$($done:tt)*]) => {
-        #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+    ($kind:ident $name:literal [$($done:tt)*]) => {
+        #[doc = concat!("What is kept as `", $name, "`.")]
+        #[derive(Clone, PartialEq, Serialize, Deserialize)]
         #[serde(rename_all = "camelCase")]
         pub struct $kind {
             /// The account whose request caused this, as it was kept.
@@ -116,66 +137,107 @@ macro_rules! event_struct {
             $($done)*
         }
     };
-    ($kind:ident [$($done:tt)*] $field:ident: text, $($rest:tt)*) => {
-        event_struct!($kind [$($done)* pub $field: String,] $($rest)*);
+    ($kind:ident $name:literal [$($done:tt)*] $field:ident: text, $($rest:tt)*) => {
+        event_struct!($kind $name [$($done)*
+            #[doc = concat!("Its `", stringify!($field), "`, as it was kept.")]
+            pub $field: String,] $($rest)*);
     };
-    ($kind:ident [$($done:tt)*] $field:ident: role, $($rest:tt)*) => {
-        event_struct!($kind [$($done)*
+    ($kind:ident $name:literal [$($done:tt)*] $field:ident: role, $($rest:tt)*) => {
+        event_struct!($kind $name [$($done)*
             #[serde(deserialize_with = "role")]
+            #[doc = concat!("Its `", stringify!($field), "`, as it was kept.")]
             pub $field: String,] $($rest)*);
     };
-    ($kind:ident [$($done:tt)*] $field:ident: tie_break, $($rest:tt)*) => {
-        event_struct!($kind [$($done)*
+    ($kind:ident $name:literal [$($done:tt)*] $field:ident: tie_break, $($rest:tt)*) => {
+        event_struct!($kind $name [$($done)*
             #[serde(deserialize_with = "tie_break")]
+            #[doc = concat!("Its `", stringify!($field), "`, as it was kept.")]
             pub $field: String,] $($rest)*);
     };
-    ($kind:ident [$($done:tt)*] $field:ident: direction, $($rest:tt)*) => {
-        event_struct!($kind [$($done)*
+    ($kind:ident $name:literal [$($done:tt)*] $field:ident: direction, $($rest:tt)*) => {
+        event_struct!($kind $name [$($done)*
             #[serde(deserialize_with = "direction")]
+            #[doc = concat!("Its `", stringify!($field), "`, as it was kept.")]
             pub $field: String,] $($rest)*);
     };
-    ($kind:ident [$($done:tt)*] $field:ident: number, $($rest:tt)*) => {
-        event_struct!($kind [$($done)* pub $field: Number,] $($rest)*);
+    ($kind:ident $name:literal [$($done:tt)*] $field:ident: number, $($rest:tt)*) => {
+        event_struct!($kind $name [$($done)*
+            #[doc = concat!("Its `", stringify!($field), "`, as it was kept.")]
+            pub $field: Number,] $($rest)*);
     };
-    ($kind:ident [$($done:tt)*] $field:ident: yes_no, $($rest:tt)*) => {
-        event_struct!($kind [$($done)* pub $field: bool,] $($rest)*);
+    ($kind:ident $name:literal [$($done:tt)*] $field:ident: yes_no, $($rest:tt)*) => {
+        event_struct!($kind $name [$($done)*
+            #[doc = concat!("Its `", stringify!($field), "`, as it was kept.")]
+            pub $field: bool,] $($rest)*);
     };
-    ($kind:ident [$($done:tt)*] $field:ident: texts, $($rest:tt)*) => {
-        event_struct!($kind [$($done)* pub $field: Vec<String>,] $($rest)*);
+    ($kind:ident $name:literal [$($done:tt)*] $field:ident: texts, $($rest:tt)*) => {
+        event_struct!($kind $name [$($done)*
+            #[doc = concat!("Its `", stringify!($field), "`, as it was kept.")]
+            pub $field: Vec<String>,] $($rest)*);
     };
-    ($kind:ident [$($done:tt)*] $field:ident: numbers, $($rest:tt)*) => {
-        event_struct!($kind [$($done)* pub $field: Vec<Number>,] $($rest)*);
+    ($kind:ident $name:literal [$($done:tt)*] $field:ident: numbers, $($rest:tt)*) => {
+        event_struct!($kind $name [$($done)*
+            #[doc = concat!("Its `", stringify!($field), "`, as it was kept.")]
+            pub $field: Vec<Number>,] $($rest)*);
     };
-    ($kind:ident [$($done:tt)*] $field:ident: optional_text, $($rest:tt)*) => {
-        event_struct!($kind [$($done)*
+    ($kind:ident $name:literal [$($done:tt)*] $field:ident: optional_text, $($rest:tt)*) => {
+        event_struct!($kind $name [$($done)*
             #[serde(default, deserialize_with = "present", skip_serializing_if = "Option::is_none")]
+            #[doc = concat!("Its `", stringify!($field), "`, as it was kept.")]
             pub $field: Option<String>,] $($rest)*);
     };
-    ($kind:ident [$($done:tt)*] $field:ident: optional_number, $($rest:tt)*) => {
-        event_struct!($kind [$($done)*
+    ($kind:ident $name:literal [$($done:tt)*] $field:ident: optional_number, $($rest:tt)*) => {
+        event_struct!($kind $name [$($done)*
             #[serde(default, deserialize_with = "present", skip_serializing_if = "Option::is_none")]
+            #[doc = concat!("Its `", stringify!($field), "`, as it was kept.")]
             pub $field: Option<Number>,] $($rest)*);
     };
-    ($kind:ident [$($done:tt)*] $field:ident: optional_yes_no, $($rest:tt)*) => {
-        event_struct!($kind [$($done)*
+    ($kind:ident $name:literal [$($done:tt)*] $field:ident: optional_yes_no, $($rest:tt)*) => {
+        event_struct!($kind $name [$($done)*
             #[serde(default, deserialize_with = "present", skip_serializing_if = "Option::is_none")]
+            #[doc = concat!("Its `", stringify!($field), "`, as it was kept.")]
             pub $field: Option<bool>,] $($rest)*);
     };
-    ($kind:ident [$($done:tt)*] $field:ident: maybe_number, $($rest:tt)*) => {
-        event_struct!($kind [$($done)*
+    ($kind:ident $name:literal [$($done:tt)*] $field:ident: maybe_number, $($rest:tt)*) => {
+        event_struct!($kind $name [$($done)*
             #[serde(default, skip_serializing_if = "Maybe::is_absent")]
+            #[doc = concat!("Its `", stringify!($field), "`, as it was kept.")]
             pub $field: Maybe<Number>,] $($rest)*);
     };
 }
 
 macro_rules! kinds {
     ($($kind:ident => $name:literal { $($field:ident : $type:ident,)* },)+) => {
-        $(event_struct!($kind [] $($field: $type,)*);)+
+        $(event_struct!($kind $name [] $($field: $type,)*);)+
+
+        $(
+            impl fmt::Debug for $kind {
+                fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+                    let mut written = formatter.debug_struct(stringify!($kind));
+                    written
+                        .field("created_by", &self.created_by)
+                        .field("occurred_at", &self.occurred_at);
+                    $(
+                        if !withheld($name, stringify!($field)) {
+                            written.field(stringify!($field), &self.$field);
+                        }
+                    )*
+                    if false $(|| withheld($name, stringify!($field)))* {
+                        written.finish_non_exhaustive()
+                    } else {
+                        written.finish()
+                    }
+                }
+            }
+        )+
 
         /// A kind of event: one for each name the TypeScript site's registry knows.
         #[derive(Debug, Clone, Copy, PartialEq, Eq)]
         pub enum Kind {
-            $($kind,)+
+            $(
+                #[doc = concat!("Kept as `", $name, "`.")]
+                $kind,
+            )+
         }
 
         impl Kind {
@@ -189,6 +251,10 @@ macro_rules! kinds {
                     $(Kind::$kind => $name,)+
                 }
             }
+        }
+
+        impl FromStr for Kind {
+            type Err = ReadError;
 
             /// The kind kept under `name`, which has to be the name whole and
             /// exactly: a name is compared as it was written, with no change of
@@ -197,7 +263,7 @@ macro_rules! kinds {
             /// # Errors
             ///
             /// `EventRegistry.UnknownName` when nothing was kept under it.
-            pub fn from_name(name: &str) -> Result<Kind, ReadError> {
+            fn from_str(name: &str) -> Result<Kind, ReadError> {
                 match name {
                     $($name => Ok(Kind::$kind),)+
                     _ => Err(ReadError::UnknownName(name.to_owned())),
@@ -208,7 +274,10 @@ macro_rules! kinds {
         /// An event of any kind, with what it said.
         #[derive(Debug, Clone, PartialEq)]
         pub enum Event {
-            $($kind($kind),)+
+            $(
+                #[doc = concat!("Kept as `", $name, "`.")]
+                $kind($kind),
+            )+
         }
 
         impl Event {
@@ -246,6 +315,10 @@ macro_rules! kinds {
             /// name, `EventRegistry.Unreadable` where what was kept is not that
             /// kind of event, and `EventRegistry.UnknownKey` where it says a key
             /// the kind has no field for.
+            ///
+            /// # Panics
+            ///
+            /// Never in practice: an event is made of what JSON can say.
             pub fn from_stored(name: &str, data: &Value) -> Result<Event, ReadError> {
                 let (event, unknown) = Self::from_stored_leniently(name, data)?;
                 match unknown.into_iter().next() {
@@ -276,11 +349,15 @@ macro_rules! kinds {
             /// `EventRegistry.UnknownName` where nothing was kept under the
             /// name, and `EventRegistry.Unreadable` where what was kept is not
             /// that kind of event.
+            ///
+            /// # Panics
+            ///
+            /// Never in practice: an event is made of what JSON can say.
             pub fn from_stored_leniently(
                 name: &str,
                 data: &Value,
             ) -> Result<(Event, Vec<String>), ReadError> {
-                let kind = Kind::from_name(name)?;
+                let kind = Kind::from_str(name)?;
                 // Asked first: a struct is also read from a list, field by
                 // field in the order they are declared, which is not an event.
                 if !data.is_object() {

@@ -49,8 +49,7 @@ pub struct TeamsMissing {
 // is refused as a moment that cannot be read, and so is a day the calendar has not got, as 30
 // February.
 fn day_from(written: &str) -> Result<ReadOnlyDate, &'static str> {
-    ReadOnlyDate::from_iso_string(&format!("{written}T00:00:00.000Z"))
-        .map_err(ReadOnlyDateError::code)
+    ReadOnlyDate::from_str(&format!("{written}T00:00:00.000Z")).map_err(ReadOnlyDateError::code)
 }
 
 fn chosen(team: Option<&String>) -> Option<&str> {

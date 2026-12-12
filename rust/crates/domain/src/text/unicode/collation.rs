@@ -23,6 +23,10 @@ static ENGLISH: LazyLock<CollatorBorrowed<'static>> = LazyLock::new(|| {
 });
 
 /// How `one` is ordered against `other` in a list of names.
+///
+/// # Panics
+///
+/// Never in practice: the data for English collation is compiled in.
 #[must_use]
 pub fn by_name(one: &str, other: &str) -> Ordering {
     ENGLISH.compare(one, other)

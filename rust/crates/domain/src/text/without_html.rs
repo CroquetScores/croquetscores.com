@@ -166,6 +166,10 @@ static SCRIPTS: LazyLock<Regex> = LazyLock::new(|| {
 
 /// `text` with every piece of HTML and every "javascript:" and "vbscript:" taken out, and nothing
 /// else changed: its whitespace is left as it was, for whoever keeps it to take off the ends of.
+///
+/// # Panics
+///
+/// Never in practice: the patterns text is cleaned of are patterns.
 #[must_use]
 pub fn without_html_or_scripts(text: &str) -> String {
     // Taking out one piece can bring two halves of another together, as "<<b></b>script>" and

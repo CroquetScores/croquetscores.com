@@ -2,6 +2,8 @@
 // rust/crates/domain/src/read_only_date.rs. Not a harness of cargo's: cucumber
 // reads the feature and calls these, and there are no tests besides (AI.md
 // section 1).
+use std::str::FromStr;
+
 use croquetscores_domain::read_only_date::{ReadOnlyDate, ReadOnlyDateError};
 use cucumber::{World, given, then, when};
 
@@ -61,7 +63,7 @@ fn another_read_only_date_made_from_it(world: &mut Moments) {
 
 #[when(expr = "a read-only date is read from {string}")]
 fn a_read_only_date_is_read_from(world: &mut Moments, written: String) {
-    world.made = Some(ReadOnlyDate::from_iso_string(&written));
+    world.made = Some(ReadOnlyDate::from_str(&written));
 }
 
 #[then(expr = "the read-only date is the moment {int} milliseconds after the start of 1970")]

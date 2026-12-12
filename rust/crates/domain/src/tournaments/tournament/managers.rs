@@ -45,6 +45,10 @@ impl Tournament {
     /// administrator, or as a world ranking officer of a sport ranked across the world that it
     /// holds the role for, as for its players' world ranking names. Whether it may also be one of
     /// the managers is `may_manage`'s; this lets an officer see them, and change none.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a tournament is made by creating it or rebuilt from a stream that did.
     #[must_use]
     pub fn may_write_to_managers(&self, by: &Asker) -> bool {
         by.is_administrator()
@@ -59,6 +63,10 @@ impl Tournament {
     ///
     /// `Tournament.NotAManager` unless `by` may manage it, and `Tournament.Archived` once it is
     /// archived.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: what is recorded is what a tournament can apply.
     pub fn add_manager(
         &mut self,
         account: &AccountId,
@@ -85,6 +93,10 @@ impl Tournament {
     /// # Errors
     ///
     /// As `add_manager`, and `Tournament.LastManager` for the last.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: what is recorded is what a tournament can apply.
     pub fn remove_manager(
         &mut self,
         account: &AccountId,
@@ -114,6 +126,10 @@ impl Tournament {
     /// # Errors
     ///
     /// As `add_manager`, and `Tournament.AlreadyAManager` for a manager.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: what is recorded is what a tournament can apply.
     pub fn add_scorer(
         &mut self,
         account: &AccountId,
@@ -142,6 +158,10 @@ impl Tournament {
     /// # Errors
     ///
     /// As `add_manager`.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: what is recorded is what a tournament can apply.
     pub fn remove_scorer(
         &mut self,
         account: &AccountId,

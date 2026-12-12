@@ -6,6 +6,7 @@
 //! tests besides (`AI.md` section 1).
 #![warn(clippy::pedantic)]
 use std::collections::HashMap;
+use std::str::FromStr;
 use std::sync::{Arc, Mutex, PoisonError};
 
 use async_trait::async_trait;
@@ -147,7 +148,7 @@ fn sport_called(sport: &str) -> WorldRankingSport {
 ///
 /// Where `moment` cannot be read as a moment.
 fn at(moment: &str) -> ReadOnlyDate {
-    ReadOnlyDate::from_iso_string(moment).unwrap_or_else(|_| panic!("{moment} is not a moment."))
+    ReadOnlyDate::from_str(moment).unwrap_or_else(|_| panic!("{moment} is not a moment."))
 }
 
 // Everything but the id and the moment is the same for each, since what is told of a game is what

@@ -74,8 +74,8 @@ impl Tournament {
     ///
     /// # Panics
     ///
-    /// Never in practice: a name is one a slug can be made of, and what is recorded is what a
-    /// tournament can apply.
+    /// Never in practice: a name is one a slug can be made of, `slugs_for` always has a last, and
+    /// what is recorded is what a tournament can apply.
     pub fn create(
         id: TournamentId,
         website: Website,
@@ -112,7 +112,10 @@ impl Tournament {
         by: &Asker,
         at: ReadOnlyDate,
     ) -> Result<Self, TournamentError> {
-        #[allow(clippy::cast_precision_loss)]
+        #[expect(
+            clippy::cast_precision_loss,
+            reason = "a year is far below 2^53, so it is held exactly"
+        )]
         let settled = settle(website, details, at, true, |year, sport| {
             TournamentAddress::new(year as f64, sport, slug.clone())
                 .map_err(TournamentError::Address)
@@ -130,6 +133,10 @@ impl Tournament {
     /// and `Tournament.NotCreated` where the stream never creates it. A stream like either is
     /// refused whole, and not made into half of a tournament. Where it creates it after something
     /// else, or creates it twice, it is read as the old site reads it, each event as it comes.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: see `apply`, on `TournamentState`.
     pub fn from_stream(id: TournamentId, events: &[Event]) -> Result<Self, TournamentError> {
         let tournament = Self::rebuilt_from(id, TournamentState::default(), events)?;
         if tournament.state().settled.is_none() {
@@ -303,6 +310,12 @@ impl Tournament {
     ///
     /// `Tournament.NotAManager` unless `by` may manage it, `Tournament.Archived` once it is
     /// archived, and the first thing asked of `details` together that they do not hold to.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a tournament is made by creating it or rebuilt from a stream that did,
+    /// what is recorded is what a tournament can apply, a slug made of a name is one that reading
+    /// it back accepts, and `slugs_for` always has a last.
     pub fn update(
         &mut self,
         details: &TournamentDetails<'_>,
@@ -397,19 +410,17 @@ impl Tournament {
             let at = all.iter().position(|written| *written == passed)?;
             order_past(&orders, at, direction)
         };
-        match order_past_passed(self) {
-            Some(order) => Some(order),
-            None => {
-                let player_ids = self.ordered_team_players(team_id, |_| true);
-                self.record(Event::TeamPlayersSpacedOut(TeamPlayersSpacedOut {
-                    created_by: by.account().to_string(),
-                    occurred_at: at.to_iso_string(),
-                    team_id: team_id.to_string(),
-                    player_ids,
-                }));
-                order_past_passed(self)
-            }
+        if let Some(order) = order_past_passed(self) {
+            return Some(order);
         }
+        let player_ids = self.ordered_team_players(team_id, |_| true);
+        self.record(Event::TeamPlayersSpacedOut(TeamPlayersSpacedOut {
+            created_by: by.account().to_string(),
+            occurred_at: at.to_iso_string(),
+            team_id: team_id.to_string(),
+            player_ids,
+        }));
+        order_past_passed(self)
     }
 
     // The ids of the team's players in the order they are listed, lowest order first, among those
@@ -446,6 +457,10 @@ impl Tournament {
     /// # Errors
     ///
     /// `Tournament.NotAManager` unless `by` may manage it.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: what is recorded is what a tournament can apply.
     pub fn archive(&mut self, by: &Asker, at: ReadOnlyDate) -> Result<(), TournamentError> {
         self.refuse_unless_manager(by)?;
         if self.archived() {
@@ -464,6 +479,10 @@ impl Tournament {
     /// # Errors
     ///
     /// `Tournament.NotAManager` unless `by` may manage it.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: what is recorded is what a tournament can apply.
     pub fn restore(&mut self, by: &Asker, at: ReadOnlyDate) -> Result<(), TournamentError> {
         self.refuse_unless_manager(by)?;
         if !self.archived() {

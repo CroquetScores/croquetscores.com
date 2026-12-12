@@ -564,7 +564,7 @@ fn a_stream_where_a_tournament_was_created_at(world: &mut Tournaments, written: 
     let address = TournamentAddress::from_str(&written).expect("an address");
     let year = i64::from(address.year());
     let moment = |day: &str| {
-        ReadOnlyDate::from_iso_string(&format!("{year}-{day}T00:00:00.000Z"))
+        ReadOnlyDate::from_str(&format!("{year}-{day}T00:00:00.000Z"))
             .expect("a moment")
             .to_millis()
     };
@@ -4493,7 +4493,7 @@ struct TestSaid {
 const FIRST_DAY: &str = "2026-10-03";
 
 fn day_moment(written: &str) -> ReadOnlyDate {
-    ReadOnlyDate::from_iso_string(&format!("{written}T00:00:00.000Z")).expect("a day")
+    ReadOnlyDate::from_str(&format!("{written}T00:00:00.000Z")).expect("a day")
 }
 
 fn day_written_of(moment: ReadOnlyDate) -> String {

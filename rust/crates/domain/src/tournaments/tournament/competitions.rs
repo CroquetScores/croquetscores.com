@@ -293,8 +293,9 @@ impl Tournament {
     ///
     /// # Panics
     ///
-    /// Never in practice: a name that passes makes a slug, and what is recorded is what a
-    /// tournament can apply.
+    /// Never in practice: a name that passes makes a slug, `slugs_for` always has a last, a
+    /// tournament is made by creating it or rebuilt from a stream that did, and what is recorded is
+    /// what a tournament can apply.
     pub fn add_test(
         &mut self,
         id: &CompetitionId,
@@ -357,6 +358,11 @@ impl Tournament {
     /// `Tournament.CompetitionArchived` for an archived test, `Tournament.TestHasGames`,
     /// `Tournament.ExpectedMatchesBelowStarted` and `Tournament.BestOfBelowGamesPlayed`, and
     /// whatever a test added is refused for.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a tournament is made by creating it or rebuilt from a stream that did,
+    /// and what is recorded is what a tournament can apply.
     pub fn update_test(
         &mut self,
         id: &CompetitionId,
@@ -448,9 +454,12 @@ impl Tournament {
     ///
     /// # Panics
     ///
-    /// Never in practice: a name that passes makes a slug, and what is recorded is what a
-    /// tournament can apply.
-    #[allow(clippy::too_many_arguments)]
+    /// Never in practice: `slugs_for` always has a last, a tournament is made by creating it or
+    /// rebuilt from a stream that did, and what is recorded is what a tournament can apply.
+    #[expect(
+        clippy::too_many_arguments,
+        reason = "each is a thing the change is told, as the old site's method is told it"
+    )]
     pub fn add_block(
         &mut self,
         id: &CompetitionId,
@@ -546,7 +555,10 @@ impl Tournament {
     /// # Panics
     ///
     /// Never in practice: see `add_block`.
-    #[allow(clippy::too_many_arguments)]
+    #[expect(
+        clippy::too_many_arguments,
+        reason = "each is a thing the change is told, as the old site's method is told it"
+    )]
     pub fn add_losers_knockout(
         &mut self,
         id: &CompetitionId,
@@ -568,11 +580,18 @@ impl Tournament {
         // The round is a whole number of the knockout's rounds before its last, as the old site
         // asks it, so a fraction is no round at all rather than being cut to one.
         let last = draw.rounds().len().saturating_sub(1);
-        #[allow(clippy::cast_precision_loss)]
+        #[expect(
+            clippy::cast_precision_loss,
+            reason = "a draw has few rounds, so their count is held exactly"
+        )]
         if round.fract() != 0.0 || round < 0.0 || round >= last as f64 {
             return Err(TournamentError::NoSuchRound);
         }
-        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        #[expect(
+            clippy::cast_possible_truncation,
+            clippy::cast_sign_loss,
+            reason = "the round is a whole number from 0 below the draw's rounds, so it fits"
+        )]
         let index = round as u32;
         let places = draw.places() >> (index + 1);
         let (source_rules, rounds_of_losers) = (source.rules.clone(), places.trailing_zeros());
@@ -649,7 +668,15 @@ impl Tournament {
     /// archived, `Tournament.NoSuchCompetition`, `Tournament.NotABlock`,
     /// `Tournament.CompetitionArchived`, `Tournament.CompetitionNameTaken`, and whatever its
     /// rules refuse.
-    #[allow(clippy::too_many_arguments)]
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a tournament is made by creating it or rebuilt from a stream that did,
+    /// and what is recorded is what a tournament can apply.
+    #[expect(
+        clippy::too_many_arguments,
+        reason = "each is a thing the change is told, as the old site's method is told it"
+    )]
     pub fn update_block(
         &mut self,
         id: &CompetitionId,
@@ -709,7 +736,15 @@ impl Tournament {
     /// # Errors
     ///
     /// As `update_block` for who asks and what it is, and what the draw may not be changed to.
-    #[allow(clippy::too_many_arguments)]
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a tournament is made by creating it or rebuilt from a stream that did,
+    /// and what is recorded is what a tournament can apply.
+    #[expect(
+        clippy::too_many_arguments,
+        reason = "each is a thing the change is told, as the old site's method is told it"
+    )]
     pub fn update_knockout(
         &mut self,
         id: &CompetitionId,
@@ -805,7 +840,15 @@ impl Tournament {
     /// # Errors
     ///
     /// As `update_block`, with `Tournament.NotASwiss`.
-    #[allow(clippy::too_many_arguments)]
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a tournament is made by creating it or rebuilt from a stream that did,
+    /// and what is recorded is what a tournament can apply.
+    #[expect(
+        clippy::too_many_arguments,
+        reason = "each is a thing the change is told, as the old site's method is told it"
+    )]
     pub fn update_swiss(
         &mut self,
         id: &CompetitionId,
@@ -851,7 +894,9 @@ impl Tournament {
             .iter()
             .map(|competition| competition.reference.name().to_string())
             .collect();
-        (1..)
+        // Bounded so that the search is seen to end: of the numbers up to one more than the
+        // competitions there are, one is always free.
+        (1..=u32::MAX)
             .map(|number| {
                 name.numbered(number)
                     .expect("a number that is not too large fits a name")
@@ -875,6 +920,12 @@ impl Tournament {
     /// archived, `Tournament.NoSuchCompetition`,
     /// `Tournament.KnockoutHasLosersKnockoutsInUse` where a knockout in use takes its losers, and
     /// `Tournament.TestHasGamesInUse` for a test with a match started.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: what is recorded is what a tournament can apply, a slug made of a name is
+    /// one that reading it back accepts, and a number not too large fits a name and one is always
+    /// free.
     pub fn archive_competition(
         &mut self,
         id: &CompetitionId,
@@ -932,7 +983,8 @@ impl Tournament {
     ///
     /// # Panics
     ///
-    /// Never in practice: once the competitions are spaced out there is room to move into.
+    /// Never in practice: once the competitions are spaced out there is room to move into, and what
+    /// is recorded is what a tournament can apply.
     pub fn move_competition(
         &mut self,
         id: &CompetitionId,
@@ -1007,6 +1059,10 @@ impl Tournament {
     ///
     /// As `archive_competition`, and `Tournament.LosersKnockoutSourceArchived` for a knockout
     /// whose losers come from one that is archived.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: what is recorded is what a tournament can apply.
     pub fn restore_competition(
         &mut self,
         id: &CompetitionId,

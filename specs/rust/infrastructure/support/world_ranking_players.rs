@@ -8,6 +8,7 @@
 mod world_ranking_tables;
 
 use std::collections::HashMap;
+use std::str::FromStr;
 use std::sync::Arc;
 use std::time::{SystemTime, UNIX_EPOCH};
 use world_ranking_tables::{identifier_of, table_of};
@@ -91,7 +92,7 @@ fn sport_called(name: &str) -> WorldRankingSport {
 ///
 /// Where `written` is not a moment as the features write one, without the milliseconds.
 fn the_moment_of(written: &str) -> ReadOnlyDate {
-    ReadOnlyDate::from_iso_string(&written.replace('Z', ".000Z")).expect("a moment")
+    ReadOnlyDate::from_str(&written.replace('Z', ".000Z")).expect("a moment")
 }
 
 fn player(world_ranking_id: i32, name: &str, country: Option<String>) -> ListedPlayer {

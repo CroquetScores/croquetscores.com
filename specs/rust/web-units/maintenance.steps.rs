@@ -663,8 +663,8 @@ async fn has_an_account_confirmed(world: &mut Maintained, address: String) {
 #[given(expr = "{string} has been given the role {string}")]
 async fn has_been_given_the_role(world: &mut Maintained, address: String, role: String) {
     let at = world.now();
-    let role = Role::read(&role.to_lowercase().replace(' ', "-"))
-        .unwrap_or_else(|| panic!("There is no role called {role}."));
+    let role = Role::from_str(&role.to_lowercase().replace(' ', "-"))
+        .unwrap_or_else(|_| panic!("There is no role called {role}."));
     let mut account = world.account_at(&address).await;
     account
         .add_role(role, &AccountId::mint(), at)

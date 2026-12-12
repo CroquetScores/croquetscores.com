@@ -98,7 +98,9 @@ impl Tournament {
     ///
     /// # Panics
     ///
-    /// Never in practice: a name that passes is one a slug can be made of.
+    /// Never in practice: a name that passes is one a slug can be made of, `slugs_for` always has a
+    /// last, the images there are make flags, a tournament is made by creating it or rebuilt from a
+    /// stream that did, and what is recorded is what a tournament can apply.
     pub fn add_player(
         &mut self,
         id: TournamentPlayerId,
@@ -121,7 +123,10 @@ impl Tournament {
             .map(|player| player.slug().to_string())
             .collect();
         let slug = first_free(&slug, &id, &taken);
-        #[allow(clippy::cast_precision_loss)]
+        #[expect(
+            clippy::cast_precision_loss,
+            reason = "a count of a tournament's things is far below 2^53, so it is held exactly"
+        )]
         let player = TournamentPlayer::new(id, &details, slug, self.next_player_order() as f64)
             .map_err(TournamentError::Player)?;
         if self.player_found(player.id()).is_ok() {
@@ -165,6 +170,11 @@ impl Tournament {
     /// As `add_player` for who asks and whether it is archived, `Tournament.NoSuchPlayer` where
     /// there is no such player, whatever the player refuses, and `Tournament.PlayerNameTaken`
     /// where another has the name.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: what is recorded is what a tournament can apply, and the images there are
+    /// make flags.
     pub fn update_player(
         &mut self,
         id: &TournamentPlayerId,
@@ -195,6 +205,10 @@ impl Tournament {
     /// # Errors
     ///
     /// As `update_player`, and `TournamentPlayer.HasGames` for a player who has played games.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: what is recorded is what a tournament can apply.
     pub fn archive_player(
         &mut self,
         id: &TournamentPlayerId,
@@ -232,7 +246,8 @@ impl Tournament {
     ///
     /// # Panics
     ///
-    /// Never in practice: once the players are spaced out there is room to move into.
+    /// Never in practice: once the players are spaced out there is room to move into, and what is
+    /// recorded is what a tournament can apply.
     pub fn move_player(
         &mut self,
         id: &TournamentPlayerId,
@@ -304,6 +319,10 @@ impl Tournament {
     ///
     /// As `update_player` for who asks, whether it is archived and whether there is such a
     /// player.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: what is recorded is what a tournament can apply.
     pub fn restore_player(
         &mut self,
         id: &TournamentPlayerId,
@@ -328,6 +347,10 @@ impl Tournament {
     /// sport ranked across the world that it holds the role for, and nothing else. In any other
     /// sport there are no rankings for it to look after, and in one it holds no role for they
     /// are not its to.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a tournament is made by creating it or rebuilt from a stream that did.
     #[must_use]
     pub fn may_change_world_ranking_names(&self, by: &Asker) -> bool {
         self.may_manage(by)
@@ -343,6 +366,11 @@ impl Tournament {
     /// `Tournament.NotAManagerOrRankingOfficer` unless `by` may change world ranking names,
     /// `Tournament.Archived` once it is archived, `Tournament.NoWorldRankings` where the sport
     /// has none, `Tournament.NoSuchPlayer`, and whatever the player refuses.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a tournament is made by creating it or rebuilt from a stream that did,
+    /// what is recorded is what a tournament can apply, and the images there are make flags.
     pub fn change_world_ranking_name(
         &mut self,
         id: &TournamentPlayerId,

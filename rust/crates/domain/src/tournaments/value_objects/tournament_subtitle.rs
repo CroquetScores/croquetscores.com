@@ -66,6 +66,10 @@ impl TournamentSubtitle {
     /// # Errors
     ///
     /// `TournamentSubtitle.TooLong` where `text` is more than 2,000 characters.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: the patterns text is cleaned of are patterns.
     pub fn new(text: &str) -> Result<Option<Self>, ValidationError<TournamentSubtitleCode>> {
         // Measured before anything is taken out, so that a subtitle too long is refused without
         // first paying for cleaning it up.

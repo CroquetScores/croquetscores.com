@@ -9,6 +9,7 @@
 //! table that can be told to fail.
 use std::fmt;
 use std::panic::AssertUnwindSafe;
+use std::str::FromStr;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
@@ -131,7 +132,7 @@ pub struct ServerLogs {
 ///
 /// Where `written` is not a moment, which is a fault in the scenario.
 fn moment(written: &str) -> ReadOnlyDate {
-    ReadOnlyDate::from_iso_string(&written.replace('Z', ".000Z")).expect("a moment")
+    ReadOnlyDate::from_str(&written.replace('Z', ".000Z")).expect("a moment")
 }
 
 impl ServerLogs {

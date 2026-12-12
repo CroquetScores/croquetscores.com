@@ -44,7 +44,7 @@ fn taken(failure: sqlx::Error) -> Failure {
 // When an event happened, as its moment is kept: never later than now, as a read model's moments
 // never are, since an event can say anything.
 fn millis_of(occurred_at: &str) -> Result<i64, Failure> {
-    Ok(ReadOnlyDate::from_iso_string(occurred_at)
+    Ok(ReadOnlyDate::from_str(occurred_at)
         .map_err(as_refusal)?
         .to_millis())
 }

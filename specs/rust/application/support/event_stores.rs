@@ -62,7 +62,7 @@ pub fn caused_by() -> AccountId {
 ///
 /// Where `HAPPENED_AT` is not written as a moment.
 pub fn happened_at() -> ReadOnlyDate {
-    ReadOnlyDate::from_iso_string(HAPPENED_AT).expect("a moment")
+    ReadOnlyDate::from_str(HAPPENED_AT).expect("a moment")
 }
 
 /// An example event called `called`, caused by the one account at the one moment.

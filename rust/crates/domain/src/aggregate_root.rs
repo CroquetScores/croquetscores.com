@@ -38,6 +38,12 @@ pub trait State {
     /// Where the event says something this cannot be made from. It then leaves this as
     /// it was: a thing recording an event it could not apply would otherwise be
     /// half changed by it, with nothing recorded to say so.
+    ///
+    /// # Panics
+    ///
+    /// An implementation may panic where what it reads an event by is at fault rather than
+    /// the event, such as a table the site holds or a pattern it is written with. Each says
+    /// when.
     fn apply(&mut self, event: &Self::Event) -> Result<(), Self::Error>;
 }
 
@@ -91,6 +97,10 @@ impl<S: State> AggregateRoot<S> {
     ///
     /// The first event that cannot be applied. A stream that cannot be applied is
     /// refused whole, and not made into half of a thing.
+    ///
+    /// # Panics
+    ///
+    /// Where applying an event panics, as [`State::apply`] says an implementation may.
     pub fn rebuilt_from(
         id: Id<S::Kind>,
         mut state: S,
@@ -141,9 +151,10 @@ impl<S: State> AggregateRoot<S> {
     ///
     /// # Panics
     ///
-    /// Where the event cannot be applied. What a thing records is made by the thing,
-    /// from what it has decided, so one it cannot apply is a mistake in the thing and
-    /// not something to answer; a kept event it cannot apply is [`Self::rebuilt_from`]'s.
+    /// Where the event cannot be applied. What a thing records is made by the thing, from what it
+    /// has decided, so one it cannot apply is a mistake in the thing and not something to answer; a
+    /// kept event it cannot apply is [`Self::rebuilt_from`]'s. And where applying it panics, as
+    /// [`State::apply`] says an implementation may.
     pub fn record(&mut self, event: S::Event) {
         self.state
             .apply(&event)

@@ -2,6 +2,7 @@
 //! and when each last changed, and beside them their comments. Every page of a tournament asks for
 //! the commentaries and starting a commentary asks which titles and slugs are taken, and neither
 //! selects a comment: only reading one commentary, for its own page, does.
+use std::str::FromStr;
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -43,7 +44,7 @@ impl std::fmt::Debug for CommentariesByTournament {
 }
 
 fn millis_of(occurred_at: &str) -> Result<i64, Failure> {
-    Ok(ReadOnlyDate::from_iso_string(occurred_at)
+    Ok(ReadOnlyDate::from_str(occurred_at)
         .map_err(as_refusal)?
         .to_millis())
 }

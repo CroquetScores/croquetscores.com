@@ -64,7 +64,9 @@ pub enum CompetitionType {
     /// A test, between two teams, whose games are between a player of each. Its players are its
     /// teams' and are not entered in it, so they are told of here, with the team each plays for.
     Test {
+        /// The first of its two teams.
         first_team: TeamId,
+        /// The second of its two teams.
         second_team: TeamId,
         /// How many games a match of the test is the best of.
         best_of: u64,
@@ -494,12 +496,11 @@ impl CompetitionState {
     }
 }
 
-impl State for CompetitionState {
-    type Event = Event;
-    type Kind = CompetitionKind;
-    type Error = CompetitionError;
-
-    fn apply(&mut self, event: &Event) -> Result<(), CompetitionError> {
+// The events a competition is made from, a part to its players and a part to its games, which
+// `apply` hands each event to by its kind. Each passes over what is not its own, which `apply`
+// never hands it.
+impl CompetitionState {
+    fn apply_to_its_players(&mut self, event: &Event) -> Result<(), CompetitionError> {
         match event {
             Event::CompetitionPlayerEntered(entered) => {
                 let id = written_player(&entered.player_id)?;
@@ -540,7 +541,10 @@ impl State for CompetitionState {
                 let mut byes = Vec::new();
                 for (index, written) in spaced.player_ids.iter().enumerate() {
                     let id = written_player(written)?;
-                    #[allow(clippy::cast_possible_wrap)]
+                    #[expect(
+                        clippy::cast_possible_wrap,
+                        reason = "a competition's players are far fewer than i64::MAX"
+                    )]
                     let order = (index as i64 + 1) * ORDER_STEP;
                     if id == CompetitionPlayerId::bye() {
                         byes.push(order);
@@ -592,6 +596,13 @@ impl State for CompetitionState {
                 // there.
                 self.games.retain(|game| !game.involves(&id));
             }
+            _ => {}
+        }
+        Ok(())
+    }
+
+    fn apply_to_its_games(&mut self, event: &Event) -> Result<(), CompetitionError> {
+        match event {
             Event::CompetitionGameAdded(added) => {
                 let winner_score = Score::kept(&added.winner_score, added.winner_marked)
                     .map_err(|why| CompetitionError::Score(why.code().as_str()))?;
@@ -662,14 +673,45 @@ impl State for CompetitionState {
                     *game = changed;
                 }
             }
-            other => {
-                return Err(unreadable(
-                    "the event",
-                    format_args!("is not one a competition is made from: {other:?}"),
-                ));
-            }
+            _ => {}
         }
         Ok(())
+    }
+}
+
+impl State for CompetitionState {
+    type Event = Event;
+    type Kind = CompetitionKind;
+    type Error = CompetitionError;
+
+    /// How `event` changes this, as [`State::apply`] says.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: the bye's id is written as an id.
+    fn apply(&mut self, event: &Event) -> Result<(), CompetitionError> {
+        match event {
+            Event::CompetitionPlayerEntered(_)
+            | Event::CompetitionPlayerMoved(_)
+            | Event::CompetitionByeMoved(_)
+            | Event::CompetitionByeRemoved(_)
+            | Event::CompetitionPlayersSpacedOut(_)
+            | Event::CompetitionPlayerWithdrawn(_)
+            | Event::CompetitionPlayerWithdrawalReversed(_)
+            | Event::CompetitionPlayerCarryForwardChanged(_)
+            | Event::CompetitionPlayerRemoved(_) => self.apply_to_its_players(event),
+            Event::CompetitionGameAdded(_)
+            | Event::CompetitionGameArchived(_)
+            | Event::CompetitionGameWithdrawn(_)
+            | Event::CompetitionGameWithdrawalReversed(_)
+            | Event::CompetitionGameMoved(_)
+            | Event::CompetitionGameRestored(_)
+            | Event::CompetitionGameCorrected(_) => self.apply_to_its_games(event),
+            other => Err(unreadable(
+                "the event",
+                format_args!("is not one a competition is made from: {other:?}"),
+            )),
+        }
     }
 }
 
@@ -699,6 +741,10 @@ impl Competition {
     /// # Errors
     ///
     /// `Competition.Unreadable` where an event says something a competition cannot be made from.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: see `apply`, on [`CompetitionState`].
     pub fn from_stream(id: CompetitionId, events: &[Event]) -> Result<Self, CompetitionError> {
         Ok(Self {
             root: AggregateRoot::rebuilt_from(id, CompetitionState::default(), events)?,
@@ -722,6 +768,10 @@ impl Competition {
     }
 
     /// Its players and byes, lowest order first.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: the bye's id is written as an id.
     #[must_use]
     pub fn all_players(&self) -> Vec<CompetitionPlayer> {
         self.root.state().all_players()
@@ -767,6 +817,10 @@ impl Competition {
 
     /// The order after every player and bye there is, withdrawn ones counted, so that no order is
     /// given twice.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: the bye's id is written as an id.
     #[must_use]
     pub fn order_after_every_player(&self) -> i64 {
         order_after(self.all_players().iter().map(CompetitionPlayer::order))
@@ -774,6 +828,11 @@ impl Competition {
 
     /// Every match of a knockout, round by round, as the games that count have played it out. Empty
     /// for anything that is not a knockout.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: the bye's id is written as an id, and a match is decided by its games
+    /// only once both its sides are players.
     #[must_use]
     pub fn knockout_matches(&self, told: &CompetitionType) -> Vec<Match> {
         match told.draw() {
@@ -784,6 +843,11 @@ impl Competition {
 
     /// Who the player `id` is drawn against now in a knockout: the other player of their match, while
     /// that match is not decided. Nobody where they wait on a bye or a match, or are out.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: the bye's id is written as an id, and a match is decided by its games
+    /// only once both its sides are players.
     #[must_use]
     pub fn drawn_against(
         &self,
@@ -803,6 +867,11 @@ impl Competition {
 
     /// Who lost each match of `round` of a knockout, the first round being 0, in the order of the
     /// draw.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: the bye's id is written as an id, and a match is decided by its games
+    /// only once both its sides are players.
     #[must_use]
     pub fn losers_of_round(&self, round: usize, told: &CompetitionType) -> Vec<Side> {
         losers_of_round(&self.knockout_matches(told), round)
@@ -819,9 +888,8 @@ impl Competition {
         self.root.hand_over()
     }
 
-    fn record(&mut self, event: Event) -> Result<(), CompetitionError> {
+    fn record(&mut self, event: Event) {
         self.root.record(event);
-        Ok(())
     }
 
     fn player_found(
@@ -849,6 +917,11 @@ impl Competition {
     /// # Errors
     ///
     /// Nothing a caller can cause.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: what is recorded is what a competition can apply, and the bye's id is
+    /// written as an id.
     pub fn space_out(&mut self, by: &AccountId, at: ReadOnlyDate) -> Result<(), CompetitionError> {
         let player_ids = self
             .all_players()
@@ -861,14 +934,12 @@ impl Competition {
                 occurred_at: at.to_iso_string(),
                 player_ids,
             },
-        ))
+        ));
+        Ok(())
     }
 
     // A losers knockout's players are the losers of another, so they are not set by hand.
-    fn refuse_when_set_automatically(
-        &self,
-        told: &CompetitionType,
-    ) -> Result<(), CompetitionError> {
+    fn refuse_when_set_automatically(told: &CompetitionType) -> Result<(), CompetitionError> {
         if told.is_losers() {
             return Err(CompetitionError::PlayersSetAutomatically);
         }
@@ -902,6 +973,11 @@ impl Competition {
     /// `Competition.PlayerAlreadyEntered` where the tournament player is already in it, the knockout
     /// refusals (`PlayersSetAutomatically`, `DrawFixed`, `DrawFull`), and an order rule the
     /// tournament's order breaks.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: what is recorded is what a competition can apply, the bye's id is written
+    /// as an id, and once they are spaced out there is room to move into.
     pub fn enter_player(
         &mut self,
         id: &CompetitionPlayerId,
@@ -913,7 +989,7 @@ impl Competition {
     ) -> Result<(), CompetitionError> {
         let tournament_order = check_order(tournament_order)
             .map_err(|why| CompetitionError::Player(CompetitionPlayerError::from(why)))?;
-        self.refuse_when_set_automatically(told)?;
+        Self::refuse_when_set_automatically(told)?;
         self.refuse_once_draw_fixed(told)?;
         if self
             .players()
@@ -930,7 +1006,8 @@ impl Competition {
             player_id: id.to_string(),
             tournament_player_id: tournament_player.to_string(),
             order: Number::from(order),
-        }))
+        }));
+        Ok(())
     }
 
     // The order a player entered at `wanted` is given: `wanted` itself, or the order just after the
@@ -974,6 +1051,11 @@ impl Competition {
     /// # Errors
     ///
     /// `Competition.ByeOutsideKnockout` for anything but a knockout, and the knockout refusals.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: what is recorded is what a competition can apply, and the bye's id is
+    /// written as an id.
     pub fn enter_bye(
         &mut self,
         told: &CompetitionType,
@@ -983,7 +1065,7 @@ impl Competition {
         if !told.is_knockout() {
             return Err(CompetitionError::ByeOutsideKnockout);
         }
-        self.refuse_when_set_automatically(told)?;
+        Self::refuse_when_set_automatically(told)?;
         self.refuse_once_draw_fixed(told)?;
         self.refuse_once_draw_full(told)?;
         let order = self.order_after_every_player();
@@ -993,7 +1075,8 @@ impl Competition {
             player_id: CompetitionPlayerId::bye().to_string(),
             tournament_player_id: TournamentPlayerId::bye().to_string(),
             order: Number::from(order),
-        }))
+        }));
+        Ok(())
     }
 
     // Where the player or bye at `mover` moves to, a place up or down among those who have not
@@ -1027,17 +1110,15 @@ impl Competition {
         let Some(passed) = passed else {
             return Ok(None);
         };
-        match self.order_past_at(passed, direction) {
-            Some(to) => Ok(Some((mover, to))),
-            None => {
-                self.space_out(by, at)?;
-                let from = self.all_players()[mover_index].order();
-                let to = self
-                    .order_past_at(passed, direction)
-                    .expect("spaced out, there is room to move into");
-                Ok(Some((from, to)))
-            }
+        if let Some(to) = self.order_past_at(passed, direction) {
+            return Ok(Some((mover, to)));
         }
+        self.space_out(by, at)?;
+        let from = self.all_players()[mover_index].order();
+        let to = self
+            .order_past_at(passed, direction)
+            .expect("spaced out, there is room to move into");
+        Ok(Some((from, to)))
     }
 
     /// That the player `id` is moved a place up or down among those who have not withdrawn: just
@@ -1048,6 +1129,11 @@ impl Competition {
     ///
     /// `Competition.NoSuchPlayer`, `CompetitionPlayer.Withdrawn` for a withdrawn player, and the
     /// knockout refusals (`PlayersSetAutomatically`, `DrawFixed`).
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: what is recorded is what a competition can apply, the bye's id is written
+    /// as an id, and once they are spaced out there is room to move into.
     pub fn move_player(
         &mut self,
         id: &CompetitionPlayerId,
@@ -1059,7 +1145,7 @@ impl Competition {
         let player = self.player_found(id)?;
         player.ensure_movable()?;
         let order = player.order();
-        self.refuse_when_set_automatically(told)?;
+        Self::refuse_when_set_automatically(told)?;
         self.refuse_once_draw_fixed(told)?;
         let Some((_, to)) = self.moved_target(order, direction, by, at)? else {
             return Ok(());
@@ -1069,7 +1155,8 @@ impl Competition {
             occurred_at: at.to_iso_string(),
             player_id: id.to_string(),
             order: Number::from(to),
-        }))
+        }));
+        Ok(())
     }
 
     /// That the bye with the order `order` is moved a place, as a player is.
@@ -1077,6 +1164,11 @@ impl Competition {
     /// # Errors
     ///
     /// `Competition.NoSuchPlayer` where no bye has that order, and the knockout refusals.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: what is recorded is what a competition can apply, the bye's id is written
+    /// as an id, and once they are spaced out there is room to move into.
     pub fn move_bye(
         &mut self,
         order: i64,
@@ -1088,7 +1180,7 @@ impl Competition {
         if !self.root.state().byes.contains(&order) {
             return Err(CompetitionError::NoSuchPlayer);
         }
-        self.refuse_when_set_automatically(told)?;
+        Self::refuse_when_set_automatically(told)?;
         self.refuse_once_draw_fixed(told)?;
         let Some((from, to)) = self.moved_target(order, direction, by, at)? else {
             return Ok(());
@@ -1098,7 +1190,8 @@ impl Competition {
             occurred_at: at.to_iso_string(),
             from_order: Number::from(from),
             order: Number::from(to),
-        }))
+        }));
+        Ok(())
     }
 
     /// That the player `id` withdraws: they stay in the competition with their games, and are put
@@ -1107,6 +1200,11 @@ impl Competition {
     /// # Errors
     ///
     /// `Competition.NoSuchPlayer`. Withdrawing one who has withdrawn records nothing.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: what is recorded is what a competition can apply, and the bye's id is
+    /// written as an id.
     pub fn withdraw_player(
         &mut self,
         id: &CompetitionPlayerId,
@@ -1130,7 +1228,8 @@ impl Competition {
                 player_id: id.to_string(),
                 order: Number::from(order),
             },
-        ))
+        ));
+        Ok(())
     }
 
     /// That the withdrawal of the player `id` is reversed. One who has not withdrawn is left as they
@@ -1140,6 +1239,11 @@ impl Competition {
     ///
     /// `Competition.NoSuchPlayer`, and `Competition.WinnerHasPlayedOn` where a knockout would be left
     /// with a game that counts in none of its matches.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: what is recorded is what a competition can apply, the bye's id is written
+    /// as an id, and a match is decided by its games only once both its sides are players.
     pub fn reverse_withdrawal(
         &mut self,
         id: &CompetitionPlayerId,
@@ -1162,7 +1266,8 @@ impl Competition {
                 occurred_at: at.to_iso_string(),
                 player_id: id.to_string(),
             },
-        ))
+        ));
+        Ok(())
     }
 
     /// That the player `id` carries `counts` forward in place of what they carried, so a count left
@@ -1172,6 +1277,10 @@ impl Competition {
     ///
     /// `Competition.NoStandings` for a knockout, `Competition.NoSuchPlayer`,
     /// `CompetitionPlayer.Withdrawn` for a withdrawn player, and a carry forward's own refusal.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: what is recorded is what a competition can apply.
     pub fn change_carry_forward(
         &mut self,
         id: &CompetitionPlayerId,
@@ -1203,7 +1312,8 @@ impl Competition {
                 hoops_for: count(CarryForwardCount::HoopsFor),
                 hoops_against: count(CarryForwardCount::HoopsAgainst),
             },
-        ))
+        ));
+        Ok(())
     }
 
     /// That the player `id`, entered by mistake, is taken out of the competition.
@@ -1212,6 +1322,10 @@ impl Competition {
     ///
     /// `Competition.NoSuchPlayer`, `CompetitionPlayer.Withdrawn` for a withdrawn player,
     /// `CompetitionPlayer.HasGames` for one with games in use, and the knockout refusals.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: what is recorded is what a competition can apply.
     pub fn remove_player(
         &mut self,
         id: &CompetitionPlayerId,
@@ -1221,13 +1335,14 @@ impl Competition {
     ) -> Result<(), CompetitionError> {
         let player = self.player_found(id)?;
         player.ensure_removable(self.has_games_in_use(id))?;
-        self.refuse_when_set_automatically(told)?;
+        Self::refuse_when_set_automatically(told)?;
         self.refuse_once_draw_fixed(told)?;
         self.record(Event::CompetitionPlayerRemoved(CompetitionPlayerRemoved {
             created_by: by.to_string(),
             occurred_at: at.to_iso_string(),
             player_id: id.to_string(),
-        }))
+        }));
+        Ok(())
     }
 
     /// That the bye with the order `order`, entered by mistake, is taken out.
@@ -1235,6 +1350,10 @@ impl Competition {
     /// # Errors
     ///
     /// `Competition.NoSuchPlayer` where no bye has that order, and the knockout refusals.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: what is recorded is what a competition can apply.
     pub fn remove_bye(
         &mut self,
         order: i64,
@@ -1245,13 +1364,14 @@ impl Competition {
         if !self.root.state().byes.contains(&order) {
             return Err(CompetitionError::NoSuchPlayer);
         }
-        self.refuse_when_set_automatically(told)?;
+        Self::refuse_when_set_automatically(told)?;
         self.refuse_once_draw_fixed(told)?;
         self.record(Event::CompetitionByeRemoved(CompetitionByeRemoved {
             created_by: by.to_string(),
             occurred_at: at.to_iso_string(),
             order: Number::from(order),
-        }))
+        }));
+        Ok(())
     }
 
     /// That the player of the archived tournament player `tournament_player` is taken out of the
@@ -1265,6 +1385,10 @@ impl Competition {
     ///
     /// `CompetitionPlayer.HasGames` for one with games in use, and `Competition.DrawFixed` in a knockout
     /// with a game in use.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: what is recorded is what a competition can apply.
     pub fn remove_archived_player(
         &mut self,
         tournament_player: &TournamentPlayerId,
@@ -1286,12 +1410,13 @@ impl Competition {
             created_by: by.to_string(),
             occurred_at: at.to_iso_string(),
             player_id: id.to_string(),
-        }))
+        }));
+        Ok(())
     }
 
     // The place of a losers knockout `place` names, if the competition is a losers knockout and the
     // draw has that place.
-    fn losers_place(&self, told: &CompetitionType, place: i64) -> Result<i64, CompetitionError> {
+    fn losers_place(told: &CompetitionType, place: i64) -> Result<u64, CompetitionError> {
         let Some(draw) = told.draw() else {
             return Err(CompetitionError::NotALosersKnockout);
         };
@@ -1299,7 +1424,7 @@ impl Competition {
             return Err(CompetitionError::NotALosersKnockout);
         }
         match u64::try_from(place) {
-            Ok(index) if index < draw.places() => Ok(place),
+            Ok(index) if index < draw.places() => Ok(index),
             _ => Err(CompetitionError::NoSuchPlace),
         }
     }
@@ -1321,24 +1446,20 @@ impl Competition {
         })
     }
 
-    fn take_out(
-        &mut self,
-        holder: &CompetitionPlayer,
-        by: &AccountId,
-        at: ReadOnlyDate,
-    ) -> Result<(), CompetitionError> {
+    fn take_out(&mut self, holder: &CompetitionPlayer, by: &AccountId, at: ReadOnlyDate) {
         if holder.is_bye() {
-            return self.record(Event::CompetitionByeRemoved(CompetitionByeRemoved {
+            self.record(Event::CompetitionByeRemoved(CompetitionByeRemoved {
                 created_by: by.to_string(),
                 occurred_at: at.to_iso_string(),
                 order: Number::from(holder.order()),
             }));
+        } else {
+            self.record(Event::CompetitionPlayerRemoved(CompetitionPlayerRemoved {
+                created_by: by.to_string(),
+                occurred_at: at.to_iso_string(),
+                player_id: holder.id().to_string(),
+            }));
         }
-        self.record(Event::CompetitionPlayerRemoved(CompetitionPlayerRemoved {
-            created_by: by.to_string(),
-            occurred_at: at.to_iso_string(),
-            player_id: holder.id().to_string(),
-        }))
     }
 
     /// That the player `id` loses in the place `place` of a losers knockout: the tournament player
@@ -1349,6 +1470,11 @@ impl Competition {
     ///
     /// `Competition.NotALosersKnockout` for anything but a losers knockout, and
     /// `Competition.NoSuchPlace` for a place the draw does not have.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: what is recorded is what a competition can apply, and the bye's id is
+    /// written as an id.
     pub fn enter_loser(
         &mut self,
         id: &CompetitionPlayerId,
@@ -1358,12 +1484,12 @@ impl Competition {
         by: &AccountId,
         at: ReadOnlyDate,
     ) -> Result<(), CompetitionError> {
-        self.losers_place(told, place)?;
+        let index = Self::losers_place(told, place)?;
         // A player who has played from another place is not put in a second one, as a result swapped
         // across two matches would do. The next time this is asked, once that place has been changed,
         // they are let in.
         if let Some(loser) = loser {
-            let order = order_of_place(place as u64);
+            let order = order_of_place(index);
             let played_elsewhere = self.players().iter().any(|player| {
                 player.tournament_player() == loser
                     && player.order() != order
@@ -1381,9 +1507,9 @@ impl Competition {
             if same || self.place_has_been_played_on(place) {
                 return Ok(());
             }
-            self.take_out(&holder, by, at)?;
+            self.take_out(&holder, by, at);
         }
-        let order = order_of_place(place as u64);
+        let order = order_of_place(index);
         match loser {
             None => self.record(Event::CompetitionPlayerEntered(CompetitionPlayerEntered {
                 created_by: by.to_string(),
@@ -1400,6 +1526,7 @@ impl Competition {
                 order: Number::from(order),
             })),
         }
+        Ok(())
     }
 
     /// That nobody has lost the match of `place` any more, as when the game that decided it is set
@@ -1409,6 +1536,11 @@ impl Competition {
     /// # Errors
     ///
     /// `Competition.NotALosersKnockout` and `Competition.NoSuchPlace`, as `enter_loser`.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: what is recorded is what a competition can apply, and the bye's id is
+    /// written as an id.
     pub fn clear_loser(
         &mut self,
         place: i64,
@@ -1416,14 +1548,15 @@ impl Competition {
         by: &AccountId,
         at: ReadOnlyDate,
     ) -> Result<(), CompetitionError> {
-        self.losers_place(told, place)?;
+        Self::losers_place(told, place)?;
         let Some(holder) = self.holder_of(place) else {
             return Ok(());
         };
         if self.place_has_been_played_on(place) {
             return Ok(());
         }
-        self.take_out(&holder, by, at)
+        self.take_out(&holder, by, at);
+        Ok(())
     }
 
     /// That the game `id` was played between `winner` and `loser`, with the scores given. Its winner
@@ -1439,20 +1572,28 @@ impl Competition {
     /// `Competition.NoSuchPlayer`, `CompetitionPlayer.Withdrawn` for a player who has withdrawn (the
     /// winner's before the loser's), `Game.SamePlayer`, `Game.WinnerNotAhead`,
     /// `Competition.DrawNotFilled`, `Competition.NotDrawnToMeet` and `Competition.MatchDecided`.
-    #[allow(clippy::too_many_arguments)]
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: what is recorded is what a competition can apply, the bye's id is written
+    /// as an id, and a match is decided by its games only once both its sides are players.
+    #[expect(
+        clippy::too_many_arguments,
+        reason = "each is a thing the change is told, as the old site's method is told it"
+    )]
     pub fn add_game(
         &mut self,
         id: &GameId,
         winner: &CompetitionPlayerId,
         loser: &CompetitionPlayerId,
-        scores: (Score, Score),
+        scores: &(Score, Score),
         told: &CompetitionType,
         draws_allowed: bool,
         by: &AccountId,
         at: ReadOnlyDate,
     ) -> Result<(), CompetitionError> {
         self.ensure_both_playing(winner, loser, told)?;
-        let (winner_score, loser_score) = &scores;
+        let (winner_score, loser_score) = scores;
         ensure_scores_fit(
             winner,
             loser,
@@ -1469,7 +1610,8 @@ impl Competition {
             loser_id: loser.to_string(),
             loser_score: loser_score.to_string(),
             winner_marked: winner_score.marked(),
-        }))
+        }));
+        Ok(())
     }
 
     // Whether a game between the two players can be part of its competition as it stands: in a block,
@@ -1586,6 +1728,11 @@ impl Competition {
     ///
     /// `Competition.NoSuchGame`, and `Competition.WinnerHasPlayedOn`. Archiving one that is archived
     /// records nothing.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: what is recorded is what a competition can apply, the bye's id is written
+    /// as an id, and a match is decided by its games only once both its sides are players.
     pub fn archive_game(
         &mut self,
         id: &GameId,
@@ -1607,13 +1754,19 @@ impl Competition {
             created_by: by.to_string(),
             occurred_at: at.to_iso_string(),
             game_id: id.to_string(),
-        }))
+        }));
+        Ok(())
     }
 
     /// Whether the game `id` could be archived now: not held by the play after it in a knockout,
     /// as archiving it would say, and not archived already, since archiving it again would do
     /// nothing. For a list that offers to archive a score, so that it offers it only where
     /// archiving would be done. Not so of a game the competition does not have.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: the bye's id is written as an id, and a match is decided by its games
+    /// only once both its sides are players.
     #[must_use]
     pub fn can_be_archived(&self, id: &GameId, told: &CompetitionType) -> bool {
         self.game_found(id).is_ok_and(|game| {
@@ -1696,6 +1849,10 @@ impl Competition {
     /// # Errors
     ///
     /// `Competition.NotATest` for anything but a test's game, `Competition.NoSuchGame`, and `Game.Archived`.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: what is recorded is what a competition can apply.
     pub fn move_game(
         &mut self,
         id: &GameId,
@@ -1720,7 +1877,8 @@ impl Competition {
             occurred_at: at.to_iso_string(),
             direction: if up { "up" } else { "down" }.to_owned(),
             game_id: id.to_string(),
-        }))
+        }));
+        Ok(())
     }
 
     /// That the archived game `id` counts again, where it could be added now. A game of a player who has
@@ -1730,6 +1888,11 @@ impl Competition {
     /// # Errors
     ///
     /// `Competition.NoSuchGame`, and the refusals adding the game would make.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: what is recorded is what a competition can apply, the bye's id is written
+    /// as an id, and a match is decided by its games only once both its sides are players.
     pub fn restore_game(
         &mut self,
         id: &GameId,
@@ -1750,7 +1913,8 @@ impl Competition {
             created_by: by.to_string(),
             occurred_at: at.to_iso_string(),
             game_id: id.to_string(),
-        }))
+        }));
+        Ok(())
     }
 
     /// That the game `id` is corrected to the scores given, and to the players given where there are
@@ -1764,11 +1928,19 @@ impl Competition {
     /// `Competition.NoSuchGame`, `Competition.WinnerHasPlayedOn`, `Competition.NoSuchPlayer`,
     /// `CompetitionPlayer.Withdrawn`, `Competition.NotDrawnToMeet`, `Competition.MatchDecided` and
     /// `Competition.DrawNotFilled`.
-    #[allow(clippy::too_many_arguments)]
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: what is recorded is what a competition can apply, the bye's id is written
+    /// as an id, and a match is decided by its games only once both its sides are players.
+    #[expect(
+        clippy::too_many_arguments,
+        reason = "each is a thing the change is told, as the old site's method is told it"
+    )]
     pub fn correct_game(
         &mut self,
         id: &GameId,
-        scores: (Score, Score),
+        scores: &(Score, Score),
         players: Option<(&CompetitionPlayerId, &CompetitionPlayerId)>,
         told: &CompetitionType,
         draws_allowed: bool,
@@ -1824,7 +1996,8 @@ impl Competition {
             loser_score: corrected.loser_score().to_string(),
             winner_id: changed.then(|| winner.to_string()),
             loser_id: changed.then(|| loser.to_string()),
-        }))
+        }));
+        Ok(())
     }
 
     /// Whether the game `id` could be withdrawn now, as withdrawing it would say: a block's or a
@@ -1854,6 +2027,10 @@ impl Competition {
     /// `Competition.NoSuchGame`, `Competition.NotABlockOrSwiss` for a knockout's or a test's game,
     /// `Game.Archived` for an archived one, and `CompetitionPlayer.Withdrawn` where either of its
     /// players has withdrawn. Withdrawing one that is withdrawn records nothing.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: what is recorded is what a competition can apply.
     pub fn withdraw_game(
         &mut self,
         id: &GameId,
@@ -1878,7 +2055,8 @@ impl Competition {
             created_by: by.to_string(),
             occurred_at: at.to_iso_string(),
             game_id: id.to_string(),
-        }))
+        }));
+        Ok(())
     }
 
     /// That the withdrawn game `id` counts again, where it could be added now: refused as adding it
@@ -1891,6 +2069,11 @@ impl Competition {
     /// `Game.Archived` for an archived one, `Competition.NoSuchPlayer` and
     /// `CompetitionPlayer.Withdrawn` where either of its players is not playing, and
     /// `Competition.MatchDecided` where its match has been decided without it since.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: what is recorded is what a competition can apply, the bye's id is written
+    /// as an id, and a match is decided by its games only once both its sides are players.
     pub fn reverse_game_withdrawal(
         &mut self,
         id: &GameId,
@@ -1918,6 +2101,7 @@ impl Competition {
                 occurred_at: at.to_iso_string(),
                 game_id: id.to_string(),
             },
-        ))
+        ));
+        Ok(())
     }
 }

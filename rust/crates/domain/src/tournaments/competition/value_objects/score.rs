@@ -52,8 +52,10 @@ fn points_of(written: &str) -> Result<(u64, &str), ValidationError<ScoreCode>> {
         .ok()
         .filter(|points| *points <= MOST_POINTS)
         .ok_or_else(|| ValidationError::of(ScoreCode::NoPoints))?;
-    // At most 2^53 less one, so it fits.
-    #[allow(clippy::cast_possible_truncation)]
+    #[expect(
+        clippy::cast_possible_truncation,
+        reason = "at most 2^53 less one, so it fits"
+    )]
     Ok((points as u64, rest))
 }
 

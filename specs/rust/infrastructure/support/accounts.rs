@@ -68,7 +68,7 @@ pub fn moment(written: &str) -> ReadOnlyDate {
     } else {
         written.replace('Z', ".000Z")
     };
-    ReadOnlyDate::from_iso_string(&written).expect("a moment")
+    ReadOnlyDate::from_str(&written).expect("a moment")
 }
 
 /// The code of `failure` where it is a refusal, or its words where it is not.
