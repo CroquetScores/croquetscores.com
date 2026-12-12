@@ -9,7 +9,8 @@ use cucumber::{given, then, when};
 use crate::accounts::{Accounts, code_of};
 
 impl Accounts {
-    /// Asks for the profile of the account written as `account`, and keeps what it was answered with.
+    /// Asks for the profile of the account written as `account`, and keeps what it was answered
+    /// with.
     ///
     /// # Panics
     ///

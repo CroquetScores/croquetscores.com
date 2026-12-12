@@ -43,8 +43,8 @@ impl Accounts {
             .unwrap_or_else(|| panic!("The tournament has no player called {name}."))
     }
 
-    /// Sends an entering of `player`, or of a bye where it is `None`, in `competition`, as `account`,
-    /// at the scenario's moment, and keeps what it was answered with.
+    /// Sends an entering of `player`, or of a bye where it is `None`, in `competition`, as
+    /// `account`, at the scenario's moment, and keeps what it was answered with.
     ///
     /// # Panics
     ///

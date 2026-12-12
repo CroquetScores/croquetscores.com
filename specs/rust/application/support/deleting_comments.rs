@@ -1,6 +1,7 @@
 //! The steps of deleting a comment, over the world of the application's features about
 //! commentaries: deletings sent through the mediator the application's tournaments are stood up in,
-//! about the comment the scenario names by what it says. Included by the steps of deleting a comment.
+//! about the comment the scenario names by what it says. Included by the steps of deleting a
+//! comment.
 use croquetscores_application::operations::commentaries::delete_comment::DeleteComment;
 use croquetscores_domain::tournaments::commentary::{CommentId, CommentaryId};
 use croquetscores_domain::tournaments::tournament::TournamentId;

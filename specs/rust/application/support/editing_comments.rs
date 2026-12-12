@@ -9,8 +9,8 @@ use cucumber::when;
 use crate::accounts::Accounts;
 
 impl Accounts {
-    /// Sends an editing of `comment` in `commentary` of `tournament` to say `text`, as `account`, at
-    /// the scenario's moment, and keeps what it was answered with.
+    /// Sends an editing of `comment` in `commentary` of `tournament` to say `text`, as `account`,
+    /// at the scenario's moment, and keeps what it was answered with.
     ///
     /// # Panics
     ///

@@ -1,8 +1,8 @@
 //! The steps of deleting a test tournament, over the world of the application's features about
-//! accounts and tournaments: what the administrator says to its managers, deletings sent through the
-//! mediator the application's tournaments are stood up in, about the tournament the scenario looks
-//! at, and what the managers were emailed, read from what each email is filled with, since how it
-//! is worded is the writer's, which is not yet ported. Included by the steps of deleting a
+//! accounts and tournaments: what the administrator says to its managers, deletings sent through
+//! the mediator the application's tournaments are stood up in, about the tournament the scenario
+//! looks at, and what the managers were emailed, read from what each email is filled with, since
+//! how it is worded is the writer's, which is not yet ported. Included by the steps of deleting a
 //! tournament.
 use croquetscores_application::operations::tournaments::delete_tournament::DeleteTournament;
 use cucumber::{given, then, when};

@@ -19,8 +19,9 @@ pub(crate) enum GameAsked<'a> {
 }
 
 impl Accounts {
-    /// The game `asked` of the competition `competition`, as its id is written. Where the tournament
-    /// asked about is not kept, it is refused before the game is looked for, so any id will do.
+    /// The game `asked` of the competition `competition`, as its id is written. Where the
+    /// tournament asked about is not kept, it is refused before the game is looked for, so any id
+    /// will do.
     ///
     /// # Panics
     ///

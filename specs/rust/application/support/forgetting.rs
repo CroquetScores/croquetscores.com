@@ -1,7 +1,7 @@
-//! The steps of forgetting an account, and of asking what a link to confirm forgetting is worth, over
-//! the world of the application's features about accounts: askings and forgettings sent through the
-//! mediator forgetting is stood up in, the link read out of the email the queue holds, as confirming
-//! reads one. Included by the steps of forgetting and of asking.
+//! The steps of forgetting an account, and of asking what a link to confirm forgetting is worth,
+//! over the world of the application's features about accounts: askings and forgettings sent
+//! through the mediator forgetting is stood up in, the link read out of the email the queue holds,
+//! as confirming reads one. Included by the steps of forgetting and of asking.
 use std::str::FromStr;
 
 use croquetscores_application::failure::Failure;
@@ -72,8 +72,8 @@ impl Accounts {
         ForgetAccount::new(&link, reader, self.moment())
     }
 
-    /// Sends a forgetting with the link the scenario has hold of, as `reader`, and keeps what it was
-    /// answered with.
+    /// Sends a forgetting with the link the scenario has hold of, as `reader`, and keeps what it
+    /// was answered with.
     ///
     /// # Panics
     ///

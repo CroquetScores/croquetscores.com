@@ -1,7 +1,7 @@
-//! The steps of giving, taking and listing roles, over the world of the application's features about
-//! accounts: requests sent through the mediator the application's accounts are stood up in, as an
-//! administrator sends them from the accounts page. Included by the steps of giving, of taking and of
-//! listing a role.
+//! The steps of giving, taking and listing roles, over the world of the application's features
+//! about accounts: requests sent through the mediator the application's accounts are stood up in,
+//! as an administrator sends them from the accounts page. Included by the steps of giving, of
+//! taking and of listing a role.
 use croquetscores_application::failure::Failure;
 use croquetscores_application::operations::accounts::accounts_with_role::{
     AccountWithRole, AccountsWithRole,

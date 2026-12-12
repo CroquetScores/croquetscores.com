@@ -9,8 +9,8 @@ use cucumber::{then, when};
 use crate::accounts::Accounts;
 
 impl Accounts {
-    /// Sends a deleting of `note` of `tournament`, as `account`, at the scenario's moment, and keeps
-    /// what it was answered with.
+    /// Sends a deleting of `note` of `tournament`, as `account`, at the scenario's moment, and
+    /// keeps what it was answered with.
     ///
     /// # Panics
     ///
