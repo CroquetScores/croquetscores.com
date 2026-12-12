@@ -3,6 +3,7 @@
 //! running site by `specs/web`, so nothing of the web crate is named here. Not a harness of
 //! cargo's: cucumber reads the feature and calls these, and there are no tests besides (`AI.md`
 //! section 1).
+#![warn(clippy::pedantic)]
 use std::collections::HashMap;
 
 use croquetscores_infrastructure::config::{Config, ConfigError, load_config};
@@ -50,10 +51,11 @@ impl Starting {
     /// # Panics
     ///
     /// Where the scenario has not started the site.
-    fn started(&self) -> &Result<Config, ConfigError> {
+    fn started(&self) -> Result<&Config, &ConfigError> {
         self.started
             .as_ref()
             .expect("The site has not been started.")
+            .as_ref()
     }
 }
 

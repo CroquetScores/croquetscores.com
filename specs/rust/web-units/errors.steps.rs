@@ -4,6 +4,7 @@
 //!
 //! The example requests and the example range are the application's own examples, so that "the
 //! example command" means here what it means in the mediator's features.
+#![warn(clippy::pedantic)]
 // Not everything the harness offers is asked for here: no projection, and no database read back.
 #[path = "support/application.rs"]
 #[allow(dead_code)]
@@ -15,6 +16,8 @@ mod application;
 #[path = "../application/support/examples.rs"]
 #[allow(dead_code)]
 mod example_requests;
+#[path = "support/example_routes.rs"]
+mod example_routes;
 #[path = "../infrastructure/support/database.rs"]
 #[allow(dead_code)]
 mod scenario_database;
@@ -33,17 +36,15 @@ use axum::extract::State;
 use axum::http::header::{CACHE_CONTROL, CONTENT_TYPE, VARY};
 use axum::http::{HeaderMap, Method, Request, StatusCode};
 use axum::routing::{get, post};
-use croquetscores_application::command::Stamp;
 use croquetscores_application::mediator::Mediator;
 use croquetscores_application::server_log::Severity;
 use croquetscores_web::errors::{Failed, WithStatus};
-use croquetscores_web::languages::english::ENGLISH;
-use croquetscores_web::requested_at::RequestedAt;
 use cucumber::{World, given, then, when};
 use example_requests::{
     ExampleCommand, ExampleCommandValidator, ExampleHandler, ExampleQuery, ExampleQueryValidator,
     ExampleRange, SharedTrace,
 };
+use example_routes::{range_from, sending, sends, words};
 use regex::Regex;
 use serde_json::Value;
 
@@ -51,41 +52,6 @@ use serde_json::Value;
 // route is decides only where it is mounted.
 const API_ROUTE: &str = "/api/example";
 const PAGE_ROUTE: &str = "/example";
-
-/// A range as a caller sends it, as a form's fields: whatever the scenario gave, and nothing for
-/// what it did not, or for what is not a whole number. Read field by field rather than handed to a
-/// deserializer, since nothing here needs more than three numbers out of it.
-fn range_from(body: &Bytes) -> ExampleRange {
-    let mut range = ExampleRange::default();
-    for (name, value) in url::form_urlencoded::parse(body) {
-        let number = value.parse().ok();
-        match name.as_ref() {
-            "start" => range.start = number,
-            "end" => range.end = number,
-            "step" => range.step = number,
-            _ => {}
-        }
-    }
-    range
-}
-
-/// A route that sends the example command for the range it is given, as any route sends a command:
-/// stamped with the moment the request arrived, and answering with whatever failed for the errors
-/// to say.
-///
-/// # Panics
-///
-/// As `Mediator::send` does: where a behaviour or the example command's handler panics.
-async fn sends(
-    State(mediator): State<Arc<Mediator>>,
-    at: RequestedAt,
-    body: Bytes,
-) -> Result<String, Failed> {
-    let stamp = Stamp::new(at.moment(), None);
-    Ok(mediator
-        .send(ExampleCommand::new(stamp, range_from(&body)))
-        .await?)
-}
 
 /// A route that asks the example query for the range it is given, as any route asks a query.
 ///
@@ -287,8 +253,9 @@ impl Errors {
         self.answered()
             .headers
             .get(name)
-            .map(|value| value.to_str().expect("a header of text").to_owned())
-            .unwrap_or_default()
+            .map_or_else(String::new, |value| {
+                value.to_str().expect("a header of text").to_owned()
+            })
     }
 }
 
@@ -310,6 +277,10 @@ async fn the_application_is_built(world: &mut Errors) {
 /// # Panics
 ///
 /// Where the scenario has not built the application.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "the site's administrator's email address is {string}")]
 fn the_administrators_email_address_is(world: &mut Errors, email_address: String) {
     world.built().administered_by(&email_address);
@@ -466,24 +437,7 @@ fn a_page_that_says_to_wait(world: &mut Errors) {
 async fn the_range_is_sent(world: &mut Errors) {
     let (method, address) = world.route.clone().expect("There is no example route.");
     let range = *world.range();
-    let sent: String = url::form_urlencoded::Serializer::new(String::new())
-        .extend_pairs(
-            [
-                ("start", range.start),
-                ("end", range.end),
-                ("step", range.step),
-            ]
-            .into_iter()
-            .filter_map(|(name, value)| Some((name, value?.to_string()))),
-        )
-        .finish();
-    let request = Request::builder()
-        .method(method)
-        .uri(address)
-        .header(CONTENT_TYPE, "application/x-www-form-urlencoded")
-        .body(Body::from(sent))
-        .expect("The request could not be made.");
-    world.ask(request).await;
+    world.ask(sending(method, address, range)).await;
 }
 
 /// Asks the site for the example route, sending nothing.
@@ -540,6 +494,10 @@ fn the_refusal_is(world: &mut Errors, code: String) {
 ///
 /// Where `which` is not first, second or third, the example route was not requested, its answer is
 /// not JSON or names no rules, or the rule in that place is missing or has another code.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(regex = r#"^the (first|second|third) rule the refusal names is "([^"]*)"$"#)]
 fn the_rule_named(world: &mut Errors, which: String, code: String) {
     let index = ["first", "second", "third"]
@@ -680,6 +638,10 @@ fn the_answer_gives_a_reference(world: &mut Errors) {
 /// # Panics
 ///
 /// Where the example route was not requested, or its answer names `code`.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the answer does not name {string}")]
 fn the_answer_does_not_name(world: &mut Errors, code: String) {
     let body = &world.answered().body;
@@ -687,19 +649,6 @@ fn the_answer_does_not_name(world: &mut Errors, code: String) {
 }
 
 // What a page where the server failed offers the reader ------------------------------------------
-
-/// The English words for `key`.
-///
-/// # Panics
-///
-/// Where English has no words for `key`.
-fn words(key: &str) -> String {
-    ENGLISH
-        .words
-        .get(key)
-        .unwrap_or_else(|| panic!("English has no words for {key}."))
-        .clone()
-}
 
 /// The message the page offers, as a browser would open it: who it is to, and what its subject and
 /// body already say.
@@ -769,6 +718,10 @@ fn recorded_for_the_administrator(world: &mut Errors) {
 ///
 /// Where the example route was not requested, or the page offers no message or one to someone other
 /// than `email_address`.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the page offers a message to {string}")]
 fn offers_a_message_to(world: &mut Errors, email_address: String) {
     assert_eq!(offered(world).to, email_address);

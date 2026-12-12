@@ -9,6 +9,7 @@
 //! as the TypeScript steps make it, so that it is kept and projected as the site keeps and
 //! projects it. A page is opened in a browser, on the scenario's site served on a socket of its
 //! own.
+#![warn(clippy::pedantic)]
 #[path = "support/application.rs"]
 #[allow(dead_code)]
 mod application;

@@ -7,6 +7,7 @@
 //! site believes and the address a connection came in on, which wait for whatever first serves the
 //! site from a socket. So the placing is laid over the sitemap here, believing no proxy, and each
 //! request is asked by its Host header, as a reader who reached the site directly sends it.
+#![warn(clippy::pedantic)]
 // Shared by every feature that builds the application, and this one asks only part of it.
 #[path = "support/application.rs"]
 #[allow(dead_code)]
@@ -319,6 +320,10 @@ fn it_lists_pages(world: &mut Sitemaps, count: usize) {
 /// # Panics
 ///
 /// Where the scenario has asked for nothing, or the answer does not locate `address`.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "it names the sitemap {string}")]
 fn it_names_the_sitemap(world: &mut Sitemaps, address: String) {
     assert!(

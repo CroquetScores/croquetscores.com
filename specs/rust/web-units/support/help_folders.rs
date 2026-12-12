@@ -17,7 +17,8 @@ use croquetscores_web::languages::spanish::SPANISH;
 use croquetscores_web::languages::swedish::SWEDISH;
 use croquetscores_web::languages::welsh::WELSH;
 
-fn root() -> PathBuf {
+/// The root of the repository, which the help and the languages are found from.
+pub fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..")
 }
 
@@ -88,10 +89,10 @@ pub fn tag_of(folder: &str) -> String {
         .unwrap_or_else(|error| panic!("There is no language called {folder}: {error}"));
     // The tag is the line that is the field `tag` and nothing else, so that neither a comment
     // nor another field that ends in "tag" is taken for it.
-    written
+    let (tag, _) = written
         .lines()
         .find_map(|line| line.trim_start().strip_prefix("tag: \""))
         .and_then(|after| after.split_once('"'))
-        .map(|(tag, _)| tag.to_owned())
-        .unwrap_or_else(|| panic!("{} says no tag.", catalogue.display()))
+        .unwrap_or_else(|| panic!("{} says no tag.", catalogue.display()));
+    tag.to_owned()
 }

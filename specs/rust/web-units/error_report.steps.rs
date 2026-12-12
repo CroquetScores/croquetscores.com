@@ -7,6 +7,7 @@
 //! The example routes are those of `errors.feature`, and the example requests and the example
 //! range are the application's own examples, so that "the example command" means here what it
 //! means in the mediator's features. What the site sends is kept by the harness's stand-in sender.
+#![warn(clippy::pedantic)]
 #[path = "support/application.rs"]
 #[allow(dead_code)]
 mod application;
@@ -16,6 +17,8 @@ mod application;
 #[path = "../application/support/examples.rs"]
 #[allow(dead_code)]
 mod example_requests;
+#[path = "support/example_routes.rs"]
+mod example_routes;
 #[path = "support/clock.rs"]
 #[allow(dead_code)]
 mod scenario_clock;
@@ -27,21 +30,17 @@ use std::sync::{Arc, LazyLock};
 
 use application::Built;
 use axum::Router;
-use axum::body::{Body, Bytes, to_bytes};
-use axum::extract::State;
-use axum::http::header::CONTENT_TYPE;
+use axum::body::{Body, to_bytes};
 use axum::http::{Method, Request, StatusCode};
 use axum::routing::{get, post};
-use croquetscores_application::command::Stamp;
 use croquetscores_application::email_sender::OutgoingEmail;
 use croquetscores_application::mediator::Mediator;
 use croquetscores_web::errors::Failed;
-use croquetscores_web::languages::english::ENGLISH;
-use croquetscores_web::requested_at::RequestedAt;
 use cucumber::{World, given, then, when};
 use example_requests::{
     ExampleCommand, ExampleCommandValidator, ExampleHandler, ExampleRange, SharedTrace,
 };
+use example_routes::{sending, sends, words};
 use jiff::SignedDuration;
 use regex::Regex;
 
@@ -59,37 +58,6 @@ fn failing(message: String) -> Router<Arc<Mediator>> {
             async move { Err::<String, Failed>(Failed(message.into())) }
         }),
     )
-}
-
-/// A range as a caller sends it, as a form's fields, as `errors.steps.rs` reads one.
-fn range_from(body: &Bytes) -> ExampleRange {
-    let mut range = ExampleRange::default();
-    for (name, value) in url::form_urlencoded::parse(body) {
-        let number = value.parse().ok();
-        match name.as_ref() {
-            "start" => range.start = number,
-            "end" => range.end = number,
-            "step" => range.step = number,
-            _ => {}
-        }
-    }
-    range
-}
-
-/// A route that sends the example command for the range it is given, as any route sends a command.
-///
-/// # Panics
-///
-/// As `Mediator::send` does: where a behaviour or the example command's handler panics.
-async fn sends(
-    State(mediator): State<Arc<Mediator>>,
-    at: RequestedAt,
-    body: Bytes,
-) -> Result<String, Failed> {
-    let stamp = Stamp::new(at.moment(), None);
-    Ok(mediator
-        .send(ExampleCommand::new(stamp, range_from(&body)))
-        .await?)
 }
 
 /// What the site answered.
@@ -241,19 +209,6 @@ impl ErrorReports {
     }
 }
 
-/// The English words for `key`.
-///
-/// # Panics
-///
-/// Where English has no words for `key`.
-fn words(key: &str) -> String {
-    ENGLISH
-        .words
-        .get(key)
-        .unwrap_or_else(|| panic!("English has no words for {key}."))
-        .clone()
-}
-
 // The site ---------------------------------------------------------------------------------------
 
 /// Builds the application over a database of the scenario's own.
@@ -272,6 +227,10 @@ async fn the_application_is_built(world: &mut ErrorReports) {
 /// # Panics
 ///
 /// Where the scenario has not built the application.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "the site's administrator's email address is {string}")]
 fn the_administrators_email_address_is(world: &mut ErrorReports, email_address: String) {
     world.built().administered_by(&email_address);
@@ -283,6 +242,10 @@ fn the_administrators_email_address_is(world: &mut ErrorReports, email_address: 
 ///
 /// Where the scenario has not built the application, or `moment` cannot be read as a moment, as
 /// `ScenarioClock::reads` says.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "the server's clock reads {string}")]
 fn the_clock_reads(world: &mut ErrorReports, moment: String) {
     world.built().clock().reads(&moment);
@@ -527,24 +490,7 @@ async fn a_page_not_there(world: &mut ErrorReports) {
 async fn the_range_is_sent(world: &mut ErrorReports) {
     let (method, address) = world.route.clone().expect("There is no example route.");
     let range = *world.range();
-    let sent: String = url::form_urlencoded::Serializer::new(String::new())
-        .extend_pairs(
-            [
-                ("start", range.start),
-                ("end", range.end),
-                ("step", range.step),
-            ]
-            .into_iter()
-            .filter_map(|(name, value)| Some((name, value?.to_string()))),
-        )
-        .finish();
-    let request = Request::builder()
-        .method(method)
-        .uri(address)
-        .header(CONTENT_TYPE, "application/x-www-form-urlencoded")
-        .body(Body::from(sent))
-        .expect("The request could not be made.");
-    world.ask(request).await;
+    world.ask(sending(method, address, range)).await;
 }
 
 // What was sent ------------------------------------------------------------------------------------

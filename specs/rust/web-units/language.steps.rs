@@ -7,6 +7,7 @@
 //! The files of the support are included under names no steps beneath the web tier say of their
 //! own, since the check that nothing beneath names the web tier (`layers.feature`) counts every
 //! module a runner of the web tier's has as the web tier's, wherever its file is.
+#![warn(clippy::pedantic)]
 #[path = "support/browser.rs"]
 #[allow(dead_code)]
 mod browser;

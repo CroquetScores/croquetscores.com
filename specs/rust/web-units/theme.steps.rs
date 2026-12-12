@@ -1,6 +1,7 @@
 //! The steps of `theme.feature`, carried out against `rust/crates/web/src/theme.rs`.
 //! Not a harness of cargo's: cucumber reads the feature and calls these, and there are no tests
 //! besides (`AI.md` section 1).
+#![warn(clippy::pedantic)]
 use croquetscores_web::theme::safe_return_path;
 use cucumber::{World, then, when};
 
@@ -10,6 +11,10 @@ struct Returns {
     sent: Option<String>,
 }
 
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[when(expr = "a return to {string} is asked for")]
 fn a_return_is_asked_for(world: &mut Returns, asked: String) {
     world.sent = Some(safe_return_path(Some(&asked)));

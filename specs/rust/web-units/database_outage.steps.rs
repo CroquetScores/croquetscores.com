@@ -6,6 +6,7 @@
 //! it, which hands what it was given to what tells the administrator, as the answer to a failure
 //! will. It is asked in process, so no socket is opened, and no database is asked for: telling the
 //! administrator is what is done when there is none.
+#![warn(clippy::pedantic)]
 #[path = "support/clock.rs"]
 #[allow(dead_code)]
 mod scenario_clock;
@@ -323,6 +324,10 @@ fn emails_let_go(world: &mut Outage) {
 /// # Panics
 ///
 /// Where a moment in the feature cannot be read.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "a request stamped at {string}")]
 fn request_stamped(world: &mut Outage, moment: String) {
     world.clock.reads(&moment);

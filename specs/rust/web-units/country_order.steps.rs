@@ -1,6 +1,7 @@
 //! The steps of `country_order.feature`, carried out against
 //! `rust/crates/web/src/country_order.rs`. Not a harness of cargo's: cucumber reads the feature
 //! and calls these, and there are no tests besides (`AI.md` section 1).
+#![warn(clippy::pedantic)]
 use croquetscores_domain::text::by_name_in;
 use croquetscores_web::country_order::{CountryToChoose, in_country_groups};
 use cucumber::{World, given, then, when};
@@ -72,6 +73,10 @@ fn the_country_named(world: &mut Countries, code: String, name: String) {
 /// # Panics
 ///
 /// Where `language` is not one the domain can put names in order in.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[when(expr = "the countries are put in groups for {string}")]
 fn the_countries_are_put_in_groups_for(world: &mut Countries, language: String) {
     // The order of the language is the domain's to give, and the groups are made with it, as a
@@ -86,6 +91,10 @@ fn the_countries_are_put_in_groups_for(world: &mut Countries, language: String) 
 ///
 /// Where the country there is not `name`, or there is no such group or country in it, or the
 /// countries have not been put in groups.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(
     regex = r#"^the (first|second|third|fourth|fifth|sixth) country of the (first|second|third) group is "(.*)"$"#
 )]
@@ -103,6 +112,10 @@ fn the_country_of_the_group_is(world: &mut Countries, place: String, group: Stri
 ///
 /// Where the group does not have `count` countries, or there is no such group, or the countries
 /// have not been put in groups.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(regex = r"^the (first|second|third) group has (\d+) countr(?:y|ies)$")]
 fn the_group_has_countries(world: &mut Countries, group: String, count: usize) {
     assert_eq!(world.group(&group).map(Vec::len), Some(count));

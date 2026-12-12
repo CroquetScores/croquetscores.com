@@ -1,3 +1,4 @@
+#![warn(clippy::pedantic)]
 use std::collections::BTreeMap;
 use std::sync::LazyLock;
 
@@ -263,6 +264,10 @@ fn an_email_writer(world: &mut Writing) {
 ///
 /// Where the English or the German catalogue has two entries for the same thing, as
 /// `scenario_languages` says.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "an email writer sending as {string}")]
 fn an_email_writer_sending_as(world: &mut Writing, name: String) {
     world.writer = Some(WebEmailWriter::new(scenario_languages(), sending_as(&name)));
@@ -274,6 +279,10 @@ fn an_email_writer_sending_as(world: &mut Writing, name: String) {
 ///
 /// Where the English or the German catalogue has two entries for the same thing, as
 /// `scenario_languages` says.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "an email writer whose catalogues have no words for {string}")]
 fn an_email_writer_without(world: &mut Writing, key: String) {
     let without = scenario_languages()
@@ -291,6 +300,10 @@ fn an_email_writer_without(world: &mut Writing, key: String) {
 /// # Panics
 ///
 /// Where the scenario has no email writer.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[when(expr = "the email {string} is written in {string}")]
 fn written_in(world: &mut Writing, kind: String, language: String) {
     world.write(&kind, &language, &[], THE_WEBSITE, false);
@@ -301,6 +314,10 @@ fn written_in(world: &mut Writing, kind: String, language: String) {
 /// # Panics
 ///
 /// Where the scenario has no email writer.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[when(expr = "the email {string} is written in {string} with nothing filling it in")]
 fn written_with_nothing(world: &mut Writing, kind: String, language: String) {
     world.write(&kind, &language, &[], THE_WEBSITE, true);
@@ -311,6 +328,10 @@ fn written_with_nothing(world: &mut Writing, kind: String, language: String) {
 /// # Panics
 ///
 /// Where the scenario has no email writer.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[when(expr = "the email {string} is written in {string} for the website {string}")]
 fn written_for_the_website(world: &mut Writing, kind: String, language: String, website: String) {
     world.write(&kind, &language, &[], &website, false);
@@ -321,6 +342,10 @@ fn written_for_the_website(world: &mut Writing, kind: String, language: String, 
 /// # Panics
 ///
 /// Where the scenario has no email writer.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[when(expr = "the email {string} is written in {string} with the link {string}")]
 fn written_with_the_link(world: &mut Writing, kind: String, language: String, link: String) {
     world.write(&kind, &language, &[("link", &link)], THE_WEBSITE, false);
@@ -332,6 +357,10 @@ fn written_with_the_link(world: &mut Writing, kind: String, language: String, li
 /// # Panics
 ///
 /// Where the scenario has no email writer.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[when(expr = "the email {string} is written in {string} with the site name {string}")]
 fn written_with_the_site_name(world: &mut Writing, kind: String, language: String, name: String) {
     world.write(&kind, &language, &[("siteName", &name)], THE_WEBSITE, false);
@@ -342,6 +371,10 @@ fn written_with_the_site_name(world: &mut Writing, kind: String, language: Strin
 /// # Panics
 ///
 /// Where the scenario has no email writer.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[when(expr = "the email {string} is written in {string} with the service {string}")]
 fn written_with_the_service(world: &mut Writing, kind: String, language: String, service: String) {
     world.write(
@@ -401,6 +434,10 @@ fn every_word_of_its_body(world: &mut Writing) {
 ///
 /// Where no email has been written, English has no words for `key`, or the subject is not those
 /// words.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "its subject is the words for {string} in English")]
 fn its_subject_is_the_words_for(world: &mut Writing, key: String) {
     assert_eq!(world.written().subject, filled_in(words_for(&key)));
@@ -411,6 +448,10 @@ fn its_subject_is_the_words_for(world: &mut Writing, key: String) {
 /// # Panics
 ///
 /// Where no email has been written, its body has no paragraph, or no paragraph holds `words`.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "its words contain {string}")]
 fn its_words_contain(world: &mut Writing, words: String) {
     let paragraphs = paragraphs_of(&world.written().body);
@@ -429,6 +470,10 @@ fn its_words_contain(world: &mut Writing, words: String) {
 /// # Panics
 ///
 /// Where no email has been written, or its subject does not hold `words`.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "its subject contains {string}")]
 fn its_subject_contains(world: &mut Writing, words: String) {
     let subject = &world.written().subject;
@@ -456,6 +501,10 @@ fn its_body_has_a_button_to(world: &mut Writing, link: String) {
 /// # Panics
 ///
 /// Where no email has been written, or `link` is not in its body's text.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "its body shows the address {string} as text")]
 fn its_body_shows_the_address(world: &mut Writing, link: String) {
     let escaped = link.replace('&', "&amp;");
@@ -474,6 +523,10 @@ fn its_body_shows_the_address(world: &mut Writing, link: String) {
 ///
 /// Where no email has been written, English has no words for `key`, or the body does not hold its
 /// markup.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "its body holds the markup for {string}")]
 fn its_body_holds_the_markup_for(world: &mut Writing, key: String) {
     // The markup as the catalogue holds it, with what filled it in put where it says: the same
@@ -531,6 +584,10 @@ fn its_body_has_a_paragraph(world: &mut Writing) {
 ///
 /// Where no email has been written, its body has no paragraph, or its last paragraph does not say
 /// `words`.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "its sign off says {string}")]
 fn its_sign_off_says(world: &mut Writing, words: String) {
     let paragraphs = paragraphs_of(&world.written().body);
@@ -546,6 +603,10 @@ fn its_sign_off_says(world: &mut Writing, words: String) {
 /// # Panics
 ///
 /// Where no email has been written, its body has no paragraph, or its last paragraph holds `words`.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "its sign off does not say {string}")]
 fn its_sign_off_does_not_say(world: &mut Writing, words: String) {
     let paragraphs = paragraphs_of(&world.written().body);
@@ -570,6 +631,10 @@ fn the_button_says(world: &mut Writing, words: String) {
 /// # Panics
 ///
 /// Where no email has been written, or its body has an element called `name`.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "its body contains no element named {string}")]
 fn its_body_contains_no_element_named(world: &mut Writing, name: String) {
     let element = Regex::new(&format!(r"(?i)<\s*{}\b", regex::escape(&name)))
@@ -587,6 +652,10 @@ fn its_body_contains_no_element_named(world: &mut Writing, name: String) {
 /// # Panics
 ///
 /// Where the email was not refused, failed in some other way, or was refused with another code.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "it is refused with {string}")]
 fn it_is_refused_with(world: &mut Writing, code: String) {
     let failure = world.failure.as_ref().expect("The email was not refused.");

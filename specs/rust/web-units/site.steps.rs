@@ -1,6 +1,7 @@
 //! The steps of `site.feature`, carried out against `rust/crates/web/src/site.rs`. Not a harness
 //! of cargo's: cucumber reads the feature and calls these, and there are no tests besides
 //! (`AI.md` section 1).
+#![warn(clippy::pedantic)]
 use std::net::{IpAddr, SocketAddr};
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::str::FromStr;
@@ -144,6 +145,10 @@ fn a_site_told_that_the_proxy_forwards(scene: &mut Scene, proxy: String) {
 /// # Panics
 ///
 /// Where `address` is not an IP address.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "the request comes from {string}")]
 fn the_request_comes_from(scene: &mut Scene, address: String) {
     scene.connection = Some(address.parse().expect("an IP address"));
@@ -281,6 +286,10 @@ fn the_page_is_not_reached(scene: &mut Scene) {
 /// # Panics
 ///
 /// Where the page was not reached, `host` names no website, or the request is for another one.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the request is for {string}")]
 fn the_request_is_for(scene: &mut Scene, host: String) {
     assert_eq!(website_of(scene.reached()), website(&host));
@@ -292,6 +301,10 @@ fn the_request_is_for(scene: &mut Scene, host: String) {
 ///
 /// Where the page was not reached, `host` names no website, or the request was served as another
 /// one.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the request was served as {string}")]
 fn the_request_was_served_as(scene: &mut Scene, host: String) {
     assert_eq!(served_as_of(scene.reached()), website(&host));
@@ -302,6 +315,10 @@ fn the_request_was_served_as(scene: &mut Scene, host: String) {
 /// # Panics
 ///
 /// Where the page was not reached, or the site serving it is called something else.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the site serving it is called {string}")]
 fn the_site_serving_it_is_called(scene: &mut Scene, name: String) {
     assert_eq!(site_name_of(scene.reached()), name);
@@ -313,6 +330,10 @@ fn the_site_serving_it_is_called(scene: &mut Scene, name: String) {
 ///
 /// Where the scenario has asked for nothing, the answer says nothing of where it was placed, `host`
 /// names no website, or the answer was served as another one.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the answer says it was served as {string}")]
 fn the_answer_says_it_was_served_as(scene: &mut Scene, host: String) {
     let placed = scene
@@ -377,6 +398,10 @@ fn the_answer_is_json(scene: &mut Scene) {
 /// # Panics
 ///
 /// Where the scenario has asked for nothing, the answer is not JSON, or its error is not `code`.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the answer carries the code {string}")]
 fn the_answer_carries_the_code(scene: &mut Scene, code: String) {
     let read: serde_json::Value =

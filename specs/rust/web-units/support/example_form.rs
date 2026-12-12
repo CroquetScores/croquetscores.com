@@ -148,6 +148,11 @@ impl Code for PassphraseCode {
 /// The fewest characters a passphrase may have.
 const SHORTEST_PASSPHRASE: usize = 12;
 
+/// Whether the passphrase was left out or left empty.
+#[allow(
+    clippy::ref_option,
+    reason = "a validator's rule is handed its field by reference, and this field is an `Option`"
+)]
 fn missing(passphrase: &Option<String>) -> bool {
     passphrase.as_deref().is_none_or(str::is_empty)
 }

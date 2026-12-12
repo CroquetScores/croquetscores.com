@@ -8,6 +8,7 @@
 //! composition root builds it, and asked by what the maintenance script would ask of it. The keys
 //! a scenario changes from and to are its own, never a real site's, and are changed only in the
 //! scenario's own database.
+#![warn(clippy::pedantic)]
 #[path = "support/application.rs"]
 #[allow(dead_code)]
 mod application;
@@ -191,8 +192,9 @@ impl Changing {
 ///
 /// Where the scenario's database cannot be made, or the scenario's settings are refused, or the
 /// site cannot be built from them.
-#[given(expr = "a site served as {string}")]
-async fn a_site_served_as(world: &mut Changing, _host: String) {
+// The host is matched and not captured, since nothing here asks it.
+#[given(regex = r#"^a site served as (?:"[^"]*"|'[^']*')$"#)]
+async fn a_site_served_as(world: &mut Changing) {
     world.built = Some(Built::stand_up_as_the_site().await);
 }
 

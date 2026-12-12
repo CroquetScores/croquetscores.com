@@ -2,21 +2,24 @@
 //! `rust/crates/web/src/languages` as they are on disk, and the help beside them in `docs/help`.
 //! Not a harness of cargo's: cucumber reads the feature and calls these, and there are no tests
 //! besides (`AI.md` section 1).
+#![warn(clippy::pedantic)]
+#[path = "support/help_folders.rs"]
+#[allow(
+    dead_code,
+    reason = "the languages' steps read the help's folders their own way, and use only its root"
+)]
+mod help_folders;
+
 use std::collections::BTreeSet;
 use std::fs;
-use std::path::{Path, PathBuf};
 
 use croquetscores_web::country_order::{MOST_PLAYED_IN, PLAYED_IN_SINCE_2025};
 use cucumber::{World, given, then};
+use help_folders::root;
 
 /// Nothing is carried from one step to the next: each asks the files as they are.
 #[derive(Debug, Default, World)]
 struct Languages;
-
-/// The root of the repository.
-fn root() -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..")
-}
 
 /// The names in a folder that `keep` gives a name for, in order.
 ///
@@ -84,6 +87,10 @@ fn help_folders() -> BTreeSet<String> {
 /// # Panics
 ///
 /// Where `name` is not a language file, or the folders of catalogues cannot be read.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "the language file {string}")]
 fn the_language_file(_: &mut Languages, name: String) {
     assert!(
@@ -97,6 +104,10 @@ fn the_language_file(_: &mut Languages, name: String) {
 /// # Panics
 ///
 /// Where `code` is not a country tournaments are played in.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the country {string} is one tournaments are played in")]
 fn the_country_is_one_tournaments_are_played_in(_: &mut Languages, code: String) {
     assert!(
@@ -115,15 +126,19 @@ fn the_country_is_one_tournaments_are_played_in(_: &mut Languages, code: String)
 ///
 /// Where the site is not written in exactly the languages named, or the folders of catalogues
 /// cannot be read.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(regex = r"^the site is written in ([a-z]+(?:, [a-z]+)* and [a-z]+)$")]
 fn the_site_is_written_in(_: &mut Languages, names: String) {
-    let mut named: Vec<String> = names
+    let mut written: Vec<String> = names
         .split(", ")
         .flat_map(|name| name.split(" and "))
         .map(str::to_owned)
         .collect();
-    named.sort();
-    assert_eq!(language_files().into_iter().collect::<Vec<_>>(), named);
+    written.sort();
+    assert_eq!(language_files().into_iter().collect::<Vec<_>>(), written);
 }
 
 /// Checks that the help has a folder for each language the site is written in, and no other.
