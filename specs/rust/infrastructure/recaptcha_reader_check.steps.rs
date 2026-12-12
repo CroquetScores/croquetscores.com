@@ -215,7 +215,10 @@ async fn no_token_is_judged(world: &mut Judging) {
 /// # Panics
 ///
 /// Where the judging was refused, or the reader was judged otherwise.
-#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(regex = r"^the reader is judged (a person|not a person)$")]
 fn the_reader_is_judged(world: &mut Judging, judged: String) {
     world.judged_as(if judged == "a person" {
@@ -240,7 +243,10 @@ fn the_reader_has_no_judgement(world: &mut Judging) {
 /// # Panics
 ///
 /// Where the judging was not refused, or was refused with another code.
-#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the judging is refused with {string}")]
 fn the_judging_is_refused(world: &mut Judging, code: String) {
     let refusal = world
@@ -271,7 +277,10 @@ fn was_sent_the_secret_key(world: &mut Judging) {
 /// As `Judging::the_one_asked` does: where reCAPTCHA was not asked exactly once, no fake of it has
 /// been started, or a lock on what it was told has been poisoned. Otherwise where it was sent
 /// another token.
-#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "reCAPTCHA was sent the token {string}")]
 fn was_sent_the_token(world: &mut Judging, token: String) {
     assert_eq!(world.the_one_asked().token, token);

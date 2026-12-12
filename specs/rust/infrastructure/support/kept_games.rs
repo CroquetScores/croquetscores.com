@@ -56,12 +56,10 @@ fn found<'a, T>(made: &'a [(String, T)], key: &str) -> &'a T {
 
 /// What `id` is called, among the things `made` by their names and where they are: the name alone.
 fn called<T>(made: &[(String, T)], id: &str, value: impl Fn(&T) -> &str) -> String {
-    made.iter()
-        .find(|(_, each)| value(each) == id)
-        .map_or_else(
-            || id.to_owned(),
-            |(key, _)| key[..key.find(" in ").unwrap_or(key.len())].to_owned(),
-        )
+    made.iter().find(|(_, each)| value(each) == id).map_or_else(
+        || id.to_owned(),
+        |(key, _)| key[..key.find(" in ").unwrap_or(key.len())].to_owned(),
+    )
 }
 
 /// What the tournament tells its competition `id` of itself, as an operation on the competition
@@ -1070,7 +1068,15 @@ async fn a_game_added_at(
                 .push((format!("{name} of {tournament}"), player.clone()));
         }
     }
-    add_players_for_a_game(world, &tournament, &playing, &names, &players, &team_players).await;
+    add_players_for_a_game(
+        world,
+        &tournament,
+        &playing,
+        &names,
+        &players,
+        &team_players,
+    )
+    .await;
     let entries = match &playing {
         Playing::Teams(_) => [&team_players[0], &team_players[1]].map(CompetitionPlayerId::from),
         _ => [CompetitionPlayerId::mint(), CompetitionPlayerId::mint()],

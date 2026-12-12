@@ -462,7 +462,10 @@ fn the_taken(world: &Addresses) -> &HashSet<String> {
 /// # Panics
 ///
 /// Where nothing has been looked for, or `address` is not among what was found.
-#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "{string} is among them")]
 fn among_them(world: &mut Addresses, address: String) {
     assert!(the_taken(world).contains(&address), "{:?}", world.taken);
@@ -473,7 +476,10 @@ fn among_them(world: &mut Addresses, address: String) {
 /// # Panics
 ///
 /// Where nothing has been looked for, or `address` is among what was found.
-#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "{string} is not among them")]
 fn not_among_them(world: &mut Addresses, address: String) {
     assert!(!the_taken(world).contains(&address), "{:?}", world.taken);

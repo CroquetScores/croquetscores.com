@@ -185,7 +185,10 @@ fn line_of<'a>(world: &'a HeldTournaments, player: &str) -> &'a StandingRead {
 /// # Panics
 ///
 /// Where the standings have not been read back, or name other players or the same in another order.
-#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(regex = r"^the standings kept are (.+)$")]
 fn the_standings_kept_are(world: &mut HeldTournaments, said: String) {
     let names: Vec<String> = kept(world)
@@ -211,7 +214,10 @@ fn no_standings_are_kept(world: &mut HeldTournaments) {
 /// # Panics
 ///
 /// Where the standings have not been read back, hold no line for `player`, or its place is kept.
-#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the player {string} has no place")]
 fn has_no_place(world: &mut HeldTournaments, player: String) {
     assert_eq!(line_of(world, &player).place, None);
@@ -223,7 +229,10 @@ fn has_no_place(world: &mut HeldTournaments, player: String) {
 ///
 /// Where the standings have not been read back, hold no line for `player`, or its place is another
 /// or none.
-#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the player {string} has the place {int}")]
 fn has_the_place(world: &mut HeldTournaments, player: String, place: i64) {
     assert_eq!(line_of(world, &player).place, Some(place));
@@ -235,7 +244,10 @@ fn has_the_place(world: &mut HeldTournaments, player: String, place: i64) {
 ///
 /// Where the standings have not been read back, hold no line for `player`, or its place is shared
 /// where it should not be, or not where it should.
-#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(regex = r#"^the place of "([^"]*)" is kept as (not )?shared$"#)]
 fn place_kept_as_shared(world: &mut HeldTournaments, player: String, not: String) {
     assert_eq!(line_of(world, &player).shared, not.is_empty());
@@ -247,7 +259,10 @@ fn place_kept_as_shared(world: &mut HeldTournaments, player: String, not: String
 ///
 /// Where the standings have not been read back, hold no line for `player`, or its count of wins is
 /// another.
-#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(regex = r#"^the player "([^"]*)" has won (\d+) match(?:es)?$"#)]
 fn has_won_matches(world: &mut HeldTournaments, player: String, count: i64) {
     assert_eq!(line_of(world, &player).won, count);
@@ -259,7 +274,10 @@ fn has_won_matches(world: &mut HeldTournaments, player: String, count: i64) {
 ///
 /// Where the standings have not been read back, hold no line for `player`, or its count of losses
 /// is another or none.
-#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(regex = r#"^the player "([^"]*)" has lost (\d+) match(?:es)?$"#)]
 fn has_lost_matches(world: &mut HeldTournaments, player: String, count: i64) {
     assert_eq!(line_of(world, &player).lost, Some(count));
@@ -271,7 +289,10 @@ fn has_lost_matches(world: &mut HeldTournaments, player: String, count: i64) {
 ///
 /// Where the standings have not been read back, hold no line for `player`, or its count of games
 /// won is another or none.
-#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(regex = r#"^the player "([^"]*)" has won (\d+) games?$"#)]
 fn has_won_games(world: &mut HeldTournaments, player: String, count: i64) {
     assert_eq!(line_of(world, &player).games_won, Some(count));
@@ -284,7 +305,10 @@ fn has_won_games(world: &mut HeldTournaments, player: String, count: i64) {
 ///
 /// Where the standings have not been read back, hold no line for `player`, or its count of wins is
 /// another.
-#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(regex = r#"^the player "([^"]*)" has won (\d+) games? in the Swiss$"#)]
 fn has_won_games_in_the_swiss(world: &mut HeldTournaments, player: String, count: i64) {
     assert_eq!(line_of(world, &player).won, count);
@@ -296,7 +320,10 @@ fn has_won_games_in_the_swiss(world: &mut HeldTournaments, player: String, count
 ///
 /// Where the standings have not been read back, hold no line for `player`, or its count of games
 /// played is another.
-#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(regex = r#"^the player "([^"]*)" has played (\d+) games?$"#)]
 fn has_played_games(world: &mut HeldTournaments, player: String, count: i64) {
     assert_eq!(line_of(world, &player).played, count);
@@ -308,7 +335,10 @@ fn has_played_games(world: &mut HeldTournaments, player: String, count: i64) {
 ///
 /// Where the standings have not been read back, hold no line for `player`, or its net games are
 /// another or none.
-#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(regex = r#"^the player "([^"]*)" has the net games (-?\d+)$"#)]
 fn has_the_net_games(world: &mut HeldTournaments, player: String, count: i64) {
     assert_eq!(line_of(world, &player).net_games, Some(count));
@@ -320,7 +350,10 @@ fn has_the_net_games(world: &mut HeldTournaments, player: String, count: i64) {
 ///
 /// Where the standings have not been read back, hold no line for `player`, or its net hoops are
 /// another.
-#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(regex = r#"^the player "([^"]*)" has the net hoops (-?\d+)$"#)]
 fn has_the_net_hoops(world: &mut HeldTournaments, player: String, count: i64) {
     assert_eq!(line_of(world, &player).net_hoops, count);

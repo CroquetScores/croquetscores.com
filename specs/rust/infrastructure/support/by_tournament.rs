@@ -186,7 +186,10 @@ impl Commentaries {
         self.comments
             .iter()
             .find(|(said, _)| said == text)
-            .map_or_else(|| panic!("No comment has said {text}."), |(_, id)| id.clone())
+            .map_or_else(
+                || panic!("No comment has said {text}."),
+                |(_, id)| id.clone(),
+            )
     }
 
     /// Appends an event of `name` to the commentary started with `title`, at the scenario's moment,
