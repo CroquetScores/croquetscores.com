@@ -1,11 +1,11 @@
-// The steps of dialog.feature, carried out in a browser against rust/crates/web/src/dialog.rs, by
-// way of the example form form.feature is carried out against, served on a socket of its own. Not
-// a harness of cargo's: cucumber reads the feature and calls these, and there are no tests besides
-// (AI.md section 1).
-//
-// The files of the support are included under names no steps beneath the web tier say of their
-// own, since the check that nothing beneath names the web tier (layers.feature) counts every
-// module a runner of the web tier's has as the web tier's, wherever its file is.
+//! The steps of `dialog.feature`, carried out in a browser against `rust/crates/web/src/dialog.rs`,
+//! by way of the example form `form.feature` is carried out against, served on a socket of its own.
+//! Not a harness of cargo's: cucumber reads the feature and calls these, and there are no tests
+//! besides (`AI.md` section 1).
+//!
+//! The files of the support are included under names no steps beneath the web tier say of their
+//! own, since the check that nothing beneath names the web tier (`layers.feature`) counts every
+//! module a runner of the web tier's has as the web tier's, wherever its file is.
 #[path = "support/browser.rs"]
 #[allow(dead_code)]
 mod browser;
@@ -50,20 +50,20 @@ struct MessageSeen {
     background: Option<String>,
 }
 
-// A field that has a message, as it is drawn.
+/// A field that has a message, as it is drawn.
 #[derive(Debug, Deserialize)]
 struct FieldSeen {
     name: String,
-    // What a reader sees as the field: the nearest thing around the input that draws a border.
+    /// What a reader sees as the field: the nearest thing around the input that draws a border.
     #[serde(rename = "box")]
     drawn: Option<Rect>,
     message: MessageSeen,
 }
 
-// Found by what is drawn rather than by class names, and never a hidden input, which is not a
-// field a reader sees or types into, so that a field drawn some other way fails however tidy the
-// markup around it looks. What is painted behind a message is its own background, or, where it
-// has none, that of the first thing around it that has one.
+/// Found by what is drawn rather than by class names, and never a hidden input, which is not a
+/// field a reader sees or types into, so that a field drawn some other way fails however tidy the
+/// markup around it looks. What is painted behind a message is its own background, or, where it
+/// has none, that of the first thing around it that has one.
 const MESSAGES: &str = r#"() => {
   const rect = (element) => {
     const r = element.getBoundingClientRect();
@@ -98,15 +98,26 @@ const MESSAGES: &str = r#"() => {
   });
 }"#;
 
-// The fields that have a message, which a form shows only where something needs attention. A
-// dialog showing none has nothing for these steps to judge, and says so rather than passing over
-// an empty list.
+/// The fields that have a message, which a form shows only where something needs attention. A
+/// dialog showing none has nothing for these steps to judge, and says so rather than passing over
+/// an empty list.
+///
+/// # Panics
+///
+/// Where no field in the dialog has a message, or the page cannot be asked.
 async fn messages_of(browsing: &Browsing) -> Vec<FieldSeen> {
     let shown: Vec<FieldSeen> = browsing.evaluate(MESSAGES, &()).await;
     assert!(!shown.is_empty(), "No field in the dialog has a message.");
     shown
 }
 
+/// Checks that every message in the dialog says something, is shown, and sits beneath the border
+/// of its field.
+///
+/// # Panics
+///
+/// Where a message says nothing, or is not shown, or its field draws no border, or it is not
+/// beneath the field, or no field has a message, or the page cannot be asked.
 #[then("every message in the dialog sits beneath its field")]
 async fn every_message_sits_beneath_its_field(browsing: &mut Browsing) {
     for field in messages_of(browsing).await {
@@ -129,6 +140,12 @@ async fn every_message_sits_beneath_its_field(browsing: &mut Browsing) {
     }
 }
 
+/// Checks that every message in the dialog is drawn bold.
+///
+/// # Panics
+///
+/// Where a message's weight is not a number, or is less than bold, or no field has a message, or
+/// the page cannot be asked.
 #[then("every message in the dialog is bold")]
 async fn every_message_is_bold(browsing: &mut Browsing) {
     for field in messages_of(browsing).await {
@@ -146,7 +163,12 @@ async fn every_message_is_bold(browsing: &mut Browsing) {
     }
 }
 
-// The numbers in a colour as the browser computes it, red, green and blue first.
+/// The numbers in a colour as the browser computes it, red, green and blue first.
+///
+/// # Panics
+///
+/// Where a part of `colour` made of digits and points is not a number, which no colour the browser
+/// computes has.
 fn channels(colour: &str) -> Vec<f64> {
     colour
         .split(|character: char| !(character.is_ascii_digit() || character == '.'))
@@ -155,7 +177,11 @@ fn channels(colour: &str) -> Vec<f64> {
         .collect()
 }
 
-// Red is the red channel well ahead of both others, whichever theme's red it is.
+/// Red is the red channel well ahead of both others, whichever theme's red it is.
+///
+/// # Panics
+///
+/// Where a message is not red, or no field has a message, or the page cannot be asked.
 #[then("every message in the dialog is red")]
 async fn every_message_is_red(browsing: &mut Browsing) {
     for field in messages_of(browsing).await {
@@ -170,7 +196,11 @@ async fn every_message_is_red(browsing: &mut Browsing) {
     }
 }
 
-// WCAG 2.1 relative luminance, from a computed colour.
+/// WCAG 2.1 relative luminance, from a computed colour.
+///
+/// # Panics
+///
+/// Where `colour` does not have three numbers.
 fn luminance(colour: &str) -> f64 {
     let numbers = channels(colour);
     assert!(
@@ -188,12 +218,22 @@ fn luminance(colour: &str) -> f64 {
     0.0722f64.mul_add(blue, 0.2126f64.mul_add(red, 0.7152 * green))
 }
 
-// WCAG 2.1 contrast ratio between two computed colours.
+/// WCAG 2.1 contrast ratio between two computed colours.
+///
+/// # Panics
+///
+/// As `luminance` does: where either colour does not have three numbers.
 fn contrast(first: &str, second: &str) -> f64 {
     let (one, two) = (luminance(first), luminance(second));
     (one.max(two) + 0.05) / (one.min(two) + 0.05)
 }
 
+/// Checks the contrast of every message in the dialog against what is painted behind it.
+///
+/// # Panics
+///
+/// Where a message reads at less than `least` to 1, or nothing is painted behind it, or its colour
+/// or what is behind it cannot be read, or no field has a message, or the page cannot be asked.
 #[then(expr = "every message in the dialog reads against its content at no less than {float} to 1")]
 async fn every_message_reads_against_its_content(browsing: &mut Browsing, least: f64) {
     for field in messages_of(browsing).await {

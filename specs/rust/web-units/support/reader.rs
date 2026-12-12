@@ -1,14 +1,14 @@
-// How a scenario with no database of its own says that its reader is signed in.
-//
-// The site is given what says who a request's reader is (rust/crates/web/src/reader.rs). In life
-// that reads the session cookie; a scenario that keeps no sessions is given this instead, which
-// reads a cookie of its own. It is a cookie, as it is for the TypeScript site
-// (specs/web-units/support/reader.ts), because it says who is asking in the request itself:
-// when one site serves every scenario that has no database, as it does there for the scenarios
-// in a browser, anything the scenario set on the site would be one answer shared by all of them.
-//
-// Nothing in rust/crates/web reads this cookie. Only what reader.feature uses is here: signing in
-// for real, with a session or with Google, comes with the items that bring those.
+//! How a scenario with no database of its own says that its reader is signed in.
+//!
+//! The site is given what says who a request's reader is (`rust/crates/web/src/reader.rs`). In
+//! life that reads the session cookie; a scenario that keeps no sessions is given this instead,
+//! which reads a cookie of its own. It is a cookie, as it is for the TypeScript site
+//! (`specs/web-units/support/reader.ts`), because it says who is asking in the request itself:
+//! when one site serves every scenario that has no database, as it does there for the scenarios
+//! in a browser, anything the scenario set on the site would be one answer shared by all of them.
+//!
+//! Nothing in `rust/crates/web` reads this cookie. Only what `reader.feature` uses is here: signing
+//! in for real, with a session or with Google, comes with the items that bring those.
 use std::sync::LazyLock;
 
 use async_trait::async_trait;
@@ -20,13 +20,13 @@ use croquetscores_domain::accounts::account::AccountId;
 use croquetscores_web::reader::{Reader, SignedInReader};
 
 const SIGNED_IN_AS: &str = "spec-signed-in-as";
-// Set beside it for a reader whose account has no password, which the menu asks as well as
-// whether anybody is signed in.
+/// Set beside it for a reader whose account has no password, which the menu asks as well as
+/// whether anybody is signed in.
 const NO_PASSWORD: &str = "spec-has-no-password";
 
-// An account of its own for the scenarios' reader, since a scenario that has no database has no
-// account either: what the menu asks is whether anybody is signed in, and this says so without
-// there being anyone.
+/// An account of its own for the scenarios' reader, since a scenario that has no database has no
+/// account either: what the menu asks is whether anybody is signed in, and this says so without
+/// there being anyone.
 static SOMEBODY: LazyLock<AccountId> = LazyLock::new(AccountId::mint);
 
 /// The account the scenarios' reader is signed in to.
@@ -58,8 +58,8 @@ impl Reader for ReaderTheScenariosSet {
     }
 }
 
-// The value of the cookie `name` among those the request carries, or nothing where it carries
-// none of that name. Read by hand, since nothing else of the specs reads a cookie yet.
+/// The value of the cookie `name` among those the request carries, or nothing where it carries
+/// none of that name. Read by hand, since nothing else of the specs reads a cookie yet.
 fn cookie<'a>(headers: &'a HeaderMap, name: &str) -> &'a str {
     headers
         .get_all(COOKIE)

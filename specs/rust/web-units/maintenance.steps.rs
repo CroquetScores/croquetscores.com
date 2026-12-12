@@ -1,19 +1,20 @@
-// The steps of maintenance.feature, carried out against rust/crates/web/src/maintenance.rs laid over
-// the application as the composition root builds it (rust/crates/web/src/server.rs), with the
-// site's own events, over Postgres, and asked in process. Not a harness of cargo's: cucumber reads
-// the feature and calls these, and there are no tests besides (AI.md section 1).
-//
-// The composition root does not yet lay what a request meets before the routes: the placing, the
-// languages, the themes, what knows the reader and the switch for maintenance wait for whatever
-// first serves the site from a socket. So they are laid here, in the order the TypeScript site
-// lays them, over the example routes, as sitemap.steps.rs lays the placing.
-//
-// The switch is held in memory, since what it is kept in is file_database_access.feature's to say,
-// and a file would be something written outside the scenario's own database. What says who the
-// reader is stands for the sessions, which are not in Rust yet: it reads which account the reader
-// is signed in to from a cookie of its own, and asks the application for that account's profile,
-// which is what the TypeScript site asks of a session, and which uses the database as a session
-// does.
+//! The steps of `maintenance.feature`, carried out against `rust/crates/web/src/maintenance.rs`
+//! laid over the application as the composition root builds it
+//! (`rust/crates/web/src/server.rs`), with the site's own events, over Postgres, and asked in
+//! process. Not a harness of cargo's: cucumber reads the feature and calls these, and there are
+//! no tests besides (`AI.md` section 1).
+//!
+//! The composition root does not yet lay what a request meets before the routes: the placing, the
+//! languages, the themes, what knows the reader and the switch for maintenance wait for whatever
+//! first serves the site from a socket. So they are laid here, in the order the TypeScript site
+//! lays them, over the example routes, as `sitemap.steps.rs` lays the placing.
+//!
+//! The switch is held in memory, since what it is kept in is `file_database_access.feature`'s to
+//! say, and a file would be something written outside the scenario's own database. What says who
+//! the reader is stands for the sessions, which are not in Rust yet: it reads which account the
+//! reader is signed in to from a cookie of its own, and asks the application for that account's
+//! profile, which is what the TypeScript site asks of a session, and which uses the database as a
+//! session does.
 #[path = "support/application.rs"]
 #[allow(dead_code)]
 mod application;
@@ -85,15 +86,15 @@ use sqlx::{Connection, PgConnection};
 // page, so which of the two a route is decides only where it is.
 const PAGE_PATH: &str = "/example-database";
 const API_PATH: &str = "/api/example-command";
-// The API's own route for the status of database access, which is let through to an
-// administrator.
+/// The API's own route for the status of database access, which is let through to an
+/// administrator.
 const STATUS_PATH: &str = "/api/site/database-access";
 
-// The cookie the scenarios' way of telling reads the account the reader is signed in to from.
-// Nothing in rust/crates/web reads it.
+/// The cookie the scenarios' way of telling reads the account the reader is signed in to from.
+/// Nothing in `rust/crates/web` reads it.
 const SIGNED_IN_AS: &str = "spec-signed-in-as";
 
-// The site's own files, read from where the repository keeps them, which nothing here writes to.
+/// The site's own files, read from where the repository keeps them, which nothing here writes to.
 static ASSETS: LazyLock<Arc<Assets>> = LazyLock::new(|| {
     let folder = concat!(env!("CARGO_MANIFEST_DIR"), "/../../../assets");
     Arc::new(read_assets(std::path::Path::new(folder)).expect("the site's files read"))
@@ -110,13 +111,18 @@ fn accounts_of(built: &Built<SiteEvents>) -> Arc<Accounts> {
     ))
 }
 
-// English, which is what the site's pages are said in here, since the reader asks for nothing else.
+/// English, which is what the site's pages are said in here, since the reader asks for nothing
+/// else.
+///
+/// # Panics
+///
+/// Where English has no words for `key`, as `Speaking::say` says.
 fn words(key: &str) -> String {
     speaking_in(&ENGLISH, &[]).say(key, &HashMap::new())
 }
 
-// The switch, held in memory, and as the script leaves it: turned off at a moment, with the return
-// expected some minutes after.
+/// The switch, held in memory, and as the script leaves it: turned off at a moment, with the return
+/// expected some minutes after.
 #[derive(Debug)]
 struct HeldInMemory(Mutex<DatabaseAccessState>);
 
@@ -135,6 +141,11 @@ impl DatabaseAccess for HeldInMemory {
             .clone()
     }
 
+    /// Turns the switch off at `at`, with the return expected `minutes` after.
+    ///
+    /// # Panics
+    ///
+    /// Where `minutes` are so many that the moment of the return cannot be counted in milliseconds.
     async fn turn_off(
         &self,
         minutes: f64,
@@ -152,6 +163,12 @@ impl DatabaseAccess for HeldInMemory {
         Ok(())
     }
 
+    /// Turns the switch off as `turn_off` does, whether it was on or not.
+    ///
+    /// # Panics
+    ///
+    /// As `turn_off` does: where `minutes` are so many that the moment of the return cannot be
+    /// counted in milliseconds.
     async fn turn_off_if_on(
         &self,
         minutes: f64,
@@ -176,12 +193,18 @@ impl DatabaseAccess for HeldInMemory {
     }
 }
 
-// Says who the reader is as the sessions will: the account named by the scenarios' cookie, asked
-// of the application, which asks the database.
+/// Says who the reader is as the sessions will: the account named by the scenarios' cookie, asked
+/// of the application, which asks the database.
 struct ProfileOfTheAccount(Arc<Mediator>);
 
 #[async_trait]
 impl Reader for ProfileOfTheAccount {
+    /// The reader signed in to the account the scenarios' cookie names, where it has a profile.
+    ///
+    /// # Panics
+    ///
+    /// Where the account the cookie names has a profile and yet is not written as an account's id,
+    /// or as `Mediator::query` does: where a behaviour or the profile's handler panics.
     async fn reader_of(
         &self,
         asked: &Parts,
@@ -214,8 +237,8 @@ fn cookie<'a>(headers: &'a HeaderMap, name: &str) -> Option<&'a str> {
         .find_map(|(named, value)| (named == name).then_some(value))
 }
 
-// A handler of the example command that remembers it as handled, as a command that mints something
-// does, so that a command carried out leaves a row behind.
+/// A handler of the example command that remembers it as handled, as a command that mints something
+/// does, so that a command carried out leaves a row behind.
 struct ClaimsTheRequest(Arc<UnitOfWork>);
 
 #[async_trait]
@@ -232,7 +255,7 @@ impl CommandHandler for ClaimsTheRequest {
     }
 }
 
-// Sends nothing anywhere: it keeps what it is handed.
+/// Sends nothing anywhere: it keeps what it is handed.
 #[derive(Debug, Default)]
 struct KeptSender(Mutex<Vec<OutgoingEmail>>);
 
@@ -254,9 +277,9 @@ impl Log for LogNothing {
     fn error(&self, _failure: &Failure, _message: &str) {}
 }
 
-// What the example page is handed: what it reads with, and what tells the administrator when what
-// it reads with cannot reach the database, as the answer to a failure will (errors.ts, being
-// converted beside this).
+/// What the example page is handed: what it reads with, and what tells the administrator when what
+/// it reads with cannot reach the database, as the answer to a failure will (`errors.ts`, being
+/// converted beside this).
 #[derive(Clone)]
 struct ExamplePage {
     unit_of_work: Arc<UnitOfWork>,
@@ -286,6 +309,11 @@ async fn the_example_page(State(page): State<ExamplePage>, request: Request) -> 
 }
 
 // The range is given after the question mark, as start and end, since nothing here reads a form.
+/// A route that sends the example command for the range it is given after the question mark.
+///
+/// # Panics
+///
+/// As `Mediator::send` does: where a behaviour or the example command's handler panics.
 async fn the_example_command(
     State(mediator): State<Arc<Mediator>>,
     requested_at: RequestedAt,
@@ -313,31 +341,34 @@ async fn the_example_command(
     }
 }
 
-// What the site answered, as far as these steps read it.
+/// What the site answered, as far as these steps read it.
 #[derive(Debug)]
 struct Answered {
     status: StatusCode,
     body: String,
 }
 
+/// A scenario of the site while database access is turned off: the application it built, the
+/// switch, what was sent to the administrator, the accounts and the reader, the example routes, and
+/// what the site answered.
 #[derive(Debug, Default, World)]
 struct Maintained {
     built: Option<Built<SiteEvents>>,
     access: Arc<HeldInMemory>,
     sender: Arc<KeptSender>,
     outage: Option<Arc<OutageOf>>,
-    // Each account the scenario made, by its email address.
+    /// Each account the scenario made, by its email address.
     accounts: HashMap<String, AccountId>,
     signed_in_as: Option<AccountId>,
-    // Whether the example command has a handler, which is registered as the site is served, since
-    // it needs nothing the scenario says after.
+    /// Whether the example command has a handler, which is registered as the site is served, since
+    /// it needs nothing the scenario says after.
     command_handled: bool,
     // The routes the scenario has said there are, in the order it said them.
     page: bool,
     api_route: bool,
     status_route: bool,
     range: Option<ExampleRange>,
-    // The connection the database is watched from, and the moment it was when the watching began.
+    /// The connection the database is watched from, and the moment it was when the watching began.
     watching: Option<(PgConnection, String)>,
     answered: Option<Answered>,
 }
@@ -353,14 +384,24 @@ impl std::fmt::Debug for OutageOf {
 }
 
 impl Maintained {
+    /// The application the scenario built.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario has not built the application.
     fn built(&mut self) -> &mut Built<SiteEvents> {
         self.built
             .as_mut()
             .expect("This scenario has not built the application.")
     }
 
-    // The moment the server's clock reads, which the switch is turned off at, as the script turns
-    // it off at the moment it is run.
+    /// The moment the server's clock reads, which the switch is turned off at, as the script turns
+    /// it off at the moment it is run.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario has not built the application, or the server's clock reads a moment the
+    /// site cannot hold.
     fn now(&mut self) -> ReadOnlyDate {
         let reading = (self.built().clock().clock())();
         ReadOnlyDate::from_millis(reading.timestamp().as_millisecond()).expect("a moment")
@@ -386,9 +427,14 @@ impl Maintained {
         Arc::clone(&self.outage.as_ref().expect("made above").0)
     }
 
-    // The site, put together from what the scenario said, with the layers a request meets before
-    // the routes laid over them in the order the TypeScript site lays them: placed on a website,
-    // spoken to, its theme read, refused while access is off, and then its reader known.
+    /// The site, put together from what the scenario said, with the layers a request meets before
+    /// the routes laid over them in the order the TypeScript site lays them: placed on a website,
+    /// spoken to, its theme read, refused while access is off, and then its reader known.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario has not built the application, or the site has already been served, which
+    /// an earlier request in the scenario does.
     fn serve(&mut self) {
         let unit_of_work = Arc::clone(&self.built().application().unit_of_work);
         let accounts = accounts_of(self.built());
@@ -448,6 +494,14 @@ impl Maintained {
         self.built().mount(routes);
     }
 
+    /// Serves the site and asks it for `address` with `method`, as the reader the scenario signed
+    /// in, and keeps what it answered.
+    ///
+    /// # Panics
+    ///
+    /// Where `address` is not one a request can be made for, or where the scenario has not built
+    /// the application, the site has already been served, which an earlier request in the scenario
+    /// does, the database's address cannot be found, or the answer cannot be read as text.
     async fn ask(&mut self, method: Method, address: String) {
         self.serve();
         let mut request = Request::builder()
@@ -472,9 +526,14 @@ impl Maintained {
         });
     }
 
-    // Watched from a connection of the scenario's own, which is left out of what is counted, and
-    // which is held until the counting is done: one let go would be seen going idle after the
-    // watching began. Where the database cannot be reached there is nothing to watch.
+    /// Watched from a connection of the scenario's own, which is left out of what is counted, and
+    /// which is held until the counting is done: one let go would be seen going idle after the
+    /// watching began. Where the database cannot be reached there is nothing to watch.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario has not built the application, the database's address cannot be found, as
+    /// `ScenarioDatabase::url` says, or the database is reached and cannot say the moment.
     async fn begin_watching(&mut self) {
         let url = self.built().database().url();
         let Ok(mut connection) = PgConnection::connect(&url).await else {
@@ -487,10 +546,20 @@ impl Maintained {
         self.watching = Some((connection, since));
     }
 
+    /// What the site answered the last time it was asked.
+    ///
+    /// # Panics
+    ///
+    /// Where nothing has been asked for.
     fn answered(&self) -> &Answered {
         self.answered.as_ref().expect("Nothing has been asked for.")
     }
 
+    /// Saves `account` to the site's events.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario has not built the application, or the account cannot be saved.
     async fn keep(&mut self, account: &mut Account) {
         let unit_of_work = Arc::clone(&self.built().application().unit_of_work);
         let accounts = accounts_of(self.built());
@@ -500,6 +569,12 @@ impl Maintained {
             .expect("the account kept");
     }
 
+    /// The account the scenario made for `address`, as the site's events have it now.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario made no account for `address`, has not built the application, or the
+    /// account cannot be read or is not there.
     async fn account_at(&mut self, address: &str) -> Account {
         let id = self
             .accounts
@@ -518,11 +593,23 @@ impl Maintained {
 
 // Building it ---------------------------------------------------------------------------------
 
+/// Builds the application as the site runs it, over a database of the scenario's own.
+///
+/// # Panics
+///
+/// Where the scenario's database cannot be made, as `ScenarioDatabase::create` says, or the
+/// application cannot be built over it as the site.
 #[given(expr = "the application is built with the site's own events and read models")]
 async fn the_application_is_built(world: &mut Maintained) {
     world.built = Some(Built::stand_up_as_the_site().await);
 }
 
+/// Sets the server's clock to read `moment`.
+///
+/// # Panics
+///
+/// Where the scenario has not built the application, or `moment` cannot be read as a moment, as
+/// `ScenarioClock::reads` says.
 #[given(expr = "the server's clock reads {string}")]
 fn the_servers_clock_reads(world: &mut Maintained, moment: String) {
     world.built().clock().reads(&moment);
@@ -530,6 +617,13 @@ fn the_servers_clock_reads(world: &mut Maintained, moment: String) {
 
 // Accounts and readers ------------------------------------------------------------------------
 
+/// Registers and confirms an account for `address` at the moment the server's clock reads, and
+/// keeps it.
+///
+/// # Panics
+///
+/// Where the scenario has not built the application, the server's clock reads a moment the site
+/// cannot hold, `address` is not an email address, or the account cannot be confirmed or kept.
 #[given(expr = "{string} has an account, confirmed")]
 async fn has_an_account_confirmed(world: &mut Maintained, address: String) {
     let at = world.now();
@@ -551,6 +645,13 @@ async fn has_an_account_confirmed(world: &mut Maintained, address: String) {
     world.accounts.insert(address, id);
 }
 
+/// Gives the account for `address` the role called `role`, and keeps it.
+///
+/// # Panics
+///
+/// Where the scenario has not built the application, the server's clock reads a moment the site
+/// cannot hold, there is no role called `role`, the scenario made no account for `address`, or the
+/// account cannot be read, given the role or kept.
 #[given(expr = "{string} has been given the role {string}")]
 async fn has_been_given_the_role(world: &mut Maintained, address: String, role: String) {
     let at = world.now();
@@ -563,6 +664,11 @@ async fn has_been_given_the_role(world: &mut Maintained, address: String, role: 
     world.keep(&mut account).await;
 }
 
+/// Has every request from now on come from the reader signed in to the account for `address`.
+///
+/// # Panics
+///
+/// Where the scenario made no account for `address`.
 #[given(expr = "the reader is signed in as {string}")]
 fn the_reader_is_signed_in_as(world: &mut Maintained, address: String) {
     let id = world
@@ -575,6 +681,12 @@ fn the_reader_is_signed_in_as(world: &mut Maintained, address: String) {
 
 // The switch ------------------------------------------------------------------------------------
 
+/// Turns database access off at the moment the server's clock reads, for `minutes`.
+///
+/// # Panics
+///
+/// Where the scenario has not built the application, the server's clock reads a moment the site
+/// cannot hold, or the return `minutes` after it is one the site cannot hold.
 #[given(expr = "database access is turned off for {int} minutes")]
 async fn database_access_is_turned_off(world: &mut Maintained, minutes: u32) {
     let at = world.now();
@@ -590,11 +702,17 @@ async fn database_access_is_turned_on(world: &mut Maintained) {
     world.access.turn_on().await.expect("turned on");
 }
 
-// The database, taken away the way a database is lost: it stops accepting connections, and the
-// ones it has are ended. Done to the real database rather than to a stand-in, as the TypeScript
-// harness does it (specs/web-units/support/databaseOutage.ts), so that the site is held to what
-// Postgres says when it is down. Each scenario has a database of its own, so taking it away is
-// nobody else's loss, and it is dropped once the scenario is over all the same.
+/// The database, taken away the way a database is lost: it stops accepting connections, and the
+/// ones it has are ended. Done to the real database rather than to a stand-in, as the TypeScript
+/// harness does it (`specs/web-units/support/databaseOutage.ts`), so that the site is held to what
+/// Postgres says when it is down. Each scenario has a database of its own, so taking it away is
+/// nobody else's loss, and it is dropped once the scenario is over all the same.
+///
+/// # Panics
+///
+/// Where the scenario has not built the application, the database's address cannot be found or
+/// read, or the database server cannot be reached or will not close the database to connections or
+/// end the ones it has.
 #[given(expr = "the database cannot be reached")]
 async fn the_database_cannot_be_reached(world: &mut Maintained) {
     let name = world.built().database().name().to_owned();
@@ -625,6 +743,12 @@ async fn the_database_cannot_be_reached(world: &mut Maintained) {
 
 // The example routes ------------------------------------------------------------------------------
 
+/// Registers the example command's validator with the application.
+///
+/// # Panics
+///
+/// Where the scenario has not built the application, or the example command already has a
+/// validator.
 #[given(expr = "a validator registered for the example command")]
 fn a_validator_for_the_example_command(world: &mut Maintained) {
     world
@@ -660,11 +784,21 @@ fn an_example_range(world: &mut Maintained) {
     world.range = Some(ExampleRange::default());
 }
 
+/// Has the example range start at `start`.
+///
+/// # Panics
+///
+/// Where no example range has been given.
 #[given(expr = "it starts at {int}")]
 fn it_starts_at(world: &mut Maintained, start: i64) {
     world.range.as_mut().expect("No example range.").start = Some(start);
 }
 
+/// Has the example range end at `end`.
+///
+/// # Panics
+///
+/// Where no example range has been given.
 #[given(expr = "it ends at {int}")]
 fn it_ends_at(world: &mut Maintained, end: i64) {
     world.range.as_mut().expect("No example range.").end = Some(end);
@@ -672,6 +806,13 @@ fn it_ends_at(world: &mut Maintained, end: i64) {
 
 // Asking ------------------------------------------------------------------------------------------
 
+/// Sends the example range to the example API route, after the question mark.
+///
+/// # Panics
+///
+/// Where no example range has been given, or as `ask` does: where the scenario has not built the
+/// application, the site has already been served, which an earlier request in the scenario does,
+/// the database's address cannot be found, or the answer cannot be read as text.
 #[when(expr = "the example range is sent to the example route")]
 async fn the_example_range_is_sent(world: &mut Maintained) {
     let range = world.range.expect("No example range.");
@@ -687,11 +828,25 @@ async fn the_example_range_is_sent(world: &mut Maintained) {
         .await;
 }
 
+/// Asks the site for the example page.
+///
+/// # Panics
+///
+/// As `ask` does: where the scenario has not built the application, the site has already been
+/// served, which an earlier request in the scenario does, the database's address cannot be found,
+/// or the answer cannot be read as text.
 #[when(expr = "the example page is asked for")]
 async fn the_example_page_is_asked_for(world: &mut Maintained) {
     world.ask(Method::GET, PAGE_PATH.to_owned()).await;
 }
 
+/// Asks the site for the route for the status of database access.
+///
+/// # Panics
+///
+/// As `ask` does: where the scenario has not built the application, the site has already been
+/// served, which an earlier request in the scenario does, the database's address cannot be found,
+/// or the answer cannot be read as text.
 #[when(expr = "the route for the status of database access is asked for")]
 async fn the_status_route_is_asked_for(world: &mut Maintained) {
     world.ask(Method::GET, STATUS_PATH.to_owned()).await;
@@ -699,6 +854,11 @@ async fn the_status_route_is_asked_for(world: &mut Maintained) {
 
 // What came of it ---------------------------------------------------------------------------------
 
+/// Checks that the route answered that the site is unavailable.
+///
+/// # Panics
+///
+/// Where nothing has been asked for, or the answer's status is not that the site is unavailable.
 #[then(expr = "the route answers that the site is unavailable")]
 fn the_route_answers_unavailable(world: &mut Maintained) {
     let answered = world.answered();
@@ -711,6 +871,12 @@ fn the_route_answers_unavailable(world: &mut Maintained) {
     );
 }
 
+/// Checks the code of the error the answer gives.
+///
+/// # Panics
+///
+/// Where nothing has been asked for, the answer is not JSON, or it gives no error or another code
+/// than `code`.
 #[then(expr = "the answer says {string}")]
 fn the_answer_says(world: &mut Maintained, code: String) {
     let answer: serde_json::Value =
@@ -718,6 +884,12 @@ fn the_answer_says(world: &mut Maintained, code: String) {
     assert_eq!(answer["error"].as_str(), Some(code.as_str()));
 }
 
+/// Checks that the page says the site is down for maintenance.
+///
+/// # Panics
+///
+/// Where nothing has been asked for, English has no words for maintenance, or the page does not say
+/// them.
 #[then(expr = "the page says the site is down for maintenance")]
 fn the_page_says_maintenance(world: &mut Maintained) {
     assert!(
@@ -726,6 +898,11 @@ fn the_page_says_maintenance(world: &mut Maintained) {
     );
 }
 
+/// Checks that the page does not say the site is down for maintenance.
+///
+/// # Panics
+///
+/// Where nothing has been asked for, English has no words for maintenance, or the page says them.
 #[then(expr = "the page does not say the site is down for maintenance")]
 fn the_page_does_not_say_maintenance(world: &mut Maintained) {
     assert!(
@@ -734,9 +911,14 @@ fn the_page_does_not_say_maintenance(world: &mut Maintained) {
     );
 }
 
-// Told by the database itself: no connection to it but the one watching has begun a query, or
-// been opened, since the watching began. What a backend is doing is known to the server the moment
-// it changes, unlike its counts, which are sent on only now and then.
+/// Told by the database itself: no connection to it but the one watching has begun a query, or
+/// been opened, since the watching began. What a backend is doing is known to the server the moment
+/// it changes, unlike its counts, which are sent on only now and then.
+///
+/// # Panics
+///
+/// Where the database was not being watched, cannot say what it was asked, or was asked something
+/// since the watching began.
 #[then(expr = "the database was asked nothing")]
 async fn the_database_was_asked_nothing(world: &mut Maintained) {
     let (mut connection, since) = world
@@ -758,6 +940,13 @@ async fn the_database_was_asked_nothing(world: &mut Maintained) {
     );
 }
 
+/// Checks that the database records no request as handled.
+///
+/// # Panics
+///
+/// Where the scenario has not built the application, the database cannot be reached, as
+/// `ScenarioDatabase::connect` says, or cannot say what it records, or it records a request as
+/// handled.
 #[then(expr = "no request is recorded as handled")]
 async fn no_request_is_recorded_as_handled(world: &mut Maintained) {
     let mut connection = world.built().database().connect().await;
@@ -768,6 +957,11 @@ async fn no_request_is_recorded_as_handled(world: &mut Maintained) {
     assert_eq!(handled, 0, "{handled} request(s) are recorded as handled.");
 }
 
+/// Checks that nothing was sent to the administrator, once what tells them has settled.
+///
+/// # Panics
+///
+/// Where an email was sent to the administrator.
 #[then(expr = "no email is sent to the administrator")]
 async fn no_email_is_sent(world: &mut Maintained) {
     world.outage().settled().await;

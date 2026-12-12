@@ -1,31 +1,31 @@
-// The application as the composition root builds it (rust/crates/web/src/server.rs), for the
-// scenarios about what the web tier puts together, and what they need of it: the example events or
-// the site's own, a database of the scenario's own, the settings it is told besides what every
-// scenario's is, the test control's token where it is given one, the projections it adds once the
-// application is built, the routes it mounts, the server's clock and the zone it is in, what the
-// site logged, the site started again with a setting changed, and a way to ask the site as a reader
-// would. What a later feature needs beyond these comes with that feature and the scenarios that
-// hold it.
-//
-// The site is served as the composition root serves it, errors and all, in English, to a reader
-// nobody has signed in as, unless the scenario serves the public pages, when the reader is told by
-// the session their cookie names, as the site tells it. The administrator is told of a failure,
-// and of the database being out of reach, as the site tells them, by the site's own email writer,
-// and the emails are handed to a stand-in sender that keeps them for the scenario to ask of, and
-// fails or holds on when it is told to.
-//
-// The scenario's database can be taken away and given back, the way a database is lost: it stops
-// accepting connections, and the ones it has are ended. It is done to the real database rather
-// than to a stand-in for it, as specs/web-units/support/databaseOutage.ts does it, so that the site
-// is held to what Postgres actually says when it is down, and not to what a stand-in was made to
-// say. Only ever to the scenario's own database, which the harness named and made
-// (database.rs), so taking it away is nobody else's loss, and never by stopping the server.
-//
-// Included by the steps of every feature that builds the application. It defines no steps: a step
-// belongs to one world, and each feature has its own, so a feature's steps keep a `Built` in their
-// world and say "the application is built" by standing one up here. The runner that includes this
-// includes the infrastructure's database.rs as `scenario_database` beside it, and clock.rs as
-// `scenario_clock`.
+//! The application as the composition root builds it (`rust/crates/web/src/server.rs`), for the
+//! scenarios about what the web tier puts together, and what they need of it: the example events
+//! or the site's own, a database of the scenario's own, the settings it is told besides what every
+//! scenario's is, the test control's token where it is given one, the projections it adds once the
+//! application is built, the routes it mounts, the server's clock and the zone it is in, what the
+//! site logged, the site started again with a setting changed, and a way to ask the site as a
+//! reader would. What a later feature needs beyond these comes with that feature and the scenarios
+//! that hold it.
+//!
+//! The site is served as the composition root serves it, errors and all, in English, to a reader
+//! nobody has signed in as, unless the scenario serves the public pages, when the reader is told by
+//! the session their cookie names, as the site tells it. The administrator is told of a failure,
+//! and of the database being out of reach, as the site tells them, by the site's own email writer,
+//! and the emails are handed to a stand-in sender that keeps them for the scenario to ask of, and
+//! fails or holds on when it is told to.
+//!
+//! The scenario's database can be taken away and given back, the way a database is lost: it stops
+//! accepting connections, and the ones it has are ended. It is done to the real database rather
+//! than to a stand-in for it, as `specs/web-units/support/databaseOutage.ts` does it, so that the
+//! site is held to what Postgres actually says when it is down, and not to what a stand-in was made
+//! to say. Only ever to the scenario's own database, which the harness named and made
+//! (`database.rs`), so taking it away is nobody else's loss, and never by stopping the server.
+//!
+//! Included by the steps of every feature that builds the application. It defines no steps: a step
+//! belongs to one world, and each feature has its own, so a feature's steps keep a `Built` in their
+//! world and say "the application is built" by standing one up here. The runner that includes this
+//! includes the infrastructure's `database.rs` as `scenario_database` beside it, and `clock.rs` as
+//! `scenario_clock`.
 use std::collections::HashMap;
 use std::future::pending;
 use std::path::Path;
@@ -107,13 +107,18 @@ impl EventRegistry for ExampleEvents {
 
 type Projections = Arc<Mutex<Vec<Arc<dyn Projection<String>>>>>;
 
-// The scenario's projections, which the application's store is given once, when it is built, and
-// which hands each append to whatever the scenario has added since: a projection is said after the
-// application is built, as a Background, and a store's projections are fixed when it is made.
+/// The scenario's projections, which the application's store is given once, when it is built, and
+/// which hands each append to whatever the scenario has added since: a projection is said after the
+/// application is built, as a Background, and a store's projections are fixed when it is made.
 struct TheScenarios(Projections);
 
 #[async_trait]
 impl Projection<String> for TheScenarios {
+    /// Hands the append to every projection the scenario has added, in the order they were added.
+    ///
+    /// # Panics
+    ///
+    /// Where something panicked while it held the scenario's projections.
     async fn project(
         &self,
         stream: &str,
@@ -129,15 +134,20 @@ impl Projection<String> for TheScenarios {
     }
 }
 
-// What the site is told, among everything the loader insists on before it will answer at all,
-// rather than what the .env of whoever runs the scenarios says: what a scenario finds should not
-// depend on whose computer it ran on.
-// A scenario's own settings are laid over these, for what a feature is about, such as whether
-// search engines are welcome.
-//
-// The switch for database access is kept beside the scenario's database, in a file named for it,
-// rather than where the site keeps it, which is the root of the checkout the scenarios are run in:
-// a scenario that turns access off would otherwise turn it off for whoever runs the site there.
+/// What the site is told, among everything the loader insists on before it will answer at all,
+/// rather than what the `.env` of whoever runs the scenarios says: what a scenario finds should not
+/// depend on whose computer it ran on.
+/// A scenario's own settings are laid over these, for what a feature is about, such as whether
+/// search engines are welcome.
+///
+/// The switch for database access is kept beside the scenario's database, in a file named for it,
+/// rather than where the site keeps it, which is the root of the checkout the scenarios are run in:
+/// a scenario that turns access off would otherwise turn it off for whoever runs the site there.
+///
+/// # Panics
+///
+/// Where the path of this machine's temporary folder is not in UTF-8, or where the database's
+/// address cannot be told, as `ScenarioDatabase::url` says.
 fn the_settings(database: &ScenarioDatabase, own: &[(&str, &str)]) -> HashMap<String, String> {
     let access = switch_of(database);
     let access = access.to_str().expect("a path in UTF-8");
@@ -146,13 +156,13 @@ fn the_settings(database: &ScenarioDatabase, own: &[(&str, &str)]) -> HashMap<St
     the_settings_over(&database.url(), &settings)
 }
 
-// Where the switch for database access of the site over `database` is kept.
+/// Where the switch for database access of the site over `database` is kept.
 fn switch_of(database: &ScenarioDatabase) -> std::path::PathBuf {
     std::env::temp_dir().join(format!("{}.database-access", database.name()))
 }
 
-// Apart from `the_settings`, for a site started over a database the scenario did not make, which
-// is named and never made.
+/// Apart from `the_settings`, for a site started over a database the scenario did not make, which
+/// is named and never made.
 fn the_settings_over(database_url: &str, own: &[(&str, &str)]) -> HashMap<String, String> {
     [
         ("DATABASE_URL", database_url),
@@ -169,14 +179,14 @@ fn the_settings_over(database_url: &str, own: &[(&str, &str)]) -> HashMap<String
     .collect()
 }
 
-// The salt the old site added to every password, as a site given the test control's token is told
-// it: the scenarios' own, as the TypeScript specs' is, so that an account brought over can be
-// made and checked whether or not whoever runs them has the real one, which is a secret and is
-// never needed.
+/// The salt the old site added to every password, as a site given the test control's token is told
+/// it: the scenarios' own, as the TypeScript specs' is, so that an account brought over can be
+/// made and checked whether or not whoever runs them has the real one, which is a secret and is
+/// never needed.
 const OLD_SITE_SALT_FOR_SCENARIOS: &str = "the old site's site-wide salt";
 
-// The site's own files, read once for every scenario, since they are the same for each and are
-// only read.
+/// The site's own files, read once for every scenario, since they are the same for each and are
+/// only read.
 static ASSETS: LazyLock<Arc<Assets>> = LazyLock::new(|| {
     let folder = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../assets");
     Arc::new(read_assets(&folder).expect("the site's files read"))
@@ -187,17 +197,25 @@ static ASSETS: LazyLock<Arc<Assets>> = LazyLock::new(|| {
 #[derive(Debug, Clone)]
 #[allow(dead_code)]
 pub struct Logged {
+    /// How severe it was.
     pub severity: Severity,
+    /// What it said.
     pub message: String,
+    /// What it carried.
     pub details: Value,
 }
 
-// What the site logs, kept for the scenario to ask of, rather than written where the server's
-// logger writes.
+/// What the site logs, kept for the scenario to ask of, rather than written where the server's
+/// logger writes.
 #[derive(Clone, Default)]
 struct Kept(Arc<Mutex<Vec<Logged>>>);
 
 impl Logger for Kept {
+    /// Keeps the line for the scenario to ask of.
+    ///
+    /// # Panics
+    ///
+    /// Where something panicked while it held the log.
     fn write(&self, severity: Severity, message: &str, details: Value) {
         self.0.lock().expect("the log").push(Logged {
             severity,
@@ -207,9 +225,9 @@ impl Logger for Kept {
     }
 }
 
-// Sends nothing anywhere: it keeps what it is handed, as the site's sender would have sent it,
-// fails while a scenario says emails cannot be sent, and never finishes while it says they are
-// held up.
+/// Sends nothing anywhere: it keeps what it is handed, as the site's sender would have sent it,
+/// fails while a scenario says emails cannot be sent, and never finishes while it says they are
+/// held up.
 #[derive(Default)]
 struct KeptEmails {
     sent: Mutex<Vec<OutgoingEmail>>,
@@ -219,6 +237,11 @@ struct KeptEmails {
 
 #[async_trait]
 impl EmailSender for KeptEmails {
+    /// Keeps `email`, unless the scenario has said that emails fail or are held up.
+    ///
+    /// # Panics
+    ///
+    /// Where something panicked while it held the emails kept.
     async fn send(&self, email: OutgoingEmail, _at: ReadOnlyDate) -> Result<(), Failure> {
         // Held for good: what is held is a mail provider that does not answer, and a scenario
         // about it is about the reader being answered all the same, so nothing waits for it.
@@ -233,8 +256,8 @@ impl EmailSender for KeptEmails {
     }
 }
 
-// What tells the administrator, as the site was put together with it, which is what a scenario
-// waits on before it asks what was sent.
+/// What tells the administrator, as the site was put together with it, which is what a scenario
+/// waits on before it asks what was sent.
 struct Telling {
     failures: Arc<EmailedErrorReport>,
     outage: Arc<DatabaseOutage>,
@@ -245,33 +268,33 @@ struct Telling {
 pub struct Built<R: EventRegistry = ExampleEvents> {
     database: ScenarioDatabase,
     projections: Projections,
-    // The unit of work the application handed its projections, which a scenario's projection is
-    // made over: so that one handed another would fail to find the append's transaction.
+    /// The unit of work the application handed its projections, which a scenario's projection is
+    /// made over: so that one handed another would fail to find the append's transaction.
     projected_on: Arc<UnitOfWork>,
     application: Application<R>,
-    // The mediator once the site has been served and it is shared with the routes, after which
-    // nothing more can be registered with it.
+    /// The mediator once the site has been served and it is shared with the routes, after which
+    /// nothing more can be registered with it.
     served: Option<Arc<Mediator>>,
-    // What the scenario has mounted, which the site is served with.
+    /// What the scenario has mounted, which the site is served with.
     routes: Router<Arc<Mediator>>,
-    // The site as it is served, put together when it is first asked and kept until something more
-    // is mounted, so that a scenario asks one site as a reader does, and not one made again for
-    // each request: what is decided as the site is put together is decided once.
+    /// The site as it is served, put together when it is first asked and kept until something more
+    /// is mounted, so that a scenario asks one site as a reader does, and not one made again for
+    /// each request: what is decided as the site is put together is decided once.
     site: Option<Router>,
-    // What the server's clock reads, and where, which the application is given as its clock, unless
-    // it was given the token. Not every feature that builds the application sets it.
+    /// What the server's clock reads, and where, which the application is given as its clock,
+    /// unless it was given the token. Not every feature that builds the application sets it.
     #[allow(dead_code)]
     clock: ScenarioClock,
-    // What the site has logged.
+    /// What the site has logged.
     log: Kept,
-    // What the site has sent the administrator.
+    /// What the site has sent the administrator.
     emails: Arc<KeptEmails>,
-    // What tells the administrator, each time the site has been put together. Made again with the
-    // site, as the TypeScript site's is when it is started again, so what one counted goes with it;
-    // and every one kept, since what an earlier one told may still be on its way.
+    /// What tells the administrator, each time the site has been put together. Made again with the
+    /// site, as the TypeScript site's is when it is started again, so what one counted goes with
+    /// it; and every one kept, since what an earlier one told may still be on its way.
     telling: Vec<Telling>,
-    // Where the sessions are kept, and looked up, once the public pages are served, which the
-    // reader of a request is then told by. Nobody is signed in until then.
+    /// Where the sessions are kept, and looked up, once the public pages are served, which the
+    /// reader of a request is then told by. Nobody is signed in until then.
     sessions: Option<(Arc<dyn Sessions>, Arc<dyn Transactions>)>,
 }
 
@@ -282,21 +305,45 @@ impl<R: EventRegistry> std::fmt::Debug for Built<R> {
 }
 
 impl Built {
+    /// The application, told only what every scenario's is told.
+    ///
+    /// # Panics
+    ///
+    /// As `standing_up` does: where the scenario's database cannot be made, where its settings
+    /// cannot be made or are refused, or where the application cannot be built from them.
     pub async fn stand_up() -> Self {
         Self::stand_up_with(&[]).await
     }
 
     /// The application, told `settings` besides what every scenario's is told.
+    ///
+    /// # Panics
+    ///
+    /// As `standing_up` does: where the scenario's database cannot be made, where its settings
+    /// cannot be made or are refused, or where the application cannot be built from them.
     pub async fn stand_up_with(settings: &[(&str, &str)]) -> Self {
         Self::standing_up(settings, None).await
     }
 
     /// The application given the test control's token `token`.
+    ///
+    /// # Panics
+    ///
+    /// As `standing_up` does: where the scenario's database cannot be made, where its settings
+    /// cannot be made or are refused, or where the application cannot be built from them.
     #[allow(dead_code)]
     pub async fn stand_up_given_the_token(token: &str) -> Self {
         Self::standing_up(&[], Some(token)).await
     }
 
+    /// The application over a database of the scenario's own, told `settings` besides what every
+    /// scenario's is told, and given the test control's token where there is one.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario's database cannot be made, as `ScenarioDatabase::create` says; where the
+    /// scenario's settings cannot be made, as `the_settings` says, or are refused; or where the
+    /// application cannot be built from them, as `build` says.
     async fn standing_up(settings: &[(&str, &str)], token: Option<&str>) -> Self {
         let database = ScenarioDatabase::create().await;
         let projections = Projections::default();
@@ -307,6 +354,10 @@ impl Built {
 
     /// Adds a projection the application's store hands every append to, made over the unit of
     /// work the application handed its projections.
+    ///
+    /// # Panics
+    ///
+    /// Where something panicked while it held the scenario's projections.
     pub fn project_with<P: Projection<String>>(&self, made: impl FnOnce(Arc<UnitOfWork>) -> P) {
         let projection = made(Arc::clone(&self.projected_on));
         self.projections
@@ -319,6 +370,12 @@ impl Built {
 // Asked of the server rather than of the scenario's database, which is the one being taken away:
 // a database that has stopped accepting connections would not take the connection to say so. At
 // the database the harness makes and drops every scenario's from.
+/// Has the database server do `sql`.
+///
+/// # Panics
+///
+/// Where no `DATABASE_URL` is set and the repository's `.env` cannot be read or has none, as
+/// `server_url` says; or where the database server cannot be reached, or will not do `sql`.
 async fn through_the_server(sql: &str) {
     let mut connection = PgConnection::connect(&crate::scenario_database::server_url())
         .await
@@ -334,6 +391,12 @@ async fn through_the_server(sql: &str) {
 /// Has `database` refuse connections, and ends the ones it has. A connection the application's
 /// pool held is found ended when it is next given out, and one opened in its place is refused, as
 /// after an outage that has gone on for a while.
+///
+/// # Panics
+///
+/// As `through_the_server` does: where no `DATABASE_URL` is set and the repository's `.env` cannot
+/// be read or has none, as `server_url` says; or where the database server cannot be reached, or
+/// will not do what is asked of it.
 pub async fn take_away(database: &ScenarioDatabase) {
     let name = database.name();
     through_the_server(&format!(
@@ -345,6 +408,12 @@ pub async fn take_away(database: &ScenarioDatabase) {
 }
 
 /// Has `database` take connections again.
+///
+/// # Panics
+///
+/// As `through_the_server` does: where no `DATABASE_URL` is set and the repository's `.env` cannot
+/// be read or has none, as `server_url` says; or where the database server cannot be reached, or
+/// will not do what is asked of it.
 pub async fn give_back(database: &ScenarioDatabase) {
     let name = database.name();
     through_the_server(&format!(
@@ -376,6 +445,12 @@ impl Built<SiteEvents> {
     /// a scenario that keeps what the site keeps, such as an account. It has no projections of
     /// the scenario's, since the site's read models are the ones it is about. Not every feature
     /// that builds the application builds it as the site.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario's database cannot be made, as `ScenarioDatabase::create` says, or as
+    /// `build_as_the_site` does: where the scenario's settings cannot be made, as `the_settings`
+    /// says, or are refused, or the application cannot be built from them.
     #[allow(dead_code)]
     pub async fn stand_up_as_the_site() -> Self {
         Self::stand_up_as_the_site_told(&[]).await
@@ -383,6 +458,12 @@ impl Built<SiteEvents> {
 
     /// The application as the site runs it, as [`Self::stand_up_as_the_site`] stands it up, told
     /// `settings` besides what every scenario's is told.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario's database cannot be made, as `ScenarioDatabase::create` says, or as
+    /// `build_as_the_site` does: where the scenario's settings cannot be made, as `the_settings`
+    /// says, or are refused, or the application cannot be built from them.
     #[allow(dead_code)]
     pub async fn stand_up_as_the_site_told(settings: &[(&str, &str)]) -> Self {
         let database = ScenarioDatabase::create().await;
@@ -397,6 +478,16 @@ impl Built<SiteEvents> {
     /// scenarios' own salt of the old site's, as the TypeScript specs tell a site they give the
     /// control, so that it can bring an account over from the old site. The token is given as
     /// `build` gives it, once the settings are read.
+    ///
+    /// # Panics
+    ///
+    /// As `stand_up_as_the_site_given_the_token_told` does:
+    ///
+    /// - Where the scenario's database cannot be made, as `ScenarioDatabase::create` says.
+    /// - Where the scenario's settings cannot be made, as `the_settings` says, or are refused.
+    /// - Where the application cannot be built from them.
+    /// - Where it cannot be given the operations its control sends: the accounts', the admin's
+    ///   tournaments, the control's accounts and tournaments, or the notes' and commentaries'.
     #[allow(dead_code)]
     pub async fn stand_up_as_the_site_given_the_token(token: &str) -> Self {
         Self::stand_up_as_the_site_given_the_token_told(token, &[]).await
@@ -404,6 +495,14 @@ impl Built<SiteEvents> {
 
     /// The application as [`Self::stand_up_as_the_site_given_the_token`] stands it up, told
     /// `settings` besides what every scenario's is told.
+    ///
+    /// # Panics
+    ///
+    /// - Where the scenario's database cannot be made, as `ScenarioDatabase::create` says.
+    /// - Where the scenario's settings cannot be made, as `the_settings` says, or are refused.
+    /// - Where the application cannot be built from them.
+    /// - Where it cannot be given the operations its control sends: the accounts', the admin's
+    ///   tournaments, the control's accounts and tournaments, or the notes' and commentaries'.
     #[allow(dead_code)]
     pub async fn stand_up_as_the_site_given_the_token_told(
         token: &str,
@@ -456,6 +555,10 @@ impl Built<SiteEvents> {
     /// gives them (src/bin/site.rs), for a scenario that asks for the home page or a tournament's
     /// page, or has the test control send what the site's own dialogs send. Given before anything
     /// is asked of the site, since nothing can be registered once it is served.
+    ///
+    /// # Panics
+    ///
+    /// Where the site has already been served, or where it cannot be given one of its operations.
     #[allow(dead_code)]
     pub fn give_the_site_its_operations(&mut self) {
         assert!(
@@ -489,6 +592,12 @@ impl Built<SiteEvents> {
     /// Serves the site's public pages beside whatever was mounted, as the site serves them, with
     /// the reader of each request told by the session their cookie names, as the site tells it.
     /// Served once: asked again, nothing more is done.
+    ///
+    /// # Panics
+    ///
+    /// Where something already mounted is at an address one of the public pages is served at; or
+    /// where the settings trust a proxy that is neither an address nor a range, as `signing_in`
+    /// says, which the loader of the settings refuses before anything is built.
     #[allow(dead_code)]
     pub fn serve_the_public_pages(&mut self) {
         if self.sessions.is_some() {
@@ -522,6 +631,11 @@ impl Built<SiteEvents> {
     /// administered by whoever the settings say, and the clock, the log and what was sent are
     /// kept. Not every
     /// feature that builds the application as the site starts it again.
+    ///
+    /// # Panics
+    ///
+    /// As `build_as_the_site` does: where the scenario's settings cannot be made, as `the_settings`
+    /// says, or are refused, or the application cannot be built from them.
     #[allow(dead_code)]
     pub async fn restart_with(&mut self, settings: &[(&str, &str)]) {
         self.application.pool.close().await;
@@ -536,6 +650,13 @@ impl Built<SiteEvents> {
     }
 }
 
+/// The application as the site runs it, over `database`, told `settings` besides what every
+/// scenario's is told.
+///
+/// # Panics
+///
+/// Where the scenario's settings cannot be made, as `the_settings` says, or are refused, or where
+/// the application cannot be built from them.
 fn build_as_the_site(database: &ScenarioDatabase, settings: &[(&str, &str)]) -> Application {
     let config = load_config(&the_settings(database, settings))
         .expect("The scenario's settings are refused");
@@ -572,21 +693,33 @@ impl<R: EventRegistry> Built<R> {
         }
     }
 
+    /// The application as it was built.
     pub fn application(&self) -> &Application<R> {
         &self.application
     }
 
+    /// The scenario's own database, which the application is built over.
     pub fn database(&self) -> &ScenarioDatabase {
         &self.database
     }
 
     /// Has the scenario's database refuse connections, and ends the ones it has.
+    ///
+    /// # Panics
+    ///
+    /// As `take_away` does: where the database server cannot be found or reached, or will not do
+    /// what is asked of it.
     #[allow(dead_code)]
     pub async fn take_the_database_away(&self) {
         take_away(&self.database).await;
     }
 
     /// Has the scenario's database take connections again.
+    ///
+    /// # Panics
+    ///
+    /// As `give_back` does: where the database server cannot be found or reached, or will not do
+    /// what is asked of it.
     #[allow(dead_code)]
     pub async fn give_the_database_back(&self) {
         give_back(&self.database).await;
@@ -596,6 +729,11 @@ impl<R: EventRegistry> Built<R> {
     /// besides, or what they are refused with. Not what the application was built with, where a
     /// scenario told it more, such as a token or an administrator. Nothing is built from them:
     /// whether they are taken is the question.
+    ///
+    /// # Panics
+    ///
+    /// As `the_settings` does: where the path of this machine's temporary folder is not in UTF-8,
+    /// or where the database's address cannot be told.
     #[allow(dead_code)]
     pub fn settings_told(&self, own: &[(&str, &str)]) -> Result<Config, ConfigError> {
         load_config(&the_settings(&self.database, own))
@@ -617,6 +755,10 @@ impl<R: EventRegistry> Built<R> {
     }
 
     /// The mediator, to register a handler with before the site is served.
+    ///
+    /// # Panics
+    ///
+    /// Where the site has already been served.
     pub fn registering(&mut self) -> &mut Mediator {
         assert!(
             self.served.is_none(),
@@ -636,6 +778,10 @@ impl<R: EventRegistry> Built<R> {
     }
 
     /// Mounts `routes` on the site, beside whatever was mounted before.
+    ///
+    /// # Panics
+    ///
+    /// Where something already mounted is at an address `routes` has, as `Router::merge` says.
     pub fn mount(&mut self, routes: Router<Arc<Mediator>>) {
         self.routes = std::mem::take(&mut self.routes).merge(routes);
         self.site = None;
@@ -650,6 +796,10 @@ impl<R: EventRegistry> Built<R> {
     }
 
     /// Everything the site has logged so far.
+    ///
+    /// # Panics
+    ///
+    /// Where something panicked while it held the log.
     #[allow(dead_code)]
     pub fn logged(&self) -> Vec<Logged> {
         self.log.0.lock().expect("the log").clone()
@@ -657,13 +807,18 @@ impl<R: EventRegistry> Built<R> {
 
     /// Every email the site has sent, once everything it has told the administrator so far has
     /// been sent or has failed, since a reader's answer does not wait for it.
+    ///
+    /// # Panics
+    ///
+    /// Where something panicked while it held the emails kept.
     #[allow(dead_code)]
     pub async fn sent(&self) -> Vec<OutgoingEmail> {
         self.administrator_told().await;
         self.emails.sent.lock().expect("the emails").clone()
     }
 
-    /// Ends once everything the site has told the administrator so far has been sent or has failed.
+    /// Ends once everything the site has told the administrator so far has been sent or has
+    /// failed.
     #[allow(dead_code)]
     pub async fn administrator_told(&self) {
         for telling in &self.telling {
@@ -678,8 +833,8 @@ impl<R: EventRegistry> Built<R> {
         self.emails.failing.store(failing, Ordering::SeqCst);
     }
 
-    /// Has every email the site sends from now on held up for good. Nothing that waits for what
-    /// was told, `sent` or `administrator_told`, is to be asked after, since it would wait for ever.
+    /// Has every email the site sends from now on held up for good. Nothing that waits for what was
+    /// told, `sent` or `administrator_told`, is to be asked after, since it would wait for ever.
     #[allow(dead_code)]
     pub fn emails_held_up(&self) {
         self.emails.held.store(true, Ordering::SeqCst);
@@ -689,6 +844,11 @@ impl<R: EventRegistry> Built<R> {
     /// request that says no host it was sent to is sent to the site as it is developed, since the
     /// site answers only a host that is one of its websites', and what a scenario asks of it is
     /// seldom which website it was.
+    ///
+    /// # Panics
+    ///
+    /// As `site` does: where the settings trust a proxy that is neither an address nor a range,
+    /// which the loader of the settings refuses before anything is built.
     pub async fn ask(&mut self, mut request: Request<Body>) -> Response {
         request
             .headers_mut()
@@ -703,6 +863,11 @@ impl<R: EventRegistry> Built<R> {
     /// The site as it is served, put together the first time it is asked for, for a scenario
     /// that serves it on a socket for a browser to open as well as asking it in process: the one
     /// site either way, so that what is decided as it is put together is decided once.
+    ///
+    /// # Panics
+    ///
+    /// As `router` does: where the settings trust a proxy that is neither an address nor a range,
+    /// which the loader of the settings refuses before anything is built.
     pub fn site(&mut self) -> Router {
         if self.site.is_none() {
             let serving = self.serving();
@@ -711,7 +876,7 @@ impl<R: EventRegistry> Built<R> {
         self.site.clone().expect("The site was put together above.")
     }
 
-    // What the site writes its emails with: in English, from the name its settings give.
+    /// What the site writes its emails with: in English, from the name its settings give.
     fn writer(&self) -> Arc<dyn EmailWriter> {
         Arc::new(WebEmailWriter::new(
             vec![ENGLISH.clone()],
@@ -725,7 +890,7 @@ impl<R: EventRegistry> Built<R> {
         ))
     }
 
-    // What the site is served with besides its routes.
+    /// What the site is served with besides its routes.
     fn serving(&mut self) -> Serving {
         let administrator = self.application.config.administrator_email_address.clone();
         let writer = self.writer();
@@ -778,6 +943,13 @@ impl<R: EventRegistry> Built<R> {
         serving
     }
 
+    /// Closes the application's connections and drops the scenario's database.
+    ///
+    /// # Panics
+    ///
+    /// As `ScenarioDatabase::discard` does: where no `DATABASE_URL` is set and the repository's
+    /// `.env` cannot be read or has none, as `server_url` says; or where the database server cannot
+    /// be reached.
     pub async fn discard(self) {
         self.application.pool.close().await;
         // Not there unless the scenario threw the switch, which is no failure of the scenario's.
@@ -786,17 +958,22 @@ impl<R: EventRegistry> Built<R> {
     }
 }
 
-// The application, and the unit of work it handed its projections.
-//
-// A token is given to the settings once they are read, and not written among them: the loader
-// takes one only over a database named as the specs' scratch databases are, and a scenario's
-// database is named otherwise (database.rs), so that the TypeScript harness, which drops whatever
-// under that name is not shaped as its own, leaves it be. That the loader refuses a token over a
-// database the specs did not make is said where the settings are read (config.feature), and of a
-// site started over one in test_control.feature, through start_over above. So what
-// the loader reads only for a site with a token, such as the help folders and the version, is left
-// as it is for a site without one, and a feature that needs one of them sets it here as the token
-// is set.
+/// The application, and the unit of work it handed its projections.
+///
+/// A token is given to the settings once they are read, and not written among them: the loader
+/// takes one only over a database named as the specs' scratch databases are, and a scenario's
+/// database is named otherwise (`database.rs`), so that the TypeScript harness, which drops
+/// whatever under that name is not shaped as its own, leaves it be. That the loader refuses a token
+/// over a database the specs did not make is said where the settings are read (`config.feature`),
+/// and of a site started over one in `test_control.feature`, through `start_over` above. So what
+/// the loader reads only for a site with a token, such as the help folders and the version, is left
+/// as it is for a site without one, and a feature that needs one of them sets it here as the token
+/// is set.
+///
+/// # Panics
+///
+/// Where `settings` are refused, where the application cannot be built from them, or where it
+/// hands its projections no unit of work.
 fn build(
     settings: &HashMap<String, String>,
     token: Option<&str>,

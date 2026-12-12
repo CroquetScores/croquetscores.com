@@ -1,6 +1,6 @@
-// The steps of language_and_theme.feature, carried out against rust/crates/web/src/language.rs
-// and theme.rs. Not a harness of cargo's: cucumber reads the feature and calls these, and there
-// are no tests besides (AI.md section 1).
+//! The steps of `language_and_theme.feature`, carried out against
+//! `rust/crates/web/src/language.rs` and `theme.rs`. Not a harness of cargo's: cucumber reads the
+//! feature and calls these, and there are no tests besides (`AI.md` section 1).
 use std::sync::{Arc, Mutex, PoisonError};
 
 use axum::Router;
@@ -20,25 +20,30 @@ use croquetscores_web::theme::{THEME_COOKIE, read_themes, theme_of};
 use cucumber::{World, given, then, when};
 use tower::ServiceExt;
 
-// What the page found it was drawn in: the tag of its language, and the name of its theme.
+/// What the page found it was drawn in: the tag of its language, and the name of its theme.
 #[derive(Debug, Clone)]
 struct Seen {
     language: String,
     theme: String,
 }
 
+/// The languages a scenario offers, what its reader carries and asks for, and what it was shown.
 #[derive(Debug, Default, World)]
 struct Asking {
     offered: Vec<Language>,
     cookies: Vec<String>,
-    // What the browser asks for, a language and the weight it is written with to each, in the
-    // order the scenario asks for them.
+    /// What the browser asks for, a language and the weight it is written with to each, in the
+    /// order the scenario asks for them.
     asked: Vec<String>,
     page: Arc<Mutex<Option<Seen>>>,
     answer: Option<Response>,
 }
 
-// The site's catalogue with the tag `tag`, so that a scenario offers what the site could.
+/// The site's catalogue with the tag `tag`, so that a scenario offers what the site could.
+///
+/// # Panics
+///
+/// Where the site has no catalogue for `tag`.
 fn catalogue(tag: &str) -> Language {
     [
         &*ENGLISH,
@@ -60,10 +65,20 @@ fn catalogue(tag: &str) -> Language {
     .clone()
 }
 
+/// What the request for a page was answered with.
+///
+/// # Panics
+///
+/// Where nothing has been asked for.
 fn answer(world: &Asking) -> &Response {
     world.answer.as_ref().expect("Nothing has been asked for.")
 }
 
+/// What the page found it was drawn in.
+///
+/// # Panics
+///
+/// Where no page was shown.
 fn seen(world: &Asking) -> Seen {
     world
         .page
@@ -73,6 +88,11 @@ fn seen(world: &Asking) -> Seen {
         .expect("No page was shown.")
 }
 
+/// Offers the site's catalogue for `tag`.
+///
+/// # Panics
+///
+/// Where the site has no catalogue for `tag`.
 #[given(expr = "the site offers {string}")]
 fn the_site_offers(world: &mut Asking, tag: String) {
     world.offered.push(catalogue(&tag));
@@ -113,9 +133,14 @@ fn the_browser_asks_for_with_the_weight(world: &mut Asking, tag: String, weight:
     world.asked.push(format!("{tag};q={weight}"));
 }
 
-// A router with the two layers under test and a page that keeps what it found it was drawn in,
-// rather than the whole site: what a request is read as does not depend on what a page holds. It
-// is asked in process, so no socket is opened.
+/// A router with the two layers under test and a page that keeps what it found it was drawn in,
+/// rather than the whole site: what a request is read as does not depend on what a page holds. It
+/// is asked in process, so no socket is opened.
+///
+/// # Panics
+///
+/// Where the scenario offered no language, as `speak_to_requests` says, or a cookie the reader
+/// carries, or what the browser asks for, cannot be sent in a header.
 #[when(expr = "a reader asks for a page")]
 async fn a_reader_asks_for_a_page(world: &mut Asking) {
     let page = Arc::clone(&world.page);
@@ -153,21 +178,42 @@ async fn a_reader_asks_for_a_page(world: &mut Asking) {
     world.answer = Some(answer);
 }
 
+/// Checks the language the page found it was drawn in.
+///
+/// # Panics
+///
+/// Where the page is not in `tag`, or no page was shown.
 #[then(expr = "the page is in {string}")]
 fn the_page_is_in(world: &mut Asking, tag: String) {
     assert_eq!(seen(world).language, tag);
 }
 
+/// Checks the theme the page found it was drawn in.
+///
+/// # Panics
+///
+/// Where the page is not in the theme `theme`, or no page was shown.
 #[then(expr = "the page is in the theme {string}")]
 fn the_page_is_in_the_theme(world: &mut Asking, theme: String) {
     assert_eq!(seen(world).theme, theme);
 }
 
+/// Checks the language the answer says it is in.
+///
+/// # Panics
+///
+/// Where the answer says another, or says none, as `speaking_of` says, or nothing has been asked
+/// for.
 #[then(expr = "the answer says it is in {string}")]
 fn the_answer_says_it_is_in(world: &mut Asking, tag: String) {
     assert_eq!(speaking_of(answer(world).extensions()).language.tag, tag);
 }
 
+/// Checks the theme the answer says it is in.
+///
+/// # Panics
+///
+/// Where the answer says another, or nothing has been asked for.
 #[then(expr = "the answer says it is in the theme {string}")]
 fn the_answer_says_it_is_in_the_theme(world: &mut Asking, theme: String) {
     assert_eq!(theme_of(answer(world).extensions()).name(), theme);

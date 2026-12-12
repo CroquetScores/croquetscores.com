@@ -1,7 +1,7 @@
-// The steps of advantage_golf_croquet.feature, carried out against the loader the site's settings
-// are read by, which is where the setting is refused, and the one answer made of it. Not a
-// harness of cargo's: cucumber reads the feature and calls these, and there are no tests besides
-// (AI.md section 1).
+//! The steps of `advantage_golf_croquet.feature`, carried out against the loader the site's
+//! settings are read by, which is where the setting is refused, and the one answer made of it. Not
+//! a harness of cargo's: cucumber reads the feature and calls these, and there are no tests besides
+//! (`AI.md` section 1).
 use std::collections::HashMap;
 
 use croquetscores_domain::tournaments::value_objects::website::Website;
@@ -9,18 +9,23 @@ use croquetscores_infrastructure::config::{Config, ConfigError, load_config};
 use croquetscores_web::advantage_golf_croquet::advantage_golf_croquet_is_offered;
 use cucumber::{World, given, then, when};
 
+/// What the site is told of Advantage Golf Croquet, and what a website was answered.
 #[derive(Debug, Default, World)]
 struct Offering {
-    // What the site is told of Advantage Golf Croquet, as the setting was written.
+    /// What the site is told of Advantage Golf Croquet, as the setting was written.
     setting: Option<String>,
-    // What a website answered, once one has been asked.
+    /// What a website answered, once one has been asked.
     offered: Option<bool>,
 }
 
 impl Offering {
-    // The setting a scenario is about, among everything the loader insists on before it will
-    // answer at all. None of the rest is reached: nothing here opens a database, serves a page or
-    // sends an email.
+    /// The setting a scenario is about, among everything the loader insists on before it will
+    /// answer at all. None of the rest is reached: nothing here opens a database, serves a page or
+    /// sends an email.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario has told the site nothing of Advantage Golf Croquet.
     fn loaded(&self) -> Result<Config, ConfigError> {
         let setting = self
             .setting
@@ -64,6 +69,12 @@ fn the_site_is_told_advantage_golf_croquet_is(world: &mut Offering, setting: Str
     world.setting = Some(setting);
 }
 
+/// Asks whether Advantage Golf Croquet is offered on the website at `host`, under the settings
+/// the scenario gave.
+///
+/// # Panics
+///
+/// Where the settings are refused, or `host` is not a website.
 #[when(expr = "Advantage Golf Croquet is asked of {string}")]
 fn advantage_golf_croquet_is_asked_of(world: &mut Offering, host: String) {
     let config = world
@@ -78,12 +89,24 @@ fn advantage_golf_croquet_is_asked_of(world: &mut Offering, host: String) {
     ));
 }
 
+/// Checks whether Advantage Golf Croquet was offered.
+///
+/// # Panics
+///
+/// Where it was offered and the scenario expects not, or the other way about, or no website has
+/// been asked.
 #[then(regex = r"^it is (offered|not offered)$")]
 fn it_is(world: &mut Offering, which: String) {
     let offered = world.offered.expect("No website has been asked.");
     assert_eq!(offered, which == "offered");
 }
 
+/// Checks that the settings are refused, and the refusal names `key`.
+///
+/// # Panics
+///
+/// Where the settings are accepted, or the refusal does not name `key`, or the scenario has told
+/// the site nothing of Advantage Golf Croquet.
 #[then(expr = "the site cannot start for {string}")]
 fn the_site_cannot_start_for(world: &mut Offering, key: String) {
     let Err(refusal) = world.loaded() else {

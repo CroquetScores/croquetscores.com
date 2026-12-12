@@ -1,12 +1,12 @@
-// The steps of requested_at.feature, carried out against the application as the composition root
-// builds it (rust/crates/web/src/server.rs), over Postgres, with the server's clock set as each
-// scenario says. Not a harness of cargo's: cucumber reads the feature and calls these, and there
-// are no tests besides (AI.md section 1).
-//
-// The example command is the application's own example, so that "the example command" means here
-// what it means in the mediator's features. Its handler is this feature's, since what it keeps is
-// when each command it was given was asked for.
-// Not everything the harness offers is asked for here: no projection, and no database read back.
+//! The steps of `requested_at.feature`, carried out against the application as the composition
+//! root builds it (`rust/crates/web/src/server.rs`), over Postgres, with the server's clock set as
+//! each scenario says. Not a harness of cargo's: cucumber reads the feature and calls these, and
+//! there are no tests besides (`AI.md` section 1).
+//!
+//! The example command is the application's own example, so that "the example command" means here
+//! what it means in the mediator's features. Its handler is this feature's, since what it keeps is
+//! when each command it was given was asked for.
+//! Not everything the harness offers is asked for here: no projection, and no database read back.
 #[path = "support/application.rs"]
 #[allow(dead_code)]
 mod application;
@@ -43,11 +43,11 @@ use example_requests::{ExampleCommand, ExampleRange};
 use jiff::SignedDuration;
 use scenario_clock::ScenarioClock;
 
-// The handler of the example command. It keeps when each command it was given was asked for, as
-// it was given them: what the route sent, rather than what the route meant to.
+/// The handler of the example command. It keeps when each command it was given was asked for, as
+/// it was given them: what the route sent, rather than what the route meant to.
 struct Keeping {
     asked_for: Arc<Mutex<Vec<ReadOnlyDate>>>,
-    // The server's clock, when the scenario has it moved on as the command is handled.
+    /// The server's clock, when the scenario has it moved on as the command is handled.
     moves_on: Option<ScenarioClock>,
 }
 
@@ -55,6 +55,13 @@ struct Keeping {
 impl CommandHandler for Keeping {
     type Command = ExampleCommand;
 
+    /// Keeps when `command` was asked for, and moves the server's clock on a minute where the
+    /// scenario said to.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on what the handler was given has been poisoned by a panic while it was held,
+    /// or where the server's clock cannot be moved on a minute, as `ScenarioClock::move_on` says.
     async fn handle(&self, command: &ExampleCommand) -> Result<String, Failure> {
         self.asked_for
             .lock()
@@ -69,16 +76,21 @@ impl CommandHandler for Keeping {
     }
 }
 
-// The example command, asked for when the request it came with arrived.
+/// The example command, asked for when the request it came with arrived.
 fn sent_with(arrived: RequestedAt) -> ExampleCommand {
     ExampleCommand::new(Stamp::new(arrived.moment(), None), ExampleRange::default())
 }
 
-// Sends the example command `times` times, one after the other, and answers once every one of them
-// has been handled, or with the failure of the first that was not. Each takes the moment the
-// request arrived from the request afresh, as two routes the one request passed through would,
-// rather than once for all of them: so what holds them to one moment is the stamp the request
-// carries, and not these steps keeping one copy of it.
+/// Sends the example command `times` times, one after the other, and answers once every one of
+/// them has been handled, or with the failure of the first that was not. Each takes the moment the
+/// request arrived from the request afresh, as two routes the one request passed through would,
+/// rather than once for all of them: so what holds them to one moment is the stamp the request
+/// carries, and not these steps keeping one copy of it.
+///
+/// # Panics
+///
+/// As the example command's handler does: where a lock on what it was given has been poisoned, or
+/// where the server's clock cannot be moved on a minute.
 async fn sends_the_example_command(
     mediator: &Mediator,
     request: &mut Parts,
@@ -96,27 +108,39 @@ async fn sends_the_example_command(
     (StatusCode::OK, String::new())
 }
 
+/// The application the scenario built, the example route mounted on it, and when the commands it
+/// sent were asked for.
 #[derive(Debug, Default, World)]
 struct Stamping {
     built: Option<Built>,
-    // Whether a handler is to be registered for the example command, until the site is served.
+    /// Whether a handler is to be registered for the example command, until the site is served.
     handler: bool,
     moves_on: bool,
     asked_for: Arc<Mutex<Vec<ReadOnlyDate>>>,
     route: Option<&'static str>,
-    // What the example route answered each time it was requested, which a scenario asserts
-    // nothing of but which says why, when a command was never handled.
+    /// What the example route answered each time it was requested, which a scenario asserts
+    /// nothing of but which says why, when a command was never handled.
     answered: Vec<String>,
 }
 
 impl Stamping {
+    /// The application the scenario built.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario has not built the application.
     fn built(&mut self) -> &mut Built {
         self.built
             .as_mut()
             .expect("This scenario has not built the application.")
     }
 
-    // The mediator as the routes have it, with the handler the scenario said registered first.
+    /// The mediator as the routes have it, with the handler the scenario said registered first.
+    ///
+    /// # Panics
+    ///
+    /// Where a handler is to be registered and the application was not built or has already been
+    /// served, or where the example command already has a handler.
     fn register(&mut self) {
         if !std::mem::take(&mut self.handler) {
             return;
@@ -132,6 +156,12 @@ impl Stamping {
             .expect("registered");
     }
 
+    /// When each example command the handler was given was asked for, in the order it was given
+    /// them.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on what the handler was given has been poisoned by a panic while it was held.
     fn asked_for(&self) -> Vec<String> {
         self.asked_for
             .lock()
@@ -141,6 +171,11 @@ impl Stamping {
             .collect()
     }
 
+    /// Mounts the example route, which sends the example command `times` times.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario has not built the application, or an example route was mounted already.
     fn mount_sending(&mut self, times: usize) {
         self.built().mount(
             Router::new().route(
@@ -160,16 +195,32 @@ impl Stamping {
 
 // Building it ----------------------------------------------------------------------------------
 
+/// Builds the application, over a database of the scenario's own.
+///
+/// # Panics
+///
+/// Where the scenario's database cannot be made, or the scenario's settings are refused, or the
+/// application cannot be built from them.
 #[given(expr = "the application is built")]
 async fn the_application_is_built(world: &mut Stamping) {
     world.built = Some(Built::stand_up().await);
 }
 
+/// Puts the server's clock in the time zone `zone`.
+///
+/// # Panics
+///
+/// Where the scenario has not built the application, or the zone database has no zone named `zone`.
 #[given(expr = "the server is in the time zone {string}")]
 fn the_server_is_in(world: &mut Stamping, zone: String) {
     world.built().clock().is_in(&zone);
 }
 
+/// Sets the server's clock to read `moment`.
+///
+/// # Panics
+///
+/// Where the scenario has not built the application, or `moment` is not written as an instant is.
 #[given(expr = "the server's clock reads {string}")]
 fn the_servers_clock_reads(world: &mut Stamping, moment: String) {
     world.built().clock().reads(&moment);
@@ -189,16 +240,35 @@ fn the_clock_moves_on_when_handled(world: &mut Stamping) {
 
 // The example routes reach the mediator the way any route does, as the state of the router they
 // were mounted on, and take the moment the request arrived the way any route does too.
+/// Mounts an example route that sends the example command once.
+///
+/// # Panics
+///
+/// As `mount_sending` does: where the scenario has not built the application, or an example route
+/// was mounted already.
 #[given(expr = "an example route that sends the example command")]
 fn a_route_that_sends(world: &mut Stamping) {
     world.mount_sending(1);
 }
 
+/// Mounts an example route that sends the example command twice.
+///
+/// # Panics
+///
+/// As `mount_sending` does: where the scenario has not built the application, or an example route
+/// was mounted already.
 #[given(expr = "an example route that sends the example command twice")]
 fn a_route_that_sends_twice(world: &mut Stamping) {
     world.mount_sending(2);
 }
 
+/// Requests the example route, having registered the handler where the scenario said to, and keeps
+/// what it answered.
+///
+/// # Panics
+///
+/// Where there is no example route; where a handler is to be registered and cannot be, as
+/// `register` says; or where the answer's body cannot be read.
 #[given(expr = "the example route is requested")]
 #[when(expr = "the example route is requested")]
 async fn the_example_route_is_requested(world: &mut Stamping) {
@@ -222,6 +292,11 @@ async fn the_example_route_is_requested(world: &mut Stamping) {
 
 // What came of it ----------------------------------------------------------------------------------
 
+/// Checks the example command was handled once, and was asked for at `moment`.
+///
+/// # Panics
+///
+/// Where the example command was handled other than once, or was asked for at another moment.
 #[then(expr = "the example command was asked for at {string}")]
 fn the_example_command_was_asked_for_at(world: &mut Stamping, moment: String) {
     let handled = world.asked_for();
@@ -235,6 +310,11 @@ fn the_example_command_was_asked_for_at(world: &mut Stamping, moment: String) {
     assert_eq!(handled[0], moment);
 }
 
+/// Checks the first or second example command handled was asked for at `moment`.
+///
+/// # Panics
+///
+/// Where that example command was never handled, or was asked for at another moment.
 #[then(regex = r#"^the (first|second) example command was asked for at "([^"]*)"$"#)]
 fn that_example_command_was_asked_for_at(world: &mut Stamping, which: String, moment: String) {
     let handled = world.asked_for();

@@ -1,6 +1,7 @@
-// The steps of help_library.feature, carried out against rust/crates/web/src/help_library.rs, over
-// a folder of pages and pictures written for each scenario as the build writes them. Not a harness of cargo's:
-// cucumber reads the feature and calls these, and there are no tests besides (AI.md section 1).
+//! The steps of `help_library.feature`, carried out against
+//! `rust/crates/web/src/help_library.rs`, over a folder of pages and pictures written for each
+//! scenario as the build writes them. Not a harness of cargo's: cucumber reads the feature and
+//! calls these, and there are no tests besides (`AI.md` section 1).
 use std::fs;
 use std::path::PathBuf;
 use std::process;
@@ -12,11 +13,12 @@ use serde_json::json;
 
 static SCENARIOS: AtomicUsize = AtomicUsize::new(0);
 
+/// The help a scenario built in a folder of its own, and what was read from it.
 #[derive(Debug, World)]
 #[world(init = Self::new)]
 struct Built {
-    // Where this scenario's files are: the built help beneath it, in help/, and anything that is
-    // not the help beside that.
+    /// Where this scenario's files are: the built help beneath it, in `help/`, and anything that is
+    /// not the help beside that.
     folder: PathBuf,
     never_built: bool,
     read: Option<Option<HelpPage>>,
@@ -41,8 +43,8 @@ impl Built {
         self.folder.join("help")
     }
 
-    // The help as the site is told where it is: a folder that is not there, where it was never
-    // built.
+    /// The help as the site is told where it is: a folder that is not there, where it was never
+    /// built.
     fn library(&self) -> HelpLibrary {
         HelpLibrary::in_folder(if self.never_built {
             self.folder.join("not-built")
@@ -51,6 +53,11 @@ impl Built {
         })
     }
 
+    /// The page that was read, or `None` where there was none to read.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario has asked for no page to be read.
     fn page_read(&self) -> Option<&HelpPage> {
         self.read
             .as_ref()
@@ -59,12 +66,22 @@ impl Built {
     }
 }
 
+/// Writes `content` to `file`, making the folders it is in.
+///
+/// # Panics
+///
+/// Where `file` is in no folder, or the folder cannot be made, or the file cannot be written.
 fn write(file: &PathBuf, content: &str) {
     fs::create_dir_all(file.parent().expect("A file is written in a folder."))
         .expect("The folder of a file could be made.");
     fs::write(file, content).expect("A file could be written.");
 }
 
+/// Writes a page of the built help in the language with `tag`, called `title`.
+///
+/// # Panics
+///
+/// As `write` does: where the page cannot be written.
 #[given(expr = "the built help has the {string} page {string} called {string}")]
 fn the_built_help_has(built: &mut Built, tag: String, name: String, title: String) {
     let page = json!({ "title": title, "html": format!("<h1>{title}</h1>") });
@@ -74,6 +91,12 @@ fn the_built_help_has(built: &mut Built, tag: String, name: String, title: Strin
     );
 }
 
+/// Adds to a page of the built help the day it says it was released.
+///
+/// # Panics
+///
+/// Where the page has not been written, or what was written is not a page, or it cannot be
+/// written again.
 #[given(expr = "the {string} page {string} says it was released on {string}")]
 fn the_page_says_it_was_released(built: &mut Built, tag: String, name: String, released: String) {
     let file = built.help().join(tag).join(format!("{name}.json"));
@@ -86,6 +109,11 @@ fn the_page_says_it_was_released(built: &mut Built, tag: String, name: String, r
     write(&file, &page.to_string());
 }
 
+/// Writes a page outside the built help, which no page of the help should reach.
+///
+/// # Panics
+///
+/// As `write` does: where the file cannot be written.
 #[given(expr = "a file {string} beside the built help")]
 fn a_file_beside_the_built_help(built: &mut Built, name: String) {
     let page = json!({ "title": "Secret", "html": "<h1>Secret</h1>" });
@@ -97,6 +125,11 @@ fn the_help_was_never_built(built: &mut Built) {
     built.never_built = true;
 }
 
+/// Reads the page called `name` in the language with `tag`.
+///
+/// # Panics
+///
+/// Where the page is there and cannot be read, as `HelpLibrary::page` says.
 #[when(expr = "the {string} page {string} is read")]
 async fn the_page_is_read(built: &mut Built, tag: String, name: String) {
     let read = built
@@ -107,6 +140,11 @@ async fn the_page_is_read(built: &mut Built, tag: String, name: String) {
     built.read = Some(read);
 }
 
+/// Checks the title of the page read.
+///
+/// # Panics
+///
+/// Where the page read is not called `title`, or no page was read, or none was asked for.
 #[then(expr = "the page read is called {string}")]
 fn the_page_read_is_called(built: &mut Built, title: String) {
     assert_eq!(
@@ -115,6 +153,12 @@ fn the_page_read_is_called(built: &mut Built, title: String) {
     );
 }
 
+/// Checks the day the page read says it was released.
+///
+/// # Panics
+///
+/// Where the page read does not say it was released on `released`, or no page was read, or none
+/// was asked for.
 #[then(expr = "the page read says it was released on {string}")]
 fn the_page_read_says_it_was_released(built: &mut Built, released: String) {
     assert_eq!(
@@ -123,22 +167,37 @@ fn the_page_read_says_it_was_released(built: &mut Built, released: String) {
     );
 }
 
+/// Checks that the page read says nothing of when it was released.
+///
+/// # Panics
+///
+/// Where the page read says when it was released, or no page was read, or none was asked for.
 #[then("the page read does not say when it was released")]
 fn the_page_read_does_not_say_when(built: &mut Built) {
     let page = built.page_read().expect("A page was read.");
     assert_eq!(page.released, None);
 }
 
+/// Checks that there was no page to read.
+///
+/// # Panics
+///
+/// Where a page was read, or none was asked for.
 #[then("no page is read")]
 fn no_page_is_read(built: &mut Built) {
     assert_eq!(built.page_read(), None);
 }
 
-// A picture of each language says which it is, so that one language's is told from another's.
+/// A picture of each language says which it is, so that one language's is told from another's.
 fn picture_of(tag: &str) -> Vec<u8> {
     format!("the {tag} picture").into_bytes()
 }
 
+/// Writes a picture of the built help in the language with `tag`.
+///
+/// # Panics
+///
+/// Where the folder of the picture cannot be made, or the picture cannot be written.
 #[given(expr = "the built help has the {string} picture {string}")]
 fn the_built_help_has_the_picture(built: &mut Built, tag: String, name: String) {
     let file = built.help().join("images").join(&tag).join(name);
@@ -147,6 +206,11 @@ fn the_built_help_has_the_picture(built: &mut Built, tag: String, name: String) 
     fs::write(&file, picture_of(&tag)).expect("A picture could be written.");
 }
 
+/// Reads the picture called `name` in the language with `tag`.
+///
+/// # Panics
+///
+/// Where the picture is there and cannot be read, as `HelpLibrary::image` says.
 #[when(expr = "the {string} picture {string} is read")]
 async fn the_picture_is_read(built: &mut Built, tag: String, name: String) {
     let read = built
@@ -157,6 +221,11 @@ async fn the_picture_is_read(built: &mut Built, tag: String, name: String) {
     built.picture_read = Some(read);
 }
 
+/// The picture that was read, or `None` where there was none to read.
+///
+/// # Panics
+///
+/// Where the scenario has asked for no picture to be read.
 fn picture_read(built: &Built) -> Option<&Vec<u8>> {
     built
         .picture_read
@@ -165,11 +234,21 @@ fn picture_read(built: &Built) -> Option<&Vec<u8>> {
         .as_ref()
 }
 
+/// Checks that the picture read is the one of the language with `tag`.
+///
+/// # Panics
+///
+/// Where the picture read is another, or none was read, or none was asked for.
 #[then(expr = "the picture read is the {string} one")]
 fn the_picture_read_is(built: &mut Built, tag: String) {
     assert_eq!(picture_read(built), Some(&picture_of(&tag)));
 }
 
+/// Checks that there was no picture to read.
+///
+/// # Panics
+///
+/// Where a picture was read, or none was asked for.
 #[then("no picture is read")]
 fn no_picture_is_read(built: &mut Built) {
     assert_eq!(picture_read(built), None);

@@ -1,7 +1,7 @@
-// Reading a page for the test locale's marks (languages.rs), as specs/web-units/support/marks.ts
-// reads one. Here rather than with language.feature's steps, whose rules first needed them,
-// because every page whose words are held to the reader's language reads them the same way, and
-// one reader of them is one answer.
+//! Reading a page for the test locale's marks (`languages.rs`), as
+//! `specs/web-units/support/marks.ts` reads one. Here rather than with `language.feature`'s steps,
+//! whose rules first needed them, because every page whose words are held to the reader's language
+//! reads them the same way, and one reader of them is one answer.
 use crate::browser::Browsing;
 use crate::scenario_languages::{CLOSES, OPENS};
 
@@ -10,13 +10,13 @@ pub fn is_marked(text: &str) -> bool {
     text.starts_with(OPENS) && text.ends_with(CLOSES)
 }
 
-// Every piece of text a reader sees within the selector, each of which must be marked at both
-// ends: one that is not came from somewhere other than a catalogue. What the reader typed is in
-// the fields rather than in the text, and is not looked at.
-//
-// The TypeScript reader leaves out whatever matches the names it is given, since a name, such as
-// the site's own, is not a word of anybody's language. Nothing read here yet has a name in it, so
-// that comes with the first feature that reads one.
+/// Every piece of text a reader sees within the selector, each of which must be marked at both
+/// ends: one that is not came from somewhere other than a catalogue. What the reader typed is in
+/// the fields rather than in the text, and is not looked at.
+///
+/// The TypeScript reader leaves out whatever matches the names it is given, since a name, such as
+/// the site's own, is not a word of anybody's language. Nothing read here yet has a name in it, so
+/// that comes with the first feature that reads one.
 const TEXTS_WITHIN: &str = r#"(selector) => {
   const root = document.querySelector(selector);
   if (!root) return null;
@@ -47,6 +47,11 @@ const TEXTS_WITHIN: &str = r#"(selector) => {
 }"#;
 
 /// The text within `selector` that did not come from a catalogue.
+///
+/// # Panics
+///
+/// Where nothing on the page matches `selector`, where there are no words within it, or where the
+/// page cannot be asked, as `Browsing::evaluate` says.
 pub async fn unmarked_within(browsing: &Browsing, selector: &str) -> Vec<String> {
     let found: Option<Vec<String>> = browsing.evaluate(TEXTS_WITHIN, &selector).await;
     let found =

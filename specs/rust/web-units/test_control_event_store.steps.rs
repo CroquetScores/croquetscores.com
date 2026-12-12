@@ -1,12 +1,13 @@
-// The steps of test_control_event_store.feature, carried out against
-// rust/crates/web/src/test_control_event_store.rs and the store it tells
-// (rust/crates/infrastructure/src/event_store_with_refusable_reads.rs). Not a harness of cargo's:
-// cucumber reads the feature and calls these, and there are no tests besides (AI.md section 1).
-//
-// The store is held to a store of its own that keeps its events in memory, and to a small router
-// whose every address is a request the store is read or appended to for, so that what is asked is
-// who is asking and nothing else of the site is in the way. It is asked in process, so no socket is
-// opened, and no database is needed.
+//! The steps of `test_control_event_store.feature`, carried out against
+//! `rust/crates/web/src/test_control_event_store.rs` and the store it tells
+//! (`rust/crates/infrastructure/src/event_store_with_refusable_reads.rs`). Not a harness of
+//! cargo's: cucumber reads the feature and calls these, and there are no tests besides (`AI.md`
+//! section 1).
+//!
+//! The store is held to a store of its own that keeps its events in memory, and to a small router
+//! whose every address is a request the store is read or appended to for, so that what is asked is
+//! who is asking and nothing else of the site is in the way. It is asked in process, so no socket
+//! is opened, and no database is needed.
 
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
@@ -32,17 +33,22 @@ use tower::ServiceExt;
 
 const TOKEN: &str = "open sesame";
 
-// The one stream every request reads or appends to.
+/// The one stream every request reads or appends to.
 const STREAM: &str = "tournament/spring";
 
-// A store that keeps what it is given and is never refused, so that a refusal seen is the guard's.
-// Its events are only names, since what they hold is nothing to the guard.
+/// A store that keeps what it is given and is never refused, so that a refusal seen is the
+/// guard's. Its events are only names, since what they hold is nothing to the guard.
 #[derive(Debug, Default)]
 struct MemoryEvents {
     kept: Mutex<HashMap<String, Vec<String>>>,
 }
 
 impl MemoryEvents {
+    /// How many events are kept in `stream`.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on the events kept has been poisoned by a panic while it was held.
     fn kept_in(&self, stream: &str) -> usize {
         self.kept
             .lock()
@@ -56,6 +62,11 @@ impl MemoryEvents {
 impl EventStore for MemoryEvents {
     type Event = String;
 
+    /// Keeps `events` at the end of `stream`, whatever version it is expected to be at.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on the events kept has been poisoned by a panic while it was held.
     async fn append_events(
         &self,
         stream: &str,
@@ -71,6 +82,11 @@ impl EventStore for MemoryEvents {
         Ok(())
     }
 
+    /// The events kept in `stream`, or none.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on the events kept has been poisoned by a panic while it was held.
     async fn events(&self, stream: &str) -> Result<Vec<String>, Failure> {
         Ok(self
             .kept
@@ -88,25 +104,36 @@ type Store = EventStoreWithRefusableReads<Arc<MemoryEvents>>;
 struct Scene {
     events: Arc<MemoryEvents>,
     router: Router,
-    // What the last read for a request read back, which a refused read leaves as it was.
+    /// What the last read for a request read back, which a refused read leaves as it was.
     read_back: Arc<Mutex<Option<Vec<String>>>>,
-    // What the last read for a request failed with, if it did.
+    /// What the last read for a request failed with, if it did.
     failed: Arc<Mutex<Option<Failure>>>,
     answered: Option<StatusCode>,
 }
 
+/// The store of events the scenario made, the site's guard around it, and what was asked.
 #[derive(Debug, Default, World)]
 struct Control {
     scene: Option<Scene>,
 }
 
 impl Control {
+    /// The store of events the scenario made, and what was asked of it.
+    ///
+    /// # Panics
+    ///
+    /// Where no store of events was made.
     fn scene(&mut self) -> &mut Scene {
         self.scene.as_mut().expect("No store of events was made.")
     }
 }
 
-// Every address reads the stream, and `POST` appends to it, as whatever is asked would.
+/// Every address reads the stream, and `POST` appends to it, as whatever is asked would.
+///
+/// # Panics
+///
+/// Where a lock on what was read back, or on what the read failed with, has been poisoned by a
+/// panic while it was held.
 async fn served(
     store: Arc<Store>,
     read_back: Arc<Mutex<Option<Vec<String>>>>,
@@ -172,6 +199,11 @@ async fn a_store_of_events_that_holds_an_event(world: &mut Control) {
     });
 }
 
+/// What the router answers `request` with.
+///
+/// # Panics
+///
+/// Where no store of events was made.
 async fn asked(world: &mut Control, request: Request<Body>) -> StatusCode {
     world
         .scene()
@@ -183,6 +215,11 @@ async fn asked(world: &mut Control, request: Request<Body>) -> StatusCode {
         .status()
 }
 
+/// Tells the store, through the test control, whether the API's reads are refused.
+///
+/// # Panics
+///
+/// Where no store of events was made, or the control does not answer the telling as done.
 async fn told(world: &mut Control, refused: bool) {
     let request = Request::post("/__test/event-store/api-reads")
         .header(TEST_CONTROL_HEADER, TOKEN)
@@ -192,16 +229,33 @@ async fn told(world: &mut Control, refused: bool) {
     assert_eq!(asked(world, request).await, StatusCode::OK);
 }
 
+/// Tells the store, through the test control, to refuse what the API reads.
+///
+/// # Panics
+///
+/// As `told` does: where no store of events was made, or the control does not answer the telling as
+/// done.
 #[given(expr = "the API may not read the events")]
 async fn the_api_may_not_read_the_events(world: &mut Control) {
     told(world, true).await;
 }
 
+/// Tells the store, through the test control, to let the API read again.
+///
+/// # Panics
+///
+/// As `told` does: where no store of events was made, or the control does not answer the telling as
+/// done.
 #[given(expr = "the API may read the events again")]
 async fn the_api_may_read_the_events_again(world: &mut Control) {
     told(world, false).await;
 }
 
+/// Reads the stream for a request to `address`, and keeps how the request was answered.
+///
+/// # Panics
+///
+/// Where no store of events was made, or `address` is not one a request can be made to.
 #[when(expr = "the stream is read for a request to {string}")]
 async fn the_stream_is_read_for_a_request_to(world: &mut Control, address: String) {
     let request = Request::get(address)
@@ -211,6 +265,12 @@ async fn the_stream_is_read_for_a_request_to(world: &mut Control, address: Strin
     world.scene().answered = Some(answered);
 }
 
+/// Appends an event to the stream for a request to `address`, and keeps how the request was
+/// answered.
+///
+/// # Panics
+///
+/// Where no store of events was made, or `address` is not one a request can be made to.
 #[when(expr = "an event is appended for a request to {string}")]
 async fn an_event_is_appended_for_a_request_to(world: &mut Control, address: String) {
     let request = Request::post(address)
@@ -220,6 +280,12 @@ async fn an_event_is_appended_for_a_request_to(world: &mut Control, address: Str
     world.scene().answered = Some(answered);
 }
 
+/// Checks the guard refused the read, and nothing was read back.
+///
+/// # Panics
+///
+/// Where no store of events was made, or the request was not answered as failed, or the read failed
+/// with something other than the guard's refusal or did not fail, or something was read back.
 #[then(expr = "the read is refused")]
 fn the_read_is_refused(world: &mut Control) {
     let scene = world.scene();
@@ -235,6 +301,12 @@ fn the_read_is_refused(world: &mut Control) {
     assert_eq!(*scene.read_back.lock().expect("what was read back"), None);
 }
 
+/// Checks the request was answered, having read back the one event kept.
+///
+/// # Panics
+///
+/// Where no store of events was made, or the request was not answered as done, or what was read
+/// back is not the one event.
 #[then(expr = "the request is answered with the events")]
 fn the_request_is_answered_with_the_events(world: &mut Control) {
     let scene = world.scene();
@@ -250,6 +322,13 @@ fn the_request_is_answered_with_the_events(world: &mut Control) {
     );
 }
 
+/// Checks the request was answered as done, and the store now keeps the appended event beside the
+/// first.
+///
+/// # Panics
+///
+/// Where no store of events was made, or the request was not answered as done, or the store does
+/// not keep two events.
 #[then(expr = "the event is kept")]
 fn the_event_is_kept(world: &mut Control) {
     let scene = world.scene();

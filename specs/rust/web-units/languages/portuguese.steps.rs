@@ -1,4 +1,4 @@
-// The Portuguese catalogue held to English's, by the steps every language's feature shares.
+//! The Portuguese catalogue held to English's, by the steps every language's feature shares.
 #[path = "../support/catalogue.rs"]
 mod catalogue;
 
