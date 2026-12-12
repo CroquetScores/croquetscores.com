@@ -209,7 +209,8 @@ fn finds_the_page(world: &mut SearchingHelp, name: String) {
 ///
 /// # Panics
 ///
-/// Where the index was not told it finds a page called `name`, or there is no stand-in for it.
+/// Where the index was not told it finds a page called `name`, there is no stand-in for it, or the
+/// lock on what the stand-in holds has been poisoned.
 #[given(expr = "the page {string} is titled {string}")]
 fn titled(world: &mut SearchingHelp, name: String, title: String) {
     world.change_page(&name, |page| page.title = title);
@@ -219,7 +220,8 @@ fn titled(world: &mut SearchingHelp, name: String, title: String) {
 ///
 /// # Panics
 ///
-/// Where the index was not told it finds a page called `name`, or there is no stand-in for it.
+/// Where the index was not told it finds a page called `name`, there is no stand-in for it, or the
+/// lock on what the stand-in holds has been poisoned.
 #[given(expr = "the page {string} was found with the score {float}")]
 fn scored(world: &mut SearchingHelp, name: String, score: f64) {
     world.change_page(&name, |page| page.score = score);
@@ -229,7 +231,8 @@ fn scored(world: &mut SearchingHelp, name: String, score: f64) {
 ///
 /// # Panics
 ///
-/// Where the index was not told it finds a page called `name`, or there is no stand-in for it.
+/// Where the index was not told it finds a page called `name`, there is no stand-in for it, or the
+/// lock on what the stand-in holds has been poisoned.
 #[given(expr = "the page {string} was found with the snippet {string}")]
 fn with_snippet(world: &mut SearchingHelp, name: String, snippet: String) {
     world.change_page(&name, |page| page.snippet = snippet);
@@ -270,7 +273,8 @@ async fn searched(world: &mut SearchingHelp, tag: String, rules: String, query: 
 ///
 /// # Panics
 ///
-/// Where it was searched in another, or other than once, or there is no stand-in for it.
+/// Where it was searched in another, or other than once, there is no stand-in for it, or the lock
+/// on what the stand-in holds has been poisoned.
 #[then(expr = "the index was searched in {string}")]
 fn searched_in(world: &mut SearchingHelp, tag: String) {
     assert_eq!(world.only_search().tag, tag);
@@ -280,7 +284,8 @@ fn searched_in(world: &mut SearchingHelp, tag: String) {
 ///
 /// # Panics
 ///
-/// Where it was searched by others, or other than once, or there is no stand-in for it.
+/// Where it was searched by others, or other than once, there is no stand-in for it, or the lock on
+/// what the stand-in holds has been poisoned.
 #[then(expr = "the index was searched by the rules {string}")]
 fn searched_by(world: &mut SearchingHelp, rules: String) {
     assert_eq!(world.only_search().rules, rules);
@@ -290,7 +295,8 @@ fn searched_by(world: &mut SearchingHelp, rules: String) {
 ///
 /// # Panics
 ///
-/// Where it was searched for something else, or other than once, or there is no stand-in for it.
+/// Where it was searched for something else, or other than once, there is no stand-in for it, or
+/// the lock on what the stand-in holds has been poisoned.
 #[then(expr = "the index was searched for {string}")]
 fn searched_for(world: &mut SearchingHelp, query: String) {
     assert_eq!(world.only_search().query, query);
@@ -300,7 +306,8 @@ fn searched_for(world: &mut SearchingHelp, query: String) {
 ///
 /// # Panics
 ///
-/// Where it was searched other than once, or there is no stand-in for it.
+/// Where it was searched other than once, there is no stand-in for it, or the lock on what
+/// the stand-in holds has been poisoned.
 #[then("the index was searched once")]
 fn searched_once(world: &mut SearchingHelp) {
     assert_eq!(world.index().held().searched.len(), 1);
