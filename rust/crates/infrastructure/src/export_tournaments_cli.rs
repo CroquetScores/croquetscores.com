@@ -1184,7 +1184,7 @@ impl Failing<'_> {
     }
 }
 
-// Writes each file wanted that was read, and answers the names of those that changed.
+// The names of the files that changed are answered, since only those are staged and committed.
 fn write_wanted(
     world: &dyn ExportWorld,
     folder: &Path,
@@ -1203,8 +1203,8 @@ fn write_wanted(
     Ok(written)
 }
 
-// What a run did, as it is said and committed: how many tournaments were written, how many were
-// already as they should be, and how many files were removed.
+// Worked out once, since the same words are said to whoever ran the script and written into the
+// commit's message.
 struct Counts {
     written: String,
     already: String,
@@ -1224,7 +1224,6 @@ fn counts_of(wanted: usize, written: usize, removed: usize) -> Counts {
     }
 }
 
-// Pushes the folder to `remote` where it has a commit the remote does not, and says what was done.
 async fn pushed(
     world: &dyn ExportWorld,
     folder: &Path,

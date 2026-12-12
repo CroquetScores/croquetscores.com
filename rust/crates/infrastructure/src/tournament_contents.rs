@@ -1092,8 +1092,8 @@ type CompetitionRow = (
     Option<i64>,
 );
 
-// The teams of the tournament `tournament` that are not archived, each with its players that are
-// not, as an app is told them.
+// Every team's players are read at once and shared out, so that a tournament of many teams is two
+// questions of the database rather than one for each team.
 async fn teams_for_apps(
     connection: &mut PgConnection,
     tournament: &str,

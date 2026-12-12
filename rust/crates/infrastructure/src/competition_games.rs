@@ -529,7 +529,8 @@ type GameRow = (
     Option<i64>,
 );
 
-// A game as the table keeps it, as it is told.
+// A moment kept in milliseconds that is no moment fails the reading, rather than being told as
+// another.
 fn game_kept(
     (
         id,
@@ -561,7 +562,7 @@ fn game_kept(
     })
 }
 
-// An entry as the table keeps it, as it is told.
+// The counts carried forward are kept as small numbers and told as the domain counts them.
 fn entry_kept(
     (
         id,

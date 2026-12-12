@@ -78,7 +78,8 @@ type GameRow = (
     String,
 );
 
-// A game as the statement reads it, as it is told of the player whose games they are.
+// The scores are told from the player's side, so the winner's and the loser's are swapped where the
+// player lost.
 fn game_of(
     (
         id,

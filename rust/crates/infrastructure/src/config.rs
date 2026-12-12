@@ -51,7 +51,7 @@ pub struct WorldRankingAddresses {
 
 /// reCAPTCHA's two keys: the one a page asks Google's script for with, which anybody may see, and
 /// the one the site asks Google with, which nobody may.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Clone, PartialEq, Eq)]
 pub struct RecaptchaKeys {
     /// What a page shows.
     pub site_key: String,
@@ -59,8 +59,19 @@ pub struct RecaptchaKeys {
     pub secret_key: String,
 }
 
-/// The settings a site was started with.
-#[derive(Debug, Clone, PartialEq, Eq)]
+impl std::fmt::Debug for RecaptchaKeys {
+    // The secret key is left out, so that it is in no log.
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("RecaptchaKeys")
+            .field("site_key", &self.site_key)
+            .finish_non_exhaustive()
+    }
+}
+
+/// The settings a site was started with. Written out for debugging without its secrets: the
+/// database's address, which holds its password, the keys, the salt and the test control's token.
+#[derive(Clone, PartialEq, Eq)]
 pub struct Config {
     /// The site's database.
     pub database_url: String,
@@ -153,6 +164,54 @@ pub struct Config {
     /// checking a password against a hash brought over from the old site needs it, and without it
     /// those match nothing and none can be brought over.
     pub old_site_password_salt: Option<String>,
+}
+
+impl std::fmt::Debug for Config {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("Config")
+            .field("database_connection_limit", &self.database_connection_limit)
+            .field(
+                "database_unreachable_email_interval_minutes",
+                &self.database_unreachable_email_interval_minutes,
+            )
+            .field(
+                "administrator_email_address",
+                &self.administrator_email_address,
+            )
+            .field(
+                "administrator_email_from_name",
+                &self.administrator_email_from_name,
+            )
+            .field(
+                "emergency_contact_email_addresses",
+                &self.emergency_contact_email_addresses,
+            )
+            .field("log_level", &self.log_level)
+            .field("port", &self.port)
+            .field("database_access_file", &self.database_access_file)
+            .field("test_site_version", &self.test_site_version)
+            .field(
+                "test_help_search_directory",
+                &self.test_help_search_directory,
+            )
+            .field("test_help_directory", &self.test_help_directory)
+            .field("test_email_folder", &self.test_email_folder)
+            .field(
+                "test_requests_a_day_with_no_key",
+                &self.test_requests_a_day_with_no_key,
+            )
+            .field("trusted_proxies", &self.trusted_proxies)
+            .field("search_engines_welcome", &self.search_engines_welcome)
+            .field("advantage_golf_croquet", &self.advantage_golf_croquet)
+            .field("page_requests_a_minute", &self.page_requests_a_minute)
+            .field("world_ranking_addresses", &self.world_ranking_addresses)
+            .field("world_ranking_wait", &self.world_ranking_wait)
+            .field("google_endpoints", &self.google_endpoints)
+            .field("google", &self.google)
+            .field("recaptcha", &self.recaptcha)
+            .finish_non_exhaustive()
+    }
 }
 
 /// Why a site did not start: every setting at fault, each in a sentence that names it.
