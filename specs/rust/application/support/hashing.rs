@@ -25,7 +25,8 @@ pub fn as_letter_then_accent(password: &str) -> String {
     password.nfd().collect()
 }
 
-/// The world of the password hasher's feature: the hasher, the password, and what came of hashing and checking it.
+/// The world of the password hasher's feature: the hasher, the password, and what came of hashing
+/// and checking it.
 #[derive(Debug, Default, World)]
 pub struct Hashing {
     /// The hasher the scenario hashes and checks with.
