@@ -1,8 +1,8 @@
-// The steps of postgres_container_cli.feature: the script that makes the Postgres container, run
-// as its own function against a Docker that is the scenario's own, which it can read, take the
-// container's name from, and make unavailable or slow to be ready. No Docker of the computer is
-// asked anything. Not a harness of cargo's: cucumber reads the feature and calls them, and there
-// are no tests besides (AI.md section 1).
+//! The steps of `postgres_container_cli.feature`: the script that makes the Postgres container, run
+//! as its own function against a Docker that is the scenario's own, which it can read, take the
+//! container's name from, and make unavailable or slow to be ready. No Docker of the computer is
+//! asked anything. Not a harness of cargo's: cucumber reads the feature and calls them, and there
+//! are no tests besides (AI.md section 1).
 use std::collections::BTreeMap;
 use std::sync::Mutex;
 

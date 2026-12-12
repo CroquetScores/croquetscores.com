@@ -1,7 +1,7 @@
-// The steps of postgres_event_store.feature, carried out against the Postgres event store: the
-// event store's, in application/support/event_stores.rs, and those keeping events in Postgres adds,
-// in infrastructure/support/postgres_event_stores.rs. Not a harness of cargo's: cucumber reads the
-// feature and calls them, and there are no tests besides (AI.md section 1).
+//! The steps of `postgres_event_store.feature`, carried out against the Postgres event store: the
+//! event store's, in `application/support/event_stores.rs`, and those keeping events in Postgres
+//! adds, in `infrastructure/support/postgres_event_stores.rs`. Not a harness of cargo's: cucumber
+//! reads the feature and calls them, and there are no tests besides (AI.md section 1).
 #[path = "../infrastructure/support/database.rs"]
 #[allow(dead_code)]
 mod database;

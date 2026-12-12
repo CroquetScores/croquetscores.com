@@ -1,8 +1,8 @@
-// The steps of build_version.feature, carried out against the working out, the writing down and
-// the reading of a build's version. The history is a real one, made with git in a folder of the
-// scenario's own, because what is asked is what git says of it: a stand-in that agreed with the
-// code about how to count would agree with it wherever it was wrong. Not a harness of cargo's:
-// cucumber reads the feature and calls them, and there are no tests besides (AI.md section 1).
+//! The steps of `build_version.feature`, carried out against the working out, the writing down and
+//! the reading of a build's version. The history is a real one, made with git in a folder of the
+//! scenario's own, because what is asked is what git says of it: a stand-in that agreed with the
+//! code about how to count would agree with it wherever it was wrong. Not a harness of cargo's:
+//! cucumber reads the feature and calls them, and there are no tests besides (AI.md section 1).
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 

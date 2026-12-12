@@ -1,8 +1,8 @@
-// The steps of search_by_website.feature, carried out against the read model over Postgres, with
-// the world of the tournaments read models, in infrastructure/support/held_tournaments.rs, and
-// steps of their own in infrastructure/support/kept_search.rs, beside those of what is in a
-// tournament in infrastructure/support/kept_contents.rs. Not a harness of cargo's:
-// cucumber reads the feature and calls them, and there are no tests besides (AI.md section 1).
+//! The steps of `search_by_website.feature`, carried out against the read model over Postgres, with
+//! the world of the tournaments read models, in `infrastructure/support/held_tournaments.rs`, and
+//! steps of their own in `infrastructure/support/kept_search.rs`, beside those of what is in a
+//! tournament in `infrastructure/support/kept_contents.rs`. Not a harness of cargo's:
+//! cucumber reads the feature and calls them, and there are no tests besides (AI.md section 1).
 #[path = "support/database.rs"]
 #[allow(dead_code)]
 mod database;

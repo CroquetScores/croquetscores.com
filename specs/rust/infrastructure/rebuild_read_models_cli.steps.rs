@@ -1,10 +1,10 @@
-// The steps of rebuild_read_models_cli.feature: the script that makes the read models again, run as
-// its own function with the arguments as the command line would give them, a rebuild that takes as
-// long as the scenario says, evenly over its streams, and a clock the scenario moves. The switch is
-// a file of the scenario's own, with a switch that reads it as the site does and another that the
-// script writes with, so that what is read is what the script left in the file. What happened is
-// kept in order, so that the order is what is asserted. Not a harness of cargo's: cucumber reads
-// the feature and calls them, and there are no tests besides (AI.md section 1).
+//! The steps of `rebuild_read_models_cli.feature`: the script that makes the read models again, run
+//! as its own function with the arguments as the command line would give them, a rebuild that takes
+//! as long as the scenario says, evenly over its streams, and a clock the scenario moves. The
+//! switch is a file of the scenario's own, with a switch that reads it as the site does and another
+//! that the script writes with, so that what is read is what the script left in the file. What
+//! happened is kept in order, so that the order is what is asserted. Not a harness of cargo's:
+//! cucumber reads the feature and calls them, and there are no tests besides (AI.md section 1).
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::Duration;

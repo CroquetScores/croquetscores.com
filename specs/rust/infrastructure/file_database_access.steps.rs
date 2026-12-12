@@ -1,8 +1,8 @@
-// The steps of file_database_access.feature, carried out against a file of the scenario's own,
-// with a switch that reads it as the site does and another that writes it as the script does. Two
-// switches, so that what the reader has remembered is not cleared by the writer writing, as the
-// site's is not by a script in another process. Not a harness of cargo's: cucumber reads the
-// feature and calls them, and there are no tests besides (AI.md section 1).
+//! The steps of `file_database_access.feature`, carried out against a file of the scenario's own,
+//! with a switch that reads it as the site does and another that writes it as the script does. Two
+//! switches, so that what the reader has remembered is not cleared by the writer writing, as the
+//! site's is not by a script in another process. Not a harness of cargo's: cucumber reads the
+//! feature and calls them, and there are no tests besides (AI.md section 1).
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};

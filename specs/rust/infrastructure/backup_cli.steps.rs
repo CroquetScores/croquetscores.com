@@ -1,8 +1,8 @@
-// The steps of backup_cli.feature: the backup script, run as its own function over a folder of the
-// scenario's own. pg_dump is the scenario's, so that what was asked of it is read and it can be
-// made to write a file or to fail; the mail sender is the scenario's for the same reason, and the
-// clock is the moment the scenario gives. Not a harness of cargo's: cucumber reads the feature and
-// calls them, and there are no tests besides (AI.md section 1).
+//! The steps of `backup_cli.feature`: the backup script, run as its own function over a folder of
+//! the scenario's own. pg_dump is the scenario's, so that what was asked of it is read and it can
+//! be made to write a file or to fail; the mail sender is the scenario's for the same reason, and
+//! the clock is the moment the scenario gives. Not a harness of cargo's: cucumber reads the feature
+//! and calls them, and there are no tests besides (AI.md section 1).
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicU32, Ordering};

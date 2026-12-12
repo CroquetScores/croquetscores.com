@@ -1,7 +1,8 @@
-// The steps of transaction_behaviour.feature, carried out against the transaction behaviours over
-// Postgres. They are the steps of both transaction behaviours' features, so they are together in
-// infrastructure/support/transacting.rs, where each is defined once. Not a harness of cargo's:
-// cucumber reads the feature and calls them, and there are no tests besides (AI.md section 1).
+//! The steps of `transaction_behaviour.feature`, carried out against the transaction behaviours
+//! over Postgres. They are the steps of both transaction behaviours' features, so they are together
+//! in `infrastructure/support/transacting.rs`, where each is defined once. Not a harness of
+//! cargo's: cucumber reads the feature and calls them, and there are no tests besides (AI.md
+//! section 1).
 #[path = "support/database.rs"]
 #[allow(dead_code)]
 mod database;

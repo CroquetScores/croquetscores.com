@@ -1,9 +1,9 @@
-// The steps of summarise_log_cli.feature, carried out against the script's own function over the
-// log kept in a database of the scenario's own, with a Claude and a mail sender the scenario can
-// read and take down. What Claude was asked is what the script would have sent to the Messages
-// API, so that what it was given is read from the request and not from what the script says it
-// sent. Not a harness of cargo's: cucumber reads the feature and calls them, and
-// there are no tests besides (AI.md section 1).
+//! The steps of `summarise_log_cli.feature`, carried out against the script's own function over the
+//! log kept in a database of the scenario's own, with a Claude and a mail sender the scenario can
+//! read and take down. What Claude was asked is what the script would have sent to the Messages
+//! API, so that what it was given is read from the request and not from what the script says it
+//! sent. Not a harness of cargo's: cucumber reads the feature and calls them, and
+//! there are no tests besides (AI.md section 1).
 #[path = "support/database.rs"]
 #[allow(dead_code)]
 mod database;

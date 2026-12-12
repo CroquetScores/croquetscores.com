@@ -1,8 +1,8 @@
-// The steps of account_names.feature, carried out against the read model over
-// Postgres. They share the world of what keeps accounts, in infrastructure/support/accounts.rs,
-// over what keeps them, in infrastructure/support/kept_accounts.rs; the read model's own are in
-// infrastructure/support/names.rs. Not a harness of cargo's: cucumber reads the feature and
-// calls them, and there are no tests besides (AI.md section 1).
+//! The steps of `account_names.feature`, carried out against the read model over
+//! Postgres. They share the world of what keeps accounts, in `infrastructure/support/accounts.rs`,
+//! over what keeps them, in `infrastructure/support/kept_accounts.rs`; the read model's own are in
+//! `infrastructure/support/names.rs`. Not a harness of cargo's: cucumber reads the feature and
+//! calls them, and there are no tests besides (AI.md section 1).
 #[path = "support/accounts.rs"]
 #[allow(dead_code)]
 mod accounts;

@@ -1,9 +1,10 @@
-// The steps of accounts_changed_at.feature, carried out against the accounts' four read models over
-// Postgres. They share the world of what keeps accounts, in infrastructure/support/accounts.rs,
-// over what keeps them, in infrastructure/support/kept_accounts.rs, and the steps here are what
-// this feature adds: what is done to the account registered at an address, and when a row of each
-// read model says it last changed. Not a harness of cargo's: cucumber reads the feature and calls
-// them, and there are no tests besides (AI.md section 1).
+//! The steps of `accounts_changed_at.feature`, carried out against the accounts' four read models
+//! over Postgres. They share the world of what keeps accounts, in
+//! `infrastructure/support/accounts.rs`, over what keeps them, in
+//! `infrastructure/support/kept_accounts.rs`, and the steps here are what this feature adds: what
+//! is done to the account registered at an address, and when a row of each read model says it last
+//! changed. Not a harness of cargo's: cucumber reads the feature and calls them, and there are no
+//! tests besides (AI.md section 1).
 #[path = "support/accounts.rs"]
 #[allow(dead_code)]
 mod accounts;

@@ -1,10 +1,10 @@
-// The steps of competition_standings.feature, carried out against the read models over Postgres
-// that the standings are worked out of and the one that reads them, with the world of the
-// tournaments read models, in infrastructure/support/held_tournaments.rs. What a competition's
-// players and games are, and what is done to them, is said in the words the games' read model
-// shares, in infrastructure/support/kept_games.rs. What is here is what a block is played as, what
-// a player carries forward, and what is read back of the standings. Not a harness of cargo's:
-// cucumber reads the feature and calls them, and there are no tests besides (AI.md section 1).
+//! The steps of `competition_standings.feature`, carried out against the read models over Postgres
+//! that the standings are worked out of and the one that reads them, with the world of the
+//! tournaments read models, in `infrastructure/support/held_tournaments.rs`. What a competition's
+//! players and games are, and what is done to them, is said in the words the games' read model
+//! shares, in `infrastructure/support/kept_games.rs`. What is here is what a block is played as,
+//! what a player carries forward, and what is read back of the standings. Not a harness of cargo's:
+//! cucumber reads the feature and calls them, and there are no tests besides (AI.md section 1).
 #[path = "support/database.rs"]
 #[allow(dead_code)]
 mod database;

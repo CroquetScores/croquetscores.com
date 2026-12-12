@@ -1,7 +1,7 @@
-// The steps of pg_restore.feature: pg_restore asked to put a file's tables into a database, over a
-// program runner that is the scenario's own, so that what is asked of it and what is made of its
-// answer are read and no pg_restore is run. Not a harness of cargo's: cucumber reads the feature
-// and calls them, and there are no tests besides (AI.md section 1).
+//! The steps of `pg_restore.feature`: pg_restore asked to put a file's tables into a database, over
+//! a program runner that is the scenario's own, so that what is asked of it and what is made of its
+//! answer are read and no pg_restore is run. Not a harness of cargo's: cucumber reads the feature
+//! and calls them, and there are no tests besides (AI.md section 1).
 #[path = "support/programs.rs"]
 mod programs;
 

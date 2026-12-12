@@ -1,12 +1,12 @@
-// The steps of export_tournaments_cli.feature: the export script, run as its own function over a
-// folder of the scenario's own, which is a Git repository with a remote that is a repository on
-// the same machine. Git is the computer's own, run for real, since what the script asks of it is
-// what the scenarios are about; the screen is the scenario's, so that what was said is read. The
-// tournaments are the application's over Postgres, stood up by
-// infrastructure/support/postgres_accounts.rs behind the application's steps in
-// application/support/, as the features of the public pages have them, since the script reads
-// what those pages read. Not a harness of cargo's: cucumber reads the feature and calls them, and
-// there are no tests besides (AI.md section 1).
+//! The steps of `export_tournaments_cli.feature`: the export script, run as its own function over a
+//! folder of the scenario's own, which is a Git repository with a remote that is a repository on
+//! the same machine. Git is the computer's own, run for real, since what the script asks of it is
+//! what the scenarios are about; the screen is the scenario's, so that what was said is read. The
+//! tournaments are the application's over Postgres, stood up by
+//! `infrastructure/support/postgres_accounts.rs` behind the application's steps in
+//! `application/support`/, as the features of the public pages have them, since the script reads
+//! what those pages read. Not a harness of cargo's: cucumber reads the feature and calls them, and
+//! there are no tests besides (AI.md section 1).
 #[path = "../application/support/accounts.rs"]
 #[allow(dead_code)]
 mod accounts;

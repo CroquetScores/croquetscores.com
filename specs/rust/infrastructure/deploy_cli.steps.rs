@@ -1,8 +1,8 @@
-// The steps of deploy_cli.feature: the script's function with git, the settings and the
-// connection to the server stood in for. What is under test is which commit is chosen and when
-// the script refuses, and not git or ssh: nothing here reaches GitHub or a server, and nothing is
-// deployed. Not a harness of cargo's: cucumber reads the feature and calls them, and there are no
-// tests besides (AI.md section 1).
+//! The steps of `deploy_cli.feature`: the script's function with git, the settings and the
+//! connection to the server stood in for. What is under test is which commit is chosen and when
+//! the script refuses, and not git or ssh: nothing here reaches GitHub or a server, and nothing is
+//! deployed. Not a harness of cargo's: cucumber reads the feature and calls them, and there are no
+//! tests besides (AI.md section 1).
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Mutex;
 

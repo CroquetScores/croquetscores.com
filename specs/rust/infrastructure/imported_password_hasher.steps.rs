@@ -1,7 +1,7 @@
-// The steps of imported_password_hasher.feature, carried out against the application's password
-// hasher: the password hasher's, in application/support/hashing.rs, and those importing adds, in
-// infrastructure/support/hashers.rs. Not a harness of cargo's: cucumber reads the feature and calls
-// them, and there are no tests besides (AI.md section 1).
+//! The steps of `imported_password_hasher.feature`, carried out against the application's password
+//! hasher: the password hasher's, in `application/support/hashing.rs`, and those importing adds, in
+//! `infrastructure/support/hashers.rs`. Not a harness of cargo's: cucumber reads the feature and
+//! calls them, and there are no tests besides (AI.md section 1).
 #[path = "support/hashers.rs"]
 mod hashers;
 #[path = "../application/support/hashing.rs"]

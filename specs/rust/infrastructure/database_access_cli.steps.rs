@@ -1,8 +1,8 @@
-// The steps of database_access_cli.feature: the script, run as its own function with the
-// arguments as the command line would give them, over a file of the scenario's own. A switch that
-// reads it as the site does and another that the script writes with, so that what is read is what
-// the script left in the file and not what a switch remembered. Not a harness of cargo's: cucumber
-// reads the feature and calls them, and there are no tests besides (AI.md section 1).
+//! The steps of `database_access_cli.feature`: the script, run as its own function with the
+//! arguments as the command line would give them, over a file of the scenario's own. A switch that
+//! reads it as the site does and another that the script writes with, so that what is read is what
+//! the script left in the file and not what a switch remembered. Not a harness of cargo's: cucumber
+//! reads the feature and calls them, and there are no tests besides (AI.md section 1).
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 

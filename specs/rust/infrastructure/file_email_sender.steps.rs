@@ -1,7 +1,7 @@
-// The steps of file_email_sender.feature, carried out against the file email sender writing to a
-// folder of the scenario's own, under the machine's folder for what is not kept, which is taken
-// away once the scenario is over. Not a harness of cargo's: cucumber reads the feature and calls
-// them, and there are no tests besides (AI.md section 1).
+//! The steps of `file_email_sender.feature`, carried out against the file email sender writing to a
+//! folder of the scenario's own, under the machine's folder for what is not kept, which is taken
+//! away once the scenario is over. Not a harness of cargo's: cucumber reads the feature and calls
+//! them, and there are no tests besides (AI.md section 1).
 use std::path::{Path, PathBuf};
 
 use croquetscores_application::email_sender::{EmailSender, OutgoingEmail};

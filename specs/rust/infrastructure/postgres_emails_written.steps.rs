@@ -1,6 +1,6 @@
-// The steps of postgres_emails_written.feature, carried out against the record of emails written
-// kept in Postgres. Not a harness of cargo's: cucumber reads the feature and calls these, and there
-// are no tests besides (AI.md section 1).
+//! The steps of `postgres_emails_written.feature`, carried out against the record of emails written
+//! kept in Postgres. Not a harness of cargo's: cucumber reads the feature and calls these, and
+//! there are no tests besides (AI.md section 1).
 #[path = "support/database.rs"]
 #[allow(dead_code)]
 mod database;

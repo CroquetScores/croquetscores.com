@@ -1,8 +1,8 @@
-// The steps of file_world_ranking_countries.feature, carried out against the lists as the files
-// they are kept in are read. The lists a scenario gives are written as those files, and read as the
-// site reads them, so that what is read is what the files hold and not what the scenario means. Not
-// a harness of cargo's: cucumber reads the feature and calls them, and there are no tests besides
-// (AI.md section 1).
+//! The steps of `file_world_ranking_countries.feature`, carried out against the lists as the files
+//! they are kept in are read. The lists a scenario gives are written as those files, and read as
+//! the site reads them, so that what is read is what the files hold and not what the scenario
+//! means. Not a harness of cargo's: cucumber reads the feature and calls them, and there are no
+//! tests besides (AI.md section 1).
 use std::collections::HashSet;
 
 use croquetscores_application::world_ranking_countries::WorldRankingCountries;

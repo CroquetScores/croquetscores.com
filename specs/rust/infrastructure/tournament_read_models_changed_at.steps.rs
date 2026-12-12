@@ -1,12 +1,12 @@
-// The steps of tournament_read_models_changed_at.feature, carried out against every read model of
-// tournaments over Postgres. They share the world of the tournaments the read models hold, in
-// infrastructure/support/held_tournaments.rs, and the steps of a competition's players and games,
-// in infrastructure/support/kept_games.rs, and of who has a part in each, in
-// infrastructure/support/parts_in_tournaments.rs, whose words say what a tournament, its competitions
-// and their players are and what is done to them. What is here is every read model stood up
-// together, and what their tables keep of when a row last changed, which is read straight from
-// them, since nothing in the application asks it yet. Not a harness of cargo's: cucumber reads the
-// feature and calls them, and there are no tests besides (AI.md section 1).
+//! The steps of `tournament_read_models_changed_at.feature`, carried out against every read model
+//! of tournaments over Postgres. They share the world of the tournaments the read models hold, in
+//! `infrastructure/support/held_tournaments.rs`, and the steps of a competition's players and
+//! games, in `infrastructure/support/kept_games.rs`, and of who has a part in each, in
+//! `infrastructure/support/parts_in_tournaments.rs`, whose words say what a tournament, its
+//! competitions and their players are and what is done to them. What is here is every read model
+//! stood up together, and what their tables keep of when a row last changed, which is read straight
+//! from them, since nothing in the application asks it yet. Not a harness of cargo's: cucumber
+//! reads the feature and calls them, and there are no tests besides (AI.md section 1).
 #[path = "support/database.rs"]
 #[allow(dead_code)]
 mod database;

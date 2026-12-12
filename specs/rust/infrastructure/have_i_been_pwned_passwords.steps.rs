@@ -1,8 +1,8 @@
-// The steps of have_i_been_pwned_passwords.feature, carried out against the Have I Been Pwned check
-// and a fake of the service: the breached password check's, in
-// application/support/breach_checking.rs, and those asking an outside service adds, in
-// infrastructure/support/have_i_been_pwned.rs. Not a harness of cargo's: cucumber reads the feature
-// and calls them, and there are no tests besides (AI.md section 1).
+//! The steps of `have_i_been_pwned_passwords.feature`, carried out against the Have I Been Pwned
+//! check and a fake of the service: the breached password check's, in
+//! `application/support/breach_checking.rs`, and those asking an outside service adds, in
+//! `infrastructure/support/have_i_been_pwned.rs`. Not a harness of cargo's: cucumber reads the
+//! feature and calls them, and there are no tests besides (AI.md section 1).
 #[path = "../application/support/breach_checking.rs"]
 mod breach_checking;
 #[path = "../infrastructure/support/fake_have_i_been_pwned.rs"]

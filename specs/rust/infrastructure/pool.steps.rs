@@ -1,10 +1,10 @@
-// The steps of pool.feature, carried out against the pool the site makes for its database. Not a
-// harness of cargo's: cucumber reads the feature and calls them, and there are no tests besides
-// (AI.md section 1).
-//
-// What a pool connects to is read off the pool and not off a connection made with it: nothing here
-// needs a database, which is what keeps these scenarios quick. A pool connects only when it is
-// first used, so the one made here never does.
+//! The steps of `pool.feature`, carried out against the pool the site makes for its database. Not a
+//! harness of cargo's: cucumber reads the feature and calls them, and there are no tests besides
+//! (AI.md section 1).
+//!
+//! What a pool connects to is read off the pool and not off a connection made with it: nothing here
+//! needs a database, which is what keeps these scenarios quick. A pool connects only when it is
+//! first used, so the one made here never does.
 use croquetscores_infrastructure::pool::{PoolSettings, connected_to, create_pool};
 use cucumber::{World, given, then, when};
 use sqlx::PgPool;

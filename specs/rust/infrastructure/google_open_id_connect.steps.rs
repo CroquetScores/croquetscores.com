@@ -1,8 +1,8 @@
-// The steps of google_open_id_connect.feature, carried out against Google's sign-in and a fake of
-// Google, in infrastructure/support/fake_google.rs, which the sign-in is pointed at in Google's
-// place. What that fake shares with the other fakes of outside services is in
-// infrastructure/support/fake_service.rs. Not a harness of cargo's: cucumber reads the feature and calls them, and there are no
-// tests besides (AI.md section 1).
+//! The steps of `google_open_id_connect.feature`, carried out against Google's sign-in and a fake
+//! of Google, in `infrastructure/support/fake_google.rs`, which the sign-in is pointed at in
+//! Google's place. What that fake shares with the other fakes of outside services is in
+//! `infrastructure/support/fake_service.rs`. Not a harness of cargo's: cucumber reads the feature
+//! and calls them, and there are no tests besides (AI.md section 1).
 #[path = "support/fake_google.rs"]
 mod fake_google;
 #[path = "support/fake_service.rs"]

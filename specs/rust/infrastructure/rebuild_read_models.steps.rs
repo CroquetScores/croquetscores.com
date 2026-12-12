@@ -1,10 +1,10 @@
-// The steps of rebuild_read_models.feature: every read model the Rust site has, made again against
-// Postgres, on a database of the scenario's own. An account's events are appended through the
-// site's store, sealed as the site seals them; every other event is written straight into the
-// events table, as the site keeps it, which lets a scenario say where the database holds it. None
-// is projected, so that what a read model holds afterwards is what the rebuild made of them. Not a
-// harness of cargo's: cucumber reads the feature and calls them, and there are no tests besides
-// (AI.md section 1).
+//! The steps of `rebuild_read_models.feature`: every read model the Rust site has, made again
+//! against Postgres, on a database of the scenario's own. An account's events are appended through
+//! the site's store, sealed as the site seals them; every other event is written straight into the
+//! events table, as the site keeps it, which lets a scenario say where the database holds it. None
+//! is projected, so that what a read model holds afterwards is what the rebuild made of them. Not a
+//! harness of cargo's: cucumber reads the feature and calls them, and there are no tests besides
+//! (AI.md section 1).
 #[path = "support/database.rs"]
 #[allow(dead_code)]
 mod database;

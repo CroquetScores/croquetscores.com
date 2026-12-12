@@ -1,9 +1,9 @@
-// The steps of restore_cli.feature: the restore script, run as its own function over the
-// scenario's own Postgres. The databases it makes are named by the scenario, after the scenario's
-// own database, and dropped by it. The tables are made by the website's own migrations, unless the
-// scenario has them fail. pg_restore is the scenario's, so that what it was asked is read and it
-// can be made to fail. Not a harness of cargo's: cucumber reads the feature and calls
-// them, and there are no tests besides (AI.md section 1).
+//! The steps of `restore_cli.feature`: the restore script, run as its own function over the
+//! scenario's own Postgres. The databases it makes are named by the scenario, after the scenario's
+//! own database, and dropped by it. The tables are made by the website's own migrations, unless the
+//! scenario has them fail. pg_restore is the scenario's, so that what it was asked is read and it
+//! can be made to fail. Not a harness of cargo's: cucumber reads the feature and calls
+//! them, and there are no tests besides (AI.md section 1).
 #[path = "../infrastructure/support/database.rs"]
 #[allow(dead_code)]
 mod database;
