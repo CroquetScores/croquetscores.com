@@ -45,6 +45,11 @@ use crate::theme::theme_of;
 /// a group has no Summary, each group's page being where its teams' standing is shown. Notes and
 /// Commentary are marked as new where any of the tournament's notes or commentaries is one `reads`
 /// says the reader has not read as it is now.
+///
+/// # Panics
+///
+/// Where the reader's language, and the one it falls back to, have no words for a key it says, as
+/// `Speaking::say` does.
 #[must_use]
 pub fn sections_of(
     tournament: &TournamentHeading,
@@ -174,6 +179,14 @@ pub struct TournamentPage<'a> {
 /// `body` drawn in the shell as a page of the tournament `page` says, for `request`: the
 /// tournament in the header, with its subtitle beneath, and its sections in the bar, marked by what
 /// the reader's browser says they have read.
+///
+/// # Panics
+///
+/// Where the request was never placed on a website or spoken to, as `website_of` and `speaking_of`
+/// say; where the reader's language, and the one it falls back to, have no words for a key it says,
+/// as `Speaking::say` does; or where a file it names is not among the site's, as `Assets::url`
+/// does. Where the Markdown it draws holds markup that does not begin with a tag, as
+/// `markdown_without_html` says, which is never so in practice.
 #[must_use]
 pub fn tournament_page_drawn(
     pages: &PublicPages,
@@ -187,6 +200,14 @@ pub fn tournament_page_drawn(
 /// As [`tournament_page_drawn`], with the sections marked by `reads`, for a page that is itself
 /// the reading of a note or a commentary, so that the bar is drawn as what the reader has read is
 /// once they have read it.
+///
+/// # Panics
+///
+/// Where the request was never placed on a website or spoken to, as `website_of` and `speaking_of`
+/// say; where the reader's language, and the one it falls back to, have no words for a key it says,
+/// as `Speaking::say` does; or where a file it names is not among the site's, as `Assets::url`
+/// does. Where the Markdown it draws holds markup that does not begin with a tag, as
+/// `markdown_without_html` says, which is never so in practice.
 #[must_use]
 pub fn tournament_page_drawn_having_read(
     pages: &PublicPages,
@@ -205,6 +226,14 @@ pub fn tournament_page_drawn_having_read(
 /// As [`tournament_page_drawn_having_read`], with `path` as the address the theme and the
 /// language chosen on the page come back to, for a page drawn at an address that is no page to
 /// come back to, as a commentary is drawn again where a comment sent to it was refused.
+///
+/// # Panics
+///
+/// Where the request was never placed on a website or spoken to, as `website_of` and `speaking_of`
+/// say; where the reader's language, and the one it falls back to, have no words for a key it says,
+/// as `Speaking::say` does; or where a file it names is not among the site's, as `Assets::url`
+/// does. Where the Markdown it draws holds markup that does not begin with a tag, as
+/// `markdown_without_html` says, which is never so in practice.
 #[must_use]
 pub fn tournament_page_drawn_at(
     pages: &PublicPages,
@@ -257,6 +286,11 @@ pub fn tournament_page_drawn_at(
 /// and on each of its tests' pages, as the old site offered them: Summary leading to the group's
 /// page, then each test in use, said as the section bar says a test, with the one at `current`
 /// marked as the one being read. Named for the group, for a reader who cannot see it.
+///
+/// # Panics
+///
+/// Where the reader's language, and the one it falls back to, have no words for a key it says, as
+/// `Speaking::say` does.
 #[must_use]
 pub fn group_links(
     tournament: &str,
@@ -307,6 +341,11 @@ pub fn group_address(tournament: &str, slug: &str) -> String {
 
 /// A competition as a tournament's pages say it: by its name, or a test by its two teams' short
 /// names, as "AUS vs ENG", since a test is called by them.
+///
+/// # Panics
+///
+/// Where the reader's language, and the one it falls back to, have no words for a key it says, as
+/// `Speaking::say` does.
 #[must_use]
 pub fn competition_named(competition: &CompetitionOfTournament, speaking: &Speaking<'_>) -> String {
     competition.teams.as_ref().map_or_else(
@@ -366,6 +405,13 @@ pub struct Marking<'a> {
 /// in brackets, and the flag they fly, named by what it is the flag of. Nothing is left in the
 /// place of what they have none of. Each part is marked with `kind` and what it is, as
 /// "game-name", so that a page can draw its own.
+///
+/// # Panics
+///
+/// Where the reader's language, and the one it falls back to, have no words for a key it says, as
+/// `Speaking::say` does, or a file it names is not among the site's, as `Assets::url` does. Where
+/// the domain's list of flags is at fault, as `Flags::there_are` says, which is never so in
+/// practice.
 #[must_use]
 pub fn player_shown(
     player: PlayerShown<'_>,
@@ -432,6 +478,11 @@ pub fn player_shown(
 /// whole one, and from a day on the day itself, in UTC as a tournament's days are, with its month
 /// named in the reader's language. The day is marked as one, so that what reads a page for its
 /// words can tell it from them.
+///
+/// # Panics
+///
+/// Where the reader's language, and the one it falls back to, have no words for a key it says, as
+/// `Speaking::say` does.
 #[must_use]
 pub fn ago(then: ReadOnlyDate, now: ReadOnlyDate, speaking: &Speaking<'_>) -> String {
     const MINUTE: i64 = 60;
@@ -487,6 +538,13 @@ pub struct GameShown<'a> {
 /// winner is `beside`, already escaped, where there is anything to say there, and beside the loser
 /// how long before `now` the game was added. A game is a row of a table where the page lists its
 /// games as one, as `as_row` says, and an item of a list otherwise.
+///
+/// # Panics
+///
+/// Where the reader's language, and the one it falls back to, have no words for a key it says, as
+/// `Speaking::say` does, or a file it names is not among the site's, as `Assets::url` does. Where
+/// the domain's list of flags is at fault, as `Flags::there_are` says, which is never so in
+/// practice.
 #[must_use]
 pub fn game_shown(
     played: &GameShown<'_>,

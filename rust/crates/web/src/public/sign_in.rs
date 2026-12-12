@@ -24,6 +24,7 @@
 //! It needs no scripting and nobody signed in.
 
 use std::collections::HashMap;
+use std::fmt;
 use std::sync::Arc;
 
 use axum::Router;
@@ -77,6 +78,9 @@ const SIGN_IN_FAILED: &str = "SignIn.Failed";
 /// What signing in keeps besides the account: the sessions it starts, the attempts it counts, where
 /// both are written, and whose word is taken for where an attempt came from; and what asking for a
 /// way back in when signing in will not do is counted in.
+///
+/// Its `Debug` writes out the proxies it believes, and leaves out the ports it asks, which have
+/// nothing to show.
 pub struct SigningIn {
     /// Where a session is started once the password is right.
     pub sessions: Arc<dyn Sessions>,
@@ -84,10 +88,19 @@ pub struct SigningIn {
     pub failed_sign_ins: Arc<dyn FailedSignIns>,
     /// Where the counting and the starting are each done in a transaction of their own.
     pub transactions: Arc<dyn Transactions>,
-    /// The proxies whose word is taken for the address an attempt came from (trusted_proxy.rs).
+    /// The proxies whose word is taken for the address an attempt came from (`trusted_proxy.rs`).
     pub believed: Option<Believed>,
-    /// Where each asking for a way back in is counted (forgot_password.rs).
+    /// Where each asking for a way back in is counted (`forgot_password.rs`).
     pub askings: Arc<dyn PasswordResetAskings>,
+}
+
+impl fmt::Debug for SigningIn {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter
+            .debug_struct("SigningIn")
+            .field("believed", &self.believed)
+            .finish_non_exhaustive()
+    }
 }
 
 /// The email address as it is counted: trimmed, and in lower case.
@@ -116,6 +129,10 @@ pub fn counted_as(typed: &str) -> String {
 /// must hold no control character: a browser strips those before reading an address, so a slash,
 /// a tab and a slash reach it as two slashes, and what the guard would resolve is not what the
 /// browser would follow.
+///
+/// # Panics
+///
+/// Never in practice: only where the origin a return is resolved against is not a URL, which it is.
 #[must_use]
 pub fn go_back_to(given: Option<&str>) -> String {
     let Some(given) = given else {

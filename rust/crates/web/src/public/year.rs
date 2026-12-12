@@ -3,7 +3,7 @@
 //! (year.feature, yearMonths.feature), with the filter that narrows them to a country, a region of
 //! it and a sport, and the years there are tournaments in as the secondary navigation, with this
 //! one marked among them. How a month's tournaments are drawn, narrowed and sorted is shared with
-//! the home page (tournament_lists.rs).
+//! the home page (`tournament_lists.rs`).
 //!
 //! A year holds hundreds of tournaments and a reader is after a month's, so the page does not list
 //! them. Loading a year whole on every visit would ask the database for a great deal nobody reads,
@@ -15,7 +15,7 @@
 //!
 //! A year with no tournaments in it still has a page, since a link to it may have been kept from a
 //! year that had some, and its months open on saying so; an address that is not a year is not this
-//! page. A sport's page in a year (year_sport.rs) is drawn here as well, since it is a year's page
+//! page. A sport's page in a year (`year_sport.rs`) is drawn here as well, since it is a year's page
 //! with a sport of its own, which its filter does not offer.
 
 use std::collections::HashMap;
@@ -136,6 +136,16 @@ fn path_of(year: &str, sport: Option<Sport>) -> String {
 
 /// The page of the year written `written`, or of `sport` in it where there is one, or not there
 /// where it is not a year.
+///
+/// # Panics
+///
+/// Where the request was never placed on a website or spoken to, as `website_of` and `speaking_of`
+/// say; where the reader's language, and the one it falls back to, have no words for a key it says,
+/// as `Speaking::say` does; where a file it names is not among the site's, as `Assets::url` does;
+/// or where the mediator does, as `Mediator::query` says. Where the domain's tables of countries
+/// are at fault, as `Countries::there_are` says, which is never so in practice. Where the Markdown
+/// it draws holds markup that does not begin with a tag, as `markdown_without_html` says, which is
+/// never so in practice.
 pub(crate) async fn year_page(
     pages: &PublicPages,
     mediator: &Mediator,
@@ -269,9 +279,17 @@ fn months_of(speaking: &Speaking<'_>, base: &str, latest_first: bool) -> String 
     )
 }
 
-// A month's table as a page of its own would draw it, and nothing round it. The links in it are
-// the page's, so that a flag leads to the page narrowed to its country; only sorting stays in the
-// month, by the months' script.
+/// A month's table as a page of its own would draw it, and nothing round it. The links in it are
+/// the page's, so that a flag leads to the page narrowed to its country; only sorting stays in the
+/// month, by the months' script.
+///
+/// # Panics
+///
+/// Where the request was never placed on a website or spoken to, as `website_of` and `speaking_of`
+/// say; where the reader's language, and the one it falls back to, have no words for a key it says,
+/// as `Speaking::say` does; where a file it names is not among the site's, as `Assets::url` does;
+/// or where the mediator does, as `Mediator::query` says. Where the domain's tables of countries
+/// are at fault, as `Countries::there_are` says, which is never so in practice.
 pub(crate) async fn month_of(
     pages: &PublicPages,
     mediator: &Mediator,

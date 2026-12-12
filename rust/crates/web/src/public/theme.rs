@@ -76,11 +76,21 @@ pub(crate) fn unrecognised(code: &str) -> Response {
 
 /// The reader sent back to where the form `said` they were, with `cookie` kept. A 303, so the
 /// browser follows with a GET and the back button does not offer to post the form again.
+///
+/// # Panics
+///
+/// Never in practice: only where the origin a return is resolved against is not a URL, which it is,
+/// or where the cookie is not a header's value, and a cookie is made of names the site chose.
 pub(crate) fn sent_back(said: &Value, cookie: &str) -> Response {
     sent_back_keeping(said, Some(cookie))
 }
 
 /// The same, with `cookie` kept where there is one to keep.
+///
+/// # Panics
+///
+/// Never in practice: only where the origin a return is resolved against is not a URL, which it is,
+/// or where the cookie is not a header's value, and a cookie is made of names the site chose.
 pub(crate) fn sent_back_keeping(said: &Value, cookie: Option<&str>) -> Response {
     let back = safe_return_path(said.get("return").and_then(Value::as_str));
     // Resolved as a browser resolves an address, which escapes whatever a header cannot hold, so

@@ -2,13 +2,13 @@
 //! that is in use, the most recently added first, each as the winner on one line and the loser on
 //! the next, with the competition it was played in and how long ago it was added beside them,
 //! under a heading of "Recent" (tournament.feature). It does not name the tournament, since the
-//! header already does. Its sections are the tournament's (tournament_pages.rs).
+//! header already does. Its sections are the tournament's (`tournament_pages.rs`).
 //!
 //! It needs no scripting. How long ago is worked out as the page is drawn, by the server's clock,
 //! so it is as true as the page is fresh.
 //!
 //! Opening it remembers that the reader's device visited the tournament, for the home page to list
-//! (visited_tournaments.rs).
+//! (`visited_tournaments.rs`).
 
 use std::collections::HashMap;
 use std::sync::Arc;

@@ -3,9 +3,10 @@
 //! the first on the left and each over its own side, a row for each match played in the order it
 //! began, the first team's player on the left and the second's on the right with the match's games
 //! between them, and beneath the matches each team's games and hoops on its own side. What every
-//! view of a competition shares is competition_pages.rs's.
+//! view of a competition shares is `competition_pages.rs`'s.
 
 use std::collections::HashMap;
+use std::fmt::Write as _;
 
 use croquetscores_application::operations::tournaments::public_test_of_tournament::{
     GameOfTestMatch, MatchOfTest, TeamOfTest, TestToRead,
@@ -35,17 +36,15 @@ fn score_of(game: &GameOfTestMatch, side: usize, speaking: &Speaking<'_>) -> Str
 }
 
 fn match_row(played: &MatchOfTest, speaking: &Speaking<'_>) -> String {
-    let games: String = played
-        .games
-        .iter()
-        .map(|game| {
-            format!(
-                r#"<span class="test-game">{} - {}</span>"#,
-                score_of(game, 0, speaking),
-                score_of(game, 1, speaking)
-            )
-        })
-        .collect();
+    let games = played.games.iter().fold(String::new(), |mut games, game| {
+        let _ = write!(
+            games,
+            r#"<span class="test-game">{} - {}</span>"#,
+            score_of(game, 0, speaking),
+            score_of(game, 1, speaking)
+        );
+        games
+    });
     format!(
         r#"              <tr class="test-match">
                 <td class="test-side">{}</td>
@@ -64,6 +63,11 @@ struct Total {
 }
 
 /// A test's grid, which shows no flag and so needs no assets.
+///
+/// # Panics
+///
+/// Where the reader's language, and the one it falls back to, have no words for a key it says, as
+/// `Speaking::say` does.
 #[must_use]
 pub fn test_grid(asked: &TestToRead, speaking: &Speaking<'_>) -> String {
     let nothing = HashMap::new();

@@ -56,6 +56,11 @@ pub(crate) fn is_dangerous(address: &str) -> bool {
 /// at a time its tags would take seconds to draw at every refresh of the page. Escaped together,
 /// a tag that only the escaping of one before it would have put in code is shown with its
 /// backslash, which Markdown written to be read never asks for.
+///
+/// # Panics
+///
+/// Never in practice: only where pulldown-cmark reads markup that does not begin with its tag, or a
+/// definition of a link that does not begin with its label, which it never does.
 pub(crate) fn as_markdown_it_reads(source: &str) -> String {
     let mut source = source.to_owned();
     for reading in 0.. {
@@ -206,6 +211,10 @@ const NOT_VOUCHED_FOR: &str = "nofollow ugc noopener noreferrer";
 /// The TypeScript site hands back a Markdown to draw with, so that each place that draws one
 /// can add to its own; here it is drawn at once, and a place that adds to it will be given what
 /// it needs when it comes.
+///
+/// # Panics
+///
+/// As `as_markdown_it_reads` does, which is never in practice.
 #[must_use]
 pub fn markdown_without_html(markdown: &str) -> String {
     drawn_without_html(&as_markdown_it_reads(markdown))
@@ -217,6 +226,10 @@ pub fn markdown_without_html(markdown: &str) -> String {
 /// "5." and "7." as 5 and 6 (commentary.feature). Where a numbered list would begin is told as
 /// Markdown tells it, so that a line in a block of code, in a list's item or a quotation as
 /// anywhere, is drawn exactly as it was written.
+///
+/// # Panics
+///
+/// As `as_markdown_it_reads` does, which is never in practice.
 #[must_use]
 pub fn comment_drawn(text: &str) -> String {
     drawn_without_html(&with_turns_numbered_as_written(&as_markdown_it_reads(text)))
@@ -465,10 +478,11 @@ fn in_runs<'a>(events: Vec<(Event<'a>, Range<usize>)>) -> Vec<Event<'a>> {
 /// and writing markdown-it's escaping out again would be a second thing to keep true.
 fn link_opening(address: &str, title: &str) -> String {
     let mut opening = String::from("<a href=\"");
-    escape_href(&mut opening, address).expect("Writing to a string cannot fail.");
+    // Writing to a string cannot fail, so there is nothing to answer for.
+    let _ = escape_href(&mut opening, address);
     if !title.is_empty() {
         opening.push_str("\" title=\"");
-        escape_html(&mut opening, title).expect("Writing to a string cannot fail.");
+        let _ = escape_html(&mut opening, title);
     }
     opening.push_str("\" rel=\"");
     opening.push_str(NOT_VOUCHED_FOR);

@@ -14,7 +14,7 @@ use axum::response::Response;
 use axum::routing::get;
 use croquetscores_application::mediator::Mediator;
 use croquetscores_application::operations::tournaments::search::Search;
-use croquetscores_application::operations::tournaments::searching::TournamentFound;
+use croquetscores_application::operations::tournaments::searching::{SearchFound, TournamentFound};
 use croquetscores_domain::text::{by_name, by_name_in};
 use croquetscores_domain::tournaments::value_objects::countries::Countries;
 
@@ -144,6 +144,91 @@ impl Asked<'_> {
     }
 }
 
+// What was found, each kind under a heading of its own: the tournaments, the competitions and the
+// players.
+fn results_found(
+    pages: &PublicPages,
+    speaking: &Speaking<'_>,
+    asked: &Asked<'_>,
+    found: &SearchFound,
+) -> String {
+    let nothing = HashMap::new();
+    let say = |key: &str| speaking.say(key, &nothing);
+    let tournaments: Vec<Row<'_>> = found
+        .tournaments
+        .iter()
+        .map(|each| Row {
+            name: &each.tournament.name,
+            address: &each.tournament.address,
+            tournament: &each.tournament,
+            of: None,
+            bold: each.national || each.international,
+        })
+        .collect();
+    let competitions: Vec<Row<'_>> = found
+        .competitions
+        .iter()
+        .map(|each| Row {
+            name: &each.name,
+            address: &each.address,
+            tournament: &each.tournament,
+            of: Some(&each.tournament),
+            bold: false,
+        })
+        .collect();
+    // The hundred are chosen with the names that begin with what was typed first, but are
+    // listed in alphabetical order as the other lists are, so that a reader looks down one
+    // order.
+    let mut players: Vec<_> = found.players.iter().collect();
+    players.sort_by(|one, other| named(speaking, &one.name, &other.name));
+    let players = if players.is_empty() {
+        String::new()
+    } else {
+        format!(
+                r#"          <section class="search-list">
+            <h2>{}</h2>
+            <ul>
+{}
+            </ul>{}
+          </section>
+"#,
+                escape(&say("tournament.players")),
+                players
+                    .iter()
+                    .map(|each| format!(
+                        r#"              <li class="search-player"><a class="search-name" href="/{}">{}</a></li>"#,
+                        escape(&each.address),
+                        escape(&each.name)
+                    ))
+                    .collect::<Vec<_>>()
+                    .join("\n"),
+                more(speaking, players.len(), found.more_players, "            "),
+            )
+    };
+    [
+        table(
+            pages,
+            speaking,
+            asked,
+            ("tournaments", &say("search.tournaments")),
+            Kind::Tournament,
+            &tournaments,
+            found.more_tournaments,
+        ),
+        table(
+            pages,
+            speaking,
+            asked,
+            ("competitions", &say("search.competitions")),
+            Kind::Competition,
+            &competitions,
+            found.more_competitions,
+        ),
+        players,
+    ]
+    .join("")
+}
+
 async fn search_page(
     pages: &PublicPages,
     mediator: &Mediator,
@@ -204,79 +289,7 @@ async fn search_page(
             escape(&say("search.nothingFound"))
         )
     } else {
-        let tournaments: Vec<Row<'_>> = found
-            .tournaments
-            .iter()
-            .map(|each| Row {
-                name: &each.tournament.name,
-                address: &each.tournament.address,
-                tournament: &each.tournament,
-                of: None,
-                bold: each.national || each.international,
-            })
-            .collect();
-        let competitions: Vec<Row<'_>> = found
-            .competitions
-            .iter()
-            .map(|each| Row {
-                name: &each.name,
-                address: &each.address,
-                tournament: &each.tournament,
-                of: Some(&each.tournament),
-                bold: false,
-            })
-            .collect();
-        // The hundred are chosen with the names that begin with what was typed first, but are
-        // listed in alphabetical order as the other lists are, so that a reader looks down one
-        // order.
-        let mut players: Vec<_> = found.players.iter().collect();
-        players.sort_by(|one, other| named(&speaking, &one.name, &other.name));
-        let players = if players.is_empty() {
-            String::new()
-        } else {
-            format!(
-                r#"          <section class="search-list">
-            <h2>{}</h2>
-            <ul>
-{}
-            </ul>{}
-          </section>
-"#,
-                escape(&say("tournament.players")),
-                players
-                    .iter()
-                    .map(|each| format!(
-                        r#"              <li class="search-player"><a class="search-name" href="/{}">{}</a></li>"#,
-                        escape(&each.address),
-                        escape(&each.name)
-                    ))
-                    .collect::<Vec<_>>()
-                    .join("\n"),
-                more(&speaking, players.len(), found.more_players, "            "),
-            )
-        };
-        [
-            table(
-                pages,
-                &speaking,
-                &asked,
-                ("tournaments", &say("search.tournaments")),
-                Kind::Tournament,
-                &tournaments,
-                found.more_tournaments,
-            ),
-            table(
-                pages,
-                &speaking,
-                &asked,
-                ("competitions", &say("search.competitions")),
-                Kind::Competition,
-                &competitions,
-                found.more_competitions,
-            ),
-            players,
-        ]
-        .join("")
+        results_found(pages, &speaking, &asked, &found)
     };
 
     let label = say("search.label");
@@ -326,8 +339,13 @@ pub(crate) fn named(speaking: &Speaking<'_>, one: &str, other: &str) -> Ordering
     )
 }
 
-// The blurb beneath the end of a list that was cut, on a line of its own indented by `indent`
-// to sit level with the list, and nothing beneath one that was not.
+/// The blurb beneath the end of a list that was cut, on a line of its own indented by `indent`
+/// to sit level with the list, and nothing beneath one that was not.
+///
+/// # Panics
+///
+/// Where the reader's language, and the one it falls back to, have no words for a key it says, as
+/// `Speaking::say` does.
 pub(crate) fn more(speaking: &Speaking<'_>, items: usize, cut: bool, indent: &str) -> String {
     if !cut {
         return String::new();
@@ -367,6 +385,35 @@ fn sport_of(tournament: &TournamentFound) -> String {
         r#"<span class="sport-code sport-{}">{}</span>"#,
         escape(&tournament.sport),
         escape(&tournament.sport.to_uppercase())
+    )
+}
+
+// A tournament and a competition are drawn alike, but for the tournament a competition is in.
+fn row_shown(pages: &PublicPages, speaking: &Speaking<'_>, kind: Kind, row: &Row<'_>) -> String {
+    format!(
+        r#"                <tr class="search-{}"{}>
+                  <td class="tournament-dates">{}</td>
+                  <td class="tournament-sport">{}</td>
+                  <td class="tournament-flag">{}</td>
+                  <td><a class="tournament-name search-name" href="/{}">{}</a></td>{}
+                </tr>"#,
+        kind.written(),
+        if row.bold { " data-bold" } else { "" },
+        escape(&dated_with_year(
+            &row.tournament.starts,
+            &row.tournament.finishes,
+            speaking.language.tag
+        )),
+        sport_of(row.tournament),
+        flag_of(pages, speaking, row.tournament),
+        escape(row.address),
+        escape(row.name),
+        row.of.map_or_else(String::new, |of| format!(
+            r#"
+                  <td><a class="search-of" href="/{}">{}</a></td>"#,
+            escape(&of.address),
+            escape(&of.name)
+        )),
     )
 }
 
@@ -441,33 +488,7 @@ fn table(
         (&row.tournament.starts, row.name)
     })
     .into_iter()
-    .map(|row| {
-        format!(
-            r#"                <tr class="search-{}"{}>
-                  <td class="tournament-dates">{}</td>
-                  <td class="tournament-sport">{}</td>
-                  <td class="tournament-flag">{}</td>
-                  <td><a class="tournament-name search-name" href="/{}">{}</a></td>{}
-                </tr>"#,
-            kind.written(),
-            if row.bold { " data-bold" } else { "" },
-            escape(&dated_with_year(
-                &row.tournament.starts,
-                &row.tournament.finishes,
-                language
-            )),
-            sport_of(row.tournament),
-            flag_of(pages, speaking, row.tournament),
-            escape(row.address),
-            escape(row.name),
-            row.of.map_or_else(String::new, |of| format!(
-                r#"
-                  <td><a class="search-of" href="/{}">{}</a></td>"#,
-                escape(&of.address),
-                escape(&of.name)
-            )),
-        )
-    })
+    .map(|row| row_shown(pages, speaking, kind, row))
     .collect::<Vec<_>>()
     .join("\n");
     let usual = if kept.is_some() {

@@ -2,6 +2,11 @@
 //! as `src/web/public` is for the TypeScript site. Each arrives here as the features that ask it
 //! are converted (#1178).
 
+// Held to pedantic Clippy, and to documenting and debugging every public item, a module at a
+// time until the whole crate is (#1498's conventions).
+#![warn(clippy::pedantic, missing_docs, missing_debug_implementations)]
+
+use std::fmt;
 use std::sync::Arc;
 
 use axum::Router;
@@ -85,6 +90,8 @@ pub mod year_sport;
 
 /// What a page of the public site is drawn with besides the request: what every page in the shell
 /// is drawn with.
+///
+/// Its `Debug` writes out what it is told, and leaves out what it asks, which has nothing to show.
 pub struct PublicPages {
     /// The site's files, which a page names its stylesheet from.
     pub assets: Arc<Assets>,
@@ -105,6 +112,16 @@ pub struct PublicPages {
     /// only where the site has been given Google's credentials: without them there is nothing to
     /// send a reader to Google with, and a button that could only fail is worse than none.
     pub google_offered: bool,
+}
+
+impl fmt::Debug for PublicPages {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter
+            .debug_struct("PublicPages")
+            .field("version", &self.version)
+            .field("google_offered", &self.google_offered)
+            .finish_non_exhaustive()
+    }
 }
 
 /// The router given, with every page of the public site the Rust site has so far on it, each
@@ -129,8 +146,8 @@ pub fn register_public_pages(
     let router = commentaries::register_commentaries_page(router, Arc::clone(pages));
     let router = commentary_forms::register_commentary_forms(router, pages);
     let router = commentary::register_commentary_page(router, Arc::clone(pages));
-    let router = edit_comment::register_edit_comment_pages(router, Arc::clone(pages));
-    let router = competition_pages::register_competition_pages(router, Arc::clone(pages));
+    let router = edit_comment::register_edit_comment_pages(router, pages);
+    let router = competition_pages::register_competition_pages(router, pages);
     let router = team_summary::register_team_summary_page(router, Arc::clone(pages));
     let router = group::register_group_page(router, Arc::clone(pages));
     let router = rankings::register_rankings(router, pages);
@@ -144,7 +161,7 @@ pub fn register_public_pages(
     let router =
         change_email_address::register_change_email_address_page(router, Arc::clone(pages));
     let router = forget_account::register_forget_account_page(router, Arc::clone(pages));
-    let router = api_keys::register_api_keys_page(router, Arc::clone(pages));
+    let router = api_keys::register_api_keys_page(router, pages);
     let router = register_sign_out(
         router,
         Arc::clone(&pages.signing_in.sessions),
@@ -353,6 +370,11 @@ pub(crate) fn carried_in(address: &Uri) -> Option<&str> {
 /// Whatever goes wrong with the telling is logged and not shown: the reader is owed the answer to
 /// what they asked, which is that it cannot be done just now, and not an error page about an email
 /// they will never see.
+///
+/// # Panics
+///
+/// Where the request was never placed on a website, as `website_of` says, or where the mediator
+/// does, as `Mediator::send` says.
 pub(crate) async fn report_unreachable(
     mediator: &Mediator,
     service: &str,

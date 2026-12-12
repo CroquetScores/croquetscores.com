@@ -174,11 +174,11 @@ fn back_to(asked: &TournamentCommentaryToRead) -> Response {
 /// The router given, with the comment's pages on it: editing it, and deleting it.
 pub fn register_edit_comment_pages(
     router: Router<Arc<Mediator>>,
-    pages: Arc<PublicPages>,
+    pages: &Arc<PublicPages>,
 ) -> Router<Arc<Mediator>> {
     let comment = format!("{COMMENTARY_PATH}/comments/{{comment}}");
     let (edit_shown, edit_sent, delete_shown) =
-        (Arc::clone(&pages), Arc::clone(&pages), Arc::clone(&pages));
+        (Arc::clone(pages), Arc::clone(pages), Arc::clone(pages));
     router
         .route(
             &format!("{comment}/edit"),

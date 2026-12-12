@@ -1,7 +1,7 @@
 //! A group of a tournament's tests has a page of how its teams stand, as `group.ts` draws it for
 //! the TypeScript site (group.feature), at the tournament's address followed by "groups" and the
 //! group's slug, as the old site had a page for each of its groups: a table as the tournament's
-//! summary is (team_summary.rs), of the group's teams and tests alone, headed by the group's name,
+//! summary is (`team_summary.rs`), of the group's teams and tests alone, headed by the group's name,
 //! and above it, in a row of their own, Summary and each of the group's tests. Its sections are the
 //! tournament's, with the group marked.
 //!

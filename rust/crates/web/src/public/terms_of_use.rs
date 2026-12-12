@@ -29,6 +29,11 @@ pub const TERMS_OF_USE_FOR_GOOGLE_FIELD: &str = "termsOfUseForGoogle";
 pub const NOT_AGREED: &str = "TermsOfUse.NotAgreed";
 
 /// The box, ticked again where it was ticked when the form was refused.
+///
+/// # Panics
+///
+/// Where the reader's language, and the one it falls back to, have no words for a key it says, as
+/// `Speaking::say` does.
 #[must_use]
 pub fn agreeing_to(speaking: &Speaking<'_>, typed: &Typed) -> Field {
     agreeing_to_as(speaking, typed, TERMS_OF_USE_FIELD)
@@ -36,6 +41,11 @@ pub fn agreeing_to(speaking: &Speaking<'_>, typed: &Typed) -> Field {
 
 /// The box, sent under `name`, ticked again where the form's own box was ticked when the form was
 /// refused.
+///
+/// # Panics
+///
+/// Where the reader's language, and the one it falls back to, have no words for a key it says, as
+/// `Speaking::say` does.
 #[must_use]
 pub fn agreeing_to_as(speaking: &Speaking<'_>, typed: &Typed, name: &str) -> Field {
     let nothing = HashMap::new();

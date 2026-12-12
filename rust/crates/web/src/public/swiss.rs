@@ -2,7 +2,7 @@
 //! for each player ranked, with their games, their wins, the share of their games they have won
 //! and their results, each game they played said as the opponent's initial and last name and the
 //! margin, as "C. Denny +4" (swiss.feature). What every view of a competition shares is
-//! competition_pages.rs's.
+//! `competition_pages.rs`'s.
 
 use std::collections::HashMap;
 
@@ -117,8 +117,8 @@ fn share_of(player: &PlayerOfSwiss) -> String {
     if player.games_played <= 0 {
         return String::new();
     }
-    let (won, played) = (player.games_won, player.games_played);
-    let tenths = (2000 * won + played) / (2 * played);
+    let (won, games) = (player.games_won, player.games_played);
+    let tenths = (2000 * won + games) / (2 * games);
     format!("{}.{}%", tenths / 10, tenths % 10)
 }
 
@@ -151,6 +151,13 @@ const COLUMNS: &[Column] = &[
 
 /// The Swiss's players ranked, in a table, with their results where `with_results` says, as the
 /// grid has them and the summary has not.
+///
+/// # Panics
+///
+/// Where the reader's language, and the one it falls back to, have no words for a key it says, as
+/// `Speaking::say` does, or a file it names is not among the site's, as `Assets::url` does. Where
+/// the domain's list of flags is at fault, as `Flags::there_are` says, which is never so in
+/// practice.
 #[must_use]
 pub fn swiss_table(
     asked: &SwissToRead,

@@ -369,7 +369,11 @@ fn send_to_google(
     request: &Parts,
 ) -> Result<Response, Failed> {
     let address = &request.uri;
-    let sent_from = SentFrom::named(given_once(address, "from").as_deref());
+    // A way to Google that names no page, or one that is neither, is the register page's, which
+    // offered it before the sign in page did and still sends it so.
+    let sent_from = given_once(address, "from")
+        .and_then(|from| from.parse().ok())
+        .unwrap_or(SentFrom::Register);
     // Registering is agreeing to the terms of use for those who write, by Google as by email
     // address (register.rs). A reader sent from the register page without the box ticked is
     // brought back to tick it, before Google is asked anything.

@@ -1,8 +1,8 @@
 //! A tournament's rankings, as `rankings.ts` serves them for the TypeScript site, at its address
 //! followed by "rankings": the file the world rankings are sent where it counts towards them
 //! (rankings.feature), and otherwise a page that says there are none and why. A file and not a
-//! page, so opening it saves it: a text file for Association Croquet (rankings_text_file.rs) and a
-//! spreadsheet for Golf Croquet and American 6 Wicket (rankings_workbook.rs), each as that sport's
+//! page, so opening it saves it: a text file for Association Croquet (`rankings_text_file.rs`) and a
+//! spreadsheet for Golf Croquet and American 6 Wicket (`rankings_workbook.rs`), each as that sport's
 //! rankings officers read them. Golf Croquet's has a second address, "rankings2", whose
 //! spreadsheet has the day of each game in a column more (rankingsWorkbook.feature).
 //!
@@ -23,7 +23,7 @@ use axum::response::{IntoResponse, Response};
 use axum::routing::get;
 use croquetscores_application::mediator::Mediator;
 use croquetscores_application::operations::tournaments::public_rankings_of_tournament::{
-    PublicRankingsOfTournament, Rankings, WhyNoRankings,
+    PublicRankingsOfTournament, Rankings, RankingsToRead, WhyNoRankings,
 };
 
 use crate::errors::{Failed, encode_uri_component, not_there};
@@ -111,6 +111,36 @@ pub fn register_rankings(
     router
 }
 
+// The rankings as the file their sport's rankings officers read: a text file for Association
+// Croquet, and a workbook for the others.
+fn file_sent(asked: &RankingsToRead, file: &str) -> Response {
+    let (content, content_type, extension) = if asked.sport == "ac" {
+        (
+            rankings_text_file(asked).unwrap_or_default().into_bytes(),
+            "text/plain; charset=us-ascii",
+            ".txt",
+        )
+    } else {
+        (
+            rankings_workbook(asked, file == "rankings2").unwrap_or_default(),
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            ".xlsx",
+        )
+    };
+    let mut sent = Response::new(Body::from(content));
+    let headers = sent.headers_mut();
+    // Never cached by whatever sits between, since what it holds changes with every score
+    // entered.
+    headers.insert(CACHE_CONTROL, HeaderValue::from_static("no-store"));
+    headers.insert(CONTENT_TYPE, HeaderValue::from_static(content_type));
+    if let Ok(disposition) =
+        HeaderValue::from_str(&disposition_of(&file_name_of(&asked.name, extension)))
+    {
+        headers.insert(CONTENT_DISPOSITION, disposition);
+    }
+    sent
+}
+
 async fn rankings(
     pages: &PublicPages,
     mediator: &Mediator,
@@ -151,33 +181,7 @@ async fn rankings(
     }
 
     let why = match asked.rankings {
-        Rankings::Available { .. } => {
-            let (content, content_type, extension) = if asked.sport == "ac" {
-                (
-                    rankings_text_file(&asked).unwrap_or_default().into_bytes(),
-                    "text/plain; charset=us-ascii",
-                    ".txt",
-                )
-            } else {
-                (
-                    rankings_workbook(&asked, file == "rankings2").unwrap_or_default(),
-                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                    ".xlsx",
-                )
-            };
-            let mut sent = Response::new(Body::from(content));
-            let headers = sent.headers_mut();
-            // Never cached by whatever sits between, since what it holds changes with every
-            // score entered.
-            headers.insert(CACHE_CONTROL, HeaderValue::from_static("no-store"));
-            headers.insert(CONTENT_TYPE, HeaderValue::from_static(content_type));
-            if let Ok(disposition) =
-                HeaderValue::from_str(&disposition_of(&file_name_of(&asked.name, extension)))
-            {
-                headers.insert(CONTENT_DISPOSITION, disposition);
-            }
-            return Ok(sent);
-        }
+        Rankings::Available { .. } => return Ok(file_sent(&asked, file)),
         Rankings::NotAvailable(why) => why,
     };
 

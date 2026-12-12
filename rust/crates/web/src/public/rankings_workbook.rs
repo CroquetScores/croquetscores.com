@@ -28,22 +28,22 @@ const MONTHS: [&str; 12] = [
 ];
 
 #[derive(Clone, Copy, PartialEq, Eq)]
-struct Day {
+struct Date {
     year: i64,
     month: i64,
     day: i64,
 }
 
-fn day_of(written: &str) -> Day {
+fn day_of(written: &str) -> Date {
     let mut parts = written.split('-').map(|part| part.parse().unwrap_or(0));
-    Day {
+    Date {
         year: parts.next().unwrap_or(0),
         month: parts.next().unwrap_or(0),
         day: parts.next().unwrap_or(0),
     }
 }
 
-fn month_of(day: Day) -> &'static str {
+fn month_of(day: Date) -> &'static str {
     usize::try_from(day.month - 1)
         .ok()
         .and_then(|at| MONTHS.get(at))
@@ -55,7 +55,7 @@ fn month_of(day: Day) -> &'static str {
 // "30 December 2026 - 2 January 2027".
 fn dates_of(starts: &str, finishes: &str) -> String {
     let (start, finish) = (day_of(starts), day_of(finishes));
-    let full = |day: Day| format!("{} {} {}", day.day, month_of(day), day.year);
+    let full = |day: Date| format!("{} {} {}", day.day, month_of(day), day.year);
     if start == finish {
         full(start)
     } else if start.year == finish.year && start.month == finish.month {
@@ -85,7 +85,7 @@ fn sheet_name_of(name: &str) -> String {
 
 // The days from the first of March of the year 0 to `day`, by the proleptic Gregorian calendar,
 // from which the days between two days are worked out.
-fn days_from_civil(day: Day) -> i64 {
+fn days_from_civil(day: Date) -> i64 {
     let year = if day.month <= 2 {
         day.year - 1
     } else {
@@ -102,7 +102,7 @@ fn days_from_civil(day: Day) -> i64 {
 // A spreadsheet counts a day as the days since 30 December 1899.
 fn day_cell(day: &str) -> Cell {
     let since = days_from_civil(day_of(day))
-        - days_from_civil(Day {
+        - days_from_civil(Date {
             year: 1899,
             month: 12,
             day: 30,
@@ -113,6 +113,10 @@ fn day_cell(day: &str) -> Cell {
 /// The spreadsheet of `given`, or nothing where it has no rankings to write. With `with_days` each
 /// game's line ends with the day it was added, in column I, which the address "rankings2" asks
 /// for; "rankings" never has it, since the officers' software reads that by position.
+///
+/// # Panics
+///
+/// Never in practice: only where the fixed patterns it is read with are not patterns.
 #[must_use]
 pub fn rankings_workbook(given: &RankingsToRead, with_days: bool) -> Option<Vec<u8>> {
     let rankings = plain_of(given);

@@ -104,6 +104,11 @@ const SCRIPT: &str = r#"          <script>
 
 /// The panel, in the words of `speaking`, naming the site as `site_name` does, with the question
 /// `asked` in its field and what was `searched` for it beneath.
+///
+/// # Panics
+///
+/// Where the reader's language, and the one it falls back to, have no words for a key it says, as
+/// `Speaking::say` does.
 #[must_use]
 pub fn help_search_panel(
     speaking: &Speaking<'_>,

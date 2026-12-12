@@ -39,7 +39,9 @@ pub struct Read {
 /// What a reader has read of each kind a tournament's pages mark.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Reads {
+    /// What the reader has read of the tournament's notes.
     pub notes: Read,
+    /// What the reader has read of the tournament's commentaries.
     pub commentaries: Read,
 }
 
@@ -132,6 +134,11 @@ impl Read {
 
     /// What the reader has read once they have read the thing with the id `id` as it is now, its
     /// earlier entry, if it had one, taken out, and the cookie that keeps it in their browser.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: only where the cookie is not a header's value, and it is made of hex
+    /// digits, base 36, full stops and tildes alone.
     #[must_use]
     pub fn remembering(&self, id: &str, changed_at: ReadOnlyDate) -> (Self, HeaderValue) {
         let key = format!("{}.", key_of(id));

@@ -2,8 +2,12 @@
 //! site: by its games, the winner's name and then the loser's, or by when they were added, which
 //! is the order they were played in and the one the page begins with. The headings are links of
 //! the page's own, so the page needs no scripting, and the sorting is remembered on the reader's
-//! device as every sortable list's is (remembered_sorting.rs). It is one sorting for every
-//! competition rather than one a competition, as the view chosen is (competition_pages.rs).
+//! device as every sortable list's is (`remembered_sorting.rs`). It is one sorting for every
+//! competition rather than one a competition, as the view chosen is (`competition_pages.rs`).
+
+use std::convert::Infallible;
+use std::fmt;
+use std::str::FromStr;
 
 use axum::http::HeaderMap;
 use croquetscores_domain::text::{by_name, by_name_in, folded_for_search};
@@ -27,15 +31,32 @@ pub enum Column {
     Date,
 }
 
-impl Column {
-    fn read(written: &str) -> Option<Self> {
+/// What refuses to be read as a column the games are sorted by.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct NotAColumn;
+
+impl fmt::Display for NotAColumn {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str("not a column the games are sorted by")
+    }
+}
+
+impl std::error::Error for NotAColumn {}
+
+impl FromStr for Column {
+    type Err = NotAColumn;
+
+    /// The column as the address and the cookie write it.
+    fn from_str(written: &str) -> Result<Self, Self::Err> {
         match written {
-            "game" => Some(Self::Game),
-            "date" => Some(Self::Date),
-            _ => None,
+            "game" => Ok(Self::Game),
+            "date" => Ok(Self::Date),
+            _ => Err(NotAColumn),
         }
     }
+}
 
+impl Column {
     /// As the address and the cookie write it.
     #[must_use]
     pub fn written(self) -> &'static str {
@@ -64,16 +85,21 @@ pub enum Order {
     Descending,
 }
 
-impl Order {
-    // An order that is not one is ascending, as the other lists take it.
-    fn read(written: &str) -> Self {
-        if written == "desc" {
+impl FromStr for Order {
+    type Err = Infallible;
+
+    /// The order as the address and the cookie write it. An order that is not one is ascending,
+    /// as the other lists take it, so nothing is refused.
+    fn from_str(written: &str) -> Result<Self, Self::Err> {
+        Ok(if written == "desc" {
             Self::Descending
         } else {
             Self::Ascending
-        }
+        })
     }
+}
 
+impl Order {
     /// As the address and the cookie write it.
     #[must_use]
     pub fn written(self) -> &'static str {
@@ -99,21 +125,25 @@ pub fn games_sortable(fields: &[(String, String)]) -> Sortable {
     Sortable {
         name: LIST.to_owned(),
         parameters: vec!["sort".to_owned(), "order".to_owned()],
-        written: Column::read(&typed_in(fields, "sort")).map(|column| {
-            format!(
-                "{}-{}",
-                column.written(),
-                Order::read(&typed_in(fields, "order")).written()
-            )
-        }),
+        written: typed_in(fields, "sort")
+            .parse::<Column>()
+            .ok()
+            .map(|column| format!("{}-{}", column.written(), order_in(fields).written())),
     }
+}
+
+// An order is read from the address both where a column is chosen and where it is kept, and is
+// never refused, so there is one reading of it.
+fn order_in(fields: &[(String, String)]) -> Order {
+    let Ok(order) = typed_in(fields, "order").parse();
+    order
 }
 
 // How the games were remembered, where it was remembered as a sorting the page has. Read by its
 // first two parts, as the TypeScript site reads it.
 fn remembered_sorting_of(written: Option<&String>) -> Option<(Column, Order)> {
     let mut parts = written?.split('-');
-    let column = Column::read(parts.next()?)?;
+    let column = parts.next()?.parse::<Column>().ok()?;
     match parts.next()? {
         "asc" => Some((column, Order::Ascending)),
         "desc" => Some((column, Order::Descending)),
@@ -138,7 +168,7 @@ pub struct Sorting {
 #[must_use]
 pub fn sorting_of(fields: &[(String, String)], headers: &HeaderMap) -> Sorting {
     let asked = typed_in(fields, "sort");
-    let chosen = Column::read(&asked);
+    let chosen = asked.parse::<Column>().ok();
     // An address that sorts by something the page does not have is the usual order, not whatever
     // the device remembers: it said how to sort.
     if chosen.is_none() && !asked.is_empty() {
@@ -150,7 +180,7 @@ pub fn sorting_of(fields: &[(String, String)], headers: &HeaderMap) -> Sorting {
     }
     let remembered = remembered_sorting_of(remembered_of(headers, PAGE).get(LIST));
     let (column, order) = match (chosen, remembered) {
-        (Some(column), _) => (column, Order::read(&typed_in(fields, "order"))),
+        (Some(column), _) => (column, order_in(fields)),
         (None, Some(remembered)) => remembered,
         (None, None) => (Column::Date, Column::Date.first_order()),
     };

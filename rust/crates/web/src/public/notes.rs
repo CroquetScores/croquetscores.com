@@ -2,7 +2,7 @@
 //! every note its managers wrote listed by its title, the most recently written first, each leading
 //! to its own page (note.rs) and saying how long ago it was written (notes.feature). A note the
 //! reader has not read as it is now is marked with a red asterisk, as the Notes section is on every
-//! page of the tournament while there is one (tournament_pages.rs). A tournament with no notes says
+//! page of the tournament while there is one (`tournament_pages.rs`). A tournament with no notes says
 //! it has none. Its sections are the tournament's, with Notes marked, and it needs no scripting.
 
 use std::collections::HashMap;

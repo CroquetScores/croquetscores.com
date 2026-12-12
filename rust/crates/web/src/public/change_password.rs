@@ -24,6 +24,7 @@ use std::sync::Arc;
 use axum::Router;
 use axum::extract::{Request, State};
 use axum::http::header::{CACHE_CONTROL, CONTENT_TYPE, LOCATION, SET_COOKIE, VARY};
+use axum::http::request::Parts;
 use axum::http::{Extensions, HeaderValue, StatusCode};
 use axum::response::{IntoResponse, Response};
 use axum::routing::get;
@@ -33,6 +34,8 @@ use croquetscores_application::mediator::Mediator;
 use croquetscores_application::operations::accounts::account_profile::AccountProfile;
 use croquetscores_application::operations::accounts::change_password::ChangePassword;
 use croquetscores_application::validation_behaviour::broken_by;
+use croquetscores_domain::accounts::account::AccountId;
+use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::refused::Refused;
 
 use crate::dialog::{Dialog, Elsewhere, Field, Kind, Problems, render_dialog};
@@ -43,7 +46,7 @@ use crate::layout::{Frame, Shell, render};
 use crate::public::PublicPages;
 use crate::public::forgot_password::FORGOT_PASSWORD_PATH;
 use crate::public::profile::{PROFILE_PATH, to_sign_in};
-use crate::public::sign_in::{MOST_AN_HOUR, counted_as};
+use crate::public::sign_in::{MOST_AN_HOUR, SigningIn, counted_as};
 use crate::reader::{has_password, reader_known, reader_of};
 use crate::request_body::said_in;
 use crate::requested_at::RequestedAt;
@@ -223,19 +226,7 @@ async fn change(
     let at = requested_at.moment();
 
     let failed_sign_ins = &signing_in.failed_sign_ins;
-    let address = counted_as(&profile.email_address);
-    let mut attempt = None;
-    signing_in
-        .transactions
-        .in_transaction(Box::pin(async {
-            attempt = Some(
-                failed_sign_ins
-                    .attempt(&address, &from, at, MOST_AN_HOUR)
-                    .await?,
-            );
-            Ok(())
-        }))
-        .await?;
+    let attempt = attempt_counted(signing_in, &profile.email_address, &from, at).await?;
     let Some(SignInAttempt::Written(written)) = attempt else {
         let held = Dialog {
             problems: Some(Problems {
@@ -304,13 +295,50 @@ async fn change(
     };
 
     forgiven().await?;
+    signed_in_again(signing_in, &asked, &account, at).await
+}
+
+// The attempt, counted against the account's address in a transaction of its own, so that a
+// guess is counted whatever happens to the change after it; nothing where it was never made.
+async fn attempt_counted(
+    signing_in: &SigningIn,
+    email_address: &str,
+    from: &str,
+    at: ReadOnlyDate,
+) -> Result<Option<SignInAttempt>, Failed> {
+    let address = counted_as(email_address);
+    let mut attempt = None;
+    signing_in
+        .transactions
+        .in_transaction(Box::pin(async {
+            attempt = Some(
+                signing_in
+                    .failed_sign_ins
+                    .attempt(&address, from, at, MOST_AN_HOUR)
+                    .await?,
+            );
+            Ok(())
+        }))
+        .await?;
+    Ok(attempt)
+}
+
+// Every session the account has, on every device, ended, and a new one started for this reader,
+// in the one transaction, so that the password just chosen is the only way back in. The reader is
+// sent to their profile.
+async fn signed_in_again(
+    signing_in: &SigningIn,
+    asked: &Parts,
+    account: &AccountId,
+    at: ReadOnlyDate,
+) -> Result<Response, Failed> {
     let sessions = signing_in.sessions.as_ref();
     let mut cookie = None;
     signing_in
         .transactions
         .in_transaction(Box::pin(async {
-            sessions.end_every_one_for(&account).await?;
-            cookie = Some(start_session(sessions, &asked.headers, &account, at).await?);
+            sessions.end_every_one_for(account).await?;
+            cookie = Some(start_session(sessions, &asked.headers, account, at).await?);
             Ok(())
         }))
         .await?;
