@@ -353,6 +353,7 @@ fn the_administrator_is(world: &mut Backup, address: String) {
 ///
 /// Where `written` is not a moment, or where a lock on the moment has been poisoned by a panic
 /// while it was held.
+#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
 #[given(expr = "the moment {string}")]
 fn the_moment(world: &mut Backup, written: String) {
     let moment = ReadOnlyDate::from_iso_string(&written.replace('Z', ".000Z")).expect("a moment");
@@ -522,6 +523,7 @@ fn the_folder_has_so_many_files(world: &mut Backup, count: usize) {
 /// # Panics
 ///
 /// Where it does not, or where no folder was made for the backups.
+#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
 #[then(expr = "the folder has the file {string}")]
 fn the_folder_has_the_file(world: &mut Backup, name: String) {
     assert!(
@@ -546,6 +548,7 @@ fn the_folder_is_still_not_there(world: &mut Backup) {
 ///
 /// Where it holds something else, where no folder was made for the backups, or where the file
 /// cannot be read.
+#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
 #[then(expr = "the file {string} holds {string}")]
 fn the_file_holds(world: &mut Backup, name: String, content: String) {
     let held = std::fs::read_to_string(world.folder().join(name)).expect("the file read");
@@ -569,6 +572,7 @@ fn the_dump_was_of_the_websites_database(world: &mut Backup) {
 ///
 /// Where the dump was not of that table, or, as `Backup::dumped` does, where `pg_dump` was not
 /// asked exactly once.
+#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
 #[then(expr = "the dump was of the table {string}")]
 fn the_dump_was_of_the_table(world: &mut Backup, table: String) {
     assert!(world.dumped().tables.contains(&table));
@@ -603,6 +607,7 @@ fn the_dump_was_written_to_a_name_of_its_own(world: &mut Backup) {
 ///
 /// Where it was made by another program, or, as `Backup::dumped` does, where `pg_dump` was not
 /// asked exactly once.
+#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
 #[then(regex = r#"^the dump was made by "(.*)"$"#)]
 fn the_dump_was_made_by(world: &mut Backup, program: String) {
     // The script is told the program by its settings, which name none where pg_dump of the
@@ -652,6 +657,7 @@ fn the_backup_exits_with_success(world: &mut Backup) {
 ///
 /// Where no email was sent, where a lock on the emails sent has been poisoned by a panic while it
 /// was held, or where it went to someone else.
+#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
 #[then(expr = "an email was sent to {string}")]
 fn an_email_was_sent_to(world: &mut Backup, to: String) {
     assert_eq!(world.last_email().to, to);
@@ -663,6 +669,7 @@ fn an_email_was_sent_to(world: &mut Backup, to: String) {
 ///
 /// Where no email was sent, where a lock on the emails sent has been poisoned by a panic while it
 /// was held, or where its subject is another.
+#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
 #[then(expr = "the email subject is {string}")]
 fn the_email_subject_is(world: &mut Backup, subject: String) {
     assert_eq!(world.last_email().subject, subject);
@@ -674,6 +681,7 @@ fn the_email_subject_is(world: &mut Backup, subject: String) {
 ///
 /// Where no email was sent, where a lock on the emails sent has been poisoned by a panic while it
 /// was held, or where its body does not have `text`.
+#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
 #[then(expr = "the email body has {string}")]
 fn the_email_body_has(world: &mut Backup, text: String) {
     let body = world.last_email().body;
@@ -697,6 +705,7 @@ fn the_email_says(world: &Backup, words: &str) {
 ///
 /// Where no email was sent, where a lock on the emails sent has been poisoned by a panic while it
 /// was held, or where it does not say so.
+#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
 #[then(expr = "the email says why: {string}")]
 fn the_email_says_why(world: &mut Backup, why: String) {
     the_email_says(world, &format!("Why: {why}"));
@@ -730,6 +739,7 @@ fn the_email_says_the_backup_failed(world: &mut Backup) {
 ///
 /// Where no email was sent, where a lock on the emails sent has been poisoned by a panic while it
 /// was held, or where it does not say so.
+#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
 #[then(expr = "the email says the file is called {string}")]
 fn the_email_says_the_file_is_called(world: &mut Backup, name: String) {
     the_email_says(world, &format!("The file is called {name}."));
@@ -754,6 +764,7 @@ fn the_email_says_the_file_is_so_big(world: &mut Backup, bytes: u64) {
 ///
 /// Where no email was sent, where a lock on the emails sent has been poisoned by a panic while it
 /// was held, or where it does not say so.
+#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
 #[then(regex = r"^the email says it took (.+) minutes$")]
 fn the_email_says_it_took(world: &mut Backup, took: String) {
     the_email_says(world, &format!("It took {took} minutes."));
@@ -776,6 +787,7 @@ fn the_email_says_the_failure_was_making_the_dump(world: &mut Backup) {
 ///
 /// Where no email was sent, where a lock on the emails sent has been poisoned by a panic while it
 /// was held, or where it does not say so.
+#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
 #[then(regex = r"^the email says the failure was (that .+)$")]
 fn the_email_says_the_failure_was(world: &mut Backup, what: String) {
     the_email_says(world, &format!("The failure was {what}."));
@@ -837,6 +849,7 @@ fn the_backup_says_it_failed(world: &mut Backup) {
 ///
 /// Where it did not, or where a lock on what was said has been poisoned by a panic while it was
 /// held.
+#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
 #[then(expr = "the backup says the file is called {string}")]
 fn the_backup_says_the_file_is_called(world: &mut Backup, name: String) {
     assert!(

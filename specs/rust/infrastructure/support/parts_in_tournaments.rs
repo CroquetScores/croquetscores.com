@@ -584,6 +584,7 @@ async fn part_looked_for_in_written(world: &mut HeldTournaments, address: String
 /// # Panics
 ///
 /// Where the list found no tournament called `name`, or found it as one with another part.
+#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
 #[then(expr = "{string} is held as one it manages")]
 fn held_as_managed(world: &mut HeldTournaments, name: String) {
     assert_eq!(world.found(&name).part, PartInList::Manager);
@@ -594,6 +595,7 @@ fn held_as_managed(world: &mut HeldTournaments, name: String) {
 /// # Panics
 ///
 /// Where the list found no tournament called `name`, or found it as one with another part.
+#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
 #[then(expr = "{string} is held as one it scores")]
 fn held_as_scored(world: &mut HeldTournaments, name: String) {
     assert_eq!(world.found(&name).part, PartInList::Scorer);
@@ -604,6 +606,7 @@ fn held_as_scored(world: &mut HeldTournaments, name: String) {
 /// # Panics
 ///
 /// Where the list found no tournament called `name`, or found it as one with another part.
+#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
 #[then(expr = "{string} is held as one whose rankings it looks after")]
 fn held_as_ranked(world: &mut HeldTournaments, name: String) {
     assert_eq!(world.found(&name).part, PartInList::RankingOfficer);
@@ -614,6 +617,7 @@ fn held_as_ranked(world: &mut HeldTournaments, name: String) {
 /// # Panics
 ///
 /// Where the list found no tournament called `name`, or found it not archived.
+#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
 #[then(expr = "{string} is held as archived")]
 fn held_as_archived(world: &mut HeldTournaments, name: String) {
     assert!(world.found(&name).archived);
@@ -624,6 +628,7 @@ fn held_as_archived(world: &mut HeldTournaments, name: String) {
 /// # Panics
 ///
 /// Where the list found no tournament called `name`, or found it archived.
+#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
 #[then(expr = "{string} is held as not archived")]
 fn held_as_not_archived(world: &mut HeldTournaments, name: String) {
     assert!(!world.found(&name).archived);
@@ -634,6 +639,7 @@ fn held_as_not_archived(world: &mut HeldTournaments, name: String) {
 /// # Panics
 ///
 /// Where the list found no tournament called `name`, or found it not counting.
+#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
 #[then(expr = "{string} is held as counting towards the world rankings")]
 fn held_as_counting(world: &mut HeldTournaments, name: String) {
     assert!(world.found(&name).world_rankings);
@@ -644,6 +650,7 @@ fn held_as_counting(world: &mut HeldTournaments, name: String) {
 /// # Panics
 ///
 /// Where the list found no tournament called `name`, or found it counting.
+#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
 #[then(expr = "{string} is held as not counting towards the world rankings")]
 fn held_as_not_counting(world: &mut HeldTournaments, name: String) {
     assert!(!world.found(&name).world_rankings);
@@ -654,6 +661,7 @@ fn held_as_not_counting(world: &mut HeldTournaments, name: String) {
 /// # Panics
 ///
 /// Where nothing has been looked for, or no part was found, or another part was.
+#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
 #[then(expr = "the part found is {string}")]
 fn the_part_found_is(world: &mut HeldTournaments, part: String) {
     assert_eq!(world.the_part_found().part.code(), part);

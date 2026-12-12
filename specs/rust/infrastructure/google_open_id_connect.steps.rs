@@ -484,6 +484,7 @@ async fn who_came_back_has_been_asked(world: &mut Believing) {
 ///
 /// Where the client has not been asked who came back, or refused them, as `Believing::came_back`
 /// says; or where they are known as another.
+#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
 #[then(expr = "the reader is known to Google as {string}")]
 fn the_reader_is_known_as(world: &mut Believing, subject: String) {
     assert_eq!(world.came_back().subject, subject);
@@ -495,6 +496,7 @@ fn the_reader_is_known_as(world: &mut Believing, subject: String) {
 ///
 /// Where the client has not been asked who came back, or refused them, as `Believing::came_back`
 /// says; or where it is another.
+#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
 #[then(expr = "the reader's email address is {string}")]
 fn the_readers_email_address_is(world: &mut Believing, email_address: String) {
     assert_eq!(world.came_back().email_address, email_address);
@@ -528,6 +530,7 @@ fn the_email_address_is_not_verified(world: &mut Believing) {
 ///
 /// Where the client has not been asked who came back, or refused them, as `Believing::came_back`
 /// says; or where they are called something else, or nothing.
+#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
 #[then(expr = "the reader is called {string}")]
 fn the_reader_is_called(world: &mut Believing, name: String) {
     assert_eq!(world.came_back().name.as_deref(), Some(name.as_str()));
@@ -560,6 +563,7 @@ fn google_was_asked_for_its_keys(world: &mut Believing, times: usize) {
 /// # Panics
 ///
 /// Where who came back was not refused, or was refused with another code.
+#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
 #[then(expr = "it is refused with {string}")]
 fn it_is_refused_with(world: &mut Believing, code: String) {
     let refusal = world

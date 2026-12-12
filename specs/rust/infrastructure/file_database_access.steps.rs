@@ -223,6 +223,7 @@ fn switches_over_a_file(world: &mut Access) {
 ///
 /// Where the folder cannot be made, as `switches_over_a_file` says, or the file cannot be
 /// written.
+#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
 #[given(expr = "a database access file holding {string}")]
 fn a_file_holding(world: &mut Access, text: String) {
     switches_over_a_file(world);
@@ -260,6 +261,7 @@ fn a_file_holding_words_that_are_not_text(world: &mut Access) {
 /// # Panics
 ///
 /// Where there is no database access file yet, or it cannot be written.
+#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
 #[given(expr = "the database access file is made to hold {string}")]
 fn the_file_is_made_to_hold(world: &mut Access, text: String) {
     world.holding(&text);
@@ -271,6 +273,7 @@ fn the_file_is_made_to_hold(world: &mut Access, text: String) {
 ///
 /// Where `written` is not a moment as the features write one, or a lock on the moment has been
 /// poisoned by a panic while it was held.
+#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
 #[given(expr = "the moment {string}")]
 fn the_moment(world: &mut Access, written: String) {
     *world.moment.lock().expect("the moment") = Some(moment(&written));
@@ -507,6 +510,7 @@ fn database_access_is_off(world: &mut Access) {
 ///
 /// Where database access has not been read, was read to be on, or is expected back at another
 /// moment; or where `written` is not a moment as the features write one.
+#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
 #[then(expr = "access is expected back at {string}")]
 fn expected_back_at(world: &mut Access, written: String) {
     let DatabaseAccessState::Off {
@@ -524,6 +528,7 @@ fn expected_back_at(world: &mut Access, written: String) {
 ///
 /// Where database access has not been read, was read to be on, or was turned off at another
 /// moment; or where `written` is not a moment as the features write one.
+#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
 #[then(expr = "access was turned off at {string}")]
 fn turned_off_at(world: &mut Access, written: String) {
     let DatabaseAccessState::Off { turned_off_at, .. } = world.state() else {
@@ -537,6 +542,7 @@ fn turned_off_at(world: &mut Access, written: String) {
 /// # Panics
 ///
 /// Where database access has not been read, was read to be on, or tells readers something else.
+#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
 #[then(expr = "readers are told {string}")]
 fn readers_are_told(world: &mut Access, said: String) {
     let DatabaseAccessState::Off { words, .. } = world.state() else {
@@ -583,6 +589,7 @@ fn it_is_refused_with(world: &mut Access, code: String) {
 /// # Panics
 ///
 /// Where neither or both were refused, or the one was refused with another code.
+#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
 #[then(expr = "one of the two is refused with {string}")]
 fn one_of_the_two_is_refused_with(world: &mut Access, code: String) {
     let refused: Vec<&String> = world.both_refused.iter().flatten().collect();
