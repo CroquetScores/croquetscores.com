@@ -56,10 +56,11 @@ impl Starting {
     /// # Panics
     ///
     /// Where the settings have not been loaded yet.
-    fn loaded(&self) -> &Result<Config, ConfigError> {
+    fn loaded(&self) -> Result<&Config, &ConfigError> {
         self.loaded
             .as_ref()
             .expect("The settings have not been loaded.")
+            .as_ref()
     }
 
     /// The settings the loader made.

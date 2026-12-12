@@ -318,7 +318,10 @@ fn nothing_was_built(world: &mut Version) {
 /// # Panics
 ///
 /// Where a folder of the scenario's own cannot be made, or what is written cannot be written down.
-#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "a build that wrote down {string} as its version")]
 fn a_build_that_wrote_down_something_else(world: &mut Version, written: String) {
     let recorded = world.record();

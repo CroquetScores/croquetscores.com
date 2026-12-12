@@ -537,7 +537,10 @@ fn the_tables_cannot_be_made(world: &mut Restore) {
 /// As `tables_cannot_be_made` does: where no dump file was made, `why` holds a quotation mark, the
 /// folder or the migration cannot be written, or a lock on the migrations has been poisoned by a
 /// panic while it was held.
-#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "the tables cannot be made because {string}")]
 fn the_tables_cannot_be_made_because(world: &mut Restore, why: String) {
     tables_cannot_be_made(world, &why);
@@ -677,7 +680,10 @@ async fn the_database_has_the_table(world: &mut Restore, table: String) {
 ///
 /// Where `pg_restore` was never asked, the database did not have `table` then, or where a lock on
 /// the tables has been poisoned by a panic while it was held.
-#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the database had the table {string} when pg_restore was asked")]
 fn the_database_had_the_table_when_restored(world: &mut Restore, table: String) {
     let tables = world
@@ -713,7 +719,10 @@ fn the_file_was_restored_into_the_database(world: &mut Restore) {
 ///
 /// Where `pg_restore` was not asked exactly once, or it was asked of another program; or where a
 /// lock on the calls has been poisoned by a panic while it was held.
-#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(regex = r#"^the file was restored by "(.*)"$"#)]
 fn the_file_was_restored_by(world: &mut Restore, program: String) {
     // The settings name pg_dump, and where pg_restore is follows from that; none named leaves it
@@ -796,7 +805,10 @@ fn the_restore_says_the_database_is_already_there(world: &mut Restore) {
 ///
 /// Where the script did not say so, or where a lock on what was said has been poisoned by a panic
 /// while it was held.
-#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the restore says {string}")]
 fn the_restore_says(world: &mut Restore, words: String) {
     world.says(&words);
@@ -808,7 +820,10 @@ fn the_restore_says(world: &mut Restore, words: String) {
 ///
 /// Where the restore was not run, or the script said `words`; or where a lock on what was said has
 /// been poisoned by a panic while it was held.
-#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the restore does not say {string}")]
 fn the_restore_does_not_say(world: &mut Restore, words: String) {
     let (_, said) = (world.exit(), world.said());
@@ -950,7 +965,10 @@ fn the_restore_does_not_say_the_database_was_created(world: &mut Restore) {
 ///
 /// Where the script did not say so, or where a lock on what was said has been poisoned by a panic
 /// while it was held.
-#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the restore says it is importing {string}")]
 fn the_restore_says_it_is_importing(world: &mut Restore, name: String) {
     world.says(&format!("Importing '{name}'..."));

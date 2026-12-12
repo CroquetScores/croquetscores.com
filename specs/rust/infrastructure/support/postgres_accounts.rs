@@ -1948,723 +1948,29 @@ async fn the_applications_tournaments(world: &mut Accounts) {
         read_model: Arc::clone(&postgres.kept.manager_notes),
         holding: Arc::clone(&world.manager_notes.holding),
     });
-    let mediator = a_mediator(world, &postgres);
-    mediator
-        .handle_command(CreateTournamentHandler::new(with.clone()))
-        .expect("registered");
-    mediator
-        .handle_command(AddPlayerHandler::new(
-            Arc::clone(&with.tournaments),
-            Arc::clone(&with.accounts),
-        ))
-        .expect("registered");
-    mediator
-        .handle_command(AddTeamHandler::new(
-            Arc::clone(&with.tournaments),
-            Arc::clone(&with.accounts),
-        ))
-        .expect("registered");
-    mediator
-        .handle_command(AddTeamPlayerHandler::new(
-            Arc::clone(&with.tournaments),
-            Arc::clone(&with.accounts),
-        ))
-        .expect("registered");
-    mediator
-        .handle_command(UpdateTeamPlayerHandler::new(
-            Arc::clone(&with.tournaments),
-            Arc::clone(&with.accounts),
-        ))
-        .expect("registered");
-    mediator
-        .handle_command(ArchiveTeamHandler::new(
-            Arc::clone(&with.tournaments),
-            Arc::clone(&with.accounts),
-        ))
-        .expect("registered");
     // Asked inside the request's own transaction, as the rest of what the request reads is.
     let games: Arc<dyn Games> = Arc::new(GamesKeptByCompetitions::new(
         PostgresAccounts::tournaments(postgres.projecting()),
         PostgresAccounts::competitions(postgres.projecting()),
     ));
-    mediator
-        .handle_command(ArchiveTeamPlayerHandler::new(
-            Arc::clone(&with.tournaments),
-            Arc::clone(&with.accounts),
-            Arc::clone(&games),
-        ))
-        .expect("registered");
-    mediator
-        .handle_command(AddPairHandler::new(
-            Arc::clone(&with.tournaments),
-            Arc::clone(&with.accounts),
-        ))
-        .expect("registered");
-    mediator
-        .handle_command(MovePlayerHandler::new(
-            Arc::clone(&with.tournaments),
-            Arc::clone(&with.accounts),
-        ))
-        .expect("registered");
-    mediator
-        .handle_command(UpdatePlayerHandler::new(
-            Arc::clone(&with.tournaments),
-            Arc::clone(&with.accounts),
-        ))
-        .expect("registered");
-    mediator
-        .handle_command(RestorePlayerHandler::new(
-            Arc::clone(&with.tournaments),
-            Arc::clone(&with.accounts),
-        ))
-        .expect("registered");
-    mediator
-        .handle_command(ArchivePlayerHandler::new(
-            Arc::clone(&with.tournaments),
-            Arc::clone(&with.accounts),
-            PostgresAccounts::competitions(postgres.projecting()),
-            Arc::clone(&games),
-        ))
-        .expect("registered");
-    mediator
-        .handle_command(UpdateBlockHandler::new(
-            Arc::clone(&with.tournaments),
-            Arc::clone(&with.accounts),
-            Arc::clone(&games),
-        ))
-        .expect("registered");
-    mediator
-        .handle_command(UpdateSwissHandler::new(
-            Arc::clone(&with.tournaments),
-            Arc::clone(&with.accounts),
-            Arc::clone(&games),
-        ))
-        .expect("registered");
-    mediator
-        .handle_command(AddTestHandler::new(
-            Arc::clone(&with.tournaments),
-            Arc::clone(&with.accounts),
-        ))
-        .expect("registered");
-    mediator
-        .handle_command(ArchiveCompetitionHandler::new(
-            Arc::clone(&with.tournaments),
-            Arc::clone(&with.accounts),
-            Arc::clone(&games),
-        ))
-        .expect("registered");
-    mediator
-        .handle_command(RestoreCompetitionHandler::new(
-            Arc::clone(&with.tournaments),
-            Arc::clone(&with.accounts),
-            PostgresAccounts::competitions(postgres.projecting()),
-        ))
-        .expect("registered");
-    mediator
-        .handle_command(EnterPlayerHandler::new(
-            Arc::clone(&with.tournaments),
-            Arc::clone(&with.accounts),
-            PostgresAccounts::competitions(postgres.projecting()),
-        ))
-        .expect("registered");
-    mediator
-        .handle_command(EnterPlayersHandler::new(
-            Arc::clone(&with.tournaments),
-            Arc::clone(&with.accounts),
-            PostgresAccounts::competitions(postgres.projecting()),
-        ))
-        .expect("registered");
-    mediator
-        .handle_command(MoveCompetitionPlayerHandler::new(
-            Arc::clone(&with.tournaments),
-            Arc::clone(&with.accounts),
-            PostgresAccounts::competitions(postgres.projecting()),
-        ))
-        .expect("registered");
-    mediator
-        .handle_command(WithdrawPlayerHandler::new(
-            Arc::clone(&with.tournaments),
-            Arc::clone(&with.accounts),
-            PostgresAccounts::competitions(postgres.projecting()),
-        ))
-        .expect("registered");
-    mediator
-        .handle_command(ReverseWithdrawalHandler::new(
-            Arc::clone(&with.tournaments),
-            Arc::clone(&with.accounts),
-            PostgresAccounts::competitions(postgres.projecting()),
-        ))
-        .expect("registered");
-    mediator
-        .handle_command(RemovePlayerHandler::new(
-            Arc::clone(&with.tournaments),
-            Arc::clone(&with.accounts),
-            PostgresAccounts::competitions(postgres.projecting()),
-        ))
-        .expect("registered");
-    mediator
-        .handle_command(ChangeCarryForwardHandler::new(
-            Arc::clone(&with.tournaments),
-            Arc::clone(&with.accounts),
-            PostgresAccounts::competitions(postgres.projecting()),
-        ))
-        .expect("registered");
-    mediator
-        .handle_query(PlayersOfCompetitionHandler::new(
-            Arc::clone(&with.tournaments),
-            Arc::clone(&with.accounts),
-            PostgresAccounts::competitions(postgres.projecting()),
-        ))
-        .expect("registered");
-    mediator
-        .handle_query(GamesOfCompetitionHandler::new(
-            Arc::clone(&with.tournaments),
-            Arc::clone(&with.accounts),
-            PostgresAccounts::competitions(postgres.projecting()),
-        ))
-        .expect("registered");
-    mediator
-        .handle_query(PlayersOfTestHandler::new(
-            Arc::clone(&with.tournaments),
-            Arc::clone(&with.accounts),
-        ))
-        .expect("registered");
-    mediator
-        .handle_command(AddGameHandler::new(
-            Arc::clone(&with.tournaments),
-            Arc::clone(&with.accounts),
-            PostgresAccounts::competitions(postgres.projecting()),
-        ))
-        .expect("registered");
-    mediator
-        .handle_command(CorrectGameHandler::new(
-            Arc::clone(&with.tournaments),
-            Arc::clone(&with.accounts),
-            PostgresAccounts::competitions(postgres.projecting()),
-        ))
-        .expect("registered");
-    mediator
-        .handle_command(ArchiveGameHandler::new(
-            Arc::clone(&with.tournaments),
-            Arc::clone(&with.accounts),
-            PostgresAccounts::competitions(postgres.projecting()),
-        ))
-        .expect("registered");
-    mediator
-        .handle_command(RestoreGameHandler::new(
-            Arc::clone(&with.tournaments),
-            Arc::clone(&with.accounts),
-            PostgresAccounts::competitions(postgres.projecting()),
-        ))
-        .expect("registered");
-    mediator
-        .handle_command(WithdrawGameHandler::new(
-            Arc::clone(&with.tournaments),
-            Arc::clone(&with.accounts),
-            PostgresAccounts::competitions(postgres.projecting()),
-        ))
-        .expect("registered");
-    mediator
-        .handle_command(ReverseGameWithdrawalHandler::new(
-            Arc::clone(&with.tournaments),
-            Arc::clone(&with.accounts),
-            PostgresAccounts::competitions(postgres.projecting()),
-        ))
-        .expect("registered");
-    mediator
-        .handle_command(MoveGameHandler::new(
-            Arc::clone(&with.tournaments),
-            Arc::clone(&with.accounts),
-            PostgresAccounts::competitions(postgres.projecting()),
-        ))
-        .expect("registered");
-    mediator
-        .handle_command(AddLosersKnockoutHandler::new(
-            Arc::clone(&with.tournaments),
-            Arc::clone(&with.accounts),
-            PostgresAccounts::competitions(postgres.projecting()),
-        ))
-        .expect("registered");
-    mediator
-        .handle_command(UpdateKnockoutHandler::new(
-            Arc::clone(&with.tournaments),
-            Arc::clone(&with.accounts),
-            Arc::clone(&games),
-        ))
-        .expect("registered");
-    mediator
-        .handle_command(UpdateTestHandler::new(
-            Arc::clone(&with.tournaments),
-            Arc::clone(&with.accounts),
-            Arc::clone(&games),
-        ))
-        .expect("registered");
-    mediator
-        .handle_query(CompetitionsOfTournamentHandler::new(
-            Arc::clone(&with.tournaments),
-            Arc::clone(&with.accounts),
-            Arc::clone(&games),
-        ))
-        .expect("registered");
-    mediator
-        .handle_query(CompetitionPageHandler::new(
-            Arc::clone(&with.tournaments),
-            Arc::clone(&with.addresses),
-            Arc::clone(&with.accounts),
-            Arc::clone(&games),
-        ))
-        .expect("registered");
-    mediator
-        .handle_query(PlayersOfTournamentHandler::new(
-            Arc::clone(&with.tournaments),
-            Arc::clone(&with.accounts),
-            PostgresAccounts::competitions(postgres.projecting()),
-            Arc::clone(&games),
-        ))
-        .expect("registered");
-    mediator
-        .handle_query(PlayersOfTeamHandler::new(
-            Arc::clone(&with.tournaments),
-            Arc::clone(&with.accounts),
-            games,
-        ))
-        .expect("registered");
-    mediator
-        .handle_query(TeamPageHandler::new(
-            Arc::clone(&with.tournaments),
-            Arc::clone(&with.addresses),
-            Arc::clone(&with.accounts),
-        ))
-        .expect("registered");
-    mediator
-        .handle_query(PublicBlockOfTournamentHandler::new(
-            Arc::clone(&with.addresses),
-            Arc::new(TournamentPages::new(Arc::clone(
-                &postgres.kept.unit_of_work,
-            ))),
-            Arc::clone(&postgres.kept.competition_games) as _,
-            Arc::clone(&headings) as _,
-            Arc::clone(&listed) as _,
-        ))
-        .expect("registered");
-    mediator
-        .handle_query(PublicCommentariesOfTournamentHandler::new(
-            Arc::clone(&postgres.kept.names) as _,
-            Arc::clone(&with.addresses),
-            Arc::new(TournamentPages::new(Arc::clone(
-                &postgres.kept.unit_of_work,
-            ))),
-            Arc::clone(&headings) as _,
-            Arc::clone(&listed) as _,
-        ))
-        .expect("registered");
-    mediator
-        .handle_query(PublicCommentaryOfTournamentHandler::new(
-            Arc::clone(&postgres.kept.names) as _,
-            Arc::clone(&with.addresses),
-            Arc::new(TournamentPages::new(Arc::clone(
-                &postgres.kept.unit_of_work,
-            ))),
-            Arc::clone(&headings) as _,
-            Arc::clone(&listed) as _,
-        ))
-        .expect("registered");
-    mediator
-        .handle_query(PublicManagerNoteOfTournamentHandler::new(
-            Arc::clone(&with.addresses),
-            Arc::new(TournamentPages::new(Arc::clone(
-                &postgres.kept.unit_of_work,
-            ))),
-            Arc::clone(&headings) as _,
-            Arc::clone(&listed) as _,
-        ))
-        .expect("registered");
-    mediator
-        .handle_query(PublicManagerNotesOfTournamentHandler::new(
-            Arc::clone(&with.addresses),
-            Arc::new(TournamentPages::new(Arc::clone(
-                &postgres.kept.unit_of_work,
-            ))),
-            Arc::clone(&headings) as _,
-            Arc::clone(&listed) as _,
-        ))
-        .expect("registered");
-    mediator
-        .handle_query(PublicKnockoutOfTournamentHandler::new(
-            Arc::clone(&with.addresses),
-            Arc::new(TournamentPages::new(Arc::clone(
-                &postgres.kept.unit_of_work,
-            ))),
-            Arc::clone(&postgres.kept.competition_games) as _,
-            Arc::clone(&headings) as _,
-            Arc::clone(&listed) as _,
-        ))
-        .expect("registered");
-    mediator
-        .handle_query(GamesOfTournamentHandler::new(
-            Arc::clone(&with.addresses),
-            Arc::new(TournamentPages::new(Arc::clone(
-                &postgres.kept.unit_of_work,
-            ))),
-            Arc::clone(&postgres.kept.competition_games) as _,
-            Arc::clone(&headings) as _,
-            Arc::clone(&listed) as _,
-        ))
-        .expect("registered");
-    mediator
-        .handle_query(PublicPlayerOfTournamentHandler::new(
-            Arc::clone(&with.addresses),
-            Arc::new(TournamentPages::new(Arc::clone(
-                &postgres.kept.unit_of_work,
-            ))),
-            Arc::clone(&postgres.kept.competition_games) as _,
-            Arc::clone(&headings) as _,
-            Arc::clone(&listed) as _,
-        ))
-        .expect("registered");
-    mediator
-        .handle_query(PublicSwissOfTournamentHandler::new(
-            Arc::clone(&with.addresses),
-            Arc::new(TournamentPages::new(Arc::clone(
-                &postgres.kept.unit_of_work,
-            ))),
-            Arc::clone(&postgres.kept.competition_games) as _,
-            Arc::clone(&headings) as _,
-            Arc::clone(&listed) as _,
-        ))
-        .expect("registered");
-    mediator
-        .handle_query(StandingsForAppsHandler::new(
-            Arc::clone(&postgres.kept.tournament_contents) as _,
-            Arc::new(TournamentPages::new(Arc::clone(
-                &postgres.kept.unit_of_work,
-            ))),
-            Arc::new(CompetitionStandings::new(Arc::clone(
-                &postgres.kept.unit_of_work,
-            ))),
-        ))
-        .expect("registered");
-    mediator
-        .handle_query(GamesForAppsHandler::new(
-            Arc::clone(&postgres.kept.tournament_contents) as _,
-            Arc::new(TournamentPages::new(Arc::clone(
-                &postgres.kept.unit_of_work,
-            ))),
-            Arc::clone(&postgres.kept.competition_games) as _,
-        ))
-        .expect("registered");
-    mediator
-        .handle_query(PublicTestOfTournamentHandler::new(
-            Arc::clone(&with.addresses),
-            Arc::new(TournamentPages::new(Arc::clone(
-                &postgres.kept.unit_of_work,
-            ))),
-            Arc::clone(&postgres.kept.competition_games) as _,
-            Arc::clone(&headings) as _,
-            Arc::clone(&listed) as _,
-        ))
-        .expect("registered");
-    mediator
-        .handle_query(PublicGroupOfTournamentHandler::new(
-            Arc::clone(&with.addresses),
-            Arc::new(TournamentPages::new(Arc::clone(
-                &postgres.kept.unit_of_work,
-            ))),
-            Arc::clone(&postgres.kept.competition_games) as _,
-            Arc::clone(&headings) as _,
-            Arc::clone(&listed) as _,
-        ))
-        .expect("registered");
-    mediator
-        .handle_query(PublicRankingsOfTournamentHandler::new(
-            Arc::clone(&with.addresses),
-            Arc::new(TournamentPages::new(Arc::clone(
-                &postgres.kept.unit_of_work,
-            ))),
-            Arc::new(TournamentRankings::new(Arc::clone(
-                &postgres.kept.unit_of_work,
-            ))),
-            Arc::clone(&postgres.kept.competition_games) as _,
-        ))
-        .expect("registered");
-    mediator
-        .handle_query(PublicTeamSummaryOfTournamentHandler::new(
-            Arc::clone(&with.addresses),
-            Arc::new(TournamentPages::new(Arc::clone(
-                &postgres.kept.unit_of_work,
-            ))),
-            Arc::clone(&postgres.kept.competition_games) as _,
-            Arc::clone(&headings) as _,
-            Arc::clone(&listed) as _,
-        ))
-        .expect("registered");
-    mediator
-        .handle_query(PublicPlayersOfTournamentHandler::new(
-            Arc::clone(&with.addresses),
-            Arc::new(TournamentPages::new(Arc::clone(
-                &postgres.kept.unit_of_work,
-            ))),
-            Arc::clone(&headings) as _,
-            Arc::clone(&listed) as _,
-        ))
-        .expect("registered");
-    mediator
-        .handle_command(RestoreTeamHandler::new(
-            Arc::clone(&with.tournaments),
-            Arc::clone(&with.accounts),
-        ))
-        .expect("registered");
-    mediator
-        .handle_command(RestoreTeamPlayerHandler::new(
-            Arc::clone(&with.tournaments),
-            Arc::clone(&with.accounts),
-        ))
-        .expect("registered");
-    mediator
-        .handle_command(MoveCompetitionHandler::new(
-            Arc::clone(&with.tournaments),
-            Arc::clone(&with.accounts),
-        ))
-        .expect("registered");
-    mediator
-        .handle_command(MoveTeamHandler::new(
-            Arc::clone(&with.tournaments),
-            Arc::clone(&with.accounts),
-        ))
-        .expect("registered");
-    mediator
-        .handle_command(MoveTeamPlayerHandler::new(
-            Arc::clone(&with.tournaments),
-            Arc::clone(&with.accounts),
-        ))
-        .expect("registered");
-    mediator
-        .handle_command(UpdateTeamHandler::new(
-            Arc::clone(&with.tournaments),
-            Arc::clone(&with.accounts),
-        ))
-        .expect("registered");
-    mediator
-        .handle_command(AddPlayersHandler::new(
-            Arc::clone(&with.tournaments),
-            Arc::clone(&with.accounts),
-        ))
-        .expect("registered");
-    mediator
-        .handle_command(ChangePlayerWorldRankingNameHandler::new(
-            Arc::clone(&with.tournaments),
-            Arc::clone(&with.accounts),
-        ))
-        .expect("registered");
-    mediator
-        .handle_command(ChangeTeamPlayerWorldRankingNameHandler::new(
-            Arc::clone(&with.tournaments),
-            Arc::clone(&with.accounts),
-        ))
-        .expect("registered");
-    mediator
-        .handle_command(AddBlockHandler::new(
-            Arc::clone(&with.tournaments),
-            Arc::clone(&with.accounts),
-        ))
-        .expect("registered");
-    mediator
-        .handle_command(AddSwissHandler::new(
-            Arc::clone(&with.tournaments),
-            Arc::clone(&with.accounts),
-        ))
-        .expect("registered");
-    mediator
-        .handle_command(AddKnockoutHandler::new(
-            Arc::clone(&with.tournaments),
-            Arc::clone(&with.accounts),
-        ))
-        .expect("registered");
-    mediator
-        .handle_command(AddManagerHandler::new(
-            Arc::clone(&with.tournaments),
-            Arc::clone(&with.accounts),
-            Arc::clone(&watched) as _,
-        ))
-        .expect("registered");
-    mediator
-        .handle_command(AddScorerHandler::new(
-            Arc::clone(&with.tournaments),
-            Arc::clone(&with.accounts),
-            watched,
-        ))
-        .expect("registered");
-    mediator
-        .handle_command(ArchiveTournamentHandler::new(
-            Arc::clone(&with.tournaments),
-            Arc::clone(&with.accounts),
-        ))
-        .expect("registered");
-    mediator
-        .handle_command(DeleteTournamentHandler::new(
-            Arc::clone(&with.tournaments),
-            Arc::clone(&with.accounts),
-            Arc::clone(&with.queue),
-        ))
-        .expect("registered");
-    mediator
-        .handle_command(RemoveNotableStatusHandler::new(
-            Arc::clone(&with.tournaments),
-            Arc::clone(&with.accounts),
-            Arc::clone(&with.addresses),
-            Arc::clone(&with.queue),
-        ))
-        .expect("registered");
-    mediator
-        .handle_command(RemoveManagerHandler::new(
-            Arc::clone(&with.tournaments),
-            Arc::clone(&with.accounts),
-        ))
-        .expect("registered");
-    mediator
-        .handle_command(RemoveScorerHandler::new(
-            Arc::clone(&with.tournaments),
-            Arc::clone(&with.accounts),
-        ))
-        .expect("registered");
-    mediator
-        .handle_command(RestoreTournamentHandler::new(
-            Arc::clone(&with.tournaments),
-            Arc::clone(&with.accounts),
-        ))
-        .expect("registered");
-    // Asked in a read-only transaction, as every query is.
-    mediator.add_query_behaviour(ReadOnlyTransactionBehaviour::new(Arc::clone(
-        &postgres.kept.unit_of_work,
-    )));
-    mediator
-        .handle_query(EventsOfTournamentHandler::new(
-            Arc::clone(&with.tournaments),
-            Arc::clone(&with.addresses),
-            Arc::clone(&with.accounts),
-            Arc::new(PostgresTournamentEvents::new(Arc::clone(
-                &postgres.kept.unit_of_work,
-            ))),
-        ))
-        .expect("registered");
-    mediator
-        .handle_query(ManagersOfTournamentHandler::new(
-            Arc::clone(&with.tournaments),
-            Arc::clone(&with.accounts),
-        ))
-        .expect("registered");
-    mediator
-        .handle_query(TournamentPageHandler::new(
-            Arc::clone(&with.tournaments),
-            Arc::clone(&with.addresses),
-            Arc::clone(&with.accounts),
-        ))
-        .expect("registered");
-    mediator
-        .handle_query(TournamentFingerprintsHandler::new(Arc::new(
-            TournamentsByWebsite::new(Arc::clone(&postgres.kept.unit_of_work)),
-        )))
-        .expect("registered");
-    mediator
-        .handle_query(TournamentYearsHandler::new(Arc::new(
-            TournamentsByWebsite::new(Arc::clone(&postgres.kept.unit_of_work)),
-        )))
-        .expect("registered");
-    mediator
-        .handle_query(TournamentYearsOfAccountHandler::new(
-            Arc::clone(&postgres.kept.tournaments_by_account) as _,
-            Arc::clone(&with.accounts),
-        ))
-        .expect("registered");
-    mediator
-        .handle_query(TournamentsOfAccountHandler::new(
-            Arc::clone(&postgres.kept.tournaments_by_account) as _,
-            Arc::clone(&with.accounts),
-        ))
-        .expect("registered");
-    mediator
-        .handle_query(TournamentsInDaysHandler::new(Arc::new(
-            TournamentsByWebsite::new(Arc::clone(&postgres.kept.unit_of_work)),
-        )))
-        .expect("registered");
-    mediator
-        .handle_query(TournamentsNamedHandler::new(Arc::clone(&with.tournaments)))
-        .expect("registered");
-    mediator
-        .handle_query(TournamentsAtAddressesHandler::new(Arc::new(
-            TournamentsByWebsite::new(Arc::clone(&postgres.kept.unit_of_work)),
-        )))
-        .expect("registered");
-    mediator
-        .handle_query(CompetitionOfTournamentForAppsHandler::new(Arc::clone(
-            &postgres.kept.tournament_contents,
-        ) as _))
-        .expect("registered");
-    mediator
-        .handle_query(AddressesOfWebsiteHandler::new(Arc::new(
-            TournamentsByWebsite::new(Arc::clone(&postgres.kept.unit_of_work)),
-        )))
-        .expect("registered");
-    mediator
-        .handle_query(TournamentNamesOfWebsiteHandler::new(Arc::new(
-            TournamentsByWebsite::new(Arc::clone(&postgres.kept.unit_of_work)),
-        )))
-        .expect("registered");
-    mediator
-        .handle_query(TournamentForAppsHandler::new(
-            Arc::clone(&postgres.kept.tournament_contents) as _,
-        ))
-        .expect("registered");
-    mediator
-        .handle_query(RecentResultsHandler::new(Arc::new(
-            TournamentsByWebsite::new(Arc::clone(&postgres.kept.unit_of_work)),
-        )))
-        .expect("registered");
-    mediator
-        .handle_query(PlayerOfWebsiteHandler::new(
-            Arc::clone(&postgres.kept.search_by_website) as _,
-        ))
-        .expect("registered");
-    mediator
-        .handle_query(SearchPlayersOfWebsiteHandler::new(Arc::clone(
-            &postgres.kept.search_by_website,
-        ) as _))
-        .expect("registered");
-    mediator
-        .handle_query(SearchHandler::new(
-            Arc::clone(&postgres.kept.search_by_website) as _,
-        ))
-        .expect("registered");
-    mediator
-        .handle_query(CompetitionNamesOfWebsiteHandler::new(Arc::clone(
-            &postgres.kept.search_by_website,
-        ) as _))
-        .expect("registered");
-    mediator
-        .handle_query(UpcomingTournamentsHandler::new(Arc::new(
-            TournamentsByWebsite::new(Arc::clone(&postgres.kept.unit_of_work)),
-        )))
-        .expect("registered");
-    mediator
-        .handle_query(TournamentsInYearHandler::new(Arc::new(
-            TournamentsByWebsite::new(Arc::clone(&postgres.kept.unit_of_work)),
-        )))
-        .expect("registered");
-    mediator
-        .handle_query(TournamentsForAppsHandler::new(Arc::new(
-            TournamentsByWebsite::new(Arc::clone(&postgres.kept.unit_of_work)),
-        )))
-        .expect("registered");
-    mediator
-        .handle_query(TournamentsArchivedHandler::new(Arc::new(
-            ArchivedTournaments::new(Arc::clone(&postgres.kept.unit_of_work)),
-        )))
-        .expect("registered");
-    mediator
-        .handle_query(TournamentsChangedYearHandler::new(Arc::new(
-            TournamentYearChanges::new(Arc::clone(&postgres.kept.unit_of_work)),
-        )))
-        .expect("registered");
+    let parts = TournamentParts {
+        postgres: &postgres,
+        with: &with,
+        games: &games,
+        listed: &listed,
+        headings: &headings,
+        watched: &watched,
+    };
+    let mediator = a_mediator(world, &postgres);
+    register_tournament_parts(mediator, &parts);
+    register_competition_entries(mediator, &parts);
+    register_games(mediator, &parts);
+    register_competition_pages(mediator, &parts);
+    register_public_competitions(mediator, &parts);
+    register_public_rankings_and_moves(mediator, &parts);
+    register_roles_and_events(mediator, &parts);
+    register_tournament_lists(mediator, &parts);
+    register_website_lists(mediator, &parts);
     mediator
         .handle_query(TournamentsInUnlistedCountriesHandler::new(
             PostgresAccounts::accounts(postgres.projecting()),
@@ -2674,108 +1980,932 @@ async fn the_applications_tournaments(world: &mut Accounts) {
             countries,
         ))
         .expect("registered");
-    mediator
-        .handle_command(AddManagerNoteHandler::new(
-            Arc::clone(&with.tournaments),
-            Arc::clone(&with.accounts),
-            PostgresAccounts::manager_notes(postgres.projecting()),
-            Arc::clone(&headings) as _,
-        ))
-        .expect("registered");
-    mediator
-        .handle_command(DeleteManagerNoteHandler::new(
-            Arc::clone(&with.tournaments),
-            Arc::clone(&with.accounts),
-            PostgresAccounts::manager_notes(postgres.projecting()),
-        ))
-        .expect("registered");
-    mediator
-        .handle_command(EditManagerNoteHandler::new(
-            Arc::clone(&with.tournaments),
-            Arc::clone(&with.accounts),
-            PostgresAccounts::manager_notes(postgres.projecting()),
-        ))
-        .expect("registered");
-    mediator
-        .handle_command(StartCommentaryHandler::new(
-            Arc::clone(&with.tournaments),
-            Arc::clone(&with.accounts),
-            PostgresAccounts::commentaries(postgres.projecting()),
-            Arc::clone(&listed) as _,
-        ))
-        .expect("registered");
-    mediator
-        .handle_command(AddCommentHandler::new(
-            Arc::clone(&with.tournaments),
-            Arc::clone(&with.accounts),
-            PostgresAccounts::commentaries(postgres.projecting()),
-        ))
-        .expect("registered");
-    mediator
-        .handle_command(DeleteCommentHandler::new(
-            Arc::clone(&with.tournaments),
-            Arc::clone(&with.accounts),
-            PostgresAccounts::commentaries(postgres.projecting()),
-        ))
-        .expect("registered");
-    mediator
-        .handle_command(EditCommentHandler::new(
-            Arc::clone(&with.tournaments),
-            Arc::clone(&with.accounts),
-            PostgresAccounts::commentaries(postgres.projecting()),
-        ))
-        .expect("registered");
-    mediator
-        .handle_command(ChangeCommentaryTitleHandler::new(
-            Arc::clone(&with.tournaments),
-            Arc::clone(&with.accounts),
-            PostgresAccounts::commentaries(postgres.projecting()),
-            listed,
-        ))
-        .expect("registered");
-    mediator
-        .handle_query(TournamentToChangeHandler::new(
-            Arc::clone(&with.tournaments),
-            Arc::clone(&with.addresses),
-            Arc::clone(&with.accounts),
-        ))
-        .expect("registered");
-    mediator
-        .handle_query(ManagerNoteToEditHandler::new(
-            Arc::clone(&with.tournaments),
-            Arc::clone(&with.accounts),
-            PostgresAccounts::manager_notes(postgres.projecting()),
-        ))
-        .expect("registered");
-    mediator
-        .handle_query(ManagerNotesOfTournamentHandler::new(
-            Arc::clone(&with.tournaments),
-            Arc::clone(&with.accounts),
-            Arc::clone(&headings) as _,
-        ))
-        .expect("registered");
-    mediator
-        .handle_query(TeamsOfTournamentHandler::new(
-            Arc::clone(&with.tournaments),
-            Arc::clone(&with.accounts),
-        ))
-        .expect("registered");
-    mediator
-        .handle_query(ScorersOfTournamentHandler::new(
-            Arc::clone(&with.tournaments),
-            Arc::clone(&with.accounts),
-        ))
-        .expect("registered");
-    // What players represent is found among every tournament's players, as the search keeps them.
-    mediator
-        .handle_query(RepresentingMatchingHandler::new(
-            Arc::clone(&postgres.kept.search_by_website) as _,
-        ))
-        .expect("registered");
+    register_notes_and_commentaries(mediator, &parts);
+    register_scorers_and_representing(mediator, &parts);
     mediator
         .handle_command(UpdateTournamentHandler::new(with))
         .expect("registered");
     let validating = validation(world, "the application's tournaments");
+    register_tournament_validators(&validating);
+    register_competition_validators(&validating);
+}
+
+/// What the application's tournaments are stood up over, handed to each part of standing them up.
+struct TournamentParts<'a> {
+    postgres: &'a PostgresAccounts,
+    with: &'a TournamentsWith<Arc<ProjectingEventStore<Store>>>,
+    games: &'a Arc<dyn Games>,
+    listed: &'a Arc<HeldAtOnce>,
+    headings: &'a Arc<NotesHeldAtOnce>,
+    watched: &'a Arc<WatchedAddress>,
+}
+
+/// Registers, for the application's tournaments, the tournament itself, its players and teams, and the blocks and swisses that are changed.
+///
+/// # Panics
+///
+/// Where the mediator already has a handler for one of them.
+fn register_tournament_parts(mediator: &mut Mediator, parts: &TournamentParts<'_>) {
+    mediator
+        .handle_command(CreateTournamentHandler::new(parts.with.clone()))
+        .expect("registered");
+    mediator
+        .handle_command(AddPlayerHandler::new(
+            Arc::clone(&parts.with.tournaments),
+            Arc::clone(&parts.with.accounts),
+        ))
+        .expect("registered");
+    mediator
+        .handle_command(AddTeamHandler::new(
+            Arc::clone(&parts.with.tournaments),
+            Arc::clone(&parts.with.accounts),
+        ))
+        .expect("registered");
+    mediator
+        .handle_command(AddTeamPlayerHandler::new(
+            Arc::clone(&parts.with.tournaments),
+            Arc::clone(&parts.with.accounts),
+        ))
+        .expect("registered");
+    mediator
+        .handle_command(UpdateTeamPlayerHandler::new(
+            Arc::clone(&parts.with.tournaments),
+            Arc::clone(&parts.with.accounts),
+        ))
+        .expect("registered");
+    mediator
+        .handle_command(ArchiveTeamHandler::new(
+            Arc::clone(&parts.with.tournaments),
+            Arc::clone(&parts.with.accounts),
+        ))
+        .expect("registered");
+    mediator
+        .handle_command(ArchiveTeamPlayerHandler::new(
+            Arc::clone(&parts.with.tournaments),
+            Arc::clone(&parts.with.accounts),
+            Arc::clone(parts.games),
+        ))
+        .expect("registered");
+    mediator
+        .handle_command(AddPairHandler::new(
+            Arc::clone(&parts.with.tournaments),
+            Arc::clone(&parts.with.accounts),
+        ))
+        .expect("registered");
+    mediator
+        .handle_command(MovePlayerHandler::new(
+            Arc::clone(&parts.with.tournaments),
+            Arc::clone(&parts.with.accounts),
+        ))
+        .expect("registered");
+    mediator
+        .handle_command(UpdatePlayerHandler::new(
+            Arc::clone(&parts.with.tournaments),
+            Arc::clone(&parts.with.accounts),
+        ))
+        .expect("registered");
+    mediator
+        .handle_command(RestorePlayerHandler::new(
+            Arc::clone(&parts.with.tournaments),
+            Arc::clone(&parts.with.accounts),
+        ))
+        .expect("registered");
+    mediator
+        .handle_command(ArchivePlayerHandler::new(
+            Arc::clone(&parts.with.tournaments),
+            Arc::clone(&parts.with.accounts),
+            PostgresAccounts::competitions(parts.postgres.projecting()),
+            Arc::clone(parts.games),
+        ))
+        .expect("registered");
+    mediator
+        .handle_command(UpdateBlockHandler::new(
+            Arc::clone(&parts.with.tournaments),
+            Arc::clone(&parts.with.accounts),
+            Arc::clone(parts.games),
+        ))
+        .expect("registered");
+    mediator
+        .handle_command(UpdateSwissHandler::new(
+            Arc::clone(&parts.with.tournaments),
+            Arc::clone(&parts.with.accounts),
+            Arc::clone(parts.games),
+        ))
+        .expect("registered");
+}
+
+/// Registers, for the application's tournaments, tests, competitions archived and restored, and the players entered in, moved within, withdrawn from and removed from them.
+///
+/// # Panics
+///
+/// Where the mediator already has a handler for one of them.
+fn register_competition_entries(mediator: &mut Mediator, parts: &TournamentParts<'_>) {
+    mediator
+        .handle_command(AddTestHandler::new(
+            Arc::clone(&parts.with.tournaments),
+            Arc::clone(&parts.with.accounts),
+        ))
+        .expect("registered");
+    mediator
+        .handle_command(ArchiveCompetitionHandler::new(
+            Arc::clone(&parts.with.tournaments),
+            Arc::clone(&parts.with.accounts),
+            Arc::clone(parts.games),
+        ))
+        .expect("registered");
+    mediator
+        .handle_command(RestoreCompetitionHandler::new(
+            Arc::clone(&parts.with.tournaments),
+            Arc::clone(&parts.with.accounts),
+            PostgresAccounts::competitions(parts.postgres.projecting()),
+        ))
+        .expect("registered");
+    mediator
+        .handle_command(EnterPlayerHandler::new(
+            Arc::clone(&parts.with.tournaments),
+            Arc::clone(&parts.with.accounts),
+            PostgresAccounts::competitions(parts.postgres.projecting()),
+        ))
+        .expect("registered");
+    mediator
+        .handle_command(EnterPlayersHandler::new(
+            Arc::clone(&parts.with.tournaments),
+            Arc::clone(&parts.with.accounts),
+            PostgresAccounts::competitions(parts.postgres.projecting()),
+        ))
+        .expect("registered");
+    mediator
+        .handle_command(MoveCompetitionPlayerHandler::new(
+            Arc::clone(&parts.with.tournaments),
+            Arc::clone(&parts.with.accounts),
+            PostgresAccounts::competitions(parts.postgres.projecting()),
+        ))
+        .expect("registered");
+    mediator
+        .handle_command(WithdrawPlayerHandler::new(
+            Arc::clone(&parts.with.tournaments),
+            Arc::clone(&parts.with.accounts),
+            PostgresAccounts::competitions(parts.postgres.projecting()),
+        ))
+        .expect("registered");
+    mediator
+        .handle_command(ReverseWithdrawalHandler::new(
+            Arc::clone(&parts.with.tournaments),
+            Arc::clone(&parts.with.accounts),
+            PostgresAccounts::competitions(parts.postgres.projecting()),
+        ))
+        .expect("registered");
+    mediator
+        .handle_command(RemovePlayerHandler::new(
+            Arc::clone(&parts.with.tournaments),
+            Arc::clone(&parts.with.accounts),
+            PostgresAccounts::competitions(parts.postgres.projecting()),
+        ))
+        .expect("registered");
+    mediator
+        .handle_command(ChangeCarryForwardHandler::new(
+            Arc::clone(&parts.with.tournaments),
+            Arc::clone(&parts.with.accounts),
+            PostgresAccounts::competitions(parts.postgres.projecting()),
+        ))
+        .expect("registered");
+    mediator
+        .handle_query(PlayersOfCompetitionHandler::new(
+            Arc::clone(&parts.with.tournaments),
+            Arc::clone(&parts.with.accounts),
+            PostgresAccounts::competitions(parts.postgres.projecting()),
+        ))
+        .expect("registered");
+    mediator
+        .handle_query(GamesOfCompetitionHandler::new(
+            Arc::clone(&parts.with.tournaments),
+            Arc::clone(&parts.with.accounts),
+            PostgresAccounts::competitions(parts.postgres.projecting()),
+        ))
+        .expect("registered");
+}
+
+/// Registers, for the application's tournaments, the players of a test, the games of a competition, and knockouts and tests changed.
+///
+/// # Panics
+///
+/// Where the mediator already has a handler for one of them.
+fn register_games(mediator: &mut Mediator, parts: &TournamentParts<'_>) {
+    mediator
+        .handle_query(PlayersOfTestHandler::new(
+            Arc::clone(&parts.with.tournaments),
+            Arc::clone(&parts.with.accounts),
+        ))
+        .expect("registered");
+    mediator
+        .handle_command(AddGameHandler::new(
+            Arc::clone(&parts.with.tournaments),
+            Arc::clone(&parts.with.accounts),
+            PostgresAccounts::competitions(parts.postgres.projecting()),
+        ))
+        .expect("registered");
+    mediator
+        .handle_command(CorrectGameHandler::new(
+            Arc::clone(&parts.with.tournaments),
+            Arc::clone(&parts.with.accounts),
+            PostgresAccounts::competitions(parts.postgres.projecting()),
+        ))
+        .expect("registered");
+    mediator
+        .handle_command(ArchiveGameHandler::new(
+            Arc::clone(&parts.with.tournaments),
+            Arc::clone(&parts.with.accounts),
+            PostgresAccounts::competitions(parts.postgres.projecting()),
+        ))
+        .expect("registered");
+    mediator
+        .handle_command(RestoreGameHandler::new(
+            Arc::clone(&parts.with.tournaments),
+            Arc::clone(&parts.with.accounts),
+            PostgresAccounts::competitions(parts.postgres.projecting()),
+        ))
+        .expect("registered");
+    mediator
+        .handle_command(WithdrawGameHandler::new(
+            Arc::clone(&parts.with.tournaments),
+            Arc::clone(&parts.with.accounts),
+            PostgresAccounts::competitions(parts.postgres.projecting()),
+        ))
+        .expect("registered");
+    mediator
+        .handle_command(ReverseGameWithdrawalHandler::new(
+            Arc::clone(&parts.with.tournaments),
+            Arc::clone(&parts.with.accounts),
+            PostgresAccounts::competitions(parts.postgres.projecting()),
+        ))
+        .expect("registered");
+    mediator
+        .handle_command(MoveGameHandler::new(
+            Arc::clone(&parts.with.tournaments),
+            Arc::clone(&parts.with.accounts),
+            PostgresAccounts::competitions(parts.postgres.projecting()),
+        ))
+        .expect("registered");
+    mediator
+        .handle_command(AddLosersKnockoutHandler::new(
+            Arc::clone(&parts.with.tournaments),
+            Arc::clone(&parts.with.accounts),
+            PostgresAccounts::competitions(parts.postgres.projecting()),
+        ))
+        .expect("registered");
+    mediator
+        .handle_command(UpdateKnockoutHandler::new(
+            Arc::clone(&parts.with.tournaments),
+            Arc::clone(&parts.with.accounts),
+            Arc::clone(parts.games),
+        ))
+        .expect("registered");
+    mediator
+        .handle_command(UpdateTestHandler::new(
+            Arc::clone(&parts.with.tournaments),
+            Arc::clone(&parts.with.accounts),
+            Arc::clone(parts.games),
+        ))
+        .expect("registered");
+    mediator
+        .handle_query(CompetitionsOfTournamentHandler::new(
+            Arc::clone(&parts.with.tournaments),
+            Arc::clone(&parts.with.accounts),
+            Arc::clone(parts.games),
+        ))
+        .expect("registered");
+}
+
+/// Registers, for the application's tournaments, a tournament's competitions and players as pages, and the public commentaries and manager notes.
+///
+/// # Panics
+///
+/// Where the mediator already has a handler for one of them.
+fn register_competition_pages(mediator: &mut Mediator, parts: &TournamentParts<'_>) {
+    mediator
+        .handle_query(CompetitionPageHandler::new(
+            Arc::clone(&parts.with.tournaments),
+            Arc::clone(&parts.with.addresses),
+            Arc::clone(&parts.with.accounts),
+            Arc::clone(parts.games),
+        ))
+        .expect("registered");
+    mediator
+        .handle_query(PlayersOfTournamentHandler::new(
+            Arc::clone(&parts.with.tournaments),
+            Arc::clone(&parts.with.accounts),
+            PostgresAccounts::competitions(parts.postgres.projecting()),
+            Arc::clone(parts.games),
+        ))
+        .expect("registered");
+    mediator
+        .handle_query(PlayersOfTeamHandler::new(
+            Arc::clone(&parts.with.tournaments),
+            Arc::clone(&parts.with.accounts),
+            Arc::clone(parts.games),
+        ))
+        .expect("registered");
+    mediator
+        .handle_query(TeamPageHandler::new(
+            Arc::clone(&parts.with.tournaments),
+            Arc::clone(&parts.with.addresses),
+            Arc::clone(&parts.with.accounts),
+        ))
+        .expect("registered");
+    mediator
+        .handle_query(PublicBlockOfTournamentHandler::new(
+            Arc::clone(&parts.with.addresses),
+            Arc::new(TournamentPages::new(Arc::clone(
+                &parts.postgres.kept.unit_of_work,
+            ))),
+            Arc::clone(&parts.postgres.kept.competition_games) as _,
+            Arc::clone(parts.headings) as _,
+            Arc::clone(parts.listed) as _,
+        ))
+        .expect("registered");
+    mediator
+        .handle_query(PublicCommentariesOfTournamentHandler::new(
+            Arc::clone(&parts.postgres.kept.names) as _,
+            Arc::clone(&parts.with.addresses),
+            Arc::new(TournamentPages::new(Arc::clone(
+                &parts.postgres.kept.unit_of_work,
+            ))),
+            Arc::clone(parts.headings) as _,
+            Arc::clone(parts.listed) as _,
+        ))
+        .expect("registered");
+    mediator
+        .handle_query(PublicCommentaryOfTournamentHandler::new(
+            Arc::clone(&parts.postgres.kept.names) as _,
+            Arc::clone(&parts.with.addresses),
+            Arc::new(TournamentPages::new(Arc::clone(
+                &parts.postgres.kept.unit_of_work,
+            ))),
+            Arc::clone(parts.headings) as _,
+            Arc::clone(parts.listed) as _,
+        ))
+        .expect("registered");
+    mediator
+        .handle_query(PublicManagerNoteOfTournamentHandler::new(
+            Arc::clone(&parts.with.addresses),
+            Arc::new(TournamentPages::new(Arc::clone(
+                &parts.postgres.kept.unit_of_work,
+            ))),
+            Arc::clone(parts.headings) as _,
+            Arc::clone(parts.listed) as _,
+        ))
+        .expect("registered");
+    mediator
+        .handle_query(PublicManagerNotesOfTournamentHandler::new(
+            Arc::clone(&parts.with.addresses),
+            Arc::new(TournamentPages::new(Arc::clone(
+                &parts.postgres.kept.unit_of_work,
+            ))),
+            Arc::clone(parts.headings) as _,
+            Arc::clone(parts.listed) as _,
+        ))
+        .expect("registered");
+}
+
+/// Registers, for the application's tournaments, the public knockouts, games, players, swisses, standings and tests, and groups.
+///
+/// # Panics
+///
+/// Where the mediator already has a handler for one of them.
+fn register_public_competitions(mediator: &mut Mediator, parts: &TournamentParts<'_>) {
+    mediator
+        .handle_query(PublicKnockoutOfTournamentHandler::new(
+            Arc::clone(&parts.with.addresses),
+            Arc::new(TournamentPages::new(Arc::clone(
+                &parts.postgres.kept.unit_of_work,
+            ))),
+            Arc::clone(&parts.postgres.kept.competition_games) as _,
+            Arc::clone(parts.headings) as _,
+            Arc::clone(parts.listed) as _,
+        ))
+        .expect("registered");
+    mediator
+        .handle_query(GamesOfTournamentHandler::new(
+            Arc::clone(&parts.with.addresses),
+            Arc::new(TournamentPages::new(Arc::clone(
+                &parts.postgres.kept.unit_of_work,
+            ))),
+            Arc::clone(&parts.postgres.kept.competition_games) as _,
+            Arc::clone(parts.headings) as _,
+            Arc::clone(parts.listed) as _,
+        ))
+        .expect("registered");
+    mediator
+        .handle_query(PublicPlayerOfTournamentHandler::new(
+            Arc::clone(&parts.with.addresses),
+            Arc::new(TournamentPages::new(Arc::clone(
+                &parts.postgres.kept.unit_of_work,
+            ))),
+            Arc::clone(&parts.postgres.kept.competition_games) as _,
+            Arc::clone(parts.headings) as _,
+            Arc::clone(parts.listed) as _,
+        ))
+        .expect("registered");
+    mediator
+        .handle_query(PublicSwissOfTournamentHandler::new(
+            Arc::clone(&parts.with.addresses),
+            Arc::new(TournamentPages::new(Arc::clone(
+                &parts.postgres.kept.unit_of_work,
+            ))),
+            Arc::clone(&parts.postgres.kept.competition_games) as _,
+            Arc::clone(parts.headings) as _,
+            Arc::clone(parts.listed) as _,
+        ))
+        .expect("registered");
+    mediator
+        .handle_query(StandingsForAppsHandler::new(
+            Arc::clone(&parts.postgres.kept.tournament_contents) as _,
+            Arc::new(TournamentPages::new(Arc::clone(
+                &parts.postgres.kept.unit_of_work,
+            ))),
+            Arc::new(CompetitionStandings::new(Arc::clone(
+                &parts.postgres.kept.unit_of_work,
+            ))),
+        ))
+        .expect("registered");
+    mediator
+        .handle_query(GamesForAppsHandler::new(
+            Arc::clone(&parts.postgres.kept.tournament_contents) as _,
+            Arc::new(TournamentPages::new(Arc::clone(
+                &parts.postgres.kept.unit_of_work,
+            ))),
+            Arc::clone(&parts.postgres.kept.competition_games) as _,
+        ))
+        .expect("registered");
+    mediator
+        .handle_query(PublicTestOfTournamentHandler::new(
+            Arc::clone(&parts.with.addresses),
+            Arc::new(TournamentPages::new(Arc::clone(
+                &parts.postgres.kept.unit_of_work,
+            ))),
+            Arc::clone(&parts.postgres.kept.competition_games) as _,
+            Arc::clone(parts.headings) as _,
+            Arc::clone(parts.listed) as _,
+        ))
+        .expect("registered");
+    mediator
+        .handle_query(PublicGroupOfTournamentHandler::new(
+            Arc::clone(&parts.with.addresses),
+            Arc::new(TournamentPages::new(Arc::clone(
+                &parts.postgres.kept.unit_of_work,
+            ))),
+            Arc::clone(&parts.postgres.kept.competition_games) as _,
+            Arc::clone(parts.headings) as _,
+            Arc::clone(parts.listed) as _,
+        ))
+        .expect("registered");
+}
+
+/// Registers, for the application's tournaments, the public rankings, team summaries and players, and teams, players and competitions restored, moved, updated and renamed for the world rankings.
+///
+/// # Panics
+///
+/// Where the mediator already has a handler for one of them.
+fn register_public_rankings_and_moves(mediator: &mut Mediator, parts: &TournamentParts<'_>) {
+    mediator
+        .handle_query(PublicRankingsOfTournamentHandler::new(
+            Arc::clone(&parts.with.addresses),
+            Arc::new(TournamentPages::new(Arc::clone(
+                &parts.postgres.kept.unit_of_work,
+            ))),
+            Arc::new(TournamentRankings::new(Arc::clone(
+                &parts.postgres.kept.unit_of_work,
+            ))),
+            Arc::clone(&parts.postgres.kept.competition_games) as _,
+        ))
+        .expect("registered");
+    mediator
+        .handle_query(PublicTeamSummaryOfTournamentHandler::new(
+            Arc::clone(&parts.with.addresses),
+            Arc::new(TournamentPages::new(Arc::clone(
+                &parts.postgres.kept.unit_of_work,
+            ))),
+            Arc::clone(&parts.postgres.kept.competition_games) as _,
+            Arc::clone(parts.headings) as _,
+            Arc::clone(parts.listed) as _,
+        ))
+        .expect("registered");
+    mediator
+        .handle_query(PublicPlayersOfTournamentHandler::new(
+            Arc::clone(&parts.with.addresses),
+            Arc::new(TournamentPages::new(Arc::clone(
+                &parts.postgres.kept.unit_of_work,
+            ))),
+            Arc::clone(parts.headings) as _,
+            Arc::clone(parts.listed) as _,
+        ))
+        .expect("registered");
+    mediator
+        .handle_command(RestoreTeamHandler::new(
+            Arc::clone(&parts.with.tournaments),
+            Arc::clone(&parts.with.accounts),
+        ))
+        .expect("registered");
+    mediator
+        .handle_command(RestoreTeamPlayerHandler::new(
+            Arc::clone(&parts.with.tournaments),
+            Arc::clone(&parts.with.accounts),
+        ))
+        .expect("registered");
+    mediator
+        .handle_command(MoveCompetitionHandler::new(
+            Arc::clone(&parts.with.tournaments),
+            Arc::clone(&parts.with.accounts),
+        ))
+        .expect("registered");
+    mediator
+        .handle_command(MoveTeamHandler::new(
+            Arc::clone(&parts.with.tournaments),
+            Arc::clone(&parts.with.accounts),
+        ))
+        .expect("registered");
+    mediator
+        .handle_command(MoveTeamPlayerHandler::new(
+            Arc::clone(&parts.with.tournaments),
+            Arc::clone(&parts.with.accounts),
+        ))
+        .expect("registered");
+    mediator
+        .handle_command(UpdateTeamHandler::new(
+            Arc::clone(&parts.with.tournaments),
+            Arc::clone(&parts.with.accounts),
+        ))
+        .expect("registered");
+    mediator
+        .handle_command(AddPlayersHandler::new(
+            Arc::clone(&parts.with.tournaments),
+            Arc::clone(&parts.with.accounts),
+        ))
+        .expect("registered");
+    mediator
+        .handle_command(ChangePlayerWorldRankingNameHandler::new(
+            Arc::clone(&parts.with.tournaments),
+            Arc::clone(&parts.with.accounts),
+        ))
+        .expect("registered");
+    mediator
+        .handle_command(ChangeTeamPlayerWorldRankingNameHandler::new(
+            Arc::clone(&parts.with.tournaments),
+            Arc::clone(&parts.with.accounts),
+        ))
+        .expect("registered");
+}
+
+/// Registers, for the application's tournaments, blocks, swisses and knockouts added, managers and scorers given and taken off, tournaments archived, deleted and restored, and, asked in a read-only transaction, a tournament's events.
+///
+/// # Panics
+///
+/// Where the mediator already has a handler for one of them.
+fn register_roles_and_events(mediator: &mut Mediator, parts: &TournamentParts<'_>) {
+    mediator
+        .handle_command(AddBlockHandler::new(
+            Arc::clone(&parts.with.tournaments),
+            Arc::clone(&parts.with.accounts),
+        ))
+        .expect("registered");
+    mediator
+        .handle_command(AddSwissHandler::new(
+            Arc::clone(&parts.with.tournaments),
+            Arc::clone(&parts.with.accounts),
+        ))
+        .expect("registered");
+    mediator
+        .handle_command(AddKnockoutHandler::new(
+            Arc::clone(&parts.with.tournaments),
+            Arc::clone(&parts.with.accounts),
+        ))
+        .expect("registered");
+    mediator
+        .handle_command(AddManagerHandler::new(
+            Arc::clone(&parts.with.tournaments),
+            Arc::clone(&parts.with.accounts),
+            Arc::clone(parts.watched) as _,
+        ))
+        .expect("registered");
+    mediator
+        .handle_command(AddScorerHandler::new(
+            Arc::clone(&parts.with.tournaments),
+            Arc::clone(&parts.with.accounts),
+            Arc::clone(parts.watched),
+        ))
+        .expect("registered");
+    mediator
+        .handle_command(ArchiveTournamentHandler::new(
+            Arc::clone(&parts.with.tournaments),
+            Arc::clone(&parts.with.accounts),
+        ))
+        .expect("registered");
+    mediator
+        .handle_command(DeleteTournamentHandler::new(
+            Arc::clone(&parts.with.tournaments),
+            Arc::clone(&parts.with.accounts),
+            Arc::clone(&parts.with.queue),
+        ))
+        .expect("registered");
+    mediator
+        .handle_command(RemoveNotableStatusHandler::new(
+            Arc::clone(&parts.with.tournaments),
+            Arc::clone(&parts.with.accounts),
+            Arc::clone(&parts.with.addresses),
+            Arc::clone(&parts.with.queue),
+        ))
+        .expect("registered");
+    mediator
+        .handle_command(RemoveManagerHandler::new(
+            Arc::clone(&parts.with.tournaments),
+            Arc::clone(&parts.with.accounts),
+        ))
+        .expect("registered");
+    mediator
+        .handle_command(RemoveScorerHandler::new(
+            Arc::clone(&parts.with.tournaments),
+            Arc::clone(&parts.with.accounts),
+        ))
+        .expect("registered");
+    mediator
+        .handle_command(RestoreTournamentHandler::new(
+            Arc::clone(&parts.with.tournaments),
+            Arc::clone(&parts.with.accounts),
+        ))
+        .expect("registered");
+    // Asked in a read-only transaction, as every query is.
+    mediator.add_query_behaviour(ReadOnlyTransactionBehaviour::new(Arc::clone(
+        &parts.postgres.kept.unit_of_work,
+    )));
+    mediator
+        .handle_query(EventsOfTournamentHandler::new(
+            Arc::clone(&parts.with.tournaments),
+            Arc::clone(&parts.with.addresses),
+            Arc::clone(&parts.with.accounts),
+            Arc::new(PostgresTournamentEvents::new(Arc::clone(
+                &parts.postgres.kept.unit_of_work,
+            ))),
+        ))
+        .expect("registered");
+}
+
+/// Registers, for the application's tournaments, a tournament's managers and page, and the lists of tournaments by year, account, day, name, address and website, and the search.
+///
+/// # Panics
+///
+/// Where the mediator already has a handler for one of them.
+fn register_tournament_lists(mediator: &mut Mediator, parts: &TournamentParts<'_>) {
+    mediator
+        .handle_query(ManagersOfTournamentHandler::new(
+            Arc::clone(&parts.with.tournaments),
+            Arc::clone(&parts.with.accounts),
+        ))
+        .expect("registered");
+    mediator
+        .handle_query(TournamentPageHandler::new(
+            Arc::clone(&parts.with.tournaments),
+            Arc::clone(&parts.with.addresses),
+            Arc::clone(&parts.with.accounts),
+        ))
+        .expect("registered");
+    mediator
+        .handle_query(TournamentFingerprintsHandler::new(Arc::new(
+            TournamentsByWebsite::new(Arc::clone(&parts.postgres.kept.unit_of_work)),
+        )))
+        .expect("registered");
+    mediator
+        .handle_query(TournamentYearsHandler::new(Arc::new(
+            TournamentsByWebsite::new(Arc::clone(&parts.postgres.kept.unit_of_work)),
+        )))
+        .expect("registered");
+    mediator
+        .handle_query(TournamentYearsOfAccountHandler::new(
+            Arc::clone(&parts.postgres.kept.tournaments_by_account) as _,
+            Arc::clone(&parts.with.accounts),
+        ))
+        .expect("registered");
+    mediator
+        .handle_query(TournamentsOfAccountHandler::new(
+            Arc::clone(&parts.postgres.kept.tournaments_by_account) as _,
+            Arc::clone(&parts.with.accounts),
+        ))
+        .expect("registered");
+    mediator
+        .handle_query(TournamentsInDaysHandler::new(Arc::new(
+            TournamentsByWebsite::new(Arc::clone(&parts.postgres.kept.unit_of_work)),
+        )))
+        .expect("registered");
+    mediator
+        .handle_query(TournamentsNamedHandler::new(Arc::clone(
+            &parts.with.tournaments,
+        )))
+        .expect("registered");
+    mediator
+        .handle_query(TournamentsAtAddressesHandler::new(Arc::new(
+            TournamentsByWebsite::new(Arc::clone(&parts.postgres.kept.unit_of_work)),
+        )))
+        .expect("registered");
+    mediator
+        .handle_query(CompetitionOfTournamentForAppsHandler::new(Arc::clone(
+            &parts.postgres.kept.tournament_contents,
+        ) as _))
+        .expect("registered");
+    mediator
+        .handle_query(AddressesOfWebsiteHandler::new(Arc::new(
+            TournamentsByWebsite::new(Arc::clone(&parts.postgres.kept.unit_of_work)),
+        )))
+        .expect("registered");
+    mediator
+        .handle_query(TournamentNamesOfWebsiteHandler::new(Arc::new(
+            TournamentsByWebsite::new(Arc::clone(&parts.postgres.kept.unit_of_work)),
+        )))
+        .expect("registered");
+    mediator
+        .handle_query(TournamentForAppsHandler::new(Arc::clone(
+            &parts.postgres.kept.tournament_contents,
+        ) as _))
+        .expect("registered");
+    mediator
+        .handle_query(RecentResultsHandler::new(Arc::new(
+            TournamentsByWebsite::new(Arc::clone(&parts.postgres.kept.unit_of_work)),
+        )))
+        .expect("registered");
+    mediator
+        .handle_query(PlayerOfWebsiteHandler::new(
+            Arc::clone(&parts.postgres.kept.search_by_website) as _,
+        ))
+        .expect("registered");
+    mediator
+        .handle_query(SearchPlayersOfWebsiteHandler::new(Arc::clone(
+            &parts.postgres.kept.search_by_website,
+        ) as _))
+        .expect("registered");
+    mediator
+        .handle_query(SearchHandler::new(
+            Arc::clone(&parts.postgres.kept.search_by_website) as _,
+        ))
+        .expect("registered");
+}
+
+/// Registers, for the application's tournaments, the competitions named on a website, and the tournaments upcoming, in a year, for apps, archived, and whose year changed.
+///
+/// # Panics
+///
+/// Where the mediator already has a handler for one of them.
+fn register_website_lists(mediator: &mut Mediator, parts: &TournamentParts<'_>) {
+    mediator
+        .handle_query(CompetitionNamesOfWebsiteHandler::new(Arc::clone(
+            &parts.postgres.kept.search_by_website,
+        ) as _))
+        .expect("registered");
+    mediator
+        .handle_query(UpcomingTournamentsHandler::new(Arc::new(
+            TournamentsByWebsite::new(Arc::clone(&parts.postgres.kept.unit_of_work)),
+        )))
+        .expect("registered");
+    mediator
+        .handle_query(TournamentsInYearHandler::new(Arc::new(
+            TournamentsByWebsite::new(Arc::clone(&parts.postgres.kept.unit_of_work)),
+        )))
+        .expect("registered");
+    mediator
+        .handle_query(TournamentsForAppsHandler::new(Arc::new(
+            TournamentsByWebsite::new(Arc::clone(&parts.postgres.kept.unit_of_work)),
+        )))
+        .expect("registered");
+    mediator
+        .handle_query(TournamentsArchivedHandler::new(Arc::new(
+            ArchivedTournaments::new(Arc::clone(&parts.postgres.kept.unit_of_work)),
+        )))
+        .expect("registered");
+    mediator
+        .handle_query(TournamentsChangedYearHandler::new(Arc::new(
+            TournamentYearChanges::new(Arc::clone(&parts.postgres.kept.unit_of_work)),
+        )))
+        .expect("registered");
+}
+
+/// Registers, for the application's tournaments, manager notes and commentaries added, edited and deleted, and what is read to change a tournament, a note or a team.
+///
+/// # Panics
+///
+/// Where the mediator already has a handler for one of them.
+fn register_notes_and_commentaries(mediator: &mut Mediator, parts: &TournamentParts<'_>) {
+    mediator
+        .handle_command(AddManagerNoteHandler::new(
+            Arc::clone(&parts.with.tournaments),
+            Arc::clone(&parts.with.accounts),
+            PostgresAccounts::manager_notes(parts.postgres.projecting()),
+            Arc::clone(parts.headings) as _,
+        ))
+        .expect("registered");
+    mediator
+        .handle_command(DeleteManagerNoteHandler::new(
+            Arc::clone(&parts.with.tournaments),
+            Arc::clone(&parts.with.accounts),
+            PostgresAccounts::manager_notes(parts.postgres.projecting()),
+        ))
+        .expect("registered");
+    mediator
+        .handle_command(EditManagerNoteHandler::new(
+            Arc::clone(&parts.with.tournaments),
+            Arc::clone(&parts.with.accounts),
+            PostgresAccounts::manager_notes(parts.postgres.projecting()),
+        ))
+        .expect("registered");
+    mediator
+        .handle_command(StartCommentaryHandler::new(
+            Arc::clone(&parts.with.tournaments),
+            Arc::clone(&parts.with.accounts),
+            PostgresAccounts::commentaries(parts.postgres.projecting()),
+            Arc::clone(parts.listed) as _,
+        ))
+        .expect("registered");
+    mediator
+        .handle_command(AddCommentHandler::new(
+            Arc::clone(&parts.with.tournaments),
+            Arc::clone(&parts.with.accounts),
+            PostgresAccounts::commentaries(parts.postgres.projecting()),
+        ))
+        .expect("registered");
+    mediator
+        .handle_command(DeleteCommentHandler::new(
+            Arc::clone(&parts.with.tournaments),
+            Arc::clone(&parts.with.accounts),
+            PostgresAccounts::commentaries(parts.postgres.projecting()),
+        ))
+        .expect("registered");
+    mediator
+        .handle_command(EditCommentHandler::new(
+            Arc::clone(&parts.with.tournaments),
+            Arc::clone(&parts.with.accounts),
+            PostgresAccounts::commentaries(parts.postgres.projecting()),
+        ))
+        .expect("registered");
+    mediator
+        .handle_command(ChangeCommentaryTitleHandler::new(
+            Arc::clone(&parts.with.tournaments),
+            Arc::clone(&parts.with.accounts),
+            PostgresAccounts::commentaries(parts.postgres.projecting()),
+            Arc::clone(parts.listed),
+        ))
+        .expect("registered");
+    mediator
+        .handle_query(TournamentToChangeHandler::new(
+            Arc::clone(&parts.with.tournaments),
+            Arc::clone(&parts.with.addresses),
+            Arc::clone(&parts.with.accounts),
+        ))
+        .expect("registered");
+    mediator
+        .handle_query(ManagerNoteToEditHandler::new(
+            Arc::clone(&parts.with.tournaments),
+            Arc::clone(&parts.with.accounts),
+            PostgresAccounts::manager_notes(parts.postgres.projecting()),
+        ))
+        .expect("registered");
+    mediator
+        .handle_query(ManagerNotesOfTournamentHandler::new(
+            Arc::clone(&parts.with.tournaments),
+            Arc::clone(&parts.with.accounts),
+            Arc::clone(parts.headings) as _,
+        ))
+        .expect("registered");
+    mediator
+        .handle_query(TeamsOfTournamentHandler::new(
+            Arc::clone(&parts.with.tournaments),
+            Arc::clone(&parts.with.accounts),
+        ))
+        .expect("registered");
+}
+
+/// Registers, for the application's tournaments, a tournament's scorers, and what players represent.
+///
+/// # Panics
+///
+/// Where the mediator already has a handler for one of them.
+fn register_scorers_and_representing(mediator: &mut Mediator, parts: &TournamentParts<'_>) {
+    mediator
+        .handle_query(ScorersOfTournamentHandler::new(
+            Arc::clone(&parts.with.tournaments),
+            Arc::clone(&parts.with.accounts),
+        ))
+        .expect("registered");
+    // What players represent is found among every tournament's players, as the search keeps them.
+    mediator
+        .handle_query(RepresentingMatchingHandler::new(Arc::clone(
+            &parts.postgres.kept.search_by_website,
+        ) as _))
+        .expect("registered");
+}
+
+/// Registers, for the application's tournaments, the validators of what is said of the tournament, its players and teams, and of moving them.
+///
+/// # Panics
+///
+/// Where the validation already has a validator for one of them, or was left poisoned by a
+/// validator that panicked.
+fn register_tournament_validators(validating: &ValidationBehaviour) {
     validating
         .register_command(CreateTournamentValidator)
         .expect("registered");
@@ -2833,6 +2963,15 @@ async fn the_applications_tournaments(world: &mut Accounts) {
     validating
         .register_command(MoveTeamValidator)
         .expect("registered");
+}
+
+/// Registers, for the application's tournaments, the validators of what is said of competitions, games, scorers, manager notes and commentaries.
+///
+/// # Panics
+///
+/// Where the validation already has a validator for one of them, or was left poisoned by a
+/// validator that panicked.
+fn register_competition_validators(validating: &ValidationBehaviour) {
     validating
         .register_command(MoveTeamPlayerValidator)
         .expect("registered");

@@ -709,7 +709,10 @@ fn second_is_of_the_other_kind(world: &mut Stores) {
 ///
 /// Where reading it back was accepted, failed rather than being refused, or was refused with
 /// another code.
-#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "reading it back is refused with {string}")]
 fn reading_it_back_is_refused_with(world: &mut Stores, code: String) {
     assert_eq!(world.code_of_failure("reading it back"), code);
@@ -721,7 +724,10 @@ fn reading_it_back_is_refused_with(world: &mut Stores, code: String) {
 ///
 /// Where every command was accepted, or one failed rather than being refused, or was refused with
 /// another code.
-#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "sending one of them is refused with {string}")]
 fn sending_one_is_refused_with(world: &mut Stores, code: String) {
     assert_eq!(world.code_of_failure("each of them"), code);
