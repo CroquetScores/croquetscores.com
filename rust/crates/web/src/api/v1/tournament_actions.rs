@@ -21,6 +21,10 @@ use crate::api::v1::writer::{asked_to_change, changed};
 use crate::requested_at::RequestedAt;
 
 /// The tournament archived, as whoever the request is for archives it.
+///
+/// # Panics
+///
+/// Where the mediator does, as `Mediator::query` and `Mediator::send` say.
 pub async fn archive(
     State(mediator): State<Arc<Mediator>>,
     Extension(allowances): Extension<Arc<Allowances>>,
@@ -43,6 +47,10 @@ pub async fn archive(
 }
 
 /// The tournament restored, as whoever the request is for restores it.
+///
+/// # Panics
+///
+/// Where the mediator does, as `Mediator::query` and `Mediator::send` say.
 pub async fn restore(
     State(mediator): State<Arc<Mediator>>,
     Extension(allowances): Extension<Arc<Allowances>>,

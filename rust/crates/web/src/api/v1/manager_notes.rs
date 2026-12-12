@@ -21,6 +21,10 @@ use crate::requested_at::RequestedAt;
 /// A note added, its title and its description as the note dialog sends them, and answered with
 /// its id. Its body may be as large as a note's (`NOTE_BODY_LIMIT`), since a description may be far
 /// longer than anything else the API is sent.
+///
+/// # Panics
+///
+/// Where the mediator does, as `Mediator::query` and `Mediator::send` say.
 pub async fn add_note(
     State(mediator): State<Arc<Mediator>>,
     Extension(allowances): Extension<Arc<Allowances>>,

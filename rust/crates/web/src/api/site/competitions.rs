@@ -65,6 +65,11 @@ const COMPETITIONS: &str = "/api/site/tournaments/{id}/competitions";
 /// The router given, with the routes of a tournament's competitions on it, each flag of a
 /// competition's players answered with where its image is among `assets`, and a competition
 /// changed to Advantage refused where `advantage` says it is not offered.
+///
+/// # Panics
+///
+/// Never in practice: only where a route it adds is at an address already on the router, as
+/// `Router::route` says, and no two of the site's routes share one.
 pub fn register_competitions(
     router: Router<Arc<Mediator>>,
     assets: Arc<Assets>,
@@ -121,7 +126,10 @@ pub fn register_competitions(
 // A number as JavaScript writes it, which writes a whole number without a fraction.
 fn number(value: f64) -> String {
     if value.is_finite() && value.fract() == 0.0 && value.abs() < 9_007_199_254_740_992.0 {
-        #[allow(clippy::cast_possible_truncation)]
+        #[expect(
+            clippy::cast_possible_truncation,
+            reason = "a whole number no larger than a double holds exactly"
+        )]
         let whole = value as i64;
         whole.to_string()
     } else {
@@ -451,13 +459,12 @@ async fn enter_players(
     let players: Vec<String> = said
         .get("players")
         .and_then(Value::as_array)
-        .map(|listed| {
+        .map_or_default(|listed| {
             listed
                 .iter()
                 .map(|each| format!("tournament-player/{}", each.as_str().unwrap_or_default()))
                 .collect()
-        })
-        .unwrap_or_default();
+        });
     let entered = mediator
         .send(EnterPlayers::new(
             reader,
@@ -471,7 +478,7 @@ async fn enter_players(
     let ids: Vec<&str> = entered
         .entered
         .iter()
-        .map(|player| player.value())
+        .map(croquetscores_domain::id::Id::value)
         .collect();
     let refused: Vec<Value> = entered
         .refused

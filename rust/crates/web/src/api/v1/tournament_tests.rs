@@ -6,7 +6,7 @@
 //! A test is a competition of its own, and is moved, archived and restored as any competition is.
 //! One made Advantage where the website does not offer Advantage Golf Croquet is refused, and
 //! nothing is kept (advantage.feature), as `tournamentTests.ts` refuses it, once it is known whose
-//! request it is, as a competition is (add_competition.rs).
+//! request it is, as a competition is (`add_competition.rs`).
 
 use std::sync::Arc;
 
@@ -28,6 +28,11 @@ use crate::requested_at::RequestedAt;
 
 /// A test added, as whoever the request is for adds one, and answered with its id, which is a
 /// competition's.
+///
+/// # Panics
+///
+/// Where the request was never placed on a website, as `website_of` says; or where the mediator
+/// does, as `Mediator::query` and `Mediator::send` say.
 pub async fn add_test(
     State(mediator): State<Arc<Mediator>>,
     Extension(allowances): Extension<Arc<Allowances>>,

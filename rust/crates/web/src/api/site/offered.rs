@@ -28,6 +28,11 @@ use crate::language::speaking_of;
 
 /// The router given, with the routes that offer what a player dialog offers on it. A flag is
 /// answered with where its image is among `assets`.
+///
+/// # Panics
+///
+/// Never in practice: only where a route it adds is at an address already on the router, as
+/// `Router::route` says, and no two of the site's routes share one.
 pub fn register_offered(
     router: Router<Arc<Mediator>>,
     assets: Arc<Assets>,

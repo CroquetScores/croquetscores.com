@@ -1,7 +1,7 @@
 //! `GET /api/v1/ac/world-ranking-players/{id}/games` and the same at `/gc/`: the games a world
 //! ranking player has played, for apps (`ac/world-ranking-player-games/worldRankingPlayerGames.feature`
 //! and its golf croquet twin in `gc/`), as `worldRankingPlayerGames.ts` answers them for the
-//! TypeScript site. Asked and answered as the list of the players is (world_ranking_players.rs), so
+//! TypeScript site. Asked and answered as the list of the players is (`world_ranking_players.rs`), so
 //! that an app that reads one reads the other.
 
 use std::collections::HashMap;
@@ -103,6 +103,11 @@ fn refused_as(sport: WorldRankingSport, refused: &str) -> Response {
 }
 
 /// The games of an association croquet player.
+///
+/// # Panics
+///
+/// Where the mediator does, as `Mediator::query` says. Otherwise never in practice: only a refusal
+/// the API's table of them names is answered by it.
 pub async fn association_croquet(
     state: State<Arc<Mediator>>,
     allowances: Extension<Arc<Allowances>>,
@@ -120,6 +125,11 @@ pub async fn association_croquet(
 }
 
 /// The games of a golf croquet player.
+///
+/// # Panics
+///
+/// Where the mediator does, as `Mediator::query` says. Otherwise never in practice: only a refusal
+/// the API's table of them names is answered by it.
 pub async fn golf_croquet(
     state: State<Arc<Mediator>>,
     allowances: Extension<Arc<Allowances>>,

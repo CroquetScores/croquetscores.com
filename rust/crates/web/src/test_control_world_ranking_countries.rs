@@ -5,7 +5,11 @@
 //!
 //! Part of the test control, and guarded as it is: made by the composition root only for a site
 //! given a token (server.rs), and told only by the control's own routes, which answer only to the
-//! token (test_control.rs). A site given no token reads the lists in the repository.
+//! token (`test_control.rs`). A site given no token reads the lists in the repository.
+
+// Held to pedantic Clippy, and to documenting and debugging every public item, a module at a
+// time until the whole crate is (#1498's conventions).
+#![warn(clippy::pedantic, missing_docs, missing_debug_implementations)]
 
 use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
@@ -60,7 +64,12 @@ impl WorldRankingCountries for ListedCountries {
 }
 
 /// The control's route that says a list names a country, beneath the control's prefix, which the
-/// control puts among its own (test_control.rs), so that it answers only to its token.
+/// control puts among its own (`test_control.rs`), so that it answers only to its token.
+///
+/// # Panics
+///
+/// Never in practice: only where a route it adds is at an address already on the router, as
+/// `Router::route` says, and no two of the site's routes share one.
 pub(crate) fn routes(listed: &Arc<ListedCountries>) -> Router {
     let listing = Arc::clone(listed);
     Router::new().route(

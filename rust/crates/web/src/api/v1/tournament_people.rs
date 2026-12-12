@@ -23,6 +23,10 @@ use crate::request_body::text_of;
 use crate::requested_at::RequestedAt;
 
 /// Somebody made a scorer, by their email address.
+///
+/// # Panics
+///
+/// Where the mediator does, as `Mediator::query` and `Mediator::send` say.
 pub async fn scorer_made(
     State(mediator): State<Arc<Mediator>>,
     Extension(allowances): Extension<Arc<Allowances>>,
@@ -46,6 +50,10 @@ pub async fn scorer_made(
 }
 
 /// A scorer taken off, by the part of their account's id after `account/`.
+///
+/// # Panics
+///
+/// Where the mediator does, as `Mediator::query` and `Mediator::send` say.
 pub async fn scorer_taken_off(
     State(mediator): State<Arc<Mediator>>,
     Extension(allowances): Extension<Arc<Allowances>>,
@@ -70,6 +78,10 @@ pub async fn scorer_taken_off(
 }
 
 /// Somebody made a manager, by their email address.
+///
+/// # Panics
+///
+/// Where the mediator does, as `Mediator::query` and `Mediator::send` say.
 pub async fn manager_made(
     State(mediator): State<Arc<Mediator>>,
     Extension(allowances): Extension<Arc<Allowances>>,
@@ -93,6 +105,10 @@ pub async fn manager_made(
 }
 
 /// A manager taken off, by the part of their account's id after `account/`.
+///
+/// # Panics
+///
+/// Where the mediator does, as `Mediator::query` and `Mediator::send` say.
 pub async fn manager_taken_off(
     State(mediator): State<Arc<Mediator>>,
     Extension(allowances): Extension<Arc<Allowances>>,

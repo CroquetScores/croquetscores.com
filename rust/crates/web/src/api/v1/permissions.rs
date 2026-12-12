@@ -25,6 +25,10 @@ use crate::errors::Failed;
 /// The key is asked for before anything else, since what is answered is the key's alone, and a
 /// tournament there is not is told only once the key is known, so that a key that does not work
 /// learns nothing of which tournaments there are.
+///
+/// # Panics
+///
+/// Where the mediator does, as `Mediator::query` says.
 pub async fn permissions(
     State(mediator): State<Arc<Mediator>>,
     Extension(allowances): Extension<Arc<Allowances>>,

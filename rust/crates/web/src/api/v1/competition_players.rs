@@ -22,6 +22,10 @@ use crate::requested_at::RequestedAt;
 
 /// One of the tournament's players entered, by the part of their id after `tournament-player/`, as
 /// whoever the request is for enters one, and answered with their id in the competition.
+///
+/// # Panics
+///
+/// Where the mediator does, as `Mediator::query` and `Mediator::send` say.
 pub async fn enter_player(
     State(mediator): State<Arc<Mediator>>,
     Extension(allowances): Extension<Arc<Allowances>>,

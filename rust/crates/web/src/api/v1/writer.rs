@@ -9,7 +9,7 @@
 //! wiser.
 //!
 //! A browser on another website is refused whichever it sends, since a request that changes
-//! something is refused when it came from somewhere else (cross_site.rs). An app that is not a
+//! something is refused when it came from somewhere else (`cross_site.rs`). An app that is not a
 //! browser page is not.
 //!
 //! What every such route does before it sends its own command, and how it answers once it has, is
@@ -25,6 +25,7 @@ use axum::response::{IntoResponse, Response};
 use croquetscores_application::failure::Failure;
 use croquetscores_application::mediator::Mediator;
 use serde_json::Value;
+use std::fmt;
 
 use crate::api::v1::api_key::refuse_key;
 use crate::api::v1::rate_limit::{Allowances, Asks, Caller, Counted};
@@ -105,6 +106,9 @@ impl AboutATournament for (String, String, String) {
 }
 
 /// What a route that changes a tournament has found before it sends its own command.
+///
+/// Its `Debug` writes out whose change it is and to which tournament, and leaves out the body,
+/// which is whatever the caller sent.
 pub struct Asked<T> {
     /// Whose change it is, as the account's id is written.
     pub writer: String,
@@ -118,6 +122,16 @@ pub struct Asked<T> {
     pub headers: HeaderMap,
 }
 
+impl<T> fmt::Debug for Asked<T> {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter
+            .debug_struct("Asked")
+            .field("writer", &self.writer)
+            .field("tournament", &self.tournament)
+            .finish_non_exhaustive()
+    }
+}
+
 /// A request to change the tournament its address names, made ready to be sent: in the order the
 /// TypeScript site goes, the request counted and its ids each found one segment, then its body
 /// read, as Fastify reads it before any handler, even where the route reads nothing of it, then
@@ -128,6 +142,10 @@ pub struct Asked<T> {
 ///
 /// The answer to give in place of the route's, which carries what the count says of the allowance
 /// wherever the count let the request through.
+///
+/// # Panics
+///
+/// Where the mediator does, as `Mediator::query` says.
 pub async fn asked_to_change<T: AboutATournament>(
     mediator: &Mediator,
     allowances: &Allowances,
@@ -143,6 +161,10 @@ pub async fn asked_to_change<T: AboutATournament>(
 /// # Errors
 ///
 /// As [`asked_to_change`].
+///
+/// # Panics
+///
+/// Where the mediator does, as `Mediator::query` says.
 pub async fn asked_to_change_up_to<T: AboutATournament>(
     mediator: &Mediator,
     allowances: &Allowances,
@@ -175,6 +197,9 @@ pub async fn asked_to_change_up_to<T: AboutATournament>(
 
 /// What a request to make something that is about no tournament yet has found before it sends its
 /// own command, as creating a tournament is.
+///
+/// Its `Debug` writes out whose change it is, and leaves out the body, which is whatever the caller
+/// sent.
 pub struct AskedToCreate {
     /// Whose change it is, as the account's id is written.
     pub writer: String,
@@ -184,6 +209,15 @@ pub struct AskedToCreate {
     pub headers: HeaderMap,
 }
 
+impl fmt::Debug for AskedToCreate {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter
+            .debug_struct("AskedToCreate")
+            .field("writer", &self.writer)
+            .finish_non_exhaustive()
+    }
+}
+
 /// A request to make something about no tournament, made ready to be sent, as
 /// [`asked_to_change`] makes one about a tournament ready: counted, its body read, then whose it
 /// is. A key made for one tournament may not make another (`writer_of`).
@@ -191,6 +225,10 @@ pub struct AskedToCreate {
 /// # Errors
 ///
 /// As [`asked_to_change`].
+///
+/// # Panics
+///
+/// Where the mediator does, as `Mediator::query` says.
 pub async fn asked_to_create(
     mediator: &Mediator,
     allowances: &Allowances,

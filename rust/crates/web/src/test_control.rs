@@ -1,4 +1,4 @@
-//! The site's test control (test_control.feature, SETUP.md section 8.3): what lets the specs of the
+//! The site's test control (`test_control.feature`, SETUP.md section 8.3): what lets the specs of the
 //! website alone set up a site they know only by its address. A site is given it by
 //! `TEST_CONTROL_TOKEN`, which it refuses to start with over any database the specs did not make
 //! (config.rs), and every call to it carries the token, or is answered exactly as an address that
@@ -10,7 +10,7 @@
 //! And a site that was given a token hands a call to the control only when the call carries it.
 //!
 //! What `testControl.ts` does with a Fastify hook over a plugin of routes is a layer here, as the
-//! control of the event store is (test_control_event_store.rs): a call without the token goes on to
+//! control of the event store is (`test_control_event_store.rs`): a call without the token goes on to
 //! the router as if nothing had seen it, and is answered by whatever the router answers for an
 //! address it does not have. A guard inside the control's own routes would have to imitate that
 //! answer, and could be told from it the moment the two differed.
@@ -25,12 +25,12 @@
 //! many an account has, ask for a way back in to one, say whether a password is an account's, be
 //! told of emails written to an account, tell what email the site has queued, put an entry in the
 //! server's log, tell the API it may not read the events, which is the control of the event store's
-//! to do (test_control_event_store.rs), laid beneath this one with it, take down the services the
+//! to do (`test_control_event_store.rs`), laid beneath this one with it, take down the services the
 //! site would otherwise ask, and bring them back, and be told how reCAPTCHA judges and asked what it
-//! was asked to judge (test_control_reader_check.rs), say which countries the world rankings'
-//! lists name (test_control_world_ranking_countries.rs), say which players the world rankings hold,
+//! was asked to judge (`test_control_reader_check.rs`), say which countries the world rankings'
+//! lists name (`test_control_world_ranking_countries.rs`), say which players the world rankings hold,
 //! archive one, give one another number and tell which they hold
-//! (test_control_world_ranking_players.rs), turn database access off and on, and say which it is,
+//! (`test_control_world_ranking_players.rs`), turn database access off and on, and say which it is,
 //! and make a tournament for an account, on a website or another, change it, archive it and restore
 //! it, add players and blocks to it, enter a player in a block, add a game to that and archive one,
 //! make somebody a manager or a scorer of it, add a team to it, change that and add a player to it,
@@ -39,9 +39,13 @@
 //! its manager does to what is already there, moving a player, a team, a team's player or a
 //! competition, pairing two players, renaming or archiving a team's player, changing what a player
 //! carries forward, removing a player from a competition and adding a losers knockout, is the
-//! control's too (test_control_rearranging.rs). Making a manager or a scorer is sent to the
+//! control's too (`test_control_rearranging.rs`). Making a manager or a scorer is sent to the
 //! operations the API has on every site (server.rs), as the TypeScript control sends it to the
 //! site's own.
+
+// Held to pedantic Clippy, and to documenting and debugging every public item, a module at a
+// time until the whole crate is (#1498's conventions).
+#![warn(clippy::pedantic, missing_docs, missing_debug_implementations)]
 
 use std::collections::BTreeMap;
 use std::convert::Infallible;
@@ -335,7 +339,7 @@ impl TestControl {
     }
 
     /// The control, able from now on to say what a tournament holds, as plain data, by `kept`, as
-    /// the TypeScript control says it (test_control_kept.rs).
+    /// the TypeScript control says it (`test_control_kept.rs`).
     pub fn say_what_tournaments_hold_with(&mut self, kept: Arc<dyn TournamentsToControl>) {
         self.kept = Some(kept);
     }
@@ -350,14 +354,14 @@ impl TestControl {
 
     /// The control, able from now on to take down the services the site would otherwise ask, by
     /// `stand_in`, which the site asks in their place, and to put it back as it was when the site
-    /// forgets what it kept (test_control_reader_check.rs).
+    /// forgets what it kept (`test_control_reader_check.rs`).
     pub fn stand_in_for_services_with(&mut self, stand_in: Arc<StandInReaderCheck>) {
         self.stand_in = Some(stand_in);
     }
 
     /// The control, able from now on to say which countries the world rankings' lists name, by
     /// `listed`, which the site asks in place of the lists themselves, and to say they name none
-    /// again when the site forgets what it kept (test_control_world_ranking_countries.rs).
+    /// again when the site forgets what it kept (`test_control_world_ranking_countries.rs`).
     pub fn list_countries_with(&mut self, listed: Arc<ListedCountries>) {
         self.listed_countries = Some(listed);
     }
@@ -366,7 +370,7 @@ impl TestControl {
     /// store the site is served with, and to let it read them again when the site forgets what it
     /// kept. The control of the event store is laid over the site with it
     /// ([`register_test_control`]), and every request to the API is marked for the store to know
-    /// it by (test_control_event_store.rs).
+    /// it by (`test_control_event_store.rs`).
     pub fn refuse_reads_with(&mut self, reads: Arc<dyn ReadsRefusable>) {
         self.reads = Some(reads);
     }
@@ -401,6 +405,40 @@ impl TestControl {
     // Each route is written out whole rather than nested under the prefix, since what is handed on
     // is set on the routes as they are, and a router nested inside another keeps its own.
     fn routes(&self, mediator: &Arc<Mediator>) -> Router {
+        let routes = [
+            self.kept_routes(),
+            self.database_access_routes(),
+            self.account_routes(mediator),
+            self.session_routes(mediator),
+            self.tournament_routes(mediator),
+            self.tournament_making_routes(mediator),
+            self.commentary_routes(mediator),
+        ]
+        .into_iter()
+        .flatten()
+        .fold(self.clock_and_counting_routes(), Router::merge);
+        // Only where the site has been given the stand-in, so that a site that was not has no
+        // address for it, as `account_routes` says.
+        let routes = match &self.stand_in {
+            Some(stand_in) => routes.merge(test_control_reader_check::routes(stand_in)),
+            None => routes,
+        };
+        let routes = match &self.listed_countries {
+            Some(listed) => routes.merge(test_control_world_ranking_countries::routes(listed)),
+            None => routes,
+        };
+        let routes = routes.merge(test_control_world_ranking_players::routes(
+            &self.pool,
+            &self.clock.clock(),
+        ));
+        routes
+            .method_not_allowed_fallback(hand_on)
+            .fallback(hand_on)
+    }
+
+    // The control's own: the clock, forgetting, the build, and what signing in and asking for a way
+    // back in count.
+    fn clock_and_counting_routes(&self) -> Router {
         let (told, set, reset) = (self.clock.clone(), self.clock.clone(), self.clock.clone());
         let put_back = self.clock.clone();
         let (failed_at, asked_at) = (self.clock.clone(), self.clock.clone());
@@ -413,12 +451,18 @@ impl TestControl {
             Arc::clone(&self.build),
             Arc::clone(&self.build),
         );
-        let routes = Router::new()
+        Router::new()
             .route(
                 &format!("{PREFIX}/clock"),
-                get(move || now(told.clock()))
-                    .post(move |request: Request| set_the_clock(set.clone(), request))
-                    .delete(move || put_the_clock_back(put_back.clone())),
+                get(move || {
+                    let now = now(&told.clock());
+                    async move { now }
+                })
+                .post(move |request: Request| set_the_clock(set.clone(), request))
+                .delete(move || {
+                    let put_back = put_the_clock_back(&put_back);
+                    async move { put_back }
+                }),
             )
             .route(
                 &format!("{PREFIX}/reset"),
@@ -471,353 +515,357 @@ impl TestControl {
                 post(move |request: Request| {
                     write_askings(asked.clone(), asked_at.clock(), request)
                 }),
-            );
-        // Only where the site has been given what says what a tournament holds.
-        let routes = match &self.kept {
-            Some(kept) => {
-                let (kept, noted, played) = (Arc::clone(kept), Arc::clone(kept), Arc::clone(kept));
-                routes
-                    .route(
-                        &format!("{PREFIX}/tournaments/kept"),
-                        get(move |request: Request| {
-                            what_a_tournament_holds(Arc::clone(&kept), request)
-                        }),
-                    )
-                    .route(
-                        &format!("{PREFIX}/tournaments/notes/kept"),
-                        get(move |request: Request| {
-                            what_notes_a_tournament_holds(Arc::clone(&noted), request)
-                        }),
-                    )
-                    .route(
-                        &format!("{PREFIX}/competitions/kept"),
-                        get(move |request: Request| {
-                            what_a_competition_holds(Arc::clone(&played), request)
-                        }),
-                    )
-            }
-            None => routes,
-        };
-        // Only where the site has been given the switch, as for the accounts below.
-        let routes = match &self.database_access {
-            Some(access) => {
-                let (told, switched) = (Arc::clone(access), Arc::clone(access));
-                let switched_at = self.clock.clone();
-                routes.route(
-                    &format!("{PREFIX}/database-access"),
-                    get(move || database_access_told(Arc::clone(&told))).post(
-                        move |request: Request| {
-                            switch_database_access(
-                                Arc::clone(&switched),
-                                switched_at.clock(),
-                                request,
-                            )
-                        },
-                    ),
+            )
+    }
+
+    // Only where the site has been given what says what a tournament holds.
+    fn kept_routes(&self) -> Option<Router> {
+        let kept = self.kept.as_ref()?;
+        Some({
+            let (kept, noted, played) = (Arc::clone(kept), Arc::clone(kept), Arc::clone(kept));
+            Router::new()
+                .route(
+                    &format!("{PREFIX}/tournaments/kept"),
+                    get(move |request: Request| {
+                        what_a_tournament_holds(Arc::clone(&kept), request)
+                    }),
                 )
-            }
-            None => routes,
-        };
-        // Only where the site has been given what accounts are found with, so that a site that was
-        // not has no addresses for them, and a call to one is handed on as any other is.
-        let routes = match &self.accounts {
-            Some(accounts) => {
-                let (making, made_by) = (Arc::clone(accounts), Arc::clone(mediator));
-                let (counting, naming) = (Arc::clone(accounts), Arc::clone(accounts));
-                let (giving, linking) = (Arc::clone(accounts), Arc::clone(accounts));
-                let (asking, asked_by) = (Arc::clone(accounts), Arc::clone(mediator));
-                let (queued, logging) = (Arc::clone(accounts), Arc::clone(accounts));
-                let (checking, way_back_by) = (Arc::clone(accounts), Arc::clone(mediator));
-                let (writing, written_at) = (Arc::clone(accounts), self.clock.clone());
-                let (forgetting, forgotten_by) = (Arc::clone(accounts), Arc::clone(mediator));
-                let (starting, started_at) = (Arc::clone(accounts), self.clock.clone());
-                let (whose, holding) = (Arc::clone(accounts), Arc::clone(accounts));
-                let sessions_counted = Arc::clone(accounts);
-                routes
-                    .route(
-                        &format!("{PREFIX}/accounts"),
-                        post(move |request: Request| {
-                            make_an_account(Arc::clone(&made_by), Arc::clone(&making), request)
-                        }),
-                    )
-                    .route(
-                        &format!("{PREFIX}/accounts/count"),
-                        get(move |request: Request| count_accounts(Arc::clone(&counting), request)),
-                    )
-                    .route(
-                        &format!("{PREFIX}/accounts/name"),
-                        get(move |request: Request| name_an_account(Arc::clone(&naming), request)),
-                    )
-                    .route(
-                        &format!("{PREFIX}/accounts/role"),
-                        post(move |request: Request| change_a_role(Arc::clone(&giving), request)),
-                    )
-                    .route(
-                        &format!("{PREFIX}/accounts/google"),
-                        post(move |request: Request| {
-                            link_a_google_account(Arc::clone(&linking), request)
-                        }),
-                    )
-                    .route(
-                        &format!("{PREFIX}/accounts/ask-to-forget"),
-                        post(move |request: Request| {
-                            ask_to_forget(Arc::clone(&asked_by), Arc::clone(&asking), request)
-                        }),
-                    )
-                    .route(
-                        &format!("{PREFIX}/accounts/forget"),
-                        post(move |request: Request| {
-                            forget_an_account(
-                                Arc::clone(&forgotten_by),
-                                Arc::clone(&forgetting),
-                                request,
-                            )
-                        }),
-                    )
-                    .route(
-                        &format!("{PREFIX}/sessions"),
-                        post(move |request: Request| {
-                            start_a_session(Arc::clone(&starting), started_at.clock(), request)
-                        }),
-                    )
-                    .route(
-                        &format!("{PREFIX}/accounts/sessions"),
-                        get(move |request: Request| {
-                            count_sessions(Arc::clone(&sessions_counted), request)
-                        }),
-                    )
-                    .route(
-                        &format!("{PREFIX}/sessions/holds"),
-                        get(move |request: Request| {
-                            whether_sessions_hold(Arc::clone(&holding), request)
-                        }),
-                    )
-                    .route(
-                        &format!("{PREFIX}/sessions/account"),
-                        get(move |request: Request| {
-                            account_of_a_session(Arc::clone(&whose), request)
-                        }),
-                    )
-                    .route(
-                        &format!("{PREFIX}/accounts/way-back"),
-                        post(move |request: Request| {
-                            ask_for_a_way_back_in(Arc::clone(&way_back_by), request)
-                        }),
-                    )
-                    .route(
-                        &format!("{PREFIX}/accounts/password"),
-                        post(move |request: Request| {
-                            check_a_password(Arc::clone(&checking), request)
-                        }),
-                    )
-                    .route(
-                        &format!("{PREFIX}/emails/written"),
-                        post(move |request: Request| {
-                            write_emails(Arc::clone(&writing), written_at.clock(), request)
-                        }),
-                    )
-                    .route(
-                        &format!("{PREFIX}/emails"),
-                        get(move |request: Request| emails_queued(Arc::clone(&queued), request)),
-                    )
-                    .route(
-                        &format!("{PREFIX}/log-entries"),
-                        post(move |request: Request| {
-                            add_a_log_entry(Arc::clone(&logging), request)
-                        }),
-                    )
-            }
-            None => routes,
-        };
-        // Only where the site has been given both what makes tournaments and what finds the
-        // accounts they are made as, for the same reason.
-        let routes = match (&self.accounts, self.tournaments) {
-            (Some(accounts), true) => {
-                let (creating, created_by) = (Arc::clone(accounts), Arc::clone(mediator));
-                let (updating, updated_by) = (Arc::clone(accounts), Arc::clone(mediator));
-                let (starting, started_by) = (Arc::clone(accounts), Arc::clone(mediator));
-                let (adding, added_by) = (Arc::clone(accounts), Arc::clone(mediator));
-                let (editing, edited_by) = (Arc::clone(accounts), Arc::clone(mediator));
-                let (deleting, deleted_by) = (Arc::clone(accounts), Arc::clone(mediator));
-                let (created_at, started_at) = (self.clock.clone(), self.clock.clone());
-                let (added_at, edited_at) = (self.clock.clone(), self.clock.clone());
-                let (deleted_at, updated_at) = (self.clock.clone(), self.clock.clone());
-                let (managing, managed_by) = (Arc::clone(accounts), Arc::clone(mediator));
-                let (scoring, scored_by) = (Arc::clone(accounts), Arc::clone(mediator));
-                let (managed_at, scored_at) = (self.clock.clone(), self.clock.clone());
-                let (teaming, teamed_by) = (Arc::clone(accounts), Arc::clone(mediator));
-                let (retiring, retired_by) = (Arc::clone(accounts), Arc::clone(mediator));
-                let (teamed_at, retired_at) = (self.clock.clone(), self.clock.clone());
-                let (renaming, renamed_by, renamed_at) = (
-                    Arc::clone(accounts),
-                    Arc::clone(mediator),
-                    self.clock.clone(),
-                );
-                let (joining, joined_by, joined_at) = (
-                    Arc::clone(accounts),
-                    Arc::clone(mediator),
-                    self.clock.clone(),
-                );
-                routes
-                    .merge(tournament_contents(mediator, accounts, &self.clock))
-                    .merge(test_control_rearranging::routes(
-                        mediator,
-                        accounts,
-                        &self.clock.clock(),
-                    ))
-                    .route(
-                        &format!("{PREFIX}/tournaments/teams"),
-                        post(move |request: Request| {
-                            add_a_team(
-                                Arc::clone(&teamed_by),
-                                Arc::clone(&teaming),
-                                teamed_at.clock(),
-                                request,
-                            )
-                        }),
-                    )
-                    .route(
-                        &format!("{PREFIX}/tournaments/teams/update"),
-                        post(move |request: Request| {
-                            change_a_team(
-                                Arc::clone(&renamed_by),
-                                Arc::clone(&renaming),
-                                renamed_at.clock(),
-                                request,
-                            )
-                        }),
-                    )
-                    .route(
-                        &format!("{PREFIX}/tournaments/teams/archive"),
-                        post(move |request: Request| {
-                            archive_a_team(
-                                Arc::clone(&retired_by),
-                                Arc::clone(&retiring),
-                                retired_at.clock(),
-                                request,
-                            )
-                        }),
-                    )
-                    .route(
-                        &format!("{PREFIX}/tournaments"),
-                        post(move |request: Request| {
-                            make_a_tournament(
-                                Arc::clone(&created_by),
-                                Arc::clone(&creating),
-                                created_at.clock(),
-                                request,
-                            )
-                        }),
-                    )
-                    .route(
-                        &format!("{PREFIX}/tournaments/update"),
-                        post(move |request: Request| {
-                            update_a_tournament(
-                                Arc::clone(&updated_by),
-                                Arc::clone(&updating),
-                                updated_at.clock(),
-                                request,
-                            )
-                        }),
-                    )
-                    .route(
-                        &format!("{PREFIX}/tournaments/managers"),
-                        post(move |request: Request| {
-                            give_a_part(
-                                Arc::clone(&managed_by),
-                                Arc::clone(&managing),
-                                managed_at.clock(),
-                                Part::Manager,
-                                request,
-                            )
-                        }),
-                    )
-                    .route(
-                        &format!("{PREFIX}/tournaments/scorers"),
-                        post(move |request: Request| {
-                            give_a_part(
-                                Arc::clone(&scored_by),
-                                Arc::clone(&scoring),
-                                scored_at.clock(),
-                                Part::Scorer,
-                                request,
-                            )
-                        }),
-                    )
-                    .route(
-                        &format!("{PREFIX}/tournaments/commentaries"),
-                        post(move |request: Request| {
-                            start_a_commentary(
-                                Arc::clone(&started_by),
-                                Arc::clone(&starting),
-                                started_at.clock(),
-                                request,
-                            )
-                        }),
-                    )
-                    .route(
-                        &format!("{PREFIX}/commentaries/comments"),
-                        post(move |request: Request| {
-                            add_a_comment(
-                                Arc::clone(&added_by),
-                                Arc::clone(&adding),
-                                added_at.clock(),
-                                request,
-                            )
-                        }),
-                    )
-                    .route(
-                        &format!("{PREFIX}/commentaries/comments/edit"),
-                        post(move |request: Request| {
-                            edit_a_comment(
-                                Arc::clone(&edited_by),
-                                Arc::clone(&editing),
-                                edited_at.clock(),
-                                request,
-                            )
-                        }),
-                    )
-                    .route(
-                        &format!("{PREFIX}/commentaries/comments/delete"),
-                        post(move |request: Request| {
-                            delete_a_comment(
-                                Arc::clone(&deleted_by),
-                                Arc::clone(&deleting),
-                                deleted_at.clock(),
-                                request,
-                            )
-                        }),
-                    )
-                    .route(
-                        &format!("{PREFIX}/tournaments/teams/players"),
-                        post(move |request: Request| {
-                            add_a_team_player(
-                                Arc::clone(&joined_by),
-                                Arc::clone(&joining),
-                                joined_at.clock(),
-                                request,
-                            )
-                        }),
-                    )
-            }
-            _ => routes,
-        };
-        // Only where the site has been given the stand-in, for the same reason.
-        let routes = match &self.stand_in {
-            Some(stand_in) => routes.merge(test_control_reader_check::routes(stand_in)),
-            None => routes,
-        };
-        let routes = match &self.listed_countries {
-            Some(listed) => routes.merge(test_control_world_ranking_countries::routes(listed)),
-            None => routes,
-        };
-        let routes = routes.merge(test_control_world_ranking_players::routes(
-            &self.pool,
-            &self.clock.clock(),
-        ));
-        routes
-            .method_not_allowed_fallback(hand_on)
-            .fallback(hand_on)
+                .route(
+                    &format!("{PREFIX}/tournaments/notes/kept"),
+                    get(move |request: Request| {
+                        what_notes_a_tournament_holds(Arc::clone(&noted), request)
+                    }),
+                )
+                .route(
+                    &format!("{PREFIX}/competitions/kept"),
+                    get(move |request: Request| {
+                        what_a_competition_holds(Arc::clone(&played), request)
+                    }),
+                )
+        })
+    }
+
+    // Only where the site has been given the switch, as for the accounts.
+    fn database_access_routes(&self) -> Option<Router> {
+        let access = self.database_access.as_ref()?;
+        Some({
+            let (told, switched) = (Arc::clone(access), Arc::clone(access));
+            let switched_at = self.clock.clone();
+            Router::new().route(
+                &format!("{PREFIX}/database-access"),
+                get(move || database_access_told(Arc::clone(&told))).post(
+                    move |request: Request| {
+                        switch_database_access(Arc::clone(&switched), switched_at.clock(), request)
+                    },
+                ),
+            )
+        })
+    }
+
+    // Only where the site has been given what accounts are found with, so that a site that was not
+    // has no addresses for them, and a call to one is handed on as any other is.
+    fn account_routes(&self, mediator: &Arc<Mediator>) -> Option<Router> {
+        let accounts = self.accounts.as_ref()?;
+        Some({
+            let (making, made_by) = (Arc::clone(accounts), Arc::clone(mediator));
+            let (counting, naming) = (Arc::clone(accounts), Arc::clone(accounts));
+            let (giving, linking) = (Arc::clone(accounts), Arc::clone(accounts));
+            let (asking, asked_by) = (Arc::clone(accounts), Arc::clone(mediator));
+            let (forgetting, forgotten_by) = (Arc::clone(accounts), Arc::clone(mediator));
+            Router::new()
+                .route(
+                    &format!("{PREFIX}/accounts"),
+                    post(move |request: Request| {
+                        make_an_account(Arc::clone(&made_by), Arc::clone(&making), request)
+                    }),
+                )
+                .route(
+                    &format!("{PREFIX}/accounts/count"),
+                    get(move |request: Request| count_accounts(Arc::clone(&counting), request)),
+                )
+                .route(
+                    &format!("{PREFIX}/accounts/name"),
+                    get(move |request: Request| name_an_account(Arc::clone(&naming), request)),
+                )
+                .route(
+                    &format!("{PREFIX}/accounts/role"),
+                    post(move |request: Request| change_a_role(Arc::clone(&giving), request)),
+                )
+                .route(
+                    &format!("{PREFIX}/accounts/google"),
+                    post(move |request: Request| {
+                        link_a_google_account(Arc::clone(&linking), request)
+                    }),
+                )
+                .route(
+                    &format!("{PREFIX}/accounts/ask-to-forget"),
+                    post(move |request: Request| {
+                        ask_to_forget(Arc::clone(&asked_by), Arc::clone(&asking), request)
+                    }),
+                )
+                .route(
+                    &format!("{PREFIX}/accounts/forget"),
+                    post(move |request: Request| {
+                        forget_an_account(
+                            Arc::clone(&forgotten_by),
+                            Arc::clone(&forgetting),
+                            request,
+                        )
+                    }),
+                )
+        })
+    }
+
+    // The sessions, the ways back in and the emails of the accounts, where `account_routes` are.
+    fn session_routes(&self, mediator: &Arc<Mediator>) -> Option<Router> {
+        let accounts = self.accounts.as_ref()?;
+        Some({
+            let (queued, logging) = (Arc::clone(accounts), Arc::clone(accounts));
+            let (checking, way_back_by) = (Arc::clone(accounts), Arc::clone(mediator));
+            let (writing, written_at) = (Arc::clone(accounts), self.clock.clone());
+            let (starting, started_at) = (Arc::clone(accounts), self.clock.clone());
+            let (whose, holding) = (Arc::clone(accounts), Arc::clone(accounts));
+            let sessions_counted = Arc::clone(accounts);
+            Router::new()
+                .route(
+                    &format!("{PREFIX}/sessions"),
+                    post(move |request: Request| {
+                        start_a_session(Arc::clone(&starting), started_at.clock(), request)
+                    }),
+                )
+                .route(
+                    &format!("{PREFIX}/accounts/sessions"),
+                    get(move |request: Request| {
+                        count_sessions(Arc::clone(&sessions_counted), request)
+                    }),
+                )
+                .route(
+                    &format!("{PREFIX}/sessions/holds"),
+                    get(move |request: Request| {
+                        whether_sessions_hold(Arc::clone(&holding), request)
+                    }),
+                )
+                .route(
+                    &format!("{PREFIX}/sessions/account"),
+                    get(move |request: Request| account_of_a_session(Arc::clone(&whose), request)),
+                )
+                .route(
+                    &format!("{PREFIX}/accounts/way-back"),
+                    post(move |request: Request| {
+                        ask_for_a_way_back_in(Arc::clone(&way_back_by), request)
+                    }),
+                )
+                .route(
+                    &format!("{PREFIX}/accounts/password"),
+                    post(move |request: Request| check_a_password(Arc::clone(&checking), request)),
+                )
+                .route(
+                    &format!("{PREFIX}/emails/written"),
+                    post(move |request: Request| {
+                        write_emails(Arc::clone(&writing), written_at.clock(), request)
+                    }),
+                )
+                .route(
+                    &format!("{PREFIX}/emails"),
+                    get(move |request: Request| emails_queued(Arc::clone(&queued), request)),
+                )
+                .route(
+                    &format!("{PREFIX}/log-entries"),
+                    post(move |request: Request| add_a_log_entry(Arc::clone(&logging), request)),
+                )
+        })
+    }
+
+    // Only where the site has been given both what makes tournaments and what finds the accounts
+    // they are made as, so that a site that was not has no addresses for them, as
+    // `account_routes` says.
+    fn tournament_routes(&self, mediator: &Arc<Mediator>) -> Option<Router> {
+        let accounts = self.accounts.as_ref().filter(|_| self.tournaments)?;
+        Some({
+            let (teaming, teamed_by) = (Arc::clone(accounts), Arc::clone(mediator));
+            let (retiring, retired_by) = (Arc::clone(accounts), Arc::clone(mediator));
+            let (teamed_at, retired_at) = (self.clock.clone(), self.clock.clone());
+            let (renaming, renamed_by, renamed_at) = (
+                Arc::clone(accounts),
+                Arc::clone(mediator),
+                self.clock.clone(),
+            );
+            Router::new()
+                .merge(tournament_contents(mediator, accounts, &self.clock))
+                .merge(test_control_rearranging::routes(
+                    mediator,
+                    accounts,
+                    &self.clock.clock(),
+                ))
+                .route(
+                    &format!("{PREFIX}/tournaments/teams"),
+                    post(move |request: Request| {
+                        add_a_team(
+                            Arc::clone(&teamed_by),
+                            Arc::clone(&teaming),
+                            teamed_at.clock(),
+                            request,
+                        )
+                    }),
+                )
+                .route(
+                    &format!("{PREFIX}/tournaments/teams/update"),
+                    post(move |request: Request| {
+                        change_a_team(
+                            Arc::clone(&renamed_by),
+                            Arc::clone(&renaming),
+                            renamed_at.clock(),
+                            request,
+                        )
+                    }),
+                )
+                .route(
+                    &format!("{PREFIX}/tournaments/teams/archive"),
+                    post(move |request: Request| {
+                        archive_a_team(
+                            Arc::clone(&retired_by),
+                            Arc::clone(&retiring),
+                            retired_at.clock(),
+                            request,
+                        )
+                    }),
+                )
+        })
+    }
+
+    // Making and changing tournaments, and giving their parts, where `tournament_routes` are.
+    fn tournament_making_routes(&self, mediator: &Arc<Mediator>) -> Option<Router> {
+        let accounts = self.accounts.as_ref().filter(|_| self.tournaments)?;
+        Some({
+            let (creating, created_by) = (Arc::clone(accounts), Arc::clone(mediator));
+            let (updating, updated_by) = (Arc::clone(accounts), Arc::clone(mediator));
+            let (created_at, updated_at) = (self.clock.clone(), self.clock.clone());
+            let (managing, managed_by) = (Arc::clone(accounts), Arc::clone(mediator));
+            let (scoring, scored_by) = (Arc::clone(accounts), Arc::clone(mediator));
+            let (managed_at, scored_at) = (self.clock.clone(), self.clock.clone());
+            Router::new()
+                .route(
+                    &format!("{PREFIX}/tournaments"),
+                    post(move |request: Request| {
+                        make_a_tournament(
+                            Arc::clone(&created_by),
+                            Arc::clone(&creating),
+                            created_at.clock(),
+                            request,
+                        )
+                    }),
+                )
+                .route(
+                    &format!("{PREFIX}/tournaments/update"),
+                    post(move |request: Request| {
+                        update_a_tournament(
+                            Arc::clone(&updated_by),
+                            Arc::clone(&updating),
+                            updated_at.clock(),
+                            request,
+                        )
+                    }),
+                )
+                .route(
+                    &format!("{PREFIX}/tournaments/managers"),
+                    post(move |request: Request| {
+                        give_a_part(
+                            Arc::clone(&managed_by),
+                            Arc::clone(&managing),
+                            managed_at.clock(),
+                            Part::Manager,
+                            request,
+                        )
+                    }),
+                )
+                .route(
+                    &format!("{PREFIX}/tournaments/scorers"),
+                    post(move |request: Request| {
+                        give_a_part(
+                            Arc::clone(&scored_by),
+                            Arc::clone(&scoring),
+                            scored_at.clock(),
+                            Part::Scorer,
+                            request,
+                        )
+                    }),
+                )
+        })
+    }
+
+    // Commentaries, their comments, and the players of teams, where `tournament_routes` are.
+    fn commentary_routes(&self, mediator: &Arc<Mediator>) -> Option<Router> {
+        let accounts = self.accounts.as_ref().filter(|_| self.tournaments)?;
+        Some({
+            let (starting, started_by) = (Arc::clone(accounts), Arc::clone(mediator));
+            let (adding, added_by) = (Arc::clone(accounts), Arc::clone(mediator));
+            let (editing, edited_by) = (Arc::clone(accounts), Arc::clone(mediator));
+            let (deleting, deleted_by) = (Arc::clone(accounts), Arc::clone(mediator));
+            let started_at = self.clock.clone();
+            let (added_at, edited_at) = (self.clock.clone(), self.clock.clone());
+            let deleted_at = self.clock.clone();
+            let (joining, joined_by, joined_at) = (
+                Arc::clone(accounts),
+                Arc::clone(mediator),
+                self.clock.clone(),
+            );
+            Router::new()
+                .route(
+                    &format!("{PREFIX}/tournaments/commentaries"),
+                    post(move |request: Request| {
+                        start_a_commentary(
+                            Arc::clone(&started_by),
+                            Arc::clone(&starting),
+                            started_at.clock(),
+                            request,
+                        )
+                    }),
+                )
+                .route(
+                    &format!("{PREFIX}/commentaries/comments"),
+                    post(move |request: Request| {
+                        add_a_comment(
+                            Arc::clone(&added_by),
+                            Arc::clone(&adding),
+                            added_at.clock(),
+                            request,
+                        )
+                    }),
+                )
+                .route(
+                    &format!("{PREFIX}/commentaries/comments/edit"),
+                    post(move |request: Request| {
+                        edit_a_comment(
+                            Arc::clone(&edited_by),
+                            Arc::clone(&editing),
+                            edited_at.clock(),
+                            request,
+                        )
+                    }),
+                )
+                .route(
+                    &format!("{PREFIX}/commentaries/comments/delete"),
+                    post(move |request: Request| {
+                        delete_a_comment(
+                            Arc::clone(&deleted_by),
+                            Arc::clone(&deleting),
+                            deleted_at.clock(),
+                            request,
+                        )
+                    }),
+                )
+                .route(
+                    &format!("{PREFIX}/tournaments/teams/players"),
+                    post(move |request: Request| {
+                        add_a_team_player(
+                            Arc::clone(&joined_by),
+                            Arc::clone(&joining),
+                            joined_at.clock(),
+                            request,
+                        )
+                    }),
+                )
+        })
     }
 }
 
@@ -835,7 +883,7 @@ async fn hand_on(mut request: Request) -> Response {
 }
 
 // The time the site believes it is, as the TypeScript site writes it: in UTC, to the millisecond.
-async fn now(clock: Clock) -> Response {
+fn now(clock: &Clock) -> Response {
     let now = clock()
         .timestamp()
         .strftime("%Y-%m-%dT%H:%M:%S%.3fZ")
@@ -936,7 +984,7 @@ async fn set_the_clock(clock: SettableClock, request: Request) -> Response {
 // Puts the time back to the machine's, from which it goes on, as the TypeScript site does, and
 // answers with nothing. Nothing else is put back, as forgetting what the site kept puts it back
 // with the rest.
-async fn put_the_clock_back(clock: SettableClock) -> Response {
+fn put_the_clock_back(clock: &SettableClock) -> Response {
     clock.reset();
     StatusCode::NO_CONTENT.into_response()
 }
@@ -999,9 +1047,7 @@ async fn write_failed_sign_ins(pool: PgPool, clock: Clock, request: Request) -> 
         return refused("TestControl.NotWritable");
     }
     let comparable = match email_address.map(EmailAddress::new).transpose() {
-        Ok(address) => address
-            .map(|address| address.comparable())
-            .unwrap_or_default(),
+        Ok(address) => address.map_or_default(|address| address.comparable()),
         Err(broken) => return not_an_address(broken.code().as_str()),
     };
     let Ok(times) = i64::try_from(times) else {
@@ -1146,6 +1192,10 @@ pub trait TournamentsToControl: Send + Sync + 'static {
     /// # Errors
     ///
     /// The failure of whatever keeps the tournaments.
+    ///
+    /// # Panics
+    ///
+    /// An implementation may, and says when.
     async fn kept_of(&self, id: &str, name: Option<&str>) -> Result<Option<Value>, Failure>;
 
     /// What the competition whose id is `id` holds, its players and its games, as plain data;
@@ -1162,6 +1212,10 @@ pub trait TournamentsToControl: Send + Sync + 'static {
     /// # Errors
     ///
     /// The failure of whatever keeps the notes.
+    ///
+    /// # Panics
+    ///
+    /// An implementation may, and says when.
     async fn notes_of(&self, id: &str) -> Result<Vec<Value>, Failure>;
 }
 
@@ -1237,6 +1291,10 @@ pub trait AccountsToControl: Send + Sync + 'static {
     /// A refusal where the address has no account, or the account refuses the change, as one
     /// that is forgotten, or not yet confirmed, refuses a role; and the failure of whatever keeps
     /// the accounts.
+    ///
+    /// # Panics
+    ///
+    /// An implementation may, and says when.
     async fn change_role(
         &self,
         address: &EmailAddress,
@@ -1254,6 +1312,10 @@ pub trait AccountsToControl: Send + Sync + 'static {
     /// forgotten, not yet confirmed, or linked to another Google account already refuses it; a
     /// refusal where the Google account is linked to another account already; and the failure of
     /// whatever keeps the accounts.
+    ///
+    /// # Panics
+    ///
+    /// An implementation may, and says when.
     async fn link_google_account(
         &self,
         address: &EmailAddress,
@@ -1269,6 +1331,10 @@ pub trait AccountsToControl: Send + Sync + 'static {
     ///
     /// A refusal where the site has no salt of the old site's, or the name breaks the rules for
     /// one; and the failure of whatever keeps the accounts, or of what hashes the password.
+    ///
+    /// # Panics
+    ///
+    /// An implementation may, and says when.
     async fn bring_over(
         &self,
         address: &EmailAddress,
@@ -1351,13 +1417,16 @@ pub struct EmailAsQueued {
 /// Whether a role is given to an account or taken away from it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum RoleChange {
+    /// The role is given.
     Given,
+    /// The role is taken away.
     TakenAway,
 }
 
 /// What the test control tells of an account, as its events make it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AccountAsKept {
+    /// The account.
     pub id: AccountId,
     /// What the account is called, or nothing until it is confirmed.
     pub name: Option<String>,
@@ -1970,13 +2039,8 @@ fn tournament_contents(
     // nothing another's waits on.
     let with = || (Arc::clone(mediator), Arc::clone(accounts), clock.clock());
     let (archive, player, block) = (with(), with(), with());
-    let (entered, game, archive_game) = (with(), with(), with());
-    let (game_withdrawn, player_withdrawn, player_moved) = (with(), with(), with());
-    let (noted, note_edited, note_deleted) = (with(), with(), with());
-    let (retired, player_retired, tested) = (with(), with(), with());
     let (swiss, knockout, restore) = (with(), with(), with());
-    let (restored, retested) = (with(), with());
-    let (renamed, player_updated) = (with(), with());
+    let (restored, renamed, player_updated) = (with(), with(), with());
     Router::new()
         .route(
             &format!("{PREFIX}/tournaments/players/update"),
@@ -2041,6 +2105,22 @@ fn tournament_contents(
                 add_a_knockout(mediator, accounts, clock, request)
             }),
         )
+        .merge(tournament_tests_and_notes(mediator, accounts, clock))
+}
+
+// A tournament's tests and its managers' notes, and archiving its players and competitions, as `tournament_contents` says.
+fn tournament_tests_and_notes(
+    mediator: &Arc<Mediator>,
+    accounts: &Arc<dyn AccountsToControl>,
+    clock: &SettableClock,
+) -> Router {
+    // Each route is given the control's own of what it sends with, so that one route's call holds
+    // nothing another's waits on.
+    let with = || (Arc::clone(mediator), Arc::clone(accounts), clock.clock());
+    let (noted, note_edited, note_deleted) = (with(), with(), with());
+    let (retired, player_retired, tested) = (with(), with(), with());
+    let retested = with();
+    Router::new()
         .route(
             &format!("{PREFIX}/tournaments/tests"),
             post(move |request: Request| {
@@ -2090,6 +2170,21 @@ fn tournament_contents(
                 archive_a_competition(mediator, accounts, clock, request)
             }),
         )
+        .merge(competition_contents(mediator, accounts, clock))
+}
+
+// What a competition holds, made and changed by the routes beneath, as `tournament_contents` says.
+fn competition_contents(
+    mediator: &Arc<Mediator>,
+    accounts: &Arc<dyn AccountsToControl>,
+    clock: &SettableClock,
+) -> Router {
+    // Each route is given the control's own of what it sends with, so that one route's call holds
+    // nothing another's waits on.
+    let with = || (Arc::clone(mediator), Arc::clone(accounts), clock.clock());
+    let (entered, game, archive_game) = (with(), with(), with());
+    let (game_withdrawn, player_withdrawn, player_moved) = (with(), with(), with());
+    Router::new()
         .route(
             &format!("{PREFIX}/competitions/players"),
             post(move |request: Request| {
@@ -2352,16 +2447,16 @@ async fn change_a_test(
 // is the `bestOf`, where it is said its `group`, and its `rules` ([`rules_said`]). What is not said
 // is refused by the command's own rules where they ask for it.
 fn test_said(test: &Value) -> TestRequest {
-    let text = |name: &str| test.get(name).and_then(Value::as_str).map(str::to_owned);
+    let words = |name: &str| test.get(name).and_then(Value::as_str).map(str::to_owned);
     let number = |name: &str| test.get(name).and_then(Value::as_f64).unwrap_or(f64::NAN);
     TestRequest {
-        first_team: text("firstTeam"),
-        second_team: text("secondTeam"),
-        starts: text("starts").unwrap_or_default(),
-        finishes: text("finishes").unwrap_or_default(),
+        first_team: words("firstTeam"),
+        second_team: words("secondTeam"),
+        starts: words("starts").unwrap_or_default(),
+        finishes: words("finishes").unwrap_or_default(),
         expected_matches: number("expectedMatches"),
         best_of: number("bestOf"),
-        group: text("group"),
+        group: words("group"),
         rules: test.get("rules").and_then(rules_said),
     }
 }
@@ -2907,11 +3002,15 @@ pub(crate) fn needed<'a>(said: &'a Value, name: &str, what: &str) -> Result<&'a 
         })
 }
 
-// The moment `"at"` names, as the TypeScript control reads it, or the moment the site believes it
-// is where it names none. The harness sends the moment a scenario set up at with every call that
-// makes or changes a tournament, so that what is made is said to have changed exactly then and not
-// a few milliseconds after the clock was set, which a scenario asking what changed since that very
-// moment would see.
+/// The moment `"at"` names, as the TypeScript control reads it, or the moment the site believes it
+/// is where it names none. The harness sends the moment a scenario set up at with every call that
+/// makes or changes a tournament, so that what is made is said to have changed exactly then and not
+/// a few milliseconds after the clock was set, which a scenario asking what changed since that very
+/// moment would see.
+///
+/// # Panics
+///
+/// Never in practice: only where a clock reads a moment the site cannot hold, which none does.
 pub(crate) fn stamped(said: &Value, clock: &Clock) -> Result<ReadOnlyDate, Failure> {
     let Some(written) = said.get("at").and_then(Value::as_str) else {
         return Ok(moment_of(&clock()));
@@ -3259,21 +3358,20 @@ async fn start_a_session(
 // rule it broke, as counting the failures to sign in answers an address. A failure to read the
 // accounts or the sessions is a failure.
 async fn count_sessions(accounts: Arc<dyn AccountsToControl>, request: Request) -> Response {
-    let account = match field_in(&request, "accountId") {
-        Some(id) => match AccountId::from_str(&id) {
+    let account = if let Some(id) = field_in(&request, "accountId") {
+        match AccountId::from_str(&id) {
             Ok(account) => account,
             Err(broken) => return not_an_address(broken.code()),
-        },
-        None => {
-            let address = match EmailAddress::new(&address_asked(&request)) {
-                Ok(address) => address,
-                Err(broken) => return not_an_address(broken.code().as_str()),
-            };
-            match accounts.account_at(&address).await {
-                Ok(Some(account)) => account,
-                Ok(None) => return no_account(),
-                Err(failure) => return Failed(failure).into_response(),
-            }
+        }
+    } else {
+        let address = match EmailAddress::new(&address_asked(&request)) {
+            Ok(address) => address,
+            Err(broken) => return not_an_address(broken.code().as_str()),
+        };
+        match accounts.account_at(&address).await {
+            Ok(Some(account)) => account,
+            Ok(None) => return no_account(),
+            Err(failure) => return Failed(failure).into_response(),
         }
     };
     match accounts.sessions_of(&account).await {
@@ -3677,7 +3775,7 @@ async fn forget_everything(pool: &PgPool) -> Result<(), Failure> {
 ///
 /// A call the control has nothing for is handed on even when it carries the token, so that it is
 /// answered as an address that is not there is, and so that another part of the control laid
-/// beneath this one, as the control of the event store is (test_control_event_store.rs), is
+/// beneath this one, as the control of the event store is (`test_control_event_store.rs`), is
 /// reached whichever order the two are laid in. That covers a call to one of its addresses in a
 /// way it does not answer, which the router alone would answer as one it does not allow, and the
 /// TypeScript site answers as an address that is not there.
@@ -3688,6 +3786,11 @@ async fn forget_everything(pool: &PgPool) -> Result<(), Failure> {
 /// Where the control has been given a store whose reads can be refused, the control of the event
 /// store is laid beneath it, answering to the same token, and every request to the API is marked
 /// beneath that, as the TypeScript site registers both for a site with the control.
+///
+/// # Panics
+///
+/// Never in practice: only where a route it adds is at an address already on the router, as
+/// `Router::route` says, and no two of the site's routes share one.
 pub fn register_test_control(
     router: Router,
     control: &TestControl,
@@ -3702,16 +3805,16 @@ pub fn register_test_control(
         None => router,
     };
     let token = Arc::clone(&control.token);
-    let routes = control.routes(mediator);
+    let control_routes = control.routes(mediator);
     router.layer(from_fn(move |mut request: Request, next: Next| {
         let token = Arc::clone(&token);
-        let routes = routes.clone();
+        let control_routes = control_routes.clone();
         async move {
             if !is_to_the_control(request.uri().path()) || !same_token(request.headers(), &token) {
                 return next.run(request).await;
             }
             request.extensions_mut().insert(next);
-            let answered: Result<Response, Infallible> = routes.oneshot(request).await;
+            let answered: Result<Response, Infallible> = control_routes.oneshot(request).await;
             match answered {
                 Ok(response) => response,
                 Err(never) => match never {},

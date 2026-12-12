@@ -15,6 +15,7 @@
 //! because that address has to be the one Google was given beforehand, and because what is in the
 //! signed cookie is what this site put there.
 
+use std::fmt;
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -82,30 +83,79 @@ const UNREACHABLE: &str = "Google.Unreachable";
 const SIGNING_IN_REFUSED: &str = "SignInWithGoogle.";
 
 /// Who Google says the reader is.
-#[derive(Debug, Clone, PartialEq, Eq)]
+///
+/// Its `Debug` writes out the Google account and whether the address is shown to be the reader's,
+/// and leaves out the email address and the name, which are the reader's own.
+#[derive(Clone, PartialEq, Eq)]
 pub struct GoogleIdentity {
+    /// The Google account, as Google names it, which is the same whatever the reader changes.
     pub subject: String,
+    /// The email address Google has for the reader.
     pub email_address: String,
+    /// Whether Google has shown the email address to be the reader's.
     pub email_address_verified: bool,
+    /// What Google says the reader is called, where it says.
     pub name: Option<String>,
 }
 
+impl fmt::Debug for GoogleIdentity {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter
+            .debug_struct("GoogleIdentity")
+            .field("subject", &self.subject)
+            .field("email_address_verified", &self.email_address_verified)
+            .finish_non_exhaustive()
+    }
+}
+
 /// What a reader is sent to Google with.
-#[derive(Debug, Clone, Copy)]
+///
+/// Its `Debug` writes out where Google is to send them back to, and leaves out the state, the nonce
+/// and the challenge, which are what tells the way back from a forgery.
+#[derive(Clone, Copy)]
 pub struct Asking<'a> {
+    /// Where Google is to send the reader back to.
     pub redirect_uri: &'a str,
+    /// What the way back has to carry to be taken as the one this reader was sent on.
     pub state: &'a str,
+    /// What the token Google answers with has to carry, so that it is this reader's.
     pub nonce: &'a str,
+    /// The challenge made of the verifier the site keeps (PKCE).
     pub code_challenge: &'a str,
 }
 
+impl fmt::Debug for Asking<'_> {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter
+            .debug_struct("Asking")
+            .field("redirect_uri", &self.redirect_uri)
+            .finish_non_exhaustive()
+    }
+}
+
 /// What a reader came back from Google with, and what the site sent them with.
-#[derive(Debug, Clone, Copy)]
+///
+/// Its `Debug` writes out where Google sent them back to, and leaves out the code, the verifier and
+/// the nonce, which would let whoever read them sign in as the reader.
+#[derive(Clone, Copy)]
 pub struct Returned<'a> {
+    /// What Google sent the reader back with, which is exchanged for who they are.
     pub code: &'a str,
+    /// The verifier the challenge was made of (PKCE).
     pub code_verifier: &'a str,
+    /// Where Google sent the reader back to, which the exchange has to name again.
     pub redirect_uri: &'a str,
+    /// What the token Google answers with has to carry.
     pub nonce: &'a str,
+}
+
+impl fmt::Debug for Returned<'_> {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter
+            .debug_struct("Returned")
+            .field("redirect_uri", &self.redirect_uri)
+            .finish_non_exhaustive()
+    }
 }
 
 /// What the way in by Google wants of Google.
@@ -128,6 +178,9 @@ pub trait GoogleSignIn: Send + Sync + 'static {
 }
 
 /// What the way in by Google is done with.
+///
+/// Its `Debug` writes out its name alone, since what it holds are the ports it asks and the
+/// mediator.
 pub struct GoogleRoutes {
     /// Google, as the way in asks it.
     pub google: Arc<dyn GoogleSignIn>,
@@ -137,6 +190,14 @@ pub struct GoogleRoutes {
     pub transactions: Arc<dyn Transactions>,
     /// The site's secret for its cookies, which the cookie for the way back is signed with.
     pub cookie_secret: String,
+}
+
+impl fmt::Debug for GoogleRoutes {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter
+            .debug_struct("GoogleRoutes")
+            .finish_non_exhaustive()
+    }
 }
 
 // What the cookie for the way back holds.
@@ -192,6 +253,14 @@ enum Why {
     TookTooLong,
     StateDiffers,
 }
+
+impl fmt::Display for Why {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str(self.code())
+    }
+}
+
+impl std::error::Error for Why {}
 
 impl Why {
     const fn code(self) -> &'static str {
@@ -337,11 +406,16 @@ fn redirect_uri_for(request: &Parts) -> String {
 }
 
 /// The router given, with the way to Google and the way back on it.
+///
+/// # Panics
+///
+/// Never in practice: only where a route it adds is at an address already on the router, as
+/// `Router::route` says, and no two of the site's routes share one.
 pub fn register_google_routes(
     router: Router<Arc<Mediator>>,
-    routes: Arc<GoogleRoutes>,
+    google: Arc<GoogleRoutes>,
 ) -> Router<Arc<Mediator>> {
-    let sending = Arc::clone(&routes);
+    let sending = Arc::clone(&google);
     router
         .route(
             GOOGLE_PATH,
@@ -357,7 +431,7 @@ pub fn register_google_routes(
                 move |State(mediator): State<Arc<Mediator>>,
                       requested_at: RequestedAt,
                       request: Request| async move {
-                    came_back(&routes, &mediator, requested_at, &request.into_parts().0).await
+                    came_back(&google, &mediator, requested_at, &request.into_parts().0).await
                 },
             ),
         )

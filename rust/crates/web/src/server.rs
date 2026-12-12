@@ -27,7 +27,7 @@
 //!
 //! What judges whoever is registering, and says whether a password has been breached, is chosen
 //! here too, as `server.ts` chooses them: the services themselves on a site given no token, and the
-//! test control's stand-in on a site given one (test_control_reader_check.rs), so that a site with
+//! test control's stand-in on a site given one (`test_control_reader_check.rs`), so that a site with
 //! the control never asks Google or Have I Been Pwned. The register page asks the first.
 //!
 //! The errors are applied (errors.rs), and with them what an error page is drawn from: the website
@@ -43,7 +43,7 @@
 //! The switch for maintenance is in Rust (maintenance.rs) and is not applied here yet: it is laid
 //! beneath the placing of a request, its language and its theme, and over what knows the reader,
 //! which are all laid here. The switch it reads is made here, kept where the TypeScript site keeps
-//! it (file_database_access.rs) or where the settings say, and handed to the test control, which
+//! it (`file_database_access.rs`) or where the settings say, and handed to the test control, which
 //! turns it off and on; the item that brings maintenance lays the refusal over the site with it.
 //!
 //! The assets are in Rust (assets.rs) and are not applied here: they count the reader by the
@@ -51,7 +51,7 @@
 //! `into_make_service_with_connect_info::<SocketAddr>()`. The site as a command (src/bin/site.rs)
 //! applies them, among the routes this is handed, and serves it that way.
 //!
-//! The limit on pages is in Rust (page_limit.rs) and is not applied here either, for the same
+//! The limit on pages is in Rust (`page_limit.rs`) and is not applied here either, for the same
 //! reason: it counts by the address of the connection, as the assets do. The site as a command
 //! serves it from a socket and does not lay it yet: the item that brings it lays it over the
 //! routes and their fallback, so that an address nothing answers is counted as a page is, and
@@ -59,11 +59,16 @@
 //! allowance the settings give (`page_requests_a_minute`), the proxies they believe and the
 //! application's clock; until then `page_rate_limit.steps.rs` lays it there.
 //!
-//! The sending of the email queue is in Rust (email_queue_sending.rs) and is not started here
+//! The sending of the email queue is in Rust (`email_queue_sending.rs`) and is not started here
 //! either: it is started once the site is listening, and stopped as it stops. The site as a command
 //! listens and does not start it yet: the item that brings it has the Postgres queue answer what
 //! the sending asks of it, and starts it there.
 
+// Held to pedantic Clippy, and to documenting and debugging every public item, a module at a
+// time until the whole crate is (#1498's conventions).
+#![warn(clippy::pedantic, missing_docs, missing_debug_implementations)]
+
+use std::fmt;
 use std::path::{Path, PathBuf};
 use std::str::FromStr;
 use std::sync::Arc;
@@ -481,11 +486,13 @@ pub type ApplicationEventStore<R> = SiteEventStore<ProjectingEventStore<Postgres
 
 /// The store a site is handed: on a site given a token, one whose reads the test control can
 /// refuse, and on any other the store itself, as `server.ts` hands them, so that nothing can make a
-/// real site refuse anything (event_store_with_refusable_reads.rs).
+/// real site refuse anything (`event_store_with_refusable_reads.rs`).
 ///
 /// One type for both, rather than the application being made over either, since the application
 /// is made before it is known which the settings ask for and is named by one type everywhere it is
 /// handed on. Which it is is chosen once, as the application is built, and never changes.
+///
+/// Its `Debug` writes out which of the two it is.
 pub enum SiteEventStore<S> {
     /// The store itself, on a site given no token.
     Itself(S),
@@ -494,10 +501,24 @@ pub enum SiteEventStore<S> {
     Refusable(Arc<EventStoreWithRefusableReads<S>>),
 }
 
+impl<S> fmt::Debug for SiteEventStore<S> {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str(match self {
+            Self::Itself(_) => "SiteEventStore::Itself",
+            Self::Refusable(_) => "SiteEventStore::Refusable",
+        })
+    }
+}
+
 #[async_trait]
 impl<S: EventStore> EventStore for SiteEventStore<S> {
     type Event = S::Event;
 
+    /// Appends `events` to the store it is.
+    ///
+    /// # Panics
+    ///
+    /// Where the store it is does, as `EventStore::append_events` says an implementation may.
     async fn append_events(
         &self,
         stream: &str,
@@ -523,6 +544,7 @@ impl<S: EventStore> EventStore for SiteEventStore<S> {
 pub struct Application<R: EventRegistry = SiteEvents> {
     /// The connections everything here shares. Opened only as they are asked for.
     pub pool: PgPool,
+    /// The site's settings, which it was built from.
     pub config: Config,
     /// The one mediator. Left open to registering until the site is served, which is when it is
     /// shared with the routes and no more can be registered with it.
@@ -567,7 +589,7 @@ impl<R: EventRegistry> Application<R> {
     }
 
     /// Keeps every account's key, and every email waiting with no account, with `new_site_key` in
-    /// place of the key the settings give, and rewrites no event (changing_the_site_key.feature).
+    /// place of the key the settings give, and rewrites no event (`changing_the_site_key.feature`).
     /// What the maintenance script that changes the site's key runs, as `changeSiteKey` is for
     /// the TypeScript site's (scripts/change-site-key.mjs).
     ///
@@ -586,6 +608,11 @@ impl<R: EventRegistry> Application<R> {
     /// `AccountKeys.SiteKeyMissing` for a new key of nothing, `AccountKeys.WrongSiteKey` or
     /// `AccountKeys.Tampered` for what the key the site is using cannot read, or the database's
     /// failure. Nothing is changed for any of them.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice, as `AccountKeys::change_site_key` says: a key is the 32 bytes AES-256
+    /// takes, and an HMAC takes a key of any length.
     pub async fn change_site_key(&self, new_site_key: &str) -> Result<(), Failure> {
         self.unit_of_work
             .in_transaction(|| self.account_keys.change_site_key(new_site_key))
@@ -595,7 +622,7 @@ impl<R: EventRegistry> Application<R> {
 
 impl Application {
     /// Makes every read model again from the events the site keeps, telling `progress` how far it
-    /// has got, and answers how many events it read (rebuilding_read_models.feature). What the
+    /// has got, and answers how many events it read (`rebuilding_read_models.feature`). What the
     /// maintenance script that rebuilds the read models runs, as `rebuildReadModels` is for the
     /// TypeScript site's (scripts/rebuild-read-models.mjs).
     ///
@@ -608,6 +635,11 @@ impl Application {
     /// # Errors
     ///
     /// Whatever stopped it, having changed nothing.
+    ///
+    /// # Panics
+    ///
+    /// Where a read model's rebuilding does, as `Rebuilding::rebuild` says an implementation may,
+    /// which is never in practice.
     pub async fn rebuild_read_models(
         &self,
         progress: &mut dyn RebuildProgress,
@@ -633,8 +665,8 @@ impl Application {
     }
 }
 
-impl<R: EventRegistry> std::fmt::Debug for Application<R> {
-    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+impl<R: EventRegistry> fmt::Debug for Application<R> {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         formatter
             .debug_struct("Application")
             .finish_non_exhaustive()
@@ -649,6 +681,11 @@ impl<R: EventRegistry> std::fmt::Debug for Application<R> {
 /// When the database's address cannot be read, there is no site's key to keep account keys with,
 /// or, on a site given no token, what asks Have I Been Pwned or reCAPTCHA cannot be made. Nothing
 /// is connected to yet.
+///
+/// # Panics
+///
+/// Never in practice: only where an HMAC refuses a key, as `AccountKeys::new` says, which it never
+/// does, or a clock reads a moment the site cannot hold, which none does.
 pub fn build_application(config: Config) -> Result<Application, Failure> {
     let hash_key = config.account_email_address_hash_key.clone();
     build_application_with(config, SiteEvents, |unit_of_work| {
@@ -663,6 +700,11 @@ pub fn build_application(config: Config) -> Result<Application, Failure> {
 /// # Errors
 ///
 /// As [`build_application`].
+///
+/// # Panics
+///
+/// Never in practice: only where an HMAC refuses a key, as `AccountKeys::new` says, which it never
+/// does, or a clock reads a moment the site cannot hold, which none does.
 pub fn build_application_with<R: EventRegistry>(
     config: Config,
     events: R,
@@ -829,7 +871,7 @@ impl ReaderCheck for EveryReaderAPerson {
 ///
 /// A clock set back is not moved back with it. A request stamped by it is behind the database's
 /// now already, and what the control makes an account with is stamped by the machine's clock
-/// (test_control.rs), which is the database's: moving now back would refuse that as asked in the
+/// (`test_control.rs`), which is the database's: moving now back would refuse that as asked in the
 /// future, and a scenario that set the clock into the past could make no account.
 fn handled_requests(
     unit_of_work: &Arc<UnitOfWork>,
@@ -869,7 +911,7 @@ fn handled_requests(
 /// arrive (#1178).
 ///
 /// What a registration queues is not sent yet, since nothing sends the queue
-/// (email_queue_sending.rs); that comes with a later feature of #1178. Until then a site given no
+/// (`email_queue_sending.rs`); that comes with a later feature of #1178. Until then a site given no
 /// token takes a registration and sends nobody the link to confirm it, so it is not fit to be
 /// deployed, which nothing deploys it to (#1178).
 ///
@@ -877,6 +919,11 @@ fn handled_requests(
 ///
 /// When any of the fifteen commands or the five queries already has a handler, or any of the seven
 /// commands with a validator already has one, or the mediator has been shared and takes no more.
+///
+/// # Panics
+///
+/// Never in practice: only where a validator has panicked while it was asked, as
+/// `ValidationBehaviour::register_command` says, and none is asked before the site is served.
 pub fn give_the_accounts_their_operations(
     application: &mut Application,
     writer: Arc<dyn EmailWriter>,
@@ -902,21 +949,51 @@ pub fn give_the_accounts_their_operations(
             &config.account_email_address_hash_key,
         )),
     ));
+    let parts = AccountParts {
+        accounts,
+        by_address,
+        queue,
+        written,
+        links,
+        handled,
+        passwords,
+    };
+    give_the_passwords_their_operations(application, &parts)?;
+    give_the_email_addresses_their_operations(application, &parts)?;
+    give_signing_in_its_operations(application, &parts)
+}
+
+// What every operation of an account is handed, made once for all of them.
+struct AccountParts {
+    accounts: Arc<AggregateRepository<AccountState, Arc<ApplicationEventStore<SiteEvents>>>>,
+    by_address: Arc<AccountsByEmailAddress>,
+    queue: Arc<PostgresEmailQueue>,
+    written: Arc<PostgresEmailsWritten>,
+    links: Arc<SignedLinks>,
+    handled: Arc<PostgresHandledRequests>,
+    passwords: Arc<ImportedPasswordHasher>,
+}
+
+// An account's profile, and its password and name: resetting, setting and changing them.
+fn give_the_passwords_their_operations(
+    application: &mut Application,
+    parts: &AccountParts,
+) -> Result<(), Refused> {
     application
         .mediator
-        .handle_query(AccountProfileHandler::new(Arc::clone(&accounts)))?;
+        .handle_query(AccountProfileHandler::new(Arc::clone(&parts.accounts)))?;
     application
         .mediator
         .handle_command(ResetPasswordHandler::new(ResettingWith {
-            accounts: Arc::clone(&accounts),
-            by_address: Arc::clone(&by_address) as _,
+            accounts: Arc::clone(&parts.accounts),
+            by_address: Arc::clone(&parts.by_address) as _,
             addresses: Arc::new(KeyedEmailAddressHasher::new(
-                &config.account_email_address_hash_key,
+                &application.config.account_email_address_hash_key,
             )),
-            queue: Arc::clone(&queue) as _,
-            written: Arc::clone(&written) as _,
-            handled: Arc::clone(&handled) as _,
-            links: Arc::clone(&links) as _,
+            queue: Arc::clone(&parts.queue) as _,
+            written: Arc::clone(&parts.written) as _,
+            handled: Arc::clone(&parts.handled) as _,
+            links: Arc::clone(&parts.links) as _,
         }))?;
     application
         .validation
@@ -924,18 +1001,18 @@ pub fn give_the_accounts_their_operations(
     application
         .mediator
         .handle_query(WhatASetNewPasswordLinkIsWorthHandler::new(
-            Arc::clone(&accounts),
-            Arc::clone(&links) as _,
-            Arc::clone(&handled) as _,
+            Arc::clone(&parts.accounts),
+            Arc::clone(&parts.links) as _,
+            Arc::clone(&parts.handled) as _,
         ))?;
     application
         .mediator
         .handle_command(SetNewPasswordHandler::new(SettingWith {
-            accounts: Arc::clone(&accounts),
-            links: Arc::clone(&links) as _,
-            passwords: Arc::clone(&passwords) as _,
-            handled: Arc::clone(&handled) as _,
-            transactions: Arc::clone(unit_of_work) as _,
+            accounts: Arc::clone(&parts.accounts),
+            links: Arc::clone(&parts.links) as _,
+            passwords: Arc::clone(&parts.passwords) as _,
+            handled: Arc::clone(&parts.handled) as _,
+            transactions: Arc::clone(&application.unit_of_work) as _,
             breached: Arc::clone(&application.breached_passwords),
         }))?;
     application
@@ -944,19 +1021,19 @@ pub fn give_the_accounts_their_operations(
     application
         .mediator
         .handle_command(AskToSetPasswordHandler::new(AskingToSetPasswordWith {
-            accounts: Arc::clone(&accounts),
-            queue: Arc::clone(&queue) as _,
-            written: Arc::clone(&written) as _,
-            handled: Arc::clone(&handled) as _,
-            links: Arc::clone(&links) as _,
+            accounts: Arc::clone(&parts.accounts),
+            queue: Arc::clone(&parts.queue) as _,
+            written: Arc::clone(&parts.written) as _,
+            handled: Arc::clone(&parts.handled) as _,
+            links: Arc::clone(&parts.links) as _,
         }))?;
     application
         .mediator
         .handle_command(ChangePasswordHandler::new(ChangingWith {
-            accounts: Arc::clone(&accounts),
-            passwords: Arc::clone(&passwords) as _,
-            queue: Arc::clone(&queue) as _,
-            transactions: Arc::clone(unit_of_work) as _,
+            accounts: Arc::clone(&parts.accounts),
+            passwords: Arc::clone(&parts.passwords) as _,
+            queue: Arc::clone(&parts.queue) as _,
+            transactions: Arc::clone(&application.unit_of_work) as _,
             breached: Arc::clone(&application.breached_passwords),
         }))?;
     application
@@ -964,22 +1041,30 @@ pub fn give_the_accounts_their_operations(
         .register_command(ChangePasswordValidator)?;
     application
         .mediator
-        .handle_command(ChangeNameHandler::new(Arc::clone(&accounts)))?;
+        .handle_command(ChangeNameHandler::new(Arc::clone(&parts.accounts)))?;
     application
         .validation
         .register_command(ChangeNameValidator)?;
+    Ok(())
+}
+
+// Moving an account to another email address, and forgetting it.
+fn give_the_email_addresses_their_operations(
+    application: &mut Application,
+    parts: &AccountParts,
+) -> Result<(), Refused> {
     application
         .mediator
         .handle_command(AskToChangeEmailAddressHandler::new(AskingToMoveWith {
-            accounts: Arc::clone(&accounts),
-            by_address: Arc::clone(&by_address) as _,
+            accounts: Arc::clone(&parts.accounts),
+            by_address: Arc::clone(&parts.by_address) as _,
             addresses: Arc::new(KeyedEmailAddressHasher::new(
-                &config.account_email_address_hash_key,
+                &application.config.account_email_address_hash_key,
             )),
-            passwords: Arc::clone(&passwords) as _,
-            queue: Arc::clone(&queue) as _,
-            written: Arc::clone(&written) as _,
-            links: Arc::clone(&links) as _,
+            passwords: Arc::clone(&parts.passwords) as _,
+            queue: Arc::clone(&parts.queue) as _,
+            written: Arc::clone(&parts.written) as _,
+            links: Arc::clone(&parts.links) as _,
         }))?;
     application
         .validation
@@ -987,75 +1072,83 @@ pub fn give_the_accounts_their_operations(
     application
         .mediator
         .handle_command(ChangeEmailAddressHandler::new(MovingWith {
-            accounts: Arc::clone(&accounts),
+            accounts: Arc::clone(&parts.accounts),
             addresses: Arc::new(KeyedEmailAddressHasher::new(
-                &config.account_email_address_hash_key,
+                &application.config.account_email_address_hash_key,
             )),
-            queue: Arc::clone(&queue) as _,
-            links: Arc::clone(&links) as _,
+            queue: Arc::clone(&parts.queue) as _,
+            links: Arc::clone(&parts.links) as _,
         }))?;
     application
         .mediator
         .handle_query(WhatAMovingLinkIsWorthHandler::new(
-            Arc::clone(&accounts),
-            Arc::clone(&links) as _,
+            Arc::clone(&parts.accounts),
+            Arc::clone(&parts.links) as _,
         ))?;
     // No validator for asking to forget or for forgetting, since neither command has one: what
     // each carries is read where it is handled.
-    let by_role = Arc::new(AccountsByRole::new(Arc::clone(unit_of_work)));
+    let by_role = Arc::new(AccountsByRole::new(Arc::clone(&application.unit_of_work)));
     application
         .mediator
         .handle_command(AskToForgetAccountHandler::new(
-            Arc::clone(&accounts),
-            Arc::clone(&queue) as _,
-            Arc::clone(&links) as _,
+            Arc::clone(&parts.accounts),
+            Arc::clone(&parts.queue) as _,
+            Arc::clone(&parts.links) as _,
         ))?;
     application
         .mediator
         .handle_command(ForgetAccountHandler::new(
-            Arc::clone(&accounts),
-            Arc::clone(&links) as _,
+            Arc::clone(&parts.accounts),
+            Arc::clone(&parts.links) as _,
             Arc::clone(&by_role) as _,
         ))?;
     application
         .mediator
         .handle_query(WhatAForgettingLinkIsWorthHandler::new(
-            Arc::clone(&accounts),
-            Arc::clone(&links) as _,
+            Arc::clone(&parts.accounts),
+            Arc::clone(&parts.links) as _,
             by_role,
         ))?;
+    Ok(())
+}
+
+// Signing in, with a password or by Google, registering, and confirming an email address.
+fn give_signing_in_its_operations(
+    application: &mut Application,
+    parts: &AccountParts,
+) -> Result<(), Refused> {
     application.mediator.handle_command(SignInHandler::new(
-        Arc::clone(&accounts),
-        Arc::clone(&by_address) as _,
-        Arc::clone(&passwords) as _,
+        Arc::clone(&parts.accounts),
+        Arc::clone(&parts.by_address) as _,
+        Arc::clone(&parts.passwords) as _,
     ))?;
     // The way in by Google sends it, on a site given Google's credentials, and so does the test
     // control, which makes an account with no password by it, as the TypeScript control does.
     application
         .mediator
         .handle_command(SignInWithGoogleHandler::new(SigningInWithGoogleWith {
-            accounts: Arc::clone(&accounts),
-            by_address: Arc::clone(&by_address) as _,
+            accounts: Arc::clone(&parts.accounts),
+            by_address: Arc::clone(&parts.by_address) as _,
             by_google: Arc::new(AccountsByGoogleAccount::new(
-                Arc::clone(unit_of_work),
-                &config.account_email_address_hash_key,
+                Arc::clone(&application.unit_of_work),
+                &application.config.account_email_address_hash_key,
             )),
             addresses: Arc::new(KeyedEmailAddressHasher::new(
-                &config.account_email_address_hash_key,
+                &application.config.account_email_address_hash_key,
             )),
         }))?;
     application
         .mediator
         .handle_command(RegisterAccountHandler::new(RegisteringWith {
-            accounts: Arc::clone(&accounts),
-            by_address,
+            accounts: Arc::clone(&parts.accounts),
+            by_address: Arc::clone(&parts.by_address) as _,
             addresses: Arc::new(KeyedEmailAddressHasher::new(
-                &config.account_email_address_hash_key,
+                &application.config.account_email_address_hash_key,
             )),
-            queue: Arc::clone(&queue) as _,
-            written: Arc::clone(&written) as _,
-            handled: Arc::clone(&handled) as _,
-            links: Arc::clone(&links) as _,
+            queue: Arc::clone(&parts.queue) as _,
+            written: Arc::clone(&parts.written) as _,
+            handled: Arc::clone(&parts.handled) as _,
+            links: Arc::clone(&parts.links) as _,
         }))?;
     application
         .validation
@@ -1065,26 +1158,26 @@ pub fn give_the_accounts_their_operations(
     application
         .mediator
         .handle_command(SendConfirmationLinkAgainHandler::new(SendingAgainWith {
-            accounts: Arc::clone(&accounts),
-            queue: Arc::clone(&queue) as _,
-            written: Arc::clone(&written) as _,
-            handled: Arc::clone(&handled) as _,
-            links: Arc::clone(&links) as _,
+            accounts: Arc::clone(&parts.accounts),
+            queue: Arc::clone(&parts.queue) as _,
+            written: Arc::clone(&parts.written) as _,
+            handled: Arc::clone(&parts.handled) as _,
+            links: Arc::clone(&parts.links) as _,
         }))?;
     application
         .mediator
         .handle_query(WhatAConfirmationLinkIsWorthHandler::new(
-            Arc::clone(&accounts),
-            Arc::clone(&links) as _,
+            Arc::clone(&parts.accounts),
+            Arc::clone(&parts.links) as _,
         ))?;
     application
         .mediator
         .handle_command(ConfirmEmailAddressHandler::new(ConfirmingWith {
-            accounts,
-            links,
-            passwords: passwords as _,
-            handled,
-            transactions: Arc::clone(unit_of_work) as _,
+            accounts: Arc::clone(&parts.accounts),
+            links: Arc::clone(&parts.links) as _,
+            passwords: Arc::clone(&parts.passwords) as _,
+            handled: Arc::clone(&parts.handled) as _,
+            transactions: Arc::clone(&application.unit_of_work) as _,
             breached: Arc::clone(&application.breached_passwords),
         }))?;
     application
@@ -1095,9 +1188,9 @@ pub fn give_the_accounts_their_operations(
     application
         .mediator
         .handle_command(ReportUnreachableServiceHandler::new(
-            queue,
-            written,
-            config.administrator_email_address.clone(),
+            Arc::clone(&parts.queue) as _,
+            Arc::clone(&parts.written) as _,
+            application.config.administrator_email_address.clone(),
         ))
 }
 
@@ -1105,6 +1198,11 @@ pub fn give_the_accounts_their_operations(
 /// attempts at signing in and the askings for a way back in kept in Postgres, each written in a
 /// transaction of the page's own on the application's unit of work, and the proxies whose word is
 /// taken for where an attempt came from.
+///
+/// # Panics
+///
+/// Where one of the proxies the settings say to believe is neither an address nor a range, which
+/// the loader of the site's settings refuses before anything is built.
 #[must_use]
 pub fn signing_in(application: &Application) -> SigningIn {
     let unit_of_work = &application.unit_of_work;
@@ -1195,7 +1293,7 @@ pub fn google_routes(
 ///
 /// The writer and the sender are those the site is served with, which what serves it chooses, as
 /// it chooses them for the error report ([`report_failures`]). Nothing sends the queue here yet
-/// (email_queue_sending.rs), so a scenario finds what was queued in the queue. Whether a password
+/// (`email_queue_sending.rs`), so a scenario finds what was queued in the queue. Whether a password
 /// has been breached is asked of the control's stand-in, which the application was built with
 /// ([`Application::breached_passwords`]), and which says none is unless Have I Been Pwned has been
 /// taken down. The passwords are hashed and checked as `server.ts` hashes and checks them: today's
@@ -1344,6 +1442,11 @@ pub fn give_the_admin_its_lists(application: &mut Application) -> Result<(), Ref
 ///
 /// When any of the five operations already has a handler, or any of the four commands a validator,
 /// or the mediator has been shared and takes no more.
+///
+/// # Panics
+///
+/// Never in practice: only where a validator has panicked while it was asked, as
+/// `ValidationBehaviour::register_command` says, and none is asked before the site is served.
 pub fn give_the_admin_its_teams(application: &mut Application) -> Result<(), Refused> {
     let tournaments = tournaments_of(&application.event_store);
     let accounts = accounts_of(&application.event_store);
@@ -1407,6 +1510,11 @@ pub fn give_the_admin_its_teams(application: &mut Application) -> Result<(), Ref
 ///
 /// When any of the nine operations already has a handler, or any of the five commands a
 /// validator, or the mediator has been shared and takes no more.
+///
+/// # Panics
+///
+/// Never in practice: only where a validator has panicked while it was asked, as
+/// `ValidationBehaviour::register_command` says, and none is asked before the site is served.
 pub fn give_the_admin_its_competitions(application: &mut Application) -> Result<(), Refused> {
     let tournaments = tournaments_of(&application.event_store);
     let accounts = accounts_of(&application.event_store);
@@ -1490,7 +1598,7 @@ pub fn give_the_admin_its_competitions(application: &mut Application) -> Result<
 }
 
 /// Gives the admin what it asks and changes of a tournament's notes (api/site/notes.rs), and the API
-/// what it adds (api/v1/manager_notes.rs), as `server.ts` puts it together: the notes listed, over
+/// what it adds (`api/v1/manager_notes.rs`), as `server.ts` puts it together: the notes listed, over
 /// the read model of each tournament's notes; one added, with its validator, over the notes of the
 /// event store and that read model, which says the titles taken; and one opened to edit it, edited,
 /// with its validator, and deleted, over the notes of the event store (managerNotes.feature). On
@@ -1501,6 +1609,11 @@ pub fn give_the_admin_its_competitions(application: &mut Application) -> Result<
 ///
 /// When any of the five operations already has a handler, or the addition or the edit a validator,
 /// or the mediator has been shared and takes no more.
+///
+/// # Panics
+///
+/// Never in practice: only where a validator has panicked while it was asked, as
+/// `ValidationBehaviour::register_command` says, and none is asked before the site is served.
 pub fn give_the_admin_its_notes(application: &mut Application) -> Result<(), Refused> {
     let tournaments = tournaments_of(&application.event_store);
     let accounts = accounts_of(&application.event_store);
@@ -1562,6 +1675,11 @@ pub fn give_the_admin_its_notes(application: &mut Application) -> Result<(), Ref
 /// When any of the four operations already has a handler, or the mediator has been shared and takes
 /// no more, and `WorldRankingCountries.UnreadableRow` or `WorldRankingCountries.Unreadable` where
 /// the repository's lists cannot be read.
+///
+/// # Panics
+///
+/// Never in practice: only where the domain's tables of countries make no countries, as
+/// `FileWorldRankingCountries::parse` says.
 pub fn give_the_admin_its_administration(application: &mut Application) -> Result<(), Refused> {
     let accounts = accounts_of(&application.event_store);
     let lists: Arc<dyn WorldRankingCountries> = match application.test_control.as_mut() {
@@ -1612,6 +1730,11 @@ pub fn give_the_admin_its_administration(application: &mut Application) -> Resul
 ///
 /// When any of the five operations already has a handler, giving a role a validator, or the
 /// mediator has been shared and takes no more.
+///
+/// # Panics
+///
+/// Never in practice: only where a validator has panicked while it was asked, as
+/// `ValidationBehaviour::register_command` says, and none is asked before the site is served.
 pub fn give_the_admin_its_accounts(
     application: &mut Application,
     writer: Arc<dyn EmailWriter>,
@@ -1688,8 +1811,8 @@ fn world_ranking_countries_kept() -> Result<FileWorldRankingCountries, Refused> 
     })
 }
 
-/// Gives the admin what it asks of a tournament found by its address (api/site/at_address.rs), and
-/// the API the tournament it creates (api/v1/create_tournament.rs), as `server.ts` puts it together:
+/// Gives the admin what it asks of a tournament found by its address (`api/site/at_address.rs`), and
+/// the API the tournament it creates (`api/v1/create_tournament.rs`), as `server.ts` puts it together:
 /// a tournament created, with its validator; the tournament to change and changing it, with the
 /// update's validator; the tournament, a competition of it and a team of it as their pages show
 /// them; and every event kept of it, registered with the application's mediator over its event
@@ -1707,6 +1830,11 @@ fn world_ranking_countries_kept() -> Result<FileWorldRankingCountries, Refused> 
 ///
 /// When any of the nine operations already has a handler, the creation or the update a validator,
 /// or the mediator has been shared and takes no more.
+///
+/// # Panics
+///
+/// Never in practice: only where a validator has panicked while it was asked, as
+/// `ValidationBehaviour::register_command` says, and none is asked before the site is served.
 pub fn give_the_admin_its_tournaments(
     application: &mut Application,
     writer: Arc<dyn EmailWriter>,
@@ -1812,6 +1940,11 @@ pub fn give_the_admin_its_tournaments(
 ///
 /// When any of the four commands already has a handler or a validator, or the mediator has been
 /// shared and takes no more.
+///
+/// # Panics
+///
+/// Never in practice: only where a validator has panicked while it was asked, as
+/// `ValidationBehaviour::register_command` says, and none is asked before the site is served.
 pub fn give_the_admin_its_players(application: &mut Application) -> Result<(), Refused> {
     let tournaments = tournaments_of(&application.event_store);
     let accounts = accounts_of(&application.event_store);
@@ -1850,7 +1983,7 @@ pub fn give_the_admin_its_players(application: &mut Application) -> Result<(), R
 /// Gives the home page (public/home.rs) what it asks, as `server.ts` puts it together: the recent
 /// results and the upcoming tournaments, the tournaments at the addresses the reader's device
 /// visited lately, and the tournaments from one day to another that its filter's days lead to
-/// (public/tournaments_in_days.rs), registered with the application's
+/// (`public/tournaments_in_days.rs`), registered with the application's
 /// mediator over the read model of the tournaments of each website. On every site, since the
 /// home page is on every site. The years there are tournaments in, which the home page asks too,
 /// and the tournaments of a year's month, which a year's page asks (public/year.rs), are
@@ -1883,8 +2016,8 @@ pub fn give_the_home_page_its_operations(application: &mut Application) -> Resul
 
 /// Gives the searches of the website what they ask, as `server.ts` puts them together: the
 /// tournaments, players and competitions found by their names (public/search.rs), the players
-/// alone (public/website_players.rs), and a player with the tournaments they are in
-/// (public/website_player.rs), and what players already added represent, as the admin's player
+/// alone (`public/website_players.rs`), and a player with the tournaments they are in
+/// (`public/website_player.rs`), and what players already added represent, as the admin's player
 /// dialog offers it as it is typed (api/site/offered.rs), registered with the application's
 /// mediator over the read model kept for searching. On every site, since the search box is in the
 /// header of every page and the navigation leads to the players on every site.
@@ -1912,7 +2045,7 @@ pub fn give_the_search_its_operations(application: &mut Application) -> Result<(
 }
 
 /// Gives the pages of a tournament a reader follows (public/tournament.rs, public/players.rs,
-/// public/player.rs, public/competition_pages.rs) what they ask, as `server.ts` puts it together:
+/// public/player.rs, `public/competition_pages.rs`) what they ask, as `server.ts` puts it together:
 /// a tournament's games, its players, each player's own page, each block's, knockout's, Swiss's
 /// and test's, its teams' summary and each group's,
 /// registered with the application's mediator over the read models of the tournaments by address,
@@ -2033,6 +2166,11 @@ pub fn give_the_tournament_pages_their_operations(
 /// # Errors
 ///
 /// When an operation already has a handler, or the mediator has been shared and takes no more.
+///
+/// # Panics
+///
+/// Never in practice: only where a validator has panicked while it was asked, as
+/// `ValidationBehaviour::register_command` says, and none is asked before the site is served.
 pub fn give_the_notes_and_commentaries_their_operations(
     application: &mut Application,
 ) -> Result<(), Refused> {
@@ -2263,6 +2401,11 @@ pub async fn make_the_help_searchable(
 ///
 /// When an operation already has a handler or a validator, or the mediator has been shared and
 /// takes no more.
+///
+/// # Panics
+///
+/// Never in practice: only where a validator has panicked while it was asked, as
+/// `ValidationBehaviour::register_command` says, and none is asked before the site is served.
 pub fn give_the_api_its_operations(application: &mut Application) -> Result<(), Refused> {
     give_the_api_its_reads(application)?;
     application
@@ -2294,9 +2437,9 @@ pub fn give_the_api_its_operations(application: &mut Application) -> Result<(), 
     give_the_api_its_games(application)
 }
 
-/// Gives `/api/v1` its world ranking players and their games (api/v1/world_ranking_players.rs,
-/// api/v1/world_ranking_player_games.rs), and the admin the import of both sports' players an
-/// administrator asks for (api/site/world_ranking_import.rs), as `server.ts` puts them together:
+/// Gives `/api/v1` its world ranking players and their games (`api/v1/world_ranking_players.rs`,
+/// `api/v1/world_ranking_player_games.rs`), and the admin the import of both sports' players an
+/// administrator asks for (`api/site/world_ranking_import.rs`), as `server.ts` puts them together:
 /// the import, over the same lists and tables as the refresh, emailing the administrator of a list
 /// refused for its names; a sport's players for an app, over the tables the rankings' players are
 /// kept in; refreshing a sport's names before the list is read from the start, over the rankings'
@@ -2788,7 +2931,7 @@ fn tournaments_of(
     ))
 }
 
-/// Gives the API keys page (public/api_keys.rs) what it sends, as `server.ts` puts it together: a
+/// Gives the API keys page (`public/api_keys.rs`) what it sends, as `server.ts` puts it together: a
 /// reader's own keys, making one and revoking one, registered with the application's mediator over
 /// the accounts' event store, with the validators of the two commands; the years and the tournaments
 /// of a year that a key can be limited to one of, over the tournaments of each website; and the
@@ -2799,6 +2942,11 @@ fn tournaments_of(
 ///
 /// When any of the two commands or the four queries already has a handler, or either command
 /// already has a validator, or the mediator has been shared and takes no more.
+///
+/// # Panics
+///
+/// Never in practice: only where a validator has panicked while it was asked, as
+/// `ValidationBehaviour::register_command` says, and none is asked before the site is served.
 pub fn give_the_api_keys_their_operations(application: &mut Application) -> Result<(), Refused> {
     let accounts = accounts_of(&application.event_store);
     let by_website = Arc::new(TournamentsByWebsite::new(Arc::clone(
@@ -2877,6 +3025,12 @@ struct KeptTournaments {
 
 #[async_trait]
 impl TournamentsToControl for KeptTournaments {
+    /// What the tournament holds, as plain data.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice, as the tournament's own accessors say: what it recorded is what it can
+    /// apply.
     async fn kept_of(
         &self,
         id: &str,
@@ -2916,6 +3070,11 @@ impl TournamentsToControl for KeptTournaments {
         Ok(competition.map(|kept| plain_competition(&Competition::from(kept))))
     }
 
+    /// The tournament's notes, as plain data.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice, as `ManagerNote::title` says: what it recorded is what it can apply.
     async fn notes_of(&self, id: &str) -> Result<Vec<serde_json::Value>, Failure> {
         // An id that is not one is no tournament's, and has no notes.
         let Ok(id) = TournamentId::from_str(id) else {
@@ -3120,8 +3279,13 @@ impl AccountsToControl for KeptAccounts {
             .await
     }
 
-    // Recorded as given or taken away by an account minted for it, which no account is, as the
-    // TypeScript control records it, since the control is not an administrator of the site's.
+    /// Recorded as given or taken away by an account minted for it, which no account is, as the
+    /// TypeScript control records it, since the control is not an administrator of the site's.
+    ///
+    /// # Panics
+    ///
+    /// Where `AggregateRepository::save` does, as `EventStore::append_events` says an
+    /// implementation may.
     async fn change_role(
         &self,
         address: &EmailAddress,
@@ -3137,6 +3301,12 @@ impl AccountsToControl for KeptAccounts {
         .await
     }
 
+    /// Links the account to the Google account.
+    ///
+    /// # Panics
+    ///
+    /// Where `AggregateRepository::save` does, as `EventStore::append_events` says an
+    /// implementation may.
     async fn link_google_account(
         &self,
         address: &EmailAddress,
@@ -3149,14 +3319,19 @@ impl AccountsToControl for KeptAccounts {
         .await
     }
 
-    // The password hashed as the old site would have kept it, with a salt of the account's own
-    // that is sixteen bytes as the old site made them, made from the old site's salt
-    // ([`account_salt_from`]); then
-    // imported as the import of the old site's accounts imports one, before the transaction,
-    // since hashing it again takes as long as a hash is made to take. Saved through the store as
-    // every account is, so that the read models are told of it. An address that has an account
-    // already is not looked for, as the TypeScript control does not look: a scenario brings over
-    // an account at an address nothing else has.
+    /// The password hashed as the old site would have kept it, with a salt of the account's own
+    /// that is sixteen bytes as the old site made them, made from the old site's salt
+    /// ([`account_salt_from`]); then
+    /// imported as the import of the old site's accounts imports one, before the transaction,
+    /// since hashing it again takes as long as a hash is made to take. Saved through the store as
+    /// every account is, so that the read models are told of it. An address that has an account
+    /// already is not looked for, as the TypeScript control does not look: a scenario brings over
+    /// an account at an address nothing else has.
+    ///
+    /// # Panics
+    ///
+    /// Where `EmailAddressHasher::hash` does, as it says an implementation may, or where
+    /// `AggregateRepository::save` does, as `EventStore::append_events` says an implementation may.
     async fn bring_over(
         &self,
         address: &EmailAddress,
@@ -3359,7 +3534,7 @@ fn read_models(unit_of_work: &Arc<UnitOfWork>, hash_key: &str) -> Vec<Box<dyn Pr
     ]
 }
 
-/// What tells the administrator of a failure of the server's own (error_report.rs), as `server.ts`
+/// What tells the administrator of a failure of the server's own (`error_report.rs`), as `server.ts`
 /// makes it: the administrator the settings name is told, from that same address, as the database
 /// outage tells them, in an email written by `writer` and handed straight to `sender`, which is
 /// whatever sends the site's email, without the queue. What serves the site hands it to the error
@@ -3378,7 +3553,7 @@ pub fn report_failures(
     })
 }
 
-/// What tells the administrator that the database cannot be reached (database_outage.rs), as
+/// What tells the administrator that the database cannot be reached (`database_outage.rs`), as
 /// `server.ts` makes it: the administrator the settings name is told, from that same address, at
 /// most once in each interval the settings say, in an email written by `writer` and handed
 /// straight to `sender`, without the queue, which is in the database and so is down with it. What
@@ -3399,6 +3574,9 @@ pub fn tell_of_outages(
 }
 
 /// What the site is served with, besides its routes.
+///
+/// Its `Debug` writes out the proxies it believes and whether search engines are welcome, and
+/// leaves out the rest, which are ports and what is built of them.
 pub struct Serving {
     /// The one mediator, which each route reaches as the state of the router it is on.
     pub mediator: Arc<Mediator>,
@@ -3408,19 +3586,29 @@ pub struct Serving {
     pub languages: Vec<Language>,
     /// Who the reader of a request is.
     pub reader: Arc<dyn Reader>,
-    /// The proxies whose word is taken for the host a request was sent to (trusted_proxy.rs).
+    /// The proxies whose word is taken for the host a request was sent to (`trusted_proxy.rs`).
     pub trusted_proxies: Vec<String>,
     /// What a failure is drawn with and told of.
     pub errors: ErrorMapping,
-    /// The test control, on a site given a token, and nothing on any other (test_control.rs).
+    /// The test control, on a site given a token, and nothing on any other (`test_control.rs`).
     pub test_control: Option<TestControl>,
     /// Whether search engines are welcome on the websites a reader is sent to
-    /// (search_engines.rs).
+    /// (`search_engines.rs`).
     pub search_engines_welcome: bool,
     /// What the site is refused with while database access is off (maintenance.rs), and nothing
     /// for a site put together without it, such as one a feature of the web tier's own lays it
     /// over itself.
     pub maintenance: Option<Maintenance>,
+}
+
+impl fmt::Debug for Serving {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter
+            .debug_struct("Serving")
+            .field("trusted_proxies", &self.trusted_proxies)
+            .field("search_engines_welcome", &self.search_engines_welcome)
+            .finish_non_exhaustive()
+    }
 }
 
 /// The test control, where the site has one, able from now on to say the site has been deployed
@@ -3434,17 +3622,17 @@ pub fn give_the_control_the_build(application: &mut Application, build: Arc<Admi
 /// The site as it is served: `routes`, each able to reach the mediator as the state of the router
 /// it is on, and nothing else of the application, with an address nothing answers answered as not
 /// there. Every request is stamped with the moment the clock read as it arrived
-/// (requested_at.rs), placed on the website it was sent to (site.rs), spoken to in its language
+/// (`requested_at.rs`), placed on the website it was sent to (site.rs), spoken to in its language
 /// (language.rs), read for its theme (theme.rs), refused while database access is off but for an
 /// administrator turning it on again, before its reader is asked (maintenance.rs), read for its
 /// reader (reader.rs), and refused where it would change something and came from another site
-/// (cross_site.rs); every page a reader is sent to is given its canonical link and its preview as
-/// it leaves all of those (page_preview.rs); every failure is answered as errors.rs says, over all
+/// (`cross_site.rs`); every page a reader is sent to is given its canonical link and its preview as
+/// it leaves all of those (`page_preview.rs`); every failure is answered as errors.rs says, over all
 /// of those, since an error page is drawn with them; every page, an error page included, is given
-/// the links to the manifest and to the website's pictures (web_app_manifest.rs); every
-/// answer, an error page included, tells search engines what they are asked (search_engines.rs);
-/// the security headers are laid over the whole of it (security_headers.rs); and every request is
-/// logged as it arrives and once it is answered, over all of that (request_log.rs). The robots
+/// the links to the manifest and to the website's pictures (`web_app_manifest.rs`); every
+/// answer, an error page included, tells search engines what they are asked (`search_engines.rs`);
+/// the security headers are laid over the whole of it (`security_headers.rs`); and every request is
+/// logged as it arrives and once it is answered, over all of that (`request_log.rs`). The robots
 /// file is added to the routes here, since every site served this way has one, as it has the
 /// header, and an address holding a null character is answered as not there before any route is
 /// asked (errors.rs).
@@ -3456,6 +3644,14 @@ pub fn give_the_control_the_build(application: &mut Application, build: Arc<Admi
 /// page's is. Its failures are answered as any other's. Being over the placing, it is over the
 /// refusal of changes from another site too, which the TypeScript site's hook is not: a call to
 /// it carries its token in a header, which no page on another site can make a browser send.
+///
+/// # Panics
+///
+/// Where `serving` offers no language, which is a mistake in putting the site together, as
+/// `speak_to_requests` says; or where one of its trusted proxies is neither an address nor a range,
+/// which the loader of the site's settings refuses before anything is built. And never in practice,
+/// where a route it adds is at an address already on the router, as `Router::route` says, and no
+/// two of the site's routes share one.
 pub fn router(serving: Serving, routes: Router<Arc<Mediator>>) -> Router {
     // An address asked in a way nothing there answers is not there, as it is to Fastify: a
     // method an address does not take says nothing to a reader that "not found" does not.

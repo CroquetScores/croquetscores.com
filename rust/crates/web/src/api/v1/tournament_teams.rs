@@ -20,6 +20,10 @@ use crate::request_body::{team_from, team_player_from};
 use crate::requested_at::RequestedAt;
 
 /// A team added, as whoever the request is for adds one, and answered with its id.
+///
+/// # Panics
+///
+/// Where the mediator does, as `Mediator::query` and `Mediator::send` say.
 pub async fn add_team(
     State(mediator): State<Arc<Mediator>>,
     Extension(allowances): Extension<Arc<Allowances>>,
@@ -44,6 +48,10 @@ pub async fn add_team(
 
 /// A player added to a team, as the team player dialog sends them: their name, which is all a
 /// player in a team has, and their world ranking name where they have one. Answered with their id.
+///
+/// # Panics
+///
+/// Where the mediator does, as `Mediator::query` and `Mediator::send` say.
 pub async fn add_team_player(
     State(mediator): State<Arc<Mediator>>,
     Extension(allowances): Extension<Arc<Allowances>>,

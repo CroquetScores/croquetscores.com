@@ -23,6 +23,13 @@ use crate::language::{Speaking, offered_as, speaking_in, speaking_of};
 
 /// Every country, named in the language the address asks for, with its regions. A key that was
 /// sent and does not work is refused, and having none is not, as the list of tournaments does.
+///
+/// # Panics
+///
+/// Where the request was never spoken to, as `speaking_of` says; where the reader's language, and
+/// the one it falls back to, have no words for a key it says, as `Speaking::say` does; or where the
+/// mediator does, as `Mediator::query` says. Otherwise never in practice: the domain's tables of
+/// countries make countries, as `Countries::there_are` says.
 pub async fn countries(
     State(mediator): State<Arc<Mediator>>,
     Extension(allowances): Extension<Arc<Allowances>>,

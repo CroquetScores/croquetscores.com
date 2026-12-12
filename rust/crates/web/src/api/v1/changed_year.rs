@@ -62,6 +62,12 @@ fn refused_as(refused: &str) -> Response {
 
 /// The tournaments that changed year, a page at a time. A key that was sent and does not work is refused,
 /// and having none is not, as the list's is.
+///
+/// # Panics
+///
+/// Where the request was never placed on a website, as `website_of` says; or where the mediator
+/// does, as `Mediator::query` says. Otherwise never in practice: only a refusal the API's table of
+/// them names is answered by it.
 pub async fn changed_year(
     State(mediator): State<Arc<Mediator>>,
     Extension(allowances): Extension<Arc<Allowances>>,

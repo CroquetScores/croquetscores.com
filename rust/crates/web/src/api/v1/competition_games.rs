@@ -7,7 +7,7 @@
 //! with the tournament, the competition and the game each named by the part of its id after its
 //! kind, so that each is one segment of the address. Each was at
 //! `/api/site/tournaments/{id}/competitions/{competition}/games`, and is only here now. The rest of
-//! what is done to a game is competition_game_actions.rs's.
+//! what is done to a game is `competition_game_actions.rs`'s.
 
 use std::sync::Arc;
 
@@ -30,6 +30,10 @@ use crate::requested_at::RequestedAt;
 /// A game's score added, as the score dialog sends it, its players by the part of their ids after
 /// `competition-player/`, or a test's by their whole ids, and answered with the game's id. What was
 /// left empty is left out, for the game to refuse.
+///
+/// # Panics
+///
+/// Where the mediator does, as `Mediator::query` and `Mediator::send` say.
 pub async fn add_game(
     State(mediator): State<Arc<Mediator>>,
     Extension(allowances): Extension<Arc<Allowances>>,
@@ -56,6 +60,10 @@ pub async fn add_game(
 /// A game's scores corrected, as the score dialog sends them, by the part of its id after `game/`,
 /// and its players where they are sent, as adding a game sends them. A player not sent is the
 /// game's own. A score left empty is left out, for the command to refuse.
+///
+/// # Panics
+///
+/// Where the mediator does, as `Mediator::query` and `Mediator::send` say.
 pub async fn correct_game(
     State(mediator): State<Arc<Mediator>>,
     Extension(allowances): Extension<Arc<Allowances>>,

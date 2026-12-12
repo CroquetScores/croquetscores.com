@@ -121,7 +121,7 @@ pub fn is_whole_number(written: &str) -> bool {
 
 // The page size where none is asked for: the most a page holds, which is a hundred and so is
 // exactly a double.
-#[allow(clippy::cast_precision_loss)]
+#[expect(clippy::cast_precision_loss, reason = "a hundred is exactly a double")]
 pub(crate) const MOST_ASKED: f64 = MOST_IN_A_PAGE as f64;
 
 // A whole number as JavaScript's `Number` reads it, which is a double: one too large to be counted
@@ -168,7 +168,7 @@ pub fn moment_of(written: &str) -> Option<ReadOnlyDate> {
             if digits == 0 {
                 return None;
             }
-            fraction = written[next + 1..next + 1 + digits].to_owned();
+            written[next + 1..next + 1 + digits].clone_into(&mut fraction);
             next += 1 + digits;
         }
     }
@@ -216,6 +216,12 @@ pub fn moment_of(written: &str) -> Option<ReadOnlyDate> {
 /// A year's tournaments, a page at a time. A key that was sent and does not work is refused, since
 /// an app that thinks it is sending one needs to be told it is not. Having none is not refused:
 /// reading is for anybody, and a key only says whose allowance.
+///
+/// # Panics
+///
+/// Where the request was never placed on a website, as `website_of` says; or where the mediator
+/// does, as `Mediator::query` says. Otherwise never in practice: only a refusal the API's table of
+/// them names is answered by it.
 pub async fn tournaments(
     State(mediator): State<Arc<Mediator>>,
     Extension(allowances): Extension<Arc<Allowances>>,

@@ -3,12 +3,16 @@
 //! `server.ts` are for the TypeScript site: put in a sport's table as an import would have left
 //! them, archived as the import archives a player the rankings no longer list, and given another
 //! number as the rankings give one when they find two players of one name. So the API's lists of
-//! the players and their games (api/v1/world_ranking_players.rs) have something to list that no
+//! the players and their games (`api/v1/world_ranking_players.rs`) have something to list that no
 //! scenario has to bring over from the rankings' site. What a sport's table holds is told as plain
 //! data too, as `keptWorldRankingPlayers` tells it, so that a scenario can say what was kept.
 //!
 //! Part of the test control, and guarded as it is: put among the control's own routes
-//! (test_control.rs), which answer only to the token.
+//! (`test_control.rs`), which answer only to the token.
+
+// Held to pedantic Clippy, and to documenting and debugging every public item, a module at a
+// time until the whole crate is (#1498's conventions).
+#![warn(clippy::pedantic, missing_docs, missing_debug_implementations)]
 
 use axum::Router;
 use axum::extract::Request;
@@ -43,7 +47,12 @@ const fn identifier_of(sport: WorldRankingSport) -> &'static str {
 }
 
 /// The control's routes that say what the rankings hold, beneath the control's prefix, which the
-/// control puts among its own (test_control.rs), so that they answer only to its token.
+/// control puts among its own (`test_control.rs`), so that they answer only to its token.
+///
+/// # Panics
+///
+/// Never in practice: only where a route it adds is at an address already on the router, as
+/// `Router::route` says, and no two of the site's routes share one.
 pub(crate) fn routes(pool: &PgPool, clock: &Clock) -> Router {
     let (adding, added_at) = (pool.clone(), clock.clone());
     let listing = pool.clone();

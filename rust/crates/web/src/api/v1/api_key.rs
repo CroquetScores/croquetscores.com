@@ -6,7 +6,7 @@
 //! What is answered to a key that is missing and to one that does not work differs, since an app
 //! can mend the first by sending one and can only be told of the second; and it says no more of
 //! why a key does not work, since which of the reasons it was is what must not be told
-//! (identify_api_key.feature).
+//! (`identify_api_key.feature`).
 
 use axum::http::header::{AUTHORIZATION, CACHE_CONTROL, CONTENT_TYPE, WWW_AUTHENTICATE};
 use axum::http::{HeaderMap, StatusCode};

@@ -48,6 +48,11 @@ const A_MINUTE: u64 = 60 * 1000;
 
 /// The router given, with what an administrator reads and sets on it, the switch for database
 /// access being `access`.
+///
+/// # Panics
+///
+/// Never in practice: only where a route it adds is at an address already on the router, as
+/// `Router::route` says, and no two of the site's routes share one.
 pub fn register_administrator(
     router: Router<Arc<Mediator>>,
     access: &Arc<dyn DatabaseAccess>,
@@ -505,7 +510,10 @@ async fn status_of(access: &dyn DatabaseAccess, now: ReadOnlyDate) -> Response {
 fn number(value: f64) -> String {
     const WHOLE_AT_MOST: f64 = 9_007_199_254_740_991.0;
     if value.fract() == 0.0 && value.abs() <= WHOLE_AT_MOST {
-        #[allow(clippy::cast_possible_truncation)]
+        #[expect(
+            clippy::cast_possible_truncation,
+            reason = "a whole number no larger than a double holds exactly"
+        )]
         let whole = value as i64;
         whole.to_string()
     } else {
