@@ -1,10 +1,10 @@
 //! The steps of reading a tournament's rankings, over the world of the application's features about
 //! accounts and tournaments: askings sent through the mediator the application's tournaments are
 //! stood up in, by the tournament's address, with nobody signed in, and what they answered: the
-//! tournament, its competitions by their places, each result by its place, and each game of a result
-//! by its place. The file has no heading of the tournament's pages above it, so it says what it says
-//! of the tournament here. Kept as every public page is, in `reading_tournament_pages.rs`. Included by
-//! the steps of reading a tournament's rankings.
+//! tournament, its competitions by their places, each result by its place, and each game of a
+//! result by its place. The file has no heading of the tournament's pages above it, so it says what
+//! it says of the tournament here. Kept as every public page is, in `reading_tournament_pages.rs`.
+//! Included by the steps of reading a tournament's rankings.
 use croquetscores_application::operations::tournaments::public_rankings_of_tournament::{
     CompetitionOfRanking, GameOfRanking, PublicRankingsOfTournament, Rankings, RankingsToRead,
     ResultOfRanking, WhyNoRankings, WinnerOfRanking,

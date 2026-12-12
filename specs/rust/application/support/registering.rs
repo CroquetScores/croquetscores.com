@@ -1,8 +1,8 @@
 //! The steps of registering an account, over the world of the application's features about
 //! accounts: registrations sent through the mediator registering is stood up in, and what came of
 //! them read back from what keeps the accounts. What registering is stood up over is the
-//! infrastructure's to say (`specs/rust/infrastructure/support/postgres_accounts.rs`). Included by the
-//! steps of registering, and of the features whose accounts are registered the same way.
+//! infrastructure's to say (`specs/rust/infrastructure/support/postgres_accounts.rs`). Included by
+//! the steps of registering, and of the features whose accounts are registered the same way.
 use std::sync::atomic::Ordering;
 
 use croquetscores_application::emails_written::WrittenTo;
@@ -650,8 +650,8 @@ async fn a_registration_from_is_sent(world: &mut Accounts, address: String, webs
         .await;
 }
 
-/// The next asking carries the id the last registration was sent with: the address a form is sent to
-/// can be written to carry any id.
+/// The next asking carries the id the last registration was sent with: the address a form is sent
+/// to can be written to carry any id.
 ///
 /// # Panics
 ///

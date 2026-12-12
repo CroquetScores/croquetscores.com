@@ -1,6 +1,7 @@
-//! The steps of telling the administrator a service the site needs cannot be reached, over the world
-//! of the application's features about accounts: reports sent through the mediator reporting is
-//! stood up in, and what was sent read out of the email queue. Included by the steps of reporting.
+//! The steps of telling the administrator a service the site needs cannot be reached, over the
+//! world of the application's features about accounts: reports sent through the mediator reporting
+//! is stood up in, and what was sent read out of the email queue. Included by the steps of
+//! reporting.
 use croquetscores_application::operations::accounts::report_unreachable_service::ReportUnreachableService;
 use cucumber::{given, then, when};
 

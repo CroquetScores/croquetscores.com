@@ -2,8 +2,8 @@
 //! accounts and tournaments: askings sent through the mediator the application's tournaments are
 //! stood up in, by the tournament's address, with nobody signed in, and what they answered, each
 //! game found by its place in the list, and each of its players by whether they won it or lost it.
-//! What every page says of its tournament is in `reading_tournament_pages.rs`. Included by the steps
-//! of reading a tournament's games.
+//! What every page says of its tournament is in `reading_tournament_pages.rs`. Included by the
+//! steps of reading a tournament's games.
 use croquetscores_application::operations::tournaments::games_of_tournament::{
     GameOfTournament, GamesOfTournament, TournamentGamesToRead,
 };

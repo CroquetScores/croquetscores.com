@@ -3,7 +3,8 @@
 //! tournaments are stood up in, by the tournament's address and the group's slug, with nobody
 //! signed in, and what they answered of the group and its tests. Its teams are read by the team
 //! summary's steps, in `reading_public_team_summary.rs`, and what every page says of its tournament
-//! in `reading_tournament_pages.rs`. Included by the steps of reading a group of a tournament's tests.
+//! in `reading_tournament_pages.rs`. Included by the steps of reading a group of a tournament's
+//! tests.
 use croquetscores_application::operations::tournaments::public_group_of_tournament::{
     GroupToRead, PublicGroupOfTournament,
 };

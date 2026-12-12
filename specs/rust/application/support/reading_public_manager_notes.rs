@@ -1,10 +1,10 @@
 //! The steps of reading a tournament's Notes page, over the world of the application's features
 //! about accounts and tournaments: askings sent through the mediator the application's tournaments
-//! are stood up in, by the tournament's address, with nobody signed in, and what they answered, each
-//! note by its place. What every page says of its tournament is in `reading_tournament_pages.rs`.
-//! The steps about the notes answered are worded as `listing_manager_notes.rs` words its own, since
-//! they say the same of another answer; no feature includes both. Included by the steps of reading
-//! a tournament's Notes page.
+//! are stood up in, by the tournament's address, with nobody signed in, and what they answered,
+//! each note by its place. What every page says of its tournament is in
+//! `reading_tournament_pages.rs`. The steps about the notes answered are worded as
+//! `listing_manager_notes.rs` words its own, since they say the same of another answer; no feature
+//! includes both. Included by the steps of reading a tournament's Notes page.
 use croquetscores_application::operations::tournaments::public_manager_notes_of_tournament::{
     PublicManagerNoteListed, PublicManagerNotesOfTournament, TournamentManagerNotesToRead,
 };

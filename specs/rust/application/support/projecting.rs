@@ -1,8 +1,8 @@
-//! The world and the steps of the projecting store's feature. What stands behind "an event store with
-//! projections", the store the projecting store stands in front of, and where a projection keeps its
-//! notes, are for the infrastructure's steps to say
-//! (`specs/rust/infrastructure/support/postgres_projecting.rs`), since the feature is written for any
-//! store and these steps may name none. Included by the steps of the feature.
+//! The world and the steps of the projecting store's feature. What stands behind "an event store
+//! with projections", the store the projecting store stands in front of, and where a projection
+//! keeps its notes, are for the infrastructure's steps to say
+//! (`specs/rust/infrastructure/support/postgres_projecting.rs`), since the feature is written for
+//! any store and these steps may name none. Included by the steps of the feature.
 use std::collections::HashMap;
 use std::fmt;
 use std::sync::{Arc, Mutex};
@@ -127,8 +127,8 @@ type Projections = Vec<Box<dyn Projection<ExampleEvent>>>;
 /// The world of the projecting store's feature.
 #[derive(Debug, Default, World)]
 pub struct Appending {
-    /// The store the projecting store stands in front of, and where the transaction an append is made
-    /// in is begun, as a request's would be.
+    /// The store the projecting store stands in front of, and where the transaction an append is
+    /// made in is begun, as a request's would be.
     pub underlying: Option<Opaque<Underlying>>,
     /// Where the transaction an append is made in is begun.
     pub transactions: Option<Opaque<Arc<dyn Transactions>>>,

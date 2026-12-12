@@ -1,9 +1,9 @@
 //! The steps of refreshing the names of one sport's players, over the world of the application's
-//! features about the world rankings (`support/world_rankings.rs`): refreshes sent through the mediator
-//! the refresh is stood up in, as the list of a sport's players sends them when it is asked for from
-//! the start. What was kept, logged and emailed is looked at by the steps the import shares
-//! (`support/world_rankings.rs` and `support/importing_world_ranking_players.rs`). Included by the steps
-//! of the feature about refreshing the names.
+//! features about the world rankings (`support/world_rankings.rs`): refreshes sent through the
+//! mediator the refresh is stood up in, as the list of a sport's players sends them when it is
+//! asked for from the start. What was kept, logged and emailed is looked at by the steps the import
+//! shares (`support/world_rankings.rs` and `support/importing_world_ranking_players.rs`). Included
+//! by the steps of the feature about refreshing the names.
 use croquetscores_application::operations::world_rankings::refresh_world_ranking_player_names::RefreshWorldRankingPlayerNames;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use cucumber::{given, then, when};

@@ -2,8 +2,8 @@
 //! about accounts and tournaments: what the last page read answered, kept as whichever page it was,
 //! and what it said of the tournament above its own section, which every page says alike. Asked
 //! with nobody signed in, since the pages are for anybody. Each page's own asking and what it says
-//! of its own section are beside this, in `support/reading_public_players.rs` and the rest. Included
-//! by the steps of every feature about a tournament's public pages.
+//! of its own section are beside this, in `support/reading_public_players.rs` and the rest.
+//! Included by the steps of every feature about a tournament's public pages.
 use std::any::Any;
 
 use croquetscores_application::failure::Failure;
@@ -23,8 +23,8 @@ pub struct PageRead {
 }
 
 impl Accounts {
-    /// Keeps what reading a page answered, or the code it was refused with, for the scenario to look
-    /// at: the page, with what `heading` says it says of its tournament.
+    /// Keeps what reading a page answered, or the code it was refused with, for the scenario to
+    /// look at: the page, with what `heading` says it says of its tournament.
     pub fn page_answered<P: Any + Send + Sync>(
         &mut self,
         outcome: Result<P, Failure>,
@@ -33,8 +33,8 @@ impl Accounts {
         self.keep_page(outcome, |page| Some(heading(page)));
     }
 
-    /// Keeps what reading a page answered as `page_answered` does, for a page with no heading of the
-    /// tournament's pages above it, as the rankings file has none.
+    /// Keeps what reading a page answered as `page_answered` does, for a page with no heading of
+    /// the tournament's pages above it, as the rankings file has none.
     pub fn page_answered_alone<P: Any + Send + Sync>(&mut self, outcome: Result<P, Failure>) {
         self.keep_page(outcome, |_| None);
     }

@@ -2,8 +2,8 @@
 //! and tournaments: askings sent through the mediator the application's tournaments are stood up
 //! in, by the tournament's address and the test's slug, with nobody signed in, and what they
 //! answered: its teams, its matches, sides and games by their places, and its games by their place
-//! in the list. What every page says of its tournament is in `reading_tournament_pages.rs`. Included
-//! by the steps of reading a tournament's test.
+//! in the list. What every page says of its tournament is in `reading_tournament_pages.rs`.
+//! Included by the steps of reading a tournament's test.
 use croquetscores_application::operations::tournaments::public_test_of_tournament::{
     GameOfTest, GameOfTestMatch, MatchOfTest, PublicTestOfTournament, TeamOfTest, TestToRead,
 };

@@ -1,7 +1,7 @@
 //! The steps of reading a commentary's page, over the world of the application's features about
 //! accounts and tournaments: askings sent through the mediator the application's tournaments are
-//! stood up in, by the tournament's address and the commentary's slug, with nobody signed in or as a
-//! reader signed in, and what they answered, each comment named by what it says. What every page
+//! stood up in, by the tournament's address and the commentary's slug, with nobody signed in or as
+//! a reader signed in, and what they answered, each comment named by what it says. What every page
 //! says of its tournament is in `reading_tournament_pages.rs`. Included by the steps of reading a
 //! commentary.
 use std::str::FromStr;

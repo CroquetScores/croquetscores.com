@@ -3,8 +3,8 @@
 //! tournaments are stood up in, of the competition the scenario names, in the tournament it asks
 //! about. The competition a request asks about is found as correcting one finds it, in
 //! `support/updating_competitions.rs`, and whether it is archived afterwards is read by archiving
-//! competitions' steps, in `support/archiving_competitions.rs`. Included by the steps of each feature
-//! that restores a competition.
+//! competitions' steps, in `support/archiving_competitions.rs`. Included by the steps of each
+//! feature that restores a competition.
 use croquetscores_application::operations::tournaments::restore_competition::RestoreCompetition;
 use cucumber::{given, when};
 

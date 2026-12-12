@@ -4,9 +4,9 @@
 //! competition it names, in the tournament it asks about; and whether the competition has any games
 //! left, read back from where it is kept. The competition a request asks about is found as
 //! correcting one finds it, in `support/updating_competitions.rs`; who the competition has is read
-//! back as entering a player reads it, in `support/entering_players.rs`; and the player named is found
-//! as every request about a competition's player finds them, in `support/competition_requests.rs`.
-//! Included by the steps of removing a competition's player.
+//! back as entering a player reads it, in `support/entering_players.rs`; and the player named is
+//! found as every request about a competition's player finds them, in
+//! `support/competition_requests.rs`. Included by the steps of removing a competition's player.
 use croquetscores_application::operations::competitions::remove_player::RemovePlayer;
 use croquetscores_domain::tournaments::competition::CompetitionPlayerId;
 use cucumber::{given, then, when};

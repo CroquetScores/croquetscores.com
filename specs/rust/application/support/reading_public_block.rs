@@ -1,9 +1,9 @@
 //! The steps of reading a block's page, over the world of the application's features about accounts
-//! and tournaments: askings sent through the mediator the application's tournaments are stood up in,
-//! by the tournament's address and the block's slug, with nobody signed in, and what they answered,
-//! each player named by what the tournament calls them and each game by its place in the list. What
-//! every page says of its tournament is in `reading_tournament_pages.rs`. Included by the steps of
-//! reading a tournament's block.
+//! and tournaments: askings sent through the mediator the application's tournaments are stood up
+//! in, by the tournament's address and the block's slug, with nobody signed in, and what they
+//! answered, each player named by what the tournament calls them and each game by its place in the
+//! list. What every page says of its tournament is in `reading_tournament_pages.rs`. Included by
+//! the steps of reading a tournament's block.
 use croquetscores_application::operations::tournaments::placings_of_block::TellsApartBy;
 use croquetscores_application::operations::tournaments::public_block_of_tournament::{
     BlockToRead, GameOfBlock, PlayerOfBlock, PublicBlockOfTournament,
