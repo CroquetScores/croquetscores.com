@@ -153,9 +153,9 @@ async fn an_account(world: &mut Accounts, name: String, address: String) {
 /// # Panics
 ///
 /// Where `address` is not an email address, `name` is not a name, no part of the application keeps
-/// accounts, reading the account back fails, confirming it is refused, or the moment moved to is
-/// further from the start of 1970 than a moment can be, as `shifted_by` says, which no number a
-/// feature gives comes near.
+/// accounts, reading the account back fails, confirming it is refused, or the time moved by is more
+/// milliseconds than an `i64` holds, or the moment moved to is further from the start of 1970 than
+/// a moment can be, as `shifted_by` says: no number a feature gives comes near either.
 #[given(expr = "an account {string} at {string} begun {int} day(s) ago")]
 async fn an_account_begun_days_ago(world: &mut Accounts, name: String, address: String, days: i64) {
     give_an_account(world, &name, &address, days * A_DAY).await;
@@ -269,8 +269,9 @@ async fn nobody_asks(world: &mut Accounts) {
 ///
 /// # Panics
 ///
-/// Where the moment moved to is further from the start of 1970 than a moment can be, as
-/// `shifted_by` says, which no number a feature gives comes near.
+/// Where the time moved by is more milliseconds than an `i64` holds, or the moment moved to is
+/// further from the start of 1970 than a moment can be, as `shifted_by` says: no number a feature
+/// gives comes near either.
 #[given(expr = "{int} hours have passed")]
 fn hours_have_passed(world: &mut Accounts, hours: i64) {
     world.now = Some(shifted_by(world.moment(), hours * AN_HOUR));
@@ -280,8 +281,9 @@ fn hours_have_passed(world: &mut Accounts, hours: i64) {
 ///
 /// # Panics
 ///
-/// Where the moment moved to is further from the start of 1970 than a moment can be, as
-/// `shifted_by` says, which no number a feature gives comes near.
+/// Where the time moved by is more milliseconds than an `i64` holds, or the moment moved to is
+/// further from the start of 1970 than a moment can be, as `shifted_by` says: no number a feature
+/// gives comes near either.
 #[given(expr = "{int} hours and a minute have passed")]
 fn hours_and_a_minute(world: &mut Accounts, hours: i64) {
     world.now = Some(shifted_by(world.moment(), hours * AN_HOUR + 60_000));
@@ -291,8 +293,9 @@ fn hours_and_a_minute(world: &mut Accounts, hours: i64) {
 ///
 /// # Panics
 ///
-/// Where the moment moved to is further from the start of 1970 than a moment can be, as
-/// `shifted_by` says, which no number a feature gives comes near.
+/// Where the time moved by is more milliseconds than an `i64` holds, or the moment moved to is
+/// further from the start of 1970 than a moment can be, as `shifted_by` says: no number a feature
+/// gives comes near either.
 #[given(expr = "{int} hours and {int} minutes have passed")]
 fn hours_and_minutes(world: &mut Accounts, hours: i64, minutes: i64) {
     world.now = Some(shifted_by(
