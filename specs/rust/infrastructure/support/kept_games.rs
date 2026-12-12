@@ -51,16 +51,17 @@ const THE_TEST: &str = "the test";
 fn found<'a, T>(made: &'a [(String, T)], key: &str) -> &'a T {
     made.iter()
         .find(|(each, _)| each == key)
-        .map(|(_, one)| one)
-        .unwrap_or_else(|| panic!("Nothing was made called {key}."))
+        .map_or_else(|| panic!("Nothing was made called {key}."), |(_, one)| one)
 }
 
 /// What `id` is called, among the things `made` by their names and where they are: the name alone.
 fn called<T>(made: &[(String, T)], id: &str, value: impl Fn(&T) -> &str) -> String {
     made.iter()
         .find(|(_, each)| value(each) == id)
-        .map(|(key, _)| key[..key.find(" in ").unwrap_or(key.len())].to_owned())
-        .unwrap_or_else(|| id.to_owned())
+        .map_or_else(
+            || id.to_owned(),
+            |(key, _)| key[..key.find(" in ").unwrap_or(key.len())].to_owned(),
+        )
 }
 
 /// What the tournament tells its competition `id` of itself, as an operation on the competition
@@ -172,8 +173,7 @@ impl HeldTournaments {
             .streams
             .iter()
             .find(|(each, _)| each == id.value())
-            .map(|(_, events)| events.clone())
-            .unwrap_or_default();
+            .map_or_else(Vec::new, |(_, events)| events.clone());
         let mut kept = Competition::from_stream(id.clone(), &events)
             .unwrap_or_else(|failure| panic!("{competition} cannot be read: {}", failure.code()));
         let of = self.the_tournament(tournament);
@@ -597,7 +597,12 @@ async fn entered_at(
                 .find(|one| *one.id() == of)
                 .unwrap_or_else(|| panic!("{player} is not in {tournament}."))
                 .order();
-            each.enter_player(&id, &of, order as f64, with.told, with.by, with.at)
+            #[allow(
+                clippy::cast_precision_loss,
+                reason = "a player's order is a small count, which a float holds exactly"
+            )]
+            let order = order as f64;
+            each.enter_player(&id, &of, order, with.told, with.by, with.at)
         })
         .await;
 }
@@ -1065,35 +1070,7 @@ async fn a_game_added_at(
                 .push((format!("{name} of {tournament}"), player.clone()));
         }
     }
-    world
-        .done_to(&tournament, |each, by, at| {
-            for (at_place, name) in names.iter().enumerate() {
-                if let Playing::Teams(teams) = &playing {
-                    let details = TeamPlayerDetails {
-                        name,
-                        world_ranking_name: None,
-                    };
-                    each.add_team_player(
-                        &teams[at_place],
-                        &team_players[at_place],
-                        &details,
-                        by,
-                        at,
-                    )?;
-                } else {
-                    let details = TournamentPlayerDetails {
-                        name,
-                        representing: None,
-                        handicap: None,
-                        flag: None,
-                        world_ranking_name: None,
-                    };
-                    each.add_player(players[at_place].clone(), &details, by, at)?;
-                }
-            }
-            Ok(())
-        })
-        .await;
+    add_players_for_a_game(world, &tournament, &playing, &names, &players, &team_players).await;
     let entries = match &playing {
         Playing::Teams(_) => [&team_players[0], &team_players[1]].map(CompetitionPlayerId::from),
         _ => [CompetitionPlayerId::mint(), CompetitionPlayerId::mint()],
@@ -1125,10 +1102,15 @@ async fn a_game_added_at(
                             .find(|one| one.id() == player)
                             .expect("just added")
                             .order();
+                        #[allow(
+                            clippy::cast_precision_loss,
+                            reason = "a player's order is a small count, which a float holds exactly"
+                        )]
+                        let order = order as f64;
                         each.enter_player(
                             entry,
                             player,
-                            order as f64,
+                            order,
                             with.told,
                             with.by,
                             HeldTournaments::moment(),
@@ -1151,6 +1133,52 @@ async fn a_game_added_at(
                 with.by,
                 with.at,
             )
+        })
+        .await;
+}
+
+/// Adds the two players of a game about to be added to `tournament`, called `names`: as team
+/// players of its teams where `playing` is between teams, or as players of the tournament.
+///
+/// # Panics
+///
+/// As `HeldTournaments::done_to` does: where no tournament called `tournament` was created, it
+/// cannot be read back or refuses the players, or the events it records cannot be projected.
+async fn add_players_for_a_game(
+    world: &mut HeldTournaments,
+    tournament: &str,
+    playing: &Playing,
+    names: &[String; 2],
+    players: &[TournamentPlayerId; 2],
+    team_players: &[TeamPlayerId; 2],
+) {
+    world
+        .done_to(tournament, |each, by, at| {
+            for (at_place, name) in names.iter().enumerate() {
+                if let Playing::Teams(teams) = playing {
+                    let details = TeamPlayerDetails {
+                        name,
+                        world_ranking_name: None,
+                    };
+                    each.add_team_player(
+                        &teams[at_place],
+                        &team_players[at_place],
+                        &details,
+                        by,
+                        at,
+                    )?;
+                } else {
+                    let details = TournamentPlayerDetails {
+                        name,
+                        representing: None,
+                        handicap: None,
+                        flag: None,
+                        world_ranking_name: None,
+                    };
+                    each.add_player(players[at_place].clone(), &details, by, at)?;
+                }
+            }
+            Ok(())
         })
         .await;
 }
@@ -1504,7 +1532,10 @@ async fn projected_again(world: &mut HeldTournaments, competition: String, tourn
 /// # Panics
 ///
 /// Where nothing has been read back yet, or other games are kept, or in another order.
-#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(regex = r"^the games kept are (.+)$")]
 fn the_games_kept_are(world: &mut HeldTournaments, said: String) {
     let kept: Vec<String> = world
@@ -1532,7 +1563,10 @@ fn no_games_are_kept(world: &mut HeldTournaments) {
 ///
 /// Where nothing has been read back yet, or no game known as `label` is kept, or it is kept as won
 /// by somebody else.
-#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the game {string} is kept as won by {string}")]
 fn kept_as_won_by(world: &mut HeldTournaments, label: String, player: String) {
     assert_eq!(world.name_of(&world.game_kept(&label).winner), player);
@@ -1544,7 +1578,10 @@ fn kept_as_won_by(world: &mut HeldTournaments, label: String, player: String) {
 ///
 /// Where nothing has been read back yet, or no game known as `label` is kept, or it is kept as lost
 /// by somebody else.
-#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the game {string} is kept as lost by {string}")]
 fn kept_as_lost_by(world: &mut HeldTournaments, label: String, player: String) {
     assert_eq!(world.name_of(&world.game_kept(&label).loser), player);
@@ -1556,7 +1593,10 @@ fn kept_as_lost_by(world: &mut HeldTournaments, label: String, player: String) {
 ///
 /// Where nothing has been read back yet, or no game known as `label` is kept, or it is kept with
 /// other scores.
-#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the game {string} is kept with the scores {string} and {string}")]
 fn kept_with_the_scores(world: &mut HeldTournaments, label: String, winner: String, loser: String) {
     let game = world.game_kept(&label);
@@ -1572,7 +1612,10 @@ fn kept_with_the_scores(world: &mut HeldTournaments, label: String, winner: Stri
 ///
 /// Where nothing has been read back yet, or no game known as `label` is kept, or it is kept as not
 /// drawn.
-#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the game {string} is kept as drawn")]
 fn kept_as_drawn(world: &mut HeldTournaments, label: String) {
     assert!(world.game_kept(&label).drawn);
@@ -1584,7 +1627,10 @@ fn kept_as_drawn(world: &mut HeldTournaments, label: String) {
 ///
 /// Where nothing has been read back yet, or no game known as `label` is kept, or it is kept as
 /// drawn.
-#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the game {string} is kept as not drawn")]
 fn kept_as_not_drawn(world: &mut HeldTournaments, label: String) {
     assert!(!world.game_kept(&label).drawn);
@@ -1596,7 +1642,10 @@ fn kept_as_not_drawn(world: &mut HeldTournaments, label: String) {
 ///
 /// Where nothing has been read back yet, or no game known as `label` is kept, or it is kept as not
 /// archived.
-#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the game {string} is kept as archived")]
 fn kept_as_archived(world: &mut HeldTournaments, label: String) {
     assert!(world.game_kept(&label).archived);
@@ -1608,7 +1657,10 @@ fn kept_as_archived(world: &mut HeldTournaments, label: String) {
 ///
 /// Where nothing has been read back yet, or no game known as `label` is kept, or it is kept as
 /// archived.
-#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the game {string} is kept as not archived")]
 fn kept_as_not_archived(world: &mut HeldTournaments, label: String) {
     assert!(!world.game_kept(&label).archived);
@@ -1620,7 +1672,10 @@ fn kept_as_not_archived(world: &mut HeldTournaments, label: String) {
 ///
 /// Where nothing has been read back yet, or no game known as `label` is kept, or it is kept as not
 /// withdrawn.
-#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the game {string} is kept as withdrawn")]
 fn kept_as_withdrawn(world: &mut HeldTournaments, label: String) {
     assert!(world.game_kept(&label).withdrawn);
@@ -1632,7 +1687,10 @@ fn kept_as_withdrawn(world: &mut HeldTournaments, label: String) {
 ///
 /// Where nothing has been read back yet, or no game known as `label` is kept, or it is kept as
 /// withdrawn.
-#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the game {string} is kept as not withdrawn")]
 fn kept_as_not_withdrawn(world: &mut HeldTournaments, label: String) {
     assert!(!world.game_kept(&label).withdrawn);
@@ -1656,7 +1714,10 @@ fn telling_is_refused(world: &mut HeldTournaments) {
 ///
 /// Where nothing has been read back yet, the games cannot be told, or the game known as `label` is
 /// not told, or is told as not withdrawn.
-#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the game {string} is told as withdrawn")]
 fn told_as_withdrawn(world: &mut HeldTournaments, label: String) {
     assert!(world.game_told(&label).withdrawn);
@@ -1668,7 +1729,10 @@ fn told_as_withdrawn(world: &mut HeldTournaments, label: String) {
 ///
 /// Where nothing has been read back yet, the games cannot be told, or the game known as `label` is
 /// not told, or is told as withdrawn.
-#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the game {string} is told as not withdrawn")]
 fn told_as_not_withdrawn(world: &mut HeldTournaments, label: String) {
     assert!(!world.game_told(&label).withdrawn);
@@ -1679,7 +1743,10 @@ fn told_as_not_withdrawn(world: &mut HeldTournaments, label: String) {
 /// # Panics
 ///
 /// Where nothing has been read back yet, or other players are kept, or in another order.
-#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(regex = r"^the players kept are (.+)$")]
 fn the_players_kept_are(world: &mut HeldTournaments, said: String) {
     let kept: Vec<String> = world
@@ -1697,7 +1764,10 @@ fn the_players_kept_are(world: &mut HeldTournaments, said: String) {
 ///
 /// Where nothing has been read back yet, or the entry of `player` is not kept, or is kept as not
 /// withdrawn.
-#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the player {string} is kept as withdrawn")]
 fn player_kept_as_withdrawn(world: &mut HeldTournaments, player: String) {
     assert!(world.entry_kept(&player).withdrawn);
@@ -1709,7 +1779,10 @@ fn player_kept_as_withdrawn(world: &mut HeldTournaments, player: String) {
 ///
 /// Where nothing has been read back yet, or the entry of `player` is not kept, or is kept as
 /// withdrawn.
-#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the player {string} is kept as not withdrawn")]
 fn player_kept_as_not_withdrawn(world: &mut HeldTournaments, player: String) {
     assert!(!world.entry_kept(&player).withdrawn);
@@ -1721,7 +1794,10 @@ fn player_kept_as_not_withdrawn(world: &mut HeldTournaments, player: String) {
 ///
 /// Where nothing has been read back yet, or other players are kept as withdrawn, or in another
 /// order.
-#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(regex = r"^the players withdrawn kept are (.+)$")]
 fn the_players_withdrawn_kept_are(world: &mut HeldTournaments, said: String) {
     let kept: Vec<String> = world
@@ -1760,7 +1836,10 @@ fn no_byes_are_kept(world: &mut HeldTournaments) {
 /// Where `player` was not entered in `competition` of `tournament`; where nothing has been read
 /// back yet, or their entry is not kept; or where some other number of byes than one is kept, or
 /// the bye is kept after them.
-#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "1 bye is kept before the player {string} of {string} of {string}")]
 fn bye_kept_before(
     world: &mut HeldTournaments,

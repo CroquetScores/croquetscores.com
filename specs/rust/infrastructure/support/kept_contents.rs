@@ -142,6 +142,10 @@ async fn the_read_model(world: &mut HeldTournaments) {
 /// # Panics
 ///
 /// Never in practice: the player to be is made here, as an object, where there was none.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "the player {string} is to have the world ranking name {string}")]
 fn to_have_the_world_ranking_name(world: &mut HeldTournaments, called: String, ranked: String) {
     world.player_to_be(&called)["worldRankingName"] = json!(ranked);
@@ -152,6 +156,10 @@ fn to_have_the_world_ranking_name(world: &mut HeldTournaments, called: String, r
 /// # Panics
 ///
 /// Never in practice: the player to be is made here, as an object, where there was none.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "the player {string} is to have the handicap {string}")]
 fn to_have_the_handicap(world: &mut HeldTournaments, called: String, handicap: String) {
     world.player_to_be(&called)["handicap"] = json!(handicap);
@@ -162,6 +170,10 @@ fn to_have_the_handicap(world: &mut HeldTournaments, called: String, handicap: S
 /// # Panics
 ///
 /// Never in practice: the player to be is made here, as an object, where there was none.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "the player {string} is to represent {string}")]
 fn to_represent(world: &mut HeldTournaments, called: String, representing: String) {
     world.player_to_be(&called)["representing"] = json!(representing);
@@ -172,6 +184,10 @@ fn to_represent(world: &mut HeldTournaments, called: String, representing: Strin
 /// # Panics
 ///
 /// Never in practice: the player to be is made here, as an object, where there was none.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "the player {string} is to fly the flag {string}")]
 fn to_fly_the_flag(world: &mut HeldTournaments, called: String, flag: String) {
     world.player_to_be(&called)["flag"] = json!(flag);
@@ -481,12 +497,12 @@ type PlayerRow = (
 /// not answer, as `read_back_of` says.
 #[when(expr = "the players of {string} are read back")]
 async fn read_back(world: &mut HeldTournaments, tournament: String) {
-    let id = world
+    let (_, id, _) = world
         .made
         .iter()
         .find(|(each, _, _)| *each == tournament)
-        .map(|(_, id, _)| id.value().to_owned())
         .unwrap_or_else(|| panic!("No tournament called {tournament} was created."));
+    let id = id.value().to_owned();
     read_back_of(world, id).await;
 }
 
@@ -559,6 +575,10 @@ fn players_held(world: &mut HeldTournaments, count: usize) {
 /// # Panics
 ///
 /// Where no player called `name` is among those read back.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the player {string} is held")]
 fn is_held(world: &mut HeldTournaments, name: String) {
     world.held_player(&name);
@@ -569,6 +589,10 @@ fn is_held(world: &mut HeldTournaments, name: String) {
 /// # Panics
 ///
 /// Where no player called `name` is among those read back, or where they are held with another.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the player {string} is held with the world ranking name {string}")]
 fn held_with_the_world_ranking_name(world: &mut HeldTournaments, name: String, ranked: String) {
     assert_eq!(world.held_player(&name)["worldRankingName"], ranked);
@@ -581,6 +605,10 @@ fn held_with_the_world_ranking_name(world: &mut HeldTournaments, name: String, r
 ///
 /// Where no player called `name` is among those read back, or where they are held with another
 /// handicap, or none.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the player {string} is held with the handicap {string}")]
 fn held_with_the_handicap(world: &mut HeldTournaments, name: String, handicap: String) {
     let held = world.held_player(&name)["handicap"]
@@ -594,6 +622,10 @@ fn held_with_the_handicap(world: &mut HeldTournaments, name: String, handicap: S
 /// # Panics
 ///
 /// Where no player called `name` is among those read back, or where they are held with one.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the player {string} is held with no handicap")]
 fn held_with_no_handicap(world: &mut HeldTournaments, name: String) {
     assert_eq!(world.held_player(&name)["handicap"], Value::Null);
@@ -605,6 +637,10 @@ fn held_with_no_handicap(world: &mut HeldTournaments, name: String) {
 ///
 /// Where no player called `name` is among those read back, or where they are held representing
 /// anything else.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the player {string} is held representing {string}")]
 fn held_representing(world: &mut HeldTournaments, name: String, representing: String) {
     assert_eq!(world.held_player(&name)["representing"], representing);
@@ -616,6 +652,10 @@ fn held_representing(world: &mut HeldTournaments, name: String, representing: St
 ///
 /// Where no player called `name` is among those read back, or where they are held representing
 /// something.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the player {string} is held representing nothing")]
 fn held_representing_nothing(world: &mut HeldTournaments, name: String) {
     assert_eq!(world.held_player(&name)["representing"], Value::Null);
@@ -627,6 +667,10 @@ fn held_representing_nothing(world: &mut HeldTournaments, name: String) {
 ///
 /// Where no player called `name` is among those read back, or where they are held flying another,
 /// or none.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the player {string} is held flying the flag {string}")]
 fn held_flying_the_flag(world: &mut HeldTournaments, name: String, flag: String) {
     assert_eq!(world.held_player(&name)["flag"], flag);
@@ -637,6 +681,10 @@ fn held_flying_the_flag(world: &mut HeldTournaments, name: String, flag: String)
 /// # Panics
 ///
 /// Where no player called `name` is among those read back, or where they are held with another.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the player {string} is held with the slug {string}")]
 fn held_with_the_slug(world: &mut HeldTournaments, name: String, slug: String) {
     assert_eq!(world.held_player(&name)["slug"], slug);
@@ -647,6 +695,10 @@ fn held_with_the_slug(world: &mut HeldTournaments, name: String, slug: String) {
 /// # Panics
 ///
 /// Where no player called `name` is among those read back, or where they are not held as archived.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the player {string} is held as archived")]
 fn held_as_archived(world: &mut HeldTournaments, name: String) {
     assert_eq!(world.held_player(&name)["archived"], true);
@@ -657,6 +709,10 @@ fn held_as_archived(world: &mut HeldTournaments, name: String) {
 /// # Panics
 ///
 /// Where no player called `name` is among those read back, or where they are held as archived.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the player {string} is held as not archived")]
 fn held_as_not_archived(world: &mut HeldTournaments, name: String) {
     assert_eq!(world.held_player(&name)["archived"], false);
@@ -668,6 +724,10 @@ fn held_as_not_archived(world: &mut HeldTournaments, name: String) {
 ///
 /// Where `at` is not a moment, where no player called `name` is among those read back, or where
 /// they are held as last changed at another moment.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the player {string} is held as last changed at {string}")]
 fn held_as_last_changed_at(world: &mut HeldTournaments, name: String, at: String) {
     let at = ReadOnlyDate::from_iso_string(&at)
@@ -681,14 +741,18 @@ fn held_as_last_changed_at(world: &mut HeldTournaments, name: String, at: String
 /// # Panics
 ///
 /// Where no player called `name` is among those read back, where they are held with no moment they
-/// were changed, where the machine's clock cannot be read, as `chrono_now` says, or where they were
-/// changed later than now.
+/// were changed, where the machine's clock cannot be read, as `now_in_milliseconds` says, or where
+/// they were changed later than now.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the player {string} is held as last changed no later than now")]
 fn held_as_last_changed_by_now(world: &mut HeldTournaments, name: String) {
     let held = world.held_player(&name)["changedAt"]
         .as_i64()
         .expect("a moment");
-    assert!(held <= chrono_now(), "{held} is later than now.");
+    assert!(held <= now_in_milliseconds(), "{held} is later than now.");
 }
 
 /// Now, in milliseconds, as the machine's clock says.
@@ -697,7 +761,7 @@ fn held_as_last_changed_by_now(world: &mut HeldTournaments, name: String) {
 ///
 /// Where the machine's clock is set before 1970, or so far after it that its milliseconds cannot be
 /// counted.
-fn chrono_now() -> i64 {
+fn now_in_milliseconds() -> i64 {
     i64::try_from(
         std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
@@ -742,6 +806,10 @@ async fn held_as_golf_croquet(world: &mut HeldTournaments, name: String, number:
 /// # Panics
 ///
 /// Where no player called `name` is among those read back, or where they are held as one.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the player {string} is held as no association croquet player")]
 fn held_as_no_association_croquet_player(world: &mut HeldTournaments, name: String) {
     assert_eq!(world.held_player(&name)["ac"], Value::Null);
@@ -752,6 +820,10 @@ fn held_as_no_association_croquet_player(world: &mut HeldTournaments, name: Stri
 /// # Panics
 ///
 /// Where no player called `name` is among those read back, or where they are held as one.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the player {string} is held as no golf croquet player")]
 fn held_as_no_golf_croquet_player(world: &mut HeldTournaments, name: String) {
     assert_eq!(world.held_player(&name)["gc"], Value::Null);

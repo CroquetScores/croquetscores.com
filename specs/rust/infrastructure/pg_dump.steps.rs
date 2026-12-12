@@ -6,6 +6,7 @@
 #[path = "support/programs.rs"]
 mod programs;
 
+use std::fmt::Write as _;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicU32, Ordering};
 
@@ -28,29 +29,29 @@ const PROGRAM_NAME: &str = "stands-in-for-pg_dump.cmd";
 
 #[cfg(unix)]
 fn program_text(lines: &[&str], code: u8) -> String {
-    let said: String = lines
-        .iter()
-        .map(|line| {
-            format!(
-                "echo \"{}\" >&2\n",
-                line.replace("PGPASSWORD", "$PGPASSWORD")
-            )
-        })
-        .collect();
+    // Writing to a `String` cannot fail.
+    let said = lines.iter().fold(String::new(), |mut said, line| {
+        let _ = write!(
+            said,
+            "echo \"{}\" >&2\n",
+            line.replace("PGPASSWORD", "$PGPASSWORD")
+        );
+        said
+    });
     format!("#!/bin/sh\n{said}exit {code}\n")
 }
 
 #[cfg(not(unix))]
 fn program_text(lines: &[&str], code: u8) -> String {
-    let said: String = lines
-        .iter()
-        .map(|line| {
-            format!(
-                "echo {} 1>&2\r\n",
-                line.replace("PGPASSWORD", "%PGPASSWORD%")
-            )
-        })
-        .collect();
+    // Writing to a `String` cannot fail.
+    let said = lines.iter().fold(String::new(), |mut said, line| {
+        let _ = write!(
+            said,
+            "echo {} 1>&2\r\n",
+            line.replace("PGPASSWORD", "%PGPASSWORD%")
+        );
+        said
+    });
     format!("@echo off\r\n{said}exit /b {code}\r\n")
 }
 
@@ -245,6 +246,10 @@ fn ends_in_success(world: &mut Dumping) {
 /// # Panics
 ///
 /// Where a lock on how `pg_dump` ends has been poisoned by a panic while it was held.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "pg_dump ends in failure saying {string}")]
 fn ends_in_failure(world: &mut Dumping, said: String) {
     world.programs.ends_in_failure(&said);
@@ -331,6 +336,10 @@ fn asked_never_to_prompt(world: &mut Dumping) {
 ///
 /// Where no program was asked for, or a lock on what was asked has been poisoned by a panic while
 /// it was held, as `ScenarioPrograms::asked` says; or where it was not given `--table=` with it.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "pg_dump is asked for the table {string}")]
 fn asked_for_the_table(world: &mut Dumping, table: String) {
     assert!(world.asked().args.contains(&format!("--table={table}")));
@@ -362,6 +371,10 @@ fn asked_for_so_many_tables(world: &mut Dumping, count: usize) {
 ///
 /// Where no program was asked for, or a lock on what was asked has been poisoned by a panic while
 /// it was held, as `ScenarioPrograms::asked` says; or where another was run.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(regex = r#"^the program run is "(.*)"$"#)]
 fn the_program_run_is(world: &mut Dumping, program: String) {
     assert_eq!(world.asked().command, program);
@@ -444,6 +457,10 @@ fn the_environment_has_no_password(world: &mut Dumping) {
 ///
 /// Where no program was asked for, or a lock on what was asked has been poisoned by a panic while
 /// it was held, as `ScenarioPrograms::asked` says; or where one of them has it.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "none of pg_dump's arguments has the password {string}")]
 #[then(expr = "none of pg_dump's arguments has {string}")]
 fn none_of_the_arguments_has(world: &mut Dumping, text: String) {
@@ -481,6 +498,10 @@ fn the_environment_has_no_ssl_mode(world: &mut Dumping) {
 ///
 /// Where `pg_dump` was never asked for a dump, or nothing was refused, as `Dumping::refusal` says;
 /// or where it was refused with another code.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "it is refused with {string}")]
 fn it_is_refused_with(world: &mut Dumping, code: String) {
     assert_eq!(world.refusal().code(), code);
@@ -492,6 +513,10 @@ fn it_is_refused_with(world: &mut Dumping, code: String) {
 ///
 /// Where `pg_dump` was never asked for a dump, or nothing was refused, as `Dumping::refusal` says;
 /// or where the refusal does not say `words`.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the refusal says {string}")]
 fn the_refusal_says(world: &mut Dumping, words: String) {
     let said = world.refusal().message();
@@ -504,6 +529,10 @@ fn the_refusal_says(world: &mut Dumping, words: String) {
 ///
 /// Where `pg_dump` was never asked for a dump, or nothing was refused, as `Dumping::refusal` says;
 /// or where the refusal says `words`.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the refusal does not say {string}")]
 fn the_refusal_does_not_say(world: &mut Dumping, words: String) {
     let said = world.refusal().message();

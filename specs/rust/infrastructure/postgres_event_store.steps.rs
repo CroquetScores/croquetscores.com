@@ -38,8 +38,7 @@ async fn main() {
                         .0
                         .as_mut()?
                         .downcast_mut::<postgres_event_stores::Kept>()?
-                        .database
-                        .take()
+                        .take_database()
                 }) {
                     database.discard().await;
                 }

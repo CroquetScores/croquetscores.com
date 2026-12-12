@@ -84,6 +84,10 @@ fn record(kept: &Kept) -> MutexGuard<'_, Record> {
 }
 
 /// What the rebuild is to be, as the scenario says.
+#[allow(
+    clippy::struct_excessive_bools,
+    reason = "each is a switch a scenario sets on its own, not a state of one thing"
+)]
 #[derive(Debug, Clone)]
 struct ToBe {
     takes: f64,

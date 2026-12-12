@@ -186,13 +186,21 @@ impl CommandHandler for Appends {
 /// in, the one unit of work every store and transaction is over, and what the scenarios of a
 /// command in a transaction put together.
 pub struct Kept {
-    pub database: Option<ScenarioDatabase>,
+    /// The scenario's database, until it is taken away to be dropped.
+    database: Option<ScenarioDatabase>,
     unit_of_work: Arc<UnitOfWork>,
     mediator: Option<Mediator>,
     /// What the scenario has asked of the example command's handler, which is put together when the
     /// handler is registered and changed until the command is sent.
     handler: Option<Appends>,
     read_again: Arc<std::sync::Mutex<Option<Result<usize, String>>>>,
+}
+
+impl Kept {
+    /// Takes the scenario's database away, to be dropped once the scenario is over.
+    pub fn take_database(&mut self) -> Option<ScenarioDatabase> {
+        self.database.take()
+    }
 }
 
 /// What the infrastructure stood up behind the world.
@@ -701,6 +709,7 @@ fn second_is_of_the_other_kind(world: &mut Stores) {
 ///
 /// Where reading it back was accepted, failed rather than being refused, or was refused with
 /// another code.
+#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
 #[then(expr = "reading it back is refused with {string}")]
 fn reading_it_back_is_refused_with(world: &mut Stores, code: String) {
     assert_eq!(world.code_of_failure("reading it back"), code);
@@ -712,6 +721,7 @@ fn reading_it_back_is_refused_with(world: &mut Stores, code: String) {
 ///
 /// Where every command was accepted, or one failed rather than being refused, or was refused with
 /// another code.
+#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
 #[then(expr = "sending one of them is refused with {string}")]
 fn sending_one_is_refused_with(world: &mut Stores, code: String) {
     assert_eq!(world.code_of_failure("each of them"), code);

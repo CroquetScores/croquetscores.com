@@ -37,7 +37,7 @@ struct Migrating {
 
 impl std::fmt::Debug for Migrating {
     fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        formatter.write_str("Migrating")
+        formatter.debug_struct("Migrating").finish_non_exhaustive()
     }
 }
 
@@ -194,6 +194,10 @@ async fn migrated_as_the_typescript_site(world: &mut Migrating) {
             .file_name()
             .into_string()
             .expect("a name that is text");
+        #[allow(
+            clippy::case_sensitive_file_extension_comparisons,
+            reason = "the site reads a migration by its lower-case `.sql`, and so do these steps"
+        )]
         if name.ends_with(".sql") {
             sqlx::query("insert into schema_migrations (name) values ($1)")
                 .bind(&name)
@@ -234,6 +238,10 @@ fn a_folder_that_is_not_there(world: &mut Migrating) {
 /// # Panics
 ///
 /// Where the scenario has made no folder of migrations, or the file cannot be written.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "the migration {string} making the table {string}")]
 fn a_migration_making(world: &mut Migrating, name: String, table: String) {
     world.write(&name, &format!("create table \"{table}\" (id integer);"));
@@ -245,6 +253,10 @@ fn a_migration_making(world: &mut Migrating, name: String, table: String) {
 /// # Panics
 ///
 /// Where the scenario has made no folder of migrations, or the file cannot be written.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "the migration {string} making the table {string} and then failing")]
 fn a_migration_failing(world: &mut Migrating, name: String, table: String) {
     world.write(
@@ -281,6 +293,10 @@ async fn applied_as_the_typescript_site(world: &mut Migrating, name: String) {
 /// # Panics
 ///
 /// Where the scenario has made no folder of migrations, or the file cannot be written.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "the file {string} beside the migrations")]
 fn a_file_beside(world: &mut Migrating, name: String) {
     world.write(&name, "This is not SQL, and would fail if it were sent.");
@@ -379,6 +395,10 @@ fn the_only_migration_applied_is(world: &mut Migrating, name: String) {
 ///
 /// Where the migrations were not run exactly once, the run was refused, or it applied another
 /// first, or none.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the first migration applied is {string}")]
 fn the_first_applied_is(world: &mut Migrating, name: String) {
     assert_eq!(world.applied().first(), Some(&name));
@@ -390,6 +410,10 @@ fn the_first_applied_is(world: &mut Migrating, name: String) {
 ///
 /// Where the migrations were not run exactly once, the run was refused, or it applied another
 /// second, or none.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the second migration applied is {string}")]
 fn the_second_applied_is(world: &mut Migrating, name: String) {
     assert_eq!(world.applied().get(1), Some(&name));
@@ -401,6 +425,10 @@ fn the_second_applied_is(world: &mut Migrating, name: String) {
 ///
 /// Where the migrations were not run exactly once, or the run was not refused, or was refused with
 /// another code.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "migrating is refused with {string}")]
 fn is_refused_with(world: &mut Migrating, code: String) {
     assert_eq!(world.refusal().code(), code);
@@ -412,6 +440,10 @@ fn is_refused_with(world: &mut Migrating, code: String) {
 ///
 /// Where the migrations were not run exactly once, or the run was not refused, was refused for
 /// something other than a migration failing, or for another migration.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the migration that failed is {string}")]
 fn the_migration_that_failed_is(world: &mut Migrating, expected: String) {
     match world.refusal() {
@@ -445,6 +477,10 @@ fn neither_run_is_refused(world: &mut Migrating) {
 fn each_was_applied_by_one_run(world: &mut Migrating) {
     let mut applied: Vec<&String> = world.runs.iter().flatten().flatten().collect();
     applied.sort();
+    #[allow(
+        clippy::case_sensitive_file_extension_comparisons,
+        reason = "the site reads a migration by its lower-case `.sql`, and so do these steps"
+    )]
     let mut files: Vec<String> = std::fs::read_dir(migrations_directory())
         .expect("the site's migrations")
         .map(|entry| {

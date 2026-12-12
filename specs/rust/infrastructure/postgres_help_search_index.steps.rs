@@ -182,6 +182,7 @@ async fn an_index_of_the_help(world: &mut Help) {
 /// # Panics
 ///
 /// Where `folder` is not one of the languages the scenarios write in, as `language_of` says.
+#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
 #[given(expr = "the {word} page {string} titled {string} saying {string}")]
 fn a_page(world: &mut Help, folder: String, name: String, title: String, text: String) {
     world.write(&folder, &name, &title, &[], &text);
@@ -192,6 +193,7 @@ fn a_page(world: &mut Help, folder: String, name: String, title: String, text: S
 /// # Panics
 ///
 /// Where `folder` is not one of the languages the scenarios write in, as `language_of` says.
+#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
 #[given(
     expr = "the {word} page {string} titled {string} with the heading {string} saying {string}"
 )]
@@ -211,6 +213,7 @@ fn a_page_with_a_heading(
 /// # Panics
 ///
 /// Where `folder` is not one of the languages the scenarios write in, as `language_of` says.
+#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
 #[given(expr = "{int} {word} pages saying {string}")]
 fn so_many_pages(world: &mut Help, count: usize, folder: String, text: String) {
     for each in 1..=count {
@@ -229,6 +232,7 @@ fn so_many_pages(world: &mut Help, count: usize, folder: String, text: String) {
 /// # Panics
 ///
 /// Where `folder` is not one of the languages the scenarios write in, as `language_of` says.
+#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
 #[given(expr = "the {word} page {string} is no longer in the help")]
 fn no_longer_in_the_help(world: &mut Help, folder: String, name: String) {
     let (tag, _) = language_of(&folder);
@@ -333,6 +337,7 @@ async fn the_index_is_made(world: &mut Help) {
 /// # Panics
 ///
 /// Where the last making did not fail, or failed with something else.
+#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
 #[then(expr = "the index is made with the error {string}")]
 fn made_with_the_error(world: &mut Help, code: String) {
     assert_eq!(world.failure.as_deref(), Some(code.as_str()));
@@ -378,19 +383,19 @@ async fn the_fingerprint_is(world: &mut Help, fingerprint: String) {
 // Searching -------------------------------------------------------------------
 
 // Quoted as the site's synonyms quote what it searches for.
-/// Searches the index for `word` in the language of `folder`.
+/// Searches the index for `searched` in the language of `folder`.
 ///
 /// # Panics
 ///
 /// Where the scenario has not yet said there is an index of the help, `folder` is not one of
 /// the languages the scenarios write in, or the search fails.
 #[when(expr = "{string} is searched for in {word}")]
-async fn searched_for(world: &mut Help, word: String, folder: String) {
+async fn searched_for(world: &mut Help, searched: String, folder: String) {
     let (tag, rules) = language_of(&folder);
     let index = world.index();
     let found = world
         .unit_of_work()
-        .in_transaction(|| async { index.search(tag, rules, &format!("'{word}'")).await })
+        .in_transaction(|| async { index.search(tag, rules, &format!("'{searched}'")).await })
         .await
         .expect("the results");
     world.results = Some(found);
@@ -434,6 +439,7 @@ fn so_many_results(world: &mut Help, count: usize) {
 ///
 /// Where nothing has been searched for, there is no first result, or it is of
 /// another page.
+#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
 #[then(expr = "the first result is the page {string}")]
 fn the_first_is(world: &mut Help, name: String) {
     assert_eq!(world.result(0).name, name);
@@ -445,6 +451,7 @@ fn the_first_is(world: &mut Help, name: String) {
 ///
 /// Where nothing has been searched for, there is no second result, or it is of
 /// another page.
+#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
 #[then(expr = "the second result is the page {string}")]
 fn the_second_is(world: &mut Help, name: String) {
     assert_eq!(world.result(1).name, name);
@@ -456,6 +463,7 @@ fn the_second_is(world: &mut Help, name: String) {
 ///
 /// Where nothing has been searched for, there is no first result, or it has
 /// another title.
+#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
 #[then(expr = "the title of the first result is {string}")]
 fn the_title_of_the_first(world: &mut Help, title: String) {
     assert_eq!(world.result(0).title, title);
@@ -467,6 +475,7 @@ fn the_title_of_the_first(world: &mut Help, title: String) {
 ///
 /// Where nothing has been searched for, there is no first result, or it is of
 /// another page.
+#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
 #[then(expr = "the page of the first result is {string}")]
 fn the_page_of_the_first(world: &mut Help, name: String) {
     assert_eq!(world.result(0).name, name);
@@ -478,6 +487,7 @@ fn the_page_of_the_first(world: &mut Help, name: String) {
 ///
 /// Where nothing has been searched for, there is no first result, or its
 /// snippet does not say `words`.
+#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
 #[then(expr = "the snippet of the first result says {string}")]
 fn the_snippet_says(world: &mut Help, words: String) {
     let snippet = &world.result(0).snippet;
@@ -490,6 +500,7 @@ fn the_snippet_says(world: &mut Help, words: String) {
 ///
 /// Where nothing has been searched for, there is no first result, or its
 /// snippet does not mark `words`.
+#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
 #[then(expr = "the snippet of the first result marks {string}")]
 fn the_snippet_marks(world: &mut Help, words: String) {
     let snippet = &world.result(0).snippet;

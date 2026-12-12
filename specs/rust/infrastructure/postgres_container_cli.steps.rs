@@ -320,6 +320,7 @@ fn no_container_was_made(world: &mut Containers) {
 ///
 /// Where it did not say so, or where a lock on what was said has been poisoned by a panic while it
 /// was held.
+#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
 #[then(regex = r"^the container script says the (name|username|password|port) is needed$")]
 fn says_it_is_needed(world: &mut Containers, what: String) {
     world.says(&format!("The {what} is needed"));
@@ -331,6 +332,7 @@ fn says_it_is_needed(world: &mut Containers, what: String) {
 ///
 /// Where it did not say so, or where a lock on what was said has been poisoned by a panic while it
 /// was held.
+#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
 #[then(expr = "the container script says there is a container called {string} already")]
 fn says_there_is_a_container_already(world: &mut Containers, name: String) {
     world.says(&format!("There is a container called {name} already"));
@@ -353,6 +355,7 @@ fn a_container_was_made(world: &mut Containers, name: String) {
 ///
 /// As `Containers::made` does, where no container was made; otherwise where Docker was given
 /// nothing, or it was made from another image.
+#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
 #[then(expr = "the container was made from {string}")]
 fn was_made_from(world: &mut Containers, image: String) {
     assert_eq!(world.image(), image);
@@ -388,6 +391,7 @@ fn was_made_from_the_image_compose_names(world: &mut Containers) {
 ///
 /// Where it did not say so, or where a lock on what was said has been poisoned by a panic while it
 /// was held.
+#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
 #[then(
     expr = "the container script says there is a volume called {string} from an earlier Postgres"
 )]
@@ -435,6 +439,7 @@ fn was_made_to_run_in_the_background(world: &mut Containers) {
 ///
 /// As `Containers::made` does, where no container was made; otherwise where it was given another
 /// volume, or more than one.
+#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
 #[then(expr = "the container keeps its data in the volume {string}")]
 fn keeps_its_data_in_the_volume(world: &mut Containers, volume: String) {
     assert_eq!(
@@ -473,6 +478,7 @@ fn is_reached_on_this_computer_only(world: &mut Containers, port: u16) {
 /// # Panics
 ///
 /// As `Containers::made` does, where no container was made; otherwise where it was not.
+#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
 #[then(expr = "the container's Postgres user is {string}")]
 fn the_postgres_user_is(world: &mut Containers, user: String) {
     assert!(
@@ -487,6 +493,7 @@ fn the_postgres_user_is(world: &mut Containers, user: String) {
 /// # Panics
 ///
 /// As `Containers::made` does, where no container was made; otherwise where it was not.
+#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
 #[then(expr = "the container's database is {string}")]
 fn the_database_is(world: &mut Containers, database: String) {
     assert!(
@@ -502,6 +509,7 @@ fn the_database_is(world: &mut Containers, database: String) {
 ///
 /// As `Containers::made` does, where no container was made; otherwise where it was given another,
 /// or none.
+#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
 #[then(expr = "the container's Postgres password is {string}")]
 fn the_postgres_password_is(world: &mut Containers, password: String) {
     assert_eq!(
@@ -598,6 +606,7 @@ fn waited_so_long(world: &mut Containers, milliseconds: u64) {
 ///
 /// Where it did not say so, or where a lock on what was said has been poisoned by a panic while it
 /// was held.
+#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
 #[then(expr = "the container script says the address is {string}")]
 fn says_the_address_is(world: &mut Containers, address: String) {
     world.says(&format!("The address is: {address}"));
@@ -631,6 +640,7 @@ fn says_docker_could_not_be_reached(world: &mut Containers) {
 ///
 /// Where it did not say so, or where a lock on what was said has been poisoned by a panic while it
 /// was held.
+#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
 #[then(expr = "the container script says {string}")]
 fn says(world: &mut Containers, words: String) {
     world.says(&words);

@@ -217,8 +217,8 @@ impl Rankings for FakeWorldRankings {
                 if details.get(first_at).map(|detail| detail.trim()) == Some(old_first)
                     && details.get(surname_at).map(|detail| detail.trim()) == Some(old_surname)
                 {
-                    details[first_at] = first.to_owned();
-                    details[surname_at] = surname.to_owned();
+                    first.clone_into(&mut details[first_at]);
+                    surname.clone_into(&mut details[surname_at]);
                     *line = details.join(",").into_bytes();
                 }
             }

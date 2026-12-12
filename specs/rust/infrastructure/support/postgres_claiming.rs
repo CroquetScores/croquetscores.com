@@ -18,13 +18,26 @@ use crate::opaque::Opaque;
 /// What the infrastructure stood up behind the world, besides the record: the database it is kept
 /// in; and what the Postgres record's own scenarios carry from one step to the next.
 pub struct Kept {
-    pub database: Option<ScenarioDatabase>,
+    /// The scenario's database, until it is taken to be dropped.
+    database: Option<ScenarioDatabase>,
     /// What the record is kept through, for a record made again over the same database.
     unit_of_work: Option<Arc<UnitOfWork>>,
     /// The request a scenario has said is claiming, until it says how that request ends.
     claiming: Option<String>,
     /// The code a claim was refused with, for the claims a scenario expects may be.
     refusal: Option<String>,
+}
+
+impl Kept {
+    /// The scenario's database, where it has not been taken.
+    pub fn database(&self) -> Option<&ScenarioDatabase> {
+        self.database.as_ref()
+    }
+
+    /// Takes the scenario's database, to drop it once the scenario is over.
+    pub fn take_database(&mut self) -> Option<ScenarioDatabase> {
+        self.database.take()
+    }
 }
 
 /// What is kept of the record in Postgres, behind the world.
@@ -85,6 +98,10 @@ impl std::error::Error for FailedAfterClaiming {}
 ///
 /// Where `at` is not a moment, where the machine's clock is set before 1970, or where there is no
 /// record of handled requests kept in Postgres.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "the site's clock has been set to {string}")]
 fn the_sites_clock_has_been_set_to(world: &mut Claiming, at: String) {
     let machine = i64::try_from(
@@ -181,8 +198,7 @@ async fn remembered(world: &Claiming, request: &str) -> bool {
     let database = world
         .behind
         .get::<Kept>()
-        .database
-        .as_ref()
+        .database()
         .expect("There is no database.");
     sqlx::query("select 1 from handled_requests where request_id = $1")
         .bind(request)
@@ -224,6 +240,10 @@ async fn still_remembered(world: &mut Claiming, request: String) {
 ///
 /// Where no record kept in Postgres has been stood up behind the world, or where the claim was not
 /// refused with `code`.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "claiming it is refused with {string}")]
 fn claiming_it_is_refused_with(world: &mut Claiming, code: String) {
     assert_eq!(

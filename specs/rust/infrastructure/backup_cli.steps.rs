@@ -561,6 +561,10 @@ fn the_file_holds(world: &mut Backup, name: String, content: String) {
 ///
 /// Where the dump was of another database, or, as `Backup::dumped` does, where `pg_dump` was not
 /// asked exactly once.
+#[allow(
+    clippy::manual_assert_eq,
+    reason = "assert_eq! would print another message when the step fails, which is behaviour"
+)]
 #[then(expr = "the dump was of the website's database")]
 fn the_dump_was_of_the_websites_database(world: &mut Backup) {
     assert!(world.dumped().database == WEBSITES_ADDRESS);

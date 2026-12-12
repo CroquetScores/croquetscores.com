@@ -130,6 +130,7 @@ fn the_sign_in_is_to_the_server_address(world: &mut SigningIn) {
 ///
 /// Where not exactly one sign-in was made, or it was to another address; or where a lock on the
 /// sign-ins has been poisoned by a panic while it was held.
+#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
 #[then(expr = "the sign-in is to {string}")]
 fn the_sign_in_is_to(world: &mut SigningIn, address: String) {
     assert_eq!(world.signed_in().1, address);
@@ -141,6 +142,7 @@ fn the_sign_in_is_to(world: &mut SigningIn, address: String) {
 ///
 /// Where not exactly one sign-in was made, or it was as another account; or where a lock on the
 /// sign-ins has been poisoned by a panic while it was held.
+#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
 #[then(expr = "the sign-in is as the account {string}")]
 fn the_sign_in_is_as(world: &mut SigningIn, account: String) {
     assert_eq!(world.signed_in().0, account);
@@ -181,6 +183,7 @@ fn exits_with_status(world: &mut SigningIn, status: i32) {
 ///
 /// Where what was said does not hold `words`, or where a lock on what was said has been poisoned by
 /// a panic while it was held.
+#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
 #[then(expr = "the sign-in script says {string}")]
 fn says(world: &mut SigningIn, words: String) {
     let said = world.scene.said.lock().expect("what was said").join("\n");

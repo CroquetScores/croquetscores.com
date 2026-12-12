@@ -72,7 +72,7 @@ struct Told {
     /// counted.
     stray_still_there: Option<bool>,
     /// How many tournaments Postgres had been told of as each stream was done.
-    tournaments_told: Vec<f32>,
+    tournaments: Vec<f32>,
 }
 
 fn stream_of(kind: &str) -> String {
@@ -319,7 +319,7 @@ impl RebuildProgress for Telling {
                     .fetch_one(connection.get())
                     .await
                     .expect("told");
-            self.told.tournaments_told.push(told);
+            self.told.tournaments.push(told);
         }
     }
 }
@@ -1112,7 +1112,7 @@ fn told_done(world: &mut Rebuild, count: u64) {
 fn told_of_when(world: &mut Rebuild, tournaments: f32, done: usize) {
     read(world);
     assert_eq!(
-        world.told.tournaments_told.get(done - 1).copied(),
+        world.told.tournaments.get(done - 1).copied(),
         Some(tournaments)
     );
 }

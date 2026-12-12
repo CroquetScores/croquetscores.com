@@ -26,6 +26,18 @@ fn moment(written: &str) -> ReadOnlyDate {
     ReadOnlyDate::from_iso_string(&written.replace('Z', ".000Z")).expect("a moment")
 }
 
+/// What asking when the latest email was written answered.
+#[derive(Debug, Default, PartialEq)]
+enum Latest {
+    /// Nothing has been asked.
+    #[default]
+    NotAsked,
+    /// Asked, and nothing has been written.
+    NeverWritten,
+    /// Asked, and the latest was written at this moment.
+    WrittenAt(ReadOnlyDate),
+}
+
 #[derive(Debug, Default, World)]
 struct Written {
     database: Option<database::ScenarioDatabase>,
@@ -33,7 +45,7 @@ struct Written {
     moment: Option<ReadOnlyDate>,
     account: Option<AccountId>,
     counted: Option<u64>,
-    latest: Option<Option<ReadOnlyDate>>,
+    latest: Latest,
 }
 
 impl Written {
@@ -172,7 +184,7 @@ async fn latest_asked(world: &mut Written) {
         .in_transaction(|| async { record.latest_at(&whom).await })
         .await
         .expect("asked");
-    world.latest = Some(latest);
+    world.latest = latest.map_or(Latest::NeverWritten, Latest::WrittenAt);
 }
 
 /// Checks the latest email was written at `at`.
@@ -184,7 +196,7 @@ async fn latest_asked(world: &mut Written) {
 #[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
 #[then(expr = "it was written at {string}")]
 fn written_at(world: &mut Written, at: String) {
-    assert_eq!(world.latest, Some(Some(moment(&at))));
+    assert_eq!(world.latest, Latest::WrittenAt(moment(&at)));
 }
 
 // The first counts, says so, takes a moment and then writes; the second counts once the first has

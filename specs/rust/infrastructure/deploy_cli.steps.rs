@@ -184,6 +184,10 @@ fn the_server_address(world: &mut Deploying, address: String) {
 }
 
 // A commit on GitHub's copy of a branch is on GitHub by being there.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "{string} is the commit {string}")]
 fn is_the_commit(world: &mut Deploying, name: String, commit: String) {
     world
@@ -193,6 +197,10 @@ fn is_the_commit(world: &mut Deploying, name: String, commit: String) {
     world.scene.on_github.insert(commit);
 }
 
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "the branch {string} is the commit {string}")]
 fn the_branch_is_the_commit(world: &mut Deploying, name: String, commit: String) {
     world
@@ -299,6 +307,10 @@ async fn run_with_the_flag_and_the_branch(world: &mut Deploying, flag: String, n
 /// Where the script has not been run yet, where the server was given no deploy, more than one, or
 /// one of another commit, or where a lock on what was given or said has been poisoned by a panic
 /// while it was held.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the server is given the commit {string}")]
 fn the_server_is_given_the_commit(world: &mut Deploying, commit: String) {
     assert_eq!(
@@ -423,6 +435,10 @@ fn exits_with_failure(world: &mut Deploying) {
 ///
 /// Where it did not, or where a lock on what was said has been poisoned by a panic while it was
 /// held.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the deploy script says {string}")]
 fn says(world: &mut Deploying, words: String) {
     let said = world.said();

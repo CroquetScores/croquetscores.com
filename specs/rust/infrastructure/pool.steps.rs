@@ -25,7 +25,7 @@ struct Pools {
 impl std::fmt::Debug for Pools {
     // Not the address, which holds a password.
     fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        formatter.write_str("Pools")
+        formatter.debug_struct("Pools").finish_non_exhaustive()
     }
 }
 
@@ -85,6 +85,10 @@ fn the_database_address(world: &mut Pools, address: String) {
 ///
 /// Never in practice: the address it is made from parses and has a host, so a password can be set
 /// on it, as `Pools::on_localhost` says.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "a database on localhost with the password {string}")]
 fn with_the_password(world: &mut Pools, password: String) {
     world.on_localhost(Some(&password), None);
@@ -95,6 +99,10 @@ fn with_the_password(world: &mut Pools, password: String) {
 /// # Panics
 ///
 /// Never in practice, as `Pools::on_localhost` says.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "a database on localhost asked for with the application name {string}")]
 fn with_the_application_name(world: &mut Pools, name: String) {
     world.on_localhost(None, Some(("application_name", &name)));
@@ -151,6 +159,10 @@ fn a_pool_is_made(world: &mut Pools) {
 ///
 /// Where no pool was made yet or the driver refused to make it, where `expected` is not an address
 /// the driver reads, or where the pool was handed another address or connects anywhere else.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the pool connects to {string}")]
 fn connects_to(world: &mut Pools, expected: String) {
     assert_eq!(world.handed(), expected);
@@ -168,6 +180,10 @@ fn connects_to(world: &mut Pools, expected: String) {
 ///
 /// Where no pool was made yet or the driver refused to make it, or where it connects to another
 /// host.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the pool connects to the host {string}")]
 fn connects_to_the_host(world: &mut Pools, host: String) {
     assert_eq!(world.pool().connect_options().get_host(), host);
@@ -180,6 +196,10 @@ fn connects_to_the_host(world: &mut Pools, host: String) {
 /// Where no pool was made yet or the driver refused to make it, or where it was handed another
 /// password. Never otherwise in practice: the address handed is one the driver read, so it parses
 /// and takes a password.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the pool connects with the password {string}")]
 fn connects_with_the_password(world: &mut Pools, password: String) {
     // Made sure of first, since a pool the driver refused would have been handed a password too.
@@ -197,6 +217,10 @@ fn connects_with_the_password(world: &mut Pools, password: String) {
 ///
 /// Where no pool was made yet or the driver refused to make it, or where it connects with another
 /// application name, or none.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the pool connects with the application name {string}")]
 fn connects_with_the_application_name(world: &mut Pools, name: String) {
     assert_eq!(
@@ -220,6 +244,10 @@ fn holds_at_most(world: &mut Pools, limit: u32) {
 /// # Panics
 ///
 /// Where no pool was made yet, or the driver was handed another address.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the database driver is handed {string}")]
 fn the_driver_is_handed(world: &mut Pools, expected: String) {
     assert_eq!(world.handed(), expected);
